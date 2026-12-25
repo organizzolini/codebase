@@ -5,7 +5,10 @@
     "caelundas-web",
     "enumerrans-db",
     "enumerrans-web",
+    "lexico-db",
+    "lexico-web",
     "meanderaw-db",
+    "meanderaw-web",
     "persistence"
   ],
   "name": "infrastructure",

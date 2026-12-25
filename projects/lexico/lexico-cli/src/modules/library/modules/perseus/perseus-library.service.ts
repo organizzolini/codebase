@@ -1,4 +1,3 @@
-import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { Inject, Injectable } from "@nestjs/common";
@@ -9,10 +8,14 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibraryService } from "../../library.service";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { PerseusLibraryTextExtractionService } from "./modules/perseus-library-text-extraction/perseus-library-text-extraction.service";
 
+import type { LoadedLibrary } from "../../library.types";
 import type { PerseusMarkdownFile } from "./perseus.types";
 
 /**
@@ -26,7 +29,11 @@ export class PerseusLibraryService {
     private readonly perseusLibraryTextExtractionProvider: PerseusLibraryTextExtractionService,
     private readonly logger: LoggerService,
     @Inject(LibraryService) private readonly libraryService: LibraryService,
-  ) {}
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
+  ) {
+    this.logger.setContext(PerseusLibraryService.name);
+  }
 
   readonly name = "perseus";
 
@@ -56,31 +63,126 @@ export class PerseusLibraryService {
   // 🔏 Private Methods
 
   /**
-   * Extracts normalized content for Perseus XML ingestion.
+   * Persists generated output for Perseus XML ingestion.
    */
-  private async collectSourceXmlPaths(
-    sourceDataDirectory: string,
-  ): Promise<string[]> {
-    try {
-      const allFiles = await fs.readdir(sourceDataDirectory, {
-        recursive: true,
-        withFileTypes: true,
-      });
-      const xmlPaths = allFiles
-        .filter((f) => f.isFile() && f.name.endsWith(".xml"))
-        .map((f) => path.join(f.parentPath, f.name));
-      this.logger.info(
-        "🗂️ Found Latin XML files in local Perseus cache",
-        undefined,
-        { count: xmlPaths.length },
-      );
-      return xmlPaths;
-    } catch {
-      this.logger.error(
-        `📁 Failed reading the source directory. Did you run the perseus command first?`,
-      );
-      return [];
+  private addSourceTextForAuthor(args: {
+    $: cheerio.CheerioAPI;
+    author: Author;
+    authorSlug: string;
+    library: LoadedLibrary;
+    metadata: Record<string, string | string[]>;
+    rawTitle: string;
+    relativeSourcePath: string;
+    titleSlug: string;
+  }): void {
+    const {
+      $,
+      author,
+      authorSlug,
+      library,
+      metadata,
+      rawTitle,
+      relativeSourcePath,
+      titleSlug,
+    } = args;
+    this.addPerseusTextEntity({
+      author,
+      metadata,
+      rawTitle,
+      relativeSourcePath,
+      titleSlug,
+    });
+    this.addSourceTexts({
+      $,
+      authorSlug,
+      library,
+      metadata,
+      rawTitle,
+      relativeSourcePath,
+      titleSlug,
+    });
+  }
+
+  /**
+   * Persists generated output for Perseus XML ingestion.
+   */
+  private addSourceTexts(args: {
+    $: cheerio.CheerioAPI;
+    authorSlug: string;
+    library: LoadedLibrary;
+    metadata: Record<string, string | string[]>;
+    rawTitle: string;
+    relativeSourcePath: string;
+    titleSlug: string;
+  }): void {
+    const {
+      $,
+      authorSlug,
+      library,
+      metadata,
+      rawTitle,
+      relativeSourcePath,
+      titleSlug,
+    } = args;
+    const { attributes, remaining } = this.libraryService.splitTextAttributes(
+      textCollection.perseus,
+      metadata,
+    );
+    const frontmatterObject: Record<string, unknown> = {
+      author: authorSlug,
+      ...attributes,
+      type: "text",
+    };
+    const textMetadata = {
+      ...remaining,
+      source_url: `https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/${relativeSourcePath}`,
+    };
+    if (Object.keys(textMetadata).length > 0) {
+      frontmatterObject["text_metadata"] = textMetadata;
     }
+    const filesToWrite: PerseusMarkdownFile[] = [];
+    this.perseusLibraryTextExtractionProvider.extractTextNodes({
+      $,
+      $element: $("body"),
+      currentPath: [titleSlug],
+      currentTitle: rawTitle,
+      filesToWrite,
+      rawTitle,
+    });
+    // No usable text: whatever it gave before stays.
+    if (filesToWrite.length === 0) {
+      library.kept.add(path.posix.join(authorSlug, titleSlug));
+      this.logger.warn("📜 Skipping empty or invalid text", undefined, {
+        relativeSourcePath,
+      });
+    }
+    for (const file of filesToWrite) {
+      const fm = { ...frontmatterObject, title: file.title };
+      library.texts.set(
+        path.posix.join(authorSlug, file.relativePath).slice(0, -".md".length),
+        `---\n${YAML.stringify(fm)}---\n\n# ${file.title}\n\n${file.content}\n`,
+      );
+    }
+  }
+
+  /**
+   * The stored XML files, in path order.
+   */
+  private async collectSourceXmlPaths(): Promise<string[]> {
+    const paths = await this.librarySourcesService.listPaths(
+      LIBRARY_SOURCES.perseus,
+    );
+    const xmlPaths = paths.filter((xmlPath) => xmlPath.endsWith(".xml"));
+    if (xmlPaths.length === 0) {
+      this.logger.error(
+        `📁 Found no stored XML files. Did you run the perseus command first?`,
+      );
+    } else {
+      this.logger.info("🗂️ Found stored Latin XML files", undefined, {
+        count: xmlPaths.length,
+      });
+    }
+    return xmlPaths;
   }
 
   /**
@@ -165,16 +267,24 @@ export class PerseusLibraryService {
    */
   private async loadSourceXmlFile(args: { xmlPath: string }): Promise<{
     $: cheerio.CheerioAPI;
+    isHalfNamed: boolean;
     rawAuthor: string;
     rawTitle: string;
   }> {
     const { xmlPath } = args;
-    return fs.readFile(xmlPath, "utf8").then((xmlContent) => {
-      const $ = cheerio.load(xmlContent, { xml: true });
-      const rawAuthor = $("titleStmt author").first().text().trim();
-      const rawTitle = $("titleStmt title").first().text().trim();
-      return { $, rawAuthor, rawTitle };
-    });
+    const xmlContent = await this.librarySourcesService.readContent(
+      LIBRARY_SOURCES.perseus,
+      xmlPath,
+    );
+    const $ = cheerio.load(xmlContent, { xml: true });
+    const rawAuthor = $("titleStmt author").first().text().trim();
+    const rawTitle = $("titleStmt title").first().text().trim();
+    const isTruncated = this.libraryService.isTruncated(xmlContent);
+    // Truncated before its names end, a name may be half read.
+    const isHalfNamed = isTruncated && !xmlContent.includes("</titleStmt>");
+    // A truncated body is not text to store.
+    if (isTruncated) $("body").remove();
+    return { $, isHalfNamed, rawAuthor, rawTitle };
   }
 
   /**
@@ -182,28 +292,18 @@ export class PerseusLibraryService {
    */
   private async processPerseusFile(args: {
     authorsMap: Map<string, Author>;
-    dataPath: string;
     index: number;
+    library: LoadedLibrary;
     options?: { author?: string; text?: string };
-    sourceDataDirectory: string;
     total: number;
     xmlPath: string;
   }): Promise<void> {
-    const {
-      authorsMap,
-      dataPath,
-      index,
-      options,
-      sourceDataDirectory,
-      total,
-      xmlPath,
-    } = args;
+    const { authorsMap, index, library, options, total, xmlPath } = args;
     this.logger.info("📜 Starting processing", undefined, { xmlPath });
     try {
       await this.processSourceXmlFile({
         authorsMap,
-        dataPath,
-        sourceDataDirectory,
+        library,
         xmlPath,
         ...(options ? { options } : {}),
       });
@@ -214,6 +314,8 @@ export class PerseusLibraryService {
         xmlPath,
       });
     } catch (error) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+      library.unreadable.add(xmlPath);
       this.logger.warn("📜 Failed processing", undefined, {
         reason: String(error),
         xmlPath,
@@ -226,24 +328,22 @@ export class PerseusLibraryService {
    */
   private async processSourceXmlFile(args: {
     authorsMap: Map<string, Author>;
-    dataPath: string;
+    library: LoadedLibrary;
     options?: { author?: string; text?: string };
-    sourceDataDirectory: string;
     xmlPath: string;
   }): Promise<void> {
-    const { authorsMap, dataPath, options, sourceDataDirectory, xmlPath } =
-      args;
-    const { $, rawAuthor, rawTitle } = await this.loadSourceXmlFile({
-      xmlPath,
-    });
-    if (!rawAuthor || !rawTitle) {
+    const { authorsMap, library, options, xmlPath } = args;
+    const { $, isHalfNamed, rawAuthor, rawTitle } =
+      await this.loadSourceXmlFile({ xmlPath });
+    if (!rawAuthor || !rawTitle || isHalfNamed) {
+      library.unreadable.add(xmlPath);
       this.logger.warn("🏷️ Missing metadata in file", undefined, { xmlPath });
       return;
     }
     if (this.isFilteredOut(rawAuthor, rawTitle, options)) {
       return;
     }
-    const relativeSourcePath = path.relative(sourceDataDirectory, xmlPath);
+    const relativeSourcePath = xmlPath;
     const authorSlug = _.kebabCase(rawAuthor);
     const titleSlug = _.kebabCase(rawTitle);
     const metadata = this.extractPerseusMetadata($, relativeSourcePath);
@@ -253,11 +353,11 @@ export class PerseusLibraryService {
       rawAuthor,
       relativeSourcePath,
     });
-    await this.writeSourceTextForAuthor({
+    this.addSourceTextForAuthor({
       $,
       author,
       authorSlug,
-      dataPath,
+      library,
       metadata,
       rawTitle,
       relativeSourcePath,
@@ -266,133 +366,18 @@ export class PerseusLibraryService {
   }
 
   /**
-   * Persists generated output for Perseus XML ingestion.
+   * Fetch authors and works, and load their markdown texts.
    */
-  private async writeSourceMarkdownFiles(args: {
-    $: cheerio.CheerioAPI;
-    authorSlug: string;
-    dataPath: string;
-    metadata: Record<string, string | string[]>;
-    rawTitle: string;
-    relativeSourcePath: string;
-    titleSlug: string;
-  }): Promise<void> {
-    const {
-      $,
-      authorSlug,
-      dataPath,
-      metadata,
-      rawTitle,
-      relativeSourcePath,
-      titleSlug,
-    } = args;
-    const { attributes, remaining } = this.libraryService.splitTextAttributes(
-      textCollection.perseus,
-      metadata,
-    );
-    const frontmatterObject: Record<string, unknown> = {
-      author: authorSlug,
-      ...attributes,
-      type: "text",
-    };
-    const textMetadata = {
-      ...remaining,
-      source_url: `https://raw.githubusercontent.com/PerseusDL/canonical-latinLit/master/${relativeSourcePath}`,
-    };
-    if (Object.keys(textMetadata).length > 0) {
-      frontmatterObject["text_metadata"] = textMetadata;
-    }
-    const filesToWrite: PerseusMarkdownFile[] = [];
-    this.perseusLibraryTextExtractionProvider.extractTextNodes({
-      $,
-      $element: $("body"),
-      currentPath: [titleSlug],
-      currentTitle: rawTitle,
-      filesToWrite,
-      rawTitle,
-    });
-    const authorDirectory = path.join(dataPath, authorSlug);
-    await this.writeTextFiles(filesToWrite, authorDirectory, frontmatterObject);
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    });
-  }
-
-  /**
-   * Persists generated output for Perseus XML ingestion.
-   */
-  private async writeSourceTextForAuthor(args: {
-    $: cheerio.CheerioAPI;
-    author: Author;
-    authorSlug: string;
-    dataPath: string;
-    metadata: Record<string, string | string[]>;
-    rawTitle: string;
-    relativeSourcePath: string;
-    titleSlug: string;
-  }): Promise<void> {
-    const {
-      $,
-      author,
-      authorSlug,
-      dataPath,
-      metadata,
-      rawTitle,
-      relativeSourcePath,
-      titleSlug,
-    } = args;
-    this.addPerseusTextEntity({
-      author,
-      metadata,
-      rawTitle,
-      relativeSourcePath,
-      titleSlug,
-    });
-    await this.writeSourceMarkdownFiles({
-      $,
-      authorSlug,
-      dataPath,
-      metadata,
-      rawTitle,
-      relativeSourcePath,
-      titleSlug,
-    });
-  }
-
-  /**
-   * Persists generated output for Perseus XML ingestion.
-   */
-  private async writeTextFiles(
-    filesToWrite: PerseusMarkdownFile[],
-    authorDirectory: string,
-    frontmatterObject: Record<string, unknown>,
-  ): Promise<void> {
-    for (const file of filesToWrite) {
-      const fm = { ...frontmatterObject, title: file.title };
-      let markdown = `---\n${YAML.stringify(fm)}---\n\n`;
-      markdown += `# ${file.title}\n\n`;
-      markdown += `${file.content}\n`;
-      const fullPath = path.join(authorDirectory, file.relativePath);
-      await fs.mkdir(path.dirname(fullPath), { recursive: true });
-      await fs.writeFile(fullPath, markdown, "utf8");
-    }
-  }
-
-  /**
-   * Fetch authors, works, and output markdown files to the data directory.
-   */
-  async ingest(options?: {
-    author?: string;
-    text?: string;
-  }): Promise<Author[]> {
-    this.logger.info("🗂️ Ingesting Perseus from local data");
-    const sourceDataDirectory = path.resolve("data", "perseus-source");
-    const xmlPaths = await this.collectSourceXmlPaths(sourceDataDirectory);
+  async ingest(
+    library: LoadedLibrary,
+    options?: { author?: string; text?: string },
+  ): Promise<Author[]> {
+    this.logger.info("🗂️ Ingesting Perseus from the stored files");
+    const xmlPaths = await this.collectSourceXmlPaths();
     if (xmlPaths.length === 0) {
+      library.unreadable.add("no stored XML file");
       return [];
     }
-    const dataPath = path.resolve("data", "library", this.name);
-    await fs.mkdir(dataPath, { recursive: true });
     const authorsMap = new Map<string, Author>();
     for (let index = 0; index < xmlPaths.length; index++) {
       const xmlPath = xmlPaths[index];
@@ -401,9 +386,8 @@ export class PerseusLibraryService {
       }
       await this.processPerseusFile({
         authorsMap,
-        dataPath,
         index,
-        sourceDataDirectory,
+        library,
         total: xmlPaths.length,
         xmlPath,
         ...(options ? { options } : {}),

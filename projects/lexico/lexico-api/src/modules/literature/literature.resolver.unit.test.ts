@@ -243,7 +243,7 @@ describe(LiteratureResolver, () => {
         type: "TextConnection!",
       },
       "Text.lines": {
-        arguments: ["after", "before", "first", "last"],
+        arguments: ["after", "before", "first", "last", "throughIndex"],
         type: "LineConnection!",
       },
     });

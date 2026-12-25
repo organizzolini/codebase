@@ -1,4 +1,9 @@
-query TextReader($slug: String!, $first: Int!, $after: String) {
+query TextReader(
+  $slug: String!
+  $first: Int!
+  $after: String
+  $throughIndex: Int
+) {
   text(slug: $slug) {
     id
     slug
@@ -36,7 +41,7 @@ query TextReader($slug: String!, $first: Int!, $after: String) {
       slug
       title
     }
-    lines(first: $first, after: $after) {
+    lines(first: $first, after: $after, throughIndex: $throughIndex) {
       edges {
         node {
           id

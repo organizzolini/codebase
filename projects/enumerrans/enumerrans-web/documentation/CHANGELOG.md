@@ -1,3 +1,25 @@
+## 0.0.23 (2026-12-25)
+
+### 🚀 Features
+
+- **enumerrans:** ✨ describe numbers in three levels ([#4090](https://github.com/organizzolini/codebase/pull/4090), [#3994](https://github.com/organizzolini/codebase/issues/3994))
+- **interface:** ✨ describe every attribute and comparison in one shape ([#4084](https://github.com/organizzolini/codebase/pull/4084), [#3985](https://github.com/organizzolini/codebase/issues/3985))
+
+## 0.0.22 (2026-12-25)
+
+### 🚀 Features
+
+- **enumerrans:** ✨ answer numbers and their groups from one query ([#3974](https://github.com/organizzolini/codebase/pull/3974), [#3863](https://github.com/organizzolini/codebase/issues/3863))
+- **configuration:** ✨ measure every website and api bundle ([#3949](https://github.com/organizzolini/codebase/pull/3949), [#3917](https://github.com/organizzolini/codebase/issues/3917))
+
+### 🩹 Fixes
+
+- **presentation,interface,enumerrans:** 🐛 stop the strips at the api's limits ([#3967](https://github.com/organizzolini/codebase/pull/3967), [#3966](https://github.com/organizzolini/codebase/issues/3966))
+
+### 💅 Refactors
+
+- **infrastructure:** ♻️ give each project its own terraform ([#3952](https://github.com/organizzolini/codebase/pull/3952), [#3919](https://github.com/organizzolini/codebase/issues/3919))
+
 ## 0.0.21 (2026-12-25)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

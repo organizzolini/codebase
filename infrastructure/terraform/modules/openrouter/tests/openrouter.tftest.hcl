@@ -6,12 +6,12 @@ variables {
   refresh_documentation_key_name = "Default key"
   refresh_documentation_key_hash = "mock-hash"
   models = [
+    "nvidia/nemotron-3.5-super-vl:free",
     "google/gemma-4-31b-it:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
   ]
   guardrail_allowed_models = [
+    "nvidia/nemotron-3.5-super-vl-20261015:free",
     "google/gemma-4-31b-it-20260402:free",
-    "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
   ]
   refresh_documentation_limit_usd = 5
   preset_slug                     = "refresh-documentation"

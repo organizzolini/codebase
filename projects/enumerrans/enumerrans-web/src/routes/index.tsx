@@ -7,8 +7,7 @@ import { toQueryCatalog } from "../components/numbers-page/components/numbers-qu
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {
-  readCatalog,
-  readLimits,
+  readAttributes,
   validateNumbersSearch,
 } from "../components/numbers-page/numbers-page.utilities";
 import { RouteFailure } from "../components/route-failure/route-failure";
@@ -29,14 +28,8 @@ export const Route = createFileRoute("/")({
   component: IndexPage,
   errorComponent: RouteFailure,
   head: () => ({ meta: [{ title: "Enumerrans" }] }),
-  loader: async ({ context: { queryClient } }) => {
-    const [catalog, limits] = await Promise.all([
-      readCatalog(queryClient),
-      readLimits(queryClient),
-    ]);
-
-    return { ...toQueryCatalog(catalog), limits };
-  },
+  loader: async ({ context: { queryClient } }) =>
+    toQueryCatalog(await readAttributes(queryClient)),
   search: {
     middlewares: [
       stripSearchParameters({
@@ -46,7 +39,7 @@ export const Route = createFileRoute("/")({
     ],
   },
   ssr: false,
-  // The catalog does not change, and every query change navigates.
+  // The attributes do not change, and every query change navigates.
   staleTime: Number.POSITIVE_INFINITY,
   validateSearch: validateNumbersSearch,
 });

@@ -9,27 +9,27 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  buildTagPathsService,
-  TAG_PATHS_PROVIDERS,
-} from "../../../testing/support/tag-paths";
+  ATTRIBUTE_PATHS_PROVIDERS,
+  buildAttributePathsService,
+} from "../../../testing/support/attribute-paths";
 
 import { CalendarEventsService } from "./calendar-events.service";
-import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
-import { TagsService } from "./modules/tags/tags.service";
+import { AttributePathsService } from "./modules/attribute-paths/attribute-paths.service";
+import { AttributesService } from "./modules/attributes/attributes.service";
 
-import type { TagPath } from "./modules/tags/tags.types";
+import type { AttributePath } from "./modules/attributes/attributes.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 
-const tagPaths = buildTagPathsService();
+const attributePaths = buildAttributePathsService();
 
 describe(CalendarEventsService, () => {
   let service: CalendarEventsService;
 
   const testingModuleOptions = {
     providers: [
-      ...TAG_PATHS_PROVIDERS,
-      { provide: TagsService, useValue: {} },
-      TagPathsService,
+      ...ATTRIBUTE_PATHS_PROVIDERS,
+      { provide: AttributesService, useValue: {} },
+      AttributePathsService,
       { provide: CaelundasDatabaseService, useValue: {} },
       { provide: getRepositoryToken(CalendarEvent), useValue: {} },
     ],
@@ -194,7 +194,7 @@ describe(CalendarEventsService, () => {
     });
   });
 
-  describe("toTagLinks", () => {
+  describe("toAttributeLinks", () => {
     const event = {
       description: "Sunrise description",
       end: moment.utc("2026-01-10T00:00:00Z"),
@@ -202,40 +202,44 @@ describe(CalendarEventsService, () => {
       summary: "Sunrise",
       tags: ["Sun"],
     };
-    const planet: TagPath = ["Body", "Sun"];
-    const type: TagPath = ["Solar Day", "Sunrise"];
+    const planet: AttributePath = ["Body", "Sun"];
+    const type: AttributePath = ["Solar Day", "Sunrise"];
     const classified = { event, paths: [planet, type, planet] };
-    const tagIds = new Map([
-      [tagPaths.tagPathKey(planet), "sun"],
-      [tagPaths.tagPathKey(type), "cycle"],
+    const attributeIds = new Map([
+      [attributePaths.attributePathKey(planet), "sun"],
+      [attributePaths.attributePathKey(type), "cycle"],
     ]);
 
     it("links each event to the node of each of its paths once", () => {
       expect(
-        service.toTagLinks(
+        service.toAttributeLinks(
           [["key", classified]],
           new Map([["key", "event"]]),
-          tagIds,
+          attributeIds,
         ),
       ).toStrictEqual([
-        { calendarEventId: "event", tagId: "sun" },
-        { calendarEventId: "event", tagId: "cycle" },
+        { attributeId: "sun", calendarEventId: "event" },
+        { attributeId: "cycle", calendarEventId: "event" },
       ]);
     });
 
     it("throws for a path no node was resolved for", () => {
       expect(() =>
-        service.toTagLinks(
+        service.toAttributeLinks(
           [["key", classified]],
           new Map([["key", "event"]]),
-          new Map([[tagPaths.tagPathKey(planet), "sun"]]),
+          new Map([[attributePaths.attributePathKey(planet), "sun"]]),
         ),
       ).toThrow(/Solar Day > Sunrise/u);
     });
 
     it("throws for an event no id was read back for", () => {
       expect(() =>
-        service.toTagLinks([["key", classified]], new Map(), tagIds),
+        service.toAttributeLinks(
+          [["key", classified]],
+          new Map(),
+          attributeIds,
+        ),
       ).toThrow(/Sunrise/u);
     });
   });

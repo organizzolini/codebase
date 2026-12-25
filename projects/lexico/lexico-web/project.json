@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "projects/lexico/lexico-web/src",
   "tags": [
+    "container:image",
     "domain:lexico",
     "framework:react",
     "framework:tanstack-start",
@@ -15,6 +16,12 @@
     "build": {
       "description": "Build the application for production",
       "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "dependency-versions",
+        "production",
+        { "env": "VITE_LEXICO_API_URL" }
+      ],
       "options": {
         "command": "vite build --config configuration/vite.config.mts",
         "cwd": "{projectRoot}"
@@ -47,6 +54,7 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},

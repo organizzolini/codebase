@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 
 import {
   serveGraphqlApi,
@@ -16,9 +15,12 @@ import {
 import { renderRoute } from "@codebase/testing/react";
 
 import { enumerransApi } from "../../testing/api/enumerrans-api";
-import { serveNumbersApi } from "../../testing/api/numbers-api";
+import {
+  FIXTURE_ATTRIBUTES,
+  serveNumbersApi,
+} from "../../testing/api/numbers-api";
 import { renderNumbersRoute } from "../../testing/render-route";
-import { CatalogDocument } from "../graphql/generated/operations";
+import { AttributesDocument } from "../graphql/generated/operations";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
@@ -76,7 +78,7 @@ describe("index", () => {
     });
     expect(router.history).toHaveLength(entries);
     await settleGraphqlMockServer();
-    expect(api.catalogRequests).toBe(1);
+    expect(api.attributeRequests).toBe(1);
   });
 
   it("draws the headings a shared link opens", async () => {
@@ -109,36 +111,59 @@ describe("index", () => {
     });
   });
 
-  it("keeps the default fields picked under a view with its own", async () => {
-    const { router } = await renderNumbersRoute(
-      link({ viewing: { view: "digit-sums" } }),
+  it.each([
+    ["perfect-family", ["perfection-type"], "DESCENDING"],
+    ["aliquot-fates", ["aliquot-fate", "aliquot-length-by-10"], undefined],
+  ])(
+    "asks the API for what %s sets, and keeps the link as it was",
+    async (view, levels, order) => {
+      const { api, router } = await renderNumbersRoute(
+        link({ viewing: { view } }),
+      );
+
+      await screen.findAllByTestId("heading-item");
+
+      expect(api.levelRequests[0]?.query).toStrictEqual({
+        grouping: { levels },
+        pagination: { page: 1, size: 50 },
+        selecting: {
+          attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
+        },
+        ...(order && { sorting: { levels: [{ field: "count", order }] } }),
+      });
+      expect({ ...router.state.location.search }).toStrictEqual({
+        viewing: { view },
+      });
+    },
+  );
+
+  it("names a view the site does not know, reading no numbers", async () => {
+    const { api } = await renderNumbersRoute(
+      link({ viewing: { view: "gone" } }),
     );
-    await screen.findByTestId("query-bar");
-    const selecting = {
-      attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
-    };
 
-    await router.navigate({
-      search: {
-        display: [],
-        layout: "list",
-        selecting,
-        viewing: { view: "digit-sums" },
-      },
-      to: "/",
-    });
-
-    expect({ ...router.state.location.search }).toStrictEqual({
-      selecting,
-      viewing: { view: "digit-sums" },
-    });
+    await expect(
+      screen.findByText("No view is named gone."),
+    ).resolves.toBeDefined();
+    expect(
+      screen.getByRole("link", { name: "Back to the defaults" }),
+    ).toBeDefined();
+    await settleGraphqlMockServer();
+    expect(api.levelRequests).toHaveLength(0);
+    expect(api.numbersRequests).toHaveLength(0);
   });
 
   it("disables the filters past the API's limit", async () => {
     await renderNumbersRoute(
       link({ grouping: { filters: ["parity/even"], levels: ["parity"] } }),
       (api) => {
-        api.limits = { filterNodes: 64, groupingFilters: 1 };
+        api.limits = {
+          filterNodes: 64,
+          groupingFilters: 1,
+          groupingLevels: 8,
+          selectingAttributes: 128,
+          sortingLevels: 8,
+        };
       },
     );
     const strip = await screen.findByRole("group", { name: "Group" });
@@ -150,16 +175,6 @@ describe("index", () => {
     const odd = await screen.findByRole("treeitem", { name: /^odd/u });
 
     expect(odd.getAttribute("aria-disabled")).toBe("true");
-  });
-
-  it("caps nothing under an API that lists no limits", async () => {
-    await renderNumbersRoute("/", (api) => {
-      api.limits = undefined;
-    });
-
-    await expect(
-      screen.findByRole("link", { name: "4" }),
-    ).resolves.toBeDefined();
   });
 
   it("keeps an emptied selection in the link", async () => {
@@ -191,9 +206,7 @@ describe("index", () => {
       }),
     );
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "from 3 to below 6" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "from 3 to 6" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
@@ -208,7 +221,7 @@ describe("index", () => {
     cleanup();
     await renderNumbersRoute(written);
     fireEvent.click(
-      await screen.findByRole("button", { name: "outside 3 to below 6" }),
+      await screen.findByRole("button", { name: "outside 3 to 6" }),
     );
 
     const outside = await screen.findByRole("checkbox", { name: "Outside" });
@@ -347,6 +360,58 @@ describe("index", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(4);
   });
 
+  const DEFAULTS = ["divisor-count", "divisor-sum", "aliquot-sum"];
+
+  it.each([
+    [
+      "the served defaults",
+      DEFAULTS,
+      ["Divisor count", "Divisor sum", "Aliquot sum"],
+    ],
+    [
+      "changed defaults",
+      ["digit-sum", "repetend-length"],
+      ["Digit sum", "Repetend length"],
+    ],
+  ])(
+    "opens with %s as its columns, in the API's order",
+    async (_case, selected, names) => {
+      const { api } = await renderNumbersRoute(
+        link({ layout: "table" }),
+        () => {
+          serveGraphqlApi(
+            enumerransApi.query(AttributesDocument, () =>
+              HttpResponse.json({
+                data: {
+                  attributes: {
+                    ...FIXTURE_ATTRIBUTES,
+                    attributes: FIXTURE_ATTRIBUTES.attributes.map((row) => ({
+                      ...row,
+                      isSelectingDefault: selected.includes(row.slug),
+                    })),
+                  },
+                },
+              }),
+            ),
+          );
+        },
+      );
+      const table = await screen.findByRole("table");
+
+      await within(table).findByRole("rowheader", { name: "4" });
+
+      expect(
+        within(table)
+          .getAllByRole("columnheader")
+          .map((header) => header.textContent),
+      ).toStrictEqual(["Number", ...names]);
+      expect(api.numbersRequests[0]?.query).toStrictEqual({
+        pagination: { page: 1, size: 50 },
+        selecting: { attributes: selected },
+      });
+    },
+  );
+
   it("links each number to its page in the list and the table", async () => {
     await renderNumbersRoute(link({ layout: "list" }));
 
@@ -407,23 +472,23 @@ describe("index", () => {
     });
   });
 
-  it("names a catalog the API does not know, and offers the defaults", async () => {
+  it("names attributes the API does not know, and offers the defaults", async () => {
     await renderNumbersRoute("/", (api) => {
-      api.failCatalog("No catalog is served.", "NOT_FOUND");
+      api.failAttributes("No attributes are served.", "NOT_FOUND");
     });
 
     await expect(
-      screen.findByText("No catalog is served."),
+      screen.findByText("No attributes are served."),
     ).resolves.toBeDefined();
     expect(
       screen.getByRole("link", { name: "Back to the defaults" }),
     ).toBeDefined();
   });
 
-  it("shows a catalog that could not be reached at all", async () => {
+  it("shows attributes that could not be reached at all", async () => {
     await renderNumbersRoute("/", () => {
       serveGraphqlApi(
-        enumerransApi.query(CatalogDocument, () => HttpResponse.error()),
+        enumerransApi.query(AttributesDocument, () => HttpResponse.error()),
       );
     });
 
@@ -433,67 +498,7 @@ describe("index", () => {
     expect(screen.queryByText("Something went wrong!")).toBeNull();
   });
 
-  it("shows a filter read that failed, and reads again on retry", async () => {
-    const { api } = await renderNumbersRoute("/", (served) => {
-      served.fail("Down.", "INTERNAL");
-    });
-
-    const strip = await screen.findByRole("group", { name: "Filter" });
-
-    fireEvent.click(within(strip).getByRole("button", { name: "Filter" }));
-
-    const tree = await screen.findByRole("tree");
-
-    fireEvent.click(within(tree).getByRole("treeitem", { name: /^Parity/u }));
-
-    // The numbers failed too, and offer their own retry.
-    const failed = await screen.findByText(
-      "The filters of Parity could not be read",
-    );
-    const failure = z
-      .instanceof(HTMLElement)
-      .parse(failed.closest('[data-testid="query-failure"]'));
-    expect(api.levelRequests).toHaveLength(1);
-
-    fireEvent.click(within(failure).getByRole("button", { name: "Try again" }));
-
-    await waitFor(() => {
-      expect(api.levelRequests).toHaveLength(2);
-    });
-  });
-
-  it("asks again for failed filters as their group is expanded again", async () => {
-    const { api } = await renderNumbersRoute("/", (served) => {
-      served.fail("Down.", "INTERNAL");
-    });
-    const strip = await screen.findByRole("group", { name: "Filter" });
-
-    fireEvent.click(within(strip).getByRole("button", { name: "Filter" }));
-    const tree = await screen.findByRole("tree");
-    const press = (): void => {
-      fireEvent.click(within(tree).getByRole("treeitem", { name: /^Parity/u }));
-    };
-
-    press();
-
-    await expect(
-      within(tree).findByText("Could not load"),
-    ).resolves.toBeDefined();
-
-    api.recover();
-    press();
-    press();
-
-    await expect(
-      within(tree).findByRole("treeitem", { name: /^even/u }),
-    ).resolves.toBeDefined();
-    expect(api.levelRequests).toHaveLength(2);
-    expect(
-      screen.queryByText("The filters of Parity could not be read"),
-    ).toBeNull();
-  });
-
-  it("asks for the catalog once, however often a page needs it", async () => {
+  it("asks for the attributes once, however often a page needs it", async () => {
     const { api, router } = await renderNumbersRoute("/");
 
     await screen.findByRole("link", { name: "4" });
@@ -506,7 +511,7 @@ describe("index", () => {
 
     await screen.findByRole("link", { name: "4" });
     await settleGraphqlMockServer();
-    expect(api.catalogRequests).toBe(1);
+    expect(api.attributeRequests).toBe(1);
   });
 
   it("shows not-found for a path no route serves", async () => {

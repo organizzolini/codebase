@@ -8,7 +8,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
 import { DatabaseService } from "./database.service";
-import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
 
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -20,10 +19,6 @@ const MODULE_OPTIONS: TestingModuleOptions = {
     {
       provide: getRepositoryToken(Meander),
       useValue: createMock<Repository<Meander>>(),
-    },
-    {
-      provide: getRepositoryToken(Characteristic),
-      useValue: createMock<Repository<Characteristic>>(),
     },
   ],
 };
@@ -89,7 +84,7 @@ describe(DatabaseService, () => {
     });
 
     it("exempts only entities whose primary key has no generated id", () => {
-      const surrogate = new Set<unknown>([Characteristic, Meander]);
+      const surrogate = new Set<unknown>([Meander]);
       const withGeneratedKey = DATABASE_ENTITIES.filter(
         (entity) => !surrogate.has(entity),
       )

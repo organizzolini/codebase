@@ -1,11 +1,23 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
-import { mergeLines } from "../../reader.utilities";
+import { mockPartially } from "@codebase/testing";
+
+import { getText, mergeLines } from "../../reader.utilities";
 
 import { ReaderLines } from "./reader-lines";
 
 import type { LineConnection } from "../../reader.types";
+
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
+vi.mock("../../reader.utilities", async (importOriginal) =>
+  mockPartially(await importOriginal(), {
+    getText: vi.fn<() => Promise<null>>(),
+  }),
+);
 
 /** A page holding one line with no tokens. */
 function page(id: string, hasNextPage: boolean): LineConnection {
@@ -49,5 +61,23 @@ describe(ReaderLines, () => {
       endCursor: "b",
       hasNextPage: false,
     });
+  });
+
+  it("cancels the page it is reading when the reader leaves", () => {
+    vi.mocked(getText).mockReturnValue(new Promise<null>(() => {}));
+    const { unmount } = render(
+      <ReaderLines
+        initial={page("a", true)}
+        slug="text"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load more lines" }));
+    const signal = vi.mocked(getText).mock.calls[0]?.[1];
+
+    expect(signal?.aborted).toBe(false);
+
+    unmount();
+
+    expect(signal?.aborted).toBe(true);
   });
 });

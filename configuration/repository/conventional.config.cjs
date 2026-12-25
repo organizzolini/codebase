@@ -169,7 +169,7 @@ const scopes = [
   },
   {
     description:
-      "TanStack Start SSR Latin dictionary web app",
+      "TanStack Start static Latin dictionary web app",
     name: "lexico",
   },
   {

@@ -103,13 +103,28 @@ type CatalogLimits {
 
   """Filters narrowing a grouping."""
   groupingFilters: Int!
+
+  """Levels in a grouping."""
+  groupingLevels: Int!
+
+  """Attributes a selection returns."""
+  selectingAttributes: Int!
+
+  """Levels in a sorting."""
+  sortingLevels: Int!
 }
 
 """How a filter condition compares its field with its values."""
 enum ConditionOperator {
+  ALL_OF
+  ANY
+  AT_LEAST
+  AT_MOST
   BETWEEN
   CONTAINS
+  GREATER_THAN
   IS
+  LESS_THAN
   MATCHES
   MEANS
   SIMILAR_TO
@@ -195,7 +210,7 @@ input FilterConditionInput {
   operator: ConditionOperator!
 
   """
-  Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.
+  Each at most 256 characters. BETWEEN includes both ends, either empty when open. IS takes text or option slugs. ANY takes exceptions, possibly none.
   """
   values: [String!]!
 }
@@ -1004,6 +1019,11 @@ type Text {
 
     """Number of edges to return from the end."""
     last: Int
+
+    """
+    Runs a page of `first` edges on until it includes the line at this index, or the text ends.
+    """
+    throughIndex: Int
   ): LineConnection!
 
   """The material of an inscription."""

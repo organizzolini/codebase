@@ -31,12 +31,11 @@ import {
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
 
-import { storedAttributes } from "../../../testing/bridge";
 import { snapshot } from "../../../testing/draw-snapshot";
 import { AttributesModule } from "../attributes/attributes.module";
-import { AttributesService } from "../attributes/attributes.service";
 import { AttributeCatalogModule } from "../attributes/modules/attribute-catalog/attribute-catalog.module";
 import { AttributeCatalogService } from "../attributes/modules/attribute-catalog/attribute-catalog.service";
+import { AttributeDefinitionsService } from "../attributes/modules/attribute-catalog/modules/attribute-definitions/attribute-definitions.service";
 
 import { DrawCommand } from "./draw.command";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
@@ -111,6 +110,16 @@ describe("drawCommand --code mode", () => {
     await database.close();
   });
 
+  const links = async (): Promise<string[]> => {
+    const rows = await database.dataSource.query<{ slug: string }[]>(
+      `SELECT attribute.slug FROM meanderaw.meander_attributes AS link
+       INNER JOIN meanderaw.attributes AS attribute ON attribute.id = link.attribute_id
+       ORDER BY attribute.slug COLLATE "C", link.meander_id`,
+    );
+
+    return rows.map(({ slug }) => slug);
+  };
+
   it("writes exactly one row, decoded and rendered by the generic pipeline", async () => {
     await command.run([], {
       code: "3c9a",
@@ -129,12 +138,11 @@ describe("drawCommand --code mode", () => {
       repeats: 1,
       rows: 2,
     });
-    await expect(
-      storedAttributes(database.dataSource, "02x02y3c9a"),
-    ).resolves.not.toHaveProperty("crossCount");
-    await expect(
-      storedAttributes(database.dataSource, "02x02y3c9a"),
-    ).resolves.not.toHaveProperty("forkCount");
+    const held = await links();
+
+    expect(
+      held.filter((slug) => /^(?:cross|fork)-count-/u.test(slug)),
+    ).toStrictEqual([]);
     expect(rows[0]).not.toHaveProperty("pitch");
   });
 
@@ -170,27 +178,26 @@ describe("drawCommand --code mode", () => {
       lattice: "e",
       repeats: 1,
     });
-    await expect(
-      storedAttributes(database.dataSource, "01x01ye"),
-    ).resolves.toMatchObject({
-      forkCount: 1,
-    });
-    await expect(
-      storedAttributes(database.dataSource, "01x01ye"),
-    ).resolves.not.toHaveProperty("crossCount");
+    const held = await links();
+
+    expect(held).toContain("fork-count-1");
+    expect(
+      held.filter((slug) => slug.startsWith("cross-count-")),
+    ).toStrictEqual([]);
   });
 
   it("draws a Code twice when an attribute has a link", async () => {
     expect.hasAssertions();
 
-    const attributesService = database.module.get(AttributesService, {
-      strict: false,
-    });
-    const metadata = attributesService.metadata();
+    const definitionsService = database.module.get(
+      AttributeDefinitionsService,
+      { strict: false },
+    );
+    const definitions = definitionsService.definitions();
     const spy = vi
-      .spyOn(attributesService, "metadata")
+      .spyOn(definitionsService, "definitions")
       .mockReturnValue(
-        metadata.map((entry) =>
+        definitions.map((entry) =>
           entry.key === "forkCount"
             ? { ...entry, link: "https://example.com/fork" }
             : entry,
@@ -205,20 +212,10 @@ describe("drawCommand --code mode", () => {
 
     await expect(
       database.dataSource.query(
-        "SELECT documentation_url AS link FROM meanderaw.characteristics WHERE key = 'forkCount'",
+        "SELECT link FROM meanderaw.attributes WHERE slug = 'fork-count'",
       ),
     ).resolves.toStrictEqual([{ link: "https://example.com/fork" }]);
   });
-
-  const links = async (): Promise<string[]> => {
-    const rows = await database.dataSource.query<{ slug: string }[]>(
-      `SELECT attribute.slug FROM meanderaw.meander_attributes AS link
-       INNER JOIN meanderaw.attributes AS attribute ON attribute.id = link.attribute_id
-       ORDER BY attribute.slug COLLATE "C", link.meander_id`,
-    );
-
-    return rows.map(({ slug }) => slug);
-  };
 
   it("links a drawn Code to its rows, its values and its patterns", async () => {
     await command.run([], { code: WHIRL });
@@ -289,13 +286,7 @@ describe("drawCommand --code mode", () => {
 
   it("leaves nothing behind when it fails midway", async () => {
     await command.run([], { code: "01x01ye" });
-    const state = async (): Promise<unknown[]> => [
-      await snapshot(database.dataSource),
-      await database.dataSource.query(
-        "SELECT count(*) FROM meanderaw.meander_characteristics",
-      ),
-    ];
-    const before = await state();
+    const before = await snapshot(database.dataSource);
     const writer = database.module.get(DrawWriteService, { strict: false });
     vi.spyOn(writer, "dropUnusedValues").mockRejectedValueOnce(
       new Error("💥 midway"),
@@ -303,7 +294,7 @@ describe("drawCommand --code mode", () => {
 
     await expect(command.run([], { code: WHIRL })).rejects.toThrow("💥 midway");
 
-    await expect(state()).resolves.toStrictEqual(before);
+    await expect(snapshot(database.dataSource)).resolves.toStrictEqual(before);
   });
 
   it("refuses a --code drawing missing --columns", async () => {

@@ -2,7 +2,7 @@
 
 **The GraphQL API over the numbers `enumerrans-cli` ingested.**
 
-It reads the Enumerrans Postgres and its DuckLake copy, and answers four queries. `enumerrans-web` is its
+It reads the Enumerrans Postgres and its DuckLake copy, and answers three queries. `enumerrans-web` is its
 client. It never writes the numbers.
 
 ## Start
@@ -21,49 +21,58 @@ nx run enumerrans-api:start
 
 | Query | Answers |
 | --- | --- |
-| `catalog` | The attributes (one per tag, bucket set and field), the groups (branches that group, and bucket sets), every tag with its parents and flags, fields, measures, metrics, OEIS sequences and views a query can name. |
-| `level(query, metrics)` | One page of headings: the children of the branch the path opens (chosen headings may lie deeper), or its buckets, counted within the query, with the metrics asked for. Headings order by catalog rank or bucket start, or by count when a count sort is asked; `other` is last. |
-| `numbers(query)` | One page of the numbers at the query's path, in value order or ordered by a field or a sortable branch, with the fields and tags selected. |
+| `attributes` | Every root, attribute and value a query can name (values with their counts of numbers, number attributes with their bucket sets and the buckets that hold numbers), with the query's limits, measures, metrics and OEIS sequences. |
+| `numbers(query, metrics)` | Until the path is as deep as the grouping, one page of headings in `groups`: the values of the attribute the path opens, or its buckets, counted within the query, with the metrics asked for, ordered by the attribute's value order or bucket start, or by count when a count sort is asked, `other` last. Then one page of the numbers at the path in `numbers`, in value order or ordered by a number or an attribute on a scale, with the fields and tags selected. |
 | `number(value)` | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners. |
 
-`level` and `numbers` read the DuckLake copy, which follows a change within about a minute.
-Selecting a tag returns it when a number carries it; selecting a branch also returns which of
-its children the number is under.
+`numbers`, and `count`, `isDisabled` and a grouping step's `buckets`, read the DuckLake copy,
+which follows a change within about a minute. The rest of `attributes` comes from the
+constants, with no database call, so ask only for the fields a page draws.
+Selecting a value returns it when a number holds it.
 
 A bucket of whole numbers is named by its inclusive bounds (`10–19`), a fractional one, such
-as abundancy, by its `[start, end)` bounds (`1.5–2`), and numbers fitting no child or bucket
+as abundancy, by its `[start, end)` bounds (`1.5–2`), and numbers holding no value or bucket
 are `Other`.
 
 `QueryInput` comes from `@codebase/interface`, whose schema caps every list: levels,
 selected attributes, path and filter tree at their documented maximums, metrics at eight, and a
 sorting at one count level and one field level. A bad query fails with `BAD_USER_INPUT`
-and an unknown slug with `NOT_FOUND`.
+and an unknown slug with `NOT_FOUND`. A slug the catalog names, used wrongly, is a bad query.
+The API keeps no views: a query carrying `viewing` is a `BAD_USER_INPUT`, so a client sends
+the grouping, selecting and sorting themselves, as `enumerrans-web` does for its views.
 
 ## Example
 
-The catalog says what a query can name. Each attribute lists the strips that offer it and
-the operators a filter on it takes:
+`attributes` says what a query can name, at three levels: a root groups attributes, an
+attribute splits numbers, and a value is one of its splits. `parents` say where each sits,
+`operators` what a condition on it takes, and `implies` the wider values a value counts under:
 
 ```graphql
 {
-  catalog {
+  attributes {
     attributes {
       slug
       name
-      isDiscrete
-      isNumeric
+      valueType
       operators
-      strips
+      implies
+      parents {
+        slug
+        order
+      }
     }
     limits {
       filterNodes
       groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
     }
   }
 }
 ```
 
-Part of the answer, ingested through 300:
+Part of the answer:
 
 ```json
 {
@@ -71,31 +80,40 @@ Part of the answer, ingested through 300:
     {
       "slug": "abundance",
       "name": "Abundance",
-      "isDiscrete": true,
-      "isNumeric": false,
-      "operators": ["IS"],
-      "strips": ["FILTER", "GROUP", "SELECT", "SORT"]
+      "valueType": "CATEGORY",
+      "operators": ["IS", "ALL_OF", "ANY"],
+      "implies": null,
+      "parents": [{ "slug": "aliquot", "order": 21 }]
     },
     {
-      "slug": "divisor-sum",
-      "name": "Sum of divisors",
-      "isDiscrete": false,
-      "isNumeric": true,
-      "operators": ["BETWEEN"],
-      "strips": ["FILTER", "SELECT", "SORT"]
+      "slug": "perfect",
+      "name": "Perfect",
+      "valueType": null,
+      "operators": [],
+      "implies": ["multi-perfect", "in-a-loop"],
+      "parents": [
+        { "slug": "exact-ratio-type", "order": 2 },
+        { "slug": "abundance", "order": 2 },
+        { "slug": "loop-type", "order": 1 }
+      ]
     }
   ],
-  "limits": { "filterNodes": 64, "groupingFilters": 64 }
+  "limits": {
+    "filterNodes": 64,
+    "groupingFilters": 64,
+    "groupingLevels": 8,
+    "selectingAttributes": 128,
+    "sortingLevels": 8
+  }
 }
 ```
 
-A query names those slugs. A condition's `values` are tags below a branch or a bucket set's
-starts for `IS` (`1-5` for 1.5, `2-0` for 2 in steps narrower than 1), and a start and an exclusive end for `BETWEEN`; `path` names
-the opened heading as `group/filter`.
-
-A tag may be named under any branch above it, not only its parent: `abundance IS [deficient,
-weird]` is valid, and so are the heading `primality/mersenne-prime` and the path
-`aliquot-fate/amicable`. A level with no chosen headings lists the branch's direct children.
+A query names those slugs. A condition's field is an attribute or a bucket set. An attribute
+with values takes `IS` (its values, or `other` for numbers holding none), `ALL_OF`, and `ANY`,
+whose values are exceptions. A number takes `IS`, `BETWEEN` (both ends included), `AT_LEAST`,
+`AT_MOST`, `GREATER_THAN`, `LESS_THAN` and `ANY`. A bucket set takes `IS` with its starts
+(`1-5` for 1.5, `2-0` for 2 in steps narrower than 1). `path` names the opened heading as
+`group/filter`, and a root as a grouping level stands for its attributes in order.
 
 ```graphql
 query Open($query: QueryInput!) {

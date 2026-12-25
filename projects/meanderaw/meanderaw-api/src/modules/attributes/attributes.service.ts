@@ -6,7 +6,10 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
+  GROUPING_MAXIMUM_LEVELS,
   QueryStrip,
+  SELECTING_MAXIMUM_ATTRIBUTES,
+  SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
 
@@ -49,11 +52,11 @@ export class AttributesService {
       icon: row.icon,
       isDisabled: count === 0,
       isDiscrete: row.options !== null,
-      isFilterRequired: row.is_filter_required,
-      isGroupDefault: row.is_group_default,
+      isFilteringRequired: row.is_filter_required,
+      isGroupingDefault: row.is_group_default,
       isNumeric: Number(row.numbers ?? 0) > 0,
-      isSelectedDefault: row.is_selected_default,
-      isSortedDefault: row.is_sorted_default,
+      isSelectingDefault: row.is_selected_default,
+      isSortingDefault: row.is_sorted_default,
       link: row.link,
       name: row.name,
       note: row.note ?? "",
@@ -79,6 +82,9 @@ export class AttributesService {
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
+        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       metrics: [],
     };

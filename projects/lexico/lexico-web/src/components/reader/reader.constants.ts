@@ -1,16 +1,16 @@
-import { createServerFn as createServerFunction } from "@tanstack/react-start";
 import * as z from "zod/mini";
 
-import { findText } from "./reader.utilities";
-
-import type { FontSize, ReaderText } from "./reader.types";
+import type { FontSize } from "./reader.types";
 
 // 🔐 Private Constants
 
-/** The most lines one reader request asks the API for. */
-const READER_PAGE_SIZE = 50;
-
 // 🔑 Public Constants
+
+/** The most lines one reader request asks the API for. */
+export const READER_PAGE_SIZE = 50;
+
+/** Far above the longest read measured: 13 seconds, for a whole text. */
+export const TEXT_TIME_LIMIT = 60_000;
 
 /** Browser storage key holding the chosen font size. */
 export const FONT_SIZE_KEY = "lexico-reader-font-size";
@@ -28,25 +28,9 @@ export const FONT_SIZE_CLASSES: Readonly<Record<FontSize, string>> = {
   small: "text-base",
 };
 
-/** Validates what getText is called with. */
-export const getTextInputSchema = z.object({
-  after: z.optional(z.string()),
-  line: z.optional(z.int().check(z.nonnegative())),
-  slug: z.string(),
-});
-
 /** Validates the search parameters the reader's URL carries. */
 export const readerSearchSchema = z.object({
   line: z.optional(
     z.coerce.number().check(z.refine(Number.isInteger), z.nonnegative()),
   ),
 });
-
-/**
- * Reads one text with a page of its lines, for the reader.
- */
-export const getText = createServerFunction({ method: "GET" })
-  .validator(getTextInputSchema)
-  .handler(async ({ data }): Promise<null | ReaderText> =>
-    findText(data, READER_PAGE_SIZE),
-  );

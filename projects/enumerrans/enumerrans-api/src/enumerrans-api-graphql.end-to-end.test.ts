@@ -1,7 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { BUCKETS, FIELDS, TAGS } from "@codebase/enumerrans-core";
+import {
+  ATTRIBUTES,
+  BUCKETS,
+  FIELDS,
+  ROOTS,
+  TAGS,
+} from "@codebase/enumerrans-core";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -28,33 +34,38 @@ const PRIMES = VALUES.filter((value) => divisorsOf(value).length === 2);
 const ABUNDANT = VALUES.filter((value) => sigma(value) > 2 * value);
 
 const headingsSchema = z.object({
-  level: z.object({
-    headings: z.array(
-      z.object({
-        count: z.number(),
-        filter: z.string(),
-        metrics: z.array(
-          z.object({ slug: z.string(), value: z.number().nullable() }),
-        ),
-        name: z.string(),
+  numbers: z.object({
+    groups: z.object({
+      headings: z.array(
+        z.object({
+          count: z.number(),
+          filter: z.string(),
+          metrics: z.array(
+            z.object({ slug: z.string(), value: z.number().nullable() }),
+          ),
+          name: z.string(),
+        }),
+      ),
+      pageInfo: z.object({
+        page: z.number(),
+        size: z.number(),
+        total: z.number(),
       }),
-    ),
-    pageInfo: z.object({
-      page: z.number(),
-      size: z.number(),
-      total: z.number(),
     }),
   }),
 });
 
+const HEADINGS = `headings { count filter name metrics { slug value } }
+  pageInfo { page size total }`;
+
 const LEVEL = `query Level($query: QueryInput!, $metrics: [String!]) {
-  level(query: $query, metrics: $metrics) {
-    headings { count filter name metrics { slug value } }
-    pageInfo { page size total }
-  }
+  numbers(query: $query, metrics: $metrics) { groups { ${HEADINGS} } }
 }`;
 
 const PAGE = { page: 1, size: 100 };
+
+/** A query with headings, for an alias whose answer a test ignores. */
+const HEADED = { grouping: { levels: ["primality"] }, pagination: PAGE };
 
 /** A condition naming any of a group's filters. */
 const is = (field: string, ...values: string[]): Record<string, unknown> => ({
@@ -81,16 +92,17 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     await application.stop();
   });
 
+  /** The headings `numbers` opens at the query's path. */
   const level = async (
     query: Record<string, unknown>,
     metrics?: string[],
-  ): Promise<z.infer<typeof headingsSchema>["level"]> => {
-    const { level: found } = await application.query(headingsSchema, LEVEL, {
+  ): Promise<z.infer<typeof headingsSchema>["numbers"]["groups"]> => {
+    const { numbers } = await application.query(headingsSchema, LEVEL, {
       metrics,
       query: { pagination: PAGE, ...query },
     });
 
-    return found;
+    return numbers.groups;
   };
 
   it("ingested the whole range through the real command", async () => {
@@ -101,114 +113,119 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     expect(Number(row?.count)).toBe(INGESTED_MAXIMUM);
   });
 
-  describe("catalog", () => {
-    const catalogSchema = z.object({
-      catalog: z.object({
+  describe("attributes", () => {
+    const attributesSchema = z.object({
+      attributes: z.object({
         attributes: z.array(
           z.object({
+            count: z.number().nullable(),
+            groupingSteps: z
+              .array(
+                z.object({
+                  buckets: z.array(
+                    z.object({ name: z.string(), slug: z.string() }),
+                  ),
+                  slug: z.string(),
+                }),
+              )
+              .nullable(),
+            implies: z.array(z.string()).nullable(),
+            isDisabled: z.boolean(),
             isDiscrete: z.boolean(),
+            isFilterable: z.boolean(),
+            oeis: z.array(z.string()),
             operators: z.array(z.string()),
+            parents: z.array(z.object({ order: z.number(), slug: z.string() })),
             slug: z.string(),
             strips: z.array(z.string()),
           }),
         ),
-        groups: z.array(
-          z.object({ oeis: z.array(z.string()), slug: z.string() }),
-        ),
-        tags: z.array(
-          z.object({
-            isDisabled: z.boolean(),
-            isFilterable: z.boolean(),
-            isGroupable: z.boolean(),
-            isSelectable: z.boolean(),
-            isSortable: z.boolean(),
-            parents: z.array(z.string()),
-            slug: z.string(),
-          }),
-        ),
-        views: z.array(
-          z.object({ grouping: z.array(z.string()), slug: z.string() }),
-        ),
       }),
     });
-    const CATALOG = `{ catalog {
-      attributes { slug isDiscrete operators strips }
-      groups { slug oeis }
-      tags { slug parents isDisabled isFilterable isGroupable isSelectable isSortable }
-      views { slug grouping }
-    } }`;
+    const ROWS = `{ attributes { attributes {
+      count groupingSteps { slug buckets { name slug } } implies isDisabled
+      isDiscrete isFilterable oeis operators parents { order slug } slug strips
+    } } }`;
 
-    it("lists every tag with its parents and flags", async () => {
-      const { catalog } = await application.query(catalogSchema, CATALOG);
+    const bySlugOf = async (): Promise<
+      Map<
+        string,
+        z.infer<typeof attributesSchema>["attributes"]["attributes"][number]
+      >
+    > => {
+      const { attributes } = await application.query(attributesSchema, ROWS);
 
-      expect(catalog.tags.map(({ slug }) => slug)).toStrictEqual(
-        TAGS.map(({ slug }) => slug),
-      );
-      expect(catalog.tags.find(({ slug }) => slug === "perfect")).toStrictEqual(
-        {
-          isDisabled: false,
-          isFilterable: true,
-          isGroupable: false,
-          isSelectable: false,
-          isSortable: false,
-          parents: ["abundance", "in-a-loop", "multi-perfect"],
-          slug: "perfect",
-        },
-      );
-    });
+      return new Map(attributes.attributes.map((found) => [found.slug, found]));
+    };
 
-    it("lists the groupable branches and bucket sets as groups", async () => {
-      const { catalog } = await application.query(catalogSchema, CATALOG);
-
-      expect(catalog.groups.map(({ slug }) => slug)).toStrictEqual(
-        [...TAGS.filter(({ isGroupable }) => isGroupable), ...BUCKETS].map(
-          ({ slug }) => slug,
+    it("lists the roots, the attributes and each value once, with their strips", async () => {
+      const bySlug = await bySlugOf();
+      const listed = new Set<string>(
+        ATTRIBUTES.flatMap((attribute) =>
+          "values" in attribute ? attribute.values : [],
         ),
       );
-      expect(
-        catalog.groups.find(({ slug }) => slug === "divisor-sum-by-magnitude")
-          ?.oeis,
-      ).toStrictEqual(FIELDS.find(({ slug }) => slug === "divisor-sum")?.oeis);
-    });
 
-    it("lists one attribute per tag, bucket set and field", async () => {
-      const { catalog } = await application.query(catalogSchema, CATALOG);
-
-      expect(catalog.attributes.map(({ slug }) => slug)).toStrictEqual(
-        [...TAGS, ...BUCKETS, ...FIELDS].map(({ slug }) => slug),
-      );
-      expect(
-        catalog.attributes.find(({ slug }) => slug === "abundance"),
-      ).toStrictEqual({
-        isDiscrete: true,
-        operators: ["IS"],
-        slug: "abundance",
-        strips: ["FILTER", "GROUP", "SELECT", "SORT"],
-      });
-    });
-
-    it("groups each preset view by attributes it lists", async () => {
-      const { catalog } = await application.query(catalogSchema, CATALOG);
-
-      expect(catalog.views).toStrictEqual([
-        { grouping: ["perfection"], slug: "perfect-family" },
-        {
-          grouping: ["aliquot-fate", "aliquot-length-by-10"],
-          slug: "aliquot-fates",
-        },
+      expect([...bySlug.keys()]).toStrictEqual([
+        ...ROOTS.map(({ slug }) => slug),
+        ...ATTRIBUTES.map(({ slug }) => slug),
+        ...TAGS.map(({ slug }) => slug).filter((slug) => listed.has(slug)),
       ]);
-
-      const listed = catalog.attributes.map(({ slug }) => slug);
-
-      expect(listed).toStrictEqual(
-        expect.arrayContaining(
-          catalog.views.flatMap(({ grouping }) => grouping),
-        ),
+      expect(bySlug.get("abundance")).toMatchObject({
+        isDiscrete: true,
+        operators: ["IS", "ALL_OF", "ANY"],
+        parents: [{ slug: "aliquot" }],
+        strips: ["FILTER", "GROUP", "SORT"],
+      });
+      expect(bySlug.get("perfect")).toMatchObject({
+        implies: ["multi-perfect", "in-a-loop"],
+        isDisabled: false,
+        isFilterable: true,
+        strips: ["FILTER", "SELECT"],
+      });
+      expect(bySlug.get("divisor-sum")?.oeis).toStrictEqual(
+        FIELDS.find(({ slug }) => slug === "divisor-sum")?.oeis,
       );
+    });
+
+    it("counts each value's numbers, listing those with none as disabled", async () => {
+      const bySlug = await bySlugOf();
+
+      expect(bySlug.get("prime")?.count).toBe(PRIMES.length);
+      expect(bySlug.get("abundant")?.count).toBe(ABUNDANT.length);
+      expect(bySlug.get("primality")?.count).toBeNull();
+      expect(bySlug.get("sociable")).toMatchObject({
+        count: 0,
+        isDisabled: true,
+      });
+      expect(bySlug.get("divisor-sum")?.count).toBeNull();
+    });
+
+    it("lists each step's buckets as its level's headings", async () => {
+      const bySlug = await bySlugOf();
+      const steps = [...bySlug.values()].flatMap(
+        ({ groupingSteps }) => groupingSteps ?? [],
+      );
+
+      expect(steps.map(({ slug }) => slug).toSorted()).toStrictEqual(
+        BUCKETS.map(({ slug }) => slug).toSorted(),
+      );
+
+      for (const { buckets, slug } of steps) {
+        const { headings } = await level({ grouping: { levels: [slug] } });
+
+        expect(buckets).toStrictEqual(
+          headings.map(({ filter, name }) => ({
+            name,
+            slug: filter.slice(slug.length + 1),
+          })),
+        );
+      }
+      expect(bySlug.get("prime")?.groupingSteps).toBeNull();
     });
   });
 
-  describe("level", () => {
+  describe("headings", () => {
     it("counts the top level of primality", async () => {
       const { headings, pageInfo } = await level({
         grouping: { levels: ["primality"] },
@@ -243,9 +260,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       ]);
     });
 
-    it("keeps a tag's child out of its grandparent's headings, yet filters by it", async () => {
+    it("keeps a value out of another attribute's headings, yet filters by it", async () => {
       const { headings } = await level({
-        filtering: { root: is("prime", "mersenne-prime") },
+        filtering: { root: is("prime-type", "mersenne-prime") },
         grouping: { levels: ["magnitude"] },
       });
       const { headings: primality } = await level({
@@ -256,6 +273,31 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(headings.reduce((sum, { count }) => sum + count, 0)).toBe(4);
       expect(primality.map(({ filter }) => filter)).not.toContain(
         "primality/mersenne-prime",
+      );
+    });
+
+    it("groups a root as its attributes, level by level", async () => {
+      const levels = ATTRIBUTES.filter(
+        (attribute) => attribute.root === "perfection",
+      ).map(({ slug }) => slug);
+      const top = await level({ grouping: { levels: ["perfection"] } });
+
+      expect(top).toStrictEqual(await level({ grouping: { levels } }));
+
+      const [heading] = top.headings;
+      const path = [heading?.filter ?? ""];
+
+      expect(heading?.filter).toMatch(/^perfection-type\//u);
+      await expect(
+        level({ grouping: { levels: ["perfection"] }, path }),
+      ).resolves.toStrictEqual(await level({ grouping: { levels }, path }));
+    });
+
+    it("groups a number attribute by its first step", async () => {
+      const asked = await level({ grouping: { levels: ["divisor-count"] } });
+
+      expect(asked).toStrictEqual(
+        await level({ grouping: { levels: ["divisor-count-by-10"] } }),
       );
     });
 
@@ -278,13 +320,13 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       ]);
     });
 
-    it("names the numbers fitting no child Other, after the children", async () => {
+    it("names the numbers holding no value Other, after the values", async () => {
       const { headings } = await level({
-        grouping: { levels: ["perfection"] },
+        grouping: { levels: ["perfection-type"] },
       });
 
       expect(headings.at(-1)).toMatchObject({
-        filter: "perfection/other",
+        filter: "perfection-type/other",
         name: "Other",
       });
     });
@@ -378,7 +420,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         ["mean-divisor-sum"],
       );
       const prime = headings.find(({ filter }) => filter === "primality/prime");
-      const inside = PRIMES.filter((value) => sigma(value) < 50);
+      const inside = PRIMES.filter((value) => sigma(value) <= 50);
 
       expect(prime?.count).toBe(inside.length);
       expect(prime?.metrics[0]?.value).toBe(
@@ -400,39 +442,20 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(pageInfo.total).toBe(0);
     });
 
-    it("resolves a view and lets an explicit grouping override it", async () => {
-      const viewed = await level({ viewing: { view: "perfect-family" } });
-      const overridden = await level({
-        grouping: { levels: ["primality"] },
-        viewing: { view: "perfect-family" },
+    it("refuses a view with BAD_USER_INPUT, since only the site keeps views", async () => {
+      const error = await application.fail(LEVEL, {
+        query: { pagination: PAGE, viewing: { view: "perfect-family" } },
       });
 
-      expect(
-        viewed.headings.every(({ filter }) => filter.startsWith("perfection/")),
-      ).toBe(true);
-      expect(
-        overridden.headings.every(({ filter }) =>
-          filter.startsWith("primality/"),
-        ),
-      ).toBe(true);
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+      expect(error.message).toContain("keeps no views");
     });
 
-    it("resolves the aliquot-fates view level by level, opening one heading by its path", async () => {
-      const viewing = { view: "aliquot-fates" };
-      const first = await level({ viewing });
+    it("opens a heading of two levels by its path, splitting its count", async () => {
+      const grouping = { levels: ["aliquot-fate", "aliquot-length-by-10"] };
+      const first = await level({ grouping });
       const [heading] = first.headings;
-
-      expect(first.headings.length).toBeGreaterThan(1);
-      expect(
-        first.headings.every(({ filter }) =>
-          filter.startsWith("aliquot-fate/"),
-        ),
-      ).toBe(true);
-
-      const second = await level({
-        path: [heading?.filter ?? ""],
-        viewing,
-      });
+      const second = await level({ grouping, path: [heading?.filter ?? ""] });
 
       expect(second.headings.length).toBeGreaterThan(0);
       expect(
@@ -540,7 +563,6 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         },
         "no-such-heading",
       ],
-      ["a view", { viewing: { view: "no-such-view" } }, "no-such-view"],
       [
         "a sort slug",
         {
@@ -632,15 +654,71 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
   });
 
+  describe("numbers under a grouping", () => {
+    const bothSchema = z.object({
+      numbers: z.object({
+        groups: z.object({ headings: z.array(z.unknown()) }).nullable(),
+        numbers: z.array(z.object({ value: z.number() })).nullable(),
+        pageInfo: z.object({ total: z.number() }),
+      }),
+    });
+    const BOTH = `query Both($query: QueryInput!, $metrics: [String!]) {
+      numbers(query: $query, metrics: $metrics) {
+        groups { ${HEADINGS} }
+        numbers { value }
+        pageInfo { total }
+      }
+    }`;
+
+    it("lists the numbers, and no headings, once the path is as deep", async () => {
+      const query = {
+        grouping: { levels: ["primality"] },
+        pagination: PAGE,
+        path: ["primality/prime"],
+      };
+      const { numbers } = await application.query(bothSchema, BOTH, { query });
+
+      expect(numbers.groups).toBeNull();
+      expect(numbers.numbers).toHaveLength(PRIMES.length);
+    });
+
+    it("counts the numbers the path holds beside the headings", async () => {
+      const { numbers } = await application.query(bothSchema, BOTH, {
+        query: {
+          grouping: { levels: ["primality", "abundance"] },
+          pagination: PAGE,
+          path: ["primality/prime"],
+        },
+      });
+
+      expect(numbers.pageInfo.total).toBe(PRIMES.length);
+    });
+
+    it("names an unknown metric with NOT_FOUND where it lists numbers", async () => {
+      const error = await application.fail(BOTH, {
+        metrics: ["no-such-metric"],
+        query: { pagination: PAGE },
+      });
+
+      expect(error.extensions?.code).toBe("NOT_FOUND");
+    });
+  });
+
   describe("conditions", () => {
     const BOTH = `query Both($numbers: QueryInput!, $level: QueryInput!) {
       numbers(query: $numbers) { numbers { value } pageInfo { total } }
-      level(query: $level) { headings { count filter } pageInfo { total } }
+      level: numbers(query: $level) {
+        groups { headings { count filter } pageInfo { total } }
+      }
     }`;
     const bothSchema = z.object({
       level: z.object({
-        headings: z.array(z.object({ count: z.number(), filter: z.string() })),
-        pageInfo: z.object({ total: z.number() }),
+        groups: z.object({
+          headings: z.array(
+            z.object({ count: z.number(), filter: z.string() }),
+          ),
+          pageInfo: z.object({ total: z.number() }),
+        }),
       }),
       numbers: z.object({
         numbers: z.array(z.object({ value: z.number() })),
@@ -664,7 +742,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       filter: string,
     ): Promise<z.infer<typeof bothSchema>["numbers"]> => {
       const { numbers } = await application.query(bothSchema, BOTH, {
-        level: { pagination: PAGE },
+        level: HEADED,
         numbers: {
           grouping: { levels: [group] },
           pagination: PAGE,
@@ -675,14 +753,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       return numbers;
     };
 
-    /** Every heading of the groupable filterable branches and bucket sets. */
+    /** Every heading of the attributes with values and the bucket sets. */
     const presentFilters = async (): Promise<string[]> => {
       const found: string[] = [];
-      const filterable = TAGS.filter(
-        ({ isFilterable, isGroupable }) => isFilterable && isGroupable,
-      );
+      const listed = ATTRIBUTES.filter((attribute) => "values" in attribute);
 
-      for (const { slug } of [...filterable, ...BUCKETS]) {
+      for (const { slug } of [...listed, ...BUCKETS]) {
         const { headings } = await level({ grouping: { levels: [slug] } });
         found.push(...headings.map(({ filter }) => filter));
       }
@@ -695,7 +771,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       async () => {
         const filters = await presentFilters();
 
-        expect(filters).toContain("abundant/weird");
+        expect(filters).toContain("abundant-type/weird");
         expect(filters).toContain("divisor-sum-by-magnitude/101");
         // A fraction is spelled with a dash, so a path can hold it.
         expect(filters).toContain("abundancy-by-0-5/1-5");
@@ -706,7 +782,10 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
           expect(found.numbers).toStrictEqual(await opened(group, filter));
           expect(
-            found.level.headings.reduce((total, { count }) => total + count, 0),
+            found.level.groups.headings.reduce(
+              (total, { count }) => total + count,
+              0,
+            ),
           ).toBe(found.numbers.pageInfo.total);
         }
       },
@@ -714,19 +793,15 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     );
 
     it.each([
-      ["primality", "mersenne-prime", "prime"],
-      ["aliquot-fate", "amicable", "in-a-loop"],
-      ["abundance", "weird", "abundant"],
+      ["prime-type", "mersenne-prime"],
+      ["loop-type", "amicable"],
+      ["abundant-type", "weird"],
     ])(
-      "names %s/%s as it does under %s, in a filter, a heading and a path",
-      async (group, slug, parent) => {
+      "answers %s/%s alike in a filter, a heading and a path",
+      async (group, slug) => {
         const filter = `${group}/${slug}`;
         const found = await answer(is(group, slug));
 
-        await expect(answer(is(parent, slug))).resolves.toHaveProperty(
-          "numbers",
-          found.numbers,
-        );
         await expect(opened(group, filter)).resolves.toStrictEqual(
           found.numbers,
         );
@@ -745,8 +820,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       },
     );
 
-    it("opens every chosen heading of mixed depths with its own count", async () => {
-      const filters = ["abundance/weird", "abundance/deficient"];
+    it("opens every chosen heading with its own count", async () => {
+      const filters = ["abundance/abundant", "abundance/deficient"];
       const { headings } = await level({
         grouping: { filters, levels: ["abundance"] },
       });
@@ -763,12 +838,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       }
     });
 
-    it("gives perfect the same numbers under every branch above it", async () => {
-      const expected = await answer(is("multi-perfect", "perfect"));
+    it("gives perfect the same numbers under every attribute listing it", async () => {
+      const expected = await answer(is("exact-ratio-type", "perfect"));
 
       expect(expected.numbers.pageInfo.total).toBeGreaterThan(0);
 
-      for (const group of ["perfection", "abundance", "aliquot-fate"]) {
+      for (const group of ["abundance", "loop-type"]) {
         await expect(answer(is(group, "perfect"))).resolves.toHaveProperty(
           "numbers",
           expected.numbers,
@@ -776,7 +851,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       }
     });
 
-    it("names a tag that is not below the group with NOT_FOUND", async () => {
+    it("refuses a tag that is not below the group as a bad query", async () => {
       for (const query of [
         { filtering: { root: is("abundance", "prime") } },
         {
@@ -788,8 +863,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           query: { pagination: PAGE, ...query },
         });
 
-        expect(error.extensions?.code).toBe("NOT_FOUND");
-        expect(error.message).toContain("abundance/prime");
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+        expect(error.message).toContain("prime is not a value of abundance");
       }
     });
 
@@ -812,12 +887,12 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       ["divisor-sum", "300", "", (value: number) => sigma(value)],
       ["abundancy", "", "1.5", (value: number) => sigma(value) / value],
     ])(
-      "answers %s BETWEEN %j and %j as its half-open range",
+      "answers %s BETWEEN %j and %j as its closed range",
       async (field, start, end, measure) => {
         const inside = VALUES.filter(
           (value) =>
             (start === "" || measure(value) >= Number(start)) &&
-            (end === "" || measure(value) < Number(end)),
+            (end === "" || measure(value) <= Number(end)),
         );
         const { level: headings, numbers: found } = await answer(
           between(field, start, end),
@@ -829,7 +904,10 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           inside.slice(0, PAGE.size),
         );
         expect(
-          headings.headings.reduce((total, { count }) => total + count, 0),
+          headings.groups.headings.reduce(
+            (total, { count }) => total + count,
+            0,
+          ),
         ).toBe(inside.length);
       },
     );
@@ -859,7 +937,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       "refuses the old shape of %s with BAD_USER_INPUT",
       async (_what, strip, value, key) => {
         const error = await application.fail(BOTH, {
-          level: { pagination: PAGE },
+          level: HEADED,
           numbers: { pagination: PAGE, [strip]: value },
         });
 
@@ -871,7 +949,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
     it("rejects an operator the attribute does not take with BAD_USER_INPUT", async () => {
       const error = await application.fail(BOTH, {
-        level: { pagination: PAGE },
+        level: HEADED,
         numbers: {
           filtering: {
             root: {
@@ -974,10 +1052,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it.each([
-      [6, "perfection", ["chosen-divisors", "divisor-averages", "exact-ratio"]],
       [70, "abundant", ["abundant", "primitive-abundant", "weird"]],
-      [6, "primality", ["composite"]],
-      [6, "aliquot", []],
+      [6, "composite", ["composite"]],
     ])(
       "answers %i selecting the branch %s with the children it is under",
       async (value, branch, tags) => {
@@ -990,7 +1066,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       },
     );
 
-    it.each(["number-tens", "divisor-count-by-10"])(
+    it.each(["number-tens", "perfection-family"])(
       "names %s, which selects nothing, NOT_FOUND",
       async (slug) => {
         const error = await application.fail(NUMBERS, {
@@ -1049,6 +1125,46 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(error.extensions?.code).toBe("NOT_FOUND");
       expect(error.message).toContain("no-such-field");
     });
+
+    describe("a slug it knows, used wrongly", () => {
+      it.each([
+        [
+          "a sort by an attribute",
+          { sorting: { levels: [{ field: "primality", order: "ASCENDING" }] } },
+        ],
+        [
+          "a sort by a root",
+          {
+            sorting: { levels: [{ field: "perfection", order: "ASCENDING" }] },
+          },
+        ],
+        ["a selected attribute", { selecting: { attributes: ["loop-type"] } }],
+        [
+          "a selected attribute that is a tag",
+          { selecting: { attributes: ["abundance"] } },
+        ],
+        [
+          "ALL_OF other",
+          {
+            filtering: {
+              root: {
+                condition: {
+                  field: "abundance",
+                  operator: "ALL_OF",
+                  values: ["other"],
+                },
+              },
+            },
+          },
+        ],
+      ])("is a bad query: %s", async (_case, query) => {
+        const error = await application.fail(NUMBERS, {
+          query: { pagination: PAGE, ...query },
+        });
+
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+      });
+    });
   });
 
   describe("number", () => {
@@ -1104,13 +1220,15 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(twelve.divisors).toStrictEqual([1, 2, 3, 4, 6, 12]);
     });
 
-    it("returns every tag 12 carries, new ones included, all in the catalog", async () => {
+    it("returns every tag 12 carries, new ones included, all of them attributes", async () => {
       const { tags } = await numberOf(12);
-      const { catalog } = await application.query(
+      const { attributes } = await application.query(
         z.object({
-          catalog: z.object({ tags: z.array(z.object({ slug: z.string() })) }),
+          attributes: z.object({
+            attributes: z.array(z.object({ slug: z.string() })),
+          }),
         }),
-        "{ catalog { tags { slug } } }",
+        "{ attributes { attributes { slug } } }",
       );
 
       expect(tags).toStrictEqual([
@@ -1131,7 +1249,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "terminates",
         "touchable",
       ]);
-      expect(catalog.tags.map(({ slug }) => slug)).toStrictEqual(
+      expect(attributes.attributes.map(({ slug }) => slug)).toStrictEqual(
         expect.arrayContaining(tags),
       );
     });

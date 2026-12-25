@@ -11,11 +11,11 @@ export const TIMEZONE = "America/New_York";
 export const FILTERING_SELECT = `select e.id, e.name, e.start, e."end", e.start_local_day, e.end_local_day, e.start_local_hour, e.timezone from calendar_events e`;
 
 /** The tag links of every event. */
-export const EVERY_LINK = "calendar_event_tags";
+export const EVERY_LINK = "calendar_event_attributes";
 
 /** The tag links of the filtered events, skipping other years' files. */
 export const FILTERED_LINKS =
-  "(select l.calendar_event_id, l.tag_id, l.start from calendar_event_tags l where l.start >= (select min(start) from filtering) and l.start <= (select max(start) from filtering) and l.calendar_event_id in (select id from filtering))";
+  "(select l.calendar_event_id, l.attribute_id, l.start from calendar_event_attributes l where l.start >= (select min(start) from filtering) and l.start <= (select max(start) from filtering) and l.calendar_event_id in (select id from filtering))";
 
 /** The measures that read the span their events are measured over. */
 export const SPAN_AGGREGATES: ReadonlySet<string> = new Set([
@@ -26,7 +26,7 @@ export const SPAN_AGGREGATES: ReadonlySet<string> = new Set([
 
 /** Each tag's events, counting every tag above it too, over `links`. */
 export const toFacetCountsSql = (links: string): string =>
-  `select d.tag_id, count(*) as count from (select t.ancestor_id as tag_id, l.calendar_event_id from ${links} l join tag_trees t on t.descendant_id = l.tag_id group by 1, 2) d group by d.tag_id`;
+  `select d.attribute_id, count(*) as count from (select t.ancestor_id as attribute_id, l.calendar_event_id from ${links} l join attribute_trees t on t.descendant_id = l.attribute_id group by 1, 2) d group by d.attribute_id`;
 
 /**
  * The events of `alias` touching the days, which the file statistics prune by.

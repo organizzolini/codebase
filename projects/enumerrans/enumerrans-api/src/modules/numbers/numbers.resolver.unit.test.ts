@@ -17,7 +17,7 @@ describe(NumbersResolver, () => {
     expect(instance).toBeInstanceOf(NumbersResolver);
   });
 
-  it("passes the query to the service", async () => {
+  it("passes the query and the metrics to the service", async () => {
     const page: GraphQLData<NumbersPageEntity> = {
       numbers: [],
       pageInfo: { page: 1, size: 5, total: 0 },
@@ -28,7 +28,13 @@ describe(NumbersResolver, () => {
     });
     const query = { pagination: { page: 1, size: 5 } };
 
-    await expect(instance.numbers(query)).resolves.toBe(page);
-    expect(numbers).toHaveBeenCalledWith(query);
+    await expect(instance.numbers(query, ["mean-divisor-sum"])).resolves.toBe(
+      page,
+    );
+
+    await instance.numbers(query);
+
+    expect(numbers).toHaveBeenNthCalledWith(1, query, ["mean-divisor-sum"]);
+    expect(numbers).toHaveBeenNthCalledWith(2, query, []);
   });
 });

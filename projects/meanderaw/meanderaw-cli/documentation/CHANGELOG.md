@@ -1,3 +1,25 @@
+## 0.0.6 (2026-12-25)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.26
+
+## 0.0.5 (2026-12-25)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ browse meanders with the shared query strips ([#3977](https://github.com/organizzolini/codebase/pull/3977), [#3853](https://github.com/organizzolini/codebase/issues/3853))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.25
+
+## 0.0.4 (2026-12-25)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.24
+
 ## 0.0.3 (2026-12-25)
 
 ### 🚀 Features

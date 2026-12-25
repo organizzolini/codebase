@@ -8,7 +8,7 @@ The interface half of the [Lexico](../lexico/lexico-web/README.md) suite:
 
 | Project                                         | Role                                   |
 | ----------------------------------------------- | -------------------------------------- |
-| 🐺 [lexico-web](../lexico/lexico-web/README.md) | The SSR web application                |
+| 🐺 [lexico-web](../lexico/lexico-web/README.md) | The static single-page web application |
 | 🎨 [presentation](README.md)                    | This package — shared React components |
 | 📖 [lexico-db](../lexico/lexico-db/README.md)   | TypeORM entities and migrations        |
 | 🚰 [lexico-cli](../lexico/lexico-cli/README.md) | Dictionary and literature ingestion    |
@@ -142,7 +142,7 @@ other facet's "Only" takes it away. Picking a view keeps these rules and replace
 rest, and a view stays shown while the query differs from it only by them.
 
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
-`IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start, inclusive, and an end, exclusive, either
+`IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start and an end, both included, either
 `""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
 text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`. A `negated`
 `BETWEEN` keeps what is outside the range, records with no value included.
@@ -177,7 +177,7 @@ A catalog may set `requiresSelect`, keeping the last pick, and give a branch
 `picksLeaves`, so that its box picks what is beneath it.
 
 A numeric attribute that lists `continuous.operators` is compared in words
-(equals, is at least, is between and so on) instead of by From and Below. Only its
+(equals, is at least, is between and so on) instead of by From and To. Only its
 `BETWEEN` is sent by `toQueryInput`; the application sends the others.
 
 A grouping may instead be `lists` of the attributes and options each level holds,

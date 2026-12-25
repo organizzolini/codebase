@@ -10,14 +10,14 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DisplayStrip } from "./components/display-strip/display-strip";
-import { FilterStrip } from "./components/filter-strip/filter-strip";
-import { GroupStrip } from "./components/group-strip/group-strip";
-import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { FilterStrip } from "./components/arrangement-strips/components/filter-strip/filter-strip";
+import { GroupStrip } from "./components/arrangement-strips/components/group-strip/group-strip";
+import { SortStrip } from "./components/arrangement-strips/components/sort-strip/sort-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
-import { SelectStrip } from "./components/select-strip/select-strip";
-import { SortStrip } from "./components/sort-strip/sort-strip";
-import { ViewStrip } from "./components/view-strip/view-strip";
+import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
+import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
+import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
+import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import {
   CATALOG,
@@ -1389,7 +1389,7 @@ describe(QueryBar, () => {
       await expect(isDisabled(/^Odd/u)).resolves.toBe(true);
       await expect(isDisabled(/^Even/u)).resolves.toBe(false);
       expect(screen.getByRole("status").textContent).toBe(
-        "Filter limit reached for this grouping: 1.",
+        "Most this grouping takes: filters 1.",
       );
     });
   });
@@ -1838,6 +1838,42 @@ describe(QueryBar, () => {
       press(tree, /^Width/);
 
       expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("how its menus search", () => {
+    // Two sizes share each name, so a match says nothing without its branch.
+    it("hands every strip's menu the options it is given", async () => {
+      const values = [
+        { name: "1", slug: "one" },
+        { name: "1", slug: "other-one" },
+      ];
+      const attributes = values.map((option, index) => ({
+        discrete: { options: [option] },
+        name: `Width ${String(index)}`,
+        slug: `width-${String(index)}`,
+        strips: ["filter" as const],
+      }));
+
+      render(
+        <QueryBar
+          catalog={{ ...CATALOG, attributes }}
+          menus={{ noteBranches: true }}
+          onChange={vi.fn<(next: QueryState) => void>()}
+          value={EMPTY_QUERY}
+        />,
+      );
+      await openMenu("Filter");
+      fireEvent.change(screen.getByRole("combobox"), {
+        target: { value: "1" },
+      });
+
+      const rows = await screen.findAllByRole("treeitem");
+
+      expect(rows.map((row) => row.textContent)).toStrictEqual([
+        "1Width 0",
+        "1Width 1",
+      ]);
     });
   });
 });

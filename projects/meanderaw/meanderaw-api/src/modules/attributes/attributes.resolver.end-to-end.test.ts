@@ -3,6 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
+  GROUPING_MAXIMUM_LEVELS,
+  SELECTING_MAXIMUM_ATTRIBUTES,
+  SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 import { Meander } from "@codebase/meanderaw-db";
 
@@ -21,10 +24,10 @@ import type { MeanderawApplication } from "../../../testing/meanderaw-applicatio
 const QUERY = `{ attributes {
   attributes {
     slug name note icon link section value parent count isDisabled isNumeric
-    isDiscrete isFilterRequired isGroupDefault isSelectedDefault
-    isSortedDefault operators strips
+    isDiscrete isFilteringRequired isGroupingDefault isSelectingDefault
+    isSortingDefault operators strips
   }
-  limits { filterNodes groupingFilters }
+  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
   metrics { slug }
 } }`;
 
@@ -136,6 +139,9 @@ describe("attributes resolver end-to-end suite", () => {
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
+        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       metrics: [],
     });
@@ -177,11 +183,11 @@ describe("attributes resolver end-to-end suite", () => {
       icon: null,
       isDisabled: false,
       isDiscrete: true,
-      isFilterRequired: false,
-      isGroupDefault: true,
+      isFilteringRequired: false,
+      isGroupingDefault: true,
       isNumeric: false,
-      isSelectedDefault: true,
-      isSortedDefault: false,
+      isSelectingDefault: true,
+      isSortingDefault: false,
       link: null,
       name: "Pattern",
       note: "",
@@ -202,9 +208,9 @@ describe("attributes resolver end-to-end suite", () => {
     });
     expect(attributes.get("bars")).toHaveProperty("note", "Stripes.");
     expect(attributes.get("rows")).toMatchObject({
-      isFilterRequired: true,
+      isFilteringRequired: true,
       isNumeric: true,
-      isSortedDefault: true,
+      isSortingDefault: true,
       strips: ["FILTER", "GROUP", "SELECT", "SORT"],
     });
     expect(attributes.get("rows-2")).toMatchObject({

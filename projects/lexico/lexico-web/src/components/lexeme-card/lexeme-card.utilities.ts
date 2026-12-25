@@ -1,22 +1,9 @@
-import { print } from "graphql";
-import * as z from "zod/mini";
+import { ApiError, isPassingFailure } from "@codebase/presentation";
 
-import {
-  ApiError,
-  createApiReader,
-  isPassingFailure,
-} from "@codebase/presentation";
-
-import {
-  lexicoApiUrlSchema,
-  MATCH_KINDS,
-  READING_FIELDS,
-} from "./lexeme-card.constants";
+import { MATCH_KINDS, queryApi, READING_FIELDS } from "./lexeme-card.constants";
 
 import type { MatchedForm } from "./components/lexeme-matched-forms/lexeme-matched-forms.types";
 import type {
-  ApiAnswer,
-  ApiResponse,
   LexemeFormRow,
   LexemeMatchInfo,
   LexemePart,
@@ -26,42 +13,6 @@ import type {
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
-
-/**
- * Reads the lexico API within a time limit, returning a failure as words: only a message crosses a server function.
- */
-export async function answerApi<
-  TResult,
-  TVariables extends Record<string, unknown>,
->(
-  document: TypedDocumentNode<TResult, TVariables>,
-  variables: TVariables,
-  timeLimit: number,
-): Promise<ApiAnswer<TResult>> {
-  try {
-    const signal = AbortSignal.timeout(timeLimit);
-    const readApi = createApiReader({ url: toApiUrl() });
-
-    return { data: await readApi(document, variables, { signal }) };
-  } catch (error) {
-    const isPassing = isPassingFailure(error);
-    // A refusal has a code; a crash or an unreadable answer is not one.
-    if (!isPassing && error instanceof ApiError && error.code !== undefined) {
-      return { code: error.code, message: error.message };
-    }
-
-    // Logged here alone: it may name a host, a port or a stack.
-    console.error(error);
-    const isLate = error instanceof Error && error.name === "TimeoutError";
-    const problem = isLate ? "took too long to answer" : "could not answer";
-
-    return {
-      // The one code the query client reads again for; a late answer has none.
-      code: isPassing ? "INTERNAL_SERVER_ERROR" : undefined,
-      message: `The dictionary ${problem}. Try again in a moment.`,
-    };
-  }
-}
 
 /** Leaves out of a card's heading whatever was not chosen. */
 export function chooseHeading(
@@ -152,29 +103,33 @@ export function matchForms(
 }
 
 /**
- * Runs one GraphQL query against the lexico API and returns its data.
+ * Reads the lexico API within a time limit, failing in words a reader may see. A read its caller leaves rejects with the caller's reason.
  */
-export async function queryApi<
+export async function readApi<
   TResult,
   TVariables extends Record<string, unknown>,
 >(
   document: TypedDocumentNode<TResult, TVariables>,
   variables: TVariables,
+  read: Readonly<{
+    signal?: AbortSignal | undefined;
+    /** What a failure says did not answer. */
+    subject?: string;
+    timeLimit: number;
+  }>,
 ): Promise<TResult> {
-  const response = await fetch(toApiUrl(), {
-    body: JSON.stringify({ query: print(document), variables }),
-    headers: { "content-type": "application/json" },
-    method: "POST",
-  });
-  const body = (await response.json()) as ApiResponse;
+  const { signal, subject = "The dictionary", timeLimit } = read;
+  const limit = AbortSignal.timeout(timeLimit);
 
-  if (body.errors?.[0] !== undefined) {
-    const [{ extensions, message }] = body.errors;
+  try {
+    return await queryApi(document, variables, {
+      signal: signal ? AbortSignal.any([signal, limit]) : limit,
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
 
-    throw new ApiError(message, extensions?.code);
+    throw toReaderError(error, subject, limit.aborted);
   }
-
-  return z.custom<TResult>().parse(body.data);
 }
 
 /**
@@ -236,11 +191,6 @@ function normalize(word: string): string {
   return word.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
 }
 
-/** Where the lexico API serves GraphQL, as the environment names it. */
-function toApiUrl(): string {
-  return lexicoApiUrlSchema.parse(process.env["LEXICO_API_URL"]);
-}
-
 /**
  * A lexeme's pronunciations, leaving out any without a phonetic spelling.
  */
@@ -250,5 +200,28 @@ function toPronunciations(
   return (lexeme.pronunciations?.edges ?? []).flatMap(
     ({ node: { phonetic, variant } }) =>
       phonetic === null ? [] : [{ phonetic, variant }],
+  );
+}
+
+/** A refusal as it is; any other failure in words that name no host. */
+function toReaderError(
+  error: unknown,
+  subject: string,
+  isLate: boolean,
+): Error {
+  const isPassing = isPassingFailure(error);
+  // A refusal has a code; a crash or an unreadable answer is not one.
+  if (!isPassing && error instanceof ApiError && error.code !== undefined) {
+    return error;
+  }
+
+  // Logged here alone: it may name a host, a port or a stack.
+  console.error(error);
+  const problem = isLate ? "took too long to answer" : "could not answer";
+
+  return new ApiError(
+    `${subject} ${problem}. Try again in a moment.`,
+    // The one code the query client reads again for; a late answer has none.
+    isPassing ? "INTERNAL_SERVER_ERROR" : undefined,
   );
 }

@@ -5,40 +5,40 @@ import { In, Repository } from "typeorm";
 import {
   CaelundasDatabaseService,
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
 } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
 import {
+  CALENDAR_EVENT_ATTRIBUTE_BATCH_SIZE,
   CALENDAR_EVENT_BATCH_SIZE,
   CALENDAR_EVENT_CONFLICT_COLUMNS,
-  CALENDAR_EVENT_TAG_BATCH_SIZE,
   CALENDAR_EVENT_UPDATE_COLUMNS,
   COORDINATE_DECIMAL_PLACES,
   EARLIEST_START,
   LATEST_END,
 } from "./calendar-events.constants";
-import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
-import { TagMetadataService } from "./modules/tags/modules/tag-metadata/tag-metadata.service";
-import { TagsService } from "./modules/tags/tags.service";
+import { AttributePathsService } from "./modules/attribute-paths/attribute-paths.service";
+import { AttributesService } from "./modules/attributes/attributes.service";
+import { AttributeMetadataService } from "./modules/attributes/modules/attribute-metadata/attribute-metadata.service";
 
 import type {
+  CalendarEventAttributeLink,
   CalendarEventRow,
-  CalendarEventTagLink,
   DetectedCalendarEvent,
   Observer,
   StoredCalendarEvent,
   UpsertOptions,
   WrittenCalendarEvent,
 } from "./calendar-events.types";
-import type { ClassifiedCalendarEvent } from "./modules/tags/tags.types";
+import type { ClassifiedCalendarEvent } from "./modules/attributes/attributes.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { EntityManager } from "typeorm";
 
 /**
  * Persists detected events. An event is
- * keyed by name, start, and location, and links to the tag tree nodes its
- * tags classify under.
+ * keyed by name, start, and location, and links to the attribute tree nodes
+ * its raw tags classify under.
  */
 @Injectable()
 export class CalendarEventsService {
@@ -48,9 +48,9 @@ export class CalendarEventsService {
     private readonly logger: LoggerService,
     @InjectRepository(CalendarEvent)
     private readonly calendarEventRepository: Repository<CalendarEvent>,
-    private readonly tagMetadataService: TagMetadataService,
-    private readonly tagPathsService: TagPathsService,
-    private readonly tagsService: TagsService,
+    private readonly attributeMetadataService: AttributeMetadataService,
+    private readonly attributePathsService: AttributePathsService,
+    private readonly attributesService: AttributesService,
     private readonly caelundasDatabaseService: CaelundasDatabaseService,
   ) {
     this.logger.setContext(CalendarEventsService.name);
@@ -70,28 +70,30 @@ export class CalendarEventsService {
   }
 
   /**
-   * Replaces the written events' tag links: old links are deleted first, so a
-   * dropped tag goes and a repeated link is inserted once.
+   * Replaces the written events' attribute links: old links are deleted first, so a
+   * dropped attribute goes and a repeated link is inserted once.
    */
-  private async replaceTagLinks(
+  private async replaceAttributeLinks(
     manager: EntityManager,
     eventIds: readonly string[],
-    links: readonly CalendarEventTagLink[],
+    links: readonly CalendarEventAttributeLink[],
   ): Promise<void> {
-    await manager.getRepository(CalendarEventTag).delete({
+    await manager.getRepository(CalendarEventAttribute).delete({
       calendarEventId: In([...eventIds]),
     });
 
     for (
       let offset = 0;
       offset < links.length;
-      offset += CALENDAR_EVENT_TAG_BATCH_SIZE
+      offset += CALENDAR_EVENT_ATTRIBUTE_BATCH_SIZE
     ) {
       await manager
         .createQueryBuilder()
         .insert()
-        .into(CalendarEventTag)
-        .values(links.slice(offset, offset + CALENDAR_EVENT_TAG_BATCH_SIZE))
+        .into(CalendarEventAttribute)
+        .values(
+          links.slice(offset, offset + CALENDAR_EVENT_ATTRIBUTE_BATCH_SIZE),
+        )
         .orIgnore()
         .execute();
     }
@@ -205,21 +207,21 @@ export class CalendarEventsService {
   }
 
   /**
-   * Refreshes the tag trees the API reads. The analytical copies follow by
+   * Refreshes the attribute trees the API reads. The analytical copies follow by
    * the ingest, so nothing else is rebuilt here.
    */
-  async refreshTagTrees(): Promise<void> {
+  async refreshAttributeTrees(): Promise<void> {
     await this.caelundasDatabaseService.refreshViews(
       this.calendarEventRepository.manager,
     );
   }
 
-  /** Seeds every node of the known taxonomy into `tags` so rare tags exist before events carry them. */
-  async seedKnownTags(): Promise<void> {
+  /** Seeds every node of the known taxonomy into `attributes` so rare ones exist before events carry them. */
+  async seedKnownAttributes(): Promise<void> {
     await this.calendarEventRepository.manager.transaction(async (manager) => {
-      await this.tagsService.resolve(
+      await this.attributesService.resolve(
         manager,
-        this.tagMetadataService.knownTagPaths(),
+        this.attributeMetadataService.knownAttributePaths(),
       );
     });
   }
@@ -233,15 +235,15 @@ export class CalendarEventsService {
   }
 
   /**
-   * Links each written event to its tag nodes, once per pair; throws if an id
-   * or node is missing, losing tags.
+   * Links each written event to its attribute nodes, once per pair; throws if an id
+   * or node is missing, losing attributes.
    */
-  toTagLinks(
+  toAttributeLinks(
     batch: readonly (readonly [string, ClassifiedCalendarEvent])[],
     eventIds: ReadonlyMap<string, string>,
-    tagIds: ReadonlyMap<string, string>,
-  ): CalendarEventTagLink[] {
-    const links = new Map<string, CalendarEventTagLink>();
+    attributeIds: ReadonlyMap<string, string>,
+  ): CalendarEventAttributeLink[] {
+    const links = new Map<string, CalendarEventAttributeLink>();
 
     for (const [key, { event, paths }] of batch) {
       const calendarEventId = eventIds.get(key);
@@ -251,15 +253,17 @@ export class CalendarEventsService {
       }
 
       for (const path of paths) {
-        const tagId = tagIds.get(this.tagPathsService.tagPathKey(path));
-        if (tagId === undefined) {
+        const attributeId = attributeIds.get(
+          this.attributePathsService.attributePathKey(path),
+        );
+        if (attributeId === undefined) {
           throw new Error(
-            `The tag "${path.join(" > ")}" of the event "${event.summary}" was not resolved`,
+            `The attribute "${path.join(" > ")}" of the event "${event.summary}" was not resolved`,
           );
         }
-        links.set(`${calendarEventId}\u0000${tagId}`, {
+        links.set(`${calendarEventId}\u0000${attributeId}`, {
+          attributeId,
           calendarEventId,
-          tagId,
         });
       }
     }
@@ -269,7 +273,7 @@ export class CalendarEventsService {
 
   /**
    * Writes one observer's events in a single transaction, then rebuilds the read
-   * tag trees, once it commits, unless `options.refreshTagTrees` is false, for a caller that writes in
+   * attribute trees, once it commits, unless `options.refreshAttributeTrees` is false, for a caller that writes in
    * several calls and refreshes once at the end. A repeated key keeps its last
    * occurrence.
    */
@@ -278,7 +282,7 @@ export class CalendarEventsService {
     observer: Observer,
     options: UpsertOptions = {},
   ): Promise<void> {
-    const { refreshTagTrees = true } = options;
+    const { refreshAttributeTrees = true } = options;
     const eventsByKey = new Map<string, ClassifiedCalendarEvent>();
     for (const detected of events) {
       const event = this.openEdges({
@@ -290,7 +294,7 @@ export class CalendarEventsService {
         this.calendarEventKey(event.summary, event.start, event.end),
         {
           event,
-          paths: this.tagPathsService.classifyEvent(event),
+          paths: this.attributePathsService.classifyEvent(event),
         },
       );
     }
@@ -301,7 +305,7 @@ export class CalendarEventsService {
     }
 
     await this.calendarEventRepository.manager.transaction(async (manager) => {
-      const tagIds = await this.tagsService.resolve(
+      const attributeIds = await this.attributesService.resolve(
         manager,
         keyed.flatMap(([, { paths }]) => paths),
       );
@@ -316,16 +320,16 @@ export class CalendarEventsService {
           manager,
           batch.map(([, { event }]) => this.toRow(event, observer)),
         );
-        await this.replaceTagLinks(
+        await this.replaceAttributeLinks(
           manager,
           [...ids.values()],
-          this.toTagLinks(batch, ids, tagIds),
+          this.toAttributeLinks(batch, ids, attributeIds),
         );
       }
     });
 
-    if (refreshTagTrees) {
-      await this.refreshTagTrees();
+    if (refreshAttributeTrees) {
+      await this.refreshAttributeTrees();
     }
 
     this.logger.info("💾 Stored events", undefined, {

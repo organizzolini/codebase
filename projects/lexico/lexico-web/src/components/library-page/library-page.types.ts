@@ -4,16 +4,16 @@ import type {
   LibrarySortDirection,
   LibrarySortField,
 } from "../../graphql/generated/operations";
-import type {
-  getLibraryInputSchema,
-  librarySearchSchema,
-} from "./library-page.constants";
+import type { librarySearchSchema } from "./library-page.constants";
 import type * as z from "zod/mini";
 
 // 🏷️ Types
 
-/** The library page the route asks the server function for. */
-export type GetLibraryInput = z.infer<typeof getLibraryInputSchema>;
+/** The library page the route reads. */
+export type GetLibraryInput = LibrarySearchParameters & {
+  page: number;
+  search: string;
+};
 
 /** One Author card, with its top-level works and match ranges. */
 export type LibraryAuthorRow = LibraryPageResult["authors"][number];

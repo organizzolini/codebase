@@ -8,13 +8,17 @@ Ingest Wiktionary Latin dictionary data into PostgreSQL, parsing HTML pages into
 src/lexico-cli.main.ts
   └─ CommandFactory.run(LexicoIngestionModule)
        └─ LexicoIngestionCommand.run()
-            ├─ Step 1: ClearService.clearDictionary()
-            ├─ Step 2: WiktionaryService.ingestWiktionary()
-            ├─ Step 3: DictionaryService.ingestAll()
-            └─ Step 4: ManualService.ingestManual()
+            ├─ --wikipedia:       WiktionaryCommand.run()
+            ├─ --dictionary:      DictionaryCommand.ingestAll(), then LexemeFrequencyService.refresh()
+            ├─ --library-sources: the perseus, latin-library, CSEL and EDCS commands
+            ├─ --library:         LibraryCommand.loadSources()
+            └─ --literature:      LiteratureCommand.run()
 ```
 
-Sub-commands: `wiktionary`, `dictionary`, `words`, `clear`
+Sub-commands: `wiktionary`, `dictionary`, `perseus`, `latin-library`,
+`corpus-scriptorum-ecclesiasticorum-latinorum`,
+`epigraphik-datenbank-clauss-slaby`, `library`, `literature`, `embeddings`,
+`clear`
 
 **Project Modules**:
 
@@ -25,12 +29,15 @@ src/modules/
       clear/                               # Truncates all dictionary tables
       dictionary/                          # Orchestrates full Wiktionary → Lexeme pipeline
       literature/                          # Ingests literature texts
-      wiktionary/                          # Downloads and stores raw Wiktionary pages
+      wiktionary/                          # Scrapes Wiktionary pages into wiktionary_pages
   library/                                 # Fetches literature library sources
     modules/
       corpus-scriptorum-ecclesiasticorum-latinorum/
       epigraphik-datenbank-clauss-slaby/
       latin-library/
+      library-sources/                     # Keeps the scraped files in library_sources
+      library-texts/                       # Keeps each work's Markdown in library_texts
+      open-greek-and-latin/                # Reads the committed texts
       perseus/
   lexemes/                                 # Creates and saves Lexeme entities
     modules/
@@ -43,7 +50,28 @@ src/modules/
       words/                               # Creates and saves Word entities
   manual/                                  # Ingests manually curated entries
   numerals/                                # Parses numerals
+  stored-text/                             # Drops what Postgres cannot store from scraped text
 ```
+
+## Container Image and Job
+
+`nx run lexico-cli:bundle` writes `dist/lexico-cli`, and
+`nx run lexico-cli:docker:build` builds the image from it, with the committed
+texts at `/app/data/library/open-greek-and-latin`. The `lexico-cli` workflow
+starts the Job, one release and so one step at a time
+([how to start and resume it](README.md#running-in-the-cluster)). The Job runs `main.js`, then
+one step, then its `--start` and `--end`, with the values in
+`infrastructure/helm-values.yaml`. It never retries: the README says where to
+start the next one. It applies `lexico-db`'s pending migrations when it
+starts. It is not for `embeddings`, whose OpenRouter key it is not given, nor
+`clear`.
+
+Size it from measured peaks, recorded beside the request. The request covers
+every step but `library` and `literature`, which borrow free node memory and are
+the first evicted when the node runs short. The limit sizes Node's heap (about
+half of 3Gi), which `literature` needs for the whole dictionary's words, even over
+a short range. Measure again, with a full-size dictionary and library, before
+lowering it.
 
 ## Environment Variables
 
@@ -98,4 +126,4 @@ line, not this one: `nx run persistence:start:postgresql-export|postgresql-impor
 **Project Files**:
 
 - `lexico-ingestion.command.ts` includes pipeline orchestration
-- `lexico-ingestion.constants.ts` includes `LEXICO_INGESTION_BY_ID`
+- `modules/ingestion-run/` holds the helpers both the pipeline and `library` use

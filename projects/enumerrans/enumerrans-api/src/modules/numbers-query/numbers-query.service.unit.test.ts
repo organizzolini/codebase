@@ -3,112 +3,209 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ConditionOperator } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
-import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
-import { NumberPageSqlService } from "./modules/number-page-sql/number-page-sql.service";
+import { NumbersCheckService } from "./modules/numbers-check/numbers-check.service";
+import { NumbersMapService } from "./modules/numbers-map/numbers-map.service";
+import { NumbersPagingService } from "./modules/numbers-paging/numbers-paging.service";
 import { NumbersQueryService } from "./numbers-query.service";
 
+import type { NumbersStatement } from "./numbers-query.types";
+
+const PROVIDERS = [
+  NumbersCheckService,
+  NumbersMapService,
+  NumbersPagingService,
+];
+
 const page = { limit: 10, offset: 20 };
+
+/** The names of a statement's CTEs. */
+function clausesOf({ sql }: NumbersStatement): string[] {
+  return [...sql.matchAll(/"(\w+)" as \(/g)].map(([, name = ""]) => name);
+}
 
 describe(NumbersQueryService, () => {
   let service: NumbersQueryService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(NumbersQueryService, {
-      providers: [
-        FilteringSqlService,
-        GroupingSqlService,
-        NumberPageSqlService,
-      ],
+      providers: PROVIDERS,
     });
     service = built.instance;
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NumbersQueryService, {
-      providers: [
-        FilteringSqlService,
-        GroupingSqlService,
-        NumberPageSqlService,
-      ],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(NumbersQueryService);
   });
 
-  it("compiles a level as one statement with a CTE for each input", () => {
-    const { parameters, sql } = service.compileLevel({
+  it("compiles a level as one statement with a CTE for each input", async () => {
+    expect.hasAssertions();
+
+    const statement = await service.compileLevel({
       levels: ["primality"],
       metrics: ["mean-aliquot-sum"],
       page,
       sorting: [{ field: "count", order: "descending" }],
     });
 
-    expect(sql.match(/"\w+" as \(/g)).toStrictEqual([
-      `"filtering" as (`,
-      `"grouping" as (`,
-      `"measures" as (`,
-      `"metrics" as (`,
-      `"sorting" as (`,
-      `"pagination" as (`,
+    expect(clausesOf(statement)).toStrictEqual([
+      "grouping",
+      "headed",
+      "metrics",
+      "pagination",
     ]);
-    expect(sql).not.toContain("union");
-    expect(sql).not.toContain("primality");
-    expect(parameters).toStrictEqual([10, 20]);
+    expect(statement.sql).not.toContain("union");
+    expect(statement.sql).not.toContain("primality");
+    expect(statement.parameters).toStrictEqual([
+      "unit",
+      "prime",
+      "composite",
+      "other",
+      10,
+      20,
+    ]);
   });
 
-  it("leaves out the CTEs whose input is absent", () => {
-    const { sql } = service.compileLevel({ levels: ["primality"], page });
+  it("leaves out the metrics' CTE when no metric is asked", async () => {
+    const { sql } = await service.compileLevel({ levels: ["primality"], page });
 
     expect(sql).not.toContain(`"metrics"`);
-    expect(sql).not.toContain(`"sorting"`);
   });
 
-  it("orders only the buckets a page of numbers falls in", () => {
-    const { sql } = service.compileNumbers({ page });
+  it("joins a branch's children and other once, to rows summed by tag", async () => {
+    expect.hasAssertions();
 
-    expect(sql.match(/"\w+" as \(/g)).toStrictEqual([
-      `"filtering" as (`,
-      `"sorting" as (`,
-      `"histogram" as (`,
-      `"pagination" as (`,
+    const { sql } = await service.compileLevel({
+      levels: ["primality"],
+      metrics: ["mean-aliquot-sum"],
+      page,
+    });
+
+    expect(sql).toContain(
+      `n."unit" as "key_1", n."prime" as "key_2", n."composite" as "key_3", count(*) as "count", sum(n."aliquot_sum") as "sum-aliquot-sum"`,
+    );
+    expect(sql).toContain(
+      `sum(g."sum-aliquot-sum")::double precision as "sum-aliquot-sum"`,
+    );
+    expect(sql).toContain(`sum(g."count")::integer as "count"`);
+  });
+
+  it("reads only the columns of the measures and tags asked", async () => {
+    expect.hasAssertions();
+
+    const { sql } = await service.compileLevel({
+      levels: ["divisor-count-by-10"],
+      metrics: ["mean-aliquot-sum"],
+      page,
+    });
+
+    expect(sql).not.toContain("divisor_sum");
+    expect(sql).toContain(`sum(n."aliquot_sum")`);
+  });
+
+  it.each([
+    ["lists only direct children", [], ["deficient", "perfect", "abundant"]],
+    [
+      "ranks chosen headings of any depth in catalog order",
+      ["abundance/abundant", "abundance/deficient"],
+      ["deficient", "abundant"],
+    ],
+  ])("%s", async (_, chosenHeadings, slugs) => {
+    expect.hasAssertions();
+
+    const { parameters } = await service.compileLevel({
+      chosenHeadings,
+      levels: ["abundance"],
+      page,
+    });
+
+    expect(
+      parameters.filter((value) => typeof value === "string"),
+    ).toStrictEqual(chosenHeadings.length === 0 ? [...slugs, "other"] : slugs);
+  });
+
+  it("binds the chosen bucket slugs of its own level alone", async () => {
+    expect.hasAssertions();
+
+    const { parameters } = await service.compileLevel({
+      chosenHeadings: ["abundancy-by-0-5/1-5", "primality/prime"],
+      levels: ["abundancy-by-0-5"],
+      page,
+    });
+
+    expect(parameters).toStrictEqual(["1-5", 10, 20]);
+  });
+
+  it("counts the path's numbers for a level with no heading to group", async () => {
+    expect.hasAssertions();
+
+    const { parameters, sql } = await service.compileLevel({
+      chosenHeadings: ["near-miss-type/quasi-perfect"],
+      filter: {
+        condition: {
+          field: "divisor-count",
+          operator: ConditionOperator.BETWEEN,
+          values: ["2", ""],
+        },
+      },
+      levels: ["near-miss-type"],
+      page,
+    });
+
+    expect(sql).toContain(`from "filtering") as "items"`);
+    expect(parameters).toStrictEqual([2]);
+  });
+
+  it("orders only the buckets a page of numbers falls in", async () => {
+    expect.hasAssertions();
+
+    const statement = await service.compileNumbers({ page });
+
+    expect(clausesOf(statement)).toStrictEqual([
+      "sorting",
+      "bucketed",
+      "histogram",
+      "pagination",
     ]);
-    expect(sql).not.toContain("offset");
-    expect(sql).not.toContain("union");
+    expect(statement.sql).not.toContain("offset");
+    expect(statement.sql).not.toContain("union");
   });
 
   it.each([
     [
       "a level",
-      () => service.compileLevel({ levels: ["primality"], page }),
+      async () => service.compileLevel({ levels: ["primality"], page }),
       [`p."rank" is null`, `p."rank"`, `p."slug"`],
     ],
     [
       "a level sorted by count",
-      () =>
+      async () =>
         service.compileLevel({
           levels: ["primality"],
           page,
           sorting: [{ field: "count", order: "descending" }],
         }),
-      [`p."rank" is null`, `p."key" desc`, `p."rank"`, `p."slug"`],
+      [`p."rank" is null`, `p."count" desc`, `p."rank"`, `p."slug"`],
     ],
     [
       "a level past the last",
-      () => service.compileLevel({ page }),
+      async () => service.compileLevel({ page }),
       [`"total"`],
     ],
     [
       "a page of numbers",
-      () => service.compileNumbers({ page }),
-      [`p."position"`, `p."value"`],
+      async () => service.compileNumbers({ page }),
+      [`p."position"`, `p."id"`],
     ],
   ])(
     "gives the statement of %s a final sort no two rows tie on",
-    (_, compile, sort) => {
+    async (_, compile, sort) => {
       expect.hasAssertions();
 
-      const statement = compile();
+      const statement = await compile();
 
       expect(statement.sort).toStrictEqual(sort);
       // The sort is left to `queryAnalytical` to append.
@@ -116,8 +213,10 @@ describe(NumbersQueryService, () => {
     },
   );
 
-  it("selects only the columns a page of numbers reads", () => {
-    const { parameters, sql } = service.compileNumbers({
+  it("selects only the columns a page of numbers reads", async () => {
+    expect.hasAssertions();
+
+    const { parameters, sql } = await service.compileNumbers({
       filter: {
         condition: {
           field: "divisor-count",
@@ -130,7 +229,7 @@ describe(NumbersQueryService, () => {
     });
 
     expect(sql).toContain(
-      `"filtering" as (select n."value", n."aliquot_sum" from enumerrans_analytical.numbers as n where`,
+      `"sorting" as (select n."value" as "id", n."aliquot_sum" as "key_1" from enumerrans_analytical.numbers as n where`,
     );
     expect(parameters).toStrictEqual([2, 20, 10]);
   });

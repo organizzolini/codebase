@@ -1,0 +1,115 @@
+number
+divisors
+perfection
+abundancies
+aliquot
+quasi-aliquot
+magnitude filter group sort
+primality filter group
+prime-type filter group
+divisor-rich filter group
+divisor-count filter group select sort
+divisor-count-by-10 filter group
+divisor-sum filter group select sort
+divisor-sum-by-magnitude filter group
+unitary-divisor-count filter group select sort
+unitary-divisor-count-by-10 filter group
+unitary-divisor-sum filter group select sort
+unitary-divisor-sum-by-magnitude filter group
+bi-unitary-divisor-sum filter group select sort
+bi-unitary-divisor-sum-by-magnitude filter group
+infinitary-divisor-sum filter group select sort
+infinitary-divisor-sum-by-magnitude filter group
+perfection-type filter group
+ratio-type filter group
+exact-ratio-type filter group
+near-miss-type filter group
+chosen-divisor-type filter group
+divisor-average-type filter group
+friendliness filter group
+abundancy filter group select sort
+abundancy-by-0-1 filter group
+abundancy-by-0-5 filter group
+abundancy-by-1 filter group
+abundancy-numerator filter select sort
+abundancy-denominator filter select sort
+abundance filter group sort
+abundant-type filter group
+aliquot-fate filter group
+loop-type filter group
+touchability filter group
+aliquot-sum filter group select sort
+aliquot-sum-by-magnitude filter group
+aliquot-length filter group select sort
+aliquot-length-by-10 filter group
+unitary-aliquot-sum filter group select sort
+unitary-aliquot-sum-by-magnitude filter group
+quasi-abundance filter group sort
+quasi-aliquot-fate filter group
+quasi-loop-type filter group
+quasi-touchability filter group
+quasi-aliquot-sum filter group select sort
+quasi-aliquot-sum-by-magnitude filter group
+quasi-aliquot-length filter group select sort
+quasi-aliquot-length-by-10 filter group
+magnitude-1-10 filter select
+magnitude-11-100 filter select
+magnitude-101-1000 filter select
+magnitude-1001-10000 filter select
+magnitude-10001-100000 filter select
+magnitude-100001-1000000 filter select
+unit filter select
+prime filter select
+mersenne-prime filter select
+composite filter select
+exact-ratio filter select
+multi-perfect filter select
+deficient filter select
+perfect filter select
+tri-perfect filter select
+quad-perfect filter select
+hemi-perfect filter select
+near-misses filter select
+almost-perfect filter select
+near-perfect filter select
+quasi-deficient filter select
+quasi-perfect filter select
+chosen-divisors filter select
+semi-perfect filter select
+unitary-perfect filter select
+bi-unitary-perfect filter select
+infinitary-perfect filter select
+divisor-averages filter select
+harmonic filter select
+sublime filter select
+highly-composite filter select
+superabundant filter select
+colossally-abundant filter select
+robin-violator filter select
+friendly filter select
+solitary filter select
+friendliness-unknown filter select
+abundant filter select
+primitive-abundant filter select
+weird filter select
+terminates filter select
+in-a-loop filter select
+amicable filter select
+sociable filter select
+joins-a-loop filter select
+aspiring filter select
+socially-aspiring filter select
+unresolved filter select
+touchable filter select
+untouchable filter select
+quasi-abundant filter select
+quasi-terminates filter select
+in-a-quasi-loop filter select
+betrothed filter select
+quasi-sociable filter select
+joins-a-quasi-loop filter select
+quasi-aspiring filter select
+quasi-socially-aspiring filter select
+quasi-unresolved filter select
+quasi-touchable filter select
+quasi-untouchable filter select

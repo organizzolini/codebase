@@ -92,7 +92,7 @@ Keeping a branch scoped to one project or module (see the root [AGENTS.md](../..
 | `infrastructure` | Helm charts, Terraform configs, and Kubernetes resources |
 | `installation` | Developer-machine setup: environment files, dependencies, shell config, software |
 | `integration` | CI plumbing: steps around a CI job (affected run, Nx task-cache database) |
-| `lexico` | TanStack Start SSR Latin dictionary web app |
+| `lexico` | TanStack Start static Latin dictionary web app |
 | `presentation` | Shared React/shadcn component library |
 | `processes` | Shared Nest package that runs and manages commands and processes |
 | `lexico-db` | Shared TypeORM entities and GraphQL types |

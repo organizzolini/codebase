@@ -10,6 +10,20 @@ nx run lexico-api:start
 nx run lexico-api:vitest
 ```
 
+## Deploy
+
+`nx run lexico-api:bundle` writes the application, `lexico-db`'s migrations and
+their production packages to `dist/lexico-api`, and
+`nx run lexico-api:docker` builds the image from
+[infrastructure/docker-compose.yml](infrastructure/docker-compose.yml). A release
+pushes the image and writes its tag into
+[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml); until then
+the tag is empty and nothing is deployed. The deployed API allows only
+`https://lexico.organizzolini.net`, and sets no OpenRouter variable, so it does
+not offer `means`.
+
+The API applies `lexico-db`'s pending migrations when it starts.
+
 ## Dictionary queries
 
 Three queries list every Latin lemma, grouped, filtered, sorted and paged:
@@ -105,7 +119,8 @@ before, and `means` is refused as an operator that does not apply.
 
 To set it up:
 
-1. Run the lexico migrations.
+1. Run `nx run lexico-db:migration:run`, or let either application apply the
+   migrations as it starts.
 2. Set both variables for `lexico-cli`, and run its `embeddings` command.
 3. Set both for the API, with the same model. Where the command has not run,
    `means` finds nothing. Vectors of another model never match; to

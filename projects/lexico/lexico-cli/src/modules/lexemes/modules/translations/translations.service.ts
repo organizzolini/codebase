@@ -11,6 +11,7 @@ import { translationSkipRegex } from "./translations.constants";
 
 import type { Lexeme } from "@codebase/lexico-db";
 import type { AnyNode } from "domhandler";
+import type { EntityManager } from "typeorm";
 
 /**
  * Persists Translation entities for a Lexeme and resolves cross-reference
@@ -54,6 +55,16 @@ export class TranslationsService {
 
   // 🌎 Public Methods
 
+  /** Deletes one translation row. */
+  async deleteTranslation(
+    translation: Translation,
+    manager?: EntityManager,
+  ): Promise<void> {
+    await (
+      manager?.getRepository(Translation) ?? this.translationsRepository
+    ).remove(translation);
+  }
+
   /** Scans translation strings for `{*word*}` cross-reference patterns and
    * returns the unique set of referenced word strings. */
   extractTranslationReferences(translations: Translation[]): string[] {
@@ -83,8 +94,11 @@ export class TranslationsService {
    * `{*...*}` reference markers. */
   async findTranslationsWithReferences(
     lexemeId: string,
+    manager?: EntityManager,
   ): Promise<Translation[]> {
-    return this.translationsRepository.find({
+    return (
+      manager?.getRepository(Translation) ?? this.translationsRepository
+    ).find({
       relations: { lexeme: true },
       where: { data: Like("%{*%*}%"), lexeme: { id: lexemeId } },
     });
@@ -158,7 +172,12 @@ export class TranslationsService {
   }
 
   /** Saves an array of translations */
-  async saveTranslations(translations: Translation[]): Promise<Translation[]> {
-    return this.translationsRepository.save(translations);
+  async saveTranslations(
+    translations: Translation[],
+    manager?: EntityManager,
+  ): Promise<Translation[]> {
+    return (
+      manager?.getRepository(Translation) ?? this.translationsRepository
+    ).save(translations);
   }
 }

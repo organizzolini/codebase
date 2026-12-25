@@ -9,7 +9,6 @@ import {
   AttributeRegistryError,
   BOOLEAN_ATTRIBUTE_KEY_SET,
   BOOLEAN_ATTRIBUTE_KEYS,
-  IS_REDUCIBLE_CATALOG_ENTRY,
   NUMERIC_ATTRIBUTE_KEYS,
 } from "./attributes.constants";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
@@ -30,14 +29,13 @@ import type {
   StoredAttributes,
 } from "./attributes.types";
 import type { Code, CodeObject } from "@codebase/meanderaw-core";
-import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 import type { OnApplicationBootstrap } from "@nestjs/common";
 
 /**
  * Fills one {@link Attributes} record per Code: measured by the evaluators it
  * discovers through Nest's `DiscoveryService`, then combined by their trees.
  *
- * It also reduces a record to the sparse map a meander row stores.
+ * It also reduces a record to the sparse map a meander is linked by.
  */
 @Injectable()
 export class AttributesService implements OnApplicationBootstrap {
@@ -222,37 +220,6 @@ export class AttributesService implements OnApplicationBootstrap {
 
   // 🌎 Public Methods
 
-  /**
-   * The catalog the draw run registers: one row per evaluator, in key-list
-   * order, then `isReducible`, which is stored beside them.
-   */
-  public characteristicRows(): readonly CharacteristicRecord[] {
-    return [
-      ...this.metadata().map(
-        ({
-          category,
-          description,
-          field,
-          formula,
-          key,
-          link,
-          name,
-          valueType,
-        }) => ({
-          category,
-          description,
-          documentationUrl: link ?? null,
-          formula: formula ?? null,
-          isPattern: field === "pattern",
-          key,
-          name,
-          valueType,
-        }),
-      ),
-      IS_REDUCIBLE_CATALOG_ENTRY,
-    ];
-  }
-
   /** Every attribute of a Code's repeating unit: measured from one shared context, then combined. */
   public compute(code: Code | CodeObject): Attributes {
     const context = this.contextService.create(code);
@@ -296,7 +263,7 @@ export class AttributesService implements OnApplicationBootstrap {
   }
 
   /**
-   * A record as the bridge stores it: numbers above 0, held booleans as `true`, and `isReducible` when the Code is reducible. Throws on a negative or NaN number.
+   * A record as it is linked: numbers above 0, held booleans as `true`, and `isReducible` when the Code is reducible. Throws on a negative or NaN number.
    */
   public stored(
     attributes: Attributes,

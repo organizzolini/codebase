@@ -10,6 +10,7 @@ import {
 import { Paginated } from "@codebase/interface";
 
 import { DeletableType } from "../../../../../../deletable.entities";
+import { PaginationArguments } from "../../../../../pagination/pagination-arguments.entities";
 import { AuthorType } from "../../../authors/modules/author-queries/author-queries.entities";
 import { TextType } from "../../../texts/modules/text-queries/text-queries.entities";
 
@@ -128,4 +129,15 @@ export class SearchLinesArguments {
 
   @Field(() => ID, { nullable: true })
   public textId?: null | string;
+}
+
+/** Arguments for paging one text's lines. */
+@ArgumentsType()
+export class TextLinesArguments extends PaginationArguments {
+  @Field(() => Int, {
+    description:
+      "Runs a page of `first` edges on until it includes the line at this index, or the text ends.",
+    nullable: true,
+  })
+  public throughIndex?: null | number;
 }

@@ -9,7 +9,7 @@ tests:
     template: templates/applications.yaml
     asserts:
       - hasDocuments:
-          count: 9
+          count: 13
       - equal:
           path: metadata.annotations["argocd.argoproj.io/sync-wave"]
           value: "0"
@@ -46,6 +46,22 @@ tests:
           path: metadata.annotations["argocd.argoproj.io/sync-wave"]
           value: "5"
         documentIndex: 8
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 9
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 10
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 11
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 12
 
   - it: pins every upstream chart to an exact version
     template: templates/applications.yaml
@@ -178,6 +194,22 @@ tests:
           path: spec.syncPolicy.syncOptions
           content: SkipDryRunOnMissingResource=true
         documentIndex: 8
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 9
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 10
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 11
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 12
 
   - it: caelundas apps use kubernetes-deployment with the values their project owns
     template: templates/applications.yaml
@@ -214,6 +246,70 @@ tests:
           path: spec.sources[0].helm.valueFiles
           content: $values/projects/enumerrans/enumerrans-web/infrastructure/helm-values.yaml
         documentIndex: 8
+
+  - it: lexico apps use kubernetes-deployment in the lexico namespace with the values their project owns
+    template: templates/applications.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: lexico-api
+        documentIndex: 9
+      - equal:
+          path: spec.destination.namespace
+          value: lexico
+        documentIndex: 9
+      - equal:
+          path: spec.sources[0].path
+          value: infrastructure/helm/kubernetes-deployment
+        documentIndex: 9
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/lexico/lexico-api/infrastructure/helm-values.yaml
+        documentIndex: 9
+      - equal:
+          path: spec.sources[1].ref
+          value: values
+        documentIndex: 9
+      - equal:
+          path: metadata.name
+          value: lexico-web
+        documentIndex: 10
+      - equal:
+          path: spec.destination.namespace
+          value: lexico
+        documentIndex: 10
+      - equal:
+          path: spec.sources[0].path
+          value: infrastructure/helm/kubernetes-deployment
+        documentIndex: 10
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/lexico/lexico-web/infrastructure/helm-values.yaml
+        documentIndex: 10
+      - equal:
+          path: spec.sources[1].ref
+          value: values
+        documentIndex: 10
+
+  - it: meanderaw apps use kubernetes-deployment with the values their project owns, in the meanderaw namespace
+    template: templates/applications.yaml
+    asserts:
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/meanderaw/meanderaw-api/infrastructure/helm-values.yaml
+        documentIndex: 11
+      - equal:
+          path: spec.destination.namespace
+          value: meanderaw
+        documentIndex: 11
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/meanderaw/meanderaw-web/infrastructure/helm-values.yaml
+        documentIndex: 12
+      - equal:
+          path: spec.destination.namespace
+          value: meanderaw
+        documentIndex: 12
 
   - it: postgres reads the analytical image tag from its project's values
     template: templates/applications.yaml

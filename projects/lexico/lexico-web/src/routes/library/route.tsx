@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Spinner } from "@codebase/presentation";
+
 import { LibraryPage } from "../../components/library-page/library-page";
+import { librarySearchSchema } from "../../components/library-page/library-page.constants";
 import {
   getLibrary,
   getLibraryFacets,
-  librarySearchSchema,
-} from "../../components/library-page/library-page.constants";
+} from "../../components/library-page/library-page.utilities";
 
 import type {
   GetLibraryInput,
@@ -32,10 +34,16 @@ export const Route = createFileRoute("/library")({
       ],
     };
   },
-  loader: async ({ deps }: { deps: GetLibraryInput }) => {
+  loader: async ({
+    abortController: { signal },
+    deps,
+  }: {
+    abortController: AbortController;
+    deps: GetLibraryInput;
+  }) => {
     const [facets, library] = await Promise.all([
-      getLibraryFacets(),
-      getLibrary({ data: deps }),
+      getLibraryFacets(signal),
+      getLibrary(deps, signal),
     ]);
 
     return { facets, library };
@@ -45,8 +53,23 @@ export const Route = createFileRoute("/library")({
     page: search.page ?? 1,
     search: search.search ?? "",
   }),
+  pendingComponent: LibraryPending,
   validateSearch: librarySearchSchema,
 });
+
+// 🧩 Component
+
+/**
+ * What the page shows while its first read is slow.
+ */
+function LibraryPending(): ReactNode {
+  return (
+    <section className="flex justify-center p-8 max-md:pt-10">
+      <h1 className="sr-only">Library</h1>
+      <Spinner />
+    </section>
+  );
+}
 
 // 🧩 Component
 

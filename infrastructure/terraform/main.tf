@@ -124,7 +124,12 @@ module "cloudflare" {
 
   account_id = var.cloudflare_account_id
   # The tunnel matches the first rule that fits, and each project's rules name only its own host.
-  ingress_rules = concat(module.caelundas_address.ingress_rules, module.enumerrans_address.ingress_rules)
+  ingress_rules = concat(
+    module.caelundas_address.ingress_rules,
+    module.enumerrans_address.ingress_rules,
+    module.lexico_address.ingress_rules,
+    module.meanderaw_address.ingress_rules,
+  )
 }
 
 module "caelundas_address" {
@@ -141,6 +146,30 @@ module "caelundas_address" {
 
 module "enumerrans_address" {
   source = "../../projects/enumerrans/enumerrans-web/infrastructure/terraform/address"
+
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
+}
+
+module "lexico_address" {
+  source = "../../projects/lexico/lexico-web/infrastructure/terraform/address"
+
+  # The folder names its provider, so the root has to pass it.
+  providers = {
+    cloudflare = cloudflare
+  }
+
+  zone_id   = var.cloudflare_zone_id
+  tunnel_id = module.cloudflare.tunnel_id
+}
+
+module "meanderaw_address" {
+  source = "../../projects/meanderaw/meanderaw-web/infrastructure/terraform/address"
 
   # The folder names its provider, so the root has to pass it.
   providers = {
@@ -248,11 +277,13 @@ module "cluster_reader" {
     module.caelundas_database.namespace,
     module.enumerrans_database.namespace,
     module.meanderaw_database.namespace,
+    module.lexico_database.namespace,
   ]
   postgres_reader_secret_names = [
     module.caelundas_database.reader_secret_name,
     module.enumerrans_database.reader_secret_name,
     module.meanderaw_database.reader_secret_name,
+    module.lexico_database.reader_secret_name,
   ]
   server                     = local.server
   certificate_authority_data = base64encode(local.ca)
@@ -282,6 +313,14 @@ module "enumerrans_database" {
 
 module "meanderaw_database" {
   source = "../../projects/meanderaw/meanderaw-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
+module "lexico_database" {
+  source = "../../projects/lexico/lexico-db/infrastructure/terraform/database"
 
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username

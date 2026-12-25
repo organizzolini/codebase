@@ -34,12 +34,14 @@ export class DailyCyclesBuilderService {
     "Astrology",
     "Daily Lunar Cycle",
     "Lunar",
+    "Moon",
   ];
   private static readonly solarTags = [
     "Astronomy",
     "Astrology",
     "Daily Solar Cycle",
     "Solar",
+    "Sun",
   ];
   /**
    * Conventional Sun semidiameter, 16′; with refraction, gives −0.8333° at sunrise.

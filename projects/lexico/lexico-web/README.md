@@ -6,18 +6,20 @@
 > a time. The dictionary, library and reader answer from the
 > [lexico-api](../lexico-api/README.md) GraphQL endpoint. Bookmarks, grammar, and accounts are gone until their replacements land.
 
-Lexico is a server-side rendered web application built with TanStack Start and
-React 19. It is the front end of a small suite: the dictionary's shape lives in
+Lexico is a static single-page application built with TanStack Start and
+React 19, with no server of its own. It is the front end of a small suite: the dictionary's shape lives in
 [lexico-db](../lexico-db/README.md), the data that
 fills it is gathered by
 [lexico-cli](../lexico-cli/README.md), and the interface is built
 from [presentation](../../common/presentation/README.md).
 
+The public host `lexico.organizzolini.net`, its DNS record and tunnel routes, come from [infrastructure/terraform/address](infrastructure/terraform/address/main.tf), which the one Terraform root in [infrastructure](../../../infrastructure/README.md) calls.
+
 ## Projects
 
 | Project                                                | Role                                                                     |
 | ------------------------------------------------------ | ------------------------------------------------------------------------ |
-| 🐺 [lexico-web](README.md)                             | The SSR web application — routes, server functions, pages                |
+| 🐺 [lexico-web](README.md)                             | The single-page web application — routes and pages                       |
 | 🎨 [presentation](../../common/presentation/README.md) | Shared React component library on shadcn/ui and Base UI primitives       |
 | 📖 [lexico-db](../lexico-db/README.md)                 | TypeORM entities and migrations for the dictionary and literature schema |
 | 🚰 [lexico-cli](../lexico-cli/README.md)               | CLI that scrapes and loads dictionary, literature, and etymology sources |
@@ -29,17 +31,17 @@ pnpm install
 nx run lexico-web:start     # http://localhost:7797
 ```
 
-| Target          | Does                                                                               |
-| --------------- | ---------------------------------------------------------------------------------- |
-| `start`         | Vite dev server with hot reload, once the API is ready                             |
-| `stop`          | Free port 7797; `nx stop lexico-api` stops this and then the API                   |
-| `build`         | Production SSR bundle                                                              |
-| `codegen`       | Generate typed GraphQL operations and Zod schemas                                  |
-| `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change                        |
-| `preview`       | Build, then serve the production build locally                                     |
-| `codometer`     | Measure the entry, route, CSS, and server bundles and gate the limit each declares |
-| `vitest`        | Tests — `:unit`, `:integration`, `:end-to-end`                                     |
-| `lint-code`     | All static analysis; `--configuration=write` to auto-fix                           |
+| Target          | Does                                                                       |
+| --------------- | -------------------------------------------------------------------------- |
+| `start`         | Vite dev server with hot reload, once the API is ready                     |
+| `stop`          | Free port 7797; `nx stop lexico-api` stops this and then the API           |
+| `build`         | Static single-page app, in `dist/client`                                   |
+| `codegen`       | Generate typed GraphQL operations and Zod schemas                          |
+| `codegen-watch` | Regenerate GraphQL artifacts as operations or schema change                |
+| `preview`       | Build, then serve the production build locally                             |
+| `codometer`     | Measure the entry, route, and CSS bundles and gate the limit each declares |
+| `vitest`        | Tests — `:unit`, `:integration`, `:end-to-end`                             |
+| `lint-code`     | All static analysis; `--configuration=write` to auto-fix                   |
 
 ## Structure
 
@@ -62,10 +64,21 @@ src/
 
 Routes are defined by file structure: `src/routes/library/route.tsx` serves `/library`.
 
-Data access goes through a TanStack Start **server function** — type-safe RPC
-from client to server — defined beside the route that uses it and called from
-its loader, so the first render is already populated. Set `LEXICO_API_URL` to
-point it somewhere other than `http://localhost:5003/graphql`.
+Every page calls the API from the browser, so the API's
+`LEXICO_API_CORS_ORIGINS` must list the site's origin. Set `VITE_LEXICO_API_URL`
+when building or starting the site to point it somewhere other than
+`http://localhost:5003/graphql`; a build keeps the address it was given, and
+fails on one that is not http or https. To serve a build, serve `dist/client` and
+answer every unknown path with its `index.html`, as
+[the nginx configuration](../../../infrastructure/docker/nginx/default.conf) does.
+
+`nx run lexico-web:docker` builds that as an image, from
+[infrastructure/docker-compose.yml](infrastructure/docker-compose.yml), with the
+API at `https://lexico.organizzolini.net/graphql`; export `VITE_LEXICO_API_URL`
+to build for another address. A release pushes the image and writes its tag into
+[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml); until then
+the tag is empty and nothing is deployed.
+
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`
@@ -82,20 +95,16 @@ history keeps the text. The link
 holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The
-default layout is left out. The loader reads the catalog into the request's
-query client and, on a server, what the link opens, with the query options the
-page reads by, so the server's HTML already holds those rows. That reading ahead
-is bounded in number and time, and the client is sent to the browser with the
-page, without what failed, so the browser asks only for what the server did not
-read.
+default layout is left out. The route's loader reads only the catalog; the
+page reads what the link opens.
 
 ## Technology
 
 - **React 19** with TanStack Router for file-based routing
-- **TanStack Start** for SSR and server functions
+- **TanStack Start** in SPA mode, which builds one HTML shell ahead
 - **Tailwind CSS** with shadcn/ui components from
   [presentation](../../common/presentation/README.md)
-- **Vite 7** with Nitro for the SSR bundle
+- **Vite 7** for the build
 - **TypeScript 5.9**, strict mode throughout
 
 ## Documentation

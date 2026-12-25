@@ -3,11 +3,9 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
 import {
-  AggregateMarker,
   Attribute,
   AttributeExpression,
   Meander,
-  MeanderCharacteristic,
 } from "@codebase/meanderaw-db";
 
 import type { LinkedRecord, MeanderLinks } from "./draw-write.types";
@@ -102,16 +100,10 @@ export class DrawWriteService {
 
   // 🌎 Public Methods
 
-  /**
-   * Deletes the meanders, their links and characteristics, and the marker
-   * that says the count tables are current.
-   */
+  /** Deletes the meanders and their links. */
   async clear(manager: EntityManager): Promise<void> {
-    await manager.getRepository(MeanderCharacteristic).deleteAll();
     await manager.query(`DELETE FROM ${this.linkTable()}`);
-    for (const entity of [Meander, AggregateMarker]) {
-      await manager.getRepository(entity).deleteAll();
-    }
+    await manager.getRepository(Meander).deleteAll();
   }
 
   /** Drops the number values nothing links to. */
@@ -150,8 +142,6 @@ export class DrawWriteService {
       this.table(Attribute),
       this.table(AttributeExpression),
       metadata.closureJunctionTable.tablePath,
-      this.table(MeanderCharacteristic),
-      this.table(AggregateMarker),
     ];
 
     await this.meanderRepository.query(`VACUUM (ANALYZE) ${tables.join(", ")}`);

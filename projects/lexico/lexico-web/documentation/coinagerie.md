@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **book**: Child text of a work, such as Book 1 of the Aeneid, whose history label follows its parent work's title.
 - **csel**:
 - **degree**: Comparison grade of an adjective or adverb, such as positive, shown in lexeme inflection data and header details.
-- **dehydrate**: To turn the query client's successful reads into data the router sends with a server's page, which the browser hydrates from.
 - **dictionary**: Latin reference the app searches in Latin and English, shown as the sidebar brand and as each lexeme entry.
 - **disambiguator**: Float field on GraphQL search results giving a numeric index that tells apart lexemes sharing a lemma.
 - **discrete**: Of a dictionary attribute in the GraphQL types: having a fixed set of options.
@@ -24,6 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **imperial**:
 - **inert**: HTML attribute set on the closed history sidebar so its links cannot be focused or clicked while it is hidden.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes, shown in a card's forms table.
+- **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
 - **inscription**:
 - **large**: Largest reader font size, one of small, medium and large, remembered in browser storage.
 - **letter**: Count of extra letters in a fuzzy lemma match, shown in the tooltip for a prefix match beyond the query.
@@ -32,15 +32,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **masonry**: Layout dealing cards round-robin into side-by-side columns so none leaves a gap, shared by the search results and the library grid.
 - **material**:
 - **medieval**:
-- **minify**:
 - **neo**:
 - **observer**: Browser IntersectionObserver the reader watches its load-more button with, so the next page loads as it scrolls into view.
 - **opus**: Latin noun, "work", whose nominative, vocative and accusative singular share one spelling, the sample for a matched form with several readings.
 - **perfect**: Verb tense name for the perfect, abbreviated PERF in identifiers and listed among the finite verb tenses.
 - **perseus**:
-- **predicate**: The test a query client filter runs on each query, by which a server drops the reads ahead that have no answer.
 - **printer**: Lucide icon marking the print year filter and sort attributes.
 - **pronunciation**: Spoken form of a lexeme, a list of phonetic variants with their variant label, rendered in the lexeme pronunciations section.
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **radius**: Pill badge prop choosing rounded-corner or fully round ends, set to full for inflection tags.
 - **recognise**:
 - **screenshot**: Committed capture of a page a person can see, kept under `documentation/screenshots`.

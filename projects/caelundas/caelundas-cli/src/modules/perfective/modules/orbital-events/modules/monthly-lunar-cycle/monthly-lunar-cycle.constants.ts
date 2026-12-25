@@ -36,6 +36,7 @@ export const LUNAR_APSIDES_BASE_TAGS = [
   "Astrology",
   "Lunar Apsides",
   "Lunar",
+  "Moon",
 ] as const;
 
 /** Moon's minus Sun's ecliptic longitude at each phase's start. */

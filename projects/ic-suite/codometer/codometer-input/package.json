@@ -17,7 +17,6 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/esquery": "catalog:",
     "@types/node": "catalog:",
@@ -70,5 +69,5 @@
     "strict": true
   },
   "types": "src/index.ts",
-  "version": "0.0.152"
+  "version": "0.0.154"
 }

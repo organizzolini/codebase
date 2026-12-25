@@ -108,9 +108,13 @@ run "the_tunnel_routes_each_public_host_in_order_and_answers_404_last" {
       ["caelundas.organizzolini.net", null, "http://caelundas-web.caelundas.svc.cluster.local:80"],
       ["enumerrans.organizzolini.net", "^/graphql", "http://enumerrans-api.enumerrans.svc.cluster.local:80"],
       ["enumerrans.organizzolini.net", null, "http://enumerrans-web.enumerrans.svc.cluster.local:80"],
+      ["lexico.organizzolini.net", "^/graphql", "http://lexico-api.lexico.svc.cluster.local:80"],
+      ["lexico.organizzolini.net", null, "http://lexico-web.lexico.svc.cluster.local:80"],
+      ["meanderaw.organizzolini.net", "^/graphql", "http://meanderaw-api.meanderaw.svc.cluster.local:80"],
+      ["meanderaw.organizzolini.net", null, "http://meanderaw-web.meanderaw.svc.cluster.local:80"],
       [null, null, "http_status:404"],
     ])
-    error_message = "Each public host must send /graphql to its API and everything else to its web, caelundas first, with the 404 rule last."
+    error_message = "Each public host must send /graphql to its API and everything else to its web, caelundas, enumerrans, lexico, then meanderaw, with the 404 rule last."
   }
 }
 
@@ -118,9 +122,11 @@ run "each_public_host_is_a_proxied_cname_to_the_tunnel" {
   command = plan
 
   assert {
-    condition = jsonencode([module.caelundas_address.record, module.enumerrans_address.record]) == jsonencode([
+    condition = jsonencode([module.caelundas_address.record, module.enumerrans_address.record, module.lexico_address.record, module.meanderaw_address.record]) == jsonencode([
       { name = "caelundas.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
       { name = "enumerrans.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
+      { name = "lexico.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
+      { name = "meanderaw.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
     ])
     error_message = "Each public host must be a proxied CNAME in the zone to the tunnel's cfargotunnel.com name."
   }
@@ -135,8 +141,8 @@ run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   }
 
   assert {
-    condition     = { caelundas = [module.caelundas_database.namespace, module.caelundas_database.role], enumerrans = [module.enumerrans_database.namespace, module.enumerrans_database.role], meanderaw = [module.meanderaw_database.namespace, module.meanderaw_database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"] }
-    error_message = "The database module must create the caelundas, enumerrans and meanderaw namespaces and serve each project's role."
+    condition     = { caelundas = [module.caelundas_database.namespace, module.caelundas_database.role], enumerrans = [module.enumerrans_database.namespace, module.enumerrans_database.role], meanderaw = [module.meanderaw_database.namespace, module.meanderaw_database.role], lexico = [module.lexico_database.namespace, module.lexico_database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"], lexico = ["lexico", "lexico_username"] }
+    error_message = "The database module must create the caelundas, enumerrans, meanderaw and lexico namespaces and serve each project's role."
   }
 }
 
@@ -173,12 +179,12 @@ run "publishes_a_read_only_kubeconfig_for_the_cluster_reader" {
   }
 
   assert {
-    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["caelundas-postgres-reader", "enumerrans-postgres-reader", "meanderaw-postgres-reader"])
+    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["caelundas-postgres-reader", "enumerrans-postgres-reader", "meanderaw-postgres-reader", "lexico-postgres-reader"])
     error_message = "The only Secrets the account may read are each project's read-only login."
   }
 
   assert {
-    condition     = toset(module.cluster_reader.port_forward_namespaces) == toset(["organizzolini", "caelundas", "enumerrans", "meanderaw"])
+    condition     = toset(module.cluster_reader.port_forward_namespaces) == toset(["organizzolini", "caelundas", "enumerrans", "meanderaw", "lexico"])
     error_message = "Port forwarding must be granted in the platform and application namespaces only."
   }
 }

@@ -22,7 +22,13 @@ describe(AttributesResolver, () => {
     });
     const attributes = {
       attributes: [],
-      limits: { filterNodes: 1, groupingFilters: 1 },
+      limits: {
+        filterNodes: 1,
+        groupingFilters: 1,
+        groupingLevels: 1,
+        selectingAttributes: 1,
+        sortingLevels: 1,
+      },
       metrics: [],
     };
     mock(AttributesService).findAll.mockResolvedValue(attributes);

@@ -16,7 +16,7 @@ subpath exports.
 | `@codebase/testing/end-to-end`  | Tarball sandbox and Verdaccio plugin runners that test packed packages as a consumer installs them           | `@codebase/processes`, Verdaccio |
 | `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace         |
 | `@codebase/testing/nestjs`      | The testing-module builder, the module boot, and the Nx workspace tree                                       | `@codebase/observability`        |
-| `@codebase/testing/react`       | The route-render helper and the `createServerFn` and `matchMedia` stand-ins                                  | TanStack Router                  |
+| `@codebase/testing/react`       | The route-render helper and the `matchMedia` stand-in                                                        | TanStack Router                  |
 | `@codebase/testing/react/setup` | The shared jsdom setup: `matchMedia` and `ResizeObserver` stand-ins, cleanup                                 | Testing Library                  |
 | `@codebase/testing/test-server` | `registerTestServer`, for a mock server the React setup runs                                                 | nothing in the workspace         |
 
@@ -211,15 +211,15 @@ which builds the class the same way and asserts its logger context, comes from
 
 ### Recipes by test kind
 
-| Kind            | Reach for                                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Command         | `buildTestingModule`, `mockErrorLogEntries`, `setErrorLogFilePath`, `answerPrompts`, `captureOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
-| Module          | `bootModule`                                                                                                                                                                         |
-| Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `mockDates`                                                                              |
-| End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output                                                           |
-| Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                                                                             |
-| Child process   | `mockChildProcess`, `mockExecFile`, `processFailure`                                                                                                                                 |
-| Example folders | `listExampleNames`, `stageExample` with `removeStagedExample`, `findGuideGaps` (all from `/end-to-end`)                                                                              |
+| Kind            | Reach for                                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Command         | `buildTestingModule`, `answerPrompts`, `captureOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
+| Module          | `bootModule`                                                                                                                           |
+| Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `mockDates`                                |
+| End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output             |
+| Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                               |
+| Child process   | `mockChildProcess`, `mockExecFile`, `processFailure`                                                                                   |
+| Example folders | `listExampleNames`, `stageExample` with `removeStagedExample`, `findGuideGaps` (all from `/end-to-end`)                                |
 
 ### Postgres
 
@@ -238,8 +238,7 @@ await renderRoute(getRouter(), "/search");
 ```
 
 `renderRoute` swaps the root route's document shell for one that renders the
-page alone, so no test has to mock `__root`. A web application points
-`createServerFn` at `createServerFunctionStandIn` from its setup file.
+page alone, so no test has to mock `__root`.
 
 `@codebase/testing/react/setup` empties the page before a file, gives `findBy` and
 `waitFor` four seconds, unmounts after each test, and runs the mock server registered with `registerTestServer`

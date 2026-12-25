@@ -1,30 +1,49 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
-import { ApiError, createQueryClient } from "@codebase/presentation";
+import { ApiError } from "@codebase/presentation";
 
 import { enumerransApi } from "../../../testing/api/enumerrans-api";
 import { serveNumbersApi } from "../../../testing/api/numbers-api";
+import { CATALOG } from "../../../testing/numbers-catalog";
 import {
-  CatalogDocument,
+  AttributesDocument,
   LevelDocument,
+  NumbersDocument,
 } from "../../graphql/generated/operations";
 
-import { queryApi } from "./numbers-page.constants";
+import { queryApi, VIEWS } from "./numbers-page.constants";
 import {
   describeFailure,
   orderFields,
-  readFilterOptions,
   readLevel,
-  readLimits,
   readRows,
   toApiQuery,
-  toFilterSlug,
   validateNumbersSearch,
 } from "./numbers-page.utilities";
 
 import type { QueryState } from "@codebase/presentation";
+
+/** Each attribute's strips, as enumerrans-api's snapshot test publishes them. */
+const STRIPS = new Map(
+  readFileSync(
+    path.resolve(
+      import.meta.dirname,
+      "../../../../enumerrans-api/testing/attribute-strips.txt",
+    ),
+    "utf8",
+  )
+    .split("\n")
+    .map((line) => {
+      const [slug = "", ...strips] = line.split(" ");
+
+      return [slug, strips] as const;
+    }),
+);
 
 /** Answers the next fetch with a body. */
 function answerWith(body: unknown): void {
@@ -48,17 +67,17 @@ describe("numbers-page utilities", () => {
     });
 
     it("returns the data of the answer", async () => {
-      answerWith({ data: { catalog: "found" } });
+      answerWith({ data: { attributes: "found" } });
 
-      await expect(queryApi(CatalogDocument, {})).resolves.toStrictEqual({
-        catalog: "found",
+      await expect(queryApi(AttributesDocument, {})).resolves.toStrictEqual({
+        attributes: "found",
       });
     });
 
     it("throws a clear error when the answer holds no data", async () => {
       answerWith({ data: null });
 
-      await expect(queryApi(CatalogDocument, {})).rejects.toThrow(
+      await expect(queryApi(AttributesDocument, {})).rejects.toThrow(
         "The API answered without data.",
       );
     });
@@ -68,24 +87,9 @@ describe("numbers-page utilities", () => {
         errors: [{ extensions: { code: "NOT_FOUND" }, message: "No slug." }],
       });
 
-      await expect(queryApi(CatalogDocument, {})).rejects.toStrictEqual(
+      await expect(queryApi(AttributesDocument, {})).rejects.toStrictEqual(
         new ApiError("No slug.", "NOT_FOUND", 200),
       );
-    });
-  });
-
-  describe(readLimits, () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it("asks once for limits it can do without", async () => {
-      const request = vi
-        .spyOn(globalThis, "fetch")
-        .mockRejectedValue(new TypeError("fetch failed"));
-
-      await expect(readLimits(createQueryClient())).resolves.toBeUndefined();
-      expect(request).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -109,7 +113,7 @@ describe("numbers-page utilities", () => {
     };
 
     it("drops the layout and display, and names no path for the top", () => {
-      expect(toApiQuery(state, [])).toStrictEqual({
+      expect(toApiQuery([], state, [])).toStrictEqual({
         grouping: { levels: ["parity"] },
         pagination: { page: 1, size: 50 },
       });
@@ -118,83 +122,169 @@ describe("numbers-page utilities", () => {
     it("leaves the metrics out of the selection, which headings ask for apart", () => {
       const selecting = { attributes: ["ds"], metrics: ["mean"] };
 
-      expect(toApiQuery({ ...state, selecting }, []).selecting).toStrictEqual({
+      expect(
+        toApiQuery([], { ...state, selecting }, []).selecting,
+      ).toStrictEqual({
         attributes: ["ds"],
       });
     });
 
     it("carries the path of the heading opened", () => {
-      expect(toApiQuery(state, ["parity/even"]).path).toStrictEqual([
+      expect(toApiQuery([], state, ["parity/even"]).path).toStrictEqual([
         "parity/even",
       ]);
     });
   });
 
-  describe(readFilterOptions, () => {
-    /** Answers each page of a group's level with headings of these references. */
-    function servePages(
-      pages: readonly (readonly string[])[],
-      total: number,
-    ): void {
-      serveGraphqlApi(
-        enumerransApi.query(LevelDocument, ({ variables }) => {
-          const { page, size } = variables.query.pagination;
-          const headings = (pages[page - 1] ?? []).map((filter) => ({
-            count: 1,
-            filter,
-            metrics: [],
-            name: filter.toUpperCase(),
-            note: null,
-          }));
+  describe("a view's link", () => {
+    const link: QueryState = { display: [], layout: "list" };
+    const pagination = { page: 1, size: 50 };
+    const count = { field: "count", order: "DESCENDING" };
 
-          return HttpResponse.json({
-            data: { level: { headings, pageInfo: { page, size, total } } },
-          });
-        }),
-      );
-    }
+    it.each([
+      [
+        "perfect-family",
+        {
+          grouping: { levels: ["perfection-type"] },
+          sorting: { levels: [count] },
+        },
+      ],
+      [
+        "aliquot-fates",
+        { grouping: { levels: ["aliquot-fate", "aliquot-length-by-10"] } },
+      ],
+    ])("asks the API for what %s sets, never for the view", (view, sets) => {
+      expect(
+        toApiQuery(VIEWS, { ...link, viewing: { view } }, []),
+      ).toStrictEqual({ ...sets, pagination });
+    });
 
-    it("reads every page of a group's headings as its options", async () => {
-      const first = Array.from({ length: 100 }, (_, at) => `parity/a${at}`);
-      servePages([first, ["parity/b"]], 101);
+    it("keeps the link's own grouping and sort, a removed one too", () => {
+      const state: QueryState = {
+        ...link,
+        grouping: { levels: ["parity"] },
+        sorting: { levels: [] },
+        viewing: { view: "perfect-family" },
+      };
 
-      const options = await readFilterOptions("parity");
-
-      expect(options).toHaveLength(101);
-      expect(options.at(-1)).toStrictEqual({
-        name: "PARITY/B",
-        note: undefined,
-        slug: "b",
+      expect(toApiQuery(VIEWS, state, [])).toStrictEqual({
+        grouping: { levels: ["parity"] },
+        pagination,
+        sorting: { levels: [] },
       });
     });
 
-    it("throws for a heading of another group", async () => {
-      servePages([["size/large"]], 1);
+    it("takes a view's selection where the link names none", () => {
+      const viewing = { view: "digit-sums" };
 
-      await expect(readFilterOptions("parity")).rejects.toThrow(
-        "The filter size/large is not one of parity.",
-      );
-    });
-
-    it("throws rather than truncate a group it cannot read whole", async () => {
-      servePages([], 5);
-
-      await expect(readFilterOptions("parity")).rejects.toThrow(
-        "The group parity holds more filters than can be read.",
-      );
+      expect(
+        toApiQuery(CATALOG.views, { ...link, viewing }, []).selecting,
+      ).toStrictEqual({ attributes: ["digit-sum"] });
     });
   });
 
-  describe(toFilterSlug, () => {
-    it("takes what follows the first slash of the group's reference", () => {
-      expect(toFilterSlug("size", "size/very-large")).toBe("very-large");
-      expect(toFilterSlug("size", "size/a/b")).toBe("a/b");
-    });
+  describe("the real views", () => {
+    it.each(VIEWS.map((view) => [view.slug, view] as const))(
+      "%s names only attributes the API offers for that use",
+      (_slug, view) => {
+        const uses = [
+          ...view.grouping.map((slug) => [slug, "group"] as const),
+          ...(view.selecting?.attributes ?? []).map(
+            (slug) => [slug, "select"] as const,
+          ),
+          // `count` sorts headings by their size, and is no attribute.
+          ...(view.sorting?.levels ?? [])
+            .filter(({ field }) => field !== "count")
+            .map(({ field }) => [field, "sort"] as const),
+        ];
 
-    it.each(["parity/even", "size"])("throws for the reference %s", (bad) => {
-      expect(() => toFilterSlug("size", bad)).toThrow(
-        `The filter ${bad} is not one of size.`,
+        for (const [slug, strip] of uses) {
+          expect(STRIPS.get(slug)).toContain(strip);
+        }
+      },
+    );
+  });
+
+  // What each menu let a reader pick before the three levels, by what draws it now.
+  describe("everything a reader could pick before", () => {
+    const fields = [
+      "divisor-count",
+      "divisor-sum",
+      "unitary-divisor-count",
+      "unitary-divisor-sum",
+      "bi-unitary-divisor-sum",
+      "infinitary-divisor-sum",
+      "abundancy",
+      "abundancy-numerator",
+      "abundancy-denominator",
+      "aliquot-sum",
+      "aliquot-length",
+      "unitary-aliquot-sum",
+      "quasi-aliquot-sum",
+      "quasi-aliquot-length",
+    ];
+    /** Each former level, by the attribute splitting it now. */
+    const levels = {
+      abundance: "abundance",
+      abundant: "abundant-type",
+      "aliquot-fate": "aliquot-fate",
+      "chosen-divisors": "chosen-divisor-type",
+      "divisor-averages": "divisor-average-type",
+      "divisor-rich": "divisor-rich",
+      "exact-ratio": "ratio-type",
+      friendliness: "friendliness",
+      "in-a-loop": "loop-type",
+      "in-a-quasi-loop": "quasi-loop-type",
+      "joins-a-loop": "loop-type",
+      "joins-a-quasi-loop": "quasi-loop-type",
+      magnitude: "magnitude",
+      "multi-perfect": "exact-ratio-type",
+      "near-misses": "near-miss-type",
+      perfection: "perfection-type",
+      primality: "primality",
+      "quasi-abundance": "quasi-abundance",
+      "quasi-aliquot-fate": "quasi-aliquot-fate",
+      "quasi-touchability": "quasi-touchability",
+      touchability: "touchability",
+    };
+    /** The tags that could be filtered by and are not disabled. */
+    const picked = `magnitude-1-10 magnitude-11-100 magnitude-101-1000
+      magnitude-1001-10000 magnitude-10001-100000 magnitude-100001-1000000
+      unit prime mersenne-prime composite exact-ratio multi-perfect deficient
+      perfect tri-perfect quad-perfect hemi-perfect near-misses almost-perfect
+      near-perfect quasi-deficient chosen-divisors semi-perfect unitary-perfect
+      bi-unitary-perfect infinitary-perfect divisor-averages harmonic sublime
+      highly-composite superabundant colossally-abundant robin-violator friendly
+      solitary friendliness-unknown abundant primitive-abundant weird terminates
+      in-a-loop amicable sociable joins-a-loop aspiring socially-aspiring
+      unresolved touchable untouchable quasi-abundant quasi-terminates
+      in-a-quasi-loop betrothed quasi-sociable joins-a-quasi-loop
+      quasi-socially-aspiring quasi-unresolved quasi-touchable
+      quasi-untouchable`.split(/\s+/u);
+    /** Former columns, but those now picked by values. */
+    const columns = [
+      "exact-ratio",
+      "multi-perfect",
+      "near-misses",
+      "chosen-divisors",
+      "divisor-averages",
+      "abundant",
+      "in-a-loop",
+      "joins-a-loop",
+      "in-a-quasi-loop",
+      "joins-a-quasi-loop",
+    ];
+    it.each([
+      ["filter", [...picked, ...fields]],
+      ["group", Object.values(levels)],
+      ["select", [...columns, ...fields]],
+      ["sort", ["magnitude", "abundance", "quasi-abundance", ...fields]],
+    ])("is still offered by %s", (strip, slugs) => {
+      const missing = slugs.filter(
+        (slug) => !STRIPS.get(slug)?.includes(strip),
       );
+
+      expect(missing).toStrictEqual([]);
     });
   });
 
@@ -208,20 +298,46 @@ describe("numbers-page utilities", () => {
     it("reads a level's headings with the metrics selected", async () => {
       const api = serveNumbersApi();
 
-      const { headings, total } = await readLevel(
-        { ...query, grouping: { levels: ["parity"] } },
-        [],
-      );
+      const { headings, total } = await readLevel([], {
+        path: [],
+        query: { ...query, grouping: { levels: ["parity"] } },
+      });
 
       expect(headings.map(({ name }) => name)).toStrictEqual(["even", "odd"]);
       expect(total).toBe(2);
       expect(api.levelRequests[0]?.metrics).toStrictEqual(["mean-digit-sum"]);
     });
 
+    it("reads none where the API answers with the other kind", async () => {
+      const none = {
+        groups: null,
+        numbers: null,
+        pageInfo: { page: 1, size: 50, total: 4 },
+      };
+      serveGraphqlApi(
+        enumerransApi.query(LevelDocument, () =>
+          HttpResponse.json({ data: { numbers: none } }),
+        ),
+        enumerransApi.query(NumbersDocument, () =>
+          HttpResponse.json({ data: { numbers: none } }),
+        ),
+      );
+      const asked = { path: [], query };
+
+      await expect(readLevel([], asked)).resolves.toStrictEqual({
+        headings: [],
+        total: 0,
+      });
+      await expect(readRows([], asked)).resolves.toStrictEqual({
+        rows: [],
+        total: 4,
+      });
+    });
+
     it("reads the numbers at a path", async () => {
       const api = serveNumbersApi();
 
-      const { rows } = await readRows(query, ["parity/odd"]);
+      const { rows } = await readRows([], { path: ["parity/odd"], query });
 
       expect(rows.map(({ value }) => value)).toContain(2);
       expect(api.numbersRequests[0]?.query.path).toStrictEqual(["parity/odd"]);
@@ -312,7 +428,7 @@ describe("numbers-page utilities", () => {
       });
 
       expect(search.filtering).toStrictEqual({ rules: [rule] });
-      expect(toApiQuery(search, []).filtering).toStrictEqual({
+      expect(toApiQuery([], search, []).filtering).toStrictEqual({
         root: { and: [{ not: { condition } }] },
       });
     });

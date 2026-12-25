@@ -42,7 +42,7 @@ There is no `test` target. `vitest:end-to-end` runs end-to-end tests against sou
 | Real files                                         | `createTemporaryDirectory`, `useTemporaryDirectory`, `createFileTree`, `useWorkingDirectory`                                |
 | Output, exit codes, environment, clock, fixtures   | `captureOutput`, `captureExitCode`, `mockProcessExit`, `overrideEnvironment`, `mockDates`, `loadFixture`                    |
 | Child processes, `fetch`, prompts, partial modules | `mockChildProcess`, `mockExecFile`, `stubFetch`, `answerPrompts`, `mockPartially` — see [mocking.md](references/mocking.md) |
-| Routes and browser APIs                            | `renderRoute`, `createServerFunctionStandIn`, `matchMediaStandIn` (`/react`) — see [react.md](references/react.md)          |
+| Routes and browser APIs                            | `renderRoute`, `matchMediaStandIn` (`/react`) — see [react.md](references/react.md)                                         |
 | Packed packages                                    | `createTarballSandboxRunner`, `startVerdaccioPluginRunner` (`/end-to-end`)                                                  |
 | GraphQL and Postgres                               | `@codebase/interface/testing`, `@codebase/persistence/testing`                                                              |
 

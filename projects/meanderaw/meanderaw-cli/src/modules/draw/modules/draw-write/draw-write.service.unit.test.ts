@@ -80,11 +80,7 @@ describe(DrawWriteService, () => {
   it("deletes rather than truncates, so readers keep the old rows", async () => {
     await service.clear(manager);
 
-    expect(deleted).toStrictEqual([
-      "MeanderCharacteristic",
-      "Meander",
-      "AggregateMarker",
-    ]);
+    expect(deleted).toStrictEqual(["Meander"]);
     expect(statements(manager)).toStrictEqual([
       "DELETE FROM meanderaw.meander_attributes",
     ]);

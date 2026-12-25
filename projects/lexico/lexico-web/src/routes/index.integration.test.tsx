@@ -1,4 +1,7 @@
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { screen } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
@@ -8,6 +11,18 @@ import { serveDictionaryApi } from "../../testing/dictionary-api";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
+
+/** What is drawn at a path before the browser takes over, as the shell is. */
+async function drawBeforeBrowser(path: string): Promise<string> {
+  const router = getRouter();
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+  await router.load();
+
+  return renderToString(createElement(RouterProvider, { router }));
+}
 
 describe("index", () => {
   it("renders its page", async () => {
@@ -29,6 +44,21 @@ describe("index", () => {
     await screen.findByRole("heading", { level: 1, name: "Dictionary" });
 
     expect(router.state.location.pathname).toBe("/dictionary");
+    await settleGraphqlMockServer();
+  });
+
+  // The browser hydrates one shell at every path, so it may show nothing of one.
+  it("draws the same shell, with a spinner alone, at any path", async () => {
+    serveDictionaryApi();
+    const drawn = await Promise.all(
+      ["/dictionary", "/history", "/no/such/page"].map(async (path) =>
+        drawBeforeBrowser(path),
+      ),
+    );
+
+    expect(drawn[0]).toContain('aria-label="Loading"');
+    expect(drawn[0]).not.toContain("Latin Dictionary");
+    expect(new Set(drawn).size).toBe(1);
     await settleGraphqlMockServer();
   });
 });

@@ -10,7 +10,10 @@ import { renderRoute } from "@codebase/testing/react";
 
 import { enumerransApi } from "../../../testing/api/enumerrans-api";
 import { renderNumbersRoute } from "../../../testing/render-route";
-import { NumberDocument } from "../../graphql/generated/operations";
+import {
+  NumberAttributesDocument,
+  NumberDocument,
+} from "../../graphql/generated/operations";
 import { getRouter } from "../../router";
 
 import { Route } from "./$value";
@@ -47,12 +50,18 @@ describe("$value", () => {
       within(fields)
         .getAllByRole("term")
         .map((term) => term.textContent),
-    ).toStrictEqual(["Digit sum", "Divisor count", "Repetend length"]);
+    ).toStrictEqual([
+      "Digit sum",
+      "Divisor count",
+      "Divisor sum",
+      "Aliquot sum",
+      "Repetend length",
+    ]);
     expect(
       within(fields)
         .getAllByRole("definition")
         .map((definition) => definition.firstElementChild?.textContent),
-    ).toStrictEqual(["3", "6", "—"]);
+    ).toStrictEqual(["3", "6", "28", "16", "—"]);
     expect(within(fields).getByText("The sum of its digits.")).toBeDefined();
     expect(within(fields).getByText("How many divisors it has.")).toBeDefined();
 
@@ -143,13 +152,36 @@ describe("$value", () => {
     ).toBeNull();
   });
 
-  it("shows a catalog the API does not know as the error, not as a missing number", async () => {
-    await renderNumbersRoute("/numbers/12", (api) => {
-      api.failCatalog("No catalog is served.", "NOT_FOUND");
+  it("opens while the counted attributes cannot be read, since it never asks for them", async () => {
+    const { api } = await renderNumbersRoute("/numbers/12", (served) => {
+      served.failAttributes("No analytical engine.", "INTERNAL_SERVER_ERROR");
     });
 
     await expect(
-      screen.findByText("No catalog is served."),
+      screen.findByRole("region", { name: "Fields" }),
+    ).resolves.toBeDefined();
+    await settleGraphqlMockServer();
+    expect(api.attributeRequests).toBe(0);
+  });
+
+  it("shows attributes the API does not know as the error, not as a missing number", async () => {
+    await renderNumbersRoute("/numbers/12", () => {
+      serveGraphqlApi(
+        enumerransApi.query(NumberAttributesDocument, () =>
+          HttpResponse.json({
+            errors: [
+              {
+                extensions: { code: "NOT_FOUND" },
+                message: "No attributes are served.",
+              },
+            ],
+          }),
+        ),
+      );
+    });
+
+    await expect(
+      screen.findByText("No attributes are served."),
     ).resolves.toBeDefined();
     expect(
       screen.queryByText("Only the numbers from 1 to 1,000,000 have pages."),

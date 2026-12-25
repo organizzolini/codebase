@@ -53,7 +53,7 @@ export const environmentSchema = z.object({
         .map((origin) => origin.trim())
         .filter((origin) => origin.length > 0),
     ),
-  MEANDERAW_API_LIGHTSHIP_PORT: z.coerce.number().default(9002),
+  MEANDERAW_API_LIGHTSHIP_PORT: z.coerce.number().default(9000),
   MEANDERAW_API_PORT: z.coerce.number().default(8367),
 });
 

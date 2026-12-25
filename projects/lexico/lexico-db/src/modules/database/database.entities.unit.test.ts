@@ -217,6 +217,20 @@ function createInflectionEntityExpectation(
   });
 }
 
+/** The ingestion's files, overwritten in place, carry no soft deletion. */
+function createIngestionEntityExpectation(
+  entityName: string,
+  overrides: EntityExpectationOverrides,
+): EntityDefinitionExpectation {
+  return createEntityExpectation(getRegisteredEntityClass(entityName), {
+    ...overrides,
+    columns: {
+      id: { isGenerated: false, isPrimary: true, type: "uuid" },
+      ...overrides.columns,
+    },
+  });
+}
+
 function getComparableInheritanceDiscriminatorValue(
   entityName: string,
   discriminatorValue: string,
@@ -621,6 +635,25 @@ const ENTITY_EXPECTATIONS = {
     tableName: "lexeme_embeddings",
     uniqueConstraints: [["lexeme"]],
   }),
+  LibrarySource: createIngestionEntityExpectation("LibrarySource", {
+    columns: {
+      content: { type: "text" },
+      path: { type: "text" },
+      source: { type: "text" },
+    },
+    tableName: "library_sources",
+    uniqueConstraints: [["source", "path"]],
+  }),
+  LibraryText: createIngestionEntityExpectation("LibraryText", {
+    columns: {
+      author: { type: "text" },
+      content: { type: "text" },
+      path: { type: "text" },
+      source: { type: "text" },
+    },
+    tableName: "library_texts",
+    uniqueConstraints: [["source", "author", "path"]],
+  }),
   Line: createAuditableEntityExpectation("Line", {
     columns: {
       data: {},
@@ -792,6 +825,16 @@ const ENTITY_EXPECTATIONS = {
     indexes: INFLECTION_INDEX_EXPECTATIONS,
     tableName: "inflections",
   }),
+  WiktionaryPage: createIngestionEntityExpectation("WiktionaryPage", {
+    columns: {
+      category: { type: "text" },
+      href: { type: "text" },
+      html: { type: "text" },
+      word: { type: "text" },
+    },
+    tableName: "wiktionary_pages",
+    uniqueConstraints: [["word"]],
+  }),
   Word: createAuditableEntityExpectation("Word", {
     columns: {
       data: {},
@@ -902,6 +945,8 @@ const ENTITY_RELATION_EXPECTATIONS: Readonly<
       propertyName: "lexeme",
     },
   ],
+  LibrarySource: [],
+  LibraryText: [],
   Line: [
     {
       kind: "many-to-one",
@@ -1003,6 +1048,7 @@ const ENTITY_RELATION_EXPECTATIONS: Readonly<
   ],
   UninflectedInflection: [],
   VerbInflection: [],
+  WiktionaryPage: [],
   Word: [
     {
       inverseSidePropertyName: "word",

@@ -75,6 +75,7 @@ const TEXT = `
     $lookup: TextLookupInput
     $linesFirst: Int
     $linesAfter: String
+    $linesThrough: Int
   ) {
     text(id: $id, slug: $slug, lookup: $lookup) {
       id
@@ -84,7 +85,11 @@ const TEXT = `
       author { slug }
       parentText { slug parentText { slug parentText { slug } } }
       childTexts { edges { cursor node { slug } } ${PAGE_FIELDS} }
-      lines(first: $linesFirst, after: $linesAfter) {
+      lines(
+        first: $linesFirst
+        after: $linesAfter
+        throughIndex: $linesThrough
+      ) {
         edges { cursor node { data index label } }
         ${PAGE_FIELDS}
       }
@@ -230,6 +235,21 @@ describe("texts resolver end-to-end suite", () => {
       expect(pages.map((page) => page.edges.length)).toStrictEqual([2, 1]);
       expect(nodesOf(pages).map((line) => line.index)).toStrictEqual([0, 1, 2]);
       expect(pages[1]?.pageInfo.hasPreviousPage).toBe(true);
+    });
+
+    it("runs a page of lines on through the line asked for", async () => {
+      expect.hasAssertions();
+
+      const { text } = await query<{ text: TextNode }>(TEXT, {
+        linesFirst: 1,
+        linesThrough: 1,
+        slug: "vergil/aeneid/1/proem",
+      });
+
+      expect(text.lines.edges.map((edge) => edge.node.index)).toStrictEqual([
+        0, 1,
+      ]);
+      expect(text.lines.pageInfo.hasNextPage).toBe(true);
     });
 
     it("finds a corpus through the lookup input with its children and no parent", async () => {

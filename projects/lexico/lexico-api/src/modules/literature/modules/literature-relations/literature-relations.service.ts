@@ -14,6 +14,7 @@ import { LiteratureRelationsPagingService } from "./modules/literature-relations
 import type { PaginationParameters } from "../../../pagination/pagination.types";
 import type {
   AncestorLink,
+  RelationPagination,
   SiblingNeighbors,
   TextSiblings,
 } from "../../literature.types";
@@ -185,7 +186,7 @@ export class LiteratureRelationsService {
   /** Pages the lines of many texts at once, in index order. */
   public async listLinesByText(
     textIds: readonly string[],
-    pagination?: PaginationParameters,
+    pagination?: RelationPagination,
   ): Promise<Map<string, Connection<Line>>> {
     return this.pagingService.paginateQueryByParent(
       {

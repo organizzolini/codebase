@@ -1,5 +1,5 @@
 import type {
-  CatalogQuery,
+  AttributesQuery,
   NumbersQuery,
 } from "../../graphql/generated/operations";
 import type {
@@ -10,8 +10,11 @@ import type {
 
 // 🏷️ Types
 
-/** The catalog as the API sends it. */
-export type ApiCatalog = CatalogQuery["catalog"];
+/** One root, attribute or value as the API sends it. */
+export type ApiAttribute = ApiAttributes["attributes"][number];
+
+/** Every row, limit and metric, as the API sends them. */
+export type ApiAttributes = AttributesQuery["attributes"];
 
 /** A table's columns: each field, and one for any tags. */
 export interface Columns {
@@ -20,18 +23,18 @@ export interface Columns {
 }
 
 /** One number as the API lists it. */
-export type NumberRow = NumbersQuery["numbers"]["numbers"][number];
+export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
 
 /** The query bar's catalog, its views knowing their levels. */
 export interface NumbersCatalog extends QueryCatalog {
-  /** Every attribute the API filters by, listed in the Filter menu or not. */
-  filterable: readonly string[];
-  /** Every tag's slug, which is what a number's tags are. */
+  /** What a query that names no selection selects. */
+  defaultSelecting: NonNullable<QueryState["selecting"]>;
+  /** Every slug a number's tags can be, or hold. */
   tags: readonly string[];
   views: readonly NumbersCatalogView[];
 }
 
-/** A view the query bar offers, with the levels it nests by. */
+/** A view the query bar offers, and what it sets. */
 export interface NumbersCatalogView extends QueryCatalogOption {
   grouping: readonly string[];
   /** What the view selects, when it selects anything of its own. */

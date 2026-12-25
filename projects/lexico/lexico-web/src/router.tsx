@@ -1,31 +1,23 @@
-import { dehydrate, hydrate, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "@tanstack/react-router";
-import * as z from "zod/mini";
 
 import { createQueryClient } from "@codebase/presentation";
 
+import { RouteFailure } from "./components/route-failure/route-failure";
 import { routeTree } from "./routeTree.gen";
-
-import type { DehydratedState } from "@tanstack/react-query";
 
 /**
  * Creates the application router, which TanStack Start calls once per request
  * on the server and once on the client.
  */
 export function getRouter(): Router<typeof routeTree> {
+  // This site builds static: the only server is the build's, drawing the shell.
   const queryClient = createQueryClient();
 
   return new Router({
     context: { queryClient },
+    defaultErrorComponent: RouteFailure,
     defaultPreload: "intent",
-    // Successful reads go with the server's page, so the browser does not ask
-    // again. The router cannot tell that the API's JSON is serializable.
-    dehydrate: (): Record<string, object> => ({
-      reads: z.custom<object>().parse(dehydrate(queryClient)),
-    }),
-    hydrate: (sent) => {
-      hydrate(queryClient, z.custom<DehydratedState>().parse(sent["reads"]));
-    },
     routeTree,
     scrollRestoration: true,
     Wrap: ({ children }) => (

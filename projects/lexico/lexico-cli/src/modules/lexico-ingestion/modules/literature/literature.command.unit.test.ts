@@ -30,7 +30,7 @@ describe(LiteratureCommand, () => {
   const library: LibraryEntry[] = [
     {
       authorSlug: "ovid",
-      fullPath: "/tmp/ovid/metamorphoses.md",
+      path: "metamorphoses",
       pathParts: ["ovid"],
       provider: "perseus",
       textSlug: "metamorphoses",
@@ -38,7 +38,7 @@ describe(LiteratureCommand, () => {
     },
     {
       authorSlug: "vergil",
-      fullPath: "/tmp/vergil/aeneid.md",
+      path: "aeneid",
       pathParts: ["vergil"],
       provider: "thelatinlibrary",
       textSlug: "aeneid",
@@ -46,7 +46,7 @@ describe(LiteratureCommand, () => {
     },
     {
       authorSlug: "vergil",
-      fullPath: "/tmp/vergil/aeneid-alt.md",
+      path: "aeneid-alt",
       pathParts: ["vergil"],
       provider: "perseus",
       textSlug: "aeneid",
@@ -109,43 +109,25 @@ describe(LiteratureCommand, () => {
     });
   });
 
-  it("should get text choices filtered by provider only", async () => {
-    literatureService.scanLibrary.mockResolvedValue(library);
+  it.each([
+    ["thelatinlibrary", undefined, "vergil/vergil/aeneid"],
+    [undefined, "ovid", "ovid/ovid/metamorphoses"],
+  ])(
+    "should get text choices filtered by provider %s and author %s",
+    (provider, author, text) => {
+      const choices = (
+        command as unknown as {
+          getTextChoices: (
+            entries: LibraryEntry[],
+            providerName?: string,
+            authorSlug?: string,
+          ) => { title: string; value: string }[];
+        }
+      ).getTextChoices(library, provider, author);
 
-    const getTextChoices = (
-      command as unknown as {
-        getTextChoices: (
-          provider?: string,
-          authorSlug?: string,
-        ) => Promise<{ title: string; value: string }[]>;
-      }
-    ).getTextChoices.bind(command);
-
-    const choices = await getTextChoices("thelatinlibrary", undefined);
-
-    expect(choices).toStrictEqual([
-      { title: "vergil/vergil/aeneid", value: "vergil/vergil/aeneid" },
-    ]);
-  });
-
-  it("should get text choices filtered by author only", async () => {
-    literatureService.scanLibrary.mockResolvedValue(library);
-
-    const getTextChoices = (
-      command as unknown as {
-        getTextChoices: (
-          provider?: string,
-          authorSlug?: string,
-        ) => Promise<{ title: string; value: string }[]>;
-      }
-    ).getTextChoices.bind(command);
-
-    const choices = await getTextChoices(undefined, "ovid");
-
-    expect(choices).toStrictEqual([
-      { title: "ovid/ovid/metamorphoses", value: "ovid/ovid/metamorphoses" },
-    ]);
-  });
+      expect(choices).toStrictEqual([{ title: text, value: text }]);
+    },
+  );
 
   it("should select texts with only text filter", () => {
     const selectTextsToIngest = (
@@ -154,6 +136,7 @@ describe(LiteratureCommand, () => {
           author: string | undefined;
           library: LibraryEntry[];
           provider: string | undefined;
+          range: object;
           text: string | undefined;
         }) => LibraryEntry[];
       }
@@ -163,6 +146,7 @@ describe(LiteratureCommand, () => {
       author: undefined,
       library,
       provider: undefined,
+      range: {},
       text: "vergil/vergil/aeneid",
     });
 
@@ -180,7 +164,7 @@ describe(LiteratureCommand, () => {
     const result = deduplicateByProvider([
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/aeneid-unknown.md",
+        path: "aeneid-unknown",
         pathParts: ["vergil"],
         provider: "unknown-provider",
         textSlug: "aeneid",
@@ -188,7 +172,7 @@ describe(LiteratureCommand, () => {
       },
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/aeneid-perseus.md",
+        path: "aeneid-perseus",
         pathParts: ["vergil"],
         provider: "perseus",
         textSlug: "aeneid",
@@ -210,7 +194,7 @@ describe(LiteratureCommand, () => {
     const result = deduplicateByProvider([
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/aeneid-perseus.md",
+        path: "aeneid-perseus",
         pathParts: ["vergil"],
         provider: "perseus",
         textSlug: "aeneid",
@@ -218,7 +202,7 @@ describe(LiteratureCommand, () => {
       },
       {
         authorSlug: "vergil",
-        fullPath: "/tmp/vergil/aeneid-ttl.md",
+        path: "aeneid-ttl",
         pathParts: ["vergil"],
         provider: "thelatinlibrary",
         textSlug: "aeneid",
@@ -236,7 +220,7 @@ describe(LiteratureCommand, () => {
     await command.run([], {});
 
     expect(logger.warn).toHaveBeenCalledWith(
-      "📚 Missing texts in the data/library directory",
+      "📚 Missing texts in the library_texts table",
     );
     expect(literatureService.ingestAllAuthors).not.toHaveBeenCalled();
     expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
@@ -271,10 +255,10 @@ describe(LiteratureCommand, () => {
       });
     }
 
-    /** The markdown files of every text handed to ingestion. */
+    /** The path of every text handed to ingestion. */
     function ingestedPaths(): string[] {
       return literatureService.ingestAllAuthors.mock.calls.flatMap(([texts]) =>
-        texts.map((text) => text.fullPath),
+        texts.map((text) => text.path),
       );
     }
 
@@ -285,7 +269,7 @@ describe(LiteratureCommand, () => {
         "--text=vergil/vergil/aeneid",
       );
 
-      expect(ingestedPaths()).toStrictEqual(["/tmp/vergil/aeneid-alt.md"]);
+      expect(ingestedPaths()).toStrictEqual(["aeneid-alt"]);
       expect(promptsMock).not.toHaveBeenCalled();
     });
 
@@ -354,13 +338,23 @@ describe(LiteratureCommand, () => {
       expect(authorEraService.dateAuthors).toHaveBeenCalledExactlyOnceWith();
     });
 
+    it("builds no choices without a terminal and without a filter", async () => {
+      const listTexts = vi.spyOn(
+        LiteratureCommand.prototype as unknown as {
+          getTextChoices: () => unknown;
+        },
+        "getTextChoices",
+      );
+
+      await runLiterature();
+
+      expect(listTexts).not.toHaveBeenCalled();
+    });
+
     it("ingests every text without prompting when standard input is not a terminal", async () => {
       await runLiterature();
 
-      expect(ingestedPaths()).toStrictEqual([
-        "/tmp/ovid/metamorphoses.md",
-        "/tmp/vergil/aeneid-alt.md",
-      ]);
+      expect(ingestedPaths()).toStrictEqual(["metamorphoses", "aeneid-alt"]);
       expect(promptsMock).not.toHaveBeenCalled();
     });
 
@@ -374,7 +368,7 @@ describe(LiteratureCommand, () => {
       await runLiterature();
 
       expect(promptsMock).toHaveBeenCalledTimes(3);
-      expect(ingestedPaths()).toStrictEqual(["/tmp/ovid/metamorphoses.md"]);
+      expect(ingestedPaths()).toStrictEqual(["metamorphoses"]);
     });
 
     it("rejects an --author missing from the given provider", async () => {

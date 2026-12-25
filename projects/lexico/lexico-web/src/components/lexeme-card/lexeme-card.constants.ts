@@ -1,4 +1,6 @@
-import * as z from "zod/mini";
+import { createApiReader } from "@codebase/presentation";
+
+import { lexicoApiUrlSchema } from "../../lexico-web.constants";
 
 import type { LexemeMatchKind, LexemePart } from "./lexeme-card.types";
 
@@ -6,19 +8,13 @@ import type { LexemeMatchKind, LexemePart } from "./lexeme-card.types";
 
 // 🔑 Public Constants
 
-/**
- * Where the lexico API serves GraphQL when `LEXICO_API_URL` is not set.
- */
-export const DEFAULT_LEXICO_API_URL = "http://localhost:5003/graphql";
+/** The API's longest wait, in milliseconds, used by most reads. */
+export const READ_TIME_LIMIT = 30_000;
 
-/** The address `LEXICO_API_URL` gives, else the default. */
-export const lexicoApiUrlSchema = z._default(
-  z.url({
-    error: "LEXICO_API_URL must be an http or https address.",
-    protocol: /^https?$/u,
-  }),
-  DEFAULT_LEXICO_API_URL,
-);
+/** Posts a typed document to the lexico API. */
+export const queryApi = createApiReader({
+  url: lexicoApiUrlSchema.parse(import.meta.env["VITE_LEXICO_API_URL"]),
+});
 
 /** The parts a card shows unless told which. */
 export const DEFAULT_PARTS: ReadonlySet<LexemePart> = new Set([

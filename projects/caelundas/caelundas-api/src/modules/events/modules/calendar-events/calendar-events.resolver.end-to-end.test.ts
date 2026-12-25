@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { CalendarEvent, type Tag } from "@codebase/caelundas-db";
+import { type Attribute, CalendarEvent } from "@codebase/caelundas-db";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -11,7 +11,7 @@ import {
   startEventsApplication,
   tagCalendarEvent,
 } from "../../../../../testing/events-application";
-import { tagRepository } from "../../../../../testing/tags/tag-repository";
+import { attributeRepository } from "../../../../../testing/tags/attribute-repository";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
 
@@ -117,14 +117,14 @@ describe(
   { timeout: 60_000 },
   () => {
     let application: EventsApplication;
-    let bodyJupiter: Tag;
-    let bodyMars: Tag;
-    let bodyVenus: Tag;
-    let groupOnlyRoot: Tag;
-    let groupOnlyLeaf: Tag;
-    let blockedTag: Tag;
-    let unselectableTag: Tag;
-    let unsortableTag: Tag;
+    let bodyJupiter: Attribute;
+    let bodyMars: Attribute;
+    let bodyVenus: Attribute;
+    let groupOnlyRoot: Attribute;
+    let groupOnlyLeaf: Attribute;
+    let blockedTag: Attribute;
+    let unselectableTag: Attribute;
+    let unsortableTag: Attribute;
 
     /** Executes calendarEvents and fails if any GraphQL error occurs. */
     async function read(
@@ -142,7 +142,7 @@ describe(
       application = await startEventsApplication();
       await seedEvents(application.database);
       await seedFilterTags(application.database);
-      const tags = tagRepository(application.database.dataSource);
+      const tags = attributeRepository(application.database.dataSource);
       const body = await tags.findOneByOrFail({ key: "body" });
 
       const [jupiter, venus] = [
@@ -180,7 +180,8 @@ describe(
         tags.create({ name: "HiddenSort", slug: "hidden-sort" }),
       );
 
-      const rawTags = application.database.dataSource.getRepository("Tag");
+      const rawTags =
+        application.database.dataSource.getRepository("Attribute");
 
       await rawTags.update(groupOnlyRoot.id, {
         isFilterable: false,

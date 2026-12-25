@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError } from "@codebase/presentation";
 
+import { toRow } from "../../../../../testing/api/tag-graph";
 import { CATALOG } from "../../../../../testing/numbers-catalog";
 
 import {
   toColumns,
-  toMenuCatalog,
   toQueryCatalog,
   toQueryDefaults,
   toShown,
@@ -19,8 +19,8 @@ import type { QueryAttribute } from "@codebase/presentation";
 
 const EMPTY: NumbersCatalog = {
   attributes: [],
+  defaultSelecting: { attributes: ["ds", "mean"] },
   displays: [],
-  filterable: [],
   layouts: [],
   tags: [],
   views: [],
@@ -52,70 +52,72 @@ describe("numbers-catalog utilities", () => {
     expect(
       toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
     ).toStrictEqual({ depth: 1, selecting, sorting: undefined });
-    expect(toQueryDefaults(catalog, value).selecting.attributes).toStrictEqual([
-      "divisor-count",
-      "divisor-sum",
-      "aliquot-sum",
-    ]);
+    expect(toQueryDefaults(catalog, value).selecting).toStrictEqual(
+      EMPTY.defaultSelecting,
+    );
   });
 
   describe(toQueryCatalog, () => {
-    const empty = {
+    const api = {
       attributes: [],
-      fields: [],
-      groups: [],
+      limits: {
+        filterNodes: 64,
+        groupingFilters: 8,
+        groupingLevels: 8,
+        selectingAttributes: 128,
+        sortingLevels: 8,
+      },
       metrics: [],
-      tags: [],
-      views: [],
-    };
-    const attribute = {
-      isDiscrete: false,
-      isNumeric: false,
-      note: "",
     };
 
-    it("carries what a view selects, and nothing for one that selects none", () => {
-      const selecting = { attributes: ["ds", "prime"] };
-      const view = { grouping: ["p"], name: "V", note: "", slug: "v" };
+    it("carries the API's limits and the site's own views", () => {
+      const catalog = toQueryCatalog(api);
+
+      expect(catalog.limits).toStrictEqual(api.limits);
+      expect(toSlugs(catalog.views)).toStrictEqual([
+        "perfect-family",
+        "aliquot-fates",
+      ]);
+    });
+
+    it("selects by default the attributes the API marks, in its order", () => {
+      const marked = { isSelectingDefault: true };
       const catalog = toQueryCatalog({
-        ...empty,
-        views: [
-          { ...view, selecting, sorting: null },
-          { ...view, selecting: null, slug: "w", sorting: null },
+        ...api,
+        attributes: [
+          toRow("b", "B", marked),
+          toRow("c", "C"),
+          toRow("a", "A", marked),
         ],
       });
 
-      expect(catalog.views.map((found) => found.selecting)).toStrictEqual([
-        selecting,
-        undefined,
-      ]);
+      expect(catalog.defaultSelecting).toStrictEqual({
+        attributes: ["b", "a"],
+      });
     });
 
     it("links the OEIS sequences and leaves out an empty note", () => {
       const catalog = toQueryCatalog({
-        ...empty,
+        ...api,
         attributes: [
-          {
-            ...attribute,
-            isNumeric: true,
-            name: "Digit sum",
-            slug: "ds",
-            strips: ["FILTER", "SELECT", "SORT"],
-          },
-        ],
-        fields: [
-          { name: "Digit sum", note: "", oeis: ["A007953"], slug: "ds" },
+          toRow("number", "Number"),
+          toRow("ds", "Digit sum", {
+            isSortable: true,
+            oeis: ["A007953"],
+            parents: [{ order: 1, slug: "number" }],
+            valueType: "NUMBER",
+          }),
         ],
         metrics: [{ name: "Mean", note: "", slug: "mean" }],
       });
 
       expect(catalog.attributes).toStrictEqual([
         {
+          category: "Number",
           continuous: { kind: "number" },
           links: [{ href: "https://oeis.org/A007953", label: "A007953" }],
           name: "Digit sum",
           note: undefined,
-          select: { heading: "Fields" },
           slug: "ds",
           strips: ["filter", "select", "sort"],
         },
@@ -135,104 +137,138 @@ describe("numbers-catalog utilities", () => {
       ]);
     });
 
-    it("keeps the API's order, and nests each tag beneath its branches", () => {
-      expect(toSlugs(CATALOG.attributes.slice(-5))).toStrictEqual([
+    it("counts each value's numbers, greying a value with none", () => {
+      const parents = [{ order: 1, slug: "a" }];
+      const catalog = toQueryCatalog({
+        ...api,
+        attributes: [
+          toRow("one", "One", { count: 1, parents }),
+          toRow("none", "None", {
+            count: 0,
+            isDisabled: true,
+            note: "Unknown.",
+            parents,
+          }),
+          toRow("many", "Many", { count: 1_234_567, parents }),
+        ],
+      });
+
+      expect(
+        catalog.attributes.map(({ disabled, note }) => [note, disabled]),
+      ).toStrictEqual([
+        ["1 number", undefined],
+        ["0 numbers. Unknown.", true],
+        ["1,234,567 numbers", undefined],
+      ]);
+    });
+
+    it("puts each attribute and grouping step under its root's name", () => {
+      expect(toSlugs(CATALOG.attributes.slice(-7))).toStrictEqual([
+        "digit-sum",
         "parity",
         "size",
-        "digit-sum",
         "divisor-count",
+        "divisor-sum",
+        "aliquot-sum",
         "repetend-length",
-      ]);
-      expect(find("exact-ratio").parents).toStrictEqual(["perfection"]);
-      expect(find("perfect").parents).toStrictEqual([
-        "abundance",
-        "in-a-loop",
-        "multi-perfect",
       ]);
       expect(find("abundance")).toMatchObject({
         category: "Aliquot",
-        parents: [],
-        select: { heading: "Tags" },
+        picksLeaves: true,
       });
       expect(find("quasi-abundance").category).toBe("Quasi aliquot");
       expect(find("parity")).toMatchObject({
-        category: "Values in ranges",
-        discrete: {},
+        category: "Number",
+        discrete: {
+          options: [
+            { name: "even", slug: "even" },
+            { name: "odd", slug: "odd" },
+          ],
+        },
+        strips: ["filter", "group"],
       });
     });
 
-    it("lists in Filter only the branches under no other tag but a heading", () => {
-      expect(
-        toSlugs(
-          CATALOG.attributes.filter(({ strips }) => strips.includes("filter")),
-        ),
-      ).toStrictEqual([
-        "primality",
-        "perfection",
+    it("lists a value beneath each attribute that lists it", () => {
+      expect(find("perfect").parents).toStrictEqual([
+        "exact-ratio-type",
         "abundance",
-        "aliquot-fate",
-        "quasi-abundance",
-        "parity",
-        "size",
-        "digit-sum",
-        "divisor-count",
-        "repetend-length",
+        "loop-type",
       ]);
+      expect(find("perfect").strips).toStrictEqual(["select"]);
     });
 
-    it("gives a branch its whole tree of options, once per parent", () => {
-      const abundance = find("abundance").discrete?.options ?? [];
+    it("draws each strip's attributes, and no root", () => {
+      const inStrip = (strip: string): string[] =>
+        toSlugs(
+          CATALOG.attributes.filter(({ strips }) =>
+            (strips as readonly string[]).includes(strip),
+          ),
+        );
+      const listed = [
+        "primality",
+        "prime-type",
+        "perfection-type",
+        "exact-ratio-type",
+        "abundance",
+        "abundant-type",
+        "loop-type",
+        "quasi-abundance",
+      ];
+      const rest = [
+        "divisor-count",
+        "divisor-sum",
+        "aliquot-sum",
+        "repetend-length",
+      ];
+      const fields = ["digit-sum", ...rest];
 
-      expect(toSlugs(abundance)).toStrictEqual([
-        "perfect",
+      expect(inStrip("filter")).toStrictEqual([
+        ...listed,
+        "digit-sum",
+        "parity",
+        "size",
+        ...rest,
+      ]);
+      expect(inStrip("group")).toStrictEqual([...listed, "parity", "size"]);
+      expect(inStrip("sort")).toStrictEqual([
+        "abundance",
+        "quasi-abundance",
+        ...fields,
+      ]);
+      expect(toSlugs(CATALOG.attributes)).not.toContain("aliquot");
+    });
+
+    it("gives an attribute its values in its own order, then Other", () => {
+      const options = find("abundance").discrete?.options ?? [];
+
+      expect(toSlugs(options)).toStrictEqual([
         "deficient",
+        "perfect",
         "abundant",
+        "other",
       ]);
-      expect(toSlugs(abundance[2]?.children ?? [])).toStrictEqual([
-        "primitive-abundant",
-        "weird",
-      ]);
-      expect(abundance[2]?.children?.[1]?.links?.[0]?.label).toBe("A006037");
+      expect(options.at(-1)).toStrictEqual({
+        name: "Other",
+        note: "Holds none of these values.",
+        slug: "other",
+        solo: true,
+      });
+      expect(
+        find("abundant-type").discrete?.options?.[1]?.links?.[0]?.label,
+      ).toBe("A006037");
       expect(find("quasi-abundance").discrete?.options).toContainEqual(
         expect.objectContaining({
           disabled: true,
-          note: "No number is known to be one.",
+          note: "0 numbers. No number is known to be one.",
           slug: "quasi-perfect",
         }),
       );
-      // A branch that cannot be filtered by only opens.
-      expect(find("aliquot").discrete?.options?.[0]).toMatchObject({
-        folder: true,
-        slug: "abundance",
-      });
-    });
-  });
-
-  describe("a branch's Other", () => {
-    const toOther = (slug: string): unknown =>
-      find(slug).discrete?.options?.at(-1);
-
-    it("comes last where the branch can be filtered by, picked alone", () => {
-      for (const slug of ["perfection", "exact-ratio", "abundant"]) {
-        expect(toOther(slug)).toStrictEqual({
-          name: "Other",
-          note: "Fits none of these tags.",
-          slug: "other",
-          solo: true,
-        });
-      }
-    });
-
-    it("is left off a branch that cannot, and off one inside a tree", () => {
-      expect(toOther("primality")).toMatchObject({ slug: "composite" });
-      expect(
-        toSlugs(find("perfection").discrete?.options?.[0]?.children ?? []),
-      ).toStrictEqual(["multi-perfect"]);
     });
   });
 
   describe(toColumns, () => {
-    it("splits a selection by the catalog's tags, an end tag too", () => {
+    it("splits a selection by the catalog's tags, an attribute too", () => {
       expect(
         toColumns(CATALOG, {
           attributes: ["weird", "gone", "digit-sum", "abundance"],
@@ -241,21 +277,6 @@ describe("numbers-catalog utilities", () => {
         fields: ["gone", "digit-sum"],
         tags: ["weird", "abundance"],
       });
-    });
-  });
-
-  describe(toMenuCatalog, () => {
-    it("offers Select the tags the query selects, and no others", () => {
-      const catalog = toMenuCatalog(CATALOG, {
-        attributes: ["weird", "digit-sum", "parity"],
-      });
-      const offered = catalog.attributes.filter(({ strips }) =>
-        strips.includes("select"),
-      );
-
-      expect(toSlugs(offered)).toContain("weird");
-      expect(toSlugs(offered)).not.toContain("deficient");
-      expect(toSlugs(offered)).not.toContain("parity");
     });
   });
 
@@ -269,9 +290,7 @@ describe("numbers-catalog utilities", () => {
 
       expect(toShown({ ...EMPTY, views }, value).shown).toStrictEqual({
         ...value,
-        selecting: {
-          attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
-        },
+        selecting: EMPTY.defaultSelecting,
         sorting,
       });
     });
@@ -301,21 +320,67 @@ describe("numbers-catalog utilities", () => {
 
   describe(toUnknownError, () => {
     it.each([
-      [{ selecting: { attributes: ["weird", "prime"] } }],
+      [{ selecting: { attributes: ["weird", "digit-sum"] } }],
       [
         {
           filtering: {
             rules: [
-              { field: "exact-ratio", operator: "IS" as const, values: ["x"] },
-              { field: "aliquot", operator: "IS" as const, values: ["x"] },
+              {
+                field: "abundant-type",
+                operator: "IS" as const,
+                values: ["weird"],
+              },
+              {
+                field: "perfection-type",
+                operator: "IS" as const,
+                values: ["other"],
+              },
             ],
           },
         },
       ],
-    ])("knows the tags the menus do not list: %j", (state) => {
+    ])("knows what the menus offer: %j", (state) => {
       expect(
         toUnknownError(CATALOG, { display: [], layout: "list", ...state }),
       ).toBeUndefined();
+    });
+
+    it("does not let a link select an attribute, only the values it lists", () => {
+      expect(
+        toUnknownError(CATALOG, {
+          display: [],
+          layout: "list",
+          selecting: { attributes: ["weird", "abundance"] },
+        }),
+      ).toStrictEqual(
+        new ApiError("No field is named abundance.", "NOT_FOUND"),
+      );
+    });
+
+    it("does not know a value as a condition's field", () => {
+      expect(
+        toUnknownError(CATALOG, {
+          display: [],
+          filtering: {
+            rules: [{ field: "abundant", operator: "IS", values: ["weird"] }],
+          },
+          layout: "list",
+        }),
+      ).toBeDefined();
+    });
+
+    it("names a view the site has no link for, and knows its own", () => {
+      const toError = (view: string): ApiError | undefined =>
+        toUnknownError(CATALOG, {
+          display: [],
+          layout: "list",
+          viewing: { view },
+        });
+
+      expect(toError("gone")).toStrictEqual(
+        new ApiError("No view is named gone.", "NOT_FOUND"),
+      );
+      expect(toError("by-parity")).toBeUndefined();
     });
 
     it("does not know a removed group", () => {
