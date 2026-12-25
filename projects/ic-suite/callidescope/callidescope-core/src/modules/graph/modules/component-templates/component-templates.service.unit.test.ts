@@ -5,7 +5,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { collectComponentTemplate as buildComponentTemplateFixture } from "../../../../../testing/component-templates";
 import { ANALYSIS_MODULES } from "../../../../../testing/modules";
-import { ComponentTemplatesService as ExportedComponentTemplatesService } from "../../../../index";
 
 import { ComponentTemplatesService } from "./component-templates.service";
 import { TagsService } from "./modules/tags/tags.service";
@@ -43,7 +42,6 @@ describe(ComponentTemplatesService, () => {
     });
 
     expect(instance).toBeInstanceOf(ComponentTemplatesService);
-    expect(ExportedComponentTemplatesService).toBe(ComponentTemplatesService);
   });
 
   it("nests a component below its containing element", () => {

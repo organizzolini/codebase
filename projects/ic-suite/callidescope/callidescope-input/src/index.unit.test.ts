@@ -7,17 +7,11 @@ describe("callidescope-input index", () => {
     expect(Object.keys(input).toSorted()).toStrictEqual([
       "ConfigurationModule",
       "ConfigurationService",
-      "DEFAULT_EXCLUDE_GLOBS",
       "DEFAULT_MAXIMUM_DEPTH",
       "DEFAULT_OUTPUT_FORMAT",
       "DEFAULT_PREVIEW_COUNT",
       "DEFAULT_RUN_HEADING",
-      "DESTINATION_FLAG_NAMES",
-      "SUPPORTED_CONFIGURATION_EXTENSIONS",
-      "callidescopeConfigurationSchema",
       "flagResolutionError",
-      "missingInputError",
-      "promptCancelledError",
     ]);
   });
 

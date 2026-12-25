@@ -11,10 +11,6 @@ export type {
   BuildReportArguments,
   SyncJsonArguments,
 } from "./modules/output-json/output-json.types";
-export {
-  FOREIGN_ANCHOR_PATTERN,
-  MissingMarkdownPathError,
-} from "./modules/output-markdown/output-markdown.constants";
 export { OutputMarkdownModule } from "./modules/output-markdown/output-markdown.module";
 export { OutputMarkdownService } from "./modules/output-markdown/output-markdown.service";
 export type {
@@ -32,46 +28,14 @@ export { ReportFindingsModule } from "./modules/report-findings/report-findings.
 export { ReportFindingsService } from "./modules/report-findings/report-findings.service";
 export type { ReportFindingsArguments } from "./modules/report-findings/report-findings.types";
 export { MarkdownReportService } from "./modules/report/markdown-report.service";
-export {
-  DIAGRAM_NODE_PREFIX,
-  MAXIMUM_DIAGRAM_NODES,
-  MERMAID_FLOWCHART_HEADER,
-  MERMAID_LABEL_ESCAPES,
-} from "./modules/report/modules/mermaid-report/mermaid-report.constants";
 export { MermaidReportService } from "./modules/report/modules/mermaid-report/mermaid-report.service";
 export type { MermaidDiagram } from "./modules/report/modules/mermaid-report/mermaid-report.types";
-export {
-  HEADROOM_BUCKET_AT_LIMIT,
-  HEADROOM_BUCKET_FOUR_PLUS,
-  HEADROOM_BUCKET_ONE,
-  HEADROOM_BUCKET_ORDER,
-  HEADROOM_BUCKET_OVER_LIMIT,
-  HEADROOM_BUCKET_TWO_TO_THREE,
-  HEADROOM_BUCKET_UNMEASURED,
-  MARKDOWN_HEADROOM_HEADER,
-  MARKDOWN_PROJECT_INDEX_HEADER,
-  ROOT_PROJECT_LABEL,
-} from "./modules/report/modules/workspace-report/workspace-report.constants";
 export { WorkspaceReportService } from "./modules/report/modules/workspace-report/workspace-report.service";
 export type {
   ProjectIndexRow,
   RenderProjectIndexArguments,
 } from "./modules/report/modules/workspace-report/workspace-report.types";
-export {
-  COLLAPSED_PARAMETERS,
-  DEPRECATED_MARKER,
-  ENTRY_FRAME_PREFIX,
-  MARKDOWN_DEEP_STACKS_HEADING,
-  MARKDOWN_SUMMARY_HEADER,
-  MARKDOWN_WIDE_CALLABLES_HEADER,
-  MARKDOWN_WIDE_CALLABLES_HEADING,
-  NESTED_FRAME_PREFIX,
-  SENTENCE_END_PATTERN,
-  SIGNATURE_LIMIT,
-  SUMMARY_LIMIT,
-  SUMMARY_PREFIX,
-  TRUNCATION_SUFFIX,
-} from "./modules/report/report.constants";
+export { MARKDOWN_DEEP_STACKS_HEADING } from "./modules/report/report.constants";
 export { ReportModule } from "./modules/report/report.module";
 export { ReportService } from "./modules/report/report.service";
 export type {
@@ -82,10 +46,6 @@ export type {
   RenderStacksArguments,
   StackRendering,
 } from "./modules/report/report.types";
-export { MARKDOWN_DESTINATION_RENDERINGS } from "./modules/write-destinations/write-destinations.constants";
 export { WriteDestinationsModule } from "./modules/write-destinations/write-destinations.module";
 export { WriteDestinationsService } from "./modules/write-destinations/write-destinations.service";
-export type {
-  SyncDestinationsArguments,
-  SyncProjectSectionsArguments,
-} from "./modules/write-destinations/write-destinations.types";
+export type { SyncDestinationsArguments } from "./modules/write-destinations/write-destinations.types";

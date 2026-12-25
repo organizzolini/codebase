@@ -1,3 +1,4 @@
+// 📤 Exports
 export {
   CALLIDESCOPE_OUTPUT_FORMATS,
   CHECK_BREADTH,
@@ -26,10 +27,8 @@ export {
   ProjectTsconfigPathRequiredError,
   UnknownConfigurationFileTypeError,
 } from "./modules/callidescope-interface/callidescope-interface.constants";
-
 export { CallidescopeInterfaceModule } from "./modules/callidescope-interface/callidescope-interface.module";
-export { CallidescopeInterfaceService } from "./modules/callidescope-interface/callidescope-interface.service";
-// 📤 Exports
+
 export type {
   CallableBreadthReport,
   CallableDirectCalls,

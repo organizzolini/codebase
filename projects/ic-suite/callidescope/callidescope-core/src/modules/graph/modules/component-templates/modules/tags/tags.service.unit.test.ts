@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FIXTURE_ROOT } from "../../../../../../../testing/programs";
-import { TagsService as ExportedTagsService } from "../../../../../../index";
 
 import { TagsModule } from "./tags.module";
 import { TagsService } from "./tags.service";
@@ -235,7 +234,6 @@ describe(TagsService, () => {
     });
 
     expect(instance).toBeInstanceOf(TagsService);
-    expect(ExportedTagsService).toBe(TagsService);
   });
 
   it("classifies an intrinsic tag as a DOM element", () => {
