@@ -52,7 +52,7 @@ export type AttributeKeyOf<T extends AttributeValue> = T extends boolean
   ? BooleanAttributeKey
   : NumericAttributeKey;
 
-/** The letter form a count is of, and which way it is turned. */
+/** The letter form a count is of, and its turning. */
 export interface AttributeLetter {
   /** The form's name, such as `Ain Final Arabic`. */
   readonly name: string;

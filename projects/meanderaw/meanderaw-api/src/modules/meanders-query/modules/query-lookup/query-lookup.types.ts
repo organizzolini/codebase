@@ -1,6 +1,6 @@
-import type { AttributeLevel } from "../../../attributes/attributes.types";
 import type { QueryInputValue } from "@codebase/interface";
 import type { AttributeValueType } from "@codebase/interface/attributes";
+import type { AttributeLevel } from "@codebase/meanderaw-db";
 import type { AnalyticalStatement } from "@codebase/persistence";
 
 // 🏷️ Types

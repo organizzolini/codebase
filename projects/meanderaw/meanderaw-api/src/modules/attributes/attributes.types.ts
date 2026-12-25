@@ -1,9 +1,7 @@
 import type { AttributeValueType } from "@codebase/interface/attributes";
+import type { AttributeLevel } from "@codebase/meanderaw-db";
 
 // 🏷️ Types
-
-/** Where a row sits: above the attributes, among them, or below. */
-export type AttributeLevel = "attribute" | "root" | "value";
 
 /** A row of `ATTRIBUTES_SQL`; a `bigint` count comes back as a string. */
 export interface AttributeRow {

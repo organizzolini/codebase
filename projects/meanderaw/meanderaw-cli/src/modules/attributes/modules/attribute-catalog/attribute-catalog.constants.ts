@@ -1,4 +1,4 @@
-import type { AttributeLevel } from "./modules/attribute-definitions/attribute-definitions.types";
+import type { AttributeLevel } from "@codebase/meanderaw-db";
 
 // 🔐 Private Constants
 

@@ -143,8 +143,7 @@ export function toDisplay(
 
 /** The query bar's catalog, from the API's attributes. */
 export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
-  // A value has no kind of its own, and names what it is a value of.
-  const values = api.attributes.filter(({ valueType }) => valueType === null);
+  const values = toValues(api.attributes);
 
   // A root has no parents, and heads the attributes under it.
   const headings = new Map(
@@ -159,7 +158,7 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
       .map((field) =>
         toField(field, {
           category: headings.get(field.parents?.[0]?.slug ?? ""),
-          values: toValues(field.slug, values),
+          values: values.get(field.slug) ?? [],
         }),
       ),
     defaults: toDefaults(api),
@@ -314,17 +313,25 @@ function toStrips(
   return offered.flatMap(([strip, isOffered]) => (isOffered ? [strip] : []));
 }
 
-/** An attribute's values, by their place among them. */
+/** Each attribute's values by its slug, by their place among them. */
 function toValues(
-  attribute: string,
-  values: ApiAttributes["attributes"],
-): ApiAttributes["attributes"] {
-  return values
+  rows: ApiAttributes["attributes"],
+): ReadonlyMap<string, ApiAttributes["attributes"]> {
+  const placed = rows
+    // A value has no kind of its own, and names what it is a value of.
+    .filter(({ valueType }) => valueType === null)
     .flatMap((value) =>
-      (value.parents ?? [])
-        .filter(({ slug }) => slug === attribute)
-        .map(({ order }) => ({ order, value })),
+      (value.parents ?? []).map(({ order, slug }) => ({ order, slug, value })),
     )
-    .toSorted((left, right) => left.order - right.order)
-    .map(({ value }) => value);
+    .toSorted((left, right) => left.order - right.order);
+  const values = new Map<string, ApiAttributes["attributes"]>();
+
+  for (const { slug, value } of placed) {
+    const held = values.get(slug);
+
+    if (held) held.push(value);
+    else values.set(slug, [value]);
+  }
+
+  return values;
 }

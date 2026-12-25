@@ -1,4 +1,5 @@
 import type { ExpressionTree } from "../../../attribute-expressions/attribute-expressions.types";
+import type { AttributeLevel } from "@codebase/meanderaw-db";
 
 // 🏷️ Types
 
@@ -36,9 +37,6 @@ export interface AttributeFlags {
   readonly isSortable: boolean;
   readonly isSortedDefault: boolean;
 }
-
-/** Where a row sits: above the attributes, among them, or below. */
-export type AttributeLevel = "attribute" | "root" | "value";
 
 /** A heading over attributes, itself a row. */
 export interface AttributeRoot {
