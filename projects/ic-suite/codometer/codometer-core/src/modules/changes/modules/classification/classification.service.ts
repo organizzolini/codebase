@@ -78,8 +78,7 @@ export class ClassificationService {
   }
 
   /**
-   * Whether what is being reported holds an item, or a file it owns, so a move is a row of both
-   * projects. A rename counts on both paths, else only on the item's sides.
+   * Whether an item or a file it owns is reported, so a move is both projects' row.
    */
   private isRowHeld(
     { holds }: ClassifyArguments,

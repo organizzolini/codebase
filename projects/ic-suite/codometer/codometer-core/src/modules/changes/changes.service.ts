@@ -171,7 +171,7 @@ export class ChangesService {
 
     return {
       changedPaths: this.changedPathsOf(branch),
-      holds: this.projects.holder({ branch, marker, root }),
+      holds: this.projects.buildHoldsFile({ branch, marker, root }),
       project: root,
     };
   }

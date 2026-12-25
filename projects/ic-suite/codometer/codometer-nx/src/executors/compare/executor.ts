@@ -28,7 +28,7 @@ export default async function compareExecutor(
   };
 
   try {
-    const comparison = runContext.get(ComparisonService).read({
+    const comparison = runContext.get(ComparisonService).readArguments({
       ...flags,
       config: path.resolve(context.root, options.config),
       directory: context.root,

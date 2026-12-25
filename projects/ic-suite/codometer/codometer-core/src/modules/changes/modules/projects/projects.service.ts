@@ -6,7 +6,7 @@ import { ROOT_PROJECT_NAME } from "./projects.constants";
 
 import type {
   FilePaths,
-  HolderArguments,
+  HoldsFileArguments,
   PairArguments,
   Project,
   ProjectPair,
@@ -31,14 +31,13 @@ export class ProjectsService {
   // 🌎 Public Methods
 
   /**
-   * Whether the project at `root` holds a changed file: its path now against that folder, or
-   * its path before against the folder the project had then.
+   * Says which changed files the project at `root` holds, by their paths now or before its move.
    */
-  holder({
+  buildHoldsFile({
     branch: { after, before, files },
     marker,
     root,
-  }: HolderArguments): (file: FilePaths) => boolean {
+  }: HoldsFileArguments): (file: FilePaths) => boolean {
     const own = { name: root, root };
     const listed = {
       after: this.list(after, marker),

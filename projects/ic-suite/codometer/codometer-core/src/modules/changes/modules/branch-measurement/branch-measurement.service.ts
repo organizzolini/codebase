@@ -36,7 +36,7 @@ export class BranchMeasurementService {
   // 🔏 Private Methods
 
   /** What each project's two outcomes amount to. The after side failing is all that is said. */
-  private pair(
+  private matchOutcomes(
     prepared: PreparedProject[],
     after: SideOutcome[],
     before: SideOutcome[],
@@ -103,6 +103,10 @@ export class BranchMeasurementService {
       script: createRequire(import.meta.url).resolve(SIDE_SCRIPT),
     });
 
-    return this.pair(prepared, after?.outcomes ?? [], before?.outcomes ?? []);
+    return this.matchOutcomes(
+      prepared,
+      after?.outcomes ?? [],
+      before?.outcomes ?? [],
+    );
   }
 }

@@ -139,7 +139,7 @@ export class CompareCommand extends CommandRunner {
   ): Promise<void> {
     try {
       const { report, types } = await this.changesService.report(
-        this.comparisonService.read(options),
+        this.comparisonService.readArguments(options),
       );
 
       this.logger.info("⏲️ Compared the branch with its base", undefined, {

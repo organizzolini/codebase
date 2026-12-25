@@ -41,7 +41,7 @@ export class ComparisonService {
   // 🌎 Public Methods
 
   /** What to compare, refusing flags that cannot say it. */
-  read(options: CompareRunOptions): ReportChangesArguments {
+  readArguments(options: CompareRunOptions): ReportChangesArguments {
     const { base, head } = options;
     const configurationPath = this.configurationService.parseOptionalOption(
       options.config,

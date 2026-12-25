@@ -8,8 +8,8 @@ export interface FilePaths {
   before?: string | undefined;
 }
 
-/** What `holder` reads. */
-export interface HolderArguments {
+/** What `buildHoldsFile` reads. */
+export interface HoldsFileArguments {
   branch: Branch;
   marker: string;
   /** The project's folder, relative to the tree. */

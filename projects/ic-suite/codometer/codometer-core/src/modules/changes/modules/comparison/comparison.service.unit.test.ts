@@ -34,7 +34,9 @@ describe(ComparisonService, () => {
   });
 
   it("leaves the base and head to the comparison when neither is given", () => {
-    expect(service.read({ config: "codometer.config.ts" })).toStrictEqual({
+    expect(
+      service.readArguments({ config: "codometer.config.ts" }),
+    ).toStrictEqual({
       base: undefined,
       baselineDirectory: undefined,
       configurationPath: path.resolve("codometer.config.ts"),
@@ -45,7 +47,7 @@ describe(ComparisonService, () => {
 
   it("reads every flag, the configuration from where the command runs", () => {
     expect(
-      service.read({
+      service.readArguments({
         base: "main",
         baseline: ".baseline",
         config: "codometer.config.ts",
@@ -80,7 +82,7 @@ describe(ComparisonService, () => {
     ),
   ])("refuses $options in one sentence", ({ options, reason }) => {
     expect(() =>
-      service.read({ config: "codometer.config.ts", ...options }),
+      service.readArguments({ config: "codometer.config.ts", ...options }),
     ).toThrow(reason);
   });
 });
