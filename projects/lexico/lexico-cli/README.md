@@ -197,9 +197,20 @@ A green run means the Job was created, not that it finished: its summary lists
 the commands that follow it. One Job runs at a time, so a run is refused while
 another is unfinished.
 
-To resume a failed run, read the last position it logged, then start the same
-step with that as `start` and the same `end`. Read it first: the next run removes
-the finished Job and its logs, which the cluster also deletes after a day.
+Read a failed run's log before starting another: the next run removes the Job
+and its logs, which the cluster also deletes after a day.
+
+- **It stopped partway**, as when it lost the database or ran out of memory:
+  start the same step with the last position it logged as `start`, and the same
+  `end`. This finds that position:
+
+  ```bash
+  kubectl logs -n lexico -l job-name=lexico-cli-kubernetes-job --tail=-1 | grep "Reached position" | tail -1
+  ```
+
+- **It reached its end and then failed**, saying that nothing of a source was
+  stored, or naming library sources that failed: fix the cause, then run it again
+  with the same `start` and `end`. The last position is past what it missed.
 
 ## Moving data between databases
 
