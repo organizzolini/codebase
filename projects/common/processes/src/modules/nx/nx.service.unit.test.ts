@@ -169,8 +169,9 @@ describe(NxService, () => {
     expect.hasAssertions();
 
     const { files, instance } = await buildAffected({ tasks: { tasks: {} } });
+    const service: NxService = instance;
 
-    instance.listAffected({ base: "main", target: "lint" });
+    service.listAffected({ base: "main", target: "lint" });
 
     expect(existsSync(path.dirname(files[0] ?? ""))).toBe(false);
   });
