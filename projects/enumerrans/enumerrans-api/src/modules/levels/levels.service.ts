@@ -17,6 +17,7 @@ import {
 import { headingsOf } from "./levels.utilities";
 
 import type { LevelRow } from "../numbers-query/numbers-query.types";
+import type { QueryRequest } from "../requests/requests.types";
 import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";
 
 /**
@@ -50,24 +51,39 @@ export class LevelsService {
   ): Promise<GraphQLData<LevelPage>> {
     return guarded(async () => {
       const metrics = metricsSchema.parse(metricSlugs);
-      const { pagination, request } = toQueryRequest(input, metrics);
-      const { parameters, sort, sql } =
-        this.numbersQueryService.compileLevel(request);
-      const rows = await queryAnalytical<LevelRow>(
-        this.dataSource,
-        { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
-        parameters,
-      );
-      const { levels = [], path = [] } = request;
+      const { groups } = await this.page(toQueryRequest(input, metrics));
 
-      return {
+      return groups;
+    });
+  }
+
+  /**
+   * The headings a validated query opens, and how many numbers its path holds.
+   * @throws as `compileLevel` does.
+   */
+  public async page({ pagination, request }: QueryRequest): Promise<{
+    groups: GraphQLData<LevelPage>;
+    items: number;
+  }> {
+    const { parameters, sort, sql } =
+      this.numbersQueryService.compileLevel(request);
+    const rows = await queryAnalytical<LevelRow>(
+      this.dataSource,
+      { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
+      parameters,
+    );
+    const { levels = [], metrics = [], path = [] } = request;
+
+    return {
+      groups: {
         headings: headingsOf(
           rows,
           levels[path.length] ?? "",
           metricsOf(metrics),
         ),
         pageInfo: { ...pagination, total: totalOf(rows) },
-      };
-    });
+      },
+      items: rows[0]?.items ?? 0,
+    };
   }
 }

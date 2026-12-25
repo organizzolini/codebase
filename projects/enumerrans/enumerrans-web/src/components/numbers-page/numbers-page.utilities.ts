@@ -160,7 +160,8 @@ export async function readRows(
     read,
   );
 
-  return { rows: numbers.numbers, total: numbers.pageInfo.total };
+  // Null only above the last level of a grouping, where no rows are read.
+  return { rows: numbers.numbers ?? [], total: numbers.pageInfo.total };
 }
 
 /**

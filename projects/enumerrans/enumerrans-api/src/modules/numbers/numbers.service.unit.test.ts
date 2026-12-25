@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { LevelsService } from "../levels/levels.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 
 import { NumbersService } from "./numbers.service";
@@ -25,12 +26,14 @@ const runner = {
 };
 
 const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
+const levelPage = vi.fn<LevelsService["page"]>();
 const query =
   vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
 
 const build = async (): Promise<NumbersService> => {
   const { instance } = await buildTestingModule(NumbersService, {
     providers: [
+      { provide: LevelsService, useValue: { page: levelPage } },
       { provide: NumbersQueryService, useValue: { compileNumbers } },
       {
         provide: getDataSourceToken(),
@@ -57,6 +60,7 @@ describe(NumbersService, () => {
     statement.mockReset();
     setting.mockReset();
     compileNumbers.mockReset();
+    levelPage.mockReset();
     compileNumbers.mockReturnValue({
       parameters: [],
       sort: ["position"],
@@ -67,6 +71,7 @@ describe(NumbersService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NumbersService, {
       providers: [
+        { provide: LevelsService, useValue: {} },
         { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
       ],
@@ -153,6 +158,7 @@ describe(NumbersService, () => {
           selecting: { attributes: [] },
         }),
       ).resolves.toStrictEqual({
+        groups: null,
         numbers: [
           { fields: [], tags: [], value: 3 },
           { fields: [], tags: [], value: 5 },
@@ -176,9 +182,73 @@ describe(NumbersService, () => {
       await expect(
         service.numbers({ pagination: { page: 9, size: 5 } }),
       ).resolves.toStrictEqual({
+        groups: null,
         numbers: [],
         pageInfo: { page: 9, size: 5, total: 25 },
       });
+    });
+
+    it.each([
+      ["no path", undefined],
+      ["a path short of the grouping", ["primality/composite"]],
+    ])("answers the headings, and no numbers, for %s", async (_what, path) => {
+      const groups = {
+        headings: [],
+        pageInfo: { page: 1, size: 5, total: 3 },
+      };
+      levelPage.mockResolvedValue({ groups, items: 40 });
+      const service = await build();
+
+      await expect(
+        service.numbers(
+          {
+            grouping: { levels: ["primality", "abundance"] },
+            pagination: { page: 1, size: 5 },
+            ...(path === undefined ? {} : { path }),
+          },
+          ["mean-divisor-sum"],
+        ),
+      ).resolves.toStrictEqual({
+        groups,
+        numbers: null,
+        pageInfo: { page: 1, size: 5, total: 40 },
+      });
+      expect(levelPage).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          request: expect.objectContaining({
+            metrics: ["mean-divisor-sum"],
+          }),
+        }),
+      );
+      expect(compileNumbers).not.toHaveBeenCalled();
+    });
+
+    it("reads a view's grouping as its own", async () => {
+      levelPage.mockResolvedValue({
+        groups: { headings: [], pageInfo: { page: 1, size: 5, total: 0 } },
+        items: 0,
+      });
+      const service = await build();
+
+      await service.numbers({
+        pagination: { page: 1, size: 5 },
+        viewing: { view: "perfect-family" },
+      });
+
+      expect(levelPage).toHaveBeenCalledTimes(1);
+    });
+
+    it("refuses an unknown selected attribute at a level of headings", async () => {
+      const service = await build();
+
+      await expect(
+        service.numbers({
+          grouping: { levels: ["primality"] },
+          pagination: { page: 1, size: 5 },
+          selecting: { attributes: ["no-such"] },
+        }),
+      ).rejects.toMatchObject({ extensions: { code: "NOT_FOUND" } });
+      expect(levelPage).not.toHaveBeenCalled();
     });
 
     it("turns a refused statement into BAD_USER_INPUT", async () => {

@@ -181,6 +181,9 @@ export class GroupingSqlService {
     return {
       columns: [...new Set([...headings.columns, ...measured])],
       grouping: `select ${selects.join(", ")} ${headings.from}${grouped}`,
+      items: isSummed
+        ? `coalesce(sum("count"), 0)::integer`
+        : "count(*)::integer",
       measures: `select ${aggregates.join(", ")} from ${from}${headings.narrowing ? ` ${headings.narrowing}` : ""} group by ${headings.groupBy}`,
       ...(metrics.length === 0 ? {} : { metrics: this.metricsSql(metrics) }),
     };

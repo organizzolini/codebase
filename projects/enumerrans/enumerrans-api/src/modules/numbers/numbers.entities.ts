@@ -1,6 +1,6 @@
 import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
 
-import { LevelPageInfo } from "@codebase/interface";
+import { LevelPage, LevelPageInfo } from "@codebase/interface";
 
 import type { GraphQLData } from "@codebase/interface";
 
@@ -32,12 +32,26 @@ export class NumberRowEntity {
   value!: number;
 }
 
-/** One page of the numbers an opened heading holds. */
+/** One page of a query's headings, or of its numbers once they are reached. */
 @ObjectType("NumbersPage")
 export class NumbersPageEntity {
-  @Field(() => [NumberRowEntity])
-  numbers!: NumberRowEntity[];
+  @Field(() => LevelPage, {
+    description:
+      "The page's headings; null once the path is as deep as the grouping.",
+    nullable: true,
+  })
+  groups?: GraphQLData<LevelPage> | null;
 
-  @Field(() => LevelPageInfo)
+  @Field(() => [NumberRowEntity], {
+    description:
+      "The page's numbers; null until the path is as deep as the grouping.",
+    nullable: true,
+  })
+  numbers?: null | NumberRowEntity[];
+
+  @Field(() => LevelPageInfo, {
+    description:
+      "The page's place and size, and how many numbers the path holds.",
+  })
   pageInfo!: GraphQLData<LevelPageInfo>;
 }

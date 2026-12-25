@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { toQueryRequest } from "../requests/requests.utilities";
 
 import { LevelsService } from "./levels.service";
 
@@ -106,6 +107,22 @@ describe(LevelsService, () => {
     expect(setting).toHaveBeenCalledWith(
       "SELECT ducklake.raw_query('SET threads = 2')",
     );
+  });
+
+  it("pages a parsed query's headings with the numbers its path holds", async () => {
+    statement.mockReturnValue([
+      { count: 4, items: 7, slug: "composite", total: 9 },
+    ]);
+    const service = await build();
+
+    await expect(
+      service.page(
+        toQueryRequest({ ...PAGE, grouping: { levels: ["primality"] } }),
+      ),
+    ).resolves.toMatchObject({
+      groups: { pageInfo: { page: 2, size: 5, total: 9 } },
+      items: 7,
+    });
   });
 
   it("answers no headings and a total of zero for no rows", async () => {

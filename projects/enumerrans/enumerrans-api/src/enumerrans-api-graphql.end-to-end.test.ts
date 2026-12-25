@@ -771,6 +771,115 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
   });
 
+  describe("numbers under a grouping", () => {
+    const answerSchema = z.looseObject({
+      headings: z.array(z.unknown()),
+      pageInfo: z.object({ total: z.number() }),
+    });
+    const bothSchema = z.object({
+      level: answerSchema,
+      numbers: z.object({
+        groups: answerSchema.nullable(),
+        numbers: z.array(z.object({ value: z.number() })).nullable(),
+        pageInfo: z.object({ total: z.number() }),
+      }),
+    });
+    const HEADINGS = `headings { count filter name note metrics { slug value } }
+      pageInfo { page size total }`;
+    const BOTH = `query Both($query: QueryInput!, $metrics: [String!]) {
+      level(query: $query, metrics: $metrics) { ${HEADINGS} }
+      numbers(query: $query, metrics: $metrics) {
+        groups { ${HEADINGS} }
+        numbers { value }
+        pageInfo { total }
+      }
+    }`;
+    const levels = ["primality", "abundance", "divisor-count-by-10"];
+    const metrics = ["mean-divisor-sum", "mean-aliquot-sum"];
+    const filtering = { root: between("divisor-sum", "0", "300") };
+    const sorting = { levels: [{ field: "count", order: "ASCENDING" }] };
+
+    it.each<[string, Record<string, unknown>]>([
+      ["the first level", { grouping: { levels } }],
+      [
+        "the second, filtered and sorted",
+        {
+          filtering,
+          grouping: { levels },
+          path: ["primality/composite"],
+          sorting,
+        },
+      ],
+      [
+        "the third, filtered and sorted",
+        {
+          filtering,
+          grouping: { levels },
+          path: ["primality/composite", "abundance/deficient"],
+          sorting,
+        },
+      ],
+      [
+        "chosen headings on a later page",
+        {
+          grouping: {
+            filters: ["abundance/perfect", "abundance/abundant"],
+            levels: ["abundance"],
+          },
+          pagination: { page: 2, size: 1 },
+        },
+      ],
+      ["a view", { viewing: { view: "aliquot-fates" } }],
+    ])(
+      "answers the same headings as level, and no numbers, at %s",
+      async (_what, query) => {
+        const { level: expected, numbers } = await application.query(
+          bothSchema,
+          BOTH,
+          { metrics, query: { pagination: PAGE, ...query } },
+        );
+
+        expect(expected.headings.length).toBeGreaterThan(0);
+        expect(numbers.groups).toStrictEqual(expected);
+        expect(numbers.numbers).toBeNull();
+        expect(numbers.pageInfo.total).toBeGreaterThan(0);
+      },
+    );
+
+    it("lists the numbers, and no headings, once the path is as deep", async () => {
+      const query = {
+        grouping: { levels: ["primality"] },
+        pagination: PAGE,
+        path: ["primality/prime"],
+      };
+      const { numbers } = await application.query(bothSchema, BOTH, { query });
+
+      expect(numbers.groups).toBeNull();
+      expect(numbers.numbers).toHaveLength(PRIMES.length);
+    });
+
+    it("counts the numbers the path holds beside the headings", async () => {
+      const { numbers } = await application.query(bothSchema, BOTH, {
+        query: {
+          grouping: { levels: ["primality", "abundance"] },
+          pagination: PAGE,
+          path: ["primality/prime"],
+        },
+      });
+
+      expect(numbers.pageInfo.total).toBe(PRIMES.length);
+    });
+
+    it("names an unknown metric with NOT_FOUND where it lists numbers", async () => {
+      const error = await application.fail(BOTH, {
+        metrics: ["no-such-metric"],
+        query: { pagination: PAGE },
+      });
+
+      expect(error.extensions?.code).toBe("NOT_FOUND");
+    });
+  });
+
   describe("conditions", () => {
     const BOTH = `query Both($numbers: QueryInput!, $level: QueryInput!) {
       numbers(query: $numbers) { numbers { value } pageInfo { total } }

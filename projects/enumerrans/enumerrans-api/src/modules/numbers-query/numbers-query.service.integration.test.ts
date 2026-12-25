@@ -128,11 +128,25 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     return analytical;
   }
 
-  /** The level's rows. */
+  /** The level's rows, without the numbers its path holds. */
   async function level(
     request: Partial<NumbersQueryRequest>,
   ): Promise<LevelRow[]> {
-    return run<LevelRow>((relation) =>
+    const rows = await levelWithItems(request);
+
+    return rows.map(
+      (row) =>
+        Object.fromEntries(
+          Object.entries(row).filter(([column]) => column !== "items"),
+        ) as LevelRow,
+    );
+  }
+
+  /** The level statement's rows, whole. */
+  async function levelWithItems(
+    request: Partial<NumbersQueryRequest>,
+  ): Promise<(LevelRow & { readonly items: number })[]> {
+    return run((relation) =>
       service.compileLevel({ page: EVERYTHING, ...request }, relation),
     );
   }
@@ -451,6 +465,52 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         }),
       ).resolves.toStrictEqual([{ count: null, slug: null, total: 0 }]);
     });
+
+    it.each<[string, Partial<NumbersQueryRequest>]>([
+      ["a branch", { levels: ["primality"] }],
+      ["a bucket set", { levels: ["divisor-count-by-10"] }],
+      [
+        "chosen headings, which do not narrow it",
+        {
+          chosenHeadings: ["divisor-count-by-10/0"],
+          levels: ["divisor-count-by-10"],
+        },
+      ],
+      [
+        "an opened path under a filter",
+        {
+          filter: between("divisor-sum", "0", "300"),
+          levels: ["primality", "abundance"],
+          path: ["primality/composite"],
+        },
+      ],
+      [
+        "a level with no heading to group",
+        {
+          chosenHeadings: ["near-misses/quasi-perfect"],
+          levels: ["near-misses"],
+        },
+      ],
+      [
+        "a page past the end",
+        { levels: ["primality"], page: { limit: 10, offset: 90 } },
+      ],
+    ])(
+      "counts the path's numbers beside the headings of %s",
+      async (_what, request) => {
+        expect.hasAssertions();
+
+        const [row] = await levelWithItems(request);
+        const { filter, path } = request;
+        const listed = await numbers({
+          ...(filter === undefined ? {} : { filter }),
+          ...(path === undefined ? {} : { levels: request.levels, path }),
+        });
+
+        expect(row?.items).toBe(listed.total);
+        expect(listed.total).toBeGreaterThan(0);
+      },
+    );
 
     it("keeps the total on a page past the end", async () => {
       expect.hasAssertions();
