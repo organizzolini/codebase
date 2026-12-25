@@ -1,12 +1,20 @@
 import { ZodError } from "zod";
 
-import { TOTAL_DURATION_NAME } from "../../../calendar-frame/events-api.constants";
 import {
   describeDataset,
   findFacets,
   metricCatalogOptions,
   readShared,
 } from "../../../calendar-frame/events-api.utilities";
+import {
+  buildMetricCatalog,
+  dropMetricSorts,
+  isMetricName,
+} from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import {
+  chooseMetrics,
+  readLayoutMetrics,
+} from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import {
   readEvents,
   resolveQueries,
@@ -15,13 +23,12 @@ import {
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
-import { readOpeningLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  isMetricLayout,
+  readOpeningLayout,
+} from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
-import {
-  chooseMetrics,
-  readLayoutMetrics,
-} from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
 import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
@@ -36,9 +43,10 @@ import type {
   DateSpan,
   EventsDataset,
 } from "../../../calendar-frame/events-api.types";
+import type { ChosenMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
+import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./calendar-loader.types";
-import type { ChosenMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -51,14 +59,15 @@ export async function loadCalendar(
   linkSearch: CalendarSearch,
   wanted: AbortSignal = new AbortController().signal,
 ): Promise<CalendarData> {
-  const { anchor, chosen, dataset, facets, read, search, visible } =
+  const { anchor, catalog, chosen, dataset, facets, read, search, visible } =
     await readBasics(client, linkSearch, wanted);
   const failure = new AbortController();
   const signal = AbortSignal.any([wanted, failure.signal]);
-  const queries = resolveQueries(search, { facets, read });
+  const queries = resolveQueries(search, { catalog, facets, read });
   const inputs = resolveTreeInputs(search, {
     ...queries,
     anchor,
+    catalog,
     chosen,
     facets,
   });
@@ -110,6 +119,7 @@ export async function loadCalendar(
 
   return {
     anchor,
+    catalog,
     dataset,
     emptiness,
     events: eventRead.events,
@@ -133,7 +143,7 @@ export function readWindowDays(
 // 🔏 Private Functions
 
 /**
- * Resolves the link's days, then reads the facets and dataset, and asks the catalog beside them for the layout's metrics.
+ * Resolves the link's days, then reads the facets, dataset and metric catalog, and refuses a link whose names they cannot answer.
  */
 async function readBasics(
   client: QueryClient,
@@ -141,6 +151,7 @@ async function readBasics(
   signal: AbortSignal,
 ): Promise<{
   anchor: Date;
+  catalog: MetricCatalog;
   chosen: ChosenMetrics | null;
   dataset: EventsDataset | null;
   facets: FacetFieldsFragment[];
@@ -149,56 +160,69 @@ async function readBasics(
   visible: DateSpan;
 }> {
   const { anchor, read, search, visible } = resolveWindow(linkSearch);
-  const [facets, dataset, chosen] = await Promise.all([
+  const [facets, dataset, catalog] = await Promise.all([
     findFacets(client, toDays(visible), signal),
     describeDataset(client, signal),
-    chooseMetrics(client, {
-      layout: search.layout,
-      linked: readSelectedMetrics(search.select),
-      signal,
-      sort: search.sort ?? [],
-    }),
+    readMetricCatalog(client, signal),
   ]);
 
-  await refuseUnknownNames(client, search.select ?? [], { facets, signal });
+  refuseBrokenLink(search, facets, catalog);
 
-  return { anchor, chosen, dataset, facets, read, search, visible };
+  const chosen = chooseMetrics(catalog, {
+    layout: search.layout,
+    linked: readSelectedMetrics(search.select, catalog),
+    sort: search.sort ?? [],
+  });
+
+  return { anchor, catalog, chosen, dataset, facets, read, search, visible };
 }
 
 /**
- * Refuses the link as a broken one when it names a column, tag or metric there is none of.
+ * The metric catalog the API reads from the metrics table.
  */
-async function refuseUnknownNames(
+async function readMetricCatalog(
   client: QueryClient,
-  select: readonly string[],
-  {
-    facets,
-    signal,
-  }: Readonly<{ facets: FacetFieldsFragment[]; signal: AbortSignal }>,
-): Promise<void> {
-  // The link names the duration metric in full, as `duration` is the column.
-  const known = new Set([...listTagKeys(facets), TOTAL_DURATION_NAME]);
+  signal: AbortSignal,
+): Promise<MetricCatalog> {
+  return buildMetricCatalog(
+    await readShared(client, metricCatalogOptions(), signal),
+  );
+}
+
+/**
+ * Refuses a link selecting a name that no column, tag or metric has, or sorting by a metric on a layout that measures none.
+ */
+function refuseBrokenLink(
+  { layout, select = [], sort = [] }: Readonly<CalendarSearch>,
+  facets: readonly FacetFieldsFragment[],
+  catalog: Readonly<MetricCatalog>,
+): void {
+  const known = new Set(listTagKeys(facets));
 
   for (const { id } of BASE_COLUMNS) known.add(id);
 
-  const others = select.filter((name) => !known.has(name));
+  const unknown = select.find(
+    (name) => !known.has(name) && !isMetricName(catalog, name),
+  );
 
-  if (others.length === 0) return;
+  if (unknown !== undefined) {
+    refuseLink("select", `No column, tag or metric is named "${unknown}".`);
+  }
 
-  const { metrics } = await readShared(client, metricCatalogOptions(), signal);
-  const slugs = new Set(metrics.map(({ slug }) => slug));
-  const unknown = others.find((name) => !slugs.has(name));
+  if (
+    !isMetricLayout(layout) &&
+    dropMetricSorts(catalog, sort).length < sort.length
+  ) {
+    refuseLink("sort", "This layout cannot sort by a metric.");
+  }
+}
 
-  if (unknown === undefined) return;
-
-  throw new Error(`No column, tag or metric is named "${unknown}".`, {
-    cause: new ZodError([
-      {
-        code: "custom",
-        message: `No column, tag or metric is named "${unknown}".`,
-        path: ["select"],
-      },
-    ]),
+/**
+ * Refuses the link as a broken one, its fault under the parameter it is in.
+ */
+function refuseLink(parameter: string, message: string): never {
+  throw new Error(message, {
+    cause: new ZodError([{ code: "custom", message, path: [parameter] }]),
   });
 }
 

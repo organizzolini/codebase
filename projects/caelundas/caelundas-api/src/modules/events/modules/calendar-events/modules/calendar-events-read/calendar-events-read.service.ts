@@ -17,7 +17,6 @@ import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventsQuery,
   EventsRow,
-  EventsStatement,
 } from "../../../events-query/events-query.types";
 import type {
   CalendarEventsAnswer,
@@ -122,15 +121,6 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /** Runs one compiled statement. */
-  private async run<T extends object = EventsRow>(
-    statement: EventsStatement,
-  ): Promise<T[]> {
-    const { parameters, sql } = statement;
-
-    return this.eventsService.query<T>(sql, parameters);
-  }
-
   /** What the page's statement compiles from. */
   private toQuery(
     parsed: ParsedCalendarEventsInput,
@@ -192,7 +182,9 @@ export class CalendarEventsReadService {
       context.catalog,
     );
     const query = this.toQuery(parsed, context);
-    const rows = await this.run(this.eventsQueryService.compile(query));
+    const rows = await this.eventsService.query<EventsRow>(
+      this.eventsQueryService.compile(query),
+    );
     const options = { index, parsed };
     const events =
       query.grouping.length === 0 && parsed.selection.metrics.length === 0;

@@ -8,7 +8,7 @@ import { findFacets } from "../calendar-frame/events-api.utilities";
 
 import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import { createEventGroupFields } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { METRIC_SORT_PATTERN, sortSchema } from "./query-string.constants";
+import { sortSchema } from "./query-string.constants";
 import {
   defaultDisplay,
   defaultGroup,
@@ -368,10 +368,21 @@ describe("query string", () => {
       ).toBeUndefined();
     });
 
+    it("reads a hyphenated tag as a column, not a metric", () => {
+      const names = ["event-type", "first-start"];
+
+      expect(readSelectedColumns(names, CATALOG)).toStrictEqual(["event-type"]);
+      expect(readSelectedMetrics(names, CATALOG)).toStrictEqual([
+        "first-start",
+      ]);
+    });
+
     it("splits the duration column from the duration metric", () => {
-      expect(readSelectedColumns(["duration"])).toStrictEqual(["duration"]);
-      expect(readSelectedMetrics(["duration"])).toBeUndefined();
-      expect(readSelectedMetrics(["total-duration"])).toStrictEqual([
+      expect(readSelectedColumns(["duration"], CATALOG)).toStrictEqual([
+        "duration",
+      ]);
+      expect(readSelectedMetrics(["duration"], CATALOG)).toBeUndefined();
+      expect(readSelectedMetrics(["total-duration"], CATALOG)).toStrictEqual([
         "duration",
       ]);
     });
@@ -420,7 +431,7 @@ describe("query string", () => {
     });
 
     it("keeps the order a table head gave through a strip's tick", () => {
-      const moved = toColumnsSearch({}, ["end", "planet", "name"]);
+      const moved = toColumnsSearch({}, ["end", "planet", "name"], CATALOG);
       const ticked = select(moved, "table", [
         "end",
         "planet",
@@ -471,18 +482,6 @@ describe("query string", () => {
       const next = select({ page: 2 }, "charts", ["events"]);
 
       expect(next.page).toBe(2);
-    });
-  });
-
-  describe("metric sort pattern", () => {
-    it("takes a metric's slug, and no tag key or other sort", () => {
-      for (const field of ["events", "first-start", "unique-names"]) {
-        expect(METRIC_SORT_PATTERN.test(field)).toBe(true);
-      }
-
-      for (const field of ["group", "duration", "sign_aries"]) {
-        expect(METRIC_SORT_PATTERN.test(field)).toBe(false);
-      }
     });
   });
 

@@ -11,11 +11,15 @@ import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
 import {
   installAnalyticalIngest,
   queryAnalytical,
+  readAnalyticalSnapshot,
   uninstallAnalyticalIngest,
 } from "./analytical-ingest.utilities";
 
 import type { StartedPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.types";
-import type { PostgresConnection } from "../../postgresql.types";
+import type {
+  AnalyticalStatement,
+  PostgresConnection,
+} from "../../postgresql.types";
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 // 🔐 Private Constants
@@ -78,6 +82,11 @@ class FixtureLakeMigration1700000000001 implements MigrationInterface {
   }
 }
 
+/** `sql`, sorted by its first column. */
+function sorted(sql: string): AnalyticalStatement {
+  return { sort: ["1"], sql };
+}
+
 // 🧪 Tests
 
 describe("analytical ingest", () => {
@@ -109,13 +118,6 @@ describe("analytical ingest", () => {
 
   async function rows(sql: string): Promise<Record<string, unknown>[]> {
     return owner.query<Record<string, unknown>[]>(sql);
-  }
-
-  async function latestSnapshot(): Promise<unknown> {
-    const [row] = await rows(
-      "SELECT max(snapshot_id)::int AS id FROM ducklake.ducklake_snapshot",
-    );
-    return row?.["id"];
   }
 
   async function eventFiles(dataSource: DataSource): Promise<string[]> {
@@ -183,11 +185,24 @@ describe("analytical ingest", () => {
   });
 
   it("skips a schema nobody has written to", async () => {
-    const before = await latestSnapshot();
+    const before = await readAnalyticalSnapshot(owner);
 
     await runJob();
 
-    await expect(latestSnapshot()).resolves.toBe(before);
+    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+  });
+
+  it("reads a new snapshot once a refresh has copied a change", async () => {
+    const before = await readAnalyticalSnapshot(owner);
+
+    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await owner.query("UPDATE fixture.event SET name = name WHERE id = 1");
+    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await runJob();
+
+    expect(Number(await readAnalyticalSnapshot(owner))).toBeGreaterThan(
+      Number(before),
+    );
   });
 
   it.each([
@@ -249,12 +264,12 @@ describe("analytical ingest", () => {
   });
 
   it("rewrites on a direct call with nothing changed, and rebuilds on request", async () => {
-    const before = Number(await latestSnapshot());
+    const before = Number(await readAnalyticalSnapshot(owner));
 
     await owner.query(
       "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])",
     );
-    const rewritten = Number(await latestSnapshot());
+    const rewritten = Number(await readAnalyticalSnapshot(owner));
     await owner.query(
       "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'], rebuild => true)",
     );
@@ -496,24 +511,24 @@ describe("analytical ingest", () => {
       // One connection, so the second query gets the first one's session.
       const session = await openSmall(1);
       const sql =
-        "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')";
+        "SELECT r['threads']::int AS threads FROM ducklake.query('SELECT current_setting(''threads'') AS threads') AS r";
 
       await expect(
-        queryAnalytical(session, { sql, threads: 2 }),
+        queryAnalytical(session, { ...sorted(sql), threads: 2 }),
       ).resolves.toStrictEqual([{ threads: 2 }]);
-      await expect(queryAnalytical(session, sql)).resolves.toStrictEqual([
-        { threads: 1 },
-      ]);
+      await expect(
+        queryAnalytical(session, sorted(sql)),
+      ).resolves.toStrictEqual([{ threads: 1 }]);
 
       await session.destroy();
     });
 
     it("runs a grouped query over the schema's DuckLake table and returns its rows", async () => {
       await expect(
-        queryAnalytical(
-          lake,
-          "SELECT region, count(*)::int AS n, sum(amount)::int AS total FROM event GROUP BY region ORDER BY region",
-        ),
+        queryAnalytical(lake, {
+          sort: ["region"],
+          sql: "SELECT region, count(*)::int AS n, sum(amount)::int AS total FROM event GROUP BY region",
+        }),
       ).resolves.toStrictEqual([
         { n: 100, region: "north", total: 15150 },
         { n: 100, region: "south", total: 14950 },
@@ -533,10 +548,13 @@ describe("analytical ingest", () => {
       await session.initialize();
 
       await expect(
-        queryAnalytical(session, "SELECT region::integer FROM event"),
+        queryAnalytical(session, sorted("SELECT region::integer FROM event")),
       ).rejects.toThrow("Could not convert string");
       await expect(
-        queryAnalytical(session, "SELECT count(*)::int AS n FROM event"),
+        queryAnalytical(
+          session,
+          sorted("SELECT count(*)::int AS n FROM event"),
+        ),
       ).resolves.toStrictEqual([{ n: 300 }]);
       await session.destroy();
     });
@@ -560,7 +578,7 @@ describe("analytical ingest", () => {
 
       const results = await Promise.allSettled(
         [slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
-          queryAnalytical(session, sql),
+          queryAnalytical(session, sorted(sql)),
         ),
       );
 
@@ -584,10 +602,13 @@ describe("analytical ingest", () => {
       });
 
       await expect(
-        queryAnalytical(session, "SELECT region::integer FROM event"),
+        queryAnalytical(session, sorted("SELECT region::integer FROM event")),
       ).rejects.toThrow("Could not convert string");
       await expect(
-        queryAnalytical(session, "SELECT count(*)::int AS n FROM event"),
+        queryAnalytical(
+          session,
+          sorted("SELECT count(*)::int AS n FROM event"),
+        ),
       ).resolves.toStrictEqual([{ n: 300 }]);
 
       await session.destroy();
@@ -597,7 +618,7 @@ describe("analytical ingest", () => {
       const session = await openSmall(1);
       const count = "SELECT count(*)::int AS n FROM event";
 
-      await queryAnalytical(session, count);
+      await queryAnalytical(session, sorted(count));
 
       // 16MB, which DuckDB reports in binary units.
       await expect(
@@ -605,9 +626,9 @@ describe("analytical ingest", () => {
           "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
         ),
       ).resolves.toStrictEqual([{ memory: "15.2 MiB" }]);
-      await expect(queryAnalytical(session, count)).resolves.toStrictEqual([
-        { n: 300 },
-      ]);
+      await expect(
+        queryAnalytical(session, sorted(count)),
+      ).resolves.toStrictEqual([{ n: 300 }]);
 
       await session.destroy();
     });
@@ -616,7 +637,9 @@ describe("analytical ingest", () => {
       await expect(
         queryAnalytical<{ memory: string }>(
           lake,
-          "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
+          sorted(
+            "SELECT r['memory']::text AS memory FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory') AS r",
+          ),
         ),
       ).resolves.toStrictEqual([
         // duckdb.max_memory = 384MB, which DuckDB reports in binary units.

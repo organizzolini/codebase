@@ -23,6 +23,7 @@ import type {
   LevelPage,
   QueryInput,
 } from "@codebase/interface";
+import type { AnalyticalSort } from "@codebase/persistence";
 
 /**
  * Groups the lemmas a query matches under the next level's headings, in one DuckDB statement over the copies.
@@ -102,19 +103,27 @@ export class DictionaryLevelsService {
   private pageSql(
     { pagination, sorts }: DictionaryRequest,
     parameters: unknown[],
-  ): string {
+  ): { sort: AnalyticalSort; sql: string } {
     const byCount = sorts.find(({ field }) => field === "count");
     const direction = byCount?.order === "ascending" ? "asc" : "desc";
-    const order = byCount
-      ? `heading_count ${direction}, heading_order`
-      : "heading_order";
+    // Both are null for lemmas without the level's value.
+    const own: AnalyticalSort = [
+      "heading_order nulls last",
+      "heading nulls last",
+    ];
+    const sort: AnalyticalSort = byCount
+      ? [`heading_count ${direction}`, ...own]
+      : own;
     // A far page's offset is past 32 bits.
     const bigint = (value: number): string =>
       `cast(${analyticalValue(parameters, String(value))} as bigint)`;
     const limit = bigint(pagination.size);
     const offset = bigint((pagination.page - 1) * pagination.size);
 
-    return `select totals.total, page.heading, page.heading_count from (select count(*) as total from headings) as totals left join (select * from headings order by ${order} limit ${limit} offset ${offset}) as page on true order by ${order}`;
+    return {
+      sort,
+      sql: `select totals.total, page.heading, page.heading_count from (select count(*) as total from headings) as totals left join (select * from headings order by ${sort.join(", ")} limit ${limit} offset ${offset}) as page on true`,
+    };
   }
 
   /** A page of one level's headings, from one statement. */
@@ -131,9 +140,11 @@ export class DictionaryLevelsService {
     );
     const headings = this.headingsSql(level, request.chosen, parameters);
 
+    const page = this.pageSql(request, parameters);
+
     return queryAnalytical<DictionaryLevelRow>(
       this.lexemeRepository.manager.dataSource,
-      `${sql}, ${headings} ${this.pageSql(request, parameters)}`,
+      { sort: page.sort, sql: `${sql}, ${headings} ${page.sql}` },
       parameters,
     );
   }

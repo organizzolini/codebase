@@ -90,6 +90,14 @@ The object types every query API answers with: `Heading`, `HeadingMetric`,
 `LevelPage` and `LevelPageInfo` for a level of a grouping, and `CatalogAttribute`
 (offered in the `QueryStrip`s it lists) and `CatalogLimits` for a catalog.
 
+From `@codebase/interface/attributes`, `Attributes` answers everything a query
+can name in one read: each `Attribute` (a `CatalogAttribute` that also says its
+`parent` field, `section`, `icon`, `link`, `count`, `value`, the defaults and
+whether it is disabled or required), each `AttributeMetric` and the limits.
+An attribute is a field or a value of one, so `parent` is all the tree there is.
+These have their own entry because NestJS adds every
+type a registered class refers to into the schema, used or not.
+
 The catalog behind the query above holds, among others:
 
 ```json

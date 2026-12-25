@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
+import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 
 import { IndexCalendar } from "./index-calendar";
@@ -21,6 +22,7 @@ const HANDLERS: UseLayoutParametersResult = {
 
 const LOADED: CalendarData = {
   anchor: new Date("2026-03-04T12:00:00.000Z"),
+  catalog: CATALOG,
   dataset: null,
   emptiness: null,
   events: [],

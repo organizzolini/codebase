@@ -62,6 +62,8 @@ export interface CodometerChangeReport {
   sizes: ProjectMetrics[];
   /** Changed files no listed item accounts for. */
   unlisted: string[];
+  /** Labels of types a failed file may hold items of. */
+  unreadTypes: string[];
 }
 
 /** Language a `comment` selector narrows to; JSDoc goes by `kind`. */

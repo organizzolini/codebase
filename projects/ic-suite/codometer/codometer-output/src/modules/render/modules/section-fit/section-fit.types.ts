@@ -17,6 +17,7 @@ export interface SectionParts {
   problems: readonly string[];
   sizes: readonly string[];
   table: readonly string[];
+  unchanged: readonly string[];
   unlisted: readonly string[];
 }
 

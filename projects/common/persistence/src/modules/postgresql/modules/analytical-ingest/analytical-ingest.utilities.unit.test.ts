@@ -9,6 +9,7 @@ import { ANALYTICAL_SETTINGS_URL } from "../../../../../testing/postgres-contain
 import { analyticalSettingValue } from "../../../../../testing/postgres-container/postgres-container.utilities";
 
 import {
+  ANALYTICAL_SNAPSHOT_SQL,
   CRON_DATABASE,
   RECYCLE_TIMEOUT_MILLISECONDS,
   RESET_DUCKLAKE_THREADS_SQL,
@@ -16,9 +17,11 @@ import {
 import {
   installAnalyticalIngest,
   queryAnalytical,
+  readAnalyticalSnapshot,
   uninstallAnalyticalIngest,
 } from "./analytical-ingest.utilities";
 
+import type { AnalyticalStatement } from "../../postgresql.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
 // 🧩 Helpers
@@ -29,12 +32,19 @@ function fakeDataSource(answer: (sql: string) => unknown): DataSource {
     createQueryRunner: () => {
       const runner = createMock<QueryRunner>({ isTransactionActive: true });
       runner.query.mockImplementation(async (sql: string) =>
-        /^(?:query|call) /.test(sql) ? await answer(sql) : [],
+        /^(?:query|call) /.test(sql)
+          ? await answer(sql.replace("\norder by 1", ""))
+          : [],
       );
       return runner;
     },
     options: { schema: "fixture", type: "postgres" },
   });
+}
+
+/** `sql`, sorted by its first column. */
+function sorted(sql: string): AnalyticalStatement {
+  return { sort: ["1"], sql };
 }
 
 // 🧪 Tests
@@ -73,6 +83,15 @@ describe("analytical-ingest utilities", () => {
     ).rejects.toThrow("needs a Postgres data source");
   });
 
+  it("reads the latest snapshot id with one query, taking no query place", async () => {
+    const query = vi.fn<() => Promise<unknown>>();
+    query.mockResolvedValue([{ snapshot: "42" }]);
+    const dataSource = createMock<DataSource>({ query });
+
+    await expect(readAnalyticalSnapshot(dataSource)).resolves.toBe("42");
+    expect(query).toHaveBeenCalledExactlyOnceWith(ANALYTICAL_SNAPSHOT_SQL);
+  });
+
   it("runs one analytical query at a time, in arrival order", async () => {
     const started: string[] = [];
     const finish: (() => void)[] = [];
@@ -85,7 +104,7 @@ describe("analytical-ingest utilities", () => {
     });
 
     const queries = ["query 1", "query 2", "query 3", "query 4", "query 5"].map(
-      async (sql) => queryAnalytical(dataSource, sql),
+      async (sql) => queryAnalytical(dataSource, sorted(sql)),
     );
 
     for (const count of [1, 2, 3, 4, 5]) {
@@ -115,13 +134,13 @@ describe("analytical-ingest utilities", () => {
 
   it("frees the place of a query that fails", async () => {
     const dataSource = fakeDataSource((sql) => {
-      if (sql === "query bad") throw new Error("bad cast");
+      if (sql.startsWith("query bad")) throw new Error("bad cast");
       return [];
     });
 
     const results = await Promise.allSettled(
       ["query bad", "query bad", "query good"].map(async (sql) =>
-        queryAnalytical(dataSource, sql),
+        queryAnalytical(dataSource, sorted(sql)),
       ),
     );
 
@@ -140,9 +159,9 @@ describe("analytical-ingest utilities", () => {
       throw new Error("server gone");
     });
 
-    await expect(queryAnalytical(dataSource, "query bad")).rejects.toThrow(
-      "bad cast",
-    );
+    await expect(
+      queryAnalytical(dataSource, sorted("query bad")),
+    ).rejects.toThrow("bad cast");
     expect(repairs).toStrictEqual(["call ducklake.recycle_ddb()"]);
   });
 
@@ -154,8 +173,8 @@ describe("analytical-ingest utilities", () => {
       options: { schema: "fixture", type: "postgres" },
     });
 
-    await queryAnalytical(dataSource, { sql: "query", threads: 2 });
-    await queryAnalytical(dataSource, "query without");
+    await queryAnalytical(dataSource, { ...sorted("query"), threads: 2 });
+    await queryAnalytical(dataSource, sorted("query without"));
 
     const statements = runner.query.mock.calls.map(([sql]) => sql);
 
@@ -165,9 +184,28 @@ describe("analytical-ingest utilities", () => {
     ]);
     expect(
       statements.indexOf("SELECT ducklake.raw_query('SET threads = 2')"),
-    ).toBeLessThan(statements.indexOf("query"));
+    ).toBeLessThan(statements.indexOf("query\norder by 1"));
     expect(statements.indexOf(RESET_DUCKLAKE_THREADS_SQL)).toBeLessThan(
-      statements.indexOf("query without"),
+      statements.indexOf("query without\norder by 1"),
+    );
+  });
+
+  it("appends the sort to the statement, past a trailing comment", async () => {
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.query.mockResolvedValue([]);
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await queryAnalytical(dataSource, {
+      sort: [`"rows" desc`, "position"],
+      sql: "query -- trailing comment",
+    });
+
+    expect(runner.query).toHaveBeenCalledWith(
+      `query -- trailing comment\norder by "rows" desc, position`,
+      [],
     );
   });
 
@@ -179,7 +217,7 @@ describe("analytical-ingest utilities", () => {
       options: { schema: "fixture", type: "postgres" },
     });
 
-    await queryAnalytical(dataSource, "query");
+    await queryAnalytical(dataSource, sorted("query"));
 
     expect(runner.query).toHaveBeenCalledWith(
       "SET LOCAL statement_timeout = '30s'",
@@ -194,10 +232,10 @@ describe("analytical-ingest utilities", () => {
       options: { schema: "fixture", type: "postgres" },
     });
 
-    await queryAnalytical(dataSource, "query");
+    await queryAnalytical(dataSource, sorted("query"));
 
     expect(runner.query.mock.calls.slice(-2)).toStrictEqual([
-      ["query", []],
+      ["query\norder by 1", []],
       ["SELECT ducklake.raw_query(format('SET memory_limit = %L', '16MB'))"],
     ]);
 
@@ -217,16 +255,16 @@ describe("analytical-ingest utilities", () => {
     runner.connect.mockResolvedValue({ end });
     runner.rollbackTransaction.mockRejectedValue(new Error("server gone"));
     runner.query.mockImplementation(async (sql: string) =>
-      sql === "query bad" ? Promise.reject(new Error("bad cast")) : [],
+      sql.startsWith("query bad") ? Promise.reject(new Error("bad cast")) : [],
     );
     const dataSource = createMock<DataSource>({
       createQueryRunner: () => runner,
       options: { schema: "fixture", type: "postgres" },
     });
 
-    await expect(queryAnalytical(dataSource, "query bad")).rejects.toThrow(
-      "bad cast",
-    );
+    await expect(
+      queryAnalytical(dataSource, sorted("query bad")),
+    ).rejects.toThrow("bad cast");
     expect(runner.query).toHaveBeenCalledWith("call ducklake.recycle_ddb()");
     expect(logged).toHaveBeenCalledExactlyOnceWith(
       "💥 Failed repairing an analytical session",
@@ -247,7 +285,7 @@ describe("analytical-ingest utilities", () => {
     const runner = createMock<QueryRunner>({ isTransactionActive: true });
     runner.connect.mockResolvedValue({ end });
     runner.query.mockImplementation(async (sql: string) => {
-      if (sql === "query bad") throw new Error("bad cast");
+      if (sql.startsWith("query bad")) throw new Error("bad cast");
       // The recycle hangs for ever.
       return sql.startsWith("call ") ? new Promise(() => {}) : [];
     });
@@ -257,7 +295,7 @@ describe("analytical-ingest utilities", () => {
     });
 
     const settled = Promise.allSettled([
-      queryAnalytical(dataSource, "query bad"),
+      queryAnalytical(dataSource, sorted("query bad")),
     ]);
     await vi.advanceTimersByTimeAsync(RECYCLE_TIMEOUT_MILLISECONDS);
 
@@ -282,7 +320,7 @@ describe("analytical-ingest utilities", () => {
       options: { type: "mysql" },
     });
 
-    await expect(queryAnalytical(dataSource, "query")).rejects.toThrow(
+    await expect(queryAnalytical(dataSource, sorted("query"))).rejects.toThrow(
       "needs a schema on a Postgres data source",
     );
   });
@@ -295,7 +333,7 @@ describe("analytical-ingest utilities", () => {
       options: { schema: "fixture", type: "postgres" },
     });
 
-    await expect(queryAnalytical(dataSource, "query")).rejects.toThrow(
+    await expect(queryAnalytical(dataSource, sorted("query"))).rejects.toThrow(
       "no connection",
     );
   });

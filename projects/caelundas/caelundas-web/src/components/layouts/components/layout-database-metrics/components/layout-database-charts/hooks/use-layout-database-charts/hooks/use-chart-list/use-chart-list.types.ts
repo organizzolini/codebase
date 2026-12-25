@@ -1,7 +1,7 @@
-import type { LoadedMetrics } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { UseChartsResult } from "../../../../../../hooks/use-charts/use-charts.types";
 import type { UseLayoutMetricGroupsResult } from "../../../../../../hooks/use-layout-metric-groups/use-layout-metric-groups.types";
 import type { UseMetricCompactResult } from "../../../../../../hooks/use-metric-compact/use-metric-compact.types";
+import type { LoadedMetrics } from "../../../../../../hooks/use-metric-values/calendar-metrics.types";
 import type {
   LayoutChart,
   UseLayoutDatabaseChartsOptions,

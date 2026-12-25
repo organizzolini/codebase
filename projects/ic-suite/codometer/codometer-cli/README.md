@@ -676,10 +676,13 @@ The section holds, in this order:
 3. **Also changed**: each changed file that has no row and `ignore` does not
    name. No type owns it, or its type's `changes` leaves that change out. A file
    that a type with a `selector` cannot parse is under Problems only.
-4. **Bundle sizes** that changed, compared with the latest `main`. They need
+4. **No changes**: a closed fold naming each type with no row, and which
+   changes it lists when it leaves some out. A type is missing here while a file
+   it reads is under Problems. The fold is left out when there are no rows.
+5. **Bundle sizes** that changed, compared with the latest `main`. They need
    each project built, so it has a `codometer-report.json`, and `--baseline`.
    Without `--baseline`, only a breached size is reported, under Problems.
-5. **All metrics**, a closed fold of the source metrics that changed, for the
+6. **All metrics**, a closed fold of the source metrics that changed, for the
    projects the branch touched. Both sides are measured with the configuration
    in the working tree.
 
@@ -687,7 +690,8 @@ Created and deleted items exist on one side only. A moved item changed only its
 place or its imports. Any other edit is an update.
 
 When the section would pass `--maximum-characters`, it cuts the metrics, then
-the "Also changed" names, then the names in the table from the bottom row up.
+the types with no changes, then the "Also changed" names, then the names in the
+table from the bottom row up.
 Each cut says so. Problems and bundle sizes are never cut. A section still too
 long is written whole, with a warning.
 

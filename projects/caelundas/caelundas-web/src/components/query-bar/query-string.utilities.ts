@@ -1,6 +1,9 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
 import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import {
+  isMetricName,
+  resolveMetrics,
+} from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
@@ -27,7 +30,6 @@ import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
   FOLDABLE_STRIPS,
-  METRIC_SORT_PATTERN,
   OFFERED_DISPLAYS,
 } from "./query-string.constants";
 
@@ -119,12 +121,13 @@ export function readDisplay(
 /** The link's columns and tags, in order; none for the defaults. */
 export function readSelectedColumns(
   select: readonly string[] | undefined,
+  metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   const names: string[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
   for (const name of select ?? []) {
-    if (!METRIC_SORT_PATTERN.test(name)) names.push(name);
+    if (!isMetricName(metricCatalog, name)) names.push(name);
   }
 
   return names.length === 0 ? undefined : names;
@@ -133,12 +136,13 @@ export function readSelectedColumns(
 /** The link's metrics by slug, in order; none for the defaults. */
 export function readSelectedMetrics(
   select: readonly string[] | undefined,
+  metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   const slugs: string[] = [];
 
   // The API reads `duration` as the column, so the link names the metric in full.
   for (const name of select ?? []) {
-    if (METRIC_SORT_PATTERN.test(name)) {
+    if (isMetricName(metricCatalog, name)) {
       slugs.push(name === TOTAL_DURATION_NAME ? "duration" : name);
     }
   }
@@ -350,9 +354,15 @@ function toKeptPage(
 function toMetricsSelect(
   previous: readonly string[] | undefined,
   selected: readonly string[],
-  defaults: readonly string[],
+  {
+    defaults,
+    metricCatalog,
+  }: Readonly<{
+    defaults: readonly string[];
+    metricCatalog: Readonly<MetricCatalog>;
+  }>,
 ): string[] | undefined {
-  const select = [...(readSelectedColumns(previous) ?? [])];
+  const select = [...(readSelectedColumns(previous, metricCatalog) ?? [])];
   const metrics = isSame(selected, defaults) ? [] : selected;
 
   for (const slug of metrics) {
@@ -369,14 +379,14 @@ function toSelecting(
   metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   if (isMetricLayout(layout)) {
-    const linked = readSelectedMetrics(select);
+    const linked = readSelectedMetrics(select, metricCatalog);
 
     return resolveMetrics(metricCatalog, layout, linked);
   }
 
   if (layout !== "table") return undefined;
 
-  return readSelectedColumns(select) ?? DEFAULT_COLUMN_IDS;
+  return readSelectedColumns(select, metricCatalog) ?? DEFAULT_COLUMN_IDS;
 }
 
 /** The link with the strips' selection; an untouched one keeps its spelling and order. */
@@ -396,16 +406,15 @@ function toSelectSearch(
   if (JSON.stringify(selecting) === JSON.stringify(before)) return search;
 
   if (isMetricLayout(layout)) {
-    const select = toMetricsSelect(
-      search.select,
-      selecting ?? [],
-      defaultSelect(layout, metricCatalog),
-    );
+    const select = toMetricsSelect(search.select, selecting ?? [], {
+      defaults: defaultSelect(layout, metricCatalog),
+      metricCatalog,
+    });
 
     return { ...search, select };
   }
 
-  return toColumnsSearch(search, selecting ?? []);
+  return toColumnsSearch(search, selecting ?? [], metricCatalog);
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */

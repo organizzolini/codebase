@@ -142,7 +142,10 @@ describe(
       );
       const rows = await queryAnalytical<Record<string, null | number>>(
         application.database.dataSource,
-        `select m.n, ${selected.join(", ")} from (values ${values.join(", ")}) as m(n, ${slugs.map((_, at) => `c${String(at)}`).join(", ")}) order by m.n`,
+        {
+          sort: ["m.n"],
+          sql: `select m.n, ${selected.join(", ")} from (values ${values.join(", ")}) as m(n, ${slugs.map((_, at) => `c${String(at)}`).join(", ")})`,
+        },
         [],
       );
 

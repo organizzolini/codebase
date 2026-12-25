@@ -14,6 +14,11 @@ export const CHANGE_CELLS: Record<CodometerChangeKind, string> = {
   updated: "🟡 Updated",
 };
 
+/** Joins the changes a type lists: "created, deleted or moved". */
+export const CHANGE_LIST_FORMAT = new Intl.ListFormat("en-GB", {
+  type: "disjunction",
+});
+
 /** Column headers of the table of changes. */
 export const CHANGE_TABLE_HEADER = [
   "| Change | Type | What | Where |",

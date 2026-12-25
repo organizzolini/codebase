@@ -473,6 +473,7 @@ describe("the change report of a real branch", () => {
       metrics: [],
       sizes: [],
       unlisted: [],
+      unreadTypes: [],
     });
     await expect(repository.report()).resolves.toMatchObject({
       items: [{ change: "created", project: "alpha", type: "module" }],

@@ -61,6 +61,10 @@ export const FREE_DUCKLAKE_MEMORY_SQL = `SELECT ${setDuckLakeMemoryLimit("'16MB'
 /** Sets DuckDB's spill directory once: DuckDB refuses a second. */
 export const SET_DUCKLAKE_SPILL_DIRECTORY_SQL = `DO $spill$ DECLARE spill text; BEGIN ${setDuckLakeSpillDirectory} END $spill$`;
 
+/** The database's latest DuckLake snapshot, which every change to a copy advances. */
+export const ANALYTICAL_SNAPSHOT_SQL =
+  "SELECT max(snapshot_id) AS snapshot FROM ducklake.ducklake_snapshot";
+
 /** A name safe to put into SQL unquoted. */
 export const IDENTIFIER_PATTERN = /^[a-z_][a-z0-9_]*$/;
 

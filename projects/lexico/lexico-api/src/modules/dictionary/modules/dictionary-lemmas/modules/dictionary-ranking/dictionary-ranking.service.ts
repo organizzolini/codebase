@@ -52,11 +52,14 @@ export class DictionaryRankingService {
       `cast(${analyticalValue(parameters, String(value))} as bigint)`;
     const limit = bigint(pagination.size);
     const offset = bigint((pagination.page - 1) * pagination.size);
-    const order = orderOf(sorts);
+    const sort = orderOf(sorts);
 
     return queryAnalytical<DictionaryPageRow>(
       this.lexemeRepository.manager.dataSource,
-      `${sql} select totals.total, page.id, page.score, page.latin_score from (select count(*) as total from matched) as totals left join (select * from matched order by ${order} limit ${limit} offset ${offset}) as page on true order by ${order}`,
+      {
+        sort,
+        sql: `${sql} select totals.total, page.id, page.score, page.latin_score from (select count(*) as total from matched) as totals left join (select * from matched order by ${sort.join(", ")} limit ${limit} offset ${offset}) as page on true`,
+      },
       parameters,
     );
   }

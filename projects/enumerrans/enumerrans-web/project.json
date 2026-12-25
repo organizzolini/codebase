@@ -21,6 +21,7 @@
       },
       "outputs": ["{projectRoot}/dist"]
     },
+    "build-projects": {},
     "codegen": {
       "configurations": {
         "check": {

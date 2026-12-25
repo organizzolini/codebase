@@ -51,11 +51,11 @@ export class LevelsService {
     return guarded(async () => {
       const metrics = metricsSchema.parse(metricSlugs);
       const { pagination, request } = toQueryRequest(input, metrics);
-      const { parameters, sql } =
+      const { parameters, sort, sql } =
         this.numbersQueryService.compileLevel(request);
       const rows = await queryAnalytical<LevelRow>(
         this.dataSource,
-        { ...ANALYTICAL_QUERY_SETTINGS, sql },
+        { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
         parameters,
       );
       const { levels = [], path = [] } = request;

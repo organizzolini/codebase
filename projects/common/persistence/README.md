@@ -111,8 +111,13 @@ Key exports and responsibilities:
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
-  when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
-  the DuckLake threads of that query; any other runs on `ducklake.threads`
+  when a query fails, or drops it when the repair fails. It takes
+  `{ sort, sql, threads }`: `sort` is the statement's [final
+  `order by`](#why-a-statement-needs-a-sort), and `threads` its DuckLake threads,
+  `ducklake.threads` when unset
+- `readAnalyticalSnapshot`: The id of the database's latest DuckLake snapshot, which
+  moves whenever a copy changes, so an answer built from the copies can be kept
+  until it does. One catalog covers every schema of a database
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 
@@ -228,6 +233,20 @@ pnpm exec vitest run --config configuration/vitest.config.ts --silent=false test
 ```
 
 The timings print as `first DuckDB query per fresh connection (ms)`.
+
+### Why a statement needs a sort
+
+With two DuckLake threads, a second thread can read a Postgres table, such as
+DuckLake's own catalog. An unsorted query returns rows while that thread still
+reads, and Postgres code is not safe to run on two threads at once, so a backend
+can crash, which restarts Postgres for every project it serves. A final sort
+finishes all reading before the first row.
+
+So `queryAnalytical` requires `sort`, the terms of the final `order by`, and
+appends it: leave it out of `sql`. End the terms in a column that no two rows of
+the result share. They are written into the SQL as they are, so they come from
+code, never from a reader's input. A page keeps its own `order by` beside its
+`limit`, inside the statement.
 
 ### Analytical ingest
 

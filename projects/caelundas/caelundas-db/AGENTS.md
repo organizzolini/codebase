@@ -188,6 +188,12 @@ production events, and ingests them. Add a new table to its `--table` list in
 `project.json`. See the
 [persistence README](../../common/persistence/README.md#seeding-a-local-database).
 
+Without `CLUSTER_READER_KUBECONFIG` the seed fails, as it cannot reach production.
+Generate events offline instead: run `nx run caelundas-cli:start` with `START_DATE`
+and `END_DATE` set. Keep the range to a few weeks, as detection takes minutes, and
+include a date with the events you need, since a rare one such as an eclipse may
+fall outside it.
+
 Run `nx run caelundas-db:sync -- --source <endpoint> --target <endpoint>` to move
 this project's tables between `local` and its `production` or `staging`
 databases in the cluster, over a `kubectl port-forward` that closes afterwards.

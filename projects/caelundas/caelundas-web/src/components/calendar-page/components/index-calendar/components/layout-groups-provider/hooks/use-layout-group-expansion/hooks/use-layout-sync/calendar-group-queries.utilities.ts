@@ -20,12 +20,12 @@ import type {
   EventGrouping,
   EventSpan,
 } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
   GridLayoutName,
   TimelineScale,
 } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { LoadedMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 

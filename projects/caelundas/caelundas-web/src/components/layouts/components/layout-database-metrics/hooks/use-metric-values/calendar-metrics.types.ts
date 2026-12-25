@@ -1,10 +1,10 @@
-import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGrouping,
   MetricsData,
-} from "../../../../../../../calendar-frame/events-api.types";
-import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+} from "../../../../../calendar-frame/events-api.types";
+import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 
@@ -17,8 +17,6 @@ export interface ChooseMetricsOptions {
    * The metric slugs the link names; the layout's defaults when absent.
    */
   linked: readonly string[] | undefined;
-  /** Aborts the read with its load. */
-  signal?: AbortSignal | undefined;
   sort: readonly SortLevelInput[];
 }
 

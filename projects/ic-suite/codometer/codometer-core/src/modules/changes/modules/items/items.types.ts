@@ -20,6 +20,8 @@ export interface FindItemsArguments {
 export interface ItemSearch {
   failures: ReportFailure[];
   items: TreeItem[];
+  /** Labels of the types that needed a file that failed. */
+  unreadTypes: string[];
 }
 
 /** What one search of a tree holds on to. */
@@ -31,6 +33,7 @@ export interface ItemSearchState extends FindItemsArguments {
   projects: Project[];
   /** Every folder holding a changed file, at any depth. */
   touched: Set<string>;
+  unreadTypes: Set<string>;
 }
 
 /** One thing a tree holds that a change report can list. */

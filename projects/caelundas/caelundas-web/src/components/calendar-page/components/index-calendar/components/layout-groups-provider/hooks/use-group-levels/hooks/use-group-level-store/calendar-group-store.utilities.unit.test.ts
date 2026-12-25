@@ -218,10 +218,13 @@ describe("calendar group store utilities", () => {
       expect(toGroupLevelsQuery({ ...base, page: 2 }).page).toBe(2);
     });
 
-    it("leaves out a metric sort, and a sort altogether when none is left", () => {
-      const sort: SortLevelInput[] = [{ field: "events", order: "DESCENDING" }];
+    it("reads the sort as given, and none for an empty one", () => {
+      const sort: SortLevelInput[] = [
+        { field: "event-type", order: "DESCENDING" },
+      ];
 
-      expect(toGroupLevelsQuery({ ...base, sort }).sort).toBeUndefined();
+      expect(toGroupLevelsQuery({ ...base, sort }).sort).toStrictEqual(sort);
+      expect(toGroupLevelsQuery({ ...base, sort: [] }).sort).toBeUndefined();
     });
   });
 });
