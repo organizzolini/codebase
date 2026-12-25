@@ -19,6 +19,8 @@ export interface EmitArguments {
   /** The report's rendered body, without its markers. */
   body: string;
   destination: DocumentDestination;
+  /** Leaves the `output` file empty, for nothing to report. */
+  isEmptyOutput?: boolean | undefined;
   /** Names the report in log messages, so several reports stay distinguishable. */
   label: string;
   markers: DocumentMarkers;

@@ -983,6 +983,33 @@ describe(RunService, () => {
       expect(written).toContain("loose-8.ts");
     });
 
+    it("writes an empty file, and prints the sentence, when nothing changed", async () => {
+      expect.hasAssertions();
+
+      const nothing = { ...report, unlisted: [] };
+
+      await expect(emit({}, nothing)).resolves.toBe("");
+
+      await buildService().emitChanges({}, nothing, []);
+
+      expect(output.stdout()).toContain("No structural changes.");
+    });
+
+    it("writes a failure to measure, though nothing else changed", async () => {
+      expect.hasAssertions();
+
+      const written = await emit(
+        {},
+        {
+          ...report,
+          failures: [{ project: "web", reason: "broken", subject: "size" }],
+          unlisted: [],
+        },
+      );
+
+      expect(written).toContain("`broken`");
+    });
+
     it("prints the section when given no destination", async () => {
       await buildService().emitChanges({}, report, []);
 

@@ -295,7 +295,7 @@ export class RunService {
       options.maximumCharacters,
     );
     const maximumCharacters = limit === undefined ? undefined : Number(limit);
-    const body = this.renderService.renderChanges({
+    const { body, isUnchanged } = this.renderService.renderChanges({
       baselineUrl: this.configurationService.parseOptionalOption(
         options.baselineUrl,
       ),
@@ -313,6 +313,7 @@ export class RunService {
     await this.documentsService.emit({
       body,
       destination: this.readDestination(options),
+      isEmptyOutput: isUnchanged,
       label: "codometer compare",
       markers: CODOMETER_MARKERS,
       maximumCharacters,

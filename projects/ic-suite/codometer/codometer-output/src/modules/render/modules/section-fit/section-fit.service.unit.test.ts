@@ -10,13 +10,13 @@ const HEADING = "## ⏲️ Codometer";
 const FOOTER = "*Updated automatically when you push new commits.*";
 
 const NO_METRICS =
-  "_All metrics are left out, because this description would be too long for GitHub._";
+  "_All metrics are left out, because this report would be too long._";
 
 const NO_UNCHANGED =
-  "_Types with no changes are left out, because this description would be too long for GitHub._";
+  "_Types with no changes are left out, because this report would be too long._";
 
 const TWO_FILES =
-  "**Also changed:** 2 files, not listed, because this description would be too long for GitHub.";
+  "**Also changed:** 2 files, not listed, because this report would be too long.";
 
 /** A row long enough that leaving its names out makes it shorter. */
 function row(name: string): string {

@@ -662,7 +662,9 @@ bundle reports are read from the checkout even with `--head`, so check out the
 commit it names. A project configured only in that commit is reported as a
 problem.
 
-With neither `--markdown` nor `--output`, the section is printed.
+With neither `--markdown` nor `--output`, the section is printed. When
+nothing changed, `--output` writes an empty file, while the printed or spliced
+section says so.
 
 `--markdown` replaces what stands between the two markers. Each needs a line of
 its own, with nothing but spaces or tabs beside it; otherwise the section is

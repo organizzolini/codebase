@@ -50,7 +50,10 @@ export { RenderFormatService } from "./modules/render-format/render-format.servi
 export { CODOMETER_MARKERS, HEADING } from "./modules/render/render.constants";
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
-export type { RenderChangesArguments } from "./modules/render/render.types";
+export type {
+  RenderChangesArguments,
+  RenderedChanges,
+} from "./modules/render/render.types";
 export { codometerReportSchema } from "./modules/reports/reports.constants";
 export { ReportsModule } from "./modules/reports/reports.module";
 export { ReportsService } from "./modules/reports/reports.service";
