@@ -133,7 +133,9 @@ describe("branchComparisonService (integration)", () => {
     await expect(repository.compare()).resolves.toStrictEqual({
       created: [],
       deleted: [],
-      unresolved: [{ address: `${after}#added`, side: "before" }],
+      unresolved: [
+        { address: `${after}#added`, kind: "not-found", side: "before" },
+      ],
       updated: [],
     });
   });

@@ -70,6 +70,8 @@ export type {
   RenderMarkdownOutput,
   SourceLocation,
   StackFrame,
+  UnresolvedComparedAddress,
+  UnresolvedEntryPointKind,
   WideCallableFinding,
   WriteMarkdownArguments,
   WriteMarkdownOutput,

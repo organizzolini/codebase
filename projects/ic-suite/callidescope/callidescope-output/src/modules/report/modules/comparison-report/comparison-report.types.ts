@@ -1,30 +1,6 @@
 // 🏷️ Types
 
-import type {
-  CallidescopeComparison,
-  CallStackChange,
-  CallStackUpdate,
-} from "@callidescope/interface";
-
-/** One row, stack or name of a rendered comparison: what shortening drops. */
-export type ComparisonItem = (
-  | {
-      readonly change: CallStackChange;
-      readonly kind: "change";
-      readonly side: "created" | "deleted";
-    }
-  | {
-      readonly change: CallStackChange;
-      readonly kind: "entry";
-      readonly started: boolean;
-    }
-  | {
-      readonly frames: readonly string[];
-      readonly kind: "stack";
-      readonly marked: readonly string[];
-    }
-  | { readonly kind: "updated"; readonly update: CallStackUpdate }
-) & { readonly projectName: string };
+import type { CallidescopeComparison } from "@callidescope/interface";
 
 /** What rendering a comparison reads. */
 export interface RenderComparisonArguments {

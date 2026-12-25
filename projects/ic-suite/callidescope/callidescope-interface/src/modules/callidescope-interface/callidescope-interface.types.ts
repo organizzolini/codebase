@@ -239,6 +239,10 @@ export interface CallStackUpdate {
   readonly entryPoints: readonly string[];
   /** When deeper: the addresses of a stack running through this callable. */
   readonly frames?: readonly string[];
+  /** The project `frames` starts in. */
+  readonly framesProjectName?: string;
+  /** Set when this callable is an entry point whose own stack it moved. */
+  readonly movedOwnStack?: boolean;
   readonly projectName: string;
 }
 
@@ -366,8 +370,12 @@ export interface StackFrame {
 /** A declared entry point, as its configuration wrote it, and where. */
 export interface UnresolvedComparedAddress {
   readonly address: string;
+  readonly kind: UnresolvedEntryPointKind;
   readonly side: "after" | "before";
 }
+
+/** Why a declared entry point named no single callable. */
+export type UnresolvedEntryPointKind = "ambiguous" | "invalid" | "not-found";
 
 /** A callable calling more callables directly than the configured limit. */
 export interface WideCallableFinding

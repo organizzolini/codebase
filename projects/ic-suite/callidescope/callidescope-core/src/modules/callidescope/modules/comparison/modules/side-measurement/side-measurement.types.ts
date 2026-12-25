@@ -1,6 +1,7 @@
 // 🏷️ Types
 
 import type { MeasuredCallStacks } from "../../../call-stacks/call-stacks.types";
+import type { ComparedSide } from "../../comparison.types";
 
 /** A side's call stacks, or why it could not be read. */
 export type SideOutcome =
@@ -13,7 +14,7 @@ export type SideOutcome =
       readonly absent: readonly string[];
       readonly callStacks: MeasuredCallStacks;
       /** Declared entry-point addresses that named no callable here. */
-      readonly unresolved: readonly string[];
+      readonly unresolved: ComparedSide["unresolved"];
     };
 
 /** What one side is asked to measure. */

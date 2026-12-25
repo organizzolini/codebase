@@ -1,8 +1,9 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonReportService } from "./comparison-report.service";
+import { ComparisonItemsModule } from "./modules/comparison-items/comparison-items.module";
 
 import type {
   CallidescopeComparison,
@@ -49,12 +50,16 @@ describe(ComparisonReportService, () => {
   let service: ComparisonReportService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(ComparisonReportService);
+    const { instance } = await buildTestingModule(ComparisonReportService, {
+      imports: [ComparisonItemsModule],
+    });
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ComparisonReportService);
+    const { instance } = await buildTestingModule(ComparisonReportService, {
+      imports: [ComparisonItemsModule],
+    });
 
     expect(instance).toBeInstanceOf(ComparisonReportService);
   });
@@ -78,8 +83,8 @@ describe(ComparisonReportService, () => {
           change("src/a.ts#Maker.hide", { remains: "not-an-entry-point" }),
         ],
         unresolved: [
-          { address: "src/a.ts#Maker.lost", side: "before" },
-          { address: "src/a.ts#Maker.gone", side: "after" },
+          { address: "src/a.ts#Maker.lost", kind: "not-found", side: "before" },
+          { address: "src/a.ts#Maker.gone", kind: "not-found", side: "after" },
         ],
         updated: [
           update("src/b.ts#Part.cut", {
@@ -87,6 +92,7 @@ describe(ComparisonReportService, () => {
             depth: { after: depth(4), before: depth(3, true) },
             entryPoints: ["src/a.ts#Maker.make"],
             frames: ["src/a.ts#Maker.make", "src/b.ts#Part.cut"],
+            framesProjectName: "example",
           }),
           update("src/c.ts#Other.trim", {
             breadth: { after: 1, before: 2 },
@@ -105,7 +111,9 @@ describe(ComparisonReportService, () => {
     expect(markdown).toMatchInlineSnapshot(`
       "**Call stacks:** 2 created · 1 deleted · 1 deeper · 1 shallower · 1 wider · 1 narrower · 1 now an entry point · 1 no longer an entry point
 
-      **Declared entry points that resolve nowhere:** <code>src/a.ts#Maker.lost</code> (before), <code>src/a.ts#Maker.gone</code> (after)
+      _An entry point is a function a stack starts at. Depth is the calls down its longest chain, "at least" when one could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._
+
+      **Entry points not found:** <code>src/a.ts#Maker.lost</code> (before only), <code>src/a.ts#Maker.gone</code> (after only)
 
       ### <code>example</code>
 
@@ -119,7 +127,7 @@ describe(ComparisonReportService, () => {
 
       **Depth and breadth**
 
-      | Callable | Depth | Breadth | Entry points moved |
+      | Callable | Depth | Breadth | Entry points affected |
       | --- | --- | --- | --- |
       | <code>Part.cut</code> | at least 3 → 4 | 1 → 3 | <code>Maker.make</code> |
 
@@ -133,10 +141,10 @@ describe(ComparisonReportService, () => {
 
       **Depth and breadth**
 
-      | Callable | Depth | Breadth | Entry points moved |
+      | Callable | Depth | Breadth | Entry points affected |
       | --- | --- | --- | --- |
-      | <code>Other.trim</code> | 3 → 2 | 2 → 1 |  |
-      | <code>Other.floor</code> | 2 → at least 2 |  |  |
+      | <code>Other.trim</code> | 3 → 2 | 2 → 1 | none: no stack moved because of it |
+      | <code>Other.floor</code> | 2 → at least 2 |  | none: no stack moved because of it |
 
       <details><summary>Only started or stopped being an entry point (2)</summary>
 
@@ -225,18 +233,204 @@ describe(ComparisonReportService, () => {
     );
   });
 
-  it("says that a declared entry point resolved nowhere, when nothing else did", () => {
+  it("names the declared entry points not found, ambiguous or invalid", () => {
     expect(
       service.render({
         comparison: {
           ...EMPTY,
-          unresolved: [{ address: "a.ts#lost", side: "before" }],
+          unresolved: [
+            { address: "a.ts#lost", kind: "not-found", side: "before" },
+            { address: "a.ts#gone", kind: "not-found", side: "before" },
+            { address: "a.ts#gone", kind: "not-found", side: "after" },
+            { address: "a.ts#two", kind: "ambiguous", side: "after" },
+            { address: "a.ts#bad", kind: "invalid", side: "after" },
+          ],
         },
       }),
     ).toBe(
-      "**Declared entry points that resolve nowhere:** <code>a.ts#lost</code> (before)",
+      "**Entry points not found:** <code>a.ts#lost</code> (before only), <code>a.ts#gone</code> (before and after) · **Ambiguous:** <code>a.ts#two</code> (after only) · **Invalid:** <code>a.ts#bad</code> (after only)",
     );
   });
+
+  it("says how many entry points the deeper and shallower rows affected", () => {
+    const deeper = { after: depth(3), before: depth(2) };
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        updated: [
+          update("a.ts#cause", {
+            depth: deeper,
+            entryPoints: ["a.ts#x", "a.ts#y"],
+            movedOwnStack: true,
+          }),
+          update("a.ts#other", { depth: deeper, entryPoints: ["a.ts#y"] }),
+          update("a.ts#less", {
+            depth: { after: depth(2), before: depth(3) },
+            movedOwnStack: true,
+          }),
+        ],
+      },
+    });
+
+    expect(markdown).toContain("2 deeper (3 entry points) · 1 shallower\n");
+  });
+
+  it("never leaves the entry points affected blank", () => {
+    const deeper = { after: depth(3), before: depth(2) };
+    const frames = ["a.ts#top", "a.ts#above", "a.ts#cause"];
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        updated: [
+          update("a.ts#cause", {
+            depth: deeper,
+            entryPoints: ["a.ts#top"],
+            frames,
+          }),
+          update("a.ts#above", { depth: deeper, frames }),
+          update("a.ts#alone", { depth: deeper }),
+          update("a.ts#wide", { breadth: { after: 2, before: 1 } }),
+          update("a.ts#own", { depth: deeper, movedOwnStack: true }),
+          update("a.ts#both", {
+            depth: deeper,
+            entryPoints: ["a.ts#top"],
+            movedOwnStack: true,
+          }),
+        ],
+      },
+    });
+    const affected = [
+      ["cause", "<code>top</code>"],
+      ["above", "counted under <code>cause</code>"],
+      ["alone", "none: no stack moved because of it"],
+      ["wide", "none: depth unchanged"],
+      ["own", "itself"],
+      ["both", "itself<br><code>top</code>"],
+    ];
+
+    expect(markdown).toContain("| Entry points affected |");
+
+    for (const [name = "", words = ""] of affected) {
+      expect(markdown).toMatch(
+        new RegExp(`\\| <code>${name}</code> \\|[^\n]*\\| ${words} \\|$`, "m"),
+      );
+    }
+  });
+
+  it("says which project a stack starts in, where the heading does not", () => {
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        created: [
+          change("x/a.ts#main", {
+            frames: ["x/a.ts#main", "x/a.ts#run"],
+            projectName: "x",
+          }),
+          change("y/a.ts#main", {
+            frames: ["y/a.ts#main", "y/a.ts#walk"],
+            projectName: "y",
+          }),
+          change("y/b.ts#only", {
+            frames: ["y/b.ts#only", "y/b.ts#leaf"],
+            projectName: "y",
+          }),
+        ],
+        updated: [
+          update("y/c.ts#deep", {
+            frames: ["x/c.ts#far", "y/c.ts#deep"],
+            framesProjectName: "x",
+            projectName: "y",
+          }),
+        ],
+      },
+    });
+
+    expect(markdown).toContain(
+      "- in <code>x</code>: <code>main</code> → <code>run</code>",
+    );
+    expect(markdown).toContain(
+      "- in <code>y</code>: <code>main</code> → <code>walk</code>",
+    );
+    expect(markdown).toContain("- <code>only</code> → <code>leaf</code>");
+    expect(markdown).toContain(
+      "- in <code>x</code>: <code>far</code> → <b><code>deep</code></b>",
+    );
+  });
+
+  it("explains its words once, above the rows", () => {
+    const markdown = service.render({
+      comparison: { ...EMPTY, created: [change("a.ts#made")] },
+    });
+
+    expect(markdown).toContain(
+      '_An entry point is a function a stack starts at. Depth is the calls down its longest chain, "at least" when one could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._',
+    );
+  });
+
+  it("never exceeds the limit, whatever it holds", () => {
+    const comparison: CallidescopeComparison = {
+      created: [
+        change("a.ts#made", { frames: ["a.ts#made", "a.ts#leaf"] }),
+        change("a.ts#shown", { remains: "not-an-entry-point" }),
+      ],
+      deleted: [],
+      unresolved: Array.from({ length: 50 }, (_, index) => ({
+        address: `a.ts#lost${String(index)}`,
+        kind: "not-found" as const,
+        side: "before" as const,
+      })),
+      updated: [update("a.ts#first")],
+    };
+    const whole = service.render({ comparison }).length;
+    const over = Array.from({ length: whole + 1 }, (_, limit) => limit).filter(
+      (limit) =>
+        service.render({ comparison, maximumCharacters: limit }).length > limit,
+    );
+
+    expect(over).toStrictEqual([]);
+    expect(service.render({ comparison, maximumCharacters: 900 })).toContain(
+      "a.ts#lost0</code>",
+    );
+  });
+
+  it(
+    "shortens 5000 of each kind without rendering once per item dropped",
+    { timeout: 30_000 },
+    () => {
+      const many = <Row>(build: (name: string) => Row): Row[] =>
+        Array.from({ length: 5000 }, (_, index) =>
+          build(`a.ts#e${String(index)}`),
+        );
+      const comparison: CallidescopeComparison = {
+        created: [
+          ...many((name) => change(name)),
+          ...many((name) => change(name, { remains: "not-an-entry-point" })),
+        ],
+        deleted: [],
+        unresolved: many((address) => ({
+          address,
+          kind: "not-found" as const,
+          side: "before" as const,
+        })),
+        updated: many((name) =>
+          update(name, { entryPoints: [name], frames: [name, "a.ts#leaf"] }),
+        ),
+      };
+      // Every name a render shows is escaped by one call.
+      const escaped = vi.spyOn(String.prototype, "replaceAll");
+
+      const markdown = service.render({
+        comparison,
+        maximumCharacters: 20_000,
+      });
+      const calls = escaped.mock.calls.length;
+      escaped.mockRestore();
+
+      expect(markdown.length).toBeLessThanOrEqual(20_000);
+      // A render per item dropped is some 25,000 renders of thousands of names.
+      expect(calls).toBeLessThan(20 * 8 * 5000);
+    },
+  );
 
   it("writes names so a table, markdown and HTML leave them alone", () => {
     const markdown = service.render({
@@ -308,8 +502,12 @@ describe(ComparisonReportService, () => {
       maximumCharacters = markdown.length;
     }
 
-    expect(service.render({ comparison, maximumCharacters: 0 })).toBe(
+    expect(service.render({ comparison, maximumCharacters: 100 })).toBe(
       "**Call stacks:** 1 created · 1 now an entry point\n\n_5 items left out to fit._",
     );
+    expect(service.render({ comparison, maximumCharacters: 30 })).toBe(
+      "_5 items left out to fit._",
+    );
+    expect(service.render({ comparison, maximumCharacters: 0 })).toBe("");
   });
 });

@@ -1,16 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  LEGEND,
   LISTED_ENTRY_POINTS,
   REMAINS_NOTES,
   UNFOLDED_ENTRY_POINTS,
   UNFOLDED_ROWS,
+  UNRESOLVED_TITLES,
 } from "./comparison-report.constants";
+import { ComparisonItemsService } from "./modules/comparison-items/comparison-items.service";
 
-import type {
-  ComparisonItem,
-  RenderComparisonArguments,
-} from "./comparison-report.types";
+import type { RenderComparisonArguments } from "./comparison-report.types";
+import type { ComparisonItem } from "./modules/comparison-items/comparison-items.types";
 import type {
   CallidescopeComparison,
   CallStackChange,
@@ -26,7 +27,9 @@ import type {
 export class ComparisonReportService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly comparisonItemsService: ComparisonItemsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -35,42 +38,66 @@ export class ComparisonReportService {
   // 🔏 Private Methods
 
   /** How many rows moved each way, the ways nothing moved left out. */
-  private countChanges(comparison: CallidescopeComparison): string {
-    const { created, deleted, updated } = comparison;
-    const moved = (
-      direction: (update: CallStackUpdate) => number,
-    ): [number, number] => [
-      updated.filter((update) => direction(update) > 0).length,
-      updated.filter((update) => direction(update) < 0).length,
-    ];
-    const [deeper, shallower] = moved(
-      ({ depth }) => (depth?.after.value ?? 0) - (depth?.before.value ?? 0),
-    );
-    const [wider, narrower] = moved(
-      ({ breadth }) => (breadth?.after ?? 0) - (breadth?.before ?? 0),
-    );
-    const started = created.filter((change) => this.isEntryOnly(change)).length;
-    const stopped = deleted.filter((change) => this.isEntryOnly(change)).length;
-    // A list, not an object, so the words keep this order.
-    const counts = (
-      [
-        [created.length - started, "created"],
-        [deleted.length - stopped, "deleted"],
-        [deeper, "deeper"],
-        [shallower, "shallower"],
-        [wider, "wider"],
-        [narrower, "narrower"],
-        [started, started === 1 ? "now an entry point" : "now entry points"],
-        [
-          stopped,
-          stopped === 1 ? "no longer an entry point" : "no longer entry points",
-        ],
-      ] as const
-    )
-      .filter(([count]) => count > 0)
-      .map(([count, words]) => `${String(count)} ${words}`);
+  private countChanges(
+    comparison: CallidescopeComparison,
+    items: readonly ComparisonItem[],
+  ): string {
+    const counts = this.comparisonItemsService.listCounts(comparison, items);
 
     return counts.length === 0 ? "" : `**Call stacks:** ${counts.join(" · ")}`;
+  }
+
+  /**
+   * The most items that fit, by bisection: keeping one more never shortens a
+   * report until the last, which also takes the note away.
+   */
+  private countFitting(
+    render: (kept: number) => string,
+    total: number,
+    maximum: number,
+  ): number {
+    let low = 0;
+    let high = total - 1;
+
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+
+      if (render(middle).length <= maximum) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
+    }
+
+    return low;
+  }
+
+  /** Why a row names the entry points it does, or none. */
+  private describeAffected(
+    {
+      address,
+      depth,
+      entryPoints,
+      frames = [],
+      movedOwnStack,
+    }: CallStackUpdate,
+    causes: ReadonlySet<string>,
+  ): string {
+    if (movedOwnStack === true || entryPoints.length > 0) {
+      return this.renderEntryPoints(entryPoints, movedOwnStack === true);
+    }
+
+    if (depth === undefined) {
+      return "none: depth unchanged";
+    }
+
+    const cause = frames
+      .slice(frames.indexOf(address) + 1)
+      .findLast((frame) => causes.has(frame));
+
+    return cause === undefined
+      ? "none: no stack moved because of it"
+      : `counted under ${this.formatName(this.comparisonItemsService.shortenAddress(cause))}`;
   }
 
   /** A depth, saying when the true one is at least that. */
@@ -88,26 +115,25 @@ export class ComparisonReportService {
     return `<code>${escaped}</code>`;
   }
 
-  /** Whether a stack appeared or went only as its callable's role changed. */
-  private isEntryOnly({ remains }: CallStackChange): boolean {
-    return remains === "not-an-entry-point";
-  }
-
   /** Names each address by its callable, adding the file where two would match. */
   private labelNames(
     addresses: readonly string[],
   ): (address: string) => string {
-    const distinct = [...new Set(addresses)].map((address) =>
-      this.shortenAddress(address),
-    );
+    const counts = new Map<string, number>();
+
+    for (const address of new Set(addresses)) {
+      const name = this.comparisonItemsService.shortenAddress(address);
+
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
 
     return (address) => {
-      const name = this.shortenAddress(address);
+      const name = this.comparisonItemsService.shortenAddress(address);
       const label = this.formatName(name);
 
-      return distinct.indexOf(name) === distinct.lastIndexOf(name)
-        ? label
-        : `${label} ${this.formatName(`(${address.slice(0, address.indexOf("#"))})`)}`;
+      return Number(counts.get(name)) > 1
+        ? `${label} ${this.formatName(`(${address.slice(0, address.indexOf("#"))})`)}`
+        : label;
     };
   }
 
@@ -126,98 +152,11 @@ export class ComparisonReportService {
     );
   }
 
-  /** What was created or deleted: table rows, and entry points alone. */
-  private listChanges({ created, deleted }: CallidescopeComparison): {
-    entries: ComparisonItem[];
-    rows: ComparisonItem[];
-  } {
-    const changes = [
-      ...created.map((change) => ({ change, side: "created" as const })),
-      ...deleted.map((change) => ({ change, side: "deleted" as const })),
-    ];
-
-    return {
-      entries: changes
-        .filter(({ change }) => this.isEntryOnly(change))
-        .map(({ change, side }) => ({
-          change,
-          kind: "entry" as const,
-          projectName: change.projectName,
-          started: side === "created",
-        })),
-      rows: changes
-        .filter(({ change }) => !this.isEntryOnly(change))
-        .map((item) => ({
-          ...item,
-          kind: "change" as const,
-          projectName: item.change.projectName,
-        })),
-    };
-  }
-
-  /** Every row, stack and name there is to show, the last to be dropped first. */
-  private listItems(comparison: CallidescopeComparison): ComparisonItem[] {
-    const { entries, rows } = this.listChanges(comparison);
-
-    return [
-      ...comparison.updated.map((update) => ({
-        kind: "updated" as const,
-        projectName: update.projectName,
-        update,
-      })),
-      ...rows,
-      ...this.listStacks(comparison),
-      ...entries,
-    ];
-  }
-
   /** The projects some items are of, in order. */
   private listProjects(items: readonly ComparisonItem[]): string[] {
     return [...new Set(items.map(({ projectName }) => projectName))].toSorted(
       (first, second) => first.localeCompare(second),
     );
-  }
-
-  /**
-   * The stacks of what was created or got deeper, one for each chain no longer
-   * chain ends with, marking the callables whose rows run down it.
-   */
-  private listStacks({
-    created,
-    updated,
-  }: CallidescopeComparison): ComparisonItem[] {
-    const found = [
-      ...created
-        .filter((change) => !this.isEntryOnly(change))
-        .map((change) => ({ ...change, marked: [] })),
-      ...updated.map((update) => ({ ...update, marked: [update.address] })),
-    ].flatMap(({ frames = [], marked, projectName }) =>
-      frames.length === 0 ? [] : [{ frames, marked, projectName }],
-    );
-    const isWithin = (
-      inner: (typeof found)[number],
-      outer: (typeof found)[number],
-    ): boolean =>
-      inner.projectName === outer.projectName &&
-      `\n${outer.frames.join("\n")}`.endsWith(`\n${inner.frames.join("\n")}`);
-    const kept = found.filter(
-      (stack, index) =>
-        !found.some(
-          (other, position) =>
-            isWithin(stack, other) &&
-            // Of two the same, the first stands.
-            (position < index || !isWithin(other, stack)),
-        ),
-    );
-
-    return kept.map((stack) => ({
-      frames: stack.frames,
-      kind: "stack" as const,
-      marked: found
-        .filter((other) => isWithin(other, stack))
-        .flatMap(({ marked }) => marked),
-      projectName: stack.projectName,
-    }));
   }
 
   /** The table of stacks created and deleted. */
@@ -276,12 +215,19 @@ export class ComparisonReportService {
     );
   }
 
-  /** The entry points a cause moved, a long list folded. */
-  private renderEntryPoints(entryPoints: readonly string[]): string {
+  /** The entry points a cause moved, itself first, a long list folded. */
+  private renderEntryPoints(
+    entryPoints: readonly string[],
+    itself: boolean,
+  ): string {
     const label = this.labelNames(entryPoints);
-    const names = entryPoints
-      .slice(0, LISTED_ENTRY_POINTS)
-      .map((address) => label(address));
+    const names = [
+      ...(itself ? ["itself"] : []),
+      ...entryPoints
+        .slice(0, LISTED_ENTRY_POINTS)
+        .map((address) => label(address)),
+    ];
+    const total = entryPoints.length + (itself ? 1 : 0);
 
     if (entryPoints.length > LISTED_ENTRY_POINTS) {
       names.push(
@@ -291,22 +237,60 @@ export class ComparisonReportService {
 
     const list = names.join("<br>");
 
-    return entryPoints.length > UNFOLDED_ENTRY_POINTS
-      ? `<details><summary>${String(entryPoints.length)} entry points</summary>${list}</details>`
+    return total > UNFOLDED_ENTRY_POINTS
+      ? `<details><summary>${String(total)} entry points</summary>${list}</details>`
       : list;
+  }
+
+  /** What comes above the projects: counts, their words, what did not resolve. */
+  private renderHeading(
+    comparison: CallidescopeComparison,
+    items: readonly ComparisonItem[],
+    shown: readonly ComparisonItem[],
+  ): string[] {
+    const counts = this.countChanges(comparison, items);
+
+    return [
+      ...(counts === "" ? [] : [counts, LEGEND]),
+      ...this.renderUnresolved(shown),
+    ];
+  }
+
+  /** Every section of a report showing the first `kept` items. */
+  private renderKept(
+    comparison: CallidescopeComparison,
+    items: readonly ComparisonItem[],
+    kept: number,
+  ): string {
+    const shown = items.slice(0, kept);
+
+    return [
+      ...this.renderHeading(comparison, items, shown),
+      ...this.renderProjects(comparison, shown),
+      ...this.renderEntryOnly(shown),
+      ...this.renderNote(items.length - kept),
+    ].join("\n\n");
+  }
+
+  /** The line saying how much was left out, when anything was. */
+  private renderNote(left: number): string[] {
+    return left === 0
+      ? []
+      : [`_${String(left)} ${left === 1 ? "item" : "items"} left out to fit._`];
   }
 
   /** One project's tables and stacks. */
   private renderProject(
     projectName: string,
     items: readonly ComparisonItem[],
+    causes: ReadonlySet<string>,
   ): string[] {
     const own = items.filter((item) => item.projectName === projectName);
     const stacks = own.filter((item) => item.kind === "stack");
 
     return [
       `### ${this.formatName(projectName)}`,
-      ...this.renderTables(own),
+      ...this.renderTables(own, causes),
       ...this.renderDetails(
         "Stacks, entry point first, unnamed callbacks left out",
         stacks.length,
@@ -315,21 +299,42 @@ export class ComparisonReportService {
     ];
   }
 
+  /** A section for each project with rows or stacks to show. */
+  private renderProjects(
+    comparison: CallidescopeComparison,
+    shown: readonly ComparisonItem[],
+  ): string[] {
+    const causes = new Set(
+      comparison.updated.flatMap(({ address, entryPoints, movedOwnStack }) =>
+        movedOwnStack === true || entryPoints.length > 0 ? [address] : [],
+      ),
+    );
+    const projects = this.listProjects(
+      shown.filter(
+        (item) => item.kind !== "entry" && item.kind !== "unresolved",
+      ),
+    );
+
+    return projects.flatMap((name) => this.renderProject(name, shown, causes));
+  }
+
   /** One chain of calls, the callables whose rows run down it in bold. */
   private renderStack({
     frames,
     marked,
-  }: {
-    frames: readonly string[];
-    marked: readonly string[];
-  }): string {
+    startsIn,
+  }: ComparisonItem & { kind: "stack" }): string {
     const names = frames.map((address) => {
-      const name = this.formatName(this.shortenAddress(address));
+      const name = this.formatName(
+        this.comparisonItemsService.shortenAddress(address),
+      );
 
       return marked.includes(address) ? `<b>${name}</b>` : name;
     });
+    const where =
+      startsIn === undefined ? "" : `in ${this.formatName(startsIn)}: `;
 
-    return `- ${names.join(" → ")}`;
+    return `- ${where}${names.join(" → ")}`;
   }
 
   /** A titled table, folded when long, or nothing when it has no rows. */
@@ -354,7 +359,10 @@ export class ComparisonReportService {
   }
 
   /** One project's two tables, its rows named apart. */
-  private renderTables(items: readonly ComparisonItem[]): string[] {
+  private renderTables(
+    items: readonly ComparisonItem[],
+    causes: ReadonlySet<string>,
+  ): string[] {
     const changes = items.filter((item) => item.kind === "change");
     const updates = items.filter((item) => item.kind === "updated");
     const label = this.labelRows(items);
@@ -364,30 +372,36 @@ export class ComparisonReportService {
       ...this.renderUpdateTable(
         updates.map(({ update }) => update),
         label,
+        causes,
       ),
     ];
   }
 
-  /** The one line naming the declared entry points that resolved nowhere. */
-  private renderUnresolved({ unresolved }: CallidescopeComparison): string {
-    const names = unresolved.map(
-      ({ address, side }) => `${this.formatName(address)} (${side})`,
-    );
+  /** The one line naming the declared entry points that did not resolve. */
+  private renderUnresolved(items: readonly ComparisonItem[]): string[] {
+    const unresolved = items.filter((item) => item.kind === "unresolved");
+    const parts = UNRESOLVED_TITLES.flatMap(([reason, title]) => {
+      const names = unresolved
+        .filter((item) => item.reason === reason)
+        .map((item) => `${this.formatName(item.address)} (${item.sides})`);
 
-    return names.length === 0
-      ? ""
-      : `**Declared entry points that resolve nowhere:** ${names.join(", ")}`;
+      return names.length === 0 ? [] : [`**${title}:** ${names.join(", ")}`];
+    });
+
+    return parts.length === 0 ? [] : [parts.join(" · ")];
   }
 
   /** The table of callables whose depth or breadth moved. */
   private renderUpdateTable(
     updates: readonly CallStackUpdate[],
     label: (address: string) => string,
+    causes: ReadonlySet<string>,
   ): string[] {
     return this.renderTable(
       "Depth and breadth",
-      ["Callable", "Depth", "Breadth", "Entry points moved"],
-      updates.map(({ address, breadth, depth, entryPoints }) => {
+      ["Callable", "Depth", "Breadth", "Entry points affected"],
+      updates.map((update) => {
+        const { address, breadth, depth } = update;
         const depths =
           depth === undefined
             ? ""
@@ -397,50 +411,38 @@ export class ComparisonReportService {
             ? ""
             : `${String(breadth.before)} → ${String(breadth.after)}`;
 
-        return `| ${label(address)} | ${depths} | ${breadths} | ${this.renderEntryPoints(entryPoints)} |`;
+        return `| ${label(address)} | ${depths} | ${breadths} | ${this.describeAffected(update, causes)} |`;
       }),
     );
   }
 
-  /** The `Type.member` of an address. */
-  private shortenAddress(address: string): string {
-    return address.slice(address.indexOf("#") + 1);
-  }
-
   // 🌎 Public Methods
 
-  /** A comparison as markdown, and nothing at all for an empty one. */
+  /**
+   * A comparison as markdown, never longer than asked, and nothing at all for
+   * an empty one.
+   */
   public render(args: RenderComparisonArguments): string {
-    const items = this.listItems(args.comparison);
-    const heading = [
-      this.countChanges(args.comparison),
-      this.renderUnresolved(args.comparison),
-    ].filter(Boolean);
-    const renderItems = (kept: number): string => {
-      const shown = items.slice(0, kept);
-      const left = items.length - kept;
-      const projects = this.listProjects(
-        shown.filter((item) => item.kind !== "entry"),
-      );
-
-      return [
-        ...heading,
-        ...projects.flatMap((name) => this.renderProject(name, shown)),
-        ...this.renderEntryOnly(shown),
-        ...(left === 0
-          ? []
-          : [
-              `_${String(left)} ${left === 1 ? "item" : "items"} left out to fit._`,
-            ]),
-      ].join("\n\n");
-    };
+    const { comparison } = args;
+    const items = this.comparisonItemsService.listItems(comparison);
+    const render = (kept: number): string =>
+      this.renderKept(comparison, items, kept);
     const maximum = args.maximumCharacters ?? Number.POSITIVE_INFINITY;
-    let kept = items.length;
+    const whole = render(items.length);
 
-    while (kept > 0 && renderItems(kept).length > maximum) {
-      kept -= 1;
+    if (whole.length <= maximum) {
+      return whole;
     }
 
-    return renderItems(kept);
+    const note = this.renderNote(items.length).join("");
+
+    // A limit too small for even the counts gets less, never more.
+    return (
+      [
+        render(this.countFitting(render, items.length, maximum)),
+        [this.countChanges(comparison, items), note].join("\n\n"),
+        note,
+      ].find((markdown) => markdown.length <= maximum) ?? ""
+    );
   }
 }

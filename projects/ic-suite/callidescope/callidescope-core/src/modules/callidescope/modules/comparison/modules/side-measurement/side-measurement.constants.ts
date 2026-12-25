@@ -44,7 +44,12 @@ export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
   z.object({
     absent: z.array(z.string()),
     callStacks: callStacksSchema,
-    unresolved: z.array(z.string()),
+    unresolved: z.array(
+      z.object({
+        address: z.string(),
+        kind: z.enum(["ambiguous", "invalid", "not-found"]),
+      }),
+    ),
   }),
   z.object({ failure: z.string() }),
 ]);

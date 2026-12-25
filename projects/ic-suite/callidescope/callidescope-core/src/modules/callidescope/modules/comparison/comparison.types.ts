@@ -4,6 +4,7 @@ import type {
   MeasuredCallable,
   MeasuredCallStacks,
 } from "../call-stacks/call-stacks.types";
+import type { UnresolvedComparedAddress } from "@callidescope/interface";
 
 /** Arguments for comparing two measurements. */
 export interface CompareCallStacksArguments {
@@ -17,7 +18,7 @@ export interface CompareCallStacksArguments {
 export interface ComparedSide {
   readonly callStacks: MeasuredCallStacks;
   /** Declared entry-point addresses that named no callable on this side. */
-  readonly unresolved: readonly string[];
+  readonly unresolved: readonly Omit<UnresolvedComparedAddress, "side">[];
 }
 
 /**

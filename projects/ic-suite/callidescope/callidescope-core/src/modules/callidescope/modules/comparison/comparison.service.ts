@@ -66,7 +66,7 @@ export class ComparisonService {
     return String(members[0]);
   }
 
-  /** The entry points each moved stack's cause accounts for, by the cause. */
+  /** The entry points each cause moved, itself included, by the cause. */
   private listCauses(
     after: ComparisonSide,
     before: ComparisonSide,
@@ -93,9 +93,7 @@ export class ComparisonService {
         now.depth > then.depth
           ? this.findCause(key, after, before)
           : this.findCause(key, before, after);
-      const moved = causes.get(cause) ?? [];
-
-      causes.set(cause, cause === key ? moved : [...moved, now.address]);
+      causes.set(cause, [...(causes.get(cause) ?? []), key]);
     }
 
     return causes;
@@ -128,7 +126,7 @@ export class ComparisonService {
           depth: this.toDepth(callable),
           projectName: callable.projectName,
           ...(other.callables.has(key) ? { remains } : {}),
-          frames: this.listFrames(side, key),
+          frames: this.listFrames(side, key).frames ?? [],
         },
       ];
     });
@@ -136,14 +134,22 @@ export class ComparisonService {
     return this.sort(changes, ({ depth }) => depth.value);
   }
 
-  /** The addresses down a path that shows the stack through a callable. */
-  private listFrames(side: ComparisonSide, key: string): string[] {
+  /** The path that shows the stack through a callable, and where it starts. */
+  private listFrames(
+    side: ComparisonSide,
+    key: string,
+  ): Pick<CallStackUpdate, "frames" | "framesProjectName"> {
     const path =
       side.paths.get(key) ??
       [...side.paths.values()].find((keys) => keys.includes(key)) ??
       [];
 
-    return path.flatMap((frame) => side.callables.get(frame)?.address ?? []);
+    const start = side.callables.get(String(path[0]))?.projectName;
+
+    return {
+      frames: path.flatMap((frame) => side.callables.get(frame)?.address ?? []),
+      ...(start === undefined ? {} : { framesProjectName: start }),
+    };
   }
 
   /** One row for each callable that moved stacks or whose breadth differs. */
@@ -185,12 +191,13 @@ export class ComparisonService {
                   before: this.toDepth(then),
                 },
               }),
-          ...(now.depth > then.depth
-            ? { frames: this.listFrames(after, key) }
-            : {}),
-          entryPoints: (moved ?? []).toSorted((first, second) =>
-            first.localeCompare(second),
-          ),
+          ...(now.depth > then.depth ? this.listFrames(after, key) : {}),
+          ...(moved?.includes(key) === true ? { movedOwnStack: true } : {}),
+          entryPoints: (moved ?? [])
+            .flatMap((entry) =>
+              entry === key ? [] : (after.callables.get(entry)?.address ?? []),
+            )
+            .toSorted((first, second) => first.localeCompare(second)),
           projectName: now.projectName,
         },
       ];
@@ -295,11 +302,11 @@ export class ComparisonService {
       deleted: this.listChanges(then, now, scope),
       unresolved: [
         ...before.unresolved.map((address) => ({
-          address,
+          ...address,
           side: "before" as const,
         })),
         ...after.unresolved.map((address) => ({
-          address,
+          ...address,
           side: "after" as const,
         })),
       ],

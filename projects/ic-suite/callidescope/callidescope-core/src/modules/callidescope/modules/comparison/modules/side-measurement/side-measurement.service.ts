@@ -117,7 +117,10 @@ export class SideMeasurementService {
         outcome = {
           absent,
           callStacks,
-          unresolved: unresolvedAddresses.map(({ address }) => address),
+          unresolved: unresolvedAddresses.map(({ address, resolution }) => ({
+            address,
+            kind: resolution.kind,
+          })),
         };
       } catch (error: unknown) {
         outcome = { failure: this.describeFailure(error, request) };

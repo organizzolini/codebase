@@ -48,11 +48,17 @@ async function compare(
   return service.compare({
     after: {
       callStacks: side(after, options.projects?.after),
-      unresolved: options.unresolved?.after ?? [],
+      unresolved: (options.unresolved?.after ?? []).map((address) => ({
+        address,
+        kind: "not-found" as const,
+      })),
     },
     before: {
       callStacks: side(before, options.projects?.before),
-      unresolved: options.unresolved?.before ?? [],
+      unresolved: (options.unresolved?.before ?? []).map((address) => ({
+        address,
+        kind: "ambiguous" as const,
+      })),
     },
     renames: new Map(options.renames),
   });
@@ -203,6 +209,7 @@ describe(ComparisonService, () => {
         depth: { after: exact(3), before: exact(1) },
         entryPoints: ["a.ts#one", "a.ts#two"],
         frames: ["a.ts#one", ...path],
+        framesProjectName: "app",
         projectName: "app",
       },
     ]);
@@ -260,6 +267,8 @@ describe(ComparisonService, () => {
         depth: { after: exact(4), before: exact(3) },
         entryPoints: [],
         frames: ["a.ts#one", "a.ts#h", "a.ts#x", "a.ts#y"],
+        framesProjectName: "app",
+        movedOwnStack: true,
         projectName: "app",
       },
       // Not a cause, but its depth moved, so its row says so.
@@ -338,6 +347,7 @@ describe(ComparisonService, () => {
         address: "a.ts#one",
         depth: { after: exact(2), before: exact(3) },
         entryPoints: [],
+        movedOwnStack: true,
         projectName: "app",
       },
     ]);
@@ -363,8 +373,8 @@ describe(ComparisonService, () => {
       }),
     ).resolves.toMatchObject({
       unresolved: [
-        { address: "b.ts#x", side: "before" },
-        { address: "a.ts#no", side: "after" },
+        { address: "b.ts#x", kind: "ambiguous", side: "before" },
+        { address: "a.ts#no", kind: "not-found", side: "after" },
       ],
     });
   });
