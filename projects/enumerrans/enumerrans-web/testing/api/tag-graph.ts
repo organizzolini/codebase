@@ -1,4 +1,4 @@
-import type { CatalogQuery } from "../../src/graphql/generated/operations";
+import type { AttributesQuery } from "../../src/graphql/generated/operations";
 
 /** Slug, name, parents and flags: D, F, G, S and O. */
 const TAGS: readonly (readonly [string, string, string, string])[] = [
@@ -26,23 +26,6 @@ const TAGS: readonly (readonly [string, string, string, string])[] = [
   ["quasi-abundant", "Quasi abundant", "quasi-abundance", "F"],
 ];
 
-/** The fixture's tags, and the attribute the API holds for each. */
-export const TAG_GRAPH: Pick<CatalogQuery["catalog"], "attributes" | "tags"> = {
-  attributes: TAGS.map(([slug, name]) => toAttribute(slug, name)),
-  tags: TAGS.map(([slug, name, parents, flags]) => ({
-    isDisabled: flags.includes("D"),
-    isFilterable: flags.includes("F"),
-    isGroupable: flags.includes("G"),
-    isSelectable: flags.includes("S"),
-    isSortable: flags.includes("O"),
-    name,
-    note: flags.includes("D") ? "No number is known to be one." : "",
-    oeis: slug === "weird" ? ["A006037"] : [],
-    parents: parents === "" ? [] : parents.split(" "),
-    slug,
-  })),
-};
-
 /** Whether a tag, or any below it, can be picked in a filter. */
 function canPick(slug: string): boolean {
   return TAGS.some((tag) => {
@@ -56,13 +39,18 @@ function canPick(slug: string): boolean {
 }
 
 /** A tag's attribute, its strips read from its flags as the API reads them. */
-function toAttribute(
-  slug: string,
-  name: string,
-): CatalogQuery["catalog"]["attributes"][number] {
-  const flags = TAGS.find(([other]) => other === slug)?.[3] ?? "";
+function toAttribute([
+  slug,
+  name,
+  parents,
+  flags,
+]: (typeof TAGS)[number]): AttributesQuery["attributes"]["attributes"][number] {
   const isBranch = TAGS.some((tag) => tag[2].split(" ").includes(slug));
-  const strips: CatalogQuery["catalog"]["attributes"][number]["strips"] = [];
+  const [parent = null, ...furtherParents] =
+    parents === "" ? [] : parents.split(" ");
+  const strips: AttributesQuery["attributes"]["attributes"][number]["strips"] =
+    [];
+  const isDisabled = flags.includes("D");
 
   if (isBranch && canPick(slug)) strips.push("FILTER");
   if (flags.includes("G")) strips.push("GROUP");
@@ -70,11 +58,23 @@ function toAttribute(
   if (flags.includes("O")) strips.push("SORT");
 
   return {
+    buckets: null,
+    count: isDisabled ? 0 : 1234,
+    furtherParents,
+    isDisabled,
     isDiscrete: isBranch,
+    isFilterable: flags.includes("F"),
     isNumeric: false,
+    isTag: true,
     name,
-    note: flags.includes("D") ? "No number is known to be one." : "",
+    note: isDisabled ? "No number is known to be one." : "",
+    oeis: slug === "weird" ? ["A006037"] : [],
+    parent,
     slug,
     strips,
   };
 }
+
+/** The fixture's tags, as the attributes the API holds for them. */
+export const TAG_ATTRIBUTES: AttributesQuery["attributes"]["attributes"] =
+  TAGS.map((tag) => toAttribute(tag));

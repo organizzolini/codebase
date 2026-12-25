@@ -76,6 +76,7 @@ API at `https://lexico.organizzolini.net/graphql`; export `VITE_LEXICO_API_URL`
 to build for another address. A release pushes the image and writes its tag into
 [infrastructure/helm-values.yaml](infrastructure/helm-values.yaml); until then
 the tag is empty and nothing is deployed.
+
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`

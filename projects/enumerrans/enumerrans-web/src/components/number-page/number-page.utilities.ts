@@ -2,14 +2,18 @@ import { notFound } from "@tanstack/react-router";
 
 import { ApiError, toError } from "@codebase/presentation";
 
-import { NumberDocument } from "../../graphql/generated/operations";
+import {
+  NumberAttributesDocument,
+  NumberDocument,
+} from "../../graphql/generated/operations";
 import { queryApi } from "../numbers-page/numbers-page.constants";
-import { readCatalog } from "../numbers-page/numbers-page.utilities";
 
 import { MAX_NUMBER, NUMBER_PATTERN } from "./number-page.constants";
 
-import type { NumberQuery } from "../../graphql/generated/operations";
-import type { ApiCatalog } from "../numbers-page/numbers-page.types";
+import type {
+  NumberAttributesQuery,
+  NumberQuery,
+} from "../../graphql/generated/operations";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -30,16 +34,16 @@ export function isStoredNumber(term: number): boolean {
 }
 
 /**
- * The number's page and its catalog, read together. Unknown numbers are not found; an unknown catalog is an error.
+ * The number's page and the attributes, read together. Unknown numbers are not found; unknown attributes are an error.
  */
 export async function readNumberPage(
   queryClient: QueryClient,
   value: number,
 ): Promise<{
-  catalog: ApiCatalog;
+  attributes: NumberAttributesQuery["attributes"]["attributes"];
   page: NumberQuery["number"];
 }> {
-  const [page, catalog] = await Promise.all([
+  const [page, { attributes }] = await Promise.all([
     queryClient
       .query({
         queryFn: async ({ signal }) =>
@@ -47,10 +51,17 @@ export async function readNumberPage(
         queryKey: ["number", value],
       })
       .then(({ number }) => number, failMissingNumber),
-    readCatalog(queryClient),
+    queryClient
+      .query({
+        // Its own document: no count or bucket, so nothing analytical to wait on.
+        queryFn: async ({ signal }) =>
+          queryApi(NumberAttributesDocument, {}, { signal }),
+        queryKey: ["number-attributes"],
+      })
+      .then(({ attributes: answer }) => answer),
   ]);
 
-  return { catalog, page };
+  return { attributes, page };
 }
 
 /**

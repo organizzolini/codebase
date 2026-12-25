@@ -3,9 +3,8 @@ import { createElement } from "react";
 import { ApiError, readQuery, toQueryInput } from "@codebase/presentation";
 
 import {
-  CatalogDocument,
+  AttributesDocument,
   LevelDocument,
-  LimitsDocument,
   NumbersDocument,
 } from "../../graphql/generated/operations";
 
@@ -13,20 +12,17 @@ import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   COUNT_SORT,
   DEFAULT_LAYOUT,
-  FILTER_PAGE_SIZE,
   LAYOUTS,
-  MAX_FILTER_PAGES,
   queryApi,
 } from "./numbers-page.constants";
 
+import type { QueryInput } from "../../graphql/generated/operations";
 import type {
-  CatalogQuery,
-  QueryInput,
-} from "../../graphql/generated/operations";
-import type { NumberRow } from "./numbers-page.types";
+  ApiAttributes,
+  NumberRow,
+  NumbersCatalogView,
+} from "./numbers-page.types";
 import type {
-  QueryCatalog,
-  QueryCatalogOption,
   QueryFailureDescription,
   QueryLevelAnswer,
   QueryRowsAnswer,
@@ -57,137 +53,68 @@ export function orderFields<TField extends { slug: string }>(
       );
 }
 
-/** The API's catalog, which the client asks for once. */
-export async function readCatalog(
+/** Every attribute, limit and metric, which the client asks for once. */
+export async function readAttributes(
   queryClient: QueryClient,
-): Promise<CatalogQuery["catalog"]> {
-  const { catalog } = await queryClient.query({
-    queryFn: async ({ signal }) => queryApi(CatalogDocument, {}, { signal }),
-    queryKey: ["catalog"],
+): Promise<ApiAttributes> {
+  const { attributes } = await queryClient.query({
+    queryFn: async ({ signal }) => queryApi(AttributesDocument, {}, { signal }),
+    queryKey: ["attributes"],
   });
 
-  return catalog;
-}
-
-/**
- * Every filter of a group, read a page at a time from the API's level of that
- * group until the total is reached.
- */
-export async function readFilterOptions(
-  group: string,
-  read: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<QueryCatalogOption[]> {
-  const filters: QueryCatalogOption[] = [];
-  let page = 1;
-  let total: number;
-
-  do {
-    const { level } = await queryApi(
-      LevelDocument,
-      {
-        query: {
-          grouping: { levels: [group] },
-          pagination: { page, size: FILTER_PAGE_SIZE },
-        },
-      },
-      read,
-    );
-
-    filters.push(
-      ...level.headings.map((heading) => ({
-        name: heading.name,
-        note: heading.note ?? undefined,
-        slug: toFilterSlug(group, heading.filter),
-      })),
-    );
-    total = level.pageInfo.total;
-    page += 1;
-  } while (filters.length < total && page <= MAX_FILTER_PAGES);
-
-  if (filters.length < total) {
-    throw new Error(`The group ${group} holds more filters than can be read.`);
-  }
-
-  return filters;
+  return attributes;
 }
 
 /** One page of the headings at a path, with the metrics selected. */
 export async function readLevel(
-  query: QueryState,
-  path: readonly string[],
+  views: readonly NumbersCatalogView[],
+  { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryLevelAnswer> {
-  const { level } = await queryApi(
+  const { numbers } = await queryApi(
     LevelDocument,
     {
       metrics: [...(query.selecting?.metrics ?? [])],
-      query: toApiQuery(query, path),
+      query: toApiQuery(views, query, path),
     },
     read,
   );
 
-  return { headings: level.headings, total: level.pageInfo.total };
-}
-
-/** The most the API takes in one query, or none it can tell of. */
-export async function readLimits(
-  queryClient: QueryClient,
-): Promise<QueryCatalog["limits"]> {
-  try {
-    const { catalog } = await queryClient.query({
-      queryFn: async ({ signal }) => queryApi(LimitsDocument, {}, { signal }),
-      queryKey: ["limits"],
-      // The page serves without them, so no retry wait may hold it back.
-      retry: false,
-    });
-
-    return catalog.limits;
-  } catch {
-    // An API that lists no limits still serves the page, uncapped.
-    return undefined;
-  }
+  // Null only at the last level of a grouping, where no headings are read.
+  return {
+    headings: numbers.groups?.headings ?? [],
+    total: numbers.groups?.pageInfo.total ?? 0,
+  };
 }
 
 /** One page of the numbers at a path. */
 export async function readRows(
-  query: QueryState,
-  path: readonly string[],
+  views: readonly NumbersCatalogView[],
+  { path, query }: Readonly<{ path: readonly string[]; query: QueryState }>,
   read: Readonly<{ signal?: AbortSignal }> = {},
 ): Promise<QueryRowsAnswer<NumberRow>> {
   const { numbers } = await queryApi(
     NumbersDocument,
-    { query: toApiQuery(query, path) },
+    { query: toApiQuery(views, query, path) },
     read,
   );
 
-  return { rows: numbers.numbers, total: numbers.pageInfo.total };
+  // Null only above the last level of a grouping, where no rows are read.
+  return { rows: numbers.numbers ?? [], total: numbers.pageInfo.total };
 }
 
 /**
- * The API's query for one heading's page: the state without its layout, display
- * and metrics, and the heading's path.
+ * The API's query for one heading's page: the state without layout or display,
+ * what its view sets resolved, and the path.
  */
 export function toApiQuery(
+  views: readonly NumbersCatalogView[],
   state: QueryState,
   path: readonly string[],
 ): QueryInput {
-  const input = toQueryInput(state);
+  const input = toQueryInput(resolveView(views, state));
 
   return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
-}
-
-/**
- * The filter's slug from its `group/slug` reference, throwing for a reference
- * that is not one of the group.
- */
-export function toFilterSlug(group: string, reference: string): string {
-  const separator = reference.indexOf("/");
-
-  if (separator < 1 || reference.slice(0, separator) !== group) {
-    throw new Error(`The filter ${reference} is not one of ${group}.`);
-  }
-
-  return reference.slice(separator + 1);
 }
 
 /**
@@ -219,4 +146,21 @@ function latestSortLevels<TLevel extends { field: string }>(
   return levels.filter(
     (_level, index) => index === lastCount || index === lastField,
   );
+}
+
+/** The link's query with what its view sets where it names nothing, and no view. */
+function resolveView(
+  views: readonly NumbersCatalogView[],
+  { viewing, ...query }: QueryState,
+): QueryState {
+  const view = views.find(({ slug }) => slug === viewing?.view);
+
+  return view === undefined
+    ? query
+    : {
+        ...query,
+        grouping: query.grouping ?? { levels: view.grouping },
+        selecting: query.selecting ?? view.selecting ?? undefined,
+        sorting: query.sorting ?? view.sorting,
+      };
 }

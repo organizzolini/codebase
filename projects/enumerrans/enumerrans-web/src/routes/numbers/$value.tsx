@@ -72,7 +72,7 @@ function ValuePage(): ReactNode {
     <section className="flex flex-col gap-4 p-4">
       <h1 className="text-xl font-semibold">Number {data.page.value}</h1>
       <NumberPage
-        catalog={data.catalog}
+        attributes={data.attributes}
         className="flex flex-col gap-6"
         page={data.page}
       />

@@ -16,6 +16,8 @@ export interface GroupingSql {
   /** The number columns `filtering` must select. */
   readonly columns: readonly string[];
   readonly grouping: string;
+  /** How many numbers `grouping` holds, over its rows. */
+  readonly items: string;
   /** One row per heading: `slug`, `rank`, `count` and the measures. */
   readonly measures: string;
   /** Absent when no metric is asked. */
