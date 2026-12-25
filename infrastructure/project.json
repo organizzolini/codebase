@@ -5,6 +5,7 @@
     "caelundas-web",
     "enumerrans-db",
     "enumerrans-web",
+    "lexico-db",
     "meanderaw-db",
     "persistence"
   ],

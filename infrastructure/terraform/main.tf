@@ -248,11 +248,13 @@ module "cluster_reader" {
     module.caelundas_database.namespace,
     module.enumerrans_database.namespace,
     module.meanderaw_database.namespace,
+    module.lexico_database.namespace,
   ]
   postgres_reader_secret_names = [
     module.caelundas_database.reader_secret_name,
     module.enumerrans_database.reader_secret_name,
     module.meanderaw_database.reader_secret_name,
+    module.lexico_database.reader_secret_name,
   ]
   server                     = local.server
   certificate_authority_data = base64encode(local.ca)
@@ -282,6 +284,14 @@ module "enumerrans_database" {
 
 module "meanderaw_database" {
   source = "../../projects/meanderaw/meanderaw-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
+module "lexico_database" {
+  source = "../../projects/lexico/lexico-db/infrastructure/terraform/database"
 
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
