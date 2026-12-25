@@ -134,6 +134,8 @@ jobs:
             exclude: ""
             shard: ""
             postgres-client: false
+            comparison: false
+            comparison-build: ""
           # A lockfile change lints every project with nothing cached, which takes
           # about 7 minutes, so the default limit fits.
           - target: lint-code
@@ -161,6 +163,14 @@ jobs:
           - target: codometer-measure
             name: Codometer Measure
             emoji: ⏲️
+          # What a toolchain says the pull request changed, as one comment each. A
+          # leg's target is an `integration` target; `comparison-build` names what it
+          # builds first, if anything. Off a pull request the leg passes, running nothing.
+          - target: codometer-comment
+            name: Codometer Compare
+            emoji: ⏲️
+            comparison: true
+            comparison-build: codometer-measure-build
           # A changed conformetry template selects no instance project, because
           # `.nxignore` hides it, so this is the one leg that asks the affected
           # run to add them. See `INCLUDE_TEMPLATES` below.
@@ -235,6 +245,7 @@ jobs:
           HEAD_BRANCH: ${{ github.head_ref }}
           EVENT_NAME: ${{ github.event_name }}
           TARGET: ${{ matrix.check.target }}
+          COMPARISON: ${{ matrix.check.comparison }}
           TERRAFORM_CHANGED: ${{ steps.terraform-changes.outputs.terraform }}
           DEVCONTAINER_CHANGED: ${{ steps.devcontainer-changes.outputs.devcontainer }}
         run: |
@@ -249,6 +260,12 @@ jobs:
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
+          fi
+
+          if [ "$COMPARISON" = "true" ] && [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "⏭️ No pull request to compare."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           if [ "$TARGET" = "plan-terraform" ] && [ "$TERRAFORM_CHANGED" != "true" ]; then
@@ -449,6 +466,7 @@ jobs:
         id: run-check
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
+          !matrix.check.comparison &&
           matrix.check.target != 'secure-code' &&
           matrix.check.target != 'plan-terraform' &&
           matrix.check.target != 'build-devcontainer'
@@ -467,6 +485,35 @@ jobs:
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             integration/src/integration.main.ts run-affected
+
+      # A comparison reads what a build left behind. It is Build that fails on a
+      # broken build or a breached size, so the comparison reports the rest.
+      - name: 👷 Build For Comparison
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check['comparison-build']
+        continue-on-error: true
+        env:
+          NX_VERBOSE_LOGGING: ${{ inputs.verbose || false }}
+          TARGET: ${{ matrix.check['comparison-build'] }}
+          ARGUMENTS: --parallel=4
+        shell: bash
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            integration/src/integration.main.ts run-affected
+
+      # The checkout is the pull request's merge commit, which the command needs.
+      - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NX_VERBOSE_LOGGING: ${{ inputs.verbose || false }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          TARGET: ${{ matrix.check.target }}
+        shell: bash
+        run: pnpm exec nx run "integration:${TARGET}"
 
       # Enforces CodeQL on pull requests without breaking the merge queue, where
       # GitHub never emits the CodeQL check run. Dependabot commits skip default
@@ -548,7 +595,7 @@ jobs:
           nx-cache-artifact: >-
             ${{ github.event_name == 'pull_request' &&
             github.event.pull_request.head.repo.full_name == github.repository
-            && 'true' || 'false' }}
+            && !matrix.check.comparison && 'true' || 'false' }}
 
   # The test legs, apart from the other checks for their longer timeout.
   test-code:
@@ -571,8 +618,10 @@ jobs:
             emoji: 🧑‍🔬
             exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerrans/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
             shard: codebase
-            # Blank: declares, for actionlint, a key the shared steps read.
+            # Blank: declares, for actionlint, keys the shared steps read.
             targets: ""
+            comparison: false
+            comparison-build: ""
           - target: test-code
             name: Test Common
             emoji: 🧑‍🔬
