@@ -6,10 +6,10 @@ Run every child process through `ExecutionService`, so a test replaces one class
 
 - `execution`: `ExecutionService`. Its callers share its `requireSuccess`, `requireVariable`, `describeError`, `commandLine` and `stderrOf` methods, which a fake inherits unchanged.
 - `supervisor`: `SupervisorService`, which runs a `sequence` of commands that stops at the first failure, `detach`es one that outlives this process, and `wait`s.
-- `nx`: `NxService`, which `run`s `pnpm exec nx`, writes the project `graph` and `showProjects`.
+- `nx`: `NxService`, which `run`s `pnpm exec nx`, writes the project `graph`, `showProjects`, and `listAffected`, the projects whose task `nx affected` would run.
 - `git`, `github`, `helm`: `GitService` (`getConfig`, `setGlobalConfig`), `GithubService` (`downloadRunArtifact`, and `findComment` and `upsertComment` for a pull request comment known by its hidden marker and author) and `HelmService` (`lint`, `template`), the commands more than one caller shares. A command only one caller runs goes through `ExecutionService`.
 - `snapshots`: `SnapshotsService`, which `open`s both sides of a branch as temporary folders named from the caller's `prefix`, `readEntry`s one and `remove`s them. It never touches the repository's index or working tree. `open` first removes its own prefix's folders over a day old, which a run ended by Ctrl-C leaves. The user's own clean and smudge filters still run. Unreachable objects are left in the object store.
-- `snapshots/modules/links`: `LinksService`, which `link`s a snapshot's `node_modules` folders: workspace packages to its own copies, others to the installed ones. `SnapshotsService.open` never calls it.
+- `snapshots/modules/links`: `LinksService`, which `link`s a snapshot's `node_modules` folders: workspace packages to its own copies, others to the installed ones. Both sides therefore use the packages installed now, so a branch that changes a dependency's version has its base measured with the new one. `SnapshotsService.open` never calls it.
 - `snapshots/modules/sides`: `SidesService`, which `run`s a command for each side of a branch at once, in the checkout, and waits for both before throwing `SidesFailedError`.
 - `locator`: `LocatorService`, which `locate`s a command on `PATH` and reports the `platform`.
 
