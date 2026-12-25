@@ -17,6 +17,8 @@ import type { QueryInput } from "../src/graphql/generated/operations";
 /** What the site asked the API. */
 export interface MeandersPageApi {
   attributeReads: number;
+  /** Whether nothing matches. */
+  isEmpty: boolean;
   levels: QueryInput[];
   rows: QueryInput[];
 }
@@ -38,7 +40,12 @@ export const MEANDER: MeanderRow = {
 
 /** Serves the fixture attributes, one Arcade heading and one meander. */
 export function serveMeandersPageApi(): MeandersPageApi {
-  const api: MeandersPageApi = { attributeReads: 0, levels: [], rows: [] };
+  const api: MeandersPageApi = {
+    attributeReads: 0,
+    isEmpty: false,
+    levels: [],
+    rows: [],
+  };
 
   serveGraphqlApi(
     meanderawApi.query(AttributesDocument, () => {
@@ -53,15 +60,17 @@ export function serveMeandersPageApi(): MeandersPageApi {
         data: {
           meanders: {
             groups: {
-              headings: [
-                {
-                  count: 1,
-                  filter: "pattern/arcade",
-                  metrics: [],
-                  name: "Arcade",
-                },
-              ],
-              pageInfo: { total: 1 },
+              headings: api.isEmpty
+                ? []
+                : [
+                    {
+                      count: 1,
+                      filter: "pattern/arcade",
+                      metrics: [],
+                      name: "Arcade",
+                    },
+                  ],
+              pageInfo: { total: api.isEmpty ? 0 : 1 },
             },
           },
         },
@@ -71,7 +80,12 @@ export function serveMeandersPageApi(): MeandersPageApi {
       api.rows.push(variables.query);
 
       return HttpResponse.json({
-        data: { meanders: { meanders: [MEANDER], pageInfo: { total: 1 } } },
+        data: {
+          meanders: {
+            meanders: api.isEmpty ? [] : [MEANDER],
+            pageInfo: { total: api.isEmpty ? 0 : 1 },
+          },
+        },
       });
     }),
   );

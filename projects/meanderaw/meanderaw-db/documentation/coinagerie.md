@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **admin**: The superuser login of the test container, on the cron database, which can switch the ingest job off.
 - **analytical**: Of the `meanderaw_analytical` DuckLake copy the ingest keeps for DuckDB; as a test database option, adds what making it needs.
 - **characteristic**: The older name of an attribute, which only the migrations that built and dropped its tables still use.
-- **chk**: The prefix TypeORM gives a check constraint's generated name, such as the one that keeps a bridge value above 0.
+- **chk**: The prefix TypeORM gives a check constraint's generated name.
 - **definer**: In SECURITY DEFINER: the change-mark trigger runs as its owner, so any role that writes a source table can mark it.
 - **describable**: Carrying the `note` column the shared persistence Describable mixin adds, which holds an attribute's description.
 - **ducklake**: The table format, from pg_ducklake, of the copies the ingest writes and DuckDB reads.

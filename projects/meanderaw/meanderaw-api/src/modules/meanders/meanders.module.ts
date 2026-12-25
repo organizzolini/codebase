@@ -8,7 +8,6 @@ import { MeandersService } from "./meanders.service";
 /** Draws each meander a query returns, through `meanderaw-core`. */
 @Module({
   controllers: [],
-  exports: [MeandersService],
   imports: [CodeModule, DrawingModule],
   providers: [MeandersResolver, MeandersService],
 })
