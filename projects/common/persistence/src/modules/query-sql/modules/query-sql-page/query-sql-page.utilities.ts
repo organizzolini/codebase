@@ -17,7 +17,7 @@ import type {
 // 🌎 Public Functions
 
 /**
- * A page of the records `filter` and `path` keep: `total` and `id`.
+ * A page of the records `filter` and `path` keep: `total`, `id` and `columns`.
  * @throws RangeError for a bad field, value or sorting.
  */
 export async function compilePage(
@@ -31,7 +31,6 @@ export async function compilePage(
       compileHeading(heading, map, binder),
     ),
   ]);
-  const columns = [`${map.items.id} as "id"`];
   const sorted = [
     ...(query.sorting ?? []).map(({ field, order }) => ({
       direction: order === "ascending" ? ("asc" as const) : ("desc" as const),
@@ -44,16 +43,14 @@ export async function compilePage(
       term,
     })),
   ];
-  const keys: QuerySqlSortKey[] = [];
-  for (const { direction, field, term } of sorted) {
-    // The id is selected already, and a copy of it costs a scan.
-    const isId = term === map.items.id;
-    const name = isId ? `"id"` : `"key_${String(columns.length)}"`;
-    if (!isId) columns.push(`${term} as ${name}`);
-    keys.push({ direction, field, name });
-  }
+  const { columns, keys, own } = selectTerms(sorted, query.columns, {
+    binder,
+    id: map.items.id,
+  });
   const request = { ...query.page, binder, keys, source: `"sorting"` };
   const { clauses, total } = map.paging?.(request) ?? offsetPaging(request);
+  const join =
+    own.length === 0 ? "" : `\nleft join "sorting" as s on s."id" = p."id"`;
   const statements = [
     ...binder.expressions,
     `"sorting" as (select ${columns.join(", ")} from ${map.items.from} where ${conditions.join(" and ")})`,
@@ -63,9 +60,9 @@ export async function compilePage(
   return {
     sort: [`p."position"`, `p."id"`],
     sql: `with ${statements.join(",\n")}
-select t."total", p."id"
+select t."total", p."id"${own.join("")}
 from (select (${total})::integer as "total") as t
-left join "pagination" as p on true`,
+left join "pagination" as p on true${join}`,
   };
 }
 
@@ -90,6 +87,42 @@ function offsetPaging({
       `"pagination" as (select "id", row_number() over (order by ${order}) as "position" from (${page}) as s)`,
     ],
     total: `select count(*) from ${source}`,
+  };
+}
+
+/**
+ * What "sorting" selects, the sort keys' names there, and the final select's
+ * reading of the query's own columns.
+ */
+function selectTerms(
+  sorted: readonly (Omit<QuerySqlSortKey, "name"> & { term: string })[],
+  own: QuerySqlPageQuery["columns"],
+  { binder, id }: { binder: QuerySqlBinder; id: string },
+): { columns: string[]; keys: QuerySqlSortKey[]; own: string[] } {
+  // Each a term and its name in "sorting".
+  const selected: [string, string][] = [[id, `"id"`]];
+  const keys = sorted.map(({ direction, field, term }) => {
+    // The id is selected already, and a copy of it costs a scan.
+    const name = term === id ? `"id"` : `"key_${String(selected.length)}"`;
+    if (term !== id) selected.push([term, name]);
+
+    return { direction, field, name };
+  });
+  const read = Object.entries(own ?? {}).map(([column, termOf]) => {
+    const term = termOf(binder);
+    let name = selected.find(([other]) => other === term)?.[1];
+    if (name === undefined) {
+      name = `"column_${String(selected.length)}"`;
+      selected.push([term, name]);
+    }
+
+    return `, s.${name} as "${column}"`;
+  });
+
+  return {
+    columns: selected.map(([term, name]) => `${term} as ${name}`),
+    keys,
+    own: read,
   };
 }
 
