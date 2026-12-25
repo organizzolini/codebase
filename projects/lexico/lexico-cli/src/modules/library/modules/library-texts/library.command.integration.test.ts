@@ -390,6 +390,17 @@ describe("library command", { timeout: 120_000 }, () => {
     await expect(stored()).resolves.toStrictEqual(POSITIONS);
   });
 
+  it("keeps an author's works when their page answers as a plain notice", async () => {
+    await run();
+    await source("latin-library", "cato.html", "<p>Service unavailable</p>");
+
+    await run();
+
+    await expect(stored()).resolves.toStrictEqual(
+      expect.arrayContaining(POSITIONS),
+    );
+  });
+
   it("removes nothing of a source with no stored rows", async () => {
     for (const name of [CSEL, EDCS, OPEN_LATIN, "perseus", "thelatinlibrary"]) {
       await stale(`${name}/gone/text`);

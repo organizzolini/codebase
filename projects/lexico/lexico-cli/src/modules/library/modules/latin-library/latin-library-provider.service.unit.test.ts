@@ -238,15 +238,11 @@ describe(LatinLibraryProviderService, () => {
     const collectAuthorTextsSpy = vi
       .spyOn(
         latinLibraryProvider as unknown as {
-          collectAuthorTexts: (
-            authorToCollect: Author,
-            cheerioApi: cheerio.CheerioAPI,
-            authorUrlObject: URL,
-          ) => boolean;
+          collectAuthorTexts: (args: { authorUrlObject: URL }) => void;
         },
         "collectAuthorTexts",
       )
-      .mockReturnValue(false);
+      .mockImplementation(() => {});
 
     await (
       latinLibraryProvider as unknown as {
@@ -284,11 +280,7 @@ describe(LatinLibraryProviderService, () => {
 
     vi.spyOn(
       latinLibraryProvider as unknown as {
-        collectAuthorTexts: (
-          authorToCollect: Author,
-          cheerioApi: cheerio.CheerioAPI,
-          authorUrlObject: URL,
-        ) => void;
+        collectAuthorTexts: (args: { authorUrlObject: URL }) => void;
       },
       "collectAuthorTexts",
     ).mockImplementation(() => {});
@@ -972,15 +964,11 @@ describe(LatinLibraryProviderService, () => {
     const collectAuthorTextsSpy = vi
       .spyOn(
         latinLibraryProvider as unknown as {
-          collectAuthorTexts: (
-            authorToCollect: Author,
-            cheerioApi: cheerio.CheerioAPI,
-            authorUrlObject: URL,
-          ) => boolean;
+          collectAuthorTexts: (args: { authorUrlObject: URL }) => void;
         },
         "collectAuthorTexts",
       )
-      .mockReturnValue(false);
+      .mockImplementation(() => {});
 
     await (
       latinLibraryProvider as unknown as {
@@ -992,9 +980,11 @@ describe(LatinLibraryProviderService, () => {
     ).processAuthorPage(author, "https://www.thelatinlibrary.com/");
 
     expect(collectAuthorTextsSpy).toHaveBeenCalledWith(
-      author,
-      expect.anything(),
-      expect.objectContaining({ pathname: "/addison/" }),
+      expect.objectContaining({
+        authorUrlObject: expect.objectContaining({
+          pathname: "/addison/",
+        }) as URL,
+      }),
     );
   });
 
@@ -1003,20 +993,29 @@ describe(LatinLibraryProviderService, () => {
     author.metadata = { nickname: "Vergil", sourceUrl: "vergil.html" };
     author.texts = [];
 
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
+
     (
       latinLibraryProvider as unknown as {
-        collectAuthorTexts: (
-          author: Author,
-          $: cheerio.CheerioAPI,
-          authorUrlObject: URL,
-        ) => void;
+        collectAuthorTexts: (args: {
+          $: cheerio.CheerioAPI;
+          author: Author;
+          authorUrlObject: URL;
+          library: LoadedLibrary;
+        }) => void;
       }
-    ).collectAuthorTexts(
+    ).collectAuthorTexts({
+      $: cheerio.load("<html><body></body></html>"),
       author,
-      cheerio.load("<html><body></body></html>"),
-      new URL("https://www.thelatinlibrary.com/vergil.html"),
-    );
+      authorUrlObject: new URL("https://www.thelatinlibrary.com/vergil.html"),
+      library,
+    });
 
+    expect(library.kept).toStrictEqual(new Set([author.slug]));
     expect(author.texts).toHaveLength(1);
     expect(author.texts[0]?.title).toBe("Vergil");
     expect(author.texts[0]?.metadata).toStrictEqual(
@@ -1110,17 +1109,17 @@ describe(LatinLibraryProviderService, () => {
 
     (
       latinLibraryProvider as unknown as {
-        collectAuthorTexts: (
-          author: Author,
-          cheerioApi: cheerio.CheerioAPI,
-          authorUrlObject: URL,
-        ) => void;
+        collectAuthorTexts: (args: {
+          $: cheerio.CheerioAPI;
+          author: Author;
+          authorUrlObject: URL;
+        }) => void;
       }
-    ).collectAuthorTexts(
+    ).collectAuthorTexts({
+      $: page,
       author,
-      page,
-      new URL("https://www.thelatinlibrary.com/vergil.html"),
-    );
+      authorUrlObject: new URL("https://www.thelatinlibrary.com/vergil.html"),
+    });
 
     expect(processTextLinkSpy).toHaveBeenCalledTimes(2);
   });

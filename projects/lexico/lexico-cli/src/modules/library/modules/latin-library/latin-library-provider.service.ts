@@ -118,21 +118,26 @@ export class LatinLibraryProviderService {
   /**
    * Extracts normalized content for Latin Library provider ingestion.
    */
-  private collectAuthorTexts(
-    author: Author,
-    $: cheerio.CheerioAPI,
-    authorUrlObject: URL,
-  ): boolean {
+  private collectAuthorTexts(args: {
+    $: cheerio.CheerioAPI;
+    author: Author;
+    authorUrlObject: URL;
+    library: LoadedLibrary;
+  }): void {
+    const { $, author, authorUrlObject, library } = args;
     const booksMap = new Map<string, Text>();
     for (const anchor of $("a").get()) {
       this.processTextLink({ $, anchor, author, authorUrlObject, booksMap });
     }
-    if (author.texts.length > 0) return false;
+    if (author.texts.length > 0) return;
     this.addFallbackText(author, authorUrlObject);
+    // The page may be a notice, so the author's other stored works stay.
+    library.kept.add(author.slug);
     // No works and no text of its own: which works it had is unknown.
-    return !this.libraryService.hasValidTextContent(
-      this.builder.parseWorkParagraphs($),
-    );
+    const paragraphs = this.builder.parseWorkParagraphs($);
+    if (!this.libraryService.hasValidTextContent(paragraphs)) {
+      library.unreadable.add(authorUrlObject.href);
+    }
   }
 
   /**
@@ -226,9 +231,7 @@ export class LatinLibraryProviderService {
     if (Object.keys(additionalMetadata).length > 0) {
       author.metadata = { ...author.metadata, ...additionalMetadata };
     }
-    if (this.collectAuthorTexts(author, $, authorUrlObject)) {
-      library.unreadable.add(authorUrlObject.href);
-    }
+    this.collectAuthorTexts({ $, author, authorUrlObject, library });
     this.logger.info("👤 Completed author metadata", undefined, { nickname });
   }
 
