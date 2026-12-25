@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { getDataSourceToken } from "@nestjs/typeorm";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   BUCKETS,
@@ -26,14 +27,46 @@ import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { selectionOf } from "../numbers/numbers.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
 
-import { CatalogService } from "./catalog.service";
+import { AttributesService } from "./attributes.service";
 
-const build = async (): Promise<CatalogService> => {
-  const { instance } = await buildTestingModule(CatalogService, {
-    providers: [ViewsService],
+const statement = vi.fn<(sql: string) => unknown>();
+
+/** The analytical session `queryAnalytical` opens, its statement answered. */
+const runner = {
+  commitTransaction: vi.fn<() => void>(),
+  query: (sql: string): unknown =>
+    sql.startsWith("select (count(*)") ? statement(sql) : [],
+  release: vi.fn<() => void>(),
+  rollbackTransaction: vi.fn<() => void>(),
+  startTransaction: vi.fn<() => void>(),
+};
+
+/** Reads the snapshot the copies are at. */
+const snapshot = vi.fn<() => Promise<unknown>>();
+
+const build = async (): Promise<AttributesService> => {
+  const { instance } = await buildTestingModule(AttributesService, {
+    providers: [
+      ViewsService,
+      {
+        provide: getDataSourceToken(),
+        useValue: {
+          createQueryRunner: (): typeof runner => runner,
+          options: { schema: "enumerrans", type: "postgres" },
+          query: snapshot,
+        },
+      },
+    ],
   });
 
   return instance;
+};
+
+/** Every tag held by two numbers, `sociable` by none. */
+const counts = {
+  ...Object.fromEntries(TAGS.map(({ slug }) => [slug, 2])),
+  sociable: 0,
+  total: 300,
 };
 
 const filtering = new FilteringSqlService();
@@ -91,13 +124,104 @@ const stripsOf = (
     : []),
 ];
 
-describe(CatalogService, () => {
+describe(AttributesService, () => {
+  beforeEach(() => {
+    statement.mockReset().mockReturnValue([counts]);
+    snapshot.mockReset().mockResolvedValue([{ snapshot: "1" }]);
+  });
+
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(CatalogService, {
-      providers: [ViewsService],
+    const { instance } = await buildTestingModule(AttributesService, {
+      providers: [
+        ViewsService,
+        { provide: getDataSourceToken(), useValue: {} },
+      ],
     });
 
-    expect(instance).toBeInstanceOf(CatalogService);
+    expect(instance).toBeInstanceOf(AttributesService);
+  });
+
+  it("counts every tag with one statement that ends in an order", async () => {
+    const service = await build();
+
+    await service.findAll();
+
+    expect(statement).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/\norder by "total"$/),
+    );
+    expect(statement.mock.calls[0]?.[0]).toContain(
+      `count(*) filter (where n."perfect")`,
+    );
+  });
+
+  it("disables a tag no number holds, and leaves what is not counted null", async () => {
+    const service = await build();
+    const { attributes } = await service.findAll();
+    const find = (slug: string): unknown =>
+      attributes.find((attribute) => attribute.slug === slug);
+
+    expect(find("sociable")).toMatchObject({ count: 0, isDisabled: true });
+    expect(find("prime")).toMatchObject({
+      count: 2,
+      isDisabled: false,
+      isTag: true,
+    });
+    expect(find("divisor-sum")).toMatchObject({
+      count: null,
+      isDisabled: false,
+      isTag: false,
+    });
+  });
+
+  it("keeps a tag's first parent as its parent and the rest beside it", async () => {
+    const service = await build();
+    const { attributes } = await service.findAll();
+
+    expect(attributes.find(({ slug }) => slug === "perfect")).toMatchObject({
+      furtherParents: ["in-a-loop", "multi-perfect"],
+      oeis: ["A000396"],
+      parent: "abundance",
+    });
+    expect(
+      attributes.find(({ slug }) => slug === "divisor-rich"),
+    ).toMatchObject({
+      furtherParents: [],
+      parent: null,
+    });
+  });
+
+  it("offers what the catalog does beside its attributes", async () => {
+    const service = await build();
+    const found = await service.findAll();
+    const catalog = service.catalog();
+
+    expect(found).toMatchObject({
+      limits: catalog.limits,
+      measures: catalog.measures,
+      metrics: catalog.metrics,
+      oeis: catalog.oeis,
+      views: catalog.views,
+    });
+    expect(found.attributes.map(({ slug }) => slug)).toStrictEqual(
+      catalog.attributes.map(({ slug }) => slug),
+    );
+  });
+
+  it("builds once per snapshot, and again after a failed build", async () => {
+    const service = await build();
+
+    await Promise.all([service.findAll(), service.findAll()]);
+    await service.findAll();
+
+    expect(statement).toHaveBeenCalledTimes(1);
+
+    snapshot.mockResolvedValue([{ snapshot: "2" }]);
+    statement.mockImplementationOnce(() => {
+      throw new Error("gone");
+    });
+
+    await expect(service.findAll()).rejects.toThrow("gone");
+    await expect(service.findAll()).resolves.toHaveProperty("limits");
   });
 
   it("lists every catalog entry by slug, from the core constants", async () => {

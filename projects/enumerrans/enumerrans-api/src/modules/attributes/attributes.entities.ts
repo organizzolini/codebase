@@ -1,6 +1,11 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 import { CatalogAttribute, CatalogLimits } from "@codebase/interface";
+import {
+  Attribute,
+  AttributeMetric,
+  Attributes,
+} from "@codebase/interface/attributes";
 
 import { ViewEntity } from "../requests/modules/views/views.entities";
 
@@ -156,6 +161,59 @@ export class CatalogEntity {
 
   @Field(() => [CatalogTagEntity])
   tags!: CatalogTagEntity[];
+
+  @Field(() => [ViewEntity])
+  views!: ViewEntity[];
+}
+
+/** An attribute, with its place in the tag graph and what it cites. */
+@ObjectType("EnumerransAttribute")
+export class EnumerransAttributeEntity extends Attribute {
+  @Field(() => [String], {
+    description: "The slugs of the other tags it is under, beside `parent`.",
+  })
+  furtherParents!: string[];
+
+  @Field(() => Boolean, { description: "Whether a filter may pick the tag." })
+  isFilterable!: boolean;
+
+  @Field(() => Boolean, {
+    description: "Whether it is a tag, not a bucket set or a field.",
+  })
+  isTag!: boolean;
+
+  @Field(() => [String], { description: "The OEIS sequences it cites." })
+  oeis!: string[];
+}
+
+/** A metric, with its unit and menu rank. */
+@ObjectType("EnumerransMetric")
+export class EnumerransMetricEntity extends AttributeMetric {
+  @Field(() => Int)
+  rank!: number;
+
+  @Field(() => String)
+  unit!: string;
+}
+
+/** Everything a query can name, with its measures, sequences and views. */
+@ObjectType("EnumerransAttributes")
+export class EnumerransAttributesEntity extends Attributes {
+  @Field(() => [EnumerransAttributeEntity], {
+    description: "Every tag by rank, then the bucket sets and the fields.",
+  })
+  override attributes: EnumerransAttributeEntity[] = [];
+
+  @Field(() => [CatalogMeasureEntity])
+  measures!: CatalogMeasureEntity[];
+
+  @Field(() => [EnumerransMetricEntity], {
+    description: "The metrics a query may ask for, in menu order.",
+  })
+  override metrics: EnumerransMetricEntity[] = [];
+
+  @Field(() => [CatalogOeisEntity])
+  oeis!: CatalogOeisEntity[];
 
   @Field(() => [ViewEntity])
   views!: ViewEntity[];

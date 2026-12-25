@@ -2,6 +2,70 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Attribute {
+  """How many items hold it; null when they are not counted."""
+  count: Int
+
+  """Its lucide icon slug."""
+  icon: String
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether a filter must keep it."""
+  isFilterRequired: Boolean!
+
+  """Whether items group by it unpicked."""
+  isGroupDefault: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+
+  """Whether it is selected unpicked."""
+  isSelectedDefault: Boolean!
+
+  """Whether items sort by it unpicked."""
+  isSortedDefault: Boolean!
+
+  """Where it is explained."""
+  link: String
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """The heading a field is listed under."""
+  section: String
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
+}
+
+type AttributeMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+
+  """The metric's slug."""
+  slug: String!
+}
+
 type Catalog {
   """Every tag, bucket set and field, one per slug."""
   attributes: [CatalogAttribute!]!
@@ -125,6 +189,98 @@ enum ConditionOperator {
   MEANS
   SIMILAR_TO
   STARTS_WITH
+}
+
+type EnumerransAttribute {
+  """How many items hold it; null when they are not counted."""
+  count: Int
+
+  """The slugs of the other tags it is under, beside `parent`."""
+  furtherParents: [String!]!
+
+  """Its lucide icon slug."""
+  icon: String
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether a filter must keep it."""
+  isFilterRequired: Boolean!
+
+  """Whether a filter may pick the tag."""
+  isFilterable: Boolean!
+
+  """Whether items group by it unpicked."""
+  isGroupDefault: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+
+  """Whether it is selected unpicked."""
+  isSelectedDefault: Boolean!
+
+  """Whether items sort by it unpicked."""
+  isSortedDefault: Boolean!
+
+  """Whether it is a tag, not a bucket set or a field."""
+  isTag: Boolean!
+
+  """Where it is explained."""
+  link: String
+  name: String!
+  note: String!
+
+  """The OEIS sequences it cites."""
+  oeis: [String!]!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """The heading a field is listed under."""
+  section: String
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
+}
+
+type EnumerransAttributes {
+  """Every tag by rank, then the bucket sets and the fields."""
+  attributes: [EnumerransAttribute!]!
+
+  """The most of each part a query may hold."""
+  limits: CatalogLimits!
+  measures: [CatalogMeasure!]!
+
+  """The metrics a query may ask for, in menu order."""
+  metrics: [EnumerransMetric!]!
+  oeis: [CatalogOeis!]!
+  views: [View!]!
+}
+
+type EnumerransMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+  rank: Int!
+
+  """The metric's slug."""
+  slug: String!
+  unit: String!
 }
 
 input FilterConditionInput {
@@ -264,6 +420,11 @@ input PaginationInput {
 }
 
 type Query {
+  """
+  Every tag, bucket set and field a query can name, each tag with its count of numbers, the query's limits, and the measures, metrics, OEIS sequences and views.
+  """
+  attributes: EnumerransAttributes!
+
   """
   The attributes, groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
   """

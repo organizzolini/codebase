@@ -154,7 +154,7 @@ describe("enumerrans api bootstrap suite", () => {
     expect(names).toStrictEqual(
       expect.arrayContaining([
         "DatabaseModule",
-        "CatalogModule",
+        "AttributesModule",
         "CorsModule",
         "LevelsModule",
         "NumberModule",

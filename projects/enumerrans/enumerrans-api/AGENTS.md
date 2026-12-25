@@ -9,12 +9,12 @@
 ## Stack
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerrans-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
-- **Queries**: `catalog`, `level`, `numbers` and `number`. `level` and `numbers` each run one analytical statement from `numbers-query` through `queryAnalytical`; `numbers` then reads fields and tags from Postgres, and `number` reads only Postgres.
+- **Queries**: `attributes`, `catalog`, `level`, `numbers` and `number`. `level` and `numbers` each run one analytical statement from `numbers-query` through `queryAnalytical`; `numbers` then reads fields and tags from Postgres, and `number` reads only Postgres. `attributes` counts each tag's numbers with one analytical statement, kept until the DuckLake snapshot changes.
 - **Errors**: `guarded` in `requests.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules
 
-- `catalog`, `levels`, `numbers` and `number`: one per query. The catalog lists every tag, and its strips must match what `numbers-query` accepts; a unit test calls both.
+- `attributes`, `levels`, `numbers` and `number`: one per query. `attributes` also serves `catalog`, which the live page still reads, and offers everything it does as `@codebase/interface/attributes` types extended there. The catalog lists every tag, and its strips must match what `numbers-query` accepts; a unit test calls both.
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
 - `requests/modules/views`: the named views a query may apply. `cors`: the allowed browser origins.
 - `numbers-query`: SQL over the tags. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each, over `FilteringSqlService` (a filter and a path as a condition on a number `n`), `GroupingSqlService` (one level's headings, measures and metrics) and `NumberPageSqlService` (a page of numbers in order).

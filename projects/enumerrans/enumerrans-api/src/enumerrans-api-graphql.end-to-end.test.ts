@@ -208,6 +208,145 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
   });
 
+  describe("attributes", () => {
+    const FLAGS = `isDiscrete isNumeric name note operators slug strips`;
+    const EVERYTHING = `
+      limits { filterNodes groupingFilters }
+      measures { icon name note rank slug unit }
+      metrics { icon name note rank slug unit }
+      oeis { id name note rank }
+      views { grouping name note slug selecting { attributes } sorting { field order } }`;
+    const attributeSchema = z.object({
+      isDiscrete: z.boolean(),
+      isNumeric: z.boolean(),
+      name: z.string(),
+      note: z.string(),
+      operators: z.array(z.string()),
+      slug: z.string(),
+      strips: z.array(z.string()),
+    });
+    const bothSchema = z.object({
+      attributes: z.looseObject({
+        attributes: z.array(
+          attributeSchema.extend({
+            count: z.number().nullable(),
+            furtherParents: z.array(z.string()),
+            isDisabled: z.boolean(),
+            isFilterable: z.boolean(),
+            isTag: z.boolean(),
+            oeis: z.array(z.string()),
+            parent: z.string().nullable(),
+          }),
+        ),
+      }),
+      catalog: z.looseObject({
+        attributes: z.array(attributeSchema),
+        fields: z.array(z.looseObject({ slug: z.string() })),
+        groups: z.array(
+          z.object({ oeis: z.array(z.string()), slug: z.string() }),
+        ),
+        tags: z.array(
+          z.object({
+            isDisabled: z.boolean(),
+            isFilterable: z.boolean(),
+            isGroupable: z.boolean(),
+            isSelectable: z.boolean(),
+            isSortable: z.boolean(),
+            name: z.string(),
+            note: z.string(),
+            oeis: z.array(z.string()),
+            parents: z.array(z.string()),
+            slug: z.string(),
+          }),
+        ),
+      }),
+    });
+    const BOTH = `{
+      attributes {
+        attributes { ${FLAGS} count furtherParents isDisabled isFilterable isTag oeis parent }
+        ${EVERYTHING}
+      }
+      catalog {
+        attributes { ${FLAGS} }
+        fields { name note oeis slug }
+        groups { oeis slug }
+        tags { isDisabled isFilterable isGroupable isSelectable isSortable name note oeis parents slug }
+        ${EVERYTHING}
+      }
+    }`;
+
+    it("offers everything the catalog does", async () => {
+      const { attributes, catalog } = await application.query(bothSchema, BOTH);
+      const offered = attributes.attributes;
+      const bySlug = new Map(offered.map((found) => [found.slug, found]));
+
+      expect(
+        offered.map((found) => attributeSchema.parse(found)),
+      ).toStrictEqual(catalog.attributes);
+      expect(
+        offered
+          .filter(({ isTag }) => isTag)
+          .map((found) => ({
+            isDisabled: found.isDisabled,
+            isFilterable: found.isFilterable,
+            isGroupable: found.strips.includes("GROUP"),
+            isSelectable: found.strips.includes("SELECT"),
+            isSortable: found.strips.includes("SORT"),
+            name: found.name,
+            note: found.note,
+            oeis: found.oeis,
+            parents: [
+              ...(found.parent === null ? [] : [found.parent]),
+              ...found.furtherParents,
+            ],
+            slug: found.slug,
+          })),
+      ).toStrictEqual(
+        // A tag no number holds is disabled here too, checked below.
+        catalog.tags.map((tag) => ({
+          ...tag,
+          isDisabled: expect.any(Boolean),
+        })),
+      );
+      expect(
+        catalog.tags
+          .filter(({ isDisabled }) => isDisabled)
+          .every(({ slug }) => bySlug.get(slug)?.isDisabled),
+      ).toBe(true);
+      expect(
+        offered
+          .filter(({ isNumeric }) => isNumeric)
+          .map(({ name, note, oeis, slug }) => ({ name, note, oeis, slug })),
+      ).toStrictEqual(catalog.fields);
+      expect(
+        catalog.groups.map(({ slug }) => ({
+          oeis: bySlug.get(slug)?.oeis,
+          slug,
+        })),
+      ).toStrictEqual(catalog.groups);
+
+      for (const key of ["limits", "measures", "metrics", "oeis", "views"]) {
+        expect(attributes[key]).toStrictEqual(catalog[key]);
+      }
+    });
+
+    it("counts each tag's numbers, listing those with none as disabled", async () => {
+      const { attributes } = await application.query(bothSchema, BOTH);
+      const bySlug = new Map(
+        attributes.attributes.map((found) => [found.slug, found]),
+      );
+
+      expect(bySlug.get("prime")?.count).toBe(PRIMES.length);
+      expect(bySlug.get("abundant")?.count).toBe(ABUNDANT.length);
+      expect(bySlug.get("primality")?.count).toBe(INGESTED_MAXIMUM);
+      expect(bySlug.get("sociable")).toMatchObject({
+        count: 0,
+        isDisabled: true,
+      });
+      expect(bySlug.get("divisor-sum")?.count).toBeNull();
+    });
+  });
+
   describe("level", () => {
     it("counts the top level of primality", async () => {
       const { headings, pageInfo } = await level({

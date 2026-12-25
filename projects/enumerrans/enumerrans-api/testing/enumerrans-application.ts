@@ -17,7 +17,7 @@ import {
 } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/enumerrans-api.constants";
-import { CatalogModule } from "../src/modules/catalog/catalog.module";
+import { AttributesModule } from "../src/modules/attributes/attributes.module";
 import { LevelsModule } from "../src/modules/levels/levels.module";
 import { NumberModule } from "../src/modules/number/number.module";
 import { NumbersModule } from "../src/modules/numbers/numbers.module";
@@ -119,7 +119,7 @@ export async function startEnumerransApplication(): Promise<EnumerransApplicatio
       driver: ApolloDriver,
       playground: false,
     }),
-    CatalogModule,
+    AttributesModule,
     LevelsModule,
     NumberModule,
     NumbersModule,
