@@ -37,6 +37,8 @@ describe(compileLevel, () => {
     ["color", ["pink"], "Unknown value pink."],
     ["material", ["glass"], "Unknown value glass."],
     ["words", undefined, "words cannot be grouped by."],
+    ["name", ["a\0b"], "a\0b is not a text value."],
+    ["color", ["\0"], "\0 is not a text value."],
   ])("refuses a level of %s headed %j", async (field, headings, message) => {
     expect.hasAssertions();
 
@@ -48,4 +50,32 @@ describe(compileLevel, () => {
       ),
     ).rejects.toThrow(new RangeError(message));
   });
+
+  it.each([
+    ["SQL", { aggregate: "sum", name: "part", sql: `n."id"` }],
+    ["aggregate", { aggregate: "max", name: "part", sql: `n."rank"` }],
+  ] as const)(
+    "refuses two measures of one name and another %s",
+    async (_part, measure) => {
+      expect.hasAssertions();
+
+      const first = {
+        aggregate: "sum",
+        name: "part",
+        sql: `n."rank"`,
+      } as const;
+      const metrics = [
+        { measures: [first, first], slug: "one", sql: `"part"` },
+        { measures: [measure], slug: "two", sql: `"part"` },
+      ];
+
+      await expect(
+        compileLevel(
+          { field: "rank", metrics, page: { limit: 1, offset: 0 } },
+          levelMap(),
+          new QuerySqlBinder(),
+        ),
+      ).rejects.toThrow("Two measures are named part.");
+    },
+  );
 });

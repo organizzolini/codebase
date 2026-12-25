@@ -63,6 +63,11 @@ const METRICS: readonly QuerySqlMetric[] = [
   },
 ];
 
+/** A filter keeping some records. */
+const LOW_RANKS = {
+  condition: { field: "rank", operator: "at-most", values: ["6"] },
+} as const;
+
 /** A filter keeping no record. */
 const NOTHING = {
   condition: { field: "rank", operator: "is", values: ["99"] },
@@ -85,6 +90,29 @@ const KEYED: readonly Case[] = [
       ["12", 1],
       ["other", 2],
     ],
+    12,
+  ],
+  [
+    "a double's values, a whole one without its fraction",
+    { field: "score" },
+    [
+      ["1.5", 1],
+      ["2.5", 2],
+      ["3.5", 1],
+      ["4.5", 1],
+      ["5.5", 1],
+      ["6.5", 1],
+      ["7.5", 1],
+      ["10.5", 1],
+      ["12", 1],
+      ["other", 2],
+    ],
+    12,
+  ],
+  [
+    "a chosen whole double",
+    { field: "score", headings: ["12", "12.0"] },
+    [["12", 1]],
     12,
   ],
   [
@@ -378,14 +406,16 @@ describe(compileLevel, () => {
       },
     );
 
-    it.each(FIELDS)(
-      "counts under each %s heading what opening it keeps",
-      async (field) => {
+    it.each(
+      FIELDS.flatMap((field) => [
+        [field, "under a filter", LOW_RANKS] as const,
+        [field, "unfiltered", undefined] as const,
+      ]),
+    )(
+      "counts under each %s heading %s what opening it keeps",
+      async (field, _filtered, filter) => {
         expect.hasAssertions();
 
-        const filter = {
-          condition: { field: "rank", operator: "at-most", values: ["6"] },
-        } as const;
         const rows = await level(map, { field, filter });
 
         for (const { count, slug } of rows) {
@@ -517,6 +547,27 @@ describe(compileLevel, () => {
         { count: 6, items: 12, slug: "warm", total: 3 },
         { count: 1, items: 12, slug: "cool", total: 3 },
         { count: 5, items: 12, slug: "other", total: 3 },
+      ]);
+    });
+
+    it("writes a project's keys as its own slugs", async () => {
+      expect.hasAssertions();
+
+      const own: QuerySqlMap = {
+        ...map,
+        read: () => ({
+          filter: keepAll,
+          headings: () => `n."rank"`,
+          kind: "custom",
+          slug: (key) => `'r' || ${key}::text`,
+        }),
+      };
+
+      await expect(
+        level(own, { field: "any", headings: ["r2", "2", "other"] }),
+      ).resolves.toStrictEqual([
+        { count: 2, items: 12, slug: "r2", total: 2 },
+        { count: 2, items: 12, slug: "other", total: 2 },
       ]);
     });
 

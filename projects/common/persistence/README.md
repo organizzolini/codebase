@@ -689,16 +689,18 @@ among the records `filter` and `path` keep. Its statement's rows hold `total`
 per metric; a page with no heading keeps one row, its `slug` and `count` null.
 
 - A `flags` or `link` attribute lists its `values` in menu order; a `column` or
-  `custom` one its keys in their own order, `slug` being the key as text. A
-  `custom` storage is grouped by its `headings` term.
+  `custom` one its keys in their own order, `slug` being the key as text (a
+  whole double without `.0`). A `custom` storage is grouped by its `headings`
+  term, its `slug` writing a key otherwise; a text key collates itself `"C"`.
 - A `flags` level groups the records by the columns its terms read, so write
-  each as `alias."column"`, without subqueries.
+  each as `alias."column"`, without subqueries or string literals of that shape.
 - `headings` lists only those, in the order given. `order` sorts by count first.
   `other`, holding no value, comes last.
 - A record under several headings counts once in each.
 - A metric is a formula over its measures' quoted names and `"count"`, each
   measure a `sum`, `min` or `max` over a record's term. Guard divisions with
-  `nullif`. Names and SQL come from constants.
+  `nullif` and divide doubles. One measure name means one SQL and aggregate.
+  Names and SQL come from constants.
 
 ```ts
 const binder = new QuerySqlBinder();
@@ -719,7 +721,8 @@ and `id`; a page with no record keeps one row, its `id` null.
   no value come last both ways.
 - A map's `paging` replaces the plain offset. It gets `source`, the expression
   of each kept record's `id` and sort keys, the `keys` (their names, directions
-  and attribute slugs, ties last), `limit`, `offset` and the `binder`. It
+  and attribute slugs, ties last, a key that is the id named `"id"`), `limit`,
+  `offset` and the `binder`. It
   returns `clauses` defining `"pagination"` with `id` and `position`, and
   `total`, a term giving the records' number.
 

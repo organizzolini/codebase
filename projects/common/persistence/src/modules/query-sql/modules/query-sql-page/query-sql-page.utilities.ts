@@ -32,17 +32,25 @@ export async function compilePage(
     ),
   ]);
   const columns = [`${map.items.id} as "id"`];
+  const sorted = [
+    ...(query.sorting ?? []).map(({ field, order }) => ({
+      direction: order === "ascending" ? ("asc" as const) : ("desc" as const),
+      field,
+      term: sortTerm(field, map, binder),
+    })),
+    ...map.ties.map((term) => ({
+      direction: "asc" as const,
+      field: undefined,
+      term,
+    })),
+  ];
   const keys: QuerySqlSortKey[] = [];
-  for (const { field, order } of query.sorting ?? []) {
-    const name = `"key_${String(keys.length + 1)}"`;
-    columns.push(`${sortTerm(field, map, binder)} as ${name}`);
-    const direction = order === "ascending" ? "asc" : "desc";
+  for (const { direction, field, term } of sorted) {
+    // The id is selected already, and a copy of it costs a scan.
+    const isId = term === map.items.id;
+    const name = isId ? `"id"` : `"key_${String(columns.length)}"`;
+    if (!isId) columns.push(`${term} as ${name}`);
     keys.push({ direction, field, name });
-  }
-  for (const term of map.ties) {
-    const name = `"key_${String(keys.length + 1)}"`;
-    columns.push(`${term} as ${name}`);
-    keys.push({ direction: "asc", field: undefined, name });
   }
   const request = { ...query.page, binder, keys, source: `"sorting"` };
   const { clauses, total } = map.paging?.(request) ?? offsetPaging(request);

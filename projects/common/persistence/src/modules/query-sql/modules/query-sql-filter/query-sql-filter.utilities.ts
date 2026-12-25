@@ -23,6 +23,21 @@ import type {
 
 // 🌎 Public Functions
 
+/** The type a reader's value is bound as, once known to be one. */
+export function boundTypeOf(value: string, type: QuerySqlType): QuerySqlType {
+  // A whole number is compared with a fraction, or one too large, as a double.
+  const boundType =
+    type === "bigint" &&
+    !QUERY_SQL_VALUE_SCHEMAS.bigint.safeParse(value).success
+      ? "double precision"
+      : type;
+  if (!QUERY_SQL_VALUE_SCHEMAS[boundType].safeParse(value).success) {
+    throw new RangeError(`${value} is not a ${type} value.`);
+  }
+
+  return boundType;
+}
+
 /**
  * A filter tree's condition, never null, so `not` keeps records without a value.
  * @throws RangeError for an unknown field or operator.
@@ -84,21 +99,6 @@ export function compileValueHeading(
 }
 
 // 🔏 Private Functions
-
-/** The type a reader's value is bound as, once known to be one. */
-function boundTypeOf(value: string, type: QuerySqlType): QuerySqlType {
-  // A whole number is compared with a fraction, or one too large, as a double.
-  const boundType =
-    type === "bigint" &&
-    !QUERY_SQL_VALUE_SCHEMAS.bigint.safeParse(value).success
-      ? "double precision"
-      : type;
-  if (!QUERY_SQL_VALUE_SCHEMAS[boundType].safeParse(value).success) {
-    throw new RangeError(`${value} is not a ${type} value.`);
-  }
-
-  return boundType;
-}
 
 /** A column matched against values, or undefined for a range. */
 function columnSql(

@@ -1,5 +1,6 @@
 import { QUERY_SQL_OTHER } from "../../query-sql.constants";
 import {
+  boundTypeOf,
   compileFilter,
   compileHeading,
   compileValueHeading,
@@ -18,7 +19,11 @@ import type {
   QuerySqlMeasure,
   QuerySqlStorage,
 } from "../../query-sql.types";
-import type { HeadedSql, LevelContext } from "./query-sql-level.types";
+import type {
+  HeadedSql,
+  KeyWriting,
+  LevelContext,
+} from "./query-sql-level.types";
 
 // 🌎 Public Functions
 
@@ -37,10 +42,13 @@ export async function compileLevel(
       compileHeading(heading, map, binder),
     ),
   ]);
+  const headings = [...new Set(query.headings)];
+  // Bound as text like a filter's values, so refused alike.
+  for (const heading of headings) boundTypeOf(heading, "text");
   const headed = headedSql(query.field, {
     binder,
     condition: conditions.join(" and "),
-    headings: [...new Set(query.headings)],
+    headings,
     map,
     measures: measuresOf(query.metrics),
   });
@@ -144,11 +152,21 @@ function headedSql(field: string, context: LevelContext): HeadedSql {
   if (storage.kind === "column") {
     // Text sorts by its bytes, as DuckDB does, on either database.
     const collation = storage.type === "text" ? ` collate "C"` : "";
+    // DuckDB writes a whole double as `2.0`, Postgres as `2`.
+    const slug =
+      storage.type === "double precision"
+        ? (key: string): string =>
+            String.raw`regexp_replace(${key}::text, '\.0$', '')`
+        : textKey;
 
-    return keyedHeaded(storage.sql, collation, context);
+    return keyedHeaded(storage.sql, { collation, slug }, context);
   }
   const key = storage.headings?.(binder);
-  if (key !== undefined) return keyedHeaded(key, "", context);
+  if (key !== undefined) {
+    const slug = storage.slug ?? textKey;
+
+    return keyedHeaded(key, { collation: "", slug }, context);
+  }
 
   throw new RangeError(`${field} cannot be grouped by.`);
 }
@@ -156,11 +174,11 @@ function headedSql(field: string, context: LevelContext): HeadedSql {
 /** Records grouped by their key once; the chosen keys join those few groups. */
 function keyedHeaded(
   key: string,
-  collation: string,
+  { collation, slug: slugOf }: KeyWriting,
   context: LevelContext,
 ): HeadedSql {
   const { binder, headings, measures } = context;
-  const slug = `coalesce(g."key"::text, '${QUERY_SQL_OTHER}')`;
+  const slug = `coalesce(${slugOf(`g."key"`)}, '${QUERY_SQL_OTHER}')`;
   const ranked = headings.map((heading, index) =>
     rankedRow(binder.bind(heading, "text"), heading, index),
   );
@@ -262,11 +280,16 @@ function listedOf(
 function measuresOf(
   metrics: QuerySqlLevelQuery["metrics"] = [],
 ): QuerySqlMeasure[] {
-  const measures = metrics.flatMap((metric) => metric.measures);
+  const named = new Map<string, QuerySqlMeasure>();
+  for (const measure of metrics.flatMap((metric) => metric.measures)) {
+    const first = named.get(measure.name) ?? measure;
+    if (first.aggregate !== measure.aggregate || first.sql !== measure.sql) {
+      throw new Error(`Two measures are named ${measure.name}.`);
+    }
+    named.set(measure.name, measure);
+  }
 
-  return [
-    ...new Map(measures.map((measure) => [measure.name, measure])).values(),
-  ];
+  return [...named.values()];
 }
 
 /** The statement: metrics over the headings, ordered and paged. */
@@ -315,6 +338,11 @@ function rankedRow(bound: string, slug: string, index: number): string {
   const rank = slug === QUERY_SQL_OTHER ? "null::integer" : String(index);
 
   return `(${textSql(bound)}, ${rank})`;
+}
+
+/** A key as its slug, when nothing else writes it. */
+function textKey(key: string): string {
+  return `${key}::text`;
 }
 
 /** A bound text in a result, which DuckDB types only when cast. */

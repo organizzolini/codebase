@@ -100,7 +100,7 @@ class CreateQuerySqlFixture1767225900000 implements MigrationInterface {
        CREATE TABLE fixture_analytical.item_source (${columns});
        CREATE TABLE fixture_analytical.item_tag_source (item_id bigint, tag_id bigint);
        INSERT INTO fixture_analytical.item_source
-         SELECT v.*, v.rank + 0.5, date '2020-01-01' + v.rank::int - 1,
+         SELECT v.*, v.rank + CASE WHEN v.id = 12 THEN 0 ELSE 0.5 END, date '2020-01-01' + v.rank::int - 1,
            timestamptz '2020-01-01 10:00Z' + (v.rank - 1) * interval '1 day',
            CASE WHEN v.rank IS NOT NULL THEN ('00000000-0000-0000-0000-' || lpad(v.id::text, 12, '0'))::uuid END,
            CASE WHEN v.rank IS NOT NULL THEN v.id % 2 = 1 END

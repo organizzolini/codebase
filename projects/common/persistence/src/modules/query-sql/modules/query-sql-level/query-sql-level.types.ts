@@ -12,6 +12,15 @@ export interface HeadedSql {
   readonly items: string;
 }
 
+/** How a grouped key is ordered and written. */
+export interface KeyWriting {
+  /** The key's `collate` clause, or nothing. */
+  readonly collation: string;
+
+  /** The key's term as its slug. */
+  readonly slug: (key: string) => string;
+}
+
 /** What a level's headings are compiled from. */
 export interface LevelContext {
   readonly binder: QuerySqlBinder;

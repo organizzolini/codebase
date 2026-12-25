@@ -62,12 +62,12 @@ describe(compilePage, () => {
     }));
     const binder = new QuerySqlBinder();
 
-    const { sort } = await compilePage(
+    const { sort, sql } = await compilePage(
       {
         page: { limit: 2, offset: 4 },
         sorting: [{ field: "name", order: "descending" }],
       },
-      { ...pageMap(), paging },
+      { ...pageMap(), paging, ties: [`n."rank"`, `n."id"`] },
       binder,
     );
 
@@ -76,11 +76,14 @@ describe(compilePage, () => {
       keys: [
         { direction: "desc", field: "name", name: `"key_1"` },
         { direction: "asc", field: undefined, name: `"key_2"` },
+        { direction: "asc", field: undefined, name: `"id"` },
       ],
       limit: 2,
       offset: 4,
       source: `"sorting"`,
     });
+    // A second copy of the id would cost a second scan of its column.
+    expect(sql).not.toContain(`n."id" as "key_`);
     expect(sort).toStrictEqual([`p."position"`, `p."id"`]);
   });
 });

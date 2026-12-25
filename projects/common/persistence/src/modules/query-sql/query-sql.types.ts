@@ -83,7 +83,7 @@ export interface QuerySqlMetric {
   /** The result column. */
   readonly slug: string;
 
-  /** A formula over the measures' quoted names and `"count"`. */
+  /** Over quoted measures and `"count"`: `nullif` divisors, divide doubles. */
   readonly sql: string;
 }
 
@@ -179,7 +179,7 @@ export interface QuerySqlSortKey {
 /** How one attribute is stored. */
 export type QuerySqlStorage =
   | {
-      /** A value's boolean term over `alias."column"`s; throws for unknown slugs. */
+      /** A boolean over `alias."column"`s, no such literal; throws unknown. */
       readonly columnOf: (slug: string) => string;
       readonly kind: "flags";
       /** The term for `other`, when it is not holding none of `values`. */
@@ -208,10 +208,12 @@ export type QuerySqlStorage =
         condition: QuerySqlCondition,
         binder: QuerySqlBinder,
       ) => Promise<string>;
-      /** The term records are grouped by. */
+      /** The term records group by; custom text collates `"C"`. */
       readonly headings?: (binder: QuerySqlBinder) => string;
       readonly kind: "custom";
-      /** The term records are sorted by. */
+      /** A grouped key's slug; its text when absent. */
+      readonly slug?: (key: string) => string;
+      /** The term records sort by; custom text collates `"C"`. */
       readonly sortKey?: (binder: QuerySqlBinder) => string;
     }
   | {
