@@ -344,6 +344,18 @@ export class ExecutionService {
     }
   }
 
+  /** Runs a command without blocking, and rejects unless it exits 0. */
+  public async executeAsyncOrThrow(
+    command: Command,
+    options: ExecutionOptions = {},
+  ): Promise<ExecutionResult> {
+    const result = await this.executeAsync(command, options);
+
+    this.requireSuccess(result, this.commandLine(command));
+
+    return result;
+  }
+
   /** Runs a command and throws unless it exits 0, as `set -e` would. */
   public executeOrThrow(
     command: Command,
