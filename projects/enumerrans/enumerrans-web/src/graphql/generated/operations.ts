@@ -24,7 +24,7 @@ export type FilterConditionInput = {
   field: string;
   /** How to compare. */
   operator: ConditionOperator;
-  /** Each at most 256 characters. BETWEEN takes a start and an end, both included, either empty when open. IS matches exact text or option slug. ALL_OF needs every value. ANY takes the exceptions, possibly none. GREATER_THAN, AT_LEAST, LESS_THAN and AT_MOST each take one number. */
+  /** Each at most 256 characters. BETWEEN includes both ends, either empty when open. IS takes text or option slugs. ANY takes exceptions, possibly none. */
   values: Array<string>;
 };
 

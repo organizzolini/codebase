@@ -149,10 +149,7 @@ export const metricsSchema = z
 
 const viewingSchema = z.object({ view: kebabSlugSchema });
 
-/**
- * The standard query an API answers, within its limits; a path fits its grouping.
- * Build it once, not per request.
- */
+/** The standard query an API answers, within its limits; build it once. */
 export const queryInputSchema = ({
   groupingFilters = GROUPING_MAXIMUM_FILTERS,
   groupingLevels = GROUPING_MAXIMUM_LEVELS,

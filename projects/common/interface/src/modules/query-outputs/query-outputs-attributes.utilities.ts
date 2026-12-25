@@ -1,11 +1,11 @@
 import type { GraphQLData } from "../graphql-server/graphql-server.types";
 import type { Attribute } from "./query-outputs-attributes.entities";
 
-// 🌳 Roots
+// 🌎 Public Functions
 
 /**
- * Replaces each root in a grouping or sorting with its attributes, in order,
- * listing each level once. A root has no parents and is named in others'.
+ * Replaces each root in the levels with its attributes, once each.
+ * A root has no parents and is named in others'.
  */
 export function expandRoots(
   levels: readonly string[],
@@ -19,6 +19,8 @@ export function expandRoots(
 
   return [...new Set(expanded)];
 }
+
+// 🔏 Private Functions
 
 /** The attributes of a root, in its order; none for anything else. */
 function childrenOfRoot(
