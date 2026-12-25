@@ -7,3 +7,8 @@
 @source not "../../../../common/presentation/src/components/reui/emoji-picker.tsx";
 @source not "../../../../common/presentation/src/components/reui/event-calendar";
 @source not "../../../../common/presentation/src/components/reui/gantt";
+
+/* The shared red is too dark to read as text on the dark background. */
+.dark {
+  --destructive: 3 97% 71%;
+}
