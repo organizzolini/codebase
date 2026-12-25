@@ -75,9 +75,7 @@ function findProjectRoots(tags: readonly string[]): string[] {
     .filter((file) => {
       const project = JSON.parse(
         fs.readFileSync(path.join(workspaceRoot, file), "utf8"),
-      ) as {
-        tags?: string[];
-      };
+      ) as { tags?: string[] };
 
       return tags.every((tag) => project.tags?.includes(tag) === true);
     })
@@ -1823,7 +1821,8 @@ export default [
         {
           message:
             "Self-referential tsconfig path alias. Import local files with a relative path instead; reserve path aliases for cross-project mappings.",
-          selector: String.raw`JSONProperty[key.value=/^[@~]/] > JSONArrayExpression > JSONLiteral[value=/^\.\.\/(?!\.)/]:not([value=/node_modules/])`,
+          selector:
+            "JSONProperty[key.value=/^[@~]/] > JSONArrayExpression > JSONLiteral[value=/^\\.\\.\\/(?!\\.)/]:not([value=/node_modules/])",
         },
       ],
     },
