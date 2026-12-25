@@ -179,44 +179,44 @@ export class ComparisonReportService {
   }
 
   /**
-   * The stacks of what was created or got deeper, one for each chain, marking
-   * the callables whose rows run down it.
+   * The stacks of what was created or got deeper, one for each chain no longer
+   * chain ends with, marking the callables whose rows run down it.
    */
   private listStacks({
     created,
     updated,
   }: CallidescopeComparison): ComparisonItem[] {
-    const stacks = new Map<
-      string,
-      { frames: readonly string[]; marked: string[]; projectName: string }
-    >();
-    const add = (
-      projectName: string,
-      frames: readonly string[],
-      marked: string[],
-    ): void => {
-      const key = `${projectName}\n${frames.join("\n")}`;
-      const stack = stacks.get(key) ?? { frames, marked: [], projectName };
+    const found = [
+      ...created
+        .filter((change) => !this.isEntryOnly(change))
+        .map((change) => ({ ...change, marked: [] })),
+      ...updated.map((update) => ({ ...update, marked: [update.address] })),
+    ].flatMap(({ frames = [], marked, projectName }) =>
+      frames.length === 0 ? [] : [{ frames, marked, projectName }],
+    );
+    const isWithin = (
+      inner: (typeof found)[number],
+      outer: (typeof found)[number],
+    ): boolean =>
+      inner.projectName === outer.projectName &&
+      `\n${outer.frames.join("\n")}`.endsWith(`\n${inner.frames.join("\n")}`);
+    const kept = found.filter(
+      (stack, index) =>
+        !found.some(
+          (other, position) =>
+            isWithin(stack, other) &&
+            // Of two the same, the first stands.
+            (position < index || !isWithin(other, stack)),
+        ),
+    );
 
-      stack.marked.push(...marked);
-      stacks.set(key, stack);
-    };
-
-    for (const { address, frames = [], projectName } of updated) {
-      if (frames.length > 0) {
-        add(projectName, frames, [address]);
-      }
-    }
-
-    for (const { frames = [], projectName, remains } of created) {
-      if (frames.length > 0 && remains !== "not-an-entry-point") {
-        add(projectName, frames, []);
-      }
-    }
-
-    return [...stacks.values()].map((stack) => ({
-      ...stack,
+    return kept.map((stack) => ({
+      frames: stack.frames,
       kind: "stack" as const,
+      marked: found
+        .filter((other) => isWithin(other, stack))
+        .flatMap(({ marked }) => marked),
+      projectName: stack.projectName,
     }));
   }
 
@@ -258,7 +258,8 @@ export class ComparisonReportService {
       const lines = [false, true].flatMap((started) => {
         const names = own
           .filter((item) => item.started === started)
-          .map(({ change }) => label(change.address));
+          .map(({ change }) => label(change.address))
+          .toSorted((first, second) => first.localeCompare(second));
 
         return names.length === 0
           ? []

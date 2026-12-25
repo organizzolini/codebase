@@ -191,6 +191,36 @@ describe(ComparisonReportService, () => {
     expect(markdown).toContain("Stacks, entry point first (1)");
   });
 
+  it("shows no stack that is the tail of another", () => {
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        created: [
+          change("a.ts#two", { frames: ["a.ts#two", "a.ts#three"] }),
+          change("a.ts#one", {
+            frames: ["a.ts#one", "a.ts#two", "a.ts#three"],
+          }),
+        ],
+        updated: [update("a.ts#three", { frames: ["a.ts#two", "a.ts#three"] })],
+      },
+    });
+
+    expect(markdown).toContain("Stacks, entry point first (1)");
+    expect(markdown).toContain(
+      "- <code>one</code> → <code>two</code> → <b><code>three</code></b>",
+    );
+  });
+
+  it("lists the entry points that only changed role by name", () => {
+    const deleted = ["a.ts#walk", "a.ts#build"].map((address) =>
+      change(address, { remains: "not-an-entry-point" }),
+    );
+
+    expect(service.render({ comparison: { ...EMPTY, deleted } })).toContain(
+      "- no longer: <code>build</code>, <code>walk</code>",
+    );
+  });
+
   it("says that a declared entry point resolved nowhere, when nothing else did", () => {
     expect(
       service.render({
