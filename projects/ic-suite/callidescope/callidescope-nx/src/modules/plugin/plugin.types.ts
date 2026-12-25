@@ -50,6 +50,11 @@ export type PluginContextGlobal = typeof globalThis & {
   [PLUGIN_CONTEXT_GLOBAL_KEY]?: Promise<INestApplicationContext>;
 };
 
+/** A project's report files, each under the executor option that declares it. */
+export type ReportFiles = Partial<
+  Record<"markdownReport" | "mermaidReport", string>
+>;
+
 /** What a selection of Nx projects resolved to before a trace runs. */
 export interface ResolvedTraceScope {
   /** Workspace-relative directories to hand `callidescope measure --directories`. */

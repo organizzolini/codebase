@@ -325,18 +325,11 @@ export class PluginService {
       workspaceRoot,
     });
     const reports = await this.reportOutputsService.collectReports({
-      configuration,
       projectConfigurationPath: pluginOptions.projectConfigurationPath,
       projects,
       workspaceRoot,
     });
-    const workspaceGlobs = [
-      "*.cts",
-      "*.mts",
-      "*.ts",
-      "*.tsx",
-      ...(configuration?.excludeFrom ?? []),
-    ];
+
     return new Map(
       projects.map((project) => [
         project.root,
@@ -348,10 +341,7 @@ export class PluginService {
             ? this.targetsService.buildCallStackTargets({
                 pluginOptions,
                 project,
-                reports: project.isWorkspace
-                  ? reports.workspace
-                  : (reports.byRoot.get(project.root) ?? []),
-                workspaceGlobs,
+                reports: reports.get(project.root) ?? {},
               })
             : {}),
         },

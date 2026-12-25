@@ -25,7 +25,7 @@ describe(TargetsService, () => {
     expect(instance).toBeInstanceOf(TargetsService);
   });
 
-  it("hashes through git what write alone reads", async () => {
+  it("caches a project's measure, and both lookups", async () => {
     const { instance } = await buildTestingModule(TargetsService);
     const service: TargetsService = instance;
 
@@ -37,13 +37,11 @@ describe(TargetsService, () => {
         isWorkspace: false,
         root: "packages/alpha",
       },
-      reports: ["packages/alpha/report.md"],
-      workspaceGlobs: ["*.ts"],
+      reports: {},
     });
 
-    expect(targets["measure"]?.inputs?.at(-1)).toStrictEqual({
-      runtime: expect.stringContaining('"packages/alpha/report.md"') as string,
-    });
+    expect(targets["measure"]?.cache).toBe(true);
+    expect(targets["measure"]?.outputs).toStrictEqual([]);
     expect(Object.keys(service.buildLookupTargets(OPTIONS))).toStrictEqual([
       "breadth",
       "depth",

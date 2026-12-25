@@ -228,7 +228,7 @@ function writeProject(args: {
  *   project it judges did passes a project whose own files were all excluded,
  *   on the strength of its dependencies' code.
  */
-describe("the gate executor, against a workspace on disk", () => {
+describe("the measure executor, against a workspace on disk", () => {
   let output: CapturedOutput;
   let workspaceRoot = "";
 

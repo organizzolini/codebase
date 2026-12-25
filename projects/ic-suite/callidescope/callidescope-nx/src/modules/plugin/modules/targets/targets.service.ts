@@ -6,7 +6,11 @@ import type {
   CallidescopePluginOptions,
   PluginInput,
 } from "../../../options/options.types";
-import type { InferredProject, InferredTargets } from "../../plugin.types";
+import type {
+  InferredProject,
+  InferredTargets,
+  ReportFiles,
+} from "../../plugin.types";
 
 /**
  * Builds the targets inferred onto a project: what each runs, hashes, and writes.
@@ -22,17 +26,6 @@ export class TargetsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Hashes files by asking git. A file input would also have `nx affected` select the task for any of them, which would run a `check` no change to its project calls for.
-   */
-  private buildContentInput(globs: readonly string[]): PluginInput {
-    const quoted = globs.map((glob) => `"${glob}"`).join(" ");
-
-    return {
-      runtime: `git ls-files -s -- ${quoted} && git diff -- ${quoted} && git ls-files -o --exclude-standard -- ${quoted} | git hash-object --stdin-paths`,
-    };
-  }
 
   /** What every cached target hashes, so an edited limit or dependency is never replayed. */
   private buildInputs(pluginOptions: CallidescopePluginOptions): PluginInput[] {
@@ -52,17 +45,10 @@ export class TargetsService {
   public buildCallStackTargets(args: {
     pluginOptions: CallidescopePluginOptions;
     project: InferredProject;
-    reports: readonly string[];
-    workspaceGlobs: readonly string[];
+    reports: ReportFiles;
   }): InferredTargets {
     const { pluginOptions, project, reports } = args;
     const configuration = pluginOptions.configurationPath;
-    // What `write` reads beyond the source inputs. Outputs are per target, so a
-    // `check` replays them too, and must have hashed them.
-    const read = [
-      ...(project.isWorkspace ? args.workspaceGlobs : []),
-      ...reports,
-    ];
 
     return {
       [pluginOptions.compareTargetName]: {
@@ -74,12 +60,13 @@ export class TargetsService {
         },
       },
       [pluginOptions.measureTargetName]: {
-        cache: true,
+        // The workspace's write reads every project, which no inputs follow.
+        cache: !project.isWorkspace,
         configurations: {
           check: {},
           write: {
             write: true,
-            ...(project.isWorkspace ? { workspace: true } : {}),
+            ...(project.isWorkspace ? { workspace: true } : reports),
           },
         },
         defaultConfiguration: "check",
@@ -89,13 +76,22 @@ export class TargetsService {
           // Per project rather than workspace-wide, so one project's edit to its
           // limits never invalidates another's verdict.
           `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
-          ...(read.length === 0 ? [] : [this.buildContentInput(read)]),
+          // What a write splices into.
+          ...Object.values(reports).map(
+            (report) => `{workspaceRoot}/${report}`,
+          ),
         ],
         options: {
           configuration,
           ...(project.isCovered ? {} : { covered: false }),
         },
-        outputs: reports.map((report) => `{workspaceRoot}/${report}`),
+        // Nx drops an output whose option is unset, as each is for a check,
+        // which therefore restores no report over a newer one.
+        ...(project.isWorkspace
+          ? {}
+          : {
+              outputs: Object.keys(reports).map((name) => `{options.${name}}`),
+            }),
       },
     };
   }

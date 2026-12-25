@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NxService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { HeadNotCheckedOutError } from "./affected-projects.constants";
 import { AffectedProjectsService } from "./affected-projects.service";
 
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
@@ -54,9 +55,11 @@ describe(AffectedProjectsService, () => {
 
   /** Has Nx name these directories, and git these deletions. */
   function stubBranch(affected: string[], deleted: string[]): void {
-    built
-      .mock(SnapshotsService)
-      .listDeletions.mockReturnValue({ base: "origin/main", deleted });
+    built.mock(SnapshotsService).listDeletions.mockReturnValue({
+      base: "origin/main",
+      deleted,
+      isHeadCheckedOut: true,
+    });
     built
       .mock(NxService)
       .listAffected.mockReturnValue(
@@ -91,6 +94,19 @@ describe(AffectedProjectsService, () => {
       head: "HEAD",
       target: "callidescope-compare",
     });
+  });
+
+  it("refuses a head that is not checked out, before asking Nx", async () => {
+    built.mock(SnapshotsService).listDeletions.mockReturnValue({
+      base: "origin/main",
+      deleted: [],
+      isHeadCheckedOut: false,
+    });
+
+    await expect(
+      built.instance.list({ ...ARGUMENTS, head: "feature" }),
+    ).rejects.toThrow(HeadNotCheckedOutError);
+    expect(built.mock(NxService).listAffected).not.toHaveBeenCalled();
   });
 
   it("covers the affected programs and the deleted ones, and nothing else", async () => {

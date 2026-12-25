@@ -11,6 +11,14 @@
       "description": "False where the configuration excludes the project, so a check passes without reading it.",
       "type": "boolean"
     },
+    "markdownReport": {
+      "description": "The Markdown report a write publishes, set by the plugin as its output.",
+      "type": "string"
+    },
+    "mermaidReport": {
+      "description": "The diagram a write publishes, set by the plugin as its output.",
+      "type": "string"
+    },
     "projects": {
       "description": "Nx project names to measure, replacing the project this target belongs to.",
       "items": {

@@ -170,9 +170,8 @@ describe(PluginService, () => {
     fileFilterService.buildFileFilter.mockReturnValue({
       isExcluded: (): boolean => false,
     });
-    reportOutputsService.listReports.mockReturnValue([]);
-    reportOutputsService.readProjectReports.mockResolvedValue([]);
-    // The real gathering, over the two stubbed reads above.
+    reportOutputsService.readProjectReports.mockResolvedValue({});
+    // The real gathering, over the stubbed read above.
     reportOutputsService.collectReports.mockImplementation(async (args) => {
       const real: ReportOutputsService = ReportOutputsService.prototype;
 
@@ -394,13 +393,13 @@ describe(PluginService, () => {
       });
     });
 
-    it("hashes and caches each report a project publishes", async () => {
+    it("hashes each report a project publishes, and lets only write declare it", async () => {
       expect.hasAssertions();
 
-      reportOutputsService.readProjectReports.mockResolvedValue([
-        "packages/alpha/a.md",
-        "packages/alpha/b.md",
-      ]);
+      reportOutputsService.readProjectReports.mockResolvedValue({
+        markdownReport: "packages/alpha/a.md",
+        mermaidReport: "packages/alpha/b.md",
+      });
       const targets = await service.inferTargets({
         options: {
           configurationPath: CONFIGURATION_PATH,
@@ -412,35 +411,28 @@ describe(PluginService, () => {
       });
       const measure = targets.get("packages/alpha")?.["callidescope-measure"];
 
+      // An option a configuration leaves unset drops its output, so a check
+      // restores nothing over a newer report.
+      expect(measure?.configurations).toStrictEqual({
+        check: {},
+        write: {
+          markdownReport: "packages/alpha/a.md",
+          mermaidReport: "packages/alpha/b.md",
+          write: true,
+        },
+      });
       expect(measure?.outputs).toStrictEqual([
+        "{options.markdownReport}",
+        "{options.mermaidReport}",
+      ]);
+      expect(measure?.inputs?.slice(-2)).toStrictEqual([
         "{workspaceRoot}/packages/alpha/a.md",
         "{workspaceRoot}/packages/alpha/b.md",
       ]);
-      // A check replays the outputs too, so it must have hashed them.
-      expect(measure?.inputs?.at(-1)).toStrictEqual({
-        runtime:
-          'git ls-files -s -- "packages/alpha/a.md" "packages/alpha/b.md" && git diff -- "packages/alpha/a.md" "packages/alpha/b.md" && git ls-files -o --exclude-standard -- "packages/alpha/a.md" "packages/alpha/b.md" | git hash-object --stdin-paths',
-      });
     });
 
-    it("has the project holding the configuration measure and compare the workspace", async () => {
+    it("has the project holding the configuration measure and compare the workspace, uncached", async () => {
       expect.hasAssertions();
-
-      configurationService.loadConfigurationFile.mockResolvedValue({
-        authored: {},
-        configuration: createMock<ResolvedCallidescopeConfiguration>({
-          exclude: [],
-          excludeFrom: ["configuration/.callidescopeignore"],
-          projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
-          projectTsconfigPath: PROJECT_TSCONFIG_PATH,
-        }),
-        path: "/workspace/callidescope.config.ts",
-      });
-      reportOutputsService.listReports.mockReturnValue(["codebase.md"]);
-      reportOutputsService.readProjectReports.mockImplementation(
-        async ({ projectRoot }) =>
-          await Promise.resolve([`${projectRoot}/callidescope.md`]),
-      );
 
       const targets = await service.inferTargets({
         options: {
@@ -456,34 +448,22 @@ describe(PluginService, () => {
         workspaceRoot: "/workspace",
       });
       const workspace = targets.get("configuration");
+
       expect(workspace?.["callidescope-compare"]?.options).toStrictEqual({
         configuration: CONFIGURATION_PATH,
       });
-      expect(workspace?.["callidescope-measure"]?.options).toStrictEqual({
-        configuration: CONFIGURATION_PATH,
-      });
-      expect(workspace?.["callidescope-measure"]?.configurations).toStrictEqual(
-        {
+      // Its write reads every project, which no list of inputs would follow.
+      expect(workspace?.["callidescope-measure"]).toStrictEqual({
+        cache: false,
+        configurations: {
           check: {},
           write: { workspace: true, write: true },
         },
-      );
-      expect(workspace?.["callidescope-measure"]?.outputs).toStrictEqual([
-        "{workspaceRoot}/codebase.md",
-        "{workspaceRoot}/configuration/callidescope.md",
-        "{workspaceRoot}/packages/alpha/callidescope.md",
-      ]);
-      // Hashed through git, so no change outside the project selects its check.
-      const inputs = workspace?.["callidescope-measure"]?.inputs;
-
-      expect(inputs).toContainEqual({
-        runtime: expect.stringContaining(
-          '"*.cts" "*.mts" "*.ts" "*.tsx" "configuration/.callidescopeignore" "codebase.md" "configuration/callidescope.md" "packages/alpha/callidescope.md"',
-        ) as string,
+        defaultConfiguration: "check",
+        executor: "@callidescope/nx:measure",
+        inputs: [...INPUTS, `{projectRoot}/${PROJECT_CONFIGURATION_PATH}`],
+        options: { configuration: CONFIGURATION_PATH },
       });
-      expect(inputs).not.toStrictEqual(
-        expect.arrayContaining([expect.stringContaining("**")]),
-      );
       expect(targets.has(".")).toBe(false);
     });
 

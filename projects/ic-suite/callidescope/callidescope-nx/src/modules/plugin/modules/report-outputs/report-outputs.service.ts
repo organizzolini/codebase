@@ -3,13 +3,11 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import { WORKSPACE_PROJECT_ROOT } from "../../../options/options.constants";
-
-import type { InferredProject } from "../../plugin.types";
+import type { InferredProject, ReportFiles } from "../../plugin.types";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /**
- * Names the report files each project's configuration declares, which are the outputs of a `write` target.
+ * Names the report files each project's configuration declares, which a `write` publishes.
  */
 @Injectable()
 export class ReportOutputsService {
@@ -25,17 +23,19 @@ export class ReportOutputsService {
 
   // 🌎 Public Methods
 
-  /** Each covered project's report files, and every one the workspace's write covers. */
+  /** Each cached project's report files; the workspace's own is never cached. */
   public async collectReports(args: {
-    configuration: ResolvedCallidescopeConfiguration | undefined;
     projectConfigurationPath: string;
     projects: readonly InferredProject[];
     workspaceRoot: string;
-  }): Promise<{ byRoot: Map<string, string[]>; workspace: string[] }> {
-    const covered = args.projects.filter((project) => project.isCovered);
-    const byRoot = new Map(
+  }): Promise<Map<string, ReportFiles>> {
+    const cached = args.projects.filter(
+      (project) => project.isCovered && !project.isWorkspace,
+    );
+
+    return new Map(
       await Promise.all(
-        covered.map(
+        cached.map(
           async ({ root }) =>
             [
               root,
@@ -48,30 +48,23 @@ export class ReportOutputsService {
         ),
       ),
     );
-    const own =
-      args.configuration === undefined
-        ? []
-        : this.listReports({
-            configuration: args.configuration,
-            root: WORKSPACE_PROJECT_ROOT,
-          });
-    const workspace = [...new Set([...own, ...[...byRoot.values()].flat()])];
-
-    return { byRoot, workspace: workspace.toSorted() };
   }
 
   /** The files a configuration writes, joined onto the folder they are relative to. */
   public listReports(args: {
     configuration: ResolvedCallidescopeConfiguration;
     root: string;
-  }): string[] {
-    const { json, markdown, mermaid } = args.configuration.write;
+  }): ReportFiles {
+    // A project may declare no JSON report.
+    const { markdown, mermaid } = args.configuration.write;
+    const toPath = (file: string): string => path.posix.join(args.root, file);
 
-    return [json, markdown, mermaid].flatMap((destination) =>
-      destination === undefined
-        ? []
-        : [path.posix.join(args.root, destination.path)],
-    );
+    return {
+      ...(markdown === undefined
+        ? {}
+        : { markdownReport: toPath(markdown.path) }),
+      ...(mermaid === undefined ? {} : { mermaidReport: toPath(mermaid.path) }),
+    };
   }
 
   /** One project's report files; none when its configuration cannot load. */
@@ -79,7 +72,7 @@ export class ReportOutputsService {
     projectConfigurationPath: string;
     projectRoot: string;
     workspaceRoot: string;
-  }): Promise<string[]> {
+  }): Promise<ReportFiles> {
     try {
       const { configuration } =
         await this.configurationService.loadConfigurationFile({
@@ -93,7 +86,7 @@ export class ReportOutputsService {
       return this.listReports({ configuration, root: args.projectRoot });
     } catch {
       // The run that writes reports says why it cannot load.
-      return [];
+      return {};
     }
   }
 }

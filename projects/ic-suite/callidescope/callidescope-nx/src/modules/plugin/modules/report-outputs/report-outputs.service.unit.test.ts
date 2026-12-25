@@ -52,10 +52,10 @@ describe(ReportOutputsService, () => {
 
     await expect(
       built.instance.readProjectReports(project),
-    ).resolves.toStrictEqual([
-      "packages/alpha/documentation/callidescope.md",
-      "packages/alpha/diagram.md",
-    ]);
+    ).resolves.toStrictEqual({
+      markdownReport: "packages/alpha/documentation/callidescope.md",
+      mermaidReport: "packages/alpha/diagram.md",
+    });
     expect(
       built.mock(ConfigurationService).loadConfigurationFile,
     ).toHaveBeenCalledWith({
@@ -63,30 +63,21 @@ describe(ReportOutputsService, () => {
     });
   });
 
-  it("collects each project's reports, and the workspace's with them", async () => {
+  it("reads the reports of each covered project but the workspace's own", async () => {
     const built = await build();
+    const covered = { holdsProgram: true, isCovered: true, isWorkspace: false };
 
     const collected = await built.instance.collectReports({
-      configuration: CONFIGURATION,
       projectConfigurationPath: project.projectConfigurationPath,
       projects: [
-        {
-          holdsProgram: true,
-          isCovered: true,
-          isWorkspace: false,
-          root: "packages/alpha",
-        },
+        { ...covered, root: "packages/alpha" },
+        { ...covered, isCovered: false, root: "packages/excluded" },
+        { ...covered, isWorkspace: true, root: "configuration" },
       ],
       workspaceRoot: project.workspaceRoot,
     });
 
-    expect([...collected.byRoot.keys()]).toStrictEqual(["packages/alpha"]);
-    expect(collected.workspace).toStrictEqual([
-      "diagram.md",
-      "documentation/callidescope.md",
-      "packages/alpha/diagram.md",
-      "packages/alpha/documentation/callidescope.md",
-    ]);
+    expect([...collected.keys()]).toStrictEqual(["packages/alpha"]);
   });
 
   it("names none for a configuration that cannot load", async () => {
@@ -97,6 +88,6 @@ describe(ReportOutputsService, () => {
 
     await expect(
       built.instance.readProjectReports(project),
-    ).resolves.toStrictEqual([]);
+    ).resolves.toStrictEqual({});
   });
 });

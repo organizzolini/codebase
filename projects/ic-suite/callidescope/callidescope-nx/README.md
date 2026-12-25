@@ -110,8 +110,10 @@ after the project that regressed. Tasks Nx batches share one trace, and each
 gets the verdict it would get alone.
 
 `write` prints every stack of the project, writes the reports the project's own
-configuration declares, which are the target's outputs, and fails over the same
-limits. It writes no dependency's report.
+configuration declares, which are that configuration's outputs, and fails over the same
+limits. It writes no dependency's report. A `check`
+declares no outputs, so a cached one restores nothing over a newer report, and
+the report files are among the target's hashed inputs.
 
 **Never make `callidescope-measure` a dependency of an aggregator** that has a
 `write` configuration. Nx forwards a configuration down `dependsOn`, so
@@ -133,11 +135,6 @@ never cached and passes whatever changed.
 nx run callidescope-core:callidescope-compare --base=origin/main --output=comparison.md
 ```
 
-What `write` reads beyond a project's sources is hashed by asking git, so that
-editing one file never has `nx affected` select every `measure` that reads it. A
-workspace whose configuration declares report files must therefore be a git
-repository.
-
 ### The workspace's own project
 
 The project holding the workspace configuration — the deepest one whose root
@@ -148,6 +145,21 @@ contains `configurationPath` — stands for the whole workspace in two ways:
 | `callidescope-measure:check` | That project alone, like any other                                            |
 | `callidescope-measure:write` | Every project's reports, and the workspace's report, diagram, and JSON        |
 | `callidescope-compare`       | Every project the branch affects or deletes, in one run; says so when none is |
+
+Its projects come from the checked-out files, so it refuses a `--head` that is
+not the checked-out commit, before measuring anything: check that commit out and
+run it again. A comparison of one project takes any `--head`.
+
+To write reports, run one or the other, never both at once. The workspace's
+`write` already writes every project's, so `run-many` over every project would
+write each twice, side by side:
+
+```bash
+nx run configuration:callidescope-measure:write                             # everything
+nx run-many -t callidescope-measure -c write --exclude=configuration       # projects' own alone
+```
+
+Its `measure` is never cached, since that `write` reads every project.
 
 Naming projects narrows it back: `--projects=<name>` makes `write` write those
 projects' reports alone, and `--projectDirectory=<root>` makes `compare` compare
