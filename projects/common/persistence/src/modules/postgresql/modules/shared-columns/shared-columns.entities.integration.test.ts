@@ -173,6 +173,16 @@ describe("shared columns", () => {
       },
     );
 
+    it("lets an entity leave the slug unconstrained, for a key of its own", async () => {
+      expect.hasAssertions();
+
+      await insertShortNoteRow({ slug: "autumn" });
+
+      await expect(
+        insertShortNoteRow({ slug: "autumn" }),
+      ).resolves.toBeUndefined();
+    });
+
     it("refuses a name longer than the configured length", async () => {
       await expect(
         insertShortNoteRow({ name: "x".repeat(17) }),

@@ -10,15 +10,19 @@ import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type * as NestCore from "@nestjs/core";
 import type * as WorkerThreads from "node:worker_threads";
 
-const { records, threads } = vi.hoisted(() => {
+const { codes, records, threads } = vi.hoisted(() => {
   const state: { port: null | WorkerThreads.MessagePort } = { port: null };
 
   return {
+    codes:
+      vi.fn<
+        (shape: DrawWorkerTask["shape"], masks: readonly number[]) => string[]
+      >(),
     records:
       vi.fn<
         (
           shape: DrawWorkerTask["shape"],
-          masks: readonly number[],
+          items: readonly unknown[],
         ) => MeanderRecord[]
       >(),
     threads: state,
@@ -40,8 +44,12 @@ vi.mock("@nestjs/core", async (importOriginal) => ({
   ...(await importOriginal<typeof NestCore>()),
   NestFactory: {
     createApplicationContext: vi
-      .fn<() => Promise<{ get: () => { records: typeof records } }>>()
-      .mockResolvedValue({ get: () => ({ records }) }),
+      .fn<
+        () => Promise<{
+          get: () => { codes: typeof codes; records: typeof records };
+        }>
+      >()
+      .mockResolvedValue({ get: () => ({ codes, records }) }),
   },
 }));
 
@@ -52,14 +60,16 @@ vi.mock("@nestjs/core", async (importOriginal) => ({
  * faked, and the test plays the pool on the channel's other end.
  */
 describe("worker", () => {
-  const task: DrawWorkerTask = {
-    masks: [1, 2],
+  const task = {
+    items: [{ code: "a", isHardcoded: false }],
     shape: { columns: 2, rows: 3 },
   };
   let channel: MessageChannel;
 
-  /** Boots the entry point, hands it `task`, and resolves with its reply. */
-  const send = async (): Promise<DrawWorkerReply> => {
+  /** Boots the entry point, hands it a task, and resolves with its reply. */
+  const send = async (
+    sent: DrawWorkerTask = task,
+  ): Promise<DrawWorkerReply> => {
     threads.port = channel.port1;
     await import("./worker");
 
@@ -67,13 +77,14 @@ describe("worker", () => {
       channel.port2.once("message", resolve);
     });
 
-    channel.port2.postMessage(task);
+    channel.port2.postMessage(sent);
 
     return reply;
   };
 
   beforeEach(() => {
     vi.resetModules();
+    codes.mockReset();
     records.mockReset();
     channel = new MessageChannel();
   });
@@ -83,11 +94,20 @@ describe("worker", () => {
     channel.port2.close();
   });
 
-  it("draws each batch it is sent and posts the rows back", async () => {
+  it("spells a batch of masks and posts the Codes back", async () => {
+    codes.mockReturnValue(["a"]);
+
+    await expect(
+      send({ masks: [1, 2], shape: task.shape }),
+    ).resolves.toStrictEqual({ codes: ["a"] });
+    expect(codes).toHaveBeenCalledWith(task.shape, [1, 2]);
+  });
+
+  it("measures each batch of meanders and posts the rows back", async () => {
     records.mockReturnValue([]);
 
     await expect(send()).resolves.toStrictEqual({ records: [] });
-    expect(records).toHaveBeenCalledWith(task.shape, task.masks);
+    expect(records).toHaveBeenCalledWith(task.shape, task.items);
   });
 
   it("posts a failed batch's error message rather than throwing it", async () => {

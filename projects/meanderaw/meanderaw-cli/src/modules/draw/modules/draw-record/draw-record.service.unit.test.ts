@@ -8,13 +8,13 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  BOOLEAN_CHARACTERISTIC_KEYS,
-  CHARACTERISTIC_KEYS,
-  LETTER_CHARACTERISTIC_KEYS,
-  NUMERIC_CHARACTERISTIC_KEYS,
-} from "../../../characteristics/characteristics.constants";
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
-import { CharacteristicsService } from "../../../characteristics/characteristics.service";
+  ATTRIBUTE_KEYS,
+  BOOLEAN_ATTRIBUTE_KEYS,
+  LETTER_ATTRIBUTE_KEYS,
+  NUMERIC_ATTRIBUTE_KEYS,
+} from "../../../attributes/attributes.constants";
+import { AttributesModule } from "../../../attributes/attributes.module";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { DrawRecordService } from "./draw-record.service";
 
@@ -29,20 +29,20 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
  */
 /** What the class under test is built with. */
 const MODULE_OPTIONS: TestingModuleOptions = {
-  imports: [CharacteristicsModule, CodeModule, DrawingModule],
+  imports: [AttributesModule, CodeModule, DrawingModule],
 };
 
 describe(DrawRecordService, () => {
   let service: DrawRecordService;
   let codeService: CodeService;
-  let characteristicsService: CharacteristicsService;
+  let attributesService: AttributesService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(DrawRecordService, MODULE_OPTIONS);
 
     service = built.instance;
     codeService = built.module.get(CodeService);
-    characteristicsService = built.module.get(CharacteristicsService);
+    attributesService = built.module.get(AttributesService);
   });
 
   it("resolves with its dependencies", async () => {
@@ -59,7 +59,7 @@ describe(DrawRecordService, () => {
       const record = service.record("4488", { columns: 2, rows: 2 }, false);
 
       expect(record).toMatchObject({
-        characteristics: {
+        attributes: {
           bettiNumber0Count: 1,
           density: 1,
           edgeCount: 1,
@@ -79,65 +79,58 @@ describe(DrawRecordService, () => {
         repeats: 1,
         rows: 2,
       });
-      expect(record.characteristics).not.toHaveProperty("crossCount");
-      expect(record.characteristics).not.toHaveProperty("isDots");
+      expect(record.attributes).not.toHaveProperty("crossCount");
+      expect(record.attributes).not.toHaveProperty("isDots");
       expect(record).not.toHaveProperty("pitch");
-      expect(CHARACTERISTIC_KEYS.filter((key) => key in record)).toStrictEqual(
-        [],
-      );
+      expect(ATTRIBUTE_KEYS.filter((key) => key in record)).toStrictEqual([]);
     });
 
-    it("stores every characteristic of the computed record in the map, a missing key reading as zero or false", () => {
+    it("stores every attribute of the computed record in the map, a missing key reading as zero or false", () => {
       const code = "2335635cc29ca339";
       const record = service.record(code, { columns: 4, rows: 4 }, true);
       const canonical = codeService.parse(record.code);
-      const expected = characteristicsService.compute(canonical);
+      const expected = attributesService.compute(canonical);
 
       expect(
-        NUMERIC_CHARACTERISTIC_KEYS.map((key) => [
-          key,
-          record.characteristics[key] ?? 0,
-        ]),
+        NUMERIC_ATTRIBUTE_KEYS.map((key) => [key, record.attributes[key] ?? 0]),
       ).toStrictEqual(
-        NUMERIC_CHARACTERISTIC_KEYS.map((key) => [key, expected[key]]),
+        NUMERIC_ATTRIBUTE_KEYS.map((key) => [key, expected[key]]),
       );
       expect(
-        BOOLEAN_CHARACTERISTIC_KEYS.map((key) => [
+        BOOLEAN_ATTRIBUTE_KEYS.map((key) => [
           key,
-          record.characteristics[key] === true,
+          record.attributes[key] === true,
         ]),
       ).toStrictEqual(
-        BOOLEAN_CHARACTERISTIC_KEYS.map((key) => [key, expected[key]]),
+        BOOLEAN_ATTRIBUTE_KEYS.map((key) => [key, expected[key]]),
       );
-      expect(record.characteristics["isReducible"] === true).toBe(
-        characteristicsService.isReducible(canonical),
+      expect(record.attributes["isReducible"] === true).toBe(
+        attributesService.isReducible(canonical),
       );
     });
 
     it("stores no zero in the map, so every letter it lacks is left out", () => {
       const record = service.record("03x03y650ed0880");
 
-      expect(record.characteristics["aSoutheastLatinCount"]).toBe(1);
+      expect(record.attributes["aSoutheastLatinCount"]).toBe(1);
       expect(
-        Object.values(record.characteristics).filter((value) => value === 0),
+        Object.values(record.attributes).filter((value) => value === 0),
       ).toStrictEqual([]);
       expect(
-        LETTER_CHARACTERISTIC_KEYS.filter(
-          (key) => key in record.characteristics,
-        ).length,
-      ).toBeLessThan(LETTER_CHARACTERISTIC_KEYS.length);
+        LETTER_ATTRIBUTE_KEYS.filter((key) => key in record.attributes).length,
+      ).toBeLessThan(LETTER_ATTRIBUTE_KEYS.length);
     });
 
-    it("records the pattern characteristics a Code's structure earns", () => {
+    it("records the pattern attributes a Code's structure earns", () => {
       const record = service.record(
         "2335635cc29ca339",
         { columns: 4, rows: 4 },
         true,
       );
 
-      expect(record.characteristics["isBoxes"]).toBe(true);
-      expect(record.characteristics).not.toHaveProperty("crossCount");
-      expect(record.characteristics).not.toHaveProperty("forkCount");
+      expect(record.attributes["isBoxes"]).toBe(true);
+      expect(record.attributes).not.toHaveProperty("crossCount");
+      expect(record.attributes).not.toHaveProperty("forkCount");
 
       const waterfallRecord = service.record(
         "255aa1",
@@ -145,7 +138,7 @@ describe(DrawRecordService, () => {
         true,
       );
 
-      expect(waterfallRecord.characteristics["isWaterfalls"]).toBe(true);
+      expect(waterfallRecord.attributes["isWaterfalls"]).toBe(true);
 
       const wideWaterfallRecord = service.record(
         "23531a",
@@ -153,7 +146,7 @@ describe(DrawRecordService, () => {
         true,
       );
 
-      expect(wideWaterfallRecord.characteristics["isWaterfalls"]).toBe(true);
+      expect(wideWaterfallRecord.attributes["isWaterfalls"]).toBe(true);
     });
 
     it("records whether it is hardcoded as it was told rather than deriving it, since where a Code came from is no property of the Code", () => {

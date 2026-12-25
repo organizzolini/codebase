@@ -38,7 +38,6 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
 
   beforeAll(async () => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
     });
@@ -132,9 +131,13 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
     await expect(
       queryAnalytical(
         owner,
-        `SELECT lemma, round(list_cosine_similarity(embedding, cast(lower($1) AS real[]))::numeric, 3)::float8 AS similarity
-         FROM lexeme_embeddings JOIN lexemes ON lexemes.id = lexeme_embeddings.lexeme_id
-         WHERE model = 'first' ORDER BY similarity DESC LIMIT 1`,
+        {
+          sort: ["lemma"],
+          sql: `SELECT * FROM (
+             SELECT lemma, round(list_cosine_similarity(embedding, cast(lower($1) AS real[]))::numeric, 3)::float8 AS similarity
+             FROM lexeme_embeddings JOIN lexemes ON lexemes.id = lexeme_embeddings.lexeme_id
+             WHERE model = 'first' ORDER BY similarity DESC LIMIT 1) AS closest`,
+        },
         [JSON.stringify(stored?.embedding)],
       ),
     ).resolves.toStrictEqual([{ lemma: "rosa", similarity: 1 }]);

@@ -15,7 +15,8 @@ const setting = vi.fn<(sql: string) => void>();
 const runner = {
   commitTransaction: vi.fn<() => void>(),
   query: (sql: string, parameters?: unknown[]): unknown => {
-    if (sql === "statement") return statement(sql, parameters);
+    if (sql === "statement\norder by position")
+      return statement(sql, parameters);
     setting(sql);
     return [];
   },
@@ -56,7 +57,11 @@ describe(NumbersService, () => {
     statement.mockReset();
     setting.mockReset();
     compileNumbers.mockReset();
-    compileNumbers.mockReturnValue({ parameters: [], sql: "statement" });
+    compileNumbers.mockReturnValue({
+      parameters: [],
+      sort: ["position"],
+      sql: "statement",
+    });
   });
 
   it("resolves with its dependencies", async () => {

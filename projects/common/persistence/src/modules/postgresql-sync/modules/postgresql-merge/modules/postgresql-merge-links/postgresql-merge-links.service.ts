@@ -59,8 +59,7 @@ export class PostgresqlMergeLinksService {
   }
 
   /**
-   * The keys between two selected tables that close a cycle: the parent leads
-   * back to the child through other keys.
+   * The selected tables' keys closing a cycle; a checked one only where no other key breaks it.
    */
   private cyclicKeys(
     keys: readonly PostgresMergeForeignKey[],
@@ -75,8 +74,9 @@ export class PostgresqlMergeLinksService {
     for (const foreign of selectedKeys) {
       const reached = new Set([foreign.parent]);
       for (const table of reached) {
-        for (const { child, parent } of selectedKeys) {
-          if (child === table) reached.add(parent);
+        for (const { checked, child, nullable, parent } of selectedKeys) {
+          const counts = !foreign.checked || checked || !nullable;
+          if (child === table && counts) reached.add(parent);
         }
       }
       if (reached.has(foreign.child)) cyclic.add(foreign);

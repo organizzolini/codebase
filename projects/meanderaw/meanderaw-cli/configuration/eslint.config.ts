@@ -4,11 +4,6 @@ export default [
   // 🛠️ Base Config
   ...baseConfig,
 
-  // 🙈 Draw Run Output
-  // Gitignored draw pages, gigabytes at the default edge budget. The base
-  // config's root-relative ignore cannot match them from the project directory.
-  { ignores: ["output/**"] },
-
   // 📦 Dependency Checks
   {
     files: ["**/*.json"],

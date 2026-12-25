@@ -93,7 +93,10 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
           : ` where e.end_local_day >= '${dates[0]}' and e.start_local_day <= '${dates[1]}'`;
       const rows = await queryAnalytical<{ group_key: string; name: string }>(
         dataSource,
-        `${days} select e.name, g.group_key from calendar_events e join (${relation}) g on g.event_id = e.id${window}`,
+        {
+          sort: ["e.name", "g.group_key"],
+          sql: `${days} select e.name, g.group_key from calendar_events e join (${relation}) g on g.event_id = e.id${window}`,
+        },
         own,
       );
       lines.push(
@@ -217,7 +220,10 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       });
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
-      `${days} select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
+      {
+        sort: ["e.name"],
+        sql: `${days} select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
+      },
       parameters,
     );
 
@@ -263,7 +269,10 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       sign: string;
     }>(
       dataSource,
-      `${days} select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
+      {
+        sort: ["sign", "month"],
+        sql: `${days} select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
+      },
       parameters,
     );
 

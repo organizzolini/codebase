@@ -8,7 +8,7 @@ nx run meanderaw-api:start
 
 Startup ensures local Postgres is healthy and creates a missing
 `configuration/.env` from the default, without overwriting an existing file.
-Migrations and ingestion remain separate (`nx run meanderaw-db:migration:run`).
+The API applies pending migrations at start (`nx run meanderaw-db:migration:run` does so by hand); ingestion stays separate.
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run meanderaw-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
 - **Database**: Postgres through `MeanderawDatabaseModule` (`@codebase/meanderaw-db`); services read it through TypeORM repositories

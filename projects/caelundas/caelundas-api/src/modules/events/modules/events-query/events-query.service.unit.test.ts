@@ -280,7 +280,59 @@ describe(EventsQueryService, () => {
     });
   });
 
+  it.each<[string, Partial<EventsQuery>, string[]]>([
+    ["events", {}, ["start", "name", "id"]],
+    [
+      "events sorted by their name",
+      { sort: [{ direction: "desc", kind: "name" }] },
+      ["o0 desc", "start", "name", "id"],
+    ],
+    [
+      "groups",
+      { grouping: BY_MONTH },
+      ["o0 asc nulls last", "o1 asc nulls last", "k0"],
+    ],
+    [
+      "groups of two levels",
+      { grouping: [...BY_MONTH, ...BY_MONTH] },
+      [
+        "o0 asc nulls last",
+        "o1 asc nulls last",
+        "o2 asc nulls last",
+        "o3 asc nulls last",
+        "k0",
+        "k1",
+      ],
+    ],
+    [
+      "the whole set",
+      { metrics: seedMetrics(createSeedCatalog(), "events") },
+      ["1"],
+    ],
+  ])(
+    "gives the statement of %s a final sort no two rows tie on",
+    async (_, fields, sort) => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const statement = service.compile(await query(fields));
+
+      expect(statement.sort).toStrictEqual(sort);
+      // The sort is left to `queryAnalytical` to append.
+      expect(statement.sql).not.toMatch(/order by [^()]*$/u);
+    },
+  );
+
   describe("compileFacets", () => {
+    it("sorts the counts by their tag, one row each", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const statement = service.compileFacets(null, null, await createIndex());
+
+      expect(statement.sort).toStrictEqual(["tag_id"]);
+    });
+
     it("narrows the links to the matched events only when narrowed", async () => {
       expect.hasAssertions();
 

@@ -92,7 +92,10 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       .compile(filter, { index }, parameters);
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
-      `select e.name from calendar_events e where ${condition ?? "true"}`,
+      {
+        sort: ["e.name"],
+        sql: `select e.name from calendar_events e where ${condition ?? "true"}`,
+      },
       parameters,
     );
 
@@ -290,10 +293,11 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       const { filter } = filtering.read(input);
       const parameters: unknown[] = [];
       const matched = compiler.match({ dates, filter, index }, parameters);
-      const rows = await events.query<{ name: string }>(
-        matched.sql,
+      const rows = await events.query<{ name: string }>({
         parameters,
-      );
+        sort: ["e.id"],
+        sql: matched.sql,
+      });
 
       expect(matched.sql).toContain("select min(b.start)");
 

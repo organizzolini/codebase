@@ -2,6 +2,7 @@ import type {
   NumbersQueryRequest,
   NumbersSorting,
 } from "../requests/requests.types";
+import type { AnalyticalSort } from "@codebase/persistence";
 
 // 🏷️ Types
 
@@ -41,5 +42,7 @@ export interface NumbersRow {
 /** One statement and the values its placeholders bind. */
 export interface NumbersStatement {
   readonly parameters: unknown[];
+  /** Its final order, ending unique in the result. */
+  readonly sort: AnalyticalSort;
   readonly sql: string;
 }

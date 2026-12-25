@@ -85,6 +85,8 @@ export {
   PostgresqlService,
 } from "./modules/postgresql/postgresql.service";
 export type {
+  AnalyticalSort,
+  AnalyticalStatement,
   DatabaseModuleOptions,
   DatabaseOptions,
   PostgresConnection,

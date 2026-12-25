@@ -134,8 +134,7 @@ migrations/                              # The migrations, each with its .sql pa
 
 - **`caelundas_analytical` mirrors five tables** (`calendar_events`, `calendar_event_tags` with the event's
   `start`, `tags`, `tag_edges`, `tag_trees`) in DuckLake, ingested by pg_cron through a procedure frozen in
-  `1798100000000`. A migration that changes one of their columns changes the copy too, and any suite that
-  runs the migrations passes `analytical: true`. See the README.
+  `1798100000000`. A migration that changes one of their columns changes the copy too. See the README.
 
 ## Open edges
 

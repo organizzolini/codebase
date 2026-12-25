@@ -422,7 +422,6 @@ async function verifyDatabaseSchema(): Promise<void> {
 describe("entity integration schema", () => {
   beforeAll(async (): Promise<void> => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
     });
