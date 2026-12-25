@@ -21,7 +21,7 @@ export class Migration1798600000000 implements MigrationInterface {
   ('event-type_lunar-apsis', 'body_moon'),
   ('event-type_eclipse', 'body_sun'),
   ('event-type_eclipse', 'body_moon')
-) AS kind(type_key, body_key) INNER JOIN "tags" AS typed ON typed."key" = kind.type_key INNER JOIN "calendar_event_tags" AS link ON link."tag_id" = typed."id" CROSS JOIN LATERAL (VALUES (kind.body_key), ('body-type_luminary')) AS added(tag_key)`,
+) AS kind(type_key, body_key) INNER JOIN "tags" AS typed ON kind.type_key = typed."key" INNER JOIN "calendar_event_tags" AS link ON typed."id" = link."tag_id" CROSS JOIN LATERAL (VALUES (kind.body_key), ('body-type_luminary')) AS added(tag_key)`,
     );
     await queryRunner.query(
       `DO $$ DECLARE missing text; BEGIN
@@ -32,7 +32,7 @@ export class Migration1798600000000 implements MigrationInterface {
 END $$`,
     );
     await queryRunner.query(
-      `INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT body.event_id, tag."id" FROM "event_bodies" AS body INNER JOIN "tags" AS tag ON tag."key" = body.tag_key ON CONFLICT DO NOTHING`,
+      `INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT body.event_id, tag."id" FROM "event_bodies" AS body INNER JOIN "tags" AS tag ON body.tag_key = tag."key" ON CONFLICT DO NOTHING`,
     );
   }
 
