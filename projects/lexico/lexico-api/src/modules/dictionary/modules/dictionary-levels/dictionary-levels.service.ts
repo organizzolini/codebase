@@ -3,11 +3,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 
-import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import {
   analyticalList,
   analyticalValue,
+  headingOptionsOf,
 } from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
@@ -55,7 +55,9 @@ export class DictionaryLevelsService {
       heading_count: count,
     }: { heading: string; heading_count: string },
   ): GraphQLData<Heading> {
-    const option = this.optionsOf(level).find(({ value }) => value === heading);
+    const option = headingOptionsOf(level).find(
+      ({ value }) => value === heading,
+    );
 
     // A value without an option would leave the counts short of the total.
     if (!option) throw new Error(`No ${level} option stores ${heading}.`);
@@ -69,7 +71,7 @@ export class DictionaryLevelsService {
     };
   }
 
-  /** The `headings` CTE: the chosen ones of a level, counted and numbered in the catalog's order. */
+  /** The `headings` CTE: the chosen ones of a level, counted and numbered in the values' order. */
   private headingsSql(
     level: string,
     chosen: readonly DictionaryHeading[],
@@ -84,19 +86,10 @@ export class DictionaryLevelsService {
         : "";
     const options = analyticalList(
       parameters,
-      this.optionsOf(level).map(({ value }) => value),
+      headingOptionsOf(level).map(({ value }) => value),
     );
 
-    return `headings as (select heading, count(*) as heading_count, array_position(${options}, heading) as heading_order from matched ${where} group by heading)`;
-  }
-
-  /** An attribute's options, in the catalog's order. */
-  private optionsOf(
-    level: string,
-  ): readonly { name: string; note?: string; slug: string; value: string }[] {
-    return (
-      DICTIONARY_ATTRIBUTES.find(({ slug }) => slug === level)?.options ?? []
-    );
+    return `headings as (select heading, heading = '' as heading_other, count(*) as heading_count, array_position(${options}, heading) as heading_order from matched ${where} group by heading)`;
   }
 
   /** The select of one page of `headings` and their total, even past the end. */
@@ -106,14 +99,14 @@ export class DictionaryLevelsService {
   ): { sort: AnalyticalSort; sql: string } {
     const byCount = sorts.find(({ field }) => field === "count");
     const direction = byCount?.order === "ascending" ? "asc" : "desc";
-    // Both are null for lemmas without the level's value.
     const own: AnalyticalSort = [
       "heading_order nulls last",
       "heading nulls last",
     ];
+    // `other` comes last under every order.
     const sort: AnalyticalSort = byCount
-      ? [`heading_count ${direction}`, ...own]
-      : own;
+      ? ["heading_other", `heading_count ${direction}`, ...own]
+      : ["heading_other", ...own];
     // A far page's offset is past 32 bits.
     const bigint = (value: number): string =>
       `cast(${analyticalValue(parameters, String(value))} as bigint)`;

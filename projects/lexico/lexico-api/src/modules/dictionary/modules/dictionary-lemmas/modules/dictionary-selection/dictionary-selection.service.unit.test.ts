@@ -7,7 +7,7 @@ import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
-import { CatalogService } from "../../../catalog/catalog.service";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { DictionarySelectionService } from "./dictionary-selection.service";
 
@@ -15,7 +15,7 @@ describe(DictionarySelectionService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DictionarySelectionService, {
       providers: [
-        CatalogService,
+        AttributesService,
         { provide: ConfigService, useValue: new ConfigService({}) },
         { provide: LexemesService, useValue: createMock<LexemesService>() },
         {

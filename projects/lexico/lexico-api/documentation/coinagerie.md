@@ -26,6 +26,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend all the embedding requests a day allows, after which a search by new words is unavailable.
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.
 - **filler**: A test lemma seeded only to fill the closest 200 matches of a search by meaning.
+- **filterable**: Whether a filter may name an attribute or value, as `isFilterable` on its row in `attributes.constants.ts`.
+- **groupable**: Whether headings can group lemmas by an attribute, as `isGroupable`; a root stands for its groupable attributes.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
@@ -37,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mapper**:
 - **material**: Inscription attribute naming what the stone is made of, such as marble, searched by the library.
 - **medieval**: Era label for authors of the Middle Ages, the period after the late antique era.
+- **multivalued**: Whether one lemma may hold several values of an attribute, as `isMultivalued`; no dictionary category does.
 - **neo**: Part of the Neo-Latin era label, for Latin written after the Middle Ages.
 - **perseus**: Collection label for editions ingested from the Perseus Digital Library.
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.

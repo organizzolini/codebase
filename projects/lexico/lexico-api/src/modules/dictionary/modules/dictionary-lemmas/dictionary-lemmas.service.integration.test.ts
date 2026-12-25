@@ -325,10 +325,10 @@ describe("dictionary lemmas integration suite", () => {
   describe("sorts", () => {
     it("orders alphabetically both ways", async () => {
       await expect(
-        lemmas(query(sorted(["alphabetical", "ascending"]))),
+        lemmas(query(sorted(["lemma", "ascending"]))),
       ).resolves.toStrictEqual(ALPHABETICAL);
       await expect(
-        lemmas(query(sorted(["alphabetical", "descending"]))),
+        lemmas(query(sorted(["lemma", "descending"]))),
       ).resolves.toStrictEqual(ALPHABETICAL.toReversed());
     });
 
@@ -353,7 +353,7 @@ describe("dictionary lemmas integration suite", () => {
         lemmas(
           filtered(
             where("part-of-speech", IS, "noun"),
-            sorted(["frequency", "descending"], ["alphabetical", "descending"]),
+            sorted(["frequency", "descending"], ["lemma", "descending"]),
           ),
         ),
       ).resolves.toStrictEqual([
@@ -402,7 +402,7 @@ describe("dictionary lemmas integration suite", () => {
   describe("path", () => {
     const grouping = { levels: ["part-of-speech", "gender"] };
 
-    it("narrows to one heading, and to two including none", async () => {
+    it("narrows to one heading, and to two including other", async () => {
       await expect(
         lemmas(query({ grouping, path: ["part-of-speech/noun"] })),
       ).resolves.toStrictEqual([
@@ -414,7 +414,7 @@ describe("dictionary lemmas integration suite", () => {
       ]);
       await expect(
         lemmas(
-          query({ grouping, path: ["part-of-speech/noun", "gender/none"] }),
+          query({ grouping, path: ["part-of-speech/noun", "gender/other"] }),
         ),
       ).resolves.toStrictEqual(["\u0101ra", "Bellum", "rosa"]);
     });
@@ -446,7 +446,7 @@ describe("dictionary lemmas integration suite", () => {
         service.lemmas(
           filtered(where("lemma", MATCHES, "am"), {
             grouping: { levels: ["declension", "gender"] },
-            path: ["declension/third", "gender/masculine"],
+            path: ["declension/third-declension", "gender/masculine"],
           }),
         ),
       ).resolves.toMatchObject({
@@ -458,7 +458,7 @@ describe("dictionary lemmas integration suite", () => {
     it.each([
       [{ grouping, path: ["part-of-speech/nope"] }, "NOT_FOUND"],
       [{ grouping, path: ["shade/red"] }, "NOT_FOUND"],
-      [{ grouping: { levels: ["lemma"] } }, "NOT_FOUND"],
+      [{ grouping: { levels: ["lemma"] } }, "BAD_USER_INPUT"],
       [
         { grouping: { filters: ["gender/nope"], levels: ["gender"] } },
         "NOT_FOUND",
@@ -467,7 +467,11 @@ describe("dictionary lemmas integration suite", () => {
       [{ pagination: { page: 1, size: 101 } }, "BAD_USER_INPUT"],
       [{ viewing: { view: "all" } }, "NOT_FOUND"],
       [sorted(["shade", "ascending"]), "NOT_FOUND"],
-      [{ selecting: { attributes: ["lemma"] } }, "NOT_FOUND"],
+      [{ selecting: { attributes: ["lemma"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["gender"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["word"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["noun"] } }, "BAD_USER_INPUT"],
+      [{ selecting: { attributes: ["shade"] } }, "NOT_FOUND"],
     ])("refuses %j as %s", async (input, code) => {
       await expect(service.lemmas(query(input))).rejects.toMatchObject({
         extensions: { code },
@@ -549,7 +553,9 @@ describe("dictionary lemmas integration suite", () => {
 
     it("runs as many statements for one row as for all", async () => {
       // `amor`, alone in the third declension, has every part; no text is asked.
-      const one = await statements(filtered(where("declension", IS, "third")));
+      const one = await statements(
+        filtered(where("declension", IS, "third-declension")),
+      );
       const all = await statements(query());
 
       expect(all).toHaveLength(one.length);

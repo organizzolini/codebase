@@ -17,7 +17,7 @@ export const DEFAULT_SORTS: readonly DictionarySort[] = [
 
 /** The column of the matched lemmas each sort orders by. */
 export const SORT_COLUMNS: ReadonlyMap<string, string> = new Map([
-  ["alphabetical", "sort_lemma"],
   ["frequency", "frequency"],
+  ["lemma", "sort_lemma"],
   ["relevance", "score"],
 ]);

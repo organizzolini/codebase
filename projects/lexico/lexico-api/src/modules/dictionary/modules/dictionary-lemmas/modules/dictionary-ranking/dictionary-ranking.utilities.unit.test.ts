@@ -16,7 +16,7 @@ describe(orderOf, () => {
     expect(
       orderOf([
         { field: "frequency", order: "ascending" },
-        { field: "alphabetical", order: "descending" },
+        { field: "lemma", order: "descending" },
       ]),
     ).toStrictEqual([
       "frequency asc nulls last",

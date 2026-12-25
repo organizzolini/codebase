@@ -11,6 +11,11 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
+import {
+  ATTRIBUTE_ROWS,
+  DICTIONARY_ATTRIBUTES,
+  OTHER_HEADING,
+} from "../attributes/attributes.constants";
 import { COMBINING_DIACRITICS_PATTERN } from "../macrons/macrons.constants";
 import {
   SCORE_ENCLITIC,
@@ -26,6 +31,7 @@ import {
 
 import { LITERAL_SCORES, NO_SCORES } from "./dictionary-filter-sql.constants";
 
+import type { DictionaryOptionDefinition } from "../attributes/attributes.types";
 import type {
   DictionaryExpression,
   FilterTables,
@@ -97,6 +103,17 @@ export function filterTables(dataSource: DataSource): FilterTables {
     wordLexemes: path(WordLexeme),
     words: path(Word),
   };
+}
+
+/** The options a heading of an attribute may name, `other` last. */
+export function headingOptionsOf(
+  attribute: string,
+): readonly DictionaryOptionDefinition[] {
+  const options = DICTIONARY_ATTRIBUTES.find(
+    ({ slug }) => slug === attribute,
+  )?.options;
+
+  return options ? [...options, OTHER_HEADING] : [];
 }
 
 /** A column only some inflections have; empty for the rest. */
@@ -191,11 +208,24 @@ export function matchTier(
   });
 }
 
-/** A NOT_FOUND error naming what no catalog entry is called. */
+/** A NOT_FOUND error naming what nothing is called. */
 export function notFound(kind: string, name: string): GraphQLError {
   return new GraphQLError(`No ${kind} is named ${name}.`, {
     extensions: { code: "NOT_FOUND" },
   });
+}
+
+/** A known slug used wrongly is bad input; an unknown one is `missing`. */
+export function refusalOf(
+  slug: string,
+  misuse: string,
+  missing: GraphQLError,
+): GraphQLError {
+  const isKnown =
+    slug === OTHER_HEADING.slug ||
+    ATTRIBUTE_ROWS.some((row) => row.slug === slug);
+
+  return isKnown ? badInput(misuse) : missing;
 }
 
 /** A lemma, word or translation within `edits` of the term, closer first. */
