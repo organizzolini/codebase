@@ -14,8 +14,10 @@ Keep entity classes under `src/` in `<module>.entities.ts` files, several per fi
 each entity to `DATABASE_ENTITIES` in
 `src/modules/database/data-source.constants.ts`; the shared
 `createDataSource` helper reads this list for TypeORM's migration commands.
-Keep migrations under `migrations/`. They are never run or synchronized on
-application startup.
+Keep migrations under `migrations/`, and add each to
+`LEXICO_DATABASE_MIGRATIONS` beside `DATABASE_ENTITIES`. Every Lexico
+application applies the pending ones when it starts; nothing is ever
+synchronized.
 
 ### Seeding a local database
 
@@ -74,8 +76,9 @@ import { DatabaseModule, Lexeme, Word } from "@codebase/lexico-db";
 `lexicoDataSource`, in `src/modules/database/data-source.constants.ts`,
 is the same configuration as a standalone `DataSource`, built with the shared
 `createDataSource`, which is what the migration command line runs against.
-Neither synchronizes nor runs migrations on start, so only the data source and
-the test harness are given `LEXICO_DATABASE_MIGRATIONS`.
+Neither synchronizes. `DatabaseModule` applies the pending
+`LEXICO_DATABASE_MIGRATIONS` when it starts, in one transaction under an
+advisory lock, so instances starting together take turns.
 
 Both read only `LEXICO_POSTGRES_*`, never the root's unprefixed `POSTGRES_*`,
 which are the shared container's admin login. The importing application's

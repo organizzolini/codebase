@@ -4,7 +4,8 @@ The GraphQL API behind the Lexico web app: dictionary lexeme lookup, search acro
 
 `pnpm exec nx run lexico-api:start` starts local Postgres and waits for it to be
 healthy. It creates a missing `configuration/.env` from the default, without
-overwriting an existing file. Run migrations and ingestion separately.
+overwriting an existing file. The API applies pending migrations when it starts;
+run ingestion separately.
 
 ## Stack
 

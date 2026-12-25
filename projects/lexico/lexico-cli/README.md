@@ -9,9 +9,12 @@ scrapes, parses, and loads the sources behind
 
 ```bash
 cp configuration/.env.default configuration/.env      # Database connection
-nx run lexico-db:migration:run                        # Create the tables
-nx run lexico-cli:start
+nx run lexico-cli:start                               # Creates the tables first
 ```
+
+Every command applies the pending
+[migrations](../lexico-db/README.md#migrations) as it starts, `--help` included,
+so back up a database that holds data before running a newer version against it.
 
 The default command is the root pipeline, which runs the selected stages in
 order. In a terminal it asks about each stage flag it was not given. Without one,
