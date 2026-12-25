@@ -82,8 +82,9 @@ async function link(workspace: {
   root: string;
 }): Promise<void> {
   const { instance } = await buildTestingModule(LinksService);
+  const service: LinksService = instance;
 
-  instance.link(workspace);
+  service.link(workspace);
 }
 
 /** Every entry under a folder, with where each link points. */

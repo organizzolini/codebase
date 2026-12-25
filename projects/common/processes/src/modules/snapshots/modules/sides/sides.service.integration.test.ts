@@ -100,9 +100,10 @@ describe(SidesService, () => {
     expect.hasAssertions();
 
     const { instance } = await build();
+    const service: SidesService = instance;
     const branch = createBranch();
 
-    const { after, before } = await instance.run({
+    const { after, before } = await service.run({
       branch,
       command: (side) =>
         node(

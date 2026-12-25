@@ -147,8 +147,9 @@ describe(GithubService, () => {
       expect.hasAssertions();
 
       const { fake, instance } = await buildListing([]);
+      const service: GithubService = instance;
 
-      instance.upsertComment(write);
+      service.upsertComment(write);
 
       expect(fake.calls).toStrictEqual([
         { command: list(1), options: undefined },
