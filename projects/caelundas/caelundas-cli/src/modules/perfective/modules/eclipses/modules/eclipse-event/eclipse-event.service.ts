@@ -43,7 +43,7 @@ export class EclipseEventService {
 
   private readonly symbolByBody = { Lunar: "🌙🐉", Solar: "☀️🐉" };
 
-  private readonly tags = ["Astronomy", "Astrology", "Eclipse"];
+  private readonly tags = ["Astronomy", "Astrology", "Eclipse", "Sun", "Moon"];
 
   // 🔑 Public Fields
 

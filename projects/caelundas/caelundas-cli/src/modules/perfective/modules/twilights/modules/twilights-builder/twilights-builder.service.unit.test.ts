@@ -67,6 +67,7 @@ describe(TwilightsBuilderService, () => {
         "Astronomy",
         "Astrology",
         "Twilight",
+        "Sun",
         "Civil Dawn",
       ]);
     });

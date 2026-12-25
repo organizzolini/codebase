@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { bodiesOf } from "../../../../../testing/support/tag-paths";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { CalendarService } from "../calendar/calendar.service";
@@ -479,7 +480,14 @@ describe(DailyCyclesService, () => {
       end: moment.utc(iso),
       start: moment.utc(iso),
       summary: name,
-      tags: ["Astronomy", "Astrology", "Daily Lunar Cycle", "Lunar", name],
+      tags: [
+        "Astronomy",
+        "Astrology",
+        "Daily Lunar Cycle",
+        "Lunar",
+        "Moon",
+        name,
+      ],
     });
 
     it("spans each moonrise to the moonset after it as the Moon being up", () => {
@@ -510,6 +518,7 @@ describe(DailyCyclesService, () => {
         "Astrology",
         "Daily Lunar Cycle",
         "Lunar",
+        "Moon",
         "Moon Up",
       ]);
     });
@@ -547,6 +556,7 @@ describe(DailyCyclesService, () => {
         "Astrology",
         "Daily Lunar Cycle",
         "Lunar",
+        "Moon",
         "Moon Down",
       ]);
     });
@@ -579,6 +589,45 @@ describe(DailyCyclesService, () => {
           crossing("2026-03-05T13:30:00Z", "Sunrise"),
         ]),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("bodies", () => {
+    const at = (hour: number): Moment => moment.utc({ hour });
+
+    it("puts the Sun, and only the Sun, on every instant of the solar day", () => {
+      const events = [
+        service.buildSolarNadirEvent(at(0)),
+        service.buildSunriseEvent(at(6)),
+        service.buildSolarZenithEvent(at(12)),
+        service.buildSunsetEvent(at(18)),
+      ];
+
+      expect(events.map((event) => bodiesOf(event))).toStrictEqual(
+        events.map(() => ["Sun"]),
+      );
+    });
+
+    it("puts the Moon, and only the Moon, on the lunar day's instants and the spans paired from them", () => {
+      const instants = [
+        service.buildLunarNadirEvent(at(0)),
+        service.buildMoonriseEvent(at(6)),
+        service.buildLunarZenithEvent(at(12)),
+        service.buildMoonsetEvent(at(18)),
+        service.buildMoonriseEvent(at(23)),
+      ];
+      const spans = service.detectProgressive(instants);
+
+      expect(spans.map((span) => span.summary)).toStrictEqual([
+        "🌙 Moon Up",
+        "🌑 Moon Down",
+      ]);
+
+      const events = [...instants, ...spans];
+
+      expect(events.map((event) => bodiesOf(event))).toStrictEqual(
+        events.map(() => ["Moon"]),
+      );
     });
   });
 });

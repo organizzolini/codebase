@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { bodiesOf } from "../../../../../../../testing/support/tag-paths";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 
 import { EclipseEventService } from "./eclipse-event.service";
@@ -172,6 +173,8 @@ describe(EclipseEventService, () => {
           "Astronomy",
           "Astrology",
           "Eclipse",
+          "Sun",
+          "Moon",
           "Solar",
           "Geocentric",
           "Partial",
@@ -182,7 +185,15 @@ describe(EclipseEventService, () => {
         end: moment.utc("2024-04-08T19:00:00.000Z"),
         start: moment.utc("2024-04-08T19:00:00.000Z"),
         summary: "🌐☀️🐉◀️ Solar Eclipse ends",
-        tags: ["Astronomy", "Astrology", "Eclipse", "Solar", "Geocentric"],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Eclipse",
+          "Sun",
+          "Moon",
+          "Solar",
+          "Geocentric",
+        ],
       };
       const lunarBeginning: DetectedCalendarEvent = {
         description: "Penumbral Lunar Eclipse begins (Geocentric)",
@@ -193,6 +204,8 @@ describe(EclipseEventService, () => {
           "Astronomy",
           "Astrology",
           "Eclipse",
+          "Sun",
+          "Moon",
           "Lunar",
           "Geocentric",
           "Penumbral",
@@ -203,7 +216,15 @@ describe(EclipseEventService, () => {
         end: moment.utc("2024-09-18T03:00:00.000Z"),
         start: moment.utc("2024-09-18T03:00:00.000Z"),
         summary: "🌐🌙🐉◀️ Lunar Eclipse ends",
-        tags: ["Astronomy", "Astrology", "Eclipse", "Lunar", "Geocentric"],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Eclipse",
+          "Sun",
+          "Moon",
+          "Lunar",
+          "Geocentric",
+        ],
       };
 
       vi.mocked(progressiveUtilitiesService.pairProgressiveEvents)
@@ -268,7 +289,15 @@ describe(EclipseEventService, () => {
         end: moment.utc("2024-03-25T07:00:00.000Z"),
         start: moment.utc("2024-03-25T07:00:00.000Z"),
         summary: `Lunar Eclipse ${word}`,
-        tags: ["Astronomy", "Astrology", "Eclipse", "Lunar", "Geocentric"],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Eclipse",
+          "Sun",
+          "Moon",
+          "Lunar",
+          "Geocentric",
+        ],
       });
       const beginning = makeEvent("begins");
       const ending = makeEvent("ends");
@@ -283,6 +312,8 @@ describe(EclipseEventService, () => {
         "Astronomy",
         "Astrology",
         "Eclipse",
+        "Sun",
+        "Moon",
         "Lunar",
         "Geocentric",
       ]);
@@ -298,6 +329,8 @@ describe(EclipseEventService, () => {
           "Astronomy",
           "Astrology",
           "Eclipse",
+          "Sun",
+          "Moon",
           "Solar",
           "Topocentric Visibility",
           "Hybrid",
@@ -312,6 +345,8 @@ describe(EclipseEventService, () => {
           "Astronomy",
           "Astrology",
           "Eclipse",
+          "Sun",
+          "Moon",
           "Solar",
           "Topocentric Visibility",
         ],
@@ -325,6 +360,8 @@ describe(EclipseEventService, () => {
           "Astronomy",
           "Astrology",
           "Eclipse",
+          "Sun",
+          "Moon",
           "Lunar",
           "Topocentric Visibility",
           "Total",
@@ -339,6 +376,8 @@ describe(EclipseEventService, () => {
           "Astronomy",
           "Astrology",
           "Eclipse",
+          "Sun",
+          "Moon",
           "Lunar",
           "Topocentric Visibility",
         ],
@@ -379,5 +418,58 @@ describe(EclipseEventService, () => {
         "📍🌙🐉 Total Lunar Eclipse (Topocentric Visibility)",
       );
     });
+  });
+
+  describe("bodies", () => {
+    it.each(["geocentric", "topocentric"] as const)(
+      "puts the Sun and the Moon on every %s eclipse, solar and lunar, and pairs each with its own kind",
+      async (frame) => {
+        const { instance } = await buildTestingModule(EclipseEventService, {
+          providers: [ProgressiveUtilitiesService],
+        });
+        const instant = (
+          kind: "buildLunarEclipseEvent" | "buildSolarEclipseEvent",
+          phase: "beginning" | "ending",
+          date: string,
+        ): DetectedCalendarEvent =>
+          instance[kind]({
+            date: moment.utc(date),
+            frame,
+            phase,
+            type: "total",
+          });
+        const instants = [
+          instant(
+            "buildLunarEclipseEvent",
+            "beginning",
+            "2026-03-03T09:00:00Z",
+          ),
+          instant("buildLunarEclipseEvent", "ending", "2026-03-03T12:00:00Z"),
+          instant(
+            "buildSolarEclipseEvent",
+            "beginning",
+            "2026-08-12T16:00:00Z",
+          ),
+          instant("buildSolarEclipseEvent", "ending", "2026-08-12T19:00:00Z"),
+        ];
+        const spans = instance.detectProgressive(instants);
+
+        expect(
+          spans.map((span) => [
+            span.start.toISOString(),
+            span.end.toISOString(),
+          ]),
+        ).toStrictEqual([
+          ["2026-03-03T09:00:00.000Z", "2026-03-03T12:00:00.000Z"],
+          ["2026-08-12T16:00:00.000Z", "2026-08-12T19:00:00.000Z"],
+        ]);
+
+        const events = [...instants, ...spans];
+
+        expect(events.map((event) => bodiesOf(event))).toStrictEqual(
+          events.map(() => ["Moon", "Sun"]),
+        );
+      },
+    );
   });
 });

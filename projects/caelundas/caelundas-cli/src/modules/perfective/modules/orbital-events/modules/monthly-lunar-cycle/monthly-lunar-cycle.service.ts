@@ -77,7 +77,10 @@ export class MonthlyLunarCycleService {
       this.logger.warn(
         "🌙 Skipping progressive event without a lunar phase",
         undefined,
-        { enteringSummary, tags },
+        {
+          enteringSummary,
+          tags,
+        },
       );
       return null;
     }
@@ -207,6 +210,7 @@ export class MonthlyLunarCycleService {
         "Astrology",
         "Monthly Lunar Cycle",
         "Lunar",
+        "Moon",
         lunarPhaseCapitalized,
       ],
     };
@@ -258,6 +262,7 @@ export class MonthlyLunarCycleService {
         "Astrology",
         "Monthly Lunar Cycle",
         "Lunar",
+        "Moon",
         lunarPhaseCapitalized,
       ],
       timezone: "America/New_York",
