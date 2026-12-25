@@ -13,8 +13,8 @@ describe(WiktionaryPagesService, () => {
   const page = { word: "amor" };
   const repository = {
     createQueryBuilder: vi.fn<() => never>(),
-    upsert: vi.fn<() => Promise<void>>(),
     findOneBy: vi.fn<() => Promise<typeof page>>().mockResolvedValue(page),
+    upsert: vi.fn<() => Promise<void>>(),
   };
   const providers = [
     { provide: getRepositoryToken(WiktionaryPage), useValue: repository },

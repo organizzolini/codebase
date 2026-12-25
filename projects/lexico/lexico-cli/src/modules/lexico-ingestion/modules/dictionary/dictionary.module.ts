@@ -9,9 +9,9 @@ import { WordsModule } from "../../../lexemes/modules/words/words.module";
 import { ManualModule } from "../../../manual/manual.module";
 import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.module";
 import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
+import { WiktionaryPagesModule } from "../wiktionary-pages/wiktionary-pages.module";
 
 import { DictionaryCommand } from "./dictionary.command";
-import { WiktionaryPagesModule } from "../wiktionary-pages/wiktionary-pages.module";
 
 /**
  * Builds the dictionary from the stored Wiktionary pages.

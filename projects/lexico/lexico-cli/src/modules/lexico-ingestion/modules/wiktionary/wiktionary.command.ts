@@ -2,15 +2,14 @@ import { Injectable } from "@nestjs/common";
 import * as cheerio from "cheerio";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import type { WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { StoredTextService } from "../../../stored-text/stored-text.service";
-import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 import {
   assertAnyStored,
   describeError,
 } from "../../../ingestion-run/ingestion-run.utilities";
+import { StoredTextService } from "../../../stored-text/stored-text.service";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
 import { categories } from "./wiktionary.constants";
 
@@ -20,6 +19,7 @@ import type {
   Position,
   WiktionaryCommandOptions,
 } from "./wiktionary.types";
+import type { WiktionaryPage } from "@codebase/lexico-db";
 import type { AnyNode, Element } from "domhandler";
 
 /**
@@ -202,15 +202,8 @@ export class WiktionaryCommand extends CommandRunner {
       return false;
     }
 
-    let parsed: Awaited<ReturnType<WiktionaryCommand["parseLatinSection"]>>;
-    try {
-      parsed = await this.parseLatinSection(href);
-    } catch (error: unknown) {
-      this.logger.error("🔤 Failed ingesting word", describeError(error), {
-        word,
-      });
-      return false;
-    }
+    const parsed = await this.tryParseLatinSection(word, href);
+    if (parsed === undefined) return false;
     if (!parsed) {
       this.logger.warn("🌐 Missing latin entry for word", undefined, { word });
       return false;
@@ -343,6 +336,23 @@ export class WiktionaryCommand extends CommandRunner {
       html: `<div class="${page.word}">${$.html(section)}</div>`,
     });
     this.logger.info("💬 Ingested word", undefined, { word: page.word });
+  }
+
+  /** The page's Latin section, `null` without one, `undefined` when unfetched. */
+  private async tryParseLatinSection(
+    word: string,
+    href: string,
+  ): Promise<
+    Awaited<ReturnType<WiktionaryCommand["parseLatinSection"]>> | undefined
+  > {
+    try {
+      return await this.parseLatinSection(href);
+    } catch (error: unknown) {
+      this.logger.error("🔤 Failed ingesting word", describeError(error), {
+        word,
+      });
+      return undefined;
+    }
   }
 
   // 🌎 Public Methods

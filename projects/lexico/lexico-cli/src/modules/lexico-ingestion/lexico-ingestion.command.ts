@@ -4,6 +4,7 @@ import prompts from "prompts";
 
 import { LoggerService } from "@codebase/observability";
 
+import { describeError } from "../ingestion-run/ingestion-run.utilities";
 import { LibraryCommand } from "../library/library.command";
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command";
 import { EpigraphikDatenbankClaussSlabyCommand } from "../library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command";
@@ -11,7 +12,6 @@ import { LatinLibraryCommand } from "../library/modules/latin-library/latin-libr
 import { LIBRARY_SOURCES } from "../library/modules/library-sources/library-sources.constants";
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
-import { describeError } from "../ingestion-run/ingestion-run.utilities";
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
 import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";

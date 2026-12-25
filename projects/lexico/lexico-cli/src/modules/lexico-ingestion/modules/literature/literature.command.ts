@@ -3,6 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -10,7 +11,6 @@ import { LiteratureService } from "./literature.service";
 import { LiteratureAuthorEraService } from "./modules/literature-author-era/literature-author-era.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
-import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import type { LibrarySourceRange } from "../../../library/modules/library-sources/library-sources.types";
 import type { CommandOptionChoice } from "../../lexico-ingestion.types";
 import type {

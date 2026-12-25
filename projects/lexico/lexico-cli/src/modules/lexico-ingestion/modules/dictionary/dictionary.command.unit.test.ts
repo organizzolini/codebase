@@ -17,10 +17,10 @@ import { TranslationsService } from "../../../lexemes/modules/translations/trans
 import { ManualService } from "../../../manual/manual.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
-
-import { DictionaryCommand } from "./dictionary.command";
 import { WORD_BATCH_SIZE } from "../wiktionary-pages/wiktionary-pages.constants";
 import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
+
+import { DictionaryCommand } from "./dictionary.command";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";

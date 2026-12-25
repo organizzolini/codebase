@@ -391,7 +391,7 @@ export class LatinLibraryCommand extends CommandRunner {
     const authorPages = await this.listAuthorPages(fetched);
     const positions = selectRange(
       [...authorPages.keys()],
-      (path) => path,
+      (position) => position,
       options,
     );
     this.logger.info(

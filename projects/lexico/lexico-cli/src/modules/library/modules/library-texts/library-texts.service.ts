@@ -7,11 +7,11 @@ import { LibraryText } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
+import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 
 import { LIBRARY_TEXTS_BATCH_SIZE } from "./library-texts.constants";
 
-import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import type { LibrarySourceRange } from "../library-sources/library-sources.types";
 import type {
   LibraryTextKey,
