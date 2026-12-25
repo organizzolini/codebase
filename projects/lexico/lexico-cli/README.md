@@ -9,6 +9,7 @@ scrapes, parses, and loads the sources behind
 
 ```bash
 cp configuration/.env.default configuration/.env      # Database connection
+nx run lexico-db:migration:run                        # Create the tables
 nx run lexico-cli:start
 ```
 
@@ -115,6 +116,10 @@ nx run lexico-cli:start:latin-library -- --start=cato.html --end=ennius.html
 under `data/library/open-greek-and-latin`, into one row a text of
 `library_texts`. `literature` reads that table.
 
+The Latin Library has two names. Its command, and `library_sources.source`, call
+it `latin-library`; `library_texts.source`, `--provider` and `library`
+positions call it `thelatinlibrary`.
+
 | Command      | Position                   |
 | ------------ | -------------------------- |
 | `library`    | `<source>/<author>/<path>` |
@@ -148,6 +153,20 @@ given. An omitted `--provider`, `--author` or `--text` on either command is aske
 for only when standard input is a terminal; otherwise it is "All". A cancelled
 prompt, like any error a command throws, exits non-zero. `clear` likewise needs
 `--dictionary` or `--literature` without a terminal.
+
+## Losing stored data
+
+`wiktionary_pages`, `library_sources` and `library_texts` hold what the scrapers
+fetched, so losing them means scraping again. `clear` does not touch them. These
+do:
+
+- `nx run lexico-db:sync` with `--mode replace` overwrites all three with the
+  source database's rows.
+- `nx run lexico-db:migration:revert` of the migration that created them drops
+  all three, rows included.
+- A page a site answers with status 200 but that holds only a notice, such as
+  "down for maintenance", overwrites the stored text. Once `library` and
+  `literature` run, readers see the notice.
 
 ## Meaning vectors
 
@@ -183,7 +202,8 @@ nothing between its end and the switch.
 This application does not copy tables between databases. The database
 package's command line does. Its README has the
 [export and import commands for all of Lexico's tables](../../common/persistence/README.md#moving-the-lexico-dictionary),
-which keep the dump in this project's `data/` directory, where `*.dump` is
+which leave out `wiktionary_pages`, `library_sources` and `library_texts` unless
+you add them, keep the dump in this project's `data/` directory, where `*.dump` is
 gitignored, and documents
 [every option](../../common/persistence/README.md#moving-data-between-databases).
 
@@ -218,12 +238,6 @@ nx run lexico-cli:vitest
 ```bash
 nx run lexico-cli:typecheck
 nx run lexico-cli:lint-codebase --configuration=write
-```
-
-Run migrations before a first ingestion:
-
-```bash
-nx run lexico-db:migration:run
 ```
 
 ## Related
