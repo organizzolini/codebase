@@ -177,27 +177,35 @@ describe("compare command over a real branch", { timeout: 30_000 }, () => {
     expect(stdout).toContain("`first`");
   });
 
-  it("links names, and keeps the whole section, markers included, within the limit", async () => {
+  /** The section a run writes, linked to a pull request. */
+  async function readSection(maximumCharacters?: string): Promise<string> {
     const root = enterBranch();
     const output = path.join(root, "section.md");
-    const read = async (maximumCharacters?: string): Promise<string> => {
-      await runCompare({
-        base: "main",
-        config: path.join(root, "codometer.config.json"),
-        maximumCharacters,
-        output,
-        pullRequestUrl: "https://example.com/pull/1",
-      });
 
-      return readFileSync(output, "utf8").trimEnd();
-    };
+    await runCompare({
+      base: "main",
+      config: path.join(root, "codometer.config.json"),
+      maximumCharacters,
+      output,
+      pullRequestUrl: "https://example.com/pull/1",
+    });
 
-    const whole = await read();
-    const limit = whole.length - 1;
-    const shortened = await read(String(limit));
+    return readFileSync(output, "utf8").trimEnd();
+  }
 
-    expect(whole).toContain("https://example.com/pull/1");
-    expect(shortened.length).toBeLessThanOrEqual(limit);
+  it("links names to the pull request", async () => {
+    await expect(readSection()).resolves.toContain(
+      "https://example.com/pull/1",
+    );
+  });
+
+  it("keeps the whole section, markers included, within --maximum-characters", async () => {
+    // Room for the table, not for the fold of all metrics.
+    const section = await readSection("1000");
+
+    expect(section.length).toBeLessThanOrEqual(1000);
+    expect(section).toContain("All metrics are left out");
+    expect(section).toContain("`first`");
   });
 
   /** The one line a refused run logs, carrying no stack trace. */

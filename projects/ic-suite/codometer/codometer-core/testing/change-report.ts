@@ -99,13 +99,17 @@ export interface ReportedRepository extends Repository {
   ) => ReturnType<ChangesService["report"]>;
   configurations: ConfigurationService;
   destinations: DestinationsService;
-  /** Measures both sides in this process, so a test's spy reaches them. */
-  measureInThisProcess: () => void;
   measurement: MeasureService;
   report: (
     overrides?: Partial<ReportChangesArguments>,
   ) => Promise<CodometerChangeReport>;
   reports: ReportService;
+}
+
+/** How `report` measures the two sides. */
+export interface ReportedRepositoryOptions {
+  /** Starts a real process for each side. */
+  processes?: boolean;
 }
 
 /** The metrics of one project. */
@@ -119,6 +123,7 @@ export function projectOf(
 /** A repository on a branch off a `main` holding `files`, with the real services over it. */
 export async function reportedRepository(
   files: Record<string, string> = TWO_PROJECTS,
+  { processes = false }: ReportedRepositoryOptions = {},
 ): Promise<ReportedRepository> {
   loadTypescriptInChildren(
     path.resolve(import.meta.dirname, "../configuration/tsconfig.json"),
@@ -129,6 +134,13 @@ export async function reportedRepository(
     imports: [ChangesModule, SideMeasurementModule],
   });
   const changes = module.get(ChangesService, { strict: false });
+
+  if (!processes) {
+    measureInThisProcess(
+      module.get(ExecutionService, { strict: false }),
+      module.get(SideMeasurementService, { strict: false }),
+    );
+  }
 
   const compare: ReportedRepository["compare"] = async (overrides = {}) =>
     changes.report({
@@ -145,18 +157,6 @@ export async function reportedRepository(
     compare,
     configurations: module.get(ConfigurationService, { strict: false }),
     destinations: module.get(DestinationsService, { strict: false }),
-    measureInThisProcess: () => {
-      const side = module.get(SideMeasurementService, { strict: false });
-      const execution = module.get(ExecutionService, { strict: false });
-
-      vi.spyOn(execution, "executeAsync").mockImplementation(
-        async (command) => {
-          await side.measure(command.slice(-2));
-
-          return { status: 0, stderr: "", stdout: "", timedOut: false };
-        },
-      );
-    },
     measurement: module.get(MeasureService, { strict: false }),
     report: async (overrides) => {
       const { report } = await compare(overrides);
@@ -175,4 +175,20 @@ export function valueOf(
   return report?.targets
     .flatMap((target) => target.metrics)
     .find((each) => each.path === metric)?.value;
+}
+
+/**
+ * Stands in for starting each side's process, running what `src/side.ts` calls.
+ * Sides still exchange JSON files, read through their schemas.
+ */
+function measureInThisProcess(
+  execution: ExecutionService,
+  side: SideMeasurementService,
+): void {
+  vi.spyOn(execution, "executeAsync").mockImplementation(async (command) => {
+    // A side's command ends in its request and output files.
+    await side.measure(command.slice(-2));
+
+    return { status: 0, stderr: "", stdout: "", timedOut: false };
+  });
 }
