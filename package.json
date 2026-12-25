@@ -22,7 +22,6 @@
     "@conformetry/nx": "workspace:*",
     "@microsoft/api-extractor": "catalog:",
     "@nx/eslint": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@nx/js": "catalog:",
     "@nx/react": "catalog:",
     "@nx/vite": "catalog:",
