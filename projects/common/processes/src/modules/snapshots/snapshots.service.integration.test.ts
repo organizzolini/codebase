@@ -602,6 +602,7 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       expect(service.listDeletions({ workingDirectory: root })).toStrictEqual({
         base: "main",
         deleted: ["moved.ts", "one/committed.ts", "uncommitted.ts"],
+        isHeadCheckedOut: true,
       });
     });
 
@@ -625,7 +626,24 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
           head: "HEAD",
           workingDirectory: path.join(root, "one"),
         }),
-      ).toStrictEqual({ base: "main", deleted: ["committed.ts"] });
+      ).toStrictEqual({
+        base: "main",
+        deleted: ["committed.ts"],
+        isHeadCheckedOut: true,
+      });
+    });
+
+    it("says when the head is not the checked-out commit", async () => {
+      const root = createRepository({ "a.txt": "a\n" });
+      git(root, "switch", "--create", "elsewhere");
+      writeFileTree(root, { "b.txt": "b\n" });
+      commit(root);
+      git(root, "switch", "main");
+      const service: SnapshotsService = await build();
+
+      expect(
+        service.listDeletions({ head: "elsewhere", workingDirectory: root }),
+      ).toMatchObject({ isHeadCheckedOut: false });
     });
   });
 

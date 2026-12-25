@@ -40,6 +40,8 @@ export interface Deletions {
   base: string;
   /** Paths relative to the working folder, limited to it. */
   deleted: string[];
+  /** Whether the head is the commit the working tree is on. */
+  isHeadCheckedOut: boolean;
 }
 
 /** One git command. */

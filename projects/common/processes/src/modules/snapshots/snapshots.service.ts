@@ -322,7 +322,11 @@ export class SnapshotsService {
       .split("\0")
       .filter((file) => file !== "");
 
-    return { base: baseName, deleted };
+    return {
+      base: baseName,
+      deleted,
+      isHeadCheckedOut: headCommit === this.resolveCommit(root, "HEAD"),
+    };
   }
 
   /**
