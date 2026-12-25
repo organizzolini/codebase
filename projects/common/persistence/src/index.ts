@@ -103,6 +103,24 @@ export type {
   PostgresqlModuleOptions,
   PostgresqlOptions,
 } from "./modules/postgresql/postgresql.types";
+export { QuerySqlFilterService } from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.service";
+export {
+  compileFilter,
+  compileHeading,
+} from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.utilities";
+export { QUERY_SQL_OTHER } from "./modules/query-sql/query-sql.constants";
+export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
+export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
+export { QuerySqlService } from "./modules/query-sql/query-sql.service";
+export type {
+  QuerySqlCondition,
+  QuerySqlHeading,
+  QuerySqlMap,
+  QuerySqlNode,
+  QuerySqlOperator,
+  QuerySqlStorage,
+  QuerySqlType,
+} from "./modules/query-sql/query-sql.types";
 export {
   GraphIncomingEdges,
   GraphOutgoingEdges,

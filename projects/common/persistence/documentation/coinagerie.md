@@ -8,9 +8,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **admin**: The Testcontainers login on the `postgres` database, given as `admin` by `startPostgresContainer`, the only role that may schedule a pg_cron job for another role.
 - **also**:
 - **analytical**: The DuckDB and DuckLake extension set, pg_duckdb and pg_ducklake, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
+- **binder**: A `QuerySqlBinder` in `query-sql.entities.ts`: what binds one query SQL statement's values as placeholders and names its common table expressions.
 - **cainfo**: The certificate-authority file apt or git trusts, apt's `Acquire::https::CaInfo` and git's `GIT_SSL_CAINFO`, set by `infrastructure/docker/trust-ca-bundle.sh` only while a build step has the `ca-bundle` secret.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **cert**: Certificate, as in `SSL_CERT_FILE`: the file of certificate authorities a build trusts behind a gateway that re-signs TLS.
+- **cloth**: A link value of the query SQL fixture that no record holds, in `query-sql.fixtures.ts`.
 - **clover**:
 - **collide**: A new source row, matched on the match key, taking a primary key another target row already holds; `PostgresqlMergeRowsService` refuses it with `primaryKeyCollisionMessage`.
 - **creatable**: The entity base layer that adds create-time columns, sitting second in the identifiable, creatable, updatable, deletable chain.
@@ -30,6 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
+- **guid**: Zod's name for text shaped as a UUID of any version, which `QUERY_SQL_VALUE_SCHEMAS` accepts for a `uuid` value.
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
 - **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `installAnalyticalIngest` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
@@ -49,6 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nullability**: Whether a database column accepts SQL `NULL`; the
   `postgresqlErdColumnSchema` flag is rendered by `renderColumn` in
   `postgresql-erd.utilities.ts`.
+- **oak**: A link value of the query SQL fixture that implies `wood`, in `query-sql.fixtures.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
 - **provenance**:
@@ -98,6 +102,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
 - **vertex**: A node in the cycle search of a directed acyclic graph's edges, which holds its visit order and the nodes its edges reach.
 - **via**: The node a cap walk first reached another node from, kept as `GraphEdgesWalk.via` in `render-edges.types.ts` and set by `walkEdges` in `render-edges-limits.utilities.ts`; roots have none. Everyday "via" means "by way of"; here it is the discovery parent, which an undirected walk uses so a node is not drawn back to where it came from.
+- **wood**: A link value of the query SQL fixture, held by its own tag or by `oak`'s, in `query-sql.fixtures.ts`.
 - **writer**: The session that opens a transaction, writes the DuckLake tables, and commits, while a reader session checks what it can see.
 
 <!-- coinagerie:end -->

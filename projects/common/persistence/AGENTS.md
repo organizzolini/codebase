@@ -67,6 +67,8 @@ src/
       modules/postgresql-export/    # The postgresql-export command: options, plan, dry run, atomic write
       modules/postgresql-import/    # The postgresql-import command: options, plan, --clean (no prompt), dry run
       modules/postgresql-tables/
+    query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
+      modules/query-sql-filter/       # compileFilter and compileHeading: a filter tree as one never-null condition
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommandService: the run flow every drawing command shares
         modules/render-tree-data/   # The render-tree-data command: draws a @Tree entity
@@ -83,7 +85,7 @@ src/
 testing/
   index.ts                          # The @codebase/persistence/testing entry
   command-line-runner.ts            # runCliCommandLine: argv through the real nest-commander runner
-  database-testing/                 # startDatabaseTestingModule, the entry's Nest helper, and its sample fixtures
+  database-testing/                 # startDatabaseTestingModule, the entry's Nest helper, its sample fixtures, and query-sql/: records in Postgres and DuckLake
   fixtures/                         # Entities, migrations, and fixture-persistence.ts (a migrated container for integration tests)
   fixtures/postgresql-erd/          # The postgresql-erd suites' entities (external/ holds the chain of external references)
   natural-key/                      # expectNaturalKeys and its entity fixtures (invalid/ holds the ones it rejects)

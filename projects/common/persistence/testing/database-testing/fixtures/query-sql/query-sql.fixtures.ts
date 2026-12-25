@@ -1,0 +1,208 @@
+import { DataSource } from "typeorm";
+
+import { queryAnalytical } from "../../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
+import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { startPostgresContainer } from "../../../postgres-container/postgres-container.utilities";
+
+import type {
+  QuerySqlMap,
+  QuerySqlStorage,
+} from "../../../../src/modules/query-sql/query-sql.types";
+import type { MigrationInterface, QueryRunner } from "typeorm";
+
+// 🏷️ Types
+
+/** A running database holding both copies of the fixture. */
+export interface QuerySqlFixture {
+  /** Runs a statement and its parameters through `queryAnalytical`. */
+  readonly select: <Row extends object>(
+    sql: string,
+    sort: readonly [...string[], string],
+    parameters: readonly unknown[],
+  ) => Promise<Row[]>;
+
+  /** Closes the connection and removes the container. */
+  readonly stop: () => Promise<void>;
+}
+
+// 🔐 Constants
+
+/** The two copies: a Postgres table and a DuckLake one. */
+export const QUERY_SQL_ENGINES = ["postgres", "ducklake"] as const;
+
+/** Every record's id. */
+export const QUERY_SQL_IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+/** Each tag's ids, `oak` implying `wood`. */
+const TAG_IDS: Readonly<Record<string, readonly string[]>> = {
+  cloth: [],
+  metal: ["3"],
+  oak: ["2"],
+  wood: ["1", "2"],
+};
+
+/** The flag columns by their slugs. */
+const FLAG_COLUMNS: Readonly<Record<string, string>> = {
+  blue: `n."is_blue"`,
+  green: `n."is_green"`,
+  red: `n."is_red"`,
+};
+
+/** The plain columns by their slugs, with their types. */
+const COLUMNS = {
+  active: "boolean",
+  born: "date",
+  key: "uuid",
+  name: "text",
+  rank: "bigint",
+  score: "double precision",
+  seen: "timestamptz",
+} as const;
+
+/** One row a record: id, name, rank, then red, green and blue. */
+const ITEM_ROWS = `
+  (1, 'alpha', 1, true, false, false),
+  (2, 'Alphabet', 2, true, true, false),
+  (3, 'beta', 3, true, true, true),
+  (4, 'O''Neil', 4, false, true, false),
+  (5, '100% sure', 5, false, false, true),
+  (6, 'under_score', 6, false, false, false),
+  (7, 'a.b', 7, false, false, false),
+  (8, 'axb', 2, false, false, false),
+  (9, NULL, NULL, NULL, NULL, NULL),
+  (10, 'other', 10, true, false, false),
+  (11, 'gamma', NULL, false, true, NULL),
+  (12, 'Delta', 12, false, false, false)`;
+
+/** Tags by record; tag 9 is in no menu. */
+const TAG_ROWS =
+  "(1, 1), (2, 2), (3, 2), (3, 3), (4, 3), (5, 1), (5, 2), (6, 9), (10, 1), (10, 3)";
+
+// 🧩 Helpers
+
+/** Creates and fills both copies in `fixture_analytical`, the other columns following `id`. */
+class CreateQuerySqlFixture1767225900000 implements MigrationInterface {
+  /** Drops both copies. */
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query("DROP SCHEMA fixture_analytical CASCADE");
+  }
+
+  /** Creates and fills both copies. */
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    const columns = `id bigint, name text, rank bigint, is_red boolean, is_green boolean, is_blue boolean,
+      score double precision, born date, seen timestamptz, key uuid, active boolean`;
+    // Records without a rank have none of these either.
+    await queryRunner.query(
+      `CREATE SCHEMA fixture_analytical;
+       CREATE TABLE fixture_analytical.item_source (${columns});
+       CREATE TABLE fixture_analytical.item_tag_source (item_id bigint, tag_id bigint);
+       INSERT INTO fixture_analytical.item_source
+         SELECT v.*, v.rank + 0.5, date '2020-01-01' + v.rank::int - 1,
+           timestamptz '2020-01-01 10:00Z' + (v.rank - 1) * interval '1 day',
+           CASE WHEN v.rank IS NOT NULL THEN ('00000000-0000-0000-0000-' || lpad(v.id::text, 12, '0'))::uuid END,
+           CASE WHEN v.rank IS NOT NULL THEN v.id % 2 = 1 END
+         FROM (VALUES ${ITEM_ROWS}) AS v(id, name, rank, is_red, is_green, is_blue);
+       INSERT INTO fixture_analytical.item_tag_source VALUES ${TAG_ROWS};
+       CREATE TABLE fixture_analytical.item (${columns}) USING ducklake;
+       CREATE TABLE fixture_analytical.item_tag (item_id bigint, tag_id bigint) USING ducklake;
+       INSERT INTO fixture_analytical.item SELECT * FROM fixture_analytical.item_source;
+       INSERT INTO fixture_analytical.item_tag SELECT * FROM fixture_analytical.item_tag_source`,
+    );
+  }
+}
+
+// 🌎 Public Functions
+
+/** The fixture's map over one copy of the records, aliased `n`. */
+export function querySqlFixtureMap(
+  engine: (typeof QUERY_SQL_ENGINES)[number],
+): QuerySqlMap {
+  const suffix = engine === "postgres" ? "_source" : "";
+  const flags: QuerySqlStorage = {
+    columnOf: (slug) => lookUp(FLAG_COLUMNS, slug),
+    kind: "flags",
+    values: Object.keys(FLAG_COLUMNS),
+  };
+  const storages = new Map<string, QuerySqlStorage>([
+    ...Object.entries(COLUMNS).map(
+      ([slug, type]): [string, QuerySqlStorage] => [
+        slug,
+        { kind: "column", sql: `n."${slug}"`, type },
+      ],
+    ),
+    ["color", flags],
+    [
+      "initial",
+      {
+        // Null for a record with no name, which the builder must make false.
+        filter: async ({ values }, binder) => {
+          const letter = await Promise.resolve(values[0] ?? "");
+
+          return `lower(substr(n."name", 1, 1)) = ${binder.bind(letter, "text")}`;
+        },
+        kind: "custom",
+      },
+    ],
+    [
+      "material",
+      {
+        idsOf: (slug) => lookUp(TAG_IDS, slug),
+        item: "item_id",
+        kind: "link",
+        table: `"item_tag${suffix}"`,
+        type: "bigint",
+        value: "tag_id",
+        values: ["wood", "oak", "metal", "cloth"],
+      },
+    ],
+    // `other` is its own column here, not the lack of the three.
+    ["shade", { ...flags, other: `n."is_blue"` }],
+  ]);
+
+  return {
+    items: { from: `"item${suffix}" as n`, id: `n."id"` },
+    read: (slug) => storages.get(slug),
+    ties: [`n."id"`],
+  };
+}
+
+/** Starts a container holding the fixture. */
+export async function startQuerySqlFixture(): Promise<QuerySqlFixture> {
+  const container = await startPostgresContainer({
+    migrations: [CreateQuerySqlFixture1767225900000],
+    project: "fixture",
+  });
+  const dataSource = new DataSource(
+    postgresDataSourceOptions(container.connection, {
+      entities: [],
+      migrations: [],
+    }),
+  );
+  await dataSource.initialize();
+
+  return {
+    select: async <Row extends object>(
+      sql: string,
+      sort: readonly [...string[], string],
+      parameters: readonly unknown[],
+    ): Promise<Row[]> =>
+      queryAnalytical<Row>(dataSource, { sort, sql }, parameters),
+    stop: async (): Promise<void> => {
+      await dataSource.destroy();
+      await container.stop();
+    },
+  };
+}
+
+// 🔏 Private Functions
+
+/** A slug's entry, throwing for one the map does not know. */
+function lookUp<Value>(
+  entries: Readonly<Record<string, Value>>,
+  slug: string,
+): Value {
+  const entry = Object.hasOwn(entries, slug) ? entries[slug] : undefined;
+  if (entry === undefined) throw new RangeError(`Unknown value ${slug}.`);
+
+  return entry;
+}

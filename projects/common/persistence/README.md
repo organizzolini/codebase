@@ -107,6 +107,8 @@ Key exports and responsibilities:
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
+- `compileFilter`, `compileHeading`, `QuerySqlBinder`: Turn a filter tree into
+  [SQL](#query-sql) over a project's attribute map
 - `queryAnalytical`: Reads the analytical tables at the memory cap, one query
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
@@ -652,6 +654,34 @@ Docker must be running.
 
 A project name must be lowercase letters, digits, and underscores, starting
 with a letter, so it can prefix a variable and name a database unquoted.
+
+## Query SQL
+
+`compileFilter(root, map, binder)` turns a filter tree into one condition that
+is true or false, never null, so a record with no value never matches a plain
+comparison and always matches its `not`. The `map` says where the records are
+(`items`), what breaks sorting's ties (`ties`), and how each attribute is
+stored (`read`):
+
+| `kind`   | Stored as                               | Operators                                                   |
+| -------- | --------------------------------------- | ----------------------------------------------------------- |
+| `column` | One column of a `type`                  | `is`, `all-of`, `any`, ranges if ordered, text ones if text |
+| `link`   | A link table of each record's value ids | `is`, `all-of`, `any`                                       |
+| `flags`  | A boolean column per value              | `is`, `all-of`, `any`                                       |
+| `custom` | The project's own `filter`              | Whatever `filter` takes                                     |
+
+The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
+`other`: holding none of the values. An unknown field, an operator the storage
+does not take, or a value not of its type throws a `RangeError`.
+
+`binder` binds every value, so none reaches the SQL text. Pass its
+`parameters` to `queryAnalytical` with the statement. `compileHeading` gives the
+condition of one opened heading.
+
+```ts
+const binder = new QuerySqlBinder();
+const condition = await compileFilter(filtering?.root, map, binder);
+```
 
 ## Generating an entity relationship diagram
 
