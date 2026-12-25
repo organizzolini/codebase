@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { FOOTER, HEADING, TOO_LONG } from "../../render.constants";
 
-import { METRICS_LEFT_OUT } from "./section-fit.constants";
+import { METRICS_LEFT_OUT, UNCHANGED_LEFT_OUT } from "./section-fit.constants";
 
 import type { FitSectionArguments, SectionPiece } from "./section-fit.types";
 
@@ -48,7 +48,7 @@ export class SectionFitService {
   // 🌎 Public Methods
 
   /**
-   * The section, within the limit where it can be: metrics go first, then other files, then names.
+   * The section, within the limit where it can be: metrics go first, then unchanged types, other files, and names.
    */
   public fit({
     maximumCharacters,
@@ -65,12 +65,14 @@ export class SectionFitService {
       parts.unlisted,
       `**Also changed:** ${unlistedCount} ${files}, not listed, ${TOO_LONG}`,
     );
+    const unchanged = this.readPieces(parts.unchanged, UNCHANGED_LEFT_OUT);
     const fold = this.readPieces(parts.fold, METRICS_LEFT_OUT);
     const pieces = [
       this.readPieces([HEADING]),
       this.readPieces(parts.problems),
       table,
       unlisted,
+      unchanged,
       this.readPieces(parts.sizes),
       fold,
       this.readPieces([FOOTER]),
@@ -84,7 +86,7 @@ export class SectionFitService {
     if (maximumCharacters !== undefined) {
       this.shorten(
         pieces,
-        [...fold, ...unlisted, ...table.toReversed()],
+        [...fold, ...unchanged, ...unlisted, ...table.toReversed()],
         maximumCharacters,
       );
     }

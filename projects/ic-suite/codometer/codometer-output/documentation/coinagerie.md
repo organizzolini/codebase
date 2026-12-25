@@ -13,7 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
   `section-fit.types.ts`; unset for a piece that is never cut.
 - **unlisted**: A changed file that no listed item accounts for; a change report names it under "Also changed".
 - **unnamed**: Of a table row, saying its names are not listed, its count and
-  projects kept. Rendered by `ChangeTableService.renderUnnamedTable` in
+  projects kept. Rendered by `ChangeTableService.renderTable` in
   `change-table.service.ts`.
 
 <!-- coinagerie:end -->

@@ -22,7 +22,7 @@ Use this skill when:
 - [Strict typing](./references/strict-typing.md)
   : strict flags, explicit return types, `any` avoidance, `unknown`, promises, exhaustive switches.
 - [Naming and imports](./references/naming-and-imports.md)
-  : identifier naming, abbreviation rules, file naming, type imports, NodeNext `.js` extensions.
+  : identifier naming, abbreviation rules, file naming, kinds never read from names, type imports, NodeNext `.js` extensions.
 - [Class and control flow](./references/class-and-control-flow.md)
   : readonly properties, braces, early returns, object shorthand, template literals.
 - [Error handling](./references/errors.md)

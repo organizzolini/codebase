@@ -46,6 +46,20 @@ enum HttpStatus {
 }
 ```
 
+## Never Read a Kind from a Name
+
+A name says nothing reliable about what it names. Look the kind up in the data
+that defines it, such as its table or the catalog an API serves from it; a
+pattern over names breaks silently when a name is added or renamed.
+
+```typescript
+// ❌ Every hyphenated tag becomes a metric
+const isMetric = /^[^_]*-[^_]*$/u.test(name);
+
+// ✅ The catalog the API reads from the metrics table decides
+const isMetric = catalog.bySlug.has(name);
+```
+
 ## Type Import Organization
 
 Type imports belong last in each import group.

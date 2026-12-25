@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { monthParameter } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
 import { serveCalendarApi } from "../calendar-api";
 
@@ -18,10 +19,6 @@ describe("a link that cannot be read", () => {
     ["folded strips as one text", "fold=select,group"],
     ["a skyfield magnitude that is text", "skyfield.maxMag=dim"],
     ["a skyfield focus that names nothing", "skyfield.focus=mars"],
-    [
-      "a sort by a metric on the table",
-      `layout=table&sort=${encodeURIComponent('[{"field":"event-count","order":"ASCENDING"}]')}`,
-    ],
     [
       "a date group the month cannot draw",
       `group=${encodeURIComponent('[["during_month"]]')}`,
@@ -44,6 +41,31 @@ describe("a link that cannot be read", () => {
         typeof read === "number" ? read : read.length,
       ),
     ).toStrictEqual(Object.values(api.requests).map(() => 0));
+  });
+
+  it("shows the error screen for a sort by a metric on the table, without a retry", async () => {
+    await renderCalendarRoute(
+      `/?layout=table&sort=${encodeURIComponent('[{"field":"unique-names","order":"ASCENDING"}]')}`,
+    );
+
+    const alert = await screen.findByRole("alert");
+
+    expect(alert.textContent).toContain("This link could not be read");
+    expect(alert.textContent).toContain(
+      "sort: This layout cannot sort by a metric.",
+    );
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+
+  it("opens the table sorted by a hyphenated tag", async () => {
+    await renderCalendarRoute(
+      `/?layout=table&${monthParameter("2026-03-04")}&sort=${encodeURIComponent('[{"field":"event-type","order":"ASCENDING"}]')}`,
+    );
+
+    await expect(
+      screen.findByTestId("layout-database-table"),
+    ).resolves.toBeDefined();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("names where the link is wrong and why", async () => {

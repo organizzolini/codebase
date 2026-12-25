@@ -9,6 +9,7 @@ import { ANALYTICAL_SETTINGS_URL } from "../../../../../testing/postgres-contain
 import { analyticalSettingValue } from "../../../../../testing/postgres-container/postgres-container.utilities";
 
 import {
+  ANALYTICAL_SNAPSHOT_SQL,
   CRON_DATABASE,
   RECYCLE_TIMEOUT_MILLISECONDS,
   RESET_DUCKLAKE_THREADS_SQL,
@@ -16,6 +17,7 @@ import {
 import {
   installAnalyticalIngest,
   queryAnalytical,
+  readAnalyticalSnapshot,
   uninstallAnalyticalIngest,
 } from "./analytical-ingest.utilities";
 
@@ -79,6 +81,15 @@ describe("analytical-ingest utilities", () => {
     await expect(
       uninstallAnalyticalIngest(queryRunner, "fixture"),
     ).rejects.toThrow("needs a Postgres data source");
+  });
+
+  it("reads the latest snapshot id with one query, taking no query place", async () => {
+    const query = vi.fn<() => Promise<unknown>>();
+    query.mockResolvedValue([{ snapshot: "42" }]);
+    const dataSource = createMock<DataSource>({ query });
+
+    await expect(readAnalyticalSnapshot(dataSource)).resolves.toBe("42");
+    expect(query).toHaveBeenCalledExactlyOnceWith(ANALYTICAL_SNAPSHOT_SQL);
   });
 
   it("runs one analytical query at a time, in arrival order", async () => {

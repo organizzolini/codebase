@@ -8,8 +8,9 @@ import type {
   FilterRule,
   PageData,
 } from "../../../calendar-frame/events-api.types";
+import type { LoadedMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
+import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { LoadedMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
 // 🏷️ Types
@@ -19,6 +20,10 @@ import type { GroupTree } from "./components/layout-groups-provider/hooks/use-gr
  */
 export interface CalendarData {
   anchor: Date;
+  /**
+   * Every metric there is, which tells a link's metrics from its tags.
+   */
+  catalog: MetricCatalog;
   dataset: EventsDataset | null;
   /**
    * Set only when no events were found.

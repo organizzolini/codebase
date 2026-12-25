@@ -17,10 +17,12 @@ codometer compare --config <examples>/changes/codometer.config.ts --base main
 It exits 0 and prints the section below. A comparison that cannot run exits 1
 and says why, as [the lookup table](../../AGENTS.md) lists.
 
-## Four types, one for each extent
+## One type for each extent
 
 A type says which files hold an item. Its `extent` says which changes count as
-editing that item. All four are in [`codometer.config.ts`](codometer.config.ts).
+editing that item. These four are in
+[`codometer.config.ts`](codometer.config.ts), with a fifth, Stylesheet, that
+lists only created and deleted files.
 
 | Type      | Extent        | An item is               | Edited by a change to                          |
 | --------- | ------------- | ------------------------ | ---------------------------------------------- |
@@ -65,13 +67,22 @@ Beside the corpus, `main` holds a skill, `sql/reporting.down.sql`, and a
 
 **Also changed:** `css/theme.css`
 
+<details>
+<summary>No changes in 1 type</summary>
+
+- 🎨 Stylesheets (created or deleted)
+
+</details>
+
 Reading it:
 
 - **Report is updated** although `reporting.sql` did not change: its stem did.
 - **Utility is moved**, not updated: only its place and imports changed.
-- **`css/theme.css`** has no row, so it is listed under "Also changed". No type
-  owns it. A file also goes there when its type's `changes` leaves that kind of
-  change out.
+- **`css/theme.css`** has no row, so it is listed under "Also changed". Its type
+  lists only created and deleted stylesheets. A file also goes there when no
+  type owns it.
+- **Stylesheets** is the one type with no row, so the fold names it, with the
+  changes it lists.
 - **`handbook.md` and the deleted test** are on `ignore`, so they are nowhere.
   `countsIgnored` lets a skill count, though its `SKILL.md` is markdown.
 - **Where** names the project. A file in no project belongs to `codebase`.

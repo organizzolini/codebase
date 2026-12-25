@@ -22,7 +22,7 @@ import { MeandersModule } from "./meanders.module";
 import type { MeanderawApplication } from "../../../testing/meanderaw-application";
 
 const MEANDERS_QUERY = `query ($sort: [MeanderSortInput!], $first: Int, $after: String, $offset: Int) {
-  meanders(sort: $sort, first: $first, after: $after, offset: $offset) {
+  meanders: galleryMeanders(sort: $sort, first: $first, after: $after, offset: $offset) {
     totalCount
     pageInfo { hasNextPage endCursor }
     edges { cursor node { id code rows columns lattice repeats isHardcoded symmetricalCodes } }
@@ -350,7 +350,7 @@ describe("meanders resolver end-to-end suite", () => {
 
   describe("characteristics", () => {
     const VALUES_QUERY =
-      "query ($first: Int) { meanders(first: $first) { edges { node { code characteristics { isPattern key name value } } } } }";
+      "query ($first: Int) { meanders: galleryMeanders(first: $first) { edges { node { code characteristics { isPattern key name value } } } } }";
 
     it("lists the non-zero values a meander holds by key, and none for a meander with none", async () => {
       expect.hasAssertions();
@@ -405,7 +405,7 @@ describe("meanders resolver end-to-end suite", () => {
 
   describe("characteristics reads", () => {
     const VALUES_QUERY =
-      "query ($first: Int) { meanders(first: $first) { edges { node { characteristics { key value } } } } }";
+      "query ($first: Int) { meanders: galleryMeanders(first: $first) { edges { node { characteristics { key value } } } } }";
 
     /** How many reads of the catalog or bridge a query makes. */
     async function readsFor(first: number): Promise<number> {
@@ -437,7 +437,7 @@ describe("meanders resolver end-to-end suite", () => {
 
   describe("svg", () => {
     const SVG_QUERY =
-      "query ($first: Int) { meanders(first: $first) { edges { node { code rows columns svg } } } }";
+      "query ($first: Int) { meanders: galleryMeanders(first: $first) { edges { node { code rows columns svg } } } }";
 
     it("matches the drawing core makes for the same Code, as the CLI draws it", async () => {
       expect.hasAssertions();
@@ -498,7 +498,7 @@ describe("meanders resolver end-to-end suite", () => {
       expect.hasAssertions();
 
       const REPEATS_QUERY =
-        "query ($repeats: Int) { meanders(first: 1) { edges { node { code rows columns svg(repeats: $repeats) } } } }";
+        "query ($repeats: Int) { meanders: galleryMeanders(first: 1) { edges { node { code rows columns svg(repeats: $repeats) } } } }";
       const body = await application.query(REPEATS_QUERY, { repeats: 6 });
       const [edge] = z
         .object({
@@ -534,7 +534,7 @@ describe("meanders resolver end-to-end suite", () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        "query { meanders(first: 1) { edges { node { svg(repeats: 24) } } } }",
+        "query { meanders: galleryMeanders(first: 1) { edges { node { svg(repeats: 24) } } } }",
       );
 
       expect(body.errors).toBeUndefined();
@@ -544,7 +544,7 @@ describe("meanders resolver end-to-end suite", () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        "query { meanders(first: 1) { edges { node { svg(repeats: 25) } } } }",
+        "query { meanders: galleryMeanders(first: 1) { edges { node { svg(repeats: 25) } } } }",
       );
 
       expect(body.errors?.[0]?.message).toMatch(/from 1 to 24/u);

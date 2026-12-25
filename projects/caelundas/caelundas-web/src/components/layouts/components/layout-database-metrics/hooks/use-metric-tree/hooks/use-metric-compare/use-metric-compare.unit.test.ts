@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
+
 import { useMetricCompare } from "./use-metric-compare";
 
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
@@ -65,11 +67,13 @@ describe(useMetricCompare, () => {
   });
 
   it("sorts a group with no value for the metric last, whichever the direction", () => {
-    const { compareMetricGroups } = renderHook(() =>
-      useMetricCompare({
-        ...READERS,
-        findMetricValue: (values) => values[0],
-      }),
+    const { compareMetricGroups } = renderHook(
+      () =>
+        useMetricCompare({
+          ...READERS,
+          findMetricValue: (values) => values[0],
+        }),
+      { wrapper: MetricCatalogFixture },
     ).result.current;
     const empty = {
       ...LEFT,

@@ -13,7 +13,7 @@ clients share. A third, `graphql-schema`, is a command line the APIs' `schema`
 targets run by path to write or check each API's committed `src/schema.gql`.
 See the [README](README.md) for the exports.
 
-The `.` and `./client` entries import no workspace package, so any API can
+The `.`, `./attributes` and `./client` entries import no workspace package, so any API can
 depend on them without inheriting an edge. `./testing` imports
 `@codebase/testing` to register its mock server, and the command line
 (`src/interface.main.ts`, run by path) uses `@codebase/observability`. It never
@@ -38,7 +38,7 @@ src/
       graphql-server.utilities.ts   # Paginated, createEdgeType: run at class definition
       graphql-server.service.ts     # Cursors, connections, mapRelation* helpers, injectable
     query-inputs/                   # The QueryInput shape and its Zod schema
-    query-outputs/                  # Heading, level page and catalog object types
+    query-outputs/                  # Heading, level page and catalog object types; attributes (./attributes entry)
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions

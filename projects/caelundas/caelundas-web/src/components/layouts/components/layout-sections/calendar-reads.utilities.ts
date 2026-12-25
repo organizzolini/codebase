@@ -20,7 +20,6 @@ import {
   isEdgesLayout,
   isMetricLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { METRIC_SORT_PATTERN } from "../../../query-bar/query-string.constants";
 import {
   defaultGroup,
   defaultPage,
@@ -32,15 +31,13 @@ import {
   keepEdgeEvents,
   readEveryEvent,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
 import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -50,9 +47,10 @@ import type {
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
-import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { ChosenMetrics } from "../layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
+import type { MetricCatalog } from "../layout-database-metrics/layout-database-metrics.types";
 import type {
   LoadQueries,
   TableInputs,
@@ -134,6 +132,7 @@ export async function readEvents(
 export function resolveQueries(
   search: CalendarSearch,
   context: Readonly<{
+    catalog: Readonly<MetricCatalog>;
     facets: readonly FacetFieldsFragment[];
     read: DateSpan;
   }>,
@@ -150,6 +149,7 @@ export function resolveQueries(
     filter,
     grouping,
     selected: toQueries(search, {
+      catalog: context.catalog,
       facets: context.facets,
       filter,
       grouping,
@@ -167,13 +167,14 @@ export function resolveTreeInputs(
   search: CalendarSearch,
   context: Readonly<{
     anchor: Date;
+    catalog: Readonly<MetricCatalog>;
     chosen: ChosenMetrics | null;
     facets: readonly FacetFieldsFragment[];
     filter: EventFilterGroupInput | null;
     grouping: EventGrouping;
   }>,
 ): TreeInputs {
-  const { anchor, chosen, facets, filter, grouping } = context;
+  const { anchor, catalog, chosen, facets, filter, grouping } = context;
 
   return {
     anchor,
@@ -188,8 +189,9 @@ export function resolveTreeInputs(
         DRAWN_PLACES[search.layout ?? "calendar-month"],
       ),
     ],
-    sort: search.sort ?? [],
-    table: resolveTableInputs(search, facets),
+    // The client orders the groups of a metric layout by its metric sorts.
+    sort: dropMetricSorts(catalog, search.sort ?? []),
+    table: resolveTableInputs(search, facets, catalog),
   };
 }
 
@@ -228,8 +230,9 @@ function resolveGrouping(
 function resolveTableInputs(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
+  catalog: Readonly<MetricCatalog>,
 ): TableInputs {
-  const columnIds = readSelectedColumns(search.select);
+  const columnIds = readSelectedColumns(search.select, catalog);
 
   return {
     columnIds,
@@ -283,6 +286,7 @@ function toQueriedGrouping(
 function toQueries(
   search: CalendarSearch,
   context: Readonly<{
+    catalog: Readonly<MetricCatalog>;
     facets: readonly FacetFieldsFragment[];
     filter: EventsReadQuery["filter"];
     grouping: EventGrouping;
@@ -292,11 +296,7 @@ function toQueries(
   }>,
 ): EventsReadQuery {
   // The metric layouts order a metric sort; the API rejects it on events and ungrouped reads.
-  const sort: SortLevelInput[] = [];
-
-  for (const level of search.sort ?? []) {
-    if (!METRIC_SORT_PATTERN.test(level.field)) sort.push(level);
-  }
+  const sort = dropMetricSorts(context.catalog, search.sort ?? []);
 
   return {
     days: toDays(context.read),
@@ -306,7 +306,7 @@ function toQueries(
     select:
       search.layout === "table"
         ? toEventSelectInput(
-            readSelectedColumns(search.select),
+            readSelectedColumns(search.select, context.catalog),
             readDisplay(search.display).colors,
           )
         : undefined,

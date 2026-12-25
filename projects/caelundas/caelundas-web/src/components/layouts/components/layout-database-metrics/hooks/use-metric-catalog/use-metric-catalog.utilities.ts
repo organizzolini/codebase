@@ -1,9 +1,77 @@
+import { TOTAL_DURATION_NAME } from "../../../../../calendar-frame/events-api.constants";
 import { isMetricLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { DEFAULT_METRICS } from "../../layout-database-metrics.constants";
 
+import type {
+  MetricFieldsFragment,
+  MetricsQuery,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { MetricCatalog } from "../../layout-database-metrics.types";
 
 // 🌎 Public Functions
+
+/**
+ * Indexes the API's metrics by slug, in order, with layout defaults.
+ */
+export function buildMetricCatalog(
+  answer: Readonly<MetricsQuery["metrics"]>,
+): MetricCatalog {
+  const bySlug = new Map<string, MetricFieldsFragment>();
+
+  for (const metric of answer.metrics) {
+    bySlug.set(metric.slug, metric);
+  }
+
+  const defaults: Record<"charts" | "totals", string[]> = {
+    charts: [],
+    totals: [],
+  };
+
+  // Loops rather than filter callbacks keep the call stacks shallow.
+  for (const layout of ["charts", "totals"] as const) {
+    for (const slug of DEFAULT_METRICS[layout]) {
+      if (bySlug.has(slug)) {
+        defaults[layout].push(slug);
+      }
+    }
+  }
+
+  return {
+    bySlug,
+    defaults,
+    measures: answer.measures,
+    metrics: answer.metrics,
+  };
+}
+
+/** The sorts that are not by a metric, which only the metric layouts order by. */
+export function dropMetricSorts(
+  catalog: Readonly<MetricCatalog>,
+  sort: readonly SortLevelInput[],
+): SortLevelInput[] {
+  const kept: SortLevelInput[] = [];
+
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const level of sort) {
+    if (!isMetricName(catalog, level.field)) kept.push(level);
+  }
+
+  return kept;
+}
+
+/**
+ * Whether a link's name is a metric's, by the catalog; `duration` is the column, its metric named in full.
+ */
+export function isMetricName(
+  catalog: Readonly<MetricCatalog>,
+  name: string,
+): boolean {
+  if (name === "duration") return false;
+
+  return catalog.bySlug.has(name === TOTAL_DURATION_NAME ? "duration" : name);
+}
 
 /**
  * The metrics the Charts draw: those given without the dates, or the Charts' defaults when none is left.

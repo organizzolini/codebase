@@ -11,6 +11,7 @@ import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
 import {
   installAnalyticalIngest,
   queryAnalytical,
+  readAnalyticalSnapshot,
   uninstallAnalyticalIngest,
 } from "./analytical-ingest.utilities";
 
@@ -119,13 +120,6 @@ describe("analytical ingest", () => {
     return owner.query<Record<string, unknown>[]>(sql);
   }
 
-  async function latestSnapshot(): Promise<unknown> {
-    const [row] = await rows(
-      "SELECT max(snapshot_id)::int AS id FROM ducklake.ducklake_snapshot",
-    );
-    return row?.["id"];
-  }
-
   async function eventFiles(dataSource: DataSource): Promise<string[]> {
     const files = await dataSource.query<{ file: string }[]>(
       "SELECT r['data_file']::text AS file FROM ducklake.list_files('fixture_analytical', 'event') r",
@@ -191,11 +185,24 @@ describe("analytical ingest", () => {
   });
 
   it("skips a schema nobody has written to", async () => {
-    const before = await latestSnapshot();
+    const before = await readAnalyticalSnapshot(owner);
 
     await runJob();
 
-    await expect(latestSnapshot()).resolves.toBe(before);
+    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+  });
+
+  it("reads a new snapshot once a refresh has copied a change", async () => {
+    const before = await readAnalyticalSnapshot(owner);
+
+    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await owner.query("UPDATE fixture.event SET name = name WHERE id = 1");
+    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await runJob();
+
+    expect(Number(await readAnalyticalSnapshot(owner))).toBeGreaterThan(
+      Number(before),
+    );
   });
 
   it.each([
@@ -257,12 +264,12 @@ describe("analytical ingest", () => {
   });
 
   it("rewrites on a direct call with nothing changed, and rebuilds on request", async () => {
-    const before = Number(await latestSnapshot());
+    const before = Number(await readAnalyticalSnapshot(owner));
 
     await owner.query(
       "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])",
     );
-    const rewritten = Number(await latestSnapshot());
+    const rewritten = Number(await readAnalyticalSnapshot(owner));
     await owner.query(
       "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'], rebuild => true)",
     );

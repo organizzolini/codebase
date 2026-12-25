@@ -137,6 +137,25 @@ describe(useLayoutQuery, () => {
     expect(getSearch().group).toStrictEqual([["body"]]);
   });
 
+  it("drops a metric's sort where metrics are not drawn, and keeps a tag's", async () => {
+    const { getSearch, result } = await setup({
+      layout: "charts",
+      sort: [
+        { field: "unique-names", order: "ASCENDING" },
+        { field: "event-type", order: "ASCENDING" },
+      ],
+    });
+
+    await act(async () => {
+      result.current.onChange({ layout: "table" });
+      await Promise.resolve();
+    });
+
+    expect(getSearch().sort).toStrictEqual([
+      { field: "event-type", order: "ASCENDING" },
+    ]);
+  });
+
   it.each(["table", "charts", "totals"] as const)(
     "caps a longer range at 366 days from its first as the layout changes to %s",
     async (layout) => {

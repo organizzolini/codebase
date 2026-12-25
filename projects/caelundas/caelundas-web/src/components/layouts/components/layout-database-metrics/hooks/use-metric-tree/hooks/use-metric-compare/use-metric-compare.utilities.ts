@@ -1,13 +1,17 @@
-import { METRIC_SORT_PATTERN } from "../../../../../../../query-bar/query-string.constants";
+import { TOTAL_DURATION_NAME } from "../../../../../../../calendar-frame/events-api.constants";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
+import type { MetricCatalog } from "../../../../layout-database-metrics.types";
 
 // 🌎 Public Functions
 
 /**
  * A sort's metric: its own, event count or first start, else none.
  */
-export function getSortMetric({ field }: SortLevelInput): string | undefined {
+export function getSortMetric(
+  catalog: Readonly<MetricCatalog>,
+  { field }: SortLevelInput,
+): string | undefined {
   if (field === "count") {
     return "events";
   }
@@ -16,9 +20,10 @@ export function getSortMetric({ field }: SortLevelInput): string | undefined {
     return "first-start";
   }
 
-  return field === "duration" || METRIC_SORT_PATTERN.test(field)
-    ? field
-    : undefined;
+  // The link names the duration metric in full, and the catalog by its slug.
+  const slug = field === TOTAL_DURATION_NAME ? "duration" : field;
+
+  return catalog.bySlug.has(slug) ? slug : undefined;
 }
 
 // 🔏 Private Functions

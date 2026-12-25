@@ -102,7 +102,7 @@ const buildBranch = (directory: string): void => {
       "./orders.types.js",
     ),
   );
-  // Covered by no type, and left out.
+  // Listed by no type, and left out.
   write(directory, {
     "css/theme.css": "\n.refund {\n  color: red;\n}\n",
     "markdown/handbook.md": "\nRefunds take a week.\n",
@@ -147,6 +147,12 @@ describe("every example configuration this package ships", () => {
             "**Also changed:** `css/theme.css`",
             "",
             "<details>",
+            "<summary>No changes in 1 type</summary>",
+            "",
+            "- 🎨 Stylesheets (created or deleted)",
+            "</details>",
+            "",
+            "<details>",
             "<summary>📈 All metrics</summary>",
           ].join("\n"),
         );
@@ -168,17 +174,17 @@ describe("every example configuration this package ships", () => {
         const quoted = guide
           .slice(guide.indexOf("## What prints"))
           .split("\n")
-          .filter((line) => /^(\| [^-]|\*\*Also changed)/.test(line));
+          .filter((line) => /^(\| [^-]|\*\*Also changed|- 🎨)/.test(line));
 
-        expect(quoted).toHaveLength(9);
+        expect(quoted).toHaveLength(10);
 
-        for (const line of quoted.slice(0, 8)) {
+        for (const line of quoted.slice(0, 9)) {
           expect(`${plain.standardOutput}${linked.standardOutput}`).toContain(
             line,
           );
         }
 
-        expect(linked.standardOutput).toContain(quoted[8]);
+        expect(linked.standardOutput).toContain(quoted[9]);
         expect(linked.standardOutput).toContain(
           "| 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `codebase` |",
         );

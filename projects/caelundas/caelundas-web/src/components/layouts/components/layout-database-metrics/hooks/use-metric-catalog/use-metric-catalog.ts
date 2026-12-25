@@ -1,17 +1,17 @@
 import { useContext } from "react";
 
-import { MetricCatalogContext } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { MetricCatalogContext } from "./use-metric-catalog.constants";
 
 import type { UseMetricCatalogResult } from "./use-metric-catalog.types";
 
 // 🧩 Hook
 
 /**
- * Reads the API's metric catalog the provider above holds, with its status: loading and empty until it arrives.
+ * Reads the metric catalog the page loaded with its events.
  */
 export function useMetricCatalog(): UseMetricCatalogResult {
   // 🪝 Hooks
-  const state = useContext(MetricCatalogContext);
+  const catalog = useContext(MetricCatalogContext);
 
   // 🏗 Setup
 
@@ -20,5 +20,5 @@ export function useMetricCatalog(): UseMetricCatalogResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { ...state };
+  return { catalog };
 }

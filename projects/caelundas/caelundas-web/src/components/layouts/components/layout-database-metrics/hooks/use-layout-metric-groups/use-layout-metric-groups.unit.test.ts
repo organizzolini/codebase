@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { MetricCatalogFixture } from "../../../../../../../testing/metrics/metric-catalog";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { LayoutGroupsContext } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
@@ -83,7 +84,11 @@ function useLayout(
 }
 
 function wrapper({ children }: { children: ReactNode }): ReactNode {
-  return createElement(LayoutGroupsProvider, null, children);
+  return createElement(
+    MetricCatalogFixture,
+    null,
+    createElement(LayoutGroupsProvider, null, children),
+  );
 }
 
 describe(useLayoutMetricGroups, () => {

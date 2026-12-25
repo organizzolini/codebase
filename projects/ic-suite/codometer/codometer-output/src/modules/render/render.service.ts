@@ -31,7 +31,7 @@ export class RenderService {
 
   // 🌎 Public Methods
 
-  /** Renders what a branch changed: problems, changes, other files, bundle sizes, and a fold of metrics. */
+  /** Renders what a branch changed: problems, changes, other files, unchanged types, bundle sizes, and metrics. */
   renderChanges({
     baselineUrl,
     maximumCharacters,
@@ -39,8 +39,12 @@ export class RenderService {
     report,
     types,
   }: RenderChangesArguments): string {
-    const { items, metrics, sizes, unlisted } = report;
-    const table = { items, pullRequestUrl, types };
+    const { items, metrics, sizes, unlisted, unreadTypes } = report;
+    const { table, unnamedTable } = this.table.renderTable({
+      items,
+      pullRequestUrl,
+      types,
+    });
 
     return this.sectionFit.fit({
       maximumCharacters,
@@ -48,11 +52,12 @@ export class RenderService {
         fold: this.metricTables.renderFold(metrics),
         problems: this.problems.renderProblems(report),
         sizes: this.metricTables.renderSizes({ baselineUrl, sizes }),
-        table: this.table.renderTable(table),
+        table,
+        unchanged: this.table.renderUnchanged({ items, types, unreadTypes }),
         unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
       },
       unlistedCount: unlisted.length,
-      unnamedTable: this.table.renderUnnamedTable(table),
+      unnamedTable,
     });
   }
 }
