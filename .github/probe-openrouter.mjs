@@ -42,7 +42,7 @@ function summarize(text) {
     return { name, valid, args: cut(args, 160) };
   });
   out.contentLength = out.content.length;
-  out.content = cut(out.content, 400);
+  out.content = cut(out.content, 1500);
   return out;
 }
 

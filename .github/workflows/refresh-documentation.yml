@@ -12,14 +12,13 @@ jobs:
   probe:
     name: 🧪 Probe ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 1 # The free tier's requests per minute are per account.
       matrix:
         include:
-          - { name: gemma, model: "google/gemma-4-31b-it:free" }
-          - { name: super-vl, model: "nvidia/nemotron-3.5-super-vl:free" }
+          - { name: preset, model: "@preset/refresh-documentation" }
     env:
       OPENWIKI_PROVIDER: openrouter
       OPENWIKI_MODEL_ID: ${{ matrix.model }}
@@ -37,18 +36,32 @@ jobs:
           nx-shas: "false"
           nx-cache: "false"
           python-dependencies: "false"
-      - name: 🧪 Run OpenWiki just after the last good refresh
+      - name: 🧪 Run OpenWiki on main as merged
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PROBE_LOG: ${{ runner.temp }}/probe.log
         run: |
           cp .github/probe-openrouter.mjs "$RUNNER_TEMP/probe.mjs"
-          git checkout --quiet --force --detach 25916f1aa
+          git checkout --quiet --force --detach f00501208
           rm openwiki && mv documentation/openwiki openwiki
           touch "$PROBE_LOG"
           tail -f "$PROBE_LOG" &
           tail_pid=$!
-          NODE_OPTIONS="--import file://$RUNNER_TEMP/probe.mjs" timeout --kill-after=10s 20m \
-            node_modules/.bin/openwiki code --update --print < /dev/null || echo "openwiki exit $?"
+          end=$((SECONDS + 4500))
+          for attempt in 1 2 3 4; do
+            left=$((end - SECONDS)); [ "$left" -gt 60 ] || break
+            echo "PROBE attempt $attempt"
+            NODE_OPTIONS="--import file://$RUNNER_TEMP/probe.mjs" timeout --kill-after=10s "${left}s" \
+              node_modules/.bin/openwiki code --update --print < /dev/null > "$RUNNER_TEMP/out.log" 2>&1 &
+            pid=$!
+            while kill -0 "$pid" 2> /dev/null; do
+              if [ "$(grep -c '^Documenting page' "$RUNNER_TEMP/out.log")" -ge 9 ]; then
+                echo "PROBE saw eight pages"; kill "$pid"; end=0; break
+              fi
+              sleep 5
+            done
+            wait "$pid" || echo "PROBE openwiki exit $?"
+            sed 's/^/OUT /' "$RUNNER_TEMP/out.log"
+          done
           sleep 3
           kill "$tail_pid"
