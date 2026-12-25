@@ -4,10 +4,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput } from "@codebase/testing";
 
 import { OptionsService } from "../../modules/options/options.service";
-import { EMPTY_SCOPE_REPORT } from "../../modules/plugin/plugin.constants";
+import {
+  EMPTY_SCOPE_REPORT,
+  NOT_COVERED_REPORT,
+} from "../../modules/plugin/plugin.constants";
 
-import gateExecutor from "./executor";
+import measureExecutor from "./executor";
 
+import type { PublishService } from "../../modules/plugin/modules/publish/publish.service";
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
 import type { ConfigurationService } from "@callidescope/input";
@@ -18,6 +22,7 @@ import type { ExecutorContext } from "@nx/devkit";
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 const pluginService = createMock<PluginService>();
+const publishService = createMock<PublishService>();
 
 vi.mock("../../plugin-context.utilities", () => ({
   resolveOptionsService: async (): Promise<OptionsService> =>
@@ -31,6 +36,8 @@ vi.mock("../../plugin-context.utilities", () => ({
     ),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
+  resolvePublishService: async (): Promise<PublishService> =>
+    await Promise.resolve(publishService),
 }));
 
 /**
@@ -65,14 +72,14 @@ function buildScope(
   };
 }
 
-describe(gateExecutor, () => {
+describe(measureExecutor, () => {
   let output: CapturedOutput;
 
   beforeEach(() => {
     vi.clearAllMocks();
     pluginService.resolveTraceScope.mockResolvedValue(buildScope());
     pluginService.describeRefusedScope.mockReturnValue("Unknown Nx projects.");
-    pluginService.runGate.mockResolvedValue({
+    pluginService.runCheck.mockResolvedValue({
       ok: true,
       report: "## Call stacks over the depth limit (0)",
     });
@@ -83,7 +90,7 @@ describe(gateExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor(
+      measureExecutor(
         { configuration: CONFIGURATION_PATH },
         buildContext("alpha"),
       ),
@@ -98,13 +105,13 @@ describe(gateExecutor, () => {
   it("fails the task when something broke a limit", async () => {
     expect.hasAssertions();
 
-    pluginService.runGate.mockResolvedValue({
+    pluginService.runCheck.mockResolvedValue({
       ok: false,
       report: "## Call stacks over the depth limit (1)",
     });
 
     await expect(
-      gateExecutor(
+      measureExecutor(
         { configuration: CONFIGURATION_PATH },
         buildContext("alpha"),
       ),
@@ -117,7 +124,7 @@ describe(gateExecutor, () => {
   it("prints the findings of a gate that passed", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(
+    await measureExecutor(
       { configuration: CONFIGURATION_PATH },
       buildContext("alpha"),
     );
@@ -128,7 +135,7 @@ describe(gateExecutor, () => {
   it("prefers a named selection over the target's own project", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(
+    await measureExecutor(
       {
         configuration: CONFIGURATION_PATH,
         projects: ["beta"],
@@ -147,12 +154,12 @@ describe(gateExecutor, () => {
   it("passes a configuration path straight through to the gate", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(
+    await measureExecutor(
       { configuration: "elsewhere.ts" },
       buildContext("alpha"),
     );
 
-    expect(pluginService.runGate).toHaveBeenCalledWith(
+    expect(pluginService.runCheck).toHaveBeenCalledWith(
       expect.objectContaining({ configurationPath: "elsewhere.ts" }),
     );
   });
@@ -160,7 +167,7 @@ describe(gateExecutor, () => {
   it("passes withDependencies false straight through", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(
+    await measureExecutor(
       { configuration: CONFIGURATION_PATH, withDependencies: false },
       buildContext("alpha"),
     );
@@ -179,19 +186,19 @@ describe(gateExecutor, () => {
 
     // Narrowing the run instead would pass while gating less than asked.
     await expect(
-      gateExecutor(
+      measureExecutor(
         { configuration: CONFIGURATION_PATH, projects: ["absent"] },
         buildContext("alpha"),
       ),
     ).rejects.toThrow("Unknown Nx projects.");
-    expect(pluginService.runGate).not.toHaveBeenCalled();
+    expect(pluginService.runCheck).not.toHaveBeenCalled();
   });
 
   it("refuses a run with no project and no selection", async () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor({ configuration: CONFIGURATION_PATH }, buildContext()),
+      measureExecutor({ configuration: CONFIGURATION_PATH }, buildContext()),
     ).rejects.toThrow("must be run against a project");
   });
 
@@ -205,30 +212,109 @@ describe(gateExecutor, () => {
     // A gate with nothing to trace has no verdict to record, so it must not
     // record a passing one — and it says so, rather than failing mutely.
     await expect(
-      gateExecutor(
+      measureExecutor(
         { configuration: CONFIGURATION_PATH },
         buildContext("alpha"),
       ),
     ).resolves.toStrictEqual({ success: false });
-    expect(pluginService.runGate).not.toHaveBeenCalled();
+    expect(pluginService.runCheck).not.toHaveBeenCalled();
     expect(output.stdout()).toBe(`${EMPTY_SCOPE_REPORT}\n`);
   });
 
   it("forwards the resolved scope to the gate unchanged", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(
+    await measureExecutor(
       { configuration: CONFIGURATION_PATH },
       buildContext("alpha"),
     );
 
     // Pinned exactly rather than partially: the scope-to-gate mapping is the
     // whole of what this executor does with what it resolved.
-    expect(pluginService.runGate).toHaveBeenCalledWith({
+    expect(pluginService.runCheck).toHaveBeenCalledWith({
       configurationPath: CONFIGURATION_PATH,
       directories: ["packages/alpha"],
       judgedProjectNames: ["packages/alpha"],
       workspaceRoot: "/workspace",
     });
+  });
+
+  describe("write", () => {
+    const WORKSPACE = {
+      configuration: CONFIGURATION_PATH,
+      workspace: true,
+      write: true,
+    };
+
+    beforeEach(() => {
+      publishService.publish.mockResolvedValue({
+        ok: true,
+        report: "# Report",
+      });
+    });
+
+    it("writes one project's reports, reading its dependencies", async () => {
+      await expect(
+        measureExecutor(
+          { configuration: CONFIGURATION_PATH, write: true },
+          buildContext("alpha"),
+        ),
+      ).resolves.toStrictEqual({ success: true });
+      expect(publishService.publish).toHaveBeenCalledWith({
+        configurationPath: CONFIGURATION_PATH,
+        scope: {
+          directories: ["packages/alpha"],
+          judgedProjectNames: ["packages/alpha"],
+        },
+        workspaceRoot: "/workspace",
+      });
+      expect(output.stdout()).toBe("# Report\n");
+      expect(pluginService.runCheck).not.toHaveBeenCalled();
+    });
+
+    it("writes the whole workspace for the project standing for it", async () => {
+      await measureExecutor(WORKSPACE, buildContext("configuration"));
+
+      expect(publishService.publish).toHaveBeenCalledWith({
+        configurationPath: CONFIGURATION_PATH,
+        scope: undefined,
+        workspaceRoot: "/workspace",
+      });
+      expect(pluginService.resolveTraceScope).not.toHaveBeenCalled();
+    });
+
+    it("writes only the projects named, even from the workspace's", async () => {
+      await measureExecutor(
+        { ...WORKSPACE, projects: ["alpha"] },
+        buildContext("configuration"),
+      );
+
+      expect(publishService.publish.mock.calls[0]?.[0].scope).toBeDefined();
+    });
+
+    it("writes nothing for a selection holding no directory", async () => {
+      pluginService.resolveTraceScope.mockResolvedValue(
+        buildScope({ directories: [] }),
+      );
+
+      await expect(
+        measureExecutor(
+          { configuration: CONFIGURATION_PATH, write: true },
+          buildContext("alpha"),
+        ),
+      ).resolves.toStrictEqual({ success: true });
+      expect(publishService.publish).not.toHaveBeenCalled();
+    });
+  });
+
+  it("passes the check of an excluded project without reading it", async () => {
+    await expect(
+      measureExecutor(
+        { configuration: CONFIGURATION_PATH, covered: false },
+        buildContext("configuration"),
+      ),
+    ).resolves.toStrictEqual({ success: true });
+    expect(output.stdout()).toBe(`${NOT_COVERED_REPORT}\n`);
+    expect(pluginService.runCheck).not.toHaveBeenCalled();
   });
 });

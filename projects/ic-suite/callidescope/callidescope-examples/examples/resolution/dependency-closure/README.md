@@ -115,7 +115,7 @@ Publishing. A run writes a `## 🔬 Callidescope` section for the projects it wa
 two starting projects and leaves every reached package alone — measurement
 reaches into a dependency, publishing does not. A closure that widened both
 would have this target rewriting an anchor block in packages that never asked
-for it, and `nx run configuration:callidescope:write` — which reads different
+for it, and `nx run configuration:callidescope-measure:write` — which reads different
 limits — writing the opposite content back into the same blocks on its next run.
 
 The whole-workspace run is unaffected, for the same reason the two rules above

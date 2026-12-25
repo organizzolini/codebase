@@ -4,13 +4,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput } from "@codebase/testing";
 
 import { OptionsService } from "../../modules/options/options.service";
-import { EMPTY_SCOPE_REPORT } from "../../modules/plugin/plugin.constants";
+import {
+  EMPTY_SCOPE_REPORT,
+  NOT_COVERED_REPORT,
+} from "../../modules/plugin/plugin.constants";
 
-import gateBatchExecutor from "./batch-executor";
+import measureBatchExecutor from "./batch-executor";
 
+import type { PublishService } from "../../modules/plugin/modules/publish/publish.service";
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
-import type { GateExecutorOptions } from "./executor.types";
+import type { MeasureExecutorOptions } from "./executor.types";
 import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
@@ -19,6 +23,7 @@ import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 const pluginService = createMock<PluginService>();
+const publishService = createMock<PublishService>();
 
 vi.mock("../../plugin-context.utilities", () => ({
   resolveOptionsService: async (): Promise<OptionsService> =>
@@ -32,6 +37,8 @@ vi.mock("../../plugin-context.utilities", () => ({
     ),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
+  resolvePublishService: async (): Promise<PublishService> =>
+    await Promise.resolve(publishService),
 }));
 
 /** Batch context: no project, since a batch holds many. */
@@ -47,11 +54,11 @@ const CONTEXT: ExecutorContext = {
 /** The options Nx resolves for each task: one shared configuration. */
 function buildOptions(
   projectNames: string[],
-  overrides: Partial<GateExecutorOptions> = {},
-): Record<string, GateExecutorOptions> {
+  overrides: Partial<MeasureExecutorOptions> = {},
+): Record<string, MeasureExecutorOptions> {
   return Object.fromEntries(
     projectNames.map((project) => [
-      `${project}:callidescope-restrict`,
+      `${project}:callidescope-measure`,
       { configuration: CONFIGURATION_PATH, ...overrides },
     ]),
   );
@@ -78,21 +85,21 @@ function buildTaskGraph(projectNames: string[]): TaskGraph {
     roots: [],
     tasks: Object.fromEntries(
       projectNames.map((project) => [
-        `${project}:callidescope-restrict`,
+        `${project}:callidescope-measure`,
         {
           cache: true,
-          id: `${project}:callidescope-restrict`,
+          id: `${project}:callidescope-measure`,
           outputs: [],
           overrides: {},
           parallelism: true,
-          target: { project, target: "callidescope-restrict" },
+          target: { project, target: "callidescope-measure" },
         },
       ]),
     ),
   };
 }
 
-describe(gateBatchExecutor, () => {
+describe(measureBatchExecutor, () => {
   let output: CapturedOutput;
 
   beforeEach(() => {
@@ -103,7 +110,7 @@ describe(gateBatchExecutor, () => {
         await Promise.resolve(buildScope(projectNames[0] ?? "")),
     );
     pluginService.describeRefusedScope.mockReturnValue("Unknown Nx projects.");
-    pluginService.runGateBatch.mockImplementation(
+    pluginService.runCheckBatch.mockImplementation(
       async ({ tasks }) =>
         await Promise.resolve(
           Object.fromEntries(
@@ -119,38 +126,38 @@ describe(gateBatchExecutor, () => {
   it("gates every task from one batch call, each by its own project", async () => {
     expect.hasAssertions();
 
-    const results = await gateBatchExecutor(
+    const results = await measureBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(pluginService.runGateBatch).toHaveBeenCalledTimes(1);
-    expect(pluginService.runGateBatch).toHaveBeenCalledWith({
+    expect(pluginService.runCheckBatch).toHaveBeenCalledTimes(1);
+    expect(pluginService.runCheckBatch).toHaveBeenCalledWith({
       configurationPath: CONFIGURATION_PATH,
       tasks: [
         {
           directories: ["packages/alpha", "packages/shared"],
-          id: "alpha:callidescope-restrict",
+          id: "alpha:callidescope-measure",
           judgedProjectNames: ["packages/alpha"],
         },
         {
           directories: ["packages/beta", "packages/shared"],
-          id: "beta:callidescope-restrict",
+          id: "beta:callidescope-measure",
           judgedProjectNames: ["packages/beta"],
         },
       ],
       workspaceRoot: "/workspace",
     });
     expect(results).toStrictEqual({
-      "alpha:callidescope-restrict": {
+      "alpha:callidescope-measure": {
         success: true,
-        terminalOutput: "ok alpha:callidescope-restrict",
+        terminalOutput: "ok alpha:callidescope-measure",
       },
-      "beta:callidescope-restrict": {
+      "beta:callidescope-measure": {
         success: true,
-        terminalOutput: "ok beta:callidescope-restrict",
+        terminalOutput: "ok beta:callidescope-measure",
       },
     });
   });
@@ -158,19 +165,19 @@ describe(gateBatchExecutor, () => {
   it("reports a failing verdict as a failed task with its report", async () => {
     expect.hasAssertions();
 
-    pluginService.runGateBatch.mockResolvedValue({
-      "alpha:callidescope-restrict": { ok: false, report: "## Deep stacks" },
+    pluginService.runCheckBatch.mockResolvedValue({
+      "alpha:callidescope-measure": { ok: false, report: "## Deep stacks" },
     });
 
     await expect(
-      gateBatchExecutor(
+      measureBatchExecutor(
         buildTaskGraph(["alpha"]),
         buildOptions(["alpha"]),
         { configuration: CONFIGURATION_PATH },
         CONTEXT,
       ),
     ).resolves.toStrictEqual({
-      "alpha:callidescope-restrict": {
+      "alpha:callidescope-measure": {
         success: false,
         terminalOutput: "## Deep stacks",
       },
@@ -180,15 +187,15 @@ describe(gateBatchExecutor, () => {
   it("prints a failing task's report under its id, and nothing for a passing one", async () => {
     expect.hasAssertions();
 
-    pluginService.runGateBatch.mockResolvedValue({
-      "alpha:callidescope-restrict": {
+    pluginService.runCheckBatch.mockResolvedValue({
+      "alpha:callidescope-measure": {
         ok: false,
         report: "## Deep stacks (1)",
       },
-      "beta:callidescope-restrict": { ok: true, report: "None." },
+      "beta:callidescope-measure": { ok: true, report: "None." },
     });
 
-    await gateBatchExecutor(
+    await measureBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
@@ -199,31 +206,31 @@ describe(gateBatchExecutor, () => {
     // failed gate would be a red task that does not say which stack broke.
     const printed = output.stdout();
 
-    expect(printed).toContain("alpha:callidescope-restrict");
+    expect(printed).toContain("alpha:callidescope-measure");
     expect(printed).toContain("## Deep stacks (1)");
-    expect(printed).not.toContain("beta:callidescope-restrict");
+    expect(printed).not.toContain("beta:callidescope-measure");
     expect(printed).not.toContain("None.");
   });
 
   it("prints unresolved render paths from a passing gate", async () => {
     expect.hasAssertions();
 
-    pluginService.runGateBatch.mockResolvedValue({
-      "alpha:callidescope-restrict": {
+    pluginService.runCheckBatch.mockResolvedValue({
+      "alpha:callidescope-measure": {
         hasUnresolvedRender: true,
         ok: true,
         report: "unresolved DOM output",
       },
     });
 
-    const results = await gateBatchExecutor(
+    const results = await measureBatchExecutor(
       buildTaskGraph(["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(results["alpha:callidescope-restrict"]?.success).toBe(true);
+    expect(results["alpha:callidescope-measure"]?.success).toBe(true);
     expect(output.stdout()).toContain("unresolved DOM output");
   });
 
@@ -235,7 +242,7 @@ describe(gateBatchExecutor, () => {
       directories: [],
     });
 
-    await gateBatchExecutor(
+    await measureBatchExecutor(
       buildTaskGraph(["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
@@ -256,18 +263,18 @@ describe(gateBatchExecutor, () => {
         }),
     );
 
-    const results = await gateBatchExecutor(
+    const results = await measureBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(results["alpha:callidescope-restrict"]).toStrictEqual({
+    expect(results["alpha:callidescope-measure"]).toStrictEqual({
       success: false,
       terminalOutput: EMPTY_SCOPE_REPORT,
     });
-    expect(results["beta:callidescope-restrict"]?.success).toBe(true);
+    expect(results["beta:callidescope-measure"]?.success).toBe(true);
   });
 
   it("fails a task whose selection the workspace refuses, naming why", async () => {
@@ -281,18 +288,18 @@ describe(gateBatchExecutor, () => {
         }),
     );
 
-    const results = await gateBatchExecutor(
+    const results = await measureBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
       buildOptions(["alpha", "beta"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(results["alpha:callidescope-restrict"]).toStrictEqual({
+    expect(results["alpha:callidescope-measure"]).toStrictEqual({
       success: false,
       terminalOutput: "Unknown Nx projects.",
     });
-    expect(results["beta:callidescope-restrict"]?.success).toBe(true);
+    expect(results["beta:callidescope-measure"]?.success).toBe(true);
   });
 
   it("makes one batch call for each distinct configuration path", async () => {
@@ -303,14 +310,14 @@ describe(gateBatchExecutor, () => {
       ...buildOptions(["beta"], { configuration: "other.config.ts" }),
     };
 
-    await gateBatchExecutor(
+    await measureBatchExecutor(
       buildTaskGraph(["alpha", "beta"]),
       options,
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(pluginService.runGateBatch).toHaveBeenCalledTimes(2);
+    expect(pluginService.runCheckBatch).toHaveBeenCalledTimes(2);
   });
 
   it("makes no batch call when every task was refused", async () => {
@@ -321,14 +328,14 @@ describe(gateBatchExecutor, () => {
       directories: [],
     });
 
-    await gateBatchExecutor(
+    await measureBatchExecutor(
       buildTaskGraph(["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(pluginService.runGateBatch).not.toHaveBeenCalled();
+    expect(pluginService.runCheckBatch).not.toHaveBeenCalled();
   });
 
   // Nx hands a task no options of its own when its target declares none, so
@@ -336,14 +343,14 @@ describe(gateBatchExecutor, () => {
   it("reads a task the options do not name by the overrides it was given", async () => {
     expect.hasAssertions();
 
-    await gateBatchExecutor(
+    await measureBatchExecutor(
       buildTaskGraph(["alpha"]),
       {},
       { configuration: "overridden.config.ts" },
       CONTEXT,
     );
 
-    expect(pluginService.runGateBatch).toHaveBeenCalledWith(
+    expect(pluginService.runCheckBatch).toHaveBeenCalledWith(
       expect.objectContaining({ configurationPath: "overridden.config.ts" }),
     );
   });
@@ -353,16 +360,59 @@ describe(gateBatchExecutor, () => {
 
     pluginService.resolveTraceScope.mockRejectedValue("not an error object");
 
-    const results = await gateBatchExecutor(
+    const results = await measureBatchExecutor(
       buildTaskGraph(["alpha"]),
       buildOptions(["alpha"]),
       { configuration: CONFIGURATION_PATH },
       CONTEXT,
     );
 
-    expect(results["alpha:callidescope-restrict"]).toStrictEqual({
+    expect(results["alpha:callidescope-measure"]).toStrictEqual({
       success: false,
       terminalOutput: "not an error object",
     });
+  });
+
+  it("writes each writing task alone, printing what it found", async () => {
+    publishService.publish
+      .mockResolvedValueOnce({ ok: true, report: "# Alpha" })
+      .mockRejectedValueOnce(new Error("disk full"));
+
+    const results = await measureBatchExecutor(
+      buildTaskGraph(["alpha", "beta"]),
+      buildOptions(["alpha", "beta"], { write: true }),
+      { configuration: CONFIGURATION_PATH },
+      CONTEXT,
+    );
+
+    expect(results).toStrictEqual({
+      "alpha:callidescope-measure": {
+        success: true,
+        terminalOutput: "# Alpha",
+      },
+      "beta:callidescope-measure": {
+        success: false,
+        terminalOutput: "disk full",
+      },
+    });
+    expect(output.stdout()).toContain("# Alpha");
+    expect(pluginService.runCheckBatch).not.toHaveBeenCalled();
+  });
+
+  it("answers an excluded project's check without reading it", async () => {
+    const results = await measureBatchExecutor(
+      buildTaskGraph(["configuration"]),
+      buildOptions(["configuration"], { covered: false }),
+      { configuration: CONFIGURATION_PATH },
+      CONTEXT,
+    );
+
+    expect(results).toStrictEqual({
+      "configuration:callidescope-measure": {
+        success: true,
+        terminalOutput: NOT_COVERED_REPORT,
+      },
+    });
+    expect(pluginService.runCheckBatch).not.toHaveBeenCalled();
   });
 });

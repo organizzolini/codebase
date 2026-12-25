@@ -12,6 +12,18 @@ export const CHECKOUT_ARGUMENTS = [
   "--all",
 ];
 
+/** `diff` arguments that list deleted files under the folder, before the refs. */
+export const DELETION_ARGUMENTS = [
+  "diff",
+  "--name-only",
+  "--diff-filter=D",
+  "--no-renames",
+  "--relative",
+  "--ignore-submodules=none",
+  "--no-ext-diff",
+  "-z",
+];
+
 /** `diff-tree` arguments, before the trees; user settings change nothing. */
 export const DIFF_ARGUMENTS = [
   "-c",

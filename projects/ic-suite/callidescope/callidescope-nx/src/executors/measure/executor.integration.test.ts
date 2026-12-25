@@ -9,9 +9,9 @@ import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 import { EMPTY_TRACE_REPORT } from "../../modules/plugin/plugin.constants";
 import { ProjectsService } from "../../modules/projects/projects.service";
 
-import gateExecutor from "./executor";
+import measureExecutor from "./executor";
 
-import type { GateExecutorOptions } from "./executor.types";
+import type { MeasureExecutorOptions } from "./executor.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, ProjectGraph } from "@nx/devkit";
 
@@ -95,7 +95,7 @@ function buildContext(args: {
  * Gate options every case starts from. The configuration path is named, not searched for,
  * since a search would find this repository's configuration.
  */
-function buildOptions(args: { workspaceRoot: string }): GateExecutorOptions {
+function buildOptions(args: { workspaceRoot: string }): MeasureExecutorOptions {
   return {
     configuration: path.join(args.workspaceRoot, CONFIGURATION_FILE_NAME),
   };
@@ -235,7 +235,7 @@ describe("the gate executor, against a workspace on disk", () => {
   // Resolved through symlinks: on macOS the temporary directory is a link into /private, and a
   // run rooted at the link makes every path a ../ climb that no project root contains. The
   // testing helper returns the real path.
-  const getWorkspaceRoot = useTemporaryDirectory("callidescope-gate");
+  const getWorkspaceRoot = useTemporaryDirectory("callidescope-check");
 
   beforeAll(() => {
     workspaceRoot = getWorkspaceRoot();
@@ -285,7 +285,7 @@ describe("the gate executor, against a workspace on disk", () => {
     async () => {
       expect.hasAssertions();
 
-      const result = await gateExecutor(
+      const result = await measureExecutor(
         buildOptions({ workspaceRoot }),
         buildContext({
           projectName: BREACHING_PROJECT_NAME,
@@ -306,7 +306,7 @@ describe("the gate executor, against a workspace on disk", () => {
     async () => {
       expect.hasAssertions();
 
-      const result = await gateExecutor(
+      const result = await measureExecutor(
         buildOptions({ workspaceRoot }),
         buildContext({
           projectName: DEPENDENT_PROJECT_NAME,
@@ -331,7 +331,7 @@ describe("the gate executor, against a workspace on disk", () => {
       // traced and identical limits resolved, differing only in which projects
       // the run was pointed at. A green dependent is therefore the narrowing,
       // not a trace that never read the breach.
-      const result = await gateExecutor(
+      const result = await measureExecutor(
         {
           ...buildOptions({ workspaceRoot }),
           projects: [DEPENDENT_PROJECT_NAME, BREACHING_PROJECT_NAME],
@@ -355,7 +355,7 @@ describe("the gate executor, against a workspace on disk", () => {
     async () => {
       expect.hasAssertions();
 
-      const result = await gateExecutor(
+      const result = await measureExecutor(
         buildOptions({ workspaceRoot }),
         buildContext({
           projectName: UNREAD_PROJECT_NAME,

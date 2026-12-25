@@ -148,47 +148,39 @@ for `--check breadth` to be refused over.
 `depth` and `reports` are separate because they belong on opposite sides of a
 pull request. Depth is always gated; breadth and each React metric are gated
 when configured. In this workspace neither flag is invoked directly for that:
-the callidescope Nx plugin infers a `gate` target onto every project it does not
-exclude, judging depth always and breadth or React metrics wherever a project
-declares their limits — the same rules the corresponding `--check` values
-apply, reached through the plugin's own executor rather than a subprocess —
-scoped to just the projects a change touched:
+the callidescope Nx plugin infers a `callidescope-measure` target onto every
+project it does not exclude, whose `check` judges depth always and breadth or
+React metrics wherever a project declares their limits — the same rules the
+corresponding `--check` values apply, reached through the plugin's own executor
+rather than a subprocess — scoped to just the projects a change touched:
 
 ```bash
-nx affected --target=gate
+nx affected -t callidescope-measure --configuration=check
 ```
 
 Opaque vendor render paths are reported as unresolved DOM output, even below a
-limit. They do not fail a gate unless a measured metric exceeds its limit.
+limit. They do not fail a check unless a measured metric exceeds its limit.
 
-Staleness is not, because a report goes stale whenever the call graph moves
-anywhere, which is nearly every change. The report is published on the default
-branch instead, where nothing else is competing to rewrite the same block:
+Staleness is not gated, because a report goes stale whenever the call graph
+moves anywhere, which is nearly every change. The reports are published on the
+default branch instead, where nothing else is competing to rewrite the same
+block:
 
 ```bash
-nx run configuration:callidescope:write
+nx run configuration:callidescope-measure:write
 ```
 
 Nothing writes unless it is asked to. A run given neither `--write` nor
-`--check reports` reads no destination and rewrites none, so a gate on a pull
+`--check reports` reads no destination and rewrites none, so a check on a pull
 request leaves every committed report exactly as it found it.
 `--write --check reports` is refused outright: a report cannot be stale in the
 run that just wrote it.
 
-Those two configurations are the whole target — there is no third one for the
-release, because nothing forwards a configuration to it. `lint-code` does
-not depend on `callidescope`: Nx forwards an explicit configuration down
-`dependsOn`, so if it did, `lint-code --configuration=write` would publish
-the report from a branch. `configuration:codometer-measure` sits outside that list for the
-same reason. The depth gate is therefore named directly, alongside
-`lint-code` and inside the same `nx affected` invocation, in both places
-that gate: the
-[🔬 Callidescope Restrict](../../../../.github/workflows/continuous-integration.yml) check, so it
-runs on every pull request, and
-[`configuration/repository/lint-staged.config.ts`](../../../configuration/lint-staged.config.ts),
-so it runs on every commit. Depth reads source and needs no build, which is
-what keeps it in the commit path where codometer's size limits — read from
-compiled output — cannot go.
+No aggregator depends on `callidescope-measure`: Nx forwards an explicit
+configuration down `dependsOn`, so `guard-code --configuration=write` would
+publish reports from a branch. The
+[🔬 Callidescope Measure](../../../../.github/workflows/continuous-integration.yml)
+check names the target itself, so it runs on every pull request.
 
 ### Two failures no flag turns off
 
@@ -306,7 +298,7 @@ fact about the document rather than about the run.
 
 Under `--check reports` a stale section fails and names every file that drifted,
 rather than stopping at the first. This repository does not run that on a pull
-request: `nx run configuration:callidescope:write` writes the sections on the
+request: `nx run configuration:callidescope-measure:write` writes the sections on the
 default branch, and the release commits them.
 
 Narrowing with `--directories` is the difference between a whole-workspace
@@ -483,17 +475,18 @@ tool you use — a directory holding a tsconfig at the configured
 `projectTsconfigPath` is the whole contract, and it holds in a monorepo, a single package, or neither.
 
 An Nx workspace can hand the selecting to Nx instead, through
-[`@callidescope/nx`](../callidescope-nx/README.md) — a plugin that infers a
-trace target onto every project:
+[`@callidescope/nx`](../callidescope-nx/README.md) — a plugin that infers
+`callidescope-measure` and `callidescope-compare` targets onto every project it
+does not exclude, and `callidescope-depth` and `callidescope-breadth` onto
+every one:
 
 ```bash
-nx run-many -t trace --projects=tag:type:package
-nx affected -t trace
-nx run callidescope-core:depth --addresses="src/foo.service.ts#FooService.bar"
+nx run-many -t callidescope-measure --projects=tag:type:package
+nx affected -t callidescope-compare
+nx run callidescope-core:callidescope-depth --addresses="src/foo.service.ts#FooService.bar"
 ```
 
-It infers a `trace`, a `depth`, and a `breadth` target onto every project, so
-`callidescope`, `depth`, and `breadth` all become tasks — with Nx's own project
+Every command becomes a task — with Nx's own project
 selection, caching, and affected-detection for free, none of which a flag here
 could offer. It also resolves each project's **Nx dependencies** into
 directories of their own, which makes them projects the run is _scoped_ to

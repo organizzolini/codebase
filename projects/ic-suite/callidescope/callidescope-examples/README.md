@@ -263,7 +263,7 @@ no more, even though it measures every project it reached. That is the rule the
 closure is read against: **measurement reaches into a package's dependencies,
 publishing does not.** A scoped run that also published would rewrite the
 section in sibling packages that never asked for it, and fight
-`nx run configuration:callidescope:write` — which sets different limits and ignores
+`nx run configuration:callidescope-measure:write` — which sets different limits and ignores
 `LoggerService.*` — over the same anchor blocks forever. The whole-workspace run
 still publishes every project's section, because a run that names no directory
 has every project as a scoped one.
@@ -298,7 +298,7 @@ around it:
 
 | Run                                     | Flag                     | Why                                                                                             |
 | --------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------- |
-| `nx run <project>:gate`                 | the project's own limits | A stack got longer in this change, and this change is what fixes it                             |
+| `nx run <project>:callidescope-measure` | the project's own limits | A stack got longer in this change, and this change is what fixes it                             |
 | `nx run callidescope-examples:examples` | `--check reports`        | The fixtures are frozen, so a stale report means a fixture, a dependency, or the resolver moved |
 
 The workspace cannot check its own report on a branch: the call graph moves on

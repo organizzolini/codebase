@@ -12,6 +12,9 @@ import { LoggerModule } from "@codebase/observability";
 import { OptionsModule } from "../options/options.module";
 import { ProjectsModule } from "../projects/projects.module";
 
+import { PublishModule } from "./modules/publish/publish.module";
+import { ReportOutputsModule } from "./modules/report-outputs/report-outputs.module";
+import { TargetsModule } from "./modules/targets/targets.module";
 import { VerdictModule } from "./modules/verdict/verdict.module";
 import { PluginService } from "./plugin.service";
 
@@ -25,8 +28,11 @@ import { PluginService } from "./plugin.service";
     LoggerModule,
     OptionsModule,
     ProjectsModule,
+    PublishModule,
     ReportModule,
+    ReportOutputsModule,
     RunModule,
+    TargetsModule,
     VerdictModule,
     WorkspaceModule,
   ],

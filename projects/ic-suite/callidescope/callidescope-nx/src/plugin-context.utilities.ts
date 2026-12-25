@@ -1,9 +1,13 @@
 import "reflect-metadata";
+import { BranchComparisonService } from "@callidescope/core";
+import { ComparisonReportService } from "@callidescope/output";
 import { NestFactory } from "@nestjs/core";
 
 import { MainModule } from "./callidescope-nx.module";
 import { AddressService } from "./modules/address/address.service";
+import { AffectedProjectsService } from "./modules/affected-projects/affected-projects.service";
 import { OptionsService } from "./modules/options/options.service";
+import { PublishService } from "./modules/plugin/modules/publish/publish.service";
 import {
   PLUGIN_CONTEXT_GLOBAL_KEY,
   PLUGIN_CONTEXT_OPTIONS,
@@ -23,6 +27,27 @@ export async function resolveAddressService(): Promise<AddressService> {
   return context.get(AddressService);
 }
 
+/** Resolves the service that lists what a workspace comparison covers. */
+export async function resolveAffectedProjectsService(): Promise<AffectedProjectsService> {
+  const context = await resolvePluginContext();
+
+  return context.get(AffectedProjectsService);
+}
+
+/** Resolves the service that compares two refs. */
+export async function resolveBranchComparisonService(): Promise<BranchComparisonService> {
+  const context = await resolvePluginContext();
+
+  return context.get(BranchComparisonService);
+}
+
+/** Resolves the service that renders a comparison. */
+export async function resolveComparisonReportService(): Promise<ComparisonReportService> {
+  const context = await resolvePluginContext();
+
+  return context.get(ComparisonReportService);
+}
+
 /** Resolves the service that reads this plugin's registration in `nx.json`. */
 export async function resolveOptionsService(): Promise<OptionsService> {
   const context = await resolvePluginContext();
@@ -30,7 +55,7 @@ export async function resolveOptionsService(): Promise<OptionsService> {
   return context.get(OptionsService);
 }
 
-/** Resolves the service backing target inference and the trace executor. */
+/** Resolves the service backing target inference and the measure executor. */
 export async function resolvePluginService(): Promise<PluginService> {
   const context = await resolvePluginContext();
 
@@ -42,6 +67,13 @@ export async function resolveProjectsService(): Promise<ProjectsService> {
   const context = await resolvePluginContext();
 
   return context.get(ProjectsService);
+}
+
+/** Resolves the service that writes report files. */
+export async function resolvePublishService(): Promise<PublishService> {
+  const context = await resolvePluginContext();
+
+  return context.get(PublishService);
 }
 
 // 🔏 Private Functions

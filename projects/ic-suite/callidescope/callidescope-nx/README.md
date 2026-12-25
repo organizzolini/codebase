@@ -41,32 +41,33 @@ Register it in `nx.json`:
 }
 ```
 
-| Option                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `configurationPath`        | Required. Where the workspace callidescope configuration lives, relative to the workspace root (the plugin and every executor resolve it there). Nothing is searched for: a registration that omits it is refused, naming this option. The refusal is decided by `@callidescope/input`, which every surface shares                                                                                                                                               |
-| `inputs`                   | Extra cache inputs for every inferred target, in Nx's syntax. Empty when omitted. A workspace running the plugin from source names its sources here, so a change to the tool misses the cache                                                                                                                                                                                                                                                                    |
-| `projectConfigurationPath` | Required. Where each project keeps its own callidescope configuration, relative to the project root. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectConfigurationPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. The plugin names it in the gate's cache inputs, and Nx fixes `createNodes`'s glob (`**/project.json`) before it reads any option |
-| `projectTsconfigPath`      | Required. Where each project keeps its TypeScript configuration, relative to the project root, such as `tsconfig.json` or `configuration/tsconfig.json`. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectTsconfigPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. A project holding no file there gets no targets                                   |
-| `sourceInput`              | Named input each target hashes for a project and, as `^`, its dependencies. `default` when omitted. Name one that holds only the files the trace reads, so a test, a document, or a generated report never invalidates a gate                                                                                                                                                                                                                                    |
-| `traceTargetName`          | Name of the inferred trace target. `callidescope-trace` when omitted                                                                                                                                                                                                                                                                                                                                                                                             |
-| `depthTargetName`          | Name of the inferred depth target. `callidescope-depth` when omitted                                                                                                                                                                                                                                                                                                                                                                                             |
-| `breadthTargetName`        | Name of the inferred breadth target. `callidescope-breadth` when omitted                                                                                                                                                                                                                                                                                                                                                                                         |
-| `gateTargetName`           | Name of the inferred gate target. `callidescope-restrict` when omitted                                                                                                                                                                                                                                                                                                                                                                                           |
+| Option                     | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `configurationPath`        | Required. Where the workspace callidescope configuration lives, relative to the workspace root (the plugin and every executor resolve it there). Nothing is searched for: a registration that omits it is refused, naming this option. The refusal is decided by `@callidescope/input`, which every surface shares                                                                                                                                                         |
+| `inputs`                   | Extra cache inputs for every inferred target, in Nx's syntax. Empty when omitted. A workspace running the plugin from source names its sources here, so a change to the tool misses the cache                                                                                                                                                                                                                                                                              |
+| `projectConfigurationPath` | Required. Where each project keeps its own callidescope configuration, relative to the project root. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectConfigurationPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. The plugin names it in the measure target's cache inputs, and Nx fixes `createNodes`'s glob (`**/project.json`) before it reads any option |
+| `projectTsconfigPath`      | Required. Where each project keeps its TypeScript configuration, relative to the project root, such as `tsconfig.json` or `configuration/tsconfig.json`. Nothing is searched for: a registration that omits it is refused, naming this option. It must equal the `projectTsconfigPath` the workspace configuration sets, and the plugin refuses a registration that disagrees. A project holding no file there gets no targets                                             |
+| `sourceInput`              | Named input each target hashes for a project and, as `^`, its dependencies. `default` when omitted. Name one that holds only the files the trace reads, so a test or a document never invalidates a verdict                                                                                                                                                                                                                                                                |
+| `measureTargetName`        | Name of the inferred measure target. `callidescope-measure` when omitted                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `compareTargetName`        | Name of the inferred compare target. `callidescope-compare` when omitted                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `depthTargetName`          | Name of the inferred depth target. `callidescope-depth` when omitted                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `breadthTargetName`        | Name of the inferred breadth target. `callidescope-breadth` when omitted                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 All inferred targets default to `callidescope-*` names to avoid generic task
 labels in Nx lists. Rename any of them from the registration if a workspace
-already uses one.
+already uses one. The former `traceTargetName` and `gateTargetName` are refused,
+naming `measureTargetName`.
 
 ## Usage
 
-Four targets are inferred onto every project holding a tsconfig at `projectTsconfigPath`, so
+Targets are inferred onto every project holding a tsconfig at `projectTsconfigPath`, so
 selection is Nx's job rather than a flag of this package's own:
 
 ```bash
-nx run callidescope-nx:callidescope-trace                      # one project, with its dependencies
-nx run-many -t callidescope-trace                              # the workspace
-nx run-many -t callidescope-trace --projects=tag:type:package  # a category
-nx affected -t callidescope-trace                              # only what changed
+nx run callidescope-nx:callidescope-measure                      # one project, with its dependencies
+nx run-many -t callidescope-measure --projects=tag:type:package  # a category
+nx affected -t callidescope-measure                              # only what changed
+nx run callidescope-nx:callidescope-compare                      # one project, since main
 ```
 
 ```bash
@@ -77,12 +78,12 @@ nx run callidescope-nx:callidescope-breadth --addresses="src/foo.service.ts#FooS
 nx run callidescope-nx:callidescope-depth --addresses="src/a.service.ts#A.b,src/c.service.ts#C.d"
 ```
 
-| Target                  | Answers                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| `callidescope-restrict` | Whether anything in the project broke the limits it is held to                           |
-| `callidescope-trace`    | Every call stack in the project, and which ones broke a limit                            |
-| `callidescope-depth`    | Every stack above and below each callable — callers up to a root, callees down to a leaf |
-| `callidescope-breadth`  | Each callable's direct callers and callees, side by side                                 |
+| Target                 | Answers                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| `callidescope-measure` | `check`: whether the project broke its limits. `write`: its reports, written             |
+| `callidescope-compare` | How the project's call stacks changed since a base ref                                   |
+| `callidescope-depth`   | Every stack above and below each callable — callers up to a root, callees down to a leaf |
+| `callidescope-breadth` | Each callable's direct callers and callees, side by side                                 |
 
 `depth` and `breadth` take the same `<file>#<qualified-name>` addresses the
 `callidescope` command does — the form every printed stack already uses — and
@@ -99,25 +100,59 @@ the address count, matching what the command line prints.
 Unlike the command line, a missing `--addresses` is **refused rather than
 prompted for**: a task runner has nobody to ask.
 
-### The gate
+### `measure`
 
-`gate` is the one of the four a pipeline is meant to read an exit code from,
-and the only one that prints nothing but its findings — the stacks and callables that
-decided the verdict, rather than every stack in the project. `nx affected -t gate`
-therefore gates a branch by the projects it changed, and the task that fails is
-named after the project that regressed, which one workspace-wide task never
-could.
+`check`, the default, is the one a pipeline is meant to read an exit code from,
+and prints nothing but its findings: the stacks and callables that decided the
+verdict. `nx affected -t callidescope-measure --configuration=check` therefore
+judges a branch by the projects it changed, and the task that fails is named
+after the project that regressed. Tasks Nx batches share one trace, and each
+gets the verdict it would get alone.
 
-**A dependency's breach is that dependency's gate's business.** The trace
-reaches into the projects a gate's project depends on, because a stack that
-stops at a package boundary measures the wrong thing — but the verdict covers
-only the projects the task was scoped to. This is the line the publishing side
-already draws, one step further along: measurement reaches into dependencies,
-publishing does not, and judging does not either. Nothing escapes a verdict,
-because `nx affected` selects a changed dependency too and its own gate names
-it. `trace` narrows its verdict the same way, so the two targets on one project
-can never disagree about whose regression it was; its report still shows the
-whole closure, since only the verdict narrows.
+`write` prints every stack of the project, writes the reports the project's own
+configuration declares, which are the target's outputs, and fails over the same
+limits. It writes no dependency's report.
+
+**Never make `callidescope-measure` a dependency of an aggregator** that has a
+`write` configuration. Nx forwards a configuration down `dependsOn`, so
+`aggregator --configuration=write` would publish reports from a branch.
+
+**A dependency's breach is that dependency's task's business.** The trace
+reaches into the projects a project depends on, because a stack that stops at a
+package boundary measures the wrong thing — but the verdict covers only the
+projects the task was scoped to. Nothing escapes a verdict, because
+`nx affected` selects a changed dependency too and its own task names it.
+
+### `compare`
+
+It takes `base`, `head`, `output`, and `maximumCharacters`, as `callidescope
+compare` does, and prints what that command prints for the same project. It is
+never cached and passes whatever changed.
+
+```bash
+nx run callidescope-core:callidescope-compare --base=origin/main --output=comparison.md
+```
+
+What `write` reads beyond a project's sources is hashed by asking git, so that
+editing one file never has `nx affected` select every `measure` that reads it. A
+workspace whose configuration declares report files must therefore be a git
+repository.
+
+### The workspace's own project
+
+The project holding the workspace configuration — the deepest one whose root
+contains `configurationPath` — stands for the whole workspace in two ways:
+
+| Run on that project          | Covers                                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `callidescope-measure:check` | That project alone, like any other                                            |
+| `callidescope-measure:write` | Every project's reports, and the workspace's report, diagram, and JSON        |
+| `callidescope-compare`       | Every project the branch affects or deletes, in one run; says so when none is |
+
+Naming projects narrows it back: `--projects=<name>` makes `write` write those
+projects' reports alone, and `--projectDirectory=<root>` makes `compare` compare
+that one, itself included. A change to `nx.json`, the workspace configuration,
+or the lockfile may make Nx call every project affected.
 
 **Depth is gated always, breadth and React metrics wherever a limit exists.**
 Not two modes to be selected between: `maximumCallableDepth` has a default, so every
@@ -125,25 +160,17 @@ project has a number and is judged by it, while `maximumCallableBreadth` has non
 level — so a project that declared no breadth limit is judged against
 `Infinity` and can produce no breadth finding at all. Component and DOM depth
 and breadth remain separate metrics; each configured `limits` threshold
-is enforced by the same gate target, and no React result is produced for an
+is enforced by the same check, and no React result is produced for an
 unset threshold.
 
-**A gate that opened none of the judged project's own files fails.** A project
+**A check that opened none of the judged project's own files fails.** A project
 reporting zero files of its own is not a clean project — it is a project
 nothing looked at, and a green task there would say the opposite with nothing
 in the output to correct it. The `callidescope` command fails the same case for
 the same reason.
 
-**`trace` prints that same block and passes on it** — the one rule the two
-targets act on differently, and the only place their verdicts part. A project
-the configuration excludes reads nothing of its own by definition and is given
-no `gate` for exactly that reason, so failing its `trace` as well would leave
-the one target it has permanently red for being configured as it was asked to
-be, and a red task that is always red is one a reader learns to ignore. It
-still prints, because whether a project's own code was read is a fact about the
-run either way and a reader has to be able to see it. Everything else — a stack
-over a depth limit, a callable over a breadth limit, a run that read nothing at
-all — fails both.
+**`write` prints that same block and passes on it** — the one rule the two
+configurations act on differently.
 
 **Asked per judged project, not of the whole run**, because narrowing the
 verdict made those two different questions. A project with dependencies has a
@@ -152,7 +179,7 @@ over-matches — which a project's own configuration may write — leaves
 it owning no report content, owning no finding, and passing green over code
 nothing read. Demonstrated: `projects/ic-suite/codometer/codometer-output` given
 `{"exclude": ["**"]}` of its own traces its dependency's 102 callables and
-contributes none, which is a green gate on the run-wide question and a red one
+contributes none, which is a green check on the run-wide question and a red one
 on this. The projects that went unread are named back, since `--projects` may
 judge several.
 
@@ -171,22 +198,19 @@ leaf project looks like, and an Nx selection that resolved to **no directory**.
 
 Its cache key names the project's own file, `{projectRoot}/<projectConfigurationPath>`, alongside the
 workspace configuration, so editing one project's limits re-runs that project's
-gate and no other project's. A dependency's sources are covered by `^default`,
+check and no other project's. A dependency's sources are covered by `^default`,
 because a run measures its dependencies even though it does not judge them.
 
-Two projects are deliberately skipped by all four targets: the **workspace-root
-project**, whose targets would trace everything under one uncacheable task, and
-any project with **no tsconfig at `projectTsconfigPath`**, whose targets would be permanently
-empty. A project the configuration **excludes** — `exclude` or `excludeFrom` in
-the workspace file — additionally gets no `gate`: its own code is never traced,
-so a gate there would own no finding at all and report green for code it never
-read. It keeps the three that print something, `trace` included, which is what
-the unread exemption above is there to preserve: `projects/ic-suite/callidescope/callidescope-examples`
-is the case, and its stacks are still a report a reader can open.
+The **workspace-root project** and any project with **no tsconfig at
+`projectTsconfigPath`** get no targets, unless they hold the workspace
+configuration. A project the configuration **excludes** — `exclude` or
+`excludeFrom` in the workspace file — gets `depth` and `breadth` alone: its own
+code is never traced, so a check there would own no finding at all and report
+green for code it never read.
 
 ### Why the trace follows dependencies
 
-`nx run callidescope-cli:trace` traces `callidescope-cli` **and
+`nx run callidescope-cli:callidescope-measure` traces `callidescope-cli` **and
 everything it depends on**, resolved transitively from the Nx project graph.
 
 A call stack runs downward — a command calls into the service it was injected
@@ -199,16 +223,11 @@ program for every project the directories it was given transitively import, so
 a call into a dependency resolves to a real frame whether or not Nx is
 involved. Measured on this package,
 `callidescope measure --config configuration/ic-suite/callidescope.config.ts --directories projects/ic-suite/callidescope/callidescope-nx` and
-`nx run callidescope-nx:trace` report the same 575 callables across 185 files
-in 7 projects.
+`nx run callidescope-nx:callidescope-measure:write` read the same files.
 
 What the Nx graph decides is which projects the run is **scoped to** rather
-than merely reaches. This executor writes nothing anywhere — it renders one
-report and prints it — so the distinction costs nothing here, and widening the
-selection changes only which projects seed the closure. It is the command-line
-host that acts on it: a `--write` run there publishes a `## 🔬 Callidescope`
-section into a scoped project's `README.md` and leaves a reached one's to the
-run that is scoped to it. The graph also names dependencies no import closure
+than merely reaches. A `check` writes nothing, and a `write` writes the named
+projects' reports alone, leaving a dependency's to the run that names it. The graph also names dependencies no import closure
 can find — an implicit dependency, or an edge that exists only at run time.
 
 The two sets are not the same. The Nx graph gives `callidescope-nx` six
@@ -226,11 +245,11 @@ projects the run calls its own — not how far a stack runs.
 ### Executor options
 
 ```bash
-nx run logging:trace --tags=type:package
-nx run logging:depth --addresses="a.ts#A.b" --projects=callidescope-cli
+nx run logging:callidescope-measure --tags=type:package
+nx run logging:callidescope-depth --addresses="a.ts#A.b" --projects=callidescope-cli
 ```
 
-All three executors take the same scoping options.
+`measure`, `depth`, and `breadth` take the same scoping options.
 
 | Option             | Meaning                                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -284,13 +303,13 @@ a workspace to build one from.
 
 ## Packages
 
-| Package                                                    | Role                                                                       |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`@callidescope/nx`](.)                                    | Nx plugin: per-project trace targets, resolved through the Nx graph        |
-| [`@callidescope/cli`](../callidescope-cli/README.md)       | The command line over the same run; this plugin never imports it           |
-| [`@callidescope/input`](../callidescope-input/README.md)   | Reads `callidescope.config.ts` and resolves the limits                     |
-| [`@callidescope/core`](../callidescope-core/README.md)     | Builds the call graph, measures it, and runs the whole trace               |
-| [`@callidescope/output`](../callidescope-output/README.md) | Renders findings into markdown, mermaid, and JSON                          |
+| Package                                                    | Role                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`@callidescope/nx`](.)                                    | Nx plugin: per-project targets, resolved through the Nx graph    |
+| [`@callidescope/cli`](../callidescope-cli/README.md)       | The command line over the same run; this plugin never imports it |
+| [`@callidescope/input`](../callidescope-input/README.md)   | Reads `callidescope.config.ts` and resolves the limits           |
+| [`@callidescope/core`](../callidescope-core/README.md)     | Builds the call graph, measures it, and runs the whole trace     |
+| [`@callidescope/output`](../callidescope-output/README.md) | Renders findings into markdown, mermaid, and JSON                |
 
 ## Test
 

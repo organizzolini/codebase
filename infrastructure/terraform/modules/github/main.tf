@@ -155,7 +155,7 @@ locals {
     "🧑‍⚕️ Static",
     "🧶 Lint",
     "💂 Guard",
-    "🔬 Callidescope Restrict",
+    "🔬 Callidescope Measure",
     "🕸️ Codependix Bound",
     "⏲️ Codometer Measure",
     "⏲️ Codometer Compare",

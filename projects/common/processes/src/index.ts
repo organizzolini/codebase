@@ -55,6 +55,7 @@ export type {
   Branch,
   ChangedFile,
   CompareArguments,
+  Deletions,
   Snapshot,
 } from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";

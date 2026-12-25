@@ -1,25 +1,44 @@
 // 🛠️ Utilities
 
-import { EMPTY_SCOPE_REPORT } from "../../modules/plugin/plugin.constants";
+import {
+  EMPTY_SCOPE_REPORT,
+  NOT_COVERED_REPORT,
+} from "../../modules/plugin/plugin.constants";
 import {
   resolveOptionsService,
   resolvePluginService,
 } from "../../plugin-context.utilities";
 import { resolveExecutorScope } from "../../plugin.utilities";
 
-import type { GateExecutorOptions } from "./executor.types";
+import { namesNoProject, publishReports } from "./measure.utilities";
+
+import type { MeasureExecutorOptions } from "./executor.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**
- * Fails one project's task when its call stacks break their limits. Prints only the deciding stacks.
+ * Fails one project's task when its call stacks break their limits, or writes its reports.
  */
-export default async function gateExecutor(
-  options: GateExecutorOptions,
+export default async function measureExecutor(
+  options: MeasureExecutorOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
+  if (options.write === true) {
+    const written = await publishReports({ context, options });
+
+    process.stdout.write(`${written.report}\n`);
+
+    return { success: written.ok };
+  }
+
+  if (options.covered === false && (await namesNoProject(options))) {
+    process.stdout.write(`${NOT_COVERED_REPORT}\n`);
+
+    return { success: true };
+  }
+
   const scope = await resolveExecutorScope({
     context,
-    label: "gate",
+    label: "measure",
     options,
   });
 
@@ -33,7 +52,7 @@ export default async function gateExecutor(
 
   const optionsService = await resolveOptionsService();
   const pluginService = await resolvePluginService();
-  const result = await pluginService.runGate({
+  const result = await pluginService.runCheck({
     configurationPath: optionsService.readConfiguration(options.configuration),
     directories: scope.directories,
     judgedProjectNames: scope.selectedDirectories,
@@ -41,9 +60,9 @@ export default async function gateExecutor(
   });
 
   // The findings are the executor's product rather than a log line, so they go
-  // to stdout verbatim — and they go there whether or not the gate passed,
+  // to stdout verbatim — and they go there whether or not the check passed,
   // because a report saying nothing was found is how a reader tells a green
-  // gate from one that never ran.
+  // check from one that never ran.
   process.stdout.write(`${result.report}\n`);
 
   return { success: result.ok };

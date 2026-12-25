@@ -143,14 +143,16 @@ jobs:
             emoji: 🧶
           # Own leg so Static stays within its limit. Keep `targets` equal to
           # `guard-code`'s `dependsOn` in `nx.json`, minus the dedicated legs
-          # below. Also verifies CodeQL on pull requests, so 18m leaves room.
+          # below. `callidescope-measure` has a leg and is no dependency, since an
+          # aggregator forwards `write` to it. Also verifies CodeQL on pull
+          # requests, so 18m leaves room.
           - target: guard-code
             targets: agent-instructions,catalog-manifests,coinagerie-check,graphql-schema,lockfile,project-ports,pull-request-template,readme-projects,skill-descriptions,typeorm-migration-sql,vscode-extensions
             name: Guard
             emoji: 💂
             timeout-minutes: 18
-          - target: callidescope-restrict
-            name: Callidescope Restrict
+          - target: callidescope-measure
+            name: Callidescope Measure
             emoji: 🔬
           - target: codependix-bound
             name: Codependix Bound

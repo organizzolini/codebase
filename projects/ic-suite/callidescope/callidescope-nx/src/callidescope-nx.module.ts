@@ -1,8 +1,11 @@
+import { BranchComparisonModule } from "@callidescope/core";
+import { ComparisonReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
 import { AddressModule } from "./modules/address/address.module";
+import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
 /**
@@ -14,8 +17,21 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [AddressModule, PluginModule],
-  imports: [AddressModule, LoggerModule, PluginModule],
+  exports: [
+    AddressModule,
+    AffectedProjectsModule,
+    BranchComparisonModule,
+    ComparisonReportModule,
+    PluginModule,
+  ],
+  imports: [
+    AddressModule,
+    AffectedProjectsModule,
+    BranchComparisonModule,
+    ComparisonReportModule,
+    LoggerModule,
+    PluginModule,
+  ],
   providers: [],
 })
 export class MainModule {}

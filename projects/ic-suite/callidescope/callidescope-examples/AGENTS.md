@@ -140,10 +140,10 @@ the point:
 
 - `deep-stack` and `forwarding-stack` both breach `maximumCallableDepth` on purpose.
   `configuration/ic-suite/.callidescopeignore` is what keeps this package excluded from
-  the inferred `gate` target altogether — the callidescope Nx plugin withholds
-  `gate` from an excluded project, since it never traces one. Removing that
-  entry stops the exclusion, so the plugin infers `gate` here the same as
-  everywhere else, and these two fixtures fail it immediately.
+  the inferred `callidescope-measure` target altogether — the callidescope Nx
+  plugin withholds it from an excluded project, since it never traces one.
+  Removing that entry stops the exclusion, so the plugin infers it here the same
+  as everywhere else, and these two fixtures fail it immediately.
 - `computed-member` cannot be followed on purpose, which is what makes a depth a
   floor.
 - `implementation-fan-out` exceeds the implementation-candidate cap on purpose.

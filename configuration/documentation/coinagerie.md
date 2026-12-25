@@ -21,7 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
 - **modifier**: A declaration keyword such as `static` or `shorthand` that a configuration rule matches on, as in a codometer symbol selector or an ESLint sort group.
 - **outgrow**: What a staged-file list does when it exceeds the argument-length limit of the Node version that runs the commit hook, which is why lint-staged batches its arguments.
-- **restrict**: Suffix of the callidescope-restrict target, which traces only the callables a project owns and gates them against its own limits.
+- **restrict**: The verb a tool gives an option or a lint rule that narrows what is allowed.
 - **selector**: Config key naming which code or projects a rule applies to, such as codometer comment selectors and codependix project selectors.
 - **semaphore**: The GNU `sem` counting lock, shared by every worktree on one machine, that lets only a few Nx runs proceed at once so agents committing together queue instead of thrashing the CPUs.
 - **sempientor**: Domain name of the project that stores and searches word sense embeddings by meaning, and the prefix of its sempientor-db library and SEMPIENTOR_POSTGRES_* variables.

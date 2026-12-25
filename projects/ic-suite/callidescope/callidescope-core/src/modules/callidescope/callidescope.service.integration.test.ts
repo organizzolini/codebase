@@ -344,7 +344,7 @@ function buildLayeredWorkspace(workspaceRoot: string): string {
  * through an injected service — the shape this tool exists to follow.
  */
 function buildWorkspace(
-  workspaceRoot = makeWorkspaceRoot("callidescope-trace"),
+  workspaceRoot = makeWorkspaceRoot("callidescope-measure"),
 ): string {
   const root = path.join(workspaceRoot, "packages", "example");
 
@@ -479,7 +479,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   let service: CallidescopeService;
   let tracedWorkspaceRoot: string;
 
-  const getTracedRoot = useTemporaryDirectory("callidescope-traced");
+  const getTracedRoot = useTemporaryDirectory("callidescope-walked");
 
   beforeAll(async () => {
     const workspaceRoot = buildWorkspace(getTracedRoot());
@@ -1308,7 +1308,10 @@ describe(`${CallidescopeService.name} (integration)`, () => {
 
       expect(
         reports.get(path.join("packages", "application"))?.summary,
-      ).toMatchObject({ edgeCount: 1, maximumDepth: 2 });
+      ).toMatchObject({
+        edgeCount: 1,
+        maximumDepth: 2,
+      });
     }
   });
 });

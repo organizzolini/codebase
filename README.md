@@ -255,7 +255,7 @@
 ```bash
 git clone https://github.com/organizzolini/codebase.git && cd codebase
 bash scripts/installation.sh && nx show projects
-nx affected --target=conformetry-validate,callidescope-restrict,codometer-measure,codependix-bound,coinagerie-check
+nx affected --target=conformetry-validate,callidescope-measure,codometer-measure,codependix-bound,coinagerie-check
 nx run-many --target=start --projects=lexico-web,caelundas-web,meanderaw-web
 ```
 

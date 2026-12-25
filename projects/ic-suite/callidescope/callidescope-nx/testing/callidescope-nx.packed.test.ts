@@ -115,18 +115,18 @@ describe("the callidescope plugin installed from a registry", () => {
     writeProject("broken", 1);
   });
 
-  it("passes the gate of a project within its depth limit", async () => {
+  it("passes the check of a project within its depth limit", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("healthy:callidescope-restrict");
+    const result = await runTarget("healthy:callidescope-measure");
 
     expect(result.exitCode).toBe(0);
   });
 
-  it("fails the gate of a project over its depth limit", async () => {
+  it("fails the check of a project over its depth limit", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("broken:callidescope-restrict");
+    const result = await runTarget("broken:callidescope-measure");
 
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain(

@@ -1,6 +1,12 @@
 import { writeFile } from "node:fs/promises";
 
-import { BranchComparisonService } from "@callidescope/core";
+import {
+  BranchComparisonService,
+  NOTHING_CHANGED,
+  readComparisonReport,
+  readMaximumCharacters,
+  refuseComparisonOutput,
+} from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { ComparisonReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
@@ -8,12 +14,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  NOTHING_CHANGED,
-  readMaximumCharacters,
-  readReport,
-  refuseRequest,
-} from "./compare.constants";
+import { refuseRequest } from "./compare.constants";
 
 import type { CompareCommandOptions } from "./compare.types";
 
@@ -115,6 +116,11 @@ export class CompareCommand extends CommandRunner {
     try {
       refuseRequest({ options, passedParameters });
 
+      // A bare `--output` arrives as `true`, and names no file.
+      const output =
+        typeof options.output === "string" ? options.output : undefined;
+      refuseComparisonOutput(output);
+
       const maximumCharacters = readMaximumCharacters(
         options.maximumCharacters,
       );
@@ -129,13 +135,12 @@ export class CompareCommand extends CommandRunner {
         comparison,
         maximumCharacters,
       });
-      const report = readReport({ markdown, maximumCharacters });
+      const report = readComparisonReport({ markdown, maximumCharacters });
 
-      // A bare `--output` arrives as `true`, and names no file.
-      if (typeof options.output === "string") {
-        await writeFile(options.output, report, "utf8");
-      } else {
+      if (output === undefined) {
         process.stdout.write(report === "" ? NOTHING_CHANGED : report);
+      } else {
+        await writeFile(output, report, "utf8");
       }
     } catch (error: unknown) {
       this.logger.error("🔬 Failed to compare the call stacks", undefined, {

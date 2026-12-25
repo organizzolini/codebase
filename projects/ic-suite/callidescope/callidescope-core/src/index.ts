@@ -28,6 +28,12 @@ export type {
   LocatedWorkspace,
   LocateResult,
 } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
+export {
+  NOTHING_CHANGED,
+  readComparisonReport,
+  readMaximumCharacters,
+  refuseComparisonOutput,
+} from "./modules/callidescope/modules/comparison/comparison.constants";
 export { BranchComparisonModule } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.types";

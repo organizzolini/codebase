@@ -15,9 +15,10 @@
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:"
   },
-  "description": "Nx plugin providing project-scoped call-stack tracing and depth gating along Nx dependency graphs",
+  "description": "Nx plugin that measures and compares call stacks per project, along Nx dependency graphs",
   "devDependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
@@ -49,8 +50,8 @@
   "homepage": "https://github.com/organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-nx#readme",
   "keywords": [
     "call-graph",
+    "call-stack-limits",
     "callidescope",
-    "depth-gate",
     "nx",
     "nx-plugin",
     "tracing"

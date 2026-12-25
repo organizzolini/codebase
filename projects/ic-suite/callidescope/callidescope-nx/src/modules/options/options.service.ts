@@ -4,14 +4,16 @@ import { Injectable } from "@nestjs/common";
 
 import {
   DEFAULT_BREADTH_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
   DEFAULT_DEPTH_TARGET_NAME,
-  DEFAULT_GATE_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
   DEFAULT_SOURCE_INPUT,
-  DEFAULT_TRACE_TARGET_NAME,
   EXECUTOR_CONFIGURATION_SURFACE,
+  OptionRenamedError,
   PLUGIN_CONFIGURATION_SURFACE,
   PLUGIN_PROJECT_CONFIGURATION_SURFACE,
   PLUGIN_PROJECT_TSCONFIG_SURFACE,
+  RENAMED_OPTIONS,
 } from "./options.constants";
 
 import type { CallidescopePluginOptions, PluginInput } from "./options.types";
@@ -74,6 +76,15 @@ export class OptionsService {
     const value = args.options[args.key];
 
     return typeof value === "string" && value !== "" ? value : undefined;
+  }
+
+  /** Refuses a renamed option rather than falling back to the new one's default. */
+  private refuseRenamedOptions(options: Record<string, unknown>): void {
+    for (const [removed, replacement] of Object.entries(RENAMED_OPTIONS)) {
+      if (options[removed] !== undefined) {
+        throw new OptionRenamedError(removed, replacement);
+      }
+    }
   }
 
   // 🌎 Public Methods
@@ -139,6 +150,9 @@ export class OptionsService {
   public resolvePluginOptions(options: unknown): CallidescopePluginOptions {
     const record: Record<string, unknown> =
       typeof options === "object" && options !== null ? { ...options } : {};
+
+    this.refuseRenamedOptions(record);
+
     const configurationPath =
       this.configurationService.requireConfigurationPath(
         this.readString({ key: "configurationPath", options: record }),
@@ -159,22 +173,22 @@ export class OptionsService {
       breadthTargetName:
         this.readString({ key: "breadthTargetName", options: record }) ??
         DEFAULT_BREADTH_TARGET_NAME,
+      compareTargetName:
+        this.readString({ key: "compareTargetName", options: record }) ??
+        DEFAULT_COMPARE_TARGET_NAME,
       configurationPath,
       depthTargetName:
         this.readString({ key: "depthTargetName", options: record }) ??
         DEFAULT_DEPTH_TARGET_NAME,
-      gateTargetName:
-        this.readString({ key: "gateTargetName", options: record }) ??
-        DEFAULT_GATE_TARGET_NAME,
       inputs: this.readInputs(record),
+      measureTargetName:
+        this.readString({ key: "measureTargetName", options: record }) ??
+        DEFAULT_MEASURE_TARGET_NAME,
       projectConfigurationPath,
       projectTsconfigPath,
       sourceInput:
         this.readString({ key: "sourceInput", options: record }) ??
         DEFAULT_SOURCE_INPUT,
-      traceTargetName:
-        this.readString({ key: "traceTargetName", options: record }) ??
-        DEFAULT_TRACE_TARGET_NAME,
     };
   }
 }

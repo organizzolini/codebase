@@ -57,30 +57,28 @@ describe(OptionsService, () => {
           breadthTargetName: "callidescope-breadth",
           configurationPath: "configuration/callidescope.config.ts",
           depthTargetName: "callidescope-depth",
-          gateTargetName: "callidescope-restrict",
           inputs: [" {workspaceRoot}/tool ", { env: "CI" }, "", 7, null],
           projectConfigurationPath: "configuration/callidescope.config.ts",
           projectTsconfigPath: "tsconfig.json",
           sourceInput: "callidescope-source",
-          traceTargetName: "callidescope-trace",
         }),
       ).toStrictEqual({
         breadthTargetName: "callidescope-breadth",
+        compareTargetName: "callidescope-compare",
         configurationPath: "configuration/callidescope.config.ts",
         depthTargetName: "callidescope-depth",
-        gateTargetName: "callidescope-restrict",
         inputs: ["{workspaceRoot}/tool", { env: "CI" }],
+        measureTargetName: "callidescope-measure",
         projectConfigurationPath: "configuration/callidescope.config.ts",
         projectTsconfigPath: "tsconfig.json",
         sourceInput: "callidescope-source",
-        traceTargetName: "callidescope-trace",
       });
     });
 
     it.each([
       ["only the configuration path", {}],
-      ["a non-string target name", { traceTargetName: 7 }],
-      ["an empty target name", { traceTargetName: "" }],
+      ["a non-string target name", { measureTargetName: 7 }],
+      ["an empty target name", { compareTargetName: "" }],
       ["an empty source input", { sourceInput: "" }],
       ["inputs that are no list", { inputs: "{workspaceRoot}/tool" }],
     ])(
@@ -98,17 +96,30 @@ describe(OptionsService, () => {
           }),
         ).toStrictEqual({
           breadthTargetName: "callidescope-breadth",
+          compareTargetName: "callidescope-compare",
           configurationPath: "callidescope.config.ts",
           depthTargetName: "callidescope-depth",
-          gateTargetName: "callidescope-restrict",
           inputs: [],
+          measureTargetName: "callidescope-measure",
           projectConfigurationPath: "callidescope.config.ts",
           projectTsconfigPath: "tsconfig.json",
           sourceInput: "default",
-          traceTargetName: "callidescope-trace",
         });
       },
     );
+
+    it.each([
+      ["gateTargetName", "measureTargetName"],
+      ["traceTargetName", "measureTargetName"],
+    ])("refuses %s, naming %s in its place", (removed, replacement) => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.resolvePluginOptions({ [removed]: "anything" }),
+      ).toThrow(
+        `The "${removed}" option was renamed to "${replacement}" in @callidescope/nx.`,
+      );
+    });
 
     it("overrides one target name without disturbing the others", () => {
       expect.hasAssertions();
@@ -122,9 +133,9 @@ describe(OptionsService, () => {
         }),
       ).toMatchObject({
         breadthTargetName: "callidescope-breadth",
+        compareTargetName: "callidescope-compare",
         depthTargetName: "callidescope-depth",
-        gateTargetName: "callidescope-restrict",
-        traceTargetName: "callidescope-trace",
+        measureTargetName: "callidescope-measure",
       });
     });
   });
@@ -268,10 +279,16 @@ describe(OptionsService, () => {
       expect.hasAssertions();
       expect(
         service.readLookupOptions({ configuration: "a.ts", format: "json" }),
-      ).toStrictEqual({ configurationPath: "a.ts", format: "json" });
+      ).toStrictEqual({
+        configurationPath: "a.ts",
+        format: "json",
+      });
       expect(
         service.readLookupOptions({ configuration: "a.ts", format: "nope" }),
-      ).toStrictEqual({ configurationPath: "a.ts", format: undefined });
+      ).toStrictEqual({
+        configurationPath: "a.ts",
+        format: undefined,
+      });
     });
   });
 
