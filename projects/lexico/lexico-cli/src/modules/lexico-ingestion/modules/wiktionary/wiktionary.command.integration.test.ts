@@ -274,7 +274,7 @@ describe("wiktionary command", { timeout: 60_000 }, () => {
     }
 
     await expect(command.run([])).rejects.toThrow(
-      "Every fetch failed (7), so nothing of wiktionary was stored",
+      "Nothing of wiktionary was stored, of 7 tried",
     );
   });
 

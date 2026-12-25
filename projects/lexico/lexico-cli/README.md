@@ -66,8 +66,8 @@ not, so run it again.
 `wiktionary` fetches every page in its range and adds or replaces each row as it
 arrives; a page that fails to fetch, or has no Latin section, keeps the stored
 copy. A category listing that fails to fetch, or a page that cannot be saved,
-stops the run, so no later position is logged past the gap. A run whose every
-page failed also fails, once it ends. `dictionary` reads the stored pages in order of lowercase word. It saves each
+stops the run, so no later position is logged past the gap. A run that stores none
+of its pages also fails, once it ends. `dictionary` reads the stored pages in order of lowercase word. It saves each
 word whole or not at all. A word that fails is logged, and the translations that
 name it keep their `{*word*}` marker. Words naming each other are the exception:
 one saved while the word it names is still being ingested drops that marker and
@@ -90,8 +90,8 @@ such as `participle/amans`, over the categories `comparative`, `lemma`,
 which `library` reads. Each fetches everything in its range and adds or replaces
 each row as it arrives; a file that fails to fetch keeps the stored copy, while a
 listing that fails to fetch, or a row that cannot be saved, stops the run. A run
-whose every fetch failed also fails, once it ends; for `latin-library` that means
-every page under the listing, as the listing pages are stored first. They take `--start` and
+that stores none of what it fetches also fails, once it ends; for `latin-library`
+that counts the pages under the listing, as the listing pages are stored first. They take `--start` and
 `--end`, ends included, and log each position in that form.
 Paths are compared byte by byte, and a bound need not name one.
 

@@ -110,7 +110,7 @@ describe("ingestion run utilities", () => {
     it("fails a run that stored nothing", () => {
       expect(() => {
         assertAnyStored("perseus", [false, false]);
-      }).toThrow("Every fetch failed (2), so nothing of perseus was stored");
+      }).toThrow("Nothing of perseus was stored, of 2 tried");
     });
   });
 });

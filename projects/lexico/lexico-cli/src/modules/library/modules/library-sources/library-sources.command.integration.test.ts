@@ -216,12 +216,12 @@ describe("library source commands", { timeout: 60_000 }, () => {
       await expect(paths(source)).resolves.toStrictEqual([first]);
     });
 
-    it("fails when every fetch failed, keeping the rows", async () => {
+    it("fails when nothing was stored, keeping the rows", async () => {
       await command().run();
       const before = await rows(source);
       for (const path of XML_PATHS) site[host + path] = 403;
 
-      await expect(command().run()).rejects.toThrow(/Every fetch failed/);
+      await expect(command().run()).rejects.toThrow(/was stored, of \d+ tried/);
       await expect(rows(source)).resolves.toStrictEqual(before);
     });
 
@@ -289,11 +289,11 @@ describe("library source commands", { timeout: 60_000 }, () => {
       },
     );
 
-    it("fails when every fetch failed", async () => {
+    it("fails when nothing was stored", async () => {
       site[edcsChunk(0)] = 403;
 
       await expect(edcs().run([], { end: 999, start: 0 })).rejects.toThrow(
-        /Every fetch failed/,
+        /was stored, of \d+ tried/,
       );
     });
 
@@ -389,7 +389,7 @@ describe("library source commands", { timeout: 60_000 }, () => {
 
       await expect(
         latin().run([], { end: "cato.html", start: "cato.html" }),
-      ).rejects.toThrow(/Every fetch failed/);
+      ).rejects.toThrow(/was stored, of \d+ tried/);
     });
 
     it.each([LATIN_HOST, `${LATIN_HOST}misc.html`])(

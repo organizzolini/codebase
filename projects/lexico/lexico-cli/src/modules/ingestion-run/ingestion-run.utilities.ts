@@ -3,7 +3,7 @@ import type { LibrarySourceRange } from "../library/modules/library-sources/libr
 // 🌎 Public Functions
 
 /**
- * Fails a run the site refused.
+ * Fails a run that stored none of what it tried.
  *
  * @param outcomes - Whether each fetched item was stored.
  * @throws When none of the items was stored.
@@ -11,7 +11,7 @@ import type { LibrarySourceRange } from "../library/modules/library-sources/libr
 export function assertAnyStored(source: string, outcomes: boolean[]): void {
   if (outcomes.length > 0 && !outcomes.includes(true)) {
     throw new Error(
-      `Every fetch failed (${outcomes.length}), so nothing of ${source} was stored`,
+      `Nothing of ${source} was stored, of ${outcomes.length} tried`,
     );
   }
 }

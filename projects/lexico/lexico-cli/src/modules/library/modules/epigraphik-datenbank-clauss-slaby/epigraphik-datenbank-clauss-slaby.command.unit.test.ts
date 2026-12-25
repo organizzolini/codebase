@@ -114,7 +114,7 @@ describe(EpigraphikDatenbankClaussSlabyCommand, () => {
       serve(answer);
 
       // Its one chunk is all there is to fetch.
-      await expect(command.run()).rejects.toThrow("Every fetch failed (1)");
+      await expect(command.run()).rejects.toThrow("was stored, of 1 tried");
 
       expect(librarySources.save).not.toHaveBeenCalled();
       expect(logger[level]).toHaveBeenCalledWith(...logged);

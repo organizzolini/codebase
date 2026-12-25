@@ -78,7 +78,7 @@ describe(PerseusCommand, () => {
       () => new Response("", { status: 403 }),
     );
 
-    await expect(command.run()).rejects.toThrow("Every fetch failed (2)");
+    await expect(command.run()).rejects.toThrow("was stored, of 2 tried");
 
     expect(librarySources.save).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalledWith("📥 Failed fetching", undefined, {
@@ -96,7 +96,7 @@ describe(PerseusCommand, () => {
       throw new Error("reset");
     });
 
-    await expect(command.run()).rejects.toThrow("Every fetch failed (2)");
+    await expect(command.run()).rejects.toThrow("was stored, of 2 tried");
 
     expect(librarySources.save).not.toHaveBeenCalled();
     expect(vi.mocked(logger.error).mock.calls).toStrictEqual(
