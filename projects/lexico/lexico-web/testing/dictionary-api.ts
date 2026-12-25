@@ -91,7 +91,13 @@ export const DICTIONARY_CATALOG: DictionaryCatalogQuery["dictionaryCatalog"] = {
     attribute("inflected-forms", "Forms", [Select]),
     attribute("inflection", "Inflection", [Select]),
   ],
-  limits: { filterNodes: 64, groupingFilters: 16 },
+  limits: {
+    filterNodes: 64,
+    groupingFilters: 16,
+    groupingLevels: 8,
+    selectingAttributes: 128,
+    sortingLevels: 8,
+  },
   sorts: ["Alphabetical", "Frequency", "Relevance", "Count"].map((name) => ({
     name,
     note: null,
