@@ -201,6 +201,40 @@ new vector replaces the old one, and a search compares only vectors of one
 model, so search by meaning finds less and less from the start of the run, and
 nothing between its end and the switch.
 
+## Running in the cluster
+
+The `lexico-cli` workflow runs one step as a Job that writes `lexico_staging`.
+Start it from Actions, then **lexico-cli**, then **Run workflow**, or with:
+
+```bash
+gh workflow run lexico-cli.yml -f step=dictionary -f start=a -f end=c
+```
+
+`step` is `wiktionary`, `dictionary`, `perseus`, `latin-library`,
+`corpus-scriptorum-ecclesiasticorum-latinorum`,
+`epigraphik-datenbank-clauss-slaby`, `library` or `literature`. `start` and
+`end` are optional [positions](#individual-stages) of that step; `dictionary`
+takes words. `clear` and `embeddings` are not offered.
+
+A green run means the Job was created, not that it finished: its summary lists
+the commands that follow it. One Job runs at a time, so a run is refused while
+another is unfinished.
+
+Read a failed run's log before starting another: the next run removes the Job
+and its logs, which the cluster also deletes after a day.
+
+- **It stopped partway**, as when it lost the database or ran out of memory:
+  start the same step with the last position it logged as `start`, and the same
+  `end`. This finds that position:
+
+  ```bash
+  kubectl logs -n lexico -l job-name=lexico-cli-kubernetes-job --tail=-1 | grep "Reached position" | tail -1
+  ```
+
+- **It reached its end and then failed**, saying that nothing of a source was
+  stored, or naming library sources that failed: fix the cause, then run it again
+  with the same `start` and `end`. The last position is past what it missed.
+
 ## Moving data between databases
 
 This application does not copy tables between databases. The database

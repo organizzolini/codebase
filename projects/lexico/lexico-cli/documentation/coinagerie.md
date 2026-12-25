@@ -104,6 +104,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **porcius**:
 - **priscillian**:
 - **pronunciation**: Module and service that derive phonemic and phonetic spellings for each Wiktionary entry, in classical or ecclesiastical mode.
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **prudentius**:
 - **quota**: The requests a day the hosted model allows, after which the embeddings command stops until tomorrow.
 - **recognise**: Token linked to a dictionary Word, so counted among a Text's recognised words.

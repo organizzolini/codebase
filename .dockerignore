@@ -8,6 +8,11 @@
 **/.venv
 # Fetched fresh by the image build, never copied from a checkout
 projects/caelundas/caelundas-cli/data/ephemeris
+# Only the committed texts reach the lexico-cli image, never a database export or an old scrape
+projects/lexico/lexico-cli/data/*
+!projects/lexico/lexico-cli/data/library
+projects/lexico/lexico-cli/data/library/*
+!projects/lexico/lexico-cli/data/library/open-greek-and-latin
 *.env*
 # Uninitialized submodule, never built
 projects/JimmyPaolini

@@ -53,6 +53,26 @@ src/modules/
   stored-text/                             # Drops what Postgres cannot store from scraped text
 ```
 
+## Container Image and Job
+
+`nx run lexico-cli:bundle` writes `dist/lexico-cli`, and
+`nx run lexico-cli:docker:build` builds the image from it, with the committed
+texts at `/app/data/library/open-greek-and-latin`. The `lexico-cli` workflow
+starts the Job, one release and so one step at a time
+([how to start and resume it](README.md#running-in-the-cluster)). The Job runs `main.js`, then
+one step, then its `--start` and `--end`, with the values in
+`infrastructure/helm-values.yaml`. It never retries: the README says where to
+start the next one. It applies `lexico-db`'s pending migrations when it
+starts. It is not for `embeddings`, whose OpenRouter key it is not given, nor
+`clear`.
+
+Size it from measured peaks, recorded beside the request. The request covers
+every step but `library` and `literature`, which borrow free node memory and are
+the first evicted when the node runs short. The limit sizes Node's heap (about
+half of 3Gi), which `literature` needs for the whole dictionary's words, even over
+a short range. Measure again, with a full-size dictionary and library, before
+lowering it.
+
 ## Environment Variables
 
 All validated via `environmentSchema` in `lexico-cli.constants.ts`, which spreads
