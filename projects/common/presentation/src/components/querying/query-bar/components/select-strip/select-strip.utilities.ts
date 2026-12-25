@@ -42,7 +42,10 @@ export function toSelectMenu(
     attributes,
     catalog.attributes,
   );
-  const options = catalog.metrics ?? [];
+  const {
+    limits: { selectingAttributes: maximum } = {},
+    metrics: options = [],
+  } = catalog;
   const measured = new Map<string, QueryPickLook>();
 
   for (const slug of metrics) {
@@ -66,7 +69,26 @@ export function toSelectMenu(
   const chosen = [...sections.values(), measured];
   const values = chosen.flatMap((section) => [...section.keys()]);
 
-  return { chosen, items, ranks, values };
+  return {
+    chosen,
+    items,
+    limit:
+      maximum === undefined
+        ? undefined
+        : {
+            // Metrics are not counted.
+            blocks: (added) => {
+              const more = added.filter((entry) =>
+                entry.startsWith(ATTRIBUTE_PREFIX),
+              ).length;
+
+              return more > 0 && attributes.length + more > maximum;
+            },
+            reason: `Most this selection takes: attributes ${maximum}.`,
+          },
+    ranks,
+    values,
+  };
 }
 
 // 🔏 Private Functions

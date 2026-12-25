@@ -803,7 +803,7 @@ describe(QueryResults, () => {
           }),
         ),
       );
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(scrollIntoView.mock.contexts.at(-1)).toBe(headings.at(-1));
       });
 

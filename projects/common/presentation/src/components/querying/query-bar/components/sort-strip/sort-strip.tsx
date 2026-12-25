@@ -22,9 +22,11 @@ import {
 import {
   toPickedLevels,
   toReplaced,
+  toSortLimit,
   toStandingKept,
 } from "./sort-strip.utilities";
 
+import type { QueryMenuLimit } from "../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetModel,
   QuerySortOrder,
@@ -46,6 +48,10 @@ import type { ReactNode } from "react";
 interface SortingDrawn {
   /** The query's own levels, less the default while it stands. */
   chosen: readonly QuerySortLevel[];
+  /** Whether the chosen levels are as many as the API takes. */
+  isFull: boolean;
+  /** What a cap on levels blocks. */
+  limit: QueryMenuLimit | undefined;
   /** Every row a sort may be listed beneath, offered or not. */
   listed: readonly QueryAttributeRow[];
   /** The chosen levels' fields. */
@@ -77,7 +83,7 @@ export function SortStrip(
 
   // 🏗 Setup
   const sorting = toSorting(value, catalog);
-  const { chosen, named, options, slugs, standing } = sorting;
+  const { chosen, isFull, limit, named, options, slugs, standing } = sorting;
   // The standing default is drawn while it orders the results, though never named.
   const levels = standing === undefined ? chosen : [...chosen, standing];
 
@@ -91,11 +97,7 @@ export function SortStrip(
       ),
     );
   };
-  const context = {
-    exclusiveSorts: catalog.exclusiveSorts,
-    levels,
-    standing,
-  };
+  const context = { exclusiveSorts: catalog.exclusiveSorts, levels, standing };
   const handlePick = (picked: readonly string[]): void => {
     const next = toPickedLevels(picked, context);
 
@@ -126,9 +128,9 @@ export function SortStrip(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, level] of levels.entries()) {
+    const option = findOption(options, level.field);
     const reversed: QuerySortOrder =
       level.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
-    const option = findOption(options, level.field);
 
     facets.push({
       icon: option?.icon,
@@ -147,14 +149,17 @@ export function SortStrip(
         ...(level === standing
           ? {}
           : toListOptions(chosen, index, handleLevels)),
-        onReverse: () => {
-          handleLevels(
-            levels.map((entry) =>
-              entry === level ? { ...level, order: reversed } : entry,
-            ),
-          );
-        },
-        reverseTo: reversed,
+        // Reversing the standing default writes it, a level more.
+        ...((level !== standing || !isFull) && {
+          onReverse: () => {
+            handleLevels(
+              levels.map((entry) =>
+                entry === level ? { ...level, order: reversed } : entry,
+              ),
+            );
+          },
+          reverseTo: reversed,
+        }),
       },
       order: level.order,
       title: option?.title,
@@ -177,6 +182,7 @@ export function SortStrip(
         icon,
         menu: {
           items,
+          limit,
           multiple: true,
           onValueChange: handlePick,
           relations,
@@ -191,24 +197,17 @@ export function SortStrip(
 
 // 🔏 Private Functions
 
-/** The set of exclusive sorts that holds a sort. */
-function findExclusive(
-  sets: readonly (readonly string[])[],
-  slug: string,
-): readonly string[] | undefined {
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const set of sets) if (set.includes(slug)) return set;
-
-  return undefined;
-}
-
 /** The levels chosen beside a default that stands, or none once it is replaced. */
 function toChosenBeside(
   levels: readonly QuerySortLevel[],
   { field, order }: QuerySortLevel,
-  exclusive: readonly string[] | undefined,
+  sets: readonly (readonly string[])[],
 ): QuerySortLevel[] | undefined {
   const chosen: QuerySortLevel[] = [];
+  let exclusive: readonly string[] | undefined;
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const set of sets) if (set.includes(field)) exclusive ??= set;
 
   for (const [index, level] of levels.entries()) {
     if (level.field === field && level.order === order) {
@@ -235,8 +234,11 @@ function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
   const levels = listSortLevels(value.sorting?.levels ?? [], isScored);
   const fields = levels.map((level) => level.field);
   const rows = toSortRows(sorts, attributes);
+  const maximum = catalog.limits?.sortingLevels;
   const all = {
     chosen: levels,
+    isFull: false,
+    limit: toSortLimit(levels, { fields, maximum, sets: exclusiveSorts }),
     listed: toSortOptions(rows.listed, isScored),
     named: fields,
     options: toSortOptions(rows.offered, isScored),
@@ -248,10 +250,11 @@ function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
 
   // Any other level replaces relevance, which the API applies to no sort only,
   // and a default that no set holds.
-  const exclusive = isScored
-    ? undefined
-    : findExclusive(exclusiveSorts, defaultSort.field);
-  const chosen = toChosenBeside(levels, defaultSort, exclusive);
+  const chosen = toChosenBeside(
+    levels,
+    defaultSort,
+    isScored ? [] : exclusiveSorts,
+  );
 
   if (chosen === undefined) return all;
 
@@ -260,6 +263,12 @@ function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
 
   return {
     chosen,
+    isFull: chosen.length >= (maximum ?? Infinity),
+    limit: toSortLimit(chosen, {
+      fields: slugs,
+      maximum,
+      sets: exclusiveSorts,
+    }),
     listed: all.listed,
     named: slugs,
     options: all.options,

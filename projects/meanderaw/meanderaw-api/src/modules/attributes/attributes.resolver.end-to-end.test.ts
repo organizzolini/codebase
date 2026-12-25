@@ -3,6 +3,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
+  GROUPING_MAXIMUM_LEVELS,
+  SELECTING_MAXIMUM_ATTRIBUTES,
+  SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 import { Meander } from "@codebase/meanderaw-db";
 
@@ -24,7 +27,7 @@ const QUERY = `{ attributes {
     isDiscrete isFilterRequired isGroupDefault isSelectedDefault
     isSortedDefault operators strips
   }
-  limits { filterNodes groupingFilters }
+  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
   metrics { slug }
 } }`;
 
@@ -136,6 +139,9 @@ describe("attributes resolver end-to-end suite", () => {
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
+        groupingLevels: GROUPING_MAXIMUM_LEVELS,
+        selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       metrics: [],
     });

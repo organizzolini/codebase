@@ -113,7 +113,13 @@ The catalog behind the query above holds, among others:
       "strips": ["FILTER", "GROUP", "SELECT"]
     }
   ],
-  "limits": { "filterNodes": 64, "groupingFilters": 64 }
+  "limits": {
+    "filterNodes": 64,
+    "groupingFilters": 64,
+    "groupingLevels": 8,
+    "selectingAttributes": 128,
+    "sortingLevels": 8
+  }
 }
 ```
 

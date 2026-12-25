@@ -150,8 +150,12 @@ export interface QueryCatalogLimits {
   filterNodes?: number | undefined;
   /** Filters narrowing a grouping, over all its levels. */
   groupingFilters?: number | undefined;
-  /** Levels in a grouping that lists what each holds. */
+  /** Levels in a grouping. */
   groupingLevels?: number | undefined;
+  /** Attributes a selection returns, its metrics not counted. */
+  selectingAttributes?: number | undefined;
+  /** Levels in a sorting. */
+  sortingLevels?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */

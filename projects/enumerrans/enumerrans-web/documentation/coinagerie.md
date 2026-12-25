@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **filterable**: Whether the catalog says a tag can be filtered by itself, as `NumbersCatalog.filterable` lists.
 - **fire**: In Testing Library's `fireEvent`, to dispatch a DOM event in a test.
 - **groupable**: Whether the catalog says a tag can be grouped by, its `isGroupable` flag.
+- **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
 - **large**: One of the two example headings the web tests group by size.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
 - **pager**: Presentation's [pager](../../../common/presentation/documentation/coinagerie.md), as drawn under an opened heading.

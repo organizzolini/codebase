@@ -12,7 +12,10 @@ import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
+  GROUPING_MAXIMUM_LEVELS,
   QueryStrip,
+  SELECTING_MAXIMUM_ATTRIBUTES,
+  SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -247,6 +250,9 @@ describe(CatalogService, () => {
     expect(service.catalog().limits).toStrictEqual({
       filterNodes: FILTER_MAXIMUM_NODES,
       groupingFilters: GROUPING_MAXIMUM_FILTERS,
+      groupingLevels: GROUPING_MAXIMUM_LEVELS,
+      selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+      sortingLevels: SORTING_MAXIMUM_LEVELS,
     });
   });
 });

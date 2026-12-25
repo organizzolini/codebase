@@ -878,6 +878,21 @@ describe("group strip", () => {
     });
   });
 
+  it("stops at the most levels a grouping takes, saying why", async () => {
+    const tree = await drawTree(
+      { ...EMPTY_QUERY, grouping: { levels: ["parity"] } },
+      { ...TREE_CATALOG, limits: { groupingFilters: 64, groupingLevels: 1 } },
+    );
+    const size = openBranches(tree, /^Size/);
+    emitted.length = 0;
+    tick(size, /^Square/);
+
+    expect(emitted).toStrictEqual([]);
+    expect(screen.getByRole("status").textContent).toBe(
+      "Most this grouping takes: levels 1, filters 64.",
+    );
+  });
+
   it("says its hint on the opener", () => {
     render(
       <GroupStrip

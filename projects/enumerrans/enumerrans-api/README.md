@@ -58,6 +58,9 @@ the operators a filter on it takes:
     limits {
       filterNodes
       groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
     }
   }
 }
@@ -85,7 +88,13 @@ Part of the answer, ingested through 300:
       "strips": ["FILTER", "SELECT", "SORT"]
     }
   ],
-  "limits": { "filterNodes": 64, "groupingFilters": 64 }
+  "limits": {
+    "filterNodes": 64,
+    "groupingFilters": 64,
+    "groupingLevels": 8,
+    "selectingAttributes": 128,
+    "sortingLevels": 8
+  }
 }
 ```
 

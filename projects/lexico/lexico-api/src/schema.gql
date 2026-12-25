@@ -103,6 +103,15 @@ type CatalogLimits {
 
   """Filters narrowing a grouping."""
   groupingFilters: Int!
+
+  """Levels in a grouping."""
+  groupingLevels: Int!
+
+  """Attributes a selection returns."""
+  selectingAttributes: Int!
+
+  """Levels in a sorting."""
+  sortingLevels: Int!
 }
 
 """How a filter condition compares its field with its values."""
