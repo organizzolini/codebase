@@ -12,6 +12,10 @@ export { GitModule } from "./modules/git/git.module";
 export { GitService } from "./modules/git/git.service";
 export { GithubModule } from "./modules/github/github.module";
 export { GithubService } from "./modules/github/github.service";
+export type {
+  FindCommentArguments,
+  UpsertCommentArguments,
+} from "./modules/github/github.types";
 export { HelmModule } from "./modules/helm/helm.module";
 export { HelmService } from "./modules/helm/helm.service";
 export { LocatorModule } from "./modules/locator/locator.module";
