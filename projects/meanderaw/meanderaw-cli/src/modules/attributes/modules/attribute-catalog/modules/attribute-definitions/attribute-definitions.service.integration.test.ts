@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IS_REDUCIBLE_METADATA } from "../../../../attributes.constants";
 import { AttributesModule } from "../../../../attributes.module";
 import { AttributesService } from "../../../../attributes.service";
 
@@ -10,11 +11,11 @@ import { AttributeDefinitionsModule } from "./attribute-definitions.module";
 import { AttributeDefinitionsService } from "./attribute-definitions.service";
 
 import type { AttributeDefinition } from "./attribute-definitions.types";
-import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 
 /** Every definition of the whole, real catalog. */
 describe(AttributeDefinitionsService, () => {
-  let catalog: readonly CharacteristicRecord[];
+  /** Every measured attribute's metadata, and `isReducible`'s. */
+  let catalog: readonly { readonly key: string; readonly valueType: string }[];
   let definitions: readonly AttributeDefinition[];
   let service: AttributeDefinitionsService;
   let bySlug: Map<string, AttributeDefinition>;
@@ -51,9 +52,10 @@ describe(AttributeDefinitionsService, () => {
     await module.init();
 
     service = instance;
-    catalog = module
-      .get(AttributesService, { strict: false })
-      .characteristicRows();
+    catalog = [
+      ...module.get(AttributesService, { strict: false }).metadata(),
+      IS_REDUCIBLE_METADATA,
+    ];
     definitions = service.definitions();
     bySlug = new Map(
       definitions.map((definition) => [definition.slug, definition]),

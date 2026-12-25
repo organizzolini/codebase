@@ -99,9 +99,21 @@ describe(DatabaseService, () => {
         { name: "Migration1795470728582" },
         { name: "Migration1796600000000" },
         { name: "Migration1798093295626" },
+        { name: "Migration1798163924360" },
       ]);
     });
   });
+
+  /** The tables the latest migration drops. */
+  const DROPPED_TABLES = [
+    "aggregate_markers",
+    "characteristic_pair_counts",
+    "characteristic_shape_counts",
+    "characteristic_value_counts",
+    "characteristics",
+    "meander_characteristics",
+    "shape_counts",
+  ];
 
   /** The tables of `meanderaw`'s schema, sorted, read as the migrations leave them. */
   const TABLES_QUERY = `SELECT table_name FROM information_schema.tables WHERE table_schema = 'meanderaw' AND table_name <> 'migrations' ORDER BY table_name`;
@@ -134,22 +146,17 @@ describe(DatabaseService, () => {
         migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       }).initialize();
 
-      await expect(
-        dataSource.query<unknown[]>(TABLES_QUERY),
-      ).resolves.toStrictEqual([
-        { table_name: "aggregate_markers" },
+      const tables = [
         { table_name: "attribute_expressions" },
         { table_name: "attribute_expressions_closure" },
         { table_name: "attributes" },
-        { table_name: "characteristic_pair_counts" },
-        { table_name: "characteristic_shape_counts" },
-        { table_name: "characteristic_value_counts" },
-        { table_name: "characteristics" },
         { table_name: "meander_attributes" },
-        { table_name: "meander_characteristics" },
         { table_name: "meanders" },
-        { table_name: "shape_counts" },
-      ]);
+      ];
+
+      await expect(
+        dataSource.query<unknown[]>(TABLES_QUERY),
+      ).resolves.toStrictEqual(tables);
 
       for (const _migration of MEANDERAW_DATABASE_MIGRATIONS) {
         await dataSource.undoLastMigration();
@@ -163,20 +170,32 @@ describe(DatabaseService, () => {
 
       await expect(
         dataSource.query<unknown[]>(TABLES_QUERY),
-      ).resolves.toStrictEqual([
-        { table_name: "aggregate_markers" },
-        { table_name: "attribute_expressions" },
-        { table_name: "attribute_expressions_closure" },
-        { table_name: "attributes" },
-        { table_name: "characteristic_pair_counts" },
-        { table_name: "characteristic_shape_counts" },
-        { table_name: "characteristic_value_counts" },
-        { table_name: "characteristics" },
-        { table_name: "meander_attributes" },
-        { table_name: "meander_characteristics" },
-        { table_name: "meanders" },
-        { table_name: "shape_counts" },
-      ]);
+      ).resolves.toStrictEqual(tables);
+
+      await dataSource.destroy();
+    });
+
+    it("recreates the dropped tables empty when the latest migration reverts", async () => {
+      expect.hasAssertions();
+
+      const dataSource = await new DataSource({
+        ...database.dataSource.options,
+        migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
+      }).initialize();
+
+      await dataSource.undoLastMigration();
+
+      for (const table of DROPPED_TABLES) {
+        await expect(
+          dataSource.query<unknown[]>(`SELECT * FROM meanderaw.${table}`),
+        ).resolves.toStrictEqual([]);
+      }
+
+      await dataSource.runMigrations();
+
+      await expect(
+        dataSource.query<unknown[]>(TABLES_QUERY),
+      ).resolves.not.toContainEqual({ table_name: "characteristics" });
 
       await dataSource.destroy();
     });
@@ -197,13 +216,13 @@ describe(DatabaseService, () => {
       const expected = [
         "attribute_expressions_natural_key",
         "attributes_natural_key",
-        "characteristics_natural_key",
         "meanders_natural_key",
       ];
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-      // The attributes migration, then the renaming one.
+      // The dropping migration, the attributes one, then the renaming one.
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 

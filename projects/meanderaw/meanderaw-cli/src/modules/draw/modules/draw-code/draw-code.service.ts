@@ -2,7 +2,6 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 
-import { AttributesService } from "../../../attributes/attributes.service";
 import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
@@ -20,8 +19,6 @@ export class DrawCodeService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(AttributesService)
-    private readonly attributesService: AttributesService,
     @Inject(DrawRecordService)
     private readonly drawRecordService: DrawRecordService,
     @Inject(DrawWriteService)
@@ -81,10 +78,6 @@ export class DrawCodeService {
     );
 
     return this.databaseService.inWriteTransaction(async (manager) => {
-      await this.databaseService.syncCharacteristics(
-        this.attributesService.characteristicRows(),
-        manager,
-      );
       const meander = await this.store(manager, record);
       await this.link(manager, meander, record);
       await this.drawWriteService.dropUnusedValues(manager);
