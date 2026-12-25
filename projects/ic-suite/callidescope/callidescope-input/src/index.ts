@@ -1,5 +1,7 @@
 // 📤 Exports
 export {
+  callidescopeConfigurationSchema,
+  DEFAULT_EXCLUDE_GLOBS,
   DEFAULT_MAXIMUM_DEPTH,
   DEFAULT_OUTPUT_FORMAT,
   DEFAULT_PREVIEW_COUNT,

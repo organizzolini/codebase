@@ -22,7 +22,7 @@ const location: SourceLocation = {
 };
 
 describe("@callidescope/interface", () => {
-  it("exports what a user meets, plus the module", () => {
+  it("exports what a user meets, plus the service module components", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual([
       "CALLIDESCOPE_OUTPUT_FORMATS",
       "CHECK_BREADTH",
@@ -35,6 +35,7 @@ describe("@callidescope/interface", () => {
       "CHECK_REPORTS",
       "CHECK_SEPARATOR",
       "CallidescopeInterfaceModule",
+      "CallidescopeInterfaceService",
       "ConfigurationFileNotFoundError",
       "ConfigurationPathRequiredError",
       "DEFAULT_ENTRY_POINT_DECORATORS",

@@ -28,6 +28,7 @@ export {
   UnknownConfigurationFileTypeError,
 } from "./modules/callidescope-interface/callidescope-interface.constants";
 export { CallidescopeInterfaceModule } from "./modules/callidescope-interface/callidescope-interface.module";
+export { CallidescopeInterfaceService } from "./modules/callidescope-interface/callidescope-interface.service";
 
 export type {
   CallableBreadthReport,
