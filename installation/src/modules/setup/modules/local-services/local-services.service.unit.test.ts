@@ -208,25 +208,21 @@ describe(LocalServicesService, () => {
     );
   });
 
-  it("starts nothing when the image cannot be built", async () => {
+  it("starts nothing, and says why, when the image cannot be pulled", async () => {
     expect.hasAssertions();
 
-    const logPath = path.join(
-      workspace.home,
-      ".local/state/postgres-image-build.log",
-    );
-    const { fake, subject } = await createService({
-      responses: {
-        [`sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run persistence:postgres-image:build --output-style=stream`]:
-          { status: 1 },
-        [IMAGE_CHECK]: { status: 1 },
+    vi.spyOn(PostgresImageService.prototype, "ensureImage").mockImplementation(
+      () => {
+        throw new Error("made-up pull failure");
       },
-    });
+    );
+    const { fake, subject } = await createService();
 
-    await subject.startLocalServices();
-
+    await expect(subject.startLocalServices()).resolves.toBe(false);
     expect(fake.commands).not.toContain(POSTGRES_UP);
-    expect(report.at(-1)).toContain(logPath);
+    expect(report.at(-1)).toBe(
+      "⚠️  Local services did not start: made-up pull failure",
+    );
   });
 
   it.each([
