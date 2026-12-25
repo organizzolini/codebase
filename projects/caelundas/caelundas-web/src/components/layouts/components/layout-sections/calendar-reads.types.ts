@@ -6,8 +6,8 @@ import type {
   FilterRule,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
-import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { ChosenMetrics } from "../layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { TableColumn } from "./components/layout-database-table/layout-database-table.types";
 
 // 🏷️ Types
@@ -54,19 +54,11 @@ export interface TreeInputs {
   compare: boolean;
   days: readonly [string, string];
   filter: EventFilterGroupInput | null;
-  /**
-   * Groupable parent tag keys from facets for scoping default all-tags levels.
-   */
-  groupableParents?: readonly string[] | undefined;
   grouping: EventGrouping;
   /**
    * The open groups the layout reads.
    */
   open: readonly string[];
-  /**
-   * Groupable parent tag keys whose child tags Charts previews.
-   */
-  previews?: readonly string[] | undefined;
   scale: TimelineScale;
   sort: readonly SortLevelInput[];
   table: TableInputs;

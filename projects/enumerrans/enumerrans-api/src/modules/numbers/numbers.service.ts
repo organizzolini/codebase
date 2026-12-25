@@ -80,11 +80,11 @@ export class NumbersService {
     return guarded(async () => {
       const { pagination, request, selecting } = toQueryRequest(input);
       const { fields, tags } = selectionOf(selecting);
-      const { parameters, sql } =
+      const { parameters, sort, sql } =
         this.numbersQueryService.compileNumbers(request);
       const rows = await queryAnalytical<NumbersRow>(
         this.dataSource,
-        { ...ANALYTICAL_QUERY_SETTINGS, sql },
+        { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
         parameters,
       );
       const values = rows.flatMap(({ value }) =>

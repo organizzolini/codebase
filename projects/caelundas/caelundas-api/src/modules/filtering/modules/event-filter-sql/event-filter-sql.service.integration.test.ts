@@ -92,7 +92,10 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       .compile(filter, { index }, parameters);
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
-      `select e.name from calendar_events e where ${condition ?? "true"}`,
+      {
+        sort: ["e.name"],
+        sql: `select e.name from calendar_events e where ${condition ?? "true"}`,
+      },
       parameters,
     );
 
@@ -180,9 +183,6 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       ["", "is_any_of", ["year_2026", "day_2026_03_20"]],
       ["", "is_any_of", ["end_hour_05", "hour_16"]],
       ["", "is_any_of", ["weekday_5", "end_weekday_2"]],
-      ["", "is_any_of", ["duration_instant", "duration_weeks"]],
-      ["duration", "is_any_of", ["hours"]],
-      ["duration", "is_none_of", ["hours", "days"]],
       ["weekday", "is_any_of", ["4", "5"]],
       ["hour", "between", ["4", "16"]],
       ["hour", "gt", ["5"]],
@@ -237,12 +237,6 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
         "not  is_any_of end_hour_05,hour_16: Equinox Watch, Mars Retrograde, Moon Conjunct Mars",
         " is_any_of weekday_5,end_weekday_2: Equinox Watch, Long Watch, Moon Conjunct Mars, Sun Enters Aries",
         "not  is_any_of weekday_5,end_weekday_2: Mars Retrograde",
-        " is_any_of duration_instant,duration_weeks: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
-        "not  is_any_of duration_instant,duration_weeks: Equinox Watch, Mars Retrograde",
-        "duration is_any_of hours: Equinox Watch, Mars Retrograde",
-        "not duration is_any_of hours: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
-        "duration is_none_of hours,days: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
-        "not duration is_none_of hours,days: Equinox Watch, Mars Retrograde",
         "weekday is_any_of 4,5: Equinox Watch, Sun Enters Aries",
         "not weekday is_any_of 4,5: Long Watch, Mars Retrograde, Moon Conjunct Mars",
         "hour between 4,16: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
@@ -299,10 +293,11 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       const { filter } = filtering.read(input);
       const parameters: unknown[] = [];
       const matched = compiler.match({ dates, filter, index }, parameters);
-      const rows = await events.query<{ name: string }>(
-        matched.sql,
+      const rows = await events.query<{ name: string }>({
         parameters,
-      );
+        sort: ["e.id"],
+        sql: matched.sql,
+      });
 
       expect(matched.sql).toContain("select min(b.start)");
 

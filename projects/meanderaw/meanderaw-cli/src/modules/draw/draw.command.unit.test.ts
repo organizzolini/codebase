@@ -9,17 +9,14 @@ import {
   vi,
 } from "vitest";
 
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { CharacteristicsService } from "../characteristics/characteristics.service";
 
 import { DrawCommand } from "./draw.command";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 import { DrawRunService } from "./modules/draw-run/draw-run.service";
 
-import type { CharacteristicRecord, Meander } from "@codebase/meanderaw-db";
+import type { Meander } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /**
@@ -33,13 +30,9 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
  * `draw.command.integration.test.ts` for the `--code` path.
  */
 describe(DrawCommand, () => {
-  let catalog: readonly CharacteristicRecord[];
   let command: DrawCommand;
   let draw: Mock<() => Promise<Meander>>;
   let runDraw: Mock<() => Promise<void>>;
-  let syncCharacteristics: Mock<
-    (entries: readonly CharacteristicRecord[]) => Promise<void>
-  >;
 
   /** `DrawCommand` collaborators, answering with the mocks above. */
   const moduleOptions = (): TestingModuleOptions => ({
@@ -52,18 +45,6 @@ describe(DrawCommand, () => {
         provide: DrawRunService,
         useValue: createMock<DrawRunService>({ run: runDraw }),
       },
-      {
-        provide: CharacteristicsService,
-        useValue: createMock<CharacteristicsService>({
-          catalog: () => catalog,
-        }),
-      },
-      {
-        provide: MeanderawDatabaseService,
-        useValue: createMock<MeanderawDatabaseService>({
-          syncCharacteristics,
-        }),
-      },
     ],
   });
 
@@ -74,21 +55,6 @@ describe(DrawCommand, () => {
         createMock<Meander>({ id: "01a107d6-cff8-7238-8684-a2a863bc6928" }),
       );
     runDraw = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
-    syncCharacteristics = vi
-      .fn<(entries: readonly CharacteristicRecord[]) => Promise<void>>()
-      .mockResolvedValue(undefined);
-    catalog = [
-      {
-        category: "path",
-        description: "Counts forks.",
-        documentationUrl: null,
-        formula: null,
-        isPattern: false,
-        key: "forkCount",
-        name: "Fork Count",
-        valueType: "number",
-      },
-    ];
 
     const built = await buildTestingModule(DrawCommand, moduleOptions());
 
@@ -98,7 +64,6 @@ describe(DrawCommand, () => {
   beforeEach(() => {
     draw.mockClear();
     runDraw.mockClear();
-    syncCharacteristics.mockClear();
   });
 
   it("resolves with its dependencies", async () => {
@@ -109,19 +74,6 @@ describe(DrawCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(DrawCommand, moduleOptions());
-  });
-
-  it("registers the evaluators' catalog before drawing a run or a single Code, so every value written has a row to point at", async () => {
-    await command.run([], {});
-    await command.run([], { code: "3c9a", columns: 2, rows: 3 });
-
-    expect(syncCharacteristics).toHaveBeenCalledTimes(2);
-    expect(syncCharacteristics).toHaveBeenCalledWith(catalog);
-
-    const [synced] = syncCharacteristics.mock.invocationCallOrder;
-    const [ran] = runDraw.mock.invocationCallOrder;
-
-    expect(synced ?? Infinity).toBeLessThan(ran ?? 0);
   });
 
   it("runs the full draw run when no Code is named, with no flag at all", async () => {

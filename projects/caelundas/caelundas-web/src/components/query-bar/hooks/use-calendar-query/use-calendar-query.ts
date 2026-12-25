@@ -95,7 +95,7 @@ export function useCalendarQuery(
   ) => {
     void navigate({
       replace: false,
-      search: (previous) => toColumnsSearch(previous, columns, fields),
+      search: (previous) => toColumnsSearch(previous, columns, metricCatalog),
     });
   };
 
@@ -104,7 +104,9 @@ export function useCalendarQuery(
   // 🎁 Result
   return {
     columns:
-      layout === "table" ? readSelectedColumns(search.select) : undefined,
+      layout === "table"
+        ? readSelectedColumns(search.select, metricCatalog)
+        : undefined,
     onChange,
     onColumnsChange,
     onPageChange,

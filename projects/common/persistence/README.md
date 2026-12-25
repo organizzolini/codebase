@@ -102,8 +102,7 @@ Key exports and responsibilities:
 - `PostgresqlIdentifiableEntity` …: Base entities: a `uuidv7()` id, then created,
   updated, and soft-deleted columns
 - `startPostgresContainer`: From `@codebase/persistence/testing`: a migrated
-  Postgres 18 container laid out like local Docker, with DuckLake only when
-  asked for by `analytical`
+  Postgres 18 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
@@ -112,8 +111,13 @@ Key exports and responsibilities:
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
-  when a query fails, or drops it when the repair fails. `{ sql, threads }` sets
-  the DuckLake threads of that query; any other runs on `ducklake.threads`
+  when a query fails, or drops it when the repair fails. It takes
+  `{ sort, sql, threads }`: `sort` is the statement's [final
+  `order by`](#why-a-statement-needs-a-sort), and `threads` its DuckLake threads,
+  `ducklake.threads` when unset
+- `readAnalyticalSnapshot`: The id of the database's latest DuckLake snapshot, which
+  moves whenever a copy changes, so an answer built from the copies can be kept
+  until it does. One catalog covers every schema of a database
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 
@@ -229,6 +233,20 @@ pnpm exec vitest run --config configuration/vitest.config.ts --silent=false test
 ```
 
 The timings print as `first DuckDB query per fresh connection (ms)`.
+
+### Why a statement needs a sort
+
+With two DuckLake threads, a second thread can read a Postgres table, such as
+DuckLake's own catalog. An unsorted query returns rows while that thread still
+reads, and Postgres code is not safe to run on two threads at once, so a backend
+can crash, which restarts Postgres for every project it serves. A final sort
+finishes all reading before the first row.
+
+So `queryAnalytical` requires `sort`, the terms of the final `order by`, and
+appends it: leave it out of `sql`. End the terms in a column that no two rows of
+the result share. They are written into the SQL as they are, so they come from
+code, never from a reader's input. A page keeps its own `order by` beside its
+`limit`, inside the statement.
 
 ### Analytical ingest
 
@@ -448,7 +466,7 @@ columns:
 | Mixin          | Adds                                                                                  | Options                   |
 | -------------- | ------------------------------------------------------------------------------------- | ------------------------- |
 | `Nameable`     | `name`, a unique Title Case `varchar`                                                 | `length` (128)            |
-| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128)            |
+| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128), `unique`  |
 | `Emotable`     | `emoji`, a `varchar` of emoji characters, checked by `emoji_characters`               | `length` (32), `required` |
 | `Describable`  | `note`, a `text`                                                                      | `required`                |
 | `Sortable`     | `rank`, a `bigint` read as a number                                                   | none                      |
@@ -460,7 +478,8 @@ export abstract class Subject extends Sluggable(
 ) {}
 ```
 
-`required` types the property as `string` and makes the column not null;
+`unique: false` leaves the slug's uniqueness to the entity, for one that names
+its own constraint, such as `<table>_natural_key`. `required` types the property as `string` and makes the column not null;
 otherwise it is nullable. The check constraint names and the patterns behind
 them (`EMOJI_CHECK_*`, `SLUG_CHECK_*`, `SYMBOL_CHECK_*`) are exported too, for
 an entity that checks another column against the same pattern. The checks are
@@ -961,7 +980,9 @@ after every row exists, so a child may sit on an earlier page than its parent.
 Two selected tables may also reference each other, as `metrics` and
 `metric_expressions` do: the nullable key outside the natural key that closes
 the cycle is written as NULL first and patched in the same deferred write, once
-every table's ids are known, and the other table merges first. A cycle whose
+every table's ids are known, and the other table merges first. A key a check
+constraint reads is written with its row where another key breaks the cycle,
+since the check may refuse the NULL. A cycle whose
 every key is NOT NULL or in the natural key cannot be written in any order, and
 is refused naming the table, the key, and the parent.
 

@@ -38,7 +38,6 @@ describe("analytical tables", { timeout: 60_000 }, () => {
 
   beforeAll(async () => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
     });

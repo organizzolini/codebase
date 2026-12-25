@@ -189,19 +189,6 @@ describe("calendar group store utilities", () => {
         findMissing(emptyStore("k"), ["/0:a", "/0:a/1:x"], 2),
       ).toStrictEqual({ events: ["/0:a/1:x"], parents: ["/0:a"] });
     });
-
-    it("asks for events directly for unseen shallow leaves and Other when groupableParents is given", () => {
-      expect(
-        findMissing(
-          emptyStore("k"),
-          ["/0:temporality", "/0:temporality/1:temporality_perfective", "/0:"],
-          { groupableParents: ["aspect", "temporality"], levelCount: 3 },
-        ),
-      ).toStrictEqual({
-        events: ["/0:temporality/1:temporality_perfective", "/0:"],
-        parents: ["/0:temporality"],
-      });
-    });
   });
 
   describe(toGroupLevelsQuery, () => {
@@ -231,10 +218,13 @@ describe("calendar group store utilities", () => {
       expect(toGroupLevelsQuery({ ...base, page: 2 }).page).toBe(2);
     });
 
-    it("leaves out a metric sort, and a sort altogether when none is left", () => {
-      const sort: SortLevelInput[] = [{ field: "events", order: "DESCENDING" }];
+    it("reads the sort as given, and none for an empty one", () => {
+      const sort: SortLevelInput[] = [
+        { field: "event-type", order: "DESCENDING" },
+      ];
 
-      expect(toGroupLevelsQuery({ ...base, sort }).sort).toBeUndefined();
+      expect(toGroupLevelsQuery({ ...base, sort }).sort).toStrictEqual(sort);
+      expect(toGroupLevelsQuery({ ...base, sort: [] }).sort).toBeUndefined();
     });
   });
 });

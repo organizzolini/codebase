@@ -7,12 +7,11 @@ import { toQueryCatalog } from "../components/numbers-page/components/numbers-qu
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {
-  queryApi,
+  readCatalog,
   readLimits,
   validateNumbersSearch,
 } from "../components/numbers-page/numbers-page.utilities";
 import { RouteFailure } from "../components/route-failure/route-failure";
-import { CatalogDocument } from "../graphql/generated/operations";
 
 import type {
   QueryNavigationOptions,
@@ -30,10 +29,10 @@ export const Route = createFileRoute("/")({
   component: IndexPage,
   errorComponent: RouteFailure,
   head: () => ({ meta: [{ title: "Enumerrans" }] }),
-  loader: async () => {
-    const [{ catalog }, limits] = await Promise.all([
-      queryApi(CatalogDocument, {}),
-      readLimits(),
+  loader: async ({ context: { queryClient } }) => {
+    const [catalog, limits] = await Promise.all([
+      readCatalog(queryClient),
+      readLimits(queryClient),
     ]);
 
     return { ...toQueryCatalog(catalog), limits };

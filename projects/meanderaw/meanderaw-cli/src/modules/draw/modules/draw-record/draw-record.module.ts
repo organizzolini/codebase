@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { CodeModule } from "@codebase/meanderaw-core";
 
-import { CharacteristicsModule } from "../../../characteristics/characteristics.module";
+import { AttributesModule } from "../../../attributes/attributes.module";
 
 import { DrawRecordService } from "./draw-record.service";
 
@@ -12,7 +12,7 @@ import { DrawRecordService } from "./draw-record.service";
 @Module({
   controllers: [],
   exports: [DrawRecordService],
-  imports: [CharacteristicsModule, CodeModule],
+  imports: [AttributesModule, CodeModule],
   providers: [DrawRecordService],
 })
 export class DrawRecordModule {}

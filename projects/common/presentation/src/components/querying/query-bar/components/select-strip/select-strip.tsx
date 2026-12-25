@@ -12,7 +12,7 @@ import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 import { toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarFacetStripProperties } from "../../query-bar.types";
+import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
  * Renders the select strip: the attributes each item returns, and the metrics each group does.
  */
 export function SelectStrip(
-  properties: Readonly<QueryBarFacetStripProperties>,
+  properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
   const { catalog, className, icon = ListChecks, onChange, value } = properties;
 
@@ -67,12 +67,6 @@ export function SelectStrip(
     });
   };
   const facets: QueryFacetModel[] = [];
-  const bulk = properties.bulkFacets
-    ? {
-        relations: { onValueChange: handleChange, value: values },
-        verb: "Select",
-      }
-    : undefined;
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const section of chosen) {
@@ -96,17 +90,13 @@ export function SelectStrip(
         icon: drawn,
         key: current,
         label: name,
-        menu: toReplaceMenu(
-          items,
-          { bulk, current, picked: values },
-          (next) => {
-            const replaced = values.map((entry) =>
-              entry === current ? next : entry,
-            );
+        menu: toReplaceMenu(items, { current, picked: values }, (next) => {
+          const replaced = values.map((entry) =>
+            entry === current ? next : entry,
+          );
 
-            handleChange([...new Set(replaced)]);
-          },
-        ),
+          handleChange([...new Set(replaced)]);
+        }),
         options: {
           ...listed,
           onMoveLeft: moves.onMoveLeft,

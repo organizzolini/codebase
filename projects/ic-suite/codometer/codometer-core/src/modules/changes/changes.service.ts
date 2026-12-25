@@ -83,6 +83,7 @@ export class ChangesService {
       metrics: measured.metrics,
       sizes: weighed.sizes,
       unlisted: classified.unlisted,
+      unreadTypes: classified.unreadTypes,
     };
   }
 

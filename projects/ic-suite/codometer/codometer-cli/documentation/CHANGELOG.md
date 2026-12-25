@@ -1,3 +1,34 @@
+## 0.0.155 (2026-12-25)
+
+### 🚀 Features
+
+- **codometer:** ✨ list the types a pull request leaves unchanged ([#3948](https://github.com/organizzolini/codebase/pull/3948), [#3916](https://github.com/organizzolini/codebase/issues/3916))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.149
+- Updated codometer-output to 0.0.154
+- Updated codometer-input to 0.0.152
+- Updated codometer-core to 0.0.153
+
+## 0.0.154 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.148
+- Updated codometer-output to 0.0.153
+- Updated codometer-input to 0.0.151
+- Updated codometer-core to 0.0.152
+
+## 0.0.153 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.147
+- Updated codometer-output to 0.0.152
+- Updated codometer-input to 0.0.150
+- Updated codometer-core to 0.0.151
+
 ## 0.0.152 (2026-12-24)
 
 ### 🧱 Updated Dependencies

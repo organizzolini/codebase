@@ -27,6 +27,8 @@ export interface QueryFacetModel extends QueryFacetSegmentModel {
 
 /** What a facet's ellipsis can do; some options show only with handlers. */
 export interface QueryFacetOptions {
+  /** Leaves Remove out, for a facet that stays. */
+  isKept?: boolean | undefined;
   onAnother?: (() => void) | undefined;
   onCollapseAll?: (() => void) | undefined;
   onExpandAll?: (() => void) | undefined;
@@ -48,6 +50,8 @@ export interface QueryFacetSegmentModel {
    * Whether picking a row closes the menu; single picks do by default.
    */
   closeOnPick?: boolean | undefined;
+  /** A press does nothing, as assistive technology is told. */
+  disabled?: boolean | undefined;
   /**
    * Drawn before the label.
    */
@@ -86,7 +90,7 @@ export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
 /** How a strip's menus search and open; a menu's own settings win. */
 export type QueryMenuOptions = Pick<
   QueryMenuTreeProperties,
-  "noteBranches" | "pickOnEnter" | "placeholder" | "revealPicks"
+  "noteBranches" | "pickOnEnter" | "placeholder" | "plain" | "revealPicks"
 >;
 
 /** Which way a sort level orders, named as the GraphQL enum is. */

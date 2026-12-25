@@ -2,6 +2,7 @@ import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
+import { ApiError, createQueryClient } from "@codebase/presentation";
 
 import { enumerransApi } from "../../../testing/api/enumerrans-api";
 import { serveNumbersApi } from "../../../testing/api/numbers-api";
@@ -10,13 +11,13 @@ import {
   LevelDocument,
 } from "../../graphql/generated/operations";
 
-import { ApiError } from "./numbers-page.constants";
+import { queryApi } from "./numbers-page.constants";
 import {
   describeFailure,
   orderFields,
-  queryApi,
   readFilterOptions,
   readLevel,
+  readLimits,
   readRows,
   toApiQuery,
   toFilterSlug,
@@ -68,8 +69,23 @@ describe("numbers-page utilities", () => {
       });
 
       await expect(queryApi(CatalogDocument, {})).rejects.toStrictEqual(
-        new ApiError("No slug.", "NOT_FOUND"),
+        new ApiError("No slug.", "NOT_FOUND", 200),
       );
+    });
+  });
+
+  describe(readLimits, () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("asks once for limits it can do without", async () => {
+      const request = vi
+        .spyOn(globalThis, "fetch")
+        .mockRejectedValue(new TypeError("fetch failed"));
+
+      await expect(readLimits(createQueryClient())).resolves.toBeUndefined();
+      expect(request).toHaveBeenCalledTimes(1);
     });
   });
 

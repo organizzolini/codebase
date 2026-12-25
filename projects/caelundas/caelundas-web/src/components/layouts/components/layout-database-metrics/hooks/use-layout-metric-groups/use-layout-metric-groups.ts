@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { useKeptGroups } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
+import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
@@ -28,6 +29,7 @@ export function useLayoutMetricGroups(
   const { open: shared, sort } = options;
 
   // 🪝 Hooks
+  const { catalog } = useMetricCatalog();
   const { groups: loaded } = useKeptGroups(levels.groups);
   const { flattenMetricGroups, sortMetricGroups } = useMetricTree();
   const { failed } = levels;
@@ -42,11 +44,11 @@ export function useLayoutMetricGroups(
           expanded: answered ? expanded : new Set<string>(),
           failed,
         }),
-        toMetricSort(sort),
+        toMetricSort(catalog, sort),
       ),
-    [answered, expanded, failed, loaded, sort, sortMetricGroups],
+    [answered, catalog, expanded, failed, loaded, sort, sortMetricGroups],
   );
-  const { open, toggle } = useMetricExpansion(groups, shared);
+  const { toggle } = useMetricExpansion(groups, shared);
   const { rows } = useMetricGroupRows(groups, expanded, flattenMetricGroups);
 
   // 🏗 Setup
@@ -56,5 +58,5 @@ export function useLayoutMetricGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { expanded, groups, open, rows, toggle };
+  return { expanded, groups, rows, toggle };
 }

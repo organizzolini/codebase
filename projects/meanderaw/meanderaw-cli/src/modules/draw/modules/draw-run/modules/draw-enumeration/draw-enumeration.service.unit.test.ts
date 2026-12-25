@@ -1,38 +1,50 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { CorpusService } from "../../../../../corpus/corpus.service";
+import { HistoricalCorpusService } from "../../../../../corpus/modules/historical-corpus/historical-corpus.service";
 import { EnumerationService } from "../../../../../enumeration/enumeration.service";
 
 import { DrawEnumerationService } from "./draw-enumeration.service";
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 
-import type { MeanderRecord } from "@codebase/meanderaw-db";
+import type { DrawWorkerItem } from "./modules/draw-pool/draw-pool.types";
+import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+
+/** What the class under test is built with. */
+const MODULE_OPTIONS: TestingModuleOptions = {
+  mocks: [
+    CorpusService,
+    DrawPoolService,
+    EnumerationService,
+    HistoricalCorpusService,
+  ],
+};
+
+/** The codes each shape enumerates, out of order, as workers return them. */
+const ENUMERATED: Record<string, string[][]> = {
+  "2x1": [["b", "a"], ["c"]],
+  "2x2": [["e"], ["d"]],
+};
 
 // 🧪 Tests
 
-/**
- * What this service does with the enumeration rather than what the
- * enumeration finds: which shapes it walks, that it marks no row hardcoded, and
- * that a shape's rows reach the database a shape at a time. What the rows
- * actually hold is asserted against a real connection in
- * `draw-enumeration.service.integration.test.ts`.
- */
-/** What the class under test is built with. */
-const MODULE_OPTIONS: TestingModuleOptions = {
-  mocks: [DrawPoolService, MeanderawDatabaseService, EnumerationService],
-};
-
 describe(DrawEnumerationService, () => {
+  let corpusService: CorpusService;
   let drawPoolService: DrawPoolService;
-  let databaseService: MeanderawDatabaseService;
   let enumerationService: EnumerationService;
   let service: DrawEnumerationService;
 
-  const record = createMock<MeanderRecord>({ code: "00" });
+  const drawn = async (): Promise<MeanderRecord[]> => {
+    const records: MeanderRecord[] = [];
+
+    for await (const batch of service.batches()) records.push(...batch);
+
+    return records;
+  };
 
   beforeAll(async () => {
     const built = await buildTestingModule(
@@ -41,24 +53,34 @@ describe(DrawEnumerationService, () => {
     );
 
     service = built.instance;
+    corpusService = built.mock(CorpusService);
     drawPoolService = built.mock(DrawPoolService);
-    databaseService = built.mock(MeanderawDatabaseService);
     enumerationService = built.mock(EnumerationService);
   });
 
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(enumerationService.shapes).mockReturnValue([
-      { columns: 1, rows: 3 },
-      { columns: 2, rows: 3 },
+      { columns: 2, rows: 2 },
+      { columns: 1, rows: 2 },
     ]);
-    vi.mocked(drawPoolService.batches).mockImplementation(
-      async function* batches() {
-        yield await Promise.resolve([record]);
+    vi.mocked(corpusService.preserved).mockReturnValue([
+      { code: "b", columns: 1, rows: 2 },
+      { code: "f", columns: 9, rows: 1 },
+    ]);
+    vi.mocked(drawPoolService.codes).mockImplementation(async function* codes({
+      columns,
+      rows,
+    }: MeanderShape) {
+      yield* await Promise.resolve(ENUMERATED[`${rows}x${columns}`] ?? []);
+    });
+    vi.mocked(drawPoolService.records).mockImplementation(
+      async function* records(_shape, items: readonly DrawWorkerItem[]) {
+        yield await Promise.resolve(
+          items.map((item) => createMock<MeanderRecord>(item)),
+        );
       },
     );
-    vi.mocked(databaseService.codes).mockResolvedValue(new Set());
-    vi.mocked(databaseService.saveAll).mockResolvedValue(1);
   });
 
   it("resolves with its dependencies", async () => {
@@ -70,69 +92,45 @@ describe(DrawEnumerationService, () => {
     expect(instance).toBeInstanceOf(DrawEnumerationService);
   });
 
-  describe("persist", () => {
-    it("writes one shape's rows at a time rather than the whole draw run at once", async () => {
-      await service.persist([
-        { columns: 1, rows: 3 },
-        { columns: 2, rows: 3 },
-      ]);
+  it("yields by rows, then columns, then Code, over both halves", async () => {
+    const records = await drawn();
 
-      expect(databaseService.saveAll).toHaveBeenCalledTimes(2);
-    });
-
-    it("answers with how many rows were written", async () => {
-      await expect(service.persist([{ columns: 1, rows: 3 }])).resolves.toBe(1);
-    });
-
-    it("skips a meander whose Code a row of its shape already holds, so a hardcoded row wins", async () => {
-      const other = createMock<MeanderRecord>({ code: "01" });
-
-      vi.mocked(drawPoolService.batches).mockImplementation(
-        async function* batches() {
-          yield await Promise.resolve([record, other]);
-        },
-      );
-      vi.mocked(databaseService.codes).mockResolvedValue(new Set(["00"]));
-
-      await service.persist([{ columns: 1, rows: 3 }]);
-
-      expect(databaseService.codes).toHaveBeenCalledWith({
-        columns: 1,
-        rows: 3,
-      });
-      expect(databaseService.saveAll).toHaveBeenCalledWith([other]);
-    });
-
-    it("writes the rows the pool draws for each shape", async () => {
-      await service.persist([{ columns: 1, rows: 3 }]);
-
-      expect(drawPoolService.batches).toHaveBeenCalledWith({
-        columns: 1,
-        rows: 3,
-      });
-      expect(databaseService.saveAll).toHaveBeenCalledWith([record]);
-    });
-
-    it("ends the pool's threads once the draw run is written, or fails", async () => {
-      vi.mocked(databaseService.saveAll).mockRejectedValueOnce(
-        new Error("UNIQUE constraint failed"),
-      );
-
-      await expect(service.persist([{ columns: 1, rows: 3 }])).rejects.toThrow(
-        /UNIQUE/u,
-      );
-      expect(drawPoolService.close).toHaveBeenCalledExactlyOnceWith();
-    });
+    expect(records.map(({ code }) => code)).toStrictEqual([
+      "f",
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+    ]);
   });
 
-  describe("drawAll", () => {
-    it("walks every shape the budget admits, rather than a range of its own", async () => {
-      await service.drawAll();
+  it("stores a historical meander whose Code is also enumerated once, as hardcoded", async () => {
+    const records = await drawn();
 
-      expect(vi.mocked(drawPoolService.batches).mock.calls).toStrictEqual([
-        [{ columns: 1, rows: 3 }],
-        [{ columns: 2, rows: 3 }],
-      ]);
-    });
+    expect(
+      records.map(({ code, isHardcoded }) => `${code}:${isHardcoded}`),
+    ).toStrictEqual([
+      "f:true",
+      "a:false",
+      "b:true",
+      "c:false",
+      "d:false",
+      "e:false",
+    ]);
+  });
+
+  it("measures nothing for a shape the budget does not enumerate", async () => {
+    await drawn();
+
+    expect(drawPoolService.codes).toHaveBeenCalledTimes(2);
+  });
+
+  it("ends the pool's threads, whether the draw finishes or is abandoned", async () => {
+    const batches = service.batches();
+    await batches.next();
+    await batches.return(undefined);
+
+    expect(drawPoolService.close).toHaveBeenCalledExactlyOnceWith();
   });
 });

@@ -110,7 +110,6 @@ describe("duckLake transactions and pg_cron", () => {
 
   beforeAll(async () => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [],
       project: PROJECT,
     });

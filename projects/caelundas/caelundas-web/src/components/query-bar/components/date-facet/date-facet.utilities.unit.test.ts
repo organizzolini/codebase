@@ -13,7 +13,7 @@ import {
 
 import type { FilterDateRange } from "./date-facet.types";
 
-const SUN = filterRule("body", "IS_ANY_OF", ["body_luminary_sun"]);
+const SUN = filterRule("body", "IS_ANY_OF", ["body_sun"]);
 const MARCH = dateRule("2026-03-04", "2026-03-20");
 const RANGE: FilterDateRange = {
   navigation: {

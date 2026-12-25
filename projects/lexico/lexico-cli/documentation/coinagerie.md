@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **agr**: Abbreviated praenomen key for Agrippa in the manual praenomen table, expanded only to its masculine form.
 - **ambrose**:
 - **ammianus**: Short literature slug that the literature constants map to the full author name Ammianus Marcellinus.
-- **analytical**: The DuckDB copies of dictionary tables, which a test database installs so lexico-db migrations can run.
 - **ap**: Abbreviated praenomen key for Appius, which the manual praenomen table expands to feminine Appia or masculine Appius.
 - **apicius**: Author slug for the Roman cookery writer Apicius, whose appendicula and excerpta texts the library ingests from Open Greek and Latin.
 - **apollinaris**:

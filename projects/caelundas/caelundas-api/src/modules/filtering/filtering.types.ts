@@ -58,7 +58,6 @@ export interface NumberCondition {
 
 /** A parsed time key and the value or date range it tests. */
 export type ParsedTimeKey =
-  | { bucket: string; edge: "start"; period: "duration" }
   | { edge: "end" | "start"; period: "hour"; value: number }
   | { edge: "end" | "start"; period: "weekday"; value: number }
   | {

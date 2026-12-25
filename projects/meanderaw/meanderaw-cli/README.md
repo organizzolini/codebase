@@ -2,7 +2,6 @@
 
 ```bash
 nx run persistence:postgres:up
-nx run meanderaw-db:migration:run
 nx run meanderaw-cli:start
 ```
 
@@ -13,8 +12,8 @@ Postgres container creates all three the first time its volume starts empty; on 
 predates that, the [infrastructure README](../../../infrastructure/README.md)
 describes how to add them without discarding what the volume holds.
 
-The `meanders` table is built by a migration, never by synchronizing. Run the migrations
-before the first draw run, and again whenever a new one lands:
+The `meanders` table is built by a migration, never by synchronizing. Each command applies
+the pending migrations as it starts; to run or write one by hand:
 
 ```bash
 nx run meanderaw-db:migration:run        # Build or update the meanders table
@@ -31,18 +30,24 @@ container's admin login, which Nx also loads into every task and which meanderaw
 
 ## 🖌️ One Command
 
-Meanderaw has one command, `draw`, and it is the default — so `nx run meanderaw-cli:start` runs it.
+Meanderaw draws with one command, `draw`, and it is the default — so `nx run meanderaw-cli:start` runs it.
 Both of its modes write the Postgres database `MEANDERAW_POSTGRES_DATABASE` names, and which one runs is
 decided by whether a Code was named:
 
-| Invocation | What it does |
-| ---------- | ------------ |
-| `nx run meanderaw-cli:start` | Regenerates every meander the application can draw, as rows in that database — clearing the rows already there first, so it runs against the database as-is |
-| `nx run meanderaw-cli:start --args="--rows <n> --columns <n> --code <code>"` | That one, as a single row in the same database |
+| Invocation                                                                   | What it does                                                                                                                                                |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nx run meanderaw-cli:start`                                                 | Regenerates every meander the application can draw, as rows in that database — clearing the rows already there first, so it runs against the database as-is |
+| `nx run meanderaw-cli:start --args="--rows <n> --columns <n> --code <code>"` | That one, as a single row in the same database, with its attributes                                                                                         |
 
 The three flags of the single-drawing mode go together: `--code` is what
 selects that mode over the draw run, and it is refused without both `--rows` and
 `--columns`, since passing none of the three is how the draw run is asked for.
+
+A single drawing is one transaction: the row and its links, or nothing. A Code already stored keeps
+its row; only its links are written again.
+
+A pattern is linked like any other yes-or-no attribute, by the draw alone, so a changed definition
+needs a redraw.
 
 **There is nothing else to pass.** `--type`, `--modifier` and the parameters it carried
 (`--strands`, `--branches`, `--direction`, `--flip`, `--offset`), `--sub-family`,
@@ -56,57 +61,56 @@ Code, its rows, and its columns — and by nothing else.
 nx run meanderaw-cli:vitest
 ```
 
-## 🗂️ Output Layout
+## 🗂️ Output
 
-```text
-output/
-  index.html        the jump list, one link per pattern page
-  patterns/*.html   every meander one pattern characteristic holds for, drawn
-```
-
-A draw run commits nothing. The rows live in Postgres rather than in the repository, and the pages are written on
-every draw run but gitignored: at the default edge budget's millions of rows they are gigabytes
-of HTML, each page streamed to disk a batch of rows at a time because one pattern's page
-outgrows a JavaScript string.
-
-That is the whole of it, and the shrinking is the point of this design rather than a side
-effect of it. `output/` used to hold 9,877 committed SVG files under ten family
-directories, plus a 2 MB `index.html` linking them and a 9,883-line
-`output/lattice-addresses.md` recording each drawing's Code — because several of those
-directories' full Codes run past the 255-byte limit a filesystem imposes on one path component, which
-forced six of the ten into a "shape-only" filename that dropped the Code entirely and
-left the address table as the only place it survived. A database row has no such limit,
-so the constraint is gone rather than worked around.
+A draw writes only to Postgres; it commits nothing and writes no file.
 
 **Every row is reproducible from its own Code.** No drawing is stored: the generic
-renderer draws a meander from its `code`, `rows`, and `columns` whenever
-the index pages are built, so a row holds the Code and what was measured off it.
+renderer draws a meander from its `code`, `rows`, and `columns`, so a row holds the Code
+and what was measured off it.
+
+A full draw is one transaction on one connection:
+
+1. Delete every meander, attribute link and characteristic row, and the count tables' marker.
+2. Bring `attributes` and their trees up to date, then write the meanders and their links a
+   batch at a time.
+3. Drop the number values nothing holds.
+4. After the commit, `VACUUM ANALYZE` the written tables.
+
+Until the commit everyone else reads the old rows, and any failure leaves them as they
+were. Worker threads (`DRAW_WORKERS`) only spell and measure, at most two batches each
+ahead of the writer, so memory does not grow with the corpus. `DRAW_EDGE_BUDGET` chooses
+fewer than the default 24 edges.
 
 ### What a row holds
 
 A `meanders` row has one column per fact about the row itself. What was measured off it
-lives in two further tables, a catalog of characteristics and a bridge to the meanders that
+lives in two further tables, a catalog of attributes and a bridge to the meanders that
 hold them.
 
-| Column | Type | Holds |
-| ------ | ---- | ----- |
-| `id` | uuid | A uuidv7 the database assigns on insert, so ids sort by when their rows were written |
-| `code` | text | The formatted Code, such as `02x02y4488` — unique across the table |
-| `rows` | integer | The band's row count |
-| `columns` | integer | The repeat's column count |
-| `lattice` | text | The Code's bare hexadecimal digits |
-| `repeats` | integer | How many times the filed Code repeats its unit |
-| `is_hardcoded` | boolean | True for a historical-corpus row or a `--code` drawing, false for an enumerated one |
+| Column         | Type    | Holds                                                                                        |
+| -------------- | ------- | -------------------------------------------------------------------------------------------- |
+| `id`           | uuid    | A uuidv7 the database assigns on insert, so ids sort by when their rows were written         |
+| `code`         | text    | The formatted Code, such as `02x02y4488` — unique across the table                           |
+| `rows`         | integer | The band's row count                                                                         |
+| `columns`      | integer | The repeat's column count                                                                    |
+| `lattice`      | text    | The Code's bare hexadecimal digits                                                           |
+| `repeats`      | integer | How many times the filed Code repeats its unit                                               |
+| `is_hardcoded` | boolean | True for a historical-corpus row or a `--code` drawing, false for an enumerated one          |
 
 Columns are snake case, so raw SQL never quotes one.
 
-**`characteristics` is the catalog.** One row per characteristic: its `key`, `name`,
+**A full draw no longer fills the two characteristic tables**; only `--code` does, until
+they are dropped. What a drawn meander holds is its attributes, in `attributes` and
+`meander_attributes`.
+
+**`characteristics` is the catalog.** One row per attribute: its `key`, `name`,
 `description`, `category`, `value_type`, whether it `is_pattern`, and an optional `formula`
-and `documentation_url`. Each draw run registers one row per evaluator, and `isReducible`,
+and `documentation_url`. Each `--code` drawing registers one row per evaluator, and `isReducible`,
 which is stored beside them, and deletes any row whose evaluator is gone.
 
 **`meander_characteristics` is the bridge, and it leaves out every zero and every
-`false`.** A row holds a meander, a characteristic and a `value`: a number above 0, or 1 for
+`false`.** A row holds a meander, an attribute and a `value`: a number above 0, or 1 for
 a boolean that holds. Two dots in a two-row band, `01x02y00`, store `bettiNumber0Count` 2,
 `dotCount` 2 and `isDots` 1, and nothing else. A check constraint refuses a value of 0 or less.
 
@@ -123,36 +127,28 @@ WHERE NOT EXISTS (
 );
 ```
 
-A Characteristic added, renamed, or removed needs no schema change: the next draw run
-rewrites the catalog, and a removed one takes its bridge rows with it.
+An Attribute added, renamed, or removed needs no schema change: the next `--code`
+drawing rewrites the catalog, and a removed one takes its bridge rows with it.
 
 **Nothing checks the database against a fresh draw run.** A drift check used to
 run on every commit, and a `drawingHash` column fed it; both are gone, for now. The one
 property the schema enforces is that a Code is unique, so after changing the renderer, the
-enumerator, or a Characteristic, regenerate the database with `nx run meanderaw-cli:start`.
+enumerator, or an Attribute, regenerate the database with `nx run meanderaw-cli:start`.
 
 **Two halves fill the table, told apart by `isHardcoded`, and they partition the corpus
 rather than overlapping.**
 
 - **Enumerated** — every structurally distinct repeat the lattice's edge budget admits,
-  at each of the fourteen shapes it admits one at: 30,279 meanders, found by walking the
-  space rather than by drawing a named shape. Which pattern characteristics hold for a
-  row is measured off its own structure, and most rows hold none.
-- **Hardcoded** — the 965 meanders of the historical corpus that lie _beyond_ that
-  budget, preserved as Codes extracted once from the retired file tree and measured
-  exactly as an enumerated row is. See `CorpusService.isPreserved` for exactly where the
-  boundary sits and why the filter is by shape rather than by Code.
+  with single columns stopping at eight rows: 1,484,759 meanders at 24 edges, found by
+  walking the space rather than by drawing a named shape. Which patterns hold for a row is
+  measured off its own structure, and most rows hold none.
+- **Hardcoded** — the meanders of the historical corpus that lie _beyond_ sixteen edges,
+  or shallower than the row floor, preserved as Codes extracted once from the retired file
+  tree and measured exactly as an enumerated row is. See `CorpusService.isPreserved` for
+  exactly where the boundary sits and why the filter is by shape rather than by Code.
 
-A duplicate lattice address within either half is a build failure rather than a convention
-nobody checks: the formatted Code spells out the lattice, rows, and columns, so the unique
-index over `code` refuses the second insert. Across the two, the hardcoded corpus is
-ingested first and the draw run skips any Code a hardcoded row already holds, so a hardcoded
-meander keeps its row.
-
-`output/index.html` and the pattern pages beside it are rebuilt from the database at the
-end of every draw run, and are gitignored rather than committed; nothing checks a draw run
-against a committed copy. `.codometerignore`, `.prettierignore`, and `cspell` all leave
-the directory alone.
+The formatted Code spells out the lattice, rows, and columns, and a unique index covers
+it. A historical meander whose Code is also enumerated is stored once, as hardcoded.
 
 ## 🏛️ Meander Charter
 
@@ -161,7 +157,7 @@ measured over the ten generator families this project once drew, which are retir
 family names below record where each measurement came from. Three of those properties — orthogonality, space-filling channels, and the band
 model — are **guaranteed by construction**: no assignment of direction bits to a lattice
 can violate them, so no family gates them and none ever could. The other two — branching
-and crossing — are **demoted to measured characteristics**, `hasTJunctions` and
+and crossing — are **demoted to measured attributes**, `hasTJunctions` and
 `hasXJunctions`, rather than kept as invariants with declared exceptions: whether a
 family's ink branches or crosses is measured, never gated, and a family is free to do
 either as much as its own structure earns.
@@ -190,15 +186,15 @@ most of that space branches and crosses; the four named modes it once had, `plai
 `meander-topology.service.integration.test.ts` with a `permutations` flag, measured from
 committed output rather than from a generated drawing.
 
-| # | Invariant | Status |
-| --- | --- | --- |
-| 1 | **Orthogonal only** — horizontal and vertical movement, no diagonals | Guaranteed by construction |
-| 2 | **Space-filling** — every interior white channel is exactly one stroke width | Guaranteed by construction |
-| 3 | **No branching** — ink contains no T-junctions | Demoted to characteristic `hasTJunctions` — present in `branch` in every mode, in `negative` in every mode but `ruled-closed`, in `parallel` wherever a border strip has depth, in `mosaic` across its enumerated half, and in `chain` and `snake` under `edge` and `edge-flip` |
-| 4 | **No crossing** — ink contains no X-junctions | Demoted to characteristic `hasXJunctions` — present in `cross` except under `interrupted`, in `mosaic` across its enumerated half, and in `negative` under `brick-straight`, `brick-upright`, and `grid` |
-| 5 | **Band, not field** — fixed canvas height, `rows` is density, tiling is horizontal | Guaranteed by construction |
-| 6 | **Flat path model** — unordered paths, no z-order, one stroke width per document | May be relaxed only by an explicit design decision |
-| 7 | Invariants hold within a band, not at its termination | See [#338](https://github.com/Organizzolini/codebase/issues/338) |
+| #   | Invariant                                                                          | Status                                                                                                                                                                                                                                                                     |
+| --- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Orthogonal only** — horizontal and vertical movement, no diagonals               | Guaranteed by construction                                                                                                                                                                                                                                                 |
+| 2   | **Space-filling** — every interior white channel is exactly one stroke width       | Guaranteed by construction                                                                                                                                                                                                                                                 |
+| 3   | **No branching** — ink contains no T-junctions                                     | Demoted to attribute `hasTJunctions` — present in `branch` in every mode, in `negative` in every mode but `ruled-closed`, in `parallel` wherever a border strip has depth, in `mosaic` across its enumerated half, and in `chain` and `snake` under `edge` and `edge-flip` |
+| 4   | **No crossing** — ink contains no X-junctions                                      | Demoted to attribute `hasXJunctions` — present in `cross` except under `interrupted`, in `mosaic` across its enumerated half, and in `negative` under `brick-straight`, `brick-upright`, and `grid`                                                                        |
+| 5   | **Band, not field** — fixed canvas height, `rows` is density, tiling is horizontal | Guaranteed by construction                                                                                                                                                                                                                                                 |
+| 6   | **Flat path model** — unordered paths, no z-order, one stroke width per document   | May be relaxed only by an explicit design decision                                                                                                                                                                                                                         |
+| 7   | Invariants hold within a band, not at its termination                              | See [#338](https://github.com/Organizzolini/codebase/issues/338)                                                                                                                                                                                                           |
 
 What the measurements found. They were taken across the 114 named patterns and 3,179
 enumerated `mosaic` tiles that existed before `cross`; every count below is restated

@@ -1,6 +1,6 @@
 ## Start
 
-The API reads the Meanderaw Postgres through `MeanderawDatabaseModule` from `meanderaw-db`, so the database must be running and migrated first (`nx run meanderaw-db:migration:run`). Copy `.env.default` to `.env`; the `MEANDERAW_POSTGRES_*` values there match the shared Compose Postgres.
+The API reads the Meanderaw Postgres through `MeanderawDatabaseModule` from `meanderaw-db`, so the database must be running; the API applies pending migrations at start. Copy `.env.default` to `.env`; the `MEANDERAW_POSTGRES_*` values there match the shared Compose Postgres.
 
 ```bash
 nx run meanderaw-api:start

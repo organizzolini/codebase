@@ -1,6 +1,9 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
 import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import {
+  isMetricName,
+  resolveMetrics,
+} from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
@@ -27,14 +30,10 @@ import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
   FOLDABLE_STRIPS,
-  METRIC_SORT_PATTERN,
   OFFERED_DISPLAYS,
 } from "./query-string.constants";
 
-import type {
-  FacetValueFieldsFragment,
-  SortLevelInput,
-} from "../../graphql/generated/operations";
+import type { SortLevelInput } from "../../graphql/generated/operations";
 import type { EventGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -56,26 +55,13 @@ export function defaultDisplay(): DisplaySlug[] {
   return ["colors"];
 }
 
-/**
- * The grouping a link naming none stands for: the groupable tag roots, then each depth beneath them.
- */
+/** The grouping a link naming none stands for: each default field, a level of its own. */
 export function defaultGroup(fields: readonly EventGroupField[]): string[][] {
-  const roots: string[] = [];
-  // The groupable tags at each depth beneath a root, across every root; depth 1 first.
-  const beneath: (Set<string> | undefined)[] = [];
+  const levels: string[][] = [];
 
-  // Loops rather than filter callbacks keep the call stacks shallow.
-  for (const field of fields) {
-    if (!field.isDerived && field.menus.isGroupable) {
-      roots.push(field.id);
-      collectGroupableBeneath(field.values, beneath);
-    }
-  }
-
-  const levels = roots.length === 0 ? [] : [roots];
-
-  for (const tags of beneath) {
-    if (tags !== undefined && tags.size > 0) levels.push([...tags]);
+  // A loop rather than filter callbacks keeps the call stacks shallow.
+  for (const { id, isDefault, menus } of fields) {
+    if (isDefault === true && menus.isGroupable) levels.push([id]);
   }
 
   return levels;
@@ -135,12 +121,13 @@ export function readDisplay(
 /** The link's columns and tags, in order; none for the defaults. */
 export function readSelectedColumns(
   select: readonly string[] | undefined,
+  metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   const names: string[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
   for (const name of select ?? []) {
-    if (!METRIC_SORT_PATTERN.test(name)) names.push(name);
+    if (!isMetricName(metricCatalog, name)) names.push(name);
   }
 
   return names.length === 0 ? undefined : names;
@@ -149,12 +136,13 @@ export function readSelectedColumns(
 /** The link's metrics by slug, in order; none for the defaults. */
 export function readSelectedMetrics(
   select: readonly string[] | undefined,
+  metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   const slugs: string[] = [];
 
   // The API reads `duration` as the column, so the link names the metric in full.
   for (const name of select ?? []) {
-    if (METRIC_SORT_PATTERN.test(name)) {
+    if (isMetricName(metricCatalog, name)) {
       slugs.push(name === TOTAL_DURATION_NAME ? "duration" : name);
     }
   }
@@ -217,7 +205,7 @@ export function toCalendarQuery(
 export function toLinkLevel(level: readonly string[]): string[] {
   const keys = new Set<string>();
 
-  // A `root/key` reference names its key after the slash; a bare one is whole.
+  // A `field/key` reference names its key after the slash; a bare one is whole.
   for (const entry of level) keys.add(entry.slice(entry.indexOf("/") + 1));
 
   return [...keys];
@@ -260,33 +248,12 @@ export function toQueryString(
   };
 
   return toSelectSearch(search, state.selecting?.attributes, {
-    fields,
     layout,
     metricCatalog,
   });
 }
 
 // 🔏 Private Functions
-
-/**
- * Adds a root's groupable tags into the depth-indexed sets beneath it.
- */
-function collectGroupableBeneath(
-  values: readonly FacetValueFieldsFragment[],
-  beneath: (Set<string> | undefined)[],
-): void {
-  for (const value of values) {
-    if (!value.isGroupable) {
-      continue;
-    }
-
-    const index = value.depth - 1;
-    const level = beneath[index] ?? new Set<string>();
-
-    level.add(value.id);
-    beneath[index] = level;
-  }
-}
 
 /** Whether any level groups by a date. */
 function hasDateGroup(group: EventGrouping | undefined): boolean {
@@ -387,9 +354,15 @@ function toKeptPage(
 function toMetricsSelect(
   previous: readonly string[] | undefined,
   selected: readonly string[],
-  defaults: readonly string[],
+  {
+    defaults,
+    metricCatalog,
+  }: Readonly<{
+    defaults: readonly string[];
+    metricCatalog: Readonly<MetricCatalog>;
+  }>,
 ): string[] | undefined {
-  const select = [...(readSelectedColumns(previous) ?? [])];
+  const select = [...(readSelectedColumns(previous, metricCatalog) ?? [])];
   const metrics = isSame(selected, defaults) ? [] : selected;
 
   for (const slug of metrics) {
@@ -406,14 +379,14 @@ function toSelecting(
   metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   if (isMetricLayout(layout)) {
-    const linked = readSelectedMetrics(select);
+    const linked = readSelectedMetrics(select, metricCatalog);
 
     return resolveMetrics(metricCatalog, layout, linked);
   }
 
   if (layout !== "table") return undefined;
 
-  return readSelectedColumns(select) ?? DEFAULT_COLUMN_IDS;
+  return readSelectedColumns(select, metricCatalog) ?? DEFAULT_COLUMN_IDS;
 }
 
 /** The link with the strips' selection; an untouched one keeps its spelling and order. */
@@ -421,11 +394,9 @@ function toSelectSearch(
   search: CalendarSearch,
   selecting: readonly string[] | undefined,
   {
-    fields,
     layout,
     metricCatalog,
   }: Readonly<{
-    fields: readonly EventGroupField[];
     layout: LayoutName;
     metricCatalog: Readonly<MetricCatalog>;
   }>,
@@ -435,16 +406,15 @@ function toSelectSearch(
   if (JSON.stringify(selecting) === JSON.stringify(before)) return search;
 
   if (isMetricLayout(layout)) {
-    const select = toMetricsSelect(
-      search.select,
-      selecting ?? [],
-      defaultSelect(layout, metricCatalog),
-    );
+    const select = toMetricsSelect(search.select, selecting ?? [], {
+      defaults: defaultSelect(layout, metricCatalog),
+      metricCatalog,
+    });
 
     return { ...search, select };
   }
 
-  return toColumnsSearch(search, selecting ?? [], fields);
+  return toColumnsSearch(search, selecting ?? [], metricCatalog);
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */

@@ -1,3 +1,24 @@
+## 0.0.92 (2026-12-25)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 tell metrics from tags by the metrics table ([#3959](https://github.com/organizzolini/codebase/pull/3959), [#3957](https://github.com/organizzolini/codebase/issues/3957))
+
+## 0.0.91 (2026-12-24)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.90 (2026-12-24)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.89 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/pull/3899), [#3878](https://github.com/organizzolini/codebase/issues/3878))
+- **caelundas:** ✨ add year spans and parallels ([#3893](https://github.com/organizzolini/codebase/pull/3893), [#3873](https://github.com/organizzolini/codebase/issues/3873))
+
 ## 0.0.88 (2026-12-24)
 
 ### 🩹 Fixes

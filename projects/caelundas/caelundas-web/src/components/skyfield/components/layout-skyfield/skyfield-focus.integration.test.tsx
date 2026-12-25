@@ -237,7 +237,7 @@ describe("skyfield focus", () => {
     const link = `${SKY_LINK}&skyfield.focus=body:mars`;
     const filter = encodeURIComponent(
       JSON.stringify([
-        filterRule("body", "IS_NONE_OF", ["body_planet_mars"]),
+        filterRule("body", "IS_NONE_OF", ["body_mars"]),
         dateRule("2026-03-14", "2026-03-20"),
       ]),
     );

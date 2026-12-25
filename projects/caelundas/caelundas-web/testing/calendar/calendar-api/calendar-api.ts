@@ -26,6 +26,8 @@ import {
   answerCalendarEvents,
   filterCalendarFixtureEvents,
   isMetricName,
+  listEventTags,
+  toFlags,
 } from "./calendar-events-api";
 import { createBareSky } from "./calendar-sky";
 
@@ -38,6 +40,7 @@ import type {
   TagsQueryVariables,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
+import type { CalendarApiTags } from "./calendar-events-api";
 
 /**
  * A test's mock API, its requests, and a failure switch.
@@ -48,9 +51,9 @@ export interface CalendarApi {
    */
   fail: (message: string) => void;
   /**
-   * Holds the next page response until released; `requested` resolves on arrival.
+   * Holds the next response of a kind until released; `requested` resolves on arrival.
    */
-  hold: (kind: "eventPages" | "groupPages") => {
+  hold: (kind: "eventPages" | "groupPages" | "totals") => {
     release: () => void;
     requested: Promise<void>;
   };
@@ -130,10 +133,6 @@ export interface CalendarApiOptions {
    */
   metricsError?: string;
   /**
-   * Holds the answer of every metrics read after the first until this settles.
-   */
-  metricsGate?: Promise<unknown>;
-  /**
    * Builds the sky for each request; a bare sky
    * by default.
    */
@@ -144,30 +143,6 @@ export interface CalendarApiOptions {
    */
   skyfieldError?: string;
   tags?: readonly FixtureTag[];
-}
-
-/**
- * One place a tag sits in the tag graph.
- */
-interface Appearance {
-  depth: number;
-  names: string[];
-  parentId: null | string;
-  path: string;
-  rootId: string;
-}
-
-/**
- * The tag tree's lookups: each tag's ancestors, depth, root and full path.
- */
-interface Tree {
-  ancestors: (id: string) => readonly string[];
-  /** Every place the tag sits: one a path from a root, which a tag under two parents has twice. */
-  appearances: (id: string) => readonly Appearance[];
-  byId: ReadonlyMap<string, FixtureTag>;
-  depth: (id: string) => number;
-  path: (id: string) => string;
-  root: (id: string) => string;
 }
 
 let served: CalendarApi | undefined;
@@ -312,16 +287,14 @@ export function serveCalendarApi(
   options: CalendarApiOptions = {},
 ): CalendarApi {
   const events = options.events ?? FIXTURE_EVENTS;
-  const tree = createTree(options.tags ?? FIXTURE_TAGS);
-  const roots = [...tree.byId.values()].filter(
-    (tag) => tag.parentId === null && (tag.alsoParentIds ?? []).length === 0,
-  );
+  const tags = createTags(options.tags ?? FIXTURE_TAGS);
   const held: Record<
-    "eventPages" | "groupPages",
+    "eventPages" | "groupPages" | "totals",
     { arrive: () => void; wait: Promise<void> }[]
   > = {
     eventPages: [],
     groupPages: [],
+    totals: [],
   };
   const api: CalendarApi = {
     fail: (message) => {
@@ -359,7 +332,6 @@ export function serveCalendarApi(
     settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
-  let metricsReads = 0;
   const answer = async (data: () => unknown): Promise<Response> => {
     if (options.hang === true) {
       await new Promise(() => {});
@@ -393,20 +365,15 @@ export function serveCalendarApi(
 
     const eventGate = hasEventPage ? held.eventPages.shift() : undefined;
     const groupGate = hasGrouped ? held.groupPages.shift() : undefined;
+    const totalsGate = hasMetrics ? held.totals.shift() : undefined;
 
     eventGate?.arrive();
     groupGate?.arrive();
+    totalsGate?.arrive();
 
     await eventGate?.wait;
     await groupGate?.wait;
-
-    if (hasMetrics) {
-      metricsReads += 1;
-
-      if (options.metricsGate !== undefined && metricsReads > 1) {
-        await options.metricsGate;
-      }
-    }
+    await totalsGate?.wait;
 
     if (api.requests.calendarEvents.length > 1 && (options.delay ?? 0) > 0) {
       await new Promise((resolve) => {
@@ -462,7 +429,7 @@ export function serveCalendarApi(
             (isCalendarEventsGroupCall(variables) ||
               isCalendarEventsTotalsCall(variables))
               ? answerMetricCalendarEvents(variables, options)
-              : answerCalendarEvents(events, tree, variables),
+              : answerCalendarEvents(events, tags, variables),
         },
       });
     } catch (error) {
@@ -492,9 +459,8 @@ export function serveCalendarApi(
 
       return answer(() => ({
         tags: countFacets(
-          filterCalendarFixtureEvents(events, tree, variables.filtering),
-          tree,
-          roots,
+          filterCalendarFixtureEvents(events, tags, variables.filtering),
+          tags,
         ),
       }));
     }),
@@ -575,26 +541,6 @@ function answerMetricCalendarEvents(
         item.negated !== true,
     )
     .flatMap((item) => item.values ?? []);
-  const firstLevel = Array.isArray(variables.grouping[0])
-    ? variables.grouping[0]
-    : [];
-  const isPreviewCall =
-    firstLevel.length === 1 &&
-    firstLevel[0] !== undefined &&
-    openKeys.includes(firstLevel[0]);
-
-  if (isPreviewCall) {
-    return {
-      eventPage: null,
-      groupPage: {
-        nodes: [],
-        pageInfo: { count: 1, page: 1, size },
-        totalCount: 0,
-      },
-      timezone: "America/New_York",
-    };
-  }
-
   let current = listMetricParts(options.emptyGroups, options.compareOnlyGroups);
 
   for (const key of openKeys) {
@@ -648,51 +594,35 @@ function answerMetricCalendarEvents(
 }
 
 /**
- * The tags every root offers beneath it, counted over already-matched events.
+ * Every field with its values, counted over already-matched events.
  */
 function countFacets(
   counted: readonly FixtureEvent[],
-  tree: Tree,
-  roots: readonly FixtureTag[],
+  tags: CalendarApiTags,
 ): TagsQuery["tags"] {
-  const found = roots
-    .toSorted((left, right) => left.name.localeCompare(right.name))
-    .map((root) => ({
+  const all = [...tags.byId.values()];
+  const found = all
+    .filter((tag) => tag.parentId === null)
+    .map((field) => ({
       icon: null,
-      id: root.id,
+      id: field.id,
       isDerived: false,
-      ...toFlags(root),
-      name: root.name,
+      ...toFlags(field),
+      name: field.name,
       note: null,
-      values: [...tree.byId.values()]
-        .flatMap((tag) =>
-          tree
-            .appearances(tag.id)
-            .filter(
-              (appearance) =>
-                appearance.rootId === root.id && appearance.depth > 0,
-            )
-            .map((appearance) => ({ appearance, tag })),
-        )
-        .toSorted((left, right) =>
-          left.appearance.path.localeCompare(right.appearance.path),
-        )
-        .map(({ appearance, tag }) => ({
+      section: field.section ?? null,
+      values: all
+        .filter((tag) => tag.parentId === field.id)
+        .map((value) => ({
           count: counted.filter((event) =>
-            listEventTags(event, tree).has(tag.id),
+            listEventTags(event, tags).has(value.id),
           ).length,
-          depth: appearance.depth,
           icon: null,
-          id: tag.id,
-          parents: tree
-            .appearances(tag.id)
-            .filter((other) => other.parentId !== appearance.parentId)
-            .map((other) => other.names.at(-2) ?? ""),
-          ...toFlags(tag),
-          name: tag.name,
-          names: appearance.names.slice(1),
+          id: value.id,
+          ...toFlags(value),
+          name: value.name,
           note: null,
-          path: appearance.path.slice(toSlug(root.name).length + 1),
+          section: value.section ?? null,
         })),
     }));
 
@@ -700,82 +630,23 @@ function countFacets(
 }
 
 /**
- * The tree's lookups: each tag's ancestors, depth, root and full path.
+ * The tag lookups, ranking each tag by the order the fixture lists it in.
  */
-function createTree(tags: readonly FixtureTag[]): Tree {
-  const byId = new Map(tags.map((tag) => [tag.id, tag]));
-  const parentsOf = (id: string): readonly string[] => {
-    const tag = byId.get(id);
-
-    return [tag?.parentId ?? null, ...(tag?.alsoParentIds ?? [])].filter(
-      (parent) => parent !== null,
-    );
-  };
-  const ancestors = (id: string): readonly string[] => [
-    ...new Set(
-      parentsOf(id).flatMap((parent) => [parent, ...ancestors(parent)]),
-    ),
-  ];
-  const appearances = (id: string): readonly Appearance[] => {
-    const name = byId.get(id)?.name ?? id;
-    const parents = parentsOf(id);
-
-    return parents.length === 0
-      ? [
-          {
-            depth: 0,
-            names: [name],
-            parentId: null,
-            path: toSlug(name),
-            rootId: id,
-          },
-        ]
-      : parents
-          .flatMap((parent) =>
-            appearances(parent).map((above) => ({
-              depth: above.depth + 1,
-              names: [...above.names, name],
-              parentId: parent,
-              path: `${above.path}_${toSlug(name)}`,
-              rootId: above.rootId,
-            })),
-          )
-          .toSorted(
-            (left, right) =>
-              left.depth - right.depth || left.path.localeCompare(right.path),
-          );
-  };
+function createTags(list: readonly FixtureTag[]): CalendarApiTags {
+  const byId = new Map(list.map((tag) => [tag.id, tag]));
+  const ids = [...byId.keys()];
+  const place = (id: string): string =>
+    String(ids.indexOf(id)).padStart(4, "0");
 
   return {
-    ancestors,
-    appearances,
     byId,
-    depth: (id) => appearances(id)[0]?.depth ?? 0,
-    path: (id) => appearances(id)[0]?.path ?? id,
-    root: (id) => appearances(id)[0]?.rootId ?? id,
+    rank: (id) => `${place(byId.get(id)?.parentId ?? id)}_${place(id)}`,
   };
 }
 
 /** A bare sky. */
 function drawBareSky(): SkyfieldQuery["skyfield"] {
   return { sky: createBareSky(0) };
-}
-
-/**
- * Every tag an event carries, the ones it was given and all above them.
- */
-function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
-  const tags = new Set<string>();
-
-  for (const id of event.tagIds) {
-    tags.add(id);
-
-    for (const ancestor of tree.ancestors(id)) {
-      tags.add(ancestor);
-    }
-  }
-
-  return tags;
 }
 
 /**
@@ -788,32 +659,4 @@ function toAnswerValues(
     field: metric === "duration" ? "total-duration" : metric,
     value,
   }));
-}
-
-/**
- * What each menu offers of a fixture tag: every menu unless the tag hides from it.
- */
-function toFlags(tag: FixtureTag): {
-  isDefaultGroup: boolean;
-  isFilterable: boolean;
-  isGroupable: boolean;
-  isSelectable: boolean;
-  isSortable: boolean;
-} {
-  const hidden = tag.hiddenFrom ?? [];
-
-  return {
-    isDefaultGroup: !hidden.includes("default"),
-    isFilterable: !hidden.includes("filter"),
-    isGroupable: !hidden.includes("group"),
-    isSelectable: !hidden.includes("select"),
-    isSortable: !hidden.includes("sort"),
-  };
-}
-
-/**
- * A tag's name as the slug its path holds.
- */
-function toSlug(name: string): string {
-  return name.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-");
 }

@@ -7,6 +7,8 @@
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
+    "@nestjs/typeorm": "catalog:",
+    "lodash": "catalog:",
     "nest-commander": "catalog:",
     "pg": "catalog:",
     "reflect-metadata": "catalog:",
@@ -20,12 +22,14 @@
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
+    "@types/lodash": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "name": "meanderaw-cli",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,
@@ -34,5 +38,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.1"
+  "version": "0.0.3"
 }

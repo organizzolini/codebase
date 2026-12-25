@@ -1,4 +1,3 @@
-import { Spinner } from "../../../../../../ui/spinner";
 import { QueryFailure } from "../../../query-failure/query-failure";
 
 import type { QueryResultsShared } from "../../../../query-results.types";
@@ -20,14 +19,14 @@ export interface LevelStatusProperties {
   onRetry: () => void;
   /** Rows on the pages before this one. */
   skipped?: number;
-  /** Absent until the level has been read. */
+  /** Absent while the level has no answer. */
   total: number | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders why a level draws no rows: it failed, is loading or holds none.
+ * Renders why a level draws no rows: it failed or holds none.
  */
 export function LevelStatus(
   properties: Readonly<LevelStatusProperties>,
@@ -45,12 +44,6 @@ export function LevelStatus(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const state =
-    total === undefined ? (
-      <Spinner aria-label="Loading" />
-    ) : (
-      <p className="text-muted-foreground text-sm">No results</p>
-    );
   const described = error === undefined ? undefined : describeFailure?.(error);
 
   // 💪 Handlers
@@ -58,8 +51,8 @@ export function LevelStatus(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // Nothing to say once the level holds rows.
-  if (error === undefined && total !== undefined && total > skipped) {
+  // Nothing to say of a level not yet read, or one that holds rows.
+  if (error === undefined && (total === undefined || total > skipped)) {
     return null;
   }
 
@@ -70,7 +63,7 @@ export function LevelStatus(
       data-testid="level-status"
     >
       {error === undefined ? (
-        state
+        <p className="text-muted-foreground text-sm">No results</p>
       ) : (
         <QueryFailure
           action={described?.action}

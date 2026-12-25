@@ -23,6 +23,7 @@ export { AnalyticalIngestService } from "./modules/postgresql/modules/analytical
 export {
   installAnalyticalIngest,
   queryAnalytical,
+  readAnalyticalSnapshot,
   uninstallAnalyticalIngest,
 } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
 export {
@@ -85,6 +86,8 @@ export {
   PostgresqlService,
 } from "./modules/postgresql/postgresql.service";
 export type {
+  AnalyticalSort,
+  AnalyticalStatement,
   DatabaseModuleOptions,
   DatabaseOptions,
   PostgresConnection,

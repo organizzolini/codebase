@@ -19,7 +19,7 @@ export interface TagPillsProperties {
 // 🧩 Component
 
 /**
- * Draws each tag as a pill tinted in its tree's color, with its path from the root as the title.
+ * Draws each tag as a pill tinted in its field's color.
  */
 export function TagPills(properties: Readonly<TagPillsProperties>): ReactNode {
   const { className, tags = [] } = properties;
@@ -29,17 +29,6 @@ export function TagPills(properties: Readonly<TagPillsProperties>): ReactNode {
   const { getTagPillProperties } = usePill();
 
   // 🏗 Setup
-  // A tag under two parents arrives once a path but is one pill.
-  const pills: EventTagFieldsFragment[] = [];
-  const drawn = new Set<string>();
-
-  for (const tag of tags) {
-    if (!drawn.has(tag.id)) {
-      drawn.add(tag.id);
-      pills.push(tag);
-    }
-  }
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -56,7 +45,7 @@ export function TagPills(properties: Readonly<TagPillsProperties>): ReactNode {
         aria-label="Tags"
         className="flex flex-wrap gap-1"
       >
-        {pills.map((tag) => (
+        {tags.map((tag) => (
           <li
             key={tag.id}
             className="rounded-full border px-1.5 text-[0.65rem] leading-4 whitespace-nowrap"

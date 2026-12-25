@@ -1,0 +1,71 @@
+import { Injectable } from "@nestjs/common";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource } from "typeorm";
+
+import { queryAnalytical } from "@codebase/persistence";
+
+import { ANALYTICAL_QUERY_THREADS } from "../../../../meanderaw-api.constants";
+
+import type {
+  AttributeCatalog,
+  NamedAttribute,
+  NamedAttributeRow,
+} from "./query-lookup.types";
+
+/**
+ * Turns the slugs a query names into attributes, read from the DuckLake copies
+ * the meanders themselves are read from.
+ */
+@Injectable()
+export class QueryLookupService {
+  // 🏗 Dependency Injection
+
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  // 🌎 Public Methods
+
+  /** The attributes among `slugs` that exist, and every required one. */
+  public async readAttributes(
+    slugs: readonly string[],
+  ): Promise<AttributeCatalog> {
+    // A database takes no null byte, so no attribute has one in its slug.
+    const named = [...new Set(slugs)].filter((slug) => !slug.includes("\0"));
+    const terms = [
+      "is_filter_required",
+      ...named.map((_, index) => `slug = $${String(index + 1)}`),
+    ];
+    const rows = await queryAnalytical<NamedAttributeRow>(
+      this.dataSource,
+      {
+        sort: ["id"],
+        sql: `select id, slug, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable
+from attributes where ${terms.join(" or ")}`,
+        threads: ANALYTICAL_QUERY_THREADS,
+      },
+      named,
+    );
+    const attributes = rows.map((row): NamedAttribute => ({
+      id: row.id,
+      isFilterable: row.is_filterable,
+      isGroupable: row.is_groupable,
+      isRequired: row.is_filter_required,
+      isSelectable: row.is_selectable,
+      isSortable: row.is_sortable,
+      parentId: row.parent_id,
+      slug: row.slug,
+    }));
+
+    return {
+      bySlug: new Map(
+        attributes.map((attribute) => [attribute.slug, attribute]),
+      ),
+      required: attributes.filter(({ isRequired }) => isRequired),
+    };
+  }
+}

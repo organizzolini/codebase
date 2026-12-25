@@ -289,9 +289,6 @@ describe(EventFilterSqlService, () => {
     ["month", "has_all_of", ["month_2026_03"]],
     ["month", "is_any_of", ["soon"]],
     ["month", "is_any_of", ["month_2026_03", "soon"]],
-    ["duration", "is_any_of", ["eons"]],
-    ["duration", "is_any_of", ["hours", "eons"]],
-    ["duration", "between", ["hours"]],
     ["duration-minutes", "is_any_of", ["1"]],
     ["duration-minutes", "gt", ["0x10"]],
     ["hour", "between", ["1"]],
@@ -333,14 +330,14 @@ describe(EventFilterSqlService, () => {
     );
   });
 
-  it("keeps every event for a bare period, and buckets a duration key", async () => {
+  it("keeps every event for a bare period", async () => {
     expect.hasAssertions();
 
     await expect(
-      compile(filterOf([ruleOf("", "is_any_of", ["year", "duration_hours"])])),
+      compile(filterOf([ruleOf("", "is_any_of", ["year"])])),
     ).resolves.toStrictEqual({
-      parameters: [60, 1439],
-      sql: `(true or ${DURATION_SQL} between $1::double precision and $2::double precision)`,
+      parameters: [],
+      sql: "true",
     });
   });
 });

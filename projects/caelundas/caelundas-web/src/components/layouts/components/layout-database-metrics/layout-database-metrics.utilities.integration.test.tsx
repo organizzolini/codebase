@@ -175,7 +175,7 @@ describe("metric layouts", () => {
   it.each(["charts", "totals"] as const)(
     "asks for the %s metrics under the Filter strip's rules",
     async (view) => {
-      const filter = [filterRule("body", "IS_ANY_OF", ["body_planet_mars"])];
+      const filter = [filterRule("body", "IS_ANY_OF", ["body_mars"])];
 
       await renderCalendarRoute(
         `/?layout=${view}&filter=${encodeURIComponent(JSON.stringify([...filter, monthRule("2026-03-04")]))}`,
@@ -191,7 +191,7 @@ describe("metric layouts", () => {
           expect.arrayContaining([
             expect.objectContaining({
               field: "body",
-              values: ["body_planet_mars"],
+              values: ["body_mars"],
             }),
           ]),
         );
@@ -288,7 +288,7 @@ describe("metric layouts", () => {
     const group = await screen.findByRole("group", { name: "Group" });
 
     fireEvent.click(
-      within(group).getByRole("button", { name: "Tags options" }),
+      within(group).getByRole("button", { name: "Event Type options" }),
     );
 
     await expect(
@@ -352,19 +352,10 @@ describe("metric layouts", () => {
   );
 
   it("shows the Totals' skeleton, with none of the Charts' numbers, until the Totals' own load lands", async () => {
-    let release: (() => void) | undefined;
-    const gate = new Promise<boolean>((resolve) => {
-      release = () => {
-        resolve(true);
-      };
-    });
     const metrics = encodeURIComponent('["events","first-start"]');
 
     await renderCalendarRoute(
       `/?layout=charts&${monthParameter("2026-03-04")}&select=${metrics}`,
-      {
-        api: { metricsGate: gate },
-      },
     );
     await screen.findAllByTestId("metric-chart");
 
@@ -373,6 +364,8 @@ describe("metric layouts", () => {
         isCalendarEventsTotalsCall,
       ),
     ).toHaveLength(1);
+
+    const held = readServedApi().hold("totals");
 
     await pickCalendarLayout("Totals");
 
@@ -393,7 +386,7 @@ describe("metric layouts", () => {
     expect(screen.queryByTestId("totals-card")).toBeNull();
     expect(screen.queryByTestId("metric-chart")).toBeNull();
 
-    release?.();
+    held.release();
 
     await expect(
       screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),
@@ -413,19 +406,13 @@ describe("metric layouts", () => {
   });
 
   it("shows the Totals' skeleton, not the month, from the moment it is picked until its load lands", async () => {
-    let release: (() => void) | undefined;
-    const gate = new Promise<boolean>((resolve) => {
-      release = () => {
-        resolve(true);
-      };
-    });
-
-    await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`, {
-      api: { metricsGate: gate },
-    });
+    await renderCalendarRoute(`/?${monthParameter("2026-03-04")}`);
     await screen.findByRole("grid", { name: "March 2026" });
 
+    const held = readServedApi().hold("totals");
+
     await pickCalendarLayout("Totals");
+    await held.requested;
 
     await waitFor(() => {
       expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
@@ -434,7 +421,7 @@ describe("metric layouts", () => {
     expect(screen.queryByTestId("totals-card")).toBeNull();
     expect(screen.queryByRole("grid", { name: "March 2026" })).toBeNull();
 
-    release?.();
+    held.release();
 
     await expect(
       screen.findAllByTestId("totals-card", {}, BUILDER_WAIT),

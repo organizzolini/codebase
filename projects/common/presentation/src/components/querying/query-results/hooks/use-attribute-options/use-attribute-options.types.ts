@@ -5,17 +5,10 @@ import type {
 
 // 🏷️ Types
 
-/** What the attributes asked for have given so far. */
-export interface AttributeOptionsState {
-  failures: Readonly<Record<string, Error>>;
-  loaded: Readonly<Record<string, readonly QueryCatalogOption[]>>;
-}
-
-/** An attribute asked, or what its read gave or threw. */
-export interface AttributeOptionsStep {
-  attribute: string;
-  options?: readonly QueryCatalogOption[];
-  thrown?: unknown;
+/** What one attribute's read of options holds. */
+export interface AttributeOptionsRead {
+  data?: readonly QueryCatalogOption[] | undefined;
+  error?: unknown;
 }
 
 /** The catalog with its loaded options, and what loads an attribute's. */

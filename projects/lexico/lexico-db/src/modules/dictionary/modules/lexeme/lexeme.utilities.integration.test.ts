@@ -87,7 +87,6 @@ async function refresh(): Promise<number> {
 describe("lexeme first letter and frequency", () => {
   beforeAll(async (): Promise<void> => {
     container = await startPostgresContainer({
-      analytical: true,
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
     });

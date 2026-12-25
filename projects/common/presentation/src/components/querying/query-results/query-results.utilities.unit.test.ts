@@ -13,13 +13,9 @@ import {
   renderCells,
   serveReads,
   toMemory,
+  withClient,
 } from "./query-results.fixtures";
-import {
-  formatValue,
-  toBusyClassName,
-  toError,
-  toIndent,
-} from "./query-results.utilities";
+import { formatValue, toError, toIndent } from "./query-results.utilities";
 
 import type { QueryState } from "../query-bar/query-bar.types";
 import type { FakeReads, Item } from "./query-results.fixtures";
@@ -77,7 +73,7 @@ async function show(
       value,
     });
   const [first, ...rest] = values;
-  const view = render(toPage(first));
+  const view = render(toPage(first), { wrapper: withClient() });
   await settle();
 
   for (const value of rest) {
@@ -172,14 +168,6 @@ describe("query-results utilities", () => {
       );
 
       expect(reads.levelRequests).toHaveLength(2);
-    });
-  });
-
-  describe(toBusyClassName, () => {
-    it("dims only what is busy, keeping its other classes", () => {
-      expect(toBusyClassName(true, "row")).toBe("row opacity-50");
-      expect(toBusyClassName(true)).toBe("opacity-50");
-      expect(toBusyClassName(false, "row")).toBe("row");
     });
   });
 

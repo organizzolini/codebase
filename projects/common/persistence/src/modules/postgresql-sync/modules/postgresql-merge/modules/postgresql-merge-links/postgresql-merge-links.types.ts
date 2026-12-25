@@ -7,6 +7,9 @@ import type {
 
 /** A foreign key, by its first column when it has several. */
 export interface PostgresMergeForeignKey {
+  /** Whether a check constraint of the child reads the key's first column. */
+  readonly checked: boolean;
+
   readonly child: string;
   readonly child_column: string;
 

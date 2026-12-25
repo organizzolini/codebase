@@ -3,17 +3,16 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
-import { storedCharacteristics } from "../../../testing/bridge";
+import { storedAttributes } from "../../../testing/bridge";
 import { type DrawRunFixture, startDrawRun } from "../../../testing/draw-run";
 import { meanderRecord } from "../../../testing/meanders";
-import { CHARACTERISTIC_KEYS } from "../characteristics/characteristics.constants";
+import { ATTRIBUTE_KEYS } from "../attributes/attributes.constants";
 
-import { DrawCodeService } from "./modules/draw-code/draw-code.service";
 import { DrawRunService } from "./modules/draw-run/draw-run.service";
 
 import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 
-/** A characteristic no evaluator claims, as one a removed evaluator leaves behind. */
+/** An attribute no evaluator claims, as one a removed evaluator leaves behind. */
 const RETIRED: CharacteristicRecord = {
   category: "path",
   description: "Measured by an evaluator since deleted.",
@@ -26,17 +25,14 @@ const RETIRED: CharacteristicRecord = {
 };
 
 /**
- * `DrawCommand`'s catalog sync, over a database an earlier run left a
- * characteristic in that no evaluator now claims. `--code` runs the same sync
- * as a full draw run, so it stands in for one without paying for the
- * enumeration.
+ * `DrawCommand`'s catalog sync over an attribute no evaluator claims. Only
+ * `--code` syncs it, as a full draw fills no attribute table.
  */
 describe("drawCommand catalog", () => {
   let drawRun: DrawRunFixture;
 
   beforeEach(async () => {
     drawRun = await startDrawRun([
-      DrawCodeService,
       { provide: DrawRunService, useValue: createMock<DrawRunService>() },
       { provide: LoggerService, useValue: createMock<LoggerService>() },
     ]);
@@ -46,14 +42,14 @@ describe("drawCommand catalog", () => {
     await drawRun.close();
   });
 
-  it("deletes a characteristic no evaluator claims, along with the values stored under it, and registers every evaluator's", async () => {
+  it("deletes an attribute no evaluator claims, along with the values stored under it, and registers every evaluator's", async () => {
     await drawRun.service.syncCharacteristics([
-      ...drawRun.evaluators.catalog(),
+      ...drawRun.evaluators.characteristicRows(),
       RETIRED,
     ]);
     await drawRun.service.save(
       meanderRecord({
-        characteristics: { retiredCount: 3 },
+        attributes: { retiredCount: 3 },
         code: "02x02y0000",
         columns: 2,
         lattice: "0000",
@@ -68,13 +64,13 @@ describe("drawCommand catalog", () => {
     );
 
     expect(catalog.map(({ key }) => key)).toStrictEqual(
-      [...CHARACTERISTIC_KEYS, "isReducible"].toSorted(),
+      [...ATTRIBUTE_KEYS, "isReducible"].toSorted(),
     );
     await expect(
-      storedCharacteristics(drawRun.dataSource, "02x02y0000"),
+      storedAttributes(drawRun.dataSource, "02x02y0000"),
     ).resolves.toStrictEqual({});
     await expect(
-      storedCharacteristics(drawRun.dataSource, "02x02y3c9a"),
+      storedAttributes(drawRun.dataSource, "02x02y3c9a"),
     ).resolves.toStrictEqual(
       drawRun.evaluators.stored(
         drawRun.evaluators.compute("02x02y3c9a"),

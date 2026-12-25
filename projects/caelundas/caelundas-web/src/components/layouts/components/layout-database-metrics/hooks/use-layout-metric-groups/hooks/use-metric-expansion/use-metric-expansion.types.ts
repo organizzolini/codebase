@@ -9,10 +9,6 @@ export interface UseMetricExpansionResult {
    */
   expanded: ReadonlySet<string>;
   /**
-   * Opens a group and the one above it, so its subgroups show in its place, and names it for the Group strip.
-   */
-  open: (parent: string, id: string, color?: string) => void;
-  /**
    * Opens a closed group and closes an open one, by its id.
    */
   toggle: (id: string, color?: string) => void;

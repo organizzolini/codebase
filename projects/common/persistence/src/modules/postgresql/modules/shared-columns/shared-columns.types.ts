@@ -51,6 +51,12 @@ export interface SluggableColumns {
   slug: string;
 }
 
+/** What `Sluggable` is configured with. */
+export interface SluggableOptions extends LengthOptions {
+  /** Whether the column has its own unique constraint; true by default. */
+  readonly unique?: boolean;
+}
+
 /** The `rank` column `Sortable` adds. */
 export interface SortableColumns {
   rank: number;

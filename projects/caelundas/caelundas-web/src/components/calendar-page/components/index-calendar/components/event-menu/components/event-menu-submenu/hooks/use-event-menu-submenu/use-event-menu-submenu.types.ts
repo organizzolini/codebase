@@ -5,7 +5,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
 /**
- * Helpers for an event menu's tag tree and timing rows.
+ * Helpers for an event menu's tag and timing rows.
  */
 export interface UseEventMenuSubmenuResult {
   /**

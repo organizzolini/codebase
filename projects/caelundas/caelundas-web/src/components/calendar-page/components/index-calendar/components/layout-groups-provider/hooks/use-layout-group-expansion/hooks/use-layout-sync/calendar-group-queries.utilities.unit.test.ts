@@ -133,22 +133,6 @@ describe("calendar group queries utilities", () => {
       expect(query.select).toBeUndefined();
       expect(query.pageSize).toBe(500);
     });
-
-    it("leaves a metric sort out, which the web leaves out of a group read", () => {
-      const query = toCalendarInputQuery({
-        anchor: ANCHOR,
-        grouping: GROUPING,
-        layout: "calendar-week",
-        sort: [
-          { field: "events", order: "ASCENDING" },
-          { field: "name", order: "DESCENDING" },
-        ],
-      });
-
-      expect(query.sort).toStrictEqual([
-        { field: "name", order: "DESCENDING" },
-      ]);
-    });
   });
 
   describe(toMetricInputQuery, () => {
@@ -182,53 +166,8 @@ describe("calendar group queries utilities", () => {
       });
     });
 
-    it("includes previews in extras only when preview keys are provided", () => {
-      expect(
-        toMetricInputQuery({
-          ...METRIC_OPTIONS,
-          previews: ["aspect", "body"],
-        }).extras,
-      ).toStrictEqual({
-        compareToPrevious: false,
-        metrics: ["events", "duration"],
-        previews: ["aspect", "body"],
-      });
-      expect(
-        toMetricInputQuery({ ...METRIC_OPTIONS, previews: [] }).extras,
-      ).toStrictEqual({
-        compareToPrevious: false,
-        metrics: ["events", "duration"],
-      });
-      expect(
-        toMetricInputQuery({
-          ...METRIC_OPTIONS,
-          groupableParents: ["aspect"],
-          zeroIfEmpty: ["events", "duration"],
-        }),
-      ).toMatchObject({
-        extras: {
-          compareToPrevious: false,
-          metrics: ["events", "duration"],
-          zeroIfEmpty: ["events", "duration"],
-        },
-        groupableParents: ["aspect"],
-      });
-    });
-
     it("reads pages as large as a calendar's, so no group of a level is cut off", () => {
       expect(toMetricInputQuery(METRIC_OPTIONS).pageSize).toBe(500);
-    });
-
-    it("leaves a sort by a metric to the layout, sending the others to the API", () => {
-      const query = toMetricInputQuery({
-        ...METRIC_OPTIONS,
-        sort: [
-          { field: "events", order: "DESCENDING" },
-          { field: "name", order: "ASCENDING" },
-        ],
-      });
-
-      expect(query.sort).toStrictEqual([{ field: "name", order: "ASCENDING" }]);
     });
   });
 
@@ -275,15 +214,12 @@ describe("calendar group queries utilities", () => {
       ).toStrictEqual({ columns: ["name", "duration"], tags: [] });
     });
 
-    it("reads by the filter as the API's input, and the sorts it can order, none by a metric", () => {
+    it("reads by the filter as the API's input, and the sort it is given", () => {
       const filter = [filterRule("tag-body", "IS_ANY_OF", ["tag-venus"])];
       const query = toTableQuery({
         ...TABLE_OPTIONS,
         filter: toEventFilterInput(filter),
-        sort: [
-          { field: "name", order: "ASCENDING" },
-          { field: "events", order: "DESCENDING" },
-        ],
+        sort: [{ field: "name", order: "ASCENDING" }],
       });
 
       expect(query.filter).toStrictEqual(toEventFilterInput(filter));
@@ -344,22 +280,6 @@ describe("calendar group queries utilities", () => {
       expect(query.extras).toBeUndefined();
       expect(query.select).toBeUndefined();
       expect(query.pageSize).toBe(500);
-    });
-
-    it("leaves a metric sort out, which the web leaves out of a group read", () => {
-      const query = toTimelineInputQuery({
-        anchor: ANCHOR,
-        grouping: [["year"]],
-        scale: "month",
-        sort: [
-          { field: "events", order: "ASCENDING" },
-          { field: "name", order: "DESCENDING" },
-        ],
-      });
-
-      expect(query.sort).toStrictEqual([
-        { field: "name", order: "DESCENDING" },
-      ]);
     });
   });
 });

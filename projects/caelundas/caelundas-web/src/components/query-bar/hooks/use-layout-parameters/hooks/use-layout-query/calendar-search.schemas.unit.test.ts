@@ -4,6 +4,8 @@ import {
   dateRule,
   filterRule,
 } from "../../../../../../../testing/event-filters";
+import { VIEWS } from "../../../use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
+import { LAYOUT_NAMES } from "../../layout-names.constants";
 
 import { calendarSearchSchema } from "./calendar-search.schemas";
 
@@ -101,6 +103,22 @@ describe("calendar search schemas", () => {
       expect(isRead({ size })).toBe(false);
     });
 
+    it.each(VIEWS)("reads the $name view on every layout", ({ search }) => {
+      // As a link holds it: without what is undefined.
+      const linked = Object.fromEntries(
+        Object.entries(search).filter(([, value]) => value !== undefined),
+      );
+
+      expect(read(linked)).toStrictEqual(linked);
+
+      for (const layout of LAYOUT_NAMES) {
+        expect(read({ ...linked, layout })).toStrictEqual({
+          ...linked,
+          layout,
+        });
+      }
+    });
+
     it("reads the sorts spelled as the API takes them, and refuses any other", () => {
       const sort = [{ field: "name", order: "ASCENDING" }];
 
@@ -145,7 +163,7 @@ describe("calendar search schemas", () => {
     });
 
     it("reads each level's slugs, at any depth, as the link names them", () => {
-      const group = [["sign_zodiac_aries"], ["sign_zodiac_taurus"], ["a", "b"]];
+      const group = [["sign_aries"], ["sign_taurus"], ["a", "b"]];
 
       expect(read({ group })["group"]).toStrictEqual(group);
       expect(
@@ -237,7 +255,7 @@ describe("calendar search schemas", () => {
     it("reads each rule as written, so a written link round trips", () => {
       const filter = [
         dateRule("2026-03-01", "2026-04-30"),
-        filterRule("body", "IS_NONE_OF", ["body_planet_mars"]),
+        filterRule("body", "IS_NONE_OF", ["body_mars"]),
         filterRule("weekday", "IS_ANY_OF", ["0", "6"]),
         filterRule("hour", "NOT_BETWEEN", ["0", "23"]),
         filterRule("duration-minutes", "LT", ["1.5"]),

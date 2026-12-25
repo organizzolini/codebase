@@ -1,5 +1,7 @@
 import { useCallback } from "react";
 
+import { PERCENT_SCALE } from "../../../../components/layout-database-charts/layout-database-charts.constants";
+
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
@@ -23,7 +25,7 @@ export function useChartBars(
   input: Readonly<UseChartBarsInput>,
 ): UseChartBarsResult {
   // 🪝 Hooks
-  const { findMetricValue, formatMetricChange, toSegments } = input;
+  const { findMetricValue, formatMetricChange } = input;
 
   // 🏗 Setup
   // A group's number for a metric, and the previous period's.
@@ -56,7 +58,24 @@ export function useChartBars(
     [readGroupValue],
   );
 
-  // The bars of one metric's chart, a bar for each group shown, stacked by subgroups where the metric adds up.
+  // A bar's height, none being zero, and its share of the whole as a percent such as `40%`.
+  const measureValue = useCallback(
+    (
+      value: null | number,
+      whole: number,
+    ): Pick<ChartBar, "share" | "value"> => {
+      const amount = value ?? 0;
+      const percent = Math.round((amount / whole) * PERCENT_SCALE);
+
+      return {
+        share: whole === 0 ? "" : `${String(percent)}%`,
+        value: amount,
+      };
+    },
+    [],
+  );
+
+  // The bars of one metric's chart, a bar for each group shown.
   const buildChartBars = useCallback(
     (
       rows: readonly MetricNode[],
@@ -86,15 +105,15 @@ export function useChartBars(
           previous,
           previousText:
             previous === null ? "" : options.format(metric, previous),
-          segments: toSegments(node, metric, { options, whole }),
           target: node.isExpandable ? node.group.id : node.ancestors.at(-1)?.id,
           text,
+          ...measureValue(value, whole),
         });
       }
 
       return bars;
     },
-    [findWhole, formatMetricChange, readGroupValue, toSegments],
+    [findWhole, formatMetricChange, measureValue, readGroupValue],
   );
 
   // 💪 Handlers

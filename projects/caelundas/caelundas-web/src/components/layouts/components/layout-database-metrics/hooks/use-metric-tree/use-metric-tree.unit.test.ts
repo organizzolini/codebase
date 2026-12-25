@@ -1,12 +1,15 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { MetricCatalogFixture } from "../../../../../../../testing/metrics/metric-catalog";
+
 import { useMetricTree } from "./use-metric-tree";
 
 import type { MetricGroup } from "../../../../../calendar-frame/events-api.types";
 
-const { flattenMetricGroups, sortMetricGroups } = renderHook(() =>
-  useMetricTree(),
+const { flattenMetricGroups, sortMetricGroups } = renderHook(
+  () => useMetricTree(),
+  { wrapper: MetricCatalogFixture },
 ).result.current;
 
 function group(
@@ -19,7 +22,6 @@ function group(
   return {
     ...(children === undefined ? {} : { children }),
     id,
-    isPreview: false,
     key: label,
     label,
     level: id.split("/").length - 2,

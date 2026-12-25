@@ -57,24 +57,20 @@ export interface EventsApplication {
 /** The tags {@link seedFilterTags} adds, by name. */
 export interface FilterTags {
   readonly aries: Tag;
-  readonly aspect: Tag;
-  readonly body: Tag;
-  readonly direction: Tag;
-  readonly full: Tag;
+  readonly aspectRank: Tag;
+  readonly bodyType: Tag;
   readonly harmonic: Tag;
   readonly harmonic2: Tag;
   readonly harmonic6: Tag;
   readonly harmonic12: Tag;
   readonly luminary: Tag;
-  readonly luminaryMoon: Tag;
   readonly major: Tag;
   readonly moon: Tag;
   readonly planet: Tag;
-  readonly planetary: Tag;
   readonly sign: Tag;
-  readonly simple: Tag;
+  readonly signPortion: Tag;
   readonly taurus: Tag;
-  readonly transit: Tag;
+  readonly whole: Tag;
 }
 
 /** The body of a GraphQL response: data, errors, or both. */
@@ -163,34 +159,21 @@ export async function refreshTagViews(
 export async function seedEvents(
   database: DatabaseTestingModule,
 ): Promise<Record<string, Tag>> {
-  const tags = tagRepository(database.dataSource);
-  const planet = await tags.save(
-    tags.create({ name: "Planet", slug: "planet" }),
-  );
-  const mars = await tags.save(
-    tags.create({ name: "Mars", parent: planet, slug: "mars" }),
-  );
-  const retrograde = await tags.save(
-    tags.create({ name: "Retrograde", parent: mars, slug: "retrograde" }),
-  );
-  const aspect = await tags.save(
-    tags.create({ name: "Aspect", slug: "aspect" }),
-  );
-  const conjunct = await tags.save(
-    tags.create({ name: "Conjunct", parent: aspect, slug: "conjunct" }),
-  );
-  const phase = await tags.save(
-    tags.create({ name: "Phase", parent: aspect, slug: "phase" }),
-  );
-  const forming = await tags.save(
-    tags.create({ name: "Forming", parent: phase, slug: "forming" }),
-  );
+  const { field, value } = tagSaver(database);
+  const body = await field("Body", "body");
+  const mars = await value(body, "Mars", "mars");
+  const direction = await field("Direction", "direction");
+  const retrograde = await value(direction, "Retrograde", "retrograde");
+  const simpleAspect = await field("Simple Aspect", "simple-aspect");
+  const conjunct = await value(simpleAspect, "Conjunct", "conjunct");
+  const aspectStage = await field("Aspect Stage", "aspect-stage");
+  const forming = await value(aspectStage, "Forming", "forming");
   const events: SeedEvent[] = [
     {
       end: "2026-03-05T05:00:00.000Z",
       name: "Mars Retrograde",
       start: "2026-03-05T03:30:00.000Z",
-      tags: [retrograde],
+      tags: [mars, retrograde],
       timezone: "America/New_York",
     },
     {
@@ -222,7 +205,16 @@ export async function seedEvents(
 
   await refreshTagViews(database);
 
-  return { aspect, conjunct, forming, mars, phase, planet, retrograde };
+  return {
+    aspectStage,
+    body,
+    conjunct,
+    direction,
+    forming,
+    mars,
+    retrograde,
+    simpleAspect,
+  };
 }
 
 /**
@@ -233,74 +225,38 @@ export async function seedFilterTags(
   database: DatabaseTestingModule,
 ): Promise<FilterTags> {
   const tags = tagRepository(database.dataSource);
-  const planet = await tags.findOneByOrFail({ name: "Planet" });
-  const aspect = await tags.findOneByOrFail({ name: "Aspect" });
-  const moon = await tags.save(
-    tags.create({ name: "Moon", parent: planet, slug: "moon" }),
-  );
-  const body = await tags.save(tags.create({ name: "Body", slug: "body" }));
-  const luminary = await tags.save(
-    tags.create({ name: "Luminary", parent: body, slug: "luminary" }),
-  );
-  const luminaryMoon = await tags.save(
-    tags.create({ name: "Moon", parent: luminary, slug: "moon" }),
-  );
-  const simple = await tags.save(
-    tags.create({ name: "Simple", parent: aspect, slug: "simple" }),
-  );
-  const major = await tags.save(
-    tags.create({ name: "Major", parent: simple, slug: "major" }),
-  );
-  const sign = await tags.save(tags.create({ name: "Sign", slug: "sign" }));
-  const zodiac = await tags.save(
-    tags.create({ name: "Zodiac", parent: sign, slug: "zodiac" }),
-  );
-  const aries = await tags.save(
-    tags.create({ name: "Aries", parent: zodiac, slug: "aries" }),
-  );
-  const taurus = await tags.save(
-    tags.create({ name: "Taurus", parent: zodiac, slug: "taurus" }),
-  );
-  const transit = await tags.save(
-    tags.create({ name: "Transit", parent: sign, slug: "transit" }),
-  );
-  const full = await tags.save(
-    tags.create({ name: "Full", parent: transit, slug: "full" }),
-  );
-  const decan = await tags.save(
-    tags.create({ name: "Decan", parent: transit, slug: "decan" }),
-  );
-  await tags.save(
-    tags.create({ name: "First Decan", parent: decan, slug: "first-decan" }),
-  );
-  const half = await tags.save(
-    tags.create({ name: "Half", parent: transit, slug: "half" }),
-  );
-  await tags.save(
-    tags.create({ name: "First Half", parent: half, slug: "first-half" }),
-  );
-  const planetary = await tags.save(
-    tags.create({ name: "Planetary", slug: "planetary" }),
-  );
-  const direction = await tags.save(
-    tags.create({ name: "Direction", parent: planetary, slug: "direction" }),
-  );
-  const harmonic = await tags.save(
-    tags.create({ name: "Harmonic", parent: aspect, slug: "harmonic" }),
-  );
-  const harmonic2 = await tags.save(
-    tags.create({ name: "Harmonic 2", parent: harmonic, slug: "harmonic-2" }),
-  );
-  const harmonic6 = await tags.save(
-    tags.create({ name: "Harmonic 6", parent: harmonic, slug: "harmonic-6" }),
-  );
-  const harmonic12 = await tags.save(
-    tags.create({ name: "Harmonic 12", parent: harmonic, slug: "harmonic-12" }),
-  );
+  const { field, value } = tagSaver(database);
+  const body = await tags.findOneByOrFail({ key: "body" });
+  const mars = await tags.findOneByOrFail({ key: "body_mars" });
+  const moon = await value(body, "Moon", "moon");
+  const bodyType = await field("Body Type", "body-type");
+  const luminary = await value(bodyType, "Luminary", "luminary");
+  const planet = await value(bodyType, "Planet", "planet");
+  const aspectRank = await field("Aspect Rank", "aspect-rank");
+  const major = await value(aspectRank, "Major", "major");
+  const sign = await field("Sign", "sign");
+  const aries = await value(sign, "Aries", "aries");
+  const taurus = await value(sign, "Taurus", "taurus");
+  const signPortion = await field("Sign Portion", "sign-portion");
+  const whole = await value(signPortion, "Whole", "whole");
+  await value(signPortion, "First Decan", "first-decan");
+  await value(signPortion, "First Half", "first-half");
+  const harmonic = await field("Harmonic", "harmonic");
+  const harmonic2 = await value(harmonic, "Harmonic 2", "harmonic-2");
+  const harmonic6 = await value(harmonic, "Harmonic 6", "harmonic-6");
+  const harmonic12 = await value(harmonic, "Harmonic 12", "harmonic-12");
+  // Two fields whose values share a name.
+  for (const [name, slug] of [
+    ["Lunar Apsis", "lunar-apsis"],
+    ["Solar Apsis", "solar-apsis"],
+  ] as const) {
+    await value(await field(name, slug), "Advancing", "advancing");
+  }
+
   const given: [string, Tag[]][] = [
-    ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [full, harmonic12, aries]],
-    ["Mars Retrograde", [direction, full, taurus]],
+    ["Moon Conjunct Mars", [major, mars, moon, luminary, planet, harmonic2]],
+    ["Sun Enters Aries", [whole, harmonic12, aries]],
+    ["Mars Retrograde", [planet, whole, taurus]],
     ["Equinox Watch", [harmonic6, aries]],
   ];
 
@@ -312,24 +268,20 @@ export async function seedFilterTags(
 
   return {
     aries,
-    aspect,
-    body,
-    direction,
-    full,
+    aspectRank,
+    bodyType,
     harmonic,
     harmonic2,
     harmonic6,
     harmonic12,
     luminary,
-    luminaryMoon,
     major,
     moon,
     planet,
-    planetary,
     sign,
-    simple,
+    signPortion,
     taurus,
-    transit,
+    whole,
   };
 }
 
@@ -343,7 +295,6 @@ export async function startEventsApplication(
   const database = await startDatabaseTestingModule({
     ...options,
     // The migrations create DuckLake tables.
-    analytical: true,
     database: CaelundasDatabaseModule,
     entities: [...CAELUNDAS_DATABASE_ENTITIES],
     imports: [
@@ -413,4 +364,18 @@ export async function tagCalendarEvent(
       .repository(CalendarEventTag)
       .insert({ calendarEventId: found.id, tagId: tag.id });
   }
+}
+
+/** Saves fields and their values. */
+function tagSaver(database: DatabaseTestingModule): {
+  field: (name: string, slug: string) => Promise<Tag>;
+  value: (field: Tag, name: string, slug: string) => Promise<Tag>;
+} {
+  const tags = tagRepository(database.dataSource);
+
+  return {
+    field: async (name, slug) => tags.save(tags.create({ name, slug })),
+    value: async (field, name, slug) =>
+      tags.save(tags.create({ name, parent: field, slug })),
+  };
 }

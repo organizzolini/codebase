@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { CODOMETER_CHANGE_KINDS } from "@codometer/interface";
+
 import type {
   ChangedItem,
   CodometerChangeReport,
@@ -20,8 +22,14 @@ export const TYPES = (
     ["🔗", "GraphQL entity", "GraphQL entities"],
     ["🗄️", "TypeORM entity", "TypeORM entities"],
     ["🪝", "React hook"],
+    ["🧭", "Agent skill"],
   ] as const
-).map(([emoji, label, plural = `${label}s`]) => ({ emoji, label, plural }));
+).map(([emoji, label, plural = `${label}s`]) => ({
+  changes: CODOMETER_CHANGE_KINDS,
+  emoji,
+  label,
+  plural,
+}));
 
 /** A report with something for every part of the section. */
 export function buildReport(): CodometerChangeReport {
@@ -49,6 +57,7 @@ export function buildReport(): CodometerChangeReport {
     metrics: [buildSizes()],
     sizes: [buildSizes()],
     unlisted: ["scripts/run.sh"],
+    unreadTypes: [],
   };
 }
 

@@ -20,16 +20,6 @@ export function useMetricExpansion(
   const { dispatch, state } = shared;
 
   // 🏗 Setup
-  const open = useCallback(
-    (parent: string, id: string, color?: string): void => {
-      const picked = findPickedGroup(tree, id, color);
-
-      if (picked !== undefined) {
-        dispatch({ ids: [parent, id], picked, type: "open" });
-      }
-    },
-    [dispatch, findPickedGroup, tree],
-  );
   const toggle = useCallback(
     (id: string, color?: string): void => {
       dispatch({
@@ -46,5 +36,5 @@ export function useMetricExpansion(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { expanded: state.expanded, open, toggle };
+  return { expanded: state.expanded, toggle };
 }

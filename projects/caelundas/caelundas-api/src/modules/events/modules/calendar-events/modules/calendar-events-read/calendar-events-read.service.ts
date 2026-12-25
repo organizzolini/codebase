@@ -9,7 +9,6 @@ import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
-import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
 import type { MetricValueEntity } from "../../../../../metrics/metrics.entities";
@@ -18,7 +17,6 @@ import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventsQuery,
   EventsRow,
-  EventsStatement,
 } from "../../../events-query/events-query.types";
 import type {
   CalendarEventsAnswer,
@@ -44,7 +42,6 @@ export class CalendarEventsReadService {
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
-    private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -124,15 +121,6 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /** Runs one compiled statement. */
-  private async run<T extends object = EventsRow>(
-    statement: EventsStatement,
-  ): Promise<T[]> {
-    const { parameters, sql } = statement;
-
-    return this.eventsService.query<T>(sql, parameters);
-  }
-
   /** What the page's statement compiles from. */
   private toQuery(
     parsed: ParsedCalendarEventsInput,
@@ -151,8 +139,6 @@ export class CalendarEventsReadService {
       index,
       metrics: selection.metrics,
       page: parsed.page,
-      // Each tag's place in facet order, which sorts by a tag read.
-      ranks: this.sortingService.rank(this.eventsService.rankFacets(index)),
       sort: parsed.sort,
       spanDates: parsed.overlapDates,
       tags: grouped ? selection.tags : [],
@@ -175,7 +161,7 @@ export class CalendarEventsReadService {
         column = `distinct_tag${String(tag)}`;
       }
 
-      // A tag with no path beneath it has no column, and counts none.
+      // A tag with no values has no column, and counts none.
       const value = row[column] ?? (tag === -1 ? null : 0);
 
       return { field, value: value === null ? null : Number(value) };
@@ -196,7 +182,9 @@ export class CalendarEventsReadService {
       context.catalog,
     );
     const query = this.toQuery(parsed, context);
-    const rows = await this.run(this.eventsQueryService.compile(query));
+    const rows = await this.eventsService.query<EventsRow>(
+      this.eventsQueryService.compile(query),
+    );
     const options = { index, parsed };
     const events =
       query.grouping.length === 0 && parsed.selection.metrics.length === 0;

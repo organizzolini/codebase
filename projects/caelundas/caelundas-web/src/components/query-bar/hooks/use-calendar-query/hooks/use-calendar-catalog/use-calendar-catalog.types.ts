@@ -20,7 +20,7 @@ import type {
 export interface CalendarCatalogSources {
   /** Whether the grouping leaves a period before to compare with. */
   comparable?: boolean | undefined;
-  /** Every tag root with all its tags, offered or not. */
+  /** Every tag field with all its values, offered or not. */
   fields: readonly EventGroupField[];
   /** What Group offers, as attributes. */
   groups: readonly QueryAttribute[];
@@ -28,21 +28,19 @@ export interface CalendarCatalogSources {
   keys?: readonly string[] | undefined;
   layout: LayoutName;
   metricCatalog: Readonly<MetricCatalog>;
-  /** The table's tag roots and tags that can be selected; none elsewhere. */
+  /** The table's tag fields that can be selected; none elsewhere. */
   selectable: readonly QueryCatalogOption[];
   /** What is selected: a metric layout's metrics, or the table's columns and tags. */
   selected?: readonly string[] | undefined;
   /** The link's sort, whose fields are listed even where not offered. */
   sorting?: readonly SortLevelInput[] | undefined;
-  /** The Sort menu's tree, the tag roots beneath the first. */
+  /** The Sort menu's tree: the tag fields under their headings. */
   tags: readonly QueryCatalogOption[];
 }
 
 /** What names a level. */
 export interface DescribeLevelSources {
   fields: readonly EventGroupField[];
-  /** The default's levels, which draw as one named Tags. */
-  standing: readonly (readonly string[])[];
   summarizeTags: UseEventGroupTagsResult["summarizeTags"];
 }
 

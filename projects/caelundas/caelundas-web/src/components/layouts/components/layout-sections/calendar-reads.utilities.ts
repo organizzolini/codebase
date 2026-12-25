@@ -1,4 +1,3 @@
-import { PATH_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import {
   findEventPage,
   toEventFilterInput,
@@ -21,7 +20,6 @@ import {
   isEdgesLayout,
   isMetricLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { METRIC_SORT_PATTERN } from "../../../query-bar/query-string.constants";
 import {
   defaultGroup,
   defaultPage,
@@ -33,15 +31,13 @@ import {
   keepEdgeEvents,
   readEveryEvent,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { dropMetricSorts } from "../layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 
 import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -51,9 +47,10 @@ import type {
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
-import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { ChosenMetrics } from "../layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
+import type { MetricCatalog } from "../layout-database-metrics/layout-database-metrics.types";
 import type {
   LoadQueries,
   TableInputs,
@@ -135,6 +132,7 @@ export async function readEvents(
 export function resolveQueries(
   search: CalendarSearch,
   context: Readonly<{
+    catalog: Readonly<MetricCatalog>;
     facets: readonly FacetFieldsFragment[];
     read: DateSpan;
   }>,
@@ -151,6 +149,7 @@ export function resolveQueries(
     filter,
     grouping,
     selected: toQueries(search, {
+      catalog: context.catalog,
       facets: context.facets,
       filter,
       grouping,
@@ -168,15 +167,14 @@ export function resolveTreeInputs(
   search: CalendarSearch,
   context: Readonly<{
     anchor: Date;
+    catalog: Readonly<MetricCatalog>;
     chosen: ChosenMetrics | null;
     facets: readonly FacetFieldsFragment[];
     filter: EventFilterGroupInput | null;
     grouping: EventGrouping;
   }>,
 ): TreeInputs {
-  const { anchor, chosen, facets, filter, grouping } = context;
-  const groupableParents = listPreviewKeys(facets);
-  const previews = search.layout === "charts" ? groupableParents : undefined;
+  const { anchor, catalog, chosen, facets, filter, grouping } = context;
 
   return {
     anchor,
@@ -184,7 +182,6 @@ export function resolveTreeInputs(
     compare: isLinkComparing(search.display, grouping),
     ...toDayInputs(search, anchor),
     filter,
-    ...(isDefaultOfData(grouping, facets) ? { groupableParents } : {}),
     grouping,
     open: [
       ...listReadGroups(
@@ -192,53 +189,13 @@ export function resolveTreeInputs(
         DRAWN_PLACES[search.layout ?? "calendar-month"],
       ),
     ],
-    ...(previews && previews.length > 0 ? { previews } : {}),
-    sort: search.sort ?? [],
-    table: resolveTableInputs(search, facets),
+    // The client orders the groups of a metric layout by its metric sorts.
+    sort: dropMetricSorts(catalog, search.sort ?? []),
+    table: resolveTableInputs(search, facets, catalog),
   };
 }
 
 // 🔏 Private Functions
-
-/** Adds groupable parent tag keys from one non-derived facet into `keys`. */
-function collectFacetPreviewKeys(
-  facet: FacetFieldsFragment,
-  keys: Set<string>,
-): void {
-  const groupable: FacetFieldsFragment["values"] = [];
-  const parentPaths = new Set<string>();
-
-  for (const value of facet.values) {
-    if (value.isGroupable) {
-      groupable.push(value);
-
-      const last = value.path.lastIndexOf(PATH_SEPARATOR);
-
-      parentPaths.add(last > 0 ? value.path.slice(0, last) : "");
-    }
-  }
-
-  if (facet.isGroupable && parentPaths.has("")) {
-    keys.add(facet.id);
-  }
-
-  for (const value of groupable) {
-    if (parentPaths.has(value.path)) {
-      keys.add(value.id);
-    }
-  }
-}
-
-/** Whether facets are present and the grouping is their default. */
-function isDefaultOfData(
-  grouping: EventGrouping,
-  facets: readonly FacetFieldsFragment[],
-): boolean {
-  return (
-    facets.length > 0 &&
-    isDefaultGroup(grouping, defaultGroup(createEventGroupFields(facets)))
-  );
-}
 
 /** Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals. */
 function isGroupedLayout(
@@ -253,19 +210,6 @@ function isGroupedLayout(
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );
-}
-
-/** Tag keys from `facets` that are groupable and have at least one child tag. */
-function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
-  const keys = new Set<string>();
-
-  for (const facet of facets) {
-    if (!facet.isDerived) {
-      collectFacetPreviewKeys(facet, keys);
-    }
-  }
-
-  return [...keys];
 }
 
 /** The grouping for any view: the link's as written, else the default. */
@@ -286,8 +230,9 @@ function resolveGrouping(
 function resolveTableInputs(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
+  catalog: Readonly<MetricCatalog>,
 ): TableInputs {
-  const columnIds = readSelectedColumns(search.select);
+  const columnIds = readSelectedColumns(search.select, catalog);
 
   return {
     columnIds,
@@ -320,7 +265,7 @@ function toPageQuery(search: CalendarSearch): PageQuery {
   };
 }
 
-/** The grouping the API reads: the default's first root alone on the month, week and day, which only color by it. */
+/** The grouping the API reads: the default's first field alone on the month, week and day, which only color by it. */
 function toQueriedGrouping(
   context: Readonly<{
     grouping: EventGrouping;
@@ -341,6 +286,7 @@ function toQueriedGrouping(
 function toQueries(
   search: CalendarSearch,
   context: Readonly<{
+    catalog: Readonly<MetricCatalog>;
     facets: readonly FacetFieldsFragment[];
     filter: EventsReadQuery["filter"];
     grouping: EventGrouping;
@@ -350,21 +296,17 @@ function toQueries(
   }>,
 ): EventsReadQuery {
   // The metric layouts order a metric sort; the API rejects it on events and ungrouped reads.
-  const sort: SortLevelInput[] = [];
-
-  for (const level of search.sort ?? []) {
-    if (!METRIC_SORT_PATTERN.test(level.field)) sort.push(level);
-  }
+  const sort = dropMetricSorts(context.catalog, search.sort ?? []);
 
   return {
     days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(context),
-    // The table selects its columns and the tags beneath them, and every tag when colors read them; other layouts select nothing.
+    // The table selects its columns and their values, and every tag when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
         ? toEventSelectInput(
-            readSelectedColumns(search.select),
+            readSelectedColumns(search.select, context.catalog),
             readDisplay(search.display).colors,
           )
         : undefined,

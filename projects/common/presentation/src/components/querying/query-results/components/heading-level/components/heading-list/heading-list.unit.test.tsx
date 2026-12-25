@@ -25,6 +25,7 @@ const READING = {
   error: undefined,
   isLoading: false,
   retry: (): void => undefined,
+  total: 2,
 };
 
 describe(HeadingList, () => {
@@ -58,7 +59,6 @@ describe(HeadingList, () => {
     );
 
     expect(renderOpen).toHaveBeenCalledExactlyOnceWith({
-      isBusy: false,
       path: ["color/blue"],
       title: "blue",
     });

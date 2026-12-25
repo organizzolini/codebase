@@ -58,7 +58,7 @@ describe("index", () => {
     ).toBe("LayoutMonth");
     expect(
       within(toolbar).getByRole("group", { name: "Display" }).textContent,
-    ).toBe("DisplayColors");
+    ).toBe("DisplayGlyphs");
   });
 
   it("fills the window under the toolbar on a wide screen, the month included, so no blank band shows below", async () => {
@@ -100,7 +100,7 @@ describe("index", () => {
 
     expect(
       within(event).getByText(
-        "Aspect / Simple / Major / Conjunct; Body / Mars; Body / Venus. Instant",
+        "Body / Mars; Body / Venus; Body Polarity / Benefic; Body Polarity / Malefic; Body Type / Planet; Event Type / Simple Aspect; Simple Aspect / Conjunct. Instant",
       ),
     ).toBeDefined();
     expect(event.closest("li")?.textContent).toContain("10:20");
@@ -114,7 +114,7 @@ describe("index", () => {
     expect(span).toBeDefined();
     expect(
       within(span ?? document.body).getByText(
-        "Body / Mercury; Planetary / Direction / Retrograde Period. 22 days, 12 hours, 44 minutes",
+        "Body / Mercury; Body Type / Planet; Direction / Retrograde; Event Type / Direction. 22 days, 12 hours, 44 minutes",
       ),
     ).toBeDefined();
   });
@@ -256,21 +256,13 @@ describe("index", () => {
     await renderCalendarRoute("/", {
       api: {
         tags: FIXTURE_TAGS.filter(
-          ({ id }) => id !== "body_planet_mars" && id !== "aspect",
+          ({ id }) => id !== "body_mars" && id !== "simple-aspect",
         ),
       },
     });
     await findToolbar();
 
-    expect(readLinkSearch()["group"]).toStrictEqual([
-      ["sign_zodiac_aries"],
-      [
-        "body_luminary_sun",
-        "body_planet_mercury",
-        "body_planet_venus",
-        "body_planet_saturn",
-      ],
-    ]);
+    expect(readLinkSearch()["group"]).toStrictEqual([["sign"], ["body"]]);
   });
 
   it("explains a first load whose tags cannot be read, and retries by reloading", async () => {

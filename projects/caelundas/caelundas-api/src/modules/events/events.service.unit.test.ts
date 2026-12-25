@@ -16,6 +16,7 @@ import { TagsService } from "../tags/tags.service";
 import { EventsService } from "./events.service";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
+import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { Repository } from "typeorm";
 
 vi.mock("@codebase/persistence", async (importOriginal) => ({
@@ -27,14 +28,12 @@ const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const COMPILE_FACETS = vi.fn<EventsQueryService["compileFacets"]>(() => ({
   parameters: ["2026-03-01"],
+  sort: ["tag_id"],
   sql: "select facets",
 }));
 
 /** The SQL runner, its rows untyped. */
-type Query = (
-  sql: string,
-  parameters?: readonly unknown[],
-) => Promise<object[]>;
+type Query = (statement: EventsStatement) => Promise<object[]>;
 
 /** Builds the service over the given events and links, its SQL answered in turn. */
 async function build(
@@ -48,10 +47,10 @@ async function build(
 }> {
   const { index, service: tags } = await createTags([
     {
-      children: [{ id: MARS, key: "planet_mars", name: "Mars" }],
+      children: [{ id: MARS, key: "body_mars", name: "Mars" }],
       id: PLANET,
-      key: "planet",
-      name: "Planet",
+      key: "body",
+      name: "Body",
     },
   ]);
   const eventFind = vi
@@ -119,7 +118,7 @@ describe(EventsService, () => {
   });
 
   describe("findRecords", () => {
-    it("loads the events in the order of the ids, with their tags and ancestors", async () => {
+    it("loads the events in the order of the ids, with their tags", async () => {
       expect.hasAssertions();
 
       const { index, service } = await build([], {
@@ -134,7 +133,15 @@ describe(EventsService, () => {
       expect(records.map(({ id }) => id)).toStrictEqual(["b", "a"]);
       expect(records[0]).toMatchObject({
         durationMinutes: 90,
-        tags: [{ id: "planet_mars", name: "Mars" }],
+        tags: [
+          {
+            depth: 1,
+            id: "body_mars",
+            name: "Mars",
+            names: ["Body", "Mars"],
+            path: "body_mars",
+          },
+        ],
       });
       expect(records[1]?.tags).toStrictEqual([]);
     });
@@ -201,16 +208,18 @@ describe(EventsService, () => {
       );
 
       expect(facets).toStrictEqual(
-        expect.arrayContaining([expect.objectContaining({ name: "Planet" })]),
+        expect.arrayContaining([expect.objectContaining({ name: "Body" })]),
       );
       expect(COMPILE_FACETS).toHaveBeenCalledWith(
         ["2026-03-01", "2026-03-31"],
         null,
         index,
       );
-      expect(query).toHaveBeenCalledExactlyOnceWith("select facets", [
-        "2026-03-01",
-      ]);
+      expect(query).toHaveBeenCalledExactlyOnceWith({
+        parameters: ["2026-03-01"],
+        sort: ["tag_id"],
+        sql: "select facets",
+      });
     });
   });
 
@@ -232,23 +241,17 @@ describe(EventsService, () => {
         ],
       });
 
-      await instance.query("select $1", ["a"]);
+      await instance.query({
+        parameters: ["a"],
+        sort: ["id"],
+        sql: "select $1",
+      });
 
       expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
         dataSource,
-        { sql: "select $1", threads: 2 },
+        { sort: ["id"], sql: "select $1", threads: 2 },
         ["a"],
       );
-    });
-  });
-
-  describe("rankFacets", () => {
-    it("lists every tag root with no counts", async () => {
-      expect.hasAssertions();
-
-      const { index, service } = await build();
-
-      expect(service.rankFacets(index)).toMatchObject([{ name: "Planet" }]);
     });
   });
 });

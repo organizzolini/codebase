@@ -19,6 +19,10 @@ export interface FilterFacetContext {
   catalog: QueryCatalog;
   failedAttributes: readonly string[];
   index: number;
+  /**
+   * Whether the rule is all that meets a required filter.
+   */
+  isKept: boolean;
   onLoadOptions: ((attribute: string) => void) | undefined;
   onRules: (rules: readonly QueryFilterRule[]) => void;
   /**

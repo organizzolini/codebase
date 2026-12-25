@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "projects/meanderaw/meanderaw-cli",
   "tags": [
+    "container:image",
     "domain:meanderaw",
     "framework:nest-commander",
     "framework:nestjs",
@@ -31,8 +32,27 @@
       "outputs": ["{options.outputPath}"]
     },
     "build-projects": {},
+    "bundle": {
+      "description": "Bundle the CLI and its workspace packages to dist/meanderaw-cli with a production-only node_modules, ready to run with node",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/configuration/typescript/rolldown.application.config.ts",
+        "dependency-versions",
+        "production"
+      ],
+      "options": {
+        "command": "rolldown --config configuration/rolldown.config.ts",
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{workspaceRoot}/dist/meanderaw-cli"]
+    },
+    "codometer-weigh": {
+      "dependsOn": ["...", "bundle"]
+    },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "form-codebase": {},
     "format-code": {},
@@ -60,7 +80,7 @@
     "sqlfluff-lint": {},
     "start": {
       "cache": false,
-      "description": "Run the Meanderaw application, which always writes the Postgres database MEANDERAW_POSTGRES_DATABASE names: with no arguments it clears its meander rows and regenerates a draw run into it — the lattice's unit space, enumerated and classified, then the historical corpus's hardcoded Codes beyond that budget — and --args=\"--rows <n> --columns <n> --code <code>\" writes that one row. Nothing else depends on this target, so no aggregate target rewrites the database as a side effect; keep it that way. `build` compiles this project rather than drawing anything, so populating the database is this target's job.",
+      "description": "Run the Meanderaw application, which always writes the Postgres database MEANDERAW_POSTGRES_DATABASE names: with no arguments it replaces its meanders and their links with a fresh draw of the lattice's unit space and the historical corpus, in one transaction, and --args=\"--rows <n> --columns <n> --code <code>\" writes that one row with its links. Nothing else depends on this target, so no aggregate target rewrites the database as a side effect; keep it that way. `build` compiles this project rather than drawing anything, so populating the database is this target's job.",
       "executor": "nx:run-commands",
       "inputs": [
         "^production",

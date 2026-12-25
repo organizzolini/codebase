@@ -3,7 +3,7 @@ import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
 // 🧬 Entities
 
 /**
- * Shared fields of a tag root and any tag value beneath it.
+ * Shared fields of a tag field and its values.
  */
 @ObjectType({ isAbstract: true })
 class EventFacetNodeEntity {
@@ -48,7 +48,7 @@ class EventFacetNodeEntity {
 
   @Field(() => String, {
     description:
-      "The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.",
+      "The tag's display name; a value's is prefixed with its field's name when another value shares it.",
   })
   name!: string;
 
@@ -57,6 +57,13 @@ class EventFacetNodeEntity {
     nullable: true,
   })
   note!: null | string;
+
+  @Field(() => String, {
+    description:
+      "For display only: the heading a field sits under, or the section of its field's list a value sits in.",
+    nullable: true,
+  })
+  section!: null | string;
 
   @Field(() => String, {
     description: "The tag's name as a slug, unique among its siblings.",
@@ -71,56 +78,31 @@ class EventFacetNodeEntity {
 export class EventFacetValueEntity extends EventFacetNodeEntity {
   @Field(() => Int, {
     description:
-      "The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.",
+      "The events that carry the tag, among those that touch the days of the date filter, or all of them with none.",
   })
   count!: number;
-
-  @Field(() => Int, {
-    description:
-      "How far beneath its root the tag sits by this path, so a root's children are 1.",
-  })
-  depth!: number;
-
-  @Field(() => [String], {
-    description:
-      "The names from beneath the root down to this tag along `path`, for display.",
-  })
-  names!: string[];
-
-  @Field(() => [String], {
-    description:
-      "The names of the other parents the tag sits under, for display, when it has several; empty for a tag with one. Each parent lists the tag as a value of its own, with this id.",
-  })
-  parents!: string[];
-
-  @Field(() => String, {
-    description:
-      "The slugs from beneath the root down to this tag by one of its paths, joined by `_`; a tag with several parents is listed once a path.",
-  })
-  path!: string;
 }
 
 /**
- * One tag root, the dimension it names, and every tag beneath it. Not a
+ * One tag field and its values. Not a
  * GraphQL type itself: EventTagRoot extends it.
  */
 @ObjectType({ isAbstract: true })
 export class EventFacetEntity extends EventFacetNodeEntity {
   @Field(() => [EventFacetValueEntity], {
-    description: "The tags beneath the root, depth first.",
+    description: "The field's values, in rank order.",
   })
   values!: EventFacetValueEntity[];
 }
 
 /**
- * A tag root, so the filters can offer a field per root without knowing the
- * roots ahead, and whether it is derived from each event's times.
+ * A tag field, or one derived from each event's times, as the menus list it.
  */
 @ObjectType("EventTagRoot")
 export class EventTagRootEntity extends EventFacetEntity {
   @Field(() => Boolean, {
     description:
-      "Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.",
+      "Whether the field is derived from each event's times, such as its year, rather than one of its tags.",
   })
   isDerived!: boolean;
 }

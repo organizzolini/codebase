@@ -34,14 +34,14 @@ const NAMES = [
   "Perigee",
 ];
 
-/** Lengths in seconds: none, odd seconds, and every duration bucket. */
+/** Lengths in seconds: none, odd seconds, and up to months. */
 const LENGTHS = [
   0, 0, 90, 599, 3600, 5415, 86_400, 100_000, 700_000, 1_000_000, 3_000_000,
 ];
 
 /**
  * The tags and events the comparison reads: the e2e fixtures, a progressive
- * tag, a tag beneath two parents, and generated events over a century.
+ * tag, and generated events over a century.
  */
 export async function seedComparison(
   database: DatabaseTestingModule,
@@ -52,7 +52,7 @@ export async function seedComparison(
   // Neither menu offers it; a filter on it is answered all the same.
   await database.dataSource.query(
     `update tags set is_filterable = false, is_groupable = false where id = $1`,
-    [filters.direction.id],
+    [base["direction"]?.id],
   );
   const temporality = await tags.save(
     tags.create({ name: "Temporality", slug: "temporality" }),
@@ -64,24 +64,12 @@ export async function seedComparison(
       slug: "progressive",
     }),
   );
-  const exact = await tags.save(
-    tags.create({ name: "Exact", parent: progressive, slug: "exact" }),
-  );
-  const shared = await tags.save(
-    tags.create({
-      name: "Shared",
-      parents: [filters.planet, filters.body],
-      slug: "shared",
-    }),
-  );
   const pool: Tag[] = [
     ...Object.values<Tag>({ ...filters }),
     base["retrograde"],
     base["conjunct"],
     base["forming"],
     progressive,
-    exact,
-    shared,
   ].filter((tag): tag is Tag => tag !== undefined);
   const random = createRandom();
 
@@ -123,39 +111,7 @@ export async function seedComparison(
 
   await refreshTagViews(database);
 
-  return { ...base, ...filters, exact, progressive, shared };
-}
-
-/** An event on a day of 2101 whose one tag sits beneath two parents of a root. */
-export async function seedDiamond(
-  database: DatabaseTestingModule,
-): Promise<void> {
-  const tags = tagRepository(database.dataSource);
-  const diamond = await tags.save(
-    tags.create({ name: "Diamond", slug: "diamond" }),
-  );
-  const [left, right] = await Promise.all(
-    ["left", "right"].map(async (slug) =>
-      tags.save(tags.create({ name: slug, parent: diamond, slug })),
-    ),
-  );
-
-  if (left === undefined || right === undefined) {
-    throw new Error("The diamond needs both sides");
-  }
-
-  const point = await tags.save(
-    tags.create({ name: "Point", parents: [left, right], slug: "point" }),
-  );
-
-  await insertCalendarEvent(database, {
-    end: "2101-01-01T13:00:00.000Z",
-    name: "Diamond",
-    start: "2101-01-01T12:00:00.000Z",
-    tags: [point],
-    timezone: "UTC",
-  });
-  await refreshTagViews(database);
+  return { ...base, ...filters, progressive };
 }
 
 /** A repeatable pseudo-random whole number below `limit`. */
@@ -177,7 +133,7 @@ const SPREAD_YEARS = [1950, 1969, 1999, 2030, 2049];
 
 /**
  * Events of March 2102: multi-day ones, some crossing the month's edges, one
- * beneath both Planet and Aspect, and ones beneath neither.
+ * with both a Body and a Simple Aspect, and ones with neither.
  */
 export async function seedDays(
   database: DatabaseTestingModule,

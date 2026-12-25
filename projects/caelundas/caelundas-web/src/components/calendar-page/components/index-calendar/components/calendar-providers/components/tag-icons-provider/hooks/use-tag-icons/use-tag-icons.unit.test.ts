@@ -25,20 +25,14 @@ describe(useTagIcons, () => {
           values: [
             facetValue({
               count: 1,
-              depth: 1,
               icon: "sun",
               id: "sun",
               name: "Sun",
-              names: ["Sun"],
-              path: "sun",
             }),
             facetValue({
               count: 1,
-              depth: 1,
               id: "venus",
               name: "Venus",
-              names: ["Venus"],
-              path: "venus",
             }),
           ],
         }),

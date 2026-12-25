@@ -11,6 +11,8 @@ check and configure the web API URL and CORS origin to match.
 
 `/dictionary` defines its server functions in `src/components/dictionary-page/dictionary-page.constants.ts`, and its route loader in `src/routes/dictionary/route.tsx` reads through them. `/` and old `/search?query=…` links redirect to it; link to a search with `toSearchQuery`. Named routes sit in folder routes (`src/routes/<name>/route.tsx`, or `src/routes/texts/$slug.tsx`) beside their integration tests. There is no `src/modules/` here: code lives in the route, in `src/components/` (a page component, such as `dictionary-page`, `library-page` and `reader`, nests its children under `components/` and its hooks under `hooks/`, and a hook several components share sits under the heaviest user), or in a generated module.
 
+The dictionary page reads through the shared query client of `@codebase/presentation`: `getRouter()` makes one per request and puts it in the router's context, and `answerApi` reads the API with `createApiReader`. The router's `dehydrate` and `hydrate` options carry the client's successful reads to the browser, so a loader reads through the client instead of returning answers. A failure that may pass crosses as `INTERNAL_SERVER_ERROR`, so the client reads again; a timeout does not. The other pages still read with `queryApi`.
+
 ## Tests
 
 Unit tests share a module registry: follow the [shared registry rules](../../common/testing/AGENTS.md#shared-module-registry).

@@ -1,63 +1,81 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
+import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { AttributesService } from "../../../attributes/attributes.service";
+import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
+import { DrawWriteService } from "../draw-write/draw-write.service";
 
 import { DrawCodeService } from "./draw-code.service";
 
-import type { Meander, MeanderRecord } from "@codebase/meanderaw-db";
+import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type { EntityManager } from "typeorm";
 
 // 🧪 Tests
 
 /**
- * What is left of this service once `DrawRecordService` owns building a row:
- * that a `--code` drawing is recorded as authored by a person rather than
- * found by a search, and that what the builder produced is what reaches the
- * database. What a row actually holds is asserted in
- * `draw-record.service.unit.test.ts`, against the real pipeline rather than
- * against mocks of it.
+ * The order of a `--code` drawing's steps and what each is handed. What reaches
+ * the database is asserted in `draw.command.integration.test.ts`.
  */
-/** What the class under test is built with. */
-const MODULE_OPTIONS: TestingModuleOptions = {
-  mocks: [DrawRecordService, MeanderawDatabaseService],
-};
-
 describe(DrawCodeService, () => {
-  let drawRecordService: DrawRecordService;
-  let databaseService: MeanderawDatabaseService;
-  let service: DrawCodeService;
+  const manager = createMock<EntityManager>();
+  const record = createMock<MeanderRecord>({ code: "01x02y00" });
+  const savedMeander = createMock<Meander>({ id: "7" });
+  const moduleOptions: TestingModuleOptions = {
+    mocks: [
+      AttributesService,
+      DrawRecordService,
+      DrawWriteService,
+      MeanderawDatabaseService,
+      AttributeCatalogService,
+    ],
+  };
 
-  const record = createMock<MeanderRecord>({ code: "2" });
-  const savedMeander = createMock<Meander>({
-    id: "01a107d6-cff8-7238-8684-a2a863bc6928",
-  });
+  let databaseService: MeanderawDatabaseService;
+  let drawRecordService: DrawRecordService;
+  let drawWriteService: DrawWriteService;
+  let service: DrawCodeService;
+  let catalogService: AttributeCatalogService;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(DrawCodeService, MODULE_OPTIONS);
+    const built = await buildTestingModule(DrawCodeService, moduleOptions);
 
     service = built.instance;
-    drawRecordService = built.mock(DrawRecordService);
     databaseService = built.mock(MeanderawDatabaseService);
+    drawRecordService = built.mock(DrawRecordService);
+    drawWriteService = built.mock(DrawWriteService);
 
+    catalogService = built.mock(AttributeCatalogService);
+    vi.mocked(catalogService.sync).mockResolvedValue(new Map([["rows", "3"]]));
+    vi.mocked(catalogService.toSlugs).mockReturnValue(["rows"]);
+    vi.mocked(catalogService.attributeId).mockReturnValue("3");
     vi.mocked(drawRecordService.record).mockReturnValue(record);
     vi.mocked(databaseService.save).mockResolvedValue(savedMeander);
+    vi.mocked(databaseService.inWriteTransaction).mockImplementation(
+      async (work) => await work(manager),
+    );
+  });
+
+  beforeEach(() => {
+    vi.mocked(databaseService.save).mockClear();
+    vi.mocked(manager.findOneBy).mockResolvedValue(null);
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       DrawCodeService,
-      MODULE_OPTIONS,
+      moduleOptions,
     );
 
     expect(instance).toBeInstanceOf(DrawCodeService);
   });
 
   describe("draw", () => {
-    it("records a code named at the command line as hardcoded, since a person authored it rather than a search finding it", async () => {
+    it("records a code named at the command line as hardcoded", async () => {
       await service.draw({ code: "2", columns: 3, rows: 4 });
 
       expect(drawRecordService.record).toHaveBeenCalledWith(
@@ -67,26 +85,26 @@ describe(DrawCodeService, () => {
       );
     });
 
-    it("supports drawing with self-contained code without explicit rows and columns", async () => {
-      await service.draw({ code: "03x04y2" });
-
-      expect(drawRecordService.record).toHaveBeenCalledWith(
-        "03x04y2",
-        { columns: undefined, repeats: undefined, rows: undefined },
-        true,
+    it("saves the row and links its attributes on one connection", async () => {
+      await expect(service.draw({ code: "01x02y00" })).resolves.toBe(
+        savedMeander,
       );
+
+      expect(databaseService.save).toHaveBeenCalledWith(record, manager);
+      expect(manager.save).toHaveBeenCalledWith(Meander, {
+        attributes: [{ id: "3" }],
+        id: "7",
+      });
+      expect(drawWriteService.dropUnusedValues).toHaveBeenCalledWith(manager);
     });
 
-    it("persists exactly the row the builder produced", async () => {
-      await service.draw({ code: "2", columns: 1, rows: 2 });
+    it("keeps the row a Code is already stored in", async () => {
+      const held = createMock<Meander>({ id: "2" });
+      vi.mocked(manager.findOneBy).mockResolvedValue(held);
 
-      expect(databaseService.save).toHaveBeenCalledWith(record);
-    });
+      await expect(service.draw({ code: "01x02y00" })).resolves.toBe(held);
 
-    it("resolves with the saved meander row", async () => {
-      await expect(
-        service.draw({ code: "2", columns: 1, rows: 2 }),
-      ).resolves.toBe(savedMeander);
+      expect(databaseService.save).not.toHaveBeenCalled();
     });
   });
 });

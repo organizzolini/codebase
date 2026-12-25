@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { MetricsPending } from "./metrics-pending";
 
@@ -8,10 +8,7 @@ describe(MetricsPending, () => {
     render(
       <MetricsPending
         className="metrics-pending"
-        error={undefined}
         layout="charts"
-        onRetry={vi.fn<() => void>()}
-        isLoading
       />,
     );
 
@@ -24,10 +21,7 @@ describe(MetricsPending, () => {
     render(
       <MetricsPending
         className="pending"
-        error={undefined}
         layout="charts"
-        onRetry={vi.fn<() => void>()}
-        isLoading
       />,
     );
 
@@ -39,41 +33,11 @@ describe(MetricsPending, () => {
   });
 
   it("draws the skeleton of the Totals for the totals layout", () => {
-    render(
-      <MetricsPending
-        error={undefined}
-        layout="totals"
-        onRetry={vi.fn<() => void>()}
-        isLoading
-      />,
-    );
+    render(<MetricsPending layout="totals" />);
 
     expect(
       screen.getByRole("region", { name: "Loading totals" }),
     ).toBeDefined();
     expect(screen.getAllByTestId("skeleton-total-card")).toHaveLength(6);
-  });
-
-  it("says why the catalog could not be read, and offers a retry", () => {
-    const onRetry = vi.fn<() => void>();
-
-    render(
-      <MetricsPending
-        error={new Error("The catalog is down")}
-        isLoading={false}
-        layout="charts"
-        onRetry={onRetry}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-
-    expect(screen.getByRole("alert").textContent).toContain(
-      "The catalog is down",
-    );
-    expect(onRetry).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole("region")).toBeNull();
-    expect(
-      screen.getByTestId("metrics-pending").getAttribute("aria-busy"),
-    ).toBe("false");
   });
 });

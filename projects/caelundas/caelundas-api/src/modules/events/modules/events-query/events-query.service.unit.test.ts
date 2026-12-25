@@ -75,10 +75,10 @@ async function create(): Promise<EventsQueryService> {
 async function createIndex(): Promise<TagIndex> {
   return createTagIndex([
     {
-      children: [{ id: "mars", key: "planet_mars", name: "Mars" }],
-      id: "planet",
-      key: "planet",
-      name: "Planet",
+      children: [{ id: "mars", key: "body_mars", name: "Mars" }],
+      id: "body",
+      key: "body",
+      name: "Body",
     },
   ]);
 }
@@ -94,10 +94,6 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     index: await createIndex(),
     metrics: [],
     page: { page: 1, size: 10 },
-    ranks: {
-      prefixes: new Map([["planet", "planet_"]]),
-      ranks: new Map([["planet_mars", 0]]),
-    },
     sort: [],
     spanDates: null,
     tags: [],
@@ -181,7 +177,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          sort: [{ direction: "desc", kind: "tag", tag: "planet" }],
+          sort: [{ direction: "desc", kind: "tag", tag: "body" }],
         }),
       );
 
@@ -237,9 +233,9 @@ describe(EventsQueryService, () => {
             { field: "during_day", tags: [] },
           ],
           metrics,
-          sort: [{ direction: "asc", kind: "tag", tag: "planet" }],
+          sort: [{ direction: "asc", kind: "tag", tag: "body" }],
           spanDates: ["2026-03-01", "2026-03-31"],
-          tags: ["planet"],
+          tags: ["body"],
         }),
       );
 
@@ -258,7 +254,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          grouping: [{ field: "tag:*", tags: ["planet"] }],
+          grouping: [{ field: "tag:*", tags: ["body"] }],
         }),
       );
 
@@ -284,7 +280,59 @@ describe(EventsQueryService, () => {
     });
   });
 
+  it.each<[string, Partial<EventsQuery>, string[]]>([
+    ["events", {}, ["start", "name", "id"]],
+    [
+      "events sorted by their name",
+      { sort: [{ direction: "desc", kind: "name" }] },
+      ["o0 desc", "start", "name", "id"],
+    ],
+    [
+      "groups",
+      { grouping: BY_MONTH },
+      ["o0 asc nulls last", "o1 asc nulls last", "k0"],
+    ],
+    [
+      "groups of two levels",
+      { grouping: [...BY_MONTH, ...BY_MONTH] },
+      [
+        "o0 asc nulls last",
+        "o1 asc nulls last",
+        "o2 asc nulls last",
+        "o3 asc nulls last",
+        "k0",
+        "k1",
+      ],
+    ],
+    [
+      "the whole set",
+      { metrics: seedMetrics(createSeedCatalog(), "events") },
+      ["1"],
+    ],
+  ])(
+    "gives the statement of %s a final sort no two rows tie on",
+    async (_, fields, sort) => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const statement = service.compile(await query(fields));
+
+      expect(statement.sort).toStrictEqual(sort);
+      // The sort is left to `queryAnalytical` to append.
+      expect(statement.sql).not.toMatch(/order by [^()]*$/u);
+    },
+  );
+
   describe("compileFacets", () => {
+    it("sorts the counts by their tag, one row each", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const statement = service.compileFacets(null, null, await createIndex());
+
+      expect(statement.sort).toStrictEqual(["tag_id"]);
+    });
+
     it("narrows the links to the matched events only when narrowed", async () => {
       expect.hasAssertions();
 

@@ -50,6 +50,7 @@ erDiagram
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
+    string section "nullable"
     string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"

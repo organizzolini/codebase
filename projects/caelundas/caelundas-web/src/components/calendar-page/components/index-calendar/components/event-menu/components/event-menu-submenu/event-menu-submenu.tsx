@@ -50,16 +50,6 @@ export function EventMenuSubmenu(
   const selected = items.tags.flatMap((item) =>
     item.checked ? [item.id] : [],
   );
-  const { onTagsChange } = items;
-  const changeTags =
-    onTagsChange &&
-    ((next: string[]): void => {
-      const changes = toEventTagChanges(items.tags, next);
-
-      if (changes.length > 0) {
-        onTagsChange(changes);
-      }
-    });
 
   // 💪 Handlers
   // ♻️ Lifecycle
@@ -102,14 +92,7 @@ export function EventMenuSubmenu(
                         ?.onSelect();
                     }}
                     placeholder="Search tags..."
-                    relations={
-                      changeTags && {
-                        onValueChange: changeTags,
-                        value: selected,
-                      }
-                    }
                     value={selected}
-                    verb={changeTags && label.split(" ")[0]}
                     focusSearch
                     multiple
                     pickOnEnter

@@ -2,7 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { serveReads, toSettings } from "../../query-results.fixtures";
+import {
+  serveReads,
+  toSettings,
+  withClient,
+} from "../../query-results.fixtures";
 
 import { ResultsView } from "./results-view";
 
@@ -36,6 +40,7 @@ describe(ResultsView, () => {
         path={[]}
         settings={toSettings(serveReads())}
       />,
+      { wrapper: withClient() },
     );
 
     await screen.findByText("item-1");
@@ -53,6 +58,7 @@ describe(ResultsView, () => {
         path={["color/red"]}
         settings={toSettings(reads)}
       />,
+      { wrapper: withClient() },
     );
 
     await screen.findByText("item-1");
@@ -66,7 +72,7 @@ describe(ResultsView, () => {
   it("offers to try a failed page again, keeping its pager", async () => {
     const reads = serveReads();
     reads.counts.rows = 60;
-    render(<Paged reads={reads} />);
+    render(<Paged reads={reads} />, { wrapper: withClient() });
     const next = await screen.findByRole("button", { name: "Next page" });
     reads.fail("Down.");
 

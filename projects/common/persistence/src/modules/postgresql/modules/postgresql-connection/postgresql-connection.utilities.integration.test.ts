@@ -136,7 +136,6 @@ describe(openDataSource, () => {
 
     beforeAll(async () => {
       container = await startPostgresContainer({
-        analytical: true,
         migrations: [],
         project: "fixture",
       });

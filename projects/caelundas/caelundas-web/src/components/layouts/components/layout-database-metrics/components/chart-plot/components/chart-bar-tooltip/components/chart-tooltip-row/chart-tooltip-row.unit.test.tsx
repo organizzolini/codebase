@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createChartSegment } from "../../../../../../../../../../../testing/metrics/chart-bars";
+import { createChartBar } from "../../../../../../../../../../../testing/metrics/chart-bars";
 
 import { ChartTooltipRow } from "./chart-tooltip-row";
 
@@ -9,9 +9,9 @@ describe(ChartTooltipRow, () => {
   it("applies its class name", () => {
     render(
       <ChartTooltipRow
+        bar={createChartBar()}
         className="chart-tooltip-row"
         previousText=""
-        segment={createChartSegment()}
       />,
     );
 
@@ -20,34 +20,34 @@ describe(ChartTooltipRow, () => {
     );
   });
 
-  it("lists a piece with its value and share", () => {
+  it("lists a bar with its value and share", () => {
     render(
       <ChartTooltipRow
+        bar={createChartBar()}
         previousText=""
-        segment={createChartSegment()}
       />,
     );
 
-    expect(screen.getByText("One")).toBeDefined();
-    expect(screen.getByText("4 (67%)")).toBeDefined();
+    expect(screen.getByText("Alpha")).toBeDefined();
+    expect(screen.getByText("6 (75%)")).toBeDefined();
   });
 
   it("lists a value alone when it has no share, in the default color", () => {
     render(
       <ChartTooltipRow
+        bar={createChartBar({ color: undefined, share: "" })}
         previousText=""
-        segment={createChartSegment({ color: undefined, share: "" })}
       />,
     );
 
-    expect(screen.getByText("4")).toBeDefined();
+    expect(screen.getByText("6")).toBeDefined();
   });
 
   it("draws the swatch black with a white border when colors are off", () => {
     const { container } = render(
       <ChartTooltipRow
+        bar={createChartBar({ color: undefined })}
         previousText=""
-        segment={createChartSegment({ color: undefined })}
         plain
       />,
     );
@@ -57,11 +57,11 @@ describe(ChartTooltipRow, () => {
     expect(swatch?.style.border).toContain("rgb(255, 255, 255)");
   });
 
-  it("lists the previous period when there is no piece", () => {
+  it("lists the previous period when there is no bar", () => {
     render(
       <ChartTooltipRow
+        bar={undefined}
         previousText="5"
-        segment={undefined}
       />,
     );
 

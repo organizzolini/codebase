@@ -112,13 +112,14 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
   ): Promise<Row[]> {
     const source = compile("enumerrans_analytical.numbers_source");
     const analyticalStatement = compile("enumerrans_analytical.numbers");
+    // Postgres appends the sort itself, as `queryAnalytical` does.
     const transactional = await database.dataSource.query<Row[]>(
-      source.sql,
+      `${source.sql}\norder by ${source.sort.join(", ")}`,
       source.parameters,
     );
     const analytical = await queryAnalytical<Row>(
       database.dataSource,
-      analyticalStatement.sql,
+      analyticalStatement,
       analyticalStatement.parameters,
     );
 

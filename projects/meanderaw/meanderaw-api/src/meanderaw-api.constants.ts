@@ -1,10 +1,45 @@
+import { GraphQLError, Kind } from "graphql";
 import { z } from "zod";
 
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
+import type {
+  SelectionSetNode,
+  ValidationContext,
+  ValidationRule,
+} from "graphql";
+
 // 🔐 Private Constants
 
+/** Root fields scanning the copies; the site sends one an operation. */
+const SINGLE_SCAN_FIELDS = ["attributes", "meanders"];
+
+/** Adds the response name of each root field; one name runs once. */
+const collectRootFields = (
+  context: ValidationContext,
+  { selections }: SelectionSetNode,
+  found: { names: Map<string, Set<string>>; seen: Set<string> },
+): void => {
+  for (const node of selections) {
+    if (node.kind === Kind.FIELD) {
+      const names = found.names.get(node.name.value) ?? new Set<string>();
+      names.add((node.alias ?? node.name).value);
+      found.names.set(node.name.value, names);
+    } else if (node.kind === Kind.INLINE_FRAGMENT) {
+      collectRootFields(context, node.selectionSet, found);
+    } else if (!found.seen.has(node.name.value)) {
+      // Once, which also ends a fragment cycle.
+      found.seen.add(node.name.value);
+      const fragment = context.getFragment(node.name.value);
+      if (fragment) collectRootFields(context, fragment.selectionSet, found);
+    }
+  }
+};
+
 // 🔑 Public Constants
+
+/** The DuckLake threads of every statement on the copies. */
+export const ANALYTICAL_QUERY_THREADS = 2;
 
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({
@@ -20,4 +55,23 @@ export const environmentSchema = z.object({
     ),
   MEANDERAW_API_LIGHTSHIP_PORT: z.coerce.number().default(9002),
   MEANDERAW_API_PORT: z.coerce.number().default(8367),
+});
+
+/** Refuses a second of a root field that scans the copies. */
+export const singleScanRule: ValidationRule = (context) => ({
+  OperationDefinition(operation): void {
+    const names = new Map<string, Set<string>>();
+    const found = { names, seen: new Set<string>() };
+    collectRootFields(context, operation.selectionSet, found);
+
+    for (const field of SINGLE_SCAN_FIELDS) {
+      if ((names.get(field)?.size ?? 0) < 2) continue;
+      context.reportError(
+        new GraphQLError(
+          `One operation may ask for ${field} once. Send each in its own request.`,
+          { nodes: operation },
+        ),
+      );
+    }
+  },
 });

@@ -1,3 +1,29 @@
+## 0.0.23 (2026-12-25)
+
+### 🚀 Features
+
+- **meanderaw,interface,persistence:** ✨ answer meanders and attributes from duckdb ([#3960](https://github.com/organizzolini/codebase/pull/3960), [#3848](https://github.com/organizzolini/codebase/issues/3848))
+
+## 0.0.22 (2026-12-24)
+
+### 🚀 Features
+
+- **meanderaw,persistence,deployments:** ✨ store every attribute of every meander and draw them in one transaction ([#3901](https://github.com/organizzolini/codebase/pull/3901), [#3840](https://github.com/organizzolini/codebase/issues/3840))
+
+### 🩹 Fixes
+
+- **persistence,caelundas,enumerrans:** 🐛 sort every analytical query so Postgres cannot crash ([#3958](https://github.com/organizzolini/codebase/pull/3958), [#3911](https://github.com/organizzolini/codebase/issues/3911))
+
+## 0.0.21 (2026-12-24)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
+## 0.0.20 (2026-12-24)
+
+### 🚀 Features
+
+- **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/pull/3912), [#3906](https://github.com/organizzolini/codebase/issues/3906))
+
 ## 0.0.19 (2026-12-24)
 
 ### 🔥 Performance

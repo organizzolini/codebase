@@ -18,6 +18,7 @@ import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
+import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -84,17 +85,23 @@ export class EventsService {
     const start = this.toDate(row.start);
     const end = this.toDate(row.end);
     const tags = direct
-      .flatMap((id) => index.paths.get(id) ?? [])
+      .flatMap((id) => {
+        const path = index.paths.get(id);
+
+        return path === undefined
+          ? []
+          : [{ path, slug: index.nodes.get(id)?.slug ?? "" }];
+      })
       .toSorted((left, right) =>
-        this.naturalOrderService.compareText(left.path, right.path),
+        this.naturalOrderService.compareText(left.path.path, right.path.path),
       )
-      .map((path) => ({
-        depth: path.depth,
+      .map(({ path, slug }) => ({
+        depth: path.names.length - 1,
         id: path.tagKey,
         name: path.name,
         names: [...path.names],
         path: path.path,
-        slug: index.nodes.get(path.tagId)?.slug ?? "",
+        slug,
       }));
 
     return {
@@ -126,22 +133,14 @@ export class EventsService {
     filter: EventFilterGroup | null,
     index: TagIndex,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const { parameters, sql } = this.eventsQueryService.compileFacets(
-      dates,
-      filter,
-      index,
-    );
     const rows = await this.query<{ count: string; tag_id: string }>(
-      sql,
-      parameters,
+      this.eventsQueryService.compileFacets(dates, filter, index),
     );
     const counts = new Map(
       rows.map(({ count, tag_id }) => [tag_id, Number(count)]),
     );
 
-    return this.tagsService.toFacets(
-      this.tagsService.toFacetRows(index, counts),
-    );
+    return this.tagsService.toFacets(index, counts);
   }
 
   /**
@@ -177,21 +176,15 @@ export class EventsService {
   /**
    * Runs SQL over the analytical tables.
    */
-  public async query<Row extends object>(
-    sql: string,
-    parameters: readonly unknown[] = [],
-  ): Promise<Row[]> {
+  public async query<Row extends object>({
+    parameters,
+    sort,
+    sql,
+  }: EventsStatement): Promise<Row[]> {
     return queryAnalytical<Row>(
       this.calendarEventRepository.manager.dataSource,
-      { sql, threads: ANALYTICAL_QUERY_THREADS },
+      { sort, sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
     );
-  }
-
-  /**
-   * Every tag root and its tags with no counts, for ranking.
-   */
-  public rankFacets(index: TagIndex): EventFacetEntity[] {
-    return this.tagsService.toFacets(this.tagsService.toFacetRows(index));
   }
 }

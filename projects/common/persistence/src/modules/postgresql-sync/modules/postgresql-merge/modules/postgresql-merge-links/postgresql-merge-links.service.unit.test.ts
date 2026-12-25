@@ -20,6 +20,7 @@ function tableOf(table: string): PostgresMergeTable {
 }
 
 const PARENT_KEY = {
+  checked: false,
   child: "s.child",
   child_column: "parent_id",
   name: "child_parent_id_fkey",

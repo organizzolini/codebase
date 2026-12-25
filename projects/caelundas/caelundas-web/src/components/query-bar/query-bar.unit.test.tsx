@@ -24,11 +24,8 @@ const FACETS = [
     values: [
       facetValue({
         count: 1,
-        depth: 1,
         id: "aspect",
         name: "Aspect",
-        names: ["Aspect"],
-        path: "aspect",
       }),
     ],
   }),
@@ -218,12 +215,27 @@ describe(QueryBar, () => {
   });
 
   describe("display", () => {
-    it("draws a facet per ticked display, colors on by default", async () => {
-      await renderBar({ layout: "table" });
+    it("draws one facet, the symbols, which a press switches and no menu or ellipsis joins", async () => {
+      const { getSearch } = await renderBar({ layout: "table" });
+      const strip = screen.getByRole("group", { name: "Display" });
 
-      expect(screen.getByRole("group", { name: "Display" }).textContent).toBe(
-        "DisplayColors",
-      );
+      expect(strip.textContent).toBe("DisplayGlyphs");
+      expect(within(strip).getAllByRole("button")).toHaveLength(2);
+
+      fireEvent.click(within(strip).getByRole("button", { name: /^Glyphs/u }));
+
+      await waitFor(() => {
+        expect(getSearch().display).toStrictEqual(["colors", "emojis"]);
+      });
+
+      expect(strip.textContent).toBe("DisplayEmojis");
+      expect(screen.queryByRole("tree")).toBeNull();
+
+      fireEvent.click(within(strip).getByRole("button", { name: /^Emojis/u }));
+
+      await waitFor(() => {
+        expect(strip.textContent).toBe("DisplayGlyphs");
+      });
     });
 
     it("lists Emojis, Colors and Skyfield, then the all-day states on a calendar", async () => {
@@ -317,16 +329,6 @@ describe(QueryBar, () => {
       expect(
         row(/^Compare to previous period/u).getAttribute("aria-disabled"),
       ).not.toBe("true");
-    });
-
-    it("folds where the link says, beside the other strips", async () => {
-      await renderBar({ layout: "table" }, { fold: ["display"] });
-
-      expect(
-        within(screen.getByTestId("display-strip")).getByRole("button", {
-          name: /1 facet,/u,
-        }),
-      ).toBeDefined();
     });
   });
 

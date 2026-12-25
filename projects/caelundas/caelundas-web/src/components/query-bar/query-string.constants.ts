@@ -16,7 +16,6 @@ import type {
 
 /** The foldable strips, in link order. */
 export const FOLDABLE_STRIPS = [
-  "display",
   "select",
   "group",
   "sort",
@@ -150,6 +149,7 @@ export const SKYFIELD_MENUS = {
 export const PICKER_MENUS = {
   noteBranches: true,
   pickOnEnter: true,
+  plain: true,
   revealPicks: true,
 } as const;
 
@@ -174,11 +174,6 @@ export const SORT_MENUS = {
 /** Why the comparison cannot be ticked while grouped by dates. */
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
-
-/**
- * A metric sort: hyphens, no underscore.
- */
-export const METRIC_SORT_PATTERN = /^events$|^[^_]*-[^_]*$/u;
 
 /** The sort fields the calendar names itself, not tag or metric. */
 export const SORT_KEYS: ReadonlySet<string> = new Set([

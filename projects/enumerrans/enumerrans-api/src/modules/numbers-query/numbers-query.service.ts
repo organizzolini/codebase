@@ -48,6 +48,8 @@ export class NumbersQueryService {
 
     return {
       parameters: [],
+      // One row.
+      sort: [`"total"`],
       sql: `select 0 as "total", null::text as "slug", null::integer as "count"${columns.join("")}`,
     };
   }
@@ -104,11 +106,12 @@ export class NumbersQueryService {
 
     return {
       parameters,
+      // A heading's slug is its own.
+      sort: [...order.map((term) => `p.${term}`), `p."slug"`],
       sql: `with ${clauses.join(",\n")}
 select t."total", ${columns.join(", ")}
 from (select count(*)::integer as "total" from "measures") as t
-left join "pagination" as p on true
-order by ${order.map((term) => `p.${term}`).join(", ")}`,
+left join "pagination" as p on true`,
     };
   }
 
@@ -255,11 +258,11 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
 
     return {
       parameters,
+      sort: [`p."position"`, `p."value"`],
       sql: `with ${clauses.join(",\n")}
 select t."total", p."value"::integer as "value"
 from (select coalesce(sum("rows"), 0)::integer as "total" from "histogram") as t
-left join "pagination" as p on true
-order by p."position"`,
+left join "pagination" as p on true`,
     };
   }
 }

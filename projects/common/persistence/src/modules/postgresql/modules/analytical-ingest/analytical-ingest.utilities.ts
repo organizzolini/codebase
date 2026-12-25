@@ -6,6 +6,7 @@ import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-
 
 import {
   ANALYTICAL_QUERY_QUEUE,
+  ANALYTICAL_SNAPSHOT_SQL,
   CRON_DATABASE,
   FREE_DUCKLAKE_MEMORY_SQL,
   IDENTIFIER_PATTERN,
@@ -85,26 +86,36 @@ export async function installAnalyticalIngest(
 }
 
 /**
- * Runs one statement on `<schema>_analytical`, capped and spilled, in one transaction,
- * singly per process. The schema comes from configuration, never a parameter.
+ * Runs one statement on `<schema>_analytical`, capped, spilled and sorted, in one
+ * transaction, singly per process. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
 >(
   dataSource: DataSource,
-  statement: AnalyticalStatement | string,
+  statement: AnalyticalStatement,
   parameters: readonly unknown[] = [],
 ): Promise<Row[]> {
+  const sorted = sortedStatement(statement);
   await takeQueryPlace();
   try {
-    return await queryInTransaction<Row>(
-      dataSource,
-      typeof statement === "string" ? { sql: statement } : statement,
-      parameters,
-    );
+    return await queryInTransaction<Row>(dataSource, sorted, parameters);
   } finally {
     giveBackQueryPlace();
   }
+}
+
+/**
+ * The id of the database's latest DuckLake snapshot. Read it before the copies,
+ * to know when what was read from them is stale.
+ */
+export async function readAnalyticalSnapshot(
+  dataSource: DataSource,
+): Promise<string> {
+  const [row] = await dataSource.query<[{ snapshot: string }]>(
+    ANALYTICAL_SNAPSHOT_SQL,
+  );
+  return row.snapshot;
 }
 
 /**
@@ -328,6 +339,14 @@ async function setDatabaseDuckLakePath(
     "SELECT set_config('ducklake.default_table_path', $1, false)",
     [path],
   );
+}
+
+/** The statement ending in its sort, on a line no comment reaches. */
+function sortedStatement(statement: AnalyticalStatement): AnalyticalStatement {
+  return {
+    ...statement,
+    sql: `${statement.sql}\norder by ${statement.sort.join(", ")}`,
+  };
 }
 
 /** Waits until fewer than the limit are running. */

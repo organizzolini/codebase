@@ -9,9 +9,13 @@ import type {
 import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel, TagRanks } from "../sorting/sorting.types";
+import type { SortLevel } from "../sorting/sorting.types";
+import type { AnalyticalSort } from "@codebase/persistence";
 
 // 🏷️ Types
+
+/** A statement's SQL and order, before its parameters are gathered. */
+export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
 
 /** The events a read matches, as a SQL relation. */
 export interface EventsMatch {
@@ -34,12 +38,11 @@ export interface EventsQuery {
   metrics: readonly CatalogMetric[];
   /** The page of groups or events. */
   page: Page;
-  ranks: TagRanks;
   /** The order of the groups, or of the events. */
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
-  /** The tags each group counts the paths beneath. */
+  /** The tags whose distinct values each group counts. */
   tags: readonly string[];
   /** The zone days and instants are read in. */
   zone: string;
@@ -51,6 +54,8 @@ export type EventsRow = Readonly<Record<string, null | number | string>>;
 /** One statement answering a read, with its parameters. */
 export interface EventsStatement {
   parameters: unknown[];
+  /** Its final order, ending unique in the result. */
+  sort: AnalyticalSort;
   sql: string;
 }
 

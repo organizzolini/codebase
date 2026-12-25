@@ -19,6 +19,7 @@ import {
   LATEST_END,
 } from "./calendar-events.constants";
 import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
+import { TagMetadataService } from "./modules/tags/modules/tag-metadata/tag-metadata.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type {
@@ -47,6 +48,7 @@ export class CalendarEventsService {
     private readonly logger: LoggerService,
     @InjectRepository(CalendarEvent)
     private readonly calendarEventRepository: Repository<CalendarEvent>,
+    private readonly tagMetadataService: TagMetadataService,
     private readonly tagPathsService: TagPathsService,
     private readonly tagsService: TagsService,
     private readonly caelundasDatabaseService: CaelundasDatabaseService,
@@ -217,7 +219,7 @@ export class CalendarEventsService {
     await this.calendarEventRepository.manager.transaction(async (manager) => {
       await this.tagsService.resolve(
         manager,
-        this.tagPathsService.knownTagPaths(),
+        this.tagMetadataService.knownTagPaths(),
       );
     });
   }

@@ -26,7 +26,7 @@ describe(MeandersResolver, () => {
     mock(MeandersService).find.mockResolvedValue(page as never);
 
     await expect(
-      instance.meanders({
+      instance.galleryMeanders({
         after: "c",
         first: 5,
         offset: 10,

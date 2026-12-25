@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement, use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { MetricCatalogFixture } from "../../../../../../../testing/metrics/metric-catalog";
 import { useLayoutOpen } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { LayoutGroupsContext } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
 import { LayoutGroupsProvider } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/layout-groups-provider";
@@ -83,7 +84,11 @@ function useLayout(
 }
 
 function wrapper({ children }: { children: ReactNode }): ReactNode {
-  return createElement(LayoutGroupsProvider, null, children);
+  return createElement(
+    MetricCatalogFixture,
+    null,
+    createElement(LayoutGroupsProvider, null, children),
+  );
 }
 
 describe(useLayoutMetricGroups, () => {
@@ -100,7 +105,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current).toStrictEqual({
       expanded: new Set<string>(),
       groups: [],
-      open: expect.any(Function) as () => void,
       rows: [],
       toggle: expect.any(Function) as () => void,
     });
@@ -216,25 +220,6 @@ describe(useLayoutMetricGroups, () => {
     expect(result.current.groups.state.picked).toStrictEqual([]);
   });
 
-  it("opens the groups named over the top-level ones, naming the last", () => {
-    const { result } = renderHook(
-      () => ({ groups: use(LayoutGroupsContext), layout: useLayout(LOADED) }),
-      { wrapper },
-    );
-
-    act(() => {
-      result.current.layout.open("/0:Alpha", "/0:Alpha/1:One");
-    });
-
-    expect([...result.current.layout.expanded]).toStrictEqual([
-      "/0:Alpha",
-      "/0:Alpha/1:One",
-    ]);
-    expect(result.current.groups.state.picked).toStrictEqual([
-      { color: undefined, id: "/0:Alpha/1:One", label: "One" },
-    ]);
-  });
-
   it("names nothing for a group the tree does not hold", () => {
     const { result } = renderHook(
       () => ({ groups: use(LayoutGroupsContext), layout: useLayout(LOADED) }),
@@ -243,7 +228,6 @@ describe(useLayoutMetricGroups, () => {
 
     act(() => {
       result.current.layout.toggle("/0:gone");
-      result.current.layout.open("/0:Alpha", "/0:gone");
     });
 
     expect(result.current.groups.state.picked).toStrictEqual([]);

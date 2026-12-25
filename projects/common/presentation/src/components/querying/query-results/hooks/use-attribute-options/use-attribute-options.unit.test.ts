@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { withClient } from "../../query-results.fixtures";
+
 import { useAttributeOptions } from "./use-attribute-options";
 
 import type {
@@ -26,8 +28,10 @@ const OPTIONS = [{ name: "Red", slug: "red" }];
 function renderOptions(
   readOptions: (slug: string) => Promise<readonly QueryCatalogOption[]>,
 ): RenderHookResult<UseAttributeOptionsResult<QueryCatalog>, unknown> {
-  return renderHook(() =>
-    useAttributeOptions(CATALOG, async (slug) => readOptions(slug)),
+  return renderHook(
+    () =>
+      useAttributeOptions("items", CATALOG, async (slug) => readOptions(slug)),
+    { wrapper: withClient() },
   );
 }
 
@@ -82,11 +86,36 @@ describe(useAttributeOptions, () => {
       result.current.loadOptions("color");
     });
 
-    expect(result.current.failures).toStrictEqual({});
+    await waitFor(() => {
+      expect(result.current.failures).toStrictEqual({});
+    });
     await waitFor(() => {
       expect(
         result.current.catalog.attributes[0]?.discrete?.options,
       ).toStrictEqual(OPTIONS);
     });
+  });
+
+  it("hands each read a signal, aborted as the page goes", async () => {
+    const signals: AbortSignal[] = [];
+    const { result, unmount } = renderHook(
+      () =>
+        useAttributeOptions("items", CATALOG, async (_slug, { signal }) => {
+          signals.push(signal);
+
+          return new Promise<QueryCatalogOption[]>(() => {});
+        }),
+      { wrapper: withClient() },
+    );
+    act(() => {
+      result.current.loadOptions("color");
+    });
+    await waitFor(() => {
+      expect(signals).toHaveLength(1);
+    });
+
+    unmount();
+
+    expect(signals[0]?.aborted).toBe(true);
   });
 });

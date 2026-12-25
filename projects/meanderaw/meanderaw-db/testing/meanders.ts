@@ -8,7 +8,7 @@ export function meanderRecord(
   overrides: Partial<MeanderRecord> & Pick<MeanderRecord, "code">,
 ): MeanderRecord {
   return {
-    characteristics: {},
+    attributes: {},
     columns: 1,
     isHardcoded: true,
     lattice: "0",

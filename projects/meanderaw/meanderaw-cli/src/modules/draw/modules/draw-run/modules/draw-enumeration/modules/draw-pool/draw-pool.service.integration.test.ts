@@ -9,13 +9,14 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { environmentSchema } from "../../../../../../../../meanderaw-cli.constants";
-import { CharacteristicsModule } from "../../../../../../../characteristics/characteristics.module";
+import { AttributesModule } from "../../../../../../../attributes/attributes.module";
 import { EnumerationModule } from "../../../../../../../enumeration/enumeration.module";
 import { DrawRecordService } from "../../../../../draw-record/draw-record.service";
 
 import { DrawPoolService } from "./draw-pool.service";
 import { DrawWorkerService } from "./modules/draw-worker/draw-worker.service";
 
+import type { DrawWorkerItem } from "./draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 
 /** Compiles a pool over the real drawing services, with `workers` threads. */
@@ -27,7 +28,7 @@ async function compilePool(workers: number): Promise<DrawPoolService> {
         isGlobal: true,
         validate: () => environmentSchema.parse({ DRAW_WORKERS: workers }),
       }),
-      CharacteristicsModule,
+      AttributesModule,
       CodeModule,
       DrawingModule,
       EnumerationModule,
@@ -46,7 +47,13 @@ async function rowsOf(
 ): Promise<MeanderRecord[]> {
   const rows: MeanderRecord[] = [];
 
-  for await (const batch of pool.batches(shape)) {
+  const items: DrawWorkerItem[] = [];
+
+  for await (const codes of pool.codes(shape)) {
+    items.push(...codes.map((code) => ({ code, isHardcoded: false })));
+  }
+
+  for await (const batch of pool.records(shape, items)) {
     rows.push(...batch);
   }
 

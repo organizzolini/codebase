@@ -94,17 +94,17 @@ which are the shared container's admin login. The importing application's
 
 ### Dictionary
 
-| Entity | Holds |
-| ------ | ----- |
-| `Word` | A lemma — the form a reader looks up |
-| `Lexeme` | A lexical entry, joined to words through `WordLexeme` |
-| `Form` | One inflected form, joined to words through `WordForm` |
-| `Inflection` | How a lexeme inflects |
-| `PrincipalPart` | The principal parts a verb or noun is cited by |
-| `Translation` | An English sense |
-| `Pronunciation` | Classical and ecclesiastical variants |
-| `LexemeEmbedding` | A lexeme's meaning vector, for search by meaning |
-| `QueryEmbedding` | A searched query's meaning vector, cached |
+| Entity            | Holds                                                  |
+| ----------------- | ------------------------------------------------------ |
+| `Word`            | A lemma — the form a reader looks up                   |
+| `Lexeme`          | A lexical entry, joined to words through `WordLexeme`  |
+| `Form`            | One inflected form, joined to words through `WordForm` |
+| `Inflection`      | How a lexeme inflects                                  |
+| `PrincipalPart`   | The principal parts a verb or noun is cited by         |
+| `Translation`     | An English sense                                       |
+| `Pronunciation`   | Classical and ecclesiastical variants                  |
+| `LexemeEmbedding` | A lexeme's meaning vector, for search by meaning       |
+| `QueryEmbedding`  | A searched query's meaning vector, cached              |
 
 `Form` and `Inflection` are both **single-table hierarchies**, because Latin
 morphology does not fit one flat row. A form is an `AdjectivalForm`,
@@ -121,12 +121,12 @@ date. A merging `lexico-db:sync` takes the source's counts, so recount after it:
 
 ### Literature
 
-| Entity | Holds |
-| ------ | ----- |
-| `Author` | A classical author |
-| `Text` | One work |
-| `Line` | A line of that work |
-| `Token` | One word occurrence, linking a line back to the dictionary |
+| Entity   | Holds                                                      |
+| -------- | ---------------------------------------------------------- |
+| `Author` | A classical author                                         |
+| `Text`   | One work                                                   |
+| `Line`   | A line of that work                                        |
+| `Token`  | One word occurrence, linking a line back to the dictionary |
 
 ### Ingestion
 
@@ -196,8 +196,8 @@ readable in a diff — those files are linted by `sqlfluff` and checked by
 `lexeme_embeddings`, kept current by a pg_cron job; see
 [documentation/analytical-tables.md](documentation/analytical-tables.md). The
 migrations therefore need a database with DuckLake, as the
-[persistence README](../../common/persistence/README.md) sets up, so a test
-harness that runs them passes `analytical: true`.
+[persistence README](../../common/persistence/README.md) sets up; every test
+database has it.
 
 ## Moving local data out of `postgres`.`public`
 

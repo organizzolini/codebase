@@ -45,7 +45,6 @@ function readBars(): string[] {
 
 async function renderChartWithStrip(
   grouping: EventGrouping = GROUPING,
-  previews?: readonly string[],
 ): Promise<void> {
   serveCalendarApi();
 
@@ -54,7 +53,6 @@ async function renderChartWithStrip(
     compare: false,
     grouping,
     loadedMetrics,
-    previews,
   });
 
   await renderWithSearch(
@@ -94,7 +92,7 @@ describe("charts segments", () => {
       expect(readBars()).toStrictEqual(["2026: 4"]);
     });
 
-    // A closed group with no previews to stack by is drawn as one piece.
+    // A closed group is drawn as one piece.
     await waitFor(() => {
       expect(findPieces()).toHaveLength(1);
     });
@@ -117,14 +115,17 @@ describe("charts segments", () => {
     expect(screen.queryByRole("button", { name: "2026 options" })).toBeNull();
   });
 
-  it("stacks a closed tag group's bar by the child tags the API previews", async () => {
-    await renderChartWithStrip([["aspect", "body"]], ["aspect", "body"]);
+  it.each([
+    ["body", ["Sun: 1", "Mercury: 1", "Venus: 2", "Mars: 1"]],
+    ["element", ["Fire: 2", "Other: 2"]],
+  ])(
+    "draws a bar per value of the %s field, an event counted under each it has",
+    async (field, bars) => {
+      await renderChartWithStrip([[field]]);
 
-    await waitFor(() => {
-      expect(readBars()).toStrictEqual(["Aspect: 1", "Body: 4"]);
-    });
-    await waitFor(() => {
-      expect(findPieces().length).toBeGreaterThan(readBars().length);
-    });
-  });
+      await waitFor(() => {
+        expect(readBars()).toStrictEqual(bars);
+      });
+    },
+  );
 });

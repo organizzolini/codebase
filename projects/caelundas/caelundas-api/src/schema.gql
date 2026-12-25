@@ -47,17 +47,17 @@ type CalendarEvent {
 }
 
 type CalendarEventTag {
-  """How many ancestors the tag has, so a root is 0."""
+  """1 for a value, 0 for a field."""
   depth: Int!
   id: ID!
 
   """The tag's own label."""
   name: String!
 
-  """Every name from the root down to this tag, for display."""
+  """The field's name, then the value's, for display."""
   names: [String!]!
 
-  """Every slug from the root down to this tag, joined by `_`."""
+  """The field's slug, then the value's, joined by `_`."""
   path: String!
 
   """The tag's name as a slug, unique among its siblings."""
@@ -125,14 +125,9 @@ scalar DateTime
 
 type EventFacetValue {
   """
-  The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.
+  The events that carry the tag, among those that touch the days of the date filter, or all of them with none.
   """
   count: Int!
-
-  """
-  How far beneath its root the tag sits by this path, so a root's children are 1.
-  """
-  depth: Int!
 
   """The slug of a lucide icon for the tag, if it has one."""
   icon: String
@@ -164,27 +159,17 @@ type EventFacetValue {
   isSortable: Boolean!
 
   """
-  The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.
+  The tag's display name; a value's is prefixed with its field's name when another value shares it.
   """
   name: String!
-
-  """
-  The names from beneath the root down to this tag along `path`, for display.
-  """
-  names: [String!]!
 
   """What the tag means, if it says."""
   note: String
 
   """
-  The names of the other parents the tag sits under, for display, when it has several; empty for a tag with one. Each parent lists the tag as a value of its own, with this id.
+  For display only: the heading a field sits under, or the section of its field's list a value sits in.
   """
-  parents: [String!]!
-
-  """
-  The slugs from beneath the root down to this tag by one of its paths, joined by `_`; a tag with several parents is listed once a path.
-  """
-  path: String!
+  section: String
 
   """The tag's name as a slug, unique among its siblings."""
   slug: String!
@@ -221,7 +206,7 @@ type EventTagRoot {
   isDefaultGroup: Boolean!
 
   """
-  Whether the field is derived from each event's times, such as its year or duration, rather than a root of its tags.
+  Whether the field is derived from each event's times, such as its year, rather than one of its tags.
   """
   isDerived: Boolean!
 
@@ -246,17 +231,22 @@ type EventTagRoot {
   isSortable: Boolean!
 
   """
-  The tag's display name, prefixed with its nearest differing ancestor's name when another tag shares it.
+  The tag's display name; a value's is prefixed with its field's name when another value shares it.
   """
   name: String!
 
   """What the tag means, if it says."""
   note: String
 
+  """
+  For display only: the heading a field sits under, or the section of its field's list a value sits in.
+  """
+  section: String
+
   """The tag's name as a slug, unique among its siblings."""
   slug: String!
 
-  """The tags beneath the root, depth first."""
+  """The field's values, in rank order."""
   values: [EventFacetValue!]!
 }
 
@@ -454,7 +444,7 @@ type Query {
   skyfield(input: SkyfieldInput!): Skyfield!
 
   """
-  Every tag root and the tags beneath it, each counting the events that meet filtering, or every event when none is given, then the fields derived from each event's times.
+  Every field and its values, each counting the events that meet filtering, or every event when none is given, then the fields derived from each event's times.
   """
   tags(
     """Top-level filter rules and nested groups, joined with AND."""

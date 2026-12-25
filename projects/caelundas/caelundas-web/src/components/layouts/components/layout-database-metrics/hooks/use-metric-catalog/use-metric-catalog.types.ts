@@ -3,20 +3,11 @@ import type { MetricCatalog } from "../../layout-database-metrics.types";
 // 🏷️ Types
 
 /**
- * The catalog, how its read stands, and a way to retry.
+ * The metrics the page loaded.
  */
 export interface UseMetricCatalogResult {
   /**
-   * The metrics, empty until `status` is `ready`.
+   * Every metric there is, in the picker's order, and the defaults.
    */
   catalog: MetricCatalog;
-  /**
-   * Why the read failed, while `status` is `error`.
-   */
-  error: Error | undefined;
-  /**
-   * Forgets the failed read and asks the API again.
-   */
-  retry: () => void;
-  status: "error" | "loading" | "ready";
 }

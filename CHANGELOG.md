@@ -2,6 +2,55 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.7.0](https://github.com/organizzolini/codebase/compare/v8.6.0...v8.7.0) (2026-12-25)
+
+### ✨ Features
+
+* **codometer:** ✨ list the types a pull request leaves unchanged ([#3948](https://github.com/organizzolini/codebase/issues/3948)) ([f7faafb](https://github.com/organizzolini/codebase/commit/f7faafb896a6d9403edd7c8371e745be83f5d688)), closes [#3916](https://github.com/organizzolini/codebase/issues/3916)
+* **meanderaw,interface,persistence:** ✨ answer meanders and attributes from duckdb ([#3960](https://github.com/organizzolini/codebase/issues/3960)) ([e27f0fd](https://github.com/organizzolini/codebase/commit/e27f0fd20bdcff978867bf9933e30505225375cd)), closes [#3848](https://github.com/organizzolini/codebase/issues/3848), references [#3853](https://github.com/organizzolini/codebase/issues/3853) [#3851](https://github.com/organizzolini/codebase/issues/3851) [#3852](https://github.com/organizzolini/codebase/issues/3852) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3853](https://github.com/organizzolini/codebase/issues/3853) [#3863](https://github.com/organizzolini/codebase/issues/3863)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 tell metrics from tags by the metrics table ([#3959](https://github.com/organizzolini/codebase/issues/3959)) ([6744970](https://github.com/organizzolini/codebase/commit/67449703e53e98f7e3a45718dfc69e0697f4e992)), closes [#3957](https://github.com/organizzolini/codebase/issues/3957)
+
+### 📝 Documentation
+
+* **documentation:** 📝 say where a name's kind comes from and how to seed offline ([#3962](https://github.com/organizzolini/codebase/issues/3962)) ([e95ef66](https://github.com/organizzolini/codebase/commit/e95ef664ee8cd54d83caab71532545528b403d03)), closes [#3961](https://github.com/organizzolini/codebase/issues/3961)
+
+## [8.6.0](https://github.com/organizzolini/codebase/compare/v8.5.0...v8.6.0) (2026-12-24)
+
+### ✨ Features
+
+* **meanderaw,persistence,deployments:** ✨ store every attribute of every meander and draw them in one transaction ([#3901](https://github.com/organizzolini/codebase/issues/3901)) ([febf4e3](https://github.com/organizzolini/codebase/commit/febf4e3e803e122fd39fe5bce1dc9fbbe674be9f)), closes [#3840](https://github.com/organizzolini/codebase/issues/3840), references [#3853](https://github.com/organizzolini/codebase/issues/3853) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3872](https://github.com/organizzolini/codebase/issues/3872)
+
+### 🐛 Bug Fixes
+
+* **persistence,caelundas,enumerrans:** 🐛 sort every analytical query so Postgres cannot crash ([#3958](https://github.com/organizzolini/codebase/issues/3958)) ([95cf9ce](https://github.com/organizzolini/codebase/commit/95cf9ce1177ca0b175e8d374681cb0ed4a0da423)), closes [#3911](https://github.com/organizzolini/codebase/issues/3911)
+* **presentation:** 🐛 stop two shared types from having one name ([#3956](https://github.com/organizzolini/codebase/issues/3956)) ([4f50449](https://github.com/organizzolini/codebase/commit/4f504491d90679ebe4ee2ac716a8e6831029d890)), closes [#3955](https://github.com/organizzolini/codebase/issues/3955), references [#3901](https://github.com/organizzolini/codebase/issues/3901)
+
+## [8.5.0](https://github.com/organizzolini/codebase/compare/v8.4.0...v8.5.0) (2026-12-24)
+
+### ✨ Features
+
+* **presentation,enumerrans,lexico:** ✨ read every api through one shared tanstack query client ([#3886](https://github.com/organizzolini/codebase/issues/3886)) ([eb94d5f](https://github.com/organizzolini/codebase/commit/eb94d5ff810c7aa887ca7eff21212dd99ecb6d3e)), closes [#3827](https://github.com/organizzolini/codebase/issues/3827), references [#3831](https://github.com/organizzolini/codebase/issues/3831) [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3885](https://github.com/organizzolini/codebase/issues/3885)
+* **presentation,lexico,enumerrans:** ✨ query each level of results by itself, with skeletons ([#3897](https://github.com/organizzolini/codebase/issues/3897)) ([fe37894](https://github.com/organizzolini/codebase/commit/fe3789479c83594eba9afc5f1cb2e7476225ed26)), closes [#3831](https://github.com/organizzolini/codebase/issues/3831), references [#3826](https://github.com/organizzolini/codebase/issues/3826) [#3886](https://github.com/organizzolini/codebase/issues/3886)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from the calendar tag release ([#3947](https://github.com/organizzolini/codebase/issues/3947)) ([dbddb47](https://github.com/organizzolini/codebase/commit/dbddb47651b32a3f2fa05de8e700c48f362eb03c)), closes [#3946](https://github.com/organizzolini/codebase/issues/3946), references [#3899](https://github.com/organizzolini/codebase/issues/3899)
+
+## [8.4.0](https://github.com/organizzolini/codebase/compare/v8.3.1...v8.4.0) (2026-12-24)
+
+### ✨ Features
+
+* **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/issues/3899)) ([67eb751](https://github.com/organizzolini/codebase/commit/67eb751a7b3a6de2f6374c8901c10f1abcdf0ec6)), closes [#3878](https://github.com/organizzolini/codebase/issues/3878), references [organizzolini/codebase#3898](https://github.com/organizzolini/codebase/issues/3898) [organizzolini/codebase#3736](https://github.com/organizzolini/codebase/issues/3736) [organizzolini/codebase#3893](https://github.com/organizzolini/codebase/issues/3893)
+* **caelundas:** ✨ add year spans and parallels ([#3893](https://github.com/organizzolini/codebase/issues/3893)) ([80b67a1](https://github.com/organizzolini/codebase/commit/80b67a13fa099c3a86c1c198c673eb3bf5e1d9e2)), closes [#3873](https://github.com/organizzolini/codebase/issues/3873)
+* **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/issues/3912)) ([97263d3](https://github.com/organizzolini/codebase/commit/97263d3e8194fb823a0cd8dc832c6ba41ba24126)), closes [#3906](https://github.com/organizzolini/codebase/issues/3906), references [#3875](https://github.com/organizzolini/codebase/issues/3875)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from the graph repository ([#3914](https://github.com/organizzolini/codebase/issues/3914)) ([c7609e5](https://github.com/organizzolini/codebase/commit/c7609e5232cb24d4797fac5a516db95a16b1445c)), closes [#3913](https://github.com/organizzolini/codebase/issues/3913), references [#3875](https://github.com/organizzolini/codebase/issues/3875)
+
 ## [8.3.1](https://github.com/organizzolini/codebase/compare/v8.3.0...v8.3.1) (2026-12-24)
 
 ### 🐛 Bug Fixes
