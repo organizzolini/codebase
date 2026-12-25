@@ -13,7 +13,6 @@ import {
   LAYOUTS,
   OTHER_OPTION,
   SORTS,
-  STRIPS,
   TAGS_HEADING,
   VALUE_SORT,
   VIEWS,
@@ -63,32 +62,19 @@ export function toGroupingLevels(
   );
 }
 
-/** The catalog the menus draw: Select also offers each selected tag, naming one only an old link selects. */
-export function toMenuCatalog(
-  catalog: NumbersCatalog,
-  selecting: QueryState["selecting"],
-): NumbersCatalog {
-  const selected = (selecting?.attributes ?? []).filter((slug) =>
-    catalog.tags.includes(slug),
-  );
-
-  return toOffering(catalog, "select", selected);
-}
-
 /** The query bar's catalog, with no way to display yet. */
 export function toQueryCatalog(api: ApiAttributes): NumbersCatalog {
   const orders = [VALUE_SORT];
-  const filterable: string[] = [];
   const tags: string[] = [];
-  const attributes = toAttributes(api);
+  const attributes = toAttributes(api.attributes);
 
   for (const { slug, strips } of attributes) {
     if (strips.includes("sort")) orders.push(slug);
   }
 
-  for (const { isTag, slug, strips } of api.attributes) {
-    if (strips.includes("FILTER")) filterable.push(slug);
-    if (isTag) tags.push(slug);
+  // A number's tags are every slug that is not a number attribute's.
+  for (const { slug, valueType } of api.attributes) {
+    if (valueType !== "NUMBER") tags.push(slug);
   }
 
   return {
@@ -97,7 +83,6 @@ export function toQueryCatalog(api: ApiAttributes): NumbersCatalog {
     displays: [],
     // The API orders numbers by one column, so these replace each other.
     exclusiveSorts: [orders],
-    filterable,
     layouts: LAYOUTS,
     limits: api.limits,
     metrics: api.metrics.map((metric) => toOption(metric)),
@@ -163,20 +148,15 @@ export function toTableColumns(
   ];
 }
 
-/** A slug the query names that the catalog lacks, as the API's error; unlisted tags are known. */
+/** A slug the query names that the catalog lacks, as the API's error. */
 export function toUnknownError(
   catalog: NumbersCatalog,
   value: QueryState,
 ): ApiError | undefined {
-  const known = toOffering(
-    toOffering(catalog, "filter", catalog.filterable),
-    "select",
-    catalog.tags,
-  );
   const view = value.viewing?.view;
   const unknown =
     view === undefined || catalog.views.some(({ slug }) => slug === view)
-      ? findUnknownSlug(known, value)
+      ? findUnknownSlug(catalog, value)
       : { kind: "view", slug: view };
 
   return (
@@ -187,60 +167,85 @@ export function toUnknownError(
 
 // 🔏 Private Functions
 
-/** A tag's folders, as its category, apart from the parents that nest it. */
-function splitParents(
-  above: readonly string[],
-  folders: ReadonlyMap<string, string>,
-): { category: string | undefined; parents: string[] } {
-  const parents: string[] = [];
-  let category: string | undefined;
-
-  for (const parent of above) {
-    const folder = folders.get(parent);
-
-    if (folder === undefined) parents.push(parent);
-    else category = folder;
-  }
-
-  return { category, parents };
-}
-
-/** The tags a tag is under. */
-function toAbove({ furtherParents, parent }: ApiAttribute): string[] {
-  return parent === null ? [...furtherParents] : [parent, ...furtherParents];
-}
-
-/** The API's attributes as the strips read them, in the API's order. */
-function toAttributes(api: ApiAttributes): QueryAttribute[] {
-  const tags = api.attributes.filter(({ isTag }) => isTag);
-  // A folder is a top tag no strip but Filter would offer: it only opens.
-  const folders = new Map<string, string>();
+/**
+ * The API's rows as the strips read them, in the API's order, then every
+ * grouping step. A root only names a category.
+ */
+function toAttributes(rows: readonly ApiAttribute[]): QueryAttribute[] {
+  const names = new Map<string, string>();
   const attributes: QueryAttribute[] = [];
+  const steps: QueryAttribute[] = [];
 
-  for (const { name, parent, slug, strips } of tags) {
-    if (parent === null && strips.every((strip) => strip === "FILTER")) {
-      folders.set(slug, name);
-    }
-  }
+  for (const row of rows) {
+    names.set(row.slug, row.name);
+    const [parent] = row.parents ?? [];
+    if (parent === undefined) continue;
 
-  // A loop, its options read here, keeps the call stacks shallow.
-  for (const attribute of api.attributes) {
+    const category = names.get(parent.slug);
     attributes.push(
-      attribute.isTag
-        ? toTagAttribute(attribute, {
-            folders,
-            options: attribute.isDiscrete
-              ? toOptions(attribute.slug, tags)
-              : undefined,
-          })
-        : toValueAttribute(attribute),
+      row.valueType === "CATEGORY"
+        ? toCategory(row, category, toOptions(row.slug, rows))
+        : toColumn(row, category),
     );
+    steps.push(...toSteps(row));
   }
 
-  return attributes;
+  return [...attributes, ...steps];
 }
 
-/** A tag's count of numbers, before its note, and greyed when it has none. */
+/**
+ * An attribute with listed values as its options. Its box in Select picks them
+ * all, as it is no column of its own.
+ */
+function toCategory(
+  row: ApiAttribute,
+  category: string | undefined,
+  options: readonly QueryCatalogOption[],
+): QueryAttribute {
+  const strips: QueryAttribute["strips"][number][] = ["filter"];
+
+  if (row.isGroupable) strips.push("group");
+  if (row.isSortable) strips.push("sort");
+
+  return {
+    ...toOption(row),
+    category,
+    discrete: { options: [...options, OTHER_OPTION] },
+    picksLeaves: true,
+    select: { heading: TAGS_HEADING },
+    strips: [...strips, "select"],
+  };
+}
+
+/**
+ * A column: a number, which ranges and sorts, or a value beneath each
+ * attribute that lists it.
+ */
+function toColumn(
+  row: ApiAttribute,
+  category: string | undefined,
+): QueryAttribute {
+  if (row.valueType === "NUMBER") {
+    return {
+      ...toOption(row),
+      category,
+      continuous: { kind: "number" },
+      select: { heading: FIELDS_HEADING },
+      // Grouped by through its steps, each a row of its own.
+      strips: ["filter", "select", "sort"],
+    };
+  }
+
+  return {
+    ...toOption(row),
+    ...toCounted(row),
+    parents: row.parents?.map(({ slug }) => slug),
+    select: { heading: TAGS_HEADING },
+    strips: ["select"],
+  };
+}
+
+/** A value's count of numbers, before its note; greyed at none. */
 function toCounted({
   count,
   isDisabled,
@@ -252,22 +257,6 @@ function toCounted({
   return {
     note: note === "" ? counted : `${counted}. ${note}`,
     ...(isDisabled ? { disabled: true } : {}),
-  };
-}
-
-/** The catalog with a strip also offering the attributes of some slugs. */
-function toOffering(
-  catalog: NumbersCatalog,
-  strip: QueryAttribute["strips"][number],
-  slugs: readonly string[],
-): NumbersCatalog {
-  return {
-    ...catalog,
-    attributes: catalog.attributes.map((attribute) =>
-      slugs.includes(attribute.slug) && !attribute.strips.includes(strip)
-        ? { ...attribute, strips: [...attribute.strips, strip] }
-        : attribute,
-    ),
   };
 }
 
@@ -290,86 +279,39 @@ function toOption(
   };
 }
 
-/** The tags beneath a branch, each with its own beneath it. */
+/** An attribute's values, in its own order. */
 function toOptions(
-  branch: string,
-  tags: readonly ApiAttribute[],
+  attribute: string,
+  rows: readonly ApiAttribute[],
 ): QueryCatalogOption[] {
-  const options: QueryCatalogOption[] = [];
+  const listed: [number, QueryCatalogOption][] = [];
 
-  for (const tag of tags) {
-    if (!toAbove(tag).includes(branch)) continue;
+  for (const row of rows) {
+    for (const parent of row.parents ?? []) {
+      if (parent.slug !== attribute) continue;
 
-    const children = toOptions(tag.slug, tags);
+      listed.push([parent.order, { ...toOption(row), ...toCounted(row) }]);
+    }
+  }
 
-    options.push({
-      ...toOption(tag),
-      ...toCounted(tag),
-      ...(children.length === 0 ? {} : { children, folder: !tag.isFilterable }),
+  return listed.toSorted(([a], [b]) => a - b).map(([, option]) => option);
+}
+
+/** A number's grouping steps, their buckets the options. */
+function toSteps({ groupingSteps, oeis }: ApiAttribute): QueryAttribute[] {
+  const steps: QueryAttribute[] = [];
+
+  for (const step of groupingSteps ?? []) {
+    const options: QueryCatalogOption[] = [];
+
+    for (const { name, slug } of step.buckets) options.push({ name, slug });
+    steps.push({
+      ...toOption({ ...step, oeis }),
+      category: BUCKETS_CATEGORY,
+      discrete: { options },
+      strips: ["filter", "group"],
     });
   }
 
-  return options;
-}
-
-/**
- * A tag's attribute. Its folders are its category, its other parents nest it,
- * and Filter lists it only when it has none of those.
- */
-function toTagAttribute(
-  tag: ApiAttribute,
-  {
-    folders,
-    options,
-  }: Readonly<{
-    folders: ReadonlyMap<string, string>;
-    options: QueryCatalogOption[] | undefined;
-  }>,
-): QueryAttribute {
-  const { category, parents } = splitParents(toAbove(tag), folders);
-  const isListed = parents.length === 0 && !folders.has(tag.slug);
-  const strips: QueryAttribute["strips"][number][] = [];
-
-  for (const strip of tag.strips) {
-    if (strip !== "FILTER" || isListed) strips.push(STRIPS[strip]);
-  }
-
-  return {
-    ...toOption(tag),
-    ...toCounted(tag),
-    ...(category === undefined ? {} : { category }),
-    ...(options === undefined
-      ? {}
-      : {
-          // Only a branch's own options end in Other: one nested means itself.
-          discrete: {
-            options: tag.isFilterable ? [...options, OTHER_OPTION] : options,
-          },
-        }),
-    parents,
-    select: { heading: TAGS_HEADING },
-    strips,
-  };
-}
-
-/** A bucket set, with its buckets as its options, or a field. */
-function toValueAttribute(attribute: ApiAttribute): QueryAttribute {
-  const { buckets, isNumeric, strips } = attribute;
-
-  return {
-    ...toOption(attribute),
-    ...(isNumeric ? { continuous: { kind: "number" } } : {}),
-    ...(buckets === null
-      ? {}
-      : {
-          category: BUCKETS_CATEGORY,
-          discrete: {
-            options: buckets.map(({ name, slug }) => ({ name, slug })),
-          },
-        }),
-    ...(strips.includes("SELECT")
-      ? { select: { heading: FIELDS_HEADING } }
-      : {}),
-    strips: strips.map((strip) => STRIPS[strip]),
-  };
+  return steps;
 }

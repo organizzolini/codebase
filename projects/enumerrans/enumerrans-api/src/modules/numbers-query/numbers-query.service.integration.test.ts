@@ -2,12 +2,11 @@ import { GraphQLError } from "graphql";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
+  ATTRIBUTES,
   BUCKETS,
   CARRIED_BRANCHES,
   childrenOf,
   FIELDS,
-  isBelow,
-  TAGS,
 } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 import { queryAnalytical } from "@codebase/persistence";
@@ -18,6 +17,7 @@ import {
   startNumbersDatabase,
 } from "../../../testing/enumerrans-application";
 
+import { isEnabled } from "./modules/numbers-map/numbers-map.utilities";
 import { NumbersQueryModule } from "./numbers-query.module";
 import { NumbersQueryService } from "./numbers-query.service";
 
@@ -177,12 +177,11 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
   }
 
   describe("headings", () => {
-    const groupable = [
-      ...TAGS.filter(({ isGroupable }) => isGroupable),
-      ...BUCKETS,
-    ].map(({ slug }) => slug);
+    const listed = ATTRIBUTES.flatMap((attribute) =>
+      "values" in attribute ? [attribute] : [],
+    );
 
-    it.each(groupable)(
+    it.each([...listed, ...BUCKETS].map(({ slug }) => slug))(
       "counts each heading of %s as opening it lists",
       async (slug) => {
         expect.hasAssertions();
@@ -203,25 +202,23 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       },
     );
 
-    const branches = TAGS.filter(({ isGroupable }) => isGroupable);
-
-    it.each(branches.map(({ slug }) => slug))(
+    it.each(listed.map(({ slug, values }) => [slug, values] as const))(
       "counts every chosen heading beneath %s as opening it lists",
-      async (slug) => {
+      async (slug, values) => {
         expect.hasAssertions();
 
-        const chosen = TAGS.filter(
-          (tag) => !tag.isDisabled && isBelow(tag.slug, slug),
-        ).map((tag) => `${slug}/${tag.slug}`);
+        const chosen = [...values, "other"]
+          .filter((value) => isEnabled(value))
+          .map((value) => `${slug}/${value}`);
         const found = await headings({
-          chosenHeadings: [...chosen, `${slug}/other`],
+          chosenHeadings: chosen,
           levels: [slug],
         });
 
         const counts = new Map(found);
 
         // Over what was chosen, so a heading that went missing is noticed.
-        for (const path of [...chosen, `${slug}/other`]) {
+        for (const path of chosen) {
           const opened = await numbers({ levels: [slug], path: [path] });
 
           expect([path, opened.total]).toStrictEqual([
@@ -257,14 +254,14 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
           filter: {
             and: [
               filter,
-              is("chosen-divisors", "semi-perfect"),
-              is("chosen-divisors", "unitary-perfect"),
+              is("chosen-divisor-type", "semi-perfect"),
+              is("chosen-divisor-type", "unitary-perfect"),
             ],
           },
         }),
       ).resolves.toStrictEqual({ total: 1, values: [6] });
       await expect(
-        headings({ filter, levels: ["perfection"] }),
+        headings({ filter, levels: ["perfection-type"] }),
       ).resolves.toStrictEqual([
         ["exact-ratio", 1],
         ["chosen-divisors", 1],
@@ -280,13 +277,13 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     it("follows the catalog rank, and keeps other last by count", async () => {
       expect.hasAssertions();
 
-      const ranked = await headings({ levels: ["perfection"] });
+      const ranked = await headings({ levels: ["perfection-type"] });
       const sorted = await headings({
-        levels: ["perfection"],
+        levels: ["perfection-type"],
         sorting: [{ field: "count", order: "ascending" }],
       });
       const reversed = await headings({
-        levels: ["perfection"],
+        levels: ["perfection-type"],
         sorting: [{ field: "count", order: "descending" }],
       });
       const slugs = ranked.map(([slug]) => slug);
@@ -326,7 +323,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
 
         const request = {
           filter: between("divisor-sum", "12", "12"),
-          levels: ["perfection"],
+          levels: ["perfection-type"],
           sorting: [{ field: "count", order }],
         };
         const paged: LevelRow[] = [];
@@ -349,7 +346,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     );
 
     it.each([
-      ["perfection", "exact-ratio"],
+      ["perfection-type", "exact-ratio"],
       ["aliquot-length-by-10", "0"],
     ])(
       "keeps a chosen other of %s, alone or beside %s",
@@ -391,7 +388,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
           "aliquot-sum-by-magnitude/11",
           "abundancy-by-0-5/1-5",
           "abundance/perfect",
-          "near-misses/quasi-perfect",
+          "near-miss-type/quasi-perfect",
         ],
       };
       const slugsOf = async (slug: string): Promise<string[]> => {
@@ -410,7 +407,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       ]);
       await expect(slugsOf("abundancy-by-0-5")).resolves.toStrictEqual(["1-5"]);
       // A disabled tag is never a heading.
-      await expect(slugsOf("near-misses")).resolves.toStrictEqual([]);
+      await expect(slugsOf("near-miss-type")).resolves.toStrictEqual([]);
       await expect(slugsOf("friendliness")).resolves.toHaveLength(3);
     });
 
@@ -487,8 +484,8 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       [
         "a level with no heading to group",
         {
-          chosenHeadings: ["near-misses/quasi-perfect"],
-          levels: ["near-misses"],
+          chosenHeadings: ["near-miss-type/quasi-perfect"],
+          levels: ["near-miss-type"],
         },
       ],
       [

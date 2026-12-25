@@ -5,11 +5,15 @@ import type { TagSlug } from "../classify/classify.types";
 /** What a reader groups, sorts or filters by. */
 export type AttributeDefinition = (
   | {
+      /** Whether no number holds two of its values. */
+      readonly isExclusive?: true;
+      readonly values: readonly CatalogTagSlug[];
+    }
+  | {
       readonly field: FieldSlug;
       /** The bucket sets its numbers group by. */
       readonly groupingSteps: readonly BucketSlug[];
     }
-  | { readonly values: readonly CatalogTagSlug[] }
 ) & {
   readonly name: string;
   readonly note: string;

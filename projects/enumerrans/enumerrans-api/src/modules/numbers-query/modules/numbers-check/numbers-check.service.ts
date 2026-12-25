@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAGS } from "@codebase/enumerrans-core";
-
 import { COUNT_SORT, VALUE_SORT } from "../../../requests/requests.constants";
-import { fieldOf, metricsOf } from "../../../requests/requests.utilities";
+import {
+  fieldOf,
+  isScale,
+  metricsOf,
+} from "../../../requests/requests.utilities";
 
 import {
   checkFilter,
@@ -54,7 +56,7 @@ export class NumbersCheckService {
     const isKnown =
       number === undefined ||
       number.field === VALUE_SORT ||
-      TAGS.some((tag) => tag.slug === number.field && tag.isSortable);
+      isScale(number.field);
     if (!isKnown) fieldOf(number.field);
 
     return { count: counts[0], number };

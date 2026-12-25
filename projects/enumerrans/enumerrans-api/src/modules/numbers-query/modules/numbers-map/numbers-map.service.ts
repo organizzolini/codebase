@@ -1,15 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import { BUCKETS, childrenOf, FIELDS } from "@codebase/enumerrans-core";
+import { ATTRIBUTES, BUCKETS } from "@codebase/enumerrans-core";
 
 import { VALUE_SORT } from "../../../requests/requests.constants";
+import { fieldOf } from "../../../requests/requests.utilities";
 import { NumbersPagingService } from "../numbers-paging/numbers-paging.service";
 
 import {
-  branchStorage,
   bucketStorage,
-  carriedTagsOf,
   fieldStorage,
+  valuesStorage,
 } from "./numbers-map.utilities";
 
 import type { NumbersRelation } from "../../numbers-query.types";
@@ -32,8 +32,8 @@ export class NumbersMapService {
   // 🔏 Private Methods
 
   /**
-   * An attribute's storage. The `level` grouped by reads the fewest columns:
-   * each costs a few milliseconds.
+   * An attribute's or a grouping step's storage. The `level` grouped by reads
+   * the carried columns, which its headings share.
    */
   private storageOf(
     slug: string,
@@ -43,14 +43,12 @@ export class NumbersMapService {
     if (bucket !== undefined) return bucketStorage(bucket);
     if (slug === VALUE_SORT) return fieldStorage(VALUE_SORT);
 
-    const column = FIELDS.find((field) => field.slug === slug)?.column;
-    if (column !== undefined) return fieldStorage(column);
-    if (childrenOf(slug).length === 0) return undefined;
+    const attribute = ATTRIBUTES.find((candidate) => candidate.slug === slug);
+    if (attribute === undefined) return undefined;
 
-    return branchStorage(
-      slug,
-      slug === level ? carriedTagsOf : (tag): string[] => [tag],
-    );
+    return "values" in attribute
+      ? valuesStorage(slug, attribute.values, slug === level)
+      : fieldStorage(fieldOf(attribute.field).column);
   }
 
   // 🌎 Public Methods

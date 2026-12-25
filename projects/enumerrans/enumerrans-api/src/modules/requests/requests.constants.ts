@@ -1,8 +1,38 @@
-import { queryInputSchema } from "@codebase/interface";
+import { ATTRIBUTES, ROOTS } from "@codebase/enumerrans-core";
+import { ConditionOperator, queryInputSchema } from "@codebase/interface";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** How a number attribute may be compared. */
+export const NUMBER_ATTRIBUTE_OPERATORS: readonly ConditionOperator[] = [
+  ConditionOperator.IS,
+  ConditionOperator.BETWEEN,
+  ConditionOperator.AT_LEAST,
+  ConditionOperator.AT_MOST,
+  ConditionOperator.GREATER_THAN,
+  ConditionOperator.LESS_THAN,
+  ConditionOperator.ANY,
+];
+
+/** How an attribute with listed values may be compared. */
+export const CATEGORY_ATTRIBUTE_OPERATORS: readonly ConditionOperator[] = [
+  ConditionOperator.IS,
+  ConditionOperator.ALL_OF,
+  ConditionOperator.ANY,
+];
+
+/** The roots, and the attributes each stands for as a grouping level. */
+export const ROOT_ROWS = [
+  ...ROOTS.map(({ slug }) => ({ parents: [], slug })),
+  ...ATTRIBUTES.filter(
+    (attribute) => "values" in attribute || attribute.groupingSteps.length > 0,
+  ).map(({ order, root, slug }) => ({
+    parents: [{ order, slug: root }],
+    slug,
+  })),
+];
 
 // The server leaves DuckLake at 1 thread, which keeps its other sessions small.
 /** About a third faster than one; heavy filters need two CPUs. */

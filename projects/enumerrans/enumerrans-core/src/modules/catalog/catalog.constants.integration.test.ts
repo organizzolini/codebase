@@ -19,8 +19,6 @@ import {
   TAGS,
 } from "./modules/tags/tags.constants";
 
-import type { CatalogTagSlug } from "./catalog.types";
-
 // The catalog sweep took 96 s on a passing CI run, against seconds on a laptop.
 const TIMEOUT = 300_000;
 const MAX = 10_000;
@@ -29,19 +27,6 @@ const MAX = 10_000;
 const ROBIN_VIOLATORS = [
   3, 4, 5, 6, 8, 9, 10, 12, 16, 18, 20, 24, 30, 36, 48, 60, 72, 84, 120, 180,
   240, 360, 720, 840, 2520, 5040,
-];
-
-/** The branches whose children split every number cleanly. */
-const CLEAN_SPLITS: CatalogTagSlug[] = [
-  "magnitude",
-  "primality",
-  "abundance",
-  "friendliness",
-  "aliquot-fate",
-  "touchability",
-  "quasi-abundance",
-  "quasi-aliquot-fate",
-  "quasi-touchability",
 ];
 
 const PARENTS = new Map<string, readonly string[]>(
@@ -186,16 +171,15 @@ describe("producers", () => {
     expect(changed).toStrictEqual([]);
   });
 
-  it.each(CLEAN_SPLITS)(
-    "puts every number under exactly one child of %s",
-    (branch) => {
-      const children = TAGS.filter((tag) => tag.parents.includes(branch)).map(
-        (tag) => tag.slug,
-      );
-
+  it.each(
+    ATTRIBUTES.flatMap((attribute) =>
+      "isExclusive" in attribute ? [attribute] : [],
+    ),
+  )(
+    "puts every number under exactly one value of $slug",
+    ({ values }: { values: readonly string[] }) => {
       const split = tagged.flatMap((tags, index) => {
-        const all = withParents(tags);
-        const held = children.filter((child) => all.has(child));
+        const held = values.filter((value) => counts(tags, value));
 
         return held.length === 1 ? [] : [`${index + 1}: ${held.join(" ")}`];
       });

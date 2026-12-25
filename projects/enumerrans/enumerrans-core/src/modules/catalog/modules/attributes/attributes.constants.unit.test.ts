@@ -83,7 +83,7 @@ const TREE = [
   [
     "aliquot",
     [
-      ["abundance", ["perfect", "deficient", "abundant"]],
+      ["abundance", ["deficient", "perfect", "abundant"]],
       ["abundant-type", ["primitive-abundant", "weird"]],
       [
         "aliquot-fate",
@@ -104,7 +104,7 @@ const TREE = [
     [
       [
         "quasi-abundance",
-        ["quasi-perfect", "quasi-deficient", "quasi-abundant"],
+        ["quasi-deficient", "quasi-perfect", "quasi-abundant"],
       ],
       [
         "quasi-aliquot-fate",
@@ -194,6 +194,24 @@ describe("attributes", () => {
     );
 
     expect(blank).toStrictEqual([]);
+  });
+
+  it("marks the clean splits as exclusive", () => {
+    const exclusive = ATTRIBUTES.flatMap((attribute) =>
+      "isExclusive" in attribute ? [attribute.slug] : [],
+    );
+
+    expect(exclusive).toStrictEqual([
+      "magnitude",
+      "primality",
+      "friendliness",
+      "abundance",
+      "aliquot-fate",
+      "touchability",
+      "quasi-abundance",
+      "quasi-aliquot-fate",
+      "quasi-touchability",
+    ]);
   });
 
   it("implies the wider values the spec lists", () => {

@@ -1,7 +1,10 @@
-import { BUCKETS, TAGS } from "@codebase/enumerrans-core";
+import { ATTRIBUTES, BUCKETS } from "@codebase/enumerrans-core";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
-import { bucketKeyOf } from "./modules/numbers-map/numbers-map.utilities";
+import {
+  bucketKeyOf,
+  isEnabled,
+} from "./modules/numbers-map/numbers-map.utilities";
 
 // 🌎 Public Functions
 
@@ -28,12 +31,12 @@ export function chosenSlugsOf(
     return own.toSorted((first, second) => rankOf(first) - rankOf(second));
   }
 
-  // Catalog rank, whatever the depth.
-  const tags = TAGS.filter(
-    ({ isDisabled, slug }) => !isDisabled && own.includes(slug),
-  ).map(({ slug }) => slug);
+  const attribute = ATTRIBUTES.find((candidate) => candidate.slug === level);
+  const values =
+    attribute !== undefined && "values" in attribute ? attribute.values : [];
+  // The attribute's order, `other` last.
   const listed = [
-    ...tags,
+    ...values.filter((slug) => own.includes(slug) && isEnabled(slug)),
     ...(own.includes(QUERY_SQL_OTHER) ? [QUERY_SQL_OTHER] : []),
   ];
 

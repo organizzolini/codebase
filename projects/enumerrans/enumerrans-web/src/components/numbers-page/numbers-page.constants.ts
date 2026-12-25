@@ -2,11 +2,8 @@ import { z } from "zod";
 
 import { createApiReader } from "@codebase/presentation";
 
-import type { ApiAttribute, NumbersCatalogView } from "./numbers-page.types";
-import type {
-  QueryAttribute,
-  QueryCatalogOption,
-} from "@codebase/presentation";
+import type { NumbersCatalogView } from "./numbers-page.types";
+import type { QueryCatalogOption } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
@@ -40,18 +37,13 @@ export const DEFAULT_SELECTING = {
   attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
 };
 
-/** The API's strips, as the query bar names them. */
-export const STRIPS: Readonly<
-  Record<ApiAttribute["strips"][number], QueryAttribute["strips"][number]>
-> = { FILTER: "filter", GROUP: "group", SELECT: "select", SORT: "sort" };
-
 /** The Select menu's branch for what has a value. */
 export const FIELDS_HEADING = "Fields";
 
-/** A filterable branch's last option: numbers in none of its tags. */
+/** An attribute's last option: numbers holding none of its values. */
 export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
   name: "Other",
-  note: "Fits none of these tags.",
+  note: "Holds none of these values.",
   slug: "other",
   solo: true,
 };
@@ -74,7 +66,7 @@ export const LAYOUTS: readonly QueryCatalogOption[] = [
 /** The preset views, in menu order, known only to the site. */
 export const VIEWS: readonly NumbersCatalogView[] = [
   {
-    grouping: ["perfection"],
+    grouping: ["perfection-type"],
     name: "Perfect family",
     note: "The perfect, near-perfect and multi-perfect identities, biggest set first.",
     slug: "perfect-family",

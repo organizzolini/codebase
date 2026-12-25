@@ -54,7 +54,7 @@ async function refusal(
   return "accepted";
 }
 
-const { BETWEEN, CONTAINS, IS } = ConditionOperator;
+const { ALL_OF, ANY, BETWEEN, CONTAINS, GREATER_THAN, IS } = ConditionOperator;
 
 describe(NumbersCheckService, () => {
   it("resolves with its dependencies", async () => {
@@ -71,8 +71,16 @@ describe(NumbersCheckService, () => {
       leaf("perfection-family", IS, "perfect"),
       "perfection-family",
     ],
-    ["an unknown child", leaf("abundant", IS, "even"), "abundant/even"],
-    ["a null byte in a tag", leaf("abundant", IS, "weird\0"), "abundant/weird"],
+    [
+      "an unlisted value",
+      leaf("abundant-type", IS, "even"),
+      "abundant-type/even",
+    ],
+    [
+      "a null byte in a value",
+      leaf("abundant-type", IS, "weird\0"),
+      "abundant-type/weird",
+    ],
     [
       "a null byte in a bucket",
       leaf("abundancy-by-1", IS, "1\0"),
@@ -88,25 +96,21 @@ describe(NumbersCheckService, () => {
   });
 
   it.each([
-    ["IS on a field", leaf("divisor-count", IS, "6"), "divisor-count"],
-    ["IS on a tag without children", leaf("weird", IS, "other"), "weird"],
+    ["IS on a root", leaf("aliquot", IS, "abundance"), "IS"],
+    ["IS on a value", leaf("weird", IS, "other"), "weird"],
     [
-      "a child that cannot be picked",
-      leaf("aliquot", IS, "abundance"),
-      "aliquot/abundance",
+      "BETWEEN on an attribute with values",
+      leaf("abundant-type", BETWEEN, "1", "2"),
+      "abundant-type",
     ],
-    [
-      "other on a branch that holds every number",
-      leaf("primality", IS, "other"),
-      "primality/other",
-    ],
-    ["BETWEEN on a branch", leaf("abundant", BETWEEN, "1", "2"), "abundant"],
     [
       "BETWEEN on a bucket set",
       leaf("abundancy-by-1", BETWEEN, "1", "2"),
       "abundancy-by-1",
     ],
-    ["another operator", leaf("abundant", CONTAINS, "weird"), "CONTAINS"],
+    ["ALL_OF on a number", leaf("divisor-count", ALL_OF, "6"), "ALL_OF"],
+    ["another operator", leaf("abundant-type", CONTAINS, "weird"), "CONTAINS"],
+    ["text that is no number", leaf("divisor-count", IS, "six"), "six"],
     ["a start off its step", leaf("divisor-count-by-10", IS, "5"), "5"],
     ["a start off its power", leaf("aliquot-sum-by-magnitude", IS, "10"), "10"],
   ])("refuses %s", async (_, root, named) => {
@@ -121,12 +125,15 @@ describe(NumbersCheckService, () => {
   it.each([
     leaf("primality", IS, "prime"),
     leaf("magnitude", IS, "magnitude-1-10"),
-    leaf("near-misses", IS, "quasi-perfect"),
+    leaf("near-miss-type", IS, "quasi-perfect"),
     leaf("abundancy-by-1", IS, "2"),
-    leaf("abundance", IS, "deficient", "weird"),
-    leaf("perfection", IS, "multi-perfect"),
-    leaf("primality", IS, "mersenne-prime"),
-    leaf("aliquot-fate", IS, "amicable"),
+    leaf("abundance", IS, "deficient", "other"),
+    leaf("exact-ratio-type", ALL_OF, "perfect"),
+    leaf("loop-type", ANY),
+    leaf("divisor-count", IS, "6"),
+    leaf("abundancy", GREATER_THAN, "1.5"),
+    leaf("divisor-count", ANY, "-1e+21"),
+    leaf("aliquot-length", BETWEEN, "", "3"),
   ])("accepts %o", async (root) => {
     expect.hasAssertions();
 
@@ -137,9 +144,9 @@ describe(NumbersCheckService, () => {
     "primality/other",
     "primality/prime",
     "aliquot-length-by-10/other",
-    "abundance/weird",
-    "primality/mersenne-prime",
-    "aliquot-fate/amicable",
+    "abundant-type/weird",
+    "prime-type/mersenne-prime",
+    "loop-type/amicable",
   ])("opens the heading %s", async (heading) => {
     expect.hasAssertions();
 
@@ -150,9 +157,11 @@ describe(NumbersCheckService, () => {
     ["number-tens/1-9", "NOT_FOUND"],
     ["primality/even", "NOT_FOUND"],
     ["abundance/prime", "NOT_FOUND"],
+    ["abundance/weird", "NOT_FOUND"],
     ["abundance/abundance", "NOT_FOUND"],
     ["weird/other", "BAD_USER_INPUT"],
     ["aliquot/abundance", "BAD_USER_INPUT"],
+    ["divisor-count/6", "BAD_USER_INPUT"],
     ["abundancy-by-1/1-5", "BAD_USER_INPUT"],
   ])("refuses the heading %s as %s", async (heading, code) => {
     expect.hasAssertions();
@@ -168,7 +177,7 @@ describe(NumbersCheckService, () => {
     const { instance } = await buildTestingModule(NumbersCheckService);
 
     expect(() =>
-      instance.check({ chosenHeadings: ["abundance/weird"], page: PAGE }),
+      instance.check({ chosenHeadings: ["abundant-type/weird"], page: PAGE }),
     ).not.toThrow();
     expect(() =>
       instance.check({ chosenHeadings: ["abundance/prime"], page: PAGE }),

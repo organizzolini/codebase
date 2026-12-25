@@ -109,7 +109,7 @@ describe("index", () => {
   });
 
   it.each([
-    ["perfect-family", ["perfection"], "DESCENDING"],
+    ["perfect-family", ["perfection-type"], "DESCENDING"],
     ["aliquot-fates", ["aliquot-fate", "aliquot-length-by-10"], undefined],
   ])(
     "asks the API for what %s sets, and keeps the link as it was",

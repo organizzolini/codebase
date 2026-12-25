@@ -1,13 +1,11 @@
-import {
-  BUCKETS,
-  childrenOf,
-  FIELDS,
-  isBelow,
-  TAGS,
-} from "@codebase/enumerrans-core";
+import { ATTRIBUTES, BUCKETS, ROOTS, TAGS } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
+import {
+  CATEGORY_ATTRIBUTE_OPERATORS,
+  NUMBER_ATTRIBUTE_OPERATORS,
+} from "../../../requests/requests.constants";
 import { notFound } from "../../../requests/requests.utilities";
 import { boundsAt } from "../numbers-map/numbers-map.utilities";
 
@@ -44,36 +42,18 @@ export function checkHeading(heading: string): void {
     return;
   }
 
-  const tag = TAGS.find(({ slug }) => slug === group);
-  if (tag === undefined) throw notFound(group, "group");
-  if (!tag.isGroupable) {
-    throw new RangeError(`${group} cannot be grouped by.`);
-  }
-  checkBelow(group, [value]);
+  const values = valuesOf(group);
+  if (values === undefined) throw notGroupable(group);
+  checkListed(group, [value], [...values, QUERY_SQL_OTHER]);
 }
 
 /** Refuses a level nothing groups by. @throws likewise. */
 export function checkLevel(level: string): void {
   const isBucket = BUCKETS.some(({ slug }) => slug === level);
-  const tag = TAGS.find(({ slug }) => slug === level);
-  if (isBucket || tag?.isGroupable === true) return;
-
-  if (tag !== undefined || FIELDS.some(({ slug }) => slug === level)) {
-    throw new RangeError(`${level} cannot be grouped by.`);
-  }
-  throw notFound(level, "group");
+  if (!isBucket && valuesOf(level) === undefined) throw notGroupable(level);
 }
 
 // 🔏 Private Functions
-
-/** Refuses a pick that is neither `other` nor a tag below the branch. */
-function checkBelow(branch: string, values: readonly string[]): void {
-  for (const value of values) {
-    if (value !== QUERY_SQL_OTHER && !isBelow(value, branch)) {
-      throw notFound(`${branch}/${value}`, "filter");
-    }
-  }
-}
 
 /** Refuses a pick no bucket of the set starts at. */
 function checkBuckets(
@@ -89,50 +69,78 @@ function checkBuckets(
   }
 }
 
-/** `IS` picks tags below a branch or buckets; `BETWEEN` ranges a field. */
+/** `IS` picks values or buckets; a number attribute compares. */
 function checkCondition({
   field,
   operator,
   values,
 }: NonNullable<FilterTreeNode["condition"]>): void {
-  if (operator === ConditionOperator.IS) {
-    const bucket = BUCKETS.find(({ slug }) => slug === field);
-    if (bucket !== undefined) {
-      checkBuckets(bucket, values);
+  const bucket = BUCKETS.find(({ slug }) => slug === field);
+  if (bucket !== undefined && operator === ConditionOperator.IS) {
+    checkBuckets(bucket, values);
 
-      return;
-    }
-    if (childrenOf(field).length > 0) {
-      checkBelow(field, values);
-      checkFilterable(field, values);
-
-      return;
-    }
+    return;
   }
-  const isField = FIELDS.some(({ slug }) => slug === field);
-  if (operator === ConditionOperator.BETWEEN && isField) return;
+
+  const listed = valuesOf(field);
+  if (listed !== undefined && CATEGORY_ATTRIBUTE_OPERATORS.includes(operator)) {
+    const other = operator === ConditionOperator.IS ? [QUERY_SQL_OTHER] : [];
+    checkListed(field, values, [...listed, ...other]);
+
+    return;
+  }
+
+  const isNumber = ATTRIBUTES.some(
+    (attribute) => attribute.slug === field && "field" in attribute,
+  );
+  if (isNumber && NUMBER_ATTRIBUTE_OPERATORS.includes(operator)) {
+    checkNumbers(values);
+
+    return;
+  }
 
   throw refusalOf(field, operator);
 }
 
-/** Refuses a filter's pick the catalog does not let be filtered by. */
-function checkFilterable(branch: string, values: readonly string[]): void {
+/** Refuses a pick the attribute does not list. */
+function checkListed(
+  attribute: string,
+  values: readonly string[],
+  listed: readonly string[],
+): void {
   for (const value of values) {
-    const picked = value === QUERY_SQL_OTHER ? branch : value;
-    const tag = TAGS.find(({ slug }) => slug === picked);
-
-    if (tag !== undefined && !tag.isFilterable) {
-      throw new RangeError(`${branch}/${value} cannot be filtered by.`);
+    if (!listed.includes(value)) {
+      throw notFound(`${attribute}/${value}`, "filter");
     }
   }
 }
 
+/** Refuses text that is no decimal; an empty one is a range's open side. */
+function checkNumbers(values: readonly string[]): void {
+  for (const value of values) {
+    if (value !== "" && !/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/u.test(value)) {
+      throw new RangeError(`${value} is not a number.`);
+    }
+  }
+}
+
+/** Whether the catalog names a slug at all. */
+function isKnown(slug: string): boolean {
+  return [ATTRIBUTES, BUCKETS, ROOTS, TAGS].some((catalog) =>
+    catalog.some((entry) => entry.slug === slug),
+  );
+}
+
+/** The error for a slug nothing groups by. */
+function notGroupable(slug: string): Error {
+  return isKnown(slug)
+    ? new RangeError(`${slug} cannot be grouped by.`)
+    : notFound(slug, "group");
+}
+
 /** The error for a condition no attribute takes. */
 function refusalOf(field: string, operator: ConditionOperator): Error {
-  const isKnown = [BUCKETS, FIELDS, TAGS].some((catalog) =>
-    catalog.some(({ slug }) => slug === field),
-  );
-  if (!isKnown) return notFound(field, "attribute");
+  if (!isKnown(field)) return notFound(field, "attribute");
 
   const name = Object.entries(ConditionOperator)
     .filter(([, value]) => value === operator)
@@ -140,4 +148,13 @@ function refusalOf(field: string, operator: ConditionOperator): Error {
     .join("");
 
   return new RangeError(`${name} does not apply to ${field}.`);
+}
+
+/** The values an attribute lists, or undefined when it lists none. */
+function valuesOf(slug: string): readonly string[] | undefined {
+  const attribute = ATTRIBUTES.find((candidate) => candidate.slug === slug);
+
+  return attribute !== undefined && "values" in attribute
+    ? attribute.values
+    : undefined;
 }

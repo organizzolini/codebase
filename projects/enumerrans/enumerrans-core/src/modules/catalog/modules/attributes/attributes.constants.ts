@@ -73,12 +73,13 @@ const ROOT_DEFINITIONS: Record<RootSlug, RootDefinition> = {
 /** One record per attribute; a missing attribute or field fails to compile. */
 const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   abundance: {
+    isExclusive: true,
     name: "Abundance",
     note: "Whether the aliquot sum is below, equal to or above the number.",
     order: 21,
     root: "aliquot",
     slug: "abundance",
-    values: ["perfect", "deficient", "abundant"],
+    values: ["deficient", "perfect", "abundant"],
   },
   abundancy: fieldAttribute("abundancy", "abundancies", 18),
   "abundancy-denominator": fieldAttribute(
@@ -100,6 +101,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["primitive-abundant", "weird"],
   },
   "aliquot-fate": {
+    isExclusive: true,
     name: "Fate",
     note: "Where the aliquot sequence ends.",
     order: 23,
@@ -159,6 +161,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["hemi-perfect", "perfect", "tri-perfect", "quad-perfect"],
   },
   friendliness: {
+    isExclusive: true,
     name: "Friendliness",
     note: "Whether another number shares a number's abundancy.",
     order: 17,
@@ -186,6 +189,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     ],
   },
   magnitude: {
+    isExclusive: true,
     name: "Magnitude",
     note: "The power of ten a number reaches.",
     order: 1,
@@ -222,6 +226,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     ],
   },
   primality: {
+    isExclusive: true,
     name: "Primality",
     note: "Whether a number is the unit, prime or composite.",
     order: 2,
@@ -238,14 +243,16 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     values: ["mersenne-prime"],
   },
   "quasi-abundance": {
+    isExclusive: true,
     name: "Quasi Abundance",
     note: "Whether the quasi-aliquot sum is below, equal to or above the number.",
     order: 29,
     root: "quasi-aliquot",
     slug: "quasi-abundance",
-    values: ["quasi-perfect", "quasi-deficient", "quasi-abundant"],
+    values: ["quasi-deficient", "quasi-perfect", "quasi-abundant"],
   },
   "quasi-aliquot-fate": {
+    isExclusive: true,
     name: "Quasi Fate",
     note: "Where the quasi-aliquot sequence ends.",
     order: 30,
@@ -279,6 +286,7 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
     ],
   },
   "quasi-touchability": {
+    isExclusive: true,
     name: "Quasi Touchability",
     note: "Whether a number is the quasi-aliquot sum of any number.",
     order: 32,
@@ -288,13 +296,14 @@ const ATTRIBUTE_DEFINITIONS: Record<AttributeSlug, AttributeDefinition> = {
   },
   "ratio-type": {
     name: "Ratio Type",
-    note: "Whether sigma(n) / n is a whole number, or a half more than one.",
+    note: "Whether sigma(n) / n is a whole number, or a whole number and a half.",
     order: 12,
     root: "perfection",
     slug: "ratio-type",
     values: ["multi-perfect", "hemi-perfect"],
   },
   touchability: {
+    isExclusive: true,
     name: "Touchability",
     note: "Whether a number is the aliquot sum of any number.",
     order: 25,

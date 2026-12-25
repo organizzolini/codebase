@@ -1,23 +1,30 @@
 query Attributes {
   attributes {
     attributes {
-      buckets {
+      count
+      groupingSteps {
+        buckets {
+          name
+          slug
+        }
         name
+        note
         slug
       }
-      count
-      furtherParents
       isDisabled
-      isDiscrete
       isFilterable
-      isNumeric
-      isTag
+      isGroupable
+      isSelectable
+      isSortable
       name
       note
       oeis
-      parent
+      parents {
+        order
+        slug
+      }
       slug
-      strips
+      valueType
     }
     limits {
       filterNodes

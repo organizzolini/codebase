@@ -9,14 +9,14 @@ the roots, attributes, tags, buckets, fields, measures, metrics and OEIS sequenc
 
 ## Modules
 
-| Module         | Holds                                                           |
-| -------------- | --------------------------------------------------------------- |
+| Module         | Holds                                                                 |
+| -------------- | --------------------------------------------------------------------- |
 | `catalog`      | Roots, attributes, tags, buckets, fields, measures, metrics, OEIS IDs |
-| `classify`     | The tags a number carries, and the range tables behind them     |
-| `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
-| `friendliness` | Friendly and solitary numbers                                   |
-| `sequences`    | Aliquot and quasi-aliquot sequences and their fates             |
-| `sieves`       | Divisor tables, semi-perfect numbers and the untouchable search |
+| `classify`     | The tags a number carries, and the range tables behind them           |
+| `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary       |
+| `friendliness` | Friendly and solitary numbers                                         |
+| `sequences`    | Aliquot and quasi-aliquot sequences and their fates                   |
+| `sieves`       | Divisor tables, semi-perfect numbers and the untouchable search       |
 
 ## Cost
 
