@@ -59,7 +59,16 @@ describe("query outputs schema", () => {
         "strips: [QueryStrip!]!",
       ],
     ],
-    ["CatalogLimits", ["filterNodes: Int!", "groupingFilters: Int!"]],
+    [
+      "CatalogLimits",
+      [
+        "filterNodes: Int!",
+        "groupingFilters: Int!",
+        "groupingLevels: Int!",
+        "selectingAttributes: Int!",
+        "sortingLevels: Int!",
+      ],
+    ],
   ])("prints %s", async (name, fields) => {
     expect.hasAssertions();
 

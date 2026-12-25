@@ -2,8 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
+import { metricsSchema } from "@codebase/interface";
 import { queryAnalytical } from "@codebase/persistence";
 
+import { LevelsService } from "../levels/levels.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { totalOf } from "../numbers-query/numbers-query.utilities";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
@@ -22,14 +24,15 @@ import type { NumberRowEntity, NumbersPageEntity } from "./numbers.entities";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
- * Pages the numbers an opened heading holds with one analytical statement, and
- * reads their fields and tags from Postgres in two more queries.
+ * Answers a query with its level's headings, through `LevelsService`, or with a
+ * page of numbers, whose fields and tags two Postgres queries read.
  */
 @Injectable()
 export class NumbersService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly levelsService: LevelsService,
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
@@ -71,15 +74,31 @@ export class NumbersService {
   // 🌎 Public Methods
 
   /**
-   * The page of numbers the query opens.
-   * @throws a GraphQL error: NOT_FOUND for an unknown slug, BAD_USER_INPUT for an invalid query.
+   * Headings until the path is as deep as the grouping, then numbers.
+   * @throws NOT_FOUND or BAD_USER_INPUT for a bad query.
    */
   public async numbers(
     input: GraphQLData<QueryInput>,
+    metricSlugs: readonly string[] = [],
   ): Promise<GraphQLData<NumbersPageEntity>> {
     return guarded(async () => {
-      const { pagination, request, selecting } = toQueryRequest(input);
+      const metrics = metricsSchema.parse(metricSlugs);
+      const query = toQueryRequest(input, metrics);
+      const { pagination, request, selecting } = query;
+      // Checked at every level, though only numbers are selected.
       const { fields, tags } = selectionOf(selecting);
+      const { levels = [], path = [] } = request;
+
+      if (levels.length > path.length) {
+        const { groups, items } = await this.levelsService.page(query);
+
+        return {
+          groups,
+          numbers: null,
+          pageInfo: { ...pagination, total: items },
+        };
+      }
+
       const { parameters, sort, sql } =
         this.numbersQueryService.compileNumbers(request);
       const rows = await queryAnalytical<NumbersRow>(
@@ -92,6 +111,7 @@ export class NumbersService {
       );
 
       return {
+        groups: null,
         numbers: await this.rowsOf(values, fields, tags),
         pageInfo: { ...pagination, total: totalOf(rows) },
       };

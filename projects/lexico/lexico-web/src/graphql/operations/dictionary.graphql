@@ -16,6 +16,9 @@ query DictionaryCatalog {
     limits {
       filterNodes
       groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
     }
     sorts {
       name

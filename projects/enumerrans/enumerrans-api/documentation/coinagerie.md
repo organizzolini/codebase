@@ -30,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **sociable**: An aliquot fate: a number in a cycle of aliquot sums longer than two. No stored number is one, so `attributes` lists it disabled.
 - **tenth**: One part in 10, the unit an abundancy bucket's start is computed in, since 0.1 has no exact double.
 - **thousandth**: One part in 1,000, the step a test walks decimal bounds by.
 - **transactional**: Of the Postgres tables the API writes, as opposed to their DuckLake copies.

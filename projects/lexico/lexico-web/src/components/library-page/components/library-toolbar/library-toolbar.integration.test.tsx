@@ -24,6 +24,9 @@ stubAnimations();
 
 const CALLS: LibraryQueryVariables[] = [];
 
+/** One range filter took 6 s on a loaded CI runner. */
+const TOOLBAR_TIMEOUT_MILLISECONDS = 30_000;
+
 /** A Sort category's row, an option in the first column and a button once its column is open. */
 async function findCategory(category: RegExp): Promise<HTMLElement> {
   return waitFor(() => {
@@ -108,7 +111,7 @@ function sortParameter(
   );
 }
 
-describe("library toolbar", () => {
+describe("library toolbar", { timeout: TOOLBAR_TIMEOUT_MILLISECONDS }, () => {
   // jsdom has no Web Animations, which a closing popover asks about.
   beforeAll(() => {
     Object.defineProperty(Element.prototype, "getAnimations", {

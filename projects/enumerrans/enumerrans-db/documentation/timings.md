@@ -25,7 +25,6 @@ A row that names several requests gives the slowest of them, in milliseconds.
 
 | Request                                                                   | Median | p95 |
 | ------------------------------------------------------------------------- | ------ | --- |
-| Catalog, or the limits                                                    | 6      | 8   |
 | One number's page (8 numbers, 6 to 1,000,000)                             | 9      | 12  |
 | List: first, middle or last page, 50 or 100 rows                          | 55     | 58  |
 | List filtered by tags, a branch or a range                                | 54     | 62  |
@@ -101,7 +100,7 @@ Nothing failed and nothing was killed:
 
 ### The requests
 
-Each is a `numbers` query, or a `level` query where it names groups or headings, with
+Each is a `numbers` query, answering headings where it names groups or headings, with
 pages of 50 unless said. "Metrics" are `mean-divisor-sum` and `mean-aliquot-sum`; a range is
 `BETWEEN` its two ends, "" for none.
 

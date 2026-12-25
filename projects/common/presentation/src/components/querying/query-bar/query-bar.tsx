@@ -66,6 +66,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     className = "flex flex-wrap items-center gap-2",
     failedAttributes = [],
     icons,
+    menus,
     onChange,
     onCollapseAll,
     onExpandAll,
@@ -82,6 +83,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // Every strip's change passes here, so relevance never outlives its scores.
   const strip = {
     catalog,
+    menus,
     onChange: (next: QueryState): void => {
       onChange(toRankedQuery(next));
     },

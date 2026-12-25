@@ -1,6 +1,14 @@
 {
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["persistence"],
+  "implicitDependencies": [
+    "caelundas-db",
+    "caelundas-web",
+    "enumerrans-db",
+    "enumerrans-web",
+    "lexico-db",
+    "meanderaw-db",
+    "persistence"
+  ],
   "name": "infrastructure",
   "projectType": "library",
   "sourceRoot": "infrastructure",
@@ -102,7 +110,7 @@
     },
     "terraform-validate": {
       "cache": true,
-      "description": "Validate the infrastructure/terraform root, its nested child modules under modules/, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
+      "description": "Validate the infrastructure/terraform root, its child modules under modules/ and modules/*/modules/, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
       "executor": "nx:run-commands",
       "inputs": [
         "{projectRoot}/terraform/**/*.{tf,yaml}",
@@ -114,7 +122,7 @@
         }
       ],
       "options": {
-        "command": "for module in . modules/* ../../projects/*/*/infrastructure/terraform/*; do (cd $module && terraform init -input=false -backend=false && terraform validate && if [ -d tests ]; then terraform test; fi) || exit 1; done",
+        "command": "for module in . modules/* modules/*/modules/* ../../projects/*/*/infrastructure/terraform/*; do (cd $module && terraform init -input=false -backend=false && terraform validate && if [ -d tests ]; then terraform test; fi) || exit 1; done",
         "cwd": "{projectRoot}/terraform"
       }
     },

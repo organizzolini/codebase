@@ -71,6 +71,8 @@ The image is `ghcr.io/organizzolini/caelundas-web:<IMAGE_TAG>` for `linux/amd64`
 
 Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3.24`.
 
+The public host `caelundas.organizzolini.net`, its DNS record and tunnel routes, come from [infrastructure/terraform/address](infrastructure/terraform/address/main.tf), which the one Terraform root in [infrastructure](../../../infrastructure/README.md) calls.
+
 ## Link parameters
 
 The page link holds the query and the layout. One key drives each query strip:

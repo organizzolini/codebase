@@ -1,0 +1,102 @@
+magnitude filter group select sort
+magnitude-1-10
+magnitude-11-100
+magnitude-101-1000
+magnitude-1001-10000
+magnitude-10001-100000
+magnitude-100001-1000000
+primality filter group select
+unit
+prime filter
+mersenne-prime
+composite
+perfection filter group select
+exact-ratio filter group select
+multi-perfect filter group select
+deficient
+perfect
+tri-perfect
+quad-perfect
+hemi-perfect
+near-misses filter group select
+almost-perfect
+near-perfect
+quasi-deficient
+quasi-perfect
+chosen-divisors filter group select
+semi-perfect
+unitary-perfect
+bi-unitary-perfect
+infinitary-perfect
+divisor-averages filter group select
+harmonic
+sublime
+divisor-rich filter group select
+highly-composite
+superabundant filter
+colossally-abundant
+robin-violator
+friendliness filter group select
+friendly
+solitary
+friendliness-unknown
+aliquot filter
+abundance filter group select sort
+abundant filter group select
+primitive-abundant
+weird
+aliquot-fate filter group select
+terminates
+in-a-loop filter group select
+amicable
+sociable
+joins-a-loop filter group select
+aspiring
+socially-aspiring
+unresolved
+touchability filter group select
+touchable
+untouchable
+quasi-aliquot filter
+quasi-abundance filter group select sort
+quasi-abundant
+quasi-aliquot-fate filter group select
+quasi-terminates
+in-a-quasi-loop filter group select
+betrothed
+quasi-sociable
+joins-a-quasi-loop filter group select
+quasi-aspiring
+quasi-socially-aspiring
+quasi-unresolved
+quasi-touchability filter group select
+quasi-touchable
+quasi-untouchable
+divisor-count-by-10 filter group
+unitary-divisor-count-by-10 filter group
+aliquot-length-by-10 filter group
+quasi-aliquot-length-by-10 filter group
+abundancy-by-0-1 filter group
+abundancy-by-0-5 filter group
+abundancy-by-1 filter group
+aliquot-sum-by-magnitude filter group
+bi-unitary-divisor-sum-by-magnitude filter group
+divisor-sum-by-magnitude filter group
+infinitary-divisor-sum-by-magnitude filter group
+quasi-aliquot-sum-by-magnitude filter group
+unitary-aliquot-sum-by-magnitude filter group
+unitary-divisor-sum-by-magnitude filter group
+abundancy filter select sort
+abundancy-denominator filter select sort
+abundancy-numerator filter select sort
+aliquot-length filter select sort
+aliquot-sum filter select sort
+bi-unitary-divisor-sum filter select sort
+divisor-count filter select sort
+divisor-sum filter select sort
+infinitary-divisor-sum filter select sort
+quasi-aliquot-length filter select sort
+quasi-aliquot-sum filter select sort
+unitary-aliquot-sum filter select sort
+unitary-divisor-count filter select sort
+unitary-divisor-sum filter select sort

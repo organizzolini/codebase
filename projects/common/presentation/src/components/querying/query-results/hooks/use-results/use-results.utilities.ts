@@ -39,8 +39,8 @@ export function findHeldTotal(
 }
 
 /**
- * Brings a heading back into view once no read is pending, unless the reader
- * takes over first. The returned function calls it off.
+ * Brings a heading back into view once drawn, with no read pending, unless the
+ * reader takes over first. Returns what calls it off.
  */
 export function scrollBackWhenRead(
   kept: string,
@@ -48,16 +48,19 @@ export function scrollBackWhenRead(
 ): () => void {
   const reader = new AbortController();
   const deadline = Date.now() + LONGEST_WAIT;
-  // A timer, not a frame, which a page out of sight is not given. Headings
-  // drawn by one answer have asked their own by the next look.
+  // A timer, not a frame, which a page out of sight is not given.
   const timer = setInterval(look, LOOK_INTERVAL);
 
-  /** Scrolls once nothing is pending, or the wait is up. */
+  /** Scrolls once the heading is settled, or the wait is up. */
   function look(): void {
-    if (hasPendingRead(client) && Date.now() < deadline) return;
+    const headings = findHeadings(kept);
+    // A slow page can look between one answer and the reads its headings ask,
+    // when nothing is pending and the heading is not drawn yet.
+    const isSettled = headings.length > 0 && !hasPendingRead(client);
+    if (!isSettled && Date.now() < deadline) return;
 
     stop();
-    scrollToHeading(kept);
+    for (const heading of headings) scrollToHeading(heading);
   }
 
   /** Calls the scroll off, leaving no timer or listener. */
@@ -80,6 +83,17 @@ export function scrollBackWhenRead(
 
 // 🔏 Private Functions
 
+/** Every drawing of a path key's heading. */
+function findHeadings(kept: string): HTMLElement[] {
+  const headings = document.querySelectorAll<HTMLElement>(
+    "[data-heading-path]",
+  );
+
+  return [...headings].filter(
+    (heading) => heading.dataset["headingPath"] === kept,
+  );
+}
+
 /** Whether any level or page of rows is being read. */
 function hasPendingRead(client: QueryClient): boolean {
   const reading = client.isFetching({
@@ -89,18 +103,10 @@ function hasPendingRead(client: QueryClient): boolean {
   return reading > 0;
 }
 
-/** Shows a path key's heading, scrolling little, and gives it lost focus. */
-function scrollToHeading(kept: string): void {
-  const headings = document.querySelectorAll<HTMLElement>(
-    "[data-heading-path]",
-  );
-
-  for (const heading of headings) {
-    if (heading.dataset["headingPath"] === kept) {
-      heading.scrollIntoView({ block: "nearest" });
-      if (document.activeElement === document.body) {
-        heading.focus({ preventScroll: true });
-      }
-    }
+/** Shows a heading, scrolling little, and gives it lost focus. */
+function scrollToHeading(heading: HTMLElement): void {
+  heading.scrollIntoView({ block: "nearest" });
+  if (document.activeElement === document.body) {
+    heading.focus({ preventScroll: true });
   }
 }

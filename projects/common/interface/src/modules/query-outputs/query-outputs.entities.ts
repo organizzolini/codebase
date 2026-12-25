@@ -68,6 +68,15 @@ export class CatalogLimits {
 
   @Field(() => Int, { description: "Filters narrowing a grouping." })
   groupingFilters!: number;
+
+  @Field(() => Int, { description: "Levels in a grouping." })
+  groupingLevels!: number;
+
+  @Field(() => Int, { description: "Attributes a selection returns." })
+  selectingAttributes!: number;
+
+  @Field(() => Int, { description: "Levels in a sorting." })
+  sortingLevels!: number;
 }
 
 /** A metric's value over a heading's items. */

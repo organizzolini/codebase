@@ -2,48 +2,67 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-type Catalog {
-  """Every tag, bucket set and field, one per slug."""
-  attributes: [CatalogAttribute!]!
-  fields: [CatalogField!]!
-  groups: [CatalogGroup!]!
-  limits: CatalogLimits!
-  measures: [CatalogMeasure!]!
-  metrics: [CatalogMetric!]!
-  oeis: [CatalogOeis!]!
-  tags: [CatalogTag!]!
-  views: [View!]!
-}
+type Attribute {
+  """How many items hold it; null when they are not counted."""
+  count: Int
 
-type CatalogAttribute {
+  """Its lucide icon slug."""
+  icon: String
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
   """Whether it has a set of options."""
   isDiscrete: Boolean!
 
+  """Whether a filter must keep it."""
+  isFilterRequired: Boolean!
+
+  """Whether items group by it unpicked."""
+  isGroupDefault: Boolean!
+
   """Whether its values are numbers."""
   isNumeric: Boolean!
+
+  """Whether it is selected unpicked."""
+  isSelectedDefault: Boolean!
+
+  """Whether items sort by it unpicked."""
+  isSortedDefault: Boolean!
+
+  """Where it is explained."""
+  link: String
   name: String!
   note: String!
 
   """The operators a filter on it may use."""
   operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """The heading a field is listed under."""
+  section: String
   slug: String!
 
   """The strips that offer it."""
   strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
 }
 
-type CatalogField {
+type AttributeMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
   name: String!
+
+  """What it means."""
   note: String!
 
-  """The OEIS sequences it cites."""
-  oeis: [String!]!
-  slug: String!
-}
-
-type CatalogGroup {
-  """The OEIS sequences it cites."""
-  oeis: [String!]!
+  """The metric's slug."""
   slug: String!
 }
 
@@ -55,56 +74,15 @@ type CatalogLimits {
 
   """Filters narrowing a grouping."""
   groupingFilters: Int!
-}
 
-type CatalogMeasure {
-  icon: String!
-  name: String!
-  note: String!
-  rank: Int!
-  slug: String!
-  unit: String!
-}
+  """Levels in a grouping."""
+  groupingLevels: Int!
 
-type CatalogMetric {
-  icon: String!
-  name: String!
-  note: String!
-  rank: Int!
-  slug: String!
-  unit: String!
-}
+  """Attributes a selection returns."""
+  selectingAttributes: Int!
 
-type CatalogOeis {
-  """Its A-number."""
-  id: String!
-  name: String!
-  note: String!
-  rank: Int!
-}
-
-type CatalogTag {
-  """Whether menus show it but let nothing pick it."""
-  isDisabled: Boolean!
-  isFilterable: Boolean!
-
-  """Whether it groups by its children."""
-  isGroupable: Boolean!
-
-  """Whether it is a column."""
-  isSelectable: Boolean!
-
-  """Whether its children are ordered."""
-  isSortable: Boolean!
-  name: String!
-  note: String!
-
-  """The OEIS sequences it cites."""
-  oeis: [String!]!
-
-  """The slugs of the tags it is under."""
-  parents: [String!]!
-  slug: String!
+  """Levels in a sorting."""
+  sortingLevels: Int!
 }
 
 """How a filter condition compares its field with its values."""
@@ -116,6 +94,126 @@ enum ConditionOperator {
   MEANS
   SIMILAR_TO
   STARTS_WITH
+}
+
+type EnumerransAttribute {
+  """
+  A bucket set's values that hold numbers, in order; null for a tag or a field.
+  """
+  buckets: [EnumerransBucket!]
+
+  """How many items hold it; null when they are not counted."""
+  count: Int
+
+  """The slugs of the other tags it is under, beside `parent`."""
+  furtherParents: [String!]!
+
+  """Its lucide icon slug."""
+  icon: String
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether a filter must keep it."""
+  isFilterRequired: Boolean!
+
+  """Whether a filter may pick the tag."""
+  isFilterable: Boolean!
+
+  """Whether items group by it unpicked."""
+  isGroupDefault: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+
+  """Whether it is selected unpicked."""
+  isSelectedDefault: Boolean!
+
+  """Whether items sort by it unpicked."""
+  isSortedDefault: Boolean!
+
+  """Whether it is a tag, not a bucket set or a field."""
+  isTag: Boolean!
+
+  """Where it is explained."""
+  link: String
+  name: String!
+  note: String!
+
+  """The OEIS sequences it cites."""
+  oeis: [String!]!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """The heading a field is listed under."""
+  section: String
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
+}
+
+type EnumerransAttributes {
+  """Every tag by rank, then the bucket sets and the fields."""
+  attributes: [EnumerransAttribute!]!
+
+  """The most of each part a query may hold."""
+  limits: CatalogLimits!
+  measures: [EnumerransMeasure!]!
+
+  """The metrics a query may ask for, in menu order."""
+  metrics: [EnumerransMetric!]!
+  oeis: [EnumerransOeis!]!
+}
+
+type EnumerransBucket {
+  name: String!
+
+  """The slug a filter picks it by."""
+  slug: String!
+}
+
+type EnumerransMeasure {
+  icon: String!
+  name: String!
+  note: String!
+  rank: Int!
+  slug: String!
+  unit: String!
+}
+
+type EnumerransMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+  rank: Int!
+
+  """The metric's slug."""
+  slug: String!
+  unit: String!
+}
+
+type EnumerransOeis {
+  """Its A-number."""
+  id: String!
+  name: String!
+  note: String!
+  rank: Int!
 }
 
 input FilterConditionInput {
@@ -242,7 +340,13 @@ type NumberSequence {
 }
 
 type NumbersPage {
-  numbers: [NumberRow!]!
+  """The page's headings; null once the path is as deep as the grouping."""
+  groups: LevelPage
+
+  """The page's numbers; null until the path is as deep as the grouping."""
+  numbers: [NumberRow!]
+
+  """The page's place and size, and how many numbers the path holds."""
   pageInfo: LevelPageInfo!
 }
 
@@ -256,14 +360,9 @@ input PaginationInput {
 
 type Query {
   """
-  The attributes, groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
+  Every tag, bucket set and field a query can name, each tag with its count of numbers and each bucket set with its buckets, the query's limits, and the measures, metrics and OEIS sequences.
   """
-  catalog: Catalog!
-
-  """
-  One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for.
-  """
-  level(metrics: [String!], query: QueryInput!): LevelPage!
+  attributes: EnumerransAttributes!
 
   """
   One number's page: its fields and tags, its divisors, its aliquot and quasi-aliquot sequences, and its partners. Values are Ints, since the ingest caps them at 2^31 - 1.
@@ -271,9 +370,9 @@ type Query {
   number(value: Int!): NumberPage!
 
   """
-  One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.
+  One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected; under a grouping, one page of headings, with the metrics asked for, until the path is as deep as the grouping.
   """
-  numbers(query: QueryInput!): NumbersPage!
+  numbers(metrics: [String!], query: QueryInput!): NumbersPage!
 }
 
 input QueryInput {
@@ -320,35 +419,6 @@ enum SortOrder {
 input SortingInput {
   """Sort levels, most significant first; at most 8."""
   levels: [SortLevelInput!]!
-}
-
-type View {
-  """The group slugs it nests by."""
-  grouping: [String!]!
-  name: String!
-  note: String!
-
-  """What it selects, when it selects anything of its own."""
-  selecting: ViewSelecting
-
-  """The view's slug."""
-  slug: String!
-
-  """What it sorts by, when it sorts by anything of its own."""
-  sorting: [ViewSortLevel!]
-}
-
-type ViewSelecting {
-  """The attribute slugs it selects."""
-  attributes: [String!]!
-}
-
-type ViewSortLevel {
-  """The slug it orders by."""
-  field: String!
-
-  """Which way it orders."""
-  order: SortOrder!
 }
 
 input ViewingInput {

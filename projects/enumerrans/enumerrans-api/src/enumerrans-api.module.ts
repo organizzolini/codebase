@@ -8,9 +8,8 @@ import { EnumerransDatabaseModule } from "@codebase/enumerrans-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./enumerrans-api.constants";
-import { CatalogModule } from "./modules/catalog/catalog.module";
+import { AttributesModule } from "./modules/attributes/attributes.module";
 import { CorsModule } from "./modules/cors/cors.module";
-import { LevelsModule } from "./modules/levels/levels.module";
 import { NumberModule } from "./modules/number/number.module";
 import { NumbersQueryModule } from "./modules/numbers-query/numbers-query.module";
 import { NumbersModule } from "./modules/numbers/numbers.module";
@@ -35,9 +34,8 @@ import { RequestsModule } from "./modules/requests/requests.module";
       sortSchema: true,
     }),
     EnumerransDatabaseModule,
-    CatalogModule,
+    AttributesModule,
     CorsModule,
-    LevelsModule,
     LoggerModule,
     NumberModule,
     NumbersModule,

@@ -1,0 +1,35 @@
+query Attributes {
+  attributes {
+    attributes {
+      buckets {
+        name
+        slug
+      }
+      count
+      furtherParents
+      isDisabled
+      isDiscrete
+      isFilterable
+      isNumeric
+      isTag
+      name
+      note
+      oeis
+      parent
+      slug
+      strips
+    }
+    limits {
+      filterNodes
+      groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
+    }
+    metrics {
+      name
+      note
+      slug
+    }
+  }
+}

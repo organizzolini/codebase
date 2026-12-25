@@ -1,20 +1,13 @@
 import {
   OpenNoticeRegion,
-  OptionFailures,
   QueryFailure,
   QueryResults,
-  useAttributeOptions,
 } from "@codebase/presentation";
 
 import { NumberEntry } from "./components/number-entry/number-entry";
 import { NumbersQueryBar } from "./components/numbers-query-bar/numbers-query-bar";
 import { useNumbersQuery } from "./hooks/use-numbers-query/use-numbers-query";
-import {
-  describeFailure,
-  readFilterOptions,
-  readLevel,
-  readRows,
-} from "./numbers-page.utilities";
+import { describeFailure, readLevel, readRows } from "./numbers-page.utilities";
 
 import type { NumbersCatalog } from "./numbers-page.types";
 import type {
@@ -46,7 +39,6 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
-  const filled = useAttributeOptions("numbers", catalog, readFilterOptions);
   const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup
@@ -65,24 +57,15 @@ export function NumbersPage(
       data-testid="numbers-page"
     >
       <NumbersQueryBar
-        catalog={filled.catalog}
-        failedAttributes={Object.keys(filled.failures)}
+        catalog={catalog}
         icons={false}
         onChange={handleChange}
         onCollapseAll={query.collapseAll}
         onExpandAll={query.expandAll}
-        onLoadOptions={filled.loadOptions}
         total={query.total}
         value={shown}
       />
       <OpenNoticeRegion notice={query.notice} />
-      <OptionFailures
-        catalog={filled.catalog}
-        className="mt-4"
-        describeFailure={describeFailure}
-        failures={filled.failures}
-        onRetry={filled.loadOptions}
-      />
       {unknownError ? (
         <QueryFailure
           className="mt-4"
@@ -91,7 +74,7 @@ export function NumbersPage(
         />
       ) : (
         <QueryResults
-          catalog={filled.catalog}
+          catalog={catalog}
           className="mt-4"
           columns={query.headers}
           depth={query.depth}
@@ -99,11 +82,15 @@ export function NumbersPage(
           noun="numbers"
           onChange={handleChange}
           onTotal={query.onTotal}
-          readLevel={readLevel}
-          readRows={readRows}
+          readLevel={async (read, path, options) =>
+            readLevel(catalog.views, { path, query: read }, options)
+          }
+          readRows={async (read, path, options) =>
+            readRows(catalog.views, { path, query: read }, options)
+          }
           renderCard={(row) => (
             <NumberEntry
-              attributes={filled.catalog.attributes}
+              attributes={catalog.attributes}
               columns={columns}
               layout="list"
               row={row}
@@ -111,7 +98,7 @@ export function NumbersPage(
           )}
           renderCells={(row) => (
             <NumberEntry
-              attributes={filled.catalog.attributes}
+              attributes={catalog.attributes}
               columns={columns}
               layout="table"
               row={row}

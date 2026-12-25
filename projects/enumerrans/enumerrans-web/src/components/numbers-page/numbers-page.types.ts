@@ -1,5 +1,5 @@
 import type {
-  CatalogQuery,
+  AttributesQuery,
   NumbersQuery,
 } from "../../graphql/generated/operations";
 import type {
@@ -10,8 +10,11 @@ import type {
 
 // 🏷️ Types
 
-/** The catalog as the API sends it. */
-export type ApiCatalog = CatalogQuery["catalog"];
+/** One attribute as the API sends it. */
+export type ApiAttribute = ApiAttributes["attributes"][number];
+
+/** Every attribute, limit and metric, as the API sends them. */
+export type ApiAttributes = AttributesQuery["attributes"];
 
 /** A table's columns: each field, and one for any tags. */
 export interface Columns {
@@ -20,7 +23,7 @@ export interface Columns {
 }
 
 /** One number as the API lists it. */
-export type NumberRow = NumbersQuery["numbers"]["numbers"][number];
+export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
 
 /** The query bar's catalog, its views knowing their levels. */
 export interface NumbersCatalog extends QueryCatalog {
@@ -31,7 +34,7 @@ export interface NumbersCatalog extends QueryCatalog {
   views: readonly NumbersCatalogView[];
 }
 
-/** A view the query bar offers, with the levels it nests by. */
+/** A view the query bar offers, and what it sets. */
 export interface NumbersCatalogView extends QueryCatalogOption {
   grouping: readonly string[];
   /** What the view selects, when it selects anything of its own. */
