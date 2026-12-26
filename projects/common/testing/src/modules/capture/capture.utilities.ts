@@ -83,11 +83,37 @@ export function mockProcessExit(): MockInstance<typeof process.exit> {
   return exitSpy;
 }
 
+/**
+ * Sets environment variables for the running test, removing any given as
+ * `undefined`, and restores each to its prior value afterwards.
+ */
+export function overrideEnvironment(
+  overrides: Readonly<Record<string, string | undefined>>,
+): void {
+  for (const [name, value] of Object.entries(overrides)) {
+    const original = process.env[name];
+
+    onTestFinished(() => {
+      setVariable(name, original);
+    });
+    setVariable(name, value);
+  }
+}
+
 // 🔏 Private Functions
 
 /** The exit code the process will end with, as the code under test left it. */
 function readExitCode(): typeof process.exitCode {
   return process.exitCode;
+}
+
+/** Sets one environment variable, or removes it for `undefined`. */
+function setVariable(name: string, value: string | undefined): void {
+  if (value === undefined) {
+    Reflect.deleteProperty(process.env, name);
+  } else {
+    process.env[name] = value;
+  }
 }
 
 /** The text a stream write carried, whether it was a string or bytes. */
