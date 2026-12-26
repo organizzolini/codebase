@@ -21,7 +21,11 @@ export function toFacetName(
       ? query.sorting?.levels[at]?.field
       : query.grouping?.levels?.[at];
   const field = rule?.field ?? level ?? "";
-  const slug = index.steps.get(field) ?? field;
+  // A step may share its slug with an attribute, which is what a filter names.
+  const slug =
+    strip === "filter" && index.attributes.has(field)
+      ? field
+      : (index.steps.get(field) ?? field);
   const attribute = index.attributes.get(slug);
   let operator: string | undefined, values: string | undefined;
 
@@ -51,23 +55,25 @@ export function toFacetName(
         : undefined;
   }
 
-  return { name: toName(index, field, strip), operator, values };
+  return { name: toName(index, { field, slug, strip }), operator, values };
 }
 
 // 🔏 Private Functions
 
 /** An attribute's name, or in Filter its step's; a root's says how many it stands for. */
 function toName(
-  { attributes, children, covered, steps }: AttributeIndex,
-  field: string,
-  strip: FacetPlace["strip"],
+  { attributes, children, covered, ranged }: AttributeIndex,
+  {
+    field,
+    slug,
+    strip,
+  }: Pick<FacetPlace, "strip"> & { field: string; slug: string },
 ): string {
-  const slug = steps.get(field) ?? field;
   const attribute = attributes.get(slug);
   const name = attribute?.name ?? slug;
 
   // A step's own filter, of its ready-made ranges.
-  for (const step of strip === "filter"
+  for (const step of strip === "filter" && ranged.has(field)
     ? (attribute?.groupingSteps ?? [])
     : []) {
     if (step.slug === field) return step.name;
@@ -86,14 +92,14 @@ function toName(
 
 /** A filter over picked values in words; any value's are its exceptions. */
 function toPicked(
-  { attributes, steps }: AttributeIndex,
+  { attributes, ranged }: AttributeIndex,
   { field, negated, operator, values }: QueryFilterRule,
 ): Pick<FacetName, "operator" | "values"> {
   const names: string[] = [];
   const ranges = new Map<string, string>();
 
   // A step's values are its ranges, whose slugs other steps repeat.
-  for (const step of attributes.get(steps.get(field) ?? "")?.groupingSteps ??
+  for (const step of attributes.get(ranged.get(field) ?? "")?.groupingSteps ??
     []) {
     for (const { name, slug } of (step.slug === field && step.buckets) || []) {
       ranges.set(slug, name);

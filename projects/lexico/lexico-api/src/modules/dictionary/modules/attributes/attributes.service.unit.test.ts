@@ -227,6 +227,8 @@ describe(AttributesService, () => {
         isDiscrete: true,
         isFilterable: true,
         isGroupable: true,
+        groupingSteps: [],
+        implies: [],
         isMultivalued: false,
         operators: [ConditionOperator.IS, ConditionOperator.ANY],
         valueType: AttributeValueType.CATEGORY,

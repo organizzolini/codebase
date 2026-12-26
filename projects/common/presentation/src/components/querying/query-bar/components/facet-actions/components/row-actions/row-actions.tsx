@@ -33,7 +33,7 @@ export function RowActions(
   properties: Readonly<RowActionsProperties>,
 ): ReactNode {
   const { attribute, className, either, tabIndex, ...source } = properties;
-  const { query, strip } = source;
+  const { index, query, strip } = source;
   const { slug } = attribute;
 
   // 🪝 Hooks
@@ -49,7 +49,8 @@ export function RowActions(
   const places = {
     // A step's slug filters by its ready-made ranges.
     filter: query.filtering?.rules.map(
-      (rule) => steps.has(rule.field) && rule.either === either,
+      ({ either: held, field }) =>
+        held === either && (index.ranged.get(field) ?? field) === slug,
     ),
     group: query.grouping?.levels?.map((level) => steps.has(level)),
     sort: query.sorting?.levels.map(({ field }) => field === slug),

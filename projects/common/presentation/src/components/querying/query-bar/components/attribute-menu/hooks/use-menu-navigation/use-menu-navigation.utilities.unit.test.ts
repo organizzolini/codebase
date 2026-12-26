@@ -30,6 +30,19 @@ describe("menu navigation utilities", () => {
         "weight",
       ]);
     });
+
+    it("opens a filter's attribute before a step of the same slug", () => {
+      const index = {
+        ...indexAttributes(SAMPLE_ATTRIBUTES),
+        steps: new Map([["kind", "weight"]]),
+      };
+
+      expect(toOpenPath(index, "filter", "kind")).toStrictEqual([
+        "record",
+        "kind",
+      ]);
+      expect(toOpenPath(index, "group", "kind")).toStrictEqual(["look"]);
+    });
   });
 
   describe(focusColumn, () => {

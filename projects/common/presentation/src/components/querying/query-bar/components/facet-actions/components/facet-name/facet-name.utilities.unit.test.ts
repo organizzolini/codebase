@@ -182,4 +182,39 @@ describe(toFacetName, () => {
       "bare (0)",
     );
   });
+
+  it("takes a filter for the attribute's own where a step shares its slug", () => {
+    const shared = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      {
+        ...DAY,
+        groupingSteps: [
+          {
+            buckets: [{ name: "Early", slug: "early" }],
+            name: "By kind",
+            slug: "kind",
+          },
+        ],
+      },
+    ]);
+
+    expect(shared.steps.get("kind")).toBe("made");
+    expect(shared.ranged.has("kind")).toBe(false);
+    expect(
+      toFacetName(
+        shared,
+        {
+          ...EMPTY,
+          filtering: {
+            rules: [{ field: "kind", operator: "IS", values: ["early"] }],
+          },
+        },
+        { at: 0, strip: "filter" },
+      ),
+    ).toStrictEqual({
+      name: "kind",
+      operator: "is any of",
+      values: "early",
+    });
+  });
 });

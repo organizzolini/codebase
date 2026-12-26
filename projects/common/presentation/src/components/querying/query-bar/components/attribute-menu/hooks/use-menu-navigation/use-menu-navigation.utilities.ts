@@ -70,12 +70,17 @@ export function leaveOnKey(
 export function toOpenPath(
   { attributes, steps }: AttributeIndex,
   strip: AttributeStrip,
-  slug: string | undefined,
+  field = "",
 ): string[] {
   const path: string[] = [];
+  // A filter names an attribute before a step of the same slug.
+  const own =
+    strip === "filter" && attributes.has(field)
+      ? field
+      : (steps.get(field) ?? field);
 
   for (
-    let node = attributes.get(steps.get(slug ?? "") ?? slug ?? "");
+    let node = attributes.get(own);
     node;
     node = attributes.get(node.parents?.[0]?.slug ?? "")
   ) {

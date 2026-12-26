@@ -85,6 +85,11 @@ export interface AttributeIndex {
   inputs: ReadonlySet<string>;
   /** What each strip lists. */
   offered: Readonly<Record<AttributeStrip, ReadonlySet<string>>>;
+  /**
+   * The attribute each step with ready-made ranges belongs to, but for a slug
+   * an attribute has, which is what a filter names.
+   */
+  ranged: ReadonlyMap<string, string>;
   roots: readonly Attribute[];
   /** The attribute each grouping step belongs to. */
   steps: ReadonlyMap<string, string>;

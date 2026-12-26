@@ -102,6 +102,7 @@ export function indexAttributes(
     },
     inputs,
     offered,
+    ranged: toRanged(attributes),
     roots,
     steps,
   };
@@ -227,4 +228,19 @@ function toOffered(
   }
 
   return { filter, group, sort };
+}
+
+/** The attribute of each step with ranges, but for a slug an attribute has. */
+function toRanged(attributes: readonly Attribute[]): Map<string, string> {
+  const ranged = new Map<string, string>();
+
+  for (const { groupingSteps, slug } of attributes) {
+    for (const step of groupingSteps ?? []) {
+      if (step.buckets?.length) ranged.set(step.slug, slug);
+    }
+  }
+
+  for (const { slug } of attributes) ranged.delete(slug);
+
+  return ranged;
 }

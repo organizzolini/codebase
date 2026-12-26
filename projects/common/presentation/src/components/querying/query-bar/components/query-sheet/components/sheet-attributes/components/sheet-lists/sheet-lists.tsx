@@ -53,7 +53,7 @@ export function SheetLists(
   // Goes to a filter's attribute, editing the "or" it is part of.
   const reveal = (next: string | undefined, field: string): void => {
     // A step's filter is picked on its attribute.
-    const slug = index.steps.get(field) ?? field;
+    const slug = index.ranged.get(field) ?? field;
     const parent = index.attributes.get(slug)?.parents?.[0]?.slug;
 
     if (next !== either) onScope(next);

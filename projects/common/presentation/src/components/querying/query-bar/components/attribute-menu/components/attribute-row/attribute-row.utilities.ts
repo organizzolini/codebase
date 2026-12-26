@@ -241,7 +241,7 @@ function toBeneath(
 
       count += inputs.has(rule.field) ? 1 : 0;
 
-      if (inputs.has(index.steps.get(rule.field) ?? "")) {
+      if (inputs.has(index.ranged.get(rule.field) ?? "")) {
         ranges += rule.values.length;
       }
     }

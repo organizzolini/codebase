@@ -31,7 +31,7 @@ export function listChoices(
   const rule = rules[at];
   const field = rule?.field ?? "";
   // A step's ranges are only ever any of, or none of.
-  const attribute = index.steps.has(field)
+  const attribute = index.ranged.has(field)
     ? { operators: ["IS"] }
     : index.attributes.get(field);
 
