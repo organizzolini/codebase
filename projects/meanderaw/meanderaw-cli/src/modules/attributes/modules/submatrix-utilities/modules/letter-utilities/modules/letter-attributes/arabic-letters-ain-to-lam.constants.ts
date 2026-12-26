@@ -6,7 +6,6 @@ import type { LetterFacts } from "../../letter.types";
 
 /** The positional forms of the Arabic letters ain to lam. */
 export const ARABIC_LETTERS_AIN_TO_LAM = [
-  // The isolated alef is an alias of the Latin I, and the isolated heh of the Latin O.
   {
     aliases: { Southwest: "the final Arabic غ (ghain)" },
     glyph: "ع (final Arabic ain)",

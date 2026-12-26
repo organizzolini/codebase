@@ -6,7 +6,6 @@ import type { LetterFacts } from "../../letter.types";
 
 /** The positional forms of the Arabic letters meem to yeh. */
 export const ARABIC_LETTERS_MEEM_TO_YEH = [
-  // The isolated meem is an alias of the Greek rho.
   {
     glyph: "م (final Arabic meem)",
     prefix: "meemFinal",

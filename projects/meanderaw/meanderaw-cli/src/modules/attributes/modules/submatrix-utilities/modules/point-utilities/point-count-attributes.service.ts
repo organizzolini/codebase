@@ -31,8 +31,19 @@ export class PointCountAttributesService implements AttributeEvaluatorGroup<numb
     ...metadata
   }: PointCount): AttributeEvaluator<number> {
     return {
-      compute: ({ matrix }) =>
-        matrix.flat().filter((point) => isCounted(point)).length,
+      compute: ({ matrix }) => {
+        let count = 0;
+
+        for (const row of matrix) {
+          for (const point of row) {
+            if (isCounted(point)) {
+              count += 1;
+            }
+          }
+        }
+
+        return count;
+      },
       metadata: {
         ...metadata,
         category: "submatrix",

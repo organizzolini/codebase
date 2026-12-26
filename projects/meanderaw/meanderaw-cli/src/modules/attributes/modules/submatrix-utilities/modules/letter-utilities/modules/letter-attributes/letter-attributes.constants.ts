@@ -39,7 +39,11 @@ const inScript = <
 
 // 🔑 Public Constants
 
-/** Every letter counted. A new one needs only its table entry. */
+// A letter drawn like one listed, or differing from it only by dots, hamza, or
+// madda, is an alias of that entry: the isolated Arabic alef is one of the Latin I,
+// heh of the Latin O, and meem of the Greek rho.
+
+/** Every letter counted. A new skeleton needs only its table entry. */
 export const LETTERS = [
   ...inScript("Arabic", ARABIC_LETTERS_AIN_TO_LAM),
   ...inScript("Arabic", ARABIC_LETTERS_MEEM_TO_YEH),

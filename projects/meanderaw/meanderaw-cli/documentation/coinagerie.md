@@ -16,15 +16,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divide**: The operator of an attribute expression that divides its first operand by its second.
 - **estimate**: About how many meanders a draw will write, counted by symmetry before it starts and slightly over the final total.
 - **filterable**: Offered by the Filter strip, as an attribute's isFilterable flag says, which its definition sets.
-- **fork**: A point with three branches of ink, which the fork submatrix attributes count for each unit.
+- **fork**: A point with three branches of ink, which the fork entries of `POINT_COUNTS` count for each unit.
 - **groupable**: Offered by the Group strip, true for a field: a number with its values, or one over yes-or-no attributes.
-- **hebrew**: The Hebrew script, whose letter shapes such as dalet get their own letter attribute services with orientation evaluators.
+- **hebrew**: The Hebrew script, whose letter shapes such as dalet are listed in `HEBREW_LETTERS`.
 - **hire**: Spawning one of the draw pool's worker threads and listening for what it answers.
 - **horizontal**: Adjective for left-to-right runs and rectangles, such as horizontal rectangle counts and the longest horizontal run length.
 - **ingest**: The scheduled job that refills the analytical copies when a change mark waits, one run at a time.
 - **ink**: The inked points of a unit, the strokes a Code draws, which nearly every attribute counts, walks, or measures.
 - **lattice**: The rows-by-columns grid of points and edges that a Code spells, the structure every meander and attribute is measured on.
-- **letter**: A script glyph whose ink is measured by a letter service with sixteen orientation evaluators, held in the letter submatrix folder.
+- **letter**: A script glyph listed in `LETTERS`, whose ink `LetterAttributesService` counts in sixteen orientations.
 - **meander**: Greek key or fret border motif that the meanderaw project generates as SVG from composable motif and modifier definitions.
 - **mesh**: A pattern attribute named for a mesh of crossed strands, defined by an expression tree.
 - **minima**: The canonical orbit minimum of each symmetry class, which draw pool cuts into batches for worker threads to draw.
@@ -42,7 +42,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
 - **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the inflection test counts.
 - **strand**: A maximal run of ink through degree-two points, which the strand pattern attributes describe.
-- **submatrix**: A folder of attribute evaluators that read one sub-window of a Code's unit, such as point, letter, corner, or rectangle.
+- **submatrix**: A folder of attribute evaluators that read one sub-window of a Code's unit, such as point, letter, or rectangle.
 - **swirl**: A pattern attribute for a unit whose strands wind one way, defined by an expression tree.
 - **tile**: A square cell of the lattice with its four direction bits, handled by TileService and TileCrossingComponentDeltaCountAttributeModule.
 - **trait**: The field whose values are the yes-or-no attributes that are neither patterns nor comparisons, such as `reducible` (`FLAG_FIELDS`).
