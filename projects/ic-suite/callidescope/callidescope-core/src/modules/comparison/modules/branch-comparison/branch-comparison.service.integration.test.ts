@@ -322,7 +322,7 @@ describe("branchComparisonService (integration)", () => {
       loadTypescriptInChildren(
         path.resolve(
           import.meta.dirname,
-          "../../../../../../../configuration/tsconfig.json",
+          "../../../../../configuration/tsconfig.json",
         ),
       );
       const repository = await comparedRepository(FILES, { processes: true });
