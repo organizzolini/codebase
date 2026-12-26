@@ -2,19 +2,19 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ComparisonService } from "./comparison.service";
+import { ReconciliationService } from "./reconciliation.service";
 
-describe(ComparisonService, () => {
-  let service: ComparisonService;
+describe(ReconciliationService, () => {
+  let service: ReconciliationService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(ComparisonService));
+    ({ instance: service } = await buildTestingModule(ReconciliationService));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ComparisonService);
+    const { instance } = await buildTestingModule(ReconciliationService);
 
-    expect(instance).toBeInstanceOf(ComparisonService);
+    expect(instance).toBeInstanceOf(ReconciliationService);
   });
 
   it.each([
@@ -29,14 +29,19 @@ describe(ComparisonService, () => {
     ["stale words", ["beta"], ["zeta", "beta", "alpha"], [], ["alpha", "zeta"]],
     ["an empty glossary", ["alpha"], [], ["alpha"], []],
     ["an empty vocabulary", [], ["alpha"], [], ["alpha"]],
-  ])("compares %s", (_case, words, listed, missing, stale) => {
+  ])("finds the disagreement of %s", (_case, words, listed, missing, stale) => {
     const glossary = new Map(listed.map((word) => [word, "defined"]));
 
-    expect(service.compare(words, glossary)).toStrictEqual({ missing, stale });
+    expect(service.findDisagreement(words, glossary)).toStrictEqual({
+      missing,
+      stale,
+    });
   });
 
   it("never counts an empty definition as a disagreement", () => {
-    expect(service.compare(["alpha"], new Map([["alpha", ""]]))).toStrictEqual({
+    expect(
+      service.findDisagreement(["alpha"], new Map([["alpha", ""]])),
+    ).toStrictEqual({
       missing: [],
       stale: [],
     });

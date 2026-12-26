@@ -1,22 +1,21 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationModule } from "@coinagerie/input";
 import {
-  ComparisonModule,
   DeliveryModule,
   DeliveryService,
   JsonModule,
   MarkdownModule,
+  ReconciliationModule,
 } from "@coinagerie/output";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createFileTree, useWorkingDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { VocabularyModule } from "../vocabulary/vocabulary.module";
 import { VocabularyService } from "../vocabulary/vocabulary.service";
 
+import { MeasurementModule } from "./modules/measurement/measurement.module";
 import { RunService } from "./run.service";
 
 import type { CollectOptions, CollectResult } from "./run.types";
@@ -25,12 +24,11 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 /** The real layers the run composes. */
 const DEPENDENCIES = {
   imports: [
-    ComparisonModule,
-    ConfigurationModule,
+    ReconciliationModule,
     DeliveryModule,
     JsonModule,
     MarkdownModule,
-    VocabularyModule,
+    MeasurementModule,
   ],
 } satisfies TestingModuleOptions;
 
@@ -124,7 +122,11 @@ describe(RunService, () => {
 
     expect(
       JSON.parse(readFileSync(path.join(fixture, "words.json"), "utf8")),
-    ).toMatchObject({ answer: "", main: "", value: "" });
+    ).toMatchObject({
+      answer: "",
+      main: "",
+      value: "",
+    });
     expect(readFileSync(path.join(fixture, "WORDS.md"), "utf8")).toContain(
       "- **answer**:",
     );

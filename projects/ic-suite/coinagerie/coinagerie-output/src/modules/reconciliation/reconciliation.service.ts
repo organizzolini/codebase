@@ -1,15 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
-import type { Comparison } from "./comparison.types";
+import type { Disagreement } from "./reconciliation.types";
 import type { Glossary } from "@coinagerie/interface";
 
 /**
- * Compares a glossary with the codebase's vocabulary, and reconciles one to
- * the other. Only words are compared: an empty definition is never a
- * disagreement.
+ * Sets a glossary against the codebase's vocabulary: finds where they disagree,
+ * and reconciles one to the other. Only words count: an empty definition is
+ * never a disagreement.
  */
 @Injectable()
-export class ComparisonService {
+export class ReconciliationService {
   // 🏗 Dependency Injection
 
   constructor() {}
@@ -23,7 +23,7 @@ export class ComparisonService {
   // 🌎 Public Methods
 
   /** The words missing from the glossary and the words stale in it. */
-  compare(words: string[], glossary: Glossary): Comparison {
+  findDisagreement(words: string[], glossary: Glossary): Disagreement {
     const vocabulary = new Set(words);
 
     return {

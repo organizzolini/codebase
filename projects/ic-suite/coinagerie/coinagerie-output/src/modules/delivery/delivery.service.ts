@@ -3,9 +3,9 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { ComparisonService } from "../comparison/comparison.service";
 import { JsonService } from "../json/json.service";
 import { MarkdownService } from "../markdown/markdown.service";
+import { ReconciliationService } from "../reconciliation/reconciliation.service";
 
 import type {
   DeliverArguments,
@@ -28,7 +28,7 @@ export class DeliveryService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly comparisonService: ComparisonService,
+    private readonly reconciliationService: ReconciliationService,
     jsonService: JsonService,
     markdownService: MarkdownService,
   ) {
@@ -51,7 +51,7 @@ export class DeliveryService {
     return this.handlerFor(read.destination).write({
       content: read.content,
       destination: read.destination,
-      glossary: this.comparisonService.reconcile(words, read.glossary),
+      glossary: this.reconciliationService.reconcile(words, read.glossary),
     });
   }
 
@@ -61,7 +61,7 @@ export class DeliveryService {
     words: string[],
   ): GlossaryDifference {
     return {
-      ...this.comparisonService.compare(words, read.glossary),
+      ...this.reconciliationService.findDisagreement(words, read.glossary),
       path: read.destination.path,
       type: read.destination.type,
     };

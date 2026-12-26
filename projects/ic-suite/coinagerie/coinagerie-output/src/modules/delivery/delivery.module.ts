@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { ComparisonModule } from "../comparison/comparison.module";
 import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
+import { ReconciliationModule } from "../reconciliation/reconciliation.module";
 
 import { DeliveryService } from "./delivery.service";
 
@@ -13,7 +13,7 @@ import { DeliveryService } from "./delivery.service";
 @Module({
   controllers: [],
   exports: [DeliveryService],
-  imports: [ComparisonModule, JsonModule, MarkdownModule],
+  imports: [ReconciliationModule, JsonModule, MarkdownModule],
   providers: [DeliveryService],
 })
 export class DeliveryModule {}

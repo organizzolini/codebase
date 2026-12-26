@@ -1,14 +1,12 @@
-import { ConfigurationModule } from "@coinagerie/input";
 import {
-  ComparisonModule,
   DeliveryModule,
   JsonModule,
   MarkdownModule,
+  ReconciliationModule,
 } from "@coinagerie/output";
 import { Module } from "@nestjs/common";
 
-import { VocabularyModule } from "../vocabulary/vocabulary.module";
-
+import { MeasurementModule } from "./modules/measurement/measurement.module";
 import { RunService } from "./run.service";
 
 /**
@@ -20,12 +18,11 @@ import { RunService } from "./run.service";
   controllers: [],
   exports: [RunService],
   imports: [
-    ComparisonModule,
-    ConfigurationModule,
+    ReconciliationModule,
     DeliveryModule,
     JsonModule,
     MarkdownModule,
-    VocabularyModule,
+    MeasurementModule,
   ],
   providers: [RunService],
 })

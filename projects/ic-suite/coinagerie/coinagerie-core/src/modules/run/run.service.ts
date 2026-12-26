@@ -1,23 +1,23 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@coinagerie/input";
 import {
+  ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
   InvalidConfigurationError,
   MalformedGlossaryError,
 } from "@coinagerie/interface";
 import {
-  ComparisonService,
   DeliveryService,
   JsonService,
   MarkdownService,
+  ReconciliationService,
 } from "@coinagerie/output";
 import { Injectable } from "@nestjs/common";
 
-import { VocabularyService } from "../vocabulary/vocabulary.service";
-
+import { MeasurementService } from "./modules/measurement/measurement.service";
 import { COLLECT_FORMATS, REPORT_MARK } from "./run.constants";
 
+import type { ReadProject } from "./modules/measurement/measurement.types";
 import type {
   BatchArguments,
   BatchVerdict,
@@ -44,12 +44,11 @@ export class RunService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly comparisonService: ComparisonService,
-    private readonly configurationService: ConfigurationService,
+    private readonly reconciliationService: ReconciliationService,
     private readonly deliveryService: DeliveryService,
     private readonly jsonService: JsonService,
     private readonly markdownService: MarkdownService,
-    private readonly vocabularyService: VocabularyService,
+    private readonly measurementService: MeasurementService,
   ) {}
 
   // 🔐 Private Fields
@@ -81,25 +80,6 @@ export class RunService {
       failed: true,
       printed: undefined,
     };
-  }
-
-  /**
-   * Collects the vocabulary. A fault in `exclude.words` or `fold`, which are configuration code, surfaces here, naming the file.
-   */
-  private async collectWords(
-    configuration: ResolvedCoinagerieConfiguration,
-  ): Promise<CollectResult | string[]> {
-    try {
-      return await this.vocabularyService.collect(configuration);
-    } catch (error: unknown) {
-      if (!(error instanceof InvalidConfigurationError)) {
-        throw error;
-      }
-
-      return this.failed("🪙 Rejected the configuration", {
-        reason: error.message,
-      });
-    }
   }
 
   /** A failed run that says why. */
@@ -154,30 +134,6 @@ export class RunService {
           .filter(({ written }) => written);
   }
 
-  /** Reads the configuration, or reports why it could not be read. */
-  private async loadConfiguration(
-    options: CollectOptions,
-    workingDirectory: string,
-  ): Promise<CollectResult | ResolvedCoinagerieConfiguration> {
-    if (options.config === undefined) {
-      return this.failed("🪙 Rejected the command line", {
-        reason: new ConfigurationPathRequiredError("--config").message,
-      });
-    }
-
-    try {
-      return await this.configurationService.loadConfiguration({
-        configurationPath: options.config,
-        overrides: this.overridesFrom(options),
-        workingDirectory,
-      });
-    } catch (error: unknown) {
-      return this.failed("🪙 Rejected the configuration", {
-        reason: String(error),
-      });
-    }
-  }
-
   /** The flags that override the configuration file, as the configuration reads them. */
   private overridesFrom(options: CollectOptions): ConfigurationOverrides {
     return {
@@ -189,32 +145,44 @@ export class RunService {
     };
   }
 
-  /** Refuses the flags, reads the configuration, and collects the words, or reports why it cannot. */
+  /**
+   * Refuses the flags, then reads the project, or reports why it cannot. A fault
+   * in the configuration, which is code, names the file.
+   */
   private async prepare(
     options: CollectOptions,
     workingDirectory: string,
-  ): Promise<
-    | CollectResult
-    | { configuration: ResolvedCoinagerieConfiguration; words: string[] }
-  > {
+  ): Promise<CollectResult | ReadProject> {
     const rejection = this.rejectionOf(options);
 
     if (rejection !== undefined) {
       return this.failed("🪙 Rejected the command line", { reason: rejection });
     }
 
-    const configuration = await this.loadConfiguration(
-      options,
-      workingDirectory,
-    );
-
-    if ("failed" in configuration) {
-      return configuration;
+    if (options.config === undefined) {
+      return this.failed("🪙 Rejected the command line", {
+        reason: new ConfigurationPathRequiredError("--config").message,
+      });
     }
 
-    const words = await this.collectWords(configuration);
+    try {
+      return await this.measurementService.readProject({
+        configurationPath: options.config,
+        overrides: this.overridesFrom(options),
+        workingDirectory,
+      });
+    } catch (error: unknown) {
+      if (
+        !(error instanceof InvalidConfigurationError) &&
+        !(error instanceof ConfigurationFileNotFoundError)
+      ) {
+        throw error;
+      }
 
-    return "failed" in words ? words : { configuration, words };
+      return this.failed("🪙 Rejected the configuration", {
+        reason: error.message,
+      });
+    }
   }
 
   /**
@@ -222,7 +190,7 @@ export class RunService {
    * block, or the flat JSON object when `--format json` asks.
    */
   private print(words: string[], format: string | undefined): string {
-    const glossary = this.comparisonService.reconcile(words, new Map());
+    const glossary = this.reconciliationService.reconcile(words, new Map());
 
     return format === "json"
       ? this.jsonService.render(glossary)
@@ -314,15 +282,13 @@ export class RunService {
       const root = path.resolve(workspaceRoot, directory);
 
       try {
-        const configuration = await this.configurationService.loadConfiguration(
-          {
+        const { configuration, words } =
+          await this.measurementService.readProject({
             configurationPath: args.projectConfigurationPath,
             overrides: {},
             rootDirectory: root,
             workingDirectory: root,
-          },
-        );
-        const words = await this.vocabularyService.collect(configuration);
+          });
         const changes = this.judge({ configuration, mode, words });
 
         verdicts.push({

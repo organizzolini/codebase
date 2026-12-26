@@ -17,9 +17,9 @@ import {
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ComparisonModule } from "../comparison/comparison.module";
 import { JsonModule } from "../json/json.module";
 import { MarkdownModule } from "../markdown/markdown.module";
+import { ReconciliationModule } from "../reconciliation/reconciliation.module";
 
 import { DeliveryService } from "./delivery.service";
 
@@ -34,7 +34,7 @@ describe(DeliveryService, () => {
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(DeliveryService, {
-      imports: [ComparisonModule, JsonModule, MarkdownModule],
+      imports: [ReconciliationModule, JsonModule, MarkdownModule],
     }));
   });
 
@@ -63,7 +63,7 @@ describe(DeliveryService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DeliveryService, {
-      imports: [ComparisonModule, JsonModule, MarkdownModule],
+      imports: [ReconciliationModule, JsonModule, MarkdownModule],
     });
 
     expect(instance).toBeInstanceOf(DeliveryService);
@@ -307,7 +307,7 @@ describe(DeliveryService, () => {
 
   describe("deliveryService when its dependencies are not yet defined", () => {
     afterEach(() => {
-      vi.doUnmock("../comparison/comparison.service");
+      vi.doUnmock("../reconciliation/reconciliation.service");
       vi.doUnmock("../json/json.service");
       vi.doUnmock("../markdown/markdown.service");
       vi.resetModules();
@@ -315,8 +315,8 @@ describe(DeliveryService, () => {
 
     it("records Object as each injection type, as a circular import would", async () => {
       vi.resetModules();
-      vi.doMock("../comparison/comparison.service", () => ({
-        ComparisonService: undefined,
+      vi.doMock("../reconciliation/reconciliation.service", () => ({
+        ReconciliationService: undefined,
       }));
       vi.doMock("../json/json.service", () => ({
         JsonService: undefined,
