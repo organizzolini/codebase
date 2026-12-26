@@ -350,9 +350,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   Every layout groups its events consistently: the table, timeline and
   metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the page load read (see
   below), while an hour-grid block
-  groups the events it holds on the client with `readGroupKeys` /
-  `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and, save for which block holds it (below), an event falls in
-  every group it has a key for, so a pill's count is its group's distinct events
+  groups the events it holds on the client with `readGroupKeys`
+  (`useEventGroupKeys`) and `toKeyedGroups` (`useKeyedGroups`), and, save for
+  which block holds it (below), an event falls in every group it has a key for, so a pill's count is its group's distinct events
   and counts across pills can add up to more than the events. With no grouping in the link the default is Event
   Type.
   An event with no key at a level is drawn in an "Other" group, as the table does.
@@ -532,7 +532,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   folders in a Date row at the top of the menu. They are computed
   by the API, never attributes; how long an event lasts is the Duration field.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping into the shared query's `grouping` (`levels`, a slug each, and the ticked values as `filters`), and the client computes each event's group keys
-  locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loaded tree, which `useGroupLevels` draws. An event
+  locally via `readGroupKeys` (`useEventGroupKeys`) for the hour grid and timeline bars; the groups themselves come from the loaded tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. Events
   with no key at a level, or with none of the values ticked, gather in a last

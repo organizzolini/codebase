@@ -9,10 +9,14 @@ import { defaultGroup } from "../../../../../../../query-bar/query-string.utilit
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
-import { moveToEnd } from "./use-event-query-group.utilities";
-
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { DerivedPeriodId } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type {
+  CalendarEventRecord,
+  LevelsGrouping,
+} from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  DerivedPeriodId,
+  EventGroupField,
+} from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryAttribute,
   EventQueryItem,
@@ -144,4 +148,37 @@ function isAttributeGroupable(
   return attribute.value === undefined
     ? attribute.field.menus.isGroupable
     : attribute.value.isGroupable;
+}
+
+/**
+ * The grouping with a pick made the innermost level: a value takes its field's other headings along, and a field replaces them.
+ */
+function moveToEnd(
+  { filters = [], levels }: LevelsGrouping,
+  id: string,
+  fields: readonly EventGroupField[],
+): LevelsGrouping {
+  const field = fields.find(
+    ({ id: fieldId, values }) =>
+      fieldId === id || values.some((value) => value.id === id),
+  );
+  const level = field?.id ?? id;
+  const prefix = `${level}/`;
+  const others = filters.filter((filter) => !filter.startsWith(prefix));
+  const picks =
+    level === id
+      ? []
+      : [
+          ...filters.filter(
+            (filter) =>
+              filter.startsWith(prefix) && filter !== `${prefix}${id}`,
+          ),
+          `${prefix}${id}`,
+        ];
+  const headings = [...others, ...picks];
+
+  return {
+    ...(headings.length === 0 ? {} : { filters: headings }),
+    levels: [...levels.filter((held) => held !== level), level],
+  };
 }

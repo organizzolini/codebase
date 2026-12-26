@@ -1,9 +1,7 @@
 import { useCallback, useMemo } from "react";
 
-import {
-  isOpenAt,
-  toBlockPlace,
-} from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { isOpenAt } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import {
   BLOCK_MAXIMUM_MINUTES,
   CARD_MINIMUM_MINUTES,
@@ -30,6 +28,7 @@ export function useOpenBlocks(
   const { expanded: openGroups, toggle } = opening;
 
   // 🪝 Hooks
+  const { toBlockPlace } = useOpenPlaces();
   const places = useMemo(() => {
     const named = new Map<string, { groupId: string; place: string }>();
 
@@ -42,7 +41,7 @@ export function useOpenBlocks(
     }
 
     return named;
-  }, [groups, members]);
+  }, [groups, members, toBlockPlace]);
   const expanded = useMemo(() => {
     const open = new Set<string>();
 

@@ -25,21 +25,35 @@ import { useGroupLevels } from "./use-group-levels";
 import type { GroupBatchRead } from "../../../../../../../calendar-frame/events-api.types";
 import type * as GroupPagesApi from "../../group-pages-api.utilities";
 import type { GroupTree } from "./hooks/use-group-level-store/calendar-group-tree.types";
+import type * as GroupPageWalk from "./hooks/use-group-page-walk/use-group-page-walk";
 
 vi.hoisted(() => {
   vi.resetModules();
 });
 
 const { findGroupPages, readGroupBatch } = vi.hoisted(() => ({
-  findGroupPages: vi.fn<typeof GroupPagesApi.findGroupPages>(),
+  findGroupPages:
+    vi.fn<
+      ReturnType<typeof GroupPageWalk.useGroupPageWalk>["findGroupPages"]
+    >(),
   readGroupBatch: vi.fn<typeof GroupPagesApi.readGroupBatch>(),
 }));
 
 vi.mock(import("../../group-pages-api.utilities"), async (importOriginal) => ({
   ...(await importOriginal()),
-  findGroupPages,
   readGroupBatch,
 }));
+
+vi.mock(
+  import("./hooks/use-group-page-walk/use-group-page-walk"),
+  async (importOriginal) => {
+    const { useGroupPageWalk } = await importOriginal();
+
+    return {
+      useGroupPageWalk: () => ({ ...useGroupPageWalk(), findGroupPages }),
+    };
+  },
+);
 
 const TWO_PAGES = { count: 2, page: 1, size: 1, total: 2 };
 const SECOND_PAGE = { count: 2, page: 2, size: 1, total: 2 };

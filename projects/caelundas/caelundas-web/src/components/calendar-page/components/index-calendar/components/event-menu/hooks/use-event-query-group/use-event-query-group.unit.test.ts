@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -13,8 +13,37 @@ import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use
 
 import { useEventQueryGroup } from "./use-event-query-group";
 
+import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type { EventQueryValue } from "../../event-menu.types";
+
 const { buildGroupSections } = renderHook(() => useEventQueryGroup()).result
   .current;
+
+const { fields } = createQueryValue();
+const MARS = "body-mars";
+const SUN = "body-sun";
+
+/** The grouping the menu writes when a choice is picked over another. */
+function moveToEnd(
+  grouping: LevelsGrouping,
+  id: string,
+  offered: EventQueryValue["fields"],
+): LevelsGrouping | undefined {
+  const onGroupingChange = vi.fn<(next: LevelsGrouping) => void>();
+  const { attributes, timings } = buildGroupSections(
+    QUERY_EVENT,
+    createQueryValue({
+      fields: offered,
+      grouping,
+      isDefaultGrouping: false,
+      onGroupingChange,
+    }),
+  );
+
+  [...attributes, ...timings].find((item) => item.id === id)?.onSelect();
+
+  return onGroupingChange.mock.calls[0]?.[0];
+}
 
 describe(useEventQueryGroup, () => {
   it("returns its result", () => {
@@ -209,5 +238,60 @@ describe(useEventQueryGroup, () => {
       "end-weekday",
       "end-hour",
     ]);
+  });
+
+  describe("moveToEnd", () => {
+    const mars = `body/${MARS}`;
+    const sun = `body/${SUN}`;
+
+    it.each([
+      [
+        "a value in place of its field",
+        { levels: ["body", "month"] },
+        MARS,
+        { filters: [mars], levels: ["month", "body"] },
+      ],
+      [
+        "a value with its field's other values",
+        { filters: [sun], levels: ["body", "month"] },
+        MARS,
+        { filters: [sun, mars], levels: ["month", "body"] },
+      ],
+      [
+        "a value picked already, once",
+        { filters: [mars, sun], levels: ["body", "month"] },
+        MARS,
+        { filters: [sun, mars], levels: ["month", "body"] },
+      ],
+      [
+        "a field in place of its values",
+        { filters: [mars], levels: ["body", "month"] },
+        "body",
+        { levels: ["month", "body"] },
+      ],
+    ])("moves %s to the innermost level", (_, grouping, id, moved) => {
+      expect(moveToEnd(grouping, id, fields)).toStrictEqual(moved);
+    });
+
+    it("keeps another field's headings, and adds a period", () => {
+      const aspect = "simple-aspect/simple-aspect";
+
+      expect(
+        moveToEnd(
+          { filters: [aspect, sun], levels: ["simple-aspect", "body"] },
+          MARS,
+          fields,
+        ),
+      ).toStrictEqual({
+        filters: [aspect, sun, mars],
+        levels: ["simple-aspect", "body"],
+      });
+      expect(
+        moveToEnd({ filters: [sun], levels: ["body"] }, "end-month", fields),
+      ).toStrictEqual({
+        filters: [sun],
+        levels: ["body", "end-month"],
+      });
+    });
   });
 });

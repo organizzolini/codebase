@@ -3,8 +3,8 @@ import { useCallback, useMemo } from "react";
 import { useExpandAllRead } from "./hooks/use-expand-all-read/use-expand-all-read";
 import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 import { useGroupLevelStore } from "./hooks/use-group-level-store/use-group-level-store";
+import { useLoadedLevels } from "./hooks/use-loaded-levels/use-loaded-levels";
 import { useOpenGroupReads } from "./hooks/use-open-group-reads/use-open-group-reads";
-import { toLoadedGroups, toPages } from "./use-group-levels.utilities";
 
 import type { GroupTree } from "./hooks/use-group-level-store/calendar-group-tree.types";
 import type { UseGroupLevelsResult } from "./use-group-levels.types";
@@ -20,6 +20,7 @@ export function useGroupLevels(
   onOpenChange?: (open: string[]) => void,
 ): UseGroupLevelsResult {
   // 🪝 Hooks
+  const { toLoadedGroups, toPages } = useLoadedLevels();
   const reads = useOpenGroupReads(tree, open);
   const expansion = useExpandAllRead(tree, reads.want);
   const { store } = useGroupLevelStore(tree, reads.reads, {
@@ -30,7 +31,7 @@ export function useGroupLevels(
   // 🏗 Setup
   const { groups, pages } = useMemo(
     () => ({ groups: toLoadedGroups(store, TOP_LEVEL), pages: toPages(store) }),
-    [store],
+    [store, toLoadedGroups, toPages],
   );
 
   // 💪 Handlers

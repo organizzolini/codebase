@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-color-derive";
 
-import { queueColored, seedPending } from "./use-chart-colors.utilities";
+import { useColorQueue } from "./hooks/use-color-queue/use-color-queue";
 
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseChartColorsResult } from "./use-chart-colors.types";
@@ -15,6 +15,7 @@ import type { UseChartColorsResult } from "./use-chart-colors.types";
 export function useChartColors(): UseChartColorsResult {
   // 🪝 Hooks
   const { deriveChildColor, readOklch } = useColorDerive();
+  const { queueColored, seedPending } = useColorQueue();
 
   // 🏗 Setup
   // Colors every group by its id: an attribute's own color by its key, else a shade near its parent's; none when colors are off.
@@ -53,7 +54,7 @@ export function useChartColors(): UseChartColorsResult {
 
       return colors;
     },
-    [deriveChildColor, readOklch],
+    [deriveChildColor, queueColored, readOklch, seedPending],
   );
 
   // 💪 Handlers

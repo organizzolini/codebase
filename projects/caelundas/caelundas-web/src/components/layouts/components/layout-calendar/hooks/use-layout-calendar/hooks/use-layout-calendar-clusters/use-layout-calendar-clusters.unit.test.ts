@@ -3,16 +3,16 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
-import {
-  isOpenAt,
-  setOpenAt,
-} from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { isOpenAt } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CROWDING_LIMITS } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+
+const { setOpenAt } = renderHook(() => useOpenPlaces()).result.current;
 
 function event(
   id: string,

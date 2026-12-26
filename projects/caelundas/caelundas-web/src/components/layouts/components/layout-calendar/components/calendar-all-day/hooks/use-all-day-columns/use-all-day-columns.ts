@@ -1,12 +1,13 @@
 import { use, useMemo } from "react";
 
-import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
-import { findSpanIndex } from "../../../calendar-month-grid/calendar-month-grid.utilities";
-import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
-import { toColumnView } from "../../calendar-all-day.utilities";
+import { useGridViews } from "../../../calendar-month-grid/hooks/use-grid-views/use-grid-views";
+import { usePlacedGroups } from "../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
+
+import { useColumnView } from "./hooks/use-column-view/use-column-view";
 
 import type { AllDayColumn } from "../../calendar-all-day.types";
 import type {
@@ -26,6 +27,10 @@ export function useAllDayColumns(
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
+  const { toPlace } = useOpenPlaces();
+  const { findSpanIndex } = useGridViews();
+  const { toPlacedGroups } = usePlacedGroups();
+  const { toColumnView } = useColumnView();
   const { colorOf, expanded, failed, grouping, groups, spans } = use(
     CalendarGroupsContext,
   );
@@ -71,12 +76,16 @@ export function useAllDayColumns(
     days,
     expanded,
     failed,
+    findSpanIndex,
     formatCalendarDate,
     groupColors,
     grouping,
     groups,
     spans,
     timeZone,
+    toColumnView,
+    toPlace,
+    toPlacedGroups,
   ]);
 
   // 💪 Handlers

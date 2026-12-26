@@ -8,7 +8,7 @@ import {
   KEYCAP,
   URL_BY_FILE,
 } from "../../use-event-icons.constants";
-import { toNamedFiles } from "../../use-event-icons.utilities";
+import { useNamedFiles } from "../use-named-files/use-named-files";
 
 import type {
   SymbolContext,
@@ -23,6 +23,7 @@ import type {
  */
 export function useSymbolIcons(): UseSymbolIconsResult {
   // 🪝 Hooks
+  const { toNamedFiles } = useNamedFiles();
 
   // 🏗 Setup
   const findSymbolFiles = useCallback(
@@ -57,7 +58,7 @@ export function useSymbolIcons(): UseSymbolIconsResult {
         length: 1,
       };
     },
-    [],
+    [toNamedFiles],
   );
 
   const toIcons = useCallback(

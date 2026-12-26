@@ -6,7 +6,7 @@ import {
 } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { LAYOUT_PERIODS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { QueryBar } from "../../../query-bar/query-bar";
-import { findPagePlace } from "../../calendar-page-place.utilities";
+import { useLoadedRead } from "../../hooks/use-loaded-read/use-loaded-read";
 
 import { CalendarProviders } from "./components/calendar-providers/calendar-providers";
 import { CalendarSymbolsContext } from "./components/event-glyphs/calendar-symbols.constants";
@@ -61,6 +61,7 @@ export function IndexCalendar(
     query,
     search: layoutHandlers.params,
   });
+  const { findPagePlace } = useLoadedRead();
 
   // 🏗 Setup
   const search = layoutHandlers.params;
