@@ -159,6 +159,49 @@ describe(MeasurementService, () => {
     expect(measurement.graphs.nestjsModules.edges).toStrictEqual([]);
   });
 
+  it("tells two modules of one class name apart", async () => {
+    const measurement = await measured(
+      {},
+      {
+        app: {
+          dependencies: ["core"],
+          files: {
+            "src/run.module.ts": [
+              'import { Module } from "@nestjs/common";',
+              'import { RunModule as CoreModule } from "../../core/src/run.module";',
+              "export class RunModule {}",
+              "Module({ imports: [CoreModule] })(RunModule);",
+              "",
+            ].join("\n"),
+          },
+          tags: ["framework:nestjs"],
+        },
+        core: {
+          files: { "src/run.module.ts": moduleSource("RunModule") },
+          tags: ["framework:nestjs"],
+        },
+      },
+    );
+
+    expect(measurement.graphs.nestjsModules).toStrictEqual({
+      cycles: [],
+      edges: [
+        {
+          source: {
+            file: "packages/app/src/run.module.ts",
+            name: "RunModule",
+            project: "app",
+          },
+          target: {
+            file: "packages/core/src/run.module.ts",
+            name: "RunModule",
+            project: "core",
+          },
+        },
+      ],
+    });
+  });
+
   it("names a module no project declares by its class alone", async () => {
     const measurement = await measured(
       {},

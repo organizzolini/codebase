@@ -167,16 +167,16 @@ export class BranchComparisonService {
     branch: Branch,
     args: CompareReferencesArguments,
   ): void {
+    const sides: readonly Side[] = ["after", "before"];
     const roots = new Set(
-      Object.entries({
-        after: this.namedOn("after", branch, args),
-        before: this.namedOn("before", branch, args),
-      }).flatMap(([side, named]) => {
+      sides.flatMap((side) => {
         const held = new Set(
-          measurements[side as Side].projects.map(({ root }) => root),
+          measurements[side].projects.map(({ root }) => root),
         );
 
-        return named.flatMap((root, index) => (held.has(root) ? [index] : []));
+        return this.namedOn(side, branch, args).flatMap((root, index) =>
+          held.has(root) ? [index] : [],
+        );
       }),
     );
     const absent = this.namedOn("after", branch, args).filter(

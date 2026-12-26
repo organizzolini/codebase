@@ -9,6 +9,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { SyntheticRootModule } from "./nestjs-project-synthetic.module";
 import {
+  classOf,
   NESTJS_PREVIEW_CONTEXT_OPTIONS,
   NESTJS_PROJECT_IGNORED_MODULES,
   NESTJS_PROJECT_MODULE_FILE_SUFFIX,
@@ -86,13 +87,21 @@ export class NestjsProjectService {
 
     const explored: NestjsExploredModule[] = [];
 
-    for (const { imports, name } of modules) {
+    for (const module of modules) {
+      const { imports, name } = module;
+
       if (!exploredNames.has(name)) continue;
 
+      const imported = [...imports].filter((importedModule) =>
+        exploredNames.has(importedModule.name),
+      );
+
       explored.push({
-        imports: [...imports]
-          .map((importedModule) => importedModule.name)
-          .filter((importedName) => exploredNames.has(importedName)),
+        importedClasses: imported.map((importedModule) =>
+          classOf(importedModule),
+        ),
+        imports: imported.map((importedModule) => importedModule.name),
+        moduleClass: classOf(module),
         name,
       });
     }
@@ -206,7 +215,11 @@ export class NestjsProjectService {
       rootModuleFile === undefined || rootModuleExport === undefined
         ? await this.buildSyntheticRootModule(project)
         : await this.loadRootModule(rootModuleFile, rootModuleExport);
-    const declaringFiles = await this.listModuleFiles(project);
+    const declaringFiles = new Map(
+      [...(await this.listModuleClasses(project))].map(
+        ([moduleClass, file]) => [moduleClass.name, file],
+      ),
+    );
 
     const application = await NestFactory.createApplicationContext(
       rootModule,
@@ -240,10 +253,10 @@ export class NestjsProjectService {
     return project.tags.includes(NESTJS_PROJECT_TAG);
   }
 
-  /** Each module class of a project by name, with its declaring file. */
-  public async listModuleFiles(
+  /** Each module class of a project, with its declaring file. */
+  public async listModuleClasses(
     project: NestjsProject,
-  ): Promise<Map<string, string>> {
+  ): Promise<Map<Type<unknown>, string>> {
     const moduleFiles = this.findModuleFiles(
       path.join(project.absoluteRoot, "src"),
     );
@@ -255,7 +268,7 @@ export class NestjsProjectService {
       moduleFiles.push(project.rootModuleFile);
     }
 
-    const declaringFiles = new Map<string, string>();
+    const declaringFiles = new Map<Type<unknown>, string>();
 
     for (const file of moduleFiles) {
       const relativePath = path
@@ -264,7 +277,7 @@ export class NestjsProjectService {
       const loadedClasses = await this.loadModuleClasses(file);
 
       for (const moduleClass of loadedClasses) {
-        declaringFiles.set(moduleClass.name, relativePath);
+        declaringFiles.set(moduleClass, relativePath);
       }
     }
 

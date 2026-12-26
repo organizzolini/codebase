@@ -13,7 +13,8 @@ import type {
   MeasuredEdges,
   MeasurementContext,
 } from "../../measurement.types";
-import type { MeasuredNode, NestjsModuleGraph } from "@codependix/interface";
+import type { MeasuredNode } from "@codependix/interface";
+import type { Type } from "@nestjs/common";
 
 /**
  * Measures the NestJS module imports of the covered projects, naming each
@@ -62,28 +63,31 @@ export class ModuleImportsService {
     );
   }
 
-  /** Every module declared by a project's dependencies, by class name. */
-  private async listDependencyModules(
+  /** Every module class a project or its dependencies declare, as a node. */
+  private async listModules(
     context: MeasurementContext,
     project: NestjsProject,
-  ): Promise<Map<string, MeasuredNode>> {
+  ): Promise<Map<Type<unknown>, MeasuredNode>> {
     const closure = new Set(
       this.neighborhoodService.resolveDependencyClosure(context.graph, [
         project.name,
       ]),
     );
-    const dependencies = context.projects.filter(
-      ({ name }) => closure.has(name) && name !== project.name,
+    const declaring = context.projects.filter(
+      ({ name }) => closure.has(name) || name === project.name,
     );
-    const modules = new Map<string, MeasuredNode>();
+    const modules = new Map<Type<unknown>, MeasuredNode>();
 
-    for (const dependency of this.describeProjects(context, dependencies)) {
-      const files = await this.nestjsProjectService.listModuleFiles(dependency);
+    for (const owner of this.describeProjects(context, declaring)) {
+      const classes = await this.nestjsProjectService.listModuleClasses(owner);
 
-      for (const [name, file] of files) {
+      for (const [moduleClass, file] of classes) {
         modules.set(
-          name,
-          this.describeModule(context, dependency, { file, name }),
+          moduleClass,
+          this.describeModule(context, owner, {
+            file,
+            name: moduleClass.name,
+          }),
         );
       }
     }
@@ -91,46 +95,36 @@ export class ModuleImportsService {
     return modules;
   }
 
-  /** One container's edges, each end placed where its module is declared. */
+  /** One container's edges, each end placed where its class is declared. */
   private async measureProject(
     context: MeasurementContext,
     project: NestjsProject,
   ): Promise<MeasuredEdges> {
-    const { graph } = await this.graphReaderService.readModuleGraph(
+    const { graph, tree } = await this.graphReaderService.readModuleGraph(
       context.builtGraphs,
       project,
     );
-    const nodes = this.placeModules(context, project, {
-      dependencies: await this.listDependencyModules(context, project),
-      graph,
-    });
+    const modules = await this.listModules(context, project);
+    const drawn = new Set(
+      graph.edges.map(({ source, target }) => `${source} ${target}`),
+    );
+    const place = (
+      name: string,
+      moduleClass: Type<unknown> | undefined,
+    ): MeasuredNode => (moduleClass && modules.get(moduleClass)) ?? { name };
 
-    return graph.edges.map(({ source, target }) => ({
-      source: nodes.get(source) ?? { name: source },
-      target: nodes.get(target) ?? { name: target },
-    }));
-  }
-
-  /** Each of a container's modules as a node, its own project's first. */
-  private placeModules(
-    context: MeasurementContext,
-    project: NestjsProject,
-    modules: {
-      readonly dependencies: ReadonlyMap<string, MeasuredNode>;
-      readonly graph: NestjsModuleGraph;
-    },
-  ): Map<string, MeasuredNode> {
-    const nodes = new Map(modules.dependencies);
-
-    for (const { declaringFile, name } of modules.graph.nodes) {
-      if (declaringFile !== "") {
-        const module = { file: declaringFile, name };
-
-        nodes.set(name, this.describeModule(context, project, module));
-      }
-    }
-
-    return nodes;
+    return tree.flatMap(({ importedClasses, imports, moduleClass, name }) =>
+      imports.flatMap((imported, index) =>
+        drawn.has(`${name} ${imported}`)
+          ? [
+              {
+                source: place(name, moduleClass),
+                target: place(imported, importedClasses?.[index]),
+              },
+            ]
+          : [],
+      ),
+    );
   }
 
   // 🌎 Public Methods
