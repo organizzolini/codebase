@@ -25,13 +25,22 @@ Premium installs need the authenticated form + `REUI_LICENSE_KEY` in `.env.local
 - **In an item's `registryDependencies`**, a `@reui/<name>` entry is a ReUI item and a bare name is a shadcn/ui item. `add` installs both for you.
 - **Templates are not registry items.** Download one from its page on reui.io (https://reui.io/templates?ref=skill); no `shadcn add` command installs a template.
 
-## Know your base: base or radix
+## Know your base: base, radix or ui-sdk
 
-ReUI ships every item in two builds - `base` (Base UI) and `radix` (Radix UI) - with mirrored names. The CLI installs the build matching your project automatically, but **you must write code against the right base's API**. Detect it from `components.json` -> `style`: the segment before the first `-` is the base (`base-nova` -> Base UI, `radix-nova` -> Radix UI). The installed files and `c-*` examples are already in your base - read them and adapt on that base. See [components.md](./components.md) for the API deltas.
+ReUI ships every item in three builds with mirrored names: `base` (Base UI), `radix` (Radix UI) and `ui-sdk` (UI SDK). The CLI installs the build matching your project automatically, but **you must write code against the right base's API**. Detect it from `components.json` -> `style`: the base is the name the style starts with (`base-nova` -> Base UI, `radix-nova` -> Radix UI, `ui-sdk-nova` -> UI SDK; never cut at the first `-`, which reads `ui`). The installed files and `c-*` examples are already in your base - read them and adapt on that base. See [components.md](./components.md) for the API deltas.
 
-**So the MCP's own `docsUrl` and `previewUrl` match your base**, send your `style` to the MCP: add `?style=<your components.json style>` to the ReUI MCP server URL (or set an `X-Reui-Style` header) in your MCP client config - set once, applies to every call. The MCP then resolves docs/preview links to YOUR library (`/docs/components/radix/...`, `/preview/radix/...` for a radix project) instead of the default base; `get_project_context` echoes back the style it currently sees so you can confirm it. Install commands are unaffected (the CLI already installs the right variant). If you notice the MCP returning `base` links for a `radix` project, tell the user to add `?style=` to the server URL.
+**UI SDK** writes like Base UI (`render`, `items`, `multiple`), except:
 
-Blocks take surfaces, text and borders from your theme tokens, so a theme change re-tints them; category accents stay fixed by design.
+- Popups render in the top layer: no `*Portal` parts, no `TooltipProvider`. `side="start" | "end"`, never `inline-*`; no `nativeButton`.
+- Menu items act in `onSelect` (pointer, Enter and Space; native event), never `onClick`.
+- Input inside a combobox popup: `anchor={trigger}` on `ComboboxContent`, `autoFocus` on the input.
+- A selected tab has `data-selected` (Base UI: `data-active`), an open popup's trigger `data-open` (Base UI: `data-popup-open`). Tabs activate on arrow focus (`activation="manual"` opts out).
+- Toasts: `toast` from `@/components/ui/toast`, not `sonner`: no `icon` or `classNames`, and `action` takes `onAction`.
+- `ResizablePanel` number sizes are percent; pixels are strings (`"280px"`).
+- No `date-fns`: `Calendar` values are ISO date strings; `event-calendar` and `gantt` take `locale` as a BCP 47 string and formats as `Intl` options.
+- `data-grid` keeps `@tanstack/react-table`; UI SDK owns drag and drop, virtualization, trees, carousel and dates: never add dnd-kit, TanStack Virtual, Headless Tree, react-day-picker or Embla.
+
+**So the MCP's own `docsUrl` and `previewUrl` match your base**, send your `style` to the MCP: add `?style=<your components.json style>` to the ReUI MCP server URL (or set an `X-Reui-Style` header) in your MCP client config - set once, applies to every call. The MCP then resolves docs/preview links to YOUR library (`/docs/components/radix/...`, `/preview/radix/...` for a radix project) instead of the default base, and a `ui-sdk` project also gets the UI SDK API and dependencies; `get_project_context` echoes the style it sees. Install commands are unaffected. If the MCP returns `base` links for a `radix` or `ui-sdk` project, tell the user to add `?style=` to the server URL.
 
 ## Free vs premium
 

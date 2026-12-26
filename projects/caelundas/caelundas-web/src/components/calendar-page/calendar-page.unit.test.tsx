@@ -17,7 +17,7 @@ const LOADED: CalendarData = {
   events: [],
   facets: [],
   filter: undefined,
-  grouping: [],
+  grouping: { levels: [] },
   groups: null,
   layout: "calendar-month",
   metrics: null,
@@ -44,13 +44,13 @@ describe(CalendarPage, () => {
   it("leaves a link naming an attribute no menu offers as it is", async () => {
     serveCalendarApi();
     const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
-      group: [["missing"]],
+      grouping: { levels: ["missing"] },
     });
     const before = getHistoryLength();
 
     render(<CalendarPage loaded={LOADED} />, { wrapper });
 
-    expect(getSearch().group).toStrictEqual([["missing"]]);
+    expect(getSearch().grouping?.levels).toStrictEqual(["missing"]);
     expect(getHistoryLength()).toBe(before);
   });
 });

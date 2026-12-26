@@ -1,51 +1,58 @@
-import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { ViewLink, ViewSearch } from "./use-calendar-catalog.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
 /** Boundary moments and stations omitted by span views. */
-const WITHOUT_BOUNDARIES: FilterRule = {
+const WITHOUT_BOUNDARIES: QueryFilterRule = {
   field: "temporality",
-  operator: "IS_NONE_OF",
-  values: ["temporality_boundary"],
+  negated: true,
+  operator: "IS",
+  values: ["temporality-boundary"],
 };
 
 // Negative on purpose: an aspect carries an attribute for each of its bodies, so an
 // any-of rule naming Mars would keep Moon Conjunct Mars.
 /** Aspects between the Sun and the planets only. */
-const ONLY_SUN_AND_PLANETS: readonly FilterRule[] = [
+const ONLY_SUN_AND_PLANETS: readonly QueryFilterRule[] = [
   {
     field: "body-type",
-    operator: "IS_NONE_OF",
-    values: ["body-type_asteroid", "body-type_point"],
+    negated: true,
+    operator: "IS",
+    values: ["body-type-asteroid", "body-type-point"],
   },
   {
     field: "body",
-    operator: "IS_NONE_OF",
-    values: ["body_moon"],
+    negated: true,
+    operator: "IS",
+    values: ["body-moon"],
   },
 ];
 
 /** Parameters of the Signs view, which bare links open on. */
 const SIGNS_SEARCH: ViewSearch = {
-  filter: [
-    {
-      field: "event-subtype",
-      operator: "IS_ANY_OF",
-      values: ["event-subtype_sign-transit"],
-    },
-    {
-      field: "sign-portion",
-      operator: "IS_ANY_OF",
-      values: ["sign-portion_whole"],
-    },
-    WITHOUT_BOUNDARIES,
-  ],
-  group: [["sign"], ["body"]],
-  sort: [
-    { field: "sign", order: "ASCENDING" },
-    { field: "body", order: "ASCENDING" },
-  ],
+  filtering: {
+    rules: [
+      {
+        field: "event-subtype",
+        operator: "IS",
+        values: ["event-subtype-sign-transit"],
+      },
+      {
+        field: "sign-portion",
+        operator: "IS",
+        values: ["sign-portion-whole"],
+      },
+      WITHOUT_BOUNDARIES,
+    ],
+  },
+  grouping: { levels: ["sign", "body"] },
+  sorting: {
+    levels: [
+      { field: "sign", order: "ASCENDING" },
+      { field: "body", order: "ASCENDING" },
+    ],
+  },
 };
 
 // 🔑 Public Constants
@@ -65,20 +72,24 @@ export const VIEWS: readonly ViewLink[] = [
     id: "aspects",
     name: "Aspects",
     search: {
-      filter: [
-        {
-          field: "event-subtype",
-          operator: "IS_ANY_OF",
-          values: ["event-subtype_simple-aspect"],
-        },
-        ...ONLY_SUN_AND_PLANETS,
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["simple-aspect"]],
-      sort: [
-        { field: "simple-aspect", order: "ASCENDING" },
-        { field: "body", order: "ASCENDING" },
-      ],
+      filtering: {
+        rules: [
+          {
+            field: "event-subtype",
+            operator: "IS",
+            values: ["event-subtype-simple-aspect"],
+          },
+          ...ONLY_SUN_AND_PLANETS,
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["simple-aspect"] },
+      sorting: {
+        levels: [
+          { field: "simple-aspect", order: "ASCENDING" },
+          { field: "body", order: "ASCENDING" },
+        ],
+      },
     },
   },
   {
@@ -88,20 +99,24 @@ export const VIEWS: readonly ViewLink[] = [
     id: "compound-aspects",
     name: "Compound Aspects",
     search: {
-      filter: [
-        {
-          field: "event-subtype",
-          operator: "IS_ANY_OF",
-          values: ["event-subtype_compound-aspect"],
-        },
-        ...ONLY_SUN_AND_PLANETS,
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["compound-aspect"]],
-      sort: [
-        { field: "compound-aspect", order: "ASCENDING" },
-        { field: "body", order: "ASCENDING" },
-      ],
+      filtering: {
+        rules: [
+          {
+            field: "event-subtype",
+            operator: "IS",
+            values: ["event-subtype-compound-aspect"],
+          },
+          ...ONLY_SUN_AND_PLANETS,
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["compound-aspect"] },
+      sorting: {
+        levels: [
+          { field: "compound-aspect", order: "ASCENDING" },
+          { field: "body", order: "ASCENDING" },
+        ],
+      },
     },
   },
   {
@@ -118,16 +133,18 @@ export const VIEWS: readonly ViewLink[] = [
     id: "retrogrades",
     name: "Retrogrades",
     search: {
-      filter: [
-        {
-          field: "direction",
-          operator: "IS_ANY_OF",
-          values: ["direction"],
-        },
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["direction"]],
-      sort: [{ field: "direction", order: "ASCENDING" }],
+      filtering: {
+        rules: [
+          {
+            field: "direction",
+            operator: "IS",
+            values: ["direction"],
+          },
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["direction"] },
+      sorting: { levels: [{ field: "direction", order: "ASCENDING" }] },
     },
   },
   {
@@ -137,19 +154,23 @@ export const VIEWS: readonly ViewLink[] = [
     id: "solar",
     name: "Solar",
     search: {
-      filter: [
-        {
-          field: "event-subtype",
-          operator: "IS_ANY_OF",
-          values: ["event-subtype_solar-year", "event-subtype_solar-apsis"],
-        },
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["event-subtype"], ["year-division"]],
-      sort: [
-        { field: "event-subtype", order: "ASCENDING" },
-        { field: "year-division", order: "ASCENDING" },
-      ],
+      filtering: {
+        rules: [
+          {
+            field: "event-subtype",
+            operator: "IS",
+            values: ["event-subtype-solar-year", "event-subtype-solar-apsis"],
+          },
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["event-subtype", "year-division"] },
+      sorting: {
+        levels: [
+          { field: "event-subtype", order: "ASCENDING" },
+          { field: "year-division", order: "ASCENDING" },
+        ],
+      },
     },
   },
   {
@@ -158,20 +179,22 @@ export const VIEWS: readonly ViewLink[] = [
     id: "terrestrial",
     name: "Terrestrial",
     search: {
-      filter: [
-        {
-          field: "event-subtype",
-          operator: "IS_ANY_OF",
-          values: [
-            "event-subtype_solar-day",
-            "event-subtype_lunar-day",
-            "event-subtype_twilight",
-          ],
-        },
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["event-subtype"]],
-      sort: [{ field: "event-subtype", order: "ASCENDING" }],
+      filtering: {
+        rules: [
+          {
+            field: "event-subtype",
+            operator: "IS",
+            values: [
+              "event-subtype-solar-day",
+              "event-subtype-lunar-day",
+              "event-subtype-twilight",
+            ],
+          },
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["event-subtype"] },
+      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
     },
   },
   {
@@ -181,16 +204,18 @@ export const VIEWS: readonly ViewLink[] = [
     id: "lunar",
     name: "Lunar",
     search: {
-      filter: [
-        {
-          field: "event-subtype",
-          operator: "IS_ANY_OF",
-          values: ["event-subtype_lunar-phase", "event-subtype_lunar-apsis"],
-        },
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["event-subtype"]],
-      sort: [{ field: "event-subtype", order: "ASCENDING" }],
+      filtering: {
+        rules: [
+          {
+            field: "event-subtype",
+            operator: "IS",
+            values: ["event-subtype-lunar-phase", "event-subtype-lunar-apsis"],
+          },
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["event-subtype"] },
+      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
     },
   },
   {
@@ -200,19 +225,23 @@ export const VIEWS: readonly ViewLink[] = [
     id: "synodic",
     name: "Synodic",
     search: {
-      filter: [
-        {
-          field: "event-subtype",
-          operator: "IS_ANY_OF",
-          values: ["event-subtype_synodic-phase"],
-        },
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["synodic-stage"], ["body"]],
-      sort: [
-        { field: "synodic-stage", order: "ASCENDING" },
-        { field: "body", order: "ASCENDING" },
-      ],
+      filtering: {
+        rules: [
+          {
+            field: "event-subtype",
+            operator: "IS",
+            values: ["event-subtype-synodic-phase"],
+          },
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["synodic-stage", "body"] },
+      sorting: {
+        levels: [
+          { field: "synodic-stage", order: "ASCENDING" },
+          { field: "body", order: "ASCENDING" },
+        ],
+      },
     },
   },
   {
@@ -221,16 +250,18 @@ export const VIEWS: readonly ViewLink[] = [
     id: "eclipses",
     name: "Eclipses",
     search: {
-      filter: [
-        {
-          field: "eclipse",
-          operator: "IS_ANY_OF",
-          values: ["eclipse"],
-        },
-        WITHOUT_BOUNDARIES,
-      ],
-      group: [["eclipse"]],
-      sort: [{ field: "eclipse", order: "ASCENDING" }],
+      filtering: {
+        rules: [
+          {
+            field: "eclipse",
+            operator: "IS",
+            values: ["eclipse"],
+          },
+          WITHOUT_BOUNDARIES,
+        ],
+      },
+      grouping: { levels: ["eclipse"] },
+      sorting: { levels: [{ field: "eclipse", order: "ASCENDING" }] },
     },
   },
   {
@@ -238,6 +269,10 @@ export const VIEWS: readonly ViewLink[] = [
     icon: "layers",
     id: "all-events",
     name: "All Events",
-    search: { filter: [], group: undefined, sort: undefined },
+    search: {
+      filtering: { rules: [] },
+      grouping: undefined,
+      sorting: undefined,
+    },
   },
 ];

@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  EventGrouping,
+  LevelsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { AttributeIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
@@ -24,7 +24,7 @@ export interface UseClusterInputOptions {
   enabled: boolean;
   events: readonly CalendarEventRecord[];
   firstDay: string;
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * The group tree's first level, whose order picks an event's group; none before it is read.
    */

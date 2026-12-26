@@ -1,6 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { CorpusService } from "../../../../../corpus/corpus.service";
@@ -12,7 +13,10 @@ import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 
 import type { DrawWorkerItem } from "./modules/draw-pool/draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
-import type { TestingModuleOptions } from "@codebase/testing/nestjs";
+import type {
+  BuiltTestingModule,
+  TestingModuleOptions,
+} from "@codebase/testing/nestjs";
 
 /** What the class under test is built with. */
 const MODULE_OPTIONS: TestingModuleOptions = {
@@ -36,6 +40,7 @@ describe(DrawEnumerationService, () => {
   let corpusService: CorpusService;
   let drawPoolService: DrawPoolService;
   let enumerationService: EnumerationService;
+  let logger: BuiltTestingModule<DrawEnumerationService>["logger"];
   let service: DrawEnumerationService;
 
   const drawn = async (): Promise<MeanderRecord[]> => {
@@ -53,6 +58,7 @@ describe(DrawEnumerationService, () => {
     );
 
     service = built.instance;
+    logger = built.logger;
     corpusService = built.mock(CorpusService);
     drawPoolService = built.mock(DrawPoolService);
     enumerationService = built.mock(EnumerationService);
@@ -64,6 +70,7 @@ describe(DrawEnumerationService, () => {
       { columns: 2, rows: 2 },
       { columns: 1, rows: 2 },
     ]);
+    vi.mocked(enumerationService.count).mockReturnValue(3);
     vi.mocked(corpusService.preserved).mockReturnValue([
       { code: "b", columns: 1, rows: 2 },
       { code: "f", columns: 9, rows: 1 },
@@ -90,6 +97,24 @@ describe(DrawEnumerationService, () => {
     );
 
     expect(instance).toBeInstanceOf(DrawEnumerationService);
+  });
+
+  it("sets logger context", async () => {
+    await expectLoggerContext(DrawEnumerationService, MODULE_OPTIONS);
+  });
+
+  it("estimates both halves before drawing either", () => {
+    expect(service.estimate()).toBe(8);
+    expect(drawPoolService.codes).not.toHaveBeenCalled();
+  });
+
+  it("names each enumerated shape as it starts", async () => {
+    await drawn();
+
+    expect(logger.log.mock.calls).toStrictEqual([
+      ["📐 Drawing a shape", undefined, { columns: 1, rows: 2 }],
+      ["📐 Drawing a shape", undefined, { columns: 2, rows: 2 }],
+    ]);
   });
 
   it("yields by rows, then columns, then Code, over both halves", async () => {

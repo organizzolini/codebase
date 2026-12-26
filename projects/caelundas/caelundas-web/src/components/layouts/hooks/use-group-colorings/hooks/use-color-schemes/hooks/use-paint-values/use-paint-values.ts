@@ -61,20 +61,20 @@ export function usePaintValues(): UsePaintValuesResult {
    */
   const listValues = useCallback(
     (field: EventGroupField): ColorLegendEntry[] => {
-      const prefix = field.id.startsWith("end_") ? "end_" : "";
+      const prefix = field.id.startsWith("end-") ? "end-" : "";
       const period = field.id.slice(prefix.length);
       const keys: { key: string; label: string }[] = [];
 
       if (period === "hour") {
         for (const hour of HOURS) {
           keys.push({
-            key: `${prefix}hour_${hour}`,
+            key: `${prefix}hour-${hour}`,
             label: formatDerivedKey("hour", hour),
           });
         }
       } else if (period === "weekday") {
         for (const [day, label] of WEEKDAY_LABELS.entries()) {
-          keys.push({ key: `${prefix}weekday_${String(day)}`, label });
+          keys.push({ key: `${prefix}weekday-${String(day)}`, label });
         }
       }
 

@@ -1,4 +1,4 @@
-import type { EventGrouping } from "../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 
@@ -8,6 +8,6 @@ import type { EventGrouping } from "../../../calendar-frame/events-api.types";
 export interface UseGroupQueryResult {
   /** Whether the link names no grouping. */
   isDefault: boolean;
-  /** The grouping levels the link names, none by default. */
-  value: EventGrouping;
+  /** The grouping the link names, of no levels without one. */
+  value: LevelsGrouping;
 }

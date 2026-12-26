@@ -16,13 +16,13 @@ describe(useGroupQuery, () => {
 
     expect(result.current).toStrictEqual({
       isDefault: true,
-      value: [],
+      value: { levels: [] },
     });
   });
 
   it("reads the levels the link names", async () => {
     const { wrapper } = await createSearchWrapper({
-      group: [["type"]],
+      grouping: { levels: ["type"] },
     });
     const { result } = renderHook(() => useGroupQuery(), { wrapper });
 
@@ -30,7 +30,7 @@ describe(useGroupQuery, () => {
       await Promise.resolve();
     });
 
-    expect(result.current.value).toStrictEqual([["type"]]);
+    expect(result.current.value).toStrictEqual({ levels: ["type"] });
     expect(result.current.isDefault).toBe(false);
   });
 });

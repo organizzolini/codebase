@@ -34,7 +34,7 @@ describe(useGroupColorings, () => {
         colors: true,
         events: [EVENT],
         facets: [],
-        grouping: [],
+        grouping: { levels: [] },
       }),
     );
 
@@ -49,7 +49,7 @@ describe(useGroupColorings, () => {
         colors: false,
         events: [EVENT],
         facets: [],
-        grouping: [],
+        grouping: { levels: [] },
       }),
     );
 
@@ -63,7 +63,7 @@ describe(useGroupColorings, () => {
         colors: true,
         events: [],
         facets: [],
-        grouping: [],
+        grouping: { levels: [] },
       }),
     );
     const { groupColors, scheme } = result.current;
@@ -80,7 +80,7 @@ describe(useGroupColorings, () => {
       colors: true,
       events: [EVENT],
       facets: [],
-      grouping: [],
+      grouping: { levels: [] },
     };
     const { rerender, result } = renderHook(() =>
       useGroupColorings(properties),
@@ -100,7 +100,7 @@ describe(useGroupColorings, () => {
         colors: true,
         events: [],
         facets: [],
-        grouping: [],
+        grouping: { levels: [] },
       }),
     );
 

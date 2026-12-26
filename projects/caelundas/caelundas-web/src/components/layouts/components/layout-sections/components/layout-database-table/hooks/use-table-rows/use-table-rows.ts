@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
 import { useLevelIcons } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons";
+import { listLevelKeys } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { useEventColors } from "../../../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 
 import { toFlatRows, toLevelRows } from "./use-table-rows.utilities";
@@ -30,7 +31,7 @@ export function useTableRows(
   const { getLevelIcons } = useLevelIcons();
 
   // 🏗 Setup
-  const levelsKey = grouping
+  const levelsKey = listLevelKeys(grouping)
     .map((level) => (level.length === 1 ? level[0] : ""))
     .join("|");
   const levelIcons = useMemo(
@@ -39,7 +40,7 @@ export function useTableRows(
   );
   const rows = useMemo(
     () =>
-      grouping.length === 0
+      grouping.levels.length === 0
         ? toFlatRows(events, firstPosition)
         : toLevelRows(groups ?? [], {
             colorEvents: (list) =>
@@ -55,7 +56,7 @@ export function useTableRows(
       failed,
       firstPosition,
       groups,
-      grouping.length,
+      grouping.levels.length,
       pages,
       state.expanded,
     ],

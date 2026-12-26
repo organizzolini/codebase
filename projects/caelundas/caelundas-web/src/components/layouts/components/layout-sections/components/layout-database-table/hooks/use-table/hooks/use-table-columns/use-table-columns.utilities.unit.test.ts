@@ -31,7 +31,7 @@ describe(resolveColumns, () => {
   });
 
   it("names an attribute field by its label, and offers no column for one of its values", () => {
-    expect(resolveColumns(["body", "body_mars"], FIELDS)).toStrictEqual([
+    expect(resolveColumns(["body", "body-mars"], FIELDS)).toStrictEqual([
       { id: "body", kind: "attribute", label: "Body", prefix: "body" },
     ]);
   });

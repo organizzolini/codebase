@@ -170,6 +170,12 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   nested loops that never finish. Analyze the tables written, inside the same
   transaction. A test proves it only when earlier rows were already analyzed,
   since tables with no statistics plan differently.
+- **A command that empties tables an analytical ingest copies takes that ingest's
+  lock first**, `pg_advisory_xact_lock(hashtext('<schema>_analytical'))`.
+  `TRUNCATE` ignores snapshots, so an ingest already running would copy empty
+  tables. If it commits in batches, delete every row of
+  `<schema>_analytical.ingest_changes` in each batch but the last, or pg_cron
+  copies the half-written tables each minute.
 - **Test a migration against populated tables.** An empty database passes a
   `set not null` or a validated check that aborts on real rows. Insert rows in
   the old shape, migrate, then assert what was kept, moved, and deleted.
@@ -188,6 +194,12 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
   (drop `DEFERRABLE` when the check need not wait for commit).
+- **Rename a table with its old name left as a view.** The migration runs while
+  the last release still serves, so a bare rename breaks its queries. Create a
+  view under each old name in the same migration, and drop the views in a later
+  release's migration. A view cannot be refreshed or ingested, so stop any
+  command that does either under the old name. `squawk` bans the rename: add a
+  `squawk-ignore` with its reason only once the maintainer approves it.
 - **Never name a schema in code.** It comes from `<PROJECT>_POSTGRES_SCHEMA`.
 - **Run migrations from `PostgresqlModule.forRoot` only when given.** Its
   optional `migrations` apply at start under an advisory lock, as in

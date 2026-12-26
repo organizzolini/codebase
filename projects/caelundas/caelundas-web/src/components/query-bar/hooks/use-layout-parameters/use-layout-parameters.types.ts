@@ -36,5 +36,5 @@ export interface UseLayoutParametersResult {
   /**
    * The layout's link keys, read once for the whole page.
    */
-  params: LayoutParameters & Pick<QueryParameters, "filter">;
+  params: LayoutParameters & Pick<QueryParameters, "filtering">;
 }

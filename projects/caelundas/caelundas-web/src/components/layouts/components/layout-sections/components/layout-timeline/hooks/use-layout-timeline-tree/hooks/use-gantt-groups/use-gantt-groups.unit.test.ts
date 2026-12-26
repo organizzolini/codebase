@@ -32,7 +32,7 @@ const ROWS: TimelineRows = {
 describe(useGanttGroups, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useGanttGroups(ROWS, [], useLayoutOpen()),
+      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
     );
 
     expect(result.current).toStrictEqual({
@@ -44,7 +44,7 @@ describe(useGanttGroups, () => {
 
   it("opens no group at first, and follows the Gantt's toggles", () => {
     const { result } = renderHook(() =>
-      useGanttGroups(ROWS, [], useLayoutOpen()),
+      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual(["/0:a", "/0:b"]);
@@ -82,7 +82,7 @@ describe(useGanttGroups, () => {
       ],
     };
     const { result } = renderHook(() =>
-      useGanttGroups(nested, [], useLayoutOpen()),
+      useGanttGroups(nested, { levels: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([
@@ -101,7 +101,7 @@ describe(useGanttGroups, () => {
       resources: [{ id: "all", title: "All events" }],
     };
     const { result } = renderHook(() =>
-      useGanttGroups(flat, [], useLayoutOpen()),
+      useGanttGroups(flat, { levels: [] }, useLayoutOpen()),
     );
 
     expect(result.current.collapsedGroups).toStrictEqual([]);
@@ -109,7 +109,7 @@ describe(useGanttGroups, () => {
 
   it("keeps its change handler and labels across a rerender", () => {
     const { rerender, result } = renderHook(() =>
-      useGanttGroups(ROWS, [], useLayoutOpen()),
+      useGanttGroups(ROWS, { levels: [] }, useLayoutOpen()),
     );
     const first = result.current;
 

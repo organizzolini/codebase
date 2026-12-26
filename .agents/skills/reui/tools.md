@@ -32,7 +32,7 @@ In Claude Code the ReUI MCP adds these prompts; other agents show MCP prompts un
 
 - `/mcp__reui__build <what>`: compose a page, section or feature (plan, install, read the API, adapt, audit).
 - `/mcp__reui__add <item>`: find, install and wire in 1 component, example, block or icon.
-- `/mcp__reui__fix [target]`: fix ReUI usage (undocumented props, a base or radix mismatch, missing states, accessibility, scroll).
+- `/mcp__reui__fix [target]`: fix ReUI usage (undocumented props, a base, radix or ui-sdk mismatch, missing states, accessibility, scroll).
 - `/mcp__reui__improve [target]`: refine existing ReUI UI (hierarchy, density, states, responsive, motion).
 
 ## Token + speed rules

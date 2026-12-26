@@ -3,7 +3,7 @@ import type { RESERVED_SORT_FIELDS } from "./sorting.constants";
 
 // 🏷️ Types
 
-/** One key a sort orders events by. */
+/** One key a sort orders groups by. */
 export interface OrderKey {
   direction: SortDirection;
   expression: string;
@@ -29,3 +29,11 @@ export type SortLevel =
       direction: SortDirection;
       kind: (typeof RESERVED_SORT_FIELDS)[number];
     };
+
+/** The columns an attribute sort places events by. */
+export interface SortPlaces {
+  /** Each sort attribute's column of an event's least place under it. */
+  places: ReadonlyMap<string, string>;
+  /** The select items giving those columns, over links `l`. */
+  selected: readonly string[];
+}

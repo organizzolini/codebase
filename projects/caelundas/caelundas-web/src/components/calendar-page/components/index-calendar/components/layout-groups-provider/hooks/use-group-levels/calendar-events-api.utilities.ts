@@ -1,3 +1,5 @@
+import { toQueryInput } from "@codebase/presentation";
+
 import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_NON_ATTRIBUTE_COLUMNS,
@@ -5,33 +7,62 @@ import {
   OPEN_END,
   OPEN_START,
   PERIOD_KEY_PREFIX,
+  SENT_FIELDS,
+  SENT_OPERATORS,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
   CalendarGroupFieldsFragment,
-  FilterItemInput,
-  PaginationInput,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   CalendarEventsInputQuery,
   CalendarEventsRead,
   CalendarEventsVariables,
-  CalendarFilterState,
   CalendarGroupRead,
-  EventFilterGroupInput,
-  EventFilterRuleInput,
   GroupExtras,
   GroupNodeRead,
   MetricValue,
   PageData,
+  PageQuery,
 } from "../../../../../../../calendar-frame/events-api.types";
+import type { QueryFilterNode, QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
+
+/** The nodes the API counts against its cap: each of the tree's, and each value but a range's. */
+export function countSentNodes(root: QueryFilterNode): number {
+  const pending = [root];
+  let count = 0;
+
+  // The loop also reaches what it appends.
+  for (const node of pending) {
+    count += 1;
+
+    if ("and" in node) pending.push(...node.and);
+    else if ("or" in node) pending.push(...node.or);
+    else if ("not" in node) pending.push(node.not);
+    else if (node.condition.operator !== "BETWEEN") {
+      count += node.condition.values.length;
+    }
+  }
+
+  return count;
+}
+
+/** The conditions a filter holds, all of which must. */
+export function listClauses(
+  filter: null | QueryFilterNode | undefined,
+): QueryFilterNode[] {
+  if (filter === null || filter === undefined) return [];
+
+  return "and" in filter ? filter.and : [filter];
+}
 
 /** Maps one raw `calendarEvents` GraphQL fragment into `CalendarEventsRead`. */
 export function mapCalendarEventsResult(
@@ -91,46 +122,75 @@ export function shiftPreviousDays(
   ];
 }
 
-/** Turns the strips' state into the five `calendarEvents` variables. */
+/** Turns the strips' state into the `calendarEvents` variables, built as the shared bar builds them. */
 export function toCalendarEventsInput(
   query: CalendarEventsInputQuery,
 ): CalendarEventsVariables {
-  const filterState = startFilterState(query);
-
-  for (
-    let next = filterState.stack.pop();
-    next !== undefined;
-    next = filterState.stack.pop()
-  ) {
-    for (const rule of next.rules) {
-      const item = toFilterRuleItem(rule, next.skippedField);
-
-      if (item !== null) {
-        next.into.push(item);
-      }
-    }
-
-    pushChildGroups(next.groups, next.into, filterState);
-  }
-
-  for (const item of filterState.created.toReversed()) {
-    if (item.nested.length === 0) {
-      item.parent.splice(item.parent.indexOf(item.entry), 1);
-    }
-  }
-
   const { columns, measures } = readColumnsAndMeasures(query);
-  const selection = [
-    ...new Set([...columns, ...listSelectedAttributes(query), ...measures]),
+  const attributes = [
+    ...new Set([...columns, ...listSelectedAttributes(query)]),
   ];
-
-  return {
-    ...(filterState.items.length > 0 ? { filtering: filterState.items } : {}),
+  // Shifted here, not beneath, to keep the call stack within its limit.
+  const days =
+    query.previousPeriod && query.days
+      ? shiftPreviousDays(query.days)
+      : query.days;
+  const clauses = [...toDayClauses(days), ...listClauses(query.filter)];
+  // Written here, not through `toQueryInput`, which would pass the call stack limit.
+  const sent: CalendarEventsVariables["query"] = {
     ...toGroupingPart(query.grouping),
-    ...toPaginationPart(query),
-    ...(selection.length > 0 ? { selection } : {}),
-    ...toSortingPart(query.sort),
+    pagination: toPagination(query),
   };
+
+  if (attributes.length > 0) sent.selecting = { attributes };
+  if (query.sort?.length) sent.sorting = { levels: [...query.sort] };
+
+  if (clauses.length > 0) sent.filtering = { root: { and: clauses } };
+
+  return { ...(measures.length > 0 ? { metrics: measures } : {}), query: sent };
+}
+
+/** Writes the link's rules as the reads' filter, leaving out its days and unfinished rules; none answers `null`. */
+export function toEventFilterInput(
+  filter: readonly QueryFilterRule[] | undefined,
+): null | QueryFilterNode {
+  const rules = toSentRules(filter ?? []);
+  const sent = toQueryInput({
+    display: [],
+    filtering: { rules },
+    layout: "",
+  });
+
+  return sent.filtering?.root ?? null;
+}
+
+/**
+ * The link's rules but its days, as the API compares: the strips' worded
+ * comparisons are this application's to send.
+ */
+export function toSentRules(
+  rules: readonly QueryFilterRule[],
+): QueryFilterRule[] {
+  const sent: QueryFilterRule[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const { negated, ...rule } of rules) {
+    if (rule.field === DATE_FIELD) continue;
+
+    const [operator, isOpposite] = SENT_OPERATORS.get(rule.operator) ?? [
+      rule.operator,
+      false,
+    ];
+
+    sent.push({
+      ...rule,
+      field: SENT_FIELDS.get(rule.field) ?? rule.field,
+      ...((negated === true) === isOpposite ? {} : { negated: true }),
+      operator,
+    });
+  }
+
+  return sent;
 }
 
 // 🔏 Private Functions
@@ -221,30 +281,6 @@ function mapGroupPage(
     : { groupPage: { nodes, page: toPageData(groupPage) }, values: [] };
 }
 
-/** Queues nested filter child groups onto the iterative filter traversal stack. */
-function pushChildGroups(
-  children: readonly EventFilterGroupInput[],
-  into: FilterItemInput[],
-  state: Readonly<CalendarFilterState>,
-): void {
-  for (const child of children) {
-    const nested: FilterItemInput[] = [];
-    const entry: FilterItemInput = {
-      combinator: child.combinator,
-      items: nested,
-    };
-
-    into.push(entry);
-    state.created.push({ entry, nested, parent: into });
-    state.stack.push({
-      groups: child.groups ?? [],
-      into: nested,
-      rules: child.rules ?? [],
-      skippedField: undefined,
-    });
-  }
-}
-
 /** Reads deduplicated event columns, and the metrics to measure, as selection names. */
 function readColumnsAndMeasures(query: CalendarEventsInputQuery): {
   columns: string[];
@@ -276,87 +312,31 @@ function readColumnsAndMeasures(query: CalendarEventsInputQuery): {
   return { columns, measures };
 }
 
-/** Initializes the iterative filter-flattening state from `query`. */
-function startFilterState(
-  query: CalendarEventsInputQuery,
-): CalendarFilterState {
-  const items: FilterItemInput[] = [];
-  let skippedField: string | undefined;
+/** The rule that keeps the events of `days`. */
+function toDayClauses(
+  days: CalendarEventsInputQuery["days"],
+): QueryFilterNode[] {
+  if (days === undefined) return [];
 
-  if (query.days !== undefined) {
-    const [first, last] = query.days;
-    const firstMs = Date.parse(`${first}T00:00:00Z`);
-    const spanDays = Math.max(
-      1,
-      Math.round(
-        (Date.parse(`${last}T00:00:00Z`) - firstMs) / DAY_MILLISECONDS,
-      ) + 1,
-    );
-    const values = query.previousPeriod
-      ? [
-          new Date(firstMs - spanDays * DAY_MILLISECONDS)
-            .toISOString()
-            .slice(0, 10),
-          new Date(firstMs - DAY_MILLISECONDS).toISOString().slice(0, 10),
-        ]
-      : [first, last];
+  const values = [...days];
 
-    items.push({ field: DATE_FIELD, operator: "BETWEEN", values });
-    skippedField = DATE_FIELD;
-  }
-
-  const stack: CalendarFilterState["stack"] = [];
-
-  if (query.filter) {
-    const root: EventFilterGroupInput =
-      query.filter.combinator === "AND"
-        ? query.filter
-        : { combinator: "AND", groups: [query.filter] };
-
-    stack.push({
-      groups: root.groups ?? [],
-      into: items,
-      rules: root.rules ?? [],
-      skippedField,
-    });
-  }
-
-  return { created: [], items, stack };
+  return [{ condition: { field: DATE_FIELD, operator: "BETWEEN", values } }];
 }
 
-/** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
-function toFilterRuleItem(
-  rule: EventFilterRuleInput,
-  skippedField: string | undefined,
-): FilterItemInput | null {
-  const rawField = rule.path.slice(0, 1).join("");
-
-  if (rawField === skippedField) {
-    return null;
-  }
-
-  const values = [...(rule.values ?? [])];
-
-  return {
-    ...(["", ALL_ATTRIBUTES_FIELD].includes(rawField)
-      ? {}
-      : { field: rawField }),
-    ...(rule.negated ? { negated: true } : {}),
-    operator: rule.filterOperator,
-    ...(values.length > 0 ? { values } : {}),
-  };
-}
-
-/** The grouping as the request's partial `{ grouping }` object. */
+/** The grouping as the API takes it; none for no level. */
 function toGroupingPart(
   grouping: CalendarEventsInputQuery["grouping"],
-): Pick<CalendarEventsVariables, "grouping"> {
-  const levels: string[][] = [];
+): Pick<CalendarEventsVariables["query"], "grouping"> {
+  if (!grouping?.levels.length) return {};
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const level of grouping ?? []) levels.push([...level]);
+  const { filters, levels } = grouping;
 
-  return levels.length > 0 ? { grouping: levels } : {};
+  return {
+    grouping: {
+      ...(filters?.length ? { filters: [...filters] } : {}),
+      levels: [...levels],
+    },
+  };
 }
 
 /** A value's metric and number, as a map's entry. */
@@ -382,20 +362,14 @@ function toPageData({
   return { count, page, size, total: totalCount };
 }
 
-/** Converts page / size fields into a partial `{ pagination }` object. */
-function toPaginationPart(
-  query: CalendarEventsInputQuery,
-): Pick<CalendarEventsVariables, "pagination"> {
+/** The page to read: the one asked, else the first. */
+function toPagination(query: CalendarEventsInputQuery): PageQuery {
   const raw =
     typeof query.page === "object"
       ? query.page
       : (query.pagination ?? { page: query.page, size: query.pageSize });
-  const pagination: PaginationInput = {
-    ...(typeof raw.size === "number" ? { size: raw.size } : {}),
-    ...(typeof raw.page === "number" ? { page: raw.page } : {}),
-  };
 
-  return Object.keys(pagination).length > 0 ? { pagination } : {};
+  return { page: raw.page ?? 1, size: raw.size ?? DEFAULT_PAGE_SIZE };
 }
 
 /** The day or month of a group read by one, null for an open edge; none on any other read. */
@@ -407,16 +381,6 @@ function toPeriodPart(
   const { key } = level;
 
   return {
-    period:
-      key === null
-        ? null
-        : key.replace(PERIOD_KEY_PREFIX, "").replaceAll("_", "-"),
+    period: key === null ? null : key.replace(PERIOD_KEY_PREFIX, ""),
   };
-}
-
-/** The sort levels as a partial `{ sorting }` object, none for none. */
-function toSortingPart(
-  sort: CalendarEventsInputQuery["sort"],
-): Pick<CalendarEventsVariables, "sorting"> {
-  return sort && sort.length > 0 ? { sorting: [...sort] } : {};
 }

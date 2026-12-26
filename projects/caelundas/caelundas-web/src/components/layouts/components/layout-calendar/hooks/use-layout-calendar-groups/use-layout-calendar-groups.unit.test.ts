@@ -10,7 +10,7 @@ const OPTIONS = {
   facets: [],
   failed: new Set<string>(["/0:Lost"]),
   groupColors: undefined,
-  grouping: [],
+  grouping: { levels: [] },
   groups: null,
   spans: undefined,
 };
@@ -26,7 +26,7 @@ describe(useLayoutCalendarGroups, () => {
         failed: OPTIONS.failed,
         fields: [],
         groupColors: undefined,
-        grouping: [],
+        grouping: { levels: [] },
         groups: null,
         setPlaces: expect.any(Function),
         spans: undefined,
