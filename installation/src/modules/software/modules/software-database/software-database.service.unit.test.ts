@@ -83,7 +83,7 @@ describe(SoftwareDatabaseService, () => {
         platform: "darwin",
       });
 
-      installer.installPostgres();
+      await installer.installPostgres();
 
       expect(commands).toContain("brew install postgresql@18");
       expect(commands).toContain("brew link --force --overwrite postgresql@18");
@@ -100,7 +100,7 @@ describe(SoftwareDatabaseService, () => {
         },
       });
 
-      installer.installPostgres();
+      await installer.installPostgres();
 
       expect(commands).toStrictEqual([
         "pg_dump --version",
@@ -114,7 +114,7 @@ describe(SoftwareDatabaseService, () => {
         platform: "linux",
       });
 
-      installer.installPostgres();
+      await installer.installPostgres();
 
       expect(files.written.get(APT_SOURCE_SCRATCH)).toBe(
         "deb http://apt.postgresql.org/pub/repos/apt noble-pgdg main\n",
@@ -147,7 +147,7 @@ describe(SoftwareDatabaseService, () => {
         platform: "linux",
       });
 
-      installer.installPostgres();
+      await installer.installPostgres();
 
       expect(commands).toContain(
         `sudo install -m 644 ${APT_SOURCE_SCRATCH} /etc/apt/sources.list.d/pgdg.list`,
@@ -169,9 +169,9 @@ describe(SoftwareDatabaseService, () => {
         platform: "linux",
       });
 
-      expect(() => {
-        installer.installPostgres();
-      }).toThrow("VERSION_CODENAME");
+      await expect(installer.installPostgres()).rejects.toThrow(
+        "VERSION_CODENAME",
+      );
     });
 
     it("fails when it is not root and has no sudo", async () => {
@@ -182,17 +182,17 @@ describe(SoftwareDatabaseService, () => {
         platform: "linux",
       });
 
-      expect(() => {
-        installer.installPostgres();
-      }).toThrow("apt-get is not usable here");
+      await expect(installer.installPostgres()).rejects.toThrow(
+        "apt-get is not usable here",
+      );
     });
 
     it("fails when there is no apt-get", async () => {
       const { service: installer } = await build({ platform: "linux" });
 
-      expect(() => {
-        installer.installPostgres();
-      }).toThrow("apt-get is not usable here");
+      await expect(installer.installPostgres()).rejects.toThrow(
+        "apt-get is not usable here",
+      );
     });
   });
 
@@ -202,7 +202,7 @@ describe(SoftwareDatabaseService, () => {
         responses: { "squawk --version": { stdout: "squawk 2.70.0\n" } },
       });
 
-      installer.installSquawk();
+      await installer.installSquawk();
 
       expect(commands).toContain("pnpm add -g squawk-cli");
     });
@@ -212,7 +212,7 @@ describe(SoftwareDatabaseService, () => {
         installed: ["squawk"],
       });
 
-      installer.installSquawk();
+      await installer.installSquawk();
 
       expect(commands.join("\n")).not.toContain("pnpm add");
     });
@@ -223,7 +223,7 @@ describe(SoftwareDatabaseService, () => {
       platform: "darwin",
     });
 
-    installer.installDatabaseTools();
+    await installer.installDatabaseTools();
 
     expect(commands.indexOf("pnpm add -g squawk-cli")).toBeLessThan(
       commands.indexOf("brew install postgresql@18"),

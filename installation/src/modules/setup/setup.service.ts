@@ -3,7 +3,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { LocatorService } from "@codebase/processes";
+import { LocatorService, SupervisorService } from "@codebase/processes";
 
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
@@ -33,6 +33,7 @@ export class SetupService {
     private readonly localServicesService: LocalServicesService,
     private readonly kubeconfigService: KubeconfigService,
     private readonly remoteCacheService: RemoteCacheService,
+    private readonly supervisor: SupervisorService,
     private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
@@ -72,8 +73,12 @@ export class SetupService {
   /** Sets up a Linux machine: the files, the software it can have, and the services. */
   private async setUpLinux(): Promise<void> {
     this.environmentFilesService.createEnvironmentFiles();
-    await this.softwareService.installSoftware();
-    await this.localServicesService.startLocalServices();
+    await this.supervisor.time("Software", async () => {
+      await this.softwareService.installSoftware();
+    });
+    await this.supervisor.time("Local services", async () => {
+      await this.localServicesService.startLocalServices();
+    });
     console.info("");
     console.info("✅ Linux setup complete.");
   }
@@ -103,7 +108,9 @@ export class SetupService {
     if (platform === "darwin") {
       await this.setUpMac();
     } else if (platform === "linux") {
-      await this.setUpLinux();
+      await this.supervisor.time("Linux setup", async () => {
+        await this.setUpLinux();
+      });
     } else {
       throw new Error(
         `Unsupported operating system: ${platform}. Use macOS or Linux.`,
