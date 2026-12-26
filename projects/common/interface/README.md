@@ -62,7 +62,7 @@ defaults: an application may set its own for grouping, sorting, selecting, the p
 the page, never for the filter tree.
 A `condition` compares a field with values of at most 256 characters, any of which may
 match, by a `ConditionOperator`: `BETWEEN` takes a start and an end,
-both included, either left open by an empty string; every other operator takes values that
+two numbers or two calendar days (`2026-01-31`), both included, either left open by an empty string; every other operator takes values that
 are not blank. `IS` matches the exact text; on a field with options the values are the
 options' slugs, and the application, not this package, refuses one it does not hold. A selection names up to 128 `attributes`, and
 `grouping.filters` and `path` name headings as `group/filter`.

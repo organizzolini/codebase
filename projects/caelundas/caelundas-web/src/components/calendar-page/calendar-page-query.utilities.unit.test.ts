@@ -31,7 +31,7 @@ describe(calendarPageOptions, () => {
     await expect(
       client.query(
         calendarPageOptions(client, {
-          filter: [dateRule("2026-03-01")],
+          filtering: { rules: [dateRule("2026-03-01")] },
           layout: "calendar-month",
         }),
       ),
@@ -64,7 +64,7 @@ describe(calendarPageOptions, () => {
         vi.setSystemTime(new Date(`${day}T12:00:00`));
 
         return calendarPageOptions(client, {
-          filter: [periodRule(period)],
+          filtering: { rules: [periodRule(period)] },
           layout,
         }).queryKey;
       };

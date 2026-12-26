@@ -77,19 +77,21 @@ async function readMenuLabels(submenu: string): Promise<string[]> {
 
 // Simple aspects, then the bodies, as a link holds them.
 const NESTED_GROUPING = encodeURIComponent(
-  JSON.stringify([["simple-aspect"], ["body"]]),
+  JSON.stringify({ levels: ["simple-aspect", "body"] }),
 );
 
 // Grouped by body alone, as the rows these tests count are.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
 // Grouped by Direction, which every event below carries, so one group holds every event once, as the markers these tests count are.
-const ONE_GROUPING = encodeURIComponent(JSON.stringify([["direction"]]));
+const ONE_GROUPING = encodeURIComponent(
+  JSON.stringify({ levels: ["direction"] }),
+);
 
 // The fixture's events, each retrograde.
 const ONE_GROUP_EVENTS = FIXTURE_EVENTS.map((event) => ({
   ...event,
-  attributeIds: [...new Set([...event.attributeIds, "direction_retrograde"])],
+  attributeIds: [...new Set([...event.attributeIds, "direction-retrograde"])],
 }));
 
 /**
@@ -140,7 +142,7 @@ function withBusyEvents(
       ...ONE_GROUP_EVENTS,
       ...createBusyEvents(start, count).map((event) => ({
         ...event,
-        attributeIds: ["direction_retrograde"],
+        attributeIds: ["direction-retrograde"],
       })),
     ],
   };
@@ -165,7 +167,7 @@ describe("calendar timeline", () => {
   // Each leaf group holds its events in a row of its own with no title, so it can collapse; only the first path of groups starts open.
   it("draws a row per body, counting their events", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_mars")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${BODY_GROUPING}${openGroups("/0:body-mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -179,7 +181,7 @@ describe("calendar timeline", () => {
 
   it("nests a row per body under each aspect, one event under both its bodies", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${NESTED_GROUPING}${openGroups("/0:simple-aspect_conjunct", "/0:simple-aspect_conjunct/1:body_mars")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunct", "/0:simple-aspect-conjunct/1:body-mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -193,7 +195,7 @@ describe("calendar timeline", () => {
 
   it("collapses and expands a group", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${NESTED_GROUPING}${openGroups("/0:simple-aspect_conjunct", "/0:simple-aspect_conjunct/1:body_mars")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}${openGroups("/0:simple-aspect-conjunct", "/0:simple-aspect-conjunct/1:body-mars")}`,
     );
 
     // The tree pane draws a group's caret toggle and, in its label, a second one: the first is the tree's own.
@@ -222,7 +224,7 @@ describe("calendar timeline", () => {
 
   it("collapses and expands every group of a pill's level from its menu", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}`,
     );
 
     fireEvent.click(
@@ -255,7 +257,7 @@ describe("calendar timeline", () => {
 
   it("leads each group's name with its own symbol", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}`,
     );
 
     const timeline = await screen.findByTestId("layout-timeline");
@@ -315,7 +317,7 @@ describe("calendar timeline", () => {
   describe("timeline reads its groups one level at a time", () => {
     it("draws a closed group as its title and count with no bars, reading no flat page and no whole tree", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}`,
       );
 
       await expect(findTimelineRows()).resolves.toStrictEqual(["Retrograde4"]);
@@ -334,7 +336,7 @@ describe("calendar timeline", () => {
 
     it("draws a leaf's events once it is opened, from its own page", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}`,
       );
 
       const timeline = await screen.findByTestId("layout-timeline");
@@ -358,12 +360,12 @@ describe("calendar timeline", () => {
               !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
           )
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([["direction_retrograde"]]);
+      ).toStrictEqual([["direction-retrograde"]]);
     });
 
     it("reads every level beneath the top in waves of requests on a pill's Expand all", async () => {
       await renderCalendarRoute(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${NESTED_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}`,
       );
 
       await findTimelineRows();
@@ -383,7 +385,7 @@ describe("calendar timeline", () => {
           (call) =>
             call.grouping === undefined &&
             readCalendarEventsOpenKeys(call.filtering).includes(
-              "simple-aspect_conjunct",
+              "simple-aspect-conjunct",
             ),
         ),
       ).toBe(true);
@@ -391,7 +393,7 @@ describe("calendar timeline", () => {
 
     it("draws no bar of a leaf once it is closed again, though its events were read", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}`,
       );
 
       const toggle = await findGroupToggle();
@@ -409,7 +411,7 @@ describe("calendar timeline", () => {
 
     it("says so, over the rows that are there, when a page it reads fails", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}`,
       );
 
       const toggle = await findGroupToggle();
@@ -431,7 +433,7 @@ describe("calendar timeline", () => {
 
     it("offers a Retry when a page it reads fails, and Retry reads it and draws the bars", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}`,
       );
 
       const toggle = await findGroupToggle();
@@ -450,7 +452,7 @@ describe("calendar timeline", () => {
 
     it("keeps the Gantt drawn while new days read their top level", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}`,
         {
           delay: 400,
         },
@@ -490,7 +492,7 @@ describe("calendar timeline", () => {
 
     it("names why a grouped timeline is empty once its top level answers with none", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-05-01")}&group=${ONE_GROUPING}`,
+        `/?layout=timeline&${monthParameter("2026-05-01")}&grouping=${ONE_GROUPING}`,
       );
 
       await expect(screen.findByText(/^No events/u)).resolves.toBeDefined();
@@ -530,7 +532,7 @@ describe("calendar timeline", () => {
 
   it("rolls a whole year's events into its rows", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${yearParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_mars")}`,
+      `/?layout=timeline&${yearParameter("2026-03-04")}&grouping=${BODY_GROUPING}${openGroups("/0:body-mars")}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -545,7 +547,7 @@ describe("calendar timeline", () => {
 
   it("draws an instant as a circle and a span as a bar", async () => {
     await renderGroupedOnce(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}${openGroups("/0:direction-retrograde")}`,
     );
 
     const instants = await screen.findAllByRole("button", {
@@ -563,7 +565,7 @@ describe("calendar timeline", () => {
 
   it("clusters crowded markers into a count", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-10")}&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
+      `/?layout=timeline&${monthParameter("2026-03-10")}&grouping=${ONE_GROUPING}${openGroups("/0:direction-retrograde")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -584,7 +586,7 @@ describe("calendar timeline", () => {
 
   it("lists the events behind a count when it is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&${monthParameter("2026-03-10")}&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
+      `/?layout=timeline&${monthParameter("2026-03-10")}&grouping=${ONE_GROUPING}${openGroups("/0:direction-retrograde")}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -615,7 +617,7 @@ describe("calendar timeline", () => {
 
   it("opens one event by its name when its marker is clicked", async () => {
     await renderGroupedOnce(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}${openGroups("/0:direction-retrograde")}`,
     );
 
     fireEvent.click(
@@ -629,7 +631,7 @@ describe("calendar timeline", () => {
 
   it("draws every event in one row when one group holds them", async () => {
     await renderGroupedOnce(
-      `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
+      `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}${openGroups("/0:direction-retrograde")}`,
     );
 
     // The events that overlap in time are drawn in a second lane beneath,
@@ -644,7 +646,7 @@ describe("calendar timeline", () => {
   describe("the date groups the timeline offers", () => {
     it("lists only the weekday and hour of Start and End in the event menu, and no During", async () => {
       await renderGroupedOnce(
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${ONE_GROUPING}${openGroups("/0:direction_retrograde")}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${ONE_GROUPING}${openGroups("/0:direction-retrograde")}`,
       );
       await openBarMenu(/^Mercury Retrograde/u);
 
@@ -700,11 +702,11 @@ describe("calendar timeline", () => {
 
     it("adds a fourth level when a timing is picked past three", async () => {
       const group = encodeURIComponent(
-        JSON.stringify([["weekday"], ["hour"], ["direction"]]),
+        JSON.stringify({ levels: ["weekday", "hour", "direction"] }),
       );
 
       await renderCalendarRoute(
-        `/?layout=timeline&${monthParameter("2026-03-10")}&group=${group}`,
+        `/?layout=timeline&${monthParameter("2026-03-10")}&grouping=${group}`,
         {
           api: withBusyEvents("2026-03-10T14:00:00.000Z", 1),
         },
@@ -734,11 +736,11 @@ describe("calendar timeline", () => {
         .mocked(getRouter)
         .mock.results.at(-1)?.value;
 
-      expect(router?.state.location.search.group).toStrictEqual([
-        ["weekday"],
-        ["hour"],
-        ["direction"],
-        ["end_hour"],
+      expect(router?.state.location.search.grouping?.levels).toStrictEqual([
+        "weekday",
+        "hour",
+        "direction",
+        "end-hour",
       ]);
     });
   });

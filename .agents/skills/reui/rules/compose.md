@@ -1,6 +1,6 @@
 # Compose a screen
 
-Read this before you build any screen or section, then write the router's 7-line plan in your reply (Surface, Archetype, Container family, Density, Regions, States, Motion) and build exactly that plan. Style it with the topics the screen touches: [layout.md](./layout.md) (house defaults), [color.md](./color.md), [motion.md](./motion.md).
+Read this before you build any screen or section, then write the router's 7-line plan in your reply and build exactly that plan. Style it with the topics the screen touches: [layout.md](./layout.md) (house defaults), [color.md](./color.md), [motion.md](./motion.md).
 
 If the brief names a layout or a motion (a left nav, 2 entrances), follow the brief and name the default you overrode. Several entrances run as 1 stagger: at most 6 items, 50ms apart, never on table rows or lists of 20 or more.
 
@@ -39,17 +39,19 @@ Import ReUI parts file by file: `data-grid`, `filters`, `cascader`, `event-calen
 - `data-grid`: columns are `ColumnDef<DataGridFeatures, Order>[]`, a sortable header renders `DataGridColumnHeader`, and server paging needs `manualPagination: true` and `rowCount`.
 - `filters`: apply each condition by its `operator`. Negate swaps a rule to its inverse (`is` and `is_not`, `contains` and `not_contains`, `is_any_of` and `is_none_of`, `empty` and `not_empty`) and sets `negated` only when there is none: honour both.
 - A Base UI `Button` that navigates: `<Button nativeButton={false} render={<Link href="/x" />}>`.
+- CRUD: `AlertDialog` before a delete, 1 `sonner` toast after a create, update or delete; no dead control.
 - shadcn's `CommandDialog` has no `Command` inside, unlike older shadcn: wrap `CommandInput` and `CommandList` in one. `CommandItem` search matches its `value`: omit it (text is used) or use the label; ids in `onSelect`.
 
 ## Headers
 
-A page or panel header puts the title (1 to 3 words) and a 1-clause description on the left and the actions on the right: 1 primary `Button`, the rest `variant="outline"`, row actions `variant="ghost"`.
+A page or panel header: title (1 to 3 words) and 1-clause description left, actions right: 1 primary `Button`, the rest `variant="outline"`, row actions `variant="ghost"`.
 
 ## Responsive
 
 - No horizontal page scroll at 390px: grids drop to 1 column, side columns stack, `min-w-0` on every shrinking parent.
 - A KPI row is `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4`.
 - Every header and toolbar action stays reachable at every width: a control hidden below a breakpoint moves into a menu shown only there.
+- Below `md` a side panel becomes a `Sheet` on its side, a short nav a bottom `Drawer`, toggled in the header.
 - A table scrolls sideways inside its Frame, never the page (the `data-grid` contract in [components.md](./components.md)).
 
 ## States and motion
@@ -59,4 +61,4 @@ A page or panel header puts the title (1 to 3 words) and a 1-clause description 
 
 ## Remove first
 
-Overloaded? Remove, in order: decorative summaries, duplicate context, extra badges, long descriptions, secondary actions, mismatched icon treatments. Add a region only when the brief needs it.
+Overloaded? Cut in layout.md's Hierarchy order. Add regions only for the brief.

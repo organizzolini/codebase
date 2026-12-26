@@ -1,27 +1,35 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { NUMBER_OPERATORS } from "./event-filter-rule.entities";
-import { eventFilterGroupSchema } from "./filtering.constants";
-import { CALENDAR_FIELD_IDS } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+
+import {
+  CALENDAR_FIELDS,
+  OPEN_DAYS,
+  toOverlapSql,
+} from "./filtering.constants";
+import { EventFilterMapService } from "./modules/event-filter-map/event-filter-map.service";
+import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
+import type { AttributeIndex } from "../attributes/attributes.types";
+import type { DateRange, FilterSql, ReadDates } from "./filtering.types";
 import type {
-  DateRange,
-  EventFilterGroup,
-  EventFilterGroupInput,
-} from "./filtering.types";
+  QuerySqlCondition,
+  QuerySqlMap,
+  QuerySqlNode,
+} from "@codebase/persistence";
 
 /**
- * Validates the filter a query was given; the date facet is one rule of it,
- * read apart to bound the events the SQL matches.
+ * Compiles a query's filter to a condition on `calendar_events e`, and reads the
+ * days that bound it.
  */
 @Injectable()
 export class FilteringService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly eventFilterMapService: EventFilterMapService,
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
@@ -31,94 +39,102 @@ export class FilteringService {
 
   // 🔏 Private Methods
 
-  /** Rejects a window day no calendar has, which the SQL cannot cast. */
-  private assertCalendarDays(range: DateRange): DateRange {
-    for (const day of range) {
-      if (this.eventFilterValuesService.readDay(day) === null) {
-        throw new BadRequestException(`${day} is not a calendar day.`);
-      }
-    }
+  /** The conditions every event must meet: the top level of the tree. */
+  private listTopConditions(root: null | QuerySqlNode): QuerySqlCondition[] {
+    const nodes = root?.and ?? (root ? [root] : []);
 
-    return range;
+    return nodes.flatMap((node) => {
+      let inner = node;
+
+      while (inner.not?.not) inner = inner.not.not;
+
+      return inner.condition ? [inner.condition] : [];
+    });
+  }
+
+  /** A date range's days, an open end reaching as far as the calendar does. */
+  private readDays({
+    field,
+    operator,
+    values,
+  }: QuerySqlCondition): DateRange | null {
+    if (field !== CALENDAR_FIELDS.date || operator !== "between") return null;
+
+    const first = values[0] || OPEN_DAYS[0];
+    const last = values[1] || OPEN_DAYS[1];
+
+    return this.eventFilterValuesService.areCalendarDays([first, last])
+      ? [first, last]
+      : null;
   }
 
   // 🌎 Public Methods
 
   /**
-   * Validates a query's filter: `null` for none, a `ZodError` for a
-   * malformed one.
+   * Runs the shared builder over the calendar's fields, every reader value
+   * bound. The dates bound the attribute links it reads.
    */
-  public parse(filter: unknown): EventFilterGroup | null {
-    return filter === null || filter === undefined
-      ? null
-      : eventFilterGroupSchema.parse(filter);
-  }
+  public async build<Built>(
+    { dates, index }: { dates: DateRange | null; index: AttributeIndex },
+    run: (map: QuerySqlMap, binder: QuerySqlBinder) => Promise<Built>,
+  ): Promise<{ built: Built; parameters: unknown[] }> {
+    const binder = new QuerySqlBinder();
+    const map = this.eventFilterMapService.mapOf(
+      index,
+      dates === null ? undefined : toOverlapSql("b", dates),
+    );
 
-  /**
-   * Parses a filter and reads its bounding days and those of its date rule.
-   */
-  public read(rawFilter: EventFilterGroupInput | null | undefined): {
-    dates: DateRange | null;
-    filter: EventFilterGroup | null;
-    spanDates: DateRange | null;
-  } {
-    const filter = this.parse(rawFilter);
+    try {
+      const built = await run(map, binder);
 
-    return {
-      dates: this.readBoundingDateRange(filter),
-      filter,
-      spanDates: this.readDateRange(filter),
-    };
-  }
-
-  /**
-   * The days bounding SQL pre-filtering: the explicit `between` rule first,
-   * else the first positive top-level time-key rule; none when none bounds dates.
-   */
-  public readBoundingDateRange(
-    filter: EventFilterGroup | null,
-  ): DateRange | null {
-    const explicit = this.readDateRange(filter);
-
-    if (explicit !== null || filter?.combinator !== "and") {
-      return explicit;
-    }
-
-    for (const rule of filter.rules) {
-      const range =
-        this.eventFilterCalendarFieldsService.readTimeKeyDateRange(rule);
-
-      if (range !== null) {
-        return range;
+      return { built, parameters: [...binder.parameters] };
+    } catch (error) {
+      // The builder's refusal of a field or an operator is the reader's fault.
+      if (error instanceof RangeError) {
+        throw new BadRequestException(error.message);
       }
-    }
 
-    return null;
+      throw error;
+    }
+  }
+
+  /** The filter as SQL over `calendar_events e`. */
+  public async compile(
+    root: null | QuerySqlNode,
+    options: { dates: DateRange | null; index: AttributeIndex },
+  ): Promise<FilterSql> {
+    if (root === null) return { condition: null, parameters: [] };
+
+    const { built, parameters } = await this.build(
+      options,
+      async (map, binder) => compileFilter(root, map, binder),
+    );
+
+    return { condition: built, parameters };
   }
 
   /**
-   * The days of the filter's date facet: the first finished `between` rule of
-   * its top level; none when it has none, a bad request for a day that is none.
+   * The days of the filter's date range, else of its first time keys that bound
+   * some; both from the top level alone.
    */
-  public readDateRange(filter: EventFilterGroup | null): DateRange | null {
-    if (filter?.combinator !== "and") {
-      return null;
+  public readDates(root: null | QuerySqlNode): ReadDates {
+    const conditions = this.listTopConditions(root);
+
+    for (const condition of conditions) {
+      const days = this.readDays(condition);
+
+      if (days !== null) return { dates: days, spanDates: days };
     }
 
-    for (const rule of filter.rules) {
-      if (
-        !rule.negated &&
-        rule.operator === NUMBER_OPERATORS.BETWEEN &&
-        rule.path.join(".") === CALENDAR_FIELD_IDS.date
-      ) {
-        const range = this.eventFilterValuesService.readDateRange(rule.values);
+    for (const { operator, values } of conditions) {
+      const days =
+        operator === "is"
+          ? this.eventFilterTimeKeysService.readDateRange(values)
+          : null;
 
-        if (range !== null) {
-          return this.assertCalendarDays(range);
-        }
-      }
+      if (days !== null) return { dates: days, spanDates: null };
     }
 
-    return null;
+    return { dates: null, spanDates: null };
   }
 }

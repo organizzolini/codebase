@@ -11,14 +11,12 @@ import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
-import type {
-  EventGrouping,
-  FilterRule,
-} from "../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
 } from "./use-index-calendar.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -31,7 +29,7 @@ export function useIndexCalendar(
   const { facets = [], page, query, search = {} } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
-  const { day } = readDateView(readDates(search.filter), opening);
+  const { day } = readDateView(readDates(search.filtering?.rules), opening);
 
   // 🪝 Hooks
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
@@ -48,7 +46,7 @@ export function useIndexCalendar(
   // The event menu writes through the strips' writer, so the link has one.
   const handlers = useMemo(
     () => ({
-      handleFilterChange: (rules: FilterRule[]): void => {
+      handleFilterChange: (rules: QueryFilterRule[]): void => {
         const { dates, rules: narrowing } = toFilterEdit(rules);
 
         onChange({ ...value, filtering: { rules: narrowing } }, { dates });
@@ -57,8 +55,8 @@ export function useIndexCalendar(
         // The days shown stay; only the rules narrowing them go.
         onChange({ ...value, filtering: { rules: [] } });
       },
-      handleGroupingChange: (lists: EventGrouping): void => {
-        onChange({ ...value, grouping: { lists } });
+      handleGroupingChange: (grouping: LevelsGrouping): void => {
+        onChange({ ...value, grouping });
       },
       // The table's headers and the Charts layout still hand over no sorts as `undefined`.
       handleSortChange: (next: readonly SortLevelInput[] | undefined): void => {

@@ -19,6 +19,10 @@ console.log(items[0]?.toUpperCase());
 const first = items[0] ?? "default";
 ```
 
+A fallback that can never run is a branch no test can reach, and enough of them fail the 96% branch
+gate. When the value is always present, restructure instead: iterate the items, or loop
+`while (item !== undefined)`.
+
 ### exactOptionalPropertyTypes
 
 Never assign `undefined` to optional properties. Omit the property instead.

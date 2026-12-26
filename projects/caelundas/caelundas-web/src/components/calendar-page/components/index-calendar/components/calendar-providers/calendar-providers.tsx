@@ -6,12 +6,12 @@ import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
   FacetFieldsFragment,
-  FilterRule,
+  LevelsGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,10 +24,10 @@ export interface CalendarProvidersProperties {
   className?: string;
   facets?: readonly FacetFieldsFragment[];
   fields?: readonly EventGroupField[];
-  filter?: readonly FilterRule[] | undefined;
+  filter?: readonly QueryFilterRule[] | undefined;
   layout?: LayoutName;
-  onFilterChange?: (filter: FilterRule[]) => void;
-  onGroupingChange?: (grouping: EventGrouping) => void;
+  onFilterChange?: (filter: QueryFilterRule[]) => void;
+  onGroupingChange?: (grouping: LevelsGrouping) => void;
   onSortChange?: (sort: readonly SortLevelInput[] | undefined) => void;
   sort?: readonly SortLevelInput[] | undefined;
 }

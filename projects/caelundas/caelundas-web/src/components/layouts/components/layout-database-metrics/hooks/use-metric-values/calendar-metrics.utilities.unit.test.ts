@@ -23,7 +23,7 @@ function createOptions(
     compare: false,
     days: DAYS,
     filter: null,
-    grouping: [["body"]],
+    grouping: { levels: ["body"] },
     ...change,
   };
 }
@@ -150,14 +150,7 @@ describe("calendar metrics", () => {
         client,
         createOptions({
           filter: {
-            combinator: "AND",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["body"],
-                values: ["body_sun"],
-              },
-            ],
+            condition: { field: "body", operator: "IS", values: ["body-sun"] },
           },
         }),
       );
@@ -167,7 +160,7 @@ describe("calendar metrics", () => {
         {
           field: "body",
           operator: "IS_ANY_OF",
-          values: ["body_sun"],
+          values: ["body-sun"],
         },
       ]);
     });
@@ -176,11 +169,11 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
       const comparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: [["weekday"]] }),
+        createOptions({ compare: true, grouping: { levels: ["weekday"] } }),
       );
       const nonComparable = await readLayoutMetrics(
         client,
-        createOptions({ compare: true, grouping: [["month"]] }),
+        createOptions({ compare: true, grouping: { levels: ["month"] } }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(2);
@@ -248,7 +241,7 @@ describe("calendar metrics", () => {
             readMetrics: ["events", "duration"],
           },
           compare: true,
-          grouping: [["weekday"]],
+          grouping: { levels: ["weekday"] },
         }),
       );
 
@@ -266,7 +259,7 @@ describe("calendar metrics", () => {
 
       await readLayoutMetrics(
         client,
-        createOptions({ grouping: [["weekday"]] }),
+        createOptions({ grouping: { levels: ["weekday"] } }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(1);

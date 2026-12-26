@@ -88,19 +88,19 @@ describe(useAttributeGlyph, () => {
     expect(file("Season", "season")).toBe("seasons-icon.svg");
     expect(file("Dignity / Fall")).toBe("fall-icon.svg");
     expect(file("Post-Beltane")).toBe("beltane-to-third-hexadecan-icon.svg");
-    expect(file("Trans-Neptunian", "body-class_trans-neptunian")).toBe(
+    expect(file("Trans-Neptunian", "body-class-trans-neptunian")).toBe(
       "trans-neptunian-icon.svg",
     );
     expect(file("Year Event", "year-event")).toBeUndefined();
   });
 
   it("gives the Wheel spans and the light halves their own icons", () => {
-    expect(file("Yule to Imbolc", "year-event_yule-to-imbolc")).toBe(
+    expect(file("Yule to Imbolc", "year-event-yule-to-imbolc")).toBe(
       "yule-to-imbolc-icon.svg",
     );
 
     for (const word of ["Brightening", "Brighter", "Darkening", "Darker"]) {
-      expect(file(word, `year-event_${word.toLowerCase()}`)).toBe(
+      expect(file(word, `year-event-${word.toLowerCase()}`)).toBe(
         `${word.toLowerCase()}-icon.svg`,
       );
     }
@@ -113,7 +113,7 @@ describe(useAttributeGlyph, () => {
 
   it("tells same-named attributes apart by their field", () => {
     expect(file("Moon Phase", "moon-phase")).toBe("lunar-phase-icon.svg");
-    expect(file("Lunar Phase", "event-subtype_lunar-phase")).toBe(
+    expect(file("Lunar Phase", "event-subtype-lunar-phase")).toBe(
       "lunar-phase-icon.svg",
     );
     expect(file("Sign Polarity", "sign-polarity")).toBe("polarity-icon.svg");
@@ -121,13 +121,13 @@ describe(useAttributeGlyph, () => {
   });
 
   it("draws an eclipse's type and stage by their field", () => {
-    expect(file("Total", "eclipse-type_total")).toBe(
+    expect(file("Total", "eclipse-type-total")).toBe(
       "total-solar-eclipse-icon.svg",
     );
-    expect(file("Partial", "eclipse-type_partial")).toBe(
+    expect(file("Partial", "eclipse-type-partial")).toBe(
       "partial-solar-eclipse-icon.svg",
     );
-    expect(file("Maximum", "eclipse-stage_maximum")).toBe(
+    expect(file("Maximum", "eclipse-stage-maximum")).toBe(
       "eclipse-maximum-icon.svg",
     );
   });
@@ -154,7 +154,15 @@ describe(useAttributeGlyph, () => {
   });
 
   it("gives each body a symbol of its own", () => {
-    const symbols = BODIES.map((body) => glyph("", `body_${body}`));
+    const symbols = BODIES.map((body) =>
+      glyph(
+        body
+          .split("-")
+          .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+          .join(" "),
+        `body-${body}`,
+      ),
+    );
 
     expect(
       BODIES.filter((_body, index) => symbols[index] === undefined),
@@ -193,38 +201,35 @@ describe(useAttributeGlyph, () => {
   });
 
   it("tells a whole transit of a sign from a full moon", () => {
-    expect(glyph("Full", "moon-phase_full")).toBe("🌕");
-    expect(glyph("Whole", "sign-portion_whole")).toBe("→");
+    expect(glyph("Full", "moon-phase-full")).toBe("🌕");
+    expect(glyph("Whole", "sign-portion-whole")).toBe("→");
   });
 
   it("tells the Sun's day and eclipses from the Moon's", () => {
-    expect(glyph("Sunrise", "solar-day_sunrise")).toBe("☀️🔼");
-    expect(glyph("Moonrise", "lunar-day_moonrise")).toBe("🌙🔼");
-    expect(glyph("Solar Eclipse", "eclipse_solar-eclipse")).toBe("☀️🐉");
-    expect(glyph("Lunar Eclipse", "eclipse_lunar-eclipse")).toBe("🌙🐉");
+    expect(glyph("Sunrise", "solar-day-sunrise")).toBe("☀️🔼");
+    expect(glyph("Moonrise", "lunar-day-moonrise")).toBe("🌙🔼");
+    expect(glyph("Solar Eclipse", "eclipse-solar-eclipse")).toBe("☀️🐉");
+    expect(glyph("Lunar Eclipse", "eclipse-lunar-eclipse")).toBe("🌙🐉");
     expect(glyph("Lunar Day", "lunar-day")).toBe("🌙");
   });
 
   it("tells the Earth's apsis class of body from the Sun's apsis events", () => {
-    expect(glyph("Earth Apsis", "body-class_earth-apsis")).toBe("🌍🔥❄️");
+    expect(glyph("Earth Apsis", "body-class-earth-apsis")).toBe("🌍🔥❄️");
     expect(glyph("Solar Apsis", "solar-apsis")).toBe("☀️🔥❄️");
-    expect(glyph("Solar Apsis", "event-subtype_solar-apsis")).toBe("☀️🔥❄️");
+    expect(glyph("Solar Apsis", "event-subtype-solar-apsis")).toBe("☀️🔥❄️");
   });
 
   it("gives a synodic stage of rising and setting both arrows", () => {
-    expect(glyph("Rise and Set", "synodic-stage_rise-and-set")).toBe("↥↧");
+    expect(glyph("Rise and Set", "synodic-stage-rise-and-set")).toBe("↥↧");
   });
 
-  it("reads an attribute's id where its label says otherwise, as a column's does", () => {
-    expect(glyph("Body Type › Luminary", "body-type_luminary")).toBe("☀️🌙");
-    expect(glyph("Retrograde Station", "station_stations-retrograde")).toBe(
-      "↩️",
-    );
+  it("reads an attribute's key before its label", () => {
+    expect(glyph("Advancing", "lunar-apsis-advancing")).toBe("🌝");
   });
 
   it("reads the label where the id names no symbol or there is no id", () => {
     expect(glyph("Venus", "0198c2f0")).toBe("♀");
-    expect(glyph("Post-Beltane", "year-event_post-beltane")).toBe("🌼→");
+    expect(glyph("Post-Beltane", "year-event-post-beltane")).toBe("🌼→");
     expect(glyph("South Lunar Node")).toBe("🌙☋");
   });
 
@@ -239,7 +244,7 @@ describe(useAttributeGlyph, () => {
     expect(glyph("First Hexadecan")).toBe("🌳");
     expect(glyph("T Square")).toBe("⊤");
     expect(glyph("Grand Trine")).toBe("△");
-    expect(glyph("3 Bodies", "compound-size_3-bodies")).toBe("✨");
+    expect(glyph("3 Bodies", "compound-size-3-bodies")).toBe("✨");
     expect(glyph("Stellium")).toBe("🎆");
   });
 
@@ -264,8 +269,8 @@ describe(useAttributeGlyph, () => {
   });
 
   it("tells the Moon's advancing from the Sun's by their field", () => {
-    expect(glyph("Advancing", "lunar-apsis_advancing")).toBe("🌝");
-    expect(glyph("Advancing", "solar-apsis_advancing")).toBe("☀️🔥");
+    expect(glyph("Advancing", "lunar-apsis-advancing")).toBe("🌝");
+    expect(glyph("Advancing", "solar-apsis-advancing")).toBe("☀️🔥");
   });
 
   it("gives nothing for an attribute with no known symbol", () => {

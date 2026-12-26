@@ -2,7 +2,7 @@
 
 ## Read your style
 
-`components.json` `style` is `<base>-<style>`: the part after the first `-` names the style (`base-nova` is nova on Base UI). The style is baked into `components/ui` and `components/reui` at install, so the installed files hold your real values: read your installed `button.tsx` (usually `components/ui/button.tsx`) for heights, radius and padding before you build anything that sits beside a control.
+`components.json` `style` is `<base>-<style>`: the last part names the style (`base-nova` is nova on Base UI, `ui-sdk-nova` nova on UI SDK). The style is baked into `components/ui` and `components/reui` at install, so the installed files hold your real values: read your installed `button.tsx` (usually `components/ui/button.tsx`) for heights, radius and padding before you build anything that sits beside a control.
 
 ## The style ladder
 
