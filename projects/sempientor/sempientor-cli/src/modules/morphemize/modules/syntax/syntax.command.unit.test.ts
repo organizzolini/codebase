@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
-  renderSempientorSyntax,
+  SempientorRenderSyntaxModule,
+  SempientorRenderSyntaxService,
   SempientorSyntaxService,
 } from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -70,7 +71,10 @@ interface Built extends BuiltTestingModule<SyntaxCommand> {
 
 /** The command built over a mocked service that answers with the result. */
 async function build(): Promise<Built> {
-  const built = await buildTestingModule(SyntaxCommand, { mocks: MOCKS });
+  const built = await buildTestingModule(SyntaxCommand, {
+    imports: [SempientorRenderSyntaxModule],
+    mocks: MOCKS,
+  });
   const syntax = built.mock(SempientorSyntaxService);
 
   syntax.syntax.mockResolvedValue(RESULT);
@@ -79,8 +83,18 @@ async function build(): Promise<Built> {
 }
 
 describe(SyntaxCommand, () => {
+  let renderSyntaxService: SempientorRenderSyntaxService;
+
+  beforeAll(async () => {
+    const { module } = await build();
+    renderSyntaxService = module.get(SempientorRenderSyntaxService, {
+      strict: false,
+    });
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SyntaxCommand, {
+      imports: [SempientorRenderSyntaxModule],
       mocks: MOCKS,
     });
 
@@ -88,7 +102,10 @@ describe(SyntaxCommand, () => {
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(SyntaxCommand, { mocks: MOCKS });
+    await expectLoggerContext(SyntaxCommand, {
+      imports: [SempientorRenderSyntaxModule],
+      mocks: MOCKS,
+    });
   });
 
   describe("options", () => {
@@ -168,7 +185,9 @@ describe(SyntaxCommand, () => {
       );
 
       expect(JSON.parse(output)).toStrictEqual(RESULT);
-      expect(output).toBe(`${renderSempientorSyntax(RESULT, "json")}\n`);
+      expect(output).toBe(
+        `${renderSyntaxService.renderSyntax(RESULT, "json")}\n`,
+      );
     });
 
     it("leaves the options the user did not give to the service's defaults", async () => {

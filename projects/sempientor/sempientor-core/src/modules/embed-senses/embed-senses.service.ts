@@ -12,11 +12,7 @@ import {
   embedSensesInputSchema,
   PENDING_SENSES_AFTER_SQL,
 } from "./embed-senses.constants";
-import {
-  assertVectorWidth,
-  senseDocument,
-  vectorLiteral,
-} from "./embed-senses.utilities";
+import { VectorsService } from "./modules/vectors/vectors.service";
 
 import type { Model } from "../model/model.types";
 import type {
@@ -43,6 +39,7 @@ export class EmbedSensesService {
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
     private readonly graphRuns: GraphRunsService,
+    private readonly vectorsService: VectorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -87,11 +84,11 @@ export class EmbedSensesService {
     }
 
     const { output } = await this.model.embed(
-      senses.map((sense) => senseDocument(sense)),
+      senses.map((sense) => this.vectorsService.senseDocument(sense)),
       { dimensions },
     );
 
-    assertVectorWidth(output.vectors, dimensions);
+    this.vectorsService.assertVectorWidth(output.vectors, dimensions);
     await this.write(senses, output.vectors, dimensions);
 
     tally.batches += 1;
@@ -118,7 +115,7 @@ export class EmbedSensesService {
         where senses.id = v.id`,
       [
         senses.map(({ id }) => id),
-        vectors.map((vector) => vectorLiteral(vector)),
+        vectors.map((vector) => this.vectorsService.vectorLiteral(vector)),
         dimensions,
         this.model.embeddingModel,
         this.model.embeddingVersion,

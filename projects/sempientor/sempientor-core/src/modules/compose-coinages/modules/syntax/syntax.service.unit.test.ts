@@ -9,7 +9,9 @@ import {
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
+import { ReadRepliesService } from "../semant/modules/synthesize-definitions/modules/read-replies/read-replies.service";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
 import {
@@ -111,7 +113,10 @@ function build(): {
   const dataSource = createMock<DataSource>();
   const graphRuns = createMock<GraphRunsService>();
   const matcher = createMock<MatchMorphemesService>();
-  const ranker = new RankCandidatesService(createMock<Model>());
+  const ranker = new RankCandidatesService(
+    createMock<Model>(),
+    new ReadRepliesService(),
+  );
 
   dataSource.query.mockResolvedValue([]);
   graphRuns.recordOnce.mockResolvedValue(undefined);
@@ -134,6 +139,7 @@ function build(): {
       matcher,
       ranker,
       new SelectShownService(),
+      new ModelFailuresService(),
     ),
   };
 }
@@ -216,7 +222,7 @@ describe(SyntaxService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SyntaxService, {
       mocks: MOCKS,
-      providers: [SelectShownService],
+      providers: [SelectShownService, ModelFailuresService],
     });
 
     expect(instance).toBeInstanceOf(SyntaxService);

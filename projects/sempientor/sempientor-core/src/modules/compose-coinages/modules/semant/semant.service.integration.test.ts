@@ -20,16 +20,19 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MODEL } from "../../../model/model.constants";
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../model/modules/deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
+import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
+import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
 
 import { MorphemizeWordModule } from "./modules/morphemize-word/morphemize-word.module";
 import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import { SelectReadingsService } from "./modules/select-readings/select-readings.service";
-import { renderSemant } from "./modules/select-readings/select-readings.utilities";
+import { ReadRepliesService } from "./modules/synthesize-definitions/modules/read-replies/read-replies.service";
 import { SynthesizeDefinitionsService } from "./modules/synthesize-definitions/synthesize-definitions.service";
-import { synthesisPrompt } from "./modules/synthesize-definitions/synthesize-definitions.utilities";
 import {
   SEMANT_NOTES,
   SEMANT_READING_KEYS,
@@ -79,6 +82,9 @@ const REPLY = {
 };
 
 describe(SemantService, () => {
+  let synthesizeDefinitionsService: SynthesizeDefinitionsService;
+  let selectReadingsService: SelectReadingsService;
+
   let database: DatabaseTestingModule;
   let morphemizer: MorphemizeWordService;
   let graphRuns: GraphRunsService;
@@ -158,9 +164,10 @@ describe(SemantService, () => {
       generate,
       service: new SemantService(
         morphemizer,
-        new SelectReadingsService(),
-        new SynthesizeDefinitionsService(model),
+        new SelectReadingsService(new EscapeMarkdownService()),
+        new SynthesizeDefinitionsService(model, new ReadRepliesService()),
         graphRuns,
+        new ModelFailuresService(),
       ),
     };
   }
@@ -172,10 +179,21 @@ describe(SemantService, () => {
   ): Promise<Record<string, unknown>> {
     const { sequences } = await morphemizer.morphemizeWord({ limit, word });
 
-    return { [synthesisPrompt(word, sequences)]: REPLY };
+    return {
+      [synthesizeDefinitionsService.synthesisPrompt(word, sequences)]: REPLY,
+    };
   }
 
   beforeAll(async () => {
+    ({ instance: synthesizeDefinitionsService } = await buildTestingModule(
+      SynthesizeDefinitionsService,
+      { providers: [ReadRepliesService, { provide: MODEL, useValue: {} }] },
+    ));
+    ({ instance: selectReadingsService } = await buildTestingModule(
+      SelectReadingsService,
+      { providers: [EscapeMarkdownService] },
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -234,7 +252,9 @@ describe(SemantService, () => {
       limit: 3,
       word: "happiness",
     });
-    const selectReadings = new SelectReadingsService();
+    const selectReadings = new SelectReadingsService(
+      new EscapeMarkdownService(),
+    );
     const others = sequences.filter(
       ({ morphemes }) =>
         !selectReadings.isWholeWord({
@@ -244,7 +264,8 @@ describe(SemantService, () => {
         }),
     );
     const { generate, service } = serviceWith({
-      [synthesisPrompt("happiness", others)]: REPLY,
+      [synthesizeDefinitionsService.synthesisPrompt("happiness", others)]:
+        REPLY,
     });
     const result = await service.semant({
       includeDictionary: false,
@@ -271,7 +292,9 @@ describe(SemantService, () => {
       limit: 3,
       word: "happiness",
     });
-    const selectReadings = new SelectReadingsService();
+    const selectReadings = new SelectReadingsService(
+      new EscapeMarkdownService(),
+    );
     const others = sequences.filter(
       ({ morphemes }) =>
         !selectReadings.isWholeWord({
@@ -281,7 +304,10 @@ describe(SemantService, () => {
         }),
     );
     const { service } = serviceWith({
-      [synthesisPrompt("happiness", others.slice(0, 1))]: REPLY,
+      [synthesizeDefinitionsService.synthesisPrompt(
+        "happiness",
+        others.slice(0, 1),
+      )]: REPLY,
     });
     const result = await service.semant({
       includeDictionary: false,
@@ -318,16 +344,15 @@ describe(SemantService, () => {
     const none = await serviceWith().service.semant({ word: "zzz" });
 
     for (const result of [dictionary, synthesis, none]) {
-      const parsed = JSON.parse(renderSemant(result, "json")) as Record<
-        string,
-        unknown
-      >;
+      const parsed = JSON.parse(
+        selectReadingsService.renderSemant(result, "json"),
+      ) as Record<string, unknown>;
 
       expect(Object.keys(parsed)).toStrictEqual([...SEMANT_RESULT_KEYS]);
     }
 
     const reading = (
-      JSON.parse(renderSemant(synthesis, "json")) as {
+      JSON.parse(selectReadingsService.renderSemant(synthesis, "json")) as {
         readings: Record<string, unknown>[];
       }
     ).readings[0];
@@ -378,8 +403,14 @@ describe(SemantService, () => {
       word: "unhappiness",
     });
     const { service } = serviceWith({
-      [synthesisPrompt("unhappiness", sequences.slice(0, 2))]: REPLY,
-      [synthesisPrompt("unhappiness", sequences.slice(2))]: REPLY,
+      [synthesizeDefinitionsService.synthesisPrompt(
+        "unhappiness",
+        sequences.slice(0, 2),
+      )]: REPLY,
+      [synthesizeDefinitionsService.synthesisPrompt(
+        "unhappiness",
+        sequences.slice(2),
+      )]: REPLY,
     });
     const forms = (
       result: Awaited<ReturnType<typeof service.semant>>,
@@ -411,7 +442,8 @@ describe(SemantService, () => {
       word: "unhappiness",
     });
     const { service } = serviceWith({
-      [synthesisPrompt("unhappiness", sequences)]: REPLY,
+      [synthesizeDefinitionsService.synthesisPrompt("unhappiness", sequences)]:
+        REPLY,
     });
     const result = await service.semant({ limit: 3, word: "unhappiness" });
 
@@ -440,9 +472,11 @@ describe(SemantService, () => {
     });
 
     expect(second).toStrictEqual(first);
-    expect(renderSemant(second, "json")).toBe(renderSemant(first, "json"));
-    expect(renderSemant(second, "markdown")).toBe(
-      renderSemant(first, "markdown"),
+    expect(selectReadingsService.renderSemant(second, "json")).toBe(
+      selectReadingsService.renderSemant(first, "json"),
+    );
+    expect(selectReadingsService.renderSemant(second, "markdown")).toBe(
+      selectReadingsService.renderSemant(first, "markdown"),
     );
   });
 
@@ -452,9 +486,10 @@ describe(SemantService, () => {
       word: "unhappiness",
     });
     const { service } = serviceWith({
-      [synthesisPrompt("unhappiness", sequences)]: {
-        sequences: [REPLY.sequences[0]],
-      },
+      [synthesizeDefinitionsService.synthesisPrompt("unhappiness", sequences)]:
+        {
+          sequences: [REPLY.sequences[0]],
+        },
     });
     const result = await service.semant({ limit: 2, word: "unhappiness" });
 

@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LearnPhonotacticsService } from "./learn-phonotactics.service";
+import { TranscriptionsModule } from "./modules/transcriptions/transcriptions.module";
 
 /**
  * Registers the learning service, which reads the stored pronunciations and
@@ -9,7 +10,7 @@ import { LearnPhonotacticsService } from "./learn-phonotactics.service";
 @Module({
   controllers: [],
   exports: [LearnPhonotacticsService],
-  imports: [],
+  imports: [TranscriptionsModule],
   providers: [LearnPhonotacticsService],
 })
 export class LearnPhonotacticsModule {}

@@ -4,16 +4,21 @@ import { describe, expect, it } from "vitest";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EscapeMarkdownService } from "./modules/escape-markdown/escape-markdown.service";
 import { RenderDictionaryService } from "./render-dictionary.service";
 
 import type { PartRow } from "../../compose-coinages.types";
 
-const service = new RenderDictionaryService(createMock<DataSource>());
+const service = new RenderDictionaryService(
+  createMock<DataSource>(),
+  new EscapeMarkdownService(),
+);
 
 describe(RenderDictionaryService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderDictionaryService, {
       mocks: [DataSource],
+      providers: [EscapeMarkdownService],
     });
 
     expect(instance).toBeInstanceOf(RenderDictionaryService);

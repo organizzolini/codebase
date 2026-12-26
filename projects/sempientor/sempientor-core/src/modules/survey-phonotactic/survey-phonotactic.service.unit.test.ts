@@ -1,16 +1,18 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { TranscriptionsService } from "./modules/learn-phonotactics/modules/transcriptions/transcriptions.service";
 import { ScoreWordlikenessService } from "./modules/score-wordlikeness/score-wordlikeness.service";
-import { buildWordlikenessModel } from "./modules/score-wordlikeness/score-wordlikeness.utilities";
 import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
 import type { WordlikenessModel } from "./modules/score-wordlikeness/score-wordlikeness.types";
 import type { Inventory, SlotBounds } from "./survey-phonotactic.types";
 import type { EntityManager } from "typeorm";
+
+const PROVIDERS = [TranscriptionsService];
 
 const MOCKS = [DataSource, ScoreWordlikenessService];
 
@@ -25,7 +27,7 @@ const EMPTY_MODEL: WordlikenessModel = {
 async function build(answers: unknown[][]): Promise<SurveyPhonotacticService> {
   const { instance, mock } = await buildTestingModule(
     SurveyPhonotacticService,
-    { mocks: MOCKS },
+    { mocks: MOCKS, providers: PROVIDERS },
   );
   const query = vi.fn();
   const manager = { query } as unknown as EntityManager;
@@ -44,7 +46,11 @@ async function build(answers: unknown[][]): Promise<SurveyPhonotacticService> {
 
 const service = new SurveyPhonotacticService(
   createMock<DataSource>(),
-  createMock<ScoreWordlikenessService>(),
+  new ScoreWordlikenessService(
+    createMock<DataSource>(),
+    new TranscriptionsService(),
+  ),
+  new TranscriptionsService(),
 );
 
 /** The bounds that leave the tiny inventory's longest syllable whole. */
@@ -94,9 +100,19 @@ function inventory(): Inventory {
 }
 
 describe(SurveyPhonotacticService, () => {
+  let scoreWordlikenessService: ScoreWordlikenessService;
+
+  beforeAll(async () => {
+    ({ instance: scoreWordlikenessService } = await buildTestingModule(
+      ScoreWordlikenessService,
+      { mocks: [DataSource], providers: PROVIDERS },
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SurveyPhonotacticService, {
       mocks: MOCKS,
+      providers: [TranscriptionsService],
     });
 
     expect(instance).toBeInstanceOf(SurveyPhonotacticService);
@@ -196,19 +212,22 @@ describe(SurveyPhonotacticService, () => {
     });
 
     describe("rankSequences", () => {
-      const model = buildWordlikenessModel(
-        [
-          { probability: 0.75, segment: "p", slot: "onset", slotIndex: 0 },
-          { probability: 0.25, segment: "s", slot: "onset", slotIndex: 0 },
-          { probability: 1, segment: "p", slot: "onset", slotIndex: 1 },
-          { probability: 1, segment: "a", slot: "nucleus", slotIndex: 0 },
-          { probability: 1, segment: "ɪ", slot: "nucleus", slotIndex: 1 },
-          { probability: 0.5, segment: "t", slot: "coda", slotIndex: 0 },
-          { probability: 0.5, segment: "s", slot: "coda", slotIndex: 0 },
-          { probability: 1, segment: "s", slot: "coda", slotIndex: 1 },
-        ],
-        [],
-      );
+      let model: ReturnType<ScoreWordlikenessService["buildWordlikenessModel"]>;
+      beforeAll(() => {
+        model = scoreWordlikenessService.buildWordlikenessModel(
+          [
+            { probability: 0.75, segment: "p", slot: "onset", slotIndex: 0 },
+            { probability: 0.25, segment: "s", slot: "onset", slotIndex: 0 },
+            { probability: 1, segment: "p", slot: "onset", slotIndex: 1 },
+            { probability: 1, segment: "a", slot: "nucleus", slotIndex: 0 },
+            { probability: 1, segment: "ɪ", slot: "nucleus", slotIndex: 1 },
+            { probability: 0.5, segment: "t", slot: "coda", slotIndex: 0 },
+            { probability: 0.5, segment: "s", slot: "coda", slotIndex: 0 },
+            { probability: 1, segment: "s", slot: "coda", slotIndex: 1 },
+          ],
+          [],
+        );
+      });
 
       it("separates the attested from the gaps, best score first, ties by form", () => {
         const ranking = service.rankSequences({

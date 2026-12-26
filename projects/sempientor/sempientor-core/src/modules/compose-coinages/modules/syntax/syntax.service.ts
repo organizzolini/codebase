@@ -4,7 +4,7 @@ import { ZodError } from "zod";
 import { GraphRunsService } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
-import { isConfigurationFailure } from "../../../model/model.utilities";
+import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
@@ -59,6 +59,7 @@ export class SyntaxService {
     private readonly matcher: MatchMorphemesService,
     private readonly ranker: RankCandidatesService,
     private readonly selection: SelectShownService,
+    private readonly modelFailuresService: ModelFailuresService,
   ) {}
 
   // 🔐 Private Fields
@@ -217,7 +218,10 @@ export class SyntaxService {
       });
     } catch (error) {
       // The input was parsed before, so a `ZodError` here is the unset embedding model.
-      if (error instanceof ZodError || isConfigurationFailure(error)) {
+      if (
+        error instanceof ZodError ||
+        this.modelFailuresService.isConfigurationFailure(error)
+      ) {
         throw new SyntaxConfigurationError(error);
       }
 

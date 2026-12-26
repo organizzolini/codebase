@@ -5,18 +5,15 @@ import { DataSource } from "@codebase/sempientor-db";
 import {
   BIPHONES_DELETE_SQL,
   BIPHONES_UPSERT_SQL,
+  KEY_SEPARATOR,
   LEARN_LANGUAGE,
   learnPhonotacticsInputSchema,
   SEGMENTS_DELETE_SQL,
   SEGMENTS_UPSERT_SQL,
+  SLOTS,
   TRANSCRIPTIONS_SQL,
 } from "./learn-phonotactics.constants";
-import {
-  emptyCounts,
-  parseTranscription,
-  tally,
-  toRows,
-} from "./learn-phonotactics.utilities";
+import { TranscriptionsService } from "./modules/transcriptions/transcriptions.service";
 
 import type {
   BiphoneRow,
@@ -24,8 +21,10 @@ import type {
   LearnPhonotacticsSummary,
   PhonotacticCounts,
   SegmentRow,
+  Syllable,
   TranscriptionRow,
 } from "./learn-phonotactics.types";
+import type { SyllableSlot } from "@codebase/sempientor-db";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -37,7 +36,10 @@ import type { EntityManager } from "typeorm";
 export class LearnPhonotacticsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly transcriptionsService: TranscriptionsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -54,7 +56,7 @@ export class LearnPhonotacticsService {
     learned: number;
     skipped: number;
   }> {
-    const counts = emptyCounts();
+    const counts = this.emptyCounts();
     let learned = 0;
     let skipped = 0;
     let after = "";
@@ -68,12 +70,12 @@ export class LearnPhonotacticsService {
       ]);
 
       for (const { ipa, words } of page) {
-        const syllables = parseTranscription(ipa);
+        const syllables = this.transcriptionsService.parseTranscription(ipa);
 
         if (syllables === undefined) {
           skipped += words;
         } else {
-          tally(counts, syllables, words);
+          this.tally(counts, syllables, words);
           learned += words;
         }
       }
@@ -97,6 +99,61 @@ export class LearnPhonotacticsService {
     }
 
     return row.count;
+  }
+
+  /** Adds `amount` to the entry under `key`. */
+  private increment(
+    counts: Map<string, number>,
+    key: string,
+    amount: number,
+  ): void {
+    counts.set(key, (counts.get(key) ?? 0) + amount);
+  }
+
+  /** One slot's rows, each with its share of its position, in a stable order. */
+  private segmentRows(
+    slot: SyllableSlot,
+    counts: ReadonlyMap<string, number>,
+  ): SegmentRow[] {
+    const entries = [...counts].map(([key, occurrences]) => {
+      const [index = "", segment = ""] = key.split(KEY_SEPARATOR);
+
+      return { occurrences, segment, slotIndex: Number(index) };
+    });
+
+    return this.withShares(entries, ({ slotIndex }) => slotIndex)
+      .map((entry) => ({ ...entry, slot }))
+      .toSorted(
+        (a, b) =>
+          a.slotIndex - b.slotIndex ||
+          this.transcriptionsService.compareText(a.segment, b.segment),
+      );
+  }
+
+  /** The entries, each with its share of the occurrences in its group. */
+  private withShares<Entry extends { occurrences: number }>(
+    entries: readonly Entry[],
+    groupOf: (entry: Entry) => number | string,
+  ): (Entry & { probability: number })[] {
+    const groups = new Map<number | string, Entry[]>();
+
+    for (const entry of entries) {
+      const group = groupOf(entry);
+
+      groups.set(group, [...(groups.get(group) ?? []), entry]);
+    }
+
+    return [...groups.values()].flatMap((members) => {
+      const total = members.reduce(
+        (sum, { occurrences }) => sum + occurrences,
+        0,
+      );
+
+      return members.map((member) => ({
+        ...member,
+        probability: member.occurrences / total,
+      }));
+    });
   }
 
   /** Writes the biphone rows and removes the stale ones, returning how many rows changed. */
@@ -146,6 +203,14 @@ export class LearnPhonotacticsService {
 
   // 🌎 Public Methods
 
+  /** A counts accumulator holding nothing yet. */
+  public emptyCounts(): PhonotacticCounts {
+    return {
+      biphones: new Map(),
+      segments: { coda: new Map(), nucleus: new Map(), onset: new Map() },
+    };
+  }
+
   /** Learns segment and biphone probabilities from every phonemic transcription, in one snapshot and one transaction. */
   async learnPhonotactics(
     input: LearnPhonotacticsInput = {},
@@ -157,7 +222,7 @@ export class LearnPhonotacticsService {
         manager,
         pageSize,
       );
-      const { biphones, segments } = toRows(counts);
+      const { biphones, segments } = this.toRows(counts);
       const changedSegments = await this.writeSegments(manager, segments);
       const changedBiphones = await this.writeBiphones(manager, biphones);
 
@@ -169,5 +234,55 @@ export class LearnPhonotacticsService {
         wordTranscriptionsSkipped: skipped,
       };
     });
+  }
+
+  /** Adds each syllable's positions and adjacent pairs to `counts`, `weight` times. */
+  public tally(
+    counts: PhonotacticCounts,
+    syllables: readonly Syllable[],
+    weight: number,
+  ): void {
+    for (const syllable of syllables) {
+      const { pairs, segments } =
+        this.transcriptionsService.syllableEvents(syllable);
+
+      for (const { segment, slot, slotIndex } of segments) {
+        this.increment(
+          counts.segments[slot],
+          `${slotIndex}${KEY_SEPARATOR}${segment}`,
+          weight,
+        );
+      }
+
+      for (const pair of pairs) {
+        this.increment(counts.biphones, pair.join(KEY_SEPARATOR), weight);
+      }
+    }
+  }
+
+  /** Turns counts into rows, each with its share of its position or preceding segment. */
+  public toRows(counts: PhonotacticCounts): {
+    biphones: BiphoneRow[];
+    segments: SegmentRow[];
+  } {
+    const biphoneEntries = [...counts.biphones].map(([key, occurrences]) => {
+      const [preceding = "", following = ""] = key.split(KEY_SEPARATOR);
+
+      return { following, occurrences, preceding };
+    });
+
+    return {
+      biphones: this.withShares(
+        biphoneEntries,
+        ({ preceding }) => preceding,
+      ).toSorted(
+        (a, b) =>
+          this.transcriptionsService.compareText(a.preceding, b.preceding) ||
+          this.transcriptionsService.compareText(a.following, b.following),
+      ),
+      segments: SLOTS.flatMap((slot) =>
+        this.segmentRows(slot, counts.segments[slot]),
+      ),
+    };
   }
 }

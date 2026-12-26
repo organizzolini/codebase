@@ -12,6 +12,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   removeLineFiles,
@@ -19,11 +20,12 @@ import {
 } from "../../../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../../../../../core/modules/ingestion/ingestion.service";
-import { vectorLiteral } from "../../../../../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../../../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../../../../../model/modules/deterministic-model/deterministic-model.service";
 import { SenseNotEmbeddedError } from "../../../../../../similar-senses.constants";
 import { SimilarSensesService } from "../../../../../../similar-senses.service";
 
+import { ProbeExpressionsService } from "./modules/probe-expressions/probe-expressions.service";
 import {
   AmbiguousSenseError,
   UnknownSenseError,
@@ -77,6 +79,8 @@ function unit(vector: number[]): number[] {
 }
 
 describe(ProbePointsService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let ids: string[];
   let probe: ProbePointsService;
@@ -90,7 +94,7 @@ describe(ProbePointsService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
               embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(vector), model, WIDTH],
+      [id, vectorsService.vectorLiteral(vector), model, WIDTH],
     );
   }
 
@@ -110,6 +114,8 @@ describe(ProbePointsService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -143,7 +149,12 @@ describe(ProbePointsService, () => {
     probe = new ProbePointsService(
       database.dataSource,
       model,
-      new SimilarSensesService(database.dataSource, model),
+      new SimilarSensesService(
+        database.dataSource,
+        model,
+        new VectorsService(),
+      ),
+      new ProbeExpressionsService(),
     );
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

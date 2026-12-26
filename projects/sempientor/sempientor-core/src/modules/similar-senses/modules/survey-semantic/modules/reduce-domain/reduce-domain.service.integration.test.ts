@@ -12,6 +12,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   removeLineFiles,
@@ -19,7 +20,7 @@ import {
 } from "../../../../../../../testing/line-files";
 import { IngestionModule } from "../../../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../../../core/modules/ingestion/ingestion.service";
-import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
 import {
   buildSimilarSensesSql,
@@ -28,6 +29,7 @@ import {
 import { SimilarSensesService } from "../../../../similar-senses.service";
 
 import { PlaceAxesService } from "./modules/place-axes/place-axes.service";
+import { ProbeExpressionsService } from "./modules/probe-points/modules/probe-expressions/probe-expressions.service";
 import { UnknownSenseError } from "./modules/probe-points/probe-points.constants";
 import { ProbePointsService } from "./modules/probe-points/probe-points.service";
 import { EmptyDomainError, ZeroAxisError } from "./reduce-domain.constants";
@@ -70,6 +72,8 @@ function unit(vector: number[]): number[] {
 }
 
 describe(ReduceDomainService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let ids: string[];
   let reduce: ReduceDomainService;
@@ -92,7 +96,7 @@ describe(ReduceDomainService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
               embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(vector), BASE_MODEL, WIDTH],
+      [id, vectorsService.vectorLiteral(vector), BASE_MODEL, WIDTH],
     );
   }
 
@@ -116,6 +120,8 @@ describe(ReduceDomainService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -145,12 +151,21 @@ describe(ReduceDomainService, () => {
 
     ids = rows.map(({ id }) => id);
     const model = new DeterministicModelService();
-    similar = new SimilarSensesService(database.dataSource, model);
+    similar = new SimilarSensesService(
+      database.dataSource,
+      model,
+      new VectorsService(),
+    );
 
     reduce = new ReduceDomainService(
       database.dataSource,
-      new PlaceAxesService(),
-      new ProbePointsService(database.dataSource, model, similar),
+      new PlaceAxesService(new ProbeExpressionsService()),
+      new ProbePointsService(
+        database.dataSource,
+        model,
+        similar,
+        new ProbeExpressionsService(),
+      ),
       similar,
     );
   }, CONTAINER_TIMEOUT_MILLISECONDS);
@@ -516,7 +531,14 @@ describe(ReduceDomainService, () => {
 
         return manager.query<Record<string, unknown>[]>(
           `explain (format json) ${buildSimilarSensesSql(500, true)}`,
-          [vectorLiteral(sparse({ 0: 1 })), BASE_MODEL, WIDTH, null, 5, "adj"],
+          [
+            vectorsService.vectorLiteral(sparse({ 0: 1 })),
+            BASE_MODEL,
+            WIDTH,
+            null,
+            5,
+            "adj",
+          ],
         );
       });
 

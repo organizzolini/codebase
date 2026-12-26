@@ -1,6 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorSemantModule } from "@codebase/sempientor-core";
+import {
+  SempientorSelectReadingsModule,
+  SempientorSemantModule,
+} from "@codebase/sempientor-core";
 
 import { SemantCommand } from "./semant.command";
 
@@ -11,7 +14,7 @@ import { SemantCommand } from "./semant.command";
 @Module({
   controllers: [],
   exports: [SemantCommand],
-  imports: [SempientorSemantModule],
+  imports: [SempientorSemantModule, SempientorSelectReadingsModule],
   providers: [SemantCommand],
 })
 export class SemantModule {}

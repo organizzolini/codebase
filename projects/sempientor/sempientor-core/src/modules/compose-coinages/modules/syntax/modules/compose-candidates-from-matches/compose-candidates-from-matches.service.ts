@@ -7,17 +7,16 @@ import {
   AFFIX_PARTS_OF_SPEECH,
 } from "../../../../../discover-affixes/discover-affixes.constants";
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../embed-senses/embed-senses.constants";
-import { assertVectorWidth } from "../../../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../../../embed-senses/modules/vectors/vectors.service";
 import { EMBED_BATCH_SIZE, MODEL } from "../../../../../model/model.constants";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
 import { ScoreWordlikenessService } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
-import { scoreSyllables } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.utilities";
 import {
   AFFIX_SENSE_PROFILES_SQL,
   MeaningEmbeddingCountError,
 } from "../../../../compose-coinages.constants";
 import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
-import { describeParts } from "../../../define-coinages/define-coinages.utilities";
+import { DescribePartsService } from "../../../define-coinages/modules/describe-parts/describe-parts.service";
 
 import {
   ATTESTED_SQL,
@@ -30,17 +29,7 @@ import {
   NEIGHBOR_SLACK,
   PRONUNCIATIONS_SQL,
 } from "./compose-candidates-from-matches.constants";
-import {
-  chunk,
-  compareProfiles,
-  composeDerivations,
-  countStages,
-  emptyResult,
-  partRows,
-  rankCandidates,
-  selectNeighbors,
-  transcribe,
-} from "./compose-candidates-from-matches.utilities";
+import { ScreenCandidatesService } from "./modules/screen-candidates/screen-candidates.service";
 
 import type { Model } from "../../../../../model/model.types";
 import type { SimilarSense } from "../../../../../similar-senses/similar-senses.types";
@@ -73,6 +62,9 @@ export class ComposeCandidatesFromMatchesService {
     private readonly readings: ComposeReadingsService,
     private readonly scoreWordlikeness: ScoreWordlikenessService,
     private readonly similarSenses: SimilarSensesService,
+    private readonly describePartsService: DescribePartsService,
+    private readonly screenCandidatesService: ScreenCandidatesService,
+    private readonly vectorsService: VectorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -97,13 +89,18 @@ export class ComposeCandidatesFromMatchesService {
     slice: readonly RawCandidate[],
   ): Promise<number[][]> {
     const descriptions = slice.map((candidate) =>
-      describeParts(partRows(candidate)),
+      this.describePartsService.describeParts(
+        this.screenCandidatesService.partRows(candidate),
+      ),
     );
     const { output } = await this.model.embed(descriptions, {
       dimensions: EMBEDDING_COLUMN_WIDTH,
     });
 
-    assertVectorWidth(output.vectors, EMBEDDING_COLUMN_WIDTH);
+    this.vectorsService.assertVectorWidth(
+      output.vectors,
+      EMBEDDING_COLUMN_WIDTH,
+    );
 
     return output.vectors;
   }
@@ -117,7 +114,7 @@ export class ComposeCandidatesFromMatchesService {
       similar: readonly SimilarSense[];
     },
   ): CandidateMeaning & { form: string } {
-    const neighbors = selectNeighbors({
+    const neighbors = this.screenCandidatesService.selectNeighbors({
       count: found.neighbors,
       rootForms: candidate.parts
         .filter(({ kind }) => kind === "root")
@@ -127,7 +124,9 @@ export class ComposeCandidatesFromMatchesService {
     });
 
     return {
-      description: describeParts(partRows(candidate)),
+      description: this.describePartsService.describeParts(
+        this.screenCandidatesService.partRows(candidate),
+      ),
       form: candidate.form,
       nearestSimilarity: neighbors[0]?.similarity ?? null,
       neighbors,
@@ -150,7 +149,10 @@ export class ComposeCandidatesFromMatchesService {
   ): Promise<(CandidateMeaning & { form: string })[]> {
     const meanings: (CandidateMeaning & { form: string })[] = [];
 
-    for (const slice of chunk(candidates, EMBED_BATCH_SIZE)) {
+    for (const slice of this.screenCandidatesService.chunk(
+      candidates,
+      EMBED_BATCH_SIZE,
+    )) {
       const vectors = await this.embedDescriptions(slice);
 
       for (const [index, candidate] of slice.entries()) {
@@ -204,18 +206,20 @@ export class ComposeCandidatesFromMatchesService {
           selects.length > 0 &&
           weight >= request.minimumProductivity,
       )
-      .toSorted(compareProfiles);
+      .toSorted((a, b) => this.screenCandidatesService.compareProfiles(a, b));
   }
 
   /** The derivations as candidates in rank order, each with its affix sense's induced definition; none when nothing composes. */
   private async rankedFor(request: {
-    affixes: Parameters<typeof rankCandidates>[0]["affixes"];
+    affixes: Parameters<
+      ScreenCandidatesService["rankCandidates"]
+    >[0]["affixes"];
     maximumDepth: number;
     profiles: readonly AffixSenseProfile[];
-    roots: Parameters<typeof rankCandidates>[0]["roots"];
+    roots: Parameters<ScreenCandidatesService["rankCandidates"]>[0]["roots"];
   }): Promise<RawCandidate[]> {
     const { maximumDepth, ...matched } = request;
-    const derivations = composeDerivations({
+    const derivations = this.screenCandidatesService.composeDerivations({
       maximumDepth,
       profiles: request.profiles,
       readings: this.readings,
@@ -226,7 +230,7 @@ export class ComposeCandidatesFromMatchesService {
       return [];
     }
 
-    return rankCandidates({
+    return this.screenCandidatesService.rankCandidates({
       ...matched,
       definitions: await this.definitionsOf(request.profiles),
       derivations,
@@ -242,7 +246,10 @@ export class ComposeCandidatesFromMatchesService {
       said: ReadonlyMap<string, readonly string[]>;
     },
   ): ComposedCandidate {
-    const sound = transcribe(candidate.parts, request.said);
+    const sound = this.screenCandidatesService.transcribe(
+      candidate.parts,
+      request.said,
+    );
 
     if (sound === undefined) {
       return {
@@ -251,7 +258,10 @@ export class ComposeCandidatesFromMatchesService {
       };
     }
 
-    const { score, unseen } = scoreSyllables(request.model, sound.syllables);
+    const { score, unseen } = this.scoreWordlikeness.scoreSyllables(
+      request.model,
+      sound.syllables,
+    );
     const floor = request.minimumWordlikeness ?? request.model.floor;
     const belowFloor = score <= floor * FLOOR_TOLERANCE;
 
@@ -419,7 +429,10 @@ export class ComposeCandidatesFromMatchesService {
     const { affixes, language, roots } = parsed;
 
     if (roots.length === 0 || affixes.length === 0) {
-      return emptyResult(roots.length === 0 ? "no-roots" : "no-affixes", 0);
+      return this.screenCandidatesService.emptyResult(
+        roots.length === 0 ? "no-roots" : "no-affixes",
+        0,
+      );
     }
 
     const profiles = await this.profilesOf({
@@ -436,7 +449,7 @@ export class ComposeCandidatesFromMatchesService {
     });
 
     if (ranked.length === 0) {
-      return emptyResult("no-composable", skipped);
+      return this.screenCandidatesService.emptyResult("no-composable", skipped);
     }
 
     const candidates = await this.screenMeaning(
@@ -448,7 +461,10 @@ export class ComposeCandidatesFromMatchesService {
     return {
       affixesSkipped: skipped,
       candidates,
-      counts: countStages(candidates, ranked.length),
+      counts: this.screenCandidatesService.countStages(
+        candidates,
+        ranked.length,
+      ),
       reason: null,
     };
   }

@@ -7,10 +7,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
+  DataSource,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   removeLineFiles,
@@ -22,10 +24,10 @@ import { PronunciationBackfillModule } from "../../../core/modules/pronunciation
 import { PronunciationBackfillService } from "../../../core/modules/pronunciation-backfill/pronunciation-backfill.service";
 import { LearnPhonotacticsModule } from "../learn-phonotactics/learn-phonotactics.module";
 import { LearnPhonotacticsService } from "../learn-phonotactics/learn-phonotactics.service";
+import { TranscriptionsService } from "../learn-phonotactics/modules/transcriptions/transcriptions.service";
 
 import { ScoreWordlikenessModule } from "./score-wordlikeness.module";
 import { ScoreWordlikenessService } from "./score-wordlikeness.service";
-import { scoreTranscription } from "./score-wordlikeness.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -39,6 +41,8 @@ const FIXTURES = path.join(
 );
 
 describe(ScoreWordlikenessService, () => {
+  let scoreWordlikenessService: ScoreWordlikenessService;
+
   let database: DatabaseTestingModule;
   let learn: LearnPhonotacticsService;
   let load: ScoreWordlikenessService;
@@ -56,6 +60,11 @@ describe(ScoreWordlikenessService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: scoreWordlikenessService } = await buildTestingModule(
+      ScoreWordlikenessService,
+      { mocks: [DataSource], providers: [TranscriptionsService] },
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -130,8 +139,11 @@ describe(ScoreWordlikenessService, () => {
     expect(model.segments.size).toBe(summary.segments);
     expect(model.biphones.size).toBe(summary.biphones);
 
-    const attested = scoreTranscription(model, "/ˈkæt/");
-    const absent = scoreTranscription(model, "/ˈŋæŋ/");
+    const attested = scoreWordlikenessService.scoreTranscription(
+      model,
+      "/ˈkæt/",
+    );
+    const absent = scoreWordlikenessService.scoreTranscription(model, "/ˈŋæŋ/");
 
     expect(attested.unseen).toBe(0);
     expect(absent.unseen).toBeGreaterThan(0);

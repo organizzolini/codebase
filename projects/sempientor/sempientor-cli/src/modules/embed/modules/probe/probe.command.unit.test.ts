@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { SempientorProbePointsService } from "@codebase/sempientor-core";
+import {
+  SempientorProbeExpressionsService,
+  SempientorProbePointsService,
+} from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ProbeCommand } from "./probe.command";
+
+const PROVIDERS = [SempientorProbeExpressionsService];
 
 const FIRST = "00000000-0000-4000-8000-000000000001";
 const SECOND = "00000000-0000-4000-8000-000000000002";
@@ -21,12 +26,14 @@ describe(ProbeCommand, () => {
   async function build(): ReturnType<typeof buildTestingModule<ProbeCommand>> {
     return buildTestingModule(ProbeCommand, {
       mocks: [SempientorProbePointsService],
+      providers: PROVIDERS,
     });
   }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProbeCommand, {
       mocks: [SempientorProbePointsService],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(ProbeCommand);
@@ -35,6 +42,7 @@ describe(ProbeCommand, () => {
   it("sets logger context", async () => {
     await expectLoggerContext(ProbeCommand, {
       mocks: [SempientorProbePointsService],
+      providers: PROVIDERS,
     });
   });
 

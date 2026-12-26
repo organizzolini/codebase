@@ -1,30 +1,38 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { MODEL } from "../../../../../model/model.constants";
+import { MAX_DEFINITION_LENGTH } from "../../../define-coinages/define-coinages.constants";
 
+import { ReadRepliesService } from "./modules/read-replies/read-replies.service";
 import {
+  MAX_ALTERNATIVES,
+  MAX_COMMENTARY_LENGTH,
+  MAX_SENSES_SHOWN,
+  SYNTHESIS_FAILURE_REASONS,
   SynthesisConfigurationError,
+  synthesisEntrySchema,
   SynthesisModelError,
   synthesisReplySchema,
+  SYNTHESIZE_INSTRUCTIONS,
   SYNTHESIZE_TIER,
   synthesizeDefinitionsInputSchema,
 } from "./synthesize-definitions.constants";
-import {
-  interpretReply,
-  readModelName,
-  settle,
-  structuredReply,
-  synthesisPrompt,
-} from "./synthesize-definitions.utilities";
 
 import type { Model } from "../../../../../model/model.types";
-import type { MorphemeSequence } from "../morphemize-word/morphemize-word.types";
 import type {
+  AffixSense,
+  MorphemeInSequence,
+  MorphemeSequence,
+  WordSense,
+} from "../morphemize-word/morphemize-word.types";
+import type {
+  CheckedSynthesis,
   SynthesisFailure,
   SynthesizedDefinitions,
   SynthesizeDefinitionsInput,
   SynthesizedSequence,
 } from "./synthesize-definitions.types";
+import type { z } from "zod";
 
 /**
  * Infers definitions, a part of speech and commentary for a word from the
@@ -35,7 +43,10 @@ import type {
 export class SynthesizeDefinitionsService {
   // 🏗 Dependency Injection
 
-  constructor(@Inject(MODEL) private readonly model: Model) {}
+  constructor(
+    @Inject(MODEL) private readonly model: Model,
+    private readonly readRepliesService: ReadRepliesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -43,7 +54,126 @@ export class SynthesizeDefinitionsService {
 
   // 🔏 Private Methods
 
+  /** One entry of a reply as a synthesis within the caps, or the reason it is not one. */
+  private checkEntry(entry: unknown): CheckedSynthesis {
+    const parsed = synthesisEntrySchema.safeParse(entry);
+
+    if (!parsed.success) return { reason: SYNTHESIS_FAILURE_REASONS.invalid };
+
+    const { alternatives, commentary, partOfSpeech, primary } = parsed.data;
+    const one = this.readRepliesService.oneLine(primary);
+    const note = this.readRepliesService.oneLine(commentary);
+    const others = alternatives.map((alternative) =>
+      this.readRepliesService.oneLine(alternative),
+    );
+    const reason = this.problem(one, note, others);
+
+    if (reason !== undefined) return { reason };
+
+    // A repeat of the primary, or of another alternative, adds nothing.
+    const distinct = [...new Set(others)].filter(
+      (other) => other !== "" && other.toLowerCase() !== one.toLowerCase(),
+    );
+
+    return {
+      synthesis: {
+        alternatives: distinct.slice(0, MAX_ALTERNATIVES),
+        commentary: note,
+        partOfSpeech,
+        primary: one,
+      },
+    };
+  }
+
+  /** A morpheme with its form, kind and the senses shown, or the statement that none is known. */
+  private describeMorpheme(
+    morpheme: MorphemeInSequence,
+    index: number,
+  ): string {
+    const shown = morpheme.senses.slice(0, MAX_SENSES_SHOWN);
+    const lines =
+      shown.length === 0
+        ? ["- no sense known"]
+        : shown.map((sense) => `- ${this.describeSense(sense)}`);
+
+    return `<morpheme n="${index + 1}" kind="${this.readRepliesService.plain(morpheme.kind)}" form="${this.readRepliesService.plain(morpheme.form)}">\n${lines.join("\n")}\n</morpheme>`;
+  }
+
+  /** One sense as a line: a dictionary gloss with its part of speech, or an induced definition. */
+  private describeSense(sense: AffixSense | WordSense): string {
+    if (sense.source === "lexicon") {
+      return `(${this.readRepliesService.plain(sense.partOfSpeech)}) ${this.readRepliesService.clip(this.readRepliesService.plain(sense.gloss))}`;
+    }
+
+    return sense.definition === null
+      ? `no definition induced (${sense.members} attested uses)`
+      : `${this.readRepliesService.clip(this.readRepliesService.plain(sense.definition))} (${sense.members} attested uses)`;
+  }
+
+  /** Each reading's first entry in the reply, by index; a reading it does not name stays undefined. */
+  private interpretReply(
+    output: z.output<typeof synthesisReplySchema>,
+    size: number,
+  ): unknown[] {
+    return this.readRepliesService.placeEntries(
+      output.sequences,
+      size,
+      (entry) => this.readRepliesService.numberOf(entry),
+    );
+  }
+
+  /** Why the fields cannot be kept, or undefined when each is written, within its cap and free of angle brackets. */
+  private problem(
+    primary: string,
+    commentary: string,
+    alternatives: readonly string[],
+  ): string | undefined {
+    const all = [primary, commentary, ...alternatives];
+
+    if (all.some((field) => /[<>]/u.test(field)))
+      return SYNTHESIS_FAILURE_REASONS.markup;
+
+    if (primary === "" || commentary === "")
+      return SYNTHESIS_FAILURE_REASONS.empty;
+
+    const tooLong =
+      commentary.length > MAX_COMMENTARY_LENGTH ||
+      [primary, ...alternatives].some(
+        (field) => field.length > MAX_DEFINITION_LENGTH,
+      );
+
+    return tooLong ? SYNTHESIS_FAILURE_REASONS.tooLong : undefined;
+  }
+
+  /** A reading's entry as a synthesis, or the reason it has none: no usable reply, no entry, or an entry that fails its checks. */
+  private settle(
+    named: readonly unknown[] | undefined,
+    sequence: number,
+  ): CheckedSynthesis {
+    return this.readRepliesService.settleEntry(named, sequence, {
+      check: (entry) => this.checkEntry(entry),
+      reasons: SYNTHESIS_FAILURE_REASONS,
+    });
+  }
+
   // 🌎 Public Methods
+
+  /** The request: the instructions, the word, then each reading in its own numbered tag. */
+  public synthesisPrompt(
+    word: string,
+    sequences: readonly MorphemeSequence[],
+  ): string {
+    return [
+      SYNTHESIZE_INSTRUCTIONS,
+      `<word>${this.readRepliesService.plain(word)}</word>`,
+      ...sequences.map(
+        (sequence, index) =>
+          `<reading n="${index + 1}" source="${sequence.stated ? "stated by an etymology" : "spelled by peeling affixes"}">\n${sequence.morphemes
+            .map((morpheme, place) => this.describeMorpheme(morpheme, place))
+            .join("\n")}\n</reading>`,
+      ),
+    ].join("\n\n");
+  }
 
   /** Infers a synthesis for each of the top sequences with one request; none is sent for a word with no sequence. */
   async synthesizeDefinitions(
@@ -64,26 +194,26 @@ export class SynthesizeDefinitionsService {
       };
     }
 
-    const model = readModelName(
+    const model = this.readRepliesService.readModelName(
       this.model,
       (cause) => new SynthesisConfigurationError(cause),
     );
-    const reply = await structuredReply(
+    const reply = await this.readRepliesService.structuredReply(
       this.model,
       {
-        prompt: synthesisPrompt(word, kept),
+        prompt: this.synthesisPrompt(word, kept),
         schema: synthesisReplySchema,
         tier: SYNTHESIZE_TIER,
       },
       (cause) => new SynthesisModelError(cause),
     );
     const named =
-      reply === undefined ? undefined : interpretReply(reply, kept.length);
+      reply === undefined ? undefined : this.interpretReply(reply, kept.length);
     const synthesized: SynthesizedSequence[] = [];
     const failed: SynthesisFailure[] = [];
 
     for (const sequence of kept.keys()) {
-      const settled = settle(named, sequence);
+      const settled = this.settle(named, sequence);
 
       if ("synthesis" in settled) {
         synthesized.push({ ...settled.synthesis, sequence });

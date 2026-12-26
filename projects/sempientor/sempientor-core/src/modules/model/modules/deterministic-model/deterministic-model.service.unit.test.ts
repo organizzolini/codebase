@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -25,6 +25,14 @@ async function build(
 }
 
 describe(DeterministicModelService, () => {
+  let service: DeterministicModelService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      DeterministicModelService,
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DeterministicModelService);
 
@@ -113,6 +121,28 @@ describe(DeterministicModelService, () => {
       await expect(
         model.generateStructured("analytical", schema, "hello"),
       ).rejects.toThrow(z.ZodError);
+    });
+  });
+
+  describe("hashVector", () => {
+    it("gives a unit-length vector of the requested size", () => {
+      const vector = service.hashVector("light", 64);
+
+      expect(vector).toHaveLength(64);
+      expect(Math.hypot(...vector)).toBeCloseTo(1, 10);
+    });
+
+    it("repeats for the same text and differs for another", () => {
+      expect(service.hashVector("light", 16)).toStrictEqual(
+        service.hashVector("light", 16),
+      );
+      expect(service.hashVector("light", 16)).not.toStrictEqual(
+        service.hashVector("dark", 16),
+      );
+    });
+
+    it("is not a multiple of eight wide when asked for such a size", () => {
+      expect(service.hashVector("light", 13)).toHaveLength(13);
     });
   });
 });

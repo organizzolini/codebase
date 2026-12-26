@@ -62,7 +62,8 @@ export type {
   MorphemizeWordInput,
   WordSense,
 } from "./modules/compose-coinages/modules/semant/modules/morphemize-word/morphemize-word.types";
-export { renderSemant as renderSempientorSemant } from "./modules/compose-coinages/modules/semant/modules/select-readings/select-readings.utilities";
+export { SelectReadingsModule as SempientorSelectReadingsModule } from "./modules/compose-coinages/modules/semant/modules/select-readings/select-readings.module";
+export { SelectReadingsService as SempientorSelectReadingsService } from "./modules/compose-coinages/modules/semant/modules/select-readings/select-readings.service";
 export {
   SynthesisConfigurationError as SempientorSynthesisConfigurationError,
   SynthesisModelError as SempientorSynthesisModelError,
@@ -123,7 +124,8 @@ export type {
   RankedCandidate,
   RankOptions,
 } from "./modules/compose-coinages/modules/syntax/modules/rank-candidates/rank-candidates.types";
-export { renderSyntax as renderSempientorSyntax } from "./modules/compose-coinages/modules/syntax/modules/select-shown/select-shown.utilities";
+export { RenderSyntaxModule as SempientorRenderSyntaxModule } from "./modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.module";
+export { RenderSyntaxService as SempientorRenderSyntaxService } from "./modules/compose-coinages/modules/syntax/modules/select-shown/modules/render-syntax/render-syntax.service";
 export {
   SYNTAX_FORMATS as SEMPIENTOR_SYNTAX_FORMATS,
   SYNTAX_MAXIMUM_LIMIT as SEMPIENTOR_SYNTAX_MAXIMUM_LIMIT,
@@ -235,7 +237,10 @@ export type {
   MorphemeMatches,
   MorphemeMatchesReason,
 } from "./modules/similar-senses/modules/match-morphemes/match-morphemes.types";
-export { parseAxis as parseSempientorAxis } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.utilities";
+export { PlaceAxesModule as SempientorPlaceAxesModule } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.module";
+export { PlaceAxesService as SempientorPlaceAxesService } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/place-axes/place-axes.service";
+export { ProbeExpressionsModule as SempientorProbeExpressionsModule } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.module";
+export { ProbeExpressionsService as SempientorProbeExpressionsService } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service";
 export {
   AmbiguousSenseError as SempientorAmbiguousSenseError,
   ProbeExpressionError as SempientorProbeExpressionError,
@@ -249,7 +254,6 @@ export type {
   ProbeOperand,
   ProbePointsInput,
 } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.types";
-export { parseProbeExpression as parseSempientorProbeExpression } from "./modules/similar-senses/modules/survey-semantic/modules/reduce-domain/modules/probe-points/probe-points.utilities";
 export {
   EmptyDomainError as SempientorEmptyDomainError,
   ZeroAxisError as SempientorZeroAxisError,
@@ -297,11 +301,6 @@ export type {
   WordlikenessModel,
   WordlikenessScore,
 } from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.types";
-export {
-  buildWordlikenessModel as buildSempientorWordlikenessModel,
-  scoreSyllables as scoreSempientorSyllables,
-  scoreTranscription as scoreSempientorTranscription,
-} from "./modules/survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.utilities";
 export { SurveyPhonotacticModule as SempientorSurveyPhonotacticModule } from "./modules/survey-phonotactic/survey-phonotactic.module";
 export { SurveyPhonotacticService as SempientorSurveyPhonotacticService } from "./modules/survey-phonotactic/survey-phonotactic.service";
 export type {

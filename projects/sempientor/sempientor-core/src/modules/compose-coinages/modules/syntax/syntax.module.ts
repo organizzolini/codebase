@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { GraphRunsModule } from "@codebase/inference";
 
+import { ModelFailuresModule } from "../../../model/modules/model-failures/model-failures.module";
 import { MatchMorphemesModule } from "../../../similar-senses/modules/match-morphemes/match-morphemes.module";
 
 import { ComposeCandidatesFromMatchesModule } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.module";
@@ -23,6 +24,7 @@ import { SyntaxService } from "./syntax.service";
     MatchMorphemesModule,
     RankCandidatesModule,
     SelectShownModule,
+    ModelFailuresModule,
   ],
   providers: [SyntaxService],
 })

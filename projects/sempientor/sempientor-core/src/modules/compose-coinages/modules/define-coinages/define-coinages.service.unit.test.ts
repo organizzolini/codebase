@@ -8,6 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MODEL } from "../../../model/model.constants";
 
 import { DefineCoinagesService } from "./define-coinages.service";
+import { DescribePartsService } from "./modules/describe-parts/describe-parts.service";
 
 import type { Model } from "../../../model/model.types";
 
@@ -15,13 +16,17 @@ const service = new DefineCoinagesService(
   createMock<DataSource>(),
   createMock<GraphRunsService>(),
   createMock<Model>(),
+  new DescribePartsService(),
 );
 
 describe(DefineCoinagesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DefineCoinagesService, {
       mocks: [DataSource, GraphRunsService],
-      providers: [{ provide: MODEL, useValue: createMock<Model>() }],
+      providers: [
+        { provide: MODEL, useValue: createMock<Model>() },
+        DescribePartsService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(DefineCoinagesService);

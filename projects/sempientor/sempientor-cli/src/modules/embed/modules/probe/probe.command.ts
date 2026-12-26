@@ -3,7 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  parseSempientorProbeExpression,
+  SempientorProbeExpressionsService,
   SempientorProbePointsService,
 } from "@codebase/sempientor-core";
 
@@ -24,6 +24,7 @@ export class ProbeCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly probeExpressionsService: SempientorProbeExpressionsService,
     private readonly logger: LoggerService,
     @Inject(SempientorProbePointsService)
     private readonly probeService: SempientorProbePointsService,
@@ -70,7 +71,8 @@ export class ProbeCommand extends CommandRunner {
     const matches = await this.probeService.probe({
       count: limit,
       includeOperands,
-      operands: parseSempientorProbeExpression(passedParameters),
+      operands:
+        this.probeExpressionsService.parseProbeExpression(passedParameters),
     });
 
     this.logger.log("🧭 Probed the point", undefined, {

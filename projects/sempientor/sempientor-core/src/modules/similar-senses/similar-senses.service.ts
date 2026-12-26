@@ -3,10 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { DataSource } from "@codebase/sempientor-db";
 
 import { EMBEDDING_COLUMN_WIDTH } from "../embed-senses/embed-senses.constants";
-import {
-  assertVectorWidth,
-  vectorLiteral,
-} from "../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { MODEL } from "../model/model.constants";
 
 import {
@@ -37,6 +34,7 @@ export class SimilarSensesService {
   constructor(
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
+    private readonly vectorsService: VectorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -51,7 +49,10 @@ export class SimilarSensesService {
     input: Exclude<ParsedInput, { text: string }>,
   ): Promise<{ exclude: null | string; vector: string }> {
     if ("point" in input) {
-      return { exclude: null, vector: vectorLiteral(input.point) };
+      return {
+        exclude: null,
+        vector: this.vectorsService.vectorLiteral(input.point),
+      };
     }
 
     const rows = await manager.query<{ vector: string }[]>(
@@ -77,7 +78,10 @@ export class SimilarSensesService {
       dimensions: EMBEDDING_COLUMN_WIDTH,
     });
 
-    assertVectorWidth(output.vectors, EMBEDDING_COLUMN_WIDTH);
+    this.vectorsService.assertVectorWidth(
+      output.vectors,
+      EMBEDDING_COLUMN_WIDTH,
+    );
 
     return {
       count: input.count,

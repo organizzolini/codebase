@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { ModelModule } from "../../../../../model/model.module";
+import { ReadRepliesModule } from "../../../semant/modules/synthesize-definitions/modules/read-replies/read-replies.module";
 
 import { RankCandidatesService } from "./rank-candidates.service";
 
@@ -11,7 +12,7 @@ import { RankCandidatesService } from "./rank-candidates.service";
 @Module({
   controllers: [],
   exports: [RankCandidatesService],
-  imports: [ModelModule],
+  imports: [ModelModule, ReadRepliesModule],
   providers: [RankCandidatesService],
 })
 export class RankCandidatesModule {}

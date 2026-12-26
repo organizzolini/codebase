@@ -7,13 +7,13 @@ import {
   ROOT_GLOSS_LIMIT,
 } from "../../compose-coinages.constants";
 
+import { EscapeMarkdownService } from "./modules/escape-markdown/escape-markdown.service";
 import {
   COINAGES_SQL,
   DICTIONARY_LICENSE_LINE,
   DICTIONARY_NOTE,
   EMPTY_DICTIONARY_LINE,
 } from "./render-dictionary.constants";
-import { escapeMarkdown } from "./render-dictionary.utilities";
 
 import type { PartRow } from "../../compose-coinages.types";
 import type {
@@ -32,7 +32,10 @@ import type {
 export class RenderDictionaryService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly escapeMarkdownService: EscapeMarkdownService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -55,12 +58,16 @@ export class RenderDictionaryService {
     const description =
       definition === null
         ? glosses
-            .map((gloss) => escapeMarkdown(this.trimTrailing(gloss)))
+            .map((gloss) =>
+              this.escapeMarkdownService.escapeMarkdown(
+                this.trimTrailing(gloss),
+              ),
+            )
             .join("; ")
-        : escapeMarkdown(definition);
+        : this.escapeMarkdownService.escapeMarkdown(definition);
     const sense = description === "" ? "" : `: ${description}`;
 
-    return `- ${escapeMarkdown(form)} (${escapeMarkdown(kind)})${sense}`;
+    return `- ${this.escapeMarkdownService.escapeMarkdown(form)} (${this.escapeMarkdownService.escapeMarkdown(kind)})${sense}`;
   }
 
   /** A definition, numbered when `number` is given, then its derivation. */
@@ -71,7 +78,7 @@ export class RenderDictionaryService {
     const lead = number === undefined ? "" : `**${number}.** `;
 
     return [
-      `${lead}${escapeMarkdown(definition)}`,
+      `${lead}${this.escapeMarkdownService.escapeMarkdown(definition)}`,
       "",
       ...(parts.length === 0
         ? []
@@ -182,7 +189,7 @@ export class RenderDictionaryService {
   /** One word's section: its heading, then each sense, numbered when there are several. */
   renderHeadword({ form, senses }: DictionaryHeadword): string[] {
     return [
-      `## ${escapeMarkdown(form)}`,
+      `## ${this.escapeMarkdownService.escapeMarkdown(form)}`,
       "",
       ...senses.flatMap((sense, index) =>
         this.renderSense(sense, senses.length > 1 ? index + 1 : undefined),
