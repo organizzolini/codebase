@@ -121,8 +121,9 @@ testing/
 
 ### Conventions
 
-- **Hooks.** A hook file has no private module functions. Each piece of logic
-  becomes a `useMemo` or `useCallback` member, so results stay stable.
+- **Hooks.** A pure function is a private function below its hook, which
+  returns it by name when others need it; logic that closes over state or
+  properties becomes a `useMemo` or `useCallback` member, so results stay stable.
   Callidescope counts a member as a frame under its hook and as one callee toward
   its breadth (limits: depth 6, breadth 8). A member that calls another member of
   the same hook, a property it received, or a destructured result adds neither.
@@ -135,7 +136,8 @@ testing/
   hooks sit in its own `hooks/` folder. Where nesting would pass the folder depth
   ceiling, it sits beside its caller, and it may import its parent's constants.
 - **Non-React code** (the loader, the API client, the search schema reader, route test
-  helpers) lives only in `*.utilities.ts` files, next to `*.constants.ts`,
+  helpers) lives in `*.utilities.ts` files, and nothing a component or hook
+  alone calls does: that is a hook's. The files sit next to `*.constants.ts`,
   `*.schemas.ts` and `*.types.ts`.
 - **The vendored calendar** is imported as `ReuiEventCalendar`.
 - **The timeline's scales** are Day, Week, Month and Year.

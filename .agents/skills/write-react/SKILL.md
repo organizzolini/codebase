@@ -15,16 +15,16 @@ Every shape below has a conformetry generator, and the generator's template is
 also the standard the file is validated against. Generate rather than writing
 the file by hand:
 
-| Shape                       | Generator                                                                                                                                                                                    | Lands in                                                             |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Component folder            | `nx g conformetry:react-component-folder --name=user-card --project=<project>` (add `--parent=<component>` to nest it in that component's `components/`)                                     | `src/components/user-card/`, or `.../<parent>/components/user-card/` |
-| Component in a folder       | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                                            | `src/components/user-card/user-avatar.tsx`                           |
-| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --parent=user-card --project=<project>` (the parent is the component or hook that uses it)                                               | `.../user-card/hooks/use-user/`                                      |
-| Hook in a folder            | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                                                | `.../hooks/use-user/use-user-name.ts`                                |
-| Types, constants, utilities | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`, `typescript-utilities-file`)                             | `src/components/user-card/user-card.types.ts`                        |
-| Route                       | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>` (or `--directory=projects/.../src/routes/<segment> --routerRelativePrefix=../../` for a folder route) | `src/routes/word.$id.tsx` or `src/routes/<segment>/route.tsx`        |
-| Server functions            | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                                                                                                             | `src/modules/bookmarks/`                                             |
-| Application                 | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                                                                                                                   | `projects/<name>/`                                                   |
+| Shape                 | Generator                                                                                                                                                                                    | Lands in                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Component folder      | `nx g conformetry:react-component-folder --name=user-card --project=<project>` (add `--parent=<component>` to nest it in that component's `components/`)                                     | `src/components/user-card/`, or `.../<parent>/components/user-card/` |
+| Component in a folder | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                                            | `src/components/user-card/user-avatar.tsx`                           |
+| Hook folder           | `nx g conformetry:react-hook-folder --name=use-user --parent=user-card --project=<project>` (the parent is the component or hook that uses it)                                               | `.../user-card/hooks/use-user/`                                      |
+| Hook in a folder      | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                                                | `.../hooks/use-user/use-user-name.ts`                                |
+| Types, constants      | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`)                                                          | `src/components/user-card/user-card.types.ts`                        |
+| Route                 | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>` (or `--directory=projects/.../src/routes/<segment> --routerRelativePrefix=../../` for a folder route) | `src/routes/word.$id.tsx` or `src/routes/<segment>/route.tsx`        |
+| Server functions      | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                                                                                                             | `src/modules/bookmarks/`                                             |
+| Application           | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                                                                                                                   | `projects/<name>/`                                                   |
 
 A template is the standard its instances are validated against, bodies
 included: every declaration, statement, and section comment it writes must
@@ -37,18 +37,17 @@ In a React application — a project tagged `framework:react` and
 `type:application` — every file in `src/` is one kind, and ESLint fails a file
 that holds anything else:
 
-| File                                                  | Holds only                                                           |
-| ----------------------------------------------------- | -------------------------------------------------------------------- |
-| `src/components/<name>/<name>.tsx`                    | Imports, one exported component, and its exported `<Name>Properties` |
-| `.../hooks/use-<name>/use-<name>.ts`                  | Imports and one exported hook                                        |
-| `src/routes/<route>.tsx` (or `<segment>/<route>.tsx`) | Imports, the exported `Route`, and the components it renders         |
-| `*.types.ts`                                          | Types and interfaces                                                 |
-| `*.constants.ts`                                      | `const` declarations, and the `Error` classes thrown beside them     |
-| `*.utilities.ts`                                      | Function declarations                                                |
+| File                                                  | Holds only                                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `src/components/<name>/<name>.tsx`                    | Imports, one exported component, and its exported `<Name>Properties`     |
+| `.../hooks/use-<name>/use-<name>.ts`                  | Imports, one exported hook, and its private functions                    |
+| `src/routes/<route>.tsx` (or `<segment>/<route>.tsx`) | Imports, the exported `Route`, and the components it renders             |
+| `*.types.ts`                                          | Types and interfaces                                                     |
+| `*.constants.ts`                                      | `const` declarations, and the `Error` classes thrown beside them         |
+| `*.utilities.ts`                                      | Functions [no hook can hold](#logic-goes-in-a-hook-not-a-utilities-file) |
 
 `src/` holds `components/` and `routes/`, and every component and hook sits in
-a folder of its own, with its `.types.ts`, `.constants.ts`, and
-`.utilities.ts`, the way a NestJS service sits in its module. **A unit nests
+a folder of its own, with its `.types.ts` and `.constants.ts`, the way a NestJS service sits in its module. **A unit nests
 under what uses it, never under a topic.** There is no `src/hooks/`: a hook sits
 in the `hooks/` of the component or hook that uses it, and the structure rule
 rejects both a top-level `hooks/` and a topic folder such as
@@ -62,12 +61,11 @@ into parts. A hook that unrelated components or a route share sits with the
 component that owns its subject, and the others import it from there. A part shared by several units belongs in the
 nearest folder that all of them sit under. Code several components or hooks
 share goes in the folder that owns it most naturally, under its own name, such
-as `calendar-all-day.utilities.ts` inside the `calendar-all-day/` folder of the component that owns it.
+as `calendar-all-day.constants.ts` inside the `calendar-all-day/` folder of the component that owns it.
 `constants/`, `types/`, `utilities/`, and `lib/` folders are not allowed, and
 any other `.ts` file in `src/` — a barrel `index.ts`, a loose helper — fails as
-a kind it is not. A folder's own constants, types, or utilities file is
-optional: generate it when the folder needs one, and a utilities file comes
-with its unit test.
+a kind it is not. A folder's own constants or types file is optional: generate
+it when the folder needs one.
 
 Every component and hook folder, at any depth, is validated against its template
 in every React application. The checker compares a component's root element, so
@@ -79,16 +77,75 @@ template, so put those files in the hook or component that owns them. Folder bre
 holds more than eight entries, unless the project declares its own higher
 number, which may only descend.
 
-> ✅ **Best practice:** Logic a component or hook calls belongs in a hook, with its private helpers inline under `// 🔏 Private Functions`. A utilities file stays only for a caller that cannot call hooks: a function run at module load, a route loader or `validateSearch`, a server function, an Nx executor, or a test helper. Convert a call chain together, since a hook cannot be called from a utility.
->
-> ⚠️ **Warning:** A hook that returns a function must keep it stable with `useCallback`. A provider that lists that function in an effect's dependencies otherwise re-runs the effect on every render, and the render loop surfaces as integration tests timing out.
->
-> ⚠️ **Warning:** A hook that marks a read as started, so it is sent once, must clear the mark when the read fails or its answer arrives for an earlier query. Otherwise going from query A to B and back to A waits forever. Test A → B → A, a late answer, and a failed read followed by Retry.
-
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
 complexity of eight as an error rather than a warning — hold for every file but
 tests, and a project's own ESLint configuration may not relax them.
+
+## Logic Goes in a Hook, Not a Utilities File
+
+A hook is to a component what a service is to a controller: the place its logic
+lives. **Do not write a new `*.utilities.ts` file, or add a function to one,
+because the function is pure, shared, long, or easier to test alone.** A hook
+covers each of those. Place a function by who calls it:
+
+| Called by                                            | Put it                                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| One hook                                             | In that hook's file, under `// 🔏 Private Functions`                                    |
+| One component                                        | In a hook in that component's `hooks/`                                                  |
+| Several components or hooks                          | In one hook they all call, which returns it                                             |
+| A callback, loop, or condition in any of these       | The same: call the hook at the top, and call the function it returned wherever you like |
+| Code that runs where no hook can: see the list below | In `*.utilities.ts`                                                                     |
+
+Only these callers cannot call a hook: a route's `loader`, `beforeLoad`, or
+`validateSearch`; a server function; a value or class built when a module loads,
+such as one in `*.constants.ts` or `*.schemas.ts`; a worker; and a function
+that one of these calls. When both kinds of caller need a function, it stays a
+utility and the hook imports it. A test is never the reason: `renderHook` calls
+the hook.
+
+Return a pure function by its name. It is one function for the life of the
+page, so it needs no `useCallback` and never restarts an effect:
+
+```typescript
+// src/components/user-card/hooks/use-user-initials/use-user-initials.ts
+
+// 🧩 Hook
+
+/**
+ * Gives the initials an avatar shows in place of a picture.
+ */
+export function useUserInitials(): UseUserInitialsResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { getInitials };
+}
+
+// 🔏 Private Functions
+
+/**
+ * The first letter of each name.
+ */
+function getInitials(user: Readonly<User>): string {
+  return `${user.first.charAt(0)}${user.last.charAt(0)}`;
+}
+```
+
+Before generating a utilities file, name the caller in the list above that needs
+it, and write that caller in the file's first comment. If you cannot name one,
+write a hook. The file sits in the folder of the component whose data it reads,
+and the route imports it from there. Convert a call chain together, since a utility cannot call a hook.
+
+> ⚠️ **Warning:** A hook that returns a function closing over its state or arguments must keep it stable with `useCallback`. A provider that lists that function in an effect's dependencies otherwise re-runs the effect on every render, and the render loop surfaces as integration tests timing out.
+>
+> ⚠️ **Warning:** A hook that marks a read as started, so it is sent once, must clear the mark when the read fails or its answer arrives for an earlier query. Otherwise going from query A to B and back to A waits forever. Test A → B → A, a late answer, and a failed read followed by Retry.
 
 ## Component Structure
 

@@ -1,10 +1,10 @@
 #!/bin/bash
 #
-# PreToolUse hook: stops subagents spawning on Opus/Sol or higher.
+# PreToolUse hook: stops subagents spawning above Opus/Sol level.
 #
-#   - Silent for Haiku/Luna or Sonnet/Terra, or an agent with no `model`
+#   - Silent for Haiku/Luna, Sonnet/Terra, or Opus/Sol, or an agent with no `model`
 #     (it falls back to CLAUDE_CODE_SUBAGENT_MODEL)
-#   - Denies a `model` naming Opus, Fable, or Sol
+#   - Denies a `model` naming Fable
 #   - Denies Explore and Plan calls without `model`, ignoring the fallback
 
 command -v jq &>/dev/null || exit 0
@@ -12,12 +12,12 @@ command -v jq &>/dev/null || exit 0
 jq -c '
   (.tool_input.model // .toolArgs.model // "") as $model |
   (.tool_input.subagent_type // .tool_input.agent_type // .toolArgs.agent_type // "") as $subagent_type |
-  if ($model | test("opus|fable|\\bsol\\b"; "i")) then
+  if ($model | test("fable"; "i")) then
     {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: "Subagents cannot use Opus/Sol or higher (reserved for human-selected main sessions). Retry with a Haiku/Luna-level model (\"haiku\"/\"luna\", default) or a Sonnet/Terra-level model (\"sonnet\"/\"terra\", when really necessary)."
+        permissionDecisionReason: "Subagents cannot use a model above Opus/Sol level (reserved for human-selected main sessions). Retry with a Haiku/Luna-level model (\"haiku\"/\"luna\", default), or, when really necessary, a Sonnet/Terra-level (\"sonnet\"/\"terra\") or Opus/Sol-level (\"opus\"/\"sol\") model."
       }
     }
   elif (($subagent_type | test("^(explore|plan)$"; "i")) and ($model == "")) then
@@ -25,7 +25,7 @@ jq -c '
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: "Built-in Explore and Plan subagents inherit the main session model when model is omitted. Retry with a Haiku/Luna-level model (\"haiku\"/\"luna\") or a Sonnet/Terra-level model (\"sonnet\"/\"terra\", when really necessary)."
+        permissionDecisionReason: "Built-in Explore and Plan subagents inherit the main session model when model is omitted. Retry with a Haiku/Luna-level model (\"haiku\"/\"luna\"), or, when really necessary, a Sonnet/Terra-level (\"sonnet\"/\"terra\") or Opus/Sol-level (\"opus\"/\"sol\") model."
       }
     }
   else

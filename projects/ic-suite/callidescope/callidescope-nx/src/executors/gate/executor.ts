@@ -4,8 +4,8 @@ import { EMPTY_SCOPE_REPORT } from "../../modules/plugin/plugin.constants";
 import {
   resolveOptionsService,
   resolvePluginService,
+  resolveScopeService,
 } from "../../plugin-context.utilities";
-import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type { GateExecutorOptions } from "./executor.types";
 import type { ExecutorContext } from "@nx/devkit";
@@ -17,7 +17,8 @@ export default async function gateExecutor(
   options: GateExecutorOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
-  const scope = await resolveExecutorScope({
+  const scopeService = await resolveScopeService();
+  const scope = await scopeService.resolveScope({
     context,
     label: "gate",
     options,

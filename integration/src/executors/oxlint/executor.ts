@@ -1,40 +1,22 @@
 // 🛠️ Utilities
 
-import { DEFAULT_IGNORE_PATH } from "./oxlint.constants";
-import { runOxlint } from "./oxlint.runner";
+import { ExecutionService, NxExecutorService } from "@codebase/processes";
 
-import type {
-  OxlintExecutorContext,
-  OxlintExecutorOptions,
-} from "./oxlint.types";
+import { OxlintService } from "./oxlint.service";
 
-/** Fails one project's task when oxlint reports an error under its root. */
+import type { OxlintExecutorOptions } from "./oxlint.types";
+import type { NxExecutorContext } from "@codebase/processes";
+
+/** Runs oxlint over one project, when batching is off or a task stands alone. */
 export default async function oxlintExecutor(
   options: OxlintExecutorOptions,
-  context: OxlintExecutorContext,
+  context: NxExecutorContext,
 ): Promise<{ success: boolean }> {
-  if (context.projectName === undefined) {
-    throw new Error("The oxlint executor must be run against a project.");
-  }
+  const nxExecutor = new NxExecutorService(new ExecutionService());
 
-  const root = context.projectGraph.nodes[context.projectName]?.data.root;
-
-  if (root === undefined) {
-    throw new Error(
-      `The project graph has no project named ${context.projectName}.`,
-    );
-  }
-
-  const result = await runOxlint({
-    configuration: options.configuration,
-    fix: options.fix === true,
-    format: "default",
-    ignorePath: options.ignorePath ?? DEFAULT_IGNORE_PATH,
-    roots: [root],
-    workspaceRoot: context.root,
-  });
-
-  process.stdout.write(`${result.stdout}${result.stderr}`);
-
-  return { success: result.status === 0 };
+  return await nxExecutor.runProject(
+    new OxlintService(nxExecutor),
+    options,
+    context,
+  );
 }
