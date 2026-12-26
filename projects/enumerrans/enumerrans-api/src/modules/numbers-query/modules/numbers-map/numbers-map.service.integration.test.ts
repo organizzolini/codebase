@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ATTRIBUTES, CARRIED_BRANCHES } from "@codebase/enumerrans-core";
+import {
+  ATTRIBUTES,
+  BucketsService,
+  CARRIED_BRANCHES,
+} from "@codebase/enumerrans-core";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
@@ -12,14 +16,19 @@ import {
   queryAnalytical,
   QuerySqlBinder,
 } from "@codebase/persistence";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   INGESTED_MAXIMUM,
   startNumbersDatabase,
 } from "../../../../../testing/enumerrans-application";
-import { headingOf } from "../../numbers-query.utilities";
+import { RequestsService } from "../../../requests/requests.service";
+import { NumbersQueryService } from "../../numbers-query.service";
+import { NumbersCheckService } from "../numbers-check/numbers-check.service";
+import { NumbersPagingService } from "../numbers-paging/numbers-paging.service";
 
+import { FractionService } from "./modules/fraction/fraction.service";
 import { NumbersMapModule } from "./numbers-map.module";
 import { NumbersMapService } from "./numbers-map.service";
 
@@ -81,10 +90,26 @@ function sigma(value: number): number {
 }
 
 describe(NumbersMapService, { timeout: 120_000 }, () => {
+  let numbersQueryService: NumbersQueryService;
+
   let database: DatabaseTestingModule;
   let service: NumbersMapService;
 
   beforeAll(async () => {
+    ({ instance: numbersQueryService } = await buildTestingModule(
+      NumbersQueryService,
+      {
+        providers: [
+          NumbersCheckService,
+          NumbersMapService,
+          NumbersPagingService,
+          RequestsService,
+          BucketsService,
+          FractionService,
+        ],
+      },
+    ));
+
     database = await startNumbersDatabase([NumbersMapModule]);
     service = database.module.get(NumbersMapService, { strict: false });
   }, DATABASE_TIMEOUT_MILLISECONDS);
@@ -109,7 +134,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       const conditions = await Promise.all([
         compileFilter(root, map, binder),
         ...path.map(async (heading) =>
-          compileHeading(headingOf(heading), map, binder),
+          compileHeading(numbersQueryService.headingOf(heading), map, binder),
         ),
       ]);
 

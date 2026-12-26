@@ -1,9 +1,10 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   ATTRIBUTES,
   BUCKETS,
+  BucketsService,
   FIELDS,
   MEASURES,
   METRICS,
@@ -22,14 +23,26 @@ import {
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { LevelsService } from "../levels/levels.service";
 import { NumbersCheckService } from "../numbers-query/modules/numbers-check/numbers-check.service";
+import { FractionService } from "../numbers-query/modules/numbers-map/modules/fraction/fraction.service";
 import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
 import { NumbersPagingService } from "../numbers-query/modules/numbers-paging/numbers-paging.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
-import { selectionOf } from "../numbers/numbers.utilities";
-import { toQueryRequest } from "../requests/requests.utilities";
+import { NumbersService } from "../numbers/numbers.service";
+import { RequestsService } from "../requests/requests.service";
 
 import { AttributesService } from "./attributes.service";
+
+const PROVIDERS = [
+  BucketsService,
+  FractionService,
+  NumbersCheckService,
+  NumbersMapService,
+  NumbersPagingService,
+  NumbersQueryService,
+  RequestsService,
+];
 
 const statement = vi.fn<(sql: string) => unknown>();
 
@@ -63,6 +76,8 @@ const build = async (): Promise<AttributesService> => {
           query: snapshot,
         },
       },
+      LevelsService,
+      ...PROVIDERS,
     ],
   });
 
@@ -76,11 +91,6 @@ const counts = {
   total: 300,
 };
 
-const check = new NumbersCheckService();
-const numbersQuery = new NumbersQueryService(
-  check,
-  new NumbersMapService(new NumbersPagingService()),
-);
 const PAGE = { limit: 1, offset: 0 };
 
 /** Whether the query runs rather than refuses. */
@@ -130,57 +140,95 @@ const ROWS = [
 /** Every value some condition could pick, and a number. */
 const PICKS = [...TAGS.map(({ slug }) => slug), "other", "1", "10"];
 
-/** The operators some condition on the attribute is answered for. */
-const operatorsOf = async (field: string): Promise<ConditionOperator[]> => {
-  const answered: ConditionOperator[] = [];
-  for (const operator of Object.values(ConditionOperator)) {
-    const picks = operator === ConditionOperator.BETWEEN ? [["1", "2"]] : PICKS;
-    for (const values of picks.map((pick) => [pick].flat())) {
-      const filter = { condition: { field, operator, values } };
-      if (await isAccepted(() => check.check({ filter, page: PAGE }))) {
-        answered.push(operator);
-        break;
+describe(AttributesService, () => {
+  let requestsService: RequestsService;
+  let numbersService: NumbersService;
+  let numbersCheckService: NumbersCheckService;
+  let numbersQueryService: NumbersQueryService;
+
+  beforeAll(async () => {
+    ({ instance: requestsService } = await buildTestingModule(RequestsService));
+    ({ instance: numbersService } = await buildTestingModule(NumbersService, {
+      providers: [
+        { provide: getDataSourceToken(), useValue: {} },
+        LevelsService,
+        ...PROVIDERS,
+      ],
+    }));
+    ({ instance: numbersCheckService } = await buildTestingModule(
+      NumbersCheckService,
+      { providers: PROVIDERS },
+    ));
+    ({ instance: numbersQueryService } = await buildTestingModule(
+      NumbersQueryService,
+      { providers: PROVIDERS },
+    ));
+  });
+
+  /** Whether a query can filter by the condition. */
+  const isFilterable = async (condition: {
+    field: string;
+    operator: ConditionOperator;
+    values: string[];
+  }): Promise<boolean> =>
+    isAccepted(() =>
+      numbersCheckService.check({ filter: { condition }, page: PAGE }),
+    );
+
+  /** The operators some condition on the attribute is answered for. */
+  const operatorsOf = async (field: string): Promise<ConditionOperator[]> => {
+    const answered: ConditionOperator[] = [];
+    for (const operator of Object.values(ConditionOperator)) {
+      const picks =
+        operator === ConditionOperator.BETWEEN ? [["1", "2"]] : PICKS;
+      for (const values of picks.map((pick) => [pick].flat())) {
+        if (await isFilterable({ field, operator, values })) {
+          answered.push(operator);
+          break;
+        }
       }
     }
-  }
 
-  return answered;
-};
+    return answered;
+  };
 
-/** The strips the statements answer, SELECT aside. */
-const stripsOf = async (
-  slug: string,
-  operators: readonly ConditionOperator[],
-): Promise<QueryStrip[]> => {
-  const isGroupable = await isAccepted(() => {
-    const { request } = toQueryRequest({
-      grouping: { levels: [slug] },
-      pagination: { page: 1, size: 1 },
+  /** Whether a query can select the attribute. */
+  const isSelectable = async (slug: string): Promise<boolean> =>
+    isAccepted(() => numbersService.selectionOf({ attributes: [slug] }));
+
+  /** The strips the statements answer, SELECT aside. */
+  const stripsOf = async (
+    slug: string,
+    operators: readonly ConditionOperator[],
+  ): Promise<QueryStrip[]> => {
+    const isGroupable = await isAccepted(() => {
+      const { request } = requestsService.toQueryRequest({
+        grouping: { levels: [slug] },
+        pagination: { page: 1, size: 1 },
+      });
+
+      return numbersCheckService.check(request);
     });
+    const isSortable = await isAccepted(async () =>
+      numbersQueryService.compileNumbers({
+        page: PAGE,
+        sorting: [{ field: slug, order: "ascending" }],
+      }),
+    );
 
-    return check.check(request);
-  });
-  const isSortable = await isAccepted(async () =>
-    numbersQuery.compileNumbers({
-      page: PAGE,
-      sorting: [{ field: slug, order: "ascending" }],
-    }),
-  );
+    return [
+      // A value is picked through its attribute's condition.
+      ...(operators.length > 0 || VALUES.includes(slug)
+        ? [QueryStrip.FILTER]
+        : []),
+      // A root groups by its attributes, so it is no level of its own.
+      ...(isGroupable && !ROOTS.some((root) => root.slug === slug)
+        ? [QueryStrip.GROUP]
+        : []),
+      ...(isSortable ? [QueryStrip.SORT] : []),
+    ];
+  };
 
-  return [
-    // A value is picked through its attribute's condition.
-    ...(operators.length > 0 || VALUES.includes(slug)
-      ? [QueryStrip.FILTER]
-      : []),
-    // A root groups by its attributes, so it is no level of its own.
-    ...(isGroupable && !ROOTS.some((root) => root.slug === slug)
-      ? [QueryStrip.GROUP]
-      : []),
-    ...(isSortable ? [QueryStrip.SORT] : []),
-  ];
-};
-
-describe(AttributesService, () => {
   beforeEach(() => {
     statement.mockReset().mockReturnValue([counts]);
     snapshot.mockReset().mockResolvedValue([{ snapshot: "1" }]);
@@ -348,7 +396,17 @@ describe(AttributesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
-      providers: [{ provide: getDataSourceToken(), useValue: {} }],
+      providers: [
+        { provide: getDataSourceToken(), useValue: {} },
+        LevelsService,
+        BucketsService,
+        RequestsService,
+        NumbersMapService,
+        FractionService,
+        NumbersQueryService,
+        NumbersCheckService,
+        NumbersPagingService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(AttributesService);
@@ -534,9 +592,7 @@ describe(AttributesService, () => {
     for (const { slug, strips } of attributes) {
       if (!strips.includes(QueryStrip.SELECT)) continue;
 
-      await expect(
-        isAccepted(() => selectionOf({ attributes: [slug] })),
-      ).resolves.toBe(true);
+      await expect(isSelectable(slug)).resolves.toBe(true);
     }
   });
 

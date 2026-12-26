@@ -11,7 +11,16 @@ import {
   vi,
 } from "vitest";
 
+import { BucketsService } from "@codebase/enumerrans-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { LevelsService } from "../levels/levels.service";
+import { NumbersCheckService } from "../numbers-query/modules/numbers-check/numbers-check.service";
+import { FractionService } from "../numbers-query/modules/numbers-map/modules/fraction/fraction.service";
+import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
+import { NumbersPagingService } from "../numbers-query/modules/numbers-paging/numbers-paging.service";
+import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { RequestsService } from "../requests/requests.service";
 
 import { AttributesResolver } from "./attributes.resolver";
 import { AttributesService } from "./attributes.service";
@@ -50,6 +59,14 @@ describe(AttributesResolver, () => {
             query,
           },
         },
+        LevelsService,
+        BucketsService,
+        RequestsService,
+        NumbersMapService,
+        FractionService,
+        NumbersQueryService,
+        NumbersCheckService,
+        NumbersPagingService,
       ],
     });
     application = module.createNestApplication<INestApplication<Server>>();

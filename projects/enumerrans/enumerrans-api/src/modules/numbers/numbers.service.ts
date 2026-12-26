@@ -2,25 +2,28 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
+import { childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
 import { metricsSchema } from "@codebase/interface";
+import { AttributeValueType } from "@codebase/interface/attributes";
 import { queryAnalytical } from "@codebase/persistence";
 
+import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
 import { LevelsService } from "../levels/levels.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
-import { totalOf } from "../numbers-query/numbers-query.utilities";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
-import { guarded, toQueryRequest } from "../requests/requests.utilities";
-
-import {
-  fieldsOf,
-  fieldValuesOf,
-  selectionOf,
-  tagsOf,
-} from "./numbers.utilities";
+import { RequestsService } from "../requests/requests.service";
 
 import type { NumbersRow } from "../numbers-query/numbers-query.types";
-import type { TagSelection } from "../requests/requests.types";
-import type { NumberRowEntity, NumbersPageEntity } from "./numbers.entities";
+import type {
+  FieldDefinition,
+  QueryRequest,
+  TagSelection,
+} from "../requests/requests.types";
+import type {
+  NumberFieldEntity,
+  NumberRowEntity,
+  NumbersPageEntity,
+} from "./numbers.entities";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
@@ -35,6 +38,7 @@ export class NumbersService {
     private readonly levelsService: LevelsService,
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly requestsService: RequestsService,
   ) {}
 
   // 🔐 Private Fields
@@ -73,6 +77,35 @@ export class NumbersService {
 
   // 🌎 Public Methods
 
+  /** The fields named, in the catalog's order; all of them when none are named. @throws a NOT_FOUND error for an unknown slug. */
+  public fieldsOf(
+    slugs: readonly string[] | undefined,
+  ): readonly FieldDefinition[] {
+    if (slugs === undefined) {
+      return FIELDS;
+    }
+
+    for (const slug of slugs) {
+      if (!FIELDS.some((field) => field.slug === slug)) {
+        throw this.requestsService.notFound(slug, "field");
+      }
+    }
+
+    return FIELDS.filter(({ slug }) => slugs.includes(slug));
+  }
+
+  /** The fields of a row, as slug and value. */
+  public fieldValuesOf(
+    row: Readonly<Record<string, unknown>>,
+    fields: readonly FieldDefinition[],
+  ): GraphQLData<NumberFieldEntity>[] {
+    return fields.map(({ column, slug }) => {
+      const value = row[column];
+
+      return { slug, value: value === null ? null : Number(value) };
+    });
+  }
+
   /**
    * Headings until the path is as deep as the grouping, then numbers.
    * @throws NOT_FOUND or BAD_USER_INPUT for a bad query.
@@ -81,12 +114,12 @@ export class NumbersService {
     input: GraphQLData<QueryInput>,
     metricSlugs: readonly string[] = [],
   ): Promise<GraphQLData<NumbersPageEntity>> {
-    return guarded(async () => {
+    return this.requestsService.guarded(async () => {
       const metrics = metricsSchema.parse(metricSlugs);
-      const query = toQueryRequest(input, metrics);
+      const query = this.requestsService.toQueryRequest(input, metrics);
       const { pagination, request, selecting } = query;
       // Checked at every level, though only numbers are selected.
-      const { fields, tags } = selectionOf(selecting);
+      const { fields, tags } = this.selectionOf(selecting);
       const { levels = [], path = [] } = request;
 
       if (levels.length > path.length) {
@@ -113,7 +146,10 @@ export class NumbersService {
       return {
         groups: null,
         numbers: await this.rowsOf(values, fields, tags),
-        pageInfo: { ...pagination, total: totalOf(rows) },
+        pageInfo: {
+          ...pagination,
+          total: this.numbersQueryService.totalOf(rows),
+        },
       };
     });
   }
@@ -128,8 +164,8 @@ export class NumbersService {
     fieldSlugs?: readonly string[],
     tagSlugs?: readonly string[],
   ): Promise<GraphQLData<NumberRowEntity>[]> {
-    const fields = fieldsOf(fieldSlugs);
-    const wanted = tagsOf(tagSlugs);
+    const fields = this.fieldsOf(fieldSlugs);
+    const wanted = this.tagsOf(tagSlugs);
     const columns = fields.map(({ column }) => `, "${column}"`).join("");
     const rows = await this.dataSource.query<Record<string, unknown>[]>(
       `select "value"${columns} from numbers where "value" = any($1::bigint[])`,
@@ -145,7 +181,7 @@ export class NumbersService {
         ? []
         : [
             {
-              fields: fieldValuesOf(row, fields),
+              fields: this.fieldValuesOf(row, fields),
               tags: tagRows
                 .filter((tag) => Number(tag.value) === value)
                 .map(({ slug }) => slug),
@@ -153,5 +189,55 @@ export class NumbersService {
             },
           ];
     });
+  }
+
+  /**
+   * The selected attributes as field and tag slugs, each joining its kind.
+   * @throws NOT_FOUND for an unknown slug, or RangeError for one not selectable.
+   */
+  public selectionOf(selecting: QueryRequest["selecting"]): {
+    fields?: string[];
+    tags?: string[];
+  } {
+    if (selecting === undefined) {
+      return {};
+    }
+
+    const fields: string[] = [];
+    const tags: string[] = [];
+
+    for (const attribute of selecting.attributes) {
+      const row = ATTRIBUTE_DEFINITIONS.find(({ slug }) => slug === attribute);
+
+      if (row?.isSelectable !== true) {
+        throw this.requestsService.isKnown(attribute)
+          ? new RangeError(`${attribute} cannot be selected.`)
+          : this.requestsService.notFound(attribute, "selectable attribute");
+      }
+      const kind = row.valueType === AttributeValueType.NUMBER ? fields : tags;
+      kind.push(attribute);
+    }
+
+    return { fields, tags };
+  }
+
+  /**
+   * The named tags a number may carry, or all, and each named branch's children.
+   * @throws a NOT_FOUND error for an unlisted slug.
+   */
+  public tagsOf(slugs: readonly string[] | undefined): TagSelection {
+    const named = (slugs ?? []).map((slug) => {
+      const tag = TAGS.find((candidate) => candidate.slug === slug);
+      if (tag === undefined) throw this.requestsService.notFound(slug, "tag");
+
+      return tag;
+    });
+
+    return {
+      carried: slugs === undefined ? null : [...slugs],
+      children: named
+        .filter(({ isSelectable }) => isSelectable)
+        .flatMap(({ slug }) => childrenOf(slug)),
+    };
   }
 }

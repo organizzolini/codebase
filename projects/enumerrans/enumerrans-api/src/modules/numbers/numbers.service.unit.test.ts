@@ -1,10 +1,13 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { FIELDS } from "@codebase/enumerrans-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
 import { LevelsService } from "../levels/levels.service";
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { RequestsService } from "../requests/requests.service";
 
 import { NumbersService } from "./numbers.service";
 
@@ -26,6 +29,10 @@ const runner = {
 };
 
 const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
+/** Every row repeats its statement's total. */
+const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
+  (rows) => rows[0]?.total ?? 0,
+);
 const levelPage = vi.fn<LevelsService["page"]>();
 const query =
   vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
@@ -34,7 +41,7 @@ const build = async (): Promise<NumbersService> => {
   const { instance } = await buildTestingModule(NumbersService, {
     providers: [
       { provide: LevelsService, useValue: { page: levelPage } },
-      { provide: NumbersQueryService, useValue: { compileNumbers } },
+      { provide: NumbersQueryService, useValue: { compileNumbers, totalOf } },
       {
         provide: getDataSourceToken(),
         useValue: {
@@ -43,6 +50,7 @@ const build = async (): Promise<NumbersService> => {
           query,
         },
       },
+      RequestsService,
     ],
   });
 
@@ -56,6 +64,12 @@ const answer = (rows: unknown[], tags: unknown[]): void => {
 };
 
 describe(NumbersService, () => {
+  let service: NumbersService;
+
+  beforeAll(async () => {
+    service = await build();
+  });
+
   beforeEach(() => {
     statement.mockReset();
     setting.mockReset();
@@ -74,6 +88,7 @@ describe(NumbersService, () => {
         { provide: LevelsService, useValue: {} },
         { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
+        RequestsService,
       ],
     });
 
@@ -82,7 +97,6 @@ describe(NumbersService, () => {
 
   describe("rowsOf", () => {
     it("keeps the order given, skips values not stored, and returns each its own tags", async () => {
-      const service = await build();
       answer(
         [
           { divisor_sum: "28", value: "12" },
@@ -116,7 +130,6 @@ describe(NumbersService, () => {
     });
 
     it("selects every field and tag by default, two queries in all", async () => {
-      const service = await build();
       answer([{ value: "6" }], [{ slug: "perfect", value: "6" }]);
 
       const [row] = await service.rowsOf([6]);
@@ -131,7 +144,6 @@ describe(NumbersService, () => {
     });
 
     it("reads the tag tree for a selected branch", async () => {
-      const service = await build();
       answer([{ value: "6" }], []);
 
       await service.rowsOf([6], [], ["perfection"]);
@@ -145,7 +157,6 @@ describe(NumbersService, () => {
 
   describe("numbers", () => {
     it("pages the numbers of its one analytical statement", async () => {
-      const service = await build();
       statement.mockReturnValue([
         { id: "3", total: 25 },
         { id: "5", total: 25 },
@@ -175,7 +186,6 @@ describe(NumbersService, () => {
     });
 
     it("holds no number for the one row of an empty page", async () => {
-      const service = await build();
       statement.mockReturnValue([{ id: null, total: 25 }]);
       answer([], []);
 
@@ -197,7 +207,6 @@ describe(NumbersService, () => {
         pageInfo: { page: 1, size: 5, total: 3 },
       };
       levelPage.mockResolvedValue({ groups, items: 40 });
-      const service = await build();
 
       await expect(
         service.numbers(
@@ -224,8 +233,6 @@ describe(NumbersService, () => {
     });
 
     it("refuses an unknown selected attribute at a level of headings", async () => {
-      const service = await build();
-
       await expect(
         service.numbers({
           grouping: { levels: ["primality"] },
@@ -240,11 +247,134 @@ describe(NumbersService, () => {
       compileNumbers.mockImplementation(() => {
         throw new RangeError("abundant cannot be sorted by.");
       });
-      const service = await build();
 
       await expect(
         service.numbers({ pagination: { page: 1, size: 2 } }),
       ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
+    });
+  });
+
+  describe("enumerrans-api numbers", () => {
+    describe("fieldsOf", () => {
+      it("is every field when none are named", () => {
+        expect(service.fieldsOf(undefined)).toBe(FIELDS);
+      });
+
+      it("keeps the named fields in the catalog's order", () => {
+        expect(
+          service
+            .fieldsOf(["divisor-sum", "aliquot-sum"])
+            .map(({ slug }) => slug),
+        ).toStrictEqual(
+          FIELDS.map(({ slug }) => slug).filter((slug) =>
+            ["aliquot-sum", "divisor-sum"].includes(slug),
+          ),
+        );
+      });
+
+      it("is none when none are selected", () => {
+        expect(service.fieldsOf([])).toStrictEqual([]);
+      });
+
+      it("names an unknown field NOT_FOUND", () => {
+        expect(() => service.fieldsOf(["no-such-field"])).toThrow(
+          /no-such-field/,
+        );
+      });
+    });
+
+    describe("tagsOf", () => {
+      it("is every tag a number carries when none are named", () => {
+        expect(service.tagsOf(undefined)).toStrictEqual({
+          carried: null,
+          children: [],
+        });
+      });
+
+      it("asks a tag with no children only whether it is carried", () => {
+        expect(service.tagsOf(["perfect", "aliquot"])).toStrictEqual({
+          carried: ["perfect", "aliquot"],
+          children: [],
+        });
+      });
+
+      it("adds the children of a branch that is a column", () => {
+        expect(service.tagsOf(["abundant"])).toStrictEqual({
+          carried: ["abundant"],
+          children: ["primitive-abundant", "weird"],
+        });
+      });
+
+      it("names an unknown tag NOT_FOUND", () => {
+        expect(() => service.tagsOf(["no-such-tag"])).toThrow(/no-such-tag/);
+      });
+    });
+
+    describe("selectionOf", () => {
+      it("selects nothing in particular when a query names no selection", () => {
+        expect(service.selectionOf(undefined)).toStrictEqual({});
+      });
+
+      it("sorts attributes into fields and tags", () => {
+        expect(
+          service.selectionOf({
+            attributes: ["divisor-sum", "deficient", "prime"],
+          }),
+        ).toStrictEqual({
+          fields: ["divisor-sum"],
+          tags: ["deficient", "prime"],
+        });
+      });
+
+      it.each(ATTRIBUTE_DEFINITIONS.filter((row) => row.isSelectable))(
+        "selects $slug, as its row says",
+        ({ slug }) => {
+          expect(() =>
+            service.selectionOf({ attributes: [slug] }),
+          ).not.toThrow();
+        },
+      );
+
+      it.each(ATTRIBUTE_DEFINITIONS.filter((row) => !row.isSelectable))(
+        "refuses to select $slug, as its row says",
+        ({ slug }) => {
+          expect(() => service.selectionOf({ attributes: [slug] })).toThrow(
+            new RangeError(`${slug} cannot be selected.`),
+          );
+        },
+      );
+
+      it.each(["divisor-count-by-10", "loop-type", "abundance", "perfection"])(
+        "refuses %s, which it knows, as a bad query",
+        (slug) => {
+          expect(() => service.selectionOf({ attributes: [slug] })).toThrow(
+            RangeError,
+          );
+        },
+      );
+
+      it.each(["no-such-attribute", "number-tens", "perfection-family"])(
+        "names %s, which nothing is, NOT_FOUND",
+        (slug) => {
+          expect(() => service.selectionOf({ attributes: [slug] })).toThrow(
+            `No selectable attribute is named ${slug}.`,
+          );
+        },
+      );
+    });
+
+    describe("fieldValuesOf", () => {
+      it("reads each field's column as a number, null staying null", () => {
+        expect(
+          service.fieldValuesOf(
+            { aliquot_length: null, divisor_sum: "28" },
+            service.fieldsOf(["divisor-sum", "aliquot-length"]),
+          ),
+        ).toStrictEqual([
+          { slug: "aliquot-length", value: null },
+          { slug: "divisor-sum", value: 28 },
+        ]);
+      });
     });
   });
 });

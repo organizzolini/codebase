@@ -1,8 +1,34 @@
 import { Injectable } from "@nestjs/common";
+import { GraphQLError } from "graphql";
+import { ZodError } from "zod";
+
+import {
+  ATTRIBUTES,
+  BUCKETS,
+  FIELDS,
+  METRICS,
+  ROOTS,
+  TAGS,
+} from "@codebase/enumerrans-core";
+import { expandRoots } from "@codebase/interface";
+
+import { QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
+
+import type {
+  FieldDefinition,
+  MetricDefinition,
+  NumbersQueryRequest,
+  QueryRequest,
+} from "./requests.types";
+import type {
+  GraphQLData,
+  QueryInput,
+  QueryInputValue,
+} from "@codebase/interface";
 
 /**
- * Holds no state: the module exists only to host the request helpers, which
- * conformetry's structure rule needs a module folder for; they are exported from `requests.utilities`.
+ * Reads a GraphQL query into the request the services answer, and turns what
+ * goes wrong into the errors a caller sees.
  */
 @Injectable()
 export class RequestsService {
@@ -16,5 +42,161 @@ export class RequestsService {
 
   // 🔏 Private Methods
 
+  /**
+   * The query with each root as its groupable attributes, and each number
+   * attribute it groups or opens by as its first step.
+   */
+  private asLevels(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
+    const { grouping, path } = input;
+
+    return {
+      ...input,
+      ...(this.present(grouping)
+        ? {
+            grouping: {
+              ...grouping,
+              ...(this.present(grouping.filters)
+                ? {
+                    filters: grouping.filters.map((heading) =>
+                      this.headingAt(heading),
+                    ),
+                  }
+                : {}),
+              levels: expandRoots(grouping.levels, ROOT_ROWS).map((level) =>
+                this.levelOf(level),
+              ),
+            },
+          }
+        : {}),
+      ...(this.present(path)
+        ? { path: path.map((heading) => this.headingAt(heading)) }
+        : {}),
+    };
+  }
+
+  /** A `group/filter` heading under the level its group stands for. */
+  private headingAt(heading: string): string {
+    const [group = "", ...rest] = heading.split("/");
+
+    return [this.levelOf(group), ...rest].join("/");
+  }
+
+  /** The level a slug groups by: a number attribute's first step, else itself. */
+  private levelOf(slug: string): string {
+    const attribute = ATTRIBUTES.find((candidate) => candidate.slug === slug);
+
+    return attribute !== undefined && "groupingSteps" in attribute
+      ? (attribute.groupingSteps[0] ?? slug)
+      : slug;
+  }
+
+  /** Whether a validated optional value was given. */
+  private present<Value>(value: null | undefined | Value): value is Value {
+    return value !== null && value !== undefined;
+  }
+
+  /** A validated query's strips as the statements read them. */
+  private statementRequestOf(
+    { filtering, grouping, pagination, path, sorting }: QueryInputValue,
+    metrics: readonly string[],
+  ): NumbersQueryRequest {
+    const { page, size } = pagination;
+    const { filters, levels } = grouping ?? { levels: [] };
+
+    return {
+      chosenHeadings: filters ?? [],
+      ...(this.present(filtering) ? { filter: filtering.root } : {}),
+      levels,
+      metrics,
+      page: { limit: size, offset: (page - 1) * size },
+      path: path ?? [],
+      sorting: sorting?.levels ?? [],
+    };
+  }
+
   // 🌎 Public Methods
+
+  /** The field whose slug is `slug`. @throws a NOT_FOUND error naming it. */
+  public fieldOf(slug: string): FieldDefinition {
+    const field = FIELDS.find((candidate) => candidate.slug === slug);
+
+    if (field === undefined) {
+      throw this.notFound(slug, "field");
+    }
+
+    return field;
+  }
+
+  /** Runs `work`, turning the errors a bad query causes into GraphQL errors with a code. */
+  public async guarded<Result>(work: () => Promise<Result>): Promise<Result> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof RangeError || error instanceof ZodError) {
+        // A ZodError's own message is its issues as JSON.
+        const message =
+          error instanceof ZodError
+            ? error.issues.map((issue) => issue.message).join(" ")
+            : error.message;
+
+        throw new GraphQLError(message, {
+          extensions: { code: "BAD_USER_INPUT" },
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  /** Whether the catalog names a slug at all. */
+  public isKnown(slug: string): boolean {
+    return [ATTRIBUTES, BUCKETS, ROOTS, TAGS].some((catalog) =>
+      catalog.some((entry) => entry.slug === slug),
+    );
+  }
+
+  /** The metrics named, in order. @throws a NOT_FOUND error for an unknown slug. */
+  public metricsOf(slugs: readonly string[]): MetricDefinition[] {
+    return slugs.map((slug) => {
+      const metric = METRICS.find((candidate) => candidate.slug === slug);
+
+      if (metric === undefined) {
+        throw this.isKnown(slug)
+          ? new RangeError(`${slug} is not a metric.`)
+          : this.notFound(slug, "metric");
+      }
+
+      return metric;
+    });
+  }
+
+  /** A NOT_FOUND error that names the slug. */
+  public notFound(slug: string, kind = "slug"): GraphQLError {
+    return new GraphQLError(`No ${kind} is named ${slug}.`, {
+      extensions: { code: "NOT_FOUND" },
+    });
+  }
+
+  /**
+   * Validates a query and maps it to the statements' request.
+   * @throws ZodError, or RangeError for a view.
+   */
+  public toQueryRequest(
+    input: GraphQLData<QueryInput>,
+    metrics: readonly string[] = [],
+  ): QueryRequest {
+    if (input.viewing) {
+      throw new RangeError(
+        "Enumerrans keeps no views: send the filtering, grouping, selecting and sorting of the query itself.",
+      );
+    }
+
+    const query = QUERY_SCHEMA.parse(this.asLevels(input));
+
+    return {
+      pagination: query.pagination,
+      request: this.statementRequestOf(query, metrics),
+      ...(this.present(query.selecting) ? { selecting: query.selecting } : {}),
+    };
+  }
 }
