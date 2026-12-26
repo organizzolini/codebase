@@ -100,6 +100,7 @@ export {
   formatValue,
   toError,
 } from "./components/querying/query-results/query-results.utilities";
+export { useTapTooltip } from "./components/querying/query-strip/components/query-facet/components/query-facet-locked/hooks/use-tap-tooltip/use-tap-tooltip";
 export * from "./components/querying/query-strip/query-strip";
 export type {
   QueryFacetModel,
