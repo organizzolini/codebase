@@ -158,6 +158,15 @@ describe(ComparisonLayoutService, () => {
       },
     );
 
+    it("closes every list it folds under a limit", () => {
+      const markdown =
+        service.render({ counts, maximumCharacters: 900, rows }) ?? "";
+      const opened = markdown.split("<details>").length;
+
+      expect(opened).toBeGreaterThan(1);
+      expect(markdown.split("</details>")).toHaveLength(opened);
+    });
+
     it("skips a row too long to fit whole and shows those after it", () => {
       const markdown =
         service.render({
