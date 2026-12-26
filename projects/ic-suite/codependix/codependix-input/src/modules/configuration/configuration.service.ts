@@ -205,9 +205,8 @@ export class ConfigurationService {
         ...configuration,
         selection: {
           ...configuration.selection,
-          [kind]: [entry],
-          projects: [],
-          tags: [],
+          projects: kind === "projects" ? [entry] : [],
+          tags: kind === "tags" ? [entry] : [],
         },
       },
       entry,
