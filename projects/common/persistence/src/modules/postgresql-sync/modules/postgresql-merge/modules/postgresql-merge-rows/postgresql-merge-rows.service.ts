@@ -65,17 +65,28 @@ export class PostgresqlMergeRowsService {
 
   /** The statements that read the table and its deferred links, named after `cursor`. */
   private declarationsOf(
-    { columns, limit, links, name }: PostgresMergeTable,
+    { columns, limit, links, name, table }: PostgresMergeTable,
     cursor: string,
   ): Pick<PostgresMergeStatements, "declare" | "declareDeferred"> {
     return {
-      declare: this.sql.declareCursorSql(name, { ...columns, limit }, cursor),
+      declare: this.sql.declareCursorSql(
+        name,
+        {
+          ...columns,
+          limit,
+          selfReference: links.find(
+            ({ deferred, parent }) => parent === table && !deferred,
+          )?.column,
+        },
+        cursor,
+      ),
       declareDeferred: this.sql.declareCursorSql(
         name,
         {
           all: [...columns.primary, ...this.sql.deferredColumns(links)],
           limit,
           matchKey: columns.matchKey,
+          primary: columns.primary,
         },
         `${cursor}_deferred`,
       ),
@@ -116,7 +127,10 @@ export class PostgresqlMergeRowsService {
     return { deferredWrites, unresolved };
   }
 
-  /** One page of rows from `cursor`, a JSON array of text each, until the table ends. */
+  /**
+   * One page of rows from `cursor`, a JSON array of text each, until the table
+   * ends. A page holds one level, so a row's parent is always on an earlier one.
+   */
   private async *pagesOf({
     cursor,
     declare,
@@ -128,9 +142,13 @@ export class PostgresqlMergeRowsService {
       const rows = POSTGRES_MERGE_FETCH_SCHEMA.parse(
         await query(`FETCH FORWARD ${String(pageRows)} FROM ${cursor}`),
       );
-      const texts: string[] = [];
-      for (const { row } of rows) texts.push(row);
-      if (rows.length > 0) yield `[${texts.join(",")}]`;
+      const levels = new Map<number | null | undefined, string[]>();
+      for (const { level, row } of rows) {
+        const texts = levels.get(level);
+        if (texts === undefined) levels.set(level, [row]);
+        else texts.push(row);
+      }
+      for (const texts of levels.values()) yield `[${texts.join(",")}]`;
       if (rows.length < pageRows) break;
     }
     await query(`CLOSE ${cursor}`);
