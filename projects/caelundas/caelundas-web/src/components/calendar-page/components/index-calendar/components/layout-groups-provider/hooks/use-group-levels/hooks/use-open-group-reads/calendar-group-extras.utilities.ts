@@ -39,8 +39,8 @@ export function applyExtraAnswers(
 
     for (const [key, counts] of periods.byKey) {
       const edges = {
-        ends: ends.get(key) ?? [],
-        starts: starts.get(key) ?? [],
+        ends: ends.get(key) ?? new Map<string, number>(),
+        starts: starts.get(key) ?? new Map<string, number>(),
       };
 
       counts.push(...countPeriods(edges, periods.window));

@@ -18,7 +18,6 @@ import type {
   GroupExtras,
   GroupNodeRead,
   PeriodCount,
-  PeriodEdge,
   PeriodWindow,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
@@ -34,7 +33,7 @@ import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree
 /** Adds to `into` a level's count reads: through each span a bar draws, then by start and end day or month when asked. */
 export function appendCountCalls(
   { filtering, grouping }: CalendarEventsCall,
-  { periods, spans = [] }: GroupExtras = {},
+  { periods, spans = [] }: GroupExtras,
   into: CalendarEventsCall[],
 ): void {
   if (!Array.isArray(grouping) || grouping.length === 0) {
@@ -87,39 +86,34 @@ export function applySpanCounts(
 }
 
 /**
- * A group's events running in each period of the window, from those starting
- * and ending in each. An open edge is always running.
+ * A group's events running in each period of the window, from the counts
+ * starting and ending in each.
  */
 export function countPeriods(
-  { ends, starts }: Readonly<Record<"ends" | "starts", readonly PeriodEdge[]>>,
+  {
+    ends,
+    starts,
+  }: Readonly<Record<"ends" | "starts", ReadonlyMap<string, number>>>,
   { by, first, last }: PeriodWindow,
 ): PeriodCount[] {
-  const started = new Map<string, number>();
-  const ended = new Map<string, number>();
   const counts: PeriodCount[] = [];
   let running = 0;
 
-  for (const { count, period } of starts) {
-    if (period === null || period < first) running += count;
-    else started.set(period, count);
-  }
-
-  for (const { count, period } of ends) {
-    if (period === null) continue;
-    if (period < first) running -= count;
-    else ended.set(period, count);
+  // Begun before the window, or never begun.
+  for (const [period, count] of starts) {
+    if (period < first) running += count;
   }
 
   // Stepped here: a helper would pass the depth limit of the page's load.
   const at = new Date(first);
 
   for (let period = first; period <= last;) {
-    running += started.get(period) ?? 0;
+    running += starts.get(period) ?? 0;
 
     if (running > 0) counts.push({ count: running, period });
 
     // An event still runs in the period it ends in.
-    running -= ended.get(period) ?? 0;
+    running -= ends.get(period) ?? 0;
 
     if (by === "month") at.setUTCMonth(at.getUTCMonth() + 1);
     else at.setUTCDate(at.getUTCDate() + 1);
@@ -239,18 +233,18 @@ export function planGroupTree(
   };
 }
 
-/** Each group's periods at one edge, from the pages of its read. */
+/** Each group's events by the period of one edge, an open edge under "", from the pages of its read. */
 export function readPeriodEdges(
   groups: readonly (readonly CalendarGroupRead[])[],
   pages: readonly number[],
-): Map<null | string, PeriodEdge[]> {
-  const edges = new Map<null | string, PeriodEdge[]>();
+): Map<null | string, Map<string, number>> {
+  const edges = new Map<null | string, Map<string, number>>();
 
   for (const at of pages) {
-    for (const { key, period = null, values } of groups[at] ?? []) {
-      const found = edges.get(key) ?? [];
+    for (const { key, period, values } of groups[at] ?? []) {
+      const found = edges.get(key) ?? new Map<string, number>();
 
-      found.push({ count: Number(values[0]?.value), period });
+      found.set(period ?? "", Number(values[0]?.value));
       edges.set(key, found);
     }
   }

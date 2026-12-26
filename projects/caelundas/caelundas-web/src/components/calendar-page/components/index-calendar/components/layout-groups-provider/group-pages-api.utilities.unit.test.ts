@@ -683,8 +683,8 @@ describe("group pages api", () => {
         depth: 1,
         extras: {
           compareToPrevious: true,
-          periods: MARCH_DAYS,
           metrics: ["events"],
+          periods: MARCH_DAYS,
         },
         page: { page: 1, size: 100 },
         parents: [],

@@ -63,11 +63,11 @@ function plan(
   return planGroupTree(search, inputs);
 }
 
-/** Periods and their counts, as a read's edges. */
+/** Counts by the period of one edge, an open one under "". */
 function toEdges(
   edges: readonly (readonly [null | string, number])[],
-): { count: number; period: null | string }[] {
-  return edges.map(([period, count]) => ({ count, period }));
+): Map<string, number> {
+  return new Map(edges.map(([period, count]) => [period ?? "", count]));
 }
 
 describe(planGroupTree, () => {

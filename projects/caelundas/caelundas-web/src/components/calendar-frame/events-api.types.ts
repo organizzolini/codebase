@@ -307,9 +307,9 @@ export interface GroupExtras {
   attributeRoot?: null | string | undefined;
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
+  metrics?: null | string[] | undefined;
   /** The days or months each group counts its events on. */
   periods?: PeriodWindow | undefined;
-  metrics?: null | string[] | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;
   /** Metric slugs reading 0 over an empty compare side. */
@@ -498,15 +498,7 @@ export interface PeriodCount {
   period: string;
 }
 
-/** A group's events beginning or ending in a period; null is open. */
-export interface PeriodEdge {
-  count: number;
-  period: null | string;
-}
-
-/**
- * The days or months counted, first to last, as `PeriodCount` names them.
- */
+/** The days or months counted, first to last, as `PeriodCount` names them. */
 export interface PeriodWindow {
   by: "day" | "month";
   first: string;
