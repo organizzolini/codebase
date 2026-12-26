@@ -14,8 +14,8 @@ import {
 } from "./dictionary-page.utilities";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
 
+import type { DictionaryCatalog } from "./dictionary-page.types";
 import type {
-  QueryCatalog,
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
@@ -27,7 +27,7 @@ import type { ReactNode } from "react";
  * Properties for the DictionaryPage component.
  */
 export interface DictionaryPageProperties {
-  catalog: QueryCatalog;
+  catalog: DictionaryCatalog;
   className?: string;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   value: QueryState;

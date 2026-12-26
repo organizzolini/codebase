@@ -4,6 +4,10 @@ import "reflect-metadata";
 import { createDataSource } from "@codebase/persistence";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { Lexeme } from "../dictionary/modules/lexeme/lexeme.entities";
+import { PrincipalPart } from "../dictionary/modules/lexeme/principal-part.entities";
+import { Pronunciation } from "../dictionary/modules/lexeme/pronunciation.entities";
+import { Translation } from "../dictionary/modules/lexeme/translation.entities";
 import { Author, Line, Text, Token } from "../literature/literature.entities";
 
 import {
@@ -95,6 +99,16 @@ const ENTITY_INTEGRATION_EXPECTATIONS: Readonly<
     representativeUniqueConstraints: [["lexeme_id"]],
     tableName: "lexeme_embeddings",
   },
+  LibrarySource: {
+    representativeIndexes: [],
+    representativeUniqueConstraints: [["source", "path"]],
+    tableName: "library_sources",
+  },
+  LibraryText: {
+    representativeIndexes: [],
+    representativeUniqueConstraints: [["source", "author", "path"]],
+    tableName: "library_texts",
+  },
   Line: {
     representativeIndexes: [["author_id"]],
     representativeUniqueConstraints: [["index", "text_id"]],
@@ -164,6 +178,11 @@ const ENTITY_INTEGRATION_EXPECTATIONS: Readonly<
     representativeIndexes: [["type"]],
     representativeUniqueConstraints: [],
     tableName: "inflections",
+  },
+  WiktionaryPage: {
+    representativeIndexes: [],
+    representativeUniqueConstraints: [["word"]],
+    tableName: "wiktionary_pages",
   },
   Word: {
     representativeIndexes: [],
@@ -488,6 +507,49 @@ describe("entity integration schema", () => {
     );
   });
 
+  it.each([
+    [
+      "translations",
+      Translation,
+      (): object => new Translation("love"),
+    ] as const,
+    [
+      "principalParts",
+      PrincipalPart,
+      (): object =>
+        Object.assign(new PrincipalPart(), { name: "genitive", text: ["a"] }),
+    ] as const,
+    [
+      "pronunciations",
+      Pronunciation,
+      (): object =>
+        Object.assign(new Pronunciation(), { variant: "classical" as const }),
+    ] as const,
+  ])(
+    "deletes the row of a %s entry its lexeme drops",
+    async (relation, entity, child) => {
+      const lexemes = integrationDataSource.getRepository(Lexeme);
+      const rows = integrationDataSource.getRepository(entity);
+      const before = await rows.count();
+      const { id } = await lexemes.save(
+        Object.assign(new Lexeme(), {
+          lemma: relation,
+          partOfSpeech: "noun" as const,
+          [relation]: [child()],
+        }),
+      );
+      const saved = await lexemes.findOneOrFail({
+        relations: { [relation]: true },
+        where: { id },
+      });
+
+      await lexemes.save(Object.assign(saved, { [relation]: [] }));
+
+      await expect(rows.count()).resolves.toBe(before);
+      await lexemes.delete(id);
+    },
+  );
+
   it("stores line and token indexes as bigints that read back as numbers", async () => {
     const columns: { column_name: string; data_type: string }[] =
       await integrationDataSource.query(
@@ -618,6 +680,8 @@ describe("entity integration schema", () => {
       "forms_natural_key",
       "lexeme_embeddings_natural_key",
       "lexemes_natural_key",
+      "library_sources_natural_key",
+      "library_texts_natural_key",
       "lines_natural_key",
       "principal_parts_natural_key",
       "pronunciations_natural_key",
@@ -625,6 +689,7 @@ describe("entity integration schema", () => {
       "texts_natural_key",
       "tokens_natural_key",
       "translations_natural_key",
+      "wiktionary_pages_natural_key",
       "word_forms_natural_key",
       "word_lexemes_natural_key",
       "words_natural_key",
@@ -632,7 +697,7 @@ describe("entity integration schema", () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-    await undoMigrations(5);
+    await undoMigrations(6);
 
     await expect(naturalKeys()).resolves.toStrictEqual([]);
 
@@ -665,7 +730,7 @@ describe("entity integration schema", () => {
   it("refuses, naming the duplicates, to build a natural key over rows that already collide, and applies once they are gone", async () => {
     expect.hasAssertions();
 
-    await undoMigrations(5);
+    await undoMigrations(6);
     await integrationDataSource.query(
       `insert into "${INTEGRATION_SCHEMA_NAME}"."principal_parts" (name, text) values ('nominative', '[]'), ('nominative', '[]')`,
     );
@@ -679,7 +744,7 @@ describe("entity integration schema", () => {
     );
 
     await expect(integrationDataSource.runMigrations()).resolves.toHaveLength(
-      5,
+      6,
     );
   });
 
@@ -691,7 +756,7 @@ describe("entity integration schema", () => {
       `insert into ${schema}."lexemes" (lemma, part_of_speech) values ('rosa', 'noun') returning id`,
     );
 
-    await undoMigrations(4);
+    await undoMigrations(5);
     await integrationDataSource.query(
       `insert into ${schema}."translations" (id, data, lexeme_id, created_at) values
         ('00000000-0000-7000-8000-000000000003', 'a crossing', $1, '2024-03-01'),
@@ -724,7 +789,7 @@ describe("entity integration schema", () => {
   it("reverses the translations key to an id index, and cannot bring the deleted rows back", async () => {
     expect.hasAssertions();
 
-    await undoMigrations(4);
+    await undoMigrations(5);
 
     const [index] = await integrationDataSource.query<{ definition: string }[]>(
       `select pg_get_indexdef(c.oid) as definition from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = $1 and c.relname = 'translations_natural_key'`,

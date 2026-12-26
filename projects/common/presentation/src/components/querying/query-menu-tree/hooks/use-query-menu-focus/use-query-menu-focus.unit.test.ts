@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useQueryMenuFocus } from "./use-query-menu-focus";
 
@@ -33,5 +33,28 @@ describe(useQueryMenuFocus, () => {
     });
 
     expect(result.current.activeKey).toBe("even");
+  });
+
+  it("moves on an arrow, presses on Enter and leaves other keys", () => {
+    const press = vi.fn<(row: QueryMenuRow, isCheck: boolean) => void>();
+    const { result } = renderHook(() => useQueryMenuFocus(ROWS));
+    const [first] = ROWS;
+    const typed = (key: string): boolean => {
+      const preventDefault = vi.fn<() => void>();
+
+      act(() => {
+        if (first !== undefined) {
+          result.current.followKey({ key, preventDefault }, first, press);
+        }
+      });
+
+      return preventDefault.mock.calls.length > 0;
+    };
+
+    expect(typed("x")).toBe(false);
+    expect(typed("ArrowDown")).toBe(true);
+    expect(result.current.activeKey).toBe("odd");
+    expect(typed("Enter")).toBe(true);
+    expect(press).toHaveBeenCalledExactlyOnceWith(first, false);
   });
 });

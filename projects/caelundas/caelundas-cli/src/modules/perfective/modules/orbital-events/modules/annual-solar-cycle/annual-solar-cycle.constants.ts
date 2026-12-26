@@ -25,6 +25,7 @@ export const ANNUAL_SOLAR_CYCLE_BASE_TAGS = [
   "Astrology",
   "Annual Solar Cycle",
   "Solar",
+  "Sun",
 ] as const;
 
 export const APHELION_TAG = "Aphelion";

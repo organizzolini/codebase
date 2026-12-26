@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
-import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
+import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
 import { queryAnalytical } from "@codebase/persistence";
 
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
@@ -33,8 +33,8 @@ export class EventsService {
   constructor(
     @InjectRepository(CalendarEvent)
     private readonly calendarEventRepository: Repository<CalendarEvent>,
-    @InjectRepository(CalendarEventTag)
-    private readonly calendarEventTagRepository: Repository<CalendarEventTag>,
+    @InjectRepository(CalendarEventAttribute)
+    private readonly calendarEventAttributeRepository: Repository<CalendarEventAttribute>,
     private readonly eventsQueryService: EventsQueryService,
     private readonly naturalOrderService: NaturalOrderService,
     private readonly tagsService: TagsService,
@@ -50,17 +50,17 @@ export class EventsService {
    * Groups event-tag link rows by event id in linear time.
    */
   private groupTagLinks(
-    links: readonly CalendarEventTag[],
+    links: readonly CalendarEventAttribute[],
   ): Map<string, string[]> {
     const tagsOf = new Map<string, string[]>();
 
-    for (const { calendarEventId, tagId } of links) {
+    for (const { attributeId, calendarEventId } of links) {
       const list = tagsOf.get(calendarEventId);
 
       if (list === undefined) {
-        tagsOf.set(calendarEventId, [tagId]);
+        tagsOf.set(calendarEventId, [attributeId]);
       } else {
-        list.push(tagId);
+        list.push(attributeId);
       }
     }
 
@@ -133,11 +133,11 @@ export class EventsService {
     filter: EventFilterGroup | null,
     index: TagIndex,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const rows = await this.query<{ count: string; tag_id: string }>(
+    const rows = await this.query<{ attribute_id: string; count: string }>(
       this.eventsQueryService.compileFacets(dates, filter, index),
     );
     const counts = new Map(
-      rows.map(({ count, tag_id }) => [tag_id, Number(count)]),
+      rows.map(({ attribute_id, count }) => [attribute_id, Number(count)]),
     );
 
     return this.tagsService.toFacets(index, counts);
@@ -157,7 +157,7 @@ export class EventsService {
 
     const [rows, links] = await Promise.all([
       this.calendarEventRepository.find({ where: { id: In([...ids]) } }),
-      this.calendarEventTagRepository.find({
+      this.calendarEventAttributeRepository.find({
         where: { calendarEventId: In([...ids]) },
       }),
     ]);

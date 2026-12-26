@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { QueryStrip } from "@codebase/interface";
 import {
   In,
   InjectRepository,
@@ -9,8 +8,11 @@ import {
 } from "@codebase/lexico-db";
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
-import { CatalogService } from "../../../catalog/catalog.service";
-import { notFound } from "../../../dictionary-filter-sql/dictionary-filter-sql.utilities";
+import { AttributesService } from "../../../attributes/attributes.service";
+import {
+  notFound,
+  refusalOf,
+} from "../../../dictionary-filtering/dictionary-filtering.utilities";
 
 import { SELECTED_RELATIONS } from "./dictionary-selection.constants";
 
@@ -27,7 +29,8 @@ export class DictionarySelectionService {
   public constructor(
     @InjectRepository(Lexeme)
     private readonly lexemeRepository: Repository<Lexeme>,
-    @Inject(CatalogService) private readonly catalogService: CatalogService,
+    @Inject(AttributesService)
+    private readonly attributesService: AttributesService,
     @Inject(LexemesService) private readonly lexemesService: LexemesService,
   ) {}
 
@@ -86,16 +89,20 @@ export class DictionarySelectionService {
 
   /** The attributes to read: all the selectable ones when none are named. */
   public selectionOf(input: GraphQLData<QueryInput>): ReadonlySet<string> {
-    const selectable = this.catalogService
-      .catalog()
-      .attributes.filter(({ strips }) => strips.includes(QueryStrip.SELECT))
+    const selectable = this.attributesService
+      .findAll()
+      .attributes.filter(({ isSelectable }) => isSelectable)
       .map(({ slug }) => slug);
 
     if (!input.selecting) return new Set(selectable);
 
     for (const attribute of input.selecting.attributes) {
       if (!selectable.includes(attribute)) {
-        throw notFound("selectable attribute", attribute);
+        throw refusalOf(
+          attribute,
+          `${attribute} cannot be selected.`,
+          notFound("selectable attribute", attribute),
+        );
       }
     }
 

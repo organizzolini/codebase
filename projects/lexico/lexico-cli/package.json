@@ -24,7 +24,6 @@
     "remark-gfm": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",
-    "vitest": "catalog:",
     "yaml": "catalog:",
     "zod": "catalog:"
   },
@@ -32,7 +31,6 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@swc-node/register": "catalog:",
     "@swc/core": "catalog:",
     "@swc/helpers": "catalog:",
@@ -47,6 +45,7 @@
     "vitest": "catalog:"
   },
   "name": "lexico-cli",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,
@@ -57,5 +56,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.1"
+  "version": "0.0.3"
 }

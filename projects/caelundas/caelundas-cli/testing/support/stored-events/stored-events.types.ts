@@ -1,10 +1,10 @@
 // 🏷️ Types
 import type { Moment } from "moment-timezone";
 
-/** A stored event as a test reads it: title and direct tags. */
+/** A stored event as a test reads it: title and direct attributes. */
 export interface StoredEvent {
+  attributes: string[];
   summary: string;
-  tags: string[];
 }
 
 /** The range and location of the stored events a test reads back. */

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { Tag } from "@codebase/caelundas-db";
+import { Attribute } from "@codebase/caelundas-db";
 import { GraphRepositoryModule } from "@codebase/persistence";
 
 import { FacetsModule } from "./modules/facets/facets.module";
@@ -16,7 +16,7 @@ import { TagsService } from "./tags.service";
   exports: [NaturalOrderModule, TagsService],
   imports: [
     FacetsModule,
-    GraphRepositoryModule.forFeature([Tag]),
+    GraphRepositoryModule.forFeature([Attribute]),
     NaturalOrderModule,
   ],
   providers: [TagsService],

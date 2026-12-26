@@ -211,3 +211,129 @@ tests:
         equal:
           path: spec.ports[0].targetPort
           value: 8080
+
+  - it: renders nothing for lexico-api until a release tags its image
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-api/infrastructure/helm-values.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - template: templates/deployment.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/poddisruptionbudget.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/service.yaml
+        hasDocuments:
+          count: 0
+
+  - it: renders lexico-api once tagged
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-api/infrastructure/helm-values.yaml
+    set:
+      image.tag: 1.0.0
+    asserts:
+      - template: templates/deployment.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/organizzolini/lexico-api:1.0.0
+      - template: templates/service.yaml
+        equal:
+          path: spec.ports[0].targetPort
+          value: 8080
+      - template: templates/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LEXICO_API_CORS_ORIGINS
+            value: https://lexico.organizzolini.net
+      - template: templates/deployment.yaml
+        notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPENROUTER_API_KEY
+          any: true
+
+  - it: renders nothing for lexico-web until a release tags its image
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-web/infrastructure/helm-values.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - template: templates/deployment.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/poddisruptionbudget.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/service.yaml
+        hasDocuments:
+          count: 0
+
+  - it: renders lexico-web once tagged
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/lexico/lexico-web/infrastructure/helm-values.yaml
+    set:
+      image.tag: 1.0.0
+    asserts:
+      - template: templates/deployment.yaml
+        equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/organizzolini/lexico-web:1.0.0
+      - template: templates/service.yaml
+        equal:
+          path: spec.ports[0].targetPort
+          value: 8080
+      - template: templates/deployment.yaml
+        equal:
+          path: spec.template.spec.containers[0].volumeMounts[1].mountPath
+          value: /var/cache/nginx
+
+  - it: serves meanderaw-api to its own site alone, and probes the port Lightship listens on
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/meanderaw/meanderaw-api/infrastructure/helm-values.yaml
+    set:
+      image.tag: 1.0.0
+    template: templates/deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MEANDERAW_API_CORS_ORIGINS
+            value: https://meanderaw.organizzolini.net
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet
+          value:
+            path: /ready
+            port: 9000
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests
+          value:
+            cpu: 100m
+            memory: 192Mi
+
+  - it: serves meanderaw-web with the paths nginx writes to
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/meanderaw/meanderaw-web/infrastructure/helm-values.yaml
+    set:
+      image.tag: 1.0.0
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/organizzolini/meanderaw-web:1.0.0
+      - equal:
+          path: spec.template.spec.containers[0].resources.requests
+          value:
+            cpu: 10m
+            memory: 16Mi
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[1].mountPath
+          value: /var/cache/nginx

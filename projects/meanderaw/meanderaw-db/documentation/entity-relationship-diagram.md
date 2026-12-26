@@ -2,10 +2,6 @@
 
 <!-- postgresql-erd:start -->
 
-[attributes (7 tables)](#attributes-7-tables) · [Standalone tables](#standalone-tables)
-
-## attributes (7 tables)
-
 ```mermaid
 erDiagram
   direction LR
@@ -17,8 +13,6 @@ erDiagram
   attribute_expressions ||--o{ attribute_expressions : children
   attribute_expressions }o--|| attribute_expressions : parent
   meanders }o--o{ attributes : attributes
-  meander_characteristics }o--|| characteristics : characteristic
-  meander_characteristics }o--|| meanders : meander
   attribute_expressions_closure }o--|| attribute_expressions : ancestor_id
   attribute_expressions_closure }o--|| attribute_expressions : descendant_id
   meander_attributes }o--|| meanders : meander_id
@@ -61,18 +55,6 @@ erDiagram
     string updatedBy "nullable"
     float value "nullable"
   }
-  characteristics {
-    int id PK "not nullable"
-    string category "not nullable"
-    string description "not nullable"
-    string documentationUrl "nullable"
-    string formula "nullable"
-    boolean isPattern "not nullable"
-    string key "not nullable"
-    int meanderCount "not nullable"
-    string name "not nullable"
-    string valueType "not nullable"
-  }
   meanders {
     string id PK "not nullable"
     string code "not nullable"
@@ -87,11 +69,6 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  meander_characteristics {
-    int characteristicId PK "not nullable"
-    string meanderId PK "not nullable"
-    float value "not nullable"
-  }
   attribute_expressions_closure {
     string ancestor_id PK "not nullable"
     string descendant_id PK "not nullable"
@@ -99,41 +76,6 @@ erDiagram
   meander_attributes {
     string meander_id PK "not nullable"
     string attribute_id PK "not nullable"
-  }
-```
-
-## Standalone tables
-
-```mermaid
-erDiagram
-  direction LR
-  aggregate_markers {
-    int id PK "not nullable"
-    int meanderCount "not nullable"
-  }
-  characteristic_pair_counts {
-    int characteristicId PK "not nullable"
-    int otherCharacteristicId PK "not nullable"
-    float otherValue PK "not nullable"
-    float value PK "not nullable"
-    int meanderCount "not nullable"
-  }
-  characteristic_shape_counts {
-    int characteristicId PK "not nullable"
-    int columns PK "not nullable"
-    int rows PK "not nullable"
-    float value PK "not nullable"
-    int meanderCount "not nullable"
-  }
-  characteristic_value_counts {
-    int characteristicId PK "not nullable"
-    float value PK "not nullable"
-    int meanderCount "not nullable"
-  }
-  shape_counts {
-    int columns PK "not nullable"
-    int rows PK "not nullable"
-    int meanderCount "not nullable"
   }
 ```
 

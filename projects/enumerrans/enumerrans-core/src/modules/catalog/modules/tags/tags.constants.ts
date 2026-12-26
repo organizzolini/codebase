@@ -49,7 +49,7 @@ export const TAGS: readonly TagDefinition[] = Object.values(
   TAG_DEFINITIONS,
 ).toSorted((a, b) => a.rank - b.rank);
 
-/** Branches numbers carry; `other` keeps only their own. */
+/** Branches numbers carry themselves, beside their children's own tags. */
 export const CARRIED_BRANCHES: readonly string[] = [
   "abundant",
   "multi-perfect",
@@ -75,7 +75,3 @@ export const childrenOf = (branch: string): string[] =>
   TAGS.filter(({ parents }) =>
     (parents as readonly string[]).includes(branch),
   ).map(({ slug }) => slug);
-
-/** Whether a tag is anywhere below a branch. */
-export const isBelow = (slug: string, branch: string): boolean =>
-  TAG_ANCESTORS.get(slug)?.has(branch) === true;

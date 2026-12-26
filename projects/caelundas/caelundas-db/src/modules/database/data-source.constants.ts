@@ -7,9 +7,9 @@ import { createDataSource } from "@codebase/persistence";
 import { DATABASE_PROJECT } from "./database.constants";
 import {
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
 } from "./modules/calendar-events/calendar-events.entities";
-import { Tag, TagTree } from "./modules/facets/facets.entities";
+import { Attribute, AttributeTree } from "./modules/facets/facets.entities";
 import { Measure } from "./modules/measures/measures.entities";
 import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
 import {
@@ -26,7 +26,7 @@ import {
 /** Tables and views shared by every caelundas-schema app. */
 export const DATABASE_ENTITIES = [
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
   Measure,
   Metric,
   MetricExpression,
@@ -34,8 +34,8 @@ export const DATABASE_ENTITIES = [
   ConstellationBoundary,
   ConstellationEdge,
   Star,
-  Tag,
-  TagTree,
+  Attribute,
+  AttributeTree,
 ] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.
@@ -45,7 +45,7 @@ export const CAELUNDAS_DATABASE_MIGRATIONS = [
 ] as const;
 
 /** The graph entities, whose repositories also walk their graph. */
-export const GRAPH_ENTITIES = [Tag] as const;
+export const GRAPH_ENTITIES = [Attribute] as const;
 
 /** Every other entity, given the plain TypeORM repository. */
 export const PLAIN_ENTITIES = DATABASE_ENTITIES.filter(

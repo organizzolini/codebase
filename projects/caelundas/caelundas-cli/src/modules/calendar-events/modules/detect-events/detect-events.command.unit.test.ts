@@ -78,11 +78,11 @@ describe(DetectEventsCommand, () => {
       callOrder.push("upsert");
       await Promise.resolve();
     });
-    calendarEventsService.seedKnownTags.mockImplementation(async () => {
+    calendarEventsService.seedKnownAttributes.mockImplementation(async () => {
       callOrder.push("seed");
       await Promise.resolve();
     });
-    calendarEventsService.refreshTagTrees.mockImplementation(async () => {
+    calendarEventsService.refreshAttributeTrees.mockImplementation(async () => {
       callOrder.push("refresh");
       await Promise.resolve();
     });
@@ -124,7 +124,7 @@ describe(DetectEventsCommand, () => {
       expect(calendarEventsService.upsert).not.toHaveBeenCalled();
     });
 
-    it("stores the perfective events, then the progressive ones, seeds known tags, then refreshes once", async () => {
+    it("stores the perfective events, then the progressive ones, seeds known attributes, then refreshes once", async () => {
       await command.run();
 
       expect(callOrder).toStrictEqual([
@@ -155,7 +155,7 @@ describe(DetectEventsCommand, () => {
         longitude: input.longitude,
         timezone: input.timezone,
       });
-      expect(options).toStrictEqual({ refreshTagTrees: false });
+      expect(options).toStrictEqual({ refreshAttributeTrees: false });
     });
 
     it("writes the progressive events in chunks", async () => {
@@ -205,7 +205,7 @@ describe(DetectEventsCommand, () => {
       await command.run();
 
       expect(
-        calendarEventsService.refreshTagTrees,
+        calendarEventsService.refreshAttributeTrees,
       ).toHaveBeenCalledExactlyOnceWith();
     });
   });

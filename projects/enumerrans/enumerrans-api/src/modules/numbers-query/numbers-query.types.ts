@@ -1,7 +1,3 @@
-import type {
-  NumbersQueryRequest,
-  NumbersSorting,
-} from "../requests/requests.types";
 import type { AnalyticalSort } from "@codebase/persistence";
 
 // 🏷️ Types
@@ -18,16 +14,6 @@ export interface LevelRow {
   readonly total: number;
 }
 
-/** What a reached level's statement is assembled from. */
-export interface LevelStatementInput {
-  readonly condition: string;
-  readonly count: NumbersSorting | undefined;
-  /** The statement's parameters so far, which the page extends. */
-  readonly parameters: unknown[];
-  readonly relation: NumbersRelation;
-  readonly request: NumbersQueryRequest;
-}
-
 /** Where the statements read: DuckLake's table, or the view it copies. */
 export type NumbersRelation =
   | "enumerrans_analytical.numbers"
@@ -35,10 +21,10 @@ export type NumbersRelation =
 
 /** A row of the numbers statement. */
 export interface NumbersRow {
+  /** Null when the page holds no number; a `bigint`, so maybe text. */
+  readonly id: null | number | string;
   /** How many numbers are kept. */
   readonly total: number;
-  /** Null when the page holds no number. */
-  readonly value: null | number;
 }
 
 /** One statement and the values its placeholders bind. */

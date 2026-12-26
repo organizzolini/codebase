@@ -24,14 +24,25 @@ describe("attribute outputs schema", () => {
       "Attribute",
       [
         "count: Int\n",
+        "defaultFilter: AttributeDefaultFilter\n",
+        "groupingSteps: [AttributeGroupingStep!]\n",
+        "implies: [String!]\n",
+        "isFilterable: Boolean\n",
+        "isGroupable: Boolean\n",
+        "isGroupingRequired: Boolean\n",
+        "isMultivalued: Boolean\n",
+        "isSelectable: Boolean\n",
+        "isSortable: Boolean\n",
+        "parents: [AttributeParent!]\n",
+        "valueType: AttributeValueType\n",
         "icon: String\n",
         "isDisabled: Boolean!",
         "isDiscrete: Boolean!",
-        "isFilterRequired: Boolean!",
-        "isGroupDefault: Boolean!",
+        "isFilteringRequired: Boolean!",
+        "isGroupingDefault: Boolean!",
         "isNumeric: Boolean!",
-        "isSelectedDefault: Boolean!",
-        "isSortedDefault: Boolean!",
+        "isSelectingDefault: Boolean!",
+        "isSortingDefault: Boolean!",
         "link: String\n",
         "name: String!",
         "note: String!",
@@ -43,6 +54,12 @@ describe("attribute outputs schema", () => {
         "value: Float\n",
       ],
     ],
+    [
+      "AttributeDefaultFilter",
+      ["operator: ConditionOperator!", "values: [String!]!"],
+    ],
+    ["AttributeGroupingStep", ["name: String!", "slug: String!"]],
+    ["AttributeParent", ["order: Int!", "slug: String!"]],
     [
       "AttributeMetric",
       ["icon: String\n", "name: String!", "note: String!", "slug: String!"],
@@ -66,5 +83,17 @@ describe("attribute outputs schema", () => {
     )?.[1];
 
     for (const field of fields) expect(body).toContain(field);
+  });
+
+  it("prints AttributeValueType", async () => {
+    expect.hasAssertions();
+
+    const sdl = await new GraphqlSchemaService().print(
+      AttributeOutputsTestModule,
+    );
+
+    expect(/enum AttributeValueType \{([^}]*)\}/.exec(sdl)?.[1]?.trim()).toBe(
+      ["CATEGORY", "DATE", "DURATION", "NUMBER", "PERIOD", "TEXT"].join("\n  "),
+    );
   });
 });

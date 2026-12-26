@@ -64,6 +64,38 @@ These filters name many columns, and each is read whole: on two threads the data
 alone takes 136 to 154 ms for the 14 ranged fields, and 282 ms for the 63 ranges. Also
 over 100 ms: a first request on a new connection, and requests queued behind others.
 
+## The shared query builder
+
+Compared on 2026-12-25: the API before and after it built its statements with
+`@codebase/persistence`'s query SQL, both serving one local 1,000,000-number database on
+a 4-CPU machine. Three runs of 113 requests each, alternating old and new, 7 timed
+calls a request. Every result was the same. A row gives the slowest of its requests'
+medians of the three runs, in milliseconds.
+
+| Request                                                    | Before | After |
+| ---------------------------------------------------------- | ------ | ----- |
+| List: first, middle or last page, 50 or 100 rows           | 52     | 58    |
+| List filtered by tags, a branch or a range                 | 60     | 64    |
+| List filtered by a `not` and an `or`                       | 65     | 74    |
+| Sorted by number                                           | 53     | 53    |
+| Sorted by a field, either way, any page                    | 74     | 79    |
+| Sorted by a tag branch, any page                           | 70     | 73    |
+| Sorted and filtered                                        | 60     | 60    |
+| Groups by one tag branch or bucket set                     | 54     | 50    |
+| Groups with 2 metrics, a filter or a sort by count         | 62     | 77    |
+| Two levels of groups                                       | 78     | 75    |
+| A group's numbers, to 8 levels deep                        | 44     | 46    |
+| 18 chosen headings, with or without metrics                | 65     | 70    |
+| 64 chosen buckets                                          | 72     | 60    |
+| 18 chosen headings, 2 metrics, 3 ranges                    | 91     | 90    |
+| Every field ranged and six branches: list, sort or groups  | 128    | 118   |
+| 31 negated ranges                                          | 146    | 130   |
+| 63 ranges joined by `or`                                   | 322    | 315   |
+
+Runs differ by up to 25% on this machine. The two rows that rose most, the `not` and
+`or` filter and a filtered grouping, were timed again with 40 calls each, old and new
+taking turns call by call: 73 and 72 ms, and 74 and 74 ms.
+
 ## Two threads
 
 The API's queries run on 2 DuckLake threads. Medians in milliseconds with 1 and 2,

@@ -8,6 +8,8 @@ import { WordsService } from "../words/words.service";
 
 import { FormsTransientWordsService } from "./modules/forms-transient-words/forms-transient-words.service";
 
+import type { EntityManager } from "typeorm";
+
 /**
  * Builds Form entities from raw parsed forms and persists them along with
  * the associated Word and junction rows.
@@ -63,8 +65,11 @@ export class FormsService {
   /**
    * Handles an internal workflow step for form persistence.
    */
-  private async findExistingFormsByLexemeId(lexemeId: string): Promise<Form[]> {
-    return this.formRepository.find({
+  private async findExistingFormsByLexemeId(
+    lexemeId: string,
+    manager?: EntityManager,
+  ): Promise<Form[]> {
+    return (manager?.getRepository(Form) ?? this.formRepository).find({
       where: { lexeme: { id: lexemeId } },
     });
   }
@@ -105,11 +110,12 @@ export class FormsService {
   private async saveFormsForLexeme(
     forms: Form[],
     lexeme: Lexeme,
+    manager?: EntityManager,
   ): Promise<Form[]> {
     for (const form of forms) {
       form.lexeme = lexeme;
     }
-    return this.formRepository.save(forms);
+    return (manager?.getRepository(Form) ?? this.formRepository).save(forms);
   }
 
   // 🌎 Public Methods
@@ -117,20 +123,29 @@ export class FormsService {
   /**
    * Saves a lexeme's Forms and their Word and junction rows, replacing earlier forms so reruns are idempotent. Batches its database writes.
    */
-  async ingestLexemeForms(forms: Form[], lexeme: Lexeme): Promise<void> {
-    const existingForms = await this.findExistingFormsByLexemeId(lexeme.id);
+  async ingestLexemeForms(
+    forms: Form[],
+    lexeme: Lexeme,
+    manager?: EntityManager,
+  ): Promise<void> {
+    const existingForms = await this.findExistingFormsByLexemeId(
+      lexeme.id,
+      manager,
+    );
 
     this.preserveMatchingExistingFormIdentity(forms, existingForms);
 
     if (existingForms.length > 0) {
-      await this.formRepository.remove(existingForms);
+      await (manager?.getRepository(Form) ?? this.formRepository).remove(
+        existingForms,
+      );
     }
 
     const rawWordsPerForm = forms.map((form) =>
       this.transientWordsService.getTransientWords(form),
     );
 
-    const savedForms = await this.saveFormsForLexeme(forms, lexeme);
+    const savedForms = await this.saveFormsForLexeme(forms, lexeme, manager);
 
     const formsByWord = this.buildFormsByNormalizedWordMap(
       savedForms,
@@ -138,7 +153,11 @@ export class FormsService {
     );
 
     if (formsByWord.size > 0) {
-      await this.wordsService.upsertWordsAndJunctions(formsByWord, lexeme);
+      await this.wordsService.upsertWordsAndJunctions(
+        formsByWord,
+        lexeme,
+        manager,
+      );
     }
   }
 

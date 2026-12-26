@@ -81,7 +81,11 @@ describe(DatabaseService, () => {
       [database.container.connection.schema],
     );
 
+    // The tag names are views the previous release still reads.
     expect(relations.map(({ name }) => name)).toStrictEqual([
+      "attribute_edges",
+      "attributes",
+      "calendar_event_attributes",
       "calendar_event_tags",
       "calendar_events",
       "constellation_boundaries",
@@ -94,6 +98,7 @@ describe(DatabaseService, () => {
       "migrations",
       "stars",
       "tag_edges",
+      "tag_trees",
       "tags",
       "typeorm_metadata",
     ]);
@@ -224,11 +229,11 @@ describe(DatabaseService, () => {
       return rows.map(({ name }) => name);
     };
     const expected = [
+      "attributes_natural_key",
       "calendar_events_natural_key",
       "measures_natural_key",
       "metric_expressions_natural_key",
       "metrics_natural_key",
-      "tags_natural_key",
     ];
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
@@ -244,12 +249,12 @@ describe(DatabaseService, () => {
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
   });
 
-  it("adds a nullable tags section, on the analytical copy too, and drops both", async () => {
+  it("adds a nullable attributes section, on the analytical copy too, and drops both", async () => {
     expect.hasAssertions();
 
     const sections = async (): Promise<unknown[]> =>
       database.dataSource.query(
-        `select table_schema as schema, data_type as type, is_nullable as nullable from information_schema.columns where table_name = 'tags' and column_name = 'section' order by table_schema`,
+        `select table_schema as schema, data_type as type, is_nullable as nullable from information_schema.columns c where table_name in ('attributes', 'tags') and column_name = 'section' and not exists (select from information_schema.views v where v.table_schema = c.table_schema and v.table_name = c.table_name) order by table_schema`,
       );
     const column = { nullable: "YES", type: "text" };
     const both = [

@@ -1,7 +1,6 @@
 // `obj` is the field name the EDCS API returns, not an abbreviation this code chose.
 // cspell:ignore obj fundort inschrifttyp datierung
 
-import * as fs from "node:fs/promises";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -11,12 +10,18 @@ import YAML from "yaml";
 import { Author, Text, textCollection } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
+import { StoredTextService } from "../../../stored-text/stored-text.service";
+import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
+import { LibrarySourcesService } from "../library-sources/library-sources.service";
+
 import {
   epigraphikDatenbankRecordSchema,
   MINIMUM_RECORDS_FOR_WARNING,
   MISSING_SHARE_WARNING,
 } from "./epigraphik-datenbank-clauss-slaby.constants";
 
+import type { LoadedLibrary } from "../../library.types";
 import type {
   EdcsRun,
   EpigraphikDatenbankRecord,
@@ -29,7 +34,14 @@ import type {
 export class EpigraphikDatenbankClaussSlabyLibraryService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {}
+  constructor(
+    private readonly librarySourcesService: LibrarySourcesService,
+    private readonly storedTextService: StoredTextService,
+    private readonly logger: LoggerService,
+    private readonly ingestionRunService: IngestionRunService,
+  ) {
+    this.logger.setContext(EpigraphikDatenbankClaussSlabyLibraryService.name);
+  }
 
   readonly name = "epigraphik-datenbank-clauss-slaby";
 
@@ -50,6 +62,46 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     bookText.childTexts = [];
     run.booksMap.set(province, bookText);
     run.author.texts.push(bookText);
+  }
+
+  /** Adds one inscription's markdown under its province book; a second record on the same slug is logged and left out. */
+  private addEdcsInscription(args: {
+    attributes: Record<string, number | string | undefined>;
+    id: string;
+    province: string;
+    run: EdcsRun;
+    text: string;
+  }): void {
+    const { attributes, id, province, run, text } = args;
+    const { authorSlug, library, options } = run;
+    const bookSlug = _.kebabCase(province);
+    const titleSlug = _.kebabCase(id);
+    const textSlug = `${authorSlug}/${bookSlug}/${titleSlug}`;
+    if (options?.text && textSlug !== options.text) return;
+    if (!run.booksMap.has(province)) {
+      this.addBookText(run, province, bookSlug);
+    }
+    const key = this.toKey(authorSlug, province, id);
+    // Under `--text` the last record wins, as it did.
+    if (!options?.text && library.texts.has(key)) {
+      this.logger.warn("📄 Skipped duplicate EDCS id", undefined, {
+        id,
+        slug: textSlug,
+      });
+      return;
+    }
+    const frontmatterObject = {
+      author: authorSlug,
+      collection: textCollection.edcs,
+      ..._.omitBy(attributes, (value) => value === undefined),
+      text_metadata: { source_url: "https://db.edcs.eu" },
+      title: id,
+      type: "text",
+    };
+    library.texts.set(
+      key,
+      `---\n${YAML.stringify(frontmatterObject)}---\n\n# ${id}\n\n**${id}** ${text}\n`,
+    );
   }
 
   /** Frontmatter keys for the province and each attribute; a missing one is undefined. */
@@ -80,29 +132,31 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
   }
 
   /**
-   * Writes one validated EDCS record straight to its markdown file, so no run holds more than one chunk.
+   * Reads one validated EDCS record into its text.
    */
-  private async processEdcsRecord(
+  private processEdcsRecord(
     record: EpigraphikDatenbankRecord,
     run: EdcsRun,
-  ): Promise<void> {
+  ): void {
     const object = record.obj;
     const id = object["edcs-id"] || object.edcsId || "";
     const province = object.provinz || "Unknown Province";
-    const text = object.inschriften[0]?.[0];
-    if (!text) return;
-    let cleanedText = text;
+    let cleanedText = object.inschriften[0]?.[0] ?? "";
     let previousText: string;
     do {
       previousText = cleanedText;
       cleanedText = cleanedText.replaceAll(/<[^>]*>?/gm, "");
     } while (cleanedText !== previousText);
+    if (!cleanedText.trim()) {
+      run.library.kept.add(this.toKey(run.authorSlug, province, id));
+      return;
+    }
     run.records++;
     const attributes = this.buildEdcsAttributes(object, province);
     for (const [key, value] of Object.entries(attributes)) {
       if (value === undefined) run.missing[key] = (run.missing[key] ?? 0) + 1;
     }
-    await this.saveEdcsInscription({
+    this.addEdcsInscription({
       attributes,
       id,
       province,
@@ -118,21 +172,28 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     file: string;
     index: number;
     run: EdcsRun;
-    sourceDataDirectory: string;
     total: number;
   }): Promise<void> {
-    const { file, index, run, sourceDataDirectory, total } = args;
+    const { file, index, run, total } = args;
     this.logger.info("📜 Starting processing chunk", undefined, { file });
     try {
-      const filePath = path.join(sourceDataDirectory, file);
-      const fileContent = await fs.readFile(filePath, "utf8");
-      const data = JSON.parse(fileContent) as { data: unknown[] };
+      const fileContent = await this.librarySourcesService.readContent(
+        LIBRARY_SOURCES.edcs,
+        file,
+      );
+      // Escaped NULs parse into real ones, which Postgres cannot store.
+      const data = JSON.parse(fileContent, (_key, value: unknown) =>
+        typeof value === "string"
+          ? this.storedTextService.stripNulCharacters(value)
+          : value,
+      ) as { data: unknown[] };
       for (const [recordIndex, item] of data.data.entries()) {
         const parsed = epigraphikDatenbankRecordSchema.safeParse(item);
         if (parsed.success) {
-          await this.processEdcsRecord(parsed.data, run);
+          this.processEdcsRecord(parsed.data, run);
           continue;
         }
+        run.library.unreadable.add(`${file} record ${recordIndex}`);
         this.logger.warn("📄 Skipped invalid EDCS record", undefined, {
           file,
           index: recordIndex,
@@ -146,6 +207,8 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
         total,
       });
     } catch (error) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+      run.library.unreadable.add(file);
       this.logger.warn("📄 Failed reading chunk file", undefined, {
         file,
         reason: String(error),
@@ -159,36 +222,31 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
   private async processSourceChunkStage(
     chunkFiles: string[],
     run: EdcsRun,
-    sourceDataDirectory: string,
   ): Promise<void> {
     for (const [index, file] of chunkFiles.entries()) {
       await this.processSourceChunkFile({
         file,
         index,
         run,
-        sourceDataDirectory,
         total: chunkFiles.length,
       });
     }
   }
 
   /**
-   * Loads source data required by EDCS library ingestion.
+   * The stored chunks, in path order.
    */
-  private async readSourceChunkFiles(
-    sourceDataDirectory: string,
-  ): Promise<null | string[]> {
-    try {
-      const files = await fs.readdir(sourceDataDirectory);
-      return files.filter((file) => file.endsWith(".json"));
-    } catch {
+  private async readSourceChunkFiles(): Promise<string[]> {
+    const paths = await this.librarySourcesService.listPaths(
+      LIBRARY_SOURCES.edcs,
+    );
+    const chunkFiles = paths.filter((file) => file.endsWith(".json"));
+    if (chunkFiles.length === 0) {
       this.logger.error(
-        "📁 Failed reading the source directory. Did you run the epigraphik-datenbank-clauss-slaby command first?",
-        undefined,
-        { sourceDataDirectory },
+        "📁 Found no stored chunks. Did you run the epigraphik-datenbank-clauss-slaby command first?",
       );
-      return null;
     }
+    return chunkFiles;
   }
 
   /**
@@ -211,99 +269,46 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     );
   }
 
-  /** Persists one inscription as a markdown file under its province book; a second record on the same slug is logged and left out. */
-  private async saveEdcsInscription(args: {
-    attributes: Record<string, number | string | undefined>;
-    id: string;
-    province: string;
-    run: EdcsRun;
-    text: string;
-  }): Promise<void> {
-    const { attributes, id, province, run, text } = args;
-    const { authorDirectory, authorSlug, options } = run;
-    const bookSlug = _.kebabCase(province);
-    const titleSlug = _.kebabCase(id);
-    const textSlug = `${authorSlug}/${bookSlug}/${titleSlug}`;
-    if (options?.text && textSlug !== options.text) return;
-    const bookDirectory = path.join(authorDirectory, bookSlug);
-    if (!run.booksMap.has(province)) {
-      await fs.mkdir(bookDirectory, { recursive: true });
-      this.addBookText(run, province, bookSlug);
-    }
-    const frontmatterObject = {
-      author: authorSlug,
-      collection: textCollection.edcs,
-      ..._.omitBy(attributes, (value) => value === undefined),
-      text_metadata: { source_url: "https://db.edcs.eu" },
-      title: id,
-      type: "text",
-    };
-    const markdown = `---\n${YAML.stringify(frontmatterObject)}---\n\n# ${id}\n\n**${id}** ${text}\n`;
-    try {
-      await fs.writeFile(
-        path.join(bookDirectory, `${titleSlug}.md`),
-        markdown,
-        {
-          encoding: "utf8",
-          flag: options?.text ? "w" : "wx",
-        },
-      );
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      this.logger.warn("📄 Skipped duplicate EDCS id", undefined, {
-        id,
-        slug: textSlug,
-      });
-    }
+  /** An inscription's `<author>/<province>/<id>`. */
+  private toKey(authorSlug: string, province: string, id: string): string {
+    return path.posix
+      .join(authorSlug, _.kebabCase(province), `${_.kebabCase(id)}.md`)
+      .slice(0, -".md".length);
   }
 
   // 🌎 Public Methods
 
   /**
-   * Parse inscriptions from Epigraphik-Datenbank Clauss-Slaby JSON files and group them by province.
+   * Parse inscriptions from the stored Epigraphik-Datenbank Clauss-Slaby chunks and group them by province.
    */
-  async ingest(options?: {
-    author?: string;
-    text?: string;
-  }): Promise<Author[]> {
+  async ingest(
+    library: LoadedLibrary,
+    options?: { author?: string; text?: string },
+  ): Promise<Author[]> {
     this.logger.info(
-      "🗂️ Ingesting Epigraphik-Datenbank Clauss-Slaby from local data",
+      "🗂️ Ingesting Epigraphik-Datenbank Clauss-Slaby from the stored chunks",
     );
     const authorSlug = "epigraphik-datenbank-clauss-slaby";
     if (options?.author && authorSlug !== options.author) return [];
-    const authorDirectory = path.join(
-      path.resolve("data", "library", this.name),
-      authorSlug,
-    );
-    const sourceDataDirectory = path.resolve(
-      "data",
-      "epigraphik-datenbank-clauss-slaby-source",
-    );
-    this.logger.info(
-      "🗂️ Reading Epigraphik-Datenbank Clauss-Slaby chunks",
-      undefined,
-      { sourceDataDirectory },
-    );
-    const chunkFiles = await this.readSourceChunkFiles(sourceDataDirectory);
-    if (!chunkFiles) return [];
-    if (!options?.text) {
-      await fs.rm(authorDirectory, { force: true, recursive: true });
+    const chunkFiles = await this.readSourceChunkFiles();
+    if (chunkFiles.length === 0) {
+      library.unreadable.add("no stored chunk");
+      return [];
     }
-    await fs.mkdir(authorDirectory, { recursive: true });
     const author = this.createSourceAuthor(
       authorSlug,
       "https://edcs.hist.uzh.ch/api/query",
     );
     const run: EdcsRun = {
       author,
-      authorDirectory,
       authorSlug,
       booksMap: new Map(),
+      library,
       missing: {},
       options,
       records: 0,
     };
-    await this.processSourceChunkStage(chunkFiles, run, sourceDataDirectory);
+    await this.processSourceChunkStage(chunkFiles, run);
     this.reportAttributeCoverage(run);
     return [author];
   }

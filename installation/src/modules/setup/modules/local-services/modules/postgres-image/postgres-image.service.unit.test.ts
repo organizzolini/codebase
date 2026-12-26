@@ -48,9 +48,9 @@ describe(PostgresImageService, () => {
     return { fake, subject: await module.resolve(PostgresImageService) };
   };
 
-  /** The command line that builds with a target, logging to the file. */
-  const build = (target: string): string =>
-    `sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run ${target} --output-style=stream`;
+  /** The command line that builds the image, logging to the file. */
+  const build = (): string =>
+    `sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run persistence:postgres-image:build --output-style=stream`;
 
   /** The temporary Docker configuration a command was given. */
   const configFolderOf = (fake: FakeMachineRecord, line: string): string =>
@@ -126,25 +126,28 @@ describe(PostgresImageService, () => {
     expect([...fake.commands, ...report].join("\n")).not.toContain(TOKEN);
   });
 
-  it("builds after a failed pull, signed in, and deletes each folder", async () => {
+  it("throws after a failed pull, without building, and deletes the login", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
-    const ci = build("persistence:postgres-image:ci");
     const { fake, subject } = await createService({
       responses: { [IMAGE_CHECK]: { status: 1 }, [PULL]: { status: 1 } },
     });
 
-    expect(subject.ensureImage()).toBe(true);
-    expect(fake.commands).toContain(ci);
-    expect(fake.options.get(LOGIN)?.input).toBe(TOKEN);
-    expect(configFolderOf(fake, ci)).not.toBe("");
-    expect(fs.existsSync(configFolderOf(fake, PULL))).toBe(false);
-    expect(fs.existsSync(configFolderOf(fake, ci))).toBe(false);
+    expect(() => subject.ensureImage()).toThrow(
+      "The published Postgres image could not be pulled; the lines above say why. To build it instead, which can take up to an hour, run: pnpm exec nx run persistence:postgres-image:build",
+    );
+    expect(fake.commands).toStrictEqual([
+      IMAGE_CHECK,
+      LOGIN,
+      PULL,
+      IMAGE_CHECK,
+    ]);
+    expect(fs.existsSync(loginFolder)).toBe(false);
     expect([...fake.commands, ...report].join("\n")).not.toContain(TOKEN);
   });
 
-  it("does not pull when the sign-in fails, and says why", async () => {
+  it("does not pull or build when the sign-in fails, and says why", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
@@ -155,11 +158,22 @@ describe(PostgresImageService, () => {
       },
     });
 
-    subject.ensureImage();
+    expect(() => subject.ensureImage()).toThrow("could not be pulled");
+    expect(fake.commands).toStrictEqual([IMAGE_CHECK, LOGIN, IMAGE_CHECK]);
+    expect(report).toStrictEqual(["⚠️  Could not sign in to ghcr.io: denied"]);
+  });
 
-    expect(fake.commands).not.toContain(PULL);
-    expect(fake.commands).toContain(build("persistence:postgres-image:ci"));
-    expect(report).toContain("⚠️  Could not sign in to ghcr.io: denied");
+  it("throws without a token, naming it, and does not build", async () => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService({
+      responses: { [IMAGE_CHECK]: { status: 1 } },
+    });
+
+    expect(() => subject.ensureImage()).toThrow(
+      "GITHUB_PACKAGES_TOKEN is not set, so the published Postgres image could not be pulled. To build it instead, which can take up to an hour, run: pnpm exec nx run persistence:postgres-image:build",
+    );
+    expect(fake.commands).toStrictEqual([IMAGE_CHECK]);
   });
 
   it("builds, saying why, where the published image is not for the processor", async () => {
@@ -172,24 +186,9 @@ describe(PostgresImageService, () => {
     });
 
     expect(subject.ensureImage()).toBe(true);
-    expect(fake.commands).not.toContain(PULL);
-    expect(fake.commands).toContain(build("persistence:postgres-image:ci"));
-    expect(report[0]).toBe(
-      "🐳 The published Postgres image is amd64 only, so this machine builds its own.",
-    );
-  });
-
-  it("builds without pulling or signing in when there is no token", async () => {
-    expect.hasAssertions();
-
-    const local = build("persistence:postgres-image:build");
-    const { fake, subject } = await createService({
-      responses: { [IMAGE_CHECK]: { status: 1 } },
-    });
-
-    expect(subject.ensureImage()).toBe(true);
-    expect(fake.commands).toStrictEqual([IMAGE_CHECK, local]);
+    expect(fake.commands).toStrictEqual([IMAGE_CHECK, build()]);
     expect(report).toStrictEqual([
+      "🐳 The published Postgres image is amd64 only, so this machine builds its own.",
       `🐳 Building the Postgres image, which can take up to an hour. Log: ${logPath}`,
     ]);
     expect(fs.existsSync(path.dirname(logPath))).toBe(true);
@@ -198,9 +197,10 @@ describe(PostgresImageService, () => {
   it("reports a failed build with its log", async () => {
     expect.hasAssertions();
 
+    stubArchitecture("arm64");
     const { subject } = await createService({
       responses: {
-        [build("persistence:postgres-image:build")]: { status: 1 },
+        [build()]: { status: 1 },
         [IMAGE_CHECK]: { status: 1 },
       },
     });
@@ -211,7 +211,7 @@ describe(PostgresImageService, () => {
     );
   });
 
-  it("copies only what a build needs, and no other login", async () => {
+  it("copies only what a pull needs, and no other login", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
@@ -290,35 +290,41 @@ describe(PostgresImageService, () => {
     expect(fs.existsSync(loginFolder)).toBe(false);
   });
 
-  it("limits how long each command may take", async () => {
+  it("limits how long signing in and pulling may take", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
-    const ci = build("persistence:postgres-image:ci");
+    const { fake, subject } = await createService({
+      sequences: { [IMAGE_CHECK]: [{ status: 1 }, {}] },
+    });
+
+    subject.ensureImage();
+
+    expect(
+      [IMAGE_CHECK, LOGIN, PULL].map((line) => fake.options.get(line)?.timeout),
+    ).toStrictEqual([IMAGE_CHECK_TIMEOUT, LOGIN_TIMEOUT, PULL_TIMEOUT]);
+  });
+
+  it("limits how long a build may take", async () => {
+    expect.hasAssertions();
+
+    stubArchitecture("arm64");
     const { fake, subject } = await createService({
       responses: { [IMAGE_CHECK]: { status: 1 } },
     });
 
     subject.ensureImage();
 
-    expect(
-      [IMAGE_CHECK, LOGIN, PULL, ci].map(
-        (line) => fake.options.get(line)?.timeout,
-      ),
-    ).toStrictEqual([
-      IMAGE_CHECK_TIMEOUT,
-      LOGIN_TIMEOUT,
-      PULL_TIMEOUT,
-      BUILD_TIMEOUT,
-    ]);
+    expect(fake.options.get(build())?.timeout).toBe(BUILD_TIMEOUT);
   });
 
   it("reports a build that ran out of time as a failed build", async () => {
     expect.hasAssertions();
 
+    stubArchitecture("arm64");
     const { subject } = await createService({
       responses: {
-        [build("persistence:postgres-image:build")]: {
+        [build()]: {
           status: 1,
           timedOut: true,
         },

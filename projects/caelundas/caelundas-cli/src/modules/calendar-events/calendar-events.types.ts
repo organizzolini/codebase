@@ -2,10 +2,16 @@
 import type {
   CalendarEdge,
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
 } from "@codebase/caelundas-db";
 import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 import type { Moment } from "moment-timezone";
+
+/** Upsert link from an event to an attribute node. */
+export type CalendarEventAttributeLink = Pick<
+  CalendarEventAttribute,
+  "attributeId" | "calendarEventId"
+>;
 
 /** Event row for one observer, before the database adds or generates columns. */
 export type CalendarEventRow = Omit<
@@ -14,12 +20,6 @@ export type CalendarEventRow = Omit<
   | "startLocalDay"
   | "startLocalHour"
   | keyof PostgresqlUpdatableEntity
->;
-
-/** Upsert link from an event to a tag node. */
-export type CalendarEventTagLink = Pick<
-  CalendarEventTag,
-  "calendarEventId" | "tagId"
 >;
 
 /** A detected event, in iCalendar terms, before its row. */
@@ -50,8 +50,8 @@ export interface StoredCalendarEvent extends Omit<
 
 /** How an upsert behaves. */
 export interface UpsertOptions {
-  /** Whether to refresh the tag trees after the write; true by default. */
-  refreshTagTrees?: boolean;
+  /** Whether to refresh the attribute trees after the write; true by default. */
+  refreshAttributeTrees?: boolean;
 }
 
 /**

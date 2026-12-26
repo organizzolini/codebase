@@ -13,6 +13,8 @@ fills it is gathered by
 [lexico-cli](../lexico-cli/README.md), and the interface is built
 from [presentation](../../common/presentation/README.md).
 
+The public host `lexico.organizzolini.net`, its DNS record and tunnel routes, come from [infrastructure/terraform/address](infrastructure/terraform/address/main.tf), which the one Terraform root in [infrastructure](../../../infrastructure/README.md) calls.
+
 ## Projects
 
 | Project                                                | Role                                                                     |
@@ -51,7 +53,7 @@ src/
 │   ├── dictionary/route.tsx # /dictionary — every lemma, queried
 │   ├── history/route.tsx
 │   ├── library/route.tsx
-│   ├── search/route.tsx # /search (redirects to its search in /dictionary)
+│   ├── search/route.tsx # /search?query=… (redirects to its search in /dictionary)
 │   └── texts/$slug.tsx  # /texts/$slug — reader page
 ├── routeTree.gen.ts     # Generated route tree, never edited
 ├── components/          # One component and its test per file
@@ -69,6 +71,14 @@ when building or starting the site to point it somewhere other than
 fails on one that is not http or https. To serve a build, serve `dist/client` and
 answer every unknown path with its `index.html`, as
 [the nginx configuration](../../../infrastructure/docker/nginx/default.conf) does.
+
+`nx run lexico-web:docker` builds that as an image, from
+[infrastructure/docker-compose.yml](infrastructure/docker-compose.yml), with the
+API at `https://lexico.organizzolini.net/graphql`; export `VITE_LEXICO_API_URL`
+to build for another address. A release pushes the image and writes its tag into
+[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml); until then
+the tag is empty and nothing is deployed.
+
 GraphQL documents live in `src/graphql/operations/*.graphql` and are compiled
 into `src/graphql/generated/` by GraphQL Code Generator, which emits operation
 types and Zod validators. Tests answer GraphQL through a typed `graphql.link`
@@ -78,15 +88,19 @@ in `testing/`.
 
 `/dictionary` lists every lemma, as a table or cards, with the query strips of
 `@codebase/presentation` to group, filter, sort, select and search. A search
-shows in the Filter strip as each way it looks (`SEARCH_WAYS`), joined by "or":
-lemmas that start with the text, forms that are it, translations that contain it,
-and any text similar to it. Each can be changed or removed alone, and the
-history keeps the text. The link
+shows in the Filter strip as each way it looks, joined by "or": today lemmas that
+start with the text, translations that contain it, forms that are it, and any
+text similar to it. Each can be changed or removed alone, and the history keeps
+the text. Those ways, the default columns and the default sort all come from the
+API's `attributes`. The link
 holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The
-default layout is left out. The route's loader reads only the catalog; the
-page reads what the link opens.
+default layout is left out. The route's loader reads only the API's
+`attributes`, from which the query bar lists each attribute under its root with
+its values as options; the page reads what the link opens. Links elsewhere on the
+site name a search as `/search?query=…`, which reads the attributes and
+redirects here.
 
 ## Technology
 

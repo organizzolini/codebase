@@ -10,6 +10,7 @@ import { Migration1796600000000 } from "../../../migrations/1796600000000-migrat
 import { Migration1796700000000 } from "../../../migrations/1796700000000-migration";
 import { Migration1798200000000 } from "../../../migrations/1798200000000-migration";
 import { Migration1798300000000 } from "../../../migrations/1798300000000-migration";
+import { Migration1798400000000 } from "../../../migrations/1798400000000-migration";
 import {
   LexemeEmbedding,
   QueryEmbedding,
@@ -39,6 +40,11 @@ import { Translation } from "../dictionary/modules/lexeme/translation.entities";
 import { WordForm } from "../dictionary/modules/word/word-form.entities";
 import { WordLexeme } from "../dictionary/modules/word/word-lexeme.entities";
 import { Word } from "../dictionary/modules/word/word.entities";
+import {
+  LibrarySource,
+  LibraryText,
+  WiktionaryPage,
+} from "../ingestion/ingestion.entities";
 import { Author, Line, Text, Token } from "../literature/literature.entities";
 
 import { DATABASE_PROJECT } from "./database.constants";
@@ -77,9 +83,12 @@ export const DATABASE_ENTITIES = [
   Token,
   LexemeEmbedding,
   QueryEmbedding,
+  WiktionaryPage,
+  LibrarySource,
+  LibraryText,
 ] as const;
 
-/** Every migration, for the test harness; the runtime runs none. */
+/** Every migration, applied at start and by the test harness. */
 export const LEXICO_DATABASE_MIGRATIONS = [
   Migration1791164926316,
   Migration1792000000000,
@@ -89,6 +98,7 @@ export const LEXICO_DATABASE_MIGRATIONS = [
   Migration1796700000000,
   Migration1798200000000,
   Migration1798300000000,
+  Migration1798400000000,
 ] as const;
 
 /** TypeORM migration source: reads `LEXICO_POSTGRES_*`, never synchronizes. */

@@ -37,7 +37,7 @@ interface LocalTimeRow {
 /**
  * Inserts events on a throwaway Postgres migrated by the real migration and
  * asserts the stored generated columns hold each event's local day and hour,
- * and that the analytical ingest copies events and tags into DuckLake.
+ * and that the analytical ingest copies events and attributes into DuckLake.
  */
 describe(CalendarEvent, () => {
   let database: DatabaseTestingModule;
@@ -83,7 +83,7 @@ describe(CalendarEvent, () => {
 
   beforeEach(async () => {
     await database.dataSource.query(
-      "truncate calendar_event_tags, calendar_events cascade",
+      "truncate calendar_event_attributes, calendar_events cascade",
     );
   });
 
@@ -280,16 +280,16 @@ describe(CalendarEvent, () => {
         "Europe/London",
       );
       const [sign, aries, taurus] = await query<{ id: string }>(
-        `insert into tags ("key", name, slug)
+        `insert into attributes ("key", name, slug)
          values ('sign', 'Sign', 'sign'), ('sign_aries', 'Aries', 'aries'), ('sign_taurus', 'Taurus', 'taurus')
          returning id`,
       );
       await query(
-        `insert into tag_edges (source_node, target_node) values ($1, $2), ($1, $3)`,
+        `insert into attribute_edges (source_node, target_node) values ($1, $2), ($1, $3)`,
         [sign?.id, aries?.id, taurus?.id],
       );
       await query(
-        `insert into calendar_event_tags (calendar_event_id, tag_id) values ($1, $2), ($1, $3), ($4, $2)`,
+        `insert into calendar_event_attributes (calendar_event_id, attribute_id) values ($1, $2), ($1, $3), ($4, $2)`,
         [morning.id, aries?.id, taurus?.id, evening.id],
       );
 
@@ -306,13 +306,13 @@ describe(CalendarEvent, () => {
 
       // Ingested before the view is refreshed, which marks no change.
       await query(job?.command ?? "missing job");
-      await query("refresh materialized view tag_trees");
+      await query("refresh materialized view attribute_trees");
 
       for (const table of [
         "calendar_events",
-        "tag_edges",
-        "tag_trees",
-        "tags",
+        "attribute_edges",
+        "attribute_trees",
+        "attributes",
       ]) {
         const copied = await jsonRows(
           `select * from caelundas_analytical.${table}`,
@@ -328,22 +328,22 @@ describe(CalendarEvent, () => {
       }
 
       const links = await jsonRows(
-        "select * from caelundas_analytical.calendar_event_tags",
+        "select * from caelundas_analytical.calendar_event_attributes",
       );
 
       expect(links).toHaveLength(3);
       expect(links).toStrictEqual(
         await jsonRows(
-          `select link.*, event."start" from caelundas.calendar_event_tags as link
+          `select link.*, event."start" from caelundas.calendar_event_attributes as link
            join caelundas.calendar_events as event on event.id = link.calendar_event_id`,
         ),
       );
       await expect(
-        columns("caelundas_analytical.calendar_event_tags"),
+        columns("caelundas_analytical.calendar_event_attributes"),
       ).resolves.toStrictEqual([
+        "attribute_id uuid",
         "calendar_event_id uuid",
         "start timestamp with time zone",
-        "tag_id uuid",
       ]);
       await expect(
         query(
@@ -356,7 +356,7 @@ describe(CalendarEvent, () => {
             order by lake.table_name`,
         ),
       ).resolves.toStrictEqual(
-        ["calendar_event_tags", "calendar_events"].map((table) => ({
+        ["calendar_event_attributes", "calendar_events"].map((table) => ({
           column_name: "start",
           table_name: table,
           transform: "year",
@@ -372,7 +372,7 @@ describe(CalendarEvent, () => {
             order by lake.table_name`,
         ),
       ).resolves.toStrictEqual(
-        ["calendar_event_tags", "calendar_events"].map((table) => ({
+        ["calendar_event_attributes", "calendar_events"].map((table) => ({
           expression: '"start"',
           table_name: table,
         })),
@@ -436,7 +436,7 @@ describe(CalendarEvent, () => {
       await expect(
         marks(async () =>
           query(
-            `insert into tags (id, "key", name, slug) values ($1, 'marked', 'Marked', 'marked'), ($2, 'marking', 'Marking', 'marking')`,
+            `insert into attributes (id, "key", name, slug) values ($1, 'marked', 'Marked', 'marked'), ($2, 'marking', 'Marking', 'marking')`,
             [tag, parent],
           ),
         ),
@@ -444,7 +444,7 @@ describe(CalendarEvent, () => {
       await expect(
         marks(async () =>
           query(
-            "insert into tag_edges (source_node, target_node) values ($1, $2)",
+            "insert into attribute_edges (source_node, target_node) values ($1, $2)",
             [parent, tag],
           ),
         ),
@@ -452,7 +452,7 @@ describe(CalendarEvent, () => {
       await expect(
         marks(async () =>
           query(
-            "insert into calendar_event_tags (calendar_event_id, tag_id) values ($1, $2)",
+            "insert into calendar_event_attributes (calendar_event_id, attribute_id) values ($1, $2)",
             [event.id, tag],
           ),
         ),

@@ -30,6 +30,7 @@ export class Translation extends PostgresqlDeletableEntity {
   @ManyToOne("Lexeme", "translations", {
     onDelete: "CASCADE",
     onUpdate: "CASCADE",
+    orphanedRowAction: "delete",
   })
   lexeme!: Lexeme;
 

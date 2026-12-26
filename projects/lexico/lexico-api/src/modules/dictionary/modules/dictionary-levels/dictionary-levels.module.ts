@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
-import { DictionaryFilterSqlModule } from "../dictionary-filter-sql/dictionary-filter-sql.module";
+import { DictionaryFilteringModule } from "../dictionary-filtering/dictionary-filtering.module";
 import { DictionaryRequestsModule } from "../dictionary-requests/dictionary-requests.module";
 
 import { DictionaryLevelsResolver } from "./dictionary-levels.resolver";
@@ -15,7 +15,7 @@ import { DictionaryLevelsService } from "./dictionary-levels.service";
   controllers: [],
   exports: [DictionaryLevelsService],
   imports: [
-    DictionaryFilterSqlModule,
+    DictionaryFilteringModule,
     DictionaryRequestsModule,
     TypeOrmModule.forFeature([Lexeme]),
   ],

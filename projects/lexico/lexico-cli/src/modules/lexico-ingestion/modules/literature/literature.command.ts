@@ -3,6 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -10,6 +11,7 @@ import { LiteratureService } from "./literature.service";
 import { LiteratureAuthorEraService } from "./modules/literature-author-era/literature-author-era.service";
 import { LiteratureWordLinkingService } from "./modules/literature-word-linking/literature-word-linking.service";
 
+import type { LibrarySourceRange } from "../../../library/modules/library-sources/library-sources.types";
 import type { CommandOptionChoice } from "../../lexico-ingestion.types";
 import type {
   LibraryEntry,
@@ -18,7 +20,7 @@ import type {
 } from "./literature.types";
 
 /**
- * Ingests markdown texts from `data/library` into literature entities with
+ * Ingests the texts of `library_texts` into literature entities with
  * provider-aware deduplication.
  */
 @Command({
@@ -83,10 +85,10 @@ export class LiteratureCommand extends CommandRunner {
   /**
    * Gets author choices used by literature ingestion.
    */
-  private async getAuthorChoices(
+  private getAuthorChoices(
+    library: LibraryEntry[],
     provider?: string,
-  ): Promise<CommandOptionChoice[]> {
-    const library = await this.helper.scanLibrary();
+  ): CommandOptionChoice[] {
     const filtered = provider
       ? library.filter((entry) => entry.provider === provider)
       : library;
@@ -99,8 +101,7 @@ export class LiteratureCommand extends CommandRunner {
   /**
    * Gets provider choices used by literature ingestion.
    */
-  private async getProviderChoices(): Promise<CommandOptionChoice[]> {
-    const library = await this.helper.scanLibrary();
+  private getProviderChoices(library: LibraryEntry[]): CommandOptionChoice[] {
     const providers = [
       ...new Set(library.map((entry) => entry.provider)),
     ].toSorted();
@@ -110,11 +111,11 @@ export class LiteratureCommand extends CommandRunner {
   /**
    * Gets text choices used by literature ingestion.
    */
-  private async getTextChoices(
+  private getTextChoices(
+    library: LibraryEntry[],
     provider?: string,
     authorSlug?: string,
-  ): Promise<CommandOptionChoice[]> {
-    const library = await this.helper.scanLibrary();
+  ): CommandOptionChoice[] {
     let filtered = library;
     if (provider)
       filtered = filtered.filter((entry) => entry.provider === provider);
@@ -138,24 +139,24 @@ export class LiteratureCommand extends CommandRunner {
     const startTime = performance.now();
     const library = await this.helper.scanLibrary();
     if (library.length === 0) {
-      this.logger.warn("📚 Missing texts in the data/library directory");
+      this.logger.warn("📚 Missing texts in the library_texts table");
       return;
     }
     const provider = await this.resolveFilter({
-      choices: await this.getProviderChoices(),
       label: "Provider",
+      listChoices: () => this.getProviderChoices(library),
       message: "Select the provider",
       value: options.provider,
     });
     const author = await this.resolveFilter({
-      choices: await this.getAuthorChoices(provider),
       label: "Author",
+      listChoices: () => this.getAuthorChoices(library, provider),
       message: "Select the author",
       value: options.author,
     });
     const text = await this.resolveFilter({
-      choices: await this.getTextChoices(provider, author),
       label: "Text",
+      listChoices: () => this.getTextChoices(library, provider, author),
       message: "Select the text",
       value: options.text,
     });
@@ -163,6 +164,7 @@ export class LiteratureCommand extends CommandRunner {
       author,
       library,
       provider,
+      range: options,
       text,
     });
     this.logger.info("📚 Selected texts for ingestion", undefined, {
@@ -198,12 +200,15 @@ export class LiteratureCommand extends CommandRunner {
    * Resolves an optional filter: a given value must be one of `choices`; a missing one is asked for, else means "All".
    */
   private async resolveFilter({
-    choices,
     label,
+    listChoices,
     message,
     value,
   }: LiteratureFilterArguments): Promise<string | undefined> {
     const text = this.optionsService.getOptionText(value);
+    // With no value and nothing to ask on, the choices are never read.
+    if (!text && !this.optionsService.isInteractiveTerminal()) return undefined;
+    const choices = listChoices();
     if (text) {
       return this.optionsService.requireChoice(
         text,
@@ -226,9 +231,10 @@ export class LiteratureCommand extends CommandRunner {
     author: string | undefined;
     library: LibraryEntry[];
     provider: string | undefined;
+    range: LibrarySourceRange;
     text: string | undefined;
   }): LibraryEntry[] {
-    const { author, library, provider, text } = args;
+    const { author, library, provider, range, text } = args;
     let filtered = library;
     if (provider)
       filtered = filtered.filter((entry) => entry.provider === provider);
@@ -241,7 +247,12 @@ export class LiteratureCommand extends CommandRunner {
           text,
       );
     }
-    return this.deduplicateByProvider(filtered);
+    // By `<author>/<path>`, so a stopped run resumes at the last position.
+    return selectRange(
+      this.deduplicateByProvider(filtered),
+      (entry) => `${entry.authorSlug}/${entry.path}`,
+      range,
+    );
   }
 
   // 🌎 Public Methods
@@ -258,9 +269,18 @@ export class LiteratureCommand extends CommandRunner {
     return author;
   }
 
+  /** Bounds the ingestion after this position, both ends included. */
+  @Option({
+    description: "The last <author>/<path> to ingest",
+    flags: "--end <path>",
+  })
+  parseEnd(end: string): string {
+    return end;
+  }
+
   /**
    * Passes the `--provider` text through to `run`, which validates it against
-   * the providers in `data/library`.
+   * the providers in `library_texts`.
    */
   @Option({
     description: "The provider to ingest from (omit to pick one, or all)",
@@ -280,6 +300,15 @@ export class LiteratureCommand extends CommandRunner {
   })
   parseRelink(): boolean {
     return true;
+  }
+
+  /** Bounds the ingestion before this position, so a stopped run resumes. */
+  @Option({
+    description: "The first <author>/<path> to ingest",
+    flags: "--start <path>",
+  })
+  parseStart(start: string): string {
+    return start;
   }
 
   /**

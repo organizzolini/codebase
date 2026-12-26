@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
-import { DictionaryRequestsModule } from "../../../dictionary-requests/dictionary-requests.module";
+import { DictionaryFilteringModule } from "../../../dictionary-filtering/dictionary-filtering.module";
 
 import { DictionaryRankingService } from "./dictionary-ranking.service";
 
@@ -12,7 +12,7 @@ import { DictionaryRankingService } from "./dictionary-ranking.service";
 @Module({
   controllers: [],
   exports: [DictionaryRankingService],
-  imports: [DictionaryRequestsModule, TypeOrmModule.forFeature([Lexeme])],
+  imports: [DictionaryFilteringModule, TypeOrmModule.forFeature([Lexeme])],
   providers: [DictionaryRankingService],
 })
 export class DictionaryRankingModule {}
