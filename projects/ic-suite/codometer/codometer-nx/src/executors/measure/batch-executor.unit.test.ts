@@ -13,7 +13,7 @@ import type { RunSpies } from "../../../testing/run-spies";
 import type {
   MeasureBatchExecutorArguments,
   MeasureExecutorOptions,
-} from "../../modules/measure/measure.types";
+} from "../../modules/measure-task/measure-task.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 import type * as ChildProcessModule from "node:child_process";

@@ -1,13 +1,13 @@
 import { RunModule } from "@codometer/core";
 import { Module } from "@nestjs/common";
 
-import { MeasureService } from "./measure.service";
+import { MeasureTaskService } from "./measure-task.service";
 
 /** Provides the planning and settling of measure tasks. */
 @Module({
   controllers: [],
-  exports: [MeasureService],
+  exports: [MeasureTaskService],
   imports: [RunModule],
-  providers: [MeasureService],
+  providers: [MeasureTaskService],
 })
-export class MeasureModule {}
+export class MeasureTaskModule {}

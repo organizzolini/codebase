@@ -8,28 +8,28 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { measureDirectoryFor } from "../../../testing/run-spies";
 
-import { MeasureService } from "./measure.service";
+import { MeasureTaskService } from "./measure-task.service";
 
-import type { MeasureExecutorOptions } from "./measure.types";
+import type { MeasureExecutorOptions } from "./measure-task.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-describe(MeasureService, () => {
+describe(MeasureTaskService, () => {
   let runService: DeepMocked<RunService>;
-  let service: MeasureService;
+  let service: MeasureTaskService;
 
   beforeEach(async () => {
     runService = createMock<RunService>();
-    ({ instance: service } = await buildTestingModule(MeasureService, {
+    ({ instance: service } = await buildTestingModule(MeasureTaskService, {
       providers: [{ provide: RunService, useValue: runService }],
     }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MeasureService, {
+    const { instance } = await buildTestingModule(MeasureTaskService, {
       mocks: [RunService],
     });
 
-    expect(instance).toBeInstanceOf(MeasureService);
+    expect(instance).toBeInstanceOf(MeasureTaskService);
   });
 
   describe("groupTasks", () => {
@@ -37,7 +37,7 @@ describe(MeasureService, () => {
     function group(
       a: MeasureExecutorOptions,
       b: MeasureExecutorOptions,
-    ): ReturnType<MeasureService["groupTasks"]> {
+    ): ReturnType<MeasureTaskService["groupTasks"]> {
       return service.groupTasks(
         {
           tasks: {

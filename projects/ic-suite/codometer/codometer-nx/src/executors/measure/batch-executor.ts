@@ -1,12 +1,12 @@
 // 🛠️ Utilities
 
-import { MeasureService } from "../../modules/measure/measure.service";
+import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 
 import type {
   MeasureBatchExecutorArguments,
   MeasureBatchTaskResult,
-} from "../../modules/measure/measure.types";
+} from "../../modules/measure-task/measure-task.types";
 
 /**
  * Measures every Nx-batched task in one in-process context. Each task still
@@ -19,14 +19,14 @@ export default async function measureBatchExecutor(
   const results: Record<string, MeasureBatchTaskResult> = {};
 
   try {
-    const measureService = context.get(MeasureService);
-    const { failures, groups } = measureService.groupTasks(...args);
+    const measureTaskService = context.get(MeasureTaskService);
+    const { failures, groups } = measureTaskService.groupTasks(...args);
 
     Object.assign(results, failures);
 
     for (const { options, tasks } of groups) {
       for (const task of tasks) {
-        results[task.id] = await measureService.measureTask({
+        results[task.id] = await measureTaskService.measureTask({
           options,
           task,
           workspaceRoot: args[3].root,

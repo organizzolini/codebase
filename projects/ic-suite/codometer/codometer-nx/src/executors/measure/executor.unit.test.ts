@@ -11,7 +11,7 @@ import { spyOnRun } from "../../../testing/run-spies";
 import measureExecutor from "./executor";
 
 import type { RunSpies } from "../../../testing/run-spies";
-import type { MeasureExecutorContext } from "../../modules/measure/measure.types";
+import type { MeasureExecutorContext } from "../../modules/measure-task/measure-task.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 import type * as ChildProcessModule from "node:child_process";

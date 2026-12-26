@@ -1,12 +1,12 @@
 // 🛠️ Utilities
 
-import { MeasureService } from "../../modules/measure/measure.service";
+import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 
 import type {
   MeasureExecutorContext,
   MeasureExecutorOptions,
-} from "../../modules/measure/measure.types";
+} from "../../modules/measure-task/measure-task.types";
 
 /**
  * Measures one project in this process and fails the task when the run fails.
@@ -19,10 +19,10 @@ export default async function measureExecutor(
   const runContext = await openRunContext();
 
   try {
-    const measureService = runContext.get(MeasureService);
-    const result = await measureService.measureTask({
+    const measureTaskService = runContext.get(MeasureTaskService);
+    const result = await measureTaskService.measureTask({
       options,
-      task: measureService.resolveTask({ context, options }),
+      task: measureTaskService.resolveTask({ context, options }),
       workspaceRoot: context.root,
     });
 

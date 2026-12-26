@@ -12,11 +12,11 @@ import type {
   MeasureExecutorContext,
   MeasureExecutorOptions,
   MeasurementGroup,
-} from "./measure.types";
+} from "./measure-task.types";
 
 /** Turns the tasks Nx hands the measure executor into runs, and each run into its task's result. */
 @Injectable()
-export class MeasureService {
+export class MeasureTaskService {
   // 🏗 Dependency Injection
 
   constructor(private readonly runService: RunService) {}
