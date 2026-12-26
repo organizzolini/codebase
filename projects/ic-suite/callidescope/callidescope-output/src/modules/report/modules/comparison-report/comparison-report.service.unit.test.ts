@@ -311,13 +311,64 @@ describe(ComparisonReportService, () => {
 
     expect(markdown).toContain(
       [
-        "<summary>Stacks, entry point first, unnamed callbacks left out (4)</summary>",
+        "<summary>Stacks, entry point first, unnamed callbacks left out; names separated by commas share the rest of the stack (4)</summary>",
         "",
         "- <code>Command.run</code> → <code>a</code> → <code>b</code> → <code>c</code>",
         "- <code>Command.parseOne</code>, <b><code>Command.parseTwo</code></b> → <code>parse</code> → <b><code>read</code></b>",
         "- <code>Command.stop</code> → <code>end</code>",
       ].join("\n"),
     );
+  });
+
+  it("keeps stacks starting in two projects on two lines, each said once", () => {
+    const from = (name: string): string[] => [
+      `cli/a.ts#${name}`,
+      "lib/b.ts#read",
+      "lib/b.ts#parse",
+    ];
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        created: [
+          change("lib/c.ts#own", {
+            frames: ["lib/c.ts#own", "lib/b.ts#read", "lib/b.ts#parse"],
+            projectName: "lib",
+          }),
+        ],
+        updated: ["T.start", "T.stop"].map((name) =>
+          update("lib/b.ts#parse", {
+            frames: from(name),
+            framesProjectName: "cli",
+            projectName: "lib",
+          }),
+        ),
+      },
+    });
+
+    expect(markdown).toContain(
+      [
+        "- in <code>cli</code>: <code>T.start</code>, <code>T.stop</code> → <code>read</code> → <b><code>parse</code></b>",
+        "- <code>own</code> → <code>read</code> → <code>parse</code>",
+      ].join("\n"),
+    );
+  });
+
+  it("ends a long shared line by counting the rest", () => {
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        created: Array.from({ length: 30 }, (_, index) => {
+          const address = `a.ts#run${String(index + 10)}`;
+
+          return change(address, { frames: [address, "a.ts#leaf"] });
+        }),
+      },
+    });
+
+    expect(markdown).toContain(
+      "<code>run34</code>, …and 5 more → <code>leaf</code>",
+    );
+    expect(markdown).not.toContain("<code>run35</code> →");
   });
 
   it("takes entry points off a shared line before the line goes", () => {

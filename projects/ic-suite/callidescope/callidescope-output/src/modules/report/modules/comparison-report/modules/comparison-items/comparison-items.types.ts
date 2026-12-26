@@ -30,6 +30,8 @@ export type ComparisonItem = (
       readonly frames: readonly string[];
       readonly kind: "stack";
       readonly marked: readonly string[];
+      /** The project of its first frame. */
+      readonly startProjectName: string;
       /** Set when the project it starts in needs saying. */
       readonly startsIn?: string | undefined;
     }

@@ -49,8 +49,8 @@ export class ComparisonReportService {
   }
 
   /**
-   * The most items that fit, by bisection: keeping one more never shortens a
-   * report until the last, which also takes the note away.
+   * The most items that fit, by bisection: keeping one more all but never
+   * shortens a report until the last, which also takes the note away.
    */
   private countFitting(
     comparison: CallidescopeComparison,
@@ -297,14 +297,7 @@ export class ComparisonReportService {
     return [
       `### ${this.formatName(projectName)}`,
       ...this.renderTables(own),
-      ...this.renderDetails(
-        "Stacks, entry point first, unnamed callbacks left out",
-        stacks.length,
-        this.comparisonItemsService
-          .groupStacks(stacks)
-          .map((group) => this.renderStack(group))
-          .join("\n"),
-      ),
+      ...this.renderStacks(stacks),
     ];
   }
 
@@ -325,13 +318,24 @@ export class ComparisonReportService {
   ): string {
     const entries = group.map(({ frames }) => String(frames[0]));
     const label = this.labelNames(entries);
-    const heads = group.map(({ frames, marked, startsIn }) => {
-      const entry = String(frames[0]);
-      const where =
-        startsIn === undefined ? "" : `in ${this.formatName(startsIn)}: `;
+    const heads = group
+      .slice(0, LISTED_ENTRY_POINTS)
+      .map(({ frames, marked }) => {
+        const entry = String(frames[0]);
 
-      return `${where}${this.markName(label(entry), marked.includes(entry))}`;
-    });
+        return this.markName(label(entry), marked.includes(entry));
+      });
+
+    if (group.length > LISTED_ENTRY_POINTS) {
+      heads.push(`…and ${String(group.length - LISTED_ENTRY_POINTS)} more`);
+    }
+
+    // A group starts in one project, so it is said once, if any stack needs it.
+    const startsIn = group.find(
+      (stack) => stack.startsIn !== undefined,
+    )?.startsIn;
+    const where =
+      startsIn === undefined ? "" : `in ${this.formatName(startsIn)}: `;
     const marked = new Set(group.flatMap((stack) => stack.marked));
     const shared = (group[0]?.frames.slice(1) ?? []).map((address) =>
       this.markName(
@@ -340,7 +344,23 @@ export class ComparisonReportService {
       ),
     );
 
-    return `- ${[heads.join(", "), ...shared].join(" → ")}`;
+    return `- ${where}${[heads.join(", "), ...shared].join(" → ")}`;
+  }
+
+  /** A project's stacks, folded, a line for those sharing a tail. */
+  private renderStacks(
+    stacks: readonly (ComparisonItem & { kind: "stack" })[],
+  ): string[] {
+    const groups = this.comparisonItemsService.groupStacks(stacks);
+    const shared = groups.some((group) => group.length > 1)
+      ? "; names separated by commas share the rest of the stack"
+      : "";
+
+    return this.renderDetails(
+      `Stacks, entry point first, unnamed callbacks left out${shared}`,
+      stacks.length,
+      groups.map((group) => this.renderStack(group)).join("\n"),
+    );
   }
 
   /** A titled table, folded when long, or nothing when it has no rows. */

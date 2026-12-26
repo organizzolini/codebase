@@ -178,14 +178,16 @@ export class ComparisonItemsService {
   private keyShared({
     frames,
     projectName,
+    startProjectName,
   }: {
     readonly frames: readonly string[];
     readonly projectName: string;
+    readonly startProjectName: string;
   }): string {
     // A chain of one frame has no tail to share.
     const shared = frames.length > 1 ? frames.slice(1) : frames;
 
-    return [projectName, ...shared].join("\n");
+    return [projectName, startProjectName, ...shared].join("\n");
   }
 
   /** What was created or deleted: table rows, and entry points alone. */
@@ -259,6 +261,7 @@ export class ComparisonItemsService {
       kind: "stack" as const,
       marked,
       projectName,
+      startProjectName,
       startsIn:
         startProjectName !== projectName ||
         Number(projects.get(this.shortenAddress(String(frames[0])))?.size) > 1
