@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** A bar's period, and what draws its groups. */
-export interface CalendarMonthBandProperties {
+export interface CalendarPeriodBandProperties {
   className?: string;
   groupColors: ReadonlyMap<string, string> | undefined;
   /**
@@ -55,8 +55,8 @@ export interface CalendarMonthBandProperties {
 /**
  * A bar of the groups of events running through every day of its span, placeholders until they are counted.
  */
-export function CalendarMonthBand(
-  properties: Readonly<CalendarMonthBandProperties>,
+export function CalendarPeriodBand(
+  properties: Readonly<CalendarPeriodBandProperties>,
 ): ReactNode {
   const {
     className,
@@ -138,7 +138,7 @@ export function CalendarMonthBand(
   return (
     <div
       className={className}
-      data-testid="calendar-month-band"
+      data-testid="calendar-period-band"
       style={{ display: "contents" }}
     >
       <div

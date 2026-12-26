@@ -390,7 +390,9 @@ function toLoadedGroup(
     ...(node.columnCounts === undefined
       ? {}
       : { columnCounts: node.columnCounts }),
-    ...(node.dayCounts === undefined ? {} : { dayCounts: node.dayCounts }),
+    ...(node.periodCounts === undefined
+      ? {}
+      : { periodCounts: node.periodCounts }),
     ...(placeEvents === undefined ? {} : { placeEvents }),
     ...(node.spanCounts === undefined ? {} : { spanCounts: node.spanCounts }),
     ...(node.values === undefined ? {} : { values: node.values }),

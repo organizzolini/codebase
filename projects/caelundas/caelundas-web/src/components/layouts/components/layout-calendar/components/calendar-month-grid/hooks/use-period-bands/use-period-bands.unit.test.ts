@@ -4,16 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 
-import { useMonthBands } from "./use-month-bands";
+import { usePeriodBands } from "./use-period-bands";
 
 import type { CalendarGroupsValue } from "../../../../layout-calendar.types";
 import type { ReactNode } from "react";
 
 const PLACES = ["m2026-03-29", "w2026-03-29"];
 
-describe(useMonthBands, () => {
+describe(usePeriodBands, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useMonthBands("grouped", PLACES));
+    const { result } = renderHook(() => usePeriodBands("grouped", PLACES));
 
     expect(result.current).toStrictEqual({
       getBarMode: expect.any(Function),
@@ -24,7 +24,7 @@ describe(useMonthBands, () => {
 
   it("keeps each member of its result across a rerender", () => {
     const { rerender, result } = renderHook(() =>
-      useMonthBands("grouped", PLACES),
+      usePeriodBands("grouped", PLACES),
     );
     const first = result.current;
 
@@ -36,13 +36,13 @@ describe(useMonthBands, () => {
   });
 
   it("starts every bar in the state it is given", () => {
-    const { result } = renderHook(() => useMonthBands("contracted", PLACES));
+    const { result } = renderHook(() => usePeriodBands("contracted", PLACES));
 
     expect(result.current.getBarMode("month")).toBe("contracted");
   });
 
   it("gives one bar its own state", () => {
-    const { result } = renderHook(() => useMonthBands("grouped", PLACES));
+    const { result } = renderHook(() => usePeriodBands("grouped", PLACES));
 
     act(() => {
       result.current.setBarMode("2026-03-08")("expanded");
@@ -53,7 +53,7 @@ describe(useMonthBands, () => {
   });
 
   it("sets every bar at once, dropping the state each had of its own", () => {
-    const { result } = renderHook(() => useMonthBands("grouped", PLACES));
+    const { result } = renderHook(() => usePeriodBands("grouped", PLACES));
 
     act(() => {
       result.current.setBarMode("month")("expanded");
@@ -68,7 +68,7 @@ describe(useMonthBands, () => {
 
   it("takes a new state from the link over what its bars hold", () => {
     const { rerender, result } = renderHook(
-      (initial: "contracted" | "grouped") => useMonthBands(initial, PLACES),
+      (initial: "contracted" | "grouped") => usePeriodBands(initial, PLACES),
       { initialProps: "grouped" },
     );
 
@@ -82,7 +82,7 @@ describe(useMonthBands, () => {
 
   it("opens or closes the very places its bars draw", () => {
     const setPlaces = vi.fn<CalendarGroupsValue["setPlaces"]>();
-    const { result } = renderHook(() => useMonthBands("grouped", PLACES), {
+    const { result } = renderHook(() => usePeriodBands("grouped", PLACES), {
       wrapper: ({ children }: Readonly<{ children: ReactNode }>) =>
         createElement(
           CalendarGroupsContext,

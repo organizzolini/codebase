@@ -5,7 +5,7 @@ import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.type
 /**
  * What a month's or year's bars take their state from.
  */
-export interface UseMonthBandsResult {
+export interface UsePeriodBandsResult {
   /**
    * A bar's state: its own, else the one set for all, else the one it starts in.
    */

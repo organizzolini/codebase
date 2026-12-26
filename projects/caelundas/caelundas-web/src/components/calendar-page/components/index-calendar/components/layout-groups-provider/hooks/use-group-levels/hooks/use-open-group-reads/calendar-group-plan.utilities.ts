@@ -64,17 +64,17 @@ export function appendCountCalls(
   }
 }
 
-/** Gives each group its events on every day, from the pages of its level's day read. */
-export function applyDayCounts(
+/** Gives each group its events in every day or month, from the pages of its level's own read. */
+export function applyPeriodCounts(
   slots: readonly CountSlot[],
   groups: readonly (readonly CalendarGroupRead[])[],
 ): void {
-  for (const { days } of slots) {
-    for (const at of days.pages) {
-      for (const { day, key, values } of groups[at] ?? []) {
+  for (const { periods } of slots) {
+    for (const at of periods.pages) {
+      for (const { key, period, values } of groups[at] ?? []) {
         const count = Number(values[0]?.value);
 
-        days.byKey.get(key)?.push({ count, day: String(day) });
+        periods.byKey.get(key)?.push({ count, period: String(period) });
       }
     }
   }
@@ -206,20 +206,20 @@ export function planGroupTree(
 }
 
 /** Starts each group's day or month counts, when asked: their read is the level's last. */
-export function toDayRead(
+export function toPeriodRead(
   nodes: readonly GroupNodeRead[],
   reads: readonly number[][],
   extras: GroupExtras | undefined,
-): CountSlot["days"] {
-  const byKey: CountSlot["days"]["byKey"] = new Map();
+): CountSlot["periods"] {
+  const byKey: CountSlot["periods"]["byKey"] = new Map();
 
   if (extras?.countBy === undefined) {
     return { byKey, pages: [] };
   }
 
   for (const node of nodes) {
-    node.dayCounts = [];
-    byKey.set(node.key, node.dayCounts);
+    node.periodCounts = [];
+    byKey.set(node.key, node.periodCounts);
   }
 
   return { byKey, pages: reads.at(-1) ?? [] };

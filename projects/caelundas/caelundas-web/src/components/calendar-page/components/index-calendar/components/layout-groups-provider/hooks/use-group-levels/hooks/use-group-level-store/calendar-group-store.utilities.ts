@@ -1,6 +1,8 @@
-import { listHoldingCounts } from "../../../../../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
-import { toGroupId } from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
+import {
+  listHoldingCounts,
+  toGroupId,
+} from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
@@ -49,24 +51,24 @@ export function dropEmptyPlaces(
   open: readonly string[],
   spans?: readonly EventSpan[],
 ): string[] {
+  // Nothing is counted when no span was asked.
+  if (spans === undefined) {
+    return [...open];
+  }
+
   const known = indexNodes(store);
   const kept: string[] = [];
 
   for (const id of open) {
     const groupId = toGroupId(id);
     const place = id.slice(0, -groupId.length);
-    const { dayCounts, spanCounts } = known.get(groupId) ?? {};
-
-    if (place === "" || spanCounts === undefined) {
-      kept.push(id);
-      continue;
-    }
-
+    // A group not read yet counts none, so it waits for its level, whose counts tell.
+    const { periodCounts, spanCounts } = known.get(groupId) ?? {};
     const held = listHoldingCounts(place, spanCounts, spans);
     // A month's own count is by month; a bar's is the last of those holding it.
-    const own = countMonth(dayCounts, place) ?? held.pop() ?? 0;
+    const own = countMonth(periodCounts, place) ?? held.pop() ?? 0;
 
-    if (own > Math.max(0, ...held)) {
+    if (place === "" || own > Math.max(0, ...held)) {
       kept.push(id);
     }
   }
@@ -240,11 +242,11 @@ export function toGroupLevelsQuery(
  * How many of a group's events a month holds; undefined for a place that is no month.
  */
 function countMonth(
-  counts: GroupNodeRead["dayCounts"],
+  counts: GroupNodeRead["periodCounts"],
   place: string,
 ): number | undefined {
-  for (const { count, day } of counts ?? []) {
-    if (day === place) {
+  for (const { count, period } of counts ?? []) {
+    if (period === place) {
       return count;
     }
   }

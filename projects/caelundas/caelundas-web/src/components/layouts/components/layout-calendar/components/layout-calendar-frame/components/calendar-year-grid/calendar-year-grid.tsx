@@ -1,15 +1,15 @@
 import { Fragment, useMemo } from "react";
 
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { CalendarMonthBand } from "../../../calendar-month-grid/components/calendar-month-band/calendar-month-band";
-import { useMonthBands } from "../../../calendar-month-grid/hooks/use-month-bands/use-month-bands";
+import { CalendarPeriodBand } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
+import { usePeriodBands } from "../../../calendar-month-grid/hooks/use-period-bands/use-period-bands";
 import { MONTH_CLASS_NAME } from "../layout-calendar-month/layout-calendar-month.constants";
 
 import { getYearGrid, listYearPeriods } from "./calendar-year-grid.utilities";
 import { CalendarYearCell } from "./components/calendar-year-cell/calendar-year-cell";
 
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
-import type { CalendarMonthBandProperties } from "../../../calendar-month-grid/components/calendar-month-band/calendar-month-band";
+import type { CalendarPeriodBandProperties } from "../../../calendar-month-grid/components/calendar-period-band/calendar-period-band";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { YearPeriod } from "./calendar-year-grid.types";
 import type { ReactNode } from "react";
@@ -58,13 +58,13 @@ export function CalendarYearGrid(
     () => listYearPeriods(grid).map(({ place }) => place),
     [grid],
   );
-  const { getBarMode, setAll, setBarMode } = useMonthBands(mode, places);
+  const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
   const toBand = (
     period: YearPeriod,
-  ): Omit<CalendarMonthBandProperties, "kind"> => ({
+  ): Omit<CalendarPeriodBandProperties, "kind"> => ({
     groupColors,
     label: period.label,
     mode: getBarMode(period.place),
@@ -88,20 +88,20 @@ export function CalendarYearGrid(
       data-testid="calendar-year-grid"
       role="grid"
     >
-      <CalendarMonthBand
+      <CalendarPeriodBand
         {...toBand(grid)}
         kind="year"
       />
       {grid.halves.map((half) => (
         <Fragment key={half.place}>
-          <CalendarMonthBand
+          <CalendarPeriodBand
             {...toBand(half)}
             kind="half"
             leftOut={grid.span}
           />
           {half.quarters.map((quarter) => (
             <Fragment key={quarter.place}>
-              <CalendarMonthBand
+              <CalendarPeriodBand
                 {...toBand(quarter)}
                 kind="quarter"
                 leftOut={half.span}

@@ -3,17 +3,17 @@ import { use, useCallback, useState } from "react";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
-import type { UseMonthBandsResult } from "./use-month-bands.types";
+import type { UsePeriodBandsResult } from "./use-period-bands.types";
 
 // 🧩 Hook
 
 /**
  * Holds the state of a month's or year's bars, by place: each bar's own, and the one the menu sets for all.
  */
-export function useMonthBands(
+export function usePeriodBands(
   initial: AllDayMode,
   places: readonly string[],
-): UseMonthBandsResult {
+): UsePeriodBandsResult {
   // 🪝 Hooks
   const { setPlaces } = use(CalendarGroupsContext);
   const [barModes, setBarModes] = useState<ReadonlyMap<string, AllDayMode>>(

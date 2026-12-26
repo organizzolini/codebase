@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   getYearGrid,
-  listHoldingCounts,
-  toPlacedRead,
+  listYearPeriods,
   toYearSpans,
 } from "./calendar-year-grid.utilities";
 
@@ -33,6 +32,12 @@ describe("calendar year grid utilities", () => {
   });
 
   describe(toYearSpans, () => {
+    it("counts the grid's own bars, in their order", () => {
+      expect(toYearSpans(ANCHOR)).toStrictEqual(
+        listYearPeriods(getYearGrid(ANCHOR)).map(({ span }) => span),
+      );
+    });
+
     it("lists every bar's span, top to bottom", () => {
       expect(
         toYearSpans(ANCHOR).map(({ first, last }) => [first, last]),
@@ -45,49 +50,6 @@ describe("calendar year grid utilities", () => {
         ["2028-07-01", "2028-09-30"],
         ["2028-10-01", "2028-12-31"],
       ]);
-    });
-  });
-
-  describe(toPlacedRead, () => {
-    it("reads a month by its days, to the end of a leap February", () => {
-      expect(toPlacedRead("2028-02", null)).toStrictEqual({
-        days: ["2028-02-01", "2028-02-29"],
-        filter: null,
-      });
-    });
-
-    it.each([
-      ["y2028-01-01", "2028-01-01", "2028-12-31"],
-      ["h2028-07-01", "2028-07-01", "2028-12-31"],
-      ["q2028-10-01", "2028-10-01", "2028-12-31"],
-    ])(
-      "reads the bar %s by what runs through its span",
-      (place, first, last) => {
-        const read = toPlacedRead(place, null);
-
-        expect(read.days).toStrictEqual([first, last]);
-        expect(JSON.stringify(read.filter)).toContain(
-          `["${first}","${first}"]`,
-        );
-        expect(JSON.stringify(read.filter)).toContain(`["${last}","${last}"]`);
-      },
-    );
-  });
-
-  describe(listHoldingCounts, () => {
-    it.each([
-      ["y2026-01-01", [1]],
-      ["h2026-01-01", [1, 2]],
-      ["q2026-04-01", [1, 2, 4]],
-      ["2026-05", [1, 2, 4]],
-      ["2026-12", [1, 5, 7]],
-    ])("lists the counts of the bars holding %s", (place, held) => {
-      const spans = toYearSpans(ANCHOR);
-
-      expect(
-        listHoldingCounts(place, [1, 2, 3, 4, 5, 6, 7], spans),
-      ).toStrictEqual(held);
-      expect(listHoldingCounts(place, [1])).toStrictEqual([]);
     });
   });
 });

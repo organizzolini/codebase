@@ -118,10 +118,10 @@ export interface CalendarGroupPageRead {
  * One group as a read answered it.
  */
 export interface CalendarGroupRead {
-  /** Its day, `2026-03-15`, or month, `2026-03`, on a read counting by one. */
-  day?: string;
   key: null | string;
   label: string;
+  /** Its day, `2026-03-15`, or month, `2026-03`, on a read counting by one. */
+  period?: string;
   values: MetricValue[];
 }
 
@@ -129,8 +129,8 @@ export interface CalendarGroupRead {
  * A level's count reads, and where their counts go.
  */
 export interface CountSlot {
-  days: {
-    byKey: Map<null | string, { count: number; day: string }[]>;
+  periods: {
+    byKey: Map<null | string, { count: number; period: string }[]>;
     pages: number[];
   };
   spans: { byKey: Map<null | string, number[]>; reads: number[][] };
@@ -238,7 +238,7 @@ export interface GroupBatchRead {
 export interface GroupExtras {
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
-  /** What each group's `dayCounts` count by; no counts when absent. */
+  /** What each group's `periodCounts` count by; no counts when absent. */
   countBy?: "during_day" | "during_month" | undefined;
   metrics?: null | string[] | undefined;
   /** Spans whose running events each group counts. */
@@ -254,7 +254,6 @@ export interface GroupExtras {
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: { count: number; day: string }[];
   /** Its first page of events, when the depth reached it and it has no children. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -262,6 +261,7 @@ export interface GroupNodeRead {
   key: null | string;
   label: string;
   level: number;
+  periodCounts?: { count: number; period: string }[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -299,7 +299,6 @@ export interface LoadedGroup {
   children: LoadedGroup[] | null;
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: { count: number; day: string }[];
   /** Its first page of events once read; null before. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -307,6 +306,7 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
+  periodCounts?: { count: number; period: string }[];
   /** Events read for one place alone, by the place's name. */
   placeEvents?: ReadonlyMap<string, EventPageRead>;
   /** Events running through each span asked, in order. */

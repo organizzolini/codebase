@@ -501,12 +501,12 @@ describe("group pages api", () => {
       });
 
       expect(readBody(stub, 1)).toContain('["during_month"]');
-      expect(pages[0]?.nodes[0]?.dayCounts).toStrictEqual([
-        { count: 3, day: "2026-03" },
+      expect(pages[0]?.nodes[0]?.periodCounts).toStrictEqual([
+        { count: 3, period: "2026-03" },
       ]);
     });
 
-    it("reads dayCounts for keyed, Other and empty-day groups in one read beside the page", async () => {
+    it("reads periodCounts for keyed, Other and empty-day groups in one read beside the page", async () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
@@ -536,12 +536,12 @@ describe("group pages api", () => {
 
       expect(stub).toHaveBeenCalledTimes(2);
       expect(readBody(stub, 1)).toContain('["during_day"]');
-      expect(pages[0]?.nodes.map((node) => node.dayCounts)).toStrictEqual([
+      expect(pages[0]?.nodes.map((node) => node.periodCounts)).toStrictEqual([
         [
-          { count: 1, day: "2026-03-04" },
-          { count: 1, day: "2026-03-06" },
+          { count: 1, period: "2026-03-04" },
+          { count: 1, period: "2026-03-06" },
         ],
-        [{ count: 2, day: "2026-03-05" }],
+        [{ count: 2, period: "2026-03-05" }],
         [],
       ]);
       expect(pages[0]?.nodes[0]).not.toHaveProperty("values");
@@ -585,7 +585,7 @@ describe("group pages api", () => {
       expect(readBody(stub, 2)).toContain('"page":2');
       expect(readBody(stub, 3)).toContain('"page":3');
       expect(
-        pages[0]?.nodes[0]?.dayCounts?.map(({ day }) => day),
+        pages[0]?.nodes[0]?.periodCounts?.map(({ period }) => period),
       ).toStrictEqual(["2026-03-04", "2026-03-05", "2026-03-06"]);
     });
 
@@ -672,7 +672,11 @@ describe("group pages api", () => {
         ),
       ).toHaveLength(1);
       expect(
-        pages[0]?.nodes.map((node) => [node.key, node.dayCounts, node.values]),
+        pages[0]?.nodes.map((node) => [
+          node.key,
+          node.periodCounts,
+          node.values,
+        ]),
       ).toStrictEqual([
         [
           "compound-aspect_yod",
@@ -681,7 +685,7 @@ describe("group pages api", () => {
         ],
         [
           "simple-aspect_conjunct",
-          [{ count: 1, day: "2026-03-04" }],
+          [{ count: 1, period: "2026-03-04" }],
           [{ metric: "events", previous: 0, value: 1 }],
         ],
       ]);

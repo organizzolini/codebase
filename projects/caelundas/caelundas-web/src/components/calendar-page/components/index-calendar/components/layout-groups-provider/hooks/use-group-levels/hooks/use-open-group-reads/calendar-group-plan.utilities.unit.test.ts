@@ -326,7 +326,7 @@ describe(planGroupTree, () => {
         ],
       });
       applySpanCounts(
-        [{ days: { byKey: new Map(), pages: [] }, spans }],
+        [{ periods: { byKey: new Map(), pages: [] }, spans }],
         [counted(2), counted(0)].map((answer) => answer.groupPage?.nodes ?? []),
       );
 

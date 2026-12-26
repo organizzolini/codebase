@@ -112,7 +112,7 @@ describe("use-group-levels utilities", () => {
           {
             ...node("/0:a", false),
             columnCounts: [2],
-            dayCounts: [{ count: 1, day: "2026-03-01" }],
+            periodCounts: [{ count: 1, period: "2026-03-01" }],
             spanCounts: [3, 0],
             values: [{ metric: "count", previous: null, value: 1 }],
           },
@@ -121,7 +121,7 @@ describe("use-group-levels utilities", () => {
 
       expect(toLoadedGroups(store, "")?.[0]).toMatchObject({
         columnCounts: [2],
-        dayCounts: [{ count: 1, day: "2026-03-01" }],
+        periodCounts: [{ count: 1, period: "2026-03-01" }],
         spanCounts: [3, 0],
         values: [{ metric: "count", previous: null, value: 1 }],
       });

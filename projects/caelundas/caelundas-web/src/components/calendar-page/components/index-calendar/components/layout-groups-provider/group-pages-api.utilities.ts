@@ -1,6 +1,6 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
-import { toPlacedRead } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
+import { toPlacedRead } from "../calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";

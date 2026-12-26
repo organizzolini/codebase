@@ -63,7 +63,7 @@ export function toBandView(view: Readonly<BandGroupsView>): PlacedGroupsView {
  * What a cell, a day or a year's month, draws of the loaded groups: its counted events, less the bars'.
  */
 export function toCellView(
-  day: string,
+  period: string,
   view: Readonly<DayGroupsView>,
 ): PlacedGroupsView {
   const { colorOf, colors, expanded, failed, leftOut, spans, timeZone } = view;
@@ -73,12 +73,12 @@ export function toCellView(
     colors,
     // What runs through a wider bar runs through the nearest, so its count holds every bar's.
     countOf: (group) =>
-      countOnDay(group, day) - countSpan(group, spans, leftOut),
+      countInPeriod(group, period) - countSpan(group, spans, leftOut),
     expanded,
     failed,
     holds: (event) =>
-      isOnDay(event, day, timeZone) && !isThrough(event, leftOut, timeZone),
-    place: day,
+      isOnDay(event, period, timeZone) && !isThrough(event, leftOut, timeZone),
+    place: period,
   };
 }
 
@@ -118,10 +118,10 @@ export function toWeekSpan(days: readonly string[]): EventSpan {
 /**
  * How many events a group has on a day or in a month, none when the API did not count them.
  */
-function countOnDay(group: LoadedGroup, day: string): number {
+function countInPeriod(group: LoadedGroup, period: string): number {
   // A loop rather than `find` keeps the call stack shallow.
-  for (const counted of group.dayCounts ?? []) {
-    if (counted.day === day) {
+  for (const counted of group.periodCounts ?? []) {
+    if (counted.period === period) {
       return counted.count;
     }
   }

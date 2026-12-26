@@ -265,15 +265,13 @@ describe("calendar group store utilities", () => {
         level("", [
           {
             ...node("/0:b", false),
-            dayCounts: [
-              { count: 2, day: "2026-03" },
-              { count: 3, day: "2026-04" },
+            periodCounts: [
+              { count: 2, period: "2026-03" },
+              { count: 3, period: "2026-04" },
             ],
             // One through the year, and another through the half.
             spanCounts: [1, 2, 2],
           },
-          // Not counted yet, so read wherever it is open.
-          node("/0:c", false),
         ]),
       ]);
 
@@ -287,7 +285,7 @@ describe("calendar group store utilities", () => {
             "2026-03/0:b",
             "2026-04/0:b",
             "2026-05/0:b",
-            "q2026-01-01/0:c",
+            "2026-03/0:unread",
             "/0:b",
           ],
           spans,
@@ -296,8 +294,13 @@ describe("calendar group store utilities", () => {
         "y2026-01-01/0:b",
         "h2026-01-01/0:b",
         "2026-04/0:b",
-        "q2026-01-01/0:c",
         "/0:b",
+      ]);
+    });
+
+    it("keeps every place of a query that counts no spans", () => {
+      expect(dropEmptyPlaces(emptyStore("k"), ["2026-03/0:b"])).toStrictEqual([
+        "2026-03/0:b",
       ]);
     });
 

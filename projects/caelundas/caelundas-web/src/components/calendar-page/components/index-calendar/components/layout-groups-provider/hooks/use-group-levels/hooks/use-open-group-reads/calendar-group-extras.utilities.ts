@@ -1,8 +1,8 @@
 import {
-  applyDayCounts,
+  applyPeriodCounts,
   applySpanCounts,
   planCountReads,
-  toDayRead,
+  toPeriodRead,
   toSpanRead,
 } from "./calendar-group-plan.utilities";
 
@@ -30,7 +30,7 @@ export function applyExtraAnswers(
 ): void {
   const groups = Array.from([...batch.counted, ...answers], readGroupNodes);
 
-  applyDayCounts(batch.countSlots, groups);
+  applyPeriodCounts(batch.countSlots, groups);
   applySpanCounts(batch.countSlots, groups);
 }
 
@@ -60,7 +60,7 @@ export function buildExtraCalls(
     const reads = planCountReads(calls, first, page.parent);
 
     countSlots.push({
-      days: toDayRead(page.nodes, reads, extras),
+      periods: toPeriodRead(page.nodes, reads, extras),
       spans: toSpanRead(page.nodes, reads, extras),
     });
   }

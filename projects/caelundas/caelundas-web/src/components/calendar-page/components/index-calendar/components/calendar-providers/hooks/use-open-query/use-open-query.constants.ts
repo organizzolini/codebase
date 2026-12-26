@@ -40,6 +40,15 @@ export const GROUP_LEVEL = /^.*\/(\d+):.*$/u;
 export const OPEN_ENTRY = /^(!?)(.*?)(\/(?:\d+:.*|\*))$/u;
 
 /**
+ * How many months a year's bar spans, by its place's first letter.
+ */
+export const PLACE_MONTHS: Readonly<Record<string, number>> = {
+  h: 6,
+  q: 3,
+  y: 12,
+};
+
+/**
  * What names each kind of place, before its day.
  */
 export const PLACE_PREFIXES: Readonly<Record<PlaceKind, string>> = {
@@ -59,5 +68,5 @@ export const PLACE_PREFIXES: Readonly<Record<PlaceKind, string>> = {
 export const READ_PLACES: Readonly<Record<DrawnPlaces, RegExp>> = {
   "all-day": /^a/u,
   month: /^(?:\d{4}-\d{2}-|[mw])/u,
-  year: /^(?:\d{4}-\d{2}$|[hqy])/u,
+  year: /^(?:\d{4}-(?:0[1-9]|1[0-2])$|[hqy]\d{4}-(?:0[1-9]|1[0-2])-01$)/u,
 };
