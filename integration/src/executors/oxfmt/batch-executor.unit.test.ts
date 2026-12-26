@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import oxfmtBatchExecutor from "./batch-executor";
 import oxfmtExecutor from "./executor";
-import { buildOxfmtArguments, chargedRoots } from "./oxfmt.utilities";
 
+import type { OxfmtExecutorOptions } from "./oxfmt.types";
 import type {
-  OxfmtBatchExecutorArguments,
-  OxfmtExecutorContext,
-  OxfmtExecutorOptions,
-} from "./oxfmt.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** Process output fields mocked in unit tests. */
 type Printed = Pick<
@@ -19,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -39,8 +40,8 @@ const CONFIGURATION = "configuration/lint/oxfmt.config.ts";
 function buildArguments(
   names: string[],
   extra: Partial<OxfmtExecutorOptions> = {},
-  context: OxfmtExecutorContext = buildContext(names),
-): OxfmtBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<OxfmtExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -59,7 +60,7 @@ function buildArguments(
 }
 
 /** Builds a project graph context rooted at `projects/<name>`. */
-function buildContext(names: string[]): OxfmtExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
@@ -70,32 +71,11 @@ function buildContext(names: string[]): OxfmtExecutorContext {
   };
 }
 
-describe("oxfmt executor and utilities", () => {
+describe("oxfmt executor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     executeAsync.mockReset();
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
-  });
-
-  it("builds arguments and charges changed paths to project roots", () => {
-    expect(
-      buildOxfmtArguments({
-        configuration: CONFIGURATION,
-        ignorePath: "configuration/lint/.oxfmtignore",
-        mode: "list-different",
-        roots: ["projects/a"],
-      }),
-    ).toStrictEqual([
-      "-c",
-      CONFIGURATION,
-      "--ignore-path",
-      "configuration/lint/.oxfmtignore",
-      "--list-different",
-      "projects/a",
-    ]);
-    expect(
-      chargedRoots("./projects/b/src/x.ts\n", ["projects/a", "projects/b"]),
-    ).toStrictEqual(new Set(["projects/b"]));
   });
 
   it("runs single tasks and validates project context", async () => {
@@ -200,7 +180,7 @@ describe("oxfmt executor and utilities", () => {
     const crashed = await oxfmtBatchExecutor(...buildArguments(["a"]));
 
     expect(crashed["a:oxfmt"]?.terminalOutput).toContain(
-      "without naming a batched file",
+      "without saying which project",
     );
   });
 

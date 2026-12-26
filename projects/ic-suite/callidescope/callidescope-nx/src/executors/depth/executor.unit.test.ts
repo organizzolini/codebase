@@ -1,18 +1,19 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { runAddressExecutor } from "../../modules/address/address.utilities";
 
 import depthExecutor from "./executor";
 
+import type { AddressService } from "../../modules/address/address.service";
 import type { ExecutorContext } from "@nx/devkit";
 
 /** The workspace configuration every run must name. */
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
-vi.mock("../../modules/address/address.utilities", () => ({
-  runAddressExecutor: vi.fn<() => Promise<{ success: boolean }>>(
-    async () => await Promise.resolve({ success: true }),
-  ),
+const addressService = createMock<AddressService>();
+
+vi.mock("../../plugin-context.utilities", () => ({
+  resolveAddressService: async (): Promise<AddressService> =>
+    await Promise.resolve(addressService),
 }));
 
 /** A minimal executor context, built literally so nothing is cast. */
@@ -31,9 +32,10 @@ function buildContext(): ExecutorContext {
 describe(depthExecutor, () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    addressService.runExecutor.mockResolvedValue({ success: true });
   });
 
-  it("delegates to the shared runner, asking for the depth lookup", async () => {
+  it("delegates to the address service, asking for the depth lookup", async () => {
     expect.hasAssertions();
 
     const context = buildContext();
@@ -47,7 +49,7 @@ describe(depthExecutor, () => {
     });
     // The literal is the whole of this executor: passing the other one would
     // silently answer a different question.
-    expect(runAddressExecutor).toHaveBeenCalledWith({
+    expect(addressService.runExecutor).toHaveBeenCalledWith({
       context,
       kind: "depth",
       options,

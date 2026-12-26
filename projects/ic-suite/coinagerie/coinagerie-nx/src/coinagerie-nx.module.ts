@@ -1,6 +1,7 @@
 import { RunModule } from "@coinagerie/core";
 import { Module } from "@nestjs/common";
 
+import { CheckModule } from "./modules/check/check.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
 /**
@@ -12,8 +13,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [PluginModule, RunModule],
-  imports: [PluginModule, RunModule],
+  exports: [CheckModule, PluginModule, RunModule],
+  imports: [CheckModule, PluginModule, RunModule],
   providers: [],
 })
 export class MainModule {}

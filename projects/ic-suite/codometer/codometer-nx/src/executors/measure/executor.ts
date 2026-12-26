@@ -1,15 +1,12 @@
 // 🛠️ Utilities
 
-import { RunService } from "@codometer/core";
-
+import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
-
-import { measureTask, resolveTask } from "./executor.utilities";
 
 import type {
   MeasureExecutorContext,
   MeasureExecutorOptions,
-} from "./executor.types";
+} from "../../modules/measure-task/measure-task.types";
 
 /**
  * Measures one project in this process and fails the task when the run fails.
@@ -19,14 +16,13 @@ export default async function measureExecutor(
   options: MeasureExecutorOptions,
   context: MeasureExecutorContext,
 ): Promise<{ success: boolean }> {
-  const task = resolveTask({ context, options });
   const runContext = await openRunContext();
 
   try {
-    const result = await measureTask({
+    const measureTaskService = runContext.get(MeasureTaskService);
+    const result = await measureTaskService.measureTask({
       options,
-      runService: runContext.get(RunService),
-      task,
+      task: measureTaskService.resolveTask({ context, options }),
       workspaceRoot: context.root,
     });
 

@@ -3,7 +3,6 @@
 import { RunService } from "@codependix/core";
 
 import { BatchService } from "../../modules/batch/batch.service";
-import { describeError } from "../../modules/batch/batch.utilities";
 import { GateService } from "../../modules/gate/gate.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 import { PluginService } from "../../modules/plugin/plugin.service";
@@ -85,6 +84,7 @@ function planBatch(args: {
 
   for (const [id, task] of Object.entries(taskGraph.tasks)) {
     const resolved = resolveTask({
+      batchService: args.batchService,
       cached:
         context.projectGraph.nodes[task.target.project]?.data.targets?.[
           task.target.target
@@ -126,6 +126,7 @@ function printFailures(results: Record<string, GateVerdict>): void {
  * Resolves one task's configuration path, or the failure that earns it.
  */
 function resolveTask(args: {
+  batchService: BatchService;
   cached: boolean;
   id: string;
   options: GateOptions;
@@ -148,7 +149,10 @@ function resolveTask(args: {
     };
   } catch (error) {
     return {
-      failure: { success: false, terminalOutput: describeError(error) },
+      failure: {
+        success: false,
+        terminalOutput: args.batchService.describeError(error),
+      },
     };
   }
 }

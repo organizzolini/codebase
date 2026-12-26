@@ -5,7 +5,7 @@ import ts from "typescript";
 
 import { LoggerService } from "@codebase/observability";
 
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 
 import {
   BOOTSTRAP_FILE_SUFFIX,
@@ -16,7 +16,7 @@ import {
 import { PackageExportsService } from "./modules/package-exports/package-exports.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
-import type { CallableAddressResolution } from "../../../callables/modules/address/address.types";
+import type { CallableAddressResolution } from "../../../callables/modules/callable-address/callable-address.types";
 import type {
   ClassificationPassArguments,
   EntryPoint,
@@ -42,7 +42,7 @@ export class EntriesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly addressService: AddressService,
+    private readonly callableAddressService: CallableAddressService,
     private readonly logger: LoggerService,
     private readonly packageExportsService: PackageExportsService,
   ) {
@@ -240,7 +240,7 @@ export class EntriesService {
     const resolveIn = (
       candidates: typeof callablesById,
     ): CallableAddressResolution =>
-      this.addressService.resolve({
+      this.callableAddressService.resolve({
         address,
         callablesById: candidates,
         workspaceRoot,

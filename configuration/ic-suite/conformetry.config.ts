@@ -566,7 +566,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A utilities file and its unit test — public functions, then private ones — added to an existing module, component, hook, or testing folder",
+      "A utilities file and its unit test, only for functions no service or hook can hold: public functions, then private ones, added to an existing module, component, hook, or testing folder",
     inputs: defineInputs({
       module: z.string().describe("Folder to add the file to, in kebab-case"),
       name: z.string().describe("File name stem in kebab-case"),

@@ -12,7 +12,7 @@ import {
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../../../testing/programs";
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "../graph/modules/callable-graph/callable-graph.service";
 import { GraphDepthService } from "../graph/modules/graph-depth/graph-depth.service";
@@ -69,7 +69,7 @@ function buildService(
   logger: LoggerService = createMock<LoggerService>(),
 ): EntriesService {
   return new EntriesService(
-    new AddressService(),
+    new CallableAddressService(),
     logger,
     createMock<PackageExportsService>({ collect: () => exportedIds }),
   );

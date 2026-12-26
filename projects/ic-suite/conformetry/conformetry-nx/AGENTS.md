@@ -5,7 +5,7 @@ Nx plugin providing dynamic generator scaffolding and conformance verification t
 ## Modules
 
 - `adapter/` — Backs generation with an Nx `Tree` instead of the filesystem (`AdapterService`).
-- `generator/` — Derives an Nx generator plugin from the conformetry configuration (`GeneratorService`).
+- `generator/` — Derives an Nx generator plugin from the conformetry configuration (`GeneratorService`). `generator/modules/bootstrap/` emits it and links it for Nx at install time (`BootstrapService`).
 - `instances/` — Resolves a project's instance groups from Nx tags and hands them to core's discovery (`InstancesService`).
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
 - `paths/` — Decides where a generator writes, by reading the workspace it writes into (`PathsService`). `paths/modules/patterns/` matches directories against the patterns a generator's instances use (`PatternsService`).

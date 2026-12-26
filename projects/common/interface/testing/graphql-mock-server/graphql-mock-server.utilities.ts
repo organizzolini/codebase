@@ -67,6 +67,11 @@ export function startGraphqlMockServer(): void {
     PENDING_REQUESTS.delete(requestId);
     REQUEST_EVENTS.count += 1;
   });
+  // A request no handler answers is rejected without a "request:end".
+  graphqlMockServer.events.on("request:unhandled", ({ requestId }) => {
+    PENDING_REQUESTS.delete(requestId);
+    REQUEST_EVENTS.count += 1;
+  });
 }
 
 /** Stops {@link graphqlMockServer}, if it is listening. */

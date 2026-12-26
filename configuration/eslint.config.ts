@@ -169,7 +169,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "This file fits no kind a web application allows. Put it in the component or hook folder it belongs to, src/components/<name>/, or its hooks/use-<name>/, named *.types.ts, *.constants.ts, *.utilities.ts, or *.schemas.ts.",
+              "This file fits no kind a web application allows. Put it in the component or hook folder it belongs to, src/components/<name>/, or its hooks/use-<name>/, named *.types.ts, *.constants.ts, or *.schemas.ts. Logic goes in a hook, not a new *.utilities.ts.",
             selector: "Program",
           },
         ],
@@ -185,7 +185,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "A component file holds its imports, one exported component, and its exported Properties type. Move other symbols to sibling *.types.ts, *.constants.ts, or *.utilities.ts files, or another component to its own file.",
+              "A component file holds its imports, one exported component, and its exported Properties type. Move a function to a hook in this component's hooks/, never to a new *.utilities.ts; types and constants to sibling *.types.ts and *.constants.ts files; and another component to its own file.",
             selector:
               "Program > :not(ImportDeclaration):not(ExportNamedDeclaration[declaration.type='FunctionDeclaration'][declaration.id.name=/^[A-Z]/]):not(ExportNamedDeclaration[declaration.type=/^TS(InterfaceDeclaration|TypeAliasDeclaration)$/][declaration.id.name=/Properties$/])",
           },
@@ -237,7 +237,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
           ...RESTRICTED_SYNTAX,
           {
             message:
-              "A route file holds its imports, its exported Route, and the components the route renders. Move other symbols to *.types.ts, *.constants.ts, or *.utilities.ts files.",
+              "A route file holds its imports, its exported Route, and the components the route renders. Move types and constants to *.types.ts and *.constants.ts files, a function the page calls to a hook, and only one the loader or search validation calls to *.utilities.ts.",
             selector:
               "Program > :not(ImportDeclaration):not(ExportNamedDeclaration[declaration.type='VariableDeclaration'][declaration.declarations.0.id.name='Route']):not(FunctionDeclaration[id.name=/^[A-Z]/])",
           },

@@ -67,7 +67,10 @@ export class ConfigurationFileService {
       return this.loadJsonConfiguration(args);
     }
 
-    const jiti = createJiti(fileURLToPath(import.meta.url));
+    // The Nx daemon outlives an edit, so a cached module would be read stale.
+    const jiti = createJiti(fileURLToPath(import.meta.url), {
+      moduleCache: false,
+    });
     const importedModule: unknown = await jiti.import(args.configurationPath, {
       default: true,
     });

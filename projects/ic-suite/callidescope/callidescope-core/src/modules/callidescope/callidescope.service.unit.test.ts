@@ -12,7 +12,7 @@ import {
   FIXTURE_PROJECT,
   FIXTURE_ROOT,
 } from "../../../testing/programs";
-import { AddressService } from "../callables/modules/address/address.service";
+import { CallableAddressService } from "../callables/modules/callable-address/callable-address.service";
 import { SignaturesService } from "../signatures/signatures.service";
 
 import { CallidescopeService } from "./callidescope.service";
@@ -125,7 +125,7 @@ function buildSubject(args: {
     args.fixture.callables,
     args.entryPointsService ??
       new EntriesService(
-        new AddressService(),
+        new CallableAddressService(),
         createMock<LoggerService>(),
         createMock<PackageExportsService>({ collect: () => new Set<string>() }),
       ),
