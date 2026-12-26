@@ -4,10 +4,10 @@ import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
 
 // 🔑 Public Constants
 
-/** Prefix of tag field ids; a path alone names its root. */
-export const TAG_FIELD_PREFIX = "tag:";
+/** Prefix of attribute field ids; a path alone names its root. */
+export const ATTRIBUTE_FIELD_PREFIX = "attribute:";
 
-/** Ids of fields derived from an event's columns, not tags. */
+/** Ids of fields derived from an event's columns, not attributes. */
 export const CALENDAR_FIELD_IDS = {
   date: "date",
   durationMinutes: "duration-minutes",
@@ -19,39 +19,43 @@ export const CALENDAR_FIELD_IDS = {
 /** Prefix of an end-edge time field or key. */
 export const END_TIME_PREFIX = "end_";
 
-/** Prefix of a covered-period time field or key. */
-export const DURING_TIME_PREFIX = "during_";
-
-/** Legacy hyphenated end-edge prefix accepted alongside `end_`. */
-export const LEGACY_END_TIME_PREFIX = "end-";
-
-/** Legacy hyphenated during prefix accepted alongside `during_`. */
-export const LEGACY_DURING_TIME_PREFIX = "during-";
-
 /** Milliseconds in a day, for stepping through local days in UTC. */
 export const TIME_MILLISECONDS_PER_DAY = 86_400_000;
 
 /** Days in a week, the span of a week key. */
 export const TIME_DAYS_PER_WEEK = 7;
 
-/** Canonical ids of start, end and during time periods. */
-export const TIME_PERIOD_IDS = [
-  "year",
+/** The years a decade and a century cover. */
+export const YEARS_PER_PERIOD = { century: 100, decade: 10 } as const;
+
+/** The periods that cover days, each key bounding a range of them. */
+export const DATE_PERIODS = [
+  "century",
+  "day",
+  "decade",
   "month",
   "week",
+  "year",
+] as const;
+
+/** Canonical ids of start and end time periods. */
+export const TIME_PERIOD_IDS = [
   "day",
+  "week",
+  "month",
+  "year",
+  "decade",
+  "century",
   "weekday",
   "hour",
-  "end_year",
-  "end_month",
-  "end_week",
   "end_day",
+  "end_week",
+  "end_month",
+  "end_year",
+  "end_decade",
+  "end_century",
   "end_weekday",
   "end_hour",
-  "during_year",
-  "during_month",
-  "during_week",
-  "during_day",
 ] as const;
 
 /** Comparison per numeric operator; neq is equality, then negated. */

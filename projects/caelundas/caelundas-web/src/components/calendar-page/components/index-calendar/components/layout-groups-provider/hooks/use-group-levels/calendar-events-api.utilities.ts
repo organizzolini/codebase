@@ -1,13 +1,13 @@
 import {
   CALENDAR_EVENT_COLUMNS,
-  CALENDAR_NON_TAG_COLUMNS,
-  DAY_KEY_PREFIX,
+  CALENDAR_NON_ATTRIBUTE_COLUMNS,
   DAY_MILLISECONDS,
   OPEN_END,
   OPEN_START,
+  PERIOD_KEY_PREFIX,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
@@ -121,7 +121,7 @@ export function toCalendarEventsInput(
 
   const { columns, measures } = readColumnsAndMeasures(query);
   const selection = [
-    ...new Set([...columns, ...listSelectedTags(query), ...measures]),
+    ...new Set([...columns, ...listSelectedAttributes(query), ...measures]),
   ];
 
   return {
@@ -135,24 +135,24 @@ export function toCalendarEventsInput(
 
 // 🔏 Private Functions
 
-/** The deduplicated tag keys the selection and counted columns name. */
-function listSelectedTags(query: CalendarEventsInputQuery): string[] {
-  const tags = new Set<string>();
+/** The deduplicated attribute keys the selection and counted columns name. */
+function listSelectedAttributes(query: CalendarEventsInputQuery): string[] {
+  const attributes = new Set<string>();
 
-  for (const raw of new Set(query.select?.tags)) {
-    tags.add(raw);
+  for (const raw of new Set(query.select?.attributes)) {
+    attributes.add(raw);
   }
 
   for (const raw of new Set(query.extras?.columns)) {
-    if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
-      tags.add(raw);
+    if (!CALENDAR_NON_ATTRIBUTE_COLUMNS.has(raw)) {
+      attributes.add(raw);
     }
   }
 
-  tags.delete("");
-  tags.delete(ALL_TAGS_FIELD);
+  attributes.delete("");
+  attributes.delete(ALL_ATTRIBUTES_FIELD);
 
-  return [...tags];
+  return [...attributes];
 }
 
 /** Maps a raw `eventPage`. The one place that reads an open edge, which the API answers as null. */
@@ -165,6 +165,7 @@ function mapEventPage(
     const isOpen = event.end === null || event.start === null;
 
     events.push({
+      attributes: event.attributes,
       color: null,
       durationMinutes: isOpen ? Infinity : Number(event.durationMinutes),
       end: new Date(event.end ?? OPEN_END),
@@ -174,7 +175,6 @@ function mapEventPage(
       start: new Date(event.start ?? OPEN_START),
       startLocalDay: event.startLocalDay,
       startLocalHour: event.startLocalHour,
-      tags: event.tags,
       timezone: event.timezone,
     });
   }
@@ -182,12 +182,12 @@ function mapEventPage(
   return { events, page: toPageData(rawEventPage) };
 }
 
-/** Maps one raw group: its level's key and label, any day, and values by the web's names. */
+/** Maps one raw group: its level's key and label, any period, and values by the web's names. */
 function mapGroup({
   levels,
   values,
 }: CalendarGroupFieldsFragment): CalendarGroupRead {
-  const [level, dayLevel] = levels;
+  const [level, periodLevel] = levels;
   const mapped: MetricValue[] = [];
 
   for (const { field, value } of values) {
@@ -195,7 +195,7 @@ function mapGroup({
   }
 
   return {
-    ...toDayPart(dayLevel?.key),
+    ...toPeriodPart(periodLevel),
     key: level?.key ?? null,
     label: level?.label ?? "",
     values: mapped,
@@ -324,15 +324,6 @@ function startFilterState(
   return { created: [], items, stack };
 }
 
-/** The day of a group counted by day, as `YYYY-MM-DD`, or nothing. */
-function toDayPart(
-  key: null | string | undefined,
-): Pick<CalendarGroupRead, "day"> {
-  return key
-    ? { day: key.slice(DAY_KEY_PREFIX.length).replaceAll("_", "-") }
-    : {};
-}
-
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
 function toFilterRuleItem(
   rule: EventFilterRuleInput,
@@ -344,18 +335,12 @@ function toFilterRuleItem(
     return null;
   }
 
-  const cleanedField = rawField.replace(/^(end|during)-/u, "$1_");
-  const isLiteral = /^(?:text|duration-minutes)$/u.test(cleanedField);
-  const values: string[] = [];
-
-  for (const value of rule.values ?? []) {
-    values.push(isLiteral ? value : value.replace(/^(end|during)-/u, "$1_"));
-  }
+  const values = [...(rule.values ?? [])];
 
   return {
-    ...(["", ALL_TAGS_FIELD].includes(cleanedField)
+    ...(["", ALL_ATTRIBUTES_FIELD].includes(rawField)
       ? {}
-      : { field: cleanedField }),
+      : { field: rawField }),
     ...(rule.negated ? { negated: true } : {}),
     operator: rule.filterOperator,
     ...(values.length > 0 ? { values } : {}),
@@ -411,6 +396,22 @@ function toPaginationPart(
   };
 
   return Object.keys(pagination).length > 0 ? { pagination } : {};
+}
+
+/** The day or month of a group read by one, null for an open edge; none on any other read. */
+function toPeriodPart(
+  level: CalendarGroupFieldsFragment["levels"][number] | undefined,
+): Pick<CalendarGroupRead, "period"> {
+  if (level === undefined) return {};
+
+  const { key } = level;
+
+  return {
+    period:
+      key === null
+        ? null
+        : key.replace(PERIOD_KEY_PREFIX, "").replaceAll("_", "-"),
+  };
 }
 
 /** The sort levels as a partial `{ sorting }` object, none for none. */

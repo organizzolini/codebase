@@ -1,24 +1,27 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
-import { TagsService } from "../../../tags/tags.service";
+import {
+  ATTRIBUTE_ROOT_PREFIX,
+  PATH_SEPARATOR,
+} from "../../../attributes/attributes.constants";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { columnsSchema, EVENT_COLUMNS } from "./selection.constants";
 
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { CalendarEventEntity } from "../../events.entities";
 import type { EventSelection, EventSelectionInput } from "./selection.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isSelectable flag and the selection a query was given: it checks
- * the columns and tags wanted, and leaves out of an event what is not.
+ * the columns and attributes wanted, and leaves out of an event what is not.
  */
 @Injectable()
 export class SelectionService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly tagsService: TagsService) {}
+  constructor(private readonly attributesService: AttributesService) {}
 
   // 🔐 Private Fields
 
@@ -48,13 +51,16 @@ export class SelectionService {
   }
 
   /**
-   * The paths of the selected tags, rejecting any kept out by isSelectable.
+   * The paths of the selected attributes, rejecting any kept out by isSelectable.
    */
-  private resolveTagPaths(tags: readonly string[], index: TagIndex): string[] {
+  private resolveAttributePaths(
+    attributes: readonly string[],
+    index: AttributeIndex,
+  ): string[] {
     const ids = new Map<string, string>();
 
-    for (const tag of tags) {
-      const key = tag.replace(TAG_ROOT_PREFIX, "");
+    for (const attribute of attributes) {
+      const key = attribute.replace(ATTRIBUTE_ROOT_PREFIX, "");
       const id = index.idByKey.get(key);
 
       if (id !== undefined) {
@@ -66,11 +72,11 @@ export class SelectionService {
       return [];
     }
 
-    const blocked = this.tagsService.findBlocked(index, "select");
+    const blocked = this.attributesService.findBlocked(index, "select");
     for (const [id, key] of ids) {
       if (blocked.has(id)) {
         throw new BadRequestException(
-          `The tag ${key} cannot be selected: its isSelectable flag is off.`,
+          `The attribute ${key} cannot be selected: its isSelectable flag is off.`,
         );
       }
     }
@@ -81,19 +87,27 @@ export class SelectionService {
   // 🌎 Public Methods
 
   /**
-   * The events with only the columns and tags selected.
+   * The events with only the columns and attributes selected.
    */
   public apply(
     events: readonly GraphQLData<CalendarEventEntity>[],
     selection: EventSelection,
   ): GraphQLData<CalendarEventEntity>[] {
-    const { columns, tagPaths } = selection;
+    const { attributePaths, columns } = selection;
 
-    if (columns === null && tagPaths === null) {
+    if (columns === null && attributePaths === null) {
       return [...events];
     }
 
     return events.map((event) => ({
+      attributes:
+        attributePaths === null
+          ? event.attributes
+          : event.attributes.filter((attribute) =>
+              attributePaths.some((path) =>
+                attribute.path.startsWith(`${path}${PATH_SEPARATOR}`),
+              ),
+            ),
       durationMinutes:
         columns === null || columns.includes("duration")
           ? event.durationMinutes
@@ -105,32 +119,27 @@ export class SelectionService {
       start: event.start,
       startLocalDay: event.startLocalDay,
       startLocalHour: event.startLocalHour,
-      tags:
-        tagPaths === null
-          ? event.tags
-          : event.tags.filter((tag) =>
-              tagPaths.some((path) =>
-                tag.path.startsWith(`${path}${PATH_SEPARATOR}`),
-              ),
-            ),
       timezone: event.timezone,
     }));
   }
 
   /**
-   * The selection checked: an unknown column or a tag kept out by
-   * isSelectable is a bad request. Reads the flags only when tags are named.
+   * The selection checked: an unknown column or an attribute kept out by
+   * isSelectable is a bad request. Reads the flags only when attributes are named.
    */
   public sanitize(
     selection: EventSelectionInput | null | undefined,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventSelection {
     const columns = this.parseColumns(selection?.columns);
 
-    if (selection?.tags === null || selection?.tags === undefined) {
-      return { columns, tagPaths: null };
+    if (selection?.attributes === null || selection?.attributes === undefined) {
+      return { attributePaths: null, columns };
     }
 
-    return { columns, tagPaths: this.resolveTagPaths(selection.tags, index) };
+    return {
+      attributePaths: this.resolveAttributePaths(selection.attributes, index),
+      columns,
+    };
   }
 }

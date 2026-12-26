@@ -45,15 +45,27 @@ the extensions and must be recreated once with
 `nx run persistence:postgres:recreate`, which rebuilds the image and then removes
 its data. Reusing the
 volume instead needs `REINDEX DATABASE` per database, since the Debian image's
-glibc collation differs from the Alpine image's. Then add a new project by
-hand, naming only that project:
+glibc collation differs from the Alpine image's.
+
+### Recreating one project's local database
+
+Every `*-db` project has a `recreate` target. It replaces that project's local
+database with an empty one that has its role, schema, extensions, and grants,
+and leaves every other project's data alone. Use it to add a project to an
+existing volume, or when a local schema no longer matches its migrations:
 
 ```bash
-docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh
+pnpm exec nx run sempientor-db:recreate
+pnpm exec nx run sempientor-db:seed       # create the tables again
 ```
 
-The script fails if the project's role already exists, so run it once per
-project.
+It first recreates the shared container on the current settings, keeping its
+volume, so connections to every local database drop for a few seconds. The old
+database's DuckLake files stay on the volume, under
+`/var/lib/postgresql/data/ducklake`, and its pg_cron jobs stay scheduled, so they
+fail until the migrations run again.
+
+### Repairing an older volume
 
 A volume created when only some projects had DuckLake needs it added to the
 rest once, on the rebuilt image. It is safe to repeat; name only the projects the
@@ -1058,6 +1070,8 @@ target by its natural key, and a child that references a parent the target lacks
 is refused with an error naming the child, the foreign key, and the parent. A
 nullable self-reference outside the natural key is deferred: written after every table is merged,
 after every row exists, so a child may sit on an earlier page than its parent.
+Any other self-reference, including one a check constraint reads, is written
+with its row, and the table is read parents first.
 Two selected tables may also reference each other, as `metrics` and
 `metric_expressions` do: the nullable key outside the natural key that closes
 the cycle is written as NULL first and patched in the same deferred write, once
@@ -1089,7 +1103,10 @@ tools, and the tables the selection leaves out must not reference the ones it
 drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
 for it. It also fails for a table the target lacks, since every database has
-DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
+DuckLake; migrate the target first. The restore creates each table's triggers
+after its rows, so `replace` then deletes no row from each table, which fires
+them: that marks the change the [analytical copies](#ingesting-analytical-data)
+refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the source only to list tables when `--table`
 is not given, and, with `--refresh-views`, the target's catalog to name the
 views. It cannot see views or other objects that depend on the replaced
@@ -1099,12 +1116,11 @@ Some limits to know before a first real run:
 
 - **Materialized views are derived data and are not refreshed**, by either
   mode, without `--refresh-views`.
-- **A self-reference inside the natural key, or a NOT NULL one,** cannot wait
-  be deferred, so its parent row must have been written by an earlier
-  page, and pages follow the natural key's order. A parent on the same page, or a later one, is refused with an error
-  naming the child, the key, and the parent, and the merge rolls back; a table
-  whose rows all reference themselves is always refused. Make such a key
-  nullable and outside the natural key to merge it.
+- **A loop of self-references that cannot be deferred** (inside the natural
+  key, NOT NULL, or read by a check constraint) has no row to write first, and
+  neither does a row that is its own parent. Both are refused with an error naming the child, the key, and the
+  parent, and the merge rolls back. A table with two such keys is ordered by
+  the first alone.
 - **An interrupted run** (Ctrl-C or a termination signal) closes the forward
   and drops the connections, so a merge's transaction rolls back. A `replace`'s
   temporary dump directory, readable only by its owner, is not removed.

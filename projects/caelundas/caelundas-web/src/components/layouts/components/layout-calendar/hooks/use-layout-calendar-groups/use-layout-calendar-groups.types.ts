@@ -1,7 +1,7 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FacetFieldsFragment,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
@@ -38,11 +38,11 @@ export interface KeyedGroupsView {
    */
   colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
   /**
-   * The groups' colors by tag id; none when colors are off.
+   * The groups' colors by attribute id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
   /**
-   * The tag fields and derived fields the grouping names.
+   * The attribute fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   /**

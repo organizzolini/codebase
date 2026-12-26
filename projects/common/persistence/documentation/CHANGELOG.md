@@ -1,3 +1,13 @@
+## 0.0.28 (2026-12-26)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
+## 0.0.27 (2026-12-26)
+
+### 🚀 Features
+
+- **lexico,persistence:** ✨ query the dictionary through the shared builder ([#4113](https://github.com/organizzolini/codebase/pull/4113), [#3987](https://github.com/organizzolini/codebase/issues/3987))
+
 ## 0.0.26 (2026-12-25)
 
 ### 🩹 Fixes

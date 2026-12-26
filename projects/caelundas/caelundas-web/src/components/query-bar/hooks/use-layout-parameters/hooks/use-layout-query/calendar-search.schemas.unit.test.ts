@@ -172,7 +172,7 @@ describe("calendar search schemas", () => {
     });
 
     it("refuses a period its layout does not offer", () => {
-      const group = [["during_day"]];
+      const group = [["end_day"]];
 
       expect(
         calendarSearchSchema.safeParse({ group, layout: "calendar-month" })
@@ -348,7 +348,7 @@ describe("calendar search schemas", () => {
       },
       {
         filter: Array.from({ length: 257 }, (_, index) =>
-          filterRule(`tag${String(index)}`, "IS_ANY_OF", ["a"]),
+          filterRule(`attribute${String(index)}`, "IS_ANY_OF", ["a"]),
         ),
         name: "257 rules",
       },
@@ -362,7 +362,7 @@ describe("calendar search schemas", () => {
       },
       {
         filter: [filterRule("body", "GT", ["1"])],
-        name: "a comparison on a tag",
+        name: "a comparison on an attribute",
       },
       {
         filter: [filterRule("hour", "BETWEEN", ["1"])],
@@ -374,6 +374,35 @@ describe("calendar search schemas", () => {
       },
     ])("refuses $name", ({ filter }) => {
       expect(calendarSearchSchema.safeParse({ filter }).success).toBe(false);
+    });
+
+    it.each(["this-week", "this-month", "this-year"])(
+      "reads %s alone as a date rule",
+      (period) => {
+        const search = {
+          filter: [filterRule("date", "BETWEEN", [period])],
+          layout: "table",
+        };
+
+        expect(calendarSearchSchema.parse(search)).toStrictEqual(search);
+      },
+    );
+
+    it.each([
+      [["this-day"]],
+      [["last-month"]],
+      [["This-Month"]],
+      [["this-month", "this-month"]],
+      [["this-month", "2026-03-01"]],
+      [["2026-03-01", "this-month"]],
+      [["2026-03-01"]],
+      [[]],
+    ])("refuses %j as the days", (values) => {
+      expect(
+        calendarSearchSchema.safeParse({
+          filter: [filterRule("date", "BETWEEN", values)],
+        }).success,
+      ).toBe(false);
     });
 
     it("refuses more than 366 days in a layout that draws them all", () => {

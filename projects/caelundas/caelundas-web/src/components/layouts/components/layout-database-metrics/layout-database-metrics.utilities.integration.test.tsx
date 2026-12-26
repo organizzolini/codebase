@@ -131,7 +131,7 @@ describe("metric layouts", () => {
     const error = await screen.findByTestId("layout-error");
 
     expect(error.textContent).toContain(
-      'select: No column, tag or metric is named "unknown-slug".',
+      'select: No column, attribute or metric is named "unknown-slug".',
     );
   });
 
@@ -206,7 +206,7 @@ describe("metric layouts", () => {
     );
     await screen.findAllByTestId("metric-chart");
 
-    fireEvent.click(screen.getByRole("button", { name: "Events options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Events" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
@@ -288,7 +288,7 @@ describe("metric layouts", () => {
     const group = await screen.findByRole("group", { name: "Group" });
 
     fireEvent.click(
-      within(group).getByRole("button", { name: "Event Type options" }),
+      within(group).getByRole("button", { name: "Event Subtype options" }),
     );
 
     await expect(

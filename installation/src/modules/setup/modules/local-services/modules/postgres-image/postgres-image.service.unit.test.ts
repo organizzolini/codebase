@@ -171,7 +171,7 @@ describe(PostgresImageService, () => {
     });
 
     expect(() => subject.ensureImage()).toThrow(
-      "GITHUB_PACKAGES_TOKEN is not set, so the published Postgres image could not be pulled. To build it instead, which can take up to an hour, run: pnpm exec nx run persistence:postgres-image:build",
+      "GITHUB_PACKAGES_TOKEN is not set, so the published Postgres image could not be pulled. This is expected in a Claude Code cloud setup script, which runs before the environment's variables are set: the image is pulled when a session starts. To build it instead, which can take up to an hour, run: pnpm exec nx run persistence:postgres-image:build",
     );
     expect(fake.commands).toStrictEqual([IMAGE_CHECK]);
   });

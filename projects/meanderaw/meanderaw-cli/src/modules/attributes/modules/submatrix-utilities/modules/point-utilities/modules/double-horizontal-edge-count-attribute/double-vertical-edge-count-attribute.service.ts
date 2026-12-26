@@ -35,7 +35,6 @@ export class DoubleVerticalEdgeCountAttributeService implements AttributeEvaluat
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{N, S\} \,\}\right|`,
     key: "doubleVerticalEdgeCount",
     name: "Double Vertical Edge Count",
-    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

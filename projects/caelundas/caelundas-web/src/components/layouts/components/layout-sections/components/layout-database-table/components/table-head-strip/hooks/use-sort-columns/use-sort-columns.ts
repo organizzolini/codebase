@@ -21,7 +21,7 @@ export function useSortColumns(): UseSortColumnsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // The sort a column orders by: name, start, end, duration or its tag; none for a column that cannot sort.
+  // The sort a column orders by: name, start, end, duration or its attribute; none for a column that cannot sort.
   const getColumnSort = useCallback(
     (column: TableColumn): SortTarget | undefined => {
       if (column.kind === "name") {
@@ -36,7 +36,7 @@ export function useSortColumns(): UseSortColumnsResult {
         return { field: "duration" };
       }
 
-      return column.kind === "tag" ? { field: column.id } : undefined;
+      return column.kind === "attribute" ? { field: column.id } : undefined;
     },
     [],
   );

@@ -1,8 +1,6 @@
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../../../graphql/generated/operations";
-import type { UseEventGroupTagsResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags.types";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../../calendar-frame/events-api.types";
+import type { UseEventGroupAttributesResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-attributes/use-event-group-attributes.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -20,7 +18,7 @@ import type {
 export interface CalendarCatalogSources {
   /** Whether the grouping leaves a period before to compare with. */
   comparable?: boolean | undefined;
-  /** Every tag field with all its values, offered or not. */
+  /** Every attribute field with all its values, offered or not. */
   fields: readonly EventGroupField[];
   /** What Group offers, as attributes. */
   groups: readonly QueryAttribute[];
@@ -28,20 +26,20 @@ export interface CalendarCatalogSources {
   keys?: readonly string[] | undefined;
   layout: LayoutName;
   metricCatalog: Readonly<MetricCatalog>;
-  /** The table's tag fields that can be selected; none elsewhere. */
+  /** The table's attribute fields that can be selected; none elsewhere. */
   selectable: readonly QueryCatalogOption[];
-  /** What is selected: a metric layout's metrics, or the table's columns and tags. */
+  /** What is selected: a metric layout's metrics, or the table's columns and attributes. */
   selected?: readonly string[] | undefined;
+  /** The Sort menu's tree: the attribute fields under their headings. */
+  sortFields: readonly QueryCatalogOption[];
   /** The link's sort, whose fields are listed even where not offered. */
   sorting?: readonly SortLevelInput[] | undefined;
-  /** The Sort menu's tree: the tag fields under their headings. */
-  tags: readonly QueryCatalogOption[];
 }
 
 /** What names a level. */
 export interface DescribeLevelSources {
   fields: readonly EventGroupField[];
-  summarizeTags: UseEventGroupTagsResult["summarizeTags"];
+  summarizeAttributes: UseEventGroupAttributesResult["summarizeAttributes"];
 }
 
 /** A level's name, icon and path. */

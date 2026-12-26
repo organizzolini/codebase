@@ -36,7 +36,9 @@ describe(PostgresqlMergeLinksService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlMergeLinksService,
-      { providers: [PostgresqlMergeSqlService] },
+      {
+        providers: [PostgresqlMergeSqlService],
+      },
     ));
   });
 
@@ -188,6 +190,30 @@ describe(PostgresqlMergeLinksService, () => {
       tables.flatMap(({ links }) => links.map(({ deferred }) => deferred)),
     ).toStrictEqual([false, false]);
   });
+
+  it.each([
+    { checked: false, deferred: true },
+    { checked: true, deferred: false },
+  ])(
+    "defers a self-reference unless a check reads it: $checked",
+    async ({ checked, deferred }) => {
+      expect.hasAssertions();
+
+      const query = vi.fn().mockResolvedValue([]);
+      const keys = [
+        { ...PARENT_KEY, checked, nullable: true, parent: "s.child" },
+      ];
+
+      const [table] = await service.linkTables(
+        { source: query, target: query },
+        { keys, parents: [], tables: [tableOf("s.child")] },
+      );
+
+      expect(table?.links.map((link) => link.deferred)).toStrictEqual([
+        deferred,
+      ]);
+    },
+  );
 
   it("drops a parent-child pair only when every key between them is deferred", () => {
     expect.hasAssertions();

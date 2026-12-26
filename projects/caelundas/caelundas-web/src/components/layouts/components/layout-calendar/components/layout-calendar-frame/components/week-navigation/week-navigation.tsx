@@ -1,8 +1,10 @@
 import { useLayoutEffect } from "react";
 
-import { useEventCalendarNavigation } from "@codebase/presentation";
+import {
+  type DateRangeNavigation,
+  useEventCalendarNavigation,
+} from "@codebase/presentation";
 
-import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -12,7 +14,7 @@ import type { ReactNode } from "react";
  */
 export interface WeekNavigationProperties {
   className?: string;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
 }
 
 // 🧩 Component

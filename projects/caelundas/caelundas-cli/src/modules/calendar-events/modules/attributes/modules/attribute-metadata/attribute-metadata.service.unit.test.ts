@@ -22,8 +22,8 @@ describe(AttributeMetadataService, () => {
 
   it("declares exactly the fields and values of the snapshot, in rank order", async () => {
     const table = subject.taxonomy.map(
-      ({ name, section, values }) =>
-        `${section} / ${name}: ${values
+      ({ name, root, values }) =>
+        `${root} / ${name}: ${values
           .map((value) =>
             value.section === undefined
               ? value.name
@@ -37,6 +37,37 @@ describe(AttributeMetadataService, () => {
     );
   });
 
+  it("puts every field under one of the nine roots, in order", () => {
+    expect(subject.roots.map(({ name }) => name)).toStrictEqual([
+      "Event",
+      "Body",
+      "Sign",
+      "Aspect",
+      "Solar",
+      "Lunar",
+      "Terrestrial",
+      "Planetary",
+      "Eclipse",
+    ]);
+    expect([
+      ...new Set(subject.taxonomy.map(({ root }) => root)),
+    ]).toStrictEqual(subject.roots.map(({ name }) => name));
+  });
+
+  it("stores a root under no menu, with no heading, ranked in order", () => {
+    expect(subject.rootFields("Body")).toStrictEqual({
+      icon: "globe",
+      isDefaultGroup: false,
+      isFilterable: false,
+      isGroupable: false,
+      isSelectable: false,
+      isSortable: false,
+      note: "The bodies an event involves and their kinds.",
+      rank: 2,
+      section: null,
+    });
+  });
+
   it("is two levels deep, and every field has values", () => {
     expect(paths.filter((path) => path.length > 2)).toStrictEqual([]);
     expect(
@@ -45,9 +76,10 @@ describe(AttributeMetadataService, () => {
   });
 
   it("keys every attribute apart", () => {
-    const keys = paths.map((path) =>
-      attributeSlugPath(path as readonly string[]),
-    );
+    const keys = [
+      ...subject.roots.map(({ name }) => attributeSlugPath(["root", name])),
+      ...paths.map((path) => attributeSlugPath(path as readonly string[])),
+    ];
 
     expect(new Set(keys).size).toBe(keys.length);
   });
@@ -73,6 +105,8 @@ describe(AttributeMetadataService, () => {
       "Duration",
       "Eclipse Type",
       "Event Type",
+      "Event Subtype",
+      "Sign Division",
       "Sign Portion",
       "Synodic Phase",
       "Synodic Stage",
@@ -87,10 +121,10 @@ describe(AttributeMetadataService, () => {
     expect(shared).toStrictEqual([]);
   });
 
-  it("offers a field in every menu, and only Event Type by default, but Duration as no column", () => {
+  it("offers a field in every menu, and only Event Type and Body by default, but Duration as no column", () => {
     for (const { name } of subject.taxonomy) {
       expect(subject.attributeFields([name])).toMatchObject({
-        isDefaultGroup: name === "Event Type",
+        isDefaultGroup: name === "Event Type" || name === "Body",
         isFilterable: true,
         isGroupable: true,
         isSelectable: name !== "Duration",
@@ -109,6 +143,12 @@ describe(AttributeMetadataService, () => {
       rank: 5,
       section: "Planets",
     });
+  });
+
+  it("stores no heading on an attribute, as its root is its heading", () => {
+    for (const { name } of subject.taxonomy) {
+      expect(subject.attributeFields([name]).section).toBeNull();
+    }
   });
 
   it("keeps an attribute's earlier icon and note", () => {
@@ -131,17 +171,8 @@ describe(AttributeMetadataService, () => {
     ).toContain("focus");
   });
 
-  it("gives an unknown raw tag no icon or note, and no sorting", () => {
-    expect(subject.attributeFields(["unknown"])).toStrictEqual({
-      icon: null,
-      isDefaultGroup: true,
-      isFilterable: true,
-      isGroupable: true,
-      isSelectable: true,
-      isSortable: false,
-      note: null,
-      rank: 0,
-      section: null,
-    });
+  it("refuses a path the taxonomy lacks", () => {
+    expect(() => subject.attributeFields(["unknown"])).toThrow('"unknown"');
+    expect(() => subject.rootOf("unknown")).toThrow('"unknown"');
   });
 });

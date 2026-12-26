@@ -85,7 +85,6 @@ const config: KnipConfig = {
     "commitlint-plugin-gitmoji", // commitlint plugin, referenced as string in plugins array
     "commitlint-plugin-tense", // commitlint plugin, referenced as string in plugins array
     "markdownlint-cli2", // Markdown linter CLI, invoked via nx:run-commands in project.json
-    "openwiki", // Documentation generator CLI, run as `pnpm exec openwiki` by the documentation project's refresh-documentation command
     "jscpd", // Duplicate-code detection CLI, invoked via nx:run-commands in project.json
     "stylelint-config-standard", // stylelint preset, referenced as string in extends array
     "stylelint-config-tailwindcss", // stylelint preset, referenced as string in extends array
@@ -465,15 +464,6 @@ const config: KnipConfig = {
     // deployment: NestJS CLI tool for the CI release steps
     deployment: {
       entry: ["src/deployment.repl.ts"],
-      project: "src/**/*.ts",
-    },
-
-    // documentation: NestJS CLI tool that refreshes the repository's generated documentation
-    documentation: {
-      entry: ["src/documentation.main.ts", "src/documentation.repl.ts"], // Main CLI entry + the REPL its own target runs
-      ignore: [
-        "testing/**", // Test fixtures and setup
-      ],
       project: "src/**/*.ts",
     },
 

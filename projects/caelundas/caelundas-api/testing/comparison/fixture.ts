@@ -1,10 +1,10 @@
+import { attributeRepository } from "../attributes/attribute-repository";
 import {
   insertCalendarEvent,
-  refreshTagViews,
+  refreshAttributeViews,
   seedEvents,
-  seedFilterTags,
+  seedFilterAttributes,
 } from "../events-application";
-import { attributeRepository } from "../tags/attribute-repository";
 
 import type { Attribute } from "@codebase/caelundas-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -40,25 +40,25 @@ const LENGTHS = [
 ];
 
 /**
- * The tags and events the comparison reads: the e2e fixtures, a progressive
- * tag, and generated events over a century.
+ * The attributes and events the comparison reads: the e2e fixtures, a progressive
+ * attribute, and generated events over a century.
  */
 export async function seedComparison(
   database: DatabaseTestingModule,
 ): Promise<Record<string, Attribute>> {
   const base = await seedEvents(database);
-  const filters = await seedFilterTags(database);
-  const tags = attributeRepository(database.dataSource);
+  const filters = await seedFilterAttributes(database);
+  const attributes = attributeRepository(database.dataSource);
   // Neither menu offers it; a filter on it is answered all the same.
   await database.dataSource.query(
     `update attributes set is_filterable = false, is_groupable = false where id = $1`,
     [base["direction"]?.id],
   );
-  const temporality = await tags.save(
-    tags.create({ name: "Temporality", slug: "temporality" }),
+  const temporality = await attributes.save(
+    attributes.create({ name: "Temporality", slug: "temporality" }),
   );
-  const progressive = await tags.save(
-    tags.create({
+  const progressive = await attributes.save(
+    attributes.create({
       name: "Progressive",
       parent: temporality,
       slug: "progressive",
@@ -70,7 +70,7 @@ export async function seedComparison(
     base["conjunct"],
     base["forming"],
     progressive,
-  ].filter((tag): tag is Attribute => tag !== undefined);
+  ].filter((attribute): attribute is Attribute => attribute !== undefined);
   const random = createRandom();
 
   for (let order = 0; order < GENERATED_EVENTS; order += 1) {
@@ -79,18 +79,18 @@ export async function seedComparison(
     const carried = new Set<Attribute>();
 
     for (let count = random(5); count > 0; count -= 1) {
-      const tag = pool[random(pool.length)];
+      const attribute = pool[random(pool.length)];
 
-      if (tag !== undefined) {
-        carried.add(tag);
+      if (attribute !== undefined) {
+        carried.add(attribute);
       }
     }
 
     await insertCalendarEvent(database, {
+      attributes: [...carried],
       end: new Date(start + length * 1000).toISOString(),
       name: NAMES[random(NAMES.length)] ?? "Zenith",
       start: new Date(start).toISOString(),
-      tags: [...carried],
       timezone: ZONES[random(ZONES.length)] ?? "UTC",
     });
   }
@@ -101,15 +101,15 @@ export async function seedComparison(
     ["2100-01-01T13:00:00.000Z", "2100-01-01T14:00:00.000Z"],
   ] as const) {
     await insertCalendarEvent(database, {
+      attributes: [],
       end,
       name: "Nested",
       start,
-      tags: [],
       timezone: "UTC",
     });
   }
 
-  await refreshTagViews(database);
+  await refreshAttributeViews(database);
 
   return { ...base, ...filters, progressive };
 }
@@ -137,7 +137,7 @@ const SPREAD_YEARS = [1950, 1969, 1999, 2030, 2049];
  */
 export async function seedDays(
   database: DatabaseTestingModule,
-  tags: Readonly<Record<string, Attribute>>,
+  attributes: Readonly<Record<string, Attribute>>,
 ): Promise<void> {
   const events: [string, string, string[]][] = [
     ["2102-03-02", "2102-03-05", ["retrograde"]],
@@ -151,15 +151,15 @@ export async function seedDays(
 
   for (const [order, [first, last, names]] of events.entries()) {
     await insertCalendarEvent(database, {
+      attributes: names.flatMap((name) => attributes[name] ?? []),
       end: `${last}T18:00:00.000Z`,
       name: `Days ${String(order)}`,
       start: `${first}T12:00:00.000Z`,
-      tags: names.flatMap((name) => tags[name] ?? []),
       timezone: "America/New_York",
     });
   }
 
-  await refreshTagViews(database);
+  await refreshAttributeViews(database);
 }
 
 /** Starts clustered in 2026, the rest spread over a century. */

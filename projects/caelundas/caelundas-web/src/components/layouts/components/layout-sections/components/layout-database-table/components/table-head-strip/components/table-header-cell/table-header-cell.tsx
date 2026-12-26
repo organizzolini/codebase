@@ -15,7 +15,7 @@ import {
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
-import { TagLead } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { useTable } from "../../../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
@@ -66,7 +66,7 @@ export function TableHeaderCell(
       className={PILL_CLASS_NAME}
       data-testid="table-header-pill"
     >
-      <TagLead
+      <AttributeLead
         icon={column.icon}
         id={column.id}
         label={column.label}

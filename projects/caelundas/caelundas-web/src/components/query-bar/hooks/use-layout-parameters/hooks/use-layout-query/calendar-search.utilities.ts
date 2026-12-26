@@ -2,14 +2,13 @@ import { createElement } from "react";
 import { ZodError } from "zod";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import { TagLead } from "../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
+import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../../../query-string.constants";
 import { readDisplay } from "../../../../query-string.utilities";
-import { DERIVED_GROUPS } from "../../../use-group-query/event-groups.constants";
 import {
   isMetricLayout,
   readOpeningLayout,
@@ -20,7 +19,7 @@ import { calendarSearchSchema } from "./calendar-search.schemas";
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   EventFilterOption,
   EventGroupField,
@@ -31,62 +30,9 @@ import type { ReactNode } from "react";
 // 🌎 Public Functions
 
 /**
- * The fields events group by: one per tag field in facet order, then the start's and the end's periods, derived from each event.
- */
-export function createEventGroupFields(
-  facets: readonly FacetFieldsFragment[],
-): EventGroupField[] {
-  const tagFields: EventGroupField[] = [];
-  const derivedFields: EventGroupField[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const facet of facets) {
-    if (facet.isDerived) {
-      derivedFields.push({
-        description: describeField(facet),
-        ...findDerivedField(facet),
-        id: facet.id,
-        isDerived: true,
-        label: facet.name,
-        menus: toMenus(facet),
-        options: [],
-        values: [],
-      });
-
-      continue;
-    }
-
-    tagFields.push({
-      description: describeField(facet),
-      icon: createFieldIcon(facet),
-      id: facet.id,
-      isDefault: facet.isDefaultGroup,
-      isDerived: false,
-      label: facet.name,
-      menus: toMenus(facet),
-      options: createTagOptions(facet, facet.values),
-      section: facet.section,
-      values: facet.values,
-    });
-  }
-
-  return [...tagFields, ...derivedFields];
-}
-
-/**
- * The icon of a tag field, drawn beside its field's name.
- */
-export function createFieldIcon(facet: FacetFieldsFragment): ReactNode {
-  return createElement(TagLead, {
-    icon: facet.icon ?? undefined,
-    label: facet.name,
-  });
-}
-
-/**
  * Lists a field's offered values as options in rank order, searchable by field and headings.
  */
-export function createTagOptions(
+export function createAttributeOptions(
   facet: FacetFieldsFragment,
   offered: readonly FacetValueFieldsFragment[],
 ): EventFilterOption[] {
@@ -113,7 +59,7 @@ export function createTagOptions(
           : {}),
       },
       description: `${String(value.count)} ${EVENT_COUNT_NOUNS[EVENT_COUNT_FORMAT.select(value.count)]}`,
-      icon: createElement(TagLead, {
+      icon: createElement(AttributeLead, {
         icon: value.icon ?? undefined,
         id: value.id,
         label: fullName,
@@ -128,7 +74,64 @@ export function createTagOptions(
 }
 
 /**
- * What a tag field means: its note from the tag data, or one derived from its name for a field with none.
+ * The fields events group by: one per attribute field in facet order, then the start's and the end's periods, derived from each event.
+ */
+export function createEventGroupFields(
+  facets: readonly FacetFieldsFragment[],
+): EventGroupField[] {
+  const attributeFields: EventGroupField[] = [];
+  const derivedFields: EventGroupField[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const facet of facets) {
+    if (facet.isDerived) {
+      derivedFields.push({
+        description: describeField(facet),
+        eventField: facet.eventField,
+        icon: createElement(AttributeIcon, { name: facet.icon ?? "clock" }),
+        id: facet.id,
+        isDerived: true,
+        label: facet.name,
+        menuLabel: facet.periodName,
+        menus: toMenus(facet),
+        options: [],
+        period: facet.period,
+        values: [],
+      });
+
+      continue;
+    }
+
+    attributeFields.push({
+      description: describeField(facet),
+      ...(facet.eventField && { eventField: facet.eventField }),
+      icon: createFieldIcon(facet),
+      id: facet.id,
+      isDefault: facet.isDefaultGroup,
+      isDerived: false,
+      label: facet.name,
+      menus: toMenus(facet),
+      options: createAttributeOptions(facet, facet.values),
+      section: facet.section,
+      values: facet.values,
+    });
+  }
+
+  return [...attributeFields, ...derivedFields];
+}
+
+/**
+ * The icon of an attribute field, drawn beside its field's name.
+ */
+export function createFieldIcon(facet: FacetFieldsFragment): ReactNode {
+  return createElement(AttributeLead, {
+    icon: facet.icon ?? undefined,
+    label: facet.name,
+  });
+}
+
+/**
+ * What an attribute field means: its note from the attribute data, or one derived from its name for a field with none.
  */
 export function describeField(facet: FacetFieldsFragment): string {
   return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
@@ -207,26 +210,6 @@ export function validateCalendarSearch(
 }
 
 // 🔏 Private Functions
-
-/**
- * The edge, period label and icon of a derived field; one with no period has no edge.
- */
-function findDerivedField(
-  facet: FacetFieldsFragment,
-): Pick<EventGroupField, "edge" | "icon" | "menuLabel"> {
-  // A loop rather than `find` keeps the call stack shallow.
-  for (const group of DERIVED_GROUPS) {
-    if (group.id === facet.id) {
-      return {
-        edge: group.edge,
-        icon: createElement(TagIcon, { name: facet.icon ?? group.icon }),
-        menuLabel: group.periodLabel,
-      };
-    }
-  }
-
-  return { icon: createElement(TagIcon, { name: facet.icon ?? "clock" }) };
-}
 
 /**
  * The menus a field's own flags offer it in.

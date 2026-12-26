@@ -6,6 +6,7 @@ import { EventRowList } from "./event-row-list";
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 
 const RECORD: CalendarEventRecord = {
+  attributes: [],
   color: "#f43f5e",
   durationMinutes: 0,
   end: new Date("2026-03-03T10:00:00.000Z"),
@@ -13,7 +14,6 @@ const RECORD: CalendarEventRecord = {
   name: "Mars Square Saturn",
   note: "Mars and Saturn stand ninety degrees apart",
   start: new Date("2026-03-03T10:00:00.000Z"),
-  tags: [],
   timezone: "America/New_York",
 };
 

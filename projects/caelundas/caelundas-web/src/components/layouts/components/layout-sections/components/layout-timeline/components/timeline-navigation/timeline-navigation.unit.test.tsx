@@ -1,11 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { Gantt } from "@codebase/presentation";
+import { type DateRangeNavigation, Gantt } from "@codebase/presentation";
 
 import { TimelineNavigation } from "./timeline-navigation";
 
-import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { ReactNode } from "react";
 
 /**
@@ -26,7 +25,7 @@ function GanttWrapper(
 }
 
 function renderNavigation(
-  onNavigationChange: (navigation: ToolbarNavigation) => void,
+  onNavigationChange: (navigation: DateRangeNavigation) => void,
 ): void {
   render(
     <Gantt
@@ -47,7 +46,7 @@ describe(TimelineNavigation, () => {
     render(
       <TimelineNavigation
         className="timeline-navigation"
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
       />,
       { wrapper: GanttWrapper },
     );
@@ -58,7 +57,8 @@ describe(TimelineNavigation, () => {
   });
 
   it("reports the Gantt's navigation to the toolbar", () => {
-    const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
+    const onNavigationChange =
+      vi.fn<(navigation: DateRangeNavigation) => void>();
 
     renderNavigation(onNavigationChange);
 

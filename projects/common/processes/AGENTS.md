@@ -5,7 +5,7 @@ Run every child process through `ExecutionService`, so a test replaces one class
 ## Modules
 
 - `execution`: `ExecutionService`. Its callers share its `requireSuccess`, `requireVariable`, `describeError`, `commandLine` and `stderrOf` methods, which a fake inherits unchanged.
-- `supervisor`: `SupervisorService`, which runs a `sequence` of commands that stops at the first failure, `detach`es one that outlives this process, and `wait`s.
+- `supervisor`: `SupervisorService`, which runs a `sequence` of commands that stops at the first failure, `detach`es one that outlives this process, `time`s a step, printing how long it took, and `wait`s.
 - `nx`: `NxService`, which `run`s the workspace's installed Nx with `node` (naming no package manager), writes the project `graph`, `showProjects`, and `listAffected`, the projects whose task `nx affected` would run.
 - `git`, `github`, `helm`: `GitService` (`getConfig`, `setGlobalConfig`), `GithubService` (`downloadRunArtifact`, and `findComment` and `upsertComment` for a pull request comment known by its hidden marker and author) and `HelmService` (`lint`, `template`), the commands more than one caller shares. A command only one caller runs goes through `ExecutionService`.
 - `snapshots`: `SnapshotsService`, which `open`s both sides of a branch as temporary folders named from the caller's `prefix`, `readEntry`s one and `remove`s them. It never touches the repository's index or working tree. Its folders come from `ScratchService`. The user's own clean and smudge filters still run. Unreachable objects are left in the object store.

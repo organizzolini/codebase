@@ -14,6 +14,7 @@ export {
   Attribute,
   AttributeExpression,
 } from "./modules/database/modules/attribute/attribute.entities";
+export type { AttributeLevel } from "./modules/database/modules/attribute/attribute.types";
 export { Meander } from "./modules/database/modules/meander/meander.entities";
 export type {
   MeanderRecord,

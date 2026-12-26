@@ -2,7 +2,154 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Attribute {
+  """How many items hold it; null when they are not counted."""
+  count: Int
+
+  """What a required filter on it starts as."""
+  defaultFilter: AttributeDefaultFilter
+
+  """The sizes to group dates or numbers by."""
+  groupingSteps: [AttributeGroupingStep!]
+
+  """Its lucide icon slug."""
+  icon: String
+
+  """The values that also hold wherever this one does."""
+  implies: [String!]
+
+  """Whether menus show it but let nothing pick it."""
+  isDisabled: Boolean!
+
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether a filter may name it."""
+  isFilterable: Boolean
+
+  """Whether a filter must keep it."""
+  isFilteringRequired: Boolean!
+
+  """Whether items may group by it."""
+  isGroupable: Boolean
+
+  """Whether items group by it unpicked."""
+  isGroupingDefault: Boolean!
+
+  """Whether a grouping must keep it."""
+  isGroupingRequired: Boolean
+
+  """Whether one item may hold several of its values."""
+  isMultivalued: Boolean
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+
+  """Whether it may be selected."""
+  isSelectable: Boolean
+
+  """Whether it is selected unpicked."""
+  isSelectingDefault: Boolean!
+
+  """Whether items may sort by it."""
+  isSortable: Boolean
+
+  """Whether items sort by it unpicked."""
+  isSortingDefault: Boolean!
+
+  """Where it is explained."""
+  link: String
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """The slug of the field it is a value of; null for a field."""
+  parent: String
+
+  """What it is directly under; a root has none."""
+  parents: [AttributeParent!]
+
+  """The heading a field is listed under."""
+  section: String
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+
+  """The number it stands for, if it stands for one."""
+  value: Float
+
+  """The kind of values it holds."""
+  valueType: AttributeValueType
+}
+
+type AttributeDefaultFilter {
+  """How it compares."""
+  operator: ConditionOperator!
+
+  """What it compares with."""
+  values: [String!]!
+}
+
+type AttributeGroupingStep {
+  """What it is called."""
+  name: String!
+
+  """The grouping level it is."""
+  slug: String!
+}
+
+type AttributeMetric {
+  """Its lucide icon slug."""
+  icon: String
+
+  """What it is called."""
+  name: String!
+
+  """What it means."""
+  note: String!
+
+  """The metric's slug."""
+  slug: String!
+}
+
+type AttributeParent {
+  """Its place among that parent's children."""
+  order: Int!
+
+  """The parent's slug."""
+  slug: String!
+}
+
+"""The kind of values an attribute holds."""
+enum AttributeValueType {
+  CATEGORY
+  DATE
+  DURATION
+  NUMBER
+  PERIOD
+  TEXT
+}
+
+type CaelundasAttributes {
+  """One per slug, each field then its values, in menu order."""
+  attributes: [Attribute!]!
+
+  """The most of each part a query may hold."""
+  limits: CatalogLimits!
+
+  """The metrics a query may ask for, in menu order."""
+  metrics: [AttributeMetric!]!
+}
+
 type CalendarEvent {
+  """
+  The attributes the event was given, in path order, those the selection keeps.
+  """
+  attributes: [CalendarEventAttribute!]!
+
   """
   Whole minutes from start to end, 0 for an instant; null with an open edge, or when the selection leaves out the duration column.
   """
@@ -37,21 +184,16 @@ type CalendarEvent {
   """
   startLocalHour: Int
 
-  """
-  The tags the event was given, in path order, those the selection keeps.
-  """
-  tags: [CalendarEventTag!]!
-
   """The observer's IANA time zone."""
   timezone: String!
 }
 
-type CalendarEventTag {
+type CalendarEventAttribute {
   """1 for a value, 0 for a field."""
   depth: Int!
   id: ID!
 
-  """The tag's own label."""
+  """The attribute's own label."""
   name: String!
 
   """The field's name, then the value's, for display."""
@@ -60,7 +202,7 @@ type CalendarEventTag {
   """The field's slug, then the value's, joined by `_`."""
   path: String!
 
-  """The tag's name as a slug, unique among its siblings."""
+  """The attribute's name as a slug, unique among its siblings."""
   slug: String!
 }
 
@@ -90,7 +232,7 @@ type CalendarGroup {
   levels: [CalendarGroupLevel!]!
 
   """
-  A value per selected name, in order: a metric's value, or a column's or tag's distinct count.
+  A value per selected name, in order: a metric's value, or a column's or attribute's distinct count.
   """
   values: [MetricValue!]!
 }
@@ -98,7 +240,7 @@ type CalendarGroup {
 """A group's key and label at one grouping level."""
 type CalendarGroupLevel {
   """
-  The level's tag or time key; null for the Other group of unmatched events.
+  The level's attribute or time key; null for the Other group of unmatched events.
   """
   key: String
 
@@ -118,62 +260,46 @@ type CalendarGroupPage {
   totalCount: Int!
 }
 
+type CatalogLimits {
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
+
+  """Levels in a grouping."""
+  groupingLevels: Int!
+
+  """Attributes a selection returns."""
+  selectingAttributes: Int!
+
+  """Levels in a sorting."""
+  sortingLevels: Int!
+}
+
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  ALL_OF
+  ANY
+  AT_LEAST
+  AT_MOST
+  BETWEEN
+  CONTAINS
+  GREATER_THAN
+  IS
+  LESS_THAN
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
-
-type EventFacetValue {
-  """
-  The events that carry the tag, among those that touch the days of the date filter, or all of them with none.
-  """
-  count: Int!
-
-  """The slug of a lucide icon for the tag, if it has one."""
-  icon: String
-  id: ID!
-
-  """
-  Whether the tag is one of the defaults events group by when no level is picked.
-  """
-  isDefaultGroup: Boolean!
-
-  """
-  Whether the Filter menu offers the tag as a value; filtering on a tag it leaves out is still accepted.
-  """
-  isFilterable: Boolean!
-
-  """
-  Whether the Group menu offers the tag as a level; grouping by a tag whose flag is false is rejected.
-  """
-  isGroupable: Boolean!
-
-  """
-  Whether the Select menu offers the tag as a column; selecting a tag whose flag is false is rejected.
-  """
-  isSelectable: Boolean!
-
-  """
-  Whether the Sort menu offers the tag; sorting by a tag whose flag is false is rejected.
-  """
-  isSortable: Boolean!
-
-  """
-  The tag's display name; a value's is prefixed with its field's name when another value shares it.
-  """
-  name: String!
-
-  """What the tag means, if it says."""
-  note: String
-
-  """
-  For display only: the heading a field sits under, or the section of its field's list a value sits in.
-  """
-  section: String
-
-  """The tag's name as a slug, unique among its siblings."""
-  slug: String!
-}
 
 """How a filter group joins the conditions and groups in it."""
 enum EventFilterCombinator {
@@ -195,61 +321,6 @@ type EventPage {
   totalCount: Int!
 }
 
-type EventTagRoot {
-  """The slug of a lucide icon for the tag, if it has one."""
-  icon: String
-  id: ID!
-
-  """
-  Whether the tag is one of the defaults events group by when no level is picked.
-  """
-  isDefaultGroup: Boolean!
-
-  """
-  Whether the field is derived from each event's times, such as its year, rather than one of its tags.
-  """
-  isDerived: Boolean!
-
-  """
-  Whether the Filter menu offers the tag as a value; filtering on a tag it leaves out is still accepted.
-  """
-  isFilterable: Boolean!
-
-  """
-  Whether the Group menu offers the tag as a level; grouping by a tag whose flag is false is rejected.
-  """
-  isGroupable: Boolean!
-
-  """
-  Whether the Select menu offers the tag as a column; selecting a tag whose flag is false is rejected.
-  """
-  isSelectable: Boolean!
-
-  """
-  Whether the Sort menu offers the tag; sorting by a tag whose flag is false is rejected.
-  """
-  isSortable: Boolean!
-
-  """
-  The tag's display name; a value's is prefixed with its field's name when another value shares it.
-  """
-  name: String!
-
-  """What the tag means, if it says."""
-  note: String
-
-  """
-  For display only: the heading a field sits under, or the section of its field's list a value sits in.
-  """
-  section: String
-
-  """The tag's name as a slug, unique among its siblings."""
-  slug: String!
-
-  """The field's values, in rank order."""
-  values: [EventFacetValue!]!
-}
-
 """
 Either a filter rule (operator, optional field, values, negated) or a group (combinator, items, negated).
 """
@@ -258,7 +329,7 @@ input FilterItemInput {
   combinator: EventFilterCombinator
 
   """
-  Optional rule field: a calendar field, time period, or tag key without prefix.
+  Optional rule field: a calendar field, time period, or attribute key without prefix.
   """
   field: String
 
@@ -271,7 +342,7 @@ input FilterItemInput {
   """Comparison operator when this item is a rule."""
   operator: FilterOperator
 
-  """Rule operands such as tag keys, time keys, dates, or text."""
+  """Rule operands such as attribute keys, time keys, dates, or text."""
   values: [String!]
 }
 
@@ -381,7 +452,7 @@ enum MetricUnit {
 }
 
 type MetricValue {
-  """The selected name: a metric slug, column or tag key."""
+  """The selected name: a metric slug, column or attribute key."""
   field: String!
 
   """Its value; null when undefined, such as the median of nothing."""
@@ -411,23 +482,45 @@ input PaginationInput {
 
 type Query {
   """
+  Every root, then every attribute, then every value a query can name, each value counting the events that meet filtering, with the query's limits and metrics.
+  """
+  attributes(
+    """Top-level filter rules and nested groups, joined with AND."""
+    filtering: [FilterItemInput!]
+
+    """Grouping levels of attribute or time keys, all evaluated together."""
+    grouping: [[String!]!]
+
+    """One-based page number and page size for groups or events."""
+    pagination: PaginationInput
+
+    """Names of event columns, attribute keys and metric slugs to answer."""
+    selection: [String!]
+
+    """
+    Sort levels for events or groups. A field is group, name, count, duration, start, end, an attribute key or, for groups, a metric slug.
+    """
+    sorting: [SortLevelInput!]
+  ): CaelundasAttributes!
+
+  """
   Filters, groups, sorts, selects and pages calendar events, returning their time zone and either a groupPage or an eventPage.
   """
   calendarEvents(
     """Top-level filter rules and nested groups, joined with AND."""
     filtering: [FilterItemInput!]
 
-    """Grouping levels of tag or time keys, all evaluated together."""
+    """Grouping levels of attribute or time keys, all evaluated together."""
     grouping: [[String!]!]
 
     """One-based page number and page size for groups or events."""
     pagination: PaginationInput
 
-    """Names of event columns, tag keys and metric slugs to answer."""
+    """Names of event columns, attribute keys and metric slugs to answer."""
     selection: [String!]
 
     """
-    Sort levels for events or groups. A field is group, name, count, duration, start, end, a tag key or, for groups, a metric slug.
+    Sort levels for events or groups. A field is group, name, count, duration, start, end, an attribute key or, for groups, a metric slug.
     """
     sorting: [SortLevelInput!]
   ): CalendarEventsResult!
@@ -442,28 +535,14 @@ type Query {
 
   """The real sky for a place and a moment, as equatorial coordinates."""
   skyfield(input: SkyfieldInput!): Skyfield!
+}
 
-  """
-  Every field and its values, each counting the events that meet filtering, or every event when none is given, then the fields derived from each event's times.
-  """
-  tags(
-    """Top-level filter rules and nested groups, joined with AND."""
-    filtering: [FilterItemInput!]
-
-    """Grouping levels of tag or time keys, all evaluated together."""
-    grouping: [[String!]!]
-
-    """One-based page number and page size for groups or events."""
-    pagination: PaginationInput
-
-    """Names of event columns, tag keys and metric slugs to answer."""
-    selection: [String!]
-
-    """
-    Sort levels for events or groups. A field is group, name, count, duration, start, end, a tag key or, for groups, a metric slug.
-    """
-    sorting: [SortLevelInput!]
-  ): [EventTagRoot!]!
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
 }
 
 type Skyfield {

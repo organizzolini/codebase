@@ -2,12 +2,13 @@ import { ListTree } from "lucide-react";
 
 import {
   DisplayStrip,
+  type FilterDateRange,
   FilterStrip,
   GroupStrip,
   SortStrip,
+  toDateFacet,
 } from "@codebase/presentation";
 
-import { toDateFacet } from "./components/date-facet/date-facet.utilities";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
@@ -26,9 +27,10 @@ import {
   SORT_MENUS,
 } from "./query-string.constants";
 
-import type { FacetFieldsFragment } from "../../graphql/generated/operations";
-import type { PageData } from "../calendar-frame/events-api.types";
-import type { FilterDateRange } from "./components/date-facet/date-facet.types";
+import type {
+  FacetFieldsFragment,
+  PageData,
+} from "../calendar-frame/events-api.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
@@ -60,7 +62,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     sorting: query.value.sorting?.levels,
   });
   const sky = useSkyRows({ layout });
-  const grouping = useGroupCapabilities(layout);
+  const grouping = useGroupCapabilities(layout, facets);
 
   // 🏗 Setup
   const dates = date === undefined ? [] : [toDateFacet(date)];

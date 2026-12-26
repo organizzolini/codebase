@@ -9,14 +9,6 @@ terraform {
   }
 }
 
-# The model the Refresh Documentation workflow calls: the OpenRouter preset,
-# so its ranked fallback list is changed in Terraform and not in the workflow.
-resource "github_actions_variable" "openwiki_model_id" {
-  repository    = var.repository
-  variable_name = "OPENWIKI_MODEL_ID"
-  value         = var.openwiki_model_id
-}
-
 # The sempientor application's OpenRouter preset and its embedding model, read as
 # SEMPIENTOR_MODEL_ID, SEMPIENTOR_EMBEDDING_MODEL, and SEMPIENTOR_EMBEDDING_DIMENSIONS.
 resource "github_actions_variable" "sempientor_model_id" {

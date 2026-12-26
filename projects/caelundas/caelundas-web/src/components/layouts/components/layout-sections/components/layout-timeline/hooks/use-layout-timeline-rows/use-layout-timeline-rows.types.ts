@@ -26,7 +26,7 @@ export interface UseLayoutTimelineRowsOptions {
    */
   failed: ReadonlySet<string>;
   /**
-   * The colors of the groups by tag id; absent when colors are off.
+   * The colors of the groups by attribute id; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: EventGrouping;

@@ -4,9 +4,11 @@ import { createEventGroupFields } from "../../src/components/query-bar/hooks/use
 
 import { DERIVED_FACETS, facet, facetValue } from "./calendar-builders";
 
-import type { CalendarEventRecord } from "../../src/components/calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  FacetFieldsFragment,
+} from "../../src/components/calendar-frame/events-api.types";
 import type { EventQueryValue } from "../../src/components/calendar-page/components/index-calendar/components/event-menu/event-menu.types";
-import type { FacetFieldsFragment } from "../../src/graphql/generated/operations";
 
 /** Body with two bodies, and Simple Aspect with Conjunct under Major. */
 export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
@@ -38,14 +40,7 @@ export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
 
 /** A Mars conjunction, Wednesday 15:20 New York, ending two days on. */
 export const QUERY_EVENT: CalendarEventRecord = {
-  color: null,
-  durationMinutes: 2880,
-  end: new Date("2026-03-06T20:20:00.000Z"),
-  id: "event-mars-conjunct",
-  name: "Mars Conjunct Venus",
-  note: "",
-  start: new Date("2026-03-04T20:20:00.000Z"),
-  tags: [
+  attributes: [
     {
       depth: 1,
       id: "simple-aspect_conjunct",
@@ -61,6 +56,13 @@ export const QUERY_EVENT: CalendarEventRecord = {
       path: "body_mars",
     },
   ],
+  color: null,
+  durationMinutes: 2880,
+  end: new Date("2026-03-06T20:20:00.000Z"),
+  id: "event-mars-conjunct",
+  name: "Mars Conjunct Venus",
+  note: "",
+  start: new Date("2026-03-04T20:20:00.000Z"),
   timezone: "America/New_York",
 };
 

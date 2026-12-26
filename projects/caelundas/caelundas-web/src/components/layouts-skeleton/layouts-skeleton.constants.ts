@@ -23,6 +23,7 @@ export const LAYOUTS: Readonly<
   "calendar-day": "columns",
   "calendar-month": "grid",
   "calendar-week": "columns",
+  "calendar-year": "grid",
   charts: "bars",
   skyfield: "skyfield",
   table: "list",

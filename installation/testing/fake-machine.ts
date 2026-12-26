@@ -56,6 +56,7 @@ export function createFakeMachine(
   const detached: string[] = [];
   const options = new Map<string, ExecutionOptions>();
   const execute = execution.execute.bind(execution);
+  const executeAsync = execution.executeAsync.bind(execution);
   const executeOrThrow = execution.executeOrThrow.bind(execution);
   const startDetached = execution.startDetached.bind(execution);
 
@@ -84,6 +85,13 @@ export function createFakeMachine(
 
     return execute(command, runOptions);
   });
+  vi.spyOn(execution, "executeAsync").mockImplementation(
+    async (command, runOptions) => {
+      prepare(command, runOptions);
+
+      return executeAsync(command, runOptions);
+    },
+  );
   vi.spyOn(execution, "executeOrThrow").mockImplementation(
     (command, runOptions) => {
       prepare(command, runOptions);

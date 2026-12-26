@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { GroupingPeriodsModule } from "../grouping-periods/grouping-periods.module";
-
 import { GroupingSqlService } from "./grouping-sql.service";
 
 /**
@@ -10,7 +8,7 @@ import { GroupingSqlService } from "./grouping-sql.service";
 @Module({
   controllers: [],
   exports: [GroupingSqlService],
-  imports: [GroupingPeriodsModule],
+  imports: [],
   providers: [GroupingSqlService],
 })
 export class GroupingSqlModule {}

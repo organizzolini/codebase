@@ -1,7 +1,10 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { dateRule } from "../../../../../../../testing/event-filters";
+import {
+  dateRule,
+  periodRule,
+} from "../../../../../../../testing/event-filters";
 
 import { useLayout } from "./use-layout";
 
@@ -42,6 +45,10 @@ function readWritten(previous: CalendarSearch = {}): {
 }
 
 describe(useLayout, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useLayout("America/New_York"));
 
@@ -74,7 +81,7 @@ describe(useLayout, () => {
 
     const { result } = renderHook(() => useLayout("America/New_York"));
 
-    result.current.handleDayOpen("year", "2026-03-12");
+    result.current.handleDayOpen("hour", "2026-03-12");
 
     expect(navigate).not.toHaveBeenCalled();
   });
@@ -127,5 +134,50 @@ describe(useLayout, () => {
     expect(readWritten().search.filter).toStrictEqual([
       dateRule("2026-11-01", "2026-11-07"),
     ]);
+  });
+
+  it.each([
+    ["calendar-week", "this-week"],
+    ["calendar-month", "this-month"],
+    ["table", "this-year"],
+  ] as const)("keeps the word picked on %s", (layout, word) => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleRangeChange(layout, {
+      from: "2026-12-01",
+      to: "2026-12-31",
+      word,
+    });
+
+    expect(readWritten().search.filter).toStrictEqual([periodRule(word)]);
+  });
+
+  it("writes fixed dates for a picked word the layout draws less of", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-25T12:00:00Z"));
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleRangeChange("calendar-month", {
+      from: "2026-01-01",
+      to: "2026-12-31",
+      word: "this-year",
+    });
+
+    expect(readWritten().search.filter).toStrictEqual([
+      dateRule("2025-12-28", "2026-01-31"),
+    ]);
+  });
+
+  it("writes fixed dates for an arrow's or a cell's days over a word", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleRangeChange("table", {
+      from: "2027-01-01",
+      to: "2027-01-31",
+    });
+
+    expect(
+      readWritten({ filter: [periodRule("this-month")] }).search.filter,
+    ).toStrictEqual([dateRule("2027-01-01", "2027-01-31")]);
   });
 });

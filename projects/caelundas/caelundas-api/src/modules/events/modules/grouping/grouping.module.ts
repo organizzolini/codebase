@@ -1,9 +1,8 @@
 import { Module } from "@nestjs/common";
 
-import { TagsModule } from "../../../tags/tags.module";
+import { AttributesModule } from "../../../attributes/attributes.module";
 
 import { GroupingService } from "./grouping.service";
-import { GroupingPeriodsModule } from "./modules/grouping-periods/grouping-periods.module";
 import { GroupingSqlModule } from "./modules/grouping-sql/grouping-sql.module";
 
 /**
@@ -12,8 +11,8 @@ import { GroupingSqlModule } from "./modules/grouping-sql/grouping-sql.module";
  */
 @Module({
   controllers: [],
-  exports: [GroupingPeriodsModule, GroupingService, GroupingSqlModule],
-  imports: [GroupingPeriodsModule, GroupingSqlModule, TagsModule],
+  exports: [GroupingService, GroupingSqlModule],
+  imports: [GroupingSqlModule, AttributesModule],
   providers: [GroupingService],
 })
 export class GroupingModule {}

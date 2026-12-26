@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
@@ -61,6 +61,7 @@ describe(SoftwareLinuxService, () => {
         ReleaseArchivesService,
         SoftwarePythonService,
         SoftwareDatabaseService,
+        SupervisorService,
         ExecutionService,
       ],
     });
@@ -71,7 +72,7 @@ describe(SoftwareLinuxService, () => {
   it("installs every release tool, then Python, its environment, and the database tools", async () => {
     const steps = await createSteps();
 
-    steps.service.installLinuxTools();
+    await steps.service.installLinuxTools();
 
     for (const tool of RELEASE_ARCHIVE_TOOLS) {
       expect(steps.releases.install).toHaveBeenCalledWith(tool);
@@ -84,19 +85,63 @@ describe(SoftwareLinuxService, () => {
     ]);
     expect(steps.database.installSquawk).toHaveBeenCalledWith();
     expect(steps.database.installPostgres).toHaveBeenCalledWith();
-    expect(steps.info).not.toHaveBeenCalled();
+    expect(steps.info).not.toHaveBeenCalledWith(
+      expect.stringContaining("was not installed"),
+    );
+  });
+
+  it("starts the installs that need nothing first without waiting for each other", async () => {
+    const steps = await createSteps();
+    let finishReleases = (): void => {};
+
+    steps.releases.install.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishReleases = resolve;
+      }),
+    );
+
+    const installing = steps.service.installLinuxTools();
+
+    expect(steps.releases.install).toHaveBeenCalledTimes(
+      RELEASE_ARCHIVE_TOOLS.length,
+    );
+    expect(steps.database.installSquawk).toHaveBeenCalledWith();
+    expect(steps.database.installPostgres).toHaveBeenCalledWith();
+    // Python comes from uv, which is still installing.
+    expect(steps.python.installPythonThroughUv).not.toHaveBeenCalled();
+
+    finishReleases();
+    await installing;
+
+    expect(steps.python.installPythonThroughUv).toHaveBeenCalledWith();
+  });
+
+  it("prints how long each step took", async () => {
+    const steps = await createSteps();
+
+    await steps.service.installLinuxTools();
+
+    for (const { name } of RELEASE_ARCHIVE_TOOLS) {
+      expect(steps.info).toHaveBeenCalledWith(
+        expect.stringMatching(
+          new RegExp(String.raw`^⏱️ {2}${name}: \d+\.\ds$`, "u"),
+        ),
+      );
+    }
   });
 
   it("warns about a failed tool and carries on with the rest", async () => {
     const steps = await createSteps();
 
-    steps.releases.install.mockImplementation((tool) => {
+    steps.releases.install.mockImplementation(async (tool) => {
+      await Promise.resolve();
+
       if (tool.name === "trivy") {
         throw new Error("offline");
       }
     });
 
-    steps.service.installLinuxTools();
+    await steps.service.installLinuxTools();
 
     expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("trivy was not installed (Error: offline)"),
@@ -110,7 +155,7 @@ describe(SoftwareLinuxService, () => {
   it("warns when the Python environment cannot be synced", async () => {
     const steps = await createSteps(["uv sync --project configuration/python"]);
 
-    steps.service.installLinuxTools();
+    await steps.service.installLinuxTools();
 
     expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("The Python environment was not installed"),
@@ -121,17 +166,15 @@ describe(SoftwareLinuxService, () => {
   it("installs PostgreSQL even when squawk fails, and warns about each failure", async () => {
     const steps = await createSteps();
 
-    steps.python.installPythonThroughUv.mockImplementation(() => {
-      throw new Error("no network");
-    });
-    steps.database.installSquawk.mockImplementation(() => {
-      throw new Error("pnpm failed");
-    });
-    steps.database.installPostgres.mockImplementation(() => {
-      throw new Error("apt-get is not usable here");
-    });
+    steps.python.installPythonThroughUv.mockRejectedValue(
+      new Error("no network"),
+    );
+    steps.database.installSquawk.mockRejectedValue(new Error("pnpm failed"));
+    steps.database.installPostgres.mockRejectedValue(
+      new Error("apt-get is not usable here"),
+    );
 
-    steps.service.installLinuxTools();
+    await steps.service.installLinuxTools();
 
     expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("Python was not installed (Error: no network)"),

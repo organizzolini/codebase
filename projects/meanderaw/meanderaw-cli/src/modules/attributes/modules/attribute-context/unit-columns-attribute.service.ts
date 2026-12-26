@@ -25,7 +25,6 @@ export class UnitColumnsAttributeService implements AttributeEvaluator<number> {
       "The width of the repeating unit, the narrowest tile whose repetition draws the Code.",
     key: "unitColumns",
     name: "Repeating Unit Columns",
-    section: "Size",
     valueType: "number",
   };
 

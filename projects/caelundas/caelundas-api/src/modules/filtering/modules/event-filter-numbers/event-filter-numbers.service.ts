@@ -7,12 +7,12 @@ import {
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventFilterRule, NumberCondition } from "../../filtering.types";
 
 /**
  * Reads the number comparisons a rule names, on an event's hour, its duration
- * and the number a tag's name ends in.
+ * and the number an attribute's name ends in.
  */
 @Injectable()
 export class EventFilterNumbersService {
@@ -29,9 +29,9 @@ export class EventFilterNumbersService {
   // 🔏 Private Methods
 
   /**
-   * The number a tag's name ends in, such as 6 for Harmonic 6, or none.
+   * The number an attribute's name ends in, such as 6 for Harmonic 6, or none.
    */
-  private readTagNumber(name: string | undefined): null | number {
+  private readAttributeNumber(name: string | undefined): null | number {
     const digits = /\d+$/u.exec(String(name))?.[0];
 
     return digits === undefined ? null : Number(digits);
@@ -114,10 +114,10 @@ export class EventFilterNumbersService {
   /**
    * A field and its values whose name ends in a number meeting the condition.
    */
-  public listTagNumberIds(
+  public listAttributeNumberIds(
     rootKey: string,
     condition: NumberCondition,
-    index: TagIndex,
+    index: AttributeIndex,
   ): string[] {
     const rootId = index.idByKey.get(rootKey);
 
@@ -126,7 +126,7 @@ export class EventFilterNumbersService {
     }
 
     return [rootId, ...(index.children.get(rootId) ?? [])].filter((id) => {
-      const number = this.readTagNumber(index.nodes.get(id)?.name ?? "");
+      const number = this.readAttributeNumber(index.nodes.get(id)?.name ?? "");
 
       return number !== null && condition.test(number);
     });

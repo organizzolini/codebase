@@ -168,7 +168,7 @@ function IndexPage(): ReactNode {
       className={`relative flex flex-col ${isWide ? "h-dvh" : "min-h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
-      {/* Above the page, whose own hooks tell metrics from tags by it. */}
+      {/* Above the page, whose own hooks tell metrics from attributes by it. */}
       <MetricCatalogContext value={data.catalog}>
         <CalendarPage
           className="contents"

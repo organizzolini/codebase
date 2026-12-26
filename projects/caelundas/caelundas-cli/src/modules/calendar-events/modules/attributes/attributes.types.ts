@@ -9,7 +9,7 @@ export interface AttributeDefinition {
   icon: string;
   name: string;
   note: string;
-  /** Its section in its field's list, or a field's menu heading. */
+  /** Its section in its field's list. */
   section?: string;
 }
 
@@ -22,9 +22,9 @@ export interface AttributeEdgeRow {
 /** An element of the signs. */
 export type AttributeElement = "Air" | "Earth" | "Fire" | "Water";
 
-/** A field, under its menu heading, with its values. */
+/** A field, under its root, with its values. */
 export interface AttributeFieldDefinition extends AttributeDefinition {
-  section: string;
+  root: string;
   values: readonly AttributeDefinition[];
 }
 
@@ -52,6 +52,13 @@ export type AttributeMenuFlags = Readonly<Record<AttributeMenuFlag, boolean>>;
 export interface AttributeMetadata {
   icon: null | string;
   note: null | string;
+}
+
+/** One node of a path as it is stored. */
+export interface AttributeNode {
+  fields: AttributeFields;
+  key: string;
+  name: string;
 }
 
 /** A field, or a field and one of its values, e.g. `["Body", "Mars"]`. */

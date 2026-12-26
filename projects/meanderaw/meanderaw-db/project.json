@@ -64,6 +64,7 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "recreate": {},
     "seed": {},
     "spell-check": {},
     "sqlfluff-format": {},

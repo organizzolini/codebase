@@ -38,18 +38,18 @@ describe(useChartColors, () => {
       values: [],
       ...change,
     });
-    const tagColors = new Map([["root", "oklch(0.700 0.150 200.0)"]]);
+    const attributeColors = new Map([["root", "oklch(0.700 0.150 200.0)"]]);
     const root = (change: Partial<MetricGroup>): MetricGroup =>
       group("root", { level: 0, ...change });
 
-    it("gives a tag's group the tag's own color and shades its subgroups", () => {
+    it("gives an attribute's group the attribute's own color and shades its subgroups", () => {
       const { result } = renderHook(() => useChartColors());
       const colors = result.current.colorMetricGroups(
         [root({ children: [group("a"), group("b")] })],
-        tagColors,
+        attributeColors,
       );
 
-      expect(colors?.get("root")).toBe(tagColors.get("root"));
+      expect(colors?.get("root")).toBe(attributeColors.get("root"));
       expect(colors?.get("a")).toMatch(/^oklch/);
       expect(colors?.get("a")).not.toBe(colors?.get("b"));
     });

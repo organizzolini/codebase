@@ -18,8 +18,10 @@ import {
   BODY_NOTES,
   ORBITAL_POINT_NOTES,
   POINT_NOTES,
+  ROOT_ATTRIBUTES,
 } from "./attribute-metadata-notes.constants";
 import { ATTRIBUTE_TAXONOMY } from "./attribute-metadata.constants";
+import { rows } from "./attribute-metadata.utilities";
 
 import type { Body } from "../../../../../ephemeris/ephemeris.types";
 import type {
@@ -47,6 +49,7 @@ export class AttributeMetadataService {
       ...field,
       values: named[field.name] ?? field.values,
     }));
+    this.roots = rows(ROOT_ATTRIBUTES);
     this.fieldsByPath = new Map(
       this.taxonomy.flatMap((field, index) => [
         [field.name, this.fieldsOf(field, index, true)],
@@ -64,6 +67,9 @@ export class AttributeMetadataService {
   private readonly fieldsByPath: ReadonlyMap<string, AttributeFields>;
 
   // 🔑 Public Fields
+
+  /** The roots every field sits under, in rank order. */
+  public readonly roots: readonly AttributeDefinition[];
 
   /** Every field with its values, in rank order. */
   public readonly taxonomy: readonly AttributeFieldDefinition[];
@@ -105,7 +111,7 @@ export class AttributeMetadataService {
     });
   }
 
-  /** What an attribute is stored with; only a field heads a menu and sorts. */
+  /** What an attribute is stored with; only a field sorts and takes no heading. */
   private fieldsOf(
     definition: AttributeDefinition,
     index: number,
@@ -116,14 +122,17 @@ export class AttributeMetadataService {
 
     return {
       icon: definition.icon,
-      isDefaultGroup: definition.name === "Event Type" && isField,
+      isDefaultGroup:
+        isField &&
+        (definition.name === "Event Type" || definition.name === "Body"),
       isFilterable: true,
       isGroupable: true,
       isSelectable: isColumn,
       isSortable: isColumn,
       note: definition.note,
       rank: index + 1,
-      section: definition.section ?? null,
+      // A field's heading is its root, so it stores none.
+      section: isField ? null : (definition.section ?? null),
     };
   }
 
@@ -145,24 +154,16 @@ export class AttributeMetadataService {
   // 🌎 Public Methods
 
   /**
-   * What the attribute at `path` is stored with; an unknown raw tag is a root with no icon or note that does not sort.
+   * What the field or value at `path` is stored with; throws on one the taxonomy lacks.
    */
   public attributeFields(path: AttributePath): AttributeFields {
     const known = this.fieldsByPath.get(path.join("\u0000"));
 
-    return _.clone(
-      known ?? {
-        icon: null,
-        isDefaultGroup: true,
-        isFilterable: true,
-        isGroupable: true,
-        isSelectable: true,
-        isSortable: false,
-        note: null,
-        rank: 0,
-        section: null,
-      },
-    );
+    if (known === undefined) {
+      throw new Error(`🚫 The taxonomy has no attribute "${path.join(": ")}".`);
+    }
+
+    return _.clone(known);
   }
 
   /** Every field and value the taxonomy holds, each field before its values. */
@@ -171,5 +172,34 @@ export class AttributeMetadataService {
       [field.name],
       ...field.values.map((value): AttributePath => [field.name, value.name]),
     ]);
+  }
+
+  /** What a root is stored with: it is in no menu and has no heading. */
+  public rootFields(root: string): AttributeFields {
+    const index = this.roots.findIndex(({ name }) => name === root);
+    const { icon = null, note = null } = this.roots[index] ?? {};
+
+    return {
+      icon,
+      isDefaultGroup: false,
+      isFilterable: false,
+      isGroupable: false,
+      isSelectable: false,
+      isSortable: false,
+      note,
+      rank: index + 1,
+      section: null,
+    };
+  }
+
+  /** The root a field sits under; throws on a field the taxonomy lacks. */
+  public rootOf(field: string): string {
+    const found = this.taxonomy.find(({ name }) => name === field);
+
+    if (found === undefined) {
+      throw new Error(`🚫 The taxonomy has no attribute "${field}".`);
+    }
+
+    return found.root;
   }
 }

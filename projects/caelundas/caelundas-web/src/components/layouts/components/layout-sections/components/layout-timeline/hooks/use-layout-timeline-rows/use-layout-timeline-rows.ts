@@ -28,7 +28,7 @@ export function useLayoutTimelineRows(
   const { columns, rows } = useMemo(() => {
     const laid = toTimelineRows(
       { events, expanded, failed, groups: shown, isGrouped },
-      { colorOf, tagColors: groupColors },
+      { attributeColors: groupColors, colorOf },
     );
 
     return { columns: toCountColumns(laid.counts), rows: laid };

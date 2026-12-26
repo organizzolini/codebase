@@ -29,7 +29,7 @@ export interface EventTooltipProperties {
 // 🧩 Component
 
 /**
- * Wraps an event's glyphs in a tooltip a hover or a tap opens, showing its name in English and its tags as pills.
+ * Wraps an event's glyphs in a tooltip a hover or a tap opens, showing its name in English and its attributes as pills.
  */
 export function EventTooltip(
   properties: Readonly<EventTooltipProperties>,

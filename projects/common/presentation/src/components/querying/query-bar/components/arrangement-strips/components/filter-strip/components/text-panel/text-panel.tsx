@@ -16,7 +16,8 @@ export interface TextPanelProperties {
   blocked?: string | undefined;
   className?: string | undefined;
   label: string;
-  onApply: (value: string) => void;
+  /** Gives what the box should hold instead, when it refuses the value. */
+  onApply: (value: string) => unknown;
   value: string;
 }
 
@@ -40,7 +41,9 @@ export function TextPanel(
     event.preventDefault();
 
     if (blocked === undefined) {
-      onApply(text);
+      const back = onApply(text);
+
+      if (typeof back === "string") setText(back);
     }
   };
 

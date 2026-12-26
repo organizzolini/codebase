@@ -25,12 +25,12 @@ const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight this week. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
+    attributeIds: ["body_mars"],
     end,
     id: `event-${name}`,
     name,
     note: name,
     start,
-    tagIds: ["body_mars"],
     timezone: "America/New_York",
   };
 }
@@ -239,7 +239,7 @@ describe("the week draws the groups and events the API read", () => {
     const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
       (event): FixtureEvent => ({
         ...event,
-        tagIds: ["body_mars"],
+        attributeIds: ["body_mars"],
       }),
     );
 
@@ -281,11 +281,11 @@ describe("the week draws the groups and events the API read", () => {
       // Monday 22:00 to Tuesday 02:00: shorter than a day.
       mars("Night", "2026-03-03T03:00:00.000Z", "2026-03-03T07:00:00.000Z"),
       // Monday 18:00 to Thursday 06:00: longer than a day.
-      { ...LONG, tagIds: ["body_mercury"] },
+      { ...LONG, attributeIds: ["body_mercury"] },
       // Monday 22:00 to Tuesday 00:00: its only day is Monday.
       {
         ...mars("Dusk", "2026-03-03T03:00:00.000Z", "2026-03-03T05:00:00.000Z"),
-        tagIds: ["body_venus"],
+        attributeIds: ["body_venus"],
       },
       // Saturday 22:00 to Sunday 01:00: only its first day is shown.
       mars("Late", "2026-03-08T03:00:00.000Z", "2026-03-08T06:00:00.000Z"),

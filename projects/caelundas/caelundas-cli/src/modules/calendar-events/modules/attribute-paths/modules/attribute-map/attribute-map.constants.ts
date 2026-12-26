@@ -1,6 +1,6 @@
 import { eclipseTypeLabelByType } from "../../../../../perfective/modules/eclipses/eclipses.constants";
 
-import { eventType, named, none, renamed } from "./attribute-map.utilities";
+import { eventSubtype, named, none, renamed } from "./attribute-map.utilities";
 
 import type { AttributePath } from "../../../attributes/attributes.types";
 
@@ -28,7 +28,7 @@ export const SHARED_ATTRIBUTE_MAP: Readonly<
 /** Raw tags whose meaning depends on event kind, by the raw tag naming that kind; the maps built from bodies, aspects and the solar year are added by `AttributeMapService`. */
 export const CONTEXT_ATTRIBUTE_MAPS = {
   "Daily Lunar Cycle": {
-    ...eventType({ "Daily Lunar Cycle": "Lunar Day" }),
+    ...eventSubtype({ "Daily Lunar Cycle": "Lunar Day" }),
     ...named("Lunar Day", [
       "Lunar Nadir",
       "Lunar Zenith",
@@ -39,11 +39,11 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
     ]),
   },
   "Daily Solar Cycle": {
-    ...eventType({ "Daily Solar Cycle": "Solar Day" }),
+    ...eventSubtype({ "Daily Solar Cycle": "Solar Day" }),
     ...named("Solar Day", ["Solar Nadir", "Solar Zenith", "Sunrise", "Sunset"]),
   },
   Direction: {
-    ...eventType({ Direction: "Direction" }),
+    ...eventSubtype({ Direction: "Direction" }),
     ...renamed("Station", {
       Direct: "Stations Prograde",
       Retrograde: "Stations Retrograde",
@@ -51,12 +51,12 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
   },
   Directs: {
     Directs: [
-      ["Event Type", "Direction"],
+      ["Event Subtype", "Direction"],
       ["Direction", "Prograde"],
     ],
   },
   Eclipse: {
-    ...eventType({ Eclipse: "Eclipse" }),
+    ...eventSubtype({ Eclipse: "Eclipse" }),
     ...renamed("Eclipse", { Lunar: "Lunar Eclipse", Solar: "Solar Eclipse" }),
     ...named("Eclipse Type", ECLIPSE_TYPE_NAMES),
     ...named("Eclipse Stage", ["Beginning", "Ending", "Maximum"]),
@@ -65,15 +65,15 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
       "Topocentric Visibility": "Topocentric",
     }),
   },
-  Ingress: eventType({ Ingress: "Sign Transit" }),
+  Ingress: eventSubtype({ Ingress: "Sign Transit" }),
   "Lunar Apsides": {
-    ...eventType({ "Lunar Apsides": "Lunar Apsis" }),
+    ...eventSubtype({ "Lunar Apsides": "Lunar Apsis" }),
     ...named("Lunar Apsis", ["Advancing", "Apogee", "Perigee", "Retreating"]),
   },
-  "Planetary Phase": eventType({ "Planetary Phase": "Synodic Phase" }),
+  "Planetary Phase": eventSubtype({ "Planetary Phase": "Synodic Phase" }),
   Retrogrades: {
     Retrogrades: [
-      ["Event Type", "Direction"],
+      ["Event Subtype", "Direction"],
       ["Direction", "Retrograde"],
     ],
   },
@@ -83,7 +83,7 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
       ["Daylight", "Night"].map((name): [string, readonly AttributePath[]] => [
         name,
         [
-          ["Event Type", "Solar Day"],
+          ["Event Subtype", "Solar Day"],
           ["Solar Day", name],
         ],
       ]),
@@ -101,7 +101,7 @@ export const CONTEXT_ATTRIBUTE_MAPS = {
       ].map((name): [string, readonly AttributePath[]] => [
         name,
         [
-          ["Event Type", "Twilight"],
+          ["Event Subtype", "Twilight"],
           ["Twilight", name],
         ],
       ]),

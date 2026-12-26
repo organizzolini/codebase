@@ -115,7 +115,6 @@ export function createLoadedGroup(
   return {
     children,
     count: Object.values(days).reduce((sum, count) => sum + count, 0),
-    dayCounts: Object.entries(days).map(([day, count]) => ({ count, day })),
     events:
       events === null
         ? null
@@ -133,6 +132,10 @@ export function createLoadedGroup(
     key: label,
     label,
     level,
+    periodCounts: Object.entries(days).map(([period, count]) => ({
+      count,
+      period,
+    })),
     ...(spanCounts === undefined ? {} : { spanCounts }),
   };
 }

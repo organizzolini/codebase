@@ -1,8 +1,9 @@
 import { createElement } from "react";
 import { z } from "zod";
 
-import { TagIcon } from "../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { AttributeIcon } from "../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 
+import type { EventFieldLook } from "./components/select-strip/select-strip.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
 import type {
@@ -25,30 +26,20 @@ export const FOLDABLE_STRIPS = [
 /** The rows a page of the table can hold. */
 export const PAGE_SIZES = [100, 250, 500, 1000] as const;
 
-/**
- * The columns every event has, with what each shows.
- */
-export const COLUMN_OPTIONS = [
-  { icon: "text", name: "Name", note: "The event's name.", slug: "name" },
-  {
-    icon: "calendar-arrow-down",
-    name: "Start",
-    note: "When the event starts.",
-    slug: "start",
-  },
-  {
-    icon: "calendar-arrow-up",
-    name: "End",
-    note: "When the event ends.",
-    slug: "end",
-  },
-  {
-    icon: "timer",
-    name: "Duration",
-    note: "How long the event lasts.",
-    slug: "duration",
-  },
-] as const;
+/** The one column that is no attribute. */
+export const NAME_COLUMN = {
+  icon: "text",
+  name: "Name",
+  note: "The event's name.",
+  slug: "name",
+} as const;
+
+/** How the Select menu draws each event field's column, in menu order. */
+export const COLUMN_LOOKS: readonly EventFieldLook[] = [
+  ["start", { icon: "calendar-arrow-down", note: "When the event starts." }],
+  ["end", { icon: "calendar-arrow-up", note: "When the event ends." }],
+  ["duration", { icon: "timer", note: "How long the event lasts." }],
+];
 
 /** What the link's `display` can name. */
 export const DISPLAY_SLUGS = [
@@ -90,6 +81,7 @@ export const OFFERED_DISPLAYS: Readonly<
   "calendar-day": CALENDAR_DISPLAYS,
   "calendar-month": CALENDAR_DISPLAYS,
   "calendar-week": CALENDAR_DISPLAYS,
+  "calendar-year": CALENDAR_DISPLAYS,
   charts: ["emojis", "colors", "compare"],
   skyfield: ["emojis"],
   table: ["emojis", "colors"],
@@ -175,16 +167,6 @@ export const SORT_MENUS = {
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
 
-/** The sort fields the calendar names itself, not tag or metric. */
-export const SORT_KEYS: ReadonlySet<string> = new Set([
-  "count",
-  "duration",
-  "end",
-  "group",
-  "name",
-  "start",
-]);
-
 /** The comparisons a number takes, in the order offered. */
 export const COMPARISONS = [
   "EQ",
@@ -229,12 +211,12 @@ export const sortSchema = z.array(
   }),
 );
 
-/** What groups can be ordered by, with each one's icon and note. */
+/** What groups can be ordered by besides an event field. */
 export const SORT_OPTIONS = [
   {
     icon: "list-ordered",
-    name: "Tag order",
-    note: "Each group's place among its siblings as its tag is meant to read; times and durations in their own order.",
+    name: "Attribute order",
+    note: "Each group's place among its siblings as its attribute is meant to read; times and durations in their own order.",
     slug: "group",
   },
   {
@@ -249,25 +231,32 @@ export const SORT_OPTIONS = [
     note: "By how many events the group holds.",
     slug: "count",
   },
-  {
-    icon: "timer",
-    name: "Duration",
-    note: "By how long the event, or the group's events, last.",
-    slug: "duration",
-  },
-  {
-    icon: "calendar-arrow-down",
-    name: "Start",
-    note: "By when the event, or the group's first, starts.",
-    slug: "start",
-  },
-  {
-    icon: "calendar-arrow-up",
-    name: "End",
-    note: "By when the event, or the group's first, ends.",
-    slug: "end",
-  },
 ] as const;
+
+/** How the Sort menu draws each event field, in menu order. */
+export const SORT_LOOKS: readonly EventFieldLook[] = [
+  [
+    "duration",
+    {
+      icon: "timer",
+      note: "By how long the event, or the group's events, last.",
+    },
+  ],
+  [
+    "start",
+    {
+      icon: "calendar-arrow-down",
+      note: "By when the event, or the group's first, starts.",
+    },
+  ],
+  [
+    "end",
+    {
+      icon: "calendar-arrow-up",
+      note: "By when the event, or the group's first, ends.",
+    },
+  ],
+];
 
 /** The weekdays from Sunday, the API's numbering, each with its planet. */
 export const WEEKDAYS: readonly (readonly [string, string])[] = [
@@ -298,23 +287,11 @@ export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
     zero: "events",
   };
 
-/** The fields read from event columns, as the Filter menu lists them. */
-export const DERIVED_FILTERS: readonly QueryAttribute[] = [
-  {
-    discrete: {
-      options: WEEKDAYS.map(([name, note], index) => ({
-        name,
-        note,
-        slug: String(index),
-      })),
-    },
-    icon: createElement(TagIcon, { name: "calendar-check" }),
-    name: "Weekday",
-    note: "The day of the week an event starts, in its own time zone",
-    slug: "weekday",
-    strips: ["filter"],
-  },
-  {
+/** How the Filter menu filters each period it can. */
+export const PERIOD_FILTERS: Readonly<
+  Partial<Record<string, Omit<QueryAttribute, "name" | "slug">>>
+> = {
+  hour: {
     continuous: {
       kind: "number",
       maximum: 23,
@@ -322,19 +299,33 @@ export const DERIVED_FILTERS: readonly QueryAttribute[] = [
       operators: COMPARISONS,
       step: 1,
     },
-    icon: createElement(TagIcon, { name: "clock" }),
-    name: "Hour",
+    icon: createElement(AttributeIcon, { name: "clock" }),
     note: "The hour an event starts, from 0 to 23; a range includes both ends",
-    slug: "hour",
     strips: ["filter"],
   },
+  weekday: {
+    discrete: {
+      options: WEEKDAYS.map(([name, note], index) => ({
+        name,
+        note,
+        slug: String(index),
+      })),
+    },
+    icon: createElement(AttributeIcon, { name: "calendar-check" }),
+    note: "The day of the week an event starts, in its own time zone",
+    strips: ["filter"],
+  },
+};
+
+/** The filters no attribute is behind, as the Filter menu lists them. */
+export const DERIVED_FILTERS: readonly QueryAttribute[] = [
   {
     continuous: {
       kind: "number",
       minimum: 0,
       operators: DURATION_OPERATORS,
     },
-    icon: createElement(TagIcon, { name: "hourglass" }),
+    icon: createElement(AttributeIcon, { name: "hourglass" }),
     name: "Duration (minutes)",
     note: "Whole minutes from start to end, 0 for an instant; a range includes both ends",
     slug: "duration-minutes",
@@ -342,7 +333,7 @@ export const DERIVED_FILTERS: readonly QueryAttribute[] = [
   },
   {
     continuous: { kind: "text", operators: ["CONTAINS"] },
-    icon: createElement(TagIcon, { name: "text-search" }),
+    icon: createElement(AttributeIcon, { name: "text-search" }),
     name: "Text",
     note: "The summary and description",
     slug: "text",

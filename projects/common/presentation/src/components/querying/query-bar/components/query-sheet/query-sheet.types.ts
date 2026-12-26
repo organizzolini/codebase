@@ -1,0 +1,69 @@
+import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
+import type {
+  Attribute,
+  AttributeRowActions,
+  AttributeStrip,
+  AttributeView,
+} from "../attribute-menu/attribute-menu.types";
+import type { FilterDateRange } from "../date-facet/date-facet.types";
+import type { ReactNode } from "react";
+
+// 🏷️ Types
+
+/** The attributes, the query, and what the sheet's tabs share. */
+export interface QuerySheetBinding {
+  attributes: readonly Attribute[];
+  /** The date range, drawn first in Filter. */
+  date?: FilterDateRange | undefined;
+  /** The attributes whose values could not be read; a press asks again. */
+  failedAttributes?: readonly string[] | undefined;
+  limits?: QueryCatalogLimits | undefined;
+  /** The attributes whose values are on their way. */
+  loadingAttributes?: readonly string[] | undefined;
+  onChange: (query: QueryState) => void;
+  /** Closes every heading of a grouping level, counted from 0. */
+  onCollapseAll?: ((level: number) => void) | undefined;
+  /** Opens every drawn heading of a grouping level, counted from 0. */
+  onExpandAll?: ((level: number) => void) | undefined;
+  /** Told of an attribute opened in Filter, to read its values. */
+  onOpen?: ((slug: string) => void) | undefined;
+  /** With its view's own filters filled in. */
+  query: QueryState;
+  /** What days are picked in; the reader's own without it. */
+  timeZone?: string | undefined;
+  /** The icon an attribute's slug stands for. */
+  toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
+}
+
+/** One of the rest: its name, setting and drawing. */
+export interface QuerySheetEntry {
+  label: string;
+  render: () => ReactNode;
+  value?: ReactNode;
+}
+
+/** A sheet tab, or the rest and its drawn entry. */
+export type QuerySheetView =
+  | { either?: string | undefined; menu: AttributeStrip }
+  | { entry?: string | undefined; menu: "rest" };
+
+/** What every part of the attribute list reads and tells. */
+export interface SheetListing extends Pick<
+  QuerySheetBinding,
+  "onChange" | "onOpen" | "timeZone" | "toIcon"
+> {
+  actions: AttributeRowActions;
+  /** Opens or shuts an attribute. */
+  onToggle: (path: readonly string[], slug: string) => void;
+  /** The attributes open, by path joined with "-". */
+  opened: ReadonlySet<string>;
+  view: AttributeView;
+}
+
+/** One pick: its query place, and a key moving keeps. */
+export interface SheetPick {
+  at: number;
+  either: string | undefined;
+  field: string;
+  key: string;
+}

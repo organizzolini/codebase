@@ -11,9 +11,6 @@
       "path": "./deployment/configuration/tsconfig.json"
     },
     {
-      "path": "./documentation/configuration/tsconfig.json"
-    },
-    {
       "path": "./installation/configuration/tsconfig.json"
     },
     {

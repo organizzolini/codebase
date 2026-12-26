@@ -32,13 +32,13 @@ export interface TimelineLoaded {
  */
 export interface TimelineRowsOptions {
   /**
+   * Colors by attribute id; absent when colors are off.
+   */
+  attributeColors?: ReadonlyMap<string, string> | undefined;
+  /**
    * Colors an event as the loaded ones are, for the events of the groups; they stay uncolored when absent.
    */
   colorOf?: ((event: CalendarEventRecord) => null | string) | undefined;
-  /**
-   * Colors by tag id; absent when colors are off.
-   */
-  tagColors?: ReadonlyMap<string, string> | undefined;
 }
 
 /**

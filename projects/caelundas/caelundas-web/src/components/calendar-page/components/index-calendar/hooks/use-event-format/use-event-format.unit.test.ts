@@ -55,7 +55,7 @@ describe(useEventFormat, () => {
       end: OPEN_END,
     };
 
-    expect(describeEvent(open)).toBe("Event Type / Simple Aspect. ∞");
+    expect(describeEvent(open)).toBe("Event Subtype / Simple Aspect. ∞");
     expect(formatEventRange(open, "UTC")).toBe("10:00 AM – ∞");
     expect(formatEventSpan(OPEN_START, open.start, "UTC")).toBe(
       "∞ – Mar 4, 2090, 10:00 AM",

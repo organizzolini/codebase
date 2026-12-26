@@ -120,7 +120,7 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
   projectTsconfigPath: "configuration/tsconfig.json",
   write: {
     /**
-     * The workspace-scope report in the documentation project's `codebase/callidescope.md`.
+     * The workspace-scope report in `documentation/codebase/callidescope.md`.
      *
      * The root README used to carry a fanned-out project section like any
      * other project's, because the root holds a `tsconfig.json` and so was

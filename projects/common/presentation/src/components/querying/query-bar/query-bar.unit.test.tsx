@@ -73,7 +73,7 @@ function changed(onChange: (next: QueryState) => void): QueryState {
   return nth(nth(vi.mocked(onChange).mock.calls, 0), 0);
 }
 
-/** Opens a facet's ellipsis and presses one of its options. */
+/** Opens a facet's actions and presses one of them. */
 async function choose(
   strip: string,
   facet: string,
@@ -117,9 +117,13 @@ function nth<T>(items: readonly T[], index: number): T {
   return item;
 }
 
-/** Opens a facet's menu and returns its tree. */
+/** Opens a facet's menu and returns its tree; Select's is under Replace. */
 async function openFacet(strip: string, name: string): Promise<HTMLElement> {
   pressButton(strip, name);
+
+  if (strip === "Select") {
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Replace…" }));
+  }
 
   return screen.findByRole("tree");
 }
@@ -136,9 +140,9 @@ async function openMenu(strip: string): Promise<HTMLElement> {
   return screen.findByRole("tree");
 }
 
-/** Opens a facet's ellipsis menu. */
+/** Opens a facet's actions: from Select's names, from the others' ellipsis. */
 async function openOptions(strip: string, facet: string): Promise<HTMLElement> {
-  pressButton(strip, `${facet} options`);
+  pressButton(strip, strip === "Select" ? facet : `${facet} options`);
 
   return screen.findByRole("menu");
 }
@@ -1272,6 +1276,9 @@ describe(QueryBar, () => {
         button.focus();
         fireEvent.click(button);
         if (strip === "Select") {
+          fireEvent.click(
+            await screen.findByRole("menuitem", { name: "Replace…" }),
+          );
           fireEvent.click(
             await screen.findByRole("treeitem", { name: /^Fields/u }),
           );

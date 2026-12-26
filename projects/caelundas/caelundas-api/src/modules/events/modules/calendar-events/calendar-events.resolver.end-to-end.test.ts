@@ -2,16 +2,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { type Attribute, CalendarEvent } from "@codebase/caelundas-db";
 
+import { attributeRepository } from "../../../../../testing/attributes/attribute-repository";
 import {
+  attributeCalendarEvent,
   DATABASE_TIMEOUT_MILLISECONDS,
   insertCalendarEvent,
-  refreshTagViews,
+  refreshAttributeViews,
   seedEvents,
-  seedFilterTags,
+  seedFilterAttributes,
   startEventsApplication,
-  tagCalendarEvent,
 } from "../../../../../testing/events-application";
-import { attributeRepository } from "../../../../../testing/tags/attribute-repository";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
 
@@ -32,12 +32,12 @@ interface CalendarEventsResponse {
 
 /** One event returned by eventPage or calendarEvents. */
 interface EventAnswer {
+  attributes: { id: string; name: string; path: string }[];
   durationMinutes: null | number;
   end: null | string;
   id: string;
   name: null | string;
   start: null | string;
-  tags: { id: string; name: string; path: string }[];
 }
 
 /** One group returned by calendarEvents. */
@@ -78,7 +78,7 @@ const CALENDAR_EVENTS_FIELDS = `
       start
       end
       durationMinutes
-      tags { id name path }
+      attributes { id name path }
     }
   }
 `;
@@ -122,9 +122,9 @@ describe(
     let bodyVenus: Attribute;
     let groupOnlyRoot: Attribute;
     let groupOnlyLeaf: Attribute;
-    let blockedTag: Attribute;
-    let unselectableTag: Attribute;
-    let unsortableTag: Attribute;
+    let blockedAttribute: Attribute;
+    let unselectableAttribute: Attribute;
+    let unsortableAttribute: Attribute;
 
     /** Executes calendarEvents and fails if any GraphQL error occurs. */
     async function read(
@@ -141,20 +141,20 @@ describe(
     beforeAll(async () => {
       application = await startEventsApplication();
       await seedEvents(application.database);
-      await seedFilterTags(application.database);
-      const tags = attributeRepository(application.database.dataSource);
-      const body = await tags.findOneByOrFail({ key: "body" });
+      await seedFilterAttributes(application.database);
+      const attributes = attributeRepository(application.database.dataSource);
+      const body = await attributes.findOneByOrFail({ key: "body" });
 
       const [jupiter, venus] = [
-        await tags.save(
-          tags.create({
+        await attributes.save(
+          attributes.create({
             name: "Jupiter",
             parent: body,
             slug: "jupiter",
           }),
         ),
-        await tags.save(
-          tags.create({
+        await attributes.save(
+          attributes.create({
             name: "Venus",
             parent: body,
             slug: "venus",
@@ -163,60 +163,66 @@ describe(
       ];
       bodyJupiter = jupiter;
       bodyVenus = venus;
-      bodyMars = await tags.findOneByOrFail({ key: "body_mars" });
-      groupOnlyRoot = await tags.save(
-        tags.create({ name: "Orbit", slug: "orbit" }),
+      bodyMars = await attributes.findOneByOrFail({ key: "body_mars" });
+      groupOnlyRoot = await attributes.save(
+        attributes.create({ name: "Orbit", slug: "orbit" }),
       );
-      groupOnlyLeaf = await tags.save(
-        tags.create({ name: "Inner", parent: groupOnlyRoot, slug: "inner" }),
+      groupOnlyLeaf = await attributes.save(
+        attributes.create({
+          name: "Inner",
+          parent: groupOnlyRoot,
+          slug: "inner",
+        }),
       );
-      blockedTag = await tags.save(
-        tags.create({ name: "Secret", slug: "secret" }),
+      blockedAttribute = await attributes.save(
+        attributes.create({ name: "Secret", slug: "secret" }),
       );
-      unselectableTag = await tags.save(
-        tags.create({ name: "HiddenSelect", slug: "hidden-select" }),
+      unselectableAttribute = await attributes.save(
+        attributes.create({ name: "HiddenSelect", slug: "hidden-select" }),
       );
-      unsortableTag = await tags.save(
-        tags.create({ name: "HiddenSort", slug: "hidden-sort" }),
+      unsortableAttribute = await attributes.save(
+        attributes.create({ name: "HiddenSort", slug: "hidden-sort" }),
       );
 
-      const rawTags =
+      const rawAttributes =
         application.database.dataSource.getRepository("Attribute");
 
-      await rawTags.update(groupOnlyRoot.id, {
+      await rawAttributes.update(groupOnlyRoot.id, {
         isFilterable: false,
         isGroupable: true,
       });
-      await rawTags.update(groupOnlyLeaf.id, {
+      await rawAttributes.update(groupOnlyLeaf.id, {
         isFilterable: false,
         isGroupable: true,
       });
-      await rawTags.update(blockedTag.id, {
+      await rawAttributes.update(blockedAttribute.id, {
         isFilterable: false,
         isGroupable: false,
       });
-      await rawTags.update(unselectableTag.id, { isSelectable: false });
-      await rawTags.update(unsortableTag.id, { isSortable: false });
+      await rawAttributes.update(unselectableAttribute.id, {
+        isSelectable: false,
+      });
+      await rawAttributes.update(unsortableAttribute.id, { isSortable: false });
 
-      await tagCalendarEvent(application.database, "Mars Retrograde", [
+      await attributeCalendarEvent(application.database, "Mars Retrograde", [
         groupOnlyLeaf,
       ]);
       await insertCalendarEvent(application.database, {
+        attributes: [bodyVenus, groupOnlyLeaf],
         end: "2026-03-15T14:00:00.000Z",
         name: "Venus Trine Jupiter",
         start: "2026-03-15T12:00:00.000Z",
-        tags: [bodyVenus, groupOnlyLeaf],
         timezone: "America/New_York",
       });
       await insertCalendarEvent(application.database, {
+        attributes: [bodyVenus],
         end: "2026-04-02T10:00:00.000Z",
         name: "April Crossing",
         start: "2026-03-31T20:00:00.000Z",
-        tags: [bodyVenus],
         timezone: "America/New_York",
       });
 
-      await refreshTagViews(application.database);
+      await refreshAttributeViews(application.database);
     }, DATABASE_TIMEOUT_MILLISECONDS);
 
     afterAll(async () => {
@@ -296,28 +302,6 @@ describe(
       ]);
     });
 
-    it("counts each group's events on every day of the date filter", async () => {
-      expect.hasAssertions();
-
-      const answer = await read({
-        filtering: [MARCH_RULE],
-        grouping: [["body"], ["during_day"]],
-        selection: ["events"],
-      });
-      const mars = answer.groupPage?.nodes.filter(
-        ({ levels }) => levels[0]?.key === "body_mars",
-      );
-
-      // The retrograde runs past midnight UTC: two days in New York.
-      expect(
-        mars?.map(({ levels, values }) => [levels[1]?.key, values]),
-      ).toStrictEqual([
-        ["during_day_2026_03_04", [{ field: "events", value: 1 }]],
-        ["during_day_2026_03_05", [{ field: "events", value: 1 }]],
-        ["during_day_2026_03_10", [{ field: "events", value: 1 }]],
-      ]);
-    });
-
     it("measures and groups a whole set of no events from the statement", async () => {
       expect.hasAssertions();
 
@@ -364,7 +348,7 @@ describe(
       );
     });
 
-    it("opens tag, group-only tag, time edge and Other groups via filtering", async () => {
+    it("opens attribute, group-only attribute, time edge and Other groups via filtering", async () => {
       expect.hasAssertions();
 
       const [
@@ -372,7 +356,7 @@ describe(
         groupOnly,
         startMonth,
         endDay,
-        duringMonth,
+        endMonth,
         other,
         marsWhole,
         otherWhole,
@@ -398,9 +382,7 @@ describe(
           ],
         }),
         read({
-          filtering: [
-            { operator: "IS_ANY_OF", values: ["during_month_2026_04"] },
-          ],
+          filtering: [{ operator: "IS_ANY_OF", values: ["end_month_2026_04"] }],
         }),
         read({
           filtering: [
@@ -451,7 +433,7 @@ describe(
       ]);
 
       expect(
-        duringMonth.eventPage?.nodes.map((event) => event.name),
+        endMonth.eventPage?.nodes.map((event) => event.name),
       ).toStrictEqual(["April Crossing"]);
 
       expect(other.eventPage?.nodes.map((event) => event.name)).toStrictEqual([
@@ -578,31 +560,35 @@ describe(
       ]);
     });
 
-    it("filters by a tag the Filter menu leaves out", async () => {
+    it("filters by an attribute the Filter menu leaves out", async () => {
       expect.hasAssertions();
 
       const answer = await read({
         filtering: [
-          { negated: true, operator: "IS_ANY_OF", values: [blockedTag.slug] },
+          {
+            negated: true,
+            operator: "IS_ANY_OF",
+            values: [blockedAttribute.slug],
+          },
         ],
       });
 
       expect(answer.eventPage?.totalCount).toBe(6);
     });
 
-    it("rejects flag-blocked tags and appends column/tag distinct counts on groups", async () => {
+    it("rejects flag-blocked attributes and appends column/attribute distinct counts on groups", async () => {
       expect.hasAssertions();
 
       const [badGroupSecond, badSort, badSelect, withCounts] =
         await Promise.all([
           application.query(CALENDAR_EVENTS_QUERY, {
-            grouping: [["body"], [blockedTag.slug]],
+            grouping: [["body"], [blockedAttribute.slug]],
           }),
           application.query(CALENDAR_EVENTS_QUERY, {
-            sorting: [{ field: unsortableTag.slug, order: "ASCENDING" }],
+            sorting: [{ field: unsortableAttribute.slug, order: "ASCENDING" }],
           }),
           application.query(CALENDAR_EVENTS_QUERY, {
-            selection: [unselectableTag.slug],
+            selection: [unselectableAttribute.slug],
           }),
           read({
             filtering: [MARCH_RULE],
@@ -627,54 +613,7 @@ describe(
       ]);
     });
 
-    it("measures non-zero clipped durations on covered days outside an end-day filter grouped by during_day", async () => {
-      expect.hasAssertions();
-
-      const answer = await read({
-        filtering: [{ operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] }],
-        grouping: [["during_day"]],
-        selection: ["total-duration", "total-time-percent"],
-        sorting: [{ field: "duration", order: "DESCENDING" }],
-      });
-
-      expect(answer.groupPage?.nodes).toStrictEqual([
-        {
-          levels: [
-            { key: "during_day_2026_04_01", label: "Wednesday, April 1, 2026" },
-          ],
-          values: [
-            { field: "total-duration", value: 1440 },
-            { field: "total-time-percent", value: 100 },
-          ],
-        },
-        {
-          levels: [
-            { key: "during_day_2026_03_31", label: "Tuesday, March 31, 2026" },
-          ],
-          values: [
-            { field: "total-duration", value: 480 },
-            {
-              field: "total-time-percent",
-              value: (100 * 480) / 1440,
-            },
-          ],
-        },
-        {
-          levels: [
-            { key: "during_day_2026_04_02", label: "Thursday, April 2, 2026" },
-          ],
-          values: [
-            { field: "total-duration", value: 360 },
-            {
-              field: "total-time-percent",
-              value: (100 * 360) / 1440,
-            },
-          ],
-        },
-      ]);
-    });
-
-    it("counts a multi-tag event in both groups and resolves Other for a multi-entry grouping level", async () => {
+    it("counts a multi-attribute event in both groups and resolves Other for a multi-entry grouping level", async () => {
       expect.hasAssertions();
 
       const dateRule = {
@@ -683,21 +622,21 @@ describe(
         values: ["2026-05-01", "2026-05-31"],
       };
       const conjunctEvent = await insertCalendarEvent(application.database, {
+        attributes: [bodyMars, bodyVenus],
         end: "2026-05-10T11:00:00.000Z",
         name: "Mars Conjunct Venus",
         start: "2026-05-10T10:00:00.000Z",
-        tags: [bodyMars, bodyVenus],
         timezone: "America/New_York",
       });
       const jupiterEvent = await insertCalendarEvent(application.database, {
+        attributes: [bodyJupiter],
         end: "2026-05-12T11:00:00.000Z",
         name: "Jupiter Ingress",
         start: "2026-05-12T10:00:00.000Z",
-        tags: [bodyJupiter],
         timezone: "America/New_York",
       });
 
-      await refreshTagViews(application.database);
+      await refreshAttributeViews(application.database);
 
       try {
         const [
@@ -805,7 +744,7 @@ describe(
         await application.database
           .repository(CalendarEvent)
           .delete([conjunctEvent.id, jupiterEvent.id]);
-        await refreshTagViews(application.database);
+        await refreshAttributeViews(application.database);
       }
     });
 
@@ -820,25 +759,25 @@ describe(
 
       beforeAll(async () => {
         open = await insertCalendarEvent(application.database, {
+          attributes: [],
           end: "infinity",
           name: "Pluto Trine Neptune",
           start: "-infinity",
-          tags: [],
         });
         bounded = await insertCalendarEvent(application.database, {
+          attributes: [],
           end: "2026-07-01T17:00:00Z",
           name: "Moon Trine Venus",
           start: "2026-07-01T16:00:00Z",
-          tags: [],
         });
-        await refreshTagViews(application.database);
+        await refreshAttributeViews(application.database);
       });
 
       afterAll(async () => {
         await application.database
           .repository(CalendarEvent)
           .delete([bounded.id, open.id]);
-        await refreshTagViews(application.database);
+        await refreshAttributeViews(application.database);
       });
 
       /** The names of the events a filter keeps on those dates, in the sort's order. */
@@ -872,12 +811,12 @@ describe(
         const { eventPage } = await read({ filtering: [DATES] });
 
         expect(eventPage?.nodes[0]).toStrictEqual({
+          attributes: [],
           durationMinutes: null,
           end: null,
           id: open.id,
           name: "Pluto Trine Neptune",
           start: null,
-          tags: [],
         });
       });
 
@@ -913,7 +852,7 @@ describe(
         ).resolves.toStrictEqual(["Moon Trine Venus", "Pluto Trine Neptune"]);
       });
 
-      it("is in no group of an open edge, covers the days asked for, and is measured within them", async () => {
+      it("is in no group of an open edge, and is measured within the days asked for", async () => {
         expect.hasAssertions();
 
         await expect(
@@ -942,25 +881,6 @@ describe(
         ]);
         await expect(
           groups({
-            grouping: [["during_day"]],
-            selection: ["total-duration"],
-          }),
-        ).resolves.toStrictEqual([
-          ["during_day_2026_07_01", 1500],
-          ["during_day_2026_07_02", 1440],
-        ]);
-        await expect(
-          groups({
-            grouping: [["during_day"]],
-            selection: ["average-duration"],
-            sorting: [{ field: "progressive-events", order: "DESCENDING" }],
-          }),
-        ).resolves.toStrictEqual([
-          ["during_day_2026_07_01", 750],
-          ["during_day_2026_07_02", 1440],
-        ]);
-        await expect(
-          groups({
             grouping: [["hour"]],
             selection: ["events"],
             sorting: [{ field: "start", order: "ASCENDING" }],
@@ -980,23 +900,13 @@ describe(
         ]);
       });
 
-      it("covers only the days the events reach without dates, and leaves the dataset's dates finite", async () => {
+      it("leaves the dataset's dates finite", async () => {
         expect.hasAssertions();
 
-        const months = await read({ grouping: [["during_month"]] });
         const summary = await read({
           selection: ["first-start", "last-start"],
         });
 
-        expect(
-          months.groupPage?.nodes.map(({ levels }) => levels[0]?.key),
-        ).toStrictEqual([
-          "during_month_2026_03",
-          "during_month_2026_04",
-          "during_month_2026_05",
-          "during_month_2026_06",
-          "during_month_2026_07",
-        ]);
         expect(
           summary.groupPage?.nodes[0]?.values.map(({ value }) => value),
         ).toStrictEqual([
@@ -1060,13 +970,13 @@ describe(
         inserted.push(
           await insertCalendarEvent(application.database, {
             ...seed,
-            tags: [bodyVenus],
+            attributes: [bodyVenus],
             timezone: "America/New_York",
           }),
         );
       }
 
-      await refreshTagViews(application.database);
+      await refreshAttributeViews(application.database);
 
       try {
         const [startsOrEnds, overlap] = await Promise.all([
@@ -1102,58 +1012,7 @@ describe(
         await application.database
           .repository(CalendarEvent)
           .delete(inserted.map((event) => event.id));
-        await refreshTagViews(application.database);
-      }
-    });
-
-    it("counts a long event's days only within the dates asked for, one day group each", async () => {
-      expect.hasAssertions();
-
-      const inserted: CalendarEvent[] = [];
-
-      try {
-        inserted.push(
-          await insertCalendarEvent(application.database, {
-            end: "2043-01-01T15:00:00.000Z",
-            name: "Long Orbit",
-            start: "2026-11-20T15:00:00.000Z",
-            tags: [bodyVenus],
-            timezone: "America/New_York",
-          }),
-        );
-        await refreshTagViews(application.database);
-
-        const answer = await read({
-          filtering: [
-            {
-              field: "date",
-              operator: "BETWEEN",
-              values: ["2026-12-01", "2026-12-31"],
-            },
-          ],
-          grouping: [["during_day"]],
-          selection: ["events"],
-        });
-
-        expect(answer.groupPage?.totalCount).toBe(31);
-        expect(
-          answer.groupPage?.nodes.map(({ levels, values }) => ({
-            key: levels[0]?.key,
-            values,
-          })),
-        ).toStrictEqual(
-          Array.from({ length: 31 }, (_, index) => ({
-            key: `during_day_2026_12_${String(index + 1).padStart(2, "0")}`,
-            values: [{ field: "events", value: 1 }],
-          })),
-        );
-      } finally {
-        if (inserted.length > 0) {
-          await application.database
-            .repository(CalendarEvent)
-            .delete(inserted.map((event) => event.id));
-          await refreshTagViews(application.database);
-        }
+        await refreshAttributeViews(application.database);
       }
     });
 
@@ -1178,12 +1037,12 @@ describe(
           inserted.push(
             await insertCalendarEvent(application.database, {
               ...seed,
-              tags: [bodyVenus],
+              attributes: [bodyVenus],
               timezone: "America/New_York",
             }),
           );
         }
-        await refreshTagViews(application.database);
+        await refreshAttributeViews(application.database);
 
         const answer = await read({
           filtering: [
@@ -1193,7 +1052,7 @@ describe(
               values: ["2026-12-15", "2026-12-15"],
             },
           ],
-          grouping: [["during_day"]],
+          grouping: [["day"]],
           selection: ["events"],
         });
 
@@ -1201,7 +1060,7 @@ describe(
           {
             levels: [
               {
-                key: "during_day_2026_12_15",
+                key: "day_2026_12_15",
                 label: "Tuesday, December 15, 2026",
               },
             ],
@@ -1213,7 +1072,7 @@ describe(
           await application.database
             .repository(CalendarEvent)
             .delete(inserted.map((event) => event.id));
-          await refreshTagViews(application.database);
+          await refreshAttributeViews(application.database);
         }
       }
     });
@@ -1260,14 +1119,14 @@ describe(
           inserted.push(
             await insertCalendarEvent(application.database, {
               ...seed,
-              tags: [bodyMars],
+              attributes: [bodyMars],
               timezone: "America/New_York",
             }),
           );
         }
-        await refreshTagViews(application.database);
+        await refreshAttributeViews(application.database);
 
-        const [weekly, inner, days] = await Promise.all([
+        const [weekly, inner] = await Promise.all([
           read({
             filtering: week,
             grouping: [["body"]],
@@ -1276,14 +1135,6 @@ describe(
           read({
             filtering: within,
             grouping: [["body"]],
-            selection: ["events"],
-          }),
-          read({
-            filtering: [
-              ...within,
-              { operator: "IS_ANY_OF", values: ["body_mars"] },
-            ],
-            grouping: [["during_day"]],
             selection: ["events"],
           }),
         ]);
@@ -1295,15 +1146,127 @@ describe(
 
         expect(counts(weekly)).toStrictEqual([["body_mars", 1]]);
         expect(counts(inner)).toStrictEqual([["body_mars", 3]]);
-        expect(counts(days)).toContainEqual(["during_day_2026_12_08", 3]);
       } finally {
         if (inserted.length > 0) {
           await application.database
             .repository(CalendarEvent)
             .delete(inserted.map((event) => event.id));
-          await refreshTagViews(application.database);
+          await refreshAttributeViews(application.database);
         }
       }
     });
+
+    it("groups and filters by the decade and century an event starts and ends in", async () => {
+      expect.hasAssertions();
+
+      const inserted: CalendarEvent[] = [];
+      const dates = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["1999-12-31", "2000-01-01"],
+      };
+      const keys = async (level: string): Promise<unknown[]> => {
+        const { groupPage } = await read({
+          filtering: [dates],
+          grouping: [[level]],
+          selection: ["events"],
+          sorting: [{ field: "name", order: "ASCENDING" }],
+        });
+
+        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
+          levels[0]?.key,
+          levels[0]?.label,
+          values[0]?.value,
+        ]);
+      };
+
+      try {
+        for (const [name, start, end] of [
+          ["Old Century", "1999-12-31T12:00:00Z", "1999-12-31T13:00:00Z"],
+          ["New Century", "2000-01-01T12:00:00Z", "2000-01-01T13:00:00Z"],
+          ["Turn", "1999-12-31T12:00:00Z", "2000-01-01T12:00:00Z"],
+        ] as const) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              attributes: [],
+              end,
+              name,
+              start,
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshAttributeViews(application.database);
+
+        await expect(keys("decade")).resolves.toStrictEqual([
+          ["decade_1990", "1990s", 2],
+          ["decade_2000", "2000s", 1],
+        ]);
+        await expect(keys("end_decade")).resolves.toStrictEqual([
+          ["end_decade_1990", "1990s", 1],
+          ["end_decade_2000", "2000s", 2],
+        ]);
+        await expect(keys("century")).resolves.toStrictEqual([
+          ["century_1900", "1900s", 2],
+          ["century_2000", "2000s", 1],
+        ]);
+        await expect(keys("end_century")).resolves.toStrictEqual([
+          ["end_century_1900", "1900s", 1],
+          ["end_century_2000", "2000s", 2],
+        ]);
+
+        const [opened, ended] = await Promise.all([
+          read({
+            filtering: [
+              { operator: "IS_ANY_OF", values: ["century_1900"] },
+              dates,
+            ],
+          }),
+          read({
+            filtering: [
+              { operator: "IS_ANY_OF", values: ["end_decade_2000"] },
+              dates,
+            ],
+          }),
+        ]);
+
+        expect(opened.eventPage?.nodes.map(({ name }) => name)).toStrictEqual([
+          "Old Century",
+          "Turn",
+        ]);
+        expect(ended.eventPage?.nodes.map(({ name }) => name)).toStrictEqual([
+          "Turn",
+          "New Century",
+        ]);
+      } finally {
+        await application.database
+          .repository(CalendarEvent)
+          .delete(inserted.map((event) => event.id));
+        await refreshAttributeViews(application.database);
+      }
+    });
+
+    it.each([
+      ["start", "day, week, month, year, decade, century, weekday, hour"],
+      [
+        "end",
+        "end_day, end_week, end_month, end_year, end_decade, end_century, end_weekday, end_hour",
+      ],
+    ])(
+      "refuses grouping by a bare %s, naming its steps",
+      async (edge, steps) => {
+        expect.hasAssertions();
+
+        for (const grouping of [[[edge]], [[edge, "body"]]]) {
+          const body = await application.query(CALENDAR_EVENTS_QUERY, {
+            grouping,
+          });
+
+          expect(body.errors?.[0]?.message).toBe(
+            `"${edge}" groups by one of its steps: ${steps}.`,
+          );
+        }
+      },
+    );
   },
 );

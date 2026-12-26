@@ -1,11 +1,13 @@
 import fs from "node:fs";
 
+import { DataSource } from "typeorm";
 import { afterEach, beforeEach, onTestFinished, vi } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
 
 import type { Command, ExecutionResult } from "@codebase/processes";
 import type { ExecException } from "node:child_process";
+import type { MockInstance } from "vitest";
 
 /**
  * Default test date used across time-sensitive tests.
@@ -57,6 +59,17 @@ interface ProcessOutcome {
 
 /** How one kind of process, such as a `--version` check, exits. */
 type StepOutcome = Pick<ProcessOutcome, "error" | "stderr" | "stdout">;
+
+/** Stands in for the database every data source connects to; its queries. */
+export function mockDataSource(): MockInstance<DataSource["query"]> {
+  vi.spyOn(DataSource.prototype, "initialize").mockResolvedValue(
+    new DataSource({ type: "postgres" }),
+  );
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
+  return vi.spyOn(DataSource.prototype, "query").mockResolvedValue([]);
+}
 
 /**
  * Fakes timers at a fixed system time before each test and restores real

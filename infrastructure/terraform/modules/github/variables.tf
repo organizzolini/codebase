@@ -14,11 +14,6 @@ variable "github_token" {
   sensitive   = true
 }
 
-variable "openwiki_model_id" {
-  description = "OpenRouter preset model ID (@preset/<slug>) for the Refresh Documentation workflow."
-  type        = string
-}
-
 variable "sempientor_model_id" {
   description = "OpenRouter preset model ID (@preset/<slug>) the sempientor application calls."
   type        = string
