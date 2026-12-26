@@ -33,7 +33,6 @@ export class InkPointCountAttributeService implements AttributeEvaluator<number>
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) \neq \varnothing \,\}\right|`,
     key: "inkPointCount",
     name: "Ink Point Count",
-    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

@@ -34,7 +34,6 @@ export class SouthForkCountAttributeService implements AttributeEvaluator<number
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{S, E, W\} \,\}\right|`,
     key: "southForkCount",
     name: "South Fork Count",
-    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

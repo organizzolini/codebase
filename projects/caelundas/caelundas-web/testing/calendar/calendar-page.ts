@@ -143,7 +143,7 @@ export function getFieldRow(name: string): HTMLElement {
  */
 export async function pickCalendarLayout(label: string): Promise<void> {
   const name = label.toLowerCase();
-  const layout = ["day", "month", "week"].includes(name)
+  const layout = ["day", "month", "week", "year"].includes(name)
     ? `calendar-${name}`
     : name;
 

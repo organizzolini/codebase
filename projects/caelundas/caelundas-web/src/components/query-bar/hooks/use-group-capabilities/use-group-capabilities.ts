@@ -1,11 +1,8 @@
 import { createElement, use, useCallback, useMemo } from "react";
 
+import { AttributeIcon } from "../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import {
-  DERIVED_PERIOD_ICONS,
-  DERIVED_PERIOD_LABELS,
-} from "../use-group-query/event-groups.constants";
+import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import { readTimelineScale } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
@@ -17,6 +14,7 @@ import {
   LOCKED_TIMELINE_GROUPS,
 } from "./use-group-capabilities.constants";
 
+import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../use-group-query/event-groups.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseGroupCapabilitiesResult } from "./use-group-capabilities.types";
@@ -29,6 +27,7 @@ import type { QueryFacetModel } from "@codebase/presentation";
  */
 export function useGroupCapabilities(
   layout: LayoutName,
+  facets: readonly FacetFieldsFragment[],
 ): UseGroupCapabilitiesResult {
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
@@ -37,20 +36,26 @@ export function useGroupCapabilities(
 
   // 🏗 Setup
   // A calendar's periods go before the user's groups, the timeline's after; none reaches the link.
-  const facets = useMemo(() => {
+  const locked = useMemo(() => {
+    // The answer names each period.
+    const names = new Map(
+      facets.map(({ period, periodName }) => [period, periodName]),
+    );
     const reason = `Set by the ${LAYOUT_LABELS[layout]} layout`;
     const toFacets = (periods: readonly DerivedPeriodId[]): QueryFacetModel[] =>
       periods.map((period) => ({
-        icon: createElement(TagIcon, { name: DERIVED_PERIOD_ICONS[period] }),
+        icon: createElement(AttributeIcon, {
+          name: DERIVED_PERIOD_ICONS[period],
+        }),
         key: `locked-${period}`,
-        label: DERIVED_PERIOD_LABELS[period],
+        label: names.get(period) ?? period,
         lockedReason: reason,
       }));
 
     return layout === "timeline"
       ? { after: toFacets(LOCKED_TIMELINE_GROUPS[scale]), before: [] }
       : { after: [], before: toFacets(LOCKED_CALENDAR_GROUPS[layout] ?? []) };
-  }, [layout, scale]);
+  }, [facets, layout, scale]);
   // Month, week and day have no rows to section: the first group only colors.
   const hasRows =
     layout === "table" || layout === "timeline" || isMetricLayout(layout);
@@ -83,7 +88,7 @@ export function useGroupCapabilities(
   return {
     canCollapse,
     canExpand,
-    facets,
+    facets: locked,
     hint: hasRows ? undefined : COLOR_HINT,
     onCollapseAll,
     onExpandAll,

@@ -1,7 +1,7 @@
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
+  EventQueryAttribute,
   EventQuerySections,
-  EventQueryTag,
   EventQueryValue,
 } from "../../event-menu.types";
 
@@ -12,14 +12,14 @@ import type {
  */
 export interface UseEventQueryFilterResult {
   /**
-   * The Filter by choices of an event: its tags and timings.
+   * The Filter by choices of an event: its attributes and timings.
    */
   buildFilterSections: (
     event: Readonly<CalendarEventRecord>,
     query: Readonly<EventQueryValue>,
   ) => EventQuerySections;
   /**
-   * Whether a filter takes the tag: one the event carries.
+   * Whether a filter takes the attribute: one the event carries.
    */
-  isTagFilterable: (tag: Readonly<EventQueryTag>) => boolean;
+  isAttributeFilterable: (attribute: Readonly<EventQueryAttribute>) => boolean;
 }

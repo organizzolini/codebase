@@ -17,7 +17,9 @@ import {
 } from "../../../use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 
 import {
+  appendCountCalls,
   applySpanCounts,
+  countPeriods,
   planGroupTree,
   toSpanRead,
 } from "./calendar-group-plan.utilities";
@@ -61,6 +63,13 @@ function plan(
   return planGroupTree(search, inputs);
 }
 
+/** Counts by the period of one edge, an open one under "". */
+function toEdges(
+  edges: readonly (readonly [null | string, number])[],
+): Map<string, number> {
+  return new Map(edges.map(([period, count]) => [period ?? "", count]));
+}
+
 describe(planGroupTree, () => {
   it.each([undefined, "calendar-month"] as const)(
     "reads the month's tree by the month's query, to the last page, for %s",
@@ -77,7 +86,13 @@ describe(planGroupTree, () => {
         }),
       );
       expect(planned?.query).toMatchObject({
-        extras: { days: true },
+        extras: {
+          periods: {
+            by: "day",
+            first: expect.any(String),
+            last: expect.any(String),
+          },
+        },
         pageSize: 500,
       });
       expect(planned?.options.isEveryPage).toBe(true);
@@ -139,7 +154,7 @@ describe(planGroupTree, () => {
     expect(planned?.options.isEveryPage).toBe(false);
   });
 
-  it("selects every tag for the table's colors only while they are on, and counts the default columns when the link names none", () => {
+  it("selects every attribute for the table's colors only while they are on, and counts the default columns when the link names none", () => {
     const planned = plan({
       ...MARCH,
       display: [],
@@ -147,8 +162,8 @@ describe(planGroupTree, () => {
     });
 
     expect(planned?.query.select).toStrictEqual({
+      attributes: [],
       columns: ["name", "start", "end"],
-      tags: [],
     });
     expect(planned?.query.extras).toStrictEqual({
       columns: ["group", "name", "start", "end"],
@@ -292,6 +307,111 @@ describe(planGroupTree, () => {
     });
   });
 
+  describe(countPeriods, () => {
+    const window = {
+      by: "day",
+      first: "2026-03-10",
+      last: "2026-03-14",
+    } as const;
+
+    it.each([
+      [
+        "an event inside one day",
+        [["2026-03-11", 1]],
+        [["2026-03-11", 1]],
+        [["2026-03-11", 1]],
+      ],
+      [
+        "an event over several days",
+        [["2026-03-11", 2]],
+        [["2026-03-13", 2]],
+        [
+          ["2026-03-11", 2],
+          ["2026-03-12", 2],
+          ["2026-03-13", 2],
+        ],
+      ],
+      [
+        "starts before the window and ends after it",
+        [["2026-01-01", 1]],
+        [["2026-12-31", 1]],
+        [
+          ["2026-03-10", 1],
+          ["2026-03-11", 1],
+          ["2026-03-12", 1],
+          ["2026-03-13", 1],
+          ["2026-03-14", 1],
+        ],
+      ],
+      [
+        "an open start and an open end",
+        [
+          [null, 1],
+          ["2026-03-13", 1],
+        ],
+        [
+          ["2026-03-11", 1],
+          [null, 1],
+        ],
+        [
+          ["2026-03-10", 1],
+          ["2026-03-11", 1],
+          ["2026-03-13", 1],
+          ["2026-03-14", 1],
+        ],
+      ],
+    ] as const)("counts %s on each day it runs", (_, starts, ends, days) => {
+      expect.hasAssertions();
+
+      expect(
+        countPeriods({ ends: toEdges(ends), starts: toEdges(starts) }, window),
+      ).toStrictEqual(days.map(([period, count]) => ({ count, period })));
+    });
+
+    it("counts an event in every month it crosses, over a year's end and with an edge open", () => {
+      const year = { by: "month", first: "2026-01", last: "2026-12" } as const;
+      const edges = {
+        ends: toEdges([
+          ["2026-02", 2],
+          ["2027-01", 1],
+        ]),
+        starts: toEdges([
+          ["2025-12", 2],
+          ["2026-11", 1],
+          ["2026-12", 1],
+        ]),
+      };
+
+      expect(countPeriods(edges, year)).toStrictEqual([
+        { count: 2, period: "2026-01" },
+        { count: 2, period: "2026-02" },
+        { count: 1, period: "2026-11" },
+        { count: 2, period: "2026-12" },
+      ]);
+    });
+  });
+
+  describe("the day counts", () => {
+    it("asks each group's start days and end days, over the same filter", () => {
+      expect.hasAssertions();
+
+      const calls: Parameters<typeof appendCountCalls>[2] = [];
+
+      appendCountCalls(
+        { filtering: [], grouping: [["body"]] },
+        {
+          periods: { by: "day", first: "2026-03-01", last: "2026-03-31" },
+        },
+        calls,
+      );
+
+      expect(calls.map((call) => call.grouping)).toStrictEqual([
+        [["body"], ["day"]],
+        [["body"], ["end_day"]],
+      ]);
+    });
+  });
+
   describe(applySpanCounts, () => {
     it("gives each group its count through every span, in the order asked", () => {
       const node: GroupNodeRead = {
@@ -326,7 +446,7 @@ describe(planGroupTree, () => {
         ],
       });
       applySpanCounts(
-        [{ days: { byKey: new Map(), pages: [] }, spans }],
+        [{ periods: null, spans }],
         [counted(2), counted(0)].map((answer) => answer.groupPage?.nodes ?? []),
       );
 

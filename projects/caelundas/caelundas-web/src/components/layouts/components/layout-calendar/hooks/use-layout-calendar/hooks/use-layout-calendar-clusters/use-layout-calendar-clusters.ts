@@ -23,13 +23,13 @@ export function useLayoutCalendarClusters(
 ): UseLayoutCalendarClustersResult {
   const {
     anchor,
+    attributes,
     crowdingLimit,
     events,
     groupColors,
     grouping,
     layout,
     opening,
-    tags,
     timeZone,
   } = properties;
 
@@ -48,13 +48,13 @@ export function useLayoutCalendarClusters(
     .slice(0, 10);
   const { all, edges, groupOf } = useClusterInput({
     addEdgeBlocks,
+    attributes,
     enabled: crowdingLimit !== undefined,
     events,
     firstDay,
     grouping,
     groups: opening.groups,
     lastDay,
-    tags,
     timeZone,
   });
   const clustered = useMemo(

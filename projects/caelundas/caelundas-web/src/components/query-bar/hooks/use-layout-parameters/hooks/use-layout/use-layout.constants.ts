@@ -12,4 +12,5 @@ export const CALENDAR_PERIODS: Readonly<
   "calendar-day": null,
   "calendar-month": "this-month",
   "calendar-week": "this-week",
+  "calendar-year": "this-year",
 };

@@ -34,7 +34,7 @@ const MEASURES: Measure[] = [
   measure("progressive-events", "count"),
   measure("days-with-events", "count"),
   measure("unique-names", "count"),
-  measure("unique-tags", "count"),
+  measure("unique-attributes", "count"),
   measure("duration", "duration"),
   measure("covered-duration", "duration"),
   measure("longest-progressive-duration", "duration"),
@@ -62,7 +62,11 @@ const METRICS: {
 }[] = [
   { slug: "events", tree: { m: "events" }, unit: "count" },
   { slug: "unique-names", tree: { m: "unique-names" }, unit: "count" },
-  { slug: "unique-tags", tree: { m: "unique-tags" }, unit: "count" },
+  {
+    slug: "unique-attributes",
+    tree: { m: "unique-attributes" },
+    unit: "count",
+  },
   {
     slug: "days-with-events",
     tree: { m: "days-with-events" },

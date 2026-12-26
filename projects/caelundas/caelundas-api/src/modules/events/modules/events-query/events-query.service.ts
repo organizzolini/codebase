@@ -18,6 +18,7 @@ import {
 import { EventsSpanService } from "./modules/events-span/events-span.service";
 import { GroupOrderService } from "./modules/group-order/group-order.service";
 
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type {
   DateRange,
   EventFilterGroup,
@@ -27,7 +28,6 @@ import type {
   CatalogMetric,
 } from "../../../metrics/modules/measures/measures.types";
 import type { MeasureSqlRelation } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.types";
-import type { TagIndex } from "../../../tags/tags.types";
 import type { Page } from "../pagination/pagination.types";
 import type { OrderKey } from "../sorting/sorting.types";
 import type {
@@ -131,7 +131,7 @@ export class EventsQueryService {
     const relations = this.groupingSqlService.compile(grouping, {
       index,
       parameters: context.parameters,
-      source: { days: spanned.days, events: "filtering", links: context.links },
+      source: { events: "filtering", links: context.links },
     });
     const columns = this.compileColumns(query, context, {
       columns: spanned.columns,
@@ -204,18 +204,15 @@ export class EventsQueryService {
     context: GroupsContext & Readonly<{ spanLength: string }>,
   ): MeasureSqlRelation {
     return this.measureSqlService.compile({
+      attributes: query.attributes,
       columns: query.columns,
       index: query.index,
-      isSpanned: query.grouping.some((level) =>
-        this.groupingSqlService.isSpanned(level),
-      ),
       keys: query.grouping.map((_, at) => `k${String(at)}`),
       links: context.links,
       measures,
       places: context.places,
       sorts: new Set(query.sort.map(({ kind }) => kind)),
       spanLength: context.spanLength,
-      tags: query.tags,
       zone: context.zone,
     });
   }
@@ -297,40 +294,27 @@ export class EventsQueryService {
   }
 
   /**
-   * The measured span and During periods, when a level or measure reads them:
-   * the columns and join `grouping` takes, and the span's length.
+   * The measured span, when a measure reads it: the columns and join
+   * `grouping` takes, and the span's length.
    */
   private compileSpanned(
     query: EventsQuery,
     measures: readonly CatalogMeasure[],
     context: GroupsContext,
   ): SpannedClauses {
-    const { grouping, spanDates } = query;
-    const during = grouping.flatMap((level, at) =>
-      this.groupingSqlService.isSpanned(level) ? [`g${String(at)}`] : [],
-    );
-
-    if (
-      during.length === 0 &&
-      !measures.some(({ aggregate }) => SPAN_AGGREGATES.has(aggregate))
-    ) {
-      return { columns: [], days: "", join: "", length: "0" };
+    if (!measures.some(({ aggregate }) => SPAN_AGGREGATES.has(aggregate))) {
+      return { columns: [], join: "", length: "0" };
     }
 
     const days = this.eventsSpanService.compileDays(
-      spanDates,
+      query.spanDates,
       "filtering",
       context.parameters,
     );
     const span = this.eventsSpanService.compileSpan(days, context.zone);
-    const columns = this.eventsSpanService.compilePeriod(during, {
-      clipped: spanDates !== null,
-      zone: context.zone,
-    });
 
     return {
-      columns: [columns],
-      days,
+      columns: ["s.span_start as ss, s.span_end as se"],
       join: ` cross join ${span} as s`,
       length: `(select s.span_end - s.span_start from ${span} s)`,
     };
@@ -350,7 +334,7 @@ export class EventsQueryService {
   }
 
   /**
-   * Each tag a sort reads, its column of an event's least place under it, and
+   * Each attribute a sort reads, its column of an event's least place under it, and
    * the join that gives them.
    */
   private toPlaces(
@@ -361,11 +345,14 @@ export class EventsQueryService {
     const selected: string[] = [];
 
     for (const level of query.sort) {
-      if (level.kind !== "tag" || places.has(level.tag)) {
+      if (level.kind !== "attribute" || places.has(level.attribute)) {
         continue;
       }
 
-      const pairs = this.sortingService.listPlaces(level.tag, query.index);
+      const pairs = this.sortingService.listPlaces(
+        level.attribute,
+        query.index,
+      );
 
       if (pairs.length > 0) {
         const column = `place${String(places.size)}`;
@@ -374,7 +361,7 @@ export class EventsQueryService {
             `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
         );
 
-        places.set(level.tag, column);
+        places.set(level.attribute, column);
         selected.push(`min(case ${whens.join(" ")} end) as ${column}`);
       }
     }
@@ -414,13 +401,13 @@ export class EventsQueryService {
   }
 
   /**
-   * Each tag's events meeting the filter: `filtering`, and a count a tag as
+   * Each attribute's events meeting the filter: `filtering`, and a count an attribute as
    * `measures`.
    */
-  public compileFacets(
+  public compileAttributeCounts(
     dates: DateRange | null,
     filter: EventFilterGroup | null,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventsStatement {
     const parameters: unknown[] = [];
     const match = this.match({ dates, filter, index }, parameters);
@@ -431,7 +418,7 @@ export class EventsQueryService {
 
     return {
       parameters,
-      // One row a tag.
+      // One row an attribute.
       sort: ["attribute_id"],
       sql: `with ${filtering}measures as (${toFacetCountsSql(links)}) select attribute_id, count from measures`,
     };

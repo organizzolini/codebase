@@ -9,7 +9,7 @@ tests:
     template: templates/applications.yaml
     asserts:
       - hasDocuments:
-          count: 11
+          count: 13
       - equal:
           path: metadata.annotations["argocd.argoproj.io/sync-wave"]
           value: "0"
@@ -54,6 +54,14 @@ tests:
           path: metadata.annotations["argocd.argoproj.io/sync-wave"]
           value: "5"
         documentIndex: 10
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 11
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "5"
+        documentIndex: 12
 
   - it: pins every upstream chart to an exact version
     template: templates/applications.yaml
@@ -194,6 +202,14 @@ tests:
           path: spec.syncPolicy.syncOptions
           content: SkipDryRunOnMissingResource=true
         documentIndex: 10
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 11
+      - contains:
+          path: spec.syncPolicy.syncOptions
+          content: SkipDryRunOnMissingResource=true
+        documentIndex: 12
 
   - it: caelundas apps use kubernetes-deployment with the values their project owns
     template: templates/applications.yaml
@@ -274,6 +290,26 @@ tests:
           path: spec.sources[1].ref
           value: values
         documentIndex: 10
+
+  - it: meanderaw apps use kubernetes-deployment with the values their project owns, in the meanderaw namespace
+    template: templates/applications.yaml
+    asserts:
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/meanderaw/meanderaw-api/infrastructure/helm-values.yaml
+        documentIndex: 11
+      - equal:
+          path: spec.destination.namespace
+          value: meanderaw
+        documentIndex: 11
+      - contains:
+          path: spec.sources[0].helm.valueFiles
+          content: $values/projects/meanderaw/meanderaw-web/infrastructure/helm-values.yaml
+        documentIndex: 12
+      - equal:
+          path: spec.destination.namespace
+          value: meanderaw
+        documentIndex: 12
 
   - it: postgres reads the analytical image tag from its project's values
     template: templates/applications.yaml

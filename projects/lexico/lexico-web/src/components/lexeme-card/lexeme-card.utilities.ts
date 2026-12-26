@@ -6,7 +6,6 @@ import type { MatchedForm } from "./components/lexeme-matched-forms/lexeme-match
 import type {
   LexemeFormRow,
   LexemeMatchInfo,
-  LexemePart,
   LexemeResult,
   ResultNode,
 } from "./lexeme-card.types";
@@ -17,7 +16,7 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 /** Leaves out of a card's heading whatever was not chosen. */
 export function chooseHeading(
   result: LexemeResult,
-  parts: ReadonlySet<LexemePart>,
+  parts: ReadonlySet<string>,
 ): Pick<LexemeResult, "inflection" | "principalParts"> {
   return {
     inflection: parts.has("inflection") ? (result.inflection ?? null) : null,

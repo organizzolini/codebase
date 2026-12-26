@@ -34,7 +34,6 @@ export class TileCrossingCycleCountAttributeService implements AttributeEvaluato
     formula: String.raw`b_1(G_{\text{band}}) - b_1(G_{\text{tile}})`,
     key: "tileCrossingCycleCount",
     name: "Tile Crossing Cycle Count",
-    section: "Measures",
     valueType: "number",
   };
 

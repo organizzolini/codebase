@@ -1,7 +1,7 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FacetFieldsFragment,
 } from "../../../calendar-frame/events-api.types";
 import type { ColorScheme } from "./calendar-color-schemes.types";
 
@@ -17,7 +17,7 @@ export interface UseGroupColoringsProperties {
   colors: boolean;
   events: readonly CalendarEventRecord[];
   /**
-   * The tag fields the data has, which name the groups.
+   * The attribute fields the data has, which name the groups.
    */
   facets: readonly FacetFieldsFragment[];
   grouping: EventGrouping;
@@ -33,7 +33,7 @@ export interface UseGroupColoringsResult {
   colorOf: ((event: CalendarEventRecord) => null | string) | undefined;
   events: CalendarEventRecord[];
   /**
-   * The legend's color by tag key; none when colors are off.
+   * The legend's color by attribute key; none when colors are off.
    */
   groupColors: ReadonlyMap<string, string> | undefined;
   scheme: ColorScheme;

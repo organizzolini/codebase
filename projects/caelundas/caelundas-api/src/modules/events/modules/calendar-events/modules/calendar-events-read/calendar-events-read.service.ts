@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
+import { AttributesService } from "../../../../../attributes/attributes.service";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
 import { TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
@@ -11,9 +11,9 @@ import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { MetricValueEntity } from "../../../../../metrics/metrics.entities";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
-import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventsQuery,
   EventsRow,
@@ -42,7 +42,7 @@ export class CalendarEventsReadService {
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
-    private readonly tagsService: TagsService,
+    private readonly attributesService: AttributesService,
   ) {}
 
   // 🔐 Private Fields
@@ -57,7 +57,7 @@ export class CalendarEventsReadService {
   private async buildEventPage(
     rows: readonly EventsRow[],
     options: Readonly<{
-      index: TagIndex;
+      index: AttributeIndex;
       parsed: ParsedCalendarEventsInput;
     }>,
   ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>> {
@@ -80,7 +80,7 @@ export class CalendarEventsReadService {
   private buildGroupPage(
     rows: readonly EventsRow[],
     options: Readonly<{
-      index: TagIndex;
+      index: AttributeIndex;
       parsed: ParsedCalendarEventsInput;
     }>,
   ): NonNullable<CalendarEventsAnswer["groupPage"]> {
@@ -107,14 +107,14 @@ export class CalendarEventsReadService {
   }
 
   /**
-   * Loads the tag index and metric catalog once.
+   * Loads the attribute index and metric catalog once.
    */
   private async loadContext(): Promise<{
     catalog: MetricCatalog;
-    index: TagIndex;
+    index: AttributeIndex;
   }> {
     const [index, catalog] = await Promise.all([
-      this.tagsService.index(),
+      this.attributesService.index(),
       this.measuresService.getCatalog(),
     ]);
 
@@ -124,13 +124,14 @@ export class CalendarEventsReadService {
   /** What the page's statement compiles from. */
   private toQuery(
     parsed: ParsedCalendarEventsInput,
-    context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
+    context: Readonly<{ catalog: MetricCatalog; index: AttributeIndex }>,
   ): EventsQuery {
     const { catalog, index } = context;
     const { grouping, selection } = parsed;
     const grouped = grouping.length > 0;
 
     return {
+      attributes: grouped ? selection.attributes : [],
       catalog,
       columns: grouped ? selection.columns : [],
       dates: parsed.dates,
@@ -140,8 +141,7 @@ export class CalendarEventsReadService {
       metrics: selection.metrics,
       page: parsed.page,
       sort: parsed.sort,
-      spanDates: parsed.overlapDates,
-      tags: grouped ? selection.tags : [],
+      spanDates: parsed.spanDates,
       zone: TIMEZONE,
     };
   }
@@ -149,20 +149,20 @@ export class CalendarEventsReadService {
   /** A value per selected name, in order, from a group's row. */
   private toValues(
     row: EventsRow,
-    { columns, names, tags }: ParsedSelection,
+    { attributes, columns, names }: ParsedSelection,
   ): GraphQLData<MetricValueEntity>[] {
     return names.map((field) => {
-      const tag = tags.indexOf(field);
+      const attribute = attributes.indexOf(field);
       let column = METRIC_ALIASES[field] ?? field;
 
       if (columns.includes(field)) {
         column = `distinct_${field}`;
-      } else if (tag !== -1) {
-        column = `distinct_tag${String(tag)}`;
+      } else if (attribute !== -1) {
+        column = `distinct_attribute${String(attribute)}`;
       }
 
-      // A tag with no values has no column, and counts none.
-      const value = row[column] ?? (tag === -1 ? null : 0);
+      // An attribute with no values has no column, and counts none.
+      const value = row[column] ?? (attribute === -1 ? null : 0);
 
       return { field, value: value === null ? null : Number(value) };
     });

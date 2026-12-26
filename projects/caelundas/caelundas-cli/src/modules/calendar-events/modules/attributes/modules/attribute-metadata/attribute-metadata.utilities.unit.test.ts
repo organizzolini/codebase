@@ -20,7 +20,7 @@ describe("attribute metadata utilities", () => {
       icon: "moon",
       name: "Phase",
       note: "o",
-      section: "Lunar",
+      root: "Lunar",
       values: [
         { icon: "sunrise", name: "Morning Rise", note: "n", section: "a" },
         { icon: "sunset", name: "Set", note: "m" },

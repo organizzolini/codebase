@@ -1,9 +1,14 @@
+import type { AttributeValueType } from "@codebase/interface/attributes";
+import type { AttributeLevel } from "@codebase/meanderaw-db";
+
 // 🏷️ Types
 
 /** A row of `ATTRIBUTES_SQL`; a `bigint` count comes back as a string. */
 export interface AttributeRow {
   /** Null when no meander holds it. */
   readonly count: null | string;
+  /** The number a required filter on it starts at. */
+  readonly default_value: null | number;
   readonly icon: null | string;
   readonly is_filter_required: boolean;
   readonly is_filterable: boolean;
@@ -13,16 +18,17 @@ export interface AttributeRow {
   readonly is_selected_default: boolean;
   readonly is_sortable: boolean;
   readonly is_sorted_default: boolean;
+  readonly level: AttributeLevel;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;
-  /** A field's values that stand for a number; null for a value. */
-  readonly numbers: null | string;
-  /** A field's values; null for a value or a field with none. */
-  readonly options: null | string;
-  /** Null for a field. */
+  /** Null for a row with no parent. */
   readonly parent_slug: null | string;
+  /** Its place under its parent, or among the roots. */
+  readonly rank: number;
   readonly section: null | string;
   readonly slug: string;
   readonly value: null | number;
+  /** An attribute's kind of values; null for a root or a value. */
+  readonly value_type: AttributeValueType | null;
 }

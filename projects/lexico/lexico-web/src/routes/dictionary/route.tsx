@@ -2,11 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   stripSearchParams as stripSearchParameters,
-  useRouter,
 } from "@tanstack/react-router";
 
-import { Button, Spinner } from "@codebase/presentation";
-
+import { DictionaryPending } from "../../components/dictionary-page/components/dictionary-pending/dictionary-pending";
+import { DictionaryUnavailable } from "../../components/dictionary-page/components/dictionary-unavailable/dictionary-unavailable";
 import { DictionaryPage } from "../../components/dictionary-page/dictionary-page";
 import { DEFAULT_LAYOUT } from "../../components/dictionary-page/dictionary-page.constants";
 import {
@@ -28,7 +27,7 @@ import type { ReactNode } from "react";
 /** Lists the dictionary's lemmas, as the link's query groups, filters and sorts them. */
 export const Route = createFileRoute("/dictionary")({
   component: RoutePage,
-  errorComponent: DictionaryError,
+  errorComponent: DictionaryUnavailable,
   head: ({ match }) => {
     const search = findSearch(match.search);
 
@@ -62,46 +61,6 @@ export const Route = createFileRoute("/dictionary")({
   staleTime: Number.POSITIVE_INFINITY,
   validateSearch: validateDictionarySearch,
 });
-
-// 🧩 Component
-
-/**
- * What the page shows when the API cannot answer, with a way to ask again.
- */
-function DictionaryError(): ReactNode {
-  const { invalidate } = useRouter();
-
-  return (
-    <section className="space-y-4 text-center max-md:pt-10">
-      <h1 className="sr-only">Dictionary</h1>
-      <p className="text-muted-foreground">
-        The dictionary is unavailable right now.
-      </p>
-      <Button
-        onClick={() => {
-          void invalidate();
-        }}
-        variant="outline"
-      >
-        Try again
-      </Button>
-    </section>
-  );
-}
-
-// 🧩 Component
-
-/**
- * What the page shows while its first read is slow.
- */
-function DictionaryPending(): ReactNode {
-  return (
-    <section className="flex justify-center p-8 max-md:pt-10">
-      <h1 className="sr-only">Dictionary</h1>
-      <Spinner />
-    </section>
-  );
-}
 
 // 🧩 Component
 

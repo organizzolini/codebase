@@ -204,6 +204,7 @@ export interface SkyfieldHoverCardTarget {
 /** Formatted display lines for a constellation, star, or body hover card. */
 export interface SkyfieldHoverCardView {
   attributes: readonly SkyfieldHoverCardAttribute[];
+  chips: readonly string[];
   footer?: string | undefined;
   glyph?: string | undefined;
   glyphColor?: string | undefined;
@@ -215,7 +216,6 @@ export interface SkyfieldHoverCardView {
     magnitude: number;
     name?: string | undefined;
   }[];
-  tags: readonly string[];
   title: string;
   top: number;
 }

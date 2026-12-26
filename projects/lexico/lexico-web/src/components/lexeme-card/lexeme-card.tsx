@@ -9,11 +9,7 @@ import { LexemeTranslations } from "./components/lexeme-translations/lexeme-tran
 import { DEFAULT_PARTS } from "./lexeme-card.constants";
 import { chooseHeading, describeFrequency } from "./lexeme-card.utilities";
 
-import type {
-  LexemePart,
-  LexemeResult,
-  LoadLexemeForms,
-} from "./lexeme-card.types";
+import type { LexemeResult, LoadLexemeForms } from "./lexeme-card.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,7 +22,7 @@ export interface LexemeCardProperties {
   /** Loads the forms of a lexeme when its table is first opened. */
   loadForms: LoadLexemeForms;
   /** The parts to show; without it, all but the frequency. */
-  parts?: ReadonlySet<LexemePart>;
+  parts?: ReadonlySet<string>;
   result: LexemeResult;
 }
 

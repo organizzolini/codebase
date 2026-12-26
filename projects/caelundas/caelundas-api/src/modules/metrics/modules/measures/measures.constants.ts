@@ -17,7 +17,7 @@ export const AGGREGATE_KINDS = [
   "clipped-union",
   "count-distinct",
   "distinct-names",
-  "distinct-tags",
+  "distinct-attributes",
   "maximum",
   "minimum",
   "period",
@@ -53,7 +53,7 @@ export const METRIC_ALIASES: Readonly<Record<string, string>> = {
 export const METRIC_ORDER: readonly string[] = [
   "events",
   "unique-names",
-  "unique-tags",
+  "unique-attributes",
   "days-with-events",
   "perfective-events",
   "progressive-events",
@@ -78,8 +78,8 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
   "clipped-sum": 0,
   "clipped-union": 0,
   "count-distinct": 0,
+  "distinct-attributes": 0,
   "distinct-names": 0,
-  "distinct-tags": 0,
   maximum: null,
   minimum: null,
   period: null,
@@ -89,14 +89,6 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
   "progressive-percentile": null,
   sum: 0,
   union: 0,
-};
-
-/** The aggregate a measure uses inside a During period, by slug. */
-export const PERIOD_AGGREGATES: Readonly<Record<string, AggregateKind>> = {
-  "covered-duration": "clipped-union",
-  duration: "clipped-sum",
-  // Counts an open span, whose clipped part the duration counts.
-  "progressive-events": "progressive-count",
 };
 
 /** Each operator in SQL: a none operand or a zero divisor makes none. */
@@ -180,8 +172,11 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
     aggregate: "progressive-min",
     unit: MetricUnit.DURATION,
   },
+  "unique-attributes": {
+    aggregate: "distinct-attributes",
+    unit: MetricUnit.COUNT,
+  },
   "unique-names": { aggregate: "distinct-names", unit: MetricUnit.COUNT },
-  "unique-tags": { aggregate: "distinct-tags", unit: MetricUnit.COUNT },
 };
 
 /** What a slug may be made of: lowercase words joined by hyphens. */

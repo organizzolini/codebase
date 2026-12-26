@@ -56,7 +56,7 @@ function withBusyEvents(
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
 }
 
-const DAY = encodeURIComponent(JSON.stringify([["during_day"]]));
+const DAY = encodeURIComponent(JSON.stringify([["end_day"]]));
 
 /**
  * The grouping the link holds, as the last rendered router holds it.
@@ -349,14 +349,14 @@ describe("calendar views", () => {
     );
 
     await waitFor(async () => {
-      await expect(readGroupNames()).resolves.toContain("During / Day options");
+      await expect(readGroupNames()).resolves.toContain("End / Day options");
     }, BUILDER_WAIT);
 
     await pickCalendarLayout("Month");
 
     await waitFor(async () => {
       await expect(readGroupNames()).resolves.not.toContain(
-        "During / Day options",
+        "End / Day options",
       );
     }, BUILDER_WAIT);
 
@@ -383,7 +383,7 @@ describe("calendar views", () => {
 
       await screen.findByRole(
         "treeitem",
-        { name: /^Event Type/u },
+        { name: /^Event Subtype/u },
         BUILDER_WAIT,
       );
 

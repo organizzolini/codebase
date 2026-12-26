@@ -1,13 +1,22 @@
+import { toSpanningFilter } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+
 import {
   CLOSED_PREFIX,
   EVERY_GROUP,
   EVERY_GROUP_ENTRY,
   GROUP_LEVEL,
   OPEN_ENTRY,
+  PLACE_MONTHS,
   PLACE_PREFIXES,
+  READ_PLACES,
 } from "./use-open-query.constants";
 
-import type { OpenEntry, PlaceKind } from "./use-open-query.types";
+import type {
+  EventFilterGroupInput,
+  EventSpan,
+} from "../../../../../../../calendar-frame/events-api.types";
+import type { GroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { DrawnPlaces, OpenEntry, PlaceKind } from "./use-open-query.types";
 
 // 🌎 Public Functions
 
@@ -101,11 +110,38 @@ export function isOpenAt(
 }
 
 /**
- * The ids of the groups to read: those open everywhere, and those open in a `drawn` kind of place, which draws read groups.
+ * The counts of the spans holding every month of a place, a bar's own included, in the order asked: widest first.
+ */
+export function listHoldingCounts(
+  place: string,
+  counts: readonly number[] = [],
+  spans: readonly EventSpan[] = [],
+): number[] {
+  const months = PLACE_MONTHS[place.charAt(0)] ?? 1;
+  const start = place.replace(/^[hqy]/u, "").slice(0, "YYYY-MM".length);
+  const month = Number(start.slice("YYYY-".length)) + months - 1;
+  const end = `${start.slice(0, "YYYY-".length)}${String(month).padStart(2, "0")}`;
+  const held: number[] = [];
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [index, { first, last }] of spans.entries()) {
+    if (
+      first.slice(0, end.length) <= start &&
+      end <= last.slice(0, end.length)
+    ) {
+      held.push(counts[index] ?? 0);
+    }
+  }
+
+  return held;
+}
+
+/**
+ * The ids of the groups to read: those open everywhere, and in the `drawn` places; a year's keep their place.
  */
 export function listReadGroups(
   open: ReadonlySet<string>,
-  drawn?: "all-day" | "month",
+  drawn?: DrawnPlaces,
   loaded: readonly string[] = [],
 ): Set<string> {
   const read = new Set<string>();
@@ -115,7 +151,7 @@ export function listReadGroups(
 
     if (!entry.isClosed && isReadPlace(entry.place, drawn)) {
       for (const groupId of listEntryGroups(open, entry, loaded)) {
-        read.add(groupId);
+        read.add(drawn === "year" ? `${entry.place}${groupId}` : groupId);
       }
     }
   }
@@ -194,10 +230,60 @@ export function toBlockPlace(
 }
 
 /**
+ * A group's own id, without the place a year's read keeps before it.
+ */
+export function toGroupId(id: string): string {
+  return id.slice(Math.max(0, id.indexOf("/")));
+}
+
+/**
+ * The first and last day of some months from a `YYYY-MM` one.
+ */
+export function toMonthsSpan(month: string, count: number): EventSpan {
+  const first = `${month}-01`;
+  const next = new Date(first);
+
+  // The day before the month after the last.
+  next.setUTCMonth(next.getUTCMonth() + count, 0);
+
+  return { first, last: next.toISOString().slice(0, first.length) };
+}
+
+/**
  * The name of a place whose groups open on their own; `toBlockPlace` names an hour-grid block's.
  */
 export function toPlace(kind: PlaceKind, name: string): string {
   return `${PLACE_PREFIXES[kind]}${name}`;
+}
+
+/**
+ * What a group open in one place of the year reads by: a month's days, or a bar's span; nothing when open everywhere.
+ */
+export function toPlacedRead(
+  place: string,
+  filter: EventFilterGroupInput | null | undefined,
+): Partial<Pick<GroupLevelsQuery, "days" | "filter">> {
+  if (place === "") {
+    return {};
+  }
+
+  const months = PLACE_MONTHS[place.charAt(0)];
+
+  if (months === undefined) {
+    const { first, last } = toMonthsSpan(place, 1);
+
+    return { days: [first, last], filter: filter ?? null };
+  }
+
+  const { first, last } = toMonthsSpan(
+    place.slice(1, "yYYYY-MM".length),
+    months,
+  );
+
+  return {
+    days: [first, last],
+    filter: toSpanningFilter(filter, [[first, last]]),
+  };
 }
 
 // 🔏 Private Functions
@@ -205,18 +291,10 @@ export function toPlace(kind: PlaceKind, name: string): string {
 /**
  * Whether groups open in a place are read: everywhere's, and a drawn kind of place's.
  */
-function isReadPlace(
-  place: string,
-  drawn: "all-day" | "month" | undefined,
-): boolean {
-  if (place === "") {
-    return true;
-  }
-
-  // The month draws its days, which have no prefix, and its own and its weeks' bars.
-  return drawn === "month"
-    ? /^[\dmw]/u.test(place)
-    : drawn === "all-day" && place.startsWith(PLACE_PREFIXES[drawn]);
+function isReadPlace(place: string, drawn: DrawnPlaces | undefined): boolean {
+  return (
+    place === "" || (drawn !== undefined && READ_PLACES[drawn].test(place))
+  );
 }
 
 /**

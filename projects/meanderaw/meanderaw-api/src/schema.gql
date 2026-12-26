@@ -262,7 +262,9 @@ type MeanderAttribute {
   """The selected attribute's slug."""
   slug: String!
 
-  """The slugs of the values it holds there; empty for none."""
+  """
+  A number attribute's number as text, 0 where none is stored; else the slugs of the values it holds, empty for none.
+  """
   values: [String!]!
 }
 
@@ -325,7 +327,7 @@ input PaginationInput {
 
 type Query {
   """
-  Every attribute a meander can be queried by, each field and its values, and a query's limits, all from the database.
+  Every root, the attributes a meander can be queried by under it and their values, and a query's limits, all from the database.
   """
   attributes: Attributes!
 

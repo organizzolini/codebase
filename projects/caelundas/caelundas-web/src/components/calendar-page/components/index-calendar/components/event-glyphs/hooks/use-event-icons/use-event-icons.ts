@@ -60,13 +60,13 @@ export function useEventIcons(): UseEventIconsResult {
     (
       chars: readonly string[],
       name: string,
-      tagFile?: string,
+      attributeFile?: string,
     ): SymbolIcon | undefined => {
       const symbols = chars.filter(
         (character) => !VARIATION_SELECTORS.has(character),
       );
       const file =
-        tagFile ??
+        attributeFile ??
         (symbols.length === 1 ? FILE_BY_EVENT_NAME[name] : undefined);
       const url = file === undefined ? undefined : URL_BY_FILE[file];
 

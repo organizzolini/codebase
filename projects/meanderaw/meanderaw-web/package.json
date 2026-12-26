@@ -15,7 +15,6 @@
     "@codebase/testing": "workspace:*",
     "@graphql-codegen/typed-document-node": "catalog:",
     "@graphql-codegen/typescript-operations": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",
@@ -49,5 +48,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.1"
+  "version": "0.0.2"
 }

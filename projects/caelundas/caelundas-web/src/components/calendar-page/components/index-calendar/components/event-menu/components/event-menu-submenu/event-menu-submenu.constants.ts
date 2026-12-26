@@ -10,4 +10,7 @@ export const DIRECTION_MARKS = { ASCENDING: " ↑", DESCENDING: " ↓" } as cons
 /**
  * The headings above a submenu's two lists.
  */
-export const SECTION_LABELS = { tags: "Tags", timings: "Timings" } as const;
+export const SECTION_LABELS = {
+  attributes: "Attributes",
+  timings: "Timings",
+} as const;

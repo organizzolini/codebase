@@ -86,4 +86,78 @@ describe(compilePage, () => {
     expect(sql).not.toContain(`n."id" as "key_`);
     expect(sort).toStrictEqual([`p."position"`, `p."id"`]);
   });
+
+  it.each([undefined, {}])(
+    "selects only the total and id for columns %j",
+    async (columns) => {
+      expect.hasAssertions();
+
+      const { sql } = await compilePage(
+        { columns, page: { limit: 2, offset: 4 } },
+        pageMap(),
+        new QuerySqlBinder(),
+      );
+
+      expect(sql)
+        .toBe(`with "sorting" as (select n."id" as "id" from "item_source" as n where true),
+"pagination" as (select "id", row_number() over (order by "id" asc nulls last) as "position" from (select * from "sorting" order by "id" asc nulls last limit $1::text::bigint offset $2::text::bigint) as s)
+select t."total", p."id"
+from (select (select count(*) from "sorting")::integer as "total") as t
+left join "pagination" as p on true`);
+    },
+  );
+
+  it("computes a column once when it is also a sort key", async () => {
+    expect.hasAssertions();
+
+    const { sql } = await compilePage(
+      {
+        columns: { place: () => `n."rank"`, record: () => `n."id"` },
+        page: { limit: 1, offset: 0 },
+        sorting: [{ field: "rank", order: "ascending" }],
+      },
+      pageMap(),
+      new QuerySqlBinder(),
+    );
+
+    expect(sql.split(`n."rank"`)).toHaveLength(2);
+    expect(sql).toContain(
+      `select t."total", p."id", s."key_1" as "place", s."id" as "record"\n`,
+    );
+    expect(sql).toContain(`left join "sorting" as s on s."id" = p."id"`);
+  });
+
+  it("builds columns after the filter, ahead of their expressions", async () => {
+    expect.hasAssertions();
+
+    const map: QuerySqlMap = {
+      ...pageMap(),
+      read: () => ({
+        filter: async (_condition, binder) => {
+          const scored = await Promise.resolve(binder.with("select 1"));
+
+          return `exists (select 1 from ${scored})`;
+        },
+        kind: "custom",
+      }),
+    };
+
+    const { sql } = await compilePage(
+      {
+        columns: {
+          best: (binder) => `(select max(1) from ${binder.with("select 2")})`,
+        },
+        filter: { condition: { field: "name", operator: "is", values: [] } },
+        page: { limit: 1, offset: 0 },
+      },
+      map,
+      new QuerySqlBinder(),
+    );
+
+    expect(sql).toContain(
+      `with "common_1" as (select 1),\n"common_2" as (select 2),\n"sorting"`,
+    );
+    expect(sql).toContain(`(select max(1) from "common_2") as "column_1"`);
+    expect(sql).toContain(`s."column_1" as "best"`);
+  });
 });

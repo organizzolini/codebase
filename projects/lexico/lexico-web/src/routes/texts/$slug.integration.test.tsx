@@ -676,7 +676,7 @@ describe("$slug", () => {
         within(card)
           .getByRole("link", { name: "Full entry" })
           .getAttribute("href"),
-      ).toMatch(/^\/dictionary\?.*arma/u);
+      ).toBe("/search?query=arma");
     });
 
     it("lists every candidate for an ambiguous spelling and expands the one chosen", async () => {

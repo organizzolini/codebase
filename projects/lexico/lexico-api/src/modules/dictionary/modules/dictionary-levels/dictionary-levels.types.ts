@@ -1,8 +1,8 @@
 // 🏷️ Types
 
-/** A page row; no heading past the end. */
+/** A row of the shared builder's level: no heading past the end. */
 export interface DictionaryLevelRow {
-  heading: null | string;
-  heading_count: null | string;
-  total: string;
+  count: null | number;
+  slug: null | string;
+  total: number;
 }

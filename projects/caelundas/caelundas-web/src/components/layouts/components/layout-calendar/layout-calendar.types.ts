@@ -1,8 +1,8 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
   EventSpan,
+  FacetFieldsFragment,
   LoadedGroup,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -27,22 +27,27 @@ export interface AllDayColumnView extends Pick<
 }
 
 /**
- * What a month or week bar's groups are drawn with.
+ * What a bar's groups are drawn with.
  */
 export interface BandGroupsView extends Pick<
   DayGroupsView,
   "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
 > {
-  kind: "month" | "week";
+  kind: BandKind;
   /**
    * A span whose events another bar draws: a week's with its month.
    */
   leftOut?: EventSpan | undefined;
   /**
-   * The month or week, whose events through all of it the bar draws.
+   * The period whose events through all of it the bar draws.
    */
   span: EventSpan;
 }
+
+/**
+ * The periods a bar spans: the month layout's, then the year's.
+ */
+export type BandKind = "half" | "month" | "quarter" | "week" | "year";
 
 /**
  * The groups the cells draw, and what opens them in each place.
@@ -61,11 +66,11 @@ export interface CalendarGroupsValue {
    */
   failed: ReadonlySet<string>;
   /**
-   * The tag fields and derived fields the grouping names, which name the groups the loaded events fall in.
+   * The attribute fields and derived fields the grouping names, which name the groups the loaded events fall in.
    */
   fields: readonly EventGroupField[];
   /**
-   * The groups' colors by tag id; none when colors are off.
+   * The groups' colors by attribute id; none when colors are off.
    */
   groupColors: ReadonlyMap<string, string> | undefined;
   /**
@@ -113,7 +118,7 @@ export interface CalendarLayoutProperties {
    */
   events: readonly CalendarEventRecord[];
   /**
-   * The tag fields and derived fields the grouping may name; none when absent.
+   * The attribute fields and derived fields the grouping may name; none when absent.
    */
   facets?: readonly FacetFieldsFragment[] | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
@@ -131,27 +136,27 @@ export interface CalendarLayoutProperties {
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
   /**
-   * The groups the load read for the grouped month, week or day; none before it lands.
+   * The groups the load read for the grouped calendar; none before it lands.
    */
   tree: GroupTree | null;
 }
 
 /**
- * What a day's groups are drawn with.
+ * What a day's, or a year's month's, groups are drawn with.
  */
 export interface DayGroupsView extends Pick<
   CalendarGroupsValue,
   "colorOf" | "expanded" | "failed" | "spans"
 > {
   /**
-   * The groups' colors by tag id; none when colors are off.
+   * The groups' colors by attribute id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
-  timeZone: string;
   /**
-   * The day's week, whose events through all of it its bar draws.
+   * The day's week, or the month's quarter, whose events through all of it its bar draws.
    */
-  week: EventSpan;
+  leftOut: EventSpan;
+  timeZone: string;
 }
 
 /**

@@ -32,7 +32,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
   const createNodeColors = useCallback(
     (
       roots: readonly ColorableGroup[],
-      tagColors: ReadonlyMap<string, string>,
+      attributeColors: ReadonlyMap<string, string>,
     ): ReadonlyMap<string, string> => {
       const colors = new Map<string, string>();
       // Depth first without recursion, so the stack stays flat.
@@ -44,7 +44,8 @@ export function useTableGroupRow(): UseTableGroupRowResult {
         const { depth, nodes, parent } = item;
 
         for (const [index, node] of nodes.entries()) {
-          const own = node.key === null ? undefined : tagColors.get(node.key);
+          const own =
+            node.key === null ? undefined : attributeColors.get(node.key);
           const color =
             own ??
             (parent === undefined
@@ -78,9 +79,9 @@ export function useTableGroupRow(): UseTableGroupRowResult {
   const createRowColors = useCallback(
     (
       rows: readonly TableRowModel[],
-      tagColors: ReadonlyMap<string, string> | undefined,
+      attributeColors: ReadonlyMap<string, string> | undefined,
     ): ReadonlyMap<string, string> | undefined => {
-      if (tagColors === undefined) {
+      if (attributeColors === undefined) {
         return undefined;
       }
 
@@ -92,7 +93,7 @@ export function useTableGroupRow(): UseTableGroupRowResult {
         }
       }
 
-      return createNodeColors(roots, tagColors);
+      return createNodeColors(roots, attributeColors);
     },
     [createNodeColors],
   );

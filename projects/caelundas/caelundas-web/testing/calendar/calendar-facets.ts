@@ -3,7 +3,7 @@ import { createTestQueryClient } from "../api/query-client";
 
 import { serveCalendarApi } from "./calendar-api/calendar-api";
 
-import type { FacetFieldsFragment } from "../../src/graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../src/components/calendar-frame/events-api.types";
 import type { CalendarApiOptions } from "./calendar-api/calendar-api";
 
 /**

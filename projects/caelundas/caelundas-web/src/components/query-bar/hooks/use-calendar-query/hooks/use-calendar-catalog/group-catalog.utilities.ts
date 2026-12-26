@@ -1,5 +1,8 @@
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { DERIVED_FILTERS } from "../../../../query-string.constants";
+import {
+  DERIVED_FILTERS,
+  PERIOD_FILTERS,
+} from "../../../../query-string.constants";
 import { toLinkLevel } from "../../../../query-string.utilities";
 import { HEADING_PREFIX } from "../../../use-facet-tree/use-facet-tree.constants";
 import { isFieldSlug } from "../../../use-group-query/event-group-layouts.utilities";
@@ -46,10 +49,11 @@ export function toDescribeLevel(
 }
 
 /**
- * The Filter menu's attributes: each tag field under its heading, then the derived fields.
+ * The Filter menu's attributes: each attribute field under its heading, the periods it can filter, then the rest.
  */
 export function toFilterAttributes(
   rows: readonly QueryCatalogOption[],
+  fields: readonly EventGroupField[],
 ): QueryAttribute[] {
   const attributes: QueryAttribute[] = [];
 
@@ -67,7 +71,7 @@ export function toFilterAttributes(
     });
   }
 
-  return [...attributes, ...DERIVED_FILTERS];
+  return [...attributes, ...toPeriodFilters(fields), ...DERIVED_FILTERS];
 }
 
 /**
@@ -116,11 +120,11 @@ export function toGroupAttributes(
 function describeField(
   field: Readonly<EventGroupField>,
   ids: readonly string[],
-  summarizeTags: DescribeLevelSources["summarizeTags"],
+  summarizeAttributes: DescribeLevelSources["summarizeAttributes"],
 ): LevelPart {
   const summary = ids.includes(field.id)
     ? undefined
-    : summarizeTags(field, ids);
+    : summarizeAttributes(field, ids);
 
   // A date group, or a field whole, is its own name.
   if (summary === undefined) {
@@ -148,12 +152,14 @@ function joinParts(parts: readonly LevelPart[]): LevelLook {
 /** One part for each field the slugs sit under, in the fields' order. */
 function listParts(
   slugs: readonly string[],
-  { fields, summarizeTags }: Readonly<DescribeLevelSources>,
+  { fields, summarizeAttributes }: Readonly<DescribeLevelSources>,
 ): LevelPart[] {
   return fields.flatMap((field) => {
     const ids = slugs.filter((slug) => isFieldSlug(field, slug));
 
-    return ids.length === 0 ? [] : [describeField(field, ids, summarizeTags)];
+    return ids.length === 0
+      ? []
+      : [describeField(field, ids, summarizeAttributes)];
   });
 }
 
@@ -171,7 +177,7 @@ function toAttribute(row: QueryCatalogOption): QueryAttribute {
   };
 }
 
-/** A date edge and its periods, each by the API's underscored slug. */
+/** A date edge and its periods. */
 function toEdgeAttributes(row: QueryCatalogOption): QueryAttribute[] {
   const attributes = [{ ...toAttribute(row), parents: ["date"] }];
 
@@ -179,7 +185,6 @@ function toEdgeAttributes(row: QueryCatalogOption): QueryAttribute[] {
     attributes.push({
       ...toAttribute(period),
       parents: [row.slug],
-      slug: period.slug.replace("-", "_"),
       strips: ["group"],
     });
   }
@@ -187,7 +192,7 @@ function toEdgeAttributes(row: QueryCatalogOption): QueryAttribute[] {
   return attributes;
 }
 
-/** A tag field, whose values Group picks; Select lists the field alone. */
+/** An attribute field, whose values Group picks; Select lists the field alone. */
 function toFieldAttribute(
   row: QueryCatalogOption,
   selectable: ReadonlySet<string>,
@@ -197,4 +202,19 @@ function toFieldAttribute(
     ...(row.children && { discrete: { options: row.children } }),
     strips: selectable.has(row.slug) ? ["group", "select"] : ["group"],
   };
+}
+
+/** A filter for each period the site can filter, under the answer's name. */
+function toPeriodFilters(fields: readonly EventGroupField[]): QueryAttribute[] {
+  const filters: QueryAttribute[] = [];
+
+  for (const { id, menuLabel, menus, period } of fields) {
+    const control = PERIOD_FILTERS[period ?? ""];
+
+    if (control && menuLabel !== undefined && menus.isFilterable) {
+      filters.push({ ...control, name: menuLabel, slug: id });
+    }
+  }
+
+  return filters;
 }

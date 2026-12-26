@@ -28,13 +28,13 @@ export function family(
   }));
 }
 
-/** One field from its heading, name, icon, note and values. */
+/** One field from its root, name, icon, note and values. */
 export function field(
-  section: string,
+  root: string,
   [name, icon, note]: readonly [string, string, string],
   values: readonly AttributeDefinition[],
 ): AttributeFieldDefinition {
-  return { icon, name, note, section, values };
+  return { icon, name, note, root, values };
 }
 
 /** Each name with its note, in the names' order. */

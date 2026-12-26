@@ -29,8 +29,13 @@ describe(getSortMetric, () => {
     ).toBe("duration");
   });
 
-  it("names none for a sort by name, tag order or a tag", () => {
-    for (const field of ["name", "group", "sign-portion_whole", "event-type"]) {
+  it("names none for a sort by name, attribute order or an attribute", () => {
+    for (const field of [
+      "name",
+      "group",
+      "sign-portion_whole",
+      "event-subtype",
+    ]) {
       expect(
         getSortMetric(CATALOG, { field, order: "ASCENDING" }),
       ).toBeUndefined();

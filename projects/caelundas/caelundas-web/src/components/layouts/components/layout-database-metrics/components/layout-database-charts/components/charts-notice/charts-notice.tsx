@@ -46,7 +46,7 @@ export function ChartsNotice(
         <EmptyHeader>
           <EmptyTitle>Nothing to chart</EmptyTitle>
           <EmptyDescription>
-            Group the events by a tag to chart each group.
+            Group the events by an attribute to chart each group.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

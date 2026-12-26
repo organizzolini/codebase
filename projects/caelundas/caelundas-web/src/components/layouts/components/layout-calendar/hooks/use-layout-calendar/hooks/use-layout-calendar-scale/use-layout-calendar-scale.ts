@@ -27,6 +27,8 @@ export function useLayoutCalendarScale(
     "calendar-day": day,
     "calendar-month": month,
     "calendar-week": week,
+    // The app draws the year as it does the month.
+    "calendar-year": month,
   }[layout];
 
   // 💪 Handlers

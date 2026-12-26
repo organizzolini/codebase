@@ -124,22 +124,23 @@ export function SkyfieldHoverCard(
             </span>
           )}
           <span className="text-sm font-medium">{card.title}</span>
-          {card.tags.map((tag) => {
-            const { label, symbols: tagSymbols } = splitEventLabelSymbols(tag);
+          {card.chips.map((chip) => {
+            const { label, symbols: chipSymbols } =
+              splitEventLabelSymbols(chip);
 
             return (
               <span
-                key={tag}
+                key={chip}
                 className="bg-secondary text-secondary-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px]"
               >
-                {tagSymbols === "" ? null : symbols === "glyphs" ? (
+                {chipSymbols === "" ? null : symbols === "glyphs" ? (
                   <EventGlyphs
                     className="inline-flex items-center gap-0.5 text-[1.2em] leading-none"
-                    glyphs={tagSymbols}
+                    glyphs={chipSymbols}
                     name={label}
                   />
                 ) : (
-                  <span>{tagSymbols}</span>
+                  <span>{chipSymbols}</span>
                 )}
                 <span>{label}</span>
               </span>

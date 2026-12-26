@@ -11,7 +11,7 @@ import type {
  */
 export interface UseEventQuerySortResult {
   /**
-   * Lists the tags and timings an event can sort by.
+   * Lists the attributes and timings an event can sort by.
    */
   buildSortSections: (
     event: Readonly<CalendarEventRecord>,

@@ -29,11 +29,9 @@ export class HanziLetterAttributesService {
   public letterEvaluators(
     facts: LetterFacts<"Hanzi">,
   ): readonly AttributeEvaluator<number>[] {
-    const { prefix, ...definition } = facts;
-
     return this.letterUtilitiesService.evaluators({
-      ...definition,
-      key: (name) => `${prefix}${name}HanziCount`,
+      ...facts,
+      key: (name) => `${facts.prefix}${name}HanziCount`,
       script: "Hanzi",
     });
   }

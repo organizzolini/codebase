@@ -22,8 +22,8 @@ export function useTable(): UseTableResult {
   const { formatDurationSpan } = useDurationSpan();
   const {
     formatCellTime,
-    getTagCellEntries,
-    getTagCellText,
+    getAttributeCellEntries,
+    getAttributeCellText,
     isPositionColumn,
     isTimeColumn,
   } = useTableCells();
@@ -31,7 +31,7 @@ export function useTable(): UseTableResult {
   const { formatEventDuration, getCellText } = useTableCellText({
     formatCellTime,
     formatDurationSpan,
-    getTagCellText,
+    getAttributeCellText,
   });
 
   // 🏗 Setup
@@ -66,11 +66,11 @@ export function useTable(): UseTableResult {
   return {
     formatCellTime,
     formatEventDuration,
+    getAttributeCellEntries,
     getCellText,
     getColumnWidth,
     getDayListing,
     getTableWidth,
-    getTagCellEntries,
     isPositionColumn,
     isTimeColumn,
     resolveColumns,

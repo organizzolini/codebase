@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   ContextMenuGroup,
   ContextMenuLabel,
@@ -19,7 +21,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A submenu's name, icon, and the Tags and Timings choices. */
+/** A submenu's name, icon, and the Attributes and Timings choices. */
 export interface EventMenuSubmenuProperties {
   className?: string;
   icon: ReactNode;
@@ -30,7 +32,7 @@ export interface EventMenuSubmenuProperties {
 // 🧩 Component
 
 /**
- * Renders one submenu of the event menu, its tags then its timings; with nothing to offer it renders nothing.
+ * Renders one submenu of the event menu, its attributes then its timings; with nothing to offer it renders nothing.
  */
 export function EventMenuSubmenu(
   properties: Readonly<EventMenuSubmenuProperties>,
@@ -38,16 +40,17 @@ export function EventMenuSubmenu(
   const { className = "contents", icon, items, label } = properties;
 
   // 🪝 Hooks
+  const [isOpened, setIsOpened] = useState(false);
   const { keepMenuKeys, stopMenuClick } = useMenuClick();
-  const { renderTimingItem, toEventTagChanges, toEventTagTree } =
+  const { renderTimingItem, toEventAttributeChanges, toEventAttributeTree } =
     useEventMenuSubmenu();
 
   // 🏗 Setup
   const sections = [
-    { items: items.tags, label: SECTION_LABELS.tags },
+    { items: items.attributes, label: SECTION_LABELS.attributes },
     { items: items.timings, label: SECTION_LABELS.timings },
   ].filter((section) => section.items.length > 0);
-  const selected = items.tags.flatMap((item) =>
+  const selected = items.attributes.flatMap((item) =>
     item.checked ? [item.id] : [],
   );
 
@@ -65,7 +68,7 @@ export function EventMenuSubmenu(
       className={className}
       data-testid="event-menu-submenu"
     >
-      <ContextMenuSub>
+      <ContextMenuSub onOpenChangeComplete={setIsOpened}>
         <ContextMenuSubTrigger>
           {icon}
           {label}
@@ -78,22 +81,26 @@ export function EventMenuSubmenu(
             <ContextMenuGroup key={section.label}>
               {index === 0 ? null : <ContextMenuSeparator />}
               <ContextMenuLabel>{section.label}</ContextMenuLabel>
-              {section.label === SECTION_LABELS.tags ? (
+              {section.label === SECTION_LABELS.attributes ? (
                 <div
                   onKeyDown={keepMenuKeys}
                   role="presentation"
                 >
                   <QueryMenuTree
-                    items={toEventTagTree(items.tags)}
+                    // An opening menu focuses its own items, so the search waits for it to finish.
+                    focusSearch={isOpened}
+                    items={toEventAttributeTree(items.attributes)}
                     onValueChange={(next) => {
-                      const change = toEventTagChanges(items.tags, next)[0];
-                      items.tags
+                      const change = toEventAttributeChanges(
+                        items.attributes,
+                        next,
+                      )[0];
+                      items.attributes
                         .find((item) => item.id === change?.id)
                         ?.onSelect();
                     }}
-                    placeholder="Search tags..."
+                    placeholder="Search attributes..."
                     value={selected}
-                    focusSearch
                     multiple
                     pickOnEnter
                   />

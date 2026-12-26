@@ -1,32 +1,18 @@
-// The calendar the mocked API serves: a few weeks around March 2026 with a gap until late June, one New York observer, flat tags.
+// The calendar the mocked API serves: a few weeks around March 2026 with a gap until late June, one New York observer, flat attributes.
 // A field, such as `body`, holds values keyed `<field>_<value>`, such as `body_mars`; nothing is deeper.
-
-/**
- * A fixture event, with the tags it was given directly.
- */
-export interface FixtureEvent {
-  end: string;
-  id: string;
-  /**
-   * The edges the API answers as null: ones past the ephemeris data.
-   */
-  isEndOpen?: boolean;
-  isStartOpen?: boolean;
-  name: string;
-  note: string;
-  start: string;
-  tagIds: readonly string[];
-  timezone: string;
-}
 
 /**
  * A field, or one value of it, listed in rank order.
  */
-export interface FixtureTag {
+export interface FixtureAttribute {
   /**
-   * Menus a test takes the tag out of, beyond those its flags already do.
+   * Menus a test takes the attribute out of, beyond those its flags already do.
    */
   hiddenFrom?: readonly ("default" | "filter" | "group" | "select" | "sort")[];
+  /**
+   * The lucide icon the answer names, if any.
+   */
+  icon?: string;
   id: string;
   name: string;
   /**
@@ -39,23 +25,50 @@ export interface FixtureTag {
   section?: string;
 }
 
+/**
+ * A fixture event, with the attributes it was given directly.
+ */
+export interface FixtureEvent {
+  attributeIds: readonly string[];
+  end: string;
+  id: string;
+  /**
+   * The edges the API answers as null: ones past the ephemeris data.
+   */
+  isEndOpen?: boolean;
+  isStartOpen?: boolean;
+  name: string;
+  note: string;
+  start: string;
+  timezone: string;
+}
+
 const NEW_YORK = {
   timezone: "America/New_York",
 } as const;
 
-export const FIXTURE_TAGS: readonly FixtureTag[] = [
-  { id: "event-type", name: "Event Type", parentId: null, section: "Event" },
+export const FIXTURE_ATTRIBUTES: readonly FixtureAttribute[] = [
   {
-    id: "event-type_sign-transit",
+    id: "event-subtype",
+    name: "Event Subtype",
+    parentId: null,
+    section: "Event",
+  },
+  {
+    id: "event-subtype_sign-transit",
     name: "Sign Transit",
-    parentId: "event-type",
+    parentId: "event-subtype",
   },
   {
-    id: "event-type_simple-aspect",
+    id: "event-subtype_simple-aspect",
     name: "Simple Aspect",
-    parentId: "event-type",
+    parentId: "event-subtype",
   },
-  { id: "event-type_direction", name: "Direction", parentId: "event-type" },
+  {
+    id: "event-subtype_direction",
+    name: "Direction",
+    parentId: "event-subtype",
+  },
   { id: "body", name: "Body", parentId: null, section: "Body" },
   { id: "body_sun", name: "Sun", parentId: "body", section: "Luminaries" },
   { id: "body_mercury", name: "Mercury", parentId: "body", section: "Planets" },
@@ -105,27 +118,22 @@ export const FIXTURE_TAGS: readonly FixtureTag[] = [
 
 export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
   {
+    attributeIds: [
+      "event-subtype_direction",
+      "direction_retrograde",
+      "body_mercury",
+      "body-type_planet",
+    ],
     end: "2026-03-20T19:32:00.000Z",
     id: "event-mercury-retrograde",
     name: "Mercury Retrograde",
     note: "Mercury appears to move backward through the zodiac",
     start: "2026-02-26T06:48:00.000Z",
-    tagIds: [
-      "event-type_direction",
-      "direction_retrograde",
-      "body_mercury",
-      "body-type_planet",
-    ],
     ...NEW_YORK,
   },
   {
-    end: "2026-03-04T15:20:00.000Z",
-    id: "event-mars-conjunct-venus",
-    name: "Mars Conjunct Venus",
-    note: "Mars and Venus meet at the same zodiacal longitude",
-    start: "2026-03-04T15:20:00.000Z",
-    tagIds: [
-      "event-type_simple-aspect",
+    attributeIds: [
+      "event-subtype_simple-aspect",
       "simple-aspect_conjunct",
       "body_mars",
       "body_venus",
@@ -133,32 +141,32 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
       "body-polarity_benefic",
       "body-polarity_malefic",
     ],
+    end: "2026-03-04T15:20:00.000Z",
+    id: "event-mars-conjunct-venus",
+    name: "Mars Conjunct Venus",
+    note: "Mars and Venus meet at the same zodiacal longitude",
+    start: "2026-03-04T15:20:00.000Z",
     ...NEW_YORK,
   },
   {
-    end: "2026-03-20T14:46:00.000Z",
-    id: "event-sun-ingress-aries",
-    name: "Sun Ingress Aries",
-    note: "The Sun enters Aries at the vernal equinox",
-    start: "2026-03-20T14:46:00.000Z",
-    tagIds: [
-      "event-type_sign-transit",
+    attributeIds: [
+      "event-subtype_sign-transit",
       "sign-portion_whole",
       "body_sun",
       "body-type_luminary",
       "sign_aries",
       "element_fire",
     ],
+    end: "2026-03-20T14:46:00.000Z",
+    id: "event-sun-ingress-aries",
+    name: "Sun Ingress Aries",
+    note: "The Sun enters Aries at the vernal equinox",
+    start: "2026-03-20T14:46:00.000Z",
     ...NEW_YORK,
   },
   {
-    end: "2026-03-26T03:12:00.000Z",
-    id: "event-venus-ingress-aries",
-    name: "Venus Ingress Aries",
-    note: "Venus enters Aries",
-    start: "2026-03-26T03:12:00.000Z",
-    tagIds: [
-      "event-type_sign-transit",
+    attributeIds: [
+      "event-subtype_sign-transit",
       "sign-portion_whole",
       "body_venus",
       "body-type_planet",
@@ -166,43 +174,48 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
       "sign_aries",
       "element_fire",
     ],
+    end: "2026-03-26T03:12:00.000Z",
+    id: "event-venus-ingress-aries",
+    name: "Venus Ingress Aries",
+    note: "Venus enters Aries",
+    start: "2026-03-26T03:12:00.000Z",
     ...NEW_YORK,
   },
   {
-    end: "2026-04-10T22:05:00.000Z",
-    id: "event-mars-square-saturn",
-    name: "Mars Square Saturn",
-    note: "Mars and Saturn stand ninety degrees apart",
-    start: "2026-04-10T22:05:00.000Z",
-    tagIds: [
-      "event-type_simple-aspect",
+    attributeIds: [
+      "event-subtype_simple-aspect",
       "simple-aspect_square",
       "body_mars",
       "body_saturn",
       "body-type_planet",
       "body-polarity_malefic",
     ],
+    end: "2026-04-10T22:05:00.000Z",
+    id: "event-mars-square-saturn",
+    name: "Mars Square Saturn",
+    note: "Mars and Saturn stand ninety degrees apart",
+    start: "2026-04-10T22:05:00.000Z",
     ...NEW_YORK,
   },
   {
-    end: "2026-06-21T08:24:00.000Z",
-    id: "event-sun-ingress-cancer",
-    name: "Sun Ingress Cancer",
-    note: "The Sun enters Cancer at the summer solstice",
-    start: "2026-06-21T08:24:00.000Z",
-    tagIds: [
-      "event-type_sign-transit",
+    attributeIds: [
+      "event-subtype_sign-transit",
       "sign-portion_whole",
       "body_sun",
       "body-type_luminary",
       "sign_cancer",
       "element_water",
     ],
+    end: "2026-06-21T08:24:00.000Z",
+    id: "event-sun-ingress-cancer",
+    name: "Sun Ingress Cancer",
+    note: "The Sun enters Cancer at the summer solstice",
+    start: "2026-06-21T08:24:00.000Z",
     ...NEW_YORK,
   },
 ];
 /**
- * A run of `count` instant events a minute apart from a UTC instant, named "Busy Event 1" onward, with no tag.
+ * A run of `count` instant events a minute apart from a UTC instant, named "Busy Event 1" onward, with no attribute.
  */
 export function createBusyEvents(start: string, count: number): FixtureEvent[] {
   const first = new Date(start).getTime();
@@ -211,12 +224,12 @@ export function createBusyEvents(start: string, count: number): FixtureEvent[] {
     const at = new Date(first + index * 60_000).toISOString();
 
     return {
+      attributeIds: [],
       end: at,
       id: `event-busy-${String(index + 1)}`,
       name: `Busy Event ${String(index + 1)}`,
       note: "A busy moment",
       start: at,
-      tagIds: [],
       ...NEW_YORK,
     };
   });

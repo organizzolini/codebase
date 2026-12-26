@@ -16,6 +16,27 @@ installation() {
   NODE_OPTIONS='' node --import @swc-node/register/esm-register installation/src/installation.main.ts "$@"
 }
 
+# Runs a step, then prints how long it took. A failed step keeps its status.
+timed() {
+  local step="$1"
+  local started="${SECONDS}"
+  shift
+  "$@" || return
+  echo "⏱️  ${step}: $((SECONDS - started))s"
+}
+
+# Installs the nodejs.org release into node_home. The archive is saved before it
+# is unpacked, since a retry cannot take back what it already sent down a pipe.
+# Chained, as `timed` turns `set -e` off for the step it runs.
+install_node() {
+  local archive
+  archive="$(mktemp)"
+  curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o "${archive}" \
+    "https://nodejs.org/dist/v${node_version}/node-v${node_version}-linux-${node_architecture}.tar.xz" &&
+    tar -xJf "${archive}" --strip-components=1 -C "${node_home}" &&
+    rm -f "${archive}"
+}
+
 # ── Operating system ─────────────────────────────────────────────────────────
 # Linux (cloud sessions, devcontainer) has no Homebrew and often an older Node,
 # so Node is the nodejs.org release for .nvmrc in ~/.local/bin. node-gyp comes
@@ -39,11 +60,7 @@ if [[ "${operating_system}" == "Linux" ]]; then
       *) node_architecture="x64" ;;
     esac
     echo "📦 Downloading Node.js ${node_version} (${node_architecture})..."
-    (
-      set -o pipefail
-      curl -fsSL "https://nodejs.org/dist/v${node_version}/node-v${node_version}-linux-${node_architecture}.tar.xz" |
-        tar -xJ --strip-components=1 -C "${node_home}"
-    )
+    timed "Node.js" install_node
   fi
 
   for tool in node npm npx; do
@@ -86,16 +103,17 @@ HUSKY_INIT
   fi
 
   echo "📦 Installing the workspace's packages..."
-  pnpm install --frozen-lockfile
+  timed "Packages" pnpm install --frozen-lockfile
 
   # nx must be available globally so that `nx run` works in the terminal
   # without a project-local node_modules/.bin prefix. A failure warns rather
   # than failing a setup whose Node toolchain is already done.
   echo "🌐 Installing nx globally..."
-  pnpm add -g nx ||
+  timed "nx" pnpm add -g nx ||
     echo "⚠️  nx was not installed globally. Retry with: pnpm add -g nx" >&2
 
   installation setup
+  echo "⏱️  Installation: ${SECONDS}s"
   exit 0
 fi
 
@@ -116,7 +134,7 @@ if ! brew list nvm &> /dev/null; then
   echo "✅ nvm installed via Homebrew."
 else
   echo "👍 nvm is already installed via Homebrew."
-  if brew outdated | grep -q '^nvm$'; then
+  if grep -q '^nvm$' < <(brew outdated); then
     echo "🔄 nvm is outdated. To update, run: brew upgrade nvm"
   fi
 fi
@@ -186,7 +204,7 @@ if ! command -v pnpm &> /dev/null; then
   echo "✅ pnpm installed via Homebrew"
 else
   echo "👍 pnpm is already installed"
-  if brew outdated | grep -q "pnpm"; then
+  if grep -q "pnpm" < <(brew outdated); then
     echo "🔄 pnpm is outdated. To update, run: brew upgrade pnpm"
   fi
 fi

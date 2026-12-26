@@ -16,6 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**: In is_groupable: whether a query may group by an attribute, true for a field.
 - **ingest**: The analytical ingest, the pg_cron job and procedure that copy the meanders, links, attributes and trees into DuckLake.
 - **lattice**: The rows-by-columns grid of points and edges that a Code spells, the shape every meander row is stored with.
+- **letter**: An attribute under the `letters` root for one form of a script's glyph, its script as its section and its turnings as its values.
 - **meander**:
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command.
 - **plpgsql**: Postgres's procedural language, in which the ingest procedure and change-mark trigger are written.

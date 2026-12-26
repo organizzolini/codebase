@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { eventType, named, none, renamed } from "./attribute-map.utilities";
+import { eventSubtype, named, none, renamed } from "./attribute-map.utilities";
 
 describe("attribute map utilities", () => {
   it("maps raw tags to a kind of event", () => {
-    expect(eventType({ Ingress: "Sign Transit" })).toStrictEqual({
-      Ingress: [["Event Type", "Sign Transit"]],
+    expect(eventSubtype({ Ingress: "Sign Transit" })).toStrictEqual({
+      Ingress: [["Event Subtype", "Sign Transit"]],
     });
   });
 

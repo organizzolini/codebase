@@ -36,7 +36,6 @@ export class TightestTurnCountAttributeService implements AttributeEvaluator<num
     formula: String.raw`\sum_{s} \left|\{\, i : \tau_i(s) = \tau_{i+1}(s) \neq 0 \,\}\right|`,
     key: "tightestTurnCount",
     name: "Tightest Turn Count",
-    section: "Measures",
     valueType: "number",
   };
 

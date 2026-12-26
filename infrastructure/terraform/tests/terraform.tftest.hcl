@@ -110,9 +110,11 @@ run "the_tunnel_routes_each_public_host_in_order_and_answers_404_last" {
       ["enumerrans.organizzolini.net", null, "http://enumerrans-web.enumerrans.svc.cluster.local:80"],
       ["lexico.organizzolini.net", "^/graphql", "http://lexico-api.lexico.svc.cluster.local:80"],
       ["lexico.organizzolini.net", null, "http://lexico-web.lexico.svc.cluster.local:80"],
+      ["meanderaw.organizzolini.net", "^/graphql", "http://meanderaw-api.meanderaw.svc.cluster.local:80"],
+      ["meanderaw.organizzolini.net", null, "http://meanderaw-web.meanderaw.svc.cluster.local:80"],
       [null, null, "http_status:404"],
     ])
-    error_message = "Each public host must send /graphql to its API and everything else to its web, caelundas, enumerrans, then lexico, with the 404 rule last."
+    error_message = "Each public host must send /graphql to its API and everything else to its web, caelundas, enumerrans, lexico, then meanderaw, with the 404 rule last."
   }
 }
 
@@ -120,10 +122,11 @@ run "each_public_host_is_a_proxied_cname_to_the_tunnel" {
   command = plan
 
   assert {
-    condition = jsonencode([module.caelundas_address.record, module.enumerrans_address.record, module.lexico_address.record]) == jsonencode([
+    condition = jsonencode([module.caelundas_address.record, module.enumerrans_address.record, module.lexico_address.record, module.meanderaw_address.record]) == jsonencode([
       { name = "caelundas.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
       { name = "enumerrans.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
       { name = "lexico.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
+      { name = "meanderaw.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true },
     ])
     error_message = "Each public host must be a proxied CNAME in the zone to the tunnel's cfargotunnel.com name."
   }
