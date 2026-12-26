@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { buildDiscoveredCallable } from "../../../../../testing";
 import { ANALYSIS_MODULES } from "../../../../../testing/modules";
 
-import { AddressService } from "./address.service";
+import { CallableAddressService } from "./callable-address.service";
 
 import type { DiscoveredCallable } from "../../callables.types";
 
@@ -19,21 +19,21 @@ function toMap(
   return new Map(callables.map((callable) => [callable.node.id, callable]));
 }
 
-describe(AddressService, () => {
-  let service: AddressService;
+describe(CallableAddressService, () => {
+  let service: CallableAddressService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(AddressService, {
+    ({ instance: service } = await buildTestingModule(CallableAddressService, {
       imports: [...ANALYSIS_MODULES],
     }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(AddressService, {
+    const { instance } = await buildTestingModule(CallableAddressService, {
       imports: [...ANALYSIS_MODULES],
     });
 
-    expect(instance).toBeInstanceOf(AddressService);
+    expect(instance).toBeInstanceOf(CallableAddressService);
   });
 
   // 📇 Listing every address

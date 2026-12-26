@@ -3,7 +3,7 @@ import ts from "typescript";
 
 import { LoggerService } from "@codebase/observability";
 
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 
 import {
   BARREL_FILE_SUFFIX,
@@ -39,7 +39,7 @@ export class EntriesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly addressService: AddressService,
+    private readonly callableAddressService: CallableAddressService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(EntriesService.name);
@@ -210,7 +210,7 @@ export class EntriesService {
       projectName: string | undefined;
     },
   ): undefined | UnresolvedEntryPointAddress {
-    const resolution = this.addressService.resolve({
+    const resolution = this.callableAddressService.resolve({
       address: args.address,
       callablesById: args.resolveArguments.callablesById,
       workspaceRoot: args.resolveArguments.workspaceRoot,

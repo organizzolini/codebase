@@ -5,7 +5,7 @@ import { Injectable } from "@nestjs/common";
 import {
   DIGITS_ONLY_PATTERN,
   LINE_DISAMBIGUATOR_PATTERN,
-} from "./address.constants";
+} from "./callable-address.constants";
 
 import type { CallableNode, DiscoveredCallable } from "../../callables.types";
 import type {
@@ -13,7 +13,7 @@ import type {
   CallableAddressResolution,
   ParsedAddress,
   ResolveAddressArguments,
-} from "./address.types";
+} from "./callable-address.types";
 
 /**
  * Resolves a human-typed callable address to the callable it names.
@@ -24,7 +24,7 @@ import type {
  * same-named declarations in one file.
  */
 @Injectable()
-export class AddressService {
+export class CallableAddressService {
   // 🏗 Dependency Injection
 
   constructor() {}
