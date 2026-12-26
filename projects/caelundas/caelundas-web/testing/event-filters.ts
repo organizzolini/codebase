@@ -6,6 +6,7 @@ import {
 
 import type { FilterRule } from "../src/components/calendar-frame/events-api.types";
 import type { LayoutName } from "../src/components/query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { RelativePeriod } from "@codebase/presentation";
 
 /** The `filter=` search parameter of a link showing one day, or two ends. */
 export function dateParameter(first: string, last: string = first): string {
@@ -39,6 +40,11 @@ export function monthParameter(day: string): string {
 /** The date rule of the month holding a day, as a range layout takes it. */
 export function monthRule(day: string): FilterRule {
   return dateRule(...periodDates("table", day));
+}
+
+/** The date rule of this week, month or year, as a link keeps it. */
+export function periodRule(period: RelativePeriod): FilterRule {
+  return filterRule("date", "BETWEEN", [period]);
 }
 
 /** The parameters of the Signs view over the month holding a day, as a link naming only days once opened. */

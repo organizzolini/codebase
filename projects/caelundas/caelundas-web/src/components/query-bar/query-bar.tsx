@@ -2,12 +2,13 @@ import { ListTree } from "lucide-react";
 
 import {
   DisplayStrip,
+  type FilterDateRange,
   FilterStrip,
   GroupStrip,
   SortStrip,
+  toDateFacet,
 } from "@codebase/presentation";
 
-import { toDateFacet } from "./components/date-facet/date-facet.utilities";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
@@ -30,7 +31,6 @@ import type {
   FacetFieldsFragment,
   PageData,
 } from "../calendar-frame/events-api.types";
-import type { FilterDateRange } from "./components/date-facet/date-facet.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 

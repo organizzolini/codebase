@@ -1,10 +1,12 @@
-import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
-import type { FilterDateRange } from "../../../query-bar/components/date-facet/date-facet.types";
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "./hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type {
+  DateRangeNavigation,
+  DateRangeValue,
+  FilterDateRange,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -27,7 +29,7 @@ export interface UseLayoutToolbarProperties {
  * Toolbar filters, layout class name, and navigation callback.
  */
 export interface UseLayoutToolbarResult {
-  handleNavigationChange: (reported: ToolbarNavigation) => void;
+  handleNavigationChange: (reported: DateRangeNavigation) => void;
   layoutClassName: string;
   toolbarFilters: ReactNode;
 }

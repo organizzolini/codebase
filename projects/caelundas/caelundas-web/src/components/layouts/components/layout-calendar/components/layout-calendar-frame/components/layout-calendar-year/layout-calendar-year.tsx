@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 
 import {
+  type DateRangeNavigation,
   EventCalendarContent,
   EventCalendar as ReuiEventCalendar,
 } from "@codebase/presentation";
@@ -10,7 +11,6 @@ import { CalendarYearGrid } from "../calendar-year-grid/calendar-year-grid";
 import { useYearNavigation } from "./hooks/use-year-navigation/use-year-navigation";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
@@ -31,7 +31,7 @@ export interface LayoutCalendarYearProperties {
    */
   mode?: AllDayMode | undefined;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }

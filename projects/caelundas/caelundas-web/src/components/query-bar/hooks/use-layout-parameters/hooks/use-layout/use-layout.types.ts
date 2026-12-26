@@ -1,8 +1,11 @@
 import type { DayOpener } from "../../../../../layouts/components/layout-calendar/components/time-label/time-label.types";
-import type { DateRangeValue } from "../../../../components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { LayoutName } from "../../layout-names.types";
+import type { DateRangeValue, RelativePeriod } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/** A date rule's values: a current period's word, or two days. */
+export type LinkDays = readonly [RelativePeriod] | readonly [string, string];
 
 /**
  * The handlers that change layout and days.

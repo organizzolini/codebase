@@ -9,12 +9,13 @@ import {
   toDays,
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import {
-  readDateView,
-  readRules,
-} from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import {
+  readDates,
+  readDateView,
+  readRules,
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
   isEdgesLayout,
@@ -238,7 +239,7 @@ function resolveTableInputs(
   return {
     columnIds,
     hasColors: readDisplay(search.display).colors,
-    lastDay: readDateView(search.filter, search.layout).lastDay,
+    lastDay: readDateView(readDates(search.filter), search.layout).lastDay,
     pageQuery: toPageQuery(search),
     shown: [
       GROUP_COLUMN,
@@ -252,7 +253,7 @@ function toDayInputs(
   search: Readonly<CalendarSearch>,
   anchor: Date,
 ): Pick<TreeInputs, "days" | "scale"> {
-  const view = readDateView(search.filter, search.layout);
+  const view = readDateView(readDates(search.filter), search.layout);
   const { first, last } = toRangeDates(anchor, view.lastDay);
 
   return { days: [first, last], scale: view.scale ?? DEFAULT_TIMELINE_SCALE };

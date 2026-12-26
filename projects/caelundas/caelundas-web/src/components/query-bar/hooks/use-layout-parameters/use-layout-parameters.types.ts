@@ -1,9 +1,9 @@
 import type { AllDayMode } from "../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../layouts/components/layout-calendar/components/time-label/time-label.types";
-import type { DateRangeValue } from "../../components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { DISPLAY_SLUGS } from "../../query-string.constants";
 import type { QueryParameters } from "./hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "./layout-names.types";
+import type { DateRangeValue } from "@codebase/presentation";
 
 // 🏷️ Types
 
