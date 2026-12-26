@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
@@ -132,5 +133,19 @@ describe("the callidescope plugin installed from a registry", () => {
     expect(result.stdout + result.stderr).toContain(
       "Call stacks over the depth limit (1)",
     );
+  });
+
+  it("declares every package its published code imports", () => {
+    // pnpm links only the plugin at the root; its packages sit in its store.
+    const packages = fs.globSync(
+      "node_modules/.pnpm/@callidescope+*/node_modules/@callidescope/*",
+      { cwd: workspace.directory },
+    );
+    const undeclared = packages.flatMap((directory) =>
+      findUndeclaredImports(path.join(workspace.directory, directory)),
+    );
+
+    expect(packages).not.toStrictEqual([]);
+    expect(undeclared).toStrictEqual([]);
   });
 });

@@ -1,6 +1,17 @@
+import { z } from "zod";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** A list Nx handed over unvalidated; anything else reads as not a list. */
+export const listSchema = z.array(z.unknown());
+
+/** The options object of a registration, empty when there is none. */
+export const recordSchema = z.record(z.string(), z.unknown()).catch({});
+
+/** A string option that says something; anything else reads as absent. */
+export const textSchema = z.string().min(1);
 
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const CALLIDESCOPE_NX_PLUGIN_NAME = "@callidescope/nx";

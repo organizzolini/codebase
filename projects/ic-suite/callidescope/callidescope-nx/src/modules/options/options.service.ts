@@ -9,11 +9,14 @@ import {
   DEFAULT_MEASURE_TARGET_NAME,
   DEFAULT_SOURCE_INPUT,
   EXECUTOR_CONFIGURATION_SURFACE,
+  listSchema,
   OptionRenamedError,
   PLUGIN_CONFIGURATION_SURFACE,
   PLUGIN_PROJECT_CONFIGURATION_SURFACE,
   PLUGIN_PROJECT_TSCONFIG_SURFACE,
+  recordSchema,
   RENAMED_OPTIONS,
+  textSchema,
 } from "./options.constants";
 
 import type { CallidescopePluginOptions, PluginInput } from "./options.types";
@@ -41,23 +44,14 @@ export class OptionsService {
     return typeof value === "object" && value !== null && !Array.isArray(value);
   }
 
-  /** Narrows an untrusted value to an array without widening it to `any`. */
-  private isUnknownArray(value: unknown): value is unknown[] {
-    return Array.isArray(value);
-  }
-
   /**
    * Reads inputs from an untrusted record. Nx input objects pass whole, so a
    * cached verdict cannot outlive what it tracks; junk is dropped.
    */
   private readInputs(options: Record<string, unknown>): PluginInput[] {
-    const value = options["inputs"];
+    const list = listSchema.safeParse(options["inputs"]);
 
-    if (!this.isUnknownArray(value)) {
-      return [];
-    }
-
-    return value.flatMap((entry): PluginInput[] => {
+    return (list.data ?? []).flatMap((entry): PluginInput[] => {
       if (this.isInputObject(entry)) {
         return [entry];
       }
@@ -73,9 +67,7 @@ export class OptionsService {
     key: string;
     options: Record<string, unknown>;
   }): string | undefined {
-    const value = args.options[args.key];
-
-    return typeof value === "string" && value !== "" ? value : undefined;
+    return textSchema.safeParse(args.options[args.key]).data;
   }
 
   /** Refuses a renamed option rather than falling back to the new one's default. */
@@ -132,11 +124,13 @@ export class OptionsService {
    * `a,b,` names two projects.
    */
   public readStringList(value: unknown): string[] {
-    if (!this.isUnknownArray(value)) {
+    const list = listSchema.safeParse(value);
+
+    if (!list.success) {
       return typeof value === "string" ? this.readStringList([value]) : [];
     }
 
-    return value
+    return list.data
       .filter((entry): entry is string => typeof entry === "string")
       .flatMap((entry) => entry.split(","))
       .map((entry) => entry.trim())
@@ -148,8 +142,7 @@ export class OptionsService {
    * `projectConfigurationPath`, and `projectTsconfigPath` have no default, and none is ever searched for.
    */
   public resolvePluginOptions(options: unknown): CallidescopePluginOptions {
-    const record: Record<string, unknown> =
-      typeof options === "object" && options !== null ? { ...options } : {};
+    const record = recordSchema.parse(options);
 
     this.refuseRenamedOptions(record);
 

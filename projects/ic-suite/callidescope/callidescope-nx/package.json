@@ -13,7 +13,8 @@
     "@nx/devkit": "catalog:",
     "pino": "catalog:",
     "pino-pretty": "catalog:",
-    "reflect-metadata": "catalog:"
+    "reflect-metadata": "catalog:",
+    "zod": "catalog:"
   },
   "description": "Nx plugin that measures and compares call stacks per project, along Nx dependency graphs",
   "devDependencies": {
