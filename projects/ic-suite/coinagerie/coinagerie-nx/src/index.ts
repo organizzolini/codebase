@@ -11,21 +11,7 @@ import type {
   CreateNodesResultArray,
 } from "@nx/devkit";
 
-export { MainModule } from "./coinagerie-nx.module";
-export {
-  COINAGERIE_NX_PLUGIN_NAME,
-  DEFAULT_CHECK_TARGET_NAME,
-} from "./modules/options/options.constants";
-export { OptionsModule } from "./modules/options/options.module";
-export { OptionsService } from "./modules/options/options.service";
 export type { CoinageriePluginOptions } from "./modules/options/options.types";
-export { resolvePluginService } from "./modules/plugin/plugin-context.utilities";
-export { PluginModule } from "./modules/plugin/plugin.module";
-export { PluginService } from "./modules/plugin/plugin.service";
-export type {
-  InferredTarget,
-  InferredTargets,
-} from "./modules/plugin/plugin.types";
 
 /** Infers a check target where the configured configuration exists. */
 const createNodes: CreateNodes = [

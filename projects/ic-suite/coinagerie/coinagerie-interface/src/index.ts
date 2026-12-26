@@ -21,7 +21,6 @@ export {
 
 export { CoinagerieInterfaceModule } from "./modules/coinagerie-interface/coinagerie-interface.module";
 
-export { CoinagerieInterfaceService } from "./modules/coinagerie-interface/coinagerie-interface.service";
 export type {
   CoinagerieConfiguration,
   CoinagerieJsonOutput,

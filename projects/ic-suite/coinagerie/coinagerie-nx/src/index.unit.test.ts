@@ -54,19 +54,7 @@ describe("coinagerie plugin", () => {
 
   it("exports its public surface", () => {
     expect.hasAssertions();
-    expect(Object.keys(pluginExports).toSorted()).toStrictEqual(
-      [
-        "COINAGERIE_NX_PLUGIN_NAME",
-        "DEFAULT_CHECK_TARGET_NAME",
-        "MainModule",
-        "OptionsModule",
-        "OptionsService",
-        "PluginModule",
-        "PluginService",
-        "default",
-        "resolvePluginService",
-      ].toSorted(),
-    );
+    expect(Object.keys(pluginExports)).toStrictEqual(["default"]);
   });
 
   it("attaches the check target to the project that holds the configuration", async () => {
