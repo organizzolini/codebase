@@ -29,6 +29,19 @@ import type {
 
 // 🌎 Public Functions
 
+/** Whether an attribute takes an operator that scores, so relevance sorts. */
+export function canScore(attributes: readonly QueryAttribute[]): boolean {
+  for (const { continuous } of attributes) {
+    if (continuous?.kind !== "text") continue;
+
+    for (const operator of continuous.operators) {
+      if (SCORED_OPERATORS.has(operator)) return true;
+    }
+  }
+
+  return false;
+}
+
 /** The nodes the API counts against its cap: the tree's, and each value but a range's. */
 export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   const joined = new Map<string, number>();

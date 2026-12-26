@@ -217,4 +217,41 @@ describe("sort strip", () => {
     expect(items.length).toBeGreaterThan(0);
     expect(screen.queryByRole("menuitem", { name: /descending/iu })).toBeNull();
   });
+
+  it("offers relevance for alternatives only where some attribute's text scores", () => {
+    const alternatives: QueryState = {
+      ...EMPTY_QUERY,
+      filtering: {
+        rules: [
+          { either: "a", field: "order", operator: "IS", values: ["mars"] },
+          { either: "a", field: "order", operator: "IS", values: ["venus"] },
+        ],
+      },
+    };
+    const draw = (attributes: QueryCatalog["attributes"]): void => {
+      cleanup();
+      render(
+        <SortStrip
+          catalog={{ ...MENU_CATALOG, attributes }}
+          onChange={vi.fn<(next: QueryState) => void>()}
+          value={alternatives}
+        />,
+      );
+    };
+
+    draw([]);
+
+    expect(screen.queryByText("Relevance")).toBeNull();
+
+    draw([
+      {
+        continuous: { kind: "text", operators: ["MATCHES"] },
+        name: "Text",
+        slug: "text",
+        strips: ["filter"],
+      },
+    ]);
+
+    expect(screen.queryByText("Relevance")).not.toBeNull();
+  });
 });
