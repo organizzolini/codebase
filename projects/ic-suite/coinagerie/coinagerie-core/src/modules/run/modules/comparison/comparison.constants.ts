@@ -13,6 +13,9 @@ const MANIFEST_NAMES = ["project.json", "package.json"] as const;
 
 // 🔑 Public Constants
 
+/** Printed when two refs have the same words. */
+export const NOTHING_CHANGED = "No words changed.\n";
+
 /** Orders two keys by code unit, alike everywhere. */
 export const compareKeys = (first: string, second: string): number =>
   Number(first > second) - Number(first < second);

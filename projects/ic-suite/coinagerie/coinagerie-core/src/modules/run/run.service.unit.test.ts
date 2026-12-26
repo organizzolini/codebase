@@ -89,8 +89,19 @@ describe(RunService, () => {
     expect(instance).toBeInstanceOf(RunService);
   });
 
-  it("prints the glossary block when given no flag", async () => {
+  it("checks, printing nothing, when no flag asks for anything else", async () => {
     const { result } = await runIn({ ...CONFIGURATION, ...SOURCE }, {});
+
+    expect(result.failed).toBe(true);
+    expect(result.printed).toBeUndefined();
+    expect(result.entries.at(0)?.message).toContain("out of step");
+  });
+
+  it("prints the glossary block when --format markdown asks", async () => {
+    const { result } = await runIn(
+      { ...CONFIGURATION, ...SOURCE },
+      { format: "markdown" },
+    );
 
     expect(result.printed).toContain(
       "- **answer**:\n- **main**:\n- **value**:",
@@ -204,6 +215,17 @@ describe(RunService, () => {
     expect(result.failed).toBe(true);
     expect(errorsOf(result)).toHaveLength(result.entries.length);
     expect(result.entries.at(0)?.message).toContain("🪙");
+  });
+
+  it.each([
+    ["--check", { check: true, format: "json" }],
+    ["--write", { format: "json", write: true }],
+  ])("refuses --format beside %s", async (_flag, options) => {
+    const { result } = await runIn({ ...CONFIGURATION, ...SOURCE }, options);
+
+    expect(reasonsOf(result)).toStrictEqual([
+      "--format prints the words, so it cannot be combined with --check or --write",
+    ]);
   });
 
   it("refuses to run without --config, never looking for a file", async () => {

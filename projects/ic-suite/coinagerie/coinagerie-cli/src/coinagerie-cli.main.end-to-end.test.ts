@@ -72,7 +72,7 @@ async function runCheckFailure(
   name: string,
   ...flags: string[]
 ): ReturnType<typeof run> {
-  return run(root, ["--config", `${name}.config.ts`, ...flags]);
+  return run(root, ["measure", "--config", `${name}.config.ts`, ...flags]);
 }
 
 describe("main end-to-end suite", () => {
@@ -96,11 +96,17 @@ describe("main end-to-end suite", () => {
   });
 
   it(
-    "prints the glossary of every language and writes nothing when run with only a minimal configuration",
+    "prints the glossary of every language and writes nothing when asked for a format",
     async () => {
       const staged = stage("minimal-config");
 
-      const result = await run(staged, ["--config", "coinagerie.config.ts"]);
+      const result = await run(staged, [
+        "measure",
+        "--config",
+        "coinagerie.config.ts",
+        "--format",
+        "markdown",
+      ]);
       const words = [
         ...result.standardOutput.matchAll(/^- \*\*(.+)\*\*:/gmu),
       ].map(([, word]) => word);
@@ -177,6 +183,7 @@ describe("main end-to-end suite", () => {
       const staged = stage("outputs", { "README.md": "# Fixture\n" });
 
       const result = await run(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
@@ -230,6 +237,7 @@ describe("main end-to-end suite", () => {
       const staged = stage("folding");
 
       const written = await run(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--output-markdown",
@@ -237,6 +245,7 @@ describe("main end-to-end suite", () => {
         "--write",
       ]);
       const checked = await run(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--output-markdown",
@@ -260,7 +269,13 @@ describe("main end-to-end suite", () => {
         "scratch/leftover.ts": "export const leftoverWord = 1;\n",
       });
 
-      const result = await run(staged, ["--config", "coinagerie.config.ts"]);
+      const result = await run(staged, [
+        "measure",
+        "--config",
+        "coinagerie.config.ts",
+        "--format",
+        "markdown",
+      ]);
 
       expect(result.exitCode).toBe(0);
       expect(result.standardOutput).toContain(
@@ -275,7 +290,11 @@ describe("main end-to-end suite", () => {
     "reads a layered glossary through exclude.words from the root glossary",
     async () => {
       const staged = stage("layered-glossaries");
-      const flags = ["--config", "packages/billing/coinagerie.config.ts"];
+      const flags = [
+        "measure",
+        "--config",
+        "packages/billing/coinagerie.config.ts",
+      ];
 
       const checked = await run(staged, [...flags, "--check"]);
 
@@ -313,7 +332,11 @@ describe("main end-to-end suite", () => {
         readdirSync(staged, { recursive: true }).map(String).toSorted();
       const before = listing();
 
-      for (const args of [[], ["--write"], ["--check"]]) {
+      for (const args of [
+        ["measure"],
+        ["measure", "--write"],
+        ["measure", "--check"],
+      ]) {
         const result = await run(staged, args);
 
         expect(result.exitCode).toBe(1);
@@ -339,6 +362,7 @@ describe("main end-to-end suite", () => {
       const before = listing();
 
       const result = await run(staged, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         ...args,
@@ -346,6 +370,109 @@ describe("main end-to-end suite", () => {
 
       expect(result.exitCode).toBe(1);
       expect(listing()).toStrictEqual(before);
+    },
+    SPAWN_TIMEOUT,
+  );
+
+  it(
+    "checks when measure is given neither --check nor --write",
+    async () => {
+      const staged = stage("check-failures");
+
+      const result = await runCheckFailure(staged, "stale");
+
+      expect(result.exitCode).toBe(1);
+      expect(result.standardOutput).toBe("");
+      expect(result.standardError).toContain("vanished");
+    },
+    SPAWN_TIMEOUT,
+  );
+
+  it(
+    "judges, then writes, several directories with a JSON verdict apiece",
+    async () => {
+      const configuration =
+        'export default { exclude: { paths: ["coinagerie.config.ts"] }, outputs: [{ path: "WORDS.md", type: "markdown" }] };\n';
+      const root = createFileTree(
+        {
+          "a/coinagerie.config.ts": configuration,
+          "a/orbit.ts": "export const orbit = 1;\n",
+          "b/coinagerie.config.ts": configuration,
+          "b/comet.ts": "export const comet = 1;\n",
+        },
+        FIXTURE_OPTIONS,
+      );
+      const several = [
+        "measure",
+        "a",
+        "b",
+        "--project-configuration-path",
+        "coinagerie.config.ts",
+      ];
+
+      const failed = await run(root, several);
+      const written = await run(root, [...several, "--write"]);
+      const passed = await run(root, several);
+      const verdicts = (output: string): unknown => JSON.parse(output);
+
+      expect(failed.exitCode).toBe(1);
+      expect(verdicts(failed.standardOutput)).toMatchObject([
+        { directory: "a", ok: false },
+        { directory: "b", ok: false },
+      ]);
+      expect(written.exitCode).toBe(0);
+      expect(readFileSync(path.join(root, "a", "WORDS.md"), "utf8")).toContain(
+        "- **orbit**:\n",
+      );
+      expect(passed.exitCode).toBe(0);
+      expect(verdicts(passed.standardOutput)).toMatchObject([
+        { directory: "a", ok: true },
+        { directory: "b", ok: true },
+      ]);
+    },
+    SPAWN_TIMEOUT * 3,
+  );
+
+  it.each([
+    ["no command", [], "error: no command named"],
+    ["collect", ["collect"], "error: unknown command 'collect'"],
+    [
+      "batch",
+      ["batch", "a", "--project-configuration-path", "c.ts"],
+      "unknown",
+    ],
+    ["a flag without a command", ["--config", "c.ts"], "unknown option"],
+  ])(
+    "prints the help and fails on %s",
+    async (_case, args, reason) => {
+      const result = await run(stage("minimal-config"), args);
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.standardOutput).toBe("");
+      expect(result.standardError).toContain(reason);
+      expect(result.standardError).toContain("compare [options]");
+      expect(result.standardError).toContain("measure [options]");
+    },
+    SPAWN_TIMEOUT,
+  );
+
+  it.each([
+    [["measure", "--config"], "--config <config>' argument missing"],
+    [["measure", "--format"], "--format <format>' argument missing"],
+    [["compare"], "--project-configuration-path <path>' not specified"],
+    [["compare", "--base"], "--base <ref>' argument missing"],
+    [["compare", "--head"], "--head <ref>' argument missing"],
+    [["compare", "--output"], "--output <file>' argument missing"],
+    [["compare", "--maximum-characters"], "argument missing"],
+  ])(
+    "refuses %o with a reason and no stack trace",
+    async (args, reason) => {
+      const result = await run(stage("minimal-config"), args);
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.standardOutput).toBe("");
+      expect(result.standardError).toContain(reason);
+      expect(result.standardError).not.toContain("    at ");
     },
     SPAWN_TIMEOUT,
   );

@@ -63,7 +63,7 @@ function readme(...bullets: string[]): string {
   ].join("\n");
 }
 
-describe("collect command with a json destination end-to-end suite", () => {
+describe("measure command with a json destination end-to-end suite", () => {
   it(
     "reports each destination's own missing and stale words",
     async () => {
@@ -80,6 +80,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--check",
@@ -108,11 +109,13 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const written = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
       ]);
       const checked = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--check",
@@ -120,6 +123,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       const jsonPath = path.join(root, "glossary.json");
       const content = readFileSync(jsonPath, "utf8");
       const rewritten = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
@@ -162,6 +166,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
@@ -194,6 +199,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--write",
@@ -224,6 +230,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--check",
@@ -244,6 +251,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--format",
@@ -284,12 +292,14 @@ describe("collect command with a json destination end-to-end suite", () => {
       ];
 
       const written = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         ...flags,
         "--write",
       ]);
       const checked = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         ...flags,
@@ -321,6 +331,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--output-json",
@@ -347,6 +358,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         "--output-markdown",
@@ -380,6 +392,7 @@ describe("collect command with a json destination end-to-end suite", () => {
       );
 
       const result = await run(root, [
+        "measure",
         "--config",
         "coinagerie.config.ts",
         ...args,

@@ -3,16 +3,16 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { CollectCommand } from "./collect.command";
+import { MeasureCommand } from "./measure.command";
 
 /**
- * Wires the `collect` command to the run it wraps. The command parses the
+ * Wires the `measure` command to the run it wraps. The command parses the
  * flags and sets the exit code.
  */
 @Module({
   controllers: [],
-  exports: [CollectCommand],
+  exports: [MeasureCommand],
   imports: [LoggerModule, RunModule],
-  providers: [CollectCommand],
+  providers: [MeasureCommand],
 })
-export class CollectModule {}
+export class MeasureModule {}

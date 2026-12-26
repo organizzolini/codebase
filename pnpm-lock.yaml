@@ -3884,6 +3884,9 @@ importers:
       '@coinagerie/interface':
         specifier: workspace:*
         version: link:../coinagerie-interface
+      '@coinagerie/output':
+        specifier: workspace:*
+        version: link:../coinagerie-output
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -3912,6 +3915,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing

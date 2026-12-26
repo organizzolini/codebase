@@ -210,6 +210,13 @@ export class RunService {
       return `--format must be one of ${COLLECT_FORMATS.join(", ")}, not "${options.format}"`;
     }
 
+    if (
+      options.format !== undefined &&
+      (options.check === true || options.write === true)
+    ) {
+      return "--format prints the words, so it cannot be combined with --check or --write";
+    }
+
     return undefined;
   }
 
@@ -226,11 +233,11 @@ export class RunService {
 
   /** The mode the flags ask for. */
   private selectMode(options: CollectOptions): CollectMode {
-    if (options.check === true) {
-      return "check";
+    if (options.write === true) {
+      return "write";
     }
 
-    return options.write === true ? "write" : "print";
+    return options.format === undefined ? "check" : "print";
   }
 
   /** A run that did not fail, with what it has to say. */

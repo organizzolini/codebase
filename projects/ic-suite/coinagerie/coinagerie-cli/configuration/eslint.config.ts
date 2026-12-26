@@ -16,6 +16,7 @@ export default [
           // vitest is named in tsconfig "types" and misread as a production dependency.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
             "pino",
             "pino-pretty",

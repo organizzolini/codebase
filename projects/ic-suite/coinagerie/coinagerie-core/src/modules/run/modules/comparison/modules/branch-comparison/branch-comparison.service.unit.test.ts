@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, utimesSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -176,6 +176,27 @@ describe(BranchComparisonService, () => {
     await expect(
       repository.compare({ directories: ["app", "nowhere"] }),
     ).rejects.toThrow("neither side holds a project at nowhere");
+  });
+
+  it("takes a named folder given as an absolute path", async () => {
+    const repository = await comparedRepository(APP);
+    repository.write({
+      "app/source.ts": "const gather = 1;\nconst nest = 2;\n",
+    });
+
+    const comparison = await repository.compare({
+      directories: [path.join(realpathSync(repository.root), "app")],
+    });
+
+    expect(names(comparison.created)).toStrictEqual(["nest"]);
+  });
+
+  it("refuses a configuration path no project holds on either side", async () => {
+    const repository = await comparedRepository(APP);
+
+    await expect(
+      repository.compare({ projectConfigurationPath: "nowhere.config.ts" }),
+    ).rejects.toThrow("neither side holds a project with nowhere.config.ts");
   });
 
   it.each([

@@ -7,7 +7,7 @@ can leave out a whole family of headwords.
 
 ```bash
 cd examples/exclusion-patterns/project
-coinagerie --config coinagerie.config.ts
+coinagerie measure --config coinagerie.config.ts --format markdown
 ```
 
 It exits 0 and prints three words: `check`, `mdx`, and `src`. The file name

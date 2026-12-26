@@ -13,6 +13,7 @@ describe("coinagerie-core index", () => {
         "ComparisonService",
         "MeasurementModule",
         "MeasurementService",
+        "NOTHING_CHANGED",
         "RunModule",
         "RunService",
       ].toSorted(),

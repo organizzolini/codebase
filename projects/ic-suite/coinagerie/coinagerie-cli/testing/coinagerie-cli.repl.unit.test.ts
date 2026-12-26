@@ -6,7 +6,7 @@ vi.mock("@nestjs/core", () => ({
   repl: replMock,
 }));
 
-vi.mock("./coinagerie-cli.module.js", () => ({
+vi.mock("../src/coinagerie-cli.module.js", () => ({
   CoinagerieCliModule: (): void => {},
 }));
 
@@ -16,7 +16,7 @@ describe("repl bootstrap", () => {
   });
 
   it("starts the NestJS repl with the main module", async () => {
-    await import("./coinagerie-cli.repl.js");
+    await import("../src/coinagerie-cli.repl.js");
 
     await vi.waitFor(() => {
       expect(replMock).toHaveBeenCalledTimes(1);

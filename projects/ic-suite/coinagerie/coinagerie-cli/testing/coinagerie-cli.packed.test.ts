@@ -1,10 +1,18 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createTemporaryDirectory } from "@codebase/testing";
-import { usePackedSandbox } from "@codebase/testing/end-to-end";
+import {
+  createFileTree,
+  createTemporaryDirectory,
+  writeFileTree,
+} from "@codebase/testing";
+import {
+  findUndeclaredImports,
+  usePackedSandbox,
+} from "@codebase/testing/end-to-end";
 
 import type { CommandResult } from "@codebase/testing/end-to-end";
 
@@ -40,17 +48,70 @@ describe("the packed coinagerie command", () => {
     return directory;
   }
 
-  /** Runs the installed binary from `directory`, naming the configuration it never searches for. */
-  async function coinagerie(
+  /** A two-commit repository, whose second commit adds a word to its one project. */
+  function writeRepository(): string {
+    const directory = createFileTree(
+      {
+        ".gitignore": "node_modules\n",
+        "app/coinagerie.config.mjs":
+          'export default { exclude: { paths: ["coinagerie.config.mjs"] } };\n',
+        "app/orbit.ts": "export const orbit = 1;\n",
+      },
+      { label: "coinagerie-packed-repository" },
+    );
+    // Git's own variables, set under a hook, would point at this checkout.
+    const environment = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+    );
+    const git = (...args: string[]): void => {
+      execFileSync("git", ["-C", directory, ...args], {
+        env: environment,
+        stdio: "pipe",
+      });
+    };
+    const commit = (message: string): void => {
+      git("add", "--all");
+      git("commit", "--quiet", "--message", message);
+    };
+
+    git("init", "--initial-branch", "main");
+    git("config", "user.name", "Test");
+    git("config", "user.email", "test@example.com");
+    git("config", "commit.gpgsign", "false");
+    commit("first");
+    writeFileTree(directory, {
+      "app/comet.ts": "export const comet = 1;\n",
+    });
+    commit("second");
+    // A comparison needs installed packages, which both sides link to.
+    fs.mkdirSync(path.join(directory, "node_modules"));
+
+    return directory;
+  }
+
+  /** Runs `measure` in `directory`, naming the configuration it never searches for. */
+  async function measure(
     directory: string,
     args: readonly string[],
   ): Promise<CommandResult> {
     return packed.run(directory, [
+      "measure",
       "--config",
       "coinagerie.config.mjs",
       ...args,
     ]);
   }
+
+  it("declares every package its published code imports", () => {
+    const undeclared = ["cli", "core", "input", "interface", "output"].flatMap(
+      (name) =>
+        findUndeclaredImports(
+          path.join(packed.directory, "node_modules/@coinagerie", name),
+        ),
+    );
+
+    expect(undeclared).toStrictEqual([]);
+  });
 
   it("lists its commands under --help", async () => {
     expect.hasAssertions();
@@ -58,14 +119,24 @@ describe("the packed coinagerie command", () => {
     const result = await packed.command("coinagerie", ["--help"]).run();
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("collect");
-    expect(result.stdout).toContain("batch");
+    expect(result.stdout).toContain("measure");
+    expect(result.stdout).toContain("compare");
   });
 
-  it("collects the words of a project into a glossary", async () => {
+  it("prints the help and fails when no command is named", async () => {
     expect.hasAssertions();
 
-    const result = await coinagerie(writeProject(), []);
+    const result = await packed.command("coinagerie", []).run();
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("compare [options]");
+  });
+
+  it("prints the words of a project as a glossary", async () => {
+    expect.hasAssertions();
+
+    const result = await measure(writeProject(), ["--format", "markdown"]);
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("- **orbit**:");
@@ -77,7 +148,7 @@ describe("the packed coinagerie command", () => {
 
     const directory = writeProject();
     const glossary = path.join(directory, "WORDS.md");
-    const written = await coinagerie(directory, [
+    const written = await measure(directory, [
       "--output-markdown",
       "WORDS.md",
       "--write",
@@ -86,7 +157,7 @@ describe("the packed coinagerie command", () => {
     expect(written.exitCode).toBe(0);
     expect(fs.readFileSync(glossary, "utf8")).toContain("- **orbit**:");
 
-    const clean = await coinagerie(directory, [
+    const clean = await measure(directory, [
       "--output-markdown",
       "WORDS.md",
       "--check",
@@ -98,7 +169,7 @@ describe("the packed coinagerie command", () => {
       path.join(directory, "src/comet-tracker.ts"),
       "export const cometTracker = 1;\n",
     );
-    const stale = await coinagerie(directory, [
+    const stale = await measure(directory, [
       "--output-markdown",
       "WORDS.md",
       "--check",
@@ -106,6 +177,33 @@ describe("the packed coinagerie command", () => {
 
     expect(stale.exitCode).toBe(1);
     expect(stale.stderr).toContain("comet");
+  });
+
+  it("compares two commits of a repository outside the workspace", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository();
+    const compare = async (base: string): Promise<CommandResult> =>
+      packed.run(directory, [
+        "compare",
+        "--base",
+        base,
+        "--project-configuration-path",
+        "coinagerie.config.mjs",
+      ]);
+
+    const changed = await compare("HEAD~1");
+
+    expect(changed.exitCode).toBe(0);
+    expect(changed.stdout).toMatch(
+      /^## 🪙 Coinagerie\n\n\*\*Words:\*\* 1 created/u,
+    );
+    expect(changed.stdout).toContain("**comet**");
+
+    const unchanged = await compare("HEAD");
+
+    expect(unchanged.exitCode).toBe(0);
+    expect(unchanged.stdout).toBe("No words changed.");
   });
 
   it("types a configuration imported from its interface package", async () => {

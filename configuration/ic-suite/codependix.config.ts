@@ -661,6 +661,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:coinagerie-interface",
             "name:coinagerie-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },

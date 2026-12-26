@@ -50,7 +50,7 @@ export interface CollectOptions {
   description?: string | undefined;
   /** Replaces the configuration's `exclude.paths`. */
   excludePaths?: string[] | undefined;
-  /** The format printed to standard output when no destination is checked or written. */
+  /** Prints the words in this format instead of checking them. */
   format?: string | undefined;
   /** Replaces the configuration's `include`. */
   include?: string[] | undefined;

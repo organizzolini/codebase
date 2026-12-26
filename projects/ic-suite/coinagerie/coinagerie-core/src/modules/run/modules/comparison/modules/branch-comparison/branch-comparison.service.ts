@@ -16,6 +16,8 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 
 import {
   MissingComparedProjectError,
+  nameFolder,
+  NoComparedProjectError,
   SIDE_PREFIX,
   SIDE_SCRIPT,
   UnmeasuredSideError,
@@ -84,9 +86,13 @@ export class BranchComparisonService {
     }
 
     const renames = this.renamesFrom(branch, args.workingDirectory);
-    const directories = this.directoriesBySide(renames, args.directories ?? []);
+    const directories = this.directoriesBySide(renames, args);
     const outcomes = await this.askSides(branch, args, directories);
-    const sides = this.requireProjects(this.readSides(outcomes), directories);
+    const sides = this.requireProjects(
+      this.readSides(outcomes),
+      directories,
+      args.projectConfigurationPath,
+    );
 
     return this.comparisonService.compare({ ...sides, renames });
   }
@@ -94,13 +100,13 @@ export class BranchComparisonService {
   /** The folders as each side holds them, a moved one under its old path. */
   private directoriesBySide(
     renames: ReadonlyMap<string, string>,
-    directories: readonly string[],
+    { directories = [], workingDirectory }: CompareReferencesArguments,
   ): Record<Side, string[]> {
     const backwards = new Map(
       [...renames].map(([before, after]) => [after, before]),
     );
     const after = directories.map((directory) =>
-      path.posix.join(directory, "."),
+      nameFolder(workingDirectory, directory),
     );
 
     return {
@@ -154,10 +160,11 @@ export class BranchComparisonService {
     );
   }
 
-  /** Refuses a named folder that holds a project on neither side. */
+  /** Refuses a named folder, or a configuration path, that neither side holds a project at. */
   private requireProjects(
     sides: Record<Side, CoinagerieMeasurement>,
     directories: Record<Side, readonly string[]>,
+    projectConfigurationPath: string,
   ): Record<Side, CoinagerieMeasurement> {
     const roots = {
       after: new Set(sides.after.projects.map(({ root }) => root)),
@@ -171,6 +178,11 @@ export class BranchComparisonService {
 
     if (missing.length > 0) {
       throw new MissingComparedProjectError(missing);
+    }
+
+    // A mistyped path would otherwise read as two sides with nothing to change.
+    if (roots.before.size === 0 && roots.after.size === 0) {
+      throw new NoComparedProjectError(projectConfigurationPath);
     }
 
     return sides;

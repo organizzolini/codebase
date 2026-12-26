@@ -8,7 +8,7 @@ all of it.
 
 ```bash
 cd examples/folding/project
-coinagerie --config coinagerie.config.ts
+coinagerie measure --config coinagerie.config.ts --format markdown
 ```
 
 It exits 0 and prints five words: `aspect`, `configure`, `engine`, `pisces`,
