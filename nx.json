@@ -1087,6 +1087,16 @@
       "description": "Security scanning: secrets, Python AST, dependency vulnerabilities, licenses, and infrastructure misconfiguration. An nx:noop aggregator.",
       "executor": "nx:noop"
     },
+    "recreate": {
+      "cache": false,
+      "dependsOn": ["persistence:postgres-environment"],
+      "description": "Replace a database project's local database with an empty one that has its role, schema, extensions, and grants, through the Compose init script. Every other project's data stays, unlike `persistence:postgres:recreate`. It first brings the shared container up to the current settings, keeping its volume. Run `seed` or `migration:run` next to create the tables. It only ever touches the local database. Never cached: it changes a live database.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "projects/common/persistence/scripts/recreate-database.sh {projectName}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "seed": {
       "cache": false,
       "description": "Migrate a database project's local database and load part of its production rows, through the persistence postgresql-seed command, one step at a time: start the local services, ensure Postgres, run the migrations, and, when the target sets `POSTGRESQL_SEED_SOURCE` to `production`, sync from production to local and refresh the materialized views. A project declares its limits as `--filter` templates in `options.args`, with `{name}` placeholders that `--limit <name>=<value>` fills, and its defaults there as `--limit`. The command has no `{args}`, so a caller's arguments after `--` follow the project's and a later `--limit` wins; the persistence README lists the options. It only ever writes to the local database. Never cached: it reads and changes live databases.",

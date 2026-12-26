@@ -187,6 +187,77 @@ describe("compose init script", () => {
     }
   });
 
+  it("recreates one project's database, and no other", async () => {
+    for (const project of ["enumerrans", "caelundas"]) {
+      const dataSource = await openDataSource({
+        ...postgresConnection({ environment: {}, project }),
+        host: connection.host,
+        port: connection.port,
+      });
+      try {
+        await dataSource.query(`CREATE TABLE ${project}.kept (id integer)`);
+      } finally {
+        await dataSource.destroy();
+      }
+    }
+
+    const result = await container.exec([
+      "sh",
+      "-c",
+      "POSTGRES_PROJECTS=enumerrans POSTGRES_RECREATE=true sh /docker-entrypoint-initdb.d/databases.sh",
+    ]);
+
+    expect(result).toMatchObject({ exitCode: 0 });
+
+    const tables: Record<string, unknown> = {};
+    for (const project of ["enumerrans", "caelundas"]) {
+      const dataSource = await openDataSource({
+        ...postgresConnection({ environment: {}, project }),
+        host: connection.host,
+        port: connection.port,
+      });
+      try {
+        tables[project] = await dataSource.query(
+          `SELECT to_regclass('${project}.kept') IS NOT NULL AS kept, count(*)::integer AS extensions FROM pg_extension WHERE extname IN ('pg_duckdb', 'pg_ducklake')`,
+        );
+      } finally {
+        await dataSource.destroy();
+      }
+    }
+
+    expect(tables).toStrictEqual({
+      caelundas: [{ extensions: 2, kept: true }],
+      enumerrans: [{ extensions: 2, kept: false }],
+    });
+  });
+
+  it("refuses a server without the extensions preloaded, before dropping anything", async () => {
+    const stale = await new PostgreSqlContainer(await resolvePostgresImage())
+      .withEnvironment({ POSTGRES_PROJECTS: "", POSTGRES_USER: "postgres" })
+      .withCopyContentToContainer([
+        {
+          content: script.replaceAll("$$", () => "$"),
+          mode: 0o555,
+          target: "/databases.sh",
+        },
+      ])
+      .start();
+
+    try {
+      const result = await stale.exec([
+        "sh",
+        "-c",
+        `psql -U "$POSTGRES_USER" -c "CREATE DATABASE lexico_development" && export POSTGRES_PROJECTS=lexico POSTGRES_RECREATE=true; sh /databases.sh; code=$?; psql -U "$POSTGRES_USER" -d lexico_development -tAc "SELECT 'still here'"; exit $code`,
+      ]);
+
+      expect(result).toMatchObject({ exitCode: 1 });
+      expect(result.output).toContain("--force-recreate");
+      expect(result.output).toContain("still here");
+    } finally {
+      await stale.stop();
+    }
+  });
+
   it("repairs a cron database left without pg_cron", async () => {
     const result = await container.exec([
       "sh",

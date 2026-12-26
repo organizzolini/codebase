@@ -12,7 +12,7 @@
   migration must stay a file an image can build.
   Migrations must stay expand-only, since old pods run while the first new
   pod migrates. The squash re-timestamped the schema, so reset a local database
-  that applied the earlier migrations with `nx run persistence:postgres:recreate`.
+  that applied the earlier migrations with `nx run caelundas-db:recreate`.
 - A local database whose `migrations` table says all applied but whose tables
   lack a column an entity declares (a migration edited after it ran): `pg_dump`
   each table first (`-Fc --data-only -t <table>`), run

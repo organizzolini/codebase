@@ -140,11 +140,11 @@ What [lexico-cli](../lexico-cli/README.md) scrapes and cleans, kept so a later
 run need not fetch it again. These tables have no analytical copies and are not
 in the API.
 
-| Entity | Holds |
-| ------ | ----- |
+| Entity           | Holds                                                  |
+| ---------------- | ------------------------------------------------------ |
 | `WiktionaryPage` | A scraped Wiktionary page, one per word, case included |
-| `LibrarySource` | A file scraped from a library source |
-| `LibraryText` | A cleaned library text, filed by source and author |
+| `LibrarySource`  | A file scraped from a library source                   |
+| `LibraryText`    | A cleaned library text, filed by source and author     |
 
 ### Base classes
 
@@ -228,7 +228,7 @@ maintainer's call once the counts below match.
    run `persistence:postgres:recreate`, which deletes the volume:
 
    ```bash
-   docker exec -e POSTGRES_PROJECTS=lexico postgres sh /docker-entrypoint-initdb.d/databases.sh
+   pnpm exec nx run lexico-db:recreate
    ```
 
 3. **Dump `public`'s rows alone** with the database command line, naming
