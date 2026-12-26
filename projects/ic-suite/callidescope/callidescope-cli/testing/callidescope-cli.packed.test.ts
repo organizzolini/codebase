@@ -5,7 +5,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { createFileTree } from "@codebase/testing";
-import { usePackedSandbox } from "@codebase/testing/end-to-end";
+import {
+  findUndeclaredImports,
+  usePackedSandbox,
+} from "@codebase/testing/end-to-end";
 
 import type { CommandResult } from "@codebase/testing/end-to-end";
 
@@ -157,7 +160,9 @@ describe("the packed callidescope command", () => {
     ]);
 
     expect(compared.exitCode).toBe(0);
-    expect(compared.stdout).toMatch(/^\*\*Call stacks:\*\* 1 deeper/);
+    expect(compared.stdout).toMatch(
+      /^## 🔬 Callidescope\n\n\*\*Call stacks:\*\* 1 deeper/,
+    );
 
     const traced = await callidescope(directory, [
       "depth",
@@ -188,6 +193,17 @@ describe("the packed callidescope command", () => {
       fs.existsSync(path.join(packed.directory, "node_modules/@codebase")),
     ).toBe(false);
     expect(imported).toStrictEqual([]);
+  });
+
+  it("declares every package its published code imports", () => {
+    const undeclared = ["cli", "core", "input", "interface", "output"].flatMap(
+      (name) =>
+        findUndeclaredImports(
+          path.join(packed.directory, "node_modules/@callidescope", name),
+        ),
+    );
+
+    expect(undeclared).toStrictEqual([]);
   });
 
   it("lists the limits each project resolved", async () => {
