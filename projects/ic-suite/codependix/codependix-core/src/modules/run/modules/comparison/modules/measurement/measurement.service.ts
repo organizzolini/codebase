@@ -302,38 +302,25 @@ export class MeasurementService {
       selection: args.selection,
     });
     const { projects } = await this.readWorkspace(workingDirectory);
-    const { selection } = configuration;
-    const match = (
-      entry: string,
-      only: { projects: string[]; tags: string[] },
-    ): SelectionMatch => ({
-      entry,
-      roots: projects.flatMap(({ absoluteRoot, name, tags }) => {
-        const root = path
-          .relative(workingDirectory, absoluteRoot)
-          .replaceAll("\\", "/");
-        const isNamed = this.configurationService.isProjectSelected({
-          configuration: {
-            ...configuration,
-            selection: { ...selection, ...only },
-          },
-          projectName: name,
-          projectRoot: root,
-          projectTags: tags,
-        });
 
-        return isNamed ? [root] : [];
-      }),
-    });
+    return this.configurationService
+      .listSelectionProbes(configuration)
+      .map((probe) => ({
+        entry: probe.entry,
+        roots: projects.flatMap(({ absoluteRoot, name, tags }) => {
+          const root = path
+            .relative(workingDirectory, absoluteRoot)
+            .replaceAll("\\", "/");
+          const isNamed = this.configurationService.isProjectSelected({
+            configuration: probe.configuration,
+            projectName: name,
+            projectRoot: root,
+            projectTags: tags,
+          });
 
-    return [
-      ...selection.projects.map((entry) =>
-        match(entry, { projects: [entry], tags: [] }),
-      ),
-      ...selection.tags.map((entry) =>
-        match(entry, { projects: [], tags: [entry] }),
-      ),
-    ];
+          return isNamed ? [root] : [];
+        }),
+      }));
   }
 
   /** Every dependency and cycle of the covered projects. */

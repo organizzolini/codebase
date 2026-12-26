@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SidesService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -256,18 +256,36 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
   });
 
-  it.each([
-    [
-      { projects: "app,gone", tags: "scope:none" },
-      "neither side holds a project matching gone, scope:none",
-    ],
-    [{ projects: "" }, "--projects and --tags name no project"],
-    [{ tags: " , " }, "--projects and --tags name no project"],
-  ])("refuses the selection %o", async (selection, message) => {
+  it("selects a moved project by its old folder", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.git("mv", "packages/lib", "packages/library");
+
+    // Only the base holds that folder, so only its match covers the new one.
+    const comparison = await repository.compare({ projects: "packages/lib" });
+
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("refuses a selection neither side holds", async () => {
     const repository = await comparedRepository(PROJECTS);
 
-    await expect(repository.compare(selection)).rejects.toThrow(message);
+    await expect(
+      repository.compare({ projects: "app,gone", tags: "scope:none" }),
+    ).rejects.toThrow("neither side holds a project matching gone, scope:none");
   });
+
+  it.each([{ projects: "" }, { tags: " , " }, { projects: ",", tags: "" }])(
+    "refuses %o before opening either side",
+    async (selection) => {
+      const repository = await comparedRepository(PROJECTS);
+      const open = vi.spyOn(SnapshotsService.prototype, "open");
+
+      await expect(repository.compare(selection)).rejects.toThrow(
+        "--projects and --tags name no project",
+      );
+      expect(open).not.toHaveBeenCalled();
+    },
+  );
 
   it("compares a base whose configuration is of an older format", async () => {
     const repository = await comparedRepository(PROJECTS, {

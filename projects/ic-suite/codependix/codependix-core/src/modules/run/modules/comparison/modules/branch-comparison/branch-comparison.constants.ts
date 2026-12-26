@@ -1,6 +1,9 @@
 import { followProject } from "../../comparison.constants";
 
-import type { SelectionMatch } from "../measurement/measurement.types";
+import type {
+  ProjectSelection,
+  SelectionMatch,
+} from "../measurement/measurement.types";
 import type { Side } from "@codebase/processes";
 
 // 🔐 Private Constants
@@ -43,6 +46,20 @@ export class UnmeasuredSideError extends Error {
   }
 }
 
+/** Refuses a selection that was given and names nothing. */
+export const refuseEmptySelection = ({
+  projects,
+  tags,
+}: ProjectSelection): void => {
+  if (projects === undefined && tags === undefined) return;
+
+  const entries = `${projects ?? ""},${tags ?? ""}`.split(",");
+
+  if (entries.every((entry) => entry.trim() === "")) {
+    throw new EmptySelectionError();
+  }
+};
+
 /** The folders both sides' matches name, the before side's under their new paths. */
 export const unionMatches = (
   matches: Record<Side, readonly SelectionMatch[]>,
@@ -57,8 +74,6 @@ export const unionMatches = (
   for (const { entry, roots } of [...matches.after, ...moved]) {
     named.set(entry, [...(named.get(entry) ?? []), ...roots]);
   }
-
-  if (named.size === 0) throw new EmptySelectionError();
 
   const unmatched = [...named].filter(([, roots]) => roots.length === 0);
 

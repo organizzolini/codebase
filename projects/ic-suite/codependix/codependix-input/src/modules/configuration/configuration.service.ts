@@ -32,6 +32,7 @@ import type {
   ResolvedCodependixGraphOutput,
   ResolvedCodependixSelection,
   ResolveForProjectArguments,
+  SelectionProbe,
 } from "./configuration.types";
 import type {
   CodependixBoundariesConfiguration,
@@ -190,6 +191,35 @@ export class ConfigurationService {
       !this.hasCommandLineSelection(args.configuration.selection) ||
       this.isProjectNamedOnCommandLine(args)
     );
+  }
+
+  /** Each `--projects` and `--tags` entry to be matched alone, projects first. */
+  public listSelectionProbes(
+    configuration: ResolvedCodependixConfiguration,
+  ): SelectionProbe[] {
+    const probe = (
+      kind: "projects" | "tags",
+      entry: string,
+    ): SelectionProbe => ({
+      configuration: {
+        ...configuration,
+        selection: {
+          ...configuration.selection,
+          [kind]: [entry],
+          projects: [],
+          tags: [],
+        },
+      },
+      entry,
+      kind,
+    });
+
+    return [
+      ...configuration.selection.projects.map((entry) =>
+        probe("projects", entry),
+      ),
+      ...configuration.selection.tags.map((entry) => probe("tags", entry)),
+    ];
   }
 
   /**

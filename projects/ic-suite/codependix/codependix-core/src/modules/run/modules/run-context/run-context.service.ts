@@ -260,28 +260,22 @@ export class RunContextService {
     >,
   ): UnmatchedSelection {
     const { configuration, projects, workingDirectory } = context;
-    const matches = (selection: {
-      projects: string[];
-      tags: string[];
-    }): boolean =>
-      projects.some((project) =>
+    const unmatched = { projects: [] as string[], tags: [] as string[] };
+
+    for (const probe of this.configurationService.listSelectionProbes(
+      configuration,
+    )) {
+      const isMatched = projects.some((project) =>
         this.isSelectedBy({
-          configuration: {
-            ...configuration,
-            selection: { ...configuration.selection, ...selection },
-          },
+          configuration: probe.configuration,
           project,
           workingDirectory,
         }),
       );
 
-    return {
-      projects: configuration.selection.projects.filter(
-        (entry) => !matches({ projects: [entry], tags: [] }),
-      ),
-      tags: configuration.selection.tags.filter(
-        (tag) => !matches({ projects: [], tags: [tag] }),
-      ),
-    };
+      if (!isMatched) unmatched[probe.kind].push(probe.entry);
+    }
+
+    return unmatched;
   }
 }

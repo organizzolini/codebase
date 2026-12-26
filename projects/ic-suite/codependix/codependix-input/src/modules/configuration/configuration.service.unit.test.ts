@@ -1147,6 +1147,41 @@ describe(ConfigurationService, () => {
       });
     });
 
+    describe("listSelectionProbes", () => {
+      it("narrows the selection to each entry alone, projects first", () => {
+        const configuration = buildConfiguration({
+          projects: "widgets,reporting",
+          tags: "scope:new",
+        });
+
+        expect(
+          service
+            .listSelectionProbes(configuration)
+            .map(({ configuration: { selection }, entry, kind }) => ({
+              entry,
+              kind,
+              selection,
+            })),
+        ).toStrictEqual(
+          [
+            ["widgets", "projects", ["widgets"], []],
+            ["reporting", "projects", ["reporting"], []],
+            ["scope:new", "tags", [], ["scope:new"]],
+          ].map(([entry, kind, projects, tags]) => ({
+            entry,
+            kind,
+            selection: { dependencies: true, projects, tags },
+          })),
+        );
+      });
+
+      it("has none for no selection", () => {
+        expect(service.listSelectionProbes(buildConfiguration())).toStrictEqual(
+          [],
+        );
+      });
+    });
+
     describe("isProjectSelected", () => {
       // What keeps the workspace graph and the boundary gate whole by default.
       it("selects every project when no selection was named", () => {

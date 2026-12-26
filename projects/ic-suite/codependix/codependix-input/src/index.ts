@@ -17,4 +17,5 @@ export type {
   ResolvedCodependixMarkdownOutput,
   ResolvedCodependixSelection,
   ResolveForProjectArguments,
+  SelectionProbe,
 } from "./modules/configuration/configuration.types";

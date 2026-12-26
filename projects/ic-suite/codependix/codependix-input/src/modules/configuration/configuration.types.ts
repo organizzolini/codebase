@@ -111,3 +111,10 @@ export interface ResolveForProjectArguments extends ProjectSelectionArguments {
    */
   projectConfiguration: CodependixProjectConfiguration | undefined;
 }
+
+/** One selection entry, under a configuration selecting it alone. */
+export interface SelectionProbe {
+  readonly configuration: ResolvedCodependixConfiguration;
+  readonly entry: string;
+  readonly kind: "projects" | "tags";
+}

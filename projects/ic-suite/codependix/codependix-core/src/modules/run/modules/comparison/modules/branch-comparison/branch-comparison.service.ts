@@ -15,6 +15,7 @@ import { ComparisonService } from "../../comparison.service";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
 import {
+  refuseEmptySelection,
   SIDE_PREFIX,
   SIDE_SCRIPT,
   unionMatches,
@@ -219,6 +220,8 @@ export class BranchComparisonService {
   public async compareReferences(
     args: CompareReferencesArguments,
   ): Promise<CodependixComparison> {
+    refuseEmptySelection(args);
+
     const located = {
       ...args,
       workingDirectory: realpathSync(args.workingDirectory),
