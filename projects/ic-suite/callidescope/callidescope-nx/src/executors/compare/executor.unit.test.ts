@@ -8,12 +8,10 @@ import { OptionsService } from "../../modules/options/options.service";
 import compareExecutor from "./executor";
 
 import type { AffectedProjectsService } from "../../modules/affected-projects/affected-projects.service";
-import type {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-} from "@callidescope/core";
+import type { BranchComparisonService } from "@callidescope/core";
 import type { ConfigurationService } from "@callidescope/input";
 import type { ComparisonReportService } from "@callidescope/output";
+import type { ComparisonDeliveryService } from "@codebase/processes";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 

@@ -369,7 +369,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:callidescope-cli"] },
         kind: "allow",
         message:
-          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
+          "The callidescope chain is the ic-suite spine, `interface <- input, output <- core <- cli, nx`: interface is the contracts leaf, input resolves the file and the flags, output renders from the contracts alone, core analyzes and runs, the command-line host composes them, delivering a comparison's report through processes, and the Nx plugin sits beside it so `@nx/devkit` never reaches a package that traces.",
         name: "callidescope-cli-layer",
         to: {
           tags: [
@@ -379,6 +379,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:callidescope-core",
             "name:callidescope-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },

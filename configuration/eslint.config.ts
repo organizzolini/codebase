@@ -380,6 +380,7 @@ const MODULE_BOUNDARIES = {
         "name:callidescope-core",
         "name:callidescope-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:callidescope-cli",
