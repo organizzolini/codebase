@@ -23,7 +23,6 @@ import { SoftwareOllamaService } from "../software/modules/software-mac/modules/
 import { SoftwareMacService } from "../software/modules/software-mac/software-mac.service";
 import { SoftwareNamedService } from "../software/modules/software-named/software-named.service";
 import { SoftwarePythonService } from "../software/modules/software-python/software-python.service";
-import { StepTimerService } from "../software/modules/step-timer/step-timer.service";
 import { SoftwareService } from "../software/software.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
@@ -72,7 +71,6 @@ describe(SetupCommand, () => {
         SoftwareMacService,
         SoftwareOllamaService,
         SoftwarePythonService,
-        StepTimerService,
         SoftwareService,
         SshSigningService,
         ...providers,

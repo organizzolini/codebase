@@ -1,13 +1,12 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { LocatorService } from "@codebase/processes";
+import { LocatorService, SupervisorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
-import { StepTimerService } from "../software/modules/step-timer/step-timer.service";
 import { SoftwareService } from "../software/software.service";
 
 import { EnvironmentFilesService } from "./modules/environment-files/environment-files.service";
@@ -49,7 +48,6 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
       { provide: RemoteCacheService, useValue: remoteCache },
       { provide: ShellConfigurationService, useValue: shell },
       { provide: SoftwareService, useValue: software },
-      StepTimerService,
     ],
   });
 
@@ -77,7 +75,7 @@ describe(SetupService, () => {
         RemoteCacheService,
         ShellConfigurationService,
         SoftwareService,
-        StepTimerService,
+        SupervisorService,
       ],
     });
 

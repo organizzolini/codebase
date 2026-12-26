@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
@@ -9,7 +9,6 @@ import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archive
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import { SoftwareDatabaseService } from "../software-database/software-database.service";
 import { SoftwarePythonService } from "../software-python/software-python.service";
-import { StepTimerService } from "../step-timer/step-timer.service";
 
 import { SoftwareLinuxService } from "./software-linux.service";
 
@@ -41,7 +40,6 @@ async function createSteps(failing: string[] = []): Promise<Steps> {
       { provide: ReleaseArchivesService, useValue: releases },
       { provide: SoftwarePythonService, useValue: python },
       { provide: SoftwareDatabaseService, useValue: database },
-      StepTimerService,
       ...providers,
     ],
   });
@@ -63,7 +61,7 @@ describe(SoftwareLinuxService, () => {
         ReleaseArchivesService,
         SoftwarePythonService,
         SoftwareDatabaseService,
-        StepTimerService,
+        SupervisorService,
         ExecutionService,
       ],
     });

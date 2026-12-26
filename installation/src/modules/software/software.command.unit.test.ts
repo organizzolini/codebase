@@ -27,7 +27,6 @@ import { SoftwareGoToolsService } from "./modules/software-named/modules/softwar
 import { SoftwareHelmPluginsService } from "./modules/software-named/modules/software-helm-plugins/software-helm-plugins.service";
 import { SoftwareNamedService } from "./modules/software-named/software-named.service";
 import { SoftwarePythonService } from "./modules/software-python/software-python.service";
-import { StepTimerService } from "./modules/step-timer/step-timer.service";
 import { SoftwareCommand } from "./software.command";
 import { SoftwareService } from "./software.service";
 
@@ -105,7 +104,6 @@ describe(SoftwareCommand, () => {
         SoftwareNamedService,
         SoftwareOllamaService,
         SoftwarePythonService,
-        StepTimerService,
         SoftwareService,
         SshSigningService,
         { provide: ConfigService, useValue: new ConfigService() },

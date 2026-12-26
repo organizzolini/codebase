@@ -1,14 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 
 import { UV_WORKSPACE_PROJECT_PATH } from "../../../dependencies/dependencies.constants";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import { SoftwareDatabaseService } from "../software-database/software-database.service";
 import { SoftwarePythonService } from "../software-python/software-python.service";
-import { StepTimerService } from "../step-timer/step-timer.service";
 
 import type { ReleaseArchiveTool } from "../../../release-archives/release-archives.types";
 
@@ -26,7 +25,7 @@ export class SoftwareLinuxService {
     private readonly releaseArchivesService: ReleaseArchivesService,
     private readonly softwarePythonService: SoftwarePythonService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
-    private readonly stepTimerService: StepTimerService,
+    private readonly supervisor: SupervisorService,
     private readonly execution: ExecutionService,
     private readonly logger: LoggerService,
   ) {
@@ -44,7 +43,7 @@ export class SoftwareLinuxService {
     step: string,
     install: () => Promise<unknown>,
   ): Promise<void> {
-    await this.stepTimerService.time(step, async () => {
+    await this.supervisor.time(step, async () => {
       try {
         await install();
       } catch (error) {
