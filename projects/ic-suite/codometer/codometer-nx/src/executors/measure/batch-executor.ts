@@ -1,15 +1,12 @@
 // 🛠️ Utilities
 
-import { RunService } from "@codometer/core";
-
+import { MeasureService } from "../../modules/measure/measure.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
-
-import { groupTasks, measureTask } from "./executor.utilities";
 
 import type {
   MeasureBatchExecutorArguments,
   MeasureBatchTaskResult,
-} from "./executor.types";
+} from "../../modules/measure/measure.types";
 
 /**
  * Measures every Nx-batched task in one in-process context. Each task still
@@ -18,28 +15,26 @@ import type {
 export default async function measureBatchExecutor(
   ...args: MeasureBatchExecutorArguments
 ): Promise<Record<string, MeasureBatchTaskResult>> {
-  const { failures, groups } = groupTasks(...args);
-  const results = { ...failures };
+  const context = await openRunContext();
+  const results: Record<string, MeasureBatchTaskResult> = {};
 
-  if (groups.length > 0) {
-    const context = await openRunContext();
+  try {
+    const measureService = context.get(MeasureService);
+    const { failures, groups } = measureService.groupTasks(...args);
 
-    try {
-      const runService = context.get(RunService);
+    Object.assign(results, failures);
 
-      for (const group of groups) {
-        for (const task of group.tasks) {
-          results[task.id] = await measureTask({
-            options: group.options,
-            runService,
-            task,
-            workspaceRoot: args[3].root,
-          });
-        }
+    for (const { options, tasks } of groups) {
+      for (const task of tasks) {
+        results[task.id] = await measureService.measureTask({
+          options,
+          task,
+          workspaceRoot: args[3].root,
+        });
       }
-    } finally {
-      await context.close();
     }
+  } finally {
+    await context.close();
   }
 
   printFailures(results);

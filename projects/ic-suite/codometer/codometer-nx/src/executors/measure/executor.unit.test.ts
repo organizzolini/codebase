@@ -11,7 +11,7 @@ import { spyOnRun } from "../../../testing/run-spies";
 import measureExecutor from "./executor";
 
 import type { RunSpies } from "../../../testing/run-spies";
-import type { MeasureExecutorContext } from "./executor.types";
+import type { MeasureExecutorContext } from "../../modules/measure/measure.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 import type * as ChildProcessModule from "node:child_process";
@@ -138,7 +138,7 @@ describe(measureExecutor, () => {
     expect(spies.closed()).toBe(1);
   });
 
-  it("refuses the removed command option before opening a context", async () => {
+  it("refuses the removed command option, and closes its context", async () => {
     expect.hasAssertions();
 
     await expect(
@@ -146,7 +146,8 @@ describe(measureExecutor, () => {
     ).rejects.toThrow(
       'The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.',
     );
-    expect(spies.opened()).toBe(0);
+    expect(spies.measure).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 
   it("refuses to run with no project", async () => {
@@ -155,7 +156,8 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(OPTIONS, contextFor(undefined)),
     ).rejects.toThrow("must be run against a project");
-    expect(spies.opened()).toBe(0);
+    expect(spies.measure).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 
   it("refuses a project the workspace does not know", async () => {
@@ -164,7 +166,8 @@ describe(measureExecutor, () => {
     await expect(measureExecutor(OPTIONS, contextFor("zzz"))).rejects.toThrow(
       "Unknown project: zzz",
     );
-    expect(spies.opened()).toBe(0);
+    expect(spies.measure).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 
   describe("the measure executor's schema", () => {

@@ -1,0 +1,215 @@
+import path from "node:path";
+
+import { RunService } from "@codometer/core";
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { measureDirectoryFor } from "../../../testing/run-spies";
+
+import { MeasureService } from "./measure.service";
+
+import type { MeasureExecutorOptions } from "./measure.types";
+import type { DeepMocked } from "@golevelup/ts-vitest";
+
+describe(MeasureService, () => {
+  let runService: DeepMocked<RunService>;
+  let service: MeasureService;
+
+  beforeEach(async () => {
+    runService = createMock<RunService>();
+    ({ instance: service } = await buildTestingModule(MeasureService, {
+      providers: [{ provide: RunService, useValue: runService }],
+    }));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(MeasureService, {
+      mocks: [RunService],
+    });
+
+    expect(instance).toBeInstanceOf(MeasureService);
+  });
+
+  describe("groupTasks", () => {
+    /** Groups two tasks, `a` and `b`, asking for the given options. */
+    function group(
+      a: MeasureExecutorOptions,
+      b: MeasureExecutorOptions,
+    ): ReturnType<MeasureService["groupTasks"]> {
+      return service.groupTasks(
+        {
+          tasks: {
+            a: { target: { project: "a" } },
+            b: { target: { project: "b" } },
+          },
+        },
+        { a, b },
+        a,
+        {
+          projectGraph: {
+            nodes: {
+              a: { data: { root: "packages/a" } },
+              b: { data: { root: "packages/b" } },
+            },
+          },
+          root: "/w",
+        },
+      );
+    }
+
+    it("puts tasks that ask for the same measurement together", () => {
+      expect.hasAssertions();
+
+      const options = { config: "c.ts" };
+
+      expect(group(options, { ...options, outputJson: false })).toStrictEqual({
+        failures: {},
+        groups: [
+          {
+            options,
+            tasks: [
+              { id: "a", root: "packages/a" },
+              { id: "b", root: "packages/b" },
+            ],
+          },
+        ],
+      });
+    });
+
+    it.each([
+      { check: "limits" },
+      { outputJson: true },
+      { outputMarkdown: true },
+      { config: "d.ts" },
+    ])("tells apart measurements that differ by %o", (changed) => {
+      expect.hasAssertions();
+
+      const options = { config: "c.ts" };
+
+      expect(group(options, { ...options, ...changed }).groups).toHaveLength(2);
+    });
+  });
+
+  describe("measureTask", () => {
+    it("asks for both outputs when both are set, and each from the task's own directory", async () => {
+      expect.hasAssertions();
+
+      runService.measureDirectory.mockImplementationOnce(
+        async () => await Promise.resolve(measureDirectoryFor("a")),
+      );
+
+      await service.measureTask({
+        options: { config: "c.ts", outputJson: true, outputMarkdown: true },
+        task: { id: "a", root: "packages/a" },
+        workspaceRoot: "/w",
+      });
+
+      expect(runService.measureDirectory).toHaveBeenCalledExactlyOnceWith(
+        {
+          check: undefined,
+          config: path.join("/w", "packages/a", "c.ts"),
+          outputJson: true,
+          outputMarkdown: true,
+        },
+        path.join("/w", "packages/a"),
+      );
+    });
+
+    it("fails a task whose command line the run refuses, with the rejection text", async () => {
+      expect.hasAssertions();
+
+      runService.measureDirectory.mockImplementationOnce(
+        async () =>
+          await Promise.resolve({
+            failed: true,
+            failure: undefined,
+            report: "no such check\nno such format",
+            run: undefined,
+            start: {
+              configurationPath: undefined,
+              plan: undefined,
+              rejection: {
+                kind: "command-line" as const,
+                reasons: ["no such check", "no such format"],
+              },
+            },
+          }),
+      );
+
+      await expect(
+        service.measureTask({
+          options: { config: "c.ts" },
+          task: { id: "a", root: "packages/a" },
+          workspaceRoot: "/w",
+        }),
+      ).resolves.toStrictEqual({
+        success: false,
+        terminalOutput: "no such check\nno such format",
+      });
+    });
+
+    it("fails a task whose measurement faulted, with the fault's message", async () => {
+      expect.hasAssertions();
+
+      runService.measureDirectory.mockImplementationOnce(
+        async () =>
+          await Promise.resolve({
+            ...measureDirectoryFor("a"),
+            failed: true,
+            failure: new Error("empty target"),
+            report: "empty target",
+            run: undefined,
+          }),
+      );
+
+      await expect(
+        service.measureTask({
+          options: { config: "c.ts" },
+          task: { id: "a", root: "packages/a" },
+          workspaceRoot: "/w",
+        }),
+      ).resolves.toStrictEqual({
+        success: false,
+        terminalOutput: "empty target",
+      });
+    });
+
+    it("fails a task whose planning throws, naming the error", async () => {
+      expect.hasAssertions();
+
+      runService.measureDirectory.mockImplementationOnce(
+        async () => await Promise.reject(new Error("loader crashed")),
+      );
+
+      await expect(
+        service.measureTask({
+          options: { config: "c.ts" },
+          task: { id: "a", root: "packages/a" },
+          workspaceRoot: "/w",
+        }),
+      ).resolves.toStrictEqual({
+        success: false,
+        terminalOutput: "loader crashed",
+      });
+    });
+  });
+
+  describe("resolveTask", () => {
+    it("names the project and its root", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.resolveTask({
+          context: {
+            projectName: "a",
+            projectsConfigurations: { projects: { a: { root: "packages/a" } } },
+            root: "/w",
+          },
+          options: { config: "c.ts" },
+        }),
+      ).toStrictEqual({ id: "a", root: "packages/a" });
+    });
+  });
+});
