@@ -1,4 +1,5 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
+import { toPlacedRead } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
@@ -169,11 +170,6 @@ export async function readGroupBatch(
   const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
   const bases = {
     current: toCalendarEventsInput(query),
-    leaf: toCalendarEventsInput({
-      ...query,
-      extras: undefined,
-      ...query.leaf,
-    }),
     previous: query.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...query,
@@ -233,13 +229,21 @@ export async function readGroupBatch(
   }
 
   for (const target of options.events) {
+    // A group's own id starts at its first slash, after the place it is open in.
+    const place = target.parent.slice(0, target.parent.indexOf("/"));
+
     plan.eventSlots.push({
       index:
         plan.calls.push(
           toOpenGroupCall(
             {
               ...query,
-              base: bases.leaf,
+              base: toCalendarEventsInput({
+                ...query,
+                extras: undefined,
+                ...query.leaf,
+                ...toPlacedRead(place, query.filter),
+              }),
               isLeaf: true,
               pagination: { page: target.page, size },
             },

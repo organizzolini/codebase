@@ -5,9 +5,10 @@ import {
   GROUP_LEVEL,
   OPEN_ENTRY,
   PLACE_PREFIXES,
+  READ_PLACES,
 } from "./use-open-query.constants";
 
-import type { OpenEntry, PlaceKind } from "./use-open-query.types";
+import type { DrawnPlaces, OpenEntry, PlaceKind } from "./use-open-query.types";
 
 // 🌎 Public Functions
 
@@ -101,11 +102,11 @@ export function isOpenAt(
 }
 
 /**
- * The ids of the groups to read: those open everywhere, and those open in a `drawn` kind of place, which draws read groups.
+ * The ids of the groups to read: those open everywhere, and in the `drawn` places; a year's keep their place.
  */
 export function listReadGroups(
   open: ReadonlySet<string>,
-  drawn?: "all-day" | "month",
+  drawn?: DrawnPlaces,
   loaded: readonly string[] = [],
 ): Set<string> {
   const read = new Set<string>();
@@ -115,7 +116,7 @@ export function listReadGroups(
 
     if (!entry.isClosed && isReadPlace(entry.place, drawn)) {
       for (const groupId of listEntryGroups(open, entry, loaded)) {
-        read.add(groupId);
+        read.add(drawn === "year" ? `${entry.place}${groupId}` : groupId);
       }
     }
   }
@@ -194,6 +195,13 @@ export function toBlockPlace(
 }
 
 /**
+ * A group's own id, without the place a year's read keeps before it.
+ */
+export function toGroupId(id: string): string {
+  return id.slice(Math.max(0, id.indexOf("/")));
+}
+
+/**
  * The name of a place whose groups open on their own; `toBlockPlace` names an hour-grid block's.
  */
 export function toPlace(kind: PlaceKind, name: string): string {
@@ -205,18 +213,10 @@ export function toPlace(kind: PlaceKind, name: string): string {
 /**
  * Whether groups open in a place are read: everywhere's, and a drawn kind of place's.
  */
-function isReadPlace(
-  place: string,
-  drawn: "all-day" | "month" | undefined,
-): boolean {
-  if (place === "") {
-    return true;
-  }
-
-  // The month draws its days, which have no prefix, and its own and its weeks' bars.
-  return drawn === "month"
-    ? /^[\dmw]/u.test(place)
-    : drawn === "all-day" && place.startsWith(PLACE_PREFIXES[drawn]);
+function isReadPlace(place: string, drawn: DrawnPlaces | undefined): boolean {
+  return (
+    place === "" || (drawn !== undefined && READ_PLACES[drawn].test(place))
+  );
 }
 
 /**

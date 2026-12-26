@@ -23,6 +23,7 @@ export const LAYOUT_UNITS: Readonly<
   "calendar-day": "day",
   "calendar-month": "month",
   "calendar-week": "week",
+  "calendar-year": "year",
 };
 
 /** The modes' sizes, finest first, to compare them. */

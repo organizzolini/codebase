@@ -12,21 +12,22 @@ import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-grou
 import { isCounted, toBandView } from "../../calendar-month-grid.utilities";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
+import type { BandKind } from "../../../../layout-calendar.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A month or week, and what draws its groups. */
+/** A bar's period, and what draws its groups. */
 export interface CalendarMonthBandProperties {
   className?: string;
   groupColors: ReadonlyMap<string, string> | undefined;
   /**
-   * Whether the bar spans the month or a week.
+   * The period the bar spans.
    */
-  kind: "month" | "week";
+  kind: BandKind;
   /**
-   * What the bar's button says and the bar is named: the month, or the week's number.
+   * What the bar's button says and the bar is named: the month, the week's number, or the quarter's.
    */
   label: string;
   /**
@@ -39,11 +40,11 @@ export interface CalendarMonthBandProperties {
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
   /**
-   * Sets every bar of the month to a state, from the button's menu.
+   * Sets every bar of the layout to a state, from the button's menu.
    */
   onSetAll?: ((mode: AllDayMode) => void) | undefined;
   /**
-   * The month or week, whose first day names the place its groups open in.
+   * The period, whose first day names the place its groups open in.
    */
   span: EventSpan;
   timeZone: string;
@@ -82,7 +83,7 @@ export function CalendarMonthBand(
   const groups = useMemo(() => {
     const wanted = leftOut === undefined ? [span] : [span, leftOut];
 
-    // The groups read may count another layout's spans, until this month's land.
+    // The groups read may count another layout's spans, until this one's land.
     if (grouping.length > 0 && (loaded === null || !isCounted(spans, wanted))) {
       return null;
     }

@@ -114,7 +114,9 @@ describe("open places", () => {
       const open = setPlaces(
         new Set([`${DAY}${SATURN}`, `${OTHER_DAY}${SATURN}`, ARIES]),
         [DAY],
-        { isOpen: false },
+        {
+          isOpen: false,
+        },
       );
 
       expect(isOpenAt(open, DAY, ARIES)).toBe(false);
@@ -210,14 +212,20 @@ describe("open places", () => {
     it("finds the places' own open and closed groups at the levels", () => {
       expect(
         findPlaces(new Set([`${DAY}${SATURN}`, ARIES]), [1]),
-      ).toStrictEqual({ hasClosed: false, hasOpen: true });
+      ).toStrictEqual({
+        hasClosed: false,
+        hasOpen: true,
+      });
       expect(findPlaces(new Set([`!${DAY}${ARIES}`]), [0])).toStrictEqual({
         hasClosed: true,
         hasOpen: false,
       });
       expect(
         findPlaces(new Set([`${DAY}${SATURN}`, ARIES]), [0]),
-      ).toStrictEqual({ hasClosed: false, hasOpen: false });
+      ).toStrictEqual({
+        hasClosed: false,
+        hasOpen: false,
+      });
     });
   });
 
@@ -286,5 +294,37 @@ describe("open places", () => {
       toPlace("block", "first"),
     );
     expect(toBlockPlace(undefined)).toBe(toPlace("block", ""));
+  });
+
+  describe("the year's places", () => {
+    it("names a bar by its kind and first day", () => {
+      expect(toPlace("year", "2026-01-01")).toBe("y2026-01-01");
+      expect(toPlace("half", "2026-07-01")).toBe("h2026-07-01");
+      expect(toPlace("quarter", "2026-04-01")).toBe("q2026-04-01");
+    });
+
+    it("reads a group in each of its places apart, and none of the month's", () => {
+      const placed = new Set([
+        "/0:Leo",
+        `2026-11${ARIES}`,
+        `2026-12${ARIES}`,
+        `${DAY}/0:Virgo`,
+        "q2026-10-01/*",
+        "w2026-12-13/0:Libra",
+      ]);
+
+      expect([...listReadGroups(placed, "year", [SATURN])]).toStrictEqual([
+        "/0:Leo",
+        `2026-12${ARIES}`,
+        `2026-11${ARIES}`,
+        `q2026-10-01${SATURN}`,
+      ]);
+    });
+
+    it("leaves a year's month out of what the month reads", () => {
+      expect(listReadGroups(new Set([`2026-12${ARIES}`]), "month").size).toBe(
+        0,
+      );
+    });
   });
 });

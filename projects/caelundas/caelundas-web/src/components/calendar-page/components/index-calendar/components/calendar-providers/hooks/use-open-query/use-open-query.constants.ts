@@ -1,4 +1,4 @@
-import type { PlaceKind } from "./use-open-query.types";
+import type { DrawnPlaces, PlaceKind } from "./use-open-query.types";
 
 // 🔐 Private Constants
 
@@ -46,6 +46,18 @@ export const PLACE_PREFIXES: Readonly<Record<PlaceKind, string>> = {
   "all-day": "a",
   block: "b",
   day: "",
+  half: "h",
   month: "m",
+  quarter: "q",
   week: "w",
+  year: "y",
+};
+
+/**
+ * The places each layout reads, such as `2026-03-15` or `2026-03`.
+ */
+export const READ_PLACES: Readonly<Record<DrawnPlaces, RegExp>> = {
+  "all-day": /^a/u,
+  month: /^(?:\d{4}-\d{2}-|[mw])/u,
+  year: /^(?:\d{4}-\d{2}$|[hqy])/u,
 };

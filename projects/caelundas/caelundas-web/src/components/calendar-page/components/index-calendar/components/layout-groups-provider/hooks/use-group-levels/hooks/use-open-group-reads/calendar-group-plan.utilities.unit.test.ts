@@ -77,7 +77,7 @@ describe(planGroupTree, () => {
         }),
       );
       expect(planned?.query).toMatchObject({
-        extras: { days: true },
+        extras: { countBy: "during_day" },
         pageSize: 500,
       });
       expect(planned?.options.isEveryPage).toBe(true);

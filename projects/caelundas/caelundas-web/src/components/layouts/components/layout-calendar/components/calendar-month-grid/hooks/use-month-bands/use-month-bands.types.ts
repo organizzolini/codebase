@@ -3,7 +3,7 @@ import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.type
 // 🏷️ Types
 
 /**
- * What the month's bars take their state from.
+ * What a month's or year's bars take their state from.
  */
 export interface UseMonthBandsResult {
   /**

@@ -1,9 +1,14 @@
+import { listHoldingCounts } from "../../../../../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
+import { toGroupId } from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGrouping,
+  EventSpan,
+  GroupBatchRead,
+  GroupNodeRead,
   GroupPageRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
@@ -37,6 +42,39 @@ export function applyPages(
 }
 
 /**
+ * The open groups whose places have events to draw, by the counts read: not an empty place, nor one a wider bar draws whole.
+ */
+export function dropEmptyPlaces(
+  store: GroupLevelsStore,
+  open: readonly string[],
+  spans?: readonly EventSpan[],
+): string[] {
+  const known = indexNodes(store);
+  const kept: string[] = [];
+
+  for (const id of open) {
+    const groupId = toGroupId(id);
+    const place = id.slice(0, -groupId.length);
+    const { dayCounts, spanCounts } = known.get(groupId) ?? {};
+
+    if (place === "" || spanCounts === undefined) {
+      kept.push(id);
+      continue;
+    }
+
+    const held = listHoldingCounts(place, spanCounts, spans);
+    // A month's own count is by month; a bar's is the last of those holding it.
+    const own = countMonth(dayCounts, place) ?? held.pop() ?? 0;
+
+    if (own > Math.max(0, ...held)) {
+      kept.push(id);
+    }
+  }
+
+  return kept;
+}
+
+/**
  * What a query has kept before its first answer.
  */
 export function emptyStore(key: string): GroupLevelsStore {
@@ -44,42 +82,31 @@ export function emptyStore(key: string): GroupLevelsStore {
 }
 
 /**
- * Open groups needing a read: a last-level group wants its events at once; an unloaded other is asked as a parent.
+ * Open groups needing a read: a last-level group's events, for each place it is open in; an unloaded other's level, once for all places.
  */
 export function findMissing(
   store: GroupLevelsStore,
   open: readonly string[],
-  scope:
-    | number
-    | Readonly<{
-        levelCount?: number | undefined;
-      }> = 0,
+  levelCount?: number,
 ): { events: string[]; parents: string[] } {
-  const known = new Map<string, boolean>();
+  const known = indexNodes(store);
   const events: string[] = [];
-  const parents: string[] = [];
+  const parents = new Set<string>();
 
-  for (const level of store.levels.values()) {
-    for (const node of level.nodes) {
-      known.set(node.id, node.hasChildren);
-    }
-  }
+  for (const id of open.filter((asked) => !store.events.has(asked))) {
+    const groupId = toGroupId(id);
+    const node = known.get(groupId);
 
-  for (const id of open) {
-    const missing = findMissingRead(
-      store,
-      id,
-      known.get(id) ?? inferHasChildren(id, scope),
-    );
-
-    if (missing === "events") {
+    if (node?.hasChildren ?? inferHasChildren(groupId, levelCount)) {
+      if (!store.levels.has(groupId)) {
+        parents.add(groupId);
+      }
+    } else {
       events.push(id);
-    } else if (missing === "level") {
-      parents.push(id);
     }
   }
 
-  return { events, parents };
+  return { events, parents: [...parents] };
 }
 
 /**
@@ -107,6 +134,22 @@ export function mergeEvents(
         }),
       }
     : base;
+}
+
+/**
+ * The store with the levels of every read made since added.
+ */
+export function mergeLevels(
+  store: GroupLevelsStore,
+  reads: readonly Pick<GroupBatchRead, "levels">[],
+): GroupLevelsStore {
+  let next = store;
+
+  for (const { levels } of reads) {
+    next = mergePages(next, levels);
+  }
+
+  return next;
 }
 
 /**
@@ -194,29 +237,40 @@ export function toGroupLevelsQuery(
 // 🔏 Private Functions
 
 /**
- * What an open group lacks: its level when it has children, its events when it has none.
+ * How many of a group's events a month holds; undefined for a place that is no month.
  */
-function findMissingRead(
-  store: GroupLevelsStore,
-  id: string,
-  hasChildren: boolean,
-): "events" | "level" | null {
-  if (hasChildren) {
-    return store.levels.has(id) ? null : "level";
+function countMonth(
+  counts: GroupNodeRead["dayCounts"],
+  place: string,
+): number | undefined {
+  for (const { count, day } of counts ?? []) {
+    if (day === place) {
+      return count;
+    }
   }
 
-  return store.events.has(id) ? null : "events";
+  return /^\d/u.test(place) ? 0 : undefined;
+}
+
+/**
+ * Every group read, by its id.
+ */
+function indexNodes(store: GroupLevelsStore): Map<string, GroupNodeRead> {
+  const known = new Map<string, GroupNodeRead>();
+
+  for (const level of store.levels.values()) {
+    for (const node of level.nodes) {
+      known.set(node.id, node);
+    }
+  }
+
+  return known;
 }
 
 /**
  * Infers whether an unseen open group id can open further levels.
  */
-function inferHasChildren(
-  id: string,
-  scope: number | Readonly<{ levelCount?: number | undefined }>,
-): boolean {
-  const { levelCount = 0 } =
-    typeof scope === "number" ? { levelCount: scope } : scope;
+function inferHasChildren(id: string, levelCount = 0): boolean {
   const named = id.split("/").length - 1;
 
   return levelCount === 0 || named < levelCount;

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import { toPlace } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
@@ -55,16 +56,19 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getWeekNumber } = useWeekNumber();
   const grid = useMemo(() => getMonthGrid(anchor), [anchor]);
-  const { getBarMode, setAll, setBarMode } = useMonthBands(
-    mode,
-    grid.firstDay,
-    grid.weeks,
-  );
   const month = useMemo(() => toGridSpan(grid), [grid]);
   const weeks = useMemo(
     () => grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
     [grid],
   );
+  const places = useMemo(
+    () => [
+      toPlace("month", month.first),
+      ...weeks.map(({ span }) => toPlace("week", span.first)),
+    ],
+    [month, weeks],
+  );
+  const { getBarMode, setAll, setBarMode } = useMonthBands(mode, places);
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);

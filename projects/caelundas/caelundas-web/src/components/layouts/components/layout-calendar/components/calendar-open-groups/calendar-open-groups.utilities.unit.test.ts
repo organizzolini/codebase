@@ -10,6 +10,7 @@ import type { PlacedGroupsView } from "./calendar-open-groups.types";
 const PLACE = "a2026-03-10";
 const KEPT = createRecord("kept", "2026-03-09T10:00:00Z");
 const LEFT = createRecord("left", "2026-03-09T11:00:00Z");
+const PAGE = { count: 1, page: 1, size: 500, total: 1 };
 const VIEW: PlacedGroupsView = {
   colorOf: undefined,
   colors: undefined,
@@ -67,5 +68,36 @@ describe(toPlacedGroups, () => {
     );
 
     expect(node?.children.map(({ label }) => label)).toStrictEqual(["Fire"]);
+  });
+
+  it("lists the events its place read of its own over those read for everywhere", () => {
+    const [node] = toPlacedGroups(
+      [
+        {
+          ...createLoadedGroup("Aspect", { events: [], spanCounts: [1] }),
+          placeEvents: new Map([[PLACE, { events: [KEPT], page: PAGE }]]),
+        },
+      ],
+      OPEN,
+    );
+
+    expect(node?.events).toStrictEqual([KEPT]);
+  });
+
+  it("waits while only another place's events are read, unless its own read failed", () => {
+    const groups = [
+      {
+        ...createLoadedGroup("Aspect", { spanCounts: [1] }),
+        placeEvents: new Map([["a2026-03-11", { events: [LEFT], page: PAGE }]]),
+      },
+    ];
+    const failed = new Set([`${PLACE}/0:Aspect`]);
+
+    expect(toPlacedGroups(groups, OPEN)[0]?.pending).toStrictEqual({
+      kind: "events",
+    });
+    expect(toPlacedGroups(groups, { ...OPEN, failed })[0]).not.toHaveProperty(
+      "pending",
+    );
   });
 });

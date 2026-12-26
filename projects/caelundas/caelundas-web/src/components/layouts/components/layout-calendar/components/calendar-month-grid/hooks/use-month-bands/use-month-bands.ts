@@ -1,6 +1,5 @@
 import { use, useCallback, useState } from "react";
 
-import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
@@ -9,12 +8,11 @@ import type { UseMonthBandsResult } from "./use-month-bands.types";
 // 🧩 Hook
 
 /**
- * Holds the state of the month's bars: each bar's own, and the one all take, their groups too, when the menu sets them.
+ * Holds the state of a month's or year's bars, by place: each bar's own, and the one the menu sets for all.
  */
 export function useMonthBands(
   initial: AllDayMode,
-  month: string,
-  weeks: readonly (readonly string[])[],
+  places: readonly string[],
 ): UseMonthBandsResult {
   // 🪝 Hooks
   const { setPlaces } = use(CalendarGroupsContext);
@@ -40,17 +38,11 @@ export function useMonthBands(
   );
   const setAll = useCallback(
     (next: AllDayMode): void => {
-      const places = [toPlace("month", month)];
-
-      for (const [sunday = ""] of weeks) {
-        places.push(toPlace("week", sunday));
-      }
-
       setPlaces(places, next === "expanded");
       setAllMode(next);
       setBarModes(new Map());
     },
-    [month, setPlaces, weeks],
+    [places, setPlaces],
   );
   const setBarMode = useCallback(
     (barKey: string) =>

@@ -118,7 +118,7 @@ export interface CalendarGroupPageRead {
  * One group as a read answered it.
  */
 export interface CalendarGroupRead {
-  /** The `during_day` level's day, on a read grouped by it too. */
+  /** Its day, `2026-03-15`, or month, `2026-03`, on a read counting by one. */
   day?: string;
   key: null | string;
   label: string;
@@ -238,7 +238,8 @@ export interface GroupBatchRead {
 export interface GroupExtras {
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
-  days?: boolean | null | undefined;
+  /** What each group's `dayCounts` count by; no counts when absent. */
+  countBy?: "during_day" | "during_month" | undefined;
   metrics?: null | string[] | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;
@@ -306,6 +307,8 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
+  /** Events read for one place alone, by the place's name. */
+  placeEvents?: ReadonlyMap<string, EventPageRead>;
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];

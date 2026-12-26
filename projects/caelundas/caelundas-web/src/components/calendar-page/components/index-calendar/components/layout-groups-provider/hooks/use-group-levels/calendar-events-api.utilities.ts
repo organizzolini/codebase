@@ -1,7 +1,7 @@
 import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_NON_TAG_COLUMNS,
-  DAY_KEY_PREFIX,
+  COUNT_KEY_PREFIX,
   DAY_MILLISECONDS,
   OPEN_END,
   OPEN_START,
@@ -324,12 +324,12 @@ function startFilterState(
   return { created: [], items, stack };
 }
 
-/** The day of a group counted by day, as `YYYY-MM-DD`, or nothing. */
+/** The day or month a group is counted by, as `2026-03-15` or `2026-03`, or nothing. */
 function toDayPart(
   key: null | string | undefined,
 ): Pick<CalendarGroupRead, "day"> {
   return key
-    ? { day: key.slice(DAY_KEY_PREFIX.length).replaceAll("_", "-") }
+    ? { day: key.replace(COUNT_KEY_PREFIX, "").replaceAll("_", "-") }
     : {};
 }
 

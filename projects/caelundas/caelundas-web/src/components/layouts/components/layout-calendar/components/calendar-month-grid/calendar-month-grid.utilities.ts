@@ -38,7 +38,7 @@ export function isCounted(
 }
 
 /**
- * What a month or week bar draws of the loaded groups: the events through its span, less those another bar draws.
+ * What a bar draws of the loaded groups: the events through its span, less those another bar draws.
  */
 export function toBandView(view: Readonly<BandGroupsView>): PlacedGroupsView {
   const { colorOf, colors, expanded, failed, timeZone } = view;
@@ -60,23 +60,24 @@ export function toBandView(view: Readonly<BandGroupsView>): PlacedGroupsView {
 }
 
 /**
- * What a day cell draws of the loaded groups: each day's counted events, less those the bars above it draw.
+ * What a cell, a day or a year's month, draws of the loaded groups: its counted events, less the bars'.
  */
 export function toCellView(
   day: string,
   view: Readonly<DayGroupsView>,
 ): PlacedGroupsView {
-  const { colorOf, colors, expanded, failed, spans, timeZone, week } = view;
+  const { colorOf, colors, expanded, failed, leftOut, spans, timeZone } = view;
 
   return {
     colorOf,
     colors,
-    // What runs through the grid runs through the week, so the week's count holds both bars'.
-    countOf: (group) => countOnDay(group, day) - countSpan(group, spans, week),
+    // What runs through a wider bar runs through the nearest, so its count holds every bar's.
+    countOf: (group) =>
+      countOnDay(group, day) - countSpan(group, spans, leftOut),
     expanded,
     failed,
     holds: (event) =>
-      isOnDay(event, day, timeZone) && !isThrough(event, week, timeZone),
+      isOnDay(event, day, timeZone) && !isThrough(event, leftOut, timeZone),
     place: day,
   };
 }
@@ -115,7 +116,7 @@ export function toWeekSpan(days: readonly string[]): EventSpan {
 // 🔏 Private Functions
 
 /**
- * How many events a group has on a day, none when the API counted no days for it.
+ * How many events a group has on a day or in a month, none when the API did not count them.
  */
 function countOnDay(group: LoadedGroup, day: string): number {
   // A loop rather than `find` keeps the call stack shallow.
@@ -140,7 +141,7 @@ function countSpan(
 }
 
 /**
- * Whether an event is on a day, as the day is in the zone.
+ * Whether an event is on a day, `2026-03-15`, or in a month, `2026-03`, as the zone has it.
  */
 function isOnDay(
   event: CalendarEventRecord,
@@ -148,8 +149,8 @@ function isOnDay(
   timeZone: string,
 ): boolean {
   return (
-    formatCalendarDate(event.start, timeZone) <= day &&
-    day <= formatCalendarDate(event.end, timeZone)
+    formatCalendarDate(event.start, timeZone).slice(0, day.length) <= day &&
+    day <= formatCalendarDate(event.end, timeZone).slice(0, day.length)
   );
 }
 

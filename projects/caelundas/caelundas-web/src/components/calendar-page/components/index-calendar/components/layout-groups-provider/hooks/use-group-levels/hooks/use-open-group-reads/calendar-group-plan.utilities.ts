@@ -25,10 +25,10 @@ import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree
 
 // 🌎 Public Functions
 
-/** Adds to `into` a level's count reads: through each span a bar draws, then by day when asked. */
+/** Adds to `into` a level's count reads: through each span a bar draws, then by day or month when asked. */
 export function appendCountCalls(
   { filtering, grouping }: CalendarEventsCall,
-  { days, spans = [] }: GroupExtras = {},
+  { countBy, spans = [] }: GroupExtras = {},
   into: CalendarEventsCall[],
 ): void {
   if (!Array.isArray(grouping) || grouping.length === 0) {
@@ -54,10 +54,10 @@ export function appendCountCalls(
     });
   }
 
-  if (days === true) {
+  if (countBy !== undefined) {
     into.push({
       filtering: rules,
-      grouping: [...grouping, ["during_day"]],
+      grouping: [...grouping, [countBy]],
       pagination,
       selection,
     });
@@ -205,7 +205,7 @@ export function planGroupTree(
   };
 }
 
-/** Starts each group's day counts, when days are counted: their read is the level's last. */
+/** Starts each group's day or month counts, when asked: their read is the level's last. */
 export function toDayRead(
   nodes: readonly GroupNodeRead[],
   reads: readonly number[][],
@@ -213,7 +213,7 @@ export function toDayRead(
 ): CountSlot["days"] {
   const byKey: CountSlot["days"]["byKey"] = new Map();
 
-  if (extras?.days !== true) {
+  if (extras?.countBy === undefined) {
     return { byKey, pages: [] };
   }
 
@@ -256,7 +256,8 @@ function readGridLayout(
 ): GridLayoutName | undefined {
   return layout === "calendar-month" ||
     layout === "calendar-week" ||
-    layout === "calendar-day"
+    layout === "calendar-day" ||
+    layout === "calendar-year"
     ? layout
     : undefined;
 }
