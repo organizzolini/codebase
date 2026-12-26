@@ -9,7 +9,7 @@ import type { PostgresMergeClient } from "./postgresql-merge.types";
 /** Rows read from the source and upserted per page. */
 export const POSTGRES_MERGE_PAGE_ROWS = 2000;
 
-/** The rows a cursor fetch returns: JSON text, and the level of a self-referencing row. */
+/** A cursor fetch's rows: JSON text, and a self-referencing row's level. */
 export const POSTGRES_MERGE_FETCH_SCHEMA = z.array(
   z.object({ level: z.number().nullish(), row: z.string() }),
 );

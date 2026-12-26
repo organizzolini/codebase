@@ -128,8 +128,8 @@ export class PostgresqlMergeRowsService {
   }
 
   /**
-   * One page of rows from `cursor`, a JSON array of text each, until the table
-   * ends. A page holds one level, so a row's parent is always on an earlier one.
+   * Pages of rows as JSON arrays, until the table ends. A page holds one
+   * level, so a row's parent is on an earlier one.
    */
   private async *pagesOf({
     cursor,

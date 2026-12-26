@@ -31,7 +31,7 @@ export const unresolvedLinkMessage = ({
   table: string;
   values: readonly string[];
 }): string =>
-  `Cannot merge ${table}: its foreign key ${column} references ${parent} rows (source ids ${values.join(", ")}) that the target lacks. Merge ${parent} too, or merge it first.`;
+  `Cannot merge ${table}: its foreign key ${column} references ${parent} rows (source ids ${values.join(", ")}) that the target lacks. ${parent === table ? "Those rows form a loop, which a checked self-reference cannot hold." : `Merge ${parent} too, or merge it first.`}`;
 
 /** Message: a new row colliding on a primary key. */
 export const primaryKeyCollisionMessage = (
