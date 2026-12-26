@@ -153,6 +153,7 @@ locals {
     "⏲️ Codometer Compare",
     "🔬 Callidescope Compare",
     "🕸️ Codependix Compare",
+    "🪙 Coinagerie Compare",
     "👔 Conformetry Validate",
     "👷 Build",
     "🤵 End to End IC Suite",

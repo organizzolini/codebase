@@ -191,6 +191,13 @@ jobs:
             comparison: true
             comparison-build: ""
             timeout-minutes: 18
+          # Reads the words of the base and the merge from source, in about a
+          # minute. The words themselves are checked by the Guard leg.
+          - target: coinagerie-comment
+            name: Coinagerie Compare
+            emoji: 🪙
+            comparison: true
+            comparison-build: ""
           # A changed conformetry template selects no instance project, because
           # `.nxignore` hides it, so this is the one leg that asks the affected
           # run to add them. See `INCLUDE_TEMPLATES` below.
