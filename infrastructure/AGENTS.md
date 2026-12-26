@@ -44,7 +44,7 @@ infrastructure/
     │   ├── github/          # Repository settings, main ruleset, Actions variables and secrets, KUBECONFIG
     │   ├── kubernetes/      # Platform namespace, cluster Secrets, Argo CD core, and argocd-values.yaml
     │   ├── linode/          # LKE cluster, readiness wait, and Object Storage buckets and keys
-    │   ├── openrouter/      # OpenRouter workspace, key, guardrail, and preset
+    │   ├── openrouter/      # OpenRouter workspace, and the keys, guardrails, and preset of affirmancy and sempientor
     │   └── public-address/  # A public host's proxied CNAME and tunnel routes
     └── tests/               # Mock-provider unit tests
 ```
@@ -81,7 +81,7 @@ Each CLI owns its values the same way, in `projects/<domain>/<project>-cli/infra
 - **`infrastructure` is `type:infrastructure`, not `type:package`, so it may depend on any project, applications included.** The `packages-do-not-depend-on-applications` codependix rule and its `@nx/enforce-module-boundaries` twin both select `type:package`, and an `allow` cannot exempt a source from a `forbid`; typing the project apart is how the owner's rule stays one tag instead of an exception list. Keep `implicitDependencies` listing every project that holds a module.
 - A live resource that moves from the root into a module needs a `moved` block in the root, or a plan destroys and recreates it. The `terraform-format`, `terraform-validate`, `tflint`, and `trivy-config` targets, the CI and CD path filters, and Dependabot read `infrastructure/terraform/modules`, modules nested at `modules/*/modules/*`, and `projects/*/*/infrastructure/terraform`, and `infrastructure` depends on the projects that hold modules, so `nx affected` runs them when a module changes.
 - The kubernetes and helm providers are configured from `module.linode.kubeconfig_base64` in `main.tf` and inherited by `modules/kubernetes` and the project modules, which order after the cluster through `module.linode.cluster_ready_id` (and `module.kubernetes.platform_namespace` for application database modules). The known caveats are in the README.
-- `region` is the cluster's region and `object_storage_region` the buckets' (`us-iad-2`, whose S3 endpoint is `us-iad-18`). `refresh_documentation_key_hash` pins the OpenRouter key to import and skips the lookup by name, which a plan under a mock provider cannot make.
+- `region` is the cluster's region and `object_storage_region` the buckets' (`us-iad-2`, whose S3 endpoint is `us-iad-18`). `affirmancy_key_hash` pins the OpenRouter key to import and skips the lookup by name, which a plan under a mock provider cannot make.
 - The `argo-cd` chart has no ApplicationSet switch, so `modules/kubernetes/argocd-values.yaml` sets `applicationSet.replicas: 0`.
 - Namespaces and secrets use `kubernetes_namespace_v1` and `kubernetes_secret_v1`, since the unsuffixed ones are deprecated in provider 3.x.
 - New cloud-visible resources carry the `organizzolini_` address prefix and the `organizzolini-` label prefix.

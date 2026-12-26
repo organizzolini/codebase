@@ -6,7 +6,7 @@ license: MIT
 
 # Refresh Documentation
 
-Audit the hand-written documentation against the code and fix what drifted. The generated documentation is not part of this: the weekly 🧑‍🏫 Refresh Documentation workflow regenerates the OpenWiki pages under `documentation/openwiki/` with `nx run documentation:refresh-documentation`, and nobody hand-edits them (see [openwiki.md](../../../documentation/agents/openwiki.md)).
+Audit the hand-written documentation against the code and fix what drifted. The generated documentation is not part of this: OpenWiki writes the pages under `documentation/openwiki/`, and nobody hand-edits them (see [openwiki.md](../../../documentation/agents/openwiki.md) to update them).
 
 ## Scope
 
