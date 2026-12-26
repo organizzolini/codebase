@@ -123,7 +123,7 @@ describe(RunService, () => {
   function selectMode(overrides: Partial<RunMode> = {}): void {
     const mode = buildMode(overrides);
 
-    vi.mocked(configurationService.selectMode).mockResolvedValue({
+    vi.mocked(configurationService.selectMode).mockReturnValue({
       errors: [],
       mode,
     });
@@ -188,7 +188,7 @@ describe(RunService, () => {
 
   describe("mapWorkspace", () => {
     it("rejects the command line without attempting anything", async () => {
-      vi.mocked(configurationService.selectMode).mockResolvedValue({
+      vi.mocked(configurationService.selectMode).mockReturnValue({
         errors: ["--check needs a value."],
         mode: buildMode({ writes: false }),
       });
@@ -205,7 +205,7 @@ describe(RunService, () => {
     });
 
     it("combines a --format rejection with a --check rejection", async () => {
-      vi.mocked(configurationService.selectMode).mockResolvedValue({
+      vi.mocked(configurationService.selectMode).mockReturnValue({
         errors: ["--check needs a value."],
         mode: buildMode({ writes: false }),
       });
@@ -239,7 +239,9 @@ describe(RunService, () => {
     it("rejects the command line when mode resolution is refused", async () => {
       const error = new InputError("a run mode is required");
 
-      vi.mocked(configurationService.selectMode).mockRejectedValue(error);
+      vi.mocked(configurationService.selectMode).mockImplementation(() => {
+        throw error;
+      });
 
       const run = await service.mapWorkspace({}, "/workspace");
 
@@ -254,7 +256,9 @@ describe(RunService, () => {
     it("still carries a tool fault from mode resolution as the failure", async () => {
       const error = new TypeError("boom");
 
-      vi.mocked(configurationService.selectMode).mockRejectedValue(error);
+      vi.mocked(configurationService.selectMode).mockImplementation(() => {
+        throw error;
+      });
 
       const run = await service.mapWorkspace({}, "/workspace");
 

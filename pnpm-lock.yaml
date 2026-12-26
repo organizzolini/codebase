@@ -3288,9 +3288,6 @@ importers:
       jiti:
         specifier: 'catalog:'
         version: 2.7.0
-      prompts:
-        specifier: 'catalog:'
-        version: 2.4.2
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
@@ -3313,9 +3310,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      '@types/prompts':
-        specifier: 'catalog:'
-        version: 2.4.9
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)

@@ -6,7 +6,7 @@ import { BoundaryReportModule } from "../boundary-report/boundary-report.module"
 
 import { ReportingService } from "./reporting.service";
 
-/** Provides `MapCommand`'s findings-logging and pass/fail-weighing pass. */
+/** Provides `MeasureCommand`'s findings-logging and pass/fail-weighing pass. */
 @Module({
   controllers: [],
   exports: [ReportingService],

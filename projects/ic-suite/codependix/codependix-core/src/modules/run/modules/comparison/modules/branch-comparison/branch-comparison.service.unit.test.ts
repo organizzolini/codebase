@@ -59,6 +59,17 @@ async function changed(
   return repository.compare({ head: "HEAD" });
 }
 
+/** A selection compared after the branch commits what `change` does. */
+async function changedSelection(
+  selection: { projects?: string; tags?: string },
+  change: (repository: ComparedRepository) => void,
+): Promise<CodependixComparison> {
+  const repository = await comparedRepository(PROJECTS);
+  change(repository);
+
+  return repository.compare(selection);
+}
+
 /** A configuration on several lines, so git can follow it through an edit. */
 function configurationOf(
   configurationPath: string,
@@ -193,9 +204,7 @@ describe(BranchComparisonService, REPOSITORY, () => {
       }),
     });
 
-    const comparison = await repository.compare({
-      directories: ["packages/tool"],
-    });
+    const comparison = await repository.compare({ projects: "tool" });
 
     expect(comparison.projects).toStrictEqual({
       created: ["tool"],
@@ -204,24 +213,60 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(comparison.graphs.nxProjects.created).toHaveLength(1);
   });
 
+  it("selects a project only the base has", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.remove("packages/app");
+
+    const comparison = await repository.compare({ projects: "app" });
+
+    expect(comparison.projects).toStrictEqual({
+      created: [],
+      deleted: ["app"],
+    });
+    expect(comparison.graphs.nxProjects.deleted).toHaveLength(1);
+  });
+
+  it("covers on both sides a project tagged on only one", async () => {
+    const comparison = await changedSelection(
+      { tags: "scope:new" },
+      ({ write }) => {
+        write({
+          "packages/lib/project.json": JSON.stringify({
+            implicitDependencies: [],
+            name: "lib",
+            tags: ["framework:nestjs", "scope:new"],
+          }),
+        });
+      },
+    );
+
+    expect(countChanges(comparison)).toBe(0);
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
   it("covers a moved folder's old path on the before side", async () => {
     const repository = await comparedRepository(PROJECTS);
     repository.git("mv", "packages/lib", "packages/library");
 
     const comparison = await repository.compare({
-      directories: ["packages/library"],
+      projects: "packages/library",
     });
 
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
     expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
   });
 
-  it("refuses a directory neither side holds a project at", async () => {
+  it.each([
+    [
+      { projects: "app,gone", tags: "scope:none" },
+      "neither side holds a project matching gone, scope:none",
+    ],
+    [{ projects: "" }, "--projects and --tags name no project"],
+    [{ tags: " , " }, "--projects and --tags name no project"],
+  ])("refuses the selection %o", async (selection, message) => {
     const repository = await comparedRepository(PROJECTS);
 
-    await expect(
-      repository.compare({ directories: ["packages/gone"] }),
-    ).rejects.toThrow("neither side holds a project at packages/gone");
+    await expect(repository.compare(selection)).rejects.toThrow(message);
   });
 
   it("compares a base whose configuration is of an older format", async () => {

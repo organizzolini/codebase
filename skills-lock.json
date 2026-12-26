@@ -18,12 +18,12 @@
       "sourceType": "local"
     },
     "codependix-map": {
-      "computedHash": "428810c48bd1560980e443d35f412900e11996f8e10a75b967b95501ab68907f",
+      "computedHash": "eaece5e5ecb4e1a93c35579293e123f5fe9d65ae5fa6a47dad3e46ba315e7e20",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
       "sourceType": "local"
     },
     "codependix-review": {
-      "computedHash": "c9349b62b14762cac1a8d9eee38af5af6a1b9e957c3fe002c54e1f1e0a7a246f",
+      "computedHash": "4adc759226822bf0e5c00db77cdc696f11fe5b1e8b52f78619b6268d334690af",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-review",
       "sourceType": "local"
     },

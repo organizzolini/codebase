@@ -25,10 +25,10 @@ holds, most of which are specific to this workspace.
 
 ## The skills
 
-| Skill                                                  | Reach for it when                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [codependix-map](skills/codependix-map/SKILL.md)       | Running `codependix map` (`--check boundaries`, `--check reports`, `--write`), reading an exported Mermaid block or JSON graph, answering what depends on what with `codependix path`, acting on a failed or drifting run, or writing a `codependix.config.ts` and its boundary rules |
-| [codependix-review](skills/codependix-review/SKILL.md) | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow                                                                                                                |
+| Skill                                                  | Reach for it when                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [codependix-map](skills/codependix-map/SKILL.md)       | Running `codependix measure` (`--check boundaries`, `--check reports`, `--write`), reading an exported Mermaid block or JSON graph, answering what depends on what with `codependix path`, acting on a failed or drifting run, or writing a `codependix.config.ts` and its boundary rules |
+| [codependix-review](skills/codependix-review/SKILL.md) | Reviewing a change's new dependency edges for sense — inverted layers, siblings reaching each other, internals imported, cycles — beyond what the boundary rules allow                                                                                                                    |
 
 `codependix-map` is the single main skill. Its `references/failures.md` covers
 a stale check, a failed project, a missing anchor, a NestJS container that

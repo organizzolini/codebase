@@ -1,12 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import prompts from "prompts";
-
-import { missingInputError, promptCancelledError } from "./input.constants";
-
-import type { PromptRunner } from "./input.types";
 
 /**
- * Parses CLI option values and asks for the ones a command still needs.
+ * Parses CLI option values.
  *
  * Lives here rather than in `codependix-cli` so the shared flag rules are
  * stated once, beside the configuration those flags select. Mirrors
@@ -20,21 +15,9 @@ export class InputService {
 
   // 🔐 Private Fields
 
-  /** Overridable so tests never touch a real terminal. */
-  private readonly promptRunner: PromptRunner = prompts;
-
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Refuses a prompt nobody can answer: `prompts` would exit 0 on non-TTY stdin having done nothing.
-   */
-  private assertCanPrompt(subject: string): void {
-    if (!process.stdin.isTTY) {
-      throw missingInputError(subject);
-    }
-  }
 
   // 🌎 Public Methods
 
@@ -69,36 +52,5 @@ export class InputService {
    */
   public parsePathOption(value: string | undefined): string {
     return this.parseOptionalOption(value) ?? process.cwd();
-  }
-
-  /** Prompts for one value out of a fixed set of choices. */
-  public async promptForSelect<Choice extends string>(args: {
-    choices: readonly Choice[];
-    message: string;
-    subject: string;
-  }): Promise<Choice> {
-    this.assertCanPrompt(args.subject);
-
-    const response = await this.promptRunner({
-      choices: args.choices.map((choice) => ({ title: choice, value: choice })),
-      message: args.message,
-      name: "value",
-      type: "select",
-    });
-    const value: unknown = response.value;
-
-    if (value === undefined) {
-      throw promptCancelledError(args.subject);
-    }
-
-    const matched = args.choices.find((choice) => choice === value);
-
-    if (matched === undefined) {
-      throw new Error(
-        `Prompt did not resolve to one of: ${args.choices.join(", ")}.`,
-      );
-    }
-
-    return matched;
   }
 }

@@ -1350,8 +1350,8 @@ describe(ConfigurationService, () => {
       expect(service.parseFlagOption(false)).toBe(false);
     });
 
-    it("selects the mode the flags asked for", async () => {
-      const { errors, mode } = await service.selectMode({
+    it("selects the mode the flags asked for", () => {
+      const { errors, mode } = service.selectMode({
         check: "boundaries",
       });
 
@@ -1363,8 +1363,8 @@ describe(ConfigurationService, () => {
       });
     });
 
-    it("refuses --write combined with --check reports", async () => {
-      const { errors } = await service.selectMode({
+    it("refuses --write combined with --check reports", () => {
+      const { errors } = service.selectMode({
         check: "reports",
         write: true,
       });

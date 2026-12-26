@@ -39,7 +39,7 @@ import type {
   CodependixGraphOutput,
   CodependixGraphType,
   CodependixProjectConfiguration,
-  MapCommandOptions,
+  MeasureCommandOptions,
   RunMode,
   RunModeSelection,
 } from "@codependix/interface";
@@ -380,9 +380,7 @@ export class ConfigurationService {
    * See `FlagResolutionService.selectMode` for which combinations are
    * refused and why.
    */
-  public async selectMode(
-    options: MapCommandOptions,
-  ): Promise<RunModeSelection> {
+  public selectMode(options: MeasureCommandOptions): RunModeSelection {
     return this.flagResolutionService.selectMode(options);
   }
 

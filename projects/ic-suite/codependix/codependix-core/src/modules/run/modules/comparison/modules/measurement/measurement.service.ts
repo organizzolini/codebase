@@ -25,10 +25,12 @@ import type {
   NxProjectGraph,
 } from "../../../../../neighborhood/neighborhood.types";
 import type {
+  MatchSelectionArguments,
   MeasureArguments,
   MeasuredEdges,
   MeasurementContext,
   ProjectFileGraph,
+  SelectionMatch,
 } from "./measurement.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
@@ -209,21 +211,7 @@ export class MeasurementService {
     args: MeasureArguments,
   ): Promise<MeasurementContext> {
     const { directories, workingDirectory } = args;
-    let graph: NxProjectGraph;
-
-    try {
-      graph = await this.neighborhoodService.readProjectGraph();
-    } catch (error) {
-      throw new Error(
-        `❌ the Nx project graph could not be built: ${describeError(error)}`,
-        { cause: error },
-      );
-    }
-
-    const projects = this.neighborhoodService.readProjects(
-      graph,
-      workingDirectory,
-    );
+    const { graph, projects } = await this.readWorkspace(workingDirectory);
     const named = new Set(
       directories.map((directory) => path.resolve(workingDirectory, directory)),
     );
@@ -279,7 +267,74 @@ export class MeasurementService {
     }
   }
 
+  /** The Nx project graph of this process's workspace, and its projects. */
+  private async readWorkspace(
+    workingDirectory: string,
+  ): Promise<{ graph: NxProjectGraph; projects: NxProject[] }> {
+    let graph: NxProjectGraph;
+
+    try {
+      graph = await this.neighborhoodService.readProjectGraph();
+    } catch (error) {
+      throw new Error(
+        `❌ the Nx project graph could not be built: ${describeError(error)}`,
+        { cause: error },
+      );
+    }
+
+    return {
+      graph,
+      projects: this.neighborhoodService.readProjects(graph, workingDirectory),
+    };
+  }
+
   // 🌎 Public Methods
+
+  /**
+   * The project folders each `--projects` glob and `--tags` tag names here, matched as `measure` selects.
+   */
+  public async matchSelection(
+    args: MatchSelectionArguments,
+  ): Promise<SelectionMatch[]> {
+    const { configurationPath, workingDirectory } = args;
+    const configuration = await this.configurationService.loadConfiguration({
+      configurationPath,
+      selection: args.selection,
+    });
+    const { projects } = await this.readWorkspace(workingDirectory);
+    const { selection } = configuration;
+    const match = (
+      entry: string,
+      only: { projects: string[]; tags: string[] },
+    ): SelectionMatch => ({
+      entry,
+      roots: projects.flatMap(({ absoluteRoot, name, tags }) => {
+        const root = path
+          .relative(workingDirectory, absoluteRoot)
+          .replaceAll("\\", "/");
+        const isNamed = this.configurationService.isProjectSelected({
+          configuration: {
+            ...configuration,
+            selection: { ...selection, ...only },
+          },
+          projectName: name,
+          projectRoot: root,
+          projectTags: tags,
+        });
+
+        return isNamed ? [root] : [];
+      }),
+    });
+
+    return [
+      ...selection.projects.map((entry) =>
+        match(entry, { projects: [entry], tags: [] }),
+      ),
+      ...selection.tags.map((entry) =>
+        match(entry, { projects: [], tags: [entry] }),
+      ),
+    ];
+  }
 
   /** Every dependency and cycle of the covered projects. */
   public async measure(args: MeasureArguments): Promise<CodependixMeasurement> {

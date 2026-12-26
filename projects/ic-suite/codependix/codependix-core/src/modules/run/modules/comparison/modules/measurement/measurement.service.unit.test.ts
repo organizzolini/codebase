@@ -163,6 +163,27 @@ describe(MeasurementService, () => {
     expect(measurement.graphs.nestjsModules.edges).toStrictEqual([]);
   });
 
+  it("lists the folders each selection entry names, by name, root or tag", async () => {
+    const root = writeWorkspace(PROJECTS, {});
+    const service = await measurementService(PROJECTS);
+
+    await expect(
+      service.matchSelection({
+        configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
+        selection: {
+          projects: "app, packages/l*,gone",
+          tags: "language:python",
+        },
+        workingDirectory: root,
+      }),
+    ).resolves.toStrictEqual([
+      { entry: "app", roots: ["packages/app"] },
+      { entry: "packages/l*", roots: ["packages/lib"] },
+      { entry: "gone", roots: [] },
+      { entry: "language:python", roots: ["packages/scripts"] },
+    ]);
+  });
+
   it("tells two modules of one class name apart", async () => {
     const measurement = await measured(
       {},

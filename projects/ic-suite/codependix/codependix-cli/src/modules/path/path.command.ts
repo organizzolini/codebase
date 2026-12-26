@@ -15,7 +15,7 @@ import type { PathCommandOptions } from "@codependix/interface";
 /**
  * CLI entry point for finding connecting paths in codependix dependency graphs.
  *
- * Sibling of `map`: answers a question across graph levels and writes nothing.
+ * Sibling of `measure`: answers a question across graph levels and writes nothing.
  */
 @Command({
   arguments: "<from> <to>",

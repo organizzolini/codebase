@@ -19,7 +19,7 @@ import type {
   CodependixGraphType,
   CodependixProjectConfiguration,
   CodependixRunMode,
-  MapCommandOptions,
+  MeasureCommandOptions,
 } from "@codependix/interface";
 import type { UnmatchedSelection } from "@codependix/output";
 
@@ -68,7 +68,7 @@ export class RunContextService {
    */
   private async loadConfiguration(args: {
     configuration: string;
-    options: MapCommandOptions;
+    options: MeasureCommandOptions;
   }): Promise<ResolvedCodependixConfiguration> {
     const { configuration, options } = args;
 
@@ -135,7 +135,7 @@ export class RunContextService {
    * disabled it.
    */
   private resolveEnabledGraphTypes(
-    options: MapCommandOptions,
+    options: MeasureCommandOptions,
   ): Set<CodependixGraphType> {
     return new Set(
       CODEPENDIX_GRAPH_TYPES.filter(
@@ -209,7 +209,7 @@ export class RunContextService {
     /** The configuration file's path, already required by the caller. */
     configuration: string;
     mode: CodependixRunMode;
-    options: MapCommandOptions;
+    options: MeasureCommandOptions;
     workingDirectory: string;
   }): Promise<GraphRunContext> {
     const { mode, options, workingDirectory } = args;

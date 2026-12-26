@@ -80,7 +80,7 @@ renderer chains them with, declared once in
 | ------- | --------------- |
 | [`refusals`](examples/diagnostics/refusals) | Every refusal, with the reproduction that produces it |
 | [`path-queries`](examples/diagnostics/path-queries) | How `codependix path` traces shortest connecting paths across graph levels in Markdown, JSON, and Mermaid |
-| [`workspace-drift`](examples/diagnostics/workspace-drift) | Why this repository gates no pull request on `codependix map --check` |
+| [`workspace-drift`](examples/diagnostics/workspace-drift) | Why this repository gates no pull request on `codependix measure --check` |
 
 ## Configuring your first export
 

@@ -25,7 +25,7 @@ import type { GraphRunContext } from "./modules/run-context/run-context.types";
 import type { MapRun, PathRun } from "./run.types";
 import type {
   CodependixRunMode,
-  MapCommandOptions,
+  MeasureCommandOptions,
   PathCommandOptions,
   RunMode,
   RunRejection,
@@ -36,7 +36,7 @@ import type {
 } from "@codependix/output";
 
 /**
- * The whole run behind `codependix map` and `codependix path`.
+ * The whole run behind `codependix measure` and `codependix path`.
  *
  * Takes the working directory, never logs, and hands its host what it found. A refusal while
  * resolving the run is returned as a `rejection`; a tool fault throws or lands in `failure`.
@@ -66,7 +66,7 @@ export class RunService {
    */
   private buildBoundaryReport(
     run: MapRun,
-    options: MapCommandOptions,
+    options: MeasureCommandOptions,
   ): BoundaryReportArguments | undefined {
     const asked =
       options.format !== undefined ||
@@ -112,7 +112,7 @@ export class RunService {
     context: GraphRunContext;
     format: CombinedOutputFormat;
     mode: RunMode;
-    options: MapCommandOptions;
+    options: MeasureCommandOptions;
     run: MapRun;
   }): Promise<void> {
     const { context, format, mode, options, run } = args;
@@ -162,7 +162,7 @@ export class RunService {
   /** Resolves the context every pass reads, from the configuration this run was given. */
   private async resolveContext(args: {
     mode: CodependixRunMode;
-    options: MapCommandOptions;
+    options: MeasureCommandOptions;
     workingDirectory: string;
   }): Promise<GraphRunContext> {
     const { options, workingDirectory, ...rest } = args;
@@ -225,7 +225,7 @@ export class RunService {
 
   /** Runs what the command line asked for. A refusal is the `rejection`; a fault is the `failure`. */
   async mapWorkspace(
-    options: MapCommandOptions,
+    options: MeasureCommandOptions,
     workingDirectory: string,
   ): Promise<MapRun> {
     const run: MapRun = {
@@ -248,7 +248,7 @@ export class RunService {
           | { reasons: string[] }
         > => {
           const { errors, mode } =
-            await this.configurationService.selectMode(options);
+            this.configurationService.selectMode(options);
           const { errors: formatErrors, format } =
             this.combinedOutputService.resolveFormat(options.format);
           const reasons = [...errors, ...formatErrors];

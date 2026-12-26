@@ -192,8 +192,18 @@ export interface GraphRunOutcome {
   results: ProjectRunResult[];
 }
 
+/** Section heading auto-created when an anchored destination is missing. */
+export interface MarkdownSectionArguments {
+  introLine: string;
+  /**
+   * The `### <subheading>` above the anchor block; `undefined` for the
+   * workspace README, whose anchor sits directly under its heading.
+   */
+  subheading: string | undefined;
+}
+
 /** Command-line options `codependix` accepts. */
-export interface MapCommandOptions {
+export interface MeasureCommandOptions {
   /**
    * The findings `--check` gates, unparsed. `true` (a bare flag) is refused,
    * not read as a shorthand; see `ConfigurationService.selectMode`.
@@ -244,16 +254,6 @@ export interface MapCommandOptions {
   /** Nx tags to select by instead of `include`, unparsed. */
   tags?: string | undefined;
   write?: boolean | undefined;
-}
-
-/** Section heading auto-created when an anchored destination is missing. */
-export interface MarkdownSectionArguments {
-  introLine: string;
-  /**
-   * The `### <subheading>` above the anchor block; `undefined` for the
-   * workspace README, whose anchor sits directly under its heading.
-   */
-  subheading: string | undefined;
 }
 
 /** Command-line options `codependix path` accepts. */

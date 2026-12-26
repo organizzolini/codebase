@@ -7,7 +7,6 @@
     "@codependix/interface": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
     "jiti": "catalog:",
-    "prompts": "catalog:",
     "reflect-metadata": "catalog:",
     "zod": "catalog:"
   },
@@ -18,7 +17,6 @@
     "@nestjs/testing": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
-    "@types/prompts": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

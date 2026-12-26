@@ -76,7 +76,7 @@ nx affected -t codependix-bound                  # only what changed
 ### The gate
 
 Each gate opens a NestJS application context over `@codependix/core`'s run
-module, runs the equivalent of `codependix map --check boundaries --projects
+module, runs the equivalent of `codependix measure --check boundaries --projects
 <project> --config <configuration>` from the workspace root, and closes the
 context afterwards, a failed run included. No child process is spawned and
 `@codependix/cli` is never loaded. The run's findings come back as values, not

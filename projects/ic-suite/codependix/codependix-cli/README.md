@@ -18,17 +18,22 @@ pnpm add --filter <project> --save-dev @codependix/cli
 ```
 
 ```bash
-codependix map --write --config configuration/ic-suite/codependix.config.ts
+codependix measure --config configuration/ic-suite/codependix.config.ts
 ```
 
 ## Usage
 
-One command, `map`, and no per-graph-type subcommand. Which graphs run for a
+Three commands, and no per-graph-type subcommand: `measure` maps and judges the
+graphs, [`compare`](#compare-two-refs) reports what a branch changed in them,
+and [`path`](#find-a-path) traces between two nodes. Naming none, or one there
+is none of, prints the help to standard error and fails. Which graphs run for a
 project, where its export lands, and which rules judge it is entirely a
-function of the configuration file, which every run names with `--config`
+function of the configuration file, which every command names with `--config`
 because nothing searches for it and there is no default; see
 [`configuration/ic-suite/codependix.config.ts`](../../../configuration/codependix.config.ts)
 for this repository's own.
+
+`measure` takes no positional arguments, and these flags.
 
 | Flag                                 | Meaning                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -105,20 +110,44 @@ judges nothing.
 
 ### When no mode is named
 
-Naming neither `--check` nor `--write` is asked about, as a three-item menu —
-`boundaries`, `reports`, `write`.
+A bare `measure` is `--check boundaries`. It never checks `reports`: a
+committed graph is written on the default branch, so it is always stale on a
+branch. `--write` alone writes and judges nothing.
 
-There is no flag that turns the prompt off, because there is nothing to turn
-off where it cannot be answered: a run whose stdin is not a terminal fails
-immediately, naming the flag it wanted, rather than drawing a menu. That
-refusal is load-bearing rather than defensive — `prompts` does not fail on a
-non-terminal stdin. It renders the menu, never resolves, and lets the process
-exit 0, which would turn a scripted run that forgot its mode flag into a
-silent success that wrote nothing. Dismissing the menu at a terminal is
-reported the same way, as a rejected command line rather than a crash.
+## Compare two refs
 
-No mode is ever inferred, which is the rule `codometer`'s and
-`callidescope`'s flags follow too.
+```bash
+codependix compare --config configuration/ic-suite/codependix.config.ts --base origin/main
+```
+
+Both refs are written out and measured, each with the same configuration, and
+only what changed is printed as markdown: the Nx, NestJS module, and file
+import dependencies added and removed, and the cycles that are new, changed, or
+gone. Nothing changed prints one sentence. It exits `0` whatever changed, and
+fails only when it cannot compare. The workspace must be in a git repository
+with its packages installed. A positional argument, and an `--output` in a
+folder that does not exist, are refused before anything is compared.
+
+| Flag                   | Meaning                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `--config <config>`    | **Required**, as for `measure`. The checked-out file configures both refs         |
+| `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
+| `--head <ref>`         | Compared instead of the working tree                                              |
+| `--projects <names>`   | Comma-separated project names or roots, as globs. Every project when omitted      |
+| `--tags <tags>`        | Comma-separated Nx tags whose projects to compare                                 |
+| `--maximum-characters` | The most the markdown may hold, reached by leaving rows out                       |
+| `--output [file]`      | Writes the markdown to a file, empty when nothing changed, instead of printing it |
+
+`--projects` and `--tags` select as `measure`'s do, on each side: a project
+either ref selects is compared on both, and one only the base has can be named.
+An entry neither ref matches is refused.
+
+## Find a path
+
+`codependix path <from> <to> --config <config>` prints the shortest directed
+path between two nodes at each graph level.
+
+## In an Nx workspace
 
 In an Nx workspace the gate is a per-project `codependix-bound` target, and
 publishing is the one workspace-wide `write` run. This repository's `guard-code`
@@ -201,10 +230,10 @@ and [a container that cannot boot](../codependix-examples/examples/boundary-boot
 Agent skills for coding agents working with codependix are published in
 [`@codependix/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents):
 
-| Skill                                                                                                                                              | Description                                                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| [`codependix-map`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-map)       | Run the map and its checks, answer what-depends-on-what, fix a failed run, configure rules |
-| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review) | Review a change's new dependency edges for sense                                           |
+| Skill                                                                                                                                              | Description                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`codependix-map`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-map)       | Run the measure and its checks, answer what-depends-on-what, fix a failed run, configure rules |
+| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review) | Review a change's new dependency edges for sense                                               |
 
 ## Examples
 

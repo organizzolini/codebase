@@ -4,5 +4,6 @@ Command-line tool for exporting and validating Nx, NestJS, and file-level depend
 
 ## Commands
 
-- `map` — Map every configured dependency graph and export it. (`src/modules/map/map.command.ts`)
+- `compare` — Report how the dependencies changed since a base ref. (`src/modules/compare/compare.command.ts`)
+- `measure` — Map the dependency graphs, checking the boundaries unless --write. (`src/modules/measure/measure.command.ts`)
 - `path` — Find the shortest connecting path between two nodes in codependix graphs. (`src/modules/path/path.command.ts`)

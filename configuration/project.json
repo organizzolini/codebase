@@ -91,7 +91,7 @@
       "cache": true,
       "configurations": {
         "write": {
-          "command": "node --import @swc-node/register/esm-register projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts map --directory . --config configuration/ic-suite/codependix.config.ts --write"
+          "command": "node --import @swc-node/register/esm-register projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts measure --directory . --config configuration/ic-suite/codependix.config.ts --write"
         }
       },
       "defaultConfiguration": "write",

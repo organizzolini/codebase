@@ -9,9 +9,7 @@ import { projectDefaults } from "../../../../../configuration/ic-suite/callidesc
  * Six of them were here before; the seventh is the facade. This package now
  * exposes exactly one service, so a host asking what mode a run is in enters
  * through `ConfigurationService.selectMode` and the flag resolver it forwards
- * to sits one frame lower than it used to. The deepest stack is the one that
- * prompts — mode selection, the prompt, its terminal guard, and the error it
- * raises — and nothing inside it grew.
+ * to sits one frame lower than it used to. Nothing inside it grew.
  *
  * Measured by a run scoped to this project and its dependency closure, and set
  * **at** what it measured rather than above it: a stack or a callable at either

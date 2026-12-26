@@ -7,9 +7,7 @@ describe("codependix-input index", () => {
     expect(Object.keys(input).toSorted()).toStrictEqual([
       "ConfigurationModule",
       "ConfigurationService",
-      "RUN_MODE_SUBJECT",
       "codependixConfigurationSchema",
-      "missingInputError",
     ]);
   });
 });

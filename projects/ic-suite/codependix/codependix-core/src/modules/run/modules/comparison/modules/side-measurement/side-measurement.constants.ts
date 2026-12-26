@@ -47,6 +47,11 @@ export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
       projects: z.array(z.object({ name: z.string(), root: z.string() })),
     }),
   }),
+  z.object({
+    matches: z.array(
+      z.object({ entry: z.string(), roots: z.array(z.string()) }),
+    ),
+  }),
   z.object({ failure: z.string() }),
 ]);
 
@@ -55,6 +60,9 @@ export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
   configurationPath: z.string(),
   directories: z.array(z.string()),
   ownConfigurationPath: z.string().optional(),
+  selection: z
+    .object({ projects: z.string().optional(), tags: z.string().optional() })
+    .optional(),
   workspaceRoot: z.string(),
 });
 

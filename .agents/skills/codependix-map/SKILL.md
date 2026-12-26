@@ -1,6 +1,6 @@
 ---
 name: codependix-map
-description: "Run codependix map checks, answer what-depends-on-what questions, fix a failed run, configure boundary rules."
+description: "Run codependix measure checks, answer what-depends-on-what questions, fix a failed run, configure boundary rules."
 license: MIT
 ---
 
@@ -13,14 +13,14 @@ project's file-level import graph (TypeScript, and Python for projects tagged
 names (a JSON file, a Markdown anchor block spliced into an existing file, or
 both) and judges the graphs against declared boundary rules.
 
-One skill covers all of it: run the map, read what it drew, answer a question
+One skill covers all of it: measure the graphs, read what was drawn, answer a question
 from it, act on a failure. Reviewing whether a change's new edges make sense is
 `codependix-review`.
 
 ## The configuration decides everything
 
 Which graphs are written, for which projects, and where, is a function of the
-configuration, not of flags. The one command is `codependix map`, and every
+configuration, not of flags. The one command is `codependix measure`, and every
 run names its configuration with `--config <path>`: the flag is required,
 nothing is searched for, and a relative path resolves against the working
 directory.
@@ -41,14 +41,13 @@ directory.
 | `--write`            | Writes every configured export                                        |
 
 ```bash
-codependix map --write --config <path>
-codependix map --check boundaries --directory . --config <path>
-codependix map --check reports --directory . --config <path>
+codependix measure --write --config <path>
+codependix measure --check boundaries --directory . --config <path>
+codependix measure --check reports --directory . --config <path>
 ```
 
-- **Always name the mode.** Naming neither `--check` nor `--write` is asked
-  about at a terminal and refused everywhere else, so an agent's run fails
-  naming the flag. A bare `--check` is refused too.
+- **A bare `measure` is `--check boundaries`.** It never checks `reports`,
+  which only `--check reports` does. A `--check` with no value is refused.
 - `--write --check boundaries` is legal. `--write --check reports` is refused:
   an export cannot be stale in the run that just wrote it.
 - Run from the workspace root with `--directory .`, and select projects with
@@ -58,6 +57,17 @@ codependix map --check reports --directory . --config <path>
 - Graphs, boundary findings, Mermaid blocks, and JSON shapes are explained in
   `references/reading-output.md`. **Never hand-edit inside the anchor
   markers**: the next `--write` replaces the block wholesale.
+
+## Comparing a branch
+
+```bash
+codependix compare --base origin/main --config <path>
+```
+
+It prints the dependencies and cycles added, changed, and removed since the
+branch left `--base`, or one sentence when nothing changed, and exits 0 either
+way. `--head`, `--projects`, `--tags`, `--maximum-characters`, and `--output`
+narrow or redirect it.
 
 ## Answering dependency questions
 

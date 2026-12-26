@@ -1,41 +1,26 @@
-import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { missingInputError } from "../../../input/input.constants";
-import { InputService } from "../../../input/input.service";
-import {
-  RUN_MODE_CHOICES,
-  RUN_MODE_SUBJECT,
-} from "../../configuration.constants";
 
 import { FlagResolutionService } from "./flag-resolution.service";
 
 import type { RunMode } from "@codependix/interface";
 
 describe(FlagResolutionService, () => {
-  let inputService: InputService;
   let service: FlagResolutionService;
 
   beforeAll(async () => {
-    inputService = createMock<InputService>();
-
-    ({ instance: service } = await buildTestingModule(FlagResolutionService, {
-      providers: [{ provide: InputService, useValue: inputService }],
-    }));
+    ({ instance: service } = await buildTestingModule(FlagResolutionService));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(FlagResolutionService, {
-      providers: [{ provide: InputService, useValue: inputService }],
-    });
+    const { instance } = await buildTestingModule(FlagResolutionService);
 
     expect(instance).toBeInstanceOf(FlagResolutionService);
   });
 
-  it("reads one check name", async () => {
-    const { errors, mode } = await service.selectMode({ check: "boundaries" });
+  it("reads one check name", () => {
+    const { errors, mode } = service.selectMode({ check: "boundaries" });
 
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
@@ -45,8 +30,8 @@ describe(FlagResolutionService, () => {
     });
   });
 
-  it("reads a comma-separated set, ignoring surrounding space", async () => {
-    const { mode } = await service.selectMode({
+  it("reads a comma-separated set, ignoring surrounding space", () => {
+    const { mode } = service.selectMode({
       check: " boundaries , reports ",
     });
 
@@ -54,37 +39,36 @@ describe(FlagResolutionService, () => {
     expect(mode.checksReports).toBe(true);
   });
 
-  it("refuses a --check carrying no value", async () => {
-    const { errors } = await service.selectMode({ check: true });
+  it("refuses a --check carrying no value", () => {
+    const { errors } = service.selectMode({ check: true });
 
     expect(errors).toStrictEqual([
       '--check needs a value. It takes a comma-separated set drawn from "boundaries" and "reports", as in "--check boundaries,reports".',
     ]);
-    expect(inputService.promptForSelect).not.toHaveBeenCalled();
   });
 
-  it("refuses a --check whose value is only separators", async () => {
-    const { errors } = await service.selectMode({ check: " , " });
+  it("refuses a --check whose value is only separators", () => {
+    const { errors } = service.selectMode({ check: " , " });
 
     expect(errors).toHaveLength(1);
   });
 
-  it("refuses a name it does not know, and names the ones it does", async () => {
-    const { errors } = await service.selectMode({ check: "limits" });
+  it("refuses a name it does not know, and names the ones it does", () => {
+    const { errors } = service.selectMode({ check: "limits" });
 
     expect(errors).toStrictEqual([
       '--check does not accept "limits". It takes a comma-separated set drawn from "boundaries" and "reports", as in "--check boundaries,reports".',
     ]);
   });
 
-  it("collects every mistake on one command line before reporting any", async () => {
-    const { errors } = await service.selectMode({ check: "limits,depth" });
+  it("collects every mistake on one command line before reporting any", () => {
+    const { errors } = service.selectMode({ check: "limits,depth" });
 
     expect(errors).toHaveLength(2);
   });
 
-  it("refuses --write together with --check reports", async () => {
-    const { errors } = await service.selectMode({
+  it("refuses --write together with --check reports", () => {
+    const { errors } = service.selectMode({
       check: "reports",
       write: true,
     });
@@ -94,8 +78,8 @@ describe(FlagResolutionService, () => {
     ]);
   });
 
-  it("allows --write together with --check boundaries", async () => {
-    const { errors, mode } = await service.selectMode({
+  it("allows --write together with --check boundaries", () => {
+    const { errors, mode } = service.selectMode({
       check: "boundaries",
       write: true,
     });
@@ -108,43 +92,25 @@ describe(FlagResolutionService, () => {
     });
   });
 
-  it("asks which mode was meant when the command line names none", async () => {
-    vi.mocked(inputService.promptForSelect).mockResolvedValue("reports");
+  it("checks boundaries alone when the command line names no mode", () => {
+    const { errors, mode } = service.selectMode({});
 
-    const { mode } = await service.selectMode({});
-
-    expect(inputService.promptForSelect).toHaveBeenCalledWith({
-      choices: RUN_MODE_CHOICES,
-      message:
-        "Check declared boundaries, check every configured export is current, or write them?",
-      subject: RUN_MODE_SUBJECT,
+    expect(errors).toStrictEqual([]);
+    expect(mode).toStrictEqual({
+      checksBoundaries: true,
+      checksReports: false,
+      writes: false,
     });
-    expect(mode.checksReports).toBe(true);
   });
 
-  it.each([
-    ["boundaries", { checksBoundaries: true }],
-    ["reports", { checksReports: true }],
-    ["write", { writes: true }],
-  ])("turns the answer %s into that mode alone", async (choice, expected) => {
-    vi.mocked(inputService.promptForSelect).mockResolvedValue(choice);
-
-    const { mode } = await service.selectMode({});
+  it("writes without judging when --write stands alone", () => {
+    const { mode } = service.selectMode({ write: true });
 
     expect(mode).toStrictEqual({
       checksBoundaries: false,
       checksReports: false,
-      writes: false,
-      ...expected,
+      writes: true,
     });
-  });
-
-  it("lets an unanswerable prompt refuse the run", async () => {
-    vi.mocked(inputService.promptForSelect).mockRejectedValue(
-      missingInputError(RUN_MODE_SUBJECT),
-    );
-
-    await expect(service.selectMode({})).rejects.toThrow(RUN_MODE_SUBJECT);
   });
 
   it.each([

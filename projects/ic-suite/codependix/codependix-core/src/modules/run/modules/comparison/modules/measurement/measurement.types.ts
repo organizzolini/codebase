@@ -8,6 +8,13 @@ import type { BuiltGraphs } from "../../../graph-reader/graph-reader.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type { MeasuredEdge, MeasuredNode } from "@codependix/interface";
 
+/** What resolving a selection against one checkout reads. */
+export interface MatchSelectionArguments {
+  readonly configurationPath: string;
+  readonly selection: ProjectSelection;
+  readonly workingDirectory: string;
+}
+
 /** What measuring one checkout reads. */
 export interface MeasureArguments {
   /** The configuration file both sides are measured under. */
@@ -43,4 +50,16 @@ export interface ProjectFileGraph {
     readonly source: string;
     readonly target: string;
   }[];
+}
+
+/** A comparison's `--projects` and `--tags`, as typed. */
+export interface ProjectSelection {
+  readonly projects?: string | undefined;
+  readonly tags?: string | undefined;
+}
+
+/** One selection entry and the project folders it names. */
+export interface SelectionMatch {
+  readonly entry: string;
+  readonly roots: readonly string[];
 }

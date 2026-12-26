@@ -1873,7 +1873,7 @@ export default [
 
   // 🕸️ codependix graph JSON files
   // Their array order follows each source's discovery order, not alphabetical. Enforcing
-  // order here would make every `codependix map --write` fail its own `--check`, the same
+  // order here would make every `codependix measure --write` fail its own `--check`, the same
   // conflict `configuration/lint/.oxfmtignore` solves for `oxfmt` and `.conformetry/**`.
   {
     files: ["**/codependix-*graph.json"],

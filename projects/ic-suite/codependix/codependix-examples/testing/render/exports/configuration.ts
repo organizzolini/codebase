@@ -270,7 +270,7 @@ async function buildPathRefusalSections(): Promise<ExampleSection[]> {
         describeError(new ConfigurationPathRequiredError("`--config` flag")),
       ),
       heading: "A run naming no configuration path",
-      note: "Reproduced by running `codependix map` or `codependix path` without `--config`: the flag is required, and nothing falls back to a default filename or searches for one. The same refusal names the `configuration` executor option of the Nx gate, or the `configurationPath` option of the `@codependix/nx` registration, when one of those is the setting left out.",
+      note: "Reproduced by running `codependix measure` or `codependix path` without `--config`: the flag is required, and nothing falls back to a default filename or searches for one. The same refusal names the `configuration` executor option of the Nx gate, or the `configurationPath` option of the `@codependix/nx` registration, when one of those is the setting left out.",
     },
     {
       body: fence(await describeLoadRefusal(MISSING_CONFIGURATION_FILE)),

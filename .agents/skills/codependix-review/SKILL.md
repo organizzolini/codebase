@@ -6,7 +6,7 @@ license: MIT
 
 # Reviewing a change through its dependency graph
 
-`codependix map --check boundaries` answers "does every edge obey a declared
+`codependix measure --check boundaries` answers "does every edge obey a declared
 rule?". This skill answers a different question: **does each new dependency
 between files, modules, and packages make sense?** A rule can allow an edge
 that has no reason to exist, so the gate is a floor. If an edge does not read
@@ -18,7 +18,7 @@ plus what they newly expose.
 ## 1. Start from a green floor
 
 ```bash
-codependix map --check boundaries --projects <changed>,<changed2> --format json --config <path>
+codependix measure --check boundaries --projects <changed>,<changed2> --format json --config <path>
 ```
 
 Read the `fail` rows first; fixing them is the `codependix-map` skill's job
@@ -36,10 +36,10 @@ whether committed exports are stale, so ignore it):
 
 ```bash
 # Nx level: cheap, so leave it unscoped
-codependix map --check reports --format json --no-file-imports --no-nestjs-modules --config <path> > head-nx.json
+codependix measure --check reports --format json --no-file-imports --no-nestjs-modules --config <path> > head-nx.json
 
 # File imports and NestJS: costly, so scope them to the changed projects
-codependix map --check reports --format json --no-nx-projects --projects <changed> --config <path> > head-deep.json
+codependix measure --check reports --format json --no-nx-projects --projects <changed> --config <path> > head-deep.json
 ```
 
 Take the older graph from a checkout of the base ref (run the same command

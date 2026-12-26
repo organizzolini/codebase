@@ -19,7 +19,7 @@ edges, judged separately per language even though TypeScript and Python are
 exported together as one `fileImports` graph type.
 
 ```bash
-codependix map --check boundaries --config configuration/ic-suite/codependix.config.ts
+codependix measure --check boundaries --config configuration/ic-suite/codependix.config.ts
 ```
 
 ## Why not an ESLint rule
@@ -153,9 +153,11 @@ result as markdown.
   shows none of its imports.
 - Both sides are measured under the after side's configuration, and each builds
   its own Nx project graph. A configured `projectGraph` file is not read.
-- Named project directories limit what is compared to the Nx edges touching them,
-  and to their own containers' module edges and their own file imports.
-- A NestJS or file import from a project that was not named into one that was is
+- `projects` and `tags` select as `measure`'s do, on each side, and a project
+  either side selects is compared on both. They limit what is compared to the Nx
+  edges touching those projects, their own containers' module edges, and their
+  own file imports. An entry neither side matches is refused.
+- A NestJS or file import from a project that was not selected into one that was is
   not listed, since only a changed source file changes an import.
 - A project without the after side's `projectTsconfigPath` file shows no file
   imports on that side.

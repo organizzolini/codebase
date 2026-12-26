@@ -1,3 +1,8 @@
+import { followProject } from "../../comparison.constants";
+
+import type { SelectionMatch } from "../measurement/measurement.types";
+import type { Side } from "@codebase/processes";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -8,12 +13,22 @@ export const SIDE_PREFIX = "codependix-compare-";
 /** The script each side's process runs. */
 export const SIDE_SCRIPT = "@codependix/core/side";
 
-/** Neither side holds a project at a named directory. */
+/** `--projects` and `--tags` that hold only separators, which would compare all. */
+export class EmptySelectionError extends Error {
+  // 🏗 Dependency Injection
+
+  constructor() {
+    super("❌ --projects and --tags name no project");
+    this.name = "EmptySelectionError";
+  }
+}
+
+/** Neither side holds a project a selection entry names. */
 export class MissingComparedProjectError extends Error {
   // 🏗 Dependency Injection
 
-  constructor(directories: readonly string[]) {
-    super(`❌ neither side holds a project at ${directories.join(", ")}`);
+  constructor(entries: readonly string[]) {
+    super(`❌ neither side holds a project matching ${entries.join(", ")}`);
     this.name = "MissingComparedProjectError";
   }
 }
@@ -27,3 +42,29 @@ export class UnmeasuredSideError extends Error {
     this.name = "UnmeasuredSideError";
   }
 }
+
+/** The folders both sides' matches name, the before side's under their new paths. */
+export const unionMatches = (
+  matches: Record<Side, readonly SelectionMatch[]>,
+  renames: ReadonlyMap<string, string>,
+): string[] => {
+  const moved = matches.before.map(({ entry, roots }) => ({
+    entry,
+    roots: roots.map((root) => followProject({ name: root, root }, renames)),
+  }));
+  const named = new Map<string, string[]>();
+
+  for (const { entry, roots } of [...matches.after, ...moved]) {
+    named.set(entry, [...(named.get(entry) ?? []), ...roots]);
+  }
+
+  if (named.size === 0) throw new EmptySelectionError();
+
+  const unmatched = [...named].filter(([, roots]) => roots.length === 0);
+
+  if (unmatched.length > 0) {
+    throw new MissingComparedProjectError(unmatched.map(([entry]) => entry));
+  }
+
+  return [...new Set([...named.values()].flat())];
+};

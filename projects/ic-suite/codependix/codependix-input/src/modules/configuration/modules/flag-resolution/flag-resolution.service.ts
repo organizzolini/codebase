@@ -5,15 +5,10 @@ import {
 } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
-import { InputService } from "../../../input/input.service";
-import {
-  CHECK_SEPARATOR,
-  RUN_MODE_CHOICES,
-  RUN_MODE_SUBJECT,
-} from "../../configuration.constants";
+import { CHECK_SEPARATOR } from "../../configuration.constants";
 
 import type {
-  MapCommandOptions,
+  MeasureCommandOptions,
   RunMode,
   RunModeSelection,
 } from "@codependix/interface";
@@ -27,7 +22,7 @@ import type {
 export class FlagResolutionService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly inputService: InputService) {}
+  constructor() {}
 
   // 🔐 Private Fields
 
@@ -43,28 +38,6 @@ export class FlagResolutionService {
   /** The mode nothing was selected for, so an error path has one to return. */
   private emptyMode(): RunMode {
     return { checksBoundaries: false, checksReports: false, writes: false };
-  }
-
-  /**
-   * Asks what a run with no flags should do. Nothing is inferred: an unanswerable session fails rather
-   * than writing something nobody requested.
-   */
-  private async promptForMode(): Promise<RunModeSelection> {
-    const choice = await this.inputService.promptForSelect({
-      choices: RUN_MODE_CHOICES,
-      message:
-        "Check declared boundaries, check every configured export is current, or write them?",
-      subject: RUN_MODE_SUBJECT,
-    });
-
-    return {
-      errors: [],
-      mode: {
-        checksBoundaries: choice === CHECK_BOUNDARIES,
-        checksReports: choice === CHECK_REPORTS,
-        writes: choice === "write",
-      },
-    };
   }
 
   /**
@@ -116,12 +89,10 @@ export class FlagResolutionService {
   // 🌎 Public Methods
 
   /**
-   * Reads the flags into what the run writes and fails on. `--write --check reports` is refused:
-   * nothing is stale right after being written.
+   * Reads the flags into what the run writes and fails on. Naming neither checks boundaries;
+   * `--write --check reports` is refused.
    */
-  public async selectMode(
-    options: MapCommandOptions,
-  ): Promise<RunModeSelection> {
+  public selectMode(options: MeasureCommandOptions): RunModeSelection {
     const errors: string[] = [];
     const names = this.readCheckNames(options.check, errors);
     const writes = options.write === true;
@@ -130,8 +101,9 @@ export class FlagResolutionService {
       return { errors, mode: this.emptyMode() };
     }
 
+    // Never `reports`: a committed graph is written on `main`, so a branch's is always stale.
     if (names.size === 0 && !writes) {
-      return this.promptForMode();
+      names.add(CHECK_BOUNDARIES);
     }
 
     if (writes && names.has(CHECK_REPORTS)) {

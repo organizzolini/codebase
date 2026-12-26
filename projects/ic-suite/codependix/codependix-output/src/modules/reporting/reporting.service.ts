@@ -10,14 +10,14 @@ import type { UnmatchedSelection } from "./reporting.types";
 import type {
   BoundaryVerdict,
   GraphRunOutcome,
-  MapCommandOptions,
+  MeasureCommandOptions,
   RunRejection,
 } from "@codependix/interface";
 
 /**
- * Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run.
+ * Logs what `MeasureCommand`'s passes found, and decides whether each pass should fail the run.
  *
- * Split out of `MapCommand` to keep that file under the per-file line limit.
+ * Split out of `MeasureCommand` to keep that file under the per-file line limit.
  * Command-line parsing and pass orchestration stay there.
  */
 @Injectable()
@@ -114,7 +114,7 @@ export class ReportingService {
    */
   reportEmptySelection(
     projectCount: number,
-    selection: Pick<MapCommandOptions, "projects" | "tags">,
+    selection: Pick<MeasureCommandOptions, "projects" | "tags">,
   ): void {
     if (projectCount > 0) return;
 

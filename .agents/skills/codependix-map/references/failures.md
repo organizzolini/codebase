@@ -15,7 +15,7 @@ projects, and the rule's reason.
 `nx run <project>:codependix-bound` means a finding is charged to that project:
 a forbidden edge to the project owning its source, a cycle to every project on
 it. Reproduce it with the same target, or with
-`codependix map --check boundaries --projects <project> --format json --config <path>`.
+`codependix measure --check boundaries --projects <project> --format json --config <path>`.
 A line reading "in dependency X, not failing" is a note: fix it where it lives,
 in X, not in the project that printed it.
 
@@ -106,9 +106,9 @@ is reported:
 - **`--check does not accept "..."`:** a name from another tool (`limits` is
   codometer's, `depth` is callidescope's). Only `reports` is shared.
 - **`--write cannot be combined with --check reports`:** see SKILL.md.
-- **Neither `--check` nor `--write`:** refused in any run without a terminal,
-  including every agent and CI run. Nothing is inferred.
-- The command is `codependix map`, not bare `codependix`, and `--config <path>`
+- **`measure takes no arguments`:** name projects with `--projects`, and check
+  names as one comma-separated `--check` value.
+- The command is `codependix measure`, not bare `codependix`, and `--config <path>`
   is required.
 
 ## A `--write` that produced no files

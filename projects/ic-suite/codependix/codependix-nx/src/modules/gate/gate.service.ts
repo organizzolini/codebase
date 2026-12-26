@@ -27,7 +27,7 @@ import type {
   RunReview,
 } from "./gate.types";
 import type { MapRun } from "@codependix/core";
-import type { MapCommandOptions } from "@codependix/interface";
+import type { MeasureCommandOptions } from "@codependix/interface";
 
 /**
  * Prepares the run behind one gate, `--check boundaries` over the projects it judges, and judges
@@ -84,7 +84,9 @@ export class GateService {
    * Builds the run options judging a selection. The configuration resolves against the
    * workspace root, since the run reads relative paths from the process's directory.
    */
-  public buildRunOptions(args: BuildRunOptionsArguments): MapCommandOptions {
+  public buildRunOptions(
+    args: BuildRunOptionsArguments,
+  ): MeasureCommandOptions {
     return {
       check: BOUNDARIES_CHECK,
       config: path.resolve(args.workspaceRoot, args.configurationPath),
@@ -165,7 +167,7 @@ export class GateService {
    * Prepares the options of one gate's run. A cached target may judge only its own project, since
    * its inputs cover nothing else.
    */
-  public prepareRun(args: RunGateArguments): MapCommandOptions {
+  public prepareRun(args: RunGateArguments): MeasureCommandOptions {
     const selection = this.resolveSelection(args);
 
     if (args.cached && !this.judgesOwnProject({ ...args, selection })) {

@@ -3,7 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { vi } from "vitest";
 
 import type { MapRun } from "@codependix/core";
-import type { MapCommandOptions } from "@codependix/interface";
+import type { MeasureCommandOptions } from "@codependix/interface";
 import type { BoundaryViolation } from "@codependix/output";
 import type { INestApplicationContext } from "@nestjs/common";
 import type { MockInstance } from "vitest";
@@ -37,7 +37,7 @@ export function cleanRun(projects: readonly string[]): MapRun {
  * Judges `--projects` names: `bad` is charged a violation, `crash` throws, `reject`
  * is refused, `silent` gets no boundary pass, and any other passes.
  */
-export function judge(options: MapCommandOptions): MapRun {
+export function judge(options: MeasureCommandOptions): MapRun {
   const projects = (options.projects ?? "").split(",");
   const run = cleanRun(projects);
 

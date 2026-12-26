@@ -1,4 +1,4 @@
-# Running codependix map in detail
+# Running codependix measure in detail
 
 ## Flags
 

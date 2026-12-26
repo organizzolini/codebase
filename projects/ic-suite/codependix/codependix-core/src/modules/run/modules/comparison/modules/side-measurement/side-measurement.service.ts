@@ -52,18 +52,29 @@ export class SideMeasurementService {
 
   // 🌎 Public Methods
 
-  /** Measures what the first file asks for, and writes the outcome into the second. */
+  /** Does what the first file asks, and writes the outcome into the second. */
   public async measure(args: readonly string[]): Promise<void> {
     const { outputPath, request } = this.readRequest(args);
     let outcome: SideOutcome;
 
     try {
-      outcome = {
-        measurement: await this.measurementService.measure({
-          ...request,
-          workingDirectory: realpathSync(request.workspaceRoot),
-        }),
-      };
+      const workingDirectory = realpathSync(request.workspaceRoot);
+      const { selection } = request;
+      outcome =
+        selection === undefined
+          ? {
+              measurement: await this.measurementService.measure({
+                ...request,
+                workingDirectory,
+              }),
+            }
+          : {
+              matches: await this.measurementService.matchSelection({
+                configurationPath: request.configurationPath,
+                selection,
+                workingDirectory,
+              }),
+            };
     } catch (error: unknown) {
       outcome = { failure: this.describeFailure(error, request) };
     }

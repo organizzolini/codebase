@@ -100,7 +100,6 @@ export async function comparedRepository(
       service.compareReferences({
         base: "main",
         configurationPath: FIXTURE_CONFIGURATION,
-        directories: [],
         workingDirectory: root,
         ...overrides,
       }),

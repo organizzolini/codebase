@@ -12,11 +12,14 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { captureExitCode } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MapCommand } from "./map.command";
+import { MeasureCommand } from "./measure.command";
 
 import type { LoggerService } from "@codebase/observability";
 import type { MapRun } from "@codependix/core";
-import type { GraphRunOutcome, MapCommandOptions } from "@codependix/interface";
+import type {
+  GraphRunOutcome,
+  MeasureCommandOptions,
+} from "@codependix/interface";
 import type {
   BoundaryCheckOutcome,
   BoundaryViolation,
@@ -67,7 +70,7 @@ const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
   verdict: "fail",
 };
 
-describe(MapCommand, () => {
+describe(MeasureCommand, () => {
   let readExitCode: () => typeof process.exitCode;
   let configurationService: ConfigurationService;
   let loggerService: LoggerService;
@@ -77,10 +80,10 @@ describe(MapCommand, () => {
    * Builds a command over freshly mocked collaborators. `reportingService` is real, built over the
    * mocked logger, so assertions on what the run logged still hold.
    */
-  function buildCommand(): MapCommand {
+  function buildCommand(): MeasureCommand {
     const boundaryReportService = new BoundaryReportService();
 
-    return new MapCommand(
+    return new MeasureCommand(
       configurationService,
       loggerService,
       new ReportingService(
@@ -93,7 +96,7 @@ describe(MapCommand, () => {
   }
 
   /** Runs a freshly built command with the given options. */
-  async function run(options: MapCommandOptions = {}): Promise<void> {
+  async function run(options: MeasureCommandOptions = {}): Promise<void> {
     await buildCommand().run([], options);
   }
 
@@ -125,16 +128,32 @@ describe(MapCommand, () => {
     );
   });
 
+  it("refuses an argument, which it has none of, before running", async () => {
+    await buildCommand().run(["reports"], { check: "boundaries" });
+
+    expect(readExitCode()).toBe(1);
+    expect(loggerService.error).toHaveBeenCalledWith(
+      "🕸️ Rejected the command line",
+      undefined,
+      {
+        reasons: [
+          "measure takes no arguments, so reports is refused. Name projects with --projects.",
+        ],
+      },
+    );
+    expect(runService.mapWorkspace).not.toHaveBeenCalled();
+  });
+
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MapCommand, {
+    const { instance } = await buildTestingModule(MeasureCommand, {
       mocks: [ConfigurationService, ReportingService, RunService],
     });
 
-    expect(instance).toBeInstanceOf(MapCommand);
+    expect(instance).toBeInstanceOf(MeasureCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(MapCommand, {
+    await expectLoggerContext(MeasureCommand, {
       mocks: [ConfigurationService, ReportingService, RunService],
     });
   });

@@ -12,21 +12,22 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import type { MapRun } from "@codependix/core";
-import type { MapCommandOptions } from "@codependix/interface";
+import type { MeasureCommandOptions } from "@codependix/interface";
 
 /**
  * CLI entry point for the codependix dependency graph workflow.
  *
  * `--write` publishes every configured export. `--check` fails on `boundaries`
- * (broken rules) and `reports` (stale destinations). Staleness moves with the
- * workspace, so it gates apart from breakage.
+ * (broken rules, the default) and `reports` (stale destinations). Staleness moves
+ * with the workspace, so it gates apart from breakage.
  */
 @Command({
-  description: "Map every configured dependency graph and export it",
-  name: "map",
+  description:
+    "Map the dependency graphs, checking the boundaries unless --write",
+  name: "measure",
 })
 @Injectable()
-export class MapCommand extends CommandRunner {
+export class MeasureCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
@@ -36,7 +37,7 @@ export class MapCommand extends CommandRunner {
     private readonly runService: RunService,
   ) {
     super();
-    this.logger.setContext(MapCommand.name);
+    this.logger.setContext(MeasureCommand.name);
   }
 
   // 🔐 Private Fields
@@ -49,7 +50,7 @@ export class MapCommand extends CommandRunner {
    * Logs what a run found, in the order it found it, and fails the run when a pass did. Both
    * passes are weighed independently, so one failure never hides the other's.
    */
-  private report(run: MapRun, options: MapCommandOptions): void {
+  private report(run: MapRun, options: MeasureCommandOptions): void {
     if (run.rejection !== undefined) {
       this.reportingService.reportRejection(run.rejection);
       return;
@@ -95,7 +96,7 @@ export class MapCommand extends CommandRunner {
    * Parses the findings the run fails on. Runs only when `--check` has a value; a bare `--check` is refused later.
    */
   @Option({
-    description: `Fail on a comma-separated set drawn from ${CHECK_NAMES.map((name) => `"${name}"`).join(" and ")}`,
+    description: `Fail on a comma-separated set drawn from ${CHECK_NAMES.map((name) => `"${name}"`).join(" and ")} (boundaries when omitted; nothing when --write stands alone)`,
     flags: "--check [check]",
   })
   public parseCheck(value: string): string {
@@ -301,9 +302,22 @@ export class MapCommand extends CommandRunner {
 
   /** Runs what the command line asked for in the working directory, then logs what it found. */
   async run(
-    _passedParameters: string[],
-    options: MapCommandOptions = {},
+    passedParameters: string[],
+    options: MeasureCommandOptions = {},
   ): Promise<void> {
+    const [unexpected] = passedParameters;
+
+    // Ignored, `--check boundaries reports` would drop `reports` and pass.
+    if (unexpected !== undefined) {
+      this.reportingService.reportRejection({
+        kind: "command-line",
+        reasons: [
+          `measure takes no arguments, so ${unexpected} is refused. Name projects with --projects.`,
+        ],
+      });
+      return;
+    }
+
     this.report(
       await this.runService.mapWorkspace(options, process.cwd()),
       options,

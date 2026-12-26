@@ -248,6 +248,7 @@ describe(ComparisonReportService, () => {
         }) ?? "";
 
       expect(markdown).not.toContain("member-0");
+      expect(markdown).toContain("**Cycles:** 1 new");
       expect(markdown.split("\n- <code>")).toHaveLength(3);
       expect(markdown).toContain("_1 row left out to fit._");
     });

@@ -3,13 +3,13 @@ import { ConfigurationModule } from "@codependix/input";
 import { ReportingModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
-import { MapCommand } from "./map.command";
+import { MeasureCommand } from "./measure.command";
 
 /** Wires the codependix CLI command together with its collaborators. */
 @Module({
   controllers: [],
-  exports: [MapCommand],
+  exports: [MeasureCommand],
   imports: [ConfigurationModule, ReportingModule, RunModule],
-  providers: [MapCommand],
+  providers: [MeasureCommand],
 })
-export class MapModule {}
+export class MeasureModule {}

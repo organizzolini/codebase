@@ -59,6 +59,36 @@ describe(SideMeasurementService, () => {
     },
   );
 
+  it("writes the folders a selection names, measuring nothing", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "codependix-side-"));
+    const request = path.join(root, "request.json");
+    const output = path.join(root, "output.json");
+    writeFileSync(
+      request,
+      JSON.stringify({
+        configurationPath: "c.json",
+        directories: [],
+        selection: { projects: "app" },
+        workspaceRoot: root,
+      }),
+    );
+    const matches = [{ entry: "app", roots: ["packages/app"] }];
+    const measurementService = createMock<MeasurementService>();
+    measurementService.matchSelection.mockResolvedValue(matches);
+    const { instance } = await buildTestingModule(SideMeasurementService, {
+      providers: [
+        { provide: MeasurementService, useValue: measurementService },
+      ],
+    });
+
+    await instance.measure([request, output]);
+
+    expect(JSON.parse(readFileSync(output, "utf8"))).toStrictEqual({
+      matches,
+    });
+    expect(measurementService.measure).not.toHaveBeenCalled();
+  });
+
   it("drops every inherited Nx variable and points Nx at the side", () => {
     const environment: NodeJS.ProcessEnv = {
       HOME: "/home",

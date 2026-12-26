@@ -2,7 +2,6 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { missingInputError, RUN_MODE_SUBJECT } from "@codependix/input";
 import { MARKDOWN_SECTION_INTRO_LINE } from "@codependix/output";
 
 import {
@@ -17,7 +16,7 @@ import type { ExampleDocument, ExampleSection } from "../render.types";
 import type {
   CodependixExportTarget,
   CodependixRunMode,
-  MapCommandOptions,
+  MeasureCommandOptions,
   ProjectRunResult,
 } from "@codependix/interface";
 
@@ -204,7 +203,7 @@ async function buildJsonDocument(): Promise<ExampleDocument> {
           ],
         ),
         heading: "Every graph type's JSON shape, committed",
-        note: "Each one is rendered by `DeliveryService.renderJson`, so it is byte-identical to what a real `codependix map --write` would produce — two-space indentation and a trailing newline.",
+        note: "Each one is rendered by `DeliveryService.renderJson`, so it is byte-identical to what a real `codependix measure --write` would produce — two-space indentation and a trailing newline.",
       },
       {
         body: "Two workspace-level rules are switched off for `**/codependix-*graph.json`, for the same reason. `configuration/eslint.config.ts` turns `jsonc/sort-array-values` **off**: these arrays come out of the Nx project graph, a NestJS container, or a `ts.Program`, in whichever order each source discovers its projects, modules, or files — not alphabetical order. And `configuration/lint/.oxfmtignore` and `.prettierignore` exclude the files outright: codependix renders them with `JSON.stringify(…, 2)`, which puts one array element per line, while oxfmt collapses a short array onto one. Either rule left on would rewrite what codependix had just written, and the very next `--check` would fail against the tool itself. It is the same reformatting-versus-drift conflict `.oxfmtignore` already resolves for `.conformetry/**`.",
@@ -228,11 +227,6 @@ async function buildModesDocument(): Promise<ExampleDocument> {
         body: fenceJson(deliverTwice()),
         heading: "A current export, and the same export after it drifts",
         note: "The first result is what `--check` reports for an export nothing has moved. The second names the exact paths that went stale, which is what a reader is given to act on.",
-      },
-      {
-        body: fence(missingInputError(RUN_MODE_SUBJECT).message),
-        heading: "A command line naming no mode at all",
-        note: "At a terminal, a command line naming neither `--check` nor `--write` is asked which was meant, as a three-item menu — `boundaries`, `reports`, `write`. Where stdin is not a terminal the run fails with this instead: `prompts` would otherwise draw a menu nobody can answer, never resolve, and let the process exit 0 having done nothing.",
       },
       {
         body: await refuse({ check: true }),
@@ -336,9 +330,9 @@ function listChangedPaths(
 }
 
 /** Runs the real run plan and renders whatever it refused the command line with. */
-async function refuse(options: MapCommandOptions): Promise<string> {
+async function refuse(options: MeasureCommandOptions): Promise<string> {
   const configurationService = await getConfigurationService();
-  const { errors } = await configurationService.selectMode(options);
+  const { errors } = configurationService.selectMode(options);
 
   return fence(errors.join("\n"));
 }

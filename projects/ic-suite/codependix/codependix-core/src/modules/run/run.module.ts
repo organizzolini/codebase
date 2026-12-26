@@ -9,7 +9,7 @@ import { RunContextModule } from "./modules/run-context/run-context.module";
 import { RunService } from "./run.service";
 
 /**
- * Provides the whole run behind `codependix map` and `codependix path`:
+ * Provides the whole run behind `codependix measure` and `codependix path`:
  * resolve the configuration, build the graphs, then render and write them
  * through the output layer.
  */

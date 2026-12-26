@@ -10,4 +10,4 @@ Mermaid diagram rendering, Markdown anchor splicing, and JSON export for Codepen
 - `delivery/` — Delivers a resolved graph export to whichever destinations it names (`DeliveryService`).
 - `mermaid/` — Renders graphs as Mermaid diagrams (`MermaidService`).
 - `path-report/` — Renders the connecting paths a query found (`PathReportService`).
-- `reporting/` — Logs what `MapCommand`'s passes found, and decides whether each pass should fail the run (`ReportingService`). Its `modules/comparison-report/` renders what two refs' dependencies differ in (`ComparisonReportService`).
+- `reporting/` — Logs what `MeasureCommand`'s passes found, and decides whether each pass should fail the run (`ReportingService`). Its `modules/comparison-report/` renders what two refs' dependencies differ in (`ComparisonReportService`).

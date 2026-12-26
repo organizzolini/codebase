@@ -1,6 +1,6 @@
 # 🌊 An export moves with the workspace, not with the project
 
-Why this repository runs `codependix map --write` on the default branch and gates no pull request on `codependix map --check`.
+Why this repository runs `codependix measure --write` on the default branch and gates no pull request on `codependix measure --check`.
 
 ## Run it
 

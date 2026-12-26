@@ -19,10 +19,10 @@ import {
 
 import { CodependixCliModule } from "../../codependix-cli.module";
 
-import { MapCommand } from "./map.command";
+import { MeasureCommand } from "./measure.command";
 
 import type { CapturedOutput } from "@codebase/testing";
-import type { MapCommandOptions } from "@codependix/interface";
+import type { MeasureCommandOptions } from "@codependix/interface";
 
 /** Fake Nx project graph, standing in for `nx graph --file`. */
 const PROJECT_GRAPH = {
@@ -46,14 +46,14 @@ const PROJECT_GRAPH = {
   },
 };
 
-describe("map command", () => {
+describe("measure command", () => {
   describe("over a fixture tree", () => {
     let workingDirectory: string;
-    const getWorkingDirectory = useTemporaryDirectory("codependix-map");
+    const getWorkingDirectory = useTemporaryDirectory("codependix-measure");
     let originalWorkingDirectory: string;
 
-    /** Runs the map command with the process rooted at the fixture tree. */
-    async function run(options: MapCommandOptions): Promise<{
+    /** Runs the measure command with the process rooted at the fixture tree. */
+    async function run(options: MeasureCommandOptions): Promise<{
       exitCode: number;
       loggedErrors: unknown[][];
       loggedWarns: unknown[][];
@@ -67,7 +67,7 @@ describe("map command", () => {
       const module = await Test.createTestingModule({
         imports: [CodependixCliModule],
       }).compile();
-      const command = module.get(MapCommand, { strict: false });
+      const command = module.get(MeasureCommand, { strict: false });
 
       await command.run([], { config: "codependix.config.ts", ...options });
 
@@ -363,9 +363,9 @@ describe("map command", () => {
     let originalWorkingDirectory: string;
     let widgetGraphPath: string;
 
-    /** Runs the map command with the process rooted at the fixture tree. */
+    /** Runs the measure command with the process rooted at the fixture tree. */
     async function run(
-      options: MapCommandOptions,
+      options: MeasureCommandOptions,
     ): Promise<{ exitCode: number; loggedWarns: unknown[][] }> {
       process.chdir(workingDirectory);
       const readExitCode = captureExitCode();
@@ -375,7 +375,7 @@ describe("map command", () => {
       const module = await Test.createTestingModule({
         imports: [CodependixCliModule],
       }).compile();
-      const command = module.get(MapCommand, { strict: false });
+      const command = module.get(MeasureCommand, { strict: false });
 
       await command.run([], { config: "codependix.config.ts", ...options });
 
@@ -534,9 +534,9 @@ describe("map command", () => {
     let originalWorkingDirectory: string;
     let output: CapturedOutput;
 
-    /** Runs the map command with the process rooted at the fixture tree. */
+    /** Runs the measure command with the process rooted at the fixture tree. */
     async function run(
-      options: MapCommandOptions,
+      options: MeasureCommandOptions,
     ): Promise<{ exitCode: number; printed: string }> {
       process.chdir(workingDirectory);
       const readExitCode = captureExitCode();
@@ -544,7 +544,7 @@ describe("map command", () => {
       const module = await Test.createTestingModule({
         imports: [CodependixCliModule],
       }).compile();
-      const command = module.get(MapCommand, { strict: false });
+      const command = module.get(MeasureCommand, { strict: false });
 
       await command.run([], { config: "codependix.config.ts", ...options });
 
@@ -783,7 +783,7 @@ describe("map command", () => {
     /** Runs `--check boundaries` over a fixture, collecting what it logged. */
     async function check(
       workingDirectory: string,
-      options: MapCommandOptions,
+      options: MeasureCommandOptions,
     ): Promise<{
       exitCode: number;
       loggedErrors: unknown[][];
@@ -800,7 +800,7 @@ describe("map command", () => {
         imports: [CodependixCliModule],
       }).compile();
 
-      await module.get(MapCommand, { strict: false }).run([], {
+      await module.get(MeasureCommand, { strict: false }).run([], {
         check: "boundaries",
         config: "codependix.config.ts",
         directory: workingDirectory,
@@ -1034,6 +1034,18 @@ describe("map command", () => {
       const { exitCode } = await check(cycleWorkspace, {});
 
       expect(exitCode).toBe(1);
+    });
+
+    // A bare `measure`: the boundaries alone, never the committed `reports`.
+    it("checks the boundaries when the command line names no mode", async () => {
+      const { exitCode, loggedErrors } = await check(cycleWorkspace, {
+        check: undefined,
+      });
+
+      expect(exitCode).toBe(1);
+      expect(loggedErrors.map(([message]) => message)).toStrictEqual([
+        "🕸️ Found codependix boundary violations",
+      ]);
     });
 
     // --no-dependencies builds over the named set alone, so a dependency's
