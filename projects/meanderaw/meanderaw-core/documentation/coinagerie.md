@@ -15,7 +15,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rotation**: A column shift of a Code's repeating unit, which the matrix and tile services turn into a rotated tile.
 - **south**:
 - **square**: The filled shape of a dot, as wide as the stroke and centered on its point, drawn instead of a zero-length stroke that engines inflate differently.
-- **submatrix**:
 - **tile**:
 
 <!-- coinagerie:end -->
