@@ -22,6 +22,7 @@ describe("codependix-core index", () => {
       "MeasurementModule",
       "MeasurementService",
       "ModuleGraphService",
+      "NOTHING_CHANGED",
       "NeighborhoodService",
       "NestjsModulesWorkspaceGraphService",
       "NestjsProjectService",

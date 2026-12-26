@@ -4,10 +4,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import {
-  maximumCharactersSchema,
-  NOTHING_CHANGED,
-} from "./comparison-delivery.constants";
+import { maximumCharactersSchema } from "./comparison-delivery.constants";
 
 import type {
   ComparisonDestination,
@@ -94,7 +91,7 @@ export class ComparisonDeliveryService {
 
     // A file left empty says nothing changed; a reader of the terminal is told.
     await this.write(
-      output === undefined && report === "" ? NOTHING_CHANGED : report,
+      output === undefined && report === "" ? args.nothingChanged : report,
       output,
     );
   }

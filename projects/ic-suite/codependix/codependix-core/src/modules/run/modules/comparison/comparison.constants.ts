@@ -9,6 +9,9 @@ const MANIFEST_NAMES = ["project.json", "package.json"] as const;
 
 // 🔑 Public Constants
 
+/** Printed when two refs have the same dependencies. */
+export const NOTHING_CHANGED = "No dependencies changed.\n";
+
 /** Orders nodes by name, then by declaring file. */
 export const compareNodes = (
   first: MeasuredNode,

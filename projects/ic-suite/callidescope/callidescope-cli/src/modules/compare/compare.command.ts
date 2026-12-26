@@ -1,6 +1,7 @@
 import {
   BranchComparisonService,
   ComparisonDeliveryService,
+  NOTHING_CHANGED,
 } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { ComparisonReportService } from "@callidescope/output";
@@ -149,6 +150,7 @@ export class CompareCommand extends CommandRunner {
           comparison,
           maximumCharacters: destination.maximumCharacters,
         }),
+        nothingChanged: NOTHING_CHANGED,
       });
     } catch (error: unknown) {
       this.logger.error("🔬 Failed to compare the call stacks", undefined, {

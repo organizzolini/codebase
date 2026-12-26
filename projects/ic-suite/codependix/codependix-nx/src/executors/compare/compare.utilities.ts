@@ -3,6 +3,7 @@
 import {
   BranchComparisonService,
   ComparisonDeliveryService,
+  NOTHING_CHANGED,
 } from "@codependix/core";
 import { ComparisonReportService } from "@codependix/output";
 
@@ -58,6 +59,7 @@ async function deliverComparison(args: {
       comparison,
       maximumCharacters: destination.maximumCharacters,
     }),
+    nothingChanged: NOTHING_CHANGED,
   });
 }
 

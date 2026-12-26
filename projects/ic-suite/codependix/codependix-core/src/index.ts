@@ -34,19 +34,13 @@ export { BoundaryFailureService } from "./modules/run/modules/boundaries/modules
 export { BoundaryGraphService } from "./modules/run/modules/boundaries/modules/boundary-check/modules/boundary-graph/boundary-graph.service";
 export { BoundaryCyclesService } from "./modules/run/modules/boundaries/modules/boundary-cycles/boundary-cycles.service";
 export { BoundarySelectorService } from "./modules/run/modules/boundaries/modules/boundary-selector/boundary-selector.service";
+export { NOTHING_CHANGED } from "./modules/run/modules/comparison/comparison.constants";
 export { ComparisonModule } from "./modules/run/modules/comparison/comparison.module";
 export { ComparisonService } from "./modules/run/modules/comparison/comparison.service";
 export type { CompareArguments } from "./modules/run/modules/comparison/comparison.types";
 export { BranchComparisonModule } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.types";
-export { ComparisonDeliveryModule } from "./modules/run/modules/comparison/modules/comparison-delivery/comparison-delivery.module";
-export { ComparisonDeliveryService } from "./modules/run/modules/comparison/modules/comparison-delivery/comparison-delivery.service";
-export type {
-  ComparisonDestination,
-  DeliverReportArguments,
-  ReadDestinationArguments,
-} from "./modules/run/modules/comparison/modules/comparison-delivery/comparison-delivery.types";
 export { MeasurementModule } from "./modules/run/modules/comparison/modules/measurement/measurement.module";
 export { MeasurementService } from "./modules/run/modules/comparison/modules/measurement/measurement.service";
 export type { MeasureArguments } from "./modules/run/modules/comparison/modules/measurement/measurement.types";
@@ -70,3 +64,12 @@ export type {
   TypescriptProjectProgram,
 } from "./modules/typescript/typescript.types";
 export { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph.service";
+export {
+  ComparisonDeliveryModule,
+  ComparisonDeliveryService,
+} from "@codebase/processes";
+export type {
+  ComparisonDestination,
+  DeliverReportArguments,
+  ReadDestinationArguments,
+} from "@codebase/processes";

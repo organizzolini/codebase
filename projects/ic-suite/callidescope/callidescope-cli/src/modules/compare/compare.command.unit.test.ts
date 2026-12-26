@@ -1,6 +1,7 @@
 import {
   BranchComparisonService,
   ComparisonDeliveryService,
+  NOTHING_CHANGED,
 } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { ComparisonReportService } from "@callidescope/output";
@@ -92,6 +93,7 @@ describe(CompareCommand, () => {
     ).toHaveBeenCalledExactlyOnceWith({
       destination: DESTINATION,
       markdown: "report",
+      nothingChanged: NOTHING_CHANGED,
     });
     expect(exitCode()).toBeUndefined();
   });

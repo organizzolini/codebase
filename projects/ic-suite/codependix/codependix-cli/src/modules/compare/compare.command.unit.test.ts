@@ -1,6 +1,7 @@
 import {
   BranchComparisonService,
   ComparisonDeliveryService,
+  NOTHING_CHANGED,
 } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
 import { ComparisonReportService } from "@codependix/output";
@@ -95,6 +96,7 @@ describe(CompareCommand, () => {
     ).toHaveBeenCalledExactlyOnceWith({
       destination: DESTINATION,
       markdown: "report",
+      nothingChanged: NOTHING_CHANGED,
     });
     expect(exitCode()).toBeUndefined();
   });

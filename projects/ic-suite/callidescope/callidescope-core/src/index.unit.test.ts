@@ -18,6 +18,7 @@ describe("callidescope-core index", () => {
         "FileFilterService",
         "LimitsModule",
         "LimitsService",
+        "NOTHING_CHANGED",
         "ProgramConfigurationError",
         "RunModule",
         "RunService",

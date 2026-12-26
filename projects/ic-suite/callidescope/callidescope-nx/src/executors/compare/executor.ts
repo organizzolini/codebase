@@ -1,5 +1,7 @@
 // 🛠️ Utilities
 
+import { NOTHING_CHANGED } from "@callidescope/core";
+
 import { NO_AFFECTED_PROJECTS } from "../../modules/plugin/plugin.constants";
 import { resolveComparisonDeliveryService } from "../../plugin-context.utilities";
 
@@ -31,6 +33,7 @@ export default async function compareExecutor(
         selection,
         workingDirectory: context.root,
       }),
+      nothingChanged: NOTHING_CHANGED,
     });
   }
 

@@ -1,6 +1,7 @@
 import {
   BranchComparisonService,
   ComparisonDeliveryService,
+  NOTHING_CHANGED,
 } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { ComparisonReportService } from "@codependix/output";
@@ -147,6 +148,7 @@ export class CompareCommand extends CommandRunner {
           comparison,
           maximumCharacters: destination.maximumCharacters,
         }),
+        nothingChanged: NOTHING_CHANGED,
       });
     } catch (error: unknown) {
       this.logger.error("🕸️ Failed to compare the dependencies", undefined, {

@@ -36,6 +36,7 @@ describe(ComparisonDeliveryService, () => {
     await service.deliver({
       destination: { maximumCharacters, output: file },
       markdown,
+      nothingChanged: "Nothing moved.\n",
     });
   }
 
@@ -47,7 +48,7 @@ describe(ComparisonDeliveryService, () => {
 
   it.each([
     ["report", "report\n"],
-    ["", "No call stacks changed.\n"],
+    ["", "Nothing moved.\n"],
   ])("prints %j as %j", async (markdown, printed) => {
     await deliver(markdown, undefined);
 

@@ -10,6 +10,3 @@ export const maximumCharactersSchema = z.coerce
   .int()
   .positive()
   .optional();
-
-/** Printed when two refs have the same dependencies. */
-export const NOTHING_CHANGED = "No dependencies changed.\n";

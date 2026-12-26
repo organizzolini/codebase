@@ -94,6 +94,7 @@ describe(compareExecutor, () => {
     expect(comparisonDeliveryService.deliver).toHaveBeenCalledWith({
       destination: DESTINATION,
       markdown: "**Call stacks**",
+      nothingChanged: "No call stacks changed.\n",
     });
     expect(affectedProjectsService.list).not.toHaveBeenCalled();
   });
