@@ -1,13 +1,10 @@
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-  NOTHING_CHANGED,
-} from "@codependix/core";
+import { BranchComparisonService, NOTHING_CHANGED } from "@codependix/core";
 import { ConfigurationModule } from "@codependix/input";
 import { ComparisonReportService } from "@codependix/output";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ComparisonDeliveryService } from "@codebase/processes";
 import { captureExitCode } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 

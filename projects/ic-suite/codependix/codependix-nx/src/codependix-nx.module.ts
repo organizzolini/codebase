@@ -1,10 +1,8 @@
-import {
-  BranchComparisonModule,
-  ComparisonDeliveryModule,
-  RunModule,
-} from "@codependix/core";
+import { BranchComparisonModule, RunModule } from "@codependix/core";
 import { ComparisonReportModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
+
+import { ComparisonDeliveryModule } from "@codebase/processes";
 
 import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
 import { BatchModule } from "./modules/batch/batch.module";

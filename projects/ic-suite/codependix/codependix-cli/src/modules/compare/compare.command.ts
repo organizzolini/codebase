@@ -1,14 +1,11 @@
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-  NOTHING_CHANGED,
-} from "@codependix/core";
+import { BranchComparisonService, NOTHING_CHANGED } from "@codependix/core";
 import { ConfigurationService } from "@codependix/input";
 import { ComparisonReportService } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
+import { ComparisonDeliveryService } from "@codebase/processes";
 
 import type { CompareCommandOptions } from "./compare.types";
 
