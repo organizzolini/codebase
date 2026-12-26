@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@codependix/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/nx)
 
-**An Nx plugin that checks codependix boundaries per project, built over each project's Nx dependency closure.**
+**An Nx plugin that checks codependix boundaries per project, writes its graphs, and compares dependencies between refs.**
 
 Canonical documentation for graph exports, configuration, boundary rules, and
 how a finding is charged to a project is in the
@@ -32,7 +32,7 @@ Register it in `nx.json`:
       "plugin": "@codependix/nx",
       "options": {
         "configurationPath": "configuration/ic-suite/codependix.config.ts",
-        "gateTargetName": "codependix-bound",
+        "measureTargetName": "codependix-measure",
         "projectConfigurationPath": "codependix.config.ts",
         "projectTsconfigPath": "tsconfig.json"
       }
@@ -46,9 +46,10 @@ Register it in `nx.json`:
 | `configurationPath`        | **Required.** Where the codependix configuration lives. Registering the plugin without it fails inference, naming the option; there is no default path                                                                          |
 | `projectConfigurationPath` | **Required.** Where each project's own configuration file sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path   |
 | `projectTsconfigPath`      | **Required.** Where each project's TypeScript configuration sits, relative to its root. Must match the workspace configuration's setting of that name. Omitting it fails inference, naming the option; there is no default path |
-| `gateTargetName`           | Name of the inferred gate target. `codependix-bound` when omitted                                                                                                                                                               |
+| `measureTargetName`        | Name of the inferred measure target. `codependix-measure` when omitted                                                                                                                                                          |
+| `compareTargetName`        | Name of the inferred compare target. `codependix-compare` when omitted                                                                                                                                                          |
 
-The gate runs `@codependix/core`'s run in the Nx process, so the workspace
+The executors run `@codependix/core`'s run in the Nx process, so the workspace
 installs nothing but this plugin. The run imports each NestJS project's
 TypeScript sources and constructor injection there reads decorator metadata,
 so this plugin registers swc's ESM loader (`@swc-node/register/esm`) once per
@@ -62,16 +63,50 @@ it from the working directory.
 
 ## Usage
 
-The gate is inferred onto every project described by a `project.json`,
+Two targets are inferred onto every project described by a `project.json`,
 except the workspace root, whose dependency closure is the whole workspace. A
-project Nx infers from a `package.json` alone gets no gate until it is given
-a `project.json` as well.
+project Nx infers from a `package.json` alone gets neither until it is given a
+`project.json` as well.
+
+| Target               | What it does                                                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `codependix-measure` | `check`, the default, judges the boundaries (the gate below). `write` publishes the project's own graph files, which the target declares as outputs |
+| `codependix-compare` | How the project's dependencies changed since a base ref. Never cached, and passes whatever changed                                                  |
 
 ```bash
-nx run lexico-db:codependix-bound          # one project
-nx run-many -t codependix-bound                  # every project
-nx affected -t codependix-bound                  # only what changed
+nx run lexico-db:codependix-measure                      # one project
+nx affected -t codependix-measure                        # only what changed
+nx run lexico-db:codependix-measure:write                # its graph files
+nx run lexico-db:codependix-compare --base=origin/main   # what the branch changed
 ```
+
+`codependix-measure` holds a `write`, which Nx forwards down `dependsOn`, so
+no aggregator may depend on it: run its `check` by name.
+
+### The workspace's own project
+
+The deepest project whose folder holds `configurationPath` stands for the
+workspace. Its `codependix-measure:write` publishes every project's graphs and
+the workspace's, and is never cached; its `check` judges that project alone.
+Its `codependix-compare` covers every project the branch affects, and every one
+it deleted, moved or renamed, in one run, and says so when there is none.
+Affected, not only changed, because a dependent's module graph can move when a
+dependency's file does. It refuses a `--head` that is not checked out, since Nx
+reads the projects from the checked-out files.
+
+### `compare`
+
+The executor runs what `codependix compare --projects <project>` runs and
+prints the same report. `--base`, `--head`, `--maximumCharacters`, `--output`
+and `--configuration` are the command's options.
+
+### Cached writes
+
+A project's `write` is cached with the same inputs as its `check`, because Nx
+caches a target, not one of its configurations. Those inputs cover the project
+and its dependencies. A graph that also lists dependents, such as the Nx
+neighborhood, can change without them: publish from the workspace's project,
+which is never cached.
 
 ### The gate
 
@@ -150,9 +185,7 @@ logger warns naming it, and every other package keeps its inputs. If the
 run itself cannot be resolved while the graph is built, the tool
 inputs are left out and the warning names it — never failing the graph. The
 tsconfig chain is resolved apart from the run, so either failing
-keeps the other's inputs. The
-target declares no `configurations`, so an aggregator run with
-`--configuration=check` falls through to the defaults.
+keeps the other's inputs.
 
 **A cached gate whose `projects` or `tags` select anything other than its own
 project is refused.** Its inputs cover its own project and that project's
@@ -167,8 +200,8 @@ stays cached.
 ### Executor options
 
 ```bash
-nx run lexico-api:codependix-bound --projects=lexico-db,lexico-api
-nx run logging:codependix-bound --tags=type:package --dependencies=false
+nx run lexico-api:codependix-measure --projects=lexico-db,lexico-api
+nx run logging:codependix-measure --tags=type:package --dependencies=false
 ```
 
 | Option          | Meaning                                                                                                                 |
@@ -176,6 +209,7 @@ nx run logging:codependix-bound --tags=type:package --dependencies=false
 | `projects`      | Nx project names to judge, replacing the target's own project                                                           |
 | `tags`          | Nx project tags, judging every project carrying **any** of them                                                         |
 | `dependencies`  | Build over the judged projects' Nx dependency closure. `true` by default; `false` builds over the judged projects alone |
+| `write`         | Publish the graph files in place of judging. Set by the `write` configuration                                           |
 | `configuration` | Overrides the registered configuration path. Required if the registration names none; a blank value is refused          |
 
 Nx hands plugin options to inference and to nothing else, so a gate given no
@@ -189,7 +223,7 @@ such as `check` or `write`.
 
 | Package                                                      | Role                                                                                                                      |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| [`@codependix/nx`](.)                                        | Nx plugin: a per-project boundary gate, built over the Nx dependency closure                                              |
+| [`@codependix/nx`](.)                                        | Nx plugin: per-project `measure` and `compare` targets                                                                    |
 | [`@codependix/core`](../codependix-core/README.md)           | Runs the analysis: builds each level's graph, judges it against the declared rules, and charges each finding to a project |
 | [`@codependix/input`](../codependix-input/README.md)         | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                              |
 | [`@codependix/interface`](../codependix-interface/README.md) | The command-line options the run takes                                                                                    |

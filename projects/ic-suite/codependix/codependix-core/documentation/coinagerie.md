@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **acyclic**:
 - **db**: Short for the sample project `lexico-db` that the boundary-report and boundary-failure tests use as a dependency target, so a violation names a project other than its source.
+- **former**: Where a project was before the branch, such as a folder its `project.json` was deleted from.
 - **grammar**: Sample module name, `src/grammars.py`, that the Python import tests and docstrings use as an example import.
 - **metatype**: NestJS's name for the class behind a module in its container, which tells two modules of one class name apart.
 - **mutable**: Not a term this project uses for its data, which is marked readonly; it names the test's `mutableSys` stand-in for the TypeScript system object, whose `realpath` the test overwrites.

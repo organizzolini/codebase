@@ -1,0 +1,85 @@
+import { createMock } from "@golevelup/ts-vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  NxModule,
+  NxService,
+  SnapshotsModule,
+  SnapshotsService,
+} from "@codebase/processes";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { AffectedProjectsService } from "./affected-projects.service";
+
+describe(AffectedProjectsService, () => {
+  const nxService = createMock<NxService>();
+  const snapshotsService = createMock<SnapshotsService>();
+  let service: AffectedProjectsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(AffectedProjectsService, {
+      providers: [
+        { provide: NxService, useValue: nxService },
+        { provide: SnapshotsService, useValue: snapshotsService },
+      ],
+    }));
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    nxService.listAffected.mockReturnValue([
+      { directory: "packages/library", name: "lib" },
+      { directory: "packages/app", name: "app" },
+    ]);
+    snapshotsService.listDeletions.mockReturnValue({
+      base: "origin/main",
+      deleted: [
+        "packages/lib/src/index.ts",
+        "packages/lib/project.json",
+        "packages/gone/project.json",
+        "project.json",
+      ],
+      isHeadCheckedOut: true,
+    });
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(AffectedProjectsService, {
+      imports: [NxModule, SnapshotsModule],
+    });
+
+    expect(instance).toBeInstanceOf(AffectedProjectsService);
+  });
+
+  it("lists the affected folders, and those a project file left", () => {
+    expect(
+      service.list({ target: "compare", workspaceRoot: "/workspace" }),
+    ).toStrictEqual({
+      base: "origin/main",
+      directories: ["packages/app", "packages/library"],
+      formerDirectories: ["packages/gone", "packages/lib"],
+    });
+    expect(nxService.listAffected).toHaveBeenCalledWith({
+      base: "origin/main",
+      head: undefined,
+      target: "compare",
+    });
+  });
+
+  it("refuses a head that is not checked out, whose projects it cannot list", () => {
+    snapshotsService.listDeletions.mockReturnValue({
+      base: "main",
+      deleted: [],
+      isHeadCheckedOut: false,
+    });
+
+    expect(() =>
+      service.list({
+        head: "other",
+        target: "compare",
+        workspaceRoot: "/workspace",
+      }),
+    ).toThrow("--head other is not the checked-out commit");
+    expect(nxService.listAffected).not.toHaveBeenCalled();
+  });
+});

@@ -52,7 +52,7 @@ codependix measure --check reports --directory . --config <path>
   an export cannot be stale in the run that just wrote it.
 - Run from the workspace root with `--directory .`, and select projects with
   `--projects` or `--tags`. Selection, `--format`, output paths, skipped graph
-  types, and the per-project `codependix-bound` gate are in
+  types, and the per-project `codependix-measure` gate are in
   `references/running.md`.
 - Graphs, boundary findings, Mermaid blocks, and JSON shapes are explained in
   `references/reading-output.md`. **Never hand-edit inside the anchor

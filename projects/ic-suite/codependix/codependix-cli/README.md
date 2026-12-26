@@ -149,14 +149,14 @@ path between two nodes at each graph level.
 
 ## In an Nx workspace
 
-In an Nx workspace the gate is a per-project `codependix-bound` target, and
-publishing is the one workspace-wide `write` run. This repository's `guard-code`
-reaches the first on every pull request, and its release workflow runs the
+In an Nx workspace the gate is a per-project `codependix-measure` target, and
+publishing is the one workspace-wide `write` run. This repository's CI
+runs the first on every pull request, and its release workflow runs the
 second on the default branch:
 
 ```bash
-nx run <project>:codependix-bound
-nx run configuration:codependix:write
+nx run <project>:codependix-measure
+nx run configuration:codependix-measure:write
 ```
 
 One project failing — a missing anchor, or a NestJS project that fails to
@@ -168,15 +168,17 @@ every other one.
 
 `--check boundaries --projects <name>` is a gate for one project, and needs no
 task runner. [`@codependix/nx`](../codependix-nx/README.md) infers it for an
-Nx workspace as a cached `codependix-bound` target on every project but the
-workspace root, so `nx affected -t codependix-bound` selects the projects a
+Nx workspace as a cached `codependix-measure` target on every project but the
+workspace root, so `nx affected -t codependix-measure` selects the projects a
 change touched and a failure names the project it is charged to rather than
-one workspace-wide task. The target declares no configurations, so
-`guard-code --configuration=check` falls through to its defaults.
+one workspace-wide task. Its `check` configuration is the default, and its
+`write` publishes that project's own graph files, so no aggregator may depend on
+it.
 
 Publishing stays workspace-wide: one `--write` run produces every project's
-anchor blocks, which must reflect one commit, so `configuration:codependix` is
-`write`-only and is not part of `guard-code`.
+anchor blocks, which must reflect one commit, so it is the `write` of the
+project holding the workspace configuration,
+`configuration:codependix-measure:write`.
 
 ### Where the output goes
 
@@ -223,7 +225,7 @@ and [a container that cannot boot](../codependix-examples/examples/boundary-boot
 | [`@codependix/core`](../codependix-core/README.md)         | Builds each level's graph for a workspace (file imports, NestJS modules, and Nx projects), judges it against the declared rules, and reports what breaks them. `--check boundaries` delegates to it wholesale |
 | [`@codependix/input`](../codependix-input/README.md)       | Reads `codependix.config.ts` and resolves per-project export destinations and boundary rules                                                                                                                  |
 | [`@codependix/examples`](../codependix-examples/README.md) | Twenty-one subjects built to be graphed, each with the guide codependix renders from it                                                                                                                       |
-| [`@codependix/nx`](../codependix-nx/README.md)             | Nx plugin: infers a per-project `codependix-bound` target that runs `--check boundaries` over the project and its Nx dependencies                                                                             |
+| [`@codependix/nx`](../codependix-nx/README.md)             | Nx plugin: infers per-project `codependix-measure` and `codependix-compare` targets                                                                                                                           |
 
 ## Agent skills
 

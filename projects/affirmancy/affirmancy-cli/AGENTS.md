@@ -133,7 +133,7 @@ OpenRouter variables made optional: the database (`AFFIRMANCY_POSTGRES_*`,
 defaults for the local container), `SEARXNG_HOST` (default
 `http://localhost:8889`), and `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` when
 set. They cannot be required here for two reasons. `ConfigModule.forRoot`
-validates when the module file loads, and the workspace's `codependix-bound`
+validates when the module file loads, and the workspace's `codependix-measure`
 gate loads every module file with no key set, so a required key fails
 `guard-code` everywhere; and `seed` calls no model, so it should start without
 one. `InferenceService` reads them with `getOrThrow` on the first model call, so

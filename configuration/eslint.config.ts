@@ -400,7 +400,7 @@ const MODULE_BOUNDARIES = {
     },
     // Codependix package graph, on the ic-suite spine:
     // `interface <- input, output <- core <- cli, nx`. The Nx plugin wraps the
-    // run in-process and never reaches the cli.
+    // run in-process, lists affected projects through processes, and never reaches the cli.
     {
       onlyDependOnLibsWithTags: ["name:testing"],
       sourceTag: "name:codependix-interface",
@@ -446,6 +446,7 @@ const MODULE_BOUNDARIES = {
         "name:codependix-input",
         "name:codependix-interface",
         "name:codependix-output",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:codependix-nx",

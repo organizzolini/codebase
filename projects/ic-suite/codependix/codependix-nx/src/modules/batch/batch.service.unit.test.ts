@@ -41,7 +41,7 @@ function buildTask(
   return {
     cached: false,
     configurationPath: "codependix.config.ts",
-    id: `${project}:codependix-bound`,
+    id: `${project}:codependix-measure`,
     options: {} satisfies GateOptions,
     project,
     ...overrides,
@@ -158,8 +158,8 @@ describe(BatchService, () => {
         workspaceRoot: "/workspace",
       });
 
-      expect(settled["beta:codependix-bound"]?.success).toBe(false);
-      expect(settled["beta:codependix-bound"]?.terminalOutput).toContain(
+      expect(settled["beta:codependix-measure"]?.success).toBe(false);
+      expect(settled["beta:codependix-measure"]?.terminalOutput).toContain(
         "cache: false",
       );
       expect(runs).toHaveLength(1);
@@ -228,10 +228,10 @@ describe(BatchService, () => {
         run: buildRun(["alpha", "beta", "gamma"], [violation(["beta"])]),
       });
 
-      expect(results["alpha:codependix-bound"]?.success).toBe(true);
-      expect(results["gamma:codependix-bound"]?.success).toBe(true);
-      expect(results["beta:codependix-bound"]?.success).toBe(false);
-      expect(results["beta:codependix-bound"]?.terminalOutput).toContain(
+      expect(results["alpha:codependix-measure"]?.success).toBe(true);
+      expect(results["gamma:codependix-measure"]?.success).toBe(true);
+      expect(results["beta:codependix-measure"]?.success).toBe(false);
+      expect(results["beta:codependix-measure"]?.terminalOutput).toContain(
         "a-is-a-leaf",
       );
     });
@@ -252,9 +252,9 @@ describe(BatchService, () => {
           Object.entries(results).map(([id, { success }]) => [id, success]),
         ),
       ).toStrictEqual({
-        "alpha:codependix-bound": false,
-        "beta:codependix-bound": true,
-        "gamma:codependix-bound": false,
+        "alpha:codependix-measure": false,
+        "beta:codependix-measure": true,
+        "gamma:codependix-measure": false,
       });
     });
 
@@ -304,7 +304,7 @@ describe(BatchService, () => {
       expect(
         Object.values(results).map(({ success }) => success),
       ).toStrictEqual([false, false, false]);
-      expect(results["alpha:codependix-bound"]?.terminalOutput).toContain(
+      expect(results["alpha:codependix-measure"]?.terminalOutput).toContain(
         "charged no finding to a project judged here",
       );
     });
@@ -322,13 +322,55 @@ describe(BatchService, () => {
         service.settleRun({
           planned: alone,
           run: buildRun(["gamma"], [violation(["gamma"])]),
-        })["alpha:codependix-bound"]?.success,
+        })["alpha:codependix-measure"]?.success,
       ).toBe(false);
       expect(
         service.settleRun({ planned: alone, run: buildRun(["gamma"]) })[
-          "alpha:codependix-bound"
+          "alpha:codependix-measure"
         ],
       ).toStrictEqual({ success: true, terminalOutput: "" });
+    });
+  });
+
+  describe("a write task", () => {
+    const writing = { ...buildTask("alpha"), options: { write: true } };
+
+    it("runs alone, writing, and shares no run", () => {
+      expect.hasAssertions();
+
+      const { runs } = service.planRuns({
+        tasks: [writing, buildTask("beta")],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(
+        runs.map(({ options, shared }) => [options.write, shared]),
+      ).toStrictEqual([
+        [undefined, true],
+        [true, false],
+      ]);
+    });
+
+    it("is judged by what it wrote", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.settleRun({
+          planned: {
+            options: { write: true },
+            shared: false,
+            tasks: [writing],
+          },
+          run: {
+            ...buildRun(["alpha"]),
+            boundaryOutcome: undefined,
+            exportRun: {
+              combinedGraphs: {},
+              outcome: { failures: [], results: [] },
+            },
+          },
+        })["alpha:codependix-measure"]?.success,
+      ).toBe(true);
     });
   });
 });

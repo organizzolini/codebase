@@ -60,7 +60,17 @@ describe(GateService, () => {
       projects: ["alpha"],
       tags: [],
       workspaceRoot: "/workspace",
+      write: false,
     };
+
+    it("writes in place of checking the boundaries for a `write`", () => {
+      expect.hasAssertions();
+
+      const options = service.buildRunOptions({ ...base, write: true });
+
+      expect(options.write).toBe(true);
+      expect(options.check).toBeUndefined();
+    });
 
     it("checks the boundaries of the named projects, with the configuration resolved from the workspace root", () => {
       expect.hasAssertions();
@@ -191,6 +201,54 @@ describe(GateService, () => {
 
       expect(verdict.success).toBe(true);
       expect(verdict.terminalOutput).toContain("cannot boot");
+    });
+  });
+
+  describe("judgeRun of a write", () => {
+    /** A run that wrote its exports, failing for `failures`. */
+    const written = (
+      failures: { error: string; projectName: string }[],
+    ): MapRun => ({
+      ...cleanRun(["alpha"]),
+      boundaryOutcome: undefined,
+      exportRun: { combinedGraphs: {}, outcome: { failures, results: [] } },
+    });
+
+    it("passes when every export was written", () => {
+      expect.hasAssertions();
+      expect(service.judgeRun(written([]), { write: true })).toStrictEqual({
+        success: true,
+        terminalOutput: "",
+      });
+    });
+
+    it("fails, naming the project, when an export could not be written", () => {
+      expect.hasAssertions();
+      expect(
+        service.judgeRun(
+          written([{ error: "no anchor", projectName: "alpha" }]),
+          { write: true },
+        ),
+      ).toStrictEqual({ success: false, terminalOutput: "alpha: no anchor" });
+    });
+
+    it.each([
+      [
+        "stopped",
+        { ...cleanRun([]), failure: { error: new Error("broke") } },
+        "Failed running codependix: broke",
+      ],
+      [
+        "made no export pass",
+        cleanRun([]),
+        "The codependix run made no export pass.",
+      ],
+    ])("fails a write that %s", (_description, run, terminalOutput) => {
+      expect.hasAssertions();
+      expect(service.judgeRun(run, { write: true })).toStrictEqual({
+        success: false,
+        terminalOutput,
+      });
     });
   });
 
@@ -527,6 +585,49 @@ describe(GateService, () => {
           workspaceRoot: "/workspace",
         }),
       ).toMatchObject({ projects: "beta" });
+    });
+  });
+
+  describe("a workspace write", () => {
+    it("covers every project, naming none", () => {
+      expect.hasAssertions();
+
+      const options = service.prepareRun({
+        cached: false,
+        options: { workspace: true, write: true },
+        projectName: "configuration",
+        workspaceRoot: "/workspace",
+      });
+
+      expect(options).toMatchObject({
+        projects: undefined,
+        tags: undefined,
+        write: true,
+      });
+    });
+
+    it("leaves the workspace project's own check to that project", () => {
+      expect.hasAssertions();
+      expect(
+        service.prepareRun({
+          cached: false,
+          options: { workspace: true },
+          projectName: "configuration",
+          workspaceRoot: "/workspace",
+        }),
+      ).toMatchObject({ check: "boundaries", projects: "configuration" });
+    });
+
+    it("narrows to the projects the run names", () => {
+      expect.hasAssertions();
+      expect(
+        service.prepareRun({
+          cached: false,
+          options: { projects: ["beta"], workspace: true, write: true },
+          projectName: "configuration",
+          workspaceRoot: "/workspace",
+        }),
+      ).toMatchObject({ projects: "beta", write: true });
     });
   });
 });

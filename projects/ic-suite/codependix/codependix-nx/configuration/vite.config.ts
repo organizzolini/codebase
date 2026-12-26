@@ -8,14 +8,19 @@ const packageDirectory = path.dirname(
 );
 
 export default createViteLibraryConfig({
+  bundledPackages: ["@codebase/processes"],
   entry: {
-    "src/executors/gate/batch-executor": path.resolve(
+    "src/executors/compare/executor": path.resolve(
       packageDirectory,
-      "src/executors/gate/batch-executor.ts",
+      "src/executors/compare/executor.ts",
     ),
-    "src/executors/gate/executor": path.resolve(
+    "src/executors/measure/batch-executor": path.resolve(
       packageDirectory,
-      "src/executors/gate/executor.ts",
+      "src/executors/measure/batch-executor.ts",
+    ),
+    "src/executors/measure/executor": path.resolve(
+      packageDirectory,
+      "src/executors/measure/executor.ts",
     ),
     "src/index": path.resolve(packageDirectory, "src/index.ts"),
   },

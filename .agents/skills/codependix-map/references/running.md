@@ -40,11 +40,13 @@ matching in part is warned about on stderr.
 ## The per-project gate
 
 In an Nx workspace the `@codependix/nx` plugin infers a cached
-`codependix-bound` target for every project with a `project.json`:
+`codependix-measure` target, and a `codependix-compare`, for every project with
+a `project.json`:
 
 ```bash
-nx run my-project:codependix-bound   # one project
-nx affected -t codependix-bound      # only what a change touched
+nx run my-project:codependix-measure   # one project
+nx affected -t codependix-measure      # only what a change touched
+nx run my-project:codependix-compare   # what the branch changed in it
 ```
 
 Each gate fails for findings charged to its own project. A dependent that

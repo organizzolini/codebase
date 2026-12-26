@@ -3,12 +3,25 @@
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
 
+/** Arguments for building the targets of one project. */
+export interface BuildTargetsArguments {
+  /** The analysis's own cache inputs, shared by every project. */
+  readonly cacheInputs: readonly InferredInput[];
+  /** Whether it holds the workspace configuration. */
+  readonly isWorkspace: boolean;
+  readonly pluginOptions: CodependixPluginOptions;
+  readonly projectRoot: string;
+  readonly workspaceRoot: string;
+}
+
 /** Options accepted from this plugin's `nx.json` registration. */
 export interface CodependixPluginOptions {
+  /** Name of the inferred compare target. */
+  readonly compareTargetName: string;
   /** Where the codependix configuration lives, workspace-root relative. Required. */
   readonly configurationPath: string;
-  /** Name of the inferred per-project gate target. */
-  readonly gateTargetName: string;
+  /** Name of the inferred measure target. */
+  readonly measureTargetName: string;
   /**
    * Where each project's own configuration file sits, relative to its root.
    * Required; must match the workspace configuration's setting of that name.
@@ -43,10 +56,13 @@ export type InferredInput = string | { externalDependencies: string[] };
 /** A target this plugin infers onto a project. */
 export interface InferredTarget {
   readonly cache: boolean;
+  readonly configurations?: Record<string, Record<string, unknown>>;
+  readonly defaultConfiguration?: string;
   readonly executor: string;
   /** Files whose change must invalidate the cached result. */
-  readonly inputs: InferredInput[];
+  readonly inputs?: InferredInput[];
   readonly options: Record<string, unknown>;
+  readonly outputs?: string[];
 }
 
 /** One project's inferred targets, keyed by target name. */

@@ -3383,7 +3383,13 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing

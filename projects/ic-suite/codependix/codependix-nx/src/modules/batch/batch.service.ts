@@ -95,14 +95,15 @@ export class BatchService {
         projectName: task.project,
       });
       const dependencies = task.options.dependencies !== false;
+      const write = task.options.write === true;
+      const isOwn = this.gateService.judgesOwnProject({
+        projectName: task.project,
+        selection,
+      });
 
-      if (
-        !this.gateService.judgesOwnProject({
-          projectName: task.project,
-          selection,
-        })
-      ) {
-        if (task.cached) {
+      // A `write` is judged by what it wrote, so it shares no run.
+      if (!isOwn || write) {
+        if (!isOwn && task.cached) {
           plan.settled[task.id] = {
             success: false,
             terminalOutput: UNCACHEABLE_SELECTION_MESSAGE,
@@ -114,6 +115,7 @@ export class BatchService {
               configurationPath: task.configurationPath,
               dependencies,
               workspaceRoot: args.workspaceRoot,
+              write,
             }),
             shared: false,
             tasks: [task],
@@ -199,6 +201,7 @@ export class BatchService {
             projects: group.tasks.map(({ project }) => project),
             tags: [],
             workspaceRoot: args.workspaceRoot,
+            write: false,
           }),
           shared: true,
           tasks: group.tasks,
@@ -216,7 +219,7 @@ export class BatchService {
     const { planned, run } = args;
 
     if (!planned.shared) {
-      const verdict = this.gateService.judgeRun(run);
+      const verdict = this.gateService.judgeRun(run, planned.options);
 
       return Object.fromEntries(planned.tasks.map(({ id }) => [id, verdict]));
     }

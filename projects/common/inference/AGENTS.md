@@ -69,7 +69,7 @@ imports `CheckpointerModule.forRoot({ project })`.
   threads back and knows nothing of any graph. It is a top-level module, not a
   submodule of the checkpointer, and keeps a `CheckpointerService` of its own
   for the same project (a static import of `CheckpointerModule` would build a
-  second, option-less one, and `codependix-bound` needs the bare module to
+  second, option-less one, and `codependix-measure` needs the bare module to
   resolve), so an application imports it without `CheckpointerModule`.
   `listThreads({ metadata?, limit })` finds threads whose checkpoint metadata
   contains `metadata` (a JSON `@>` match), newest first, with
@@ -94,7 +94,7 @@ imports `CheckpointerModule.forRoot({ project })`.
 - `graph-runs`: `GraphRunsModule` provides `GraphRunsService`, a resumable
   batch-loop with `batchLoop`, `run`, `runFile` (resumes by byte offset) and
   `recordOnce`. Like `ThreadModule` it keeps a `CheckpointerService` and
-  `ThreadService` of its own, so the bare module resolves for `codependix-bound`;
+  `ThreadService` of its own, so the bare module resolves for `codependix-measure`;
   it takes the project from the global `CheckpointerModule.forRoot`, which
   exports `CHECKPOINTER_OPTIONS` for that, so the application calls it once. A
   thread's metadata is `{ command, argumentsKey: stableHash(arguments) }` and its

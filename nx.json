@@ -99,7 +99,7 @@
     {
       "options": {
         "configurationPath": "configuration/ic-suite/codependix.config.ts",
-        "gateTargetName": "codependix-bound",
+        "measureTargetName": "codependix-measure",
         "projectConfigurationPath": "configuration/codependix.config.ts",
         "projectTsconfigPath": "configuration/tsconfig.json"
       },
@@ -567,7 +567,6 @@
       "dependsOn": [
         "agent-instructions",
         "catalog-manifests",
-        "codependix-bound",
         "coinagerie-check",
         "conformetry-validate",
         "graphql-schema",
@@ -579,7 +578,7 @@
         "typeorm-migration-sql",
         "vscode-extensions"
       ],
-      "description": "Aggregator for guard-code. `codependix-bound` is the inferred per-project gate on dependency boundaries; it has no configurations, so the one `guard-code` is run with falls through to its default. `callidescope-measure` is not a dependency: it has a `write` configuration, which `guard-code --configuration=write` would forward, publishing reports from a branch. Its `check` runs in its own leg of continuous integration. `graphql-schema` is the per-API GraphQL schema gate: `check` fails when a committed `src/schema.gql` is stale, and `write` regenerates it. `coinagerie-check` is the inferred per-project glossary gate. A word the code uses with no entry, and an entry for a word the code no longer uses, both fail it, so a pull request is judged on its glossary. Nx forwards an explicit configuration down `dependsOn`, so `guard-code --configuration=write` rewrites every glossary and a removed word loses its entry without a hand edit, while `check` only judges. A bare entry for a new word passes: definitions are written by hand with the `coinagerie-define` skill, and the check judges which words are listed, not whether they are defined. The release workflow still writes every glossary on the default branch as a backstop. `codependix-bound` builds its graphs over the project it is run for and that project's dependencies, charges each finding to the project that owns it, and fails only for a finding charged to that project, so `nx affected` scopes it to the projects a change touched. The workspace-wide `configuration:codependix` target is not reachable from here: it is write-only, and the release workflow runs it on the default branch.",
+      "description": "Aggregator for guard-code. Neither `codependix-measure` nor `callidescope-measure` is a dependency: each has a `write` configuration, which `guard-code --configuration=write` would forward, publishing reports from a branch. Each one's `check` runs in its own leg of continuous integration. `graphql-schema` is the per-API GraphQL schema gate: `check` fails when a committed `src/schema.gql` is stale, and `write` regenerates it. `coinagerie-check` is the inferred per-project glossary gate. A word the code uses with no entry, and an entry for a word the code no longer uses, both fail it, so a pull request is judged on its glossary. Nx forwards an explicit configuration down `dependsOn`, so `guard-code --configuration=write` rewrites every glossary and a removed word loses its entry without a hand edit, while `check` only judges. A bare entry for a new word passes: definitions are written by hand with the `coinagerie-define` skill, and the check judges which words are listed, not whether they are defined. The release workflow still writes every glossary on the default branch as a backstop.",
       "executor": "nx:noop",
       "inputs": ["default"]
     },

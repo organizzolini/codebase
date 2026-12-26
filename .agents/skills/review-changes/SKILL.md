@@ -5,7 +5,7 @@ description: "Use when a pull request is about to open or has just opened, after
 
 # Review a Change
 
-**Passing the checks is not a review.** `codometer-measure`, `codependix-bound`,
+**Passing the checks is not a review.** `codometer-measure`, `codependix-measure`,
 `coinagerie-check`, `conformetry-validate`, and the `callidescope` gate say a
 number cleared a ceiling. They cannot say whether a call stack reads, whether an
 added interface is needed, whether a new word means anything, or whether a new

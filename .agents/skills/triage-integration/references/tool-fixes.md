@@ -55,7 +55,7 @@ Each derivation is its own Nx target, run directly; there is no `sync-*` target 
 | `integration:skill-descriptions`         | No: shorten it    | Each authored description within 128 words, all within 12,288 characters                                                                                                              |
 | `persistence:typeorm-migration-sql`      | Yes               | Migration SQL with the entities                                                                                                                                                       |
 
-Every derivation at once: `pnpm exec nx run-many --targets=conventional-config,devcontainer-configuration,pull-request-template,skill-exclusions --configuration=write`. Codependix README blocks have no branch check: `nx run configuration:codependix:write` publishes them from the default branch.
+Every derivation at once: `pnpm exec nx run-many --targets=conventional-config,devcontainer-configuration,pull-request-template,skill-exclusions --configuration=write`. Codependix README blocks have no branch check: `nx run configuration:codependix-measure:write` publishes them from the default branch.
 
 ## CodeQL Alerts
 

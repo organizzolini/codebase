@@ -194,14 +194,18 @@ export class BranchComparisonService {
     branch: Branch,
     args: CompareReferencesArguments,
   ): Promise<string[]> {
-    const { projects, tags } = args;
+    const { formerProjects = [], tags } = args;
+    const projects = [
+      ...(args.projects === undefined ? [] : [args.projects]),
+      ...formerProjects,
+    ];
 
-    if (projects === undefined && tags === undefined) return [];
+    if (projects.length === 0 && tags === undefined) return [];
 
     const matches = this.readSides(
       await this.askSides(branch, args, {
         directories: [],
-        selection: { projects, tags },
+        selection: { projects: projects.join(","), tags },
       }),
       (outcome) => ("matches" in outcome ? outcome.matches : undefined),
     );
@@ -211,6 +215,7 @@ export class BranchComparisonService {
         branch.renames,
         path.relative(branch.root, args.workingDirectory),
       ),
+      formerProjects,
     );
   }
 

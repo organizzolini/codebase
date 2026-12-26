@@ -1,6 +1,12 @@
 {
   "$schema": "http://json-schema.org/schema",
-  "description": "Fail a project whose dependency graphs break a codependix boundary rule charged to it, built over the project and its Nx dependencies.",
+  "description": "Fail a project whose dependency graphs break a codependix boundary rule charged to it, or write its graphs.",
+  "patternProperties": {
+    "^graphFile[0-9]+$": {
+      "description": "A file a write publishes, set by the plugin as its output.",
+      "type": "string"
+    }
+  },
   "properties": {
     "configuration": {
       "description": "Path to the codependix configuration file, relative to the workspace root. The path this plugin is registered with in nx.json when omitted; required one way or the other, with no default.",
@@ -20,9 +26,19 @@
       "description": "Nx project tags to judge, selecting every project carrying ANY of them.",
       "items": { "type": "string" },
       "type": "array"
+    },
+    "workspace": {
+      "default": false,
+      "description": "With write, write every project's graphs and the workspace's, unless projects or tags are named.",
+      "type": "boolean"
+    },
+    "write": {
+      "default": false,
+      "description": "Write the graph files, in place of judging the boundaries.",
+      "type": "boolean"
     }
   },
   "required": [],
-  "title": "Codependix gate",
+  "title": "Codependix measure",
   "type": "object"
 }

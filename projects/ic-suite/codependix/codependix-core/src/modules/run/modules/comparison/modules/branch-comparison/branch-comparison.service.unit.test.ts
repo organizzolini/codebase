@@ -266,6 +266,80 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
   });
 
+  // Why a workspace comparison takes affected projects, not only changed ones.
+  it("shows a dependency only a dependent's graph holds, though the dependent's files did not change", async () => {
+    const library = (imports: string): Record<string, string> => ({
+      ...LIBRARY.files,
+      "src/extra.module.ts": moduleSource("ExtraModule"),
+      "src/lib.module.ts": [
+        'import { Module } from "@nestjs/common";',
+        'import { ExtraModule } from "./extra.module";',
+        "export class LibraryModule {",
+        "  static forRoot() {",
+        `    return { module: LibraryModule, imports: [${imports}] };`,
+        "  }",
+        "}",
+        "Module({})(LibraryModule);",
+        "",
+      ].join("\n"),
+    });
+    const repository = await comparedRepository({
+      app: {
+        ...APP,
+        files: {
+          "src/app.module.ts": [
+            'import { Module } from "@nestjs/common";',
+            'import { LibraryModule } from "../../lib/src/lib.module";',
+            "export class AppModule {}",
+            "Module({ imports: [LibraryModule.forRoot()] })(AppModule);",
+            "",
+          ].join("\n"),
+        },
+      },
+      lib: { ...LIBRARY, files: library("") },
+    });
+    repository.write({
+      "packages/lib/src/lib.module.ts":
+        library("ExtraModule")["src/lib.module.ts"] ?? "",
+    });
+
+    const changedAlone = await repository.compare({
+      projects: "packages/lib",
+    });
+    const affected = await repository.compare({
+      projects: "packages/lib,packages/app",
+    });
+
+    expect(changedAlone.graphs.nestjsModules.created).toStrictEqual([]);
+    expect(affected.graphs.nestjsModules.created).toHaveLength(1);
+  });
+
+  it("covers a deleted project's former folder, tolerating one that held none", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.remove("packages/app");
+
+    const comparison = await repository.compare({
+      formerProjects: ["packages/app", "templates/{{name}}"],
+    });
+
+    expect(comparison.projects).toStrictEqual({
+      created: [],
+      deleted: ["app"],
+    });
+  });
+
+  it("compares nothing when only folders that held no project are named", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.remove("packages/app");
+
+    const comparison = await repository.compare({
+      formerProjects: ["templates/{{name}}"],
+    });
+
+    expect(countChanges(comparison)).toBe(0);
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
   it("refuses a selection neither side holds", async () => {
     const repository = await comparedRepository(PROJECTS);
 

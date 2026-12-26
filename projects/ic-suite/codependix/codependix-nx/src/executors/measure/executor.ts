@@ -9,10 +9,9 @@ import type { GateOptions, GateVerdict } from "../../modules/gate/gate.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**
- * Fails a project's task when a boundary finding is charged to that project. A broken
- * boundary in a dependency is only a note here.
+ * Fails a project's task for a boundary finding charged to it, else notes it. A `write` publishes.
  */
-export default async function gateExecutor(
+export default async function measureExecutor(
   options: GateOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
@@ -40,6 +39,7 @@ export default async function gateExecutor(
         }),
         context.root,
       ),
+      options,
     );
   } finally {
     await runContext.close();

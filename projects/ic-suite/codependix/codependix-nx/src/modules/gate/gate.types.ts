@@ -8,6 +8,8 @@ export interface BuildRunOptionsArguments extends GateSelection {
   readonly configurationPath: string;
   readonly dependencies: boolean;
   readonly workspaceRoot: string;
+  /** Publish the exports in place of judging the boundaries. */
+  readonly write: boolean;
 }
 
 /** Arguments for describing what a boundary pass found, judged for some projects. */
@@ -16,7 +18,7 @@ export interface DescribeFindingsArguments {
   readonly outcome: BoundaryCheckOutcome;
 }
 
-/** Options the gate executor accepts. */
+/** Options the measure executor accepts. */
 export interface GateOptions {
   /** Workspace-relative configuration path; the registration's when omitted. */
   readonly configuration?: string | undefined;
@@ -26,6 +28,10 @@ export interface GateOptions {
   readonly projects?: string[] | undefined;
   /** Nx project tags to judge, selecting a project carrying any of them. */
   readonly tags?: string[] | undefined;
+  /** Write every project's graphs and the workspace's, unless some are named. */
+  readonly workspace?: boolean | undefined;
+  /** Write the graph files, in place of judging the boundaries. */
+  readonly write?: boolean | undefined;
 }
 
 /** The projects one gate judges. */

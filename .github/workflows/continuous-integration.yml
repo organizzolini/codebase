@@ -154,8 +154,10 @@ jobs:
           - target: callidescope-measure
             name: Callidescope Measure
             emoji: 🔬
-          - target: codependix-bound
-            name: Codependix Bound
+          # `codependix-measure` holds a publishing `write` too, so `guard-code`
+          # cannot name it: this leg is what gates the boundaries, with `check`.
+          - target: codependix-measure
+            name: Codependix Measure
             emoji: 🕸️
           - target: erd
             name: Diagram Entity Relationships

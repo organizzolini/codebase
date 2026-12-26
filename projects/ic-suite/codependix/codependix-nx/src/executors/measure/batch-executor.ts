@@ -26,10 +26,10 @@ type GateBatchExecutorArguments = [
 type ResolvedTask = { failure: GateVerdict } | { task: RunGateBatchTask };
 
 /**
- * Judges every batched gate task from as few runs as possible, all in this process.
+ * Judges every batched measure task from as few runs as possible, all in this process.
  * Each task still passes, fails and is cached alone.
  */
-export default async function gateBatchExecutor(
+export default async function measureBatchExecutor(
   ...args: GateBatchExecutorArguments
 ): Promise<Record<string, GateVerdict>> {
   const runContext = await openRunContext();

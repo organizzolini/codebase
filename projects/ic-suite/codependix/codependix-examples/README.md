@@ -132,7 +132,7 @@ simply reports it as stale.
 So adopting it is one command:
 
 ```bash
-nx run configuration:codependix:write
+nx run configuration:codependix-measure:write
 ```
 
 ## Why the guides are rendered rather than written

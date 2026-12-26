@@ -148,7 +148,7 @@ locals {
     "🧶 Lint",
     "💂 Guard",
     "🔬 Callidescope Measure",
-    "🕸️ Codependix Bound",
+    "🕸️ Codependix Measure",
     "⏲️ Codometer Measure",
     "⏲️ Codometer Compare",
     "🔬 Callidescope Compare",

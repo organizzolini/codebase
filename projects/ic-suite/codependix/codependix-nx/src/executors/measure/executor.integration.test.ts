@@ -7,8 +7,8 @@ import {
   writeFileTree,
 } from "@codebase/testing";
 
-import gateBatchExecutor from "./batch-executor";
-import gateExecutor from "./executor";
+import measureBatchExecutor from "./batch-executor";
+import measureExecutor from "./executor";
 
 import type { GateOptions } from "../../modules/gate/gate.types";
 import type { CapturedOutput } from "@codebase/testing";
@@ -103,7 +103,7 @@ function writeFixtureWorkspace(workspaceRoot: string): void {
 }
 
 describe("gate executor against a fixture workspace", () => {
-  const fixtureRoot = useTemporaryDirectory("codependix-bound");
+  const fixtureRoot = useTemporaryDirectory("codependix-measure");
   let workspaceRoot: string;
   let output: CapturedOutput;
 
@@ -115,7 +115,7 @@ describe("gate executor against a fixture workspace", () => {
     options?: GateOptions;
     projectName: string;
   }): Promise<{ success: boolean }> {
-    return await gateExecutor(
+    return await measureExecutor(
       args.options ?? {},
       buildContext({ projectName: args.projectName, workspaceRoot }),
     );
@@ -131,23 +131,23 @@ describe("gate executor against a fixture workspace", () => {
       roots: [],
       tasks: Object.fromEntries(
         projectNames.map((project) => [
-          `${project}:codependix-bound`,
+          `${project}:codependix-measure`,
           {
             cache: true,
-            id: `${project}:codependix-bound`,
+            id: `${project}:codependix-measure`,
             outputs: [],
             overrides: {},
             parallelism: true,
-            target: { project, target: "codependix-bound" },
+            target: { project, target: "codependix-measure" },
           },
         ]),
       ),
     };
 
-    return await gateBatchExecutor(
+    return await measureBatchExecutor(
       taskGraph,
       Object.fromEntries(
-        projectNames.map((project) => [`${project}:codependix-bound`, {}]),
+        projectNames.map((project) => [`${project}:codependix-measure`, {}]),
       ),
       {},
       buildContext({ projectName: "a", workspaceRoot }),
@@ -248,12 +248,12 @@ describe("gate executor against a fixture workspace", () => {
 
       const results = await runBatch(["a", "b", "c"]);
 
-      expect(results["a:codependix-bound"]?.success).toBe(false);
-      expect(results["a:codependix-bound"]?.terminalOutput).toContain(
+      expect(results["a:codependix-measure"]?.success).toBe(false);
+      expect(results["a:codependix-measure"]?.terminalOutput).toContain(
         "a-is-a-leaf",
       );
-      expect(results["b:codependix-bound"]?.success).toBe(true);
-      expect(results["c:codependix-bound"]?.success).toBe(true);
+      expect(results["b:codependix-measure"]?.success).toBe(true);
+      expect(results["c:codependix-measure"]?.success).toBe(true);
     },
     RUN_TIMEOUT,
   );
@@ -270,7 +270,7 @@ describe("gate executor against a fixture workspace", () => {
       for (const projectName of ["a", "b", "c"]) {
         const alone = await runGate({ projectName });
 
-        expect(batched[`${projectName}:codependix-bound`]?.success).toBe(
+        expect(batched[`${projectName}:codependix-measure`]?.success).toBe(
           alone.success,
         );
       }

@@ -1,12 +1,17 @@
 {
   "$schema": "../../../../node_modules/nx/schemas/executors.json",
   "executors": {
-    "gate": {
-      "batchImplementation": "@codependix/nx/src/executors/gate/batch-executor",
-      "description": "Fail a project whose dependency graphs break a codependix boundary rule charged to it, built over the project and its Nx dependencies.",
-      "implementation": "@codependix/nx/src/executors/gate/executor",
+    "compare": {
+      "description": "Report how the dependencies changed since a base ref.",
+      "implementation": "@codependix/nx/src/executors/compare/executor",
+      "schema": "./src/executors/compare/schema.json"
+    },
+    "measure": {
+      "batchImplementation": "@codependix/nx/src/executors/measure/batch-executor",
+      "description": "Fail a project whose dependency graphs break a codependix boundary rule charged to it, or write its graphs.",
+      "implementation": "@codependix/nx/src/executors/measure/executor",
       "preferBatch": true,
-      "schema": "./src/executors/gate/schema.json"
+      "schema": "./src/executors/measure/schema.json"
     }
   }
 }

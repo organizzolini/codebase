@@ -135,7 +135,7 @@ project's Nx neighborhood and its file-level import graph. Regenerate all three
 with:
 
 ```bash
-nx run configuration:codependix:write
+nx run configuration:codependix-measure:write
 ```
 
 ```bash

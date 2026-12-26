@@ -60,10 +60,13 @@ export const refuseEmptySelection = ({
   }
 };
 
-/** The folders both sides' matches name, the before side's under their new paths. */
+/**
+ * The folders both sides' matches name, the before side's under their new paths. An optional entry may match none; when nothing else does, they stand for themselves, covering nothing.
+ */
 export const unionMatches = (
   matches: Record<Side, readonly SelectionMatch[]>,
   renames: ReadonlyMap<string, string>,
+  optional: readonly string[] = [],
 ): string[] => {
   const moved = matches.before.map(({ entry, roots }) => ({
     entry,
@@ -75,11 +78,16 @@ export const unionMatches = (
     named.set(entry, [...(named.get(entry) ?? []), ...roots]);
   }
 
-  const unmatched = [...named].filter(([, roots]) => roots.length === 0);
+  const unmatched = [...named].filter(
+    ([entry, roots]) => roots.length === 0 && !optional.includes(entry),
+  );
 
   if (unmatched.length > 0) {
     throw new MissingComparedProjectError(unmatched.map(([entry]) => entry));
   }
 
-  return [...new Set([...named.values()].flat())];
+  const roots = [...new Set([...named.values()].flat())];
+
+  // No folder at all would read as every folder.
+  return roots.length > 0 ? roots : [...optional];
 };

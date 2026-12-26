@@ -50,6 +50,62 @@ export class GateService {
 
   // 🔏 Private Methods
 
+  /** Why a run was refused or stopped, or nothing when it finished. */
+  private describeProblem(run: MapRun): string | undefined {
+    if (run.rejection !== undefined) {
+      const { kind, reasons } = run.rejection;
+
+      return kind === "command-line"
+        ? `Rejected the command line: ${reasons.join("; ")}`
+        : `Failed running codependix: ${reasons.join(" ")}`;
+    }
+
+    if (run.failure !== undefined) {
+      const { error } = run.failure;
+
+      return `Failed running codependix: ${error instanceof Error ? error.message : String(error)}`;
+    }
+
+    return undefined;
+  }
+
+  /** A `write` fails when it wrote no export, or one could not be written. */
+  private judgeWrite(run: MapRun): GateVerdict {
+    const problem = this.describeProblem(run);
+
+    if (problem !== undefined || run.exportRun === undefined) {
+      return {
+        success: false,
+        terminalOutput: problem ?? "The codependix run made no export pass.",
+      };
+    }
+
+    const { failures } = run.exportRun.outcome;
+
+    return {
+      success: failures.length === 0,
+      terminalOutput: failures
+        .map(({ error, projectName }) => `${projectName}: ${error}`)
+        .join("\n"),
+    };
+  }
+
+  /** Says which selection entries matched no project. */
+  private noteUnmatched(run: MapRun, verdict: GateVerdict): GateVerdict {
+    const unmatched = [
+      ...(run.unmatched?.projects ?? []),
+      ...(run.unmatched?.tags ?? []),
+    ];
+
+    return unmatched.length === 0
+      ? verdict
+      : {
+          ...verdict,
+          terminalOutput:
+            `Ignored selection entries that matched no project: ${unmatched.join(", ")}\n${verdict.terminalOutput}`.trim(),
+        };
+  }
+
   /**
    * Reads a list of names from an executor option. Entries are split on commas and blanks
    * dropped, so `--projects="a, b,"` names two projects.
@@ -88,7 +144,7 @@ export class GateService {
     args: BuildRunOptionsArguments,
   ): MeasureCommandOptions {
     return {
-      check: BOUNDARIES_CHECK,
+      ...(args.write ? { write: true } : { check: BOUNDARIES_CHECK }),
       config: path.resolve(args.workspaceRoot, args.configurationPath),
       dependencies: args.dependencies,
       directory: args.workspaceRoot,
@@ -123,10 +179,14 @@ export class GateService {
   }
 
   /**
-   * Judges a finished run by its findings. A run that was refused, stopped part-way, or made
-   * no boundary pass fails.
+   * Which projects a run covers: those named, else its own; a workspace `write` covers all. Never none.
    */
-  public judgeRun(run: MapRun): GateVerdict {
+  public judgeRun(
+    run: MapRun,
+    options: Pick<GateOptions, "write"> = {},
+  ): GateVerdict {
+    if (options.write === true) return this.judgeWrite(run);
+
     const review = this.reviewRun(run);
 
     if ("problem" in review) {
@@ -137,18 +197,7 @@ export class GateService {
       judgedProjects: run.selectedProjects.map(({ name }) => name),
       outcome: review.outcome,
     });
-    const unmatched = [
-      ...(run.unmatched?.projects ?? []),
-      ...(run.unmatched?.tags ?? []),
-    ];
-
-    return unmatched.length === 0
-      ? verdict
-      : {
-          ...verdict,
-          terminalOutput:
-            `Ignored selection entries that matched no project: ${unmatched.join(", ")}\n${verdict.terminalOutput}`.trim(),
-        };
+    return this.noteUnmatched(run, verdict);
   }
 
   /** Whether a selection names exactly the project the target belongs to. */
@@ -182,6 +231,7 @@ export class GateService {
       }),
       dependencies: args.options.dependencies !== false,
       workspaceRoot: args.workspaceRoot,
+      write: args.options.write === true,
     });
   }
 
@@ -208,8 +258,7 @@ export class GateService {
   }
 
   /**
-   * Resolves which projects one gate judges: the named `projects` or `tags`, else its own project.
-   * Throws rather than judge nothing.
+   * Judges a finished run's findings, or a `write`'s exports. A refused or stopped run, or one with no pass, fails.
    */
   public resolveSelection(args: {
     options: GateOptions;
@@ -218,7 +267,10 @@ export class GateService {
     const projects = this.readNameList(args.options.projects);
     const tags = this.readNameList(args.options.tags);
 
-    if (projects.length > 0 || tags.length > 0) {
+    const writesWorkspace =
+      args.options.write === true && args.options.workspace === true;
+
+    if (projects.length > 0 || tags.length > 0 || writesWorkspace) {
       return { projects, tags };
     }
 
@@ -236,23 +288,10 @@ export class GateService {
    * tool fault the failure.
    */
   public reviewRun(run: MapRun): RunReview {
-    if (run.rejection !== undefined) {
-      const { kind, reasons } = run.rejection;
+    const problem = this.describeProblem(run);
 
-      return {
-        problem:
-          kind === "command-line"
-            ? `Rejected the command line: ${reasons.join("; ")}`
-            : `Failed running codependix: ${reasons.join(" ")}`,
-      };
-    }
-
-    if (run.failure !== undefined) {
-      const { error } = run.failure;
-
-      return {
-        problem: `Failed running codependix: ${error instanceof Error ? error.message : String(error)}`,
-      };
+    if (problem !== undefined) {
+      return { problem };
     }
 
     return run.boundaryOutcome === undefined

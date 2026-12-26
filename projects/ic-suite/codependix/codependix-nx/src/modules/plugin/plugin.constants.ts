@@ -22,8 +22,21 @@ export const PLUGIN_CONTEXT_GLOBAL_KEY = "__codependixPluginContext";
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const CODEPENDIX_NX_PLUGIN_NAME = "@codependix/nx";
 
-/** Default inferred target name, prefixed to avoid a silent clash. */
-export const DEFAULT_GATE_TARGET_NAME = "codependix-bound";
+/** Default inferred target names, prefixed to avoid a silent clash. */
+export const DEFAULT_COMPARE_TARGET_NAME = "codependix-compare";
+
+/** Name of the inferred measure target. */
+export const DEFAULT_MEASURE_TARGET_NAME = "codependix-measure";
+
+/** Raised when the registration still sets the renamed option, which would otherwise be ignored. */
+export class OptionRenamedError extends Error {
+  constructor() {
+    super(
+      `The "gateTargetName" option was renamed to "measureTargetName" in ${CODEPENDIX_NX_PLUGIN_NAME}.`,
+    );
+    this.name = "OptionRenamedError";
+  }
+}
 
 /** Names the missing `configurationPath` in refusals; required, not defaulted. */
 export const PLUGIN_OPTION_SURFACE =

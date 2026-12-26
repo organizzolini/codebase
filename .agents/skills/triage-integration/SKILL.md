@@ -31,7 +31,7 @@ In a cloud session without `gh`, use the GitHub MCP `get_job_logs` tool. CI's St
 
 ## Step 2: Name the Failure
 
-From the output, name the **Nx target** (`oxfmt`, `eslint`, `typecheck`, `spell-check`, `codependix-bound`, …), the **project**, and the **tool's own message**. One import cycle can crash the Nx plugin worker and fail dozens of tasks at once; look for the first error, not the count.
+From the output, name the **Nx target** (`oxfmt`, `eslint`, `typecheck`, `spell-check`, `codependix-measure`, …), the **project**, and the **tool's own message**. One import cycle can crash the Nx plugin worker and fail dozens of tasks at once; look for the first error, not the count.
 
 ## Step 3: Fix It
 

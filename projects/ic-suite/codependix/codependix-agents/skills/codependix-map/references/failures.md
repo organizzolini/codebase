@@ -12,7 +12,7 @@ violation names the level, scope, rule, both endpoints, the charged project or
 projects, and the rule's reason.
 
 **Start from the project the failure names.** A red
-`nx run <project>:codependix-bound` means a finding is charged to that project:
+`nx run <project>:codependix-measure` means a finding is charged to that project:
 a forbidden edge to the project owning its source, a cycle to every project on
 it. Reproduce it with the same target, or with
 `codependix measure --check boundaries --projects <project> --format json --config <path>`.

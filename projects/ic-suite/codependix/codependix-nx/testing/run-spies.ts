@@ -34,8 +34,7 @@ export function cleanRun(projects: readonly string[]): MapRun {
 }
 
 /**
- * Judges `--projects` names: `bad` is charged a violation, `crash` throws, `reject`
- * is refused, `silent` gets no boundary pass, and any other passes.
+ * Judges `--projects` names: `bad` is charged or fails writing, `silent` makes no pass.
  */
 export function judge(options: MeasureCommandOptions): MapRun {
   const projects = (options.projects ?? "").split(",");
@@ -51,6 +50,22 @@ export function judge(options: MeasureCommandOptions): MapRun {
       rejection: {
         kind: "command-line",
         reasons: ["the command line was refused"],
+      },
+    };
+  }
+
+  if (options.write === true && !options.projects?.includes("silent")) {
+    return {
+      ...run,
+      boundaryOutcome: undefined,
+      exportRun: {
+        combinedGraphs: {},
+        outcome: {
+          failures: projects
+            .filter((project) => project.includes("bad"))
+            .map((projectName) => ({ error: "no anchor", projectName })),
+          results: [],
+        },
       },
     };
   }

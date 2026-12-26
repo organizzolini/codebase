@@ -5,13 +5,45 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { TargetsModule } from "./modules/targets/targets.module";
+import { TargetsService } from "./modules/targets/targets.service";
 import { ToolInputsModule } from "./modules/tool-inputs/tool-inputs.module";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
 import { TsconfigInputsModule } from "./modules/tsconfig-inputs/tsconfig-inputs.module";
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import { PluginService } from "./plugin.service";
 
-import type { ToolInputsLogger } from "./plugin.types";
+import type { InferredTargets, ToolInputsLogger } from "./plugin.types";
+
+/** The two targets of one project, hashing `cacheInputs` last. */
+function targetsOf(
+  projectRoot: string,
+  cacheInputs: readonly string[],
+): InferredTargets {
+  return {
+    "codependix-compare": {
+      cache: false,
+      executor: "@codependix/nx:compare",
+      options: { projectDirectory: projectRoot },
+    },
+    "codependix-measure": {
+      cache: true,
+      configurations: { check: {}, write: { write: true } },
+      defaultConfiguration: "check",
+      executor: "@codependix/nx:measure",
+      inputs: [
+        "default",
+        "^default",
+        "{workspaceRoot}/configuration/codependix.config.ts",
+        "{projectRoot}/configuration/codependix.config.ts",
+        "{projectRoot}/configuration/tsconfig.json",
+        ...cacheInputs,
+      ],
+      options: {},
+      outputs: [],
+    },
+  };
+}
 
 describe(PluginService, () => {
   let logger: ToolInputsLogger;
@@ -27,6 +59,7 @@ describe(PluginService, () => {
     ({ instance: service } = await buildTestingModule(PluginService, {
       imports: [ConfigurationModule],
       providers: [
+        TargetsService,
         { provide: ToolInputsService, useValue: toolInputsService },
         { provide: TsconfigInputsService, useValue: tsconfigInputsService },
       ],
@@ -48,17 +81,22 @@ describe(PluginService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(PluginService, {
-      imports: [ConfigurationModule, ToolInputsModule, TsconfigInputsModule],
+      imports: [
+        ConfigurationModule,
+        TargetsModule,
+        ToolInputsModule,
+        TsconfigInputsModule,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PluginService);
   });
 
   describe("inferTargets", () => {
-    it("uses explicit toolInputs directly without resolving from the workspace", () => {
+    it("uses explicit toolInputs directly without resolving from the workspace", async () => {
       expect.hasAssertions();
 
-      const targets = service.inferTargets({
+      const targets = await service.inferTargets({
         options: {
           configurationPath: "configuration/codependix.config.ts",
           projectConfigurationPath: "configuration/codependix.config.ts",
@@ -73,21 +111,7 @@ describe(PluginService, () => {
         new Map([
           [
             "packages/alpha",
-            {
-              "codependix-bound": {
-                cache: true,
-                executor: "@codependix/nx:gate",
-                inputs: [
-                  "default",
-                  "^default",
-                  "{workspaceRoot}/configuration/codependix.config.ts",
-                  "{projectRoot}/configuration/codependix.config.ts",
-                  "{projectRoot}/configuration/tsconfig.json",
-                  "{workspaceRoot}/explicit/src/**/*",
-                ],
-                options: {},
-              },
-            },
+            targetsOf("packages/alpha", ["{workspaceRoot}/explicit/src/**/*"]),
           ],
         ]),
       );
@@ -97,10 +121,10 @@ describe(PluginService, () => {
       ).not.toHaveBeenCalled();
     });
 
-    it("resolves cache inputs and infers a cached gate when toolInputs is omitted", () => {
+    it("resolves cache inputs and infers both targets when toolInputs is omitted", async () => {
       expect.hasAssertions();
 
-      const targets = service.inferTargets({
+      const targets = await service.inferTargets({
         logger,
         options: {
           configurationPath: "configuration/codependix.config.ts",
@@ -112,29 +136,15 @@ describe(PluginService, () => {
       });
 
       // Pinned exactly: the inputs are what make `nx affected` and the cache
-      // correct — the command line's own sources and root tsconfig chain last,
-      // since no judged project depends on them — and `configurations` is
-      // absent so an aggregator's own configuration falls through to the defaults.
+      // correct, the command line's own sources and root tsconfig chain last.
       expect(targets).toStrictEqual(
         new Map([
           [
             "packages/alpha",
-            {
-              "codependix-bound": {
-                cache: true,
-                executor: "@codependix/nx:gate",
-                inputs: [
-                  "default",
-                  "^default",
-                  "{workspaceRoot}/configuration/codependix.config.ts",
-                  "{projectRoot}/configuration/codependix.config.ts",
-                  "{projectRoot}/configuration/tsconfig.json",
-                  "{workspaceRoot}/tool/src/**/*",
-                  "{workspaceRoot}/tsconfig.json",
-                ],
-                options: {},
-              },
-            },
+            targetsOf("packages/alpha", [
+              "{workspaceRoot}/tool/src/**/*",
+              "{workspaceRoot}/tsconfig.json",
+            ]),
           ],
         ]),
       );
@@ -152,10 +162,10 @@ describe(PluginService, () => {
       });
     });
 
-    it("defaults to Nx's logger when resolving cache inputs without a caller logger", () => {
+    it("defaults to Nx's logger when resolving cache inputs without a caller logger", async () => {
       expect.hasAssertions();
 
-      service.inferTargets({
+      await service.inferTargets({
         options: {
           configurationPath: "configuration/codependix.config.ts",
           projectConfigurationPath: "configuration/codependix.config.ts",
@@ -179,10 +189,10 @@ describe(PluginService, () => {
       });
     });
 
-    it("skips the workspace root, whose closure is the whole workspace", () => {
+    it("skips the workspace root, whose closure is the whole workspace", async () => {
       expect.hasAssertions();
 
-      const targets = service.inferTargets({
+      const targets = await service.inferTargets({
         logger,
         options: {
           configurationPath: "codependix.config.ts",
@@ -199,32 +209,33 @@ describe(PluginService, () => {
       expect([...targets.keys()]).toStrictEqual(["packages/alpha"]);
     });
 
-    it("infers nothing from a matched codependix configuration file", () => {
+    it("infers nothing from a matched codependix configuration file", async () => {
       expect.hasAssertions();
 
       // The glob matches it only so that editing it re-runs inference.
-      expect(
-        service.inferTargets({
-          logger,
-          options: {
-            configurationPath: "codependix.config.ts",
-            projectConfigurationPath: "codependix.config.ts",
-            projectTsconfigPath: "configuration/tsconfig.json",
-          },
-          projectConfigurationFiles: ["packages/alpha/codependix.config.ts"],
-          workspaceRoot: "/workspace",
-        }).size,
-      ).toBe(0);
-    });
-
-    it("names the gate and its configuration input after the registration", () => {
-      expect.hasAssertions();
-
-      const targets = service.inferTargets({
+      const targets = await service.inferTargets({
         logger,
         options: {
           configurationPath: "codependix.config.ts",
-          gateTargetName: "boundaries",
+          projectConfigurationPath: "codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: ["packages/alpha/codependix.config.ts"],
+        workspaceRoot: "/workspace",
+      });
+
+      expect(targets.size).toBe(0);
+    });
+
+    it("names the gate and its configuration input after the registration", async () => {
+      expect.hasAssertions();
+
+      const targets = await service.inferTargets({
+        logger,
+        options: {
+          compareTargetName: "changes",
+          configurationPath: "codependix.config.ts",
+          measureTargetName: "boundaries",
           projectConfigurationPath: "codependix.config.ts",
           projectTsconfigPath: "configuration/tsconfig.json",
         },
@@ -233,6 +244,7 @@ describe(PluginService, () => {
       });
 
       expect(Object.keys(targets.get("packages/alpha") ?? {})).toStrictEqual([
+        "changes",
         "boundaries",
       ]);
       expect(targets.get("packages/alpha")?.["boundaries"]?.inputs).toContain(
@@ -240,17 +252,53 @@ describe(PluginService, () => {
       );
     });
 
-    it("refuses to infer a gate for a registration naming no configuration path", () => {
+    it("gives the deepest project holding the configuration the workspace's targets", async () => {
       expect.hasAssertions();
 
-      expect(() =>
+      const targets = await service.inferTargets({
+        logger,
+        options: {
+          configurationPath: "tools/configuration/suite/codependix.config.ts",
+          projectConfigurationPath: "codependix.config.ts",
+          projectTsconfigPath: "configuration/tsconfig.json",
+        },
+        projectConfigurationFiles: [
+          "tools/project.json",
+          "tools/configuration/project.json",
+          "packages/alpha/project.json",
+        ],
+        workspaceRoot: "/workspace",
+      });
+      const workspace = targets.get("tools/configuration");
+
+      expect(workspace?.["codependix-compare"]?.options).toStrictEqual({});
+      expect(workspace?.["codependix-measure"]?.cache).toBe(false);
+      expect(
+        workspace?.["codependix-measure"]?.configurations?.["write"],
+      ).toStrictEqual({ workspace: true, write: true });
+      expect(workspace?.["codependix-measure"]).not.toHaveProperty("outputs");
+
+      for (const root of ["tools", "packages/alpha"]) {
+        expect(targets.get(root)?.["codependix-measure"]?.cache).toBe(true);
+        expect(
+          targets.get(root)?.["codependix-compare"]?.options,
+        ).toStrictEqual({ projectDirectory: root });
+      }
+    });
+
+    it("refuses to infer targets for a registration naming no configuration path", async () => {
+      expect.hasAssertions();
+
+      await expect(
         service.inferTargets({
           logger,
           options: {},
           projectConfigurationFiles: ["packages/alpha/project.json"],
           workspaceRoot: "/workspace",
         }),
-      ).toThrow(/`configurationPath` option on the @codependix\/nx plugin/);
+      ).rejects.toThrow(
+        /`configurationPath` option on the @codependix\/nx plugin/,
+      );
     });
   });
 
@@ -262,14 +310,15 @@ describe(PluginService, () => {
         service.resolvePluginOptions({
           options: {
             configurationPath: "configuration/codependix.config.ts",
-            gateTargetName: "boundaries",
+            measureTargetName: "boundaries",
             projectConfigurationPath: "configuration/codependix.config.ts",
             projectTsconfigPath: "configuration/tsconfig.json",
           },
         }),
       ).toStrictEqual({
+        compareTargetName: "codependix-compare",
         configurationPath: "configuration/codependix.config.ts",
-        gateTargetName: "boundaries",
+        measureTargetName: "boundaries",
         projectConfigurationPath: "configuration/codependix.config.ts",
         projectTsconfigPath: "configuration/tsconfig.json",
       });
@@ -327,9 +376,9 @@ describe(PluginService, () => {
       ["a null registration", null],
       ["a string registration", "@codependix/nx"],
       ["an empty registration", {}],
-      ["a non-string path", { configurationPath: 7, gateTargetName: false }],
-      ["an empty path", { configurationPath: "", gateTargetName: "" }],
-      ["only a target name", { gateTargetName: "boundaries" }],
+      ["a non-string path", { configurationPath: 7, measureTargetName: false }],
+      ["an empty path", { configurationPath: "", measureTargetName: "" }],
+      ["only a target name", { measureTargetName: "boundaries" }],
     ])(
       "refuses a registration with no usable path given %s",
       (_description, options) => {
@@ -341,26 +390,38 @@ describe(PluginService, () => {
       },
     );
 
-    it("falls back to the default target name when the registered one is unusable", () => {
+    it("falls back to the default target names when the registered ones are unusable", () => {
       expect.hasAssertions();
 
       // A typo in nx.json must not stop the project graph from being built.
       expect(
         service.resolvePluginOptions({
           options: {
+            compareTargetName: "",
             configurationPath: "codependix.config.ts",
-            gateTargetName: 3,
+            measureTargetName: 3,
             projectConfigurationPath: "codependix.config.ts",
             projectTsconfigPath: "configuration/tsconfig.json",
           },
         }),
       ).toStrictEqual({
+        compareTargetName: "codependix-compare",
         configurationPath: "codependix.config.ts",
-        gateTargetName: "codependix-bound",
+        measureTargetName: "codependix-measure",
         projectConfigurationPath: "codependix.config.ts",
         projectTsconfigPath: "configuration/tsconfig.json",
       });
     });
+  });
+
+  it("refuses the renamed option, naming the new one", () => {
+    expect.hasAssertions();
+
+    expect(() =>
+      service.resolvePluginOptions({
+        options: { gateTargetName: "boundaries" },
+      }),
+    ).toThrow('renamed to "measureTargetName"');
   });
 
   describe("readRegisteredOptions", () => {

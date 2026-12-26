@@ -1,14 +1,14 @@
 # codependix-nx
 
-**Type**: Nx plugin — one inferred target and its executor, built on a NestJS
-application context
+**Type**: Nx plugin — two inferred targets and their executors, built on a
+NestJS application context
 
-**Purpose**: Infers `codependix-bound` onto every `project.json` project but the
-workspace root, so `nx affected -t codependix-bound` checks codependix
-boundaries per project and fails the task named after the project whose
-boundary broke.
+**Purpose**: Infers `codependix-measure` and `codependix-compare` onto every
+`project.json` project but the workspace root. `nx affected -t
+codependix-measure` checks codependix boundaries per project and fails the task
+named after the project whose boundary broke.
 
-The executor runs `@codependix/core`'s `RunService.mapWorkspace` **in the Nx
+The measure executor runs `@codependix/core`'s `RunService.mapWorkspace` **in the Nx
 process**, over a NestJS application context it opens for the run and closes
 in `finally`, a failed run included. Nothing spawns: findings come back as a
 `MapRun` value, judged by `GateService`. The run imports each NestJS project's
@@ -30,25 +30,33 @@ depends on `@codependix/core`, `-input`, `-interface` and `-output`, never on
 `@codependix/cli` — the `codependix-nx-layer` rule in
 `configuration/ic-suite/codependix.config.ts` holds it to that.
 
-The executor is also a **batch executor**: `executors.json` names a
-`batchImplementation` and sets `preferBatch`, so `nx affected -t codependix-bound`
+The measure executor is also a **batch executor**: `executors.json` names a
+`batchImplementation` and sets `preferBatch`, so `nx affected -t codependix-measure`
 hands Nx's whole batch to `BatchService` in one process, with one context for
 the batch, closed once even when a project fails. Configuration groups run
 sequentially in that one context. `planRuns` groups the tasks
 that judge only their own project by configuration and dependencies, so each
 group is one `mapWorkspace` run; a task judging other projects or tags runs on
-its own. A task fails only when a finding is charged to its own project — one
+its own, as every `write` task does. A task fails only when a finding is charged to its own project — one
 charged to another project of the batch is that project's, and one in a
 dependency is a note. Nx never prints a batch task's output, so the batch
 executor prints each failure under its task id. A run that failed or made no
-boundary pass fails every task it judged. `--batch=false` turns batching off.
+boundary pass fails every task it judged. A `write` is judged by its exports.
+
+The compare executor is a thin wrapper over what `codependix compare` calls:
+`BranchComparisonService`, `ComparisonReportService` and
+`ComparisonDeliveryService`. Without `projectDirectory`, the workspace
+project's case, `AffectedProjectsService` lists what to cover: **affected**
+projects, since a dependent's NestJS graph can move when a dependency's file
+does, plus the folders a `project.json` was deleted from. `@codebase/processes`
+is bundled into the published build. `--batch=false` turns batching off.
 Each task is still hashed, cached and replayed on its own.
 
 ## Modules
 
 - **Framework**: NestJS application context (`NestFactory.createApplicationContext`),
   cached on `globalThis` for plugin inference, and opened afresh for each executor run
-- **Nx**: `@nx/devkit` — `createNodes`, an executor, and
+- **Nx**: `@nx/devkit` — `createNodes`, two executors, and
   Nx's `logger` for warnings
 - **Transpiler**: `@swc-node/register`, ESM loader once per process, CommonJS hook per run
 - **Language**: Strict TypeScript
@@ -57,36 +65,44 @@ This plugin departs from the other NestJS packages in one way: it has no environ
 
 ```text
 src/index.ts — createNodes → PluginService.inferTargets
+  ├─ TargetsService.buildTargets                 ← each project's two targets
   ├─ ToolInputsService.resolveToolInputs         ← the run's cache inputs
   └─ TsconfigInputsService.resolveTsconfigInputs ← the hooks' tsconfig chain
 
-src/executors/gate/executor.ts → RunService.mapWorkspace → GateService.judgeRun
+src/executors/measure/executor.ts → RunService.mapWorkspace → GateService.judgeRun
 
-src/executors/gate/batch-executor.ts → BatchService.planRuns
+src/executors/compare/executor.ts → BranchComparisonService.compareReferences
+
+src/executors/measure/batch-executor.ts → BatchService.planRuns
   └─ RunService.mapWorkspace once per planned run → BatchService.settleRun
 ```
 
 ```text
 src/
   index.ts                          # Plugin entry: createNodes, public exports
-  codependix-nx.module.ts  # Root module: GateModule, PluginModule
-  executors/gate/
+  codependix-nx.module.ts  # Root module
+  executors/compare/
+    executor.ts                     # Nx executor → BranchComparisonService
+    schema.json
+  executors/measure/
     batch-executor.ts               # Nx batch executor → BatchService.planRuns, settleRun
     executor.ts                     # Nx executor → RunService.mapWorkspace, GateService.judgeRun
     schema.json                     # Executor options; shipped as-is in the tarball
   modules/
+    affected-projects/              # AffectedProjectsService: the workspace comparison's projects
     batch/                          # BatchService: judges many gate tasks from a few runs
     gate/                           # GateService: run options, selection, verdict; the swc hooks
     plugin/                         # PluginService: options and inference
       plugin-context.utilities.ts   # Caches the plugin context; opens a run context
       modules/
+        targets/                    # TargetsService: the inferred targets
         tool-inputs/                # ToolInputsService: the run's inputs
         tsconfig-inputs/            # TsconfigInputsService: the root tsconfig's extends chain
 testing/                            # Shared test setup
 ```
 
-`executors.json` names the executor by package specifier
-(`@codependix/nx/src/executors/gate/*`), which Nx resolves through this
+`executors.json` names each executor by package specifier
+(`@codependix/nx/src/executors/<name>/*`), which Nx resolves through this
 package's exports — the TypeScript sources here, `dist/` in an installed copy.
 The schema is named by path and listed in `files`, so the tarball ships it.
 

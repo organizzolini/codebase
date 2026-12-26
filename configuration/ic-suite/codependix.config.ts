@@ -24,7 +24,7 @@ export const projectDefaults = {
    * was published between it and #857.
    *
    * So rename here and re-splice every README in the same commit, and let
-   * `configuration:codependix:write` prove it: run it and read the diff for a
+   * `configuration:codependix-measure:write` prove it: run it and read the diff for a
    * block that was replaced, not appended. Nothing runs it on a pull
    * request, so a pull request cannot catch this.
    */
@@ -480,7 +480,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codependix-nx"] },
         kind: "allow",
         message:
-          "The codependix Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that builds or judges a graph. It never reaches codependix-cli, and nothing in the chain may depend back on it.",
+          "The codependix Nx plugin sits beside the command line on top of `interface <- input, output <- core`, runs core in-process, and lists affected projects through the shared processes package, so `@nx/devkit` never reaches a package that builds or judges a graph. It never reaches codependix-cli, and nothing in the chain may depend back on it.",
         name: "codependix-nx-layer",
         to: {
           tags: [
@@ -489,6 +489,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codependix-input",
             "name:codependix-interface",
             "name:codependix-output",
+            "name:processes",
             "name:testing",
           ],
         },

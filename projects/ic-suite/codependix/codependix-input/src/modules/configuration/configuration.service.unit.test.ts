@@ -784,6 +784,39 @@ describe(ConfigurationService, () => {
     });
   });
 
+  describe("listProjectOutputPaths", () => {
+    it("lists each file a write touches once, as each target allows", () => {
+      expect(
+        service.listProjectOutputPaths({
+          fileImports: {
+            json: { path: "imports.json" },
+            markdown: { path: "graphs.md" },
+            target: "both",
+          },
+          nestjsModules: {
+            json: { path: "unwritten.json" },
+            markdown: { path: "graphs.md" },
+            target: "markdown",
+          },
+          nxProjects: {
+            json: { path: "projects.json" },
+            markdown: { path: "unwritten.md" },
+            target: "json",
+          },
+        }),
+      ).toStrictEqual(["graphs.md", "imports.json", "projects.json"]);
+    });
+
+    it("lists none where no graph is written", () => {
+      expect(
+        service.listProjectOutputPaths({
+          fileImports: { target: "none" },
+          nxProjects: { target: "both" },
+        }),
+      ).toStrictEqual([]);
+    });
+  });
+
   describe("loadProjectConfiguration", () => {
     it("returns undefined when a project has no configuration file of its own", async () => {
       const projectRoot = createTemporaryDirectory("codependix-project-none");

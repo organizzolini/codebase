@@ -87,27 +87,6 @@
   "tags": ["name:configuration"],
   "targets": {
     "actionlint": {},
-    "codependix": {
-      "cache": true,
-      "configurations": {
-        "write": {
-          "command": "node --import @swc-node/register/esm-register projects/ic-suite/codependix/codependix-cli/src/codependix-cli.main.ts measure --directory . --config configuration/ic-suite/codependix.config.ts --write"
-        }
-      },
-      "defaultConfiguration": "write",
-      "description": "Publish the workspace dependency graphs: every project's `callidescope.md`s, and whatever JSON or Markdown destinations the configuration names. The only configuration left is `write` — boundary checking now runs through the inferred per-project `codependix-bound` target, a dependency of `guard-code`, scoped by `nx affected` in the 🕸️ Codependix Bound check, so a pull request gates the projects a change actually touched rather than the whole workspace. This target stays out of `guard-code`'s and `lint-code`'s `dependsOn`, as `callidescope-measure` does: Nx forwards an explicit configuration down `dependsOn`, so a target reachable from there would take `write` from `guard-code --configuration=write` and publish the exports from a branch. `defaultConfiguration` is `write`, the only configuration left, so a bare `nx run configuration:codependix` does what `:write` does. Publishing did not fan out the way gating did: one workspace-wide export, whose `## 🕸️ Codependix` anchors in every README must reflect one commit, is what the release needs, and a gate per project would rebuild the same graphs many times for one merged artifact. The release workflow runs it on the default branch, after `callidescope-measure:write` and the module-graph synchronization have run, so each anchor reflects the same commit those write. The command line still accepts `--check boundaries` and `--check reports`, and nothing in the workspace runs either here: `--check reports` would fail every branch that changed a project graph rather than anything the branch itself did. The `codependix.md` glob is an input because `write` splices Markdown into the anchor blocks of those files.",
-      "executor": "nx:run-commands",
-      "inputs": [
-        "{workspaceRoot}/**/*.{cts,mts,ts,tsx}",
-        "{workspaceRoot}/**/codependix.md",
-        "{workspaceRoot}/configuration/ic-suite/codependix.config.ts",
-        "shared-globals"
-      ],
-      "options": {
-        "cwd": "{workspaceRoot}"
-      },
-      "outputs": []
-    },
     "codometer-measure": {
       "cache": true,
       "configurations": {

@@ -7,7 +7,7 @@ import { captureOutput } from "@codebase/testing";
 
 import { spyOnRun } from "../../../testing/run-spies";
 
-import gateExecutor from "./executor";
+import measureExecutor from "./executor";
 
 import type { RunSpies } from "../../../testing/run-spies";
 import type { CapturedOutput } from "@codebase/testing";
@@ -44,7 +44,7 @@ function buildContext(projectName?: string, cache = false): ExecutorContext {
               [projectName]: {
                 data: {
                   root: projectName,
-                  targets: { "codependix-bound": { cache } },
+                  targets: { "codependix-measure": { cache } },
                 },
                 name: projectName,
                 type: "lib",
@@ -55,11 +55,11 @@ function buildContext(projectName?: string, cache = false): ExecutorContext {
     root: "/workspace",
     ...(projectName === undefined
       ? {}
-      : { projectName, targetName: "codependix-bound" }),
+      : { projectName, targetName: "codependix-measure" }),
   };
 }
 
-describe(gateExecutor, () => {
+describe(measureExecutor, () => {
   let output: CapturedOutput;
   let run: RunSpies;
 
@@ -75,7 +75,7 @@ describe(gateExecutor, () => {
   it("runs codependix-core's run in this process, never spawning a command line", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(OPTIONS, buildContext("alpha"));
+    await measureExecutor(OPTIONS, buildContext("alpha"));
 
     expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
       {
@@ -94,7 +94,7 @@ describe(gateExecutor, () => {
   it("judges the named projects and tags, narrowed when dependencies is false", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(
+    await measureExecutor(
       {
         ...OPTIONS,
         dependencies: false,
@@ -118,7 +118,7 @@ describe(gateExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor(OPTIONS, buildContext("alpha")),
+      measureExecutor(OPTIONS, buildContext("alpha")),
     ).resolves.toStrictEqual({ success: true });
   });
 
@@ -126,7 +126,7 @@ describe(gateExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor(OPTIONS, buildContext("bad-alpha")),
+      measureExecutor(OPTIONS, buildContext("bad-alpha")),
     ).resolves.toStrictEqual({ success: false });
     expect(output.stdout()).toContain("a-is-a-leaf");
   });
@@ -135,7 +135,7 @@ describe(gateExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor(OPTIONS, buildContext("crash-alpha")),
+      measureExecutor(OPTIONS, buildContext("crash-alpha")),
     ).resolves.toStrictEqual({ success: false });
     expect(output.stdout()).toContain("something broke");
   });
@@ -143,8 +143,8 @@ describe(gateExecutor, () => {
   it("closes the run's context once, after a passing run and after a failing one", async () => {
     expect.hasAssertions();
 
-    await gateExecutor(OPTIONS, buildContext("alpha"));
-    await gateExecutor(OPTIONS, buildContext("bad-alpha"));
+    await measureExecutor(OPTIONS, buildContext("alpha"));
+    await measureExecutor(OPTIONS, buildContext("bad-alpha"));
 
     expect(run.opened()).toBe(2);
     expect(run.closed()).toBe(2);
@@ -154,7 +154,7 @@ describe(gateExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      gateExecutor(
+      measureExecutor(
         { ...OPTIONS, projects: ["beta"] },
         buildContext("alpha", true),
       ),
@@ -166,11 +166,35 @@ describe(gateExecutor, () => {
   it("runs against no project when Nx names none but the options do", async () => {
     expect.hasAssertions();
 
-    await gateExecutor({ ...OPTIONS, tags: ["type:package"] }, buildContext());
+    await measureExecutor(
+      { ...OPTIONS, tags: ["type:package"] },
+      buildContext(),
+    );
 
     expect(run.mapWorkspace).toHaveBeenCalledWith(
       expect.objectContaining({ projects: undefined, tags: "type:package" }),
       "/workspace",
     );
+  });
+
+  it("writes the project's graphs for a `write`, passing what it wrote", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      measureExecutor({ ...OPTIONS, write: true }, buildContext("alpha", true)),
+    ).resolves.toStrictEqual({ success: true });
+    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ projects: "alpha", write: true }),
+      "/workspace",
+    );
+  });
+
+  it("fails a `write` that could not write an export", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      measureExecutor({ ...OPTIONS, write: true }, buildContext("bad-alpha")),
+    ).resolves.toStrictEqual({ success: false });
+    expect(output.stdout()).toContain("bad-alpha: no anchor");
   });
 });

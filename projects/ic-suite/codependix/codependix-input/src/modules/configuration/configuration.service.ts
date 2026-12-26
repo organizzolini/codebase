@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import {
+  CODEPENDIX_GRAPH_TYPES,
   ConfigurationPathRequiredError,
   ProjectConfigurationPathRequiredError,
   ProjectTsconfigPathRequiredError,
@@ -191,6 +192,24 @@ export class ConfigurationService {
       !this.hasCommandLineSelection(args.configuration.selection) ||
       this.isProjectNamedOnCommandLine(args)
     );
+  }
+
+  /** The files a project's configuration has a `write` touch, project-relative. */
+  public listProjectOutputPaths(
+    projectConfiguration: CodependixProjectConfiguration,
+  ): string[] {
+    const paths = CODEPENDIX_GRAPH_TYPES.flatMap((graphType) => {
+      const { json, markdown, target } = this.resolveGraphOutput(
+        projectConfiguration[graphType],
+      );
+
+      return [
+        ...(target === "json" || target === "both" ? [json?.path] : []),
+        ...(target === "markdown" || target === "both" ? [markdown?.path] : []),
+      ];
+    });
+
+    return [...new Set(paths.filter((file) => file !== undefined))].toSorted();
   }
 
   /** Each `--projects` and `--tags` entry to be matched alone, projects first. */
