@@ -1,5 +1,10 @@
 // 📤 Exports
 
+export { ComparisonReportModule } from "./modules/comparison-report/comparison-report.module";
+
+export { ComparisonReportService } from "./modules/comparison-report/comparison-report.service";
+export type { RenderComparisonArguments } from "./modules/comparison-report/comparison-report.types";
+
 export { DeliveryModule } from "./modules/delivery/delivery.module";
 
 export { DeliveryService } from "./modules/delivery/delivery.service";
