@@ -1,7 +1,17 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { ConditionOperator, SortOrder } from "@codebase/interface";
+import {
+  ConditionOperator,
+  QueryRootsService,
+  SortOrder,
+} from "@codebase/interface";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -108,6 +118,11 @@ const providers = [
   MeandersMapService,
   QueryLookupService,
   { provide: getDataSourceToken(), useValue: dataSource },
+  AnalyticalIngestService,
+  QuerySqlLevelService,
+  QuerySqlFilterService,
+  QuerySqlPageService,
+  QueryRootsService,
 ];
 
 const build = async (): Promise<MeandersQueryService> => {
@@ -153,7 +168,10 @@ describe(MeandersQueryService, () => {
     await service.meanders(paged);
     await service.meanders({ ...paged, grouping: { levels: ["dot-count"] } });
     const attributes = await buildTestingModule(AttributesService, {
-      providers: [{ provide: getDataSourceToken(), useValue: dataSource }],
+      providers: [
+        { provide: getDataSourceToken(), useValue: dataSource },
+        AnalyticalIngestService,
+      ],
     });
     await attributes.instance.findAll();
 

@@ -2,13 +2,18 @@ import { Injectable } from "@nestjs/common";
 import pluralize from "pluralize";
 
 import {
+  FIRST_PERSON_PLURAL_RULE,
+  FIRST_PERSON_SINGULAR_RULE,
+  GRAMMAR_RULE_ORDER,
+  GRAMMAR_SPECIFIER_ORDER,
+  PLACEHOLDER,
   PROMPT_TEMPLATES,
   SEARCH_SOURCES_QUERY_TEMPLATE,
 } from "./prompt.constants";
-import { describeGrammar, renderTemplate } from "./prompt.utilities";
 
 import type {
   Facet,
+  GrammarDescription,
   PromptAssignFacetsInput,
   PromptDocumentInput,
   PromptGenerateAffirmationsInput,
@@ -106,9 +111,17 @@ export class PromptService {
     return `Write from the facet "${assignedFacetName}".${contrast}${problems}`;
   }
 
+  /** The rules a grammar sets, then its person's: the Python `specifier_descriptions`. */
+  private grammarRules(grammar: PromptGrammar): string[] {
+    return [
+      ...GRAMMAR_RULE_ORDER.map((axis) => grammar[axis]?.note),
+      this.personRule(grammar),
+    ].filter((rule): rule is string => rule !== undefined && rule !== "");
+  }
+
   /** The placeholders a grammar fills, as the Python prompts named them. */
   private grammarValues(grammar: PromptGrammar): Record<string, string> {
-    const description = describeGrammar(grammar);
+    const description = this.describeGrammar(grammar);
 
     return {
       grammarDescription: grammar.note,
@@ -126,9 +139,25 @@ export class PromptService {
     values: Readonly<Record<string, string>>,
   ): PromptMessage[] {
     return [
-      { content: renderTemplate(template.system, values), role: "system" },
-      { content: renderTemplate(template.user, values), role: "user" },
+      { content: this.renderTemplate(template.system, values), role: "system" },
+      { content: this.renderTemplate(template.user, values), role: "user" },
     ];
+  }
+
+  /** The rule a subject's person and number add, if any. */
+  private personRule(grammar: PromptGrammar): string | undefined {
+    const person = grammar.person?.name;
+    const number = grammar.number?.name;
+
+    if (person === "First" && number === "Singular") {
+      return FIRST_PERSON_SINGULAR_RULE;
+    }
+
+    if (person === "First" && number === "Plural") {
+      return FIRST_PERSON_PLURAL_RULE;
+    }
+
+    return grammar.person?.note;
   }
 
   /** The placeholders a subject fills; the plural is what `inflect` gave. */
@@ -138,6 +167,11 @@ export class PromptService {
       typeName: subject.typeName,
       typeNamePlural: pluralize(subject.typeName),
     };
+  }
+
+  /** The upper snake case specifier the prompts quote for a display name: `Non Finite` becomes `NON_FINITE`. */
+  private toSpecifier(name: string): string {
+    return name.toUpperCase().replaceAll(" ", "_");
   }
 
   // 🌎 Public Methods
@@ -166,7 +200,7 @@ export class PromptService {
       facetsPerGrammar: String(input.facetsPerGrammar),
       grammars: input.grammars
         .map((grammar, index) => {
-          const { name, specifiers } = describeGrammar(grammar);
+          const { name, specifiers } = this.describeGrammar(grammar);
 
           return `Grammar ${index + 1}: ${name}\nSpecifiers: ${specifiers.join(", ")}`;
         })
@@ -281,9 +315,54 @@ export class PromptService {
     });
   }
 
+  /**
+   * Builds the name, specifiers and rules a grammar prompt quotes; the name is
+   * the emoji and the stored grammar name.
+   */
+  public describeGrammar(grammar: PromptGrammar): GrammarDescription {
+    const names = GRAMMAR_SPECIFIER_ORDER.flatMap((axis) => {
+      const value = grammar[axis];
+
+      return value ? [value.name] : [];
+    });
+
+    return {
+      examples: grammar.examples.join("; "),
+      name: `${grammar.emoji} ${grammar.name}`,
+      specifierDescriptions: this.grammarRules(grammar)
+        .map((rule) => `- ${rule}`)
+        .join("\n"),
+      specifiers: names.map((name) => this.toSpecifier(name)),
+    };
+  }
+
+  /** A subject type in Title Case, as the prompts name it: `tarot-card` is `Tarot Card`. */
+  public describeSubjectType(subjectType: string): string {
+    return subjectType
+      .split("-")
+      .map((word) => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`)
+      .join(" ");
+  }
+
+  /** Fills each `{name}` in one pass, so a value is never read as a placeholder. */
+  public renderTemplate(
+    template: string,
+    values: Readonly<Record<string, string>>,
+  ): string {
+    return template.replace(PLACEHOLDER, (_match, name: string) => {
+      const value = values[name];
+
+      if (value === undefined) {
+        throw new Error(`The prompt template has no value for {${name}}`);
+      }
+
+      return value;
+    });
+  }
+
   /** The web search query for a subject. */
   searchSourcesQuery(subject: PromptSubject): string {
-    return renderTemplate(
+    return this.renderTemplate(
       SEARCH_SOURCES_QUERY_TEMPLATE,
       this.subjectValues(subject),
     );

@@ -1,8 +1,9 @@
 # interface
 
 Shared GraphQL package for the workspace's APIs and their clients, as
-[persistence](../persistence) is for Postgres. Two modules, one for each side
-of the wire, each behind its own entry so a client never imports the Nest
+[persistence](../persistence) is for Postgres. Modules for each side of the
+wire (`graphql-server` and `query-roots` for the API, `graphql-client` for its
+client), each side behind its own entry so a client never imports the Nest
 decorators a server needs, and a command line that writes each API's schema.
 
 ## graphql-server
@@ -100,15 +101,6 @@ it is disabled or required), each `AttributeMetric` and the limits.
 An `Attribute` may also say its `parents` (each with its `order` there), what it
 `implies`, its `valueType`, what may be done with it, its `groupingSteps` and its
 `defaultFilter`; these are nullable until every API fills them in.
-`expandRoots`, also exported from `@codebase/interface`, replaces a root (no
-parents, and named in others') in grouping or sorting levels with its attributes.
-Beside it, `expandRootFilters` rewrites a filter tree so that no `ANY` names a
-root: it becomes an `or` of `ANY` on each of the root's filterable attributes
-that list values, and an exception is hidden with a `not` of `IS` under each
-attribute listing it (one none lists stays on the first `ANY`, for the API to
-refuse). Call it on the tree the input's schema has parsed, so the expanded one
-is not refused for its size, and before the API checks its conditions; any other
-operator on a root is left to be refused.
 These have their own entry because NestJS adds every
 type a registered class refers to into the schema, used or not.
 
@@ -136,6 +128,18 @@ The catalog behind the query above holds, among others:
   }
 }
 ```
+
+## query-roots
+
+`QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
+parents, and named in others') in grouping or sorting levels with its attributes.
+Beside it, `expandRootFilters` rewrites a filter tree so that no `ANY` names a
+root: it becomes an `or` of `ANY` on each of the root's filterable attributes
+that list values, and an exception is hidden with a `not` of `IS` under each
+attribute listing it (one none lists stays on the first `ANY`, for the API to
+refuse). Call it on the tree the input's schema has parsed, so the expanded one
+is not refused for its size, and before the API checks its conditions; any other
+operator on a root is left to be refused.
 
 ## Start
 

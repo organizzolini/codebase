@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LibraryText } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 
 import { LibraryTextsService } from "./library-texts.service";
@@ -23,6 +24,7 @@ describe(LibraryTextsService, () => {
   const providers = [
     StoredTextService,
     { provide: getRepositoryToken(LibraryText), useValue: repository },
+    IngestionRunService,
   ];
 
   const build = async (): Promise<void> => {

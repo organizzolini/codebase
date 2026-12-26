@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { expandRoots } from "@codebase/interface";
+import { QueryRootsService } from "@codebase/interface";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { attributeRepository } from "../../../../../../../testing/attributes/attribute-repository";
 import { on, toVariables } from "../../../../../../../testing/comparison/query";
@@ -101,6 +102,8 @@ const EVENTS_QUERY = `
  * End-to-end GraphQL HTTP tests for attributes against a migrated Postgres.
  */
 describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
+  let queryRootsService: QueryRootsService;
+
   let application: EventsApplication;
   let blockedAttribute: Attribute;
   let unselectableAttribute: Attribute;
@@ -129,6 +132,9 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: queryRootsService } =
+      await buildTestingModule(QueryRootsService));
+
     application = await startEventsApplication();
     await seedEvents(application.database);
     await seedFilterAttributes(application.database);
@@ -186,7 +192,9 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(slugs).toStrictEqual(
       expect.arrayContaining(["start", "end", "body", "body-mars"]),
     );
-    expect(expandRoots(["root-test"], attributes)).toContain("body");
+    expect(queryRootsService.expandRoots(["root-test"], attributes)).toContain(
+      "body",
+    );
     expect(limits).toStrictEqual({
       filterNodes: 64,
       groupingFilters: 256,

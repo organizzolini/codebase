@@ -1,3 +1,21 @@
+## 0.0.92 (2026-12-26)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ move the utilities into service methods ([#4166](https://github.com/organizzolini/codebase/pull/4166), [#4165](https://github.com/organizzolini/codebase/issues/4165))
+- **interface,meanderaw:** ♻️ move the utilities into service methods ([#4161](https://github.com/organizzolini/codebase/pull/4161), [#4160](https://github.com/organizzolini/codebase/issues/4160))
+- **persistence:** ♻️ move the utilities into service methods ([#4159](https://github.com/organizzolini/codebase/pull/4159), [#4158](https://github.com/organizzolini/codebase/issues/4158))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.30
+
+## 0.0.91 (2026-12-26)
+
+### 🚀 Features
+
+- **caelundas,presentation,interface:** ✨ query events through the shared language and builder ([#4171](https://github.com/organizzolini/codebase/pull/4171), [#3988](https://github.com/organizzolini/codebase/issues/3988))
+
 ## 0.0.90 (2026-12-26)
 
 ### 🚀 Features

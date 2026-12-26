@@ -13,13 +13,18 @@ import {
 
 import {
   ALLOWED_SIGNERS_FILE_NAME,
+  ALLOWED_SIGNERS_NAMESPACES,
   EMPTY_TREE_HASH,
+  LENGTH_PREFIX_BYTES,
   OPENSSH_PACKAGE,
   PROBE_MESSAGE,
   SSH_DIRECTORY_MODE,
   SSH_DIRECTORY_NAME,
+  SSH_SIGNATURE_MAGIC,
+  SSH_SIGNATURE_PATTERN,
+  SSH_SIGNATURE_PREFIX_LENGTH,
+  WHITESPACE_PATTERN,
 } from "./ssh-signing.constants";
-import { formatAllowedSigner, readSshPublicKey } from "./ssh-signing.utilities";
 
 /**
  * Makes SSH commit signatures verifiable. Reads the public key from a signature the signer just made,
@@ -113,7 +118,24 @@ export class SshSigningService {
       probe.stdout.trim(),
     ]);
 
-    return commit.status === 0 ? readSshPublicKey(commit.stdout) : undefined;
+    return commit.status === 0
+      ? this.readSshPublicKey(commit.stdout)
+      : undefined;
+  }
+
+  /**
+   * Reads one length-prefixed string at `offset`, and throws when the length runs past the end.
+   * `subarray` would silently truncate instead.
+   */
+  private readString(data: Buffer, offset: number): Buffer {
+    const start = offset + LENGTH_PREFIX_BYTES;
+    const end = start + data.readUInt32BE(offset);
+
+    if (end > data.length) {
+      throw new RangeError("An SSH string runs past the end of its signature.");
+    }
+
+    return data.subarray(start, end);
   }
 
   /** Lists the key in the allowed signers file once, and returns its path. */
@@ -130,7 +152,7 @@ export class SshSigningService {
 
       fs.appendFileSync(
         file,
-        `${separator}${formatAllowedSigner(email, publicKey)}`,
+        `${separator}${this.formatAllowedSigner(email, publicKey)}`,
       );
     }
 
@@ -166,5 +188,45 @@ export class SshSigningService {
 
     this.git.setGlobalConfig("gpg.ssh.allowedSignersFile", file);
     console.info(`🔏 SSH signatures are verified against ${file}.`);
+  }
+
+  /** One line of an allowed signers file: a principal, its namespaces, a key. */
+  public formatAllowedSigner(email: string, publicKey: string): string {
+    return `${email} namespaces="${ALLOWED_SIGNERS_NAMESPACES}" ${publicKey}\n`;
+  }
+
+  /**
+   * Reads the public key from the SSH signature in a commit, as an allowed-signers line.
+   * Returns `undefined` for an unsigned or malformed commit.
+   */
+  public readSshPublicKey(commit: string): string | undefined {
+    const armor = SSH_SIGNATURE_PATTERN.exec(commit)?.[1];
+
+    if (armor === undefined) {
+      return undefined;
+    }
+
+    const data = Buffer.from(
+      armor.replaceAll(WHITESPACE_PATTERN, ""),
+      "base64",
+    );
+
+    if (
+      data.subarray(0, SSH_SIGNATURE_MAGIC.length).toString() !==
+      SSH_SIGNATURE_MAGIC
+    ) {
+      return undefined;
+    }
+
+    try {
+      const publicKey = this.readString(data, SSH_SIGNATURE_PREFIX_LENGTH);
+      const type = this.readString(publicKey, 0).toString();
+
+      return type === ""
+        ? undefined
+        : `${type} ${publicKey.toString("base64")}`;
+    } catch {
+      return undefined;
+    }
   }
 }

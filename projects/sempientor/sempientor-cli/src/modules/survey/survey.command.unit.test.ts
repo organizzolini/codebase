@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
   SempientorComposeCoinagesService,
+  SempientorPlaceAxesService,
+  SempientorProbeExpressionsService,
   SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
@@ -89,7 +91,10 @@ interface Built extends BuiltTestingModule<SurveyCommand> {
 
 /** The command built over mocked services that answer with their summaries. */
 async function build(): Promise<Built> {
-  const built = await buildTestingModule(SurveyCommand, { mocks: MOCKS });
+  const built = await buildTestingModule(SurveyCommand, {
+    mocks: MOCKS,
+    providers: [SempientorPlaceAxesService, SempientorProbeExpressionsService],
+  });
   const compose = built.mock(SempientorComposeCoinagesService);
 
   const score = built.mock(SempientorScoreCoinagesService);
@@ -110,13 +115,23 @@ describe(SurveyCommand, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SurveyCommand, {
       mocks: MOCKS,
+      providers: [
+        SempientorPlaceAxesService,
+        SempientorProbeExpressionsService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(SurveyCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(SurveyCommand, { mocks: MOCKS });
+    await expectLoggerContext(SurveyCommand, {
+      mocks: MOCKS,
+      providers: [
+        SempientorPlaceAxesService,
+        SempientorProbeExpressionsService,
+      ],
+    });
   });
 
   it("parses its options", async () => {

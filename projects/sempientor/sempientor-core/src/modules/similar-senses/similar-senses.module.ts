@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { VectorsModule } from "../embed-senses/modules/vectors/vectors.module";
 import { ModelModule } from "../model/model.module";
 
 import { SimilarSensesService } from "./similar-senses.service";
@@ -11,7 +12,7 @@ import { SimilarSensesService } from "./similar-senses.service";
 @Module({
   controllers: [],
   exports: [SimilarSensesService],
-  imports: [ModelModule],
+  imports: [ModelModule, VectorsModule],
   providers: [SimilarSensesService],
 })
 export class SimilarSensesModule {}

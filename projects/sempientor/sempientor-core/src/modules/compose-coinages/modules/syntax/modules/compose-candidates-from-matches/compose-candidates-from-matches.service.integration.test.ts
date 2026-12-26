@@ -16,10 +16,12 @@ import { ZodError } from "zod";
 import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
+  DataSource,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   removeLineFiles,
@@ -33,25 +35,22 @@ import { MorphemizeService } from "../../../../../core/modules/morphemize/morphe
 import { DiscoverAffixesModule } from "../../../../../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../../../../../discover-affixes/discover-affixes.service";
 import { EmbeddingWidthError } from "../../../../../embed-senses/embed-senses.constants";
-import { vectorLiteral } from "../../../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../../../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { NO_USAGE } from "../../../../../model/model.constants";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
-import {
-  emptyCounts,
-  parseTranscription,
-  tally,
-  toRows,
-} from "../../../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.utilities";
+import { LearnPhonotacticsService } from "../../../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service";
+import { TranscriptionsService } from "../../../../../survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service";
 import { ScoreWordlikenessService } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
-import { scoreTranscription } from "../../../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.utilities";
 import { MeaningEmbeddingCountError } from "../../../../compose-coinages.constants";
 import { ComposeReadingsService } from "../../../compose-readings/compose-readings.service";
+import { DescribePartsService } from "../../../define-coinages/modules/describe-parts/describe-parts.service";
 
 import { MeaningJudgeCountError } from "./compose-candidates-from-matches.constants";
 import { ComposeCandidatesFromMatchesService } from "./compose-candidates-from-matches.service";
+import { ScreenCandidatesService } from "./modules/screen-candidates/screen-candidates.service";
 
 import type {
   MatchedAffix,
@@ -59,6 +58,8 @@ import type {
 } from "../../../../../similar-senses/modules/match-morphemes/match-morphemes.types";
 import type { MeaningJudge } from "./compose-candidates-from-matches.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const PROVIDERS = [TranscriptionsService];
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -111,6 +112,11 @@ function axis(dimension: number, variation: number): number[] {
 }
 
 describe(ComposeCandidatesFromMatchesService, () => {
+  let learnPhonotacticsService: LearnPhonotacticsService;
+  let transcriptionsService: TranscriptionsService;
+  let vectorsService: VectorsService;
+  let scoreWordlikenessService: ScoreWordlikenessService;
+
   let database: DatabaseTestingModule;
   let model: DeterministicModelService;
   let service: ComposeCandidatesFromMatchesService;
@@ -193,13 +199,17 @@ describe(ComposeCandidatesFromMatchesService, () => {
     const transcriptions = Array.isArray(source)
       ? source
       : stored.map(({ ipa }) => ipa);
-    const counts = emptyCounts();
+    const counts = learnPhonotacticsService.emptyCounts();
 
     for (const ipa of transcriptions) {
-      tally(counts, parseTranscription(ipa) ?? [], 1);
+      learnPhonotacticsService.tally(
+        counts,
+        transcriptionsService.parseTranscription(ipa) ?? [],
+        1,
+      );
     }
 
-    const rows = toRows(counts);
+    const rows = learnPhonotacticsService.toRows(counts);
 
     await database.dataSource.query(
       `insert into phonotactic_segments (slot, slot_index, segment, occurrences, probability)
@@ -238,11 +248,29 @@ describe(ComposeCandidatesFromMatchesService, () => {
         where id = (select s.id from senses s join words w on w.id = s.word_id
                      where w.lemma = $1 and w.part_of_speech = $2
                      order by w.etymology_number, s.position limit 1)`,
-      [lemma, partOfSpeech, vectorLiteral(output.vectors[0] ?? []), BASE_MODEL],
+      [
+        lemma,
+        partOfSpeech,
+        vectorsService.vectorLiteral(output.vectors[0] ?? []),
+        BASE_MODEL,
+      ],
     );
   }
 
   beforeAll(async () => {
+    ({ instance: learnPhonotacticsService } = await buildTestingModule(
+      LearnPhonotacticsService,
+      { mocks: [DataSource], providers: PROVIDERS },
+    ));
+    ({ instance: transcriptionsService } = await buildTestingModule(
+      TranscriptionsService,
+    ));
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+    ({ instance: scoreWordlikenessService } = await buildTestingModule(
+      ScoreWordlikenessService,
+      { mocks: [DataSource], providers: PROVIDERS },
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -262,8 +290,18 @@ describe(ComposeCandidatesFromMatchesService, () => {
       database.dataSource,
       model,
       new ComposeReadingsService(),
-      new ScoreWordlikenessService(database.dataSource),
-      new SimilarSensesService(database.dataSource, model),
+      new ScoreWordlikenessService(
+        database.dataSource,
+        new TranscriptionsService(),
+      ),
+      new SimilarSensesService(
+        database.dataSource,
+        model,
+        new VectorsService(),
+      ),
+      new DescribePartsService(),
+      new ScreenCandidatesService(new TranscriptionsService()),
+      new VectorsService(),
     );
 
     const words = await lines("wiktionary/affix-sense-lexicon.jsonl");
@@ -300,7 +338,7 @@ describe(ComposeCandidatesFromMatchesService, () => {
       [
         senses.map(({ id }) => id),
         senses.map(({ lemma, position }) =>
-          vectorLiteral(
+          vectorsService.vectorLiteral(
             axis(["newer", "singer"].includes(lemma) ? 3 : 0, position),
           ),
         ),
@@ -641,8 +679,9 @@ describe(ComposeCandidatesFromMatchesService, () => {
       const unnew = candidates.find(({ form }) => form === "unnew");
       const learned = await new ScoreWordlikenessService(
         database.dataSource,
+        new TranscriptionsService(),
       ).loadModel();
-      const expected = scoreTranscription(
+      const expected = scoreWordlikenessService.scoreTranscription(
         learned,
         unnew?.phonotactics.transcription ?? "",
       );

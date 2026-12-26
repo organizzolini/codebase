@@ -1,10 +1,10 @@
 import { ConfigService } from "@nestjs/config";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   ConditionOperator,
-  expandRoots,
   queryInputSchema,
+  QueryRootsService,
   QueryStrip,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
@@ -19,6 +19,8 @@ import {
   verbConjugationValues,
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DICTIONARY_ATTRIBUTES } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";
@@ -71,7 +73,17 @@ const SHOWN = [
 ];
 
 describe(AttributesService, () => {
-  const service = new AttributesService(new ConfigService({}));
+  let queryRootsService: QueryRootsService;
+
+  beforeAll(async () => {
+    ({ instance: queryRootsService } =
+      await buildTestingModule(QueryRootsService));
+  });
+
+  const service = new AttributesService(
+    new ConfigService({}),
+    new DictionaryErrorsService(),
+  );
   const { attributes } = service.findAll();
   const slugs = attributes.map(({ slug }) => slug);
   const roots = attributes.filter(({ parents }) => parents?.length === 0);
@@ -101,7 +113,10 @@ describe(AttributesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
-      providers: [{ provide: ConfigService, useValue: new ConfigService({}) }],
+      providers: [
+        DictionaryErrorsService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
+      ],
     });
 
     expect(instance).toBeInstanceOf(AttributesService);
@@ -294,7 +309,9 @@ describe(AttributesService, () => {
   });
 
   it("stands each root for its attributes as a grouping level", () => {
-    expect(expandRoots(["usage"], attributes)).toStrictEqual(ROOTS.usage);
+    expect(queryRootsService.expandRoots(["usage"], attributes)).toStrictEqual(
+      ROOTS.usage,
+    );
   });
 
   it("has no metrics, and the query limits", () => {
@@ -316,7 +333,10 @@ describe(AttributesService, () => {
     [{ OPENROUTER_EMBEDDING_MODEL: "model" }, false],
     [{ OPENROUTER_API_KEY: "key", OPENROUTER_EMBEDDING_MODEL: "model" }, true],
   ])("offers means on translation alone, given %o: %s", (values, offered) => {
-    const configured = new AttributesService(new ConfigService(values));
+    const configured = new AttributesService(
+      new ConfigService(values),
+      new DictionaryErrorsService(),
+    );
     const withMeans = configured
       .findAll()
       .attributes.filter(({ operators }) =>
@@ -325,5 +345,38 @@ describe(AttributesService, () => {
       .map(({ slug }) => slug);
 
     expect(withMeans).toStrictEqual(offered ? ["translation"] : []);
+  });
+
+  describe("headingOptionsOf", () => {
+    it("lists an attribute's options with other last", () => {
+      expect(
+        service.headingOptionsOf("degree").map(({ slug }) => slug),
+      ).toStrictEqual(["positive", "comparative", "superlative", "other"]);
+    });
+
+    it("lists none for an attribute without options", () => {
+      expect(service.headingOptionsOf("lemma")).toStrictEqual([]);
+    });
+  });
+
+  describe("refusalOf", () => {
+    let missing: ReturnType<DictionaryErrorsService["notFound"]>;
+    beforeAll(() => {
+      missing = new DictionaryErrorsService().notFound(
+        "group or filter",
+        "shade",
+      );
+    });
+
+    it("blames the query for a known slug used wrongly", () => {
+      expect(service.refusalOf("gender", "misused", missing)).toMatchObject({
+        extensions: { code: "BAD_USER_INPUT" },
+        message: "misused",
+      });
+    });
+
+    it("keeps what is missing for an unknown slug", () => {
+      expect(service.refusalOf("shade", "misused", missing)).toBe(missing);
+    });
   });
 });

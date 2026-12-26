@@ -1,12 +1,16 @@
+import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import "reflect-metadata";
 
-import { createDataSource, queryAnalytical } from "@codebase/persistence";
+import {
+  AnalyticalIngestService,
+  createDataSource,
+} from "@codebase/persistence";
 import {
   pauseCronJob,
   startPostgresContainer,
 } from "@codebase/persistence/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_ENTITIES,
@@ -35,11 +39,17 @@ const randomVector = (size: number): string =>
 // 🧪 Tests
 
 describe("meaning vectors", { timeout: 60_000 }, () => {
+  let analyticalIngestService: AnalyticalIngestService;
+
   let container: StartedPostgresContainer;
   let owner: DataSource;
   let admin: DataSource;
 
   beforeAll(async () => {
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     container = await startPostgresContainer({
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
@@ -130,7 +140,7 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
     );
 
     await expect(
-      queryAnalytical(
+      analyticalIngestService.query(
         owner,
         {
           sort: ["lemma"],

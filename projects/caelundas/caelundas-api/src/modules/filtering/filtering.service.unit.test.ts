@@ -1,6 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
+import { QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../testing/attributes/attribute-index";
@@ -16,6 +17,7 @@ const PROVIDERS = [
   EventFilterMapService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
+  QuerySqlFilterService,
 ];
 
 const values = new EventFilterValuesService();
@@ -24,6 +26,7 @@ const service = new FilteringService(
   new EventFilterMapService(timeKeys, values),
   timeKeys,
   values,
+  new QuerySqlFilterService(),
 );
 
 /** One condition of a filter tree. */

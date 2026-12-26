@@ -3,7 +3,6 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { IngestionRunService } from "../../../../../ingestion-run/ingestion-run.service";
-import { describeError } from "../../../../../ingestion-run/ingestion-run.utilities";
 
 import type { IngestTextArguments, LibraryEntry } from "../../literature.types";
 import type { Text } from "@codebase/lexico-db";
@@ -111,12 +110,16 @@ export class LiteratureTextIngestionService {
       });
     } catch (error: unknown) {
       if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
-      this.logger.error("📜 Failed processing text", describeError(error), {
-        hierarchy,
-        position,
-        provider: textEntry.provider,
-        title: textEntry.title,
-      });
+      this.logger.error(
+        "📜 Failed processing text",
+        this.ingestionRunService.describeError(error),
+        {
+          hierarchy,
+          position,
+          provider: textEntry.provider,
+          title: textEntry.title,
+        },
+      );
     }
 
     this.logger.info("📜 Ingested text", undefined, {

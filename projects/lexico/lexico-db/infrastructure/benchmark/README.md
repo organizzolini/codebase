@@ -59,7 +59,7 @@ So the analytical copies need `lexemes` and `inflections`, not `words`,
 ## Timings
 
 Milliseconds, for what one call costs: in two steps the Postgres statement, then
-in every form `begin` through `commit` with `queryAnalytical`'s settings and
+in every form `begin` through `commit` with `AnalyticalIngestService.query`'s settings and
 bound values. _First_ is a new session's first call, so it includes DuckDB
 starting. Median and p95 are over the 10 warm calls after it, so the p95 is the
 slowest of them. _Peak_ is the backend's peak resident memory in MB. Both sets
@@ -163,7 +163,7 @@ with no index, from a `lexeme_embeddings` shaped as the real copy is, joined to
 `lexemes`: all of them, nouns only, counted by part of speech, and a page of 50.
 
 Measured as the other searches are, except that a run also frees DuckLake's
-memory before its commit, as `queryAnalytical` does. Milliseconds and MB. The
+memory before its commit, as `AnalyticalIngestService.query` does. Milliseconds and MB. The
 first four figures are from one whole run on 2026-12-24 at a load of 0.6 to 1.3.
 _Loaded_ is the p95 of an earlier whole run, without the model filter, while
 other work shared the machine, at a load of 0.9 to 5.5.

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { compilePage } from "@codebase/persistence";
+import { QuerySqlPageService } from "@codebase/persistence";
 
 import {
   toDurationSql,
@@ -18,7 +18,7 @@ import type { EventPageSource } from "./event-page.types";
 import type { QuerySqlMap, QuerySqlSorting } from "@codebase/persistence";
 
 /**
- * Compiles a page of events through the shared builder's `compilePage`, over
+ * Compiles a page of events through the shared `QuerySqlPageService`, over
  * the map of the calendar's fields.
  */
 @Injectable()
@@ -27,6 +27,7 @@ export class EventPageService {
 
   constructor(
     private readonly filteringService: FilteringService,
+    private readonly querySqlPageService: QuerySqlPageService,
     private readonly sortingService: SortingService,
   ) {}
 
@@ -115,7 +116,7 @@ export class EventPageService {
     const { built, parameters } = await this.filteringService.build(
       { dates, index },
       async (map, binder) =>
-        compilePage(
+        this.querySqlPageService.compilePage(
           { filter, page: { limit: page.size, offset }, sorting },
           this.toMap(map, source),
           binder,

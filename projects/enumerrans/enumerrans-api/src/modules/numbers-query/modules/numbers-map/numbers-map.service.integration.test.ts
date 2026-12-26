@@ -1,25 +1,36 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ATTRIBUTES, CARRIED_BRANCHES } from "@codebase/enumerrans-core";
+import {
+  ATTRIBUTES,
+  BucketsService,
+  CARRIED_BRANCHES,
+} from "@codebase/enumerrans-core";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
   queryInputSchema,
+  QueryRootsService,
 } from "@codebase/interface";
 import {
-  compileFilter,
-  compileHeading,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 } from "@codebase/persistence";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   INGESTED_MAXIMUM,
   startNumbersDatabase,
 } from "../../../../../testing/enumerrans-application";
-import { headingOf } from "../../numbers-query.utilities";
+import { RequestsService } from "../../../requests/requests.service";
+import { NumbersQueryService } from "../../numbers-query.service";
+import { NumbersCheckService } from "../numbers-check/numbers-check.service";
+import { NumbersPagingService } from "../numbers-paging/numbers-paging.service";
 
+import { FractionService } from "./modules/fraction/fraction.service";
 import { NumbersMapModule } from "./numbers-map.module";
 import { NumbersMapService } from "./numbers-map.service";
 
@@ -81,10 +92,40 @@ function sigma(value: number): number {
 }
 
 describe(NumbersMapService, { timeout: 120_000 }, () => {
+  let querySqlFilterService: QuerySqlFilterService;
+  let analyticalIngestService: AnalyticalIngestService;
+
+  let numbersQueryService: NumbersQueryService;
+
   let database: DatabaseTestingModule;
   let service: NumbersMapService;
 
   beforeAll(async () => {
+    ({ instance: querySqlFilterService } = await buildTestingModule(
+      QuerySqlFilterService,
+    ));
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
+    ({ instance: numbersQueryService } = await buildTestingModule(
+      NumbersQueryService,
+      {
+        providers: [
+          NumbersCheckService,
+          NumbersMapService,
+          NumbersPagingService,
+          RequestsService,
+          BucketsService,
+          FractionService,
+          QuerySqlFilterService,
+          QuerySqlLevelService,
+          QuerySqlPageService,
+          QueryRootsService,
+        ],
+      },
+    ));
+
     database = await startNumbersDatabase([NumbersMapModule]);
     service = database.module.get(NumbersMapService, { strict: false });
   }, DATABASE_TIMEOUT_MILLISECONDS);
@@ -107,9 +148,13 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       const binder = new QuerySqlBinder();
       const map = service.mapOf(relation);
       const conditions = await Promise.all([
-        compileFilter(root, map, binder),
+        querySqlFilterService.compileFilter(root, map, binder),
         ...path.map(async (heading) =>
-          compileHeading(headingOf(heading), map, binder),
+          querySqlFilterService.compileHeading(
+            numbersQueryService.headingOf(heading),
+            map,
+            binder,
+          ),
         ),
       ]);
 
@@ -126,7 +171,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       `${transactionalQuery.sql} order by 1`,
       [...transactionalQuery.parameters],
     );
-    const analytical = await queryAnalytical<{ value: string }>(
+    const analytical = await analyticalIngestService.query<{ value: string }>(
       database.dataSource,
       { sort: [`n."value"`], sql: analyticalQuery.sql },
       analyticalQuery.parameters,

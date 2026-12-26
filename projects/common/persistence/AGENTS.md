@@ -42,7 +42,7 @@ src/
       postgresql.service.ts           # The TypeORM options factory forRoot hands TypeORM
       postgresql.types.ts
       modules/base-entities/        # identifiable → creatable → updatable → deletable
-      modules/analytical-ingest/    # installAnalyticalIngest: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job
+      modules/analytical-ingest/    # AnalyticalIngestService: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job, and the queries on the copies
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
@@ -68,9 +68,9 @@ src/
       modules/postgresql-import/    # The postgresql-import command: options, plan, --clean (no prompt), dry run
       modules/postgresql-tables/
     query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
-      modules/query-sql-filter/       # compileFilter and compileHeading: a filter tree as one never-null condition
-      modules/query-sql-level/        # compileLevel: a page of one grouping level's headings, counts and metrics
-      modules/query-sql-page/         # compilePage: a sorted page of record ids, their total and the query's own columns, by offset or the map's own paging
+      modules/query-sql-filter/       # QuerySqlFilterService: a filter tree as one never-null condition
+      modules/query-sql-level/        # QuerySqlLevelService: a page of one grouping level's headings, counts and metrics
+      modules/query-sql-page/         # QuerySqlPageService: a sorted page of record ids, their total and the query's own columns, by offset or the map's own paging
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommandService: the run flow every drawing command shares
         modules/render-tree-data/   # The render-tree-data command: draws a @Tree entity
@@ -170,6 +170,12 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   nested loops that never finish. Analyze the tables written, inside the same
   transaction. A test proves it only when earlier rows were already analyzed,
   since tables with no statistics plan differently.
+- **A command that empties tables an analytical ingest copies takes that ingest's
+  lock first**, `pg_advisory_xact_lock(hashtext('<schema>_analytical'))`.
+  `TRUNCATE` ignores snapshots, so an ingest already running would copy empty
+  tables. If it commits in batches, delete every row of
+  `<schema>_analytical.ingest_changes` in each batch but the last, or pg_cron
+  copies the half-written tables each minute.
 - **Test a migration against populated tables.** An empty database passes a
   `set not null` or a validated check that aborts on real rows. Insert rows in
   the old shape, migrate, then assert what was kept, moved, and deleted.
@@ -224,8 +230,9 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
 
 ### Drawing internals
 
-- **Entity columns:** TypeORM's `filterColumns` matches one class exactly, so
-  `entityColumnNames` asks each class up the inheritance chain in turn.
+- **Entity columns:** TypeORM records a column under the one class that
+  declares it, so `RenderEntitiesService.columnNames` reads each class up the
+  inheritance chain in turn.
 - **Filters:** `=`, `!=`, and `~=` compare a column's text, so a NULL matches
   only `!=`. `~=` wraps its value in wildcards, with the value's own wildcards
   escaped.

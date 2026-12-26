@@ -195,6 +195,10 @@ There is no other command or flag — see "One Command" and "Output" in
 
 ## Drawing in the Cluster
 
+**Fill production from a full draw on your own machine**, then
+`nx run meanderaw-db:sync -- --source local --target production --mode replace`. A 24-edge draw is hours
+on the shared node, where its `batch-low` pod can be evicted partway. Use the Job for small staging draws.
+
 **Start a run**: Actions, then **meanderaw-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`. The `edges` input is the draw's edge budget, 16 by default; 24 is the whole corpus. The workflow installs one release per environment, `meanderaw-cli-<environment>`, into the `meanderaw` namespace. It refuses while that release's Job is running, and otherwise removes the finished release first, with its Job and logs. A green run means the Job was created, not that it finished: follow it with the commands in the run summary. The CLI applies pending migrations as it starts, and writes through `postgres-rw`.
 
 **Failure**: a failed draw leaves the batches it committed, and the pod retries once, starting over (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The transaction holding the writers' lock sits idle for the whole draw, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.

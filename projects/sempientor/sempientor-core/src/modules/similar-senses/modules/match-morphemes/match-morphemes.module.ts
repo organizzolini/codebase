@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { VectorsModule } from "../../../embed-senses/modules/vectors/vectors.module";
 import { ModelModule } from "../../../model/model.module";
 import { SimilarSensesModule } from "../../similar-senses.module";
 
@@ -12,7 +13,7 @@ import { MatchMorphemesService } from "./match-morphemes.service";
 @Module({
   controllers: [],
   exports: [MatchMorphemesService],
-  imports: [ModelModule, SimilarSensesModule],
+  imports: [ModelModule, SimilarSensesModule, VectorsModule],
   providers: [MatchMorphemesService],
 })
 export class MatchMorphemesModule {}

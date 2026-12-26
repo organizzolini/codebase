@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { VectorsModule } from "../../../embed-senses/modules/vectors/vectors.module";
 import { ModelModule } from "../../model.module";
 
 import { RetrievalQualityService } from "./retrieval-quality.service";
@@ -11,7 +12,7 @@ import { RetrievalQualityService } from "./retrieval-quality.service";
 @Module({
   controllers: [],
   exports: [RetrievalQualityService],
-  imports: [ModelModule],
+  imports: [ModelModule, VectorsModule],
   providers: [RetrievalQualityService],
 })
 export class RetrievalQualityModule {}

@@ -6,6 +6,7 @@ import { promptsMock } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { mockStandardInputTerminal } from "../../../testing/mocks";
+import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { LibraryCommand } from "../library/library.command";
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command";
 import { EpigraphikDatenbankClaussSlabyCommand } from "../library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command";
@@ -40,6 +41,7 @@ describe(LexicoIngestionCommand, () => {
 
   const createProviders = (): Provider[] => [
     IngestionOptionsService,
+    IngestionRunService,
     {
       provide: CorpusScriptorumEcclesiasticorumLatinorumCommand,
       useValue: createMock<CorpusScriptorumEcclesiasticorumLatinorumCommand>(),

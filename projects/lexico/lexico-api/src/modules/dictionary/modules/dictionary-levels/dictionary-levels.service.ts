@@ -2,13 +2,13 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import {
-  compileLevel,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlLevelService,
 } from "@codebase/persistence";
 
+import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
-import { headingOptionsOf } from "../dictionary-filtering/dictionary-filtering.utilities";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import type { DictionaryRequest } from "../dictionary-requests/dictionary-requests.types";
@@ -30,6 +30,9 @@ export class DictionaryLevelsService {
     private readonly filteringService: DictionaryFilteringService,
     @Inject(DictionaryRequestsService)
     private readonly requestsService: DictionaryRequestsService,
+    private readonly attributesService: AttributesService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
   ) {}
 
   // 🔐 Private Fields
@@ -43,11 +46,13 @@ export class DictionaryLevelsService {
     level: string,
     chosen: readonly QuerySqlHeading[],
   ): string[] {
-    return headingOptionsOf(level).flatMap(({ slug }) =>
-      chosen.some(({ field, value }) => field === level && value === slug)
-        ? [slug]
-        : [],
-    );
+    return this.attributesService
+      .headingOptionsOf(level)
+      .flatMap(({ slug }) =>
+        chosen.some(({ field, value }) => field === level && value === slug)
+          ? [slug]
+          : [],
+      );
   }
 
   /** A page of one level's headings, from one statement. */
@@ -61,7 +66,7 @@ export class DictionaryLevelsService {
       binder,
       [level, ...path.map(({ field }) => field)],
     );
-    const statement = await compileLevel(
+    const statement = await this.querySqlLevelService.compileLevel(
       {
         field: level,
         filter,
@@ -77,7 +82,7 @@ export class DictionaryLevelsService {
       binder,
     );
 
-    return queryAnalytical<DictionaryLevelRow>(
+    return this.analyticalIngestService.query<DictionaryLevelRow>(
       this.lexemeRepository.manager.dataSource,
       statement,
       [...binder.parameters],
@@ -105,7 +110,7 @@ export class DictionaryLevelsService {
 
     const rows = await this.rowsOf(level, request);
 
-    const options = headingOptionsOf(level);
+    const options = this.attributesService.headingOptionsOf(level);
 
     return {
       headings: rows.flatMap(({ count, slug }) =>

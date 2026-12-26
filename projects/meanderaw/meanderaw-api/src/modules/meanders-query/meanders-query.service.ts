@@ -5,10 +5,10 @@ import { DataSource } from "typeorm";
 import { queryInputSchema } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import {
-  compileLevel,
-  compilePage,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 } from "@codebase/persistence";
 
 import {
@@ -22,13 +22,6 @@ import { MeandersCheckService } from "./modules/meanders-check/meanders-check.se
 import { MeandersHeadingsService } from "./modules/meanders-headings/meanders-headings.service";
 import { MeandersMapService } from "./modules/meanders-map/meanders-map.service";
 import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
-import {
-  attributeOf,
-  badInput,
-  expandedFilter,
-  expandedQuery,
-  namesSql,
-} from "./modules/query-lookup/query-lookup.utilities";
 
 import type { MeanderEntity } from "../meanders/meanders.entities";
 import type { MeandersPageEntity } from "./meanders-query.entities";
@@ -65,6 +58,9 @@ export class MeandersQueryService {
     private readonly meandersMapService: MeandersMapService,
     private readonly queryLookupService: QueryLookupService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
+    private readonly querySqlPageService: QuerySqlPageService,
   ) {}
 
   // 🔐 Private Fields
@@ -142,7 +138,7 @@ export class MeandersQueryService {
     sort,
     sql,
   }: SqlStatement): Promise<Row[]> {
-    return queryAnalytical<Row>(
+    return this.analyticalIngestService.query<Row>(
       this.dataSource,
       { sort, sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
@@ -155,9 +151,9 @@ export class MeandersQueryService {
     catalog: AttributeCatalog,
   ): NamedAttribute[] {
     return [...new Set(slugs)].map((slug) => {
-      const attribute = attributeOf(catalog, slug);
+      const attribute = this.queryLookupService.attributeOf(catalog, slug);
       if (!attribute.isSelectable || attribute.level === "root") {
-        throw badInput(`${slug} cannot be selected.`);
+        throw this.queryLookupService.badInput(`${slug} cannot be selected.`);
       }
 
       return attribute;
@@ -208,7 +204,7 @@ export class MeandersQueryService {
     const parameters: unknown[] = [];
     const bind = (id: string): string => `$${String(parameters.push(id))}`;
     // On the joined row: a subquery per field reads the attributes again.
-    const named = namesSql(bind, selected, `"option".`);
+    const named = this.queryLookupService.namesSql(bind, selected, `"option".`);
     const sorted = ids.toSorted();
     // Bounds as well as each id, so row groups are skipped.
     const bounds = `"link".meander_id between ${bind(sorted[0] ?? "")} and ${bind(sorted.at(-1) ?? "")}`;
@@ -227,15 +223,15 @@ export class MeandersQueryService {
     catalog: AttributeCatalog,
   ): QuerySqlSorting[] {
     if (levels.length > SORTING_MAXIMUM_ATTRIBUTES) {
-      throw badInput(
+      throw this.queryLookupService.badInput(
         `A sorting takes at most ${String(SORTING_MAXIMUM_ATTRIBUTES)} attributes, and its roots stand for ${String(levels.length)}.`,
       );
     }
 
     return levels.map(({ field, order }) => {
-      const attribute = attributeOf(catalog, field);
+      const attribute = this.queryLookupService.attributeOf(catalog, field);
       if (!attribute.isSortable || attribute.level !== "attribute") {
-        throw badInput(`${field} cannot be sorted by.`);
+        throw this.queryLookupService.badInput(`${field} cannot be sorted by.`);
       }
 
       return { field, order };
@@ -286,12 +282,16 @@ export class MeandersQueryService {
       path: opened,
     };
     const statement = level
-      ? await compileLevel(
+      ? await this.querySqlLevelService.compileLevel(
           { ...kept, field: level.field.slug, headings: level.headings },
           map,
           binder,
         )
-      : await compilePage({ ...kept, sorting }, map, binder);
+      : await this.querySqlPageService.compilePage(
+          { ...kept, sorting },
+          map,
+          binder,
+        );
 
     return { ...statement, parameters: [...binder.parameters] };
   }
@@ -302,7 +302,7 @@ export class MeandersQueryService {
     schema: ReturnType<typeof queryInputSchema>,
   ): QueryInputValue {
     if (input.viewing) {
-      throw badInput(
+      throw this.queryLookupService.badInput(
         "Meanderaw keeps no views: send the filtering, grouping, selecting and sorting of the query itself.",
       );
     }
@@ -310,7 +310,9 @@ export class MeandersQueryService {
 
     if (parsed.success) return parsed.data;
 
-    throw badInput(parsed.error.issues.map(({ message }) => message).join(" "));
+    throw this.queryLookupService.badInput(
+      parsed.error.issues.map(({ message }) => message).join(" "),
+    );
   }
 
   /**
@@ -322,11 +324,11 @@ export class MeandersQueryService {
     catalog: AttributeCatalog,
   ): QueryInputValue {
     const query = this.validated(
-      expandedQuery(input, catalog),
+      this.queryLookupService.expandedQuery(input, catalog),
       this.expandedSchema,
     );
 
-    return expandedFilter(query, catalog);
+    return this.queryLookupService.expandedFilter(query, catalog);
   }
 
   // 🌎 Public Methods

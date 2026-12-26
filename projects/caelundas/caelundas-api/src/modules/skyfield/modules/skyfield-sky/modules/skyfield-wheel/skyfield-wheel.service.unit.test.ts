@@ -2,11 +2,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { SkyfieldLinesService } from "../../../skyfield-catalog/modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldEclipticService } from "../skyfield-ecliptic/skyfield-ecliptic.service";
 
 import { SkyfieldWheelService } from "./skyfield-wheel.service";
 
-const providers = [SkyfieldEclipticService];
+const providers = [SkyfieldEclipticService, SkyfieldLinesService];
 
 describe(SkyfieldWheelService, () => {
   let service: SkyfieldWheelService;

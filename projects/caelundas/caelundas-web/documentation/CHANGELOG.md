@@ -1,3 +1,13 @@
+## 0.0.98 (2026-12-26)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.97 (2026-12-26)
+
+### 🚀 Features
+
+- **caelundas,presentation,interface:** ✨ query events through the shared language and builder ([#4171](https://github.com/organizzolini/codebase/pull/4171), [#3988](https://github.com/organizzolini/codebase/issues/3988))
+
 ## 0.0.96 (2026-12-26)
 
 ### 🚀 Features

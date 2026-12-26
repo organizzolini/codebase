@@ -6,6 +6,7 @@ import { stubFetch } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
@@ -20,6 +21,7 @@ describe(WiktionaryCommand, () => {
   const providers = [
     StoredTextService,
     { provide: WiktionaryPagesService, useValue: pagesService },
+    IngestionRunService,
   ];
   let logger: BuiltTestingModule<WiktionaryCommand>["logger"];
 

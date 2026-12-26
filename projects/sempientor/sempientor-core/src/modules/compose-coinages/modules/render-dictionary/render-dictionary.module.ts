@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { EscapeMarkdownModule } from "./modules/escape-markdown/escape-markdown.module";
 import { RenderDictionaryService } from "./render-dictionary.service";
 
 /**
@@ -9,7 +10,7 @@ import { RenderDictionaryService } from "./render-dictionary.service";
 @Module({
   controllers: [],
   exports: [RenderDictionaryService],
-  imports: [],
+  imports: [EscapeMarkdownModule],
   providers: [RenderDictionaryService],
 })
 export class RenderDictionaryModule {}

@@ -4,6 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { LibraryText } from "@codebase/lexico-db";
 import { LoggerModule } from "@codebase/observability";
 
+import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
 import { StoredTextModule } from "../../../stored-text/stored-text.module";
 
 import { LibraryTextsService } from "./library-texts.service";
@@ -18,6 +19,7 @@ import { LibraryTextsService } from "./library-texts.service";
     TypeOrmModule.forFeature([LibraryText]),
     LoggerModule,
     StoredTextModule,
+    IngestionRunModule,
   ],
   providers: [LibraryTextsService],
 })

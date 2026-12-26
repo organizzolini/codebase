@@ -105,10 +105,6 @@ export type {
   SubjectType,
 } from "./modules/subject/modules/subject/subject-type.types";
 export { Subject } from "./modules/subject/modules/subject/subject.entities";
-export {
-  findSubject,
-  subjectEntityOf,
-} from "./modules/subject/modules/subject/subject.utilities";
 export { SymbolicEntity } from "./modules/subject/modules/symbolic/symbolic.entities";
 export {
   SUBJECT_ENTITIES,

@@ -12,11 +12,6 @@ import {
   VERSION_PATTERN,
   VERSION_PROGRAM,
 } from "./upgrade-python.constants";
-import {
-  currentVersion,
-  withRequiredVersion,
-  withToolVersions,
-} from "./upgrade-python.utilities";
 
 /**
  * Moves the Python version the workspace runs to the newest stable release.
@@ -69,6 +64,28 @@ export class UpgradePythonService {
 
   // 🌎 Public Methods
 
+  /** The `major.minor` an application's `requires-python` starts at. */
+  public currentVersion(pyproject: string): string {
+    const version = /^requires-python = ">=(?<version>\d+\.\d+),/mu.exec(
+      pyproject,
+    )?.groups?.["version"];
+
+    if (version === undefined) {
+      throw new Error(
+        "the pyproject has no requires-python of the form >=3.x,<3.y",
+      );
+    }
+
+    return version;
+  }
+
+  /** The minor version after the one given: 3.14 is followed by 3.15. */
+  public nextVersion(version: string): string {
+    const [major, minor] = version.split(".");
+
+    return `${String(major)}.${String(Number(minor) + 1)}`;
+  }
+
   /**
    * Moves Python settings to the newest stable release, then locks and syncs.
    * @throws When uv, the lock or the sync fails.
@@ -76,7 +93,7 @@ export class UpgradePythonService {
   public upgrade(): string {
     const latest = this.newest();
     const requiresPython = fs.readFileSync(REQUIRES_PYTHON_PYPROJECT, "utf8");
-    const current = currentVersion(requiresPython);
+    const current = this.currentVersion(requiresPython);
 
     if (this.collator.compare(latest, current) < 0) {
       return `Python ${current} (the newest uv installs is ${latest})`;
@@ -84,12 +101,12 @@ export class UpgradePythonService {
 
     fs.writeFileSync(
       REQUIRES_PYTHON_PYPROJECT,
-      withRequiredVersion(requiresPython, latest),
+      this.withRequiredVersion(requiresPython, latest),
     );
 
     const tools = fs.readFileSync(TOOLS_PYPROJECT, "utf8");
 
-    fs.writeFileSync(TOOLS_PYPROJECT, withToolVersions(tools, latest));
+    fs.writeFileSync(TOOLS_PYPROJECT, this.withToolVersions(tools, latest));
 
     const locked = this.supervisor.sequence(LOCK_COMMANDS);
 
@@ -100,5 +117,23 @@ export class UpgradePythonService {
     }
 
     return `Python ${latest}`;
+  }
+
+  /** The pyproject with `requires-python` allowing exactly the given minor. */
+  public withRequiredVersion(pyproject: string, version: string): string {
+    return pyproject.replace(
+      /^requires-python = .*$/mu,
+      `requires-python = ">=${version},<${this.nextVersion(version)}"`,
+    );
+  }
+
+  /** The tool configuration with ruff and pyright aimed at the given minor. */
+  public withToolVersions(pyproject: string, version: string): string {
+    return pyproject
+      .replace(
+        /^target-version = "py\d+/mu,
+        `target-version = "py${version.replace(".", "")}`,
+      )
+      .replace(/^pythonVersion = "3\.\d+/mu, `pythonVersion = "${version}`);
   }
 }

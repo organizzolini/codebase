@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -30,12 +31,18 @@ function on(
 }
 
 describe(FilteringService, { timeout: 60_000 }, () => {
+  let analyticalIngestService: AnalyticalIngestService;
+
   let application: EventsApplication;
   let index: AttributeIndex;
   let aries: Awaited<ReturnType<typeof seedFilterAttributes>>["aries"];
   let keys: Record<"aries" | "harmonic" | "planet" | "sign", string>;
 
   beforeAll(async () => {
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     application = await startEventsApplication();
     const { database } = application;
     await seedEvents(database);
@@ -72,7 +79,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
     const { condition, parameters } = await module
       .get(FilteringService, { strict: false })
       .compile(root, { dates: null, index });
-    const rows = await queryAnalytical<{ name: string }>(
+    const rows = await analyticalIngestService.query<{ name: string }>(
       dataSource,
       {
         sort: ["e.name"],

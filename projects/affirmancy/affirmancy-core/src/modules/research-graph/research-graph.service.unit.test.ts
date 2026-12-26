@@ -2,6 +2,7 @@ import { createMock } from "@golevelup/ts-vitest";
 import { DataSource } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { SubjectModule } from "@codebase/affirmancy-db";
 import { CheckpointerService } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -43,6 +44,7 @@ interface Built {
 }
 
 const moduleOptions = {
+  imports: [SubjectModule],
   mocks: [CheckpointerService, DataSource, PromptService, ResearchService],
 };
 
@@ -178,6 +180,7 @@ describe(ResearchGraphService, () => {
       const { instance, mock } = await buildTestingModule(
         ResearchGraphService,
         {
+          imports: [SubjectModule],
           mocks: [CheckpointerService, PromptService, ResearchService],
           providers: [
             {
@@ -195,6 +198,10 @@ describe(ResearchGraphService, () => {
             },
           ],
         },
+      );
+      const promptService = new PromptService();
+      mock(PromptService).describeSubjectType.mockImplementation(
+        (subjectType) => promptService.describeSubjectType(subjectType),
       );
 
       return {

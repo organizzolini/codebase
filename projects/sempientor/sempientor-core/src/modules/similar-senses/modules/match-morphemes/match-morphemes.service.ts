@@ -7,7 +7,7 @@ import {
   EMBEDDING_COLUMN_WIDTH,
   EmbeddingWidthError,
 } from "../../../embed-senses/embed-senses.constants";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { MODEL } from "../../../model/model.constants";
 import {
   CANDIDATE_COUNT,
@@ -47,6 +47,7 @@ export class MatchMorphemesService {
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
     private readonly similarSenses: SimilarSensesService,
+    private readonly vectorsService: VectorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -90,7 +91,7 @@ export class MatchMorphemesService {
       await manager.query(SEARCH_SETTINGS_SQL, [String(AFFIX_SCAN_WIDTH)]);
 
       return manager.query<MatchedAffix[]>(AFFIX_MATCHES_SQL, [
-        vectorLiteral(point),
+        this.vectorsService.vectorLiteral(point),
         this.model.embeddingModel,
         language,
         count,

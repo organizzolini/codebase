@@ -6,6 +6,7 @@ import { overrideEnvironment } from "@codebase/testing";
 
 import { CorsService } from "./modules/cors/cors.service";
 
+import type * as ObservabilityModule from "@codebase/observability";
 import type { INestApplication } from "@nestjs/common";
 
 const setContextMock = vi.fn<(context: string) => void>();
@@ -38,7 +39,8 @@ vi.mock("./caelundas-api.module", () => ({
   },
 }));
 
-vi.mock("@codebase/observability", () => ({
+vi.mock("@codebase/observability", async (importOriginal) => ({
+  ...(await importOriginal<typeof ObservabilityModule>()),
   LoggerService: class MockLoggerService {
     public constructor() {
       loggerConstructorMock();

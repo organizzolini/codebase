@@ -8,7 +8,6 @@ import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
 import { SnapshotsService } from "../snapshots/snapshots.service";
 
-import { isCounted, matchesAny } from "./items.utilities";
 import { NamesService } from "./modules/names/names.service";
 
 import type { SyntaxTree } from "../../../syntax/syntax.types";
@@ -61,9 +60,9 @@ export class ItemsService {
         (type) =>
           type.files.length > 0 &&
           this.reaches(state, type, filePath) &&
-          matchesAny(type.files, filePath) &&
-          !matchesAny(type.exclude, filePath) &&
-          isCounted(state.settings.ignore, type, filePath),
+          this.matchesAny(type.files, filePath) &&
+          !this.matchesAny(type.exclude, filePath) &&
+          this.isCounted(state.settings.ignore, type, filePath),
       );
 
       if (reaching.length > 0 && closed(filePath) === undefined) {
@@ -95,10 +94,10 @@ export class ItemsService {
       state.settings.types
         .filter(
           (type) =>
-            matchesAny(type.folders, folder) &&
-            !matchesAny(type.exclude, folder) &&
+            this.matchesAny(type.folders, folder) &&
+            !this.matchesAny(type.exclude, folder) &&
             held.some((filePath) =>
-              isCounted(state.settings.ignore, type, filePath),
+              this.isCounted(state.settings.ignore, type, filePath),
             ),
         )
         .map((type) => ({
@@ -128,8 +127,8 @@ export class ItemsService {
         closes.get(folder) ??
         types.some(
           (type) =>
-            matchesAny(type.folders, folder) &&
-            !matchesAny(type.exclude, folder),
+            this.matchesAny(type.folders, folder) &&
+            !this.matchesAny(type.exclude, folder),
         );
       closes.set(folder, known);
 
@@ -291,6 +290,20 @@ export class ItemsService {
       items,
       unreadTypes: [...state.unreadTypes],
     };
+  }
+
+  /** Whether a file counts for a type's items: one on `ignore` only when the type counts those. */
+  public isCounted(
+    ignore: string[],
+    { countsIgnored }: { countsIgnored: boolean },
+    filePath: string,
+  ): boolean {
+    return countsIgnored || !this.matchesAny(ignore, filePath);
+  }
+
+  /** Whether any glob matches a path. `**` never enters a dot folder. */
+  public matchesAny(globs: string[], filePath: string): boolean {
+    return globs.some((glob) => path.matchesGlob(filePath, glob));
   }
 
   /** Whether finding or naming a type's items reads a file's tree. */

@@ -1,20 +1,28 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../../../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 
 import { DictionaryRankingService } from "./dictionary-ranking.service";
 
-vi.mock("@codebase/persistence", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  queryAnalytical: vi.fn<typeof queryAnalytical>(),
-}));
+const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
+
+const PERSISTENCE = [
+  { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
+  QuerySqlFilterService,
+  QuerySqlPageService,
+];
 
 const REPOSITORY = {
   provide: getRepositoryToken(Lexeme),
@@ -22,6 +30,31 @@ const REPOSITORY = {
 };
 
 describe(DictionaryRankingService, () => {
+  let service: DictionaryRankingService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      DictionaryRankingService,
+      {
+        providers: [
+          {
+            provide: DictionaryFilteringService,
+            useValue: createMock<DictionaryFilteringService>(),
+          },
+          {
+            provide: DictionaryMapService,
+            useValue: createMock<DictionaryMapService>(),
+          },
+          {
+            provide: getRepositoryToken(Lexeme),
+            useValue: createMock<Repository<Lexeme>>(),
+          },
+          ...PERSISTENCE,
+        ],
+      },
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DictionaryRankingService, {
       providers: [
@@ -30,6 +63,7 @@ describe(DictionaryRankingService, () => {
           useValue: createMock<DictionaryFilteringService>(),
         },
         REPOSITORY,
+        ...PERSISTENCE,
       ],
     });
 
@@ -37,8 +71,12 @@ describe(DictionaryRankingService, () => {
   });
 
   it("pages through the shared builder, the path's attributes mapped", async () => {
-    const { instance: mapService } =
-      await buildTestingModule(DictionaryMapService);
+    const { instance: mapService } = await buildTestingModule(
+      DictionaryMapService,
+      {
+        providers: [DictionaryErrorsService],
+      },
+    );
     const prepare = vi.fn<DictionaryFilteringService["prepare"]>(
       async () =>
         await Promise.resolve({
@@ -52,6 +90,7 @@ describe(DictionaryRankingService, () => {
       providers: [
         { provide: DictionaryFilteringService, useValue: { prepare } },
         REPOSITORY,
+        ...PERSISTENCE,
       ],
     });
 
@@ -64,11 +103,32 @@ describe(DictionaryRankingService, () => {
       sorts: [],
     });
     const [, statement, parameters] =
-      vi.mocked(queryAnalytical).mock.lastCall ?? [];
+      ANALYTICAL_INGEST.query.mock.lastCall ?? [];
 
     expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
     expect(statement?.sort).toStrictEqual([`p."position"`, `p."id"`]);
     expect(statement?.sql).toContain(`as "latin_score"`);
     expect(parameters).toStrictEqual([5, 10]);
+  });
+
+  describe("sortingOf", () => {
+    it("defaults to relevance, best first, count ordering headings only", () => {
+      expect(
+        service.sortingOf([{ field: "count", order: "ascending" }]),
+      ).toStrictEqual([{ field: "sort:score", order: "descending" }]);
+    });
+
+    it("keeps the chosen sorts in turn, the lemma's two keys in one direction", () => {
+      expect(
+        service.sortingOf([
+          { field: "frequency", order: "ascending" },
+          { field: "lemma", order: "descending" },
+        ]),
+      ).toStrictEqual([
+        { field: "sort:uses", order: "ascending" },
+        { field: "sort:alphabetical", order: "descending" },
+        { field: "sort:lemma", order: "descending" },
+      ]);
+    });
   });
 });
