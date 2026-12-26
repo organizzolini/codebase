@@ -10,12 +10,12 @@ import type { QueryState } from "@codebase/presentation";
 
 const VALUE: QueryState = { display: [], layout: "list" };
 
-const ROWS = { field: "rows", operator: "IS", values: ["rows-4"] } as const;
+const ROWS = { field: "rows", operator: "IS", values: ["4"] } as const;
 
 const TWO_COLUMNS = {
   field: "columns",
   operator: "IS",
-  values: ["columns-2"],
+  values: ["2"],
 } as const;
 
 /** The hook over one link, and the changes it hands on. */

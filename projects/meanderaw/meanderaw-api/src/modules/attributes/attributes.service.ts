@@ -14,7 +14,11 @@ import {
 import { AttributeValueType } from "@codebase/interface/attributes";
 import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
 
-import { ANALYTICAL_QUERY_THREADS } from "../../meanderaw-api.constants";
+import {
+  ANALYTICAL_QUERY_THREADS,
+  CATEGORY_OPERATORS,
+  NUMBER_OPERATORS,
+} from "../../meanderaw-api.constants";
 
 import { ATTRIBUTES_SORT, ATTRIBUTES_SQL } from "./attributes.constants";
 
@@ -58,7 +62,7 @@ export class AttributesService {
 
     return {
       count,
-      defaultFilter: this.defaultFilter(row.default_value, values),
+      defaultFilter: this.defaultFilter(row, values),
       groupingSteps: null,
       icon: row.icon,
       implies: null,
@@ -82,7 +86,7 @@ export class AttributesService {
       link: row.link,
       name: row.name,
       note: row.note ?? "",
-      operators: row.is_filterable ? [ConditionOperator.IS] : [],
+      operators: this.operators(row),
       parent: row.level === "value" ? row.parent_slug : null,
       parents:
         row.parent_slug === null ? [] : [{ order, slug: row.parent_slug }],
@@ -133,19 +137,36 @@ export class AttributesService {
 
   /** The filter on the value of that number, else on the first value. */
   private defaultFilter(
-    number: null | number,
+    { default_value: number, value_type: valueType }: AttributeRow,
     values: readonly AttributeRow[],
   ): GraphQLData<AttributeDefaultFilter> | null {
     const start = values.find(({ value }) => value === number) ?? values[0];
 
-    return number === null || start === undefined
-      ? null
-      : { operator: ConditionOperator.IS, values: [start.slug] };
+    if (number === null || start === undefined) return null;
+
+    // A number is filtered by itself, a category by its value's slug.
+    const picked =
+      valueType === AttributeValueType.NUMBER
+        ? String(start.value)
+        : start.slug;
+
+    return { operator: ConditionOperator.IS, values: [picked] };
   }
 
   /** Drops a failed build, unless a newer one has replaced it. */
   private forget(answer: Promise<GraphQLData<Attributes>>): void {
     if (this.latest?.answer === answer) this.latest = undefined;
+  }
+
+  /** What a condition on it may compare with; only an attribute takes one. */
+  private operators(row: AttributeRow): ConditionOperator[] {
+    if (!row.is_filterable || row.level !== "attribute") return [];
+
+    return [
+      ...(row.value_type === AttributeValueType.NUMBER
+        ? NUMBER_OPERATORS
+        : CATEGORY_OPERATORS),
+    ];
   }
 
   /** The strips whose flag the attribute sets. */

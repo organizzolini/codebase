@@ -7,10 +7,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { MeandersQueryService } from "./meanders-query.service";
-import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
-import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
+import { MeandersCheckService } from "./modules/meanders-check/meanders-check.service";
+import { MeandersHeadingsService } from "./modules/meanders-headings/meanders-headings.service";
+import { MeandersMapService } from "./modules/meanders-map/meanders-map.service";
 import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
-import { SortingSqlService } from "./modules/sorting-sql/sorting-sql.service";
 
 /** A lookup row for a field, or a value of `parent_id`. */
 const lookup = (slug: string, overrides: object = {}): object => ({
@@ -21,6 +21,8 @@ const lookup = (slug: string, overrides: object = {}): object => ({
   is_selectable: true,
   is_sortable: true,
   level: "attribute",
+  name: slug,
+  note: null,
   parent_id: null,
   slug,
   value_type: "category",
@@ -33,10 +35,14 @@ const LOOKUP = [
   lookup("mute", { is_selectable: false, is_sortable: false }),
   // Every flag set, so only its level refuses it.
   lookup("size", { level: "root" }),
+  lookup("crowd", { level: "root" }),
+  ...Array.from({ length: 13 }, (_unused, index) =>
+    lookup(`crowd-${String(index)}`, { parent_id: "crowd" }),
+  ),
 ];
 
-/** Two meanders of a page, which the page statement answers with. */
-const PAGE = ["9", "4"].map((id) => ({
+/** The columns of two meanders, in another order than their page's. */
+const MEANDERS = ["4", "9"].map((id) => ({
   code: `code-${id}`,
   columns: "1",
   id,
@@ -45,13 +51,15 @@ const PAGE = ["9", "4"].map((id) => ({
   repeats: "1",
   rows: "2",
   symmetrical_codes: "",
-  total: 2,
 }));
 
 /** What the statement with this SQL answers. */
 const answerTo = (sql: string): object[] => {
   if (sql.includes("is_filter_required or")) return LOOKUP;
-  if (sql.includes('"picked" as') && sql.includes('"sorted" as')) return PAGE;
+  if (sql.includes('"sorting" as')) {
+    return ["9", "4"].map((id) => ({ id, total: 2 }));
+  }
+  if (sql.includes('"meander".code, ')) return MEANDERS;
   if (sql.includes('"option"."value" from')) {
     return [
       {
@@ -87,18 +95,18 @@ const ROWS = {
   root: {
     condition: {
       field: "rows",
-      operator: ConditionOperator.IS,
-      values: ["rows"],
+      operator: ConditionOperator.ANY,
+      values: [],
     },
   },
 };
 const pagination = { page: 1, size: 10 };
 
 const providers = [
-  FilteringSqlService,
-  GroupingSqlService,
+  MeandersCheckService,
+  MeandersHeadingsService,
+  MeandersMapService,
   QueryLookupService,
-  SortingSqlService,
   { provide: getDataSourceToken(), useValue: dataSource },
 ];
 
@@ -113,10 +121,11 @@ const build = async (): Promise<MeandersQueryService> => {
 
 /** The columns that alone name a row of the statement they end. */
 const UNIQUE_TERMS = [
-  "id",
+  `"meander".id`,
   `"option".slug`,
-  `"page".code`,
-  `"page".slug`,
+  `p."id"`,
+  `p."slug"`,
+  "id",
   "attribute.slug",
 ];
 
@@ -153,8 +162,8 @@ describe(MeandersQueryService, () => {
       .filter((sql) => /^(select|with)/.test(sql) && sql.includes("order by"));
     const ends = statements.map((sql) => sql.split("\norder by ").at(-1) ?? "");
 
-    // Lookup, page, selection, lookup, headings and the attributes.
-    expect(statements).toHaveLength(6);
+    // Lookup, page, meanders, selection; lookup, headings; the attributes.
+    expect(statements).toHaveLength(7);
     for (const end of ends) {
       expect(end).not.toContain(")\n");
       expect(UNIQUE_TERMS).toContain(end.split(", ").at(-1));
@@ -182,7 +191,7 @@ describe(MeandersQueryService, () => {
     expect(parameters?.slice(0, 2)).toStrictEqual(["rows", "dot-count"]);
   });
 
-  it("keeps the order the page statement answered, with the selection", async () => {
+  it("reads the page's meanders by id, keeping the page's order", async () => {
     const service = await build();
     const page = await service.meanders({
       filtering: ROWS,
@@ -190,7 +199,10 @@ describe(MeandersQueryService, () => {
       selecting: { attributes: ["rows"] },
     });
 
-    expect(page.meanders?.map(({ id }) => id)).toStrictEqual(["9", "4"]);
+    expect(page.meanders?.map(({ code }) => code)).toStrictEqual([
+      "code-9",
+      "code-4",
+    ]);
     expect(page.meanders?.map(({ attributes }) => attributes)).toMatchObject([
       [{ slug: "rows", values: ["0"] }],
       [{ slug: "rows", values: ["2"] }],
@@ -212,35 +224,6 @@ describe(MeandersQueryService, () => {
     ]);
   });
 
-  it("answers an empty page of headings with both totals", async () => {
-    expect.hasAssertions();
-
-    const service = await build();
-    const none = {
-      count: null,
-      items: 7,
-      name: null,
-      note: null,
-      slug: null,
-      total: 3,
-    };
-    query.mockImplementation((sql) =>
-      sql.includes('"headings" as') ? [none] : answerTo(sql),
-    );
-    const grouped = {
-      filtering: ROWS,
-      grouping: { levels: ["dot-count"] },
-      pagination,
-    };
-
-    await expect(service.meanders(grouped)).resolves.toStrictEqual({
-      groups: { headings: [], pageInfo: { ...pagination, total: 3 } },
-      meanders: null,
-      pageInfo: { ...pagination, total: 7 },
-    });
-    query.mockImplementation(answerTo);
-  });
-
   it("pages headings until the path is as deep as the grouping", async () => {
     const service = await build();
     const grouped = {
@@ -252,9 +235,43 @@ describe(MeandersQueryService, () => {
     await expect(service.compile(grouped)).resolves.toMatchObject({
       level: { field: { slug: "dot-count" } },
     });
+    await expect(service.meanders(grouped)).resolves.toMatchObject({
+      groups: { headings: [] },
+      meanders: null,
+    });
     await expect(
       service.compile({ ...grouped, path: ["dot-count/other"] }),
     ).resolves.toMatchObject({ level: undefined });
+  });
+
+  it("reads only the attributes a statement compares, groups or sorts", async () => {
+    expect.hasAssertions();
+
+    const service = await build();
+    const { statement } = await service.compile({
+      filtering: ROWS,
+      grouping: { levels: ["rows"] },
+      pagination,
+      selecting: { attributes: ["dot-count"] },
+      sorting: {
+        levels: [{ field: "dot-count", order: SortOrder.ASCENDING }],
+      },
+    });
+
+    expect(statement.sql).not.toContain("meander_attributes");
+  });
+
+  it("keeps every meander without a filter where none is required", async () => {
+    expect.hasAssertions();
+
+    const service = await build();
+    query.mockImplementation((sql) =>
+      sql.includes("is_filter_required or") ? [] : answerTo(sql),
+    );
+    const { statement } = await service.compile({ pagination });
+
+    expect(statement.sql).toContain(`from meanders as "meander" where true`);
+    query.mockImplementation(answerTo);
   });
 
   it.each([
@@ -272,6 +289,11 @@ describe(MeandersQueryService, () => {
       "a sort by a root",
       { sorting: { levels: [{ field: "size", order: SortOrder.ASCENDING }] } },
       "size cannot be sorted by.",
+    ],
+    [
+      "a sort by a root of too many attributes",
+      { sorting: { levels: [{ field: "crowd", order: SortOrder.ASCENDING }] } },
+      "at most 12 attributes",
     ],
     [
       "a root selected",

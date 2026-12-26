@@ -1,6 +1,9 @@
 import { GraphQLError } from "graphql";
 
+import { expandRoots } from "@codebase/interface";
+
 import type { AttributeCatalog, NamedAttribute } from "./query-lookup.types";
+import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 // 🌎 Public Functions
 
@@ -28,21 +31,53 @@ export function badInput(message: string): GraphQLError {
 }
 
 /**
- * Keeps links to any attribute: a value by id, a field by its values'. Uses
- * `or`, since pg_duckdb loses a parameter's type inside `in`.
+ * The query with each root it groups or sorts by written as its fields that can
+ * be, in their order.
  */
-export function linksToSql(
-  bind: (id: string) => string,
-  column: string,
-  picks: readonly NamedAttribute[],
-): string {
-  const terms = picks.map(({ id, level }) =>
-    level === "attribute"
-      ? `${column} in (select id from attributes where parent_id = ${bind(id)})`
-      : `${column} = ${bind(id)}`,
-  );
+export function expandedQuery<
+  Query extends Pick<GraphQLData<QueryInput>, "grouping" | "sorting">,
+>(query: Query, catalog: AttributeCatalog): Query {
+  const { grouping, sorting } = query;
 
-  return `(${terms.join(" or ") || "false"})`;
+  return {
+    ...query,
+    ...(grouping && {
+      grouping: {
+        ...grouping,
+        levels: expandedLevels(grouping.levels, catalog, "isGroupable"),
+      },
+    }),
+    ...(sorting && {
+      sorting: {
+        // A field sorted by again orders nothing its first place left.
+        levels: sorting.levels
+          .flatMap(({ field, order }) =>
+            expandedLevels([field], catalog, "isSortable").map((each) => ({
+              field: each,
+              order,
+            })),
+          )
+          .filter(
+            ({ field }, index, all) =>
+              all.findIndex((level) => level.field === field) === index,
+          ),
+      },
+    }),
+  };
+}
+
+/** A number heading's number, `0-125` being 0.125, else undefined. */
+export function headingNumber(slug: string): number | undefined {
+  const number = /^\d+(?:-\d+)?$/u.test(slug)
+    ? Number(slug.replace("-", "."))
+    : Number.NaN;
+
+  return Number.isFinite(number) ? number : undefined;
+}
+
+/** A number's heading, whose slug may hold no dot. */
+export function headingSlug(number: number): string {
+  return String(number).replace(".", "-");
 }
 
 /**
@@ -61,11 +96,37 @@ export function namesSql(
   return `(${terms.join(" or ")})`;
 }
 
-// 🔏 Private Functions
-
 /** A `NOT_FOUND` error that names the slug. */
 export function notFound(slug: string, kind: string): GraphQLError {
   return new GraphQLError(`No ${kind} is named ${slug}.`, {
     extensions: { code: "NOT_FOUND" },
   });
+}
+
+// 🔏 Private Functions
+
+/**
+ * Each root's fields that can be grouped or sorted, in its place; levels naming
+ * no root are kept, repeats and all.
+ */
+function expandedLevels(
+  levels: readonly string[],
+  { bySlug }: AttributeCatalog,
+  can: "isGroupable" | "isSortable",
+): string[] {
+  if (levels.every((slug) => bySlug.get(slug)?.level !== "root")) {
+    return [...levels];
+  }
+  const rows = [...bySlug.values()];
+  const slugOf = new Map(rows.map(({ id, slug }) => [id, slug]));
+  // Rows are in menu order, so a place among them is an order.
+  const offered = rows.flatMap((row, order) => {
+    if (row.level === "root") return [{ parents: [], slug: row.slug }];
+    if (!row[can]) return [];
+    const parent = slugOf.get(row.parentId ?? "") ?? "";
+
+    return [{ parents: [{ order, slug: parent }], slug: row.slug }];
+  });
+
+  return expandRoots(levels, offered);
 }

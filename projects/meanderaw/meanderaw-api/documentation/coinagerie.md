@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **admin**: The database's own role, which tests use to run an ingest that only it may run.
 - **analytical**: The DuckLake copies of the tables, which `attributes` and `meanders` read.
+- **binder**: Collects the values a statement binds, so none reaches the SQL text.
 - **db**:
 - **discrete**: Said of an attribute that has a set of options: a field with values.
 - **filterable**: Said of an attribute a filter may name.
@@ -21,6 +22,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Test step that stops the scheduled ingest, so a test decides when the copies change.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **under**: Said of the meanders a path keeps: those holding each heading it names.
-- **way**: One choice of branches by which a meander can meet a filter's `or`s.
 
 <!-- coinagerie:end -->

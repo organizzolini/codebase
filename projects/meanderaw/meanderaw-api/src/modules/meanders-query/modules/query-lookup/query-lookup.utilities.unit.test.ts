@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { SortOrder } from "@codebase/interface";
+
 import {
   attributeOf,
   badInput,
-  linksToSql,
+  expandedQuery,
+  headingNumber,
+  headingSlug,
   namesSql,
   notFound,
 } from "./query-lookup.utilities";
@@ -18,6 +22,8 @@ const ROWS: NamedAttribute = {
   isSelectable: true,
   isSortable: true,
   level: "attribute",
+  name: "Rows",
+  note: null,
   parentId: null,
   slug: "rows",
   valueType: null,
@@ -57,18 +63,82 @@ describe("query lookup utilities", () => {
     const bind = vi.fn<(id: string) => string>((id) => `$${id}`);
     const rooted = { ...ROWS, parentId: "size" };
 
-    expect(linksToSql(bind, "a", [rooted])).toBe(
-      `(a in (select id from attributes where parent_id = $r))`,
-    );
     expect(namesSql(bind, [rooted, FOURS])).toBe(`(parent_id = $r or id = $4)`);
   });
 
-  it("keeps links to a value by its id and a field by its values'", () => {
-    const bind = vi.fn<(id: string) => string>((id) => `$${id}`);
+  it("writes a number as a heading's slug, and reads it back", () => {
+    expect(headingSlug(4)).toBe("4");
+    expect(headingSlug(0.125)).toBe("0-125");
+    expect(headingNumber("0-125")).toBe(0.125);
+    expect(headingNumber("4")).toBe(4);
+    expect(headingNumber("rows-4")).toBeUndefined();
+    // More digits than a number holds.
+    expect(headingNumber("9".repeat(400))).toBeUndefined();
+  });
 
-    expect(linksToSql(bind, "a", [FOURS, ROWS])).toBe(
-      `(a = $4 or a in (select id from attributes where parent_id = $r))`,
-    );
-    expect(linksToSql(bind, "a", [])).toBe("(false)");
+  const field = (
+    slug: string,
+    overrides: Partial<NamedAttribute> = {},
+  ): NamedAttribute => ({ ...ROWS, id: slug, slug, ...overrides });
+  /** A root heading three fields, one of each only groupable or sortable. */
+  const ROOTED: AttributeCatalog = {
+    bySlug: new Map(
+      [
+        field("size", { level: "root" }),
+        field("width", { isSortable: false, parentId: "size" }),
+        field("height", { isGroupable: false, parentId: "size" }),
+        field("area", { parentId: "size" }),
+        // Under a root not read, so no root itself.
+        field("trait", { parentId: "unread" }),
+        field("loop", { level: "value", parentId: "trait" }),
+      ].map((attribute) => [attribute.slug, attribute]),
+    ),
+    required: [],
+  };
+
+  it("writes a root's groupable and sortable fields in its place", () => {
+    expect(
+      expandedQuery(
+        {
+          grouping: { levels: ["trait", "size"] },
+          path: ["trait/loop"],
+          sorting: { levels: [{ field: "size", order: SortOrder.DESCENDING }] },
+        },
+        ROOTED,
+      ),
+    ).toStrictEqual({
+      grouping: { levels: ["trait", "width", "area"] },
+      path: ["trait/loop"],
+      sorting: {
+        levels: [
+          { field: "height", order: SortOrder.DESCENDING },
+          { field: "area", order: SortOrder.DESCENDING },
+        ],
+      },
+    });
+  });
+
+  it("sorts by each field once, in its first place", () => {
+    const levels = ["area", "size"].map((slug) => ({
+      field: slug,
+      order: SortOrder.ASCENDING,
+    }));
+
+    expect(expandedQuery({ sorting: { levels } }, ROOTED)).toStrictEqual({
+      sorting: {
+        levels: [
+          { field: "area", order: SortOrder.ASCENDING },
+          { field: "height", order: SortOrder.ASCENDING },
+        ],
+      },
+    });
+  });
+
+  it("leaves levels naming no root as they are, repeats and all", () => {
+    const levels = ["trait", "trait", "nope"];
+
+    expect(expandedQuery({ grouping: { levels } }, ROOTED)).toStrictEqual({
+      grouping: { levels },
+    });
   });
 });

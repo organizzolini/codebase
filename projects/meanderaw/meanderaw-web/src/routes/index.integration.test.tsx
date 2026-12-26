@@ -44,7 +44,7 @@ function pathOf(query: Record<string, unknown>): string {
 }
 
 const ROWS_4 = {
-  condition: { field: "rows", operator: "IS", values: ["rows-4"] },
+  condition: { field: "rows", operator: "IS", values: ["4"] },
 };
 
 describe("index", () => {
@@ -122,7 +122,7 @@ describe("index", () => {
       "filters another field",
       {
         filtering: {
-          rules: [{ field: "columns", operator: "IS", values: ["columns-2"] }],
+          rules: [{ field: "columns", operator: "IS", values: ["2"] }],
         },
       },
     ],
@@ -149,7 +149,7 @@ describe("index", () => {
               field: "rows",
               negated: true,
               operator: "IS",
-              values: ["rows-3"],
+              values: ["3"],
             },
           ],
         },
@@ -162,7 +162,7 @@ describe("index", () => {
         and: [
           {
             not: {
-              condition: { field: "rows", operator: "IS", values: ["rows-3"] },
+              condition: { field: "rows", operator: "IS", values: ["3"] },
             },
           },
         ],
@@ -209,7 +209,7 @@ describe("index", () => {
       getRouter(),
       pathOf({
         filtering: {
-          rules: [{ field: "rows", operator: "IS", values: ["rows-3"] }],
+          rules: [{ field: "rows", operator: "IS", values: ["3"] }],
         },
         viewing: { view: "nope" },
       }),
@@ -287,7 +287,7 @@ describe("index", () => {
       router,
       pathOf({
         filtering: {
-          rules: [{ field: "rows", operator: "IS", values: ["rows-3"] }],
+          rules: [{ field: "rows", operator: "IS", values: ["3"] }],
         },
       }),
     );
@@ -300,7 +300,7 @@ describe("index", () => {
         root: {
           and: [
             {
-              condition: { field: "rows", operator: "IS", values: ["rows-3"] },
+              condition: { field: "rows", operator: "IS", values: ["3"] },
             },
             {
               condition: { field: "pattern", operator: "IS", values: ["comb"] },

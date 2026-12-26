@@ -244,7 +244,7 @@ describe("attributes resolver end-to-end suite", () => {
       link: null,
       name: "Pattern",
       note: "",
-      operators: ["IS"],
+      operators: ["IS", "ALL_OF", "ANY"],
       parent: null,
       parents: [{ order: 1, slug: "patterns" }],
       section: "Patterns",
@@ -256,7 +256,7 @@ describe("attributes resolver end-to-end suite", () => {
     expect(attributes.get("arcade")).toMatchObject({
       isDiscrete: false,
       link: "https://example.com/arcade",
-      operators: ["IS"],
+      operators: [],
       parent: "pattern",
       parents: [{ order: 1, slug: "pattern" }],
       section: null,
@@ -268,11 +268,20 @@ describe("attributes resolver end-to-end suite", () => {
       parents: [{ order: 2, slug: "pattern" }],
     });
     expect(attributes.get("rows")).toMatchObject({
-      defaultFilter: { operator: "IS", values: ["rows-10"] },
+      defaultFilter: { operator: "IS", values: ["10"] },
       isFilteringRequired: true,
       isMultivalued: false,
       isNumeric: true,
       isSortingDefault: true,
+      operators: [
+        "IS",
+        "BETWEEN",
+        "AT_LEAST",
+        "AT_MOST",
+        "GREATER_THAN",
+        "LESS_THAN",
+        "ANY",
+      ],
       strips: ["FILTER", "GROUP", "SELECT", "SORT"],
       valueType: "NUMBER",
     });
