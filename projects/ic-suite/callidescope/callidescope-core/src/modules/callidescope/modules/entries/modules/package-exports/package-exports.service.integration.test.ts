@@ -22,6 +22,7 @@ const EXPORTS = {
   "./features/internal/*": null,
   "./features/switched-off": null,
   // Node ignores a key with two `*`, and fills every `*` of a target alike.
+  "./copies/*": "./src/copies/*/*.ts",
   "./ignored/**": "./src/ignored/*.ts",
   "./loose": "./loose.ts",
   "./missing": "./src/missing.ts",
@@ -29,7 +30,6 @@ const EXPORTS = {
   "./package.json": "./package.json",
   "./script": "./src/script.ts",
   "./testing": ["./testing/index.ts"],
-  "./copies/*": "./src/copies/*/*.ts",
 };
 
 /** The sources of the package fixture. */
@@ -60,6 +60,8 @@ const SOURCES = {
   `,
   // Shapes that hold nothing callable, beside the few that do.
   "loose.ts": "export function loose(): void {}",
+  "src/copies/same/other.ts": "export function mismatched(): void {}",
+  "src/copies/same/same.ts": "export function copy(): void {}",
   "src/edges.ts": `
     import { Root } from "./root";
     export { helper as again } from "./values";
@@ -100,8 +102,6 @@ const SOURCES = {
   "src/script.ts": "function script(): void {}",
   "src/support.ts": "export function supported(): void {}",
   "src/tools.ts": "export function tool(): void {}",
-  "src/copies/same/other.ts": "export function mismatched(): void {}",
-  "src/copies/same/same.ts": "export function copy(): void {}",
   "src/values.ts": `
     export function helper(): void {}
     export function shorthand(): void {}
