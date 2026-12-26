@@ -4,13 +4,13 @@ import { SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributeIndex,
+} from "../../../../../../../testing/attributes/attribute-index";
+import {
   createMeasuresService,
   createSeedCatalog,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import {
-  createTagIndex,
-  TAGS_PROVIDERS,
-} from "../../../../../../../testing/tags/tag-index";
 import { EventFilterCombinator } from "../../../../../filtering/event-filter-combinator.entities";
 import { FilterOperator } from "../../../../../filtering/event-filter-rule.entities";
 import { FilteringService } from "../../../../../filtering/filtering.service";
@@ -20,7 +20,6 @@ import { EventFilterNumbersService } from "../../../../../filtering/modules/even
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { GroupingService } from "../../../grouping/grouping.service";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
@@ -28,10 +27,10 @@ import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "./calendar-events-input.service";
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
-import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
+import type { AttributeSpec } from "../../../../../../../testing/attributes/attribute-index";
 import type { Provider } from "@nestjs/common";
 
-const TAGS: TagSpec[] = [
+const ATTRIBUTES: AttributeSpec[] = [
   {
     children: [
       { id: "venus", key: "body_venus", name: "Venus", rank: 2 },
@@ -106,14 +105,13 @@ async function create(): Promise<CalendarEventsInputService> {
 /** Providers wiring CalendarEventsInputService with its real parsing dependencies. */
 function providers(): Provider[] {
   return [
-    ...TAGS_PROVIDERS,
+    ...ATTRIBUTES_PROVIDERS,
     CalendarEventsFilterService,
     EventFilterValuesService,
     EventFilterNumbersService,
     EventFilterTimeKeysService,
     EventFilterCalendarFieldsService,
     FilteringService,
-    GroupingPeriodsService,
     GroupingService,
     PaginationService,
     SelectionService,
@@ -133,11 +131,11 @@ describe(CalendarEventsInputService, () => {
     expect(instance).toBeInstanceOf(CalendarEventsInputService);
   });
 
-  it("reads Duration as a tag field in a filter and a grouping, not as the column", async () => {
+  it("reads Duration as an attribute field in a filter and a grouping, not as the column", async () => {
     expect.hasAssertions();
 
     const service = await create();
-    const index = await createTagIndex(TAGS);
+    const index = await createAttributeIndex(ATTRIBUTES);
     const parsed = service.parse(
       {
         filtering: [
@@ -153,9 +151,9 @@ describe(CalendarEventsInputService, () => {
       createSeedCatalog(),
     );
 
-    expect(JSON.stringify(parsed.filter)).toContain("tag:duration");
+    expect(JSON.stringify(parsed.filter)).toContain("attribute:duration");
     expect(parsed.grouping).toStrictEqual([
-      { field: "tag:duration", tags: ["years"] },
+      { attributes: ["years"], field: "attribute:duration" },
     ]);
   });
 
@@ -164,7 +162,7 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
 
       expect(() =>
         service.toFilterGroup(
@@ -193,7 +191,7 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const group = service.toFilterGroup(
         [
           {
@@ -285,11 +283,11 @@ describe(CalendarEventsInputService, () => {
       });
     });
 
-    it("adds tag: prefix for tag fields while keeping calendar and time fields bare", async () => {
+    it("adds attribute: prefix for attribute fields while keeping calendar and time fields bare", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const group = service.toFilterGroup(
         [
           {
@@ -298,9 +296,9 @@ describe(CalendarEventsInputService, () => {
             values: ["2026-03-01", "2026-03-31"],
           },
           {
-            field: "during_month",
+            field: "end_decade",
             operator: FilterOperator.IS_ANY_OF,
-            values: ["during_month_2026_03"],
+            values: ["end_decade_2020"],
           },
           {
             field: "body",
@@ -313,16 +311,16 @@ describe(CalendarEventsInputService, () => {
 
       expect(group?.rules?.map((rule) => rule.path)).toStrictEqual([
         ["date"],
-        ["during_month"],
-        ["tag:body"],
+        ["end_decade"],
+        ["attribute:body"],
       ]);
     });
 
-    it("rejects tag:-prefixed field and tag-operator values, and unknown fields", async () => {
+    it("rejects attribute:-prefixed field and attribute-operator values, and unknown fields", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const catalog = createSeedCatalog();
 
       expect(() =>
@@ -330,7 +328,7 @@ describe(CalendarEventsInputService, () => {
           {
             filtering: [
               {
-                field: "tag:body",
+                field: "attribute:body",
                 operator: FilterOperator.IS_ANY_OF,
                 values: ["body_mars"],
               },
@@ -339,7 +337,7 @@ describe(CalendarEventsInputService, () => {
           index,
           catalog,
         ),
-      ).toThrow(/tag:/u);
+      ).toThrow(/attribute:/u);
 
       expect(() =>
         service.parse(
@@ -347,14 +345,14 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["tag:body_mars"],
+                values: ["attribute:body_mars"],
               },
             ],
           },
           index,
           catalog,
         ),
-      ).toThrow(/tag:/u);
+      ).toThrow(/attribute:/u);
 
       expect(() =>
         service.parse(
@@ -363,14 +361,14 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "body",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["tag:body_mars"],
+                values: ["attribute:body_mars"],
               },
             ],
           },
           index,
           catalog,
         ),
-      ).toThrow(/tag:/u);
+      ).toThrow(/attribute:/u);
 
       expect(() =>
         service.parse(
@@ -386,7 +384,7 @@ describe(CalendarEventsInputService, () => {
           index,
           catalog,
         ),
-      ).toThrow(/Unknown tag/u);
+      ).toThrow(/Unknown attribute/u);
 
       const textRule = service.parse(
         {
@@ -394,7 +392,7 @@ describe(CalendarEventsInputService, () => {
             {
               field: "text",
               operator: FilterOperator.CONTAINS,
-              values: ["tag:literal"],
+              values: ["attribute:literal"],
             },
           ],
         },
@@ -407,11 +405,11 @@ describe(CalendarEventsInputService, () => {
   });
 
   describe("parse", () => {
-    it("separates SQL bounding dates from overlap dates for edge time keys vs date/during filters", async () => {
+    it("measures over the date rule's days, though a time key bounds the read", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const catalog = createSeedCatalog();
 
       const edgeParsed = service.parse(
@@ -428,35 +426,16 @@ describe(CalendarEventsInputService, () => {
       );
 
       expect(edgeParsed.dates).toStrictEqual(["2026-04-02", "2026-04-02"]);
-      expect(edgeParsed.overlapDates).toBeNull();
-
-      const duringParsed = service.parse(
-        {
-          filtering: [
-            {
-              operator: FilterOperator.IS_ANY_OF,
-              values: ["during_month_2026_03"],
-            },
-          ],
-        },
-        index,
-        catalog,
-      );
-
-      expect(duringParsed.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(duringParsed.overlapDates).toStrictEqual([
-        "2026-03-01",
-        "2026-03-31",
-      ]);
+      expect(edgeParsed.spanDates).toBeNull();
     });
   });
 
   describe("toGrouping", () => {
-    it("rejects empty levels, unknown entries, and blocked tags on later levels", async () => {
+    it("rejects empty levels, unknown entries, and blocked attributes on later levels", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
 
       expect(() => service.toGrouping([[]], index)).toThrow(/at least one/u);
       expect(() => service.toGrouping([["unknown_key"]], index)).toThrow(
@@ -468,10 +447,12 @@ describe(CalendarEventsInputService, () => {
       expect(() => service.toGrouping([["body"], ["blocked"]], index)).toThrow(
         /isGroupable/u,
       );
-      expect(() => service.toGrouping([["tag:body"]], index)).toThrow(/tag:/u);
+      expect(() => service.toGrouping([["attribute:body"]], index)).toThrow(
+        /attribute:/u,
+      );
       expect(() =>
-        service.toGrouping([["body_mars", "tag:body"]], index),
-      ).toThrow(/tag:/u);
+        service.toGrouping([["body_mars", "attribute:body"]], index),
+      ).toThrow(/attribute:/u);
       expect(() =>
         service.toGrouping(
           Array.from({ length: 17 }, () => ["month"]),
@@ -487,34 +468,36 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
 
       // A field gives a group per value.
       expect(service.toGrouping([["body"], ["month"]], index)).toStrictEqual([
-        { field: "tag:body", tags: ["mars", "venus"] },
-        { field: "month", tags: [] },
+        { attributes: ["mars", "venus"], field: "attribute:body" },
+        { attributes: [], field: "month" },
       ]);
       expect(service.toGrouping([["body_mars"]], index)).toStrictEqual([
-        { field: "tag:mars", tags: ["mars"] },
+        { attributes: ["mars"], field: "attribute:mars" },
       ]);
-      expect(service.toGrouping([["during_month"]], index)).toStrictEqual([
-        { field: "during_month", tags: [] },
+      expect(service.toGrouping([["end_century"]], index)).toStrictEqual([
+        { attributes: [], field: "end_century" },
       ]);
       expect(service.toGrouping([["month_2026_03"]], index)).toStrictEqual([
-        { field: "tag:*", tags: ["month_2026_03"] },
+        { attributes: ["month_2026_03"], field: "attribute:*" },
       ]);
       expect(
         service.toGrouping([["body_mars", "body_venus"]], index),
-      ).toStrictEqual([{ field: "tag:*", tags: ["mars", "venus"] }]);
+      ).toStrictEqual([
+        { attributes: ["mars", "venus"], field: "attribute:*" },
+      ]);
     });
   });
 
   describe("toSelection", () => {
-    it("reads each name as a column, else a tag, else a metric", async () => {
+    it("reads each name as a column, else an attribute, else a metric", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const parsed = service.toSelection(
         ["events", "duration", "body", "total-duration", "events"],
         index,
@@ -528,7 +511,7 @@ describe(CalendarEventsInputService, () => {
         "total-duration",
       ]);
       expect(parsed.columns).toStrictEqual(["duration"]);
-      expect(parsed.tags).toStrictEqual(["body"]);
+      expect(parsed.attributes).toStrictEqual(["body"]);
       expect(parsed.metrics.map((metric) => metric.slug)).toStrictEqual([
         "events",
         "duration",
@@ -539,13 +522,13 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const catalog = createSeedCatalog();
       const select = (name: string): unknown =>
         service.toSelection([name], index, catalog);
 
       expect(() => select("bogus")).toThrow(/Unknown selection "bogus"/u);
-      expect(() => select("tag:body")).toThrow(/tag:/u);
+      expect(() => select("attribute:body")).toThrow(/attribute:/u);
       expect(() => select("no_select")).toThrow(/isSelectable/u);
     });
 
@@ -553,7 +536,7 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const parsed = service.toSelection(
         ["events"],
         index,
@@ -561,10 +544,10 @@ describe(CalendarEventsInputService, () => {
       );
 
       expect(parsed.columns).toStrictEqual([]);
-      expect(parsed.tags).toStrictEqual([]);
+      expect(parsed.attributes).toStrictEqual([]);
       expect(parsed.eventSelection).toStrictEqual({
+        attributePaths: null,
         columns: null,
-        tagPaths: null,
       });
     });
 
@@ -572,7 +555,7 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createTagIndex(TAGS);
+      const index = await createAttributeIndex(ATTRIBUTES);
       const catalog = createSeedCatalog();
       const sorting = [{ field: "events", order: SortOrder.ASCENDING }];
 

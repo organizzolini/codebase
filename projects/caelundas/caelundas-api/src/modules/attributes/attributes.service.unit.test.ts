@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributes,
+} from "../../../testing/attributes/attribute-index";
+
+import { AttributesService } from "./attributes.service";
+
+import type { AttributeSpec } from "../../../testing/attributes/attribute-index";
+
+const BODY: AttributeSpec = {
+  children: [
+    { id: "moon", key: "body_moon", name: "Moon", rank: 2 },
+    {
+      id: "mars",
+      key: "body_mars",
+      name: "Mars",
+      rank: 1,
+      section: "Planets",
+    },
+  ],
+  id: "body",
+  name: "Body",
+  rank: 1,
+  section: "Body",
+};
+const SECRET: AttributeSpec = {
+  flags: { isSortable: false },
+  id: "secret",
+  name: "Secret",
+  rank: 3,
+};
+const LUNAR: AttributeSpec = {
+  children: [
+    { id: "lunar-advancing", key: "lunar-apsis_advancing", name: "Advancing" },
+  ],
+  id: "lunar-apsis",
+  name: "Lunar Apsis",
+  rank: 4,
+  slug: "lunar-apsis",
+};
+const SOLAR: AttributeSpec = {
+  children: [
+    { id: "solar-advancing", key: "solar-apsis_advancing", name: "Advancing" },
+  ],
+  id: "solar-apsis",
+  name: "Solar Apsis",
+  rank: 5,
+  slug: "solar-apsis",
+};
+const TWILIGHT: AttributeSpec = {
+  children: [{ id: "civil", key: "twilight_civil", name: "Twilight" }],
+  id: "twilight",
+  name: "Twilight",
+  rank: 6,
+};
+
+describe(AttributesService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(AttributesService, {
+      providers: ATTRIBUTES_PROVIDERS,
+    });
+
+    expect(instance).toBeInstanceOf(AttributesService);
+  });
+
+  it("reads each field, its values in rank order, and the path to each", async () => {
+    expect.hasAssertions();
+
+    const { index } = await createAttributes([BODY, SECRET]);
+
+    expect(index.roots).toStrictEqual(["body", "secret"]);
+    expect(index.children.get("body")).toStrictEqual(["mars", "moon"]);
+    expect(index.children.get("secret")).toStrictEqual([]);
+    expect(index.paths.get("mars")).toStrictEqual({
+      attributeKey: "body_mars",
+      name: "Mars",
+      names: ["Body", "Mars"],
+      parentId: "body",
+      path: "body_mars",
+      rankPath: "00001:body_00001:mars",
+    });
+    expect(index.idByKey.get("body_moon")).toBe("moon");
+    expect(index.keyById.get("moon")).toBe("body_moon");
+    expect(index.nodes.get("mars")).toMatchObject({
+      section: "Planets",
+      slug: "mars",
+    });
+  });
+
+  it("counts no root as a field or a value, but names each field's section for it", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createAttributes([
+      { ...BODY, section: "Sky" },
+      { ...SECRET, section: "Sky" },
+    ]);
+
+    expect(index.roots).toStrictEqual(["body", "secret"]);
+    expect([...index.nodes.keys()]).not.toContain("root:Sky");
+    expect([...index.paths.keys()]).not.toContain("root:Sky");
+    expect(index.idByKey.has("root_sky")).toBe(false);
+    expect([...instance.findBlocked(index, "sort")]).toStrictEqual(["secret"]);
+    expect(index.headings.map(({ key }) => key)).toStrictEqual(["root_sky"]);
+    expect(index.nodes.get("body")).toMatchObject({
+      heading: "root_sky",
+      section: "Sky",
+    });
+  });
+
+  it("finds the attributes an operation's flag keeps out", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createAttributes([BODY, SECRET]);
+
+    expect(instance.findBlocked(index, "sort")).toStrictEqual(
+      new Set(["secret"]),
+    );
+  });
+
+  it("answers the rows of the index, counting each value", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createAttributes([SECRET, BODY]);
+    const rows = instance.toRows({ counts: new Map([["mars", 3]]), index });
+
+    expect(rows.find(({ slug }) => slug === "body_mars")).toMatchObject({
+      count: 3,
+      section: "Planets",
+    });
+  });
+
+  it("prefixes a repeated value name with its field, never counting fields", async () => {
+    expect.hasAssertions();
+
+    const { index } = await createAttributes([LUNAR, SOLAR, TWILIGHT]);
+
+    expect(
+      ["lunar-advancing", "solar-advancing", "civil", "twilight"].map(
+        (id) => index.nodes.get(id)?.label,
+      ),
+    ).toStrictEqual([
+      "Lunar Apsis Advancing",
+      "Solar Apsis Advancing",
+      "Twilight",
+      "Twilight",
+    ]);
+  });
+});

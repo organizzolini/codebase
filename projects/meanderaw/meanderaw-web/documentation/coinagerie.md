@@ -6,8 +6,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **border**:
 - **discrete**: Picked from a set of options, as an attribute filtered by its values is.
+- **filterable**: Said of an attribute the Filter strip offers.
 - **fire**:
 - **gallery**:
+- **groupable**: Said of an attribute the Group strip offers.
 - **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
 - **ink**:
 - **meander**:

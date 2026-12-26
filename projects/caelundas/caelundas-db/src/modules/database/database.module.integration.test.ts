@@ -746,7 +746,7 @@ describe(DatabaseModule, () => {
     );
 
     await database.dataSource.query(`delete from tags where "key" = 'mystery'`);
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798800000000");
 
     const rows = await database.dataSource.query<
       { keys: string; name: string }[]

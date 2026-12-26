@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
 import { useMetricCompact } from "../../../../hooks/use-metric-compact/use-metric-compact";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";
@@ -78,7 +78,7 @@ export function EventGroupDatabaseTotals(
         data-testid="totals-swatch"
         style={{ background: fill }}
       />
-      <TagLead
+      <AttributeLead
         icon={undefined}
         id={group.key ?? undefined}
         label={group.label}

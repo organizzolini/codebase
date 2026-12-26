@@ -6,6 +6,15 @@ import { EventCard } from "./event-card";
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 
 const EVENT: CalendarEventRecord = {
+  attributes: [
+    {
+      depth: 2,
+      id: "attribute",
+      name: "Retrograde",
+      names: ["Planetary", "Direction", "Retrograde"],
+      path: "direction_retrograde",
+    },
+  ],
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-04T10:00:00Z"),
@@ -13,15 +22,6 @@ const EVENT: CalendarEventRecord = {
   name: "Mars Retrograde",
   note: "",
   start: new Date("2026-03-04T10:00:00Z"),
-  tags: [
-    {
-      depth: 2,
-      id: "tag",
-      name: "Retrograde",
-      names: ["Planetary", "Direction", "Retrograde"],
-      path: "direction_retrograde",
-    },
-  ],
   timezone: "UTC",
 };
 
@@ -37,7 +37,7 @@ describe(EventCard, () => {
     expect(screen.getByTestId("event-card").className).toBe("event-card");
   });
 
-  it("says the event's name and its tags", () => {
+  it("says the event's name and its attributes", () => {
     render(<EventCard event={EVENT} />);
 
     expect(screen.getByText("Mars Retrograde")).toBeDefined();

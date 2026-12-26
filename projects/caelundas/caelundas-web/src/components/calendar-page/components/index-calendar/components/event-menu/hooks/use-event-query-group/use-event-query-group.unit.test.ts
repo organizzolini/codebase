@@ -25,13 +25,13 @@ describe(useEventQueryGroup, () => {
     });
   });
 
-  it("lists the event's tags and the periods it covers, then of its start and end", () => {
-    const { tags, timings } = buildGroupSections(
+  it("lists the event's attributes, then the periods of its start and end", () => {
+    const { attributes, timings } = buildGroupSections(
       QUERY_EVENT,
       createQueryValue(),
     );
 
-    expect(tags.map((item) => item.label)).toStrictEqual([
+    expect(attributes.map((item) => item.label)).toStrictEqual([
       "Body",
       "Mars",
       "Simple Aspect",
@@ -39,68 +39,24 @@ describe(useEventQueryGroup, () => {
     ]);
     expect(timings).toHaveLength(16);
     expect(timings[0]).toMatchObject({
-      detail: "2026",
-      label: "During · Year",
+      detail: "2000s",
+      label: "Start · Century",
     });
-    expect(timings[4]).toMatchObject({
+    expect(timings[1]).toMatchObject({
+      detail: "2020s",
+      label: "Start · Decade",
+    });
+    expect(timings[2]).toMatchObject({
       detail: "2026",
       label: "Start · Year",
     });
     expect(timings[15]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
   });
 
-  it("details a During group with the first and the last period the event covers", () => {
-    const { timings } = buildGroupSections(QUERY_EVENT, createQueryValue());
-
-    // Wednesday 4 PM to Friday 4 PM in New York: three days, from the first to the last.
-    expect(timings.find((item) => item.id === "during_day")).toMatchObject({
-      detail: "Mar 4, 2026 – Mar 6, 2026",
-      label: "During · Day",
-    });
-  });
-
-  it("details a During group with its one period when the event stays in it", () => {
-    const { timings } = buildGroupSections(
-      { ...QUERY_EVENT, end: new Date("2026-03-04T23:00:00.000Z") },
-      createQueryValue(),
-    );
-
-    expect(timings.find((item) => item.id === "during_day")).toMatchObject({
-      detail: "Mar 4, 2026",
-    });
-  });
-
-  it("counts the day an event ends on, midnight included, in a During group", () => {
-    const { timings } = buildGroupSections(
-      { ...QUERY_EVENT, end: new Date("2026-03-07T05:00:00.000Z") },
-      createQueryValue(),
-    );
-
-    // Saturday 00:00 in New York: the event ends on Saturday, so it covers Wednesday to Saturday.
-    expect(timings.find((item) => item.id === "during_day")).toMatchObject({
-      detail: "Mar 4, 2026 – Mar 7, 2026",
-    });
-  });
-
-  it("details a During month group with the two months an event covers", () => {
-    const { timings } = buildGroupSections(
-      {
-        ...QUERY_EVENT,
-        end: new Date("2026-02-02T22:00:00.000Z"),
-        start: new Date("2026-01-30T22:00:00.000Z"),
-      },
-      createQueryValue(),
-    );
-
-    expect(timings.find((item) => item.id === "during_month")).toMatchObject({
-      detail: "January 2026 – February 2026",
-    });
-  });
-
   it("enables every field and value, as a grouping holds explicit sets", () => {
-    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+    const { attributes } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
-    expect(tags.every((item) => item.disabled === false)).toBe(true);
+    expect(attributes.every((item) => item.disabled === false)).toBe(true);
   });
 
   it("ticks the field the default groups by, not its values", () => {
@@ -111,13 +67,13 @@ describe(useEventQueryGroup, () => {
         values: [facetValue({ count: 1, id: "body_mars", name: "Mars" })],
       }),
     ]);
-    const { tags } = buildGroupSections(
+    const { attributes } = buildGroupSections(
       QUERY_EVENT,
       createQueryValue({ fields }),
     );
 
     expect(
-      tags.filter((item) => item.checked).map((item) => item.id),
+      attributes.filter((item) => item.checked).map((item) => item.id),
     ).toStrictEqual(["body"]);
   });
 
@@ -159,7 +115,7 @@ describe(useEventQueryGroup, () => {
       grouping: [["end_day"]],
       isDefaultGrouping: false,
     });
-    const mars = buildGroupSections(QUERY_EVENT, query).tags.find(
+    const mars = buildGroupSections(QUERY_EVENT, query).attributes.find(
       (item) => item.label === "Mars",
     );
 
@@ -176,7 +132,7 @@ describe(useEventQueryGroup, () => {
       grouping: [["end_day"]],
       isDefaultGrouping: false,
     });
-    const body = buildGroupSections(QUERY_EVENT, query).tags.find(
+    const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
       (item) => item.label === "Body",
     );
 
@@ -189,9 +145,11 @@ describe(useEventQueryGroup, () => {
   });
 
   it("counts a field's values and gives no value a count", () => {
-    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+    const { attributes } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
-    expect(tags.map((item) => [item.label, item.count?.total])).toStrictEqual([
+    expect(
+      attributes.map((item) => [item.label, item.count?.total]),
+    ).toStrictEqual([
       ["Body", 2],
       ["Mars", undefined],
       ["Simple Aspect", 1],
@@ -204,7 +162,7 @@ describe(useEventQueryGroup, () => {
       grouping: [["body_sun"]],
       isDefaultGrouping: false,
     });
-    const body = buildGroupSections(QUERY_EVENT, query).tags.find(
+    const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
       (item) => item.label === "Body",
     );
 
@@ -212,7 +170,7 @@ describe(useEventQueryGroup, () => {
     expect(body?.checked).toBe(false);
   });
 
-  it("grays a tag the Group menu does not offer", () => {
+  it("grays an attribute the Group menu does not offer", () => {
     const query = createQueryValue();
     const [body] = query.fields;
 
@@ -220,10 +178,14 @@ describe(useEventQueryGroup, () => {
       body.menus = { ...body.menus, isGroupable: false };
     }
 
-    const tags = buildGroupSections(QUERY_EVENT, query).tags;
+    const attributes = buildGroupSections(QUERY_EVENT, query).attributes;
 
-    expect(tags.find((item) => item.label === "Body")?.disabled).toBe(true);
-    expect(tags.find((item) => item.label === "Mars")?.disabled).toBe(false);
+    expect(attributes.find((item) => item.label === "Body")?.disabled).toBe(
+      true,
+    );
+    expect(attributes.find((item) => item.label === "Mars")?.disabled).toBe(
+      false,
+    );
   });
 
   it("lists no period in a month, as its days divide the events already", () => {

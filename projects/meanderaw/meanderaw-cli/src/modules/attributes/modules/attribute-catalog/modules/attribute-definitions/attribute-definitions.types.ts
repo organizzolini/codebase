@@ -1,25 +1,29 @@
 import type { ExpressionTree } from "../../../attribute-expressions/attribute-expressions.types";
+import type { AttributeLevel } from "@codebase/meanderaw-db";
 
 // 🏷️ Types
 
 /** One attribute as its metadata describes it, before it has an id. */
 export interface AttributeDefinition extends AttributeFlags {
+  /** The number a required filter on it starts at. */
+  readonly defaultValue: null | number;
   /** The tree that combines it from others; none for a measured one. */
   readonly expression: ExpressionTree | null;
-  /** Whether it is a number, whose values are added as they are found. */
-  readonly isNumber: boolean;
-  /** The attribute key or `rows` or `columns`; null for a field over flags, and for a number's value. */
+  /** The attribute key or `rows` or `columns`; null for a root, a field over flags, and a number's value. */
   readonly key: null | string;
+  readonly level: AttributeLevel;
   readonly link: null | string;
   readonly name: string;
   readonly note: null | string;
-  /** The field it is a value of; null for a field. */
+  /** The field it is a value of, or the root it is under; null for a root. */
   readonly parentSlug: null | string;
-  /** Its place among the fields; zero for a value. */
+  /** A root's place, or a field's place under its root; zero for a value. */
   readonly rank: number;
   readonly section: null | string;
   readonly slug: string;
   readonly value: null | number;
+  /** An attribute's kind of values; only a number's are added as they are found. */
+  readonly valueType: "category" | "number" | null;
 }
 
 /** How a query may use an attribute. */
@@ -32,4 +36,13 @@ export interface AttributeFlags {
   readonly isSelectedDefault: boolean;
   readonly isSortable: boolean;
   readonly isSortedDefault: boolean;
+}
+
+/** A heading over attributes, itself a row. */
+export interface AttributeRoot {
+  /** Its attributes' slugs, in order. */
+  readonly attributes: readonly string[];
+  readonly name: string;
+  readonly note: string;
+  readonly slug: string;
 }

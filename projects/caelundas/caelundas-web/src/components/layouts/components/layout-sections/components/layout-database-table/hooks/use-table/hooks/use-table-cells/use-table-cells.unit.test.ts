@@ -10,21 +10,14 @@ import type { TableColumn } from "../../../../layout-database-table.types";
 
 const {
   formatCellTime,
-  getTagCellEntries,
-  getTagCellText,
+  getAttributeCellEntries,
+  getAttributeCellText,
   isPositionColumn,
   isTimeColumn,
 } = renderHook(() => useTableCells()).result.current;
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const EVENT: CalendarEventRecord = {
-  color: null,
-  durationMinutes: 0,
-  end: AT,
-  id: "a",
-  name: "Event a",
-  note: "",
-  start: AT,
-  tags: [
+  attributes: [
     {
       depth: 1,
       id: "body_mars",
@@ -47,6 +40,13 @@ const EVENT: CalendarEventRecord = {
       path: "sign_aries",
     },
   ],
+  color: null,
+  durationMinutes: 0,
+  end: AT,
+  id: "a",
+  name: "Event a",
+  note: "",
+  start: AT,
   timezone: "UTC",
 };
 
@@ -60,29 +60,29 @@ describe(useTableCells, () => {
 
     expect(result.current).toStrictEqual({
       formatCellTime: expect.any(Function),
-      getTagCellEntries: expect.any(Function),
-      getTagCellText: expect.any(Function),
+      getAttributeCellEntries: expect.any(Function),
+      getAttributeCellText: expect.any(Function),
       isPositionColumn: expect.any(Function),
       isTimeColumn: expect.any(Function),
     });
   });
 
-  describe(getTagCellEntries, () => {
+  describe(getAttributeCellEntries, () => {
     it("lists every value the event has of a field", () => {
-      expect(getTagCellEntries(EVENT, "body")).toStrictEqual([
+      expect(getAttributeCellEntries(EVENT, "body")).toStrictEqual([
         { id: "body_mars", label: "Mars" },
         { id: "body_venus", label: "Venus" },
       ]);
     });
 
     it("is empty when the event has no value of the field", () => {
-      expect(getTagCellEntries(EVENT, "element")).toStrictEqual([]);
+      expect(getAttributeCellEntries(EVENT, "element")).toStrictEqual([]);
     });
   });
 
-  describe(getTagCellText, () => {
+  describe(getAttributeCellText, () => {
     it("names every value the event has of a field", () => {
-      expect(getTagCellText(EVENT, "body")).toBe("Mars, Venus");
+      expect(getAttributeCellText(EVENT, "body")).toBe("Mars, Venus");
     });
   });
 
@@ -112,7 +112,7 @@ describe(useTableCells, () => {
       expect(isTimeColumn(column("start"))).toBe(true);
       expect(isTimeColumn(column("end"))).toBe(true);
       expect(isTimeColumn(column("duration"))).toBe(true);
-      expect(isTimeColumn(column("tag"))).toBe(false);
+      expect(isTimeColumn(column("attribute"))).toBe(false);
     });
   });
 

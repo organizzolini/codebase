@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { NaturalOrderModule } from "../../../../../tags/modules/natural-order/natural-order.module";
+import { NaturalOrderModule } from "../../../../../attributes/modules/natural-order/natural-order.module";
 import { GroupingModule } from "../../../grouping/grouping.module";
 
 import { GroupOrderService } from "./group-order.service";

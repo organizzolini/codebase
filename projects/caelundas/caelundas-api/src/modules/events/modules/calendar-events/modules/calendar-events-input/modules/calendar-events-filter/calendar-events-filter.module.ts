@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { GroupingPeriodsModule } from "../../../../../grouping/modules/grouping-periods/grouping-periods.module";
-
 import { CalendarEventsFilterService } from "./calendar-events-filter.service";
 
 /**
@@ -10,7 +8,7 @@ import { CalendarEventsFilterService } from "./calendar-events-filter.service";
 @Module({
   controllers: [],
   exports: [CalendarEventsFilterService],
-  imports: [GroupingPeriodsModule],
+  imports: [],
   providers: [CalendarEventsFilterService],
 })
 export class CalendarEventsFilterModule {}

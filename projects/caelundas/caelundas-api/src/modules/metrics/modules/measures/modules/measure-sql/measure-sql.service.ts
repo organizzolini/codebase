@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_PREFIX } from "../../../../../events/modules/grouping/grouping.constants";
-import { PROGRESSIVE_TAG_KEY } from "../../../../../tags/tags.constants";
-import { EMPTY_VALUES, PERIOD_AGGREGATES } from "../../measures.constants";
+import { PROGRESSIVE_ATTRIBUTE_KEY } from "../../../../../attributes/attributes.constants";
+import { ATTRIBUTE_PREFIX } from "../../../../../events/modules/grouping/grouping.constants";
+import { EMPTY_VALUES } from "../../measures.constants";
 
 import { REACH_SQL, SORT_COLUMNS, toNamedSql } from "./measure-sql.constants";
 
-import type { TagIndex } from "../../../../../tags/tags.types";
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { AggregateKind, CatalogMeasure } from "../../measures.types";
 import type {
   Column,
@@ -61,6 +61,20 @@ export class MeasureSqlService {
     return `cast(${aggregates[kind] ?? "0"} as double precision)`;
   }
 
+  /** The distinct attributes of each group, or the distinct values of a field. */
+  private compileAttributed(
+    options: MeasureSqlOptions,
+    [name, counted, values]: readonly [string, string, string],
+  ): Column {
+    const from = `grouping e join ${options.links} l on l.calendar_event_id = e.id${values}`;
+
+    return this.toJoined(options.keys, [
+      name,
+      `cast(count(distinct ${counted}) as double precision)`,
+      from,
+    ]);
+  }
+
   /** What each group reads beside its measures: size, counts, sort columns. */
   private compileCarried(options: MeasureSqlOptions): Column[] {
     return [
@@ -95,26 +109,16 @@ export class MeasureSqlService {
 
   /**
    * The minutes the union of each group's intervals covers, clipped to the
-   * measured span when `clipped`, else to the period of a During group.
+   * measured span for a clipped measure.
    */
   private compileCovered(
     measure: CatalogMeasure,
     options: MeasureSqlOptions,
   ): Column {
-    const { isSpanned, keys } = options;
-    const during =
-      isSpanned && PERIOD_AGGREGATES[measure.slug] === "clipped-union";
-    const clip = (bound: string, value: string): string => {
-      if (measure.aggregate === "clipped-union") {
-        return bound;
-      }
-
-      return during
-        ? `case when e.during then ${bound} else ${value} end`
-        : value;
-    };
-    const from = clip("greatest(e.f, e.ss)", "e.f");
-    const to = clip("least(e.t, e.se)", "e.t");
+    const { keys } = options;
+    const isClipped = measure.aggregate === "clipped-union";
+    const from = isClipped ? "greatest(e.f, e.ss)" : "e.f";
+    const to = isClipped ? "least(e.t, e.se)" : "e.t";
     const where = measure.progressiveOnly ? " where e.progressive" : "";
     const listed = keys.map((key) => `e.${key}, `).join("");
     const partition =
@@ -134,7 +138,7 @@ export class MeasureSqlService {
   private compileMeasures(
     options: MeasureSqlOptions,
   ): Record<"joined" | "plain", Column[]> {
-    const { isSpanned, measures, spanLength } = options;
+    const { measures, spanLength } = options;
     const plain: Column[] = [];
     const joined: Column[] = [];
 
@@ -143,57 +147,40 @@ export class MeasureSqlService {
 
       if (aggregate === "union" || aggregate === "clipped-union") {
         joined.push(this.compileCovered(measure, options));
-      } else if (aggregate === "distinct-tags") {
-        joined.push(this.compileTagged(options, [slug, "l.attribute_id", ""]));
+      } else if (aggregate === "distinct-attributes") {
+        joined.push(
+          this.compileAttributed(options, [slug, "l.attribute_id", ""]),
+        );
       } else {
-        const period = isSpanned ? PERIOD_AGGREGATES[slug] : undefined;
         const value = this.compileAggregate(aggregate, measure, spanLength);
-        const during =
-          period === undefined
-            ? value
-            : `case when max(cast(e.during as integer)) = 1 then ${this.compileAggregate(period, measure, spanLength)} else ${value} end`;
 
-        plain.push([slug, this.toEmptied(aggregate, during)]);
+        plain.push([slug, this.toEmptied(aggregate, value)]);
       }
     }
 
     return { joined, plain };
   }
 
-  /** The distinct tags of each group, or the distinct values of a field. */
-  private compileTagged(
-    options: MeasureSqlOptions,
-    [name, counted, values]: readonly [string, string, string],
-  ): Column {
-    const from = `grouping e join ${options.links} l on l.calendar_event_id = e.id${values}`;
-
-    return this.toJoined(options.keys, [
-      name,
-      `cast(count(distinct ${counted}) as double precision)`,
-      from,
-    ]);
-  }
-
   /** The count of each counted field's distinct values. */
   private compileValues(options: MeasureSqlOptions): Column[] {
-    return options.tags.flatMap((tag, at) => {
-      const pairs = this.listValues(tag, options.index);
+    return options.attributes.flatMap((attribute, at) => {
+      const pairs = this.listValues(attribute, options.index);
 
-      // A tag with no values counts none.
+      // An attribute with no values counts none.
       if (pairs.length === 0) {
         return [];
       }
 
       const values = ` join (values ${pairs.join(", ")}) as p(attribute_id, path) on p.attribute_id = l.attribute_id`;
-      const name = `distinct_tag${String(at)}`;
+      const name = `distinct_attribute${String(at)}`;
 
-      return [this.compileTagged(options, [name, "p.path", values])];
+      return [this.compileAttributed(options, [name, "p.path", values])];
     });
   }
 
   /** The numbers of a counted field's values; a value has none. */
-  private listValues(tag: string, index: TagIndex): string[] {
-    const id = index.idByKey.get(tag.replace(TAG_PREFIX, ""));
+  private listValues(attribute: string, index: AttributeIndex): string[] {
+    const id = index.idByKey.get(attribute.replace(ATTRIBUTE_PREFIX, ""));
 
     return (index.children.get(id ?? "") ?? []).map(
       (value, number) => `(cast('${value}' as uuid), ${String(number)})`,
@@ -258,21 +245,21 @@ export class MeasureSqlService {
   public compile(options: MeasureSqlOptions): MeasureSqlRelation {
     const carried = this.compileCarried(options);
     const { joined, plain } = this.compileMeasures(options);
-    const tagged = this.compileValues(options);
+    const attributed = this.compileValues(options);
 
     return {
-      carried: [...carried, ...tagged].map(([name]) => name),
+      carried: [...carried, ...attributed].map(([name]) => name),
       sql: this.toSelect(
         options.keys,
         [...carried, ...plain],
-        [...joined, ...tagged],
+        [...joined, ...attributed],
       ),
     };
   }
 
-  /** Whether an event carries a Progressive tag, as a condition on `e`. */
-  public compileProgressive(index: TagIndex, links: string): string {
-    const id = index.idByKey.get(PROGRESSIVE_TAG_KEY);
+  /** Whether an event carries a Progressive attribute, as a condition on `e`. */
+  public compileProgressive(index: AttributeIndex, links: string): string {
+    const id = index.idByKey.get(PROGRESSIVE_ATTRIBUTE_KEY);
     const where =
       id === undefined ? "false" : `l.attribute_id = cast('${id}' as uuid)`;
 

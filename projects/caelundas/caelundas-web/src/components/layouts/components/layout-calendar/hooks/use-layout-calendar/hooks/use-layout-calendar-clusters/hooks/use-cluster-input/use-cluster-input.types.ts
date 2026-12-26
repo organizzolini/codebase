@@ -2,7 +2,7 @@ import type {
   CalendarEventRecord,
   EventGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { TagIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { AttributeIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarGroupsValue } from "../../../../../../layout-calendar.types";
 import type { UseWeekEdgesResult } from "../../../use-week-edges/use-week-edges.types";
@@ -17,6 +17,7 @@ export interface UseClusterInputOptions {
    * Adds the blocks that mark where a long event starts and ends.
    */
   addEdgeBlocks: UseWeekEdgesResult["addEdgeBlocks"];
+  attributes?: AttributeIndex | undefined;
   /**
    * Whether the layout merges at all; if not, nothing is added or grouped.
    */
@@ -29,7 +30,6 @@ export interface UseClusterInputOptions {
    */
   groups: CalendarGroupsValue["groups"];
   lastDay: string;
-  tags?: TagIndex | undefined;
   timeZone: string;
 }
 

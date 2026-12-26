@@ -5,10 +5,10 @@ import { EVENT_ROW_MINIMUM_HEIGHT } from "../../components/event-row/event-row.c
 
 import { useEventRowHeight } from "./use-event-row-height";
 
-import type { EventTagFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { EventAttributeFieldsFragment } from "../../../../../../graphql/generated/operations";
 
 describe(useEventRowHeight, () => {
-  const tags: EventTagFieldsFragment[] = Array.from(
+  const attributes: EventAttributeFieldsFragment[] = Array.from(
     { length: 8 },
     (_, index) => ({
       depth: 1,
@@ -27,7 +27,7 @@ describe(useEventRowHeight, () => {
     });
   });
 
-  it("is the usual height for an event with no tags", () => {
+  it("is the usual height for an event with no attributes", () => {
     const { result } = renderHook(() => useEventRowHeight());
 
     expect(result.current.getEventRowHeight([], 800)).toBe(
@@ -35,23 +35,23 @@ describe(useEventRowHeight, () => {
     );
   });
 
-  it("adds a line for each line the tags wrap onto", () => {
+  it("adds a line for each line the attributes wrap onto", () => {
     const { result } = renderHook(() => useEventRowHeight());
-    const wide = result.current.getEventRowHeight(tags, 1600);
-    const narrow = result.current.getEventRowHeight(tags, 500);
+    const wide = result.current.getEventRowHeight(attributes, 1600);
+    const narrow = result.current.getEventRowHeight(attributes, 500);
 
     expect(wide).toBe(72);
     expect(narrow).toBeGreaterThan(wide);
   });
 
-  it("counts a tag that arrives once a path as one pill", () => {
+  it("counts an attribute that arrives once a path as one pill", () => {
     const { result } = renderHook(() => useEventRowHeight());
-    const [first] = tags;
-    const twice = [...tags.slice(0, 2), ...tags.slice(0, 2)];
+    const [first] = attributes;
+    const twice = [...attributes.slice(0, 2), ...attributes.slice(0, 2)];
 
     expect(first).toBeDefined();
     expect(result.current.getEventRowHeight(twice, 500)).toBe(
-      result.current.getEventRowHeight(tags.slice(0, 2), 500),
+      result.current.getEventRowHeight(attributes.slice(0, 2), 500),
     );
   });
 });

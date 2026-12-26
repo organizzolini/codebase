@@ -1,0 +1,41 @@
+query Attributes(
+  $filtering: [FilterItemInput!]
+  $grouping: [[String!]!]
+  $sorting: [SortLevelInput!]
+  $selection: [String!]
+  $pagination: PaginationInput
+) {
+  attributes(
+    filtering: $filtering
+    grouping: $grouping
+    sorting: $sorting
+    selection: $selection
+    pagination: $pagination
+  ) {
+    attributes {
+      ...AttributeFields
+    }
+  }
+}
+
+fragment AttributeFields on Attribute {
+  count
+  groupingSteps {
+    name
+    slug
+  }
+  icon
+  isFilterable
+  isGroupable
+  isGroupingDefault
+  isSelectable
+  isSortable
+  name
+  note
+  parents {
+    slug
+  }
+  section
+  slug
+  valueType
+}

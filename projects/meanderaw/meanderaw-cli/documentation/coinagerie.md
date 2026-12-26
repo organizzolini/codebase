@@ -43,9 +43,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **swirl**: A pattern attribute for a unit whose strands wind one way, defined by an expression tree.
 - **tian**: Romanized name of a Hanzi glyph whose orientations get a letter attribute service class with sixteen evaluators.
 - **tile**: A square cell of the lattice with its four direction bits, handled by TileService and TileCrossingComponentDeltaCountAttributeModule.
+- **trait**: The field whose values are the yes-or-no attributes that are neither patterns nor comparisons, such as `reducible` (`FLAG_FIELDS`).
 - **tu**: Romanized name of a Hanzi glyph whose orientations get a letter attribute service class with sixteen evaluators.
 - **under**: Beneath a field, as every pattern is a value of `pattern` and every comparison of `comparison`.
-- **unplaced**: An attribute whose metadata names no field and no section, which is refused.
+- **unplaced**: A flag with no field, or an attribute no root lists, which is refused (`UnplacedAttributeError`).
 - **vacuum**: Postgres's VACUUM ANALYZE, which reclaims the replaced rows after a draw commits.
 - **waterfall**: A pattern attribute named for a waterfall of stacked strands, defined by an expression tree.
 - **way**: A turning direction: a one-way turn is a run of quarter turns all of the same hand.

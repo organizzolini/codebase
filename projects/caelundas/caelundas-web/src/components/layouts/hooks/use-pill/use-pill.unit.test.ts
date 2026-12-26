@@ -13,8 +13,8 @@ describe(usePill, () => {
     const { result } = renderHook(() => usePill());
 
     expect(result.current).toStrictEqual({
+      getAttributePillProperties: expect.any(Function),
       getGroupPillProperties: expect.any(Function),
-      getTagPillProperties: expect.any(Function),
     });
   });
 
@@ -74,7 +74,7 @@ describe(usePill, () => {
 
     expect(
       screen
-        .getByTestId("tag-lead")
+        .getByTestId("attribute-lead")
         .closest(String.raw`.\@max-\[3\.5rem\]\:hidden`),
     ).toBeNull();
   });

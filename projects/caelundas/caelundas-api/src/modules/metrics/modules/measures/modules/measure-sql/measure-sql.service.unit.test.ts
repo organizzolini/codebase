@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createAttributeIndex } from "../../../../../../../testing/attributes/attribute-index";
 import { createSeedCatalog } from "../../../../../../../testing/metrics/metric-catalog";
-import { createTagIndex } from "../../../../../../../testing/tags/tag-index";
 
 import { MeasureSqlService } from "./measure-sql.service";
 
-import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
+import type { AttributeSpec } from "../../../../../../../testing/attributes/attribute-index";
 import type { CatalogMeasure } from "../../measures.types";
 import type { MeasureSqlOptions } from "./measure-sql.types";
 
-const TEMPORALITY: TagSpec = {
+const TEMPORALITY: AttributeSpec = {
   children: [
     { id: "progressive", key: "temporality_progressive", name: "Progressive" },
     { id: "boundary", key: "temporality_boundary", name: "Boundary" },
@@ -20,24 +20,23 @@ const TEMPORALITY: TagSpec = {
   name: "Temporality",
 };
 
-/** The select of every seeded measure, over the given tag graph. */
+/** The select of every seeded measure, over the given attribute graph. */
 async function compile(
   options: Partial<MeasureSqlOptions> = {},
-  roots: readonly TagSpec[] = [TEMPORALITY],
+  roots: readonly AttributeSpec[] = [TEMPORALITY],
 ): Promise<ReturnType<MeasureSqlService["compile"]>> {
   const { instance } = await buildTestingModule(MeasureSqlService);
 
   return instance.compile({
+    attributes: [],
     columns: [],
-    index: await createTagIndex(roots),
-    isSpanned: false,
+    index: await createAttributeIndex(roots),
     keys: ["k0"],
     links: "calendar_event_attributes",
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
     sorts: new Set(),
     spanLength: "0",
-    tags: [],
     zone: "'UTC'",
     ...options,
   });
@@ -82,16 +81,16 @@ describe(MeasureSqlService, () => {
     expect(sql).toContain("on true");
   });
 
-  it("narrows progressive measures to the Progressive tag", async () => {
+  it("narrows progressive measures to the Progressive attribute", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(MeasureSqlService);
     const progressive = instance.compileProgressive(
-      await createTagIndex([TEMPORALITY]),
+      await createAttributeIndex([TEMPORALITY]),
       "calendar_event_attributes",
     );
     const without = instance.compileProgressive(
-      await createTagIndex([]),
+      await createAttributeIndex([]),
       "calendar_event_attributes",
     );
 
@@ -102,13 +101,13 @@ describe(MeasureSqlService, () => {
     expect(without).toContain("where false) as progressive");
   });
 
-  it("counts every column, tag and place", async () => {
+  it("counts every column, attribute and place", async () => {
     expect.hasAssertions();
 
     const { carried, sql } = await compile({
+      attributes: ["temporality", "nothing"],
       columns: ["name", "start", "end", "duration"],
       places: new Map([["body", "place0"]]),
-      tags: ["temporality", "nothing"],
     });
 
     expect(carried).toStrictEqual([
@@ -118,7 +117,7 @@ describe(MeasureSqlService, () => {
       "distinct_end",
       "distinct_duration",
       "place0",
-      "distinct_tag0",
+      "distinct_attribute0",
     ]);
     expect(sql).toContain(
       'cast(count(*) as double precision) as "distinct_name"',
@@ -168,23 +167,5 @@ describe(MeasureSqlService, () => {
     const { sql } = await compile({ measures });
 
     expect(sql).toContain("count(distinct case when isfinite(1) then 1 end)");
-  });
-
-  it("measures a During group over its own period", async () => {
-    expect.hasAssertions();
-
-    const measures = pick(({ slug }) =>
-      ["covered-duration", "duration"].includes(slug),
-    );
-    const spanned = await compile({ isSpanned: true, measures });
-    const plain = await compile({ measures });
-
-    expect(spanned.sql).toContain(
-      "case when max(cast(e.during as integer)) = 1 then",
-    );
-    expect(spanned.sql).toContain(
-      "case when e.during then greatest(e.f, e.ss) else e.f end as f",
-    );
-    expect(plain.sql).not.toContain("during");
   });
 });

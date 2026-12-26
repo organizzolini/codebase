@@ -27,18 +27,20 @@ describe(useEventQueryFilter, () => {
 
     expect(result.current).toStrictEqual({
       buildFilterSections: expect.anything(),
-      isTagFilterable: expect.anything(),
+      isAttributeFilterable: expect.anything(),
     });
   });
 
   describe(buildFilterSections, () => {
     it("offers every field and value, and the timings the filter fields hold", () => {
-      const { tags, timings } = buildFilterSections(
+      const { attributes, timings } = buildFilterSections(
         QUERY_EVENT,
         createQueryValue(),
       );
 
-      expect(tags.map((item) => [item.label, item.disabled])).toStrictEqual([
+      expect(
+        attributes.map((item) => [item.label, item.disabled]),
+      ).toStrictEqual([
         ["Body", false],
         ["Mars", false],
         ["Simple Aspect", false],
@@ -55,7 +57,7 @@ describe(useEventQueryFilter, () => {
 
     it("filters by any value of a field from the field's row", () => {
       const query = createQueryValue();
-      const body = buildFilterSections(QUERY_EVENT, query).tags.find(
+      const body = buildFilterSections(QUERY_EVENT, query).attributes.find(
         (item) => item.label === "Body",
       );
 
@@ -78,16 +80,18 @@ describe(useEventQueryFilter, () => {
         }));
       }
 
-      const { tags } = buildFilterSections(QUERY_EVENT, query);
+      const { attributes } = buildFilterSections(QUERY_EVENT, query);
 
       expect(
-        tags.filter((item) => item.disabled === true).map((item) => item.label),
+        attributes
+          .filter((item) => item.disabled === true)
+          .map((item) => item.label),
       ).toStrictEqual(["Body", "Mars"]);
     });
 
     it("adds a rule for a value on its field", () => {
       const query = createQueryValue();
-      const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      const mars = buildFilterSections(QUERY_EVENT, query).attributes.find(
         (item) => item.label === "Mars",
       );
 
@@ -100,7 +104,7 @@ describe(useEventQueryFilter, () => {
 
     it("merges a value into the field's rule rather than adding another", () => {
       const query = createQueryValue({ filter: SUN_FILTER });
-      const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      const mars = buildFilterSections(QUERY_EVENT, query).attributes.find(
         (item) => item.label === "Mars",
       );
 
@@ -111,11 +115,11 @@ describe(useEventQueryFilter, () => {
       ]);
     });
 
-    it("ticks a tag the rule holds and removes it, with the rule once empty", () => {
+    it("ticks an attribute the rule holds and removes it, with the rule once empty", () => {
       const query = createQueryValue({
         filter: [filterRule("body", "IS_ANY_OF", ["body_mars"])],
       });
-      const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      const mars = buildFilterSections(QUERY_EVENT, query).attributes.find(
         (item) => item.label === "Mars",
       );
 
@@ -162,7 +166,7 @@ describe(useEventQueryFilter, () => {
 
       expect(result.current).toStrictEqual({
         buildFilterSections: expect.any(Function),
-        isTagFilterable: expect.any(Function),
+        isAttributeFilterable: expect.any(Function),
       });
     });
   });

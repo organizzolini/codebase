@@ -23,12 +23,12 @@ const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&group=${BODY
 /** An event of Mars, its times New York's. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
+    attributeIds: ["body_mars"],
     end,
     id: `event-${name}`,
     name,
     note: name,
     start,
-    tagIds: ["body_mars"],
     timezone: "America/New_York",
   };
 }

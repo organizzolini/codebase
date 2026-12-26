@@ -19,7 +19,7 @@ export function useTableCellText(
   input: Readonly<UseTableCellTextInput>,
 ): UseTableCellTextResult {
   // 🪝 Hooks
-  const { formatCellTime, formatDurationSpan, getTagCellText } = input;
+  const { formatCellTime, formatDurationSpan, getAttributeCellText } = input;
 
   // 🏗 Setup
   // An event's length in its largest units, or its name, such as "Instant".
@@ -45,8 +45,8 @@ export function useTableCellText(
         return "";
       }
 
-      if (column.kind === "tag") {
-        return getTagCellText(record, column.prefix ?? "");
+      if (column.kind === "attribute") {
+        return getAttributeCellText(record, column.prefix ?? "");
       }
 
       if (column.kind === "duration") {
@@ -58,7 +58,7 @@ export function useTableCellText(
         timeZone,
       );
     },
-    [formatCellTime, formatEventDuration, getTagCellText],
+    [formatCellTime, formatEventDuration, getAttributeCellText],
   );
 
   // 💪 Handlers

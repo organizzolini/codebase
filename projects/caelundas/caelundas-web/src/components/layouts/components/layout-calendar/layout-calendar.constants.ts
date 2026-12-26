@@ -1,7 +1,9 @@
 import { createContext } from "react";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
-import type { EventGrouping } from "../../../calendar-frame/events-api.types";
+import type {
+  EventGrouping,
+  FacetFieldsFragment,
+} from "../../../calendar-frame/events-api.types";
 import type {
   CalendarGroupsValue,
   LayoutCalendarGeometry,
@@ -55,7 +57,7 @@ export const SCROLLABLE_EVENTS_CLASS_NAME =
   "[&_[data-slot=event-calendar-event]]:touch-auto";
 
 /**
- * No tag fields, one array for every render.
+ * No attribute fields, one array for every render.
  */
 export const NO_FACETS: readonly FacetFieldsFragment[] = [];
 

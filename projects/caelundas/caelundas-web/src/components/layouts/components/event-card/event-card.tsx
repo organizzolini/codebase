@@ -3,8 +3,8 @@ import { useContext } from "react";
 import { CalendarSymbolsContext } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
 import { useEventFormat } from "../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { AttributePills } from "../attribute-pills/attribute-pills";
 import { useEventLabel } from "../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label";
-import { TagPills } from "../tag-pills/tag-pills";
 
 import { useCardGlyphs } from "./hooks/use-card-glyphs/use-card-glyphs";
 
@@ -22,7 +22,7 @@ export interface EventCardProperties {
 
 // 🧩 Component
 
-/** Renders an event's hover card: its symbols, English name, when it is, and tags as pills, laid out by the card it sits in. */
+/** Renders an event's hover card: its symbols, English name, when it is, and attributes as pills, laid out by the card it sits in. */
 export function EventCard(
   properties: Readonly<EventCardProperties>,
 ): ReactNode {
@@ -79,9 +79,9 @@ export function EventCard(
           {formatEventWhen(event)}
         </span>
       ) : null}
-      {event.tags.length === 0 ? null : (
+      {event.attributes.length === 0 ? null : (
         <span className="mt-1 block max-w-xs">
-          <TagPills tags={event.tags} />
+          <AttributePills attributes={event.attributes} />
         </span>
       )}
     </div>

@@ -2,7 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Fields a sort reads before tags; `group` is groups' own order. */
+/** Fields a sort reads before attributes; `group` is groups' own order. */
 export const RESERVED_SORT_FIELDS = [
   "group",
   "count",
@@ -14,12 +14,12 @@ export const RESERVED_SORT_FIELDS = [
 
 /** The kinds that order events, as against only groups. */
 export const EVENT_SORT_KINDS: ReadonlySet<string> = new Set([
+  "attribute",
   "duration",
   "end",
   "name",
   "start",
-  "tag",
 ]);
 
-/** Where an event or group with no tag beneath the sort's tag falls: last. */
+/** Where an event or group with no attribute beneath the sort's attribute falls: last. */
 export const NO_PLACE = Number.MAX_SAFE_INTEGER;

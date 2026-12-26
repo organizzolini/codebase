@@ -16,7 +16,9 @@ async function definitionsOver(
 ): Promise<AttributeDefinitionsService> {
   const { instance, mock } = await buildTestingModule(
     AttributeDefinitionsService,
-    { mocks: [AttributesService, AttributeExpressionsService] },
+    {
+      mocks: [AttributesService, AttributeExpressionsService],
+    },
   );
   mock(AttributesService).metadata.mockReturnValue(entries);
   mock(AttributeExpressionsService).expression.mockReturnValue(undefined);
@@ -46,7 +48,6 @@ function numberEntry(key: "density" | "dotCount"): AttributeMetadata {
     description: `About ${key}.`,
     key,
     name: key,
-    section: "Measures",
     valueType: "number",
   };
 }
@@ -65,8 +66,9 @@ describe(AttributeDefinitionsService, () => {
   it("refuses a key that has no place", async () => {
     expect.hasAssertions();
 
-    const { section: _section, ...unplaced } = numberEntry("dotCount");
-    const service = await definitionsOver([unplaced]);
+    const service = await definitionsOver([
+      { ...numberEntry("dotCount"), key: "isArcade" },
+    ]);
 
     expect(() => service.definitions()).toThrow(UnplacedAttributeError);
   });
@@ -81,6 +83,7 @@ describe(AttributeDefinitionsService, () => {
     expect(service.linkSlug("density", 1)).toBe("density-1");
     expect(service.valueDefinition("density-0-3333")).toStrictEqual(
       expect.objectContaining({
+        level: "value",
         name: "0.3333",
         parentSlug: "density",
         value: 0.3333,
@@ -111,6 +114,63 @@ describe(AttributeDefinitionsService, () => {
       ["closed-loop", "trait"],
       ["arcade", "pattern"],
     ]);
+  });
+
+  it("files a letter's counts as turnings of its form, linked once", async () => {
+    expect.hasAssertions();
+
+    const service = await definitionsOver([
+      {
+        ...numberEntry("dotCount"),
+        description: "Turned a quarter clockwise.",
+        key: "aSoutheastQuarterLatinCount",
+        letter: {
+          name: "A Latin",
+          note: "A: two legs.",
+          script: "Latin",
+          slug: "a-latin",
+          turning: "SoutheastQuarter",
+        },
+        name: "Southeast Quarter",
+      },
+    ]);
+
+    expect(
+      service
+        .definitions()
+        .filter(({ slug }) => slug.startsWith("a-"))
+        .map(({ level, parentSlug, rank, slug }) => [
+          level,
+          parentSlug,
+          rank,
+          slug,
+        ]),
+    ).toStrictEqual([
+      ["value", "a-latin", 2, "a-southeast-quarter-latin"],
+      ["attribute", "letters", 1, "a-latin"],
+    ]);
+    expect(service.linkSlug("aSoutheastQuarterLatinCount", 3)).toBe(
+      "a-southeast-quarter-latin",
+    );
+    expect(service.linkSlug("aSoutheastQuarterLatinCount", 0)).toBeUndefined();
+  });
+
+  it("tells a root, an attribute and a value apart by their level", async () => {
+    expect.hasAssertions();
+
+    const service = await definitionsOver([
+      numberEntry("dotCount"),
+      flagEntry("isArcade", "pattern"),
+    ]);
+    const levels = new Map(
+      service.definitions().map(({ level, slug }) => [slug, level]),
+    );
+
+    expect(levels.get("size")).toBe("root");
+    expect(levels.get("rows")).toBe("attribute");
+    expect(levels.get("pattern")).toBe("attribute");
+    expect(levels.get("dot-count")).toBe("attribute");
+    expect(levels.get("arcade")).toBe("value");
   });
 
   it("copies a metadata's link", async () => {
@@ -149,6 +209,7 @@ describe(AttributeDefinitionsService, () => {
         section: null,
         slug: "dot-count-4",
         value: 4,
+        valueType: null,
       }),
     );
   });
@@ -159,6 +220,7 @@ describe(AttributeDefinitionsService, () => {
     "dot-count-04",
     "nothing-4",
     "pattern-4",
+    "size-4",
   ])("reads no value from %s", async (slug) => {
     expect.hasAssertions();
 

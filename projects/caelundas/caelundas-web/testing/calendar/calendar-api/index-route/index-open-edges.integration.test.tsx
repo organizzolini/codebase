@@ -12,12 +12,12 @@ const OPEN_MERCURY = `&group=${encodeURIComponent(
 )}&open=${encodeURIComponent(JSON.stringify(["/0:body_mercury"]))}`;
 
 const OPEN: FixtureEvent = {
+  attributeIds: ["body_mercury"],
   end: "2026-03-05T17:00:00.000Z",
   id: "event-neptune-ingress",
   name: "Neptune Ingress",
   note: "Neptune stays in a sign",
   start: "2026-03-03T17:00:00.000Z",
-  tagIds: ["body_mercury"],
   timezone: "America/New_York",
 };
 
@@ -38,8 +38,8 @@ describe("open edges in every layout", () => {
       { api: {}, layout: "calendar-day", link: OPEN_MERCURY },
       { api: {}, layout: "calendar-week", link: OPEN_MERCURY },
       { api: {}, layout: "calendar-month", link: OPEN_MERCURY },
-      { api: { tags: [] }, layout: "table", link: "" },
-      { api: { tags: [] }, layout: "timeline", link: "" },
+      { api: { attributes: [] }, layout: "table", link: "" },
+      { api: { attributes: [] }, layout: "timeline", link: "" },
     ].flatMap((view) =>
       [
         { isEndOpen: true, isStartOpen: false },
@@ -70,7 +70,7 @@ describe("open edges in every layout", () => {
     async (layout) => {
       await renderCalendarRoute(
         `/?layout=${layout}&${dateParameter("2026-03-04")}`,
-        { api: { events: [{ ...OPEN, isEndOpen: true }], tags: [] } },
+        { api: { attributes: [], events: [{ ...OPEN, isEndOpen: true }] } },
       );
 
       await waitFor(() => {

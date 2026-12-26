@@ -5,7 +5,7 @@ import { EventFilterValuesModule } from "../../../event-filter-values/event-filt
 import { EventFilterTimeKeysService } from "./event-filter-time-keys.service";
 
 /**
- * Event filter time keys module: parses time-period tag keys and reads their bounding date ranges.
+ * Event filter time keys module: parses time-period attribute keys and reads their bounding date ranges.
  */
 @Module({
   controllers: [],

@@ -4,23 +4,29 @@ import _ from "lodash";
 import { IS_REDUCIBLE_METADATA } from "../../../../attributes.constants";
 import { AttributesService } from "../../../../attributes.service";
 import { AttributeExpressionsService } from "../../../attribute-expressions/attribute-expressions.service";
+import { LETTER_ORIENTATION_NAMES } from "../../../submatrix-utilities/modules/letter-utilities/letter.constants";
 
 import {
   DECIMAL_SCALE,
+  FIELD_FLAGS,
   FLAG_FIELDS,
   NUMBER_FIELD_FLAGS,
+  ROOT_FLAGS,
+  ROOTS,
   SHAPE_FIELDS,
-  SHAPE_SECTION,
   UnplacedAttributeError,
   VALUE_FLAGS,
   VALUE_SLUG_PATTERN,
 } from "./attribute-definitions.constants";
 
-import type { AttributeMetadata } from "../../../../attributes.types";
+import type {
+  AttributeLetter,
+  AttributeMetadata,
+} from "../../../../attributes.types";
 import type { AttributeDefinition } from "./attribute-definitions.types";
 
 /**
- * Describes every attribute as a field or a value of one, from its metadata, with the slug each held value links to.
+ * Describes every root, attribute and value from the metadata, with the slug each held value links to.
  */
 @Injectable()
 export class AttributeDefinitionsService {
@@ -47,75 +53,142 @@ export class AttributeDefinitionsService {
 
   // 🔏 Private Methods
 
-  /** One metadata's attribute: a number is a field, a flag a value of one. */
+  /** One metadata's attribute: a number is a field, a flag or letter count a value of one. */
   private attribute(
     metadata: AttributeMetadata | typeof IS_REDUCIBLE_METADATA,
   ): AttributeDefinition {
+    if ("letter" in metadata) {
+      return this.turning(metadata, metadata.letter);
+    }
+
     const { description, key, name, valueType } = metadata;
     const isFlag = valueType === "boolean";
-    const { parentSlug, section } = this.place(metadata);
 
     return {
       ...(isFlag ? VALUE_FLAGS : NUMBER_FIELD_FLAGS),
+      defaultValue: null,
       expression: this.expressionsService.expression(key) ?? null,
-      isNumber: !isFlag,
       key,
+      level: isFlag ? "value" : "attribute",
       link: ("link" in metadata ? metadata.link : undefined) ?? null,
       name: name.replace(/^Is /u, ""),
       note: description,
-      parentSlug,
+      parentSlug: isFlag ? this.fieldOf(metadata) : null,
       rank: 0,
-      section,
+      section: null,
       slug: _.kebabCase(key.replace(/^is(?=[A-Z])/u, "")),
       value: null,
+      valueType: isFlag ? null : "number",
     };
   }
 
-  /** The shape fields, the flag fields, then every metadata's attribute, fields ranked in that order. */
+  /** The roots, then the shape fields, the flag fields and every metadata's attribute. */
   private built(): AttributeDefinition[] {
-    const shapes = SHAPE_FIELDS.map(
-      ({ description, flags, key, name }): AttributeDefinition => ({
-        ...flags,
+    const roots = ROOTS.map(
+      ({ name, note, slug }, index): AttributeDefinition => ({
+        ...ROOT_FLAGS,
+        defaultValue: null,
         expression: null,
-        isNumber: true,
+        key: null,
+        level: "root",
+        link: null,
+        name,
+        note,
+        parentSlug: null,
+        rank: index + 1,
+        section: null,
+        slug,
+        value: null,
+        valueType: null,
+      }),
+    );
+    const shapes = SHAPE_FIELDS.map(
+      ({
+        defaultValue,
+        description,
+        flags,
         key,
+        name,
+      }): AttributeDefinition => ({
+        ...flags,
+        defaultValue,
+        expression: null,
+        key,
+        level: "attribute",
         link: null,
         name,
         note: description,
         parentSlug: null,
         rank: 0,
-        section: SHAPE_SECTION,
+        section: null,
         slug: key,
         value: null,
+        valueType: "number",
       }),
     );
     const groups = FLAG_FIELDS.map(
-      ({ description, flags, name, section, slug }): AttributeDefinition => ({
+      ({ description, flags, name, slug }): AttributeDefinition => ({
         ...flags,
+        defaultValue: null,
         expression: null,
-        isNumber: false,
         key: null,
+        level: "attribute",
         link: null,
         name,
         note: description,
         parentSlug: null,
         rank: 0,
-        section,
+        section: null,
         slug,
         value: null,
+        valueType: "category",
       }),
     );
-    const measured = [
-      ...this.attributesService.metadata(),
-      IS_REDUCIBLE_METADATA,
-    ].map((metadata) => this.attribute(metadata));
-    let rank = 0;
-
-    return [...shapes, ...groups, ...measured].map((definition) =>
-      definition.parentSlug === null
-        ? { ...definition, rank: (rank += 1) }
-        : definition,
+    const metadata = this.attributesService.metadata();
+    const measured = [...metadata, IS_REDUCIBLE_METADATA].map((entry) =>
+      this.attribute(entry),
     );
+
+    return [
+      ...roots,
+      ...this.placed([...shapes, ...groups, ...measured]),
+      ...this.forms(metadata),
+    ];
+  }
+
+  /** The field a flag is a value of. */
+  private fieldOf(
+    metadata: AttributeMetadata | typeof IS_REDUCIBLE_METADATA,
+  ): string {
+    const field = "field" in metadata ? metadata.field : undefined;
+
+    if (field === undefined) throw new UnplacedAttributeError(metadata.key);
+
+    return field;
+  }
+
+  /** A field for each letter form under `letters`, in the order of its first key. */
+  private forms(metadata: readonly AttributeMetadata[]): AttributeDefinition[] {
+    const letters = _.sortBy(metadata, ({ key }) => key).flatMap(
+      ({ letter }) => letter ?? [],
+    );
+
+    return _.uniqBy(letters, ({ slug }) => slug).map((letter, index) => ({
+      ...FIELD_FLAGS,
+      defaultValue: null,
+      expression: null,
+      key: null,
+      level: "attribute",
+      link: null,
+      name: letter.name,
+      note: letter.note,
+      parentSlug: "letters",
+      rank: index + 1,
+      section: letter.script,
+      slug: letter.slug,
+      value: null,
+      valueType: "category",
+    }));
   }
 
   /** The definitions by key and by slug. */
@@ -138,22 +211,57 @@ export class AttributeDefinitionsService {
     return this.index;
   }
 
-  /** Where a metadata puts its attribute: a flag beneath its field, a number under its heading. */
-  private place(
-    metadata: AttributeMetadata | typeof IS_REDUCIBLE_METADATA,
-  ): Pick<AttributeDefinition, "parentSlug" | "section"> {
-    const parentSlug = "field" in metadata ? (metadata.field ?? null) : null;
-    const section = "section" in metadata ? (metadata.section ?? null) : null;
-    const place = metadata.valueType === "boolean" ? parentSlug : section;
+  /** Puts each attribute under the root that lists it, at its place there. */
+  private placed(
+    definitions: readonly AttributeDefinition[],
+  ): AttributeDefinition[] {
+    const places = new Map(
+      ROOTS.flatMap(({ attributes, slug }) =>
+        attributes.map(
+          (attribute, index) =>
+            [attribute, { parentSlug: slug, rank: index + 1 }] as const,
+        ),
+      ),
+    );
 
-    if (place === null) throw new UnplacedAttributeError(metadata.key);
+    return definitions.map((definition) => {
+      if (definition.level !== "attribute") return definition;
 
-    return { parentSlug, section };
+      const place = places.get(definition.slug);
+      if (place === undefined) {
+        throw new UnplacedAttributeError(definition.key ?? definition.slug);
+      }
+
+      return { ...definition, ...place };
+    });
   }
 
   /** A value's slug, its point a `-`, since a slug holds no other mark. */
   private spelled(number: AttributeDefinition, value: number): string {
     return `${number.slug}-${String(value).replace(".", "-")}`;
+  }
+
+  /** A letter count: the turning of its form a meander holding it links to. */
+  private turning(
+    { description, key, name }: AttributeMetadata,
+    letter: AttributeLetter,
+  ): AttributeDefinition {
+    return {
+      ...VALUE_FLAGS,
+      defaultValue: null,
+      expression: null,
+      key,
+      level: "value",
+      link: null,
+      name,
+      note: description,
+      parentSlug: letter.slug,
+      rank: LETTER_ORIENTATION_NAMES.indexOf(letter.turning) + 1,
+      section: null,
+      slug: _.kebabCase(key).replace(/-count$/u, ""),
+      value: null,
+      valueType: null,
+    };
   }
 
   /** A number's value for one number already rounded. */
@@ -163,9 +271,10 @@ export class AttributeDefinitionsService {
   ): AttributeDefinition {
     return {
       ...VALUE_FLAGS,
+      defaultValue: null,
       expression: null,
-      isNumber: false,
       key: null,
+      level: "value",
       link: null,
       name: String(value),
       note: null,
@@ -174,6 +283,7 @@ export class AttributeDefinitionsService {
       section: null,
       slug: this.spelled(number, value),
       value,
+      valueType: null,
     };
   }
 
@@ -189,20 +299,20 @@ export class AttributeDefinitionsService {
 
   // 🌎 Public Methods
 
-  /** Every field and flag; a number's values come from the values found. */
+  /** Every root, field and flag; a number's values come from the values found. */
   public definitions(): readonly AttributeDefinition[] {
     return [...this.indexed().bySlug.values()];
   }
 
-  /** The slug a meander holding `value` under `key` links to: none for zero or false. */
+  /** The slug a meander holding `value` under `key` links to: none for zero or false; a letter's turning whatever its count. */
   public linkSlug(key: string, value: boolean | number): string | undefined {
     const definition = this.indexed().byKey.get(key);
 
     if (definition === undefined) throw new UnplacedAttributeError(key);
-    if (value === false) return undefined;
-    if (value === true) return definition.slug;
+    if (value === false || value === 0) return undefined;
+    if (definition.level === "value") return definition.slug;
 
-    return this.valueSlug(definition, value);
+    return this.valueSlug(definition, Number(value));
   }
 
   /** The number value a slug names; undefined for any other slug. */
@@ -211,7 +321,7 @@ export class AttributeDefinitionsService {
       VALUE_SLUG_PATTERN.exec(slug)?.groups ?? {};
     const attribute = this.indexed().bySlug.get(number);
 
-    if (attribute?.isNumber !== true) return undefined;
+    if (attribute?.valueType !== "number") return undefined;
 
     // Only the spelling `linkSlug` writes, so no value has two slugs.
     const read = Number(value.replace("-", "."));

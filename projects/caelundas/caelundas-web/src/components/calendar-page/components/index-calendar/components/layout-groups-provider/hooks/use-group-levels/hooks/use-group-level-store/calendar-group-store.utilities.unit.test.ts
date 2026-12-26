@@ -228,7 +228,7 @@ describe("calendar group store utilities", () => {
 
     it("reads the sort as given, and none for an empty one", () => {
       const sort: SortLevelInput[] = [
-        { field: "event-type", order: "DESCENDING" },
+        { field: "event-subtype", order: "DESCENDING" },
       ];
 
       expect(toGroupLevelsQuery({ ...base, sort }).sort).toStrictEqual(sort);

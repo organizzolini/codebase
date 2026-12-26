@@ -29,11 +29,9 @@ export class GreekLetterAttributesService {
   public letterEvaluators(
     facts: LetterFacts<"Greek">,
   ): readonly AttributeEvaluator<number>[] {
-    const { prefix, ...definition } = facts;
-
     return this.letterUtilitiesService.evaluators({
-      ...definition,
-      key: (name) => `${prefix}${name}GreekCount`,
+      ...facts,
+      key: (name) => `${facts.prefix}${name}GreekCount`,
       script: "Greek",
     });
   }

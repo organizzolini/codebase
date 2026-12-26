@@ -13,6 +13,7 @@ function event(
   end = start,
 ): CalendarEventRecord {
   return {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: new Date(end),
@@ -20,7 +21,6 @@ function event(
     name,
     note: "",
     start: new Date(start),
-    tags: [],
     timezone: "UTC",
   };
 }

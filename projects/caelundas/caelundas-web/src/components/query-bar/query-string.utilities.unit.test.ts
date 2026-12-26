@@ -77,7 +77,7 @@ describe("query string", () => {
       [[{ direction: "asc", key: "name" }]],
       [[{ field: "name", order: "asc" }]],
       [[{ field: "", order: "ASCENDING" }]],
-      [[{ field: "name", order: "ASCENDING", tag: "sign" }]],
+      [[{ attribute: "sign", field: "name", order: "ASCENDING" }]],
       [{ field: "name", order: "ASCENDING" }],
     ])("refuses %j", (value) => {
       expect(sortSchema.safeParse(value).success).toBe(false);
@@ -368,10 +368,12 @@ describe("query string", () => {
       ).toBeUndefined();
     });
 
-    it("reads a hyphenated tag as a column, not a metric", () => {
-      const names = ["event-type", "first-start"];
+    it("reads a hyphenated attribute as a column, not a metric", () => {
+      const names = ["event-subtype", "first-start"];
 
-      expect(readSelectedColumns(names, CATALOG)).toStrictEqual(["event-type"]);
+      expect(readSelectedColumns(names, CATALOG)).toStrictEqual([
+        "event-subtype",
+      ]);
       expect(readSelectedMetrics(names, CATALOG)).toStrictEqual([
         "first-start",
       ]);
@@ -447,7 +449,7 @@ describe("query string", () => {
       ]);
     });
 
-    it("writes the columns and tags in the strip's one order", () => {
+    it("writes the columns and attributes in the strip's one order", () => {
       const previous = { select: ["name", "planet", "end"] };
 
       expect(
@@ -496,8 +498,8 @@ describe("query string", () => {
     });
 
     describe(defaultGroup, () => {
-      it("opens on Event Type alone", () => {
-        expect(defaultGroup(fields)).toStrictEqual([["event-type"]]);
+      it("opens on Event Subtype alone", () => {
+        expect(defaultGroup(fields)).toStrictEqual([["event-subtype"]]);
       });
 
       it("leaves out a default field the Group menu does not offer", () => {

@@ -29,10 +29,10 @@ export class ArabicLetterAttributesService {
   public formEvaluators(
     forms: readonly LetterFacts<"Arabic">[],
   ): readonly AttributeEvaluator<number>[] {
-    return forms.flatMap(({ prefix, ...definition }) =>
+    return forms.flatMap((facts) =>
       this.letterUtilitiesService.evaluators({
-        ...definition,
-        key: (name) => `${prefix}${name}ArabicCount`,
+        ...facts,
+        key: (name) => `${facts.prefix}${name}ArabicCount`,
         script: "Arabic",
       }),
     );

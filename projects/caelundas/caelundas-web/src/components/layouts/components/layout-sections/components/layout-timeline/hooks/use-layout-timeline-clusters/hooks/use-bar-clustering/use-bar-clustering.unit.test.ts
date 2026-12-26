@@ -54,6 +54,7 @@ function bar(row: string, minute: number, length = 0): GanttEvent<TimelineBar> {
       names: [id],
       records: [
         {
+          attributes: [],
           color: null,
           durationMinutes: length,
           end,
@@ -61,7 +62,6 @@ function bar(row: string, minute: number, length = 0): GanttEvent<TimelineBar> {
           name: id,
           note: id,
           start,
-          tags: [],
           timezone: "UTC",
         },
       ],

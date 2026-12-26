@@ -56,7 +56,7 @@ describe(MetricChart, () => {
 
     const heading = screen.getByRole("heading", { name: "Events" });
 
-    expect(within(heading).getByTestId("tag-icon")).toBeDefined();
+    expect(within(heading).getByTestId("attribute-icon")).toBeDefined();
     expect(screen.queryByText(/Total/)).toBeNull();
   });
 

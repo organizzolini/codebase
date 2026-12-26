@@ -4,24 +4,24 @@ import { SortLevelInput, SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributeIndex,
+} from "../../../../../testing/attributes/attribute-index";
+import {
   createMeasuresService,
   createSeedCatalog,
 } from "../../../../../testing/metrics/metric-catalog";
-import {
-  createTagIndex,
-  TAGS_PROVIDERS,
-} from "../../../../../testing/tags/tag-index";
+import { AttributesService } from "../../../attributes/attributes.service";
 import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
-import { TagsService } from "../../../tags/tags.service";
 
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
-import type { TagSpec } from "../../../../../testing/tags/tag-index";
+import type { AttributeSpec } from "../../../../../testing/attributes/attribute-index";
 import type { OrderKey, SortLevel } from "./sorting.types";
 
-const SIGN: TagSpec = {
+const SIGN: AttributeSpec = {
   children: [
     { id: "taurus", name: "Taurus", rank: 2 },
     { id: "aries", name: "Aries", rank: 1 },
@@ -30,7 +30,7 @@ const SIGN: TagSpec = {
   name: "Sign",
   rank: 1,
 };
-const HIDDEN: TagSpec = {
+const HIDDEN: AttributeSpec = {
   flags: { isSortable: false },
   id: "0199b1a0-0000-7000-8000-000000000099",
   key: "hidden",
@@ -38,19 +38,22 @@ const HIDDEN: TagSpec = {
   rank: 2,
 };
 const PROVIDERS = [
-  ...TAGS_PROVIDERS,
+  ...ATTRIBUTES_PROVIDERS,
   { provide: MeasuresService, useValue: createMeasuresService() },
 ];
 
 /** A level as resolved, ascending. */
-function asc(kind: "duration" | "end" | "name", tag?: undefined): SortLevel;
-function asc(kind: "tag", tag: string): SortLevel;
 function asc(
-  kind: "duration" | "end" | "name" | "tag",
-  tag?: string,
+  kind: "duration" | "end" | "name",
+  attribute?: undefined,
+): SortLevel;
+function asc(kind: "attribute", attribute: string): SortLevel;
+function asc(
+  kind: "attribute" | "duration" | "end" | "name",
+  attribute?: string,
 ): SortLevel {
-  return kind === "tag"
-    ? { direction: "asc", kind, tag: tag ?? "" }
+  return kind === "attribute"
+    ? { attribute: attribute ?? "", direction: "asc", kind }
     : { direction: "asc", kind };
 }
 
@@ -62,27 +65,27 @@ function by(
   return Object.assign(new SortLevelInput(), { field, order });
 }
 
-/** The service under test, with the real tag service beside it. */
+/** The service under test, with the real attribute service beside it. */
 async function create(): Promise<{
+  attributes: AttributesService;
   service: SortingService;
-  tags: TagsService;
 }> {
   const { instance, module } = await buildTestingModule(SortingService, {
     providers: PROVIDERS,
   });
 
-  return { service: instance, tags: module.get(TagsService) };
+  return { attributes: module.get(AttributesService), service: instance };
 }
 
 /** A descending level, as resolved. */
 function desc(kind: "count" | "name" | "start"): SortLevel;
-function desc(kind: "tag", tag: string): SortLevel;
+function desc(kind: "attribute", attribute: string): SortLevel;
 function desc(
-  kind: "count" | "name" | "start" | "tag",
-  tag?: string,
+  kind: "attribute" | "count" | "name" | "start",
+  attribute?: string,
 ): SortLevel {
-  return kind === "tag"
-    ? { direction: "desc", kind, tag: tag ?? "" }
+  return kind === "attribute"
+    ? { attribute: attribute ?? "", direction: "desc", kind }
     : { direction: "desc", kind };
 }
 
@@ -100,12 +103,16 @@ describe(SortingService, () => {
   describe("sanitize", () => {
     const catalog = createSeedCatalog();
 
-    /** What a read with these tags and grouping resolves `levels` against. */
+    /** What a read with these attributes and grouping resolves `levels` against. */
     async function context(
       grouped: boolean,
-      tags: TagSpec[] = [],
+      attributes: AttributeSpec[] = [],
     ): Promise<Parameters<SortingService["sanitize"]>[1]> {
-      return { catalog, grouped, index: await createTagIndex(tags) };
+      return {
+        catalog,
+        grouped,
+        index: await createAttributeIndex(attributes),
+      };
     }
 
     it("is no levels for no sort", async () => {
@@ -195,7 +202,7 @@ describe(SortingService, () => {
       ).rejects.toThrow(/Unknown metric/u);
     });
 
-    it("rejects a sort by a tag, or a root, the isSortable flag keeps out", async () => {
+    it("rejects a sort by an attribute, or a root, the isSortable flag keeps out", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -206,19 +213,19 @@ describe(SortingService, () => {
       );
     });
 
-    it("rejects an unknown field, a tag: prefix among them", async () => {
+    it("rejects an unknown field, an attribute: prefix among them", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const read = await context(false, [HIDDEN]);
 
       expect(() => service.sanitize([by("BOGUS")], read)).toThrow("sort level");
-      expect(() => service.sanitize([by("tag:hidden")], read)).toThrow(
-        /Unknown tag "tag:/u,
+      expect(() => service.sanitize([by("attribute:hidden")], read)).toThrow(
+        /Unknown attribute "attribute:/u,
       );
     });
 
-    it("keeps a sort by a sortable tag, root or not, alongside other levels", async () => {
+    it("keeps a sort by a sortable attribute, root or not, alongside other levels", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -230,7 +237,7 @@ describe(SortingService, () => {
         ),
       ).toStrictEqual([
         asc("name"),
-        asc("tag", "sign"),
+        asc("attribute", "sign"),
         { direction: "asc", kind: "group" },
       ]);
     });
@@ -267,19 +274,19 @@ describe(SortingService, () => {
       ]);
     });
 
-    it("orders by a tag's placed column, none last", async () => {
+    it("orders by an attribute's placed column, none last", async () => {
       expect.hasAssertions();
 
-      await expect(compile([desc("tag", "sign")])).resolves.toStrictEqual([
-        { direction: "desc", expression: "coalesce(p.p0, 9007199254740991)" },
-      ]);
+      await expect(compile([desc("attribute", "sign")])).resolves.toStrictEqual(
+        [{ direction: "desc", expression: "coalesce(p.p0, 9007199254740991)" }],
+      );
     });
 
-    it("leaves out a tag with no places", async () => {
+    it("leaves out an attribute with no places", async () => {
       expect.hasAssertions();
 
       await expect(
-        compile([asc("tag", "nobody"), asc("tag", "")]),
+        compile([asc("attribute", "nobody"), asc("attribute", "")]),
       ).resolves.toStrictEqual([]);
     });
   });
@@ -289,7 +296,7 @@ describe(SortingService, () => {
       expect.hasAssertions();
 
       const { service } = await create();
-      const index = await createTagIndex([SIGN]);
+      const index = await createAttributeIndex([SIGN]);
 
       expect(service.listPlaces("sign", index)).toStrictEqual([
         ["aries", 0],

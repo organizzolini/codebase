@@ -2,8 +2,9 @@ import { Attribute, Meander } from "@codebase/meanderaw-db";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-/** A field and the values it holds. */
+/** A field, the root it is under, and the values it holds. */
 export interface SeedField extends SeedAttribute {
+  readonly root?: SeedAttribute;
   readonly values: readonly SeedAttribute[];
 }
 
@@ -26,7 +27,10 @@ export async function linkMeander(
   }
 }
 
-/** Writes fields, then their values, and returns every id by slug. */
+/** The root of every field that names none. */
+const SEED_ROOT: SeedAttribute = { slug: "seed-root" };
+
+/** Writes roots, fields, then their values, and returns every id by slug. */
 export async function saveAttributes(
   database: DatabaseTestingModule,
   fields: readonly SeedField[],
@@ -34,10 +38,13 @@ export async function saveAttributes(
   const attributes = database.repository(Attribute);
   const ids = new Map<string, string>();
 
-  for (const { values, ...field } of fields) {
+  for (const { root = SEED_ROOT, values, ...field } of fields) {
+    const isNumber = values.some(({ value }) => value !== undefined);
     const { id } = await attributes.save({
       name: field.slug,
+      parentId: await rootId(database, root),
       rank: 0,
+      valueType: isNumber ? "number" : "category",
       ...field,
     });
     ids.set(field.slug, id);
@@ -54,4 +61,26 @@ export async function saveAttributes(
   }
 
   return ids;
+}
+
+// 🔏 Private Functions
+
+/** A root's id, writing the root, offered by no strip, the first time. */
+async function rootId(
+  database: DatabaseTestingModule,
+  root: SeedAttribute,
+): Promise<string> {
+  const attributes = database.repository(Attribute);
+  const stored = await attributes.findOneBy({ slug: root.slug });
+  if (stored) return stored.id;
+
+  const { id } = await attributes.save({
+    isFilterable: false,
+    isSelectable: false,
+    name: root.slug,
+    rank: 0,
+    ...root,
+  });
+
+  return id;
 }

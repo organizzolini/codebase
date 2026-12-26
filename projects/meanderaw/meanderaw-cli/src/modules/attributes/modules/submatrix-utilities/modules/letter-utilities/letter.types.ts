@@ -18,6 +18,8 @@ export interface LetterDefinition {
   readonly aliases?: Readonly<Partial<Record<LetterOrientationName, string>>>;
   readonly glyph: string;
   readonly key: (name: LetterOrientationName) => LetterAttributeKey;
+  /** The letter and form, such as `ainFinal`. */
+  readonly prefix: string;
   readonly script: LetterScript;
   readonly shape: string;
   readonly template: readonly string[];
