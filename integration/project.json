@@ -391,6 +391,7 @@
       "inputs": [
         "...",
         "{workspaceRoot}/**/project.json",
+        "{workspaceRoot}/configuration/repository/lint-staged.config.ts",
         "{workspaceRoot}/nx.json",
         "{workspaceRoot}/projects/ic-suite/*/*-nx/src/**"
       ]

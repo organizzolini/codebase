@@ -666,6 +666,39 @@ describe(ConfigurationService, () => {
       ]);
     });
 
+    it.each([
+      ["the configuration itself", "coinagerie.config.ts"],
+      ["a shared file it imports", "shared.ts"],
+    ])("sees an edit to %s in the same process", async (_name, edited) => {
+      const source = (file: string): string =>
+        `export const outputs = [{ path: "${file}", type: "json" as const }];\n`;
+      writeConfiguration("shared.ts", source("before.json"));
+      writeConfiguration(
+        "coinagerie.config.ts",
+        'import { outputs } from "./shared.js";\nexport default { outputs };\n',
+      );
+      const list = async (): Promise<string[]> =>
+        service.listOutputPaths({
+          configurationPath: "coinagerie.config.ts",
+          workingDirectory: directory,
+        });
+
+      await expect(list()).resolves.toStrictEqual([
+        path.join(directory, "before.json"),
+      ]);
+
+      writeConfiguration(
+        edited,
+        edited === "shared.ts"
+          ? source("after.json")
+          : 'export default { outputs: [{ path: "after.json", type: "json" as const }] };\n',
+      );
+
+      await expect(list()).resolves.toStrictEqual([
+        path.join(directory, "after.json"),
+      ]);
+    });
+
     it("lists none for a configuration naming no destination", async () => {
       writeConfiguration("coinagerie.config.ts", "export default {};\n");
 

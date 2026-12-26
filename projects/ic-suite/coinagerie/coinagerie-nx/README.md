@@ -41,7 +41,8 @@ searched for, and a registration without the option fails the graph with
 | `coinagerie-measure` | `check` (default), `write` | Judges the project's glossaries, or rewrites them; cached            |
 | `coinagerie-compare` | none                       | Reports how the words changed since a base ref; passes, never cached |
 
-`write` declares each glossary the project's configuration names as an output.
+`write` declares each glossary the project's configuration names as an output;
+one kept outside the project is a cache input of the measure too.
 `coinagerie-compare` takes `--base`, `--head`, `--output`, and
 `--maximumCharacters`, as `coinagerie compare` does. In the project holding
 `configurationPath`, it covers every project `nx affected` names, and every one

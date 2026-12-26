@@ -86,6 +86,7 @@ export class TargetsService {
   ): Promise<InferredTargets> {
     const { isWorkspace, pluginOptions, projectRoot } = args;
     const { projectConfigurationPath } = pluginOptions;
+    const outputs = await this.readOutputs(args);
 
     return {
       [pluginOptions.compareTargetName]: {
@@ -105,9 +106,11 @@ export class TargetsService {
           `{projectRoot}/${projectConfigurationPath}`,
           PROJECT_FILES_INPUT,
           ...pluginOptions.inputs,
+          // A restored output must be hashed; the project's files already are.
+          ...outputs.filter((output) => output.startsWith("{workspaceRoot}/")),
         ],
         options: { projectConfigurationPath },
-        outputs: await this.readOutputs(args),
+        outputs,
       },
     };
   }

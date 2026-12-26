@@ -141,17 +141,18 @@ export class ConfigurationService {
   }
 
   /**
-   * Imports and validates a configuration file, calling its `exclude.words`
-   * function, if wanted and it has one. Every failure names the file.
+   * Imports and validates a configuration file. Every failure names it. Reading outputs alone skips `exclude.words` and rereads files, for a long-lived host.
    */
   private async read(
     configurationPath: string,
-    { isExcludedWanted }: { isExcludedWanted: boolean },
+    { isOutputsOnly }: { isOutputsOnly: boolean },
   ): Promise<LoadedConfiguration> {
     let exported: unknown;
 
     try {
-      const jiti = createJiti(fileURLToPath(import.meta.url));
+      const jiti = createJiti(fileURLToPath(import.meta.url), {
+        moduleCache: !isOutputsOnly,
+      });
       exported = await jiti.import(configurationPath, { default: true });
     } catch (error: unknown) {
       throw new InvalidConfigurationError(
@@ -173,7 +174,7 @@ export class ConfigurationService {
       return {
         configuration: parsed.data,
         excluded: await this.resolveWords(
-          isExcludedWanted ? parsed.data.exclude?.words : undefined,
+          isOutputsOnly ? undefined : parsed.data.exclude?.words,
         ),
       };
     } catch (error: unknown) {
@@ -300,7 +301,7 @@ export class ConfigurationService {
   async listOutputPaths(args: LoadConfigurationArguments): Promise<string[]> {
     const configurationPath = this.locate(args);
     const { configuration } = await this.read(configurationPath, {
-      isExcludedWanted: false,
+      isOutputsOnly: true,
     });
     const directory = args.rootDirectory ?? path.dirname(configurationPath);
 
@@ -321,7 +322,7 @@ export class ConfigurationService {
     return this.resolve({
       configurationPath,
       directory: args.rootDirectory ?? path.dirname(configurationPath),
-      loaded: await this.read(configurationPath, { isExcludedWanted: true }),
+      loaded: await this.read(configurationPath, { isOutputsOnly: false }),
       overrides: args.overrides,
       workingDirectory: args.workingDirectory,
     });

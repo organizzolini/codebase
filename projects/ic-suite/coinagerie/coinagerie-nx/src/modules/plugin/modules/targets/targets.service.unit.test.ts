@@ -75,6 +75,23 @@ describe(TargetsService, () => {
     ]);
   });
 
+  it("hashes a glossary kept outside its project, so no cached check restores an older one", async () => {
+    const targets = await build(
+      [
+        "export default { outputs: [",
+        '  { path: "documentation/words.md", type: "markdown" },',
+        '  { path: "../words.json", type: "json" },',
+        "] };",
+      ].join("\n"),
+    );
+
+    expect(targets["measure"]?.inputs).toStrictEqual([
+      `{projectRoot}/${CONFIGURATION_PATH}`,
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/packages/words.json",
+    ]);
+  });
+
   it("warns, and declares no output, where a configuration cannot be read", async () => {
     const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);
 

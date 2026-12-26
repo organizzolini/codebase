@@ -1,14 +1,9 @@
-import { execFileSync } from "node:child_process";
-import path from "node:path";
-
 import { createTaskGraph } from "nx/src/tasks-runner/create-task-graph";
 import { describe, expect, it } from "vitest";
 
-import { environmentWithoutGit } from "./mocks";
+import { readProjectGraph } from "./mocks";
 
 import type { ProjectGraph } from "nx/src/config/project-graph";
-
-const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../..");
 
 /** The targets whose `write` publishes reports, which no branch may. */
 const PUBLISHING_TARGETS: readonly string[] = [
@@ -67,18 +62,6 @@ function listPublishingDependents(graph: ProjectGraph): string[] {
     )
     .map(({ target }) => `${target.project}:${target.target}`)
     .toSorted();
-}
-
-/** The project graph Nx runs tasks from, inferred targets included. */
-function readProjectGraph(): ProjectGraph {
-  const printed = execFileSync("pnpm", ["exec", "nx", "graph", "--print"], {
-    cwd: WORKSPACE_ROOT,
-    encoding: "utf8",
-    env: { ...environmentWithoutGit(), NX_DAEMON: "false" },
-    maxBuffer: 256 * 1024 * 1024,
-  });
-
-  return (JSON.parse(printed) as { graph: ProjectGraph }).graph;
 }
 
 describe("running any target with --configuration=write", () => {
