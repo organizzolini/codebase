@@ -89,11 +89,6 @@ export class CommentComparisonService {
     const linked = tool.hasLink
       ? [`--pullRequestUrl=${this.readRepositoryUrl()}/pull/${pullRequest}`]
       : [];
-    const limited = tool.hasLimit
-      ? [
-          `--maximumCharacters=${String(maximumReportCharacters(tool.name, note))}`,
-        ]
-      : [];
 
     return [
       "run",
@@ -105,7 +100,7 @@ export class CommentComparisonService {
       `--output=${file}`,
       ...found,
       ...linked,
-      ...limited,
+      `--maximumCharacters=${String(maximumReportCharacters(tool.name, note))}`,
     ];
   }
 
