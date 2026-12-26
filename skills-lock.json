@@ -38,7 +38,7 @@
       "sourceType": "local"
     },
     "coinagerie-define": {
-      "computedHash": "0ee7787dc3a5c9e380f75350eed82a1a05d9e4976594c95aa6e43e80ddd0ea82",
+      "computedHash": "df1d1b16449395556f667fc85827563814b2e9d8bb7c926758e313ae9df79646",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
       "sourceType": "local"
     },
