@@ -110,18 +110,21 @@ export class PostgresqlUtilitiesService {
     tables,
   }: Pick<PostgresRestoreOptions, "connection" | "tables">): Promise<void> {
     const dataSource = this.credentials.dataSource(connection);
+    const statements: string[] = [];
+    for (const table of tables) {
+      statements.push(
+        `DELETE FROM ${this.tableNames.quotePostgresTable(table)} WHERE false`,
+      );
+    }
 
     try {
       await dataSource.initialize();
-      for (const table of tables) {
-        await dataSource.query(
-          `DELETE FROM ${this.tableNames.quotePostgresTable(table)} WHERE false`,
-        );
-      }
+      for (const statement of statements) await dataSource.query(statement);
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       throw new PostgresTriggersError(
         this.credentials.maskPostgresCredentials(detail, connection.password),
+        statements,
       );
     } finally {
       if (dataSource.isInitialized) await dataSource.destroy();
@@ -285,7 +288,13 @@ export class PostgresqlUtilitiesService {
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }
-    if (content.ddl) await this.runTableTriggers({ connection, tables });
+    if (!content.ddl) return;
+    // A view or sequence can be selected too, and takes no delete.
+    const dumped = this.dumps.dumpedTables(contents, "table");
+    await this.runTableTriggers({
+      connection,
+      tables: tables.filter((table) => dumped.has(table)),
+    });
   }
 
   /**

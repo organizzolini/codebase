@@ -404,7 +404,7 @@ describe(PostgresqlUtilitiesService, () => {
       expect(spawned[0]?.args.slice(6, -2)).toStrictEqual(flags);
     });
 
-    it("fires the triggers of tables it recreated, and only those", async () => {
+    it("runs the triggers of the tables it recreated, and of nothing else selected", async () => {
       mockProcesses();
       const query = mockDataSource();
 
@@ -412,7 +412,11 @@ describe(PostgresqlUtilitiesService, () => {
 
       expect(query).not.toHaveBeenCalled();
 
-      await service.restore({ ...RESTORE, content: { data: true, ddl: true } });
+      await service.restore({
+        ...RESTORE,
+        content: { data: true, ddl: true },
+        tables: ["fixture.widgets", "fixture.widget_totals"],
+      });
 
       expect(query.mock.calls).toStrictEqual([
         ['DELETE FROM "fixture"."widgets" WHERE false'],
@@ -423,7 +427,7 @@ describe(PostgresqlUtilitiesService, () => {
       [new Error(`login failed for ${CONNECTION.password}`), "login failed"],
       ["refused", "refused"],
     ])(
-      "says the tables were restored when firing their triggers fails with %s",
+      "says the tables were restored when running their triggers fails with %s",
       async (failure, detail) => {
         mockProcesses();
         mockDataSource().mockRejectedValue(failure);
@@ -435,9 +439,23 @@ describe(PostgresqlUtilitiesService, () => {
 
         await expect(restoring).rejects.toThrow(PostgresTriggersError);
         await expect(restoring).rejects.toThrow(detail);
+        await expect(restoring).rejects.toThrow(
+          'run in the target: DELETE FROM "fixture"."widgets" WHERE false',
+        );
         await expect(restoring).rejects.not.toThrow(CONNECTION.password);
       },
     );
+
+    it("runs no trigger when the restore fails", async () => {
+      mockProcesses({ error: processFailure(1), stderr: "boom\n" });
+      const query = mockDataSource();
+
+      await expect(
+        service.restore({ ...RESTORE, content: { data: true, ddl: true } }),
+      ).rejects.toThrow(PostgresClientError);
+
+      expect(query).not.toHaveBeenCalled();
+    });
 
     it("removes the list it wrote, whether the restore succeeds or fails", async () => {
       const spawned = mockProcesses({
