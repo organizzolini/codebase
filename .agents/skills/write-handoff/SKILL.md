@@ -55,5 +55,5 @@ It holds these parts, in order:
    [Marking work in progress](../../../documentation/agents/issue-tracker.md#marking-work-in-progress)).
 6. **Models**, only where one matters: `subagent-driven-development` picks one
    per subagent. Name a step that must stay in the main session (one that
-   touches production, say), and never assign a subagent the highest-reasoning
-   tier.
+   touches production, say), and never assign a subagent a model above
+   Opus/Sol level.

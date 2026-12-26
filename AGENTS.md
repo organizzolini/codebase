@@ -80,8 +80,8 @@ stopping to ask, and keep going on a stacked branch
   a fresh subagent per commit sub-issue, one after another on one branch, while
   this session orchestrates and reviews. Move each sub-issue to In progress
   before dispatching its subagent.
-- Pass a model explicitly to every subagent, and never the highest-reasoning
-  tier; subagent-driven-development says how to pick one.
+- Pass a model explicitly to every subagent, Opus/Sol level at most;
+  subagent-driven-development says how to pick one.
 - Test with [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
   and debug with [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md).
 
