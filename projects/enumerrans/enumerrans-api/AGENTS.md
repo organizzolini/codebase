@@ -10,13 +10,13 @@
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerrans-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
 - **Queries**: `attributes`, `numbers` and `number`. `numbers` runs one analytical statement from `numbers-query` through `queryAnalytical`. Until the path is as deep as the grouping, it answers `groups` through `LevelsService`, whose statement's `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` answers from the constants; only when `count` or `isDisabled` is asked does one analytical statement count each value's numbers, and only when a grouping step's `buckets` are asked does a second read every bucket set's, each kept until the DuckLake snapshot changes. A unit test writes `testing/attribute-strips.txt`, which `enumerrans-web` checks its views against.
-- **Errors**: `guarded` in `requests.utilities.ts` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
+- **Errors**: `RequestsService.guarded` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules
 
 - `attributes`, `numbers` and `number`: one per query. `levels` reads the headings `numbers` answers. `attributes` offers `@codebase/interface/attributes` types extended there, and lists core's roots, attributes and values (values in tag rank order, which the menus nest by); its strips must match what `numbers-query` accepts, which a unit test calls both to check.
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
-- A root as a grouping level stands for its groupable attributes, and a number attribute for its first bucket set, once, in `requests.utilities.ts`.
+- A root as a grouping level stands for its groupable attributes, and a number attribute for its first bucket set, once, in `RequestsService`.
 - `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `cors`: the allowed browser origins.
 - `numbers-query`: SQL over the tags, through `compileLevel` and `compilePage` of `@codebase/persistence`. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each. `numbers-check` refuses a bad request in the query's own words; `numbers-map` is the attribute map over the numbers (an attribute's values as `flags`, bucket sets and ranges as `custom`, ranges comparing exact fractions); `numbers-paging` is its `paging`.
 

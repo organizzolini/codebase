@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { RequestsModule } from "../../../requests/requests.module";
+import { NumbersMapModule } from "../numbers-map/numbers-map.module";
+
 import { NumbersCheckService } from "./numbers-check.service";
 
 /**
@@ -8,7 +11,7 @@ import { NumbersCheckService } from "./numbers-check.service";
 @Module({
   controllers: [],
   exports: [NumbersCheckService],
-  imports: [],
+  imports: [NumbersMapModule, RequestsModule],
   providers: [NumbersCheckService],
 })
 export class NumbersCheckModule {}

@@ -1,9 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { BucketsService } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RequestsService } from "../requests/requests.service";
+
 import { NumbersCheckService } from "./modules/numbers-check/numbers-check.service";
+import { FractionService } from "./modules/numbers-map/modules/fraction/fraction.service";
 import { NumbersMapService } from "./modules/numbers-map/numbers-map.service";
 import { NumbersPagingService } from "./modules/numbers-paging/numbers-paging.service";
 import { NumbersQueryService } from "./numbers-query.service";
@@ -14,6 +18,9 @@ const PROVIDERS = [
   NumbersCheckService,
   NumbersMapService,
   NumbersPagingService,
+  RequestsService,
+  BucketsService,
+  FractionService,
 ];
 
 const page = { limit: 10, offset: 20 };
@@ -232,5 +239,54 @@ describe(NumbersQueryService, () => {
       `"sorting" as (select n."value" as "id", n."aliquot_sum" as "key_1" from enumerrans_analytical.numbers as n where`,
     );
     expect(parameters).toStrictEqual([2, 20, 10]);
+  });
+
+  describe("chosenSlugsOf", () => {
+    it.each<[string, string, string[], string[] | undefined]>([
+      ["none of its own", "primality", ["abundance/weird"], []],
+      [
+        "values in the attribute's order, other last",
+        "abundance",
+        ["abundance/other", "abundance/abundant", "abundance/deficient"],
+        ["deficient", "abundant", "other"],
+      ],
+      [
+        "buckets in their order",
+        "divisor-count-by-10",
+        [
+          "divisor-count-by-10/other",
+          "divisor-count-by-10/20",
+          "divisor-count-by-10/10",
+        ],
+        ["10", "20", "other"],
+      ],
+      [
+        "only a disabled value",
+        "near-miss-type",
+        ["near-miss-type/quasi-perfect"],
+        undefined,
+      ],
+    ])("lists %s", (_what, level, chosen, slugs) => {
+      expect(service.chosenSlugsOf(level, chosen)).toStrictEqual(slugs);
+    });
+  });
+
+  describe("headingOf", () => {
+    it("parts a heading into its level and slug", () => {
+      expect(service.headingOf("primality/prime")).toStrictEqual({
+        field: "primality",
+        value: "prime",
+      });
+    });
+  });
+
+  describe("totalOf", () => {
+    it("reads the total every row of a statement repeats", () => {
+      expect(service.totalOf([{ total: 25 }, { total: 25 }])).toBe(25);
+    });
+
+    it("counts nothing when no row answers", () => {
+      expect(service.totalOf([])).toBe(0);
+    });
   });
 });
