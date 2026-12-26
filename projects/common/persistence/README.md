@@ -1091,7 +1091,10 @@ tools, and the tables the selection leaves out must not reference the ones it
 drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
 for it. It also fails for a table the target lacks, since every database has
-DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
+DuckLake; migrate the target first. The restore creates each table's triggers
+after its rows, so `replace` then deletes no row from each table, which fires
+them: that marks the change the [analytical copies](#ingesting-analytical-data)
+refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the source only to list tables when `--table`
 is not given, and, with `--refresh-views`, the target's catalog to name the
 views. It cannot see views or other objects that depend on the replaced

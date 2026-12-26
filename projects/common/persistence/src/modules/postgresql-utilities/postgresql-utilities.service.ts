@@ -23,6 +23,7 @@ import {
   PostgresClientToolError,
   PostgresListTablesError,
   PostgresReferencedTablesError,
+  PostgresTriggersError,
   PostgresTruncateError,
 } from "./postgresql-utilities.constants";
 
@@ -98,6 +99,33 @@ export class PostgresqlUtilitiesService {
       ),
       tool,
     });
+  }
+
+  /**
+   * Deletes no row from each table, running the statement triggers a restore
+   * created after the rows. @throws PostgresTriggersError.
+   */
+  private async runTableTriggers({
+    connection,
+    tables,
+  }: Pick<PostgresRestoreOptions, "connection" | "tables">): Promise<void> {
+    const dataSource = this.credentials.dataSource(connection);
+
+    try {
+      await dataSource.initialize();
+      for (const table of tables) {
+        await dataSource.query(
+          `DELETE FROM ${this.tableNames.quotePostgresTable(table)} WHERE false`,
+        );
+      }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new PostgresTriggersError(
+        this.credentials.maskPostgresCredentials(detail, connection.password),
+      );
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+    }
   }
 
   // 🌎 Public Methods
@@ -213,9 +241,9 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * Restores exactly `tables` in one transaction. A `--use-list` keeps their
-   * indexes and constraints, which `--table` would omit.
-   * @throws PostgresClientError when pg_restore fails.
+   * Restores `tables` in one transaction, `--use-list` keeping their indexes,
+   * then runs recreated tables' triggers. @throws PostgresClientError,
+   * PostgresTriggersError.
    */
   async restore({
     clean = false,
@@ -257,6 +285,7 @@ export class PostgresqlUtilitiesService {
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }
+    if (content.ddl) await this.runTableTriggers({ connection, tables });
   }
 
   /**
