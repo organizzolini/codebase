@@ -1,4 +1,3 @@
-import { listLevelKeys } from "../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import {
   createAttributeIndex,
   readGroupKeys,
@@ -36,7 +35,7 @@ export function toKeyedGroups(
   let parents: KeyedParent[] = [{ children: roots, events, id: "", key: null }];
 
   // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
-  for (const [level, current] of listLevelKeys(view.grouping).entries()) {
+  for (const [level, current] of view.grouping.levels.entries()) {
     const metaByEvent = new Map<CalendarEventRecord, KeyedGroupMeta[]>();
 
     for (const event of events) {

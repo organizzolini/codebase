@@ -565,8 +565,10 @@ describe("index", () => {
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
-    await screen.findByRole("treeitem", { name: /^Mars/u });
+    await screen.findAllByRole("treeitem", { name: /^Body/u });
 
+    // A level is a whole attribute, never one of its values.
+    expect(screen.queryByRole("treeitem", { name: /^Mars/u })).toBeNull();
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
 
@@ -620,14 +622,7 @@ describe("index", () => {
 
   it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
-      JSON.stringify({
-        filters: [
-          "sign/sign-aries",
-          "sign/sign-taurus",
-          "body/body_south-lunar-node",
-        ],
-        levels: ["sign", "body"],
-      }),
+      JSON.stringify({ levels: ["sign", "body"] }),
     );
     const staleSort = sortingParameter([
       { field: "sign", order: "ASCENDING" },

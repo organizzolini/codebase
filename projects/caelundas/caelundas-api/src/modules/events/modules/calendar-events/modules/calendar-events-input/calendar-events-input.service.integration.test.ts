@@ -334,15 +334,12 @@ describe("calendar events input", { timeout: 120_000 }, () => {
     );
   });
 
-  it("refuses roots standing for more levels than a grouping holds, and headings on a root", async () => {
+  it("refuses roots standing for more levels than a grouping holds", async () => {
     expect.hasAssertions();
 
     await expect(
       ask({ levels: ["root-test", "root-event", "day", "month"] }),
     ).resolves.toMatch(/at most 16 levels/u);
-    await expect(
-      ask({ filters: ["root-test/body-mars"], levels: ["root-test"] }),
-    ).resolves.toMatch(/not a root/u);
   });
 
   it("sorts by a root as by its attributes, each once", async () => {

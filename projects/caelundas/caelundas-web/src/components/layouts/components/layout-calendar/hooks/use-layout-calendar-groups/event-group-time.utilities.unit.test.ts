@@ -66,22 +66,14 @@ describe("event group time utilities", () => {
         start: new Date("2026-03-04T15:20:00.000Z"),
       });
 
-      expect(matchTimeEntry(event, "day", "day")).toStrictEqual([
-        "day-2026-03-04",
-      ]);
-      expect(matchTimeEntry(event, "end-month", "end-month")).toStrictEqual([
+      expect(matchTimeEntry(event, "day")).toStrictEqual(["day-2026-03-04"]);
+      expect(matchTimeEntry(event, "end-month")).toStrictEqual([
         "end-month-2026-04",
       ]);
-      expect(matchTimeEntry(event, "decade", "decade")).toStrictEqual([
-        "decade-2020",
+      expect(matchTimeEntry(event, "decade")).toStrictEqual(["decade-2020"]);
+      expect(matchTimeEntry(event, "end-century")).toStrictEqual([
+        "end-century-2000",
       ]);
-      expect(matchTimeEntry(event, "end-century", "end-century")).toStrictEqual(
-        ["end-century-2000"],
-      );
-      expect(matchTimeEntry(event, "month", "month-2026-03")).toStrictEqual([
-        "month-2026-03",
-      ]);
-      expect(matchTimeEntry(event, "month", "month-2026-04")).toStrictEqual([]);
     });
   });
 
@@ -122,17 +114,15 @@ describe("event group time utilities", () => {
       "weekday",
       "year",
     ])("is in no %s", (period) => {
-      expect(matchTimeEntry(open, period, period)).toStrictEqual([]);
-      expect(
-        matchTimeEntry(open, `end_${period}`, `end_${period}`),
-      ).toStrictEqual([]);
+      expect(matchTimeEntry(open, period)).toStrictEqual([]);
+      expect(matchTimeEntry(open, `end_${period}`)).toStrictEqual([]);
     });
 
     it("is in no period of an open edge, and leaves the other edge its own", () => {
       const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
 
-      expect(matchTimeEntry(ended, "day", "day")).toStrictEqual([]);
-      expect(matchTimeEntry(ended, "end-year", "end-year")).toStrictEqual([
+      expect(matchTimeEntry(ended, "day")).toStrictEqual([]);
+      expect(matchTimeEntry(ended, "end-year")).toStrictEqual([
         "end-year-2026",
       ]);
     });
@@ -143,12 +133,8 @@ describe("event group time utilities", () => {
     it("reads the week and the year of an event without a cached local day", () => {
       const event = makeTimeEvent();
 
-      expect(matchTimeEntry(event, "week", "week")).toStrictEqual([
-        "week-2026-03-01",
-      ]);
-      expect(matchTimeEntry(event, "year", "year")).toStrictEqual([
-        "year-2026",
-      ]);
+      expect(matchTimeEntry(event, "week")).toStrictEqual(["week-2026-03-01"]);
+      expect(matchTimeEntry(event, "year")).toStrictEqual(["year-2026"]);
     });
 
     it("heads a weekday no week has with its own key, and leaves an unknown key whole", () => {

@@ -145,23 +145,9 @@ export const MAXIMUM_DAYS = 366;
 /** The API's most entries in a level, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
 
-/** The link's `grouping`: slugs, outermost first, and chosen headings. */
+/** The link's `grouping`: slugs, outermost first. */
 export const groupingSchema = z
-  .strictObject({
-    filters: z
-      .array(z.string().regex(/^[^/]+\/[^/]+$/u))
-      .min(1)
-      .max(MAXIMUM_ENTRIES)
-      .exactOptional(),
-    levels: z.array(z.string().min(1)).min(1).max(16),
-  })
-  .refine(
-    ({ filters = [], levels }) =>
-      filters.every((filter) =>
-        levels.includes(filter.slice(0, filter.indexOf("/"))),
-      ),
-    "A grouping's filters must belong to its levels.",
-  )
+  .strictObject({ levels: z.array(z.string().min(1)).min(1).max(16) })
   .refine(
     ({ levels }) => new Set(levels).size === levels.length,
     "Each group level names one attribute of its own.",

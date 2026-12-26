@@ -101,14 +101,11 @@ describe("the link's grouping", () => {
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          filters: ["simple-aspect/simple-aspect-square"],
           levels: ["body", "simple-aspect"],
         }),
       );
 
-      await expect(readGrouping()).resolves.toBe(
-        "GroupBodySimple Aspect: Square",
-      );
+      await expect(readGrouping()).resolves.toBe("GroupBodySimple Aspect");
     });
 
     it("returns to Event Subtype when the last level is removed from the link", async () => {
@@ -230,18 +227,15 @@ describe("the link's grouping", () => {
     it("draws the levels it names, sending each as written", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          filters: ["sign/sign-aries", "element/element-fire"],
           levels: ["sign", "element"],
         }),
       );
 
-      await expect(readGrouping()).resolves.toBe(
-        "GroupSign: AriesElement: Fire",
-      );
+      await expect(readGrouping()).resolves.toBe("GroupSignElement");
       await waitFor(() => {
         expect(
           readServedApi().requests.calendarEvents.at(-1)?.grouping,
-        ).toStrictEqual([["sign-aries"]]);
+        ).toStrictEqual([["sign"]]);
       });
     });
   });

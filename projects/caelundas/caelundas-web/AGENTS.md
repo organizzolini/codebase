@@ -250,8 +250,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
-  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event A Group level that
-  picks attributes never narrows the events: the rest show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The clustering of crowded hours in the day and week views is always on. A metric's unit drives its formatting in
+  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event A Group level
+  never narrows the events: those with no value at it show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The clustering of crowded hours in the day and week views is always on. A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
   (`src/components/layouts/components/layout-database-metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
@@ -262,11 +262,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   lists metrics, there is no Page strip, and Sort may order by a metric (its
   slug as the sort's `field`).
 - **Group and Filter are unlinked.** Grouping writes `grouping` alone and
-  filtering writes `filtering` alone; an event in none of the picked groups shows
+  filtering writes `filtering` alone; an event with no value at a level shows
   under Other. A view names in its own filter what it narrows to.
-- **Headings within a level.** `grouping.levels` holds one slug a level, and `grouping.filters` the headings
-  chosen of a level as `level/value`. No control writes them: a link or the event menu does, the
-  level's facet names them ("Sign: Aries") and Remove takes them with it.
 - **The strips are presentation's.** The query bar keeps no strip, facet or
   menu tree of its own: it composes the exported strips of
   [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
@@ -401,7 +398,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   vendored grids set for a drag, which is off here. A timeline bar's tap opens its dialog in place of a card.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
-  has: its values under their fields, then its timings. `EventMenu`
+  has: its fields, with their values under them in Sort by and Filter by, then its timings. `EventMenu`
   (`src/components/calendar-page/components/index-calendar/components/event-menu/`) wraps each event in a
   `display: contents` box, whose trigger box (`triggerClassName`) must fill the
   whole surface the event is drawn on (a grid event's button, a pill's padding),
@@ -425,8 +422,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   no single event, so they have none. All three submenus use presentation's
   `QueryMenuTree` over the event's fields and values (`buildAttributeItems`), every
   field open. The search box takes the focus as the submenu opens; the menu
-  never reads its keys (`keepMenuKeys`). Group offers both, Sort fields, Filter
-  a field's values, and a row that cannot be picked is grayed. Timings follow;
+  never reads its keys (`keepMenuKeys`). Group offers fields alone, as a level is
+  a whole attribute, Sort fields, Filter a field's values, and a row that cannot
+  be picked is grayed. Timings follow;
   the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups its events only where they are crowded, a day at a time
   (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a

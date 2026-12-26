@@ -312,11 +312,11 @@ function latestSortLevels<TLevel extends { field: string }>(
 
 /** The groups the grouping names, and the attributes the rules pick or compare. */
 function listFilterSlugs(value: QueryState): {
-  grouped: string[];
+  grouped: readonly string[];
   picked: string[];
   ranged: string[];
 } {
-  const grouped = listGroupingSlugs(value.grouping ?? {});
+  const grouped = value.grouping?.levels ?? [];
   const picked: string[] = [];
   const ranged: string[] = [];
 
@@ -326,22 +326,6 @@ function listFilterSlugs(value: QueryState): {
   }
 
   return { grouped, picked, ranged };
-}
-
-/** The groups a grouping's levels and chosen headings name. */
-function listGroupingSlugs({
-  filters = [],
-  levels = [],
-}: Partial<NonNullable<QueryState["grouping"]>>): string[] {
-  const slugs = [...levels];
-
-  for (const reference of filters) {
-    const end = reference.indexOf("/");
-
-    slugs.push(end === -1 ? reference : reference.slice(0, end));
-  }
-
-  return slugs;
 }
 
 /** Every slug the query names, by the kind of catalog option it must be. */
@@ -421,11 +405,17 @@ function toOffered({
     select: [],
     sort: [...sorts],
   };
-  const bySlug = new Map<string, Attribute>();
+  /** Each root alone, and nothing for any other slug. */
+  const roots = new Map<string, Attribute[]>();
 
-  for (const attribute of attributes) bySlug.set(attribute.slug, attribute);
+  for (const attribute of attributes) {
+    roots.set(
+      attribute.slug,
+      attribute.parents.length === 0 ? [attribute] : [],
+    );
+  }
 
-  for (const attribute of bySlug.values()) {
+  for (const attribute of attributes) {
     const offers = {
       filter: attribute.isFilterable || attribute.isFilteringRequired,
       group: attribute.isGroupable || attribute.isGroupingRequired,
@@ -435,19 +425,17 @@ function toOffered({
     const named: QueryCatalogOption[] = [attribute];
 
     for (const { slug } of attribute.parents) {
-      const parent = bySlug.get(slug);
-
-      if (parent?.parents.length === 0) named.push(parent);
+      named.push(...(roots.get(slug) ?? []));
     }
 
     // A value is under no root and is no field: no strip names it as one.
     for (const strip of ["filter", "group", "sort"] as const) {
-      if (
-        offers[strip] &&
+      offered[strip].push(
+        ...(offers[strip] &&
         (named.length > 1 || attribute.parents.length === 0)
-      ) {
-        offered[strip].push(...named);
-      }
+          ? named
+          : []),
+      );
     }
 
     offered.select.push(...(attribute.isSelectable ? [attribute] : []));

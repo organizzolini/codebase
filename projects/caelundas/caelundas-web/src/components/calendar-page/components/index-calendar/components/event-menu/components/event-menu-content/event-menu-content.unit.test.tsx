@@ -98,24 +98,4 @@ describe(EventMenuContent, () => {
       filterRule("body", "IS", ["body-mars"]),
     ]);
   });
-
-  it("counts grouped values outside the event on the field's row", async () => {
-    const query = createQueryValue({
-      grouping: { levels: ["body-sun"] },
-      isDefaultGrouping: false,
-    });
-
-    render(
-      <ContextMenu open>
-        <EventMenuContent
-          event={QUERY_EVENT}
-          query={query}
-        />
-      </ContextMenu>,
-    );
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
-
-    await expect(screen.findByText("1/2")).resolves.toBeDefined();
-  });
 });

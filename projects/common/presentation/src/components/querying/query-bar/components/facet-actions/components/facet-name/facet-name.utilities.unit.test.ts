@@ -275,15 +275,4 @@ describe(toFacetName, () => {
       values: "Heavy one",
     });
   });
-
-  it("names the headings a group level is narrowed to", () => {
-    const query: QueryState = {
-      ...EMPTY,
-      grouping: { filters: ["color/red", "color/blue"], levels: ["color"] },
-    };
-
-    expect(toFacetName(index, query, { at: 0, strip: "group" }).name).toBe(
-      "color: red, blue",
-    );
-  });
 });

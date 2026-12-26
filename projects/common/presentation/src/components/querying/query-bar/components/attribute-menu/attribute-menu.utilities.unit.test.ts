@@ -384,21 +384,6 @@ describe("attribute menu", () => {
       ).toBeUndefined();
     });
 
-    it("drops a removed level's filters", () => {
-      const query: QueryState = {
-        ...EMPTY,
-        grouping: {
-          filters: ["color/red", "kind/solid"],
-          levels: ["color", "kind"],
-        },
-      };
-
-      expect(level("group", query, "look/color").grouping).toStrictEqual({
-        filters: ["kind/solid"],
-        levels: ["kind"],
-      });
-    });
-
     it.each([
       ["record/kind", grouped("kind")],
       ["record", grouped("kind")],

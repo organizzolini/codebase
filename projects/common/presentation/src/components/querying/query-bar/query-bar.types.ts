@@ -115,7 +115,6 @@ export interface QueryCatalogLimits {
   /** Nodes of the filter tree, its root included, and each value but a range's. */
   filterNodes?: number | undefined;
   /** Filters narrowing a grouping, over all its levels. */
-  groupingFilters?: number | undefined;
   /** Levels in a grouping. */
   groupingLevels?: number | undefined;
   /** Attributes a selection returns, its metrics not counted. */
@@ -203,7 +202,7 @@ export interface QueryFilterRule {
 /** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
-  grouping?: { filters?: string[]; levels: string[] };
+  grouping?: { levels: string[] };
   pagination: { page: number; size: number };
   selecting?: { attributes: string[] };
   sorting?: { levels: QuerySortLevel[] };
@@ -254,10 +253,8 @@ export interface QuerySortLevel {
 export interface QueryState {
   display: readonly string[];
   filtering?: undefined | { rules: readonly QueryFilterRule[] };
-  /** Levels of one attribute each, narrowed by `attribute/option` filters. */
-  grouping?:
-    | undefined
-    | { filters?: readonly string[]; levels: readonly string[] };
+  /** Levels of one attribute each. */
+  grouping?: undefined | { levels: readonly string[] };
   layout: string;
   /**
    * Each opened heading's page, by its `>`-joined path; never sent.

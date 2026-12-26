@@ -5,7 +5,6 @@ import { DataSource } from "typeorm";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -124,7 +123,6 @@ export class AttributesService {
       ),
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,

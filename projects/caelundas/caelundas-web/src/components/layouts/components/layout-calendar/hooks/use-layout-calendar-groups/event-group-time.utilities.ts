@@ -39,14 +39,13 @@ export function formatTimeKey(key: string): string {
 }
 
 /**
- * Matches a canonical time period or specific time key against one event; an open edge is in no period.
+ * The key of an event in a date group; an open edge is in no period.
  */
 export function matchTimeEntry(
   event: CalendarEventRecord,
-  owner: string,
-  normalized: string,
+  period: string,
 ): string[] {
-  const edge = owner.startsWith("end-") ? event.end : event.start;
+  const edge = period.startsWith("end-") ? event.end : event.start;
 
   if (OPEN_EDGE_TIMES.has(edge.getTime())) {
     return [];
@@ -72,13 +71,7 @@ export function matchTimeEntry(
     weekday: readStartWeekdayKey,
     year: readStartYearKey,
   };
-  const derived = readers[owner]?.(event) ?? [];
-
-  return owner === normalized
-    ? derived
-    : derived.includes(normalized)
-      ? [normalized]
-      : [];
+  return readers[period]?.(event) ?? [];
 }
 
 /**

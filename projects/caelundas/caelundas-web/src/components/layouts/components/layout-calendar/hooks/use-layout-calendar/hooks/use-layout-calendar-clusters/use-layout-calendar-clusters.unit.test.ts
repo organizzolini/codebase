@@ -2,11 +2,17 @@ import { act, renderHook } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
 import {
   isOpenAt,
   setOpenAt,
 } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { createAttributeIndex } from "../../../../../../event-group-keys.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CROWDING_LIMITS } from "./use-layout-calendar-clusters.constants";
@@ -44,13 +50,23 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = {
-  filters: [
-    "event-subtype/event-subtype-direction",
-    "event-subtype/event-subtype-eclipse",
-  ],
-  levels: ["event-subtype"],
-};
+const EVENT_TYPES = { levels: ["event-subtype"] };
+const ATTRIBUTES = createAttributeIndex(
+  createEventGroupFields([
+    facet({
+      id: "event-subtype",
+      name: "Event Subtype",
+      values: [
+        facetValue({
+          count: 1,
+          id: "event-subtype-direction",
+          name: "Direction",
+        }),
+        facetValue({ count: 1, id: "event-subtype-eclipse", name: "Eclipse" }),
+      ],
+    }),
+  ]),
+);
 
 /** Events of 4 March from one hour to another, of the event types given. */
 function between(
@@ -99,6 +115,7 @@ function draw(
   const { events: shownEvents, members } = renderHook(() =>
     useLayoutCalendarClusters({
       anchor: ANCHOR,
+      attributes: ATTRIBUTES,
       crowdingLimit: pickLimit(layout, false),
       events,
       grouping: EVENT_TYPES,

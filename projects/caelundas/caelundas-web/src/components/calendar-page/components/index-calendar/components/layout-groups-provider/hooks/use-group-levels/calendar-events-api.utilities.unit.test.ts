@@ -126,18 +126,12 @@ describe("calendar events api", () => {
       ).toStrictEqual({ root: { and: [either] } });
     });
 
-    it("writes each level once, with the values it keeps as headings", () => {
+    it("writes each level once", () => {
       expect(
         toCalendarEventsInput({
-          grouping: {
-            filters: ["body/body-mars", "body/body-sun"],
-            levels: ["body", "end-month"],
-          },
+          grouping: { levels: ["body", "end-month"] },
         }).query.grouping,
-      ).toStrictEqual({
-        filters: ["body/body-mars", "body/body-sun"],
-        levels: ["body", "end-month"],
-      });
+      ).toStrictEqual({ levels: ["body", "end-month"] });
     });
 
     it("writes the sort as the API's levels", () => {

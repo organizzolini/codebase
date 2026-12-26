@@ -66,7 +66,6 @@ describe("numbers-catalog utilities", () => {
       attributes: [],
       limits: {
         filterNodes: 64,
-        groupingFilters: 8,
         groupingLevels: 8,
         selectingAttributes: 128,
         sortingLevels: 8,

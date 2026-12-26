@@ -251,7 +251,7 @@ describe(MeandersQueryService, () => {
     };
 
     await expect(service.compile(grouped)).resolves.toMatchObject({
-      level: { field: { slug: "dot-count" } },
+      level: { slug: "dot-count" },
     });
     await expect(service.meanders(grouped)).resolves.toMatchObject({
       groups: { headings: [] },

@@ -13,7 +13,6 @@ import {
   setSlice,
   toChanges,
   toChosenBeside,
-  toGrouping,
   toQueryInput,
   toRankedQuery,
 } from "./query-bar.utilities";
@@ -39,7 +38,7 @@ interface InterfaceFilterNodeInput {
 
 interface InterfaceQueryInput {
   filtering?: null | { root: InterfaceFilterNodeInput };
-  grouping?: null | { filters?: null | string[]; levels: string[] };
+  grouping?: null | { levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
   selecting?: null | { attributes: string[] };
@@ -369,17 +368,15 @@ describe("query-bar utilities", () => {
     });
 
     it("leaves out the ones it is told to skip", () => {
+      const rules: QueryFilterRule[] = [
+        { field: "color", operator: "IS", values: ["red"] },
+        { field: "size", operator: "IS", values: ["4"] },
+      ];
+
       expect(
-        listNamedAttributes(
-          {
-            ...EMPTY_QUERY,
-            grouping: {
-              filters: ["color/red", "size/4"],
-              levels: ["color", "size"],
-            },
-          },
-          ["color"],
-        ),
+        listNamedAttributes({ ...EMPTY_QUERY, filtering: { rules } }, [
+          "color",
+        ]),
       ).toStrictEqual(["size"]);
     });
   });
@@ -534,17 +531,14 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("filtering");
     });
 
-    it("sends the group filters, and never the opened headings", () => {
+    it("sends the group levels, and never the opened headings", () => {
       const input = toQueryInput({
         ...EMPTY_QUERY,
-        grouping: { filters: ["parity/even"], levels: ["parity"] },
+        grouping: { levels: ["parity"] },
         open: { even: 2 },
       });
 
-      expect(input.grouping).toStrictEqual({
-        filters: ["parity/even"],
-        levels: ["parity"],
-      });
+      expect(input.grouping).toStrictEqual({ levels: ["parity"] });
       expect(input).not.toHaveProperty("open");
     });
 
@@ -624,19 +618,6 @@ describe("query-bar utilities", () => {
       ],
     ])("counts the parts of %s", (_name, rules, count) => {
       expect(countFilterNodes(rules)).toBe(count);
-    });
-  });
-
-  describe(toGrouping, () => {
-    it("keeps only the filters of its levels, and nothing without levels", () => {
-      const filters = ["parity/even", "primes/two"];
-
-      expect(toGrouping(filters, ["parity"])).toStrictEqual({
-        filters: ["parity/even"],
-        levels: ["parity"],
-      });
-      expect(toGrouping([], ["parity"])).toStrictEqual({ levels: ["parity"] });
-      expect(toGrouping(filters, [])).toBeUndefined();
     });
   });
 

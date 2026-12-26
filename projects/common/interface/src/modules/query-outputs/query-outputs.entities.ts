@@ -33,9 +33,6 @@ export class CatalogLimits {
   })
   filterNodes!: number;
 
-  @Field(() => Int, { description: "Filters narrowing a grouping." })
-  groupingFilters!: number;
-
   @Field(() => Int, { description: "Levels in a grouping." })
   groupingLevels!: number;
 

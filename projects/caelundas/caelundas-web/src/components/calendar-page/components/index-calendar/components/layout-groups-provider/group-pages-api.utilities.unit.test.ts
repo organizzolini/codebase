@@ -207,30 +207,6 @@ describe("group pages api", () => {
           values: ["simple-aspect"],
         },
       ]);
-
-      expect(
-        openCall(
-          {
-            days: ["2026-03-01", "2026-03-31"],
-            grouping: {
-              filters: ["body/body-mars", "body/body-sun"],
-              levels: ["body", "sign"],
-            },
-          },
-          [{ key: null }],
-        ).filtering,
-      ).toStrictEqual([
-        {
-          field: "date",
-          operator: "BETWEEN",
-          values: ["2026-03-01", "2026-03-31"],
-        },
-        {
-          negated: true,
-          operator: "IS_ANY_OF",
-          values: ["body-mars", "body-sun"],
-        },
-      ]);
     });
 
     it("omits grouping and extras columns when a nested path reaches leaf events, and applies pagination override", () => {

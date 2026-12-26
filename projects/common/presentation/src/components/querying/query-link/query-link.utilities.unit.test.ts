@@ -167,7 +167,7 @@ describe("query-link utilities", () => {
             { field: "title", operator: "CONTAINS", values: [] },
           ],
         },
-        grouping: { filters: ["color/red"], levels: ["color"] },
+        grouping: { levels: ["color"] },
         layout: "rows",
         open: { "color/red>shape/round": 3 },
         pagination: { page: 2, size: 25 },
@@ -516,7 +516,7 @@ describe("query-link utilities", () => {
           filtering: {
             rules: [{ field: "narrow", operator: "IS", values: ["a"] }],
           },
-          grouping: { filters: ["nest/a"], levels: ["nest"] },
+          grouping: { levels: ["nest"] },
           selecting: { attributes: ["shown"], metrics: ["mean"] },
           sorting: {
             levels: [

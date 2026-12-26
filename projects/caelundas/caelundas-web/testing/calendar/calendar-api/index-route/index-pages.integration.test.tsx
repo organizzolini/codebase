@@ -622,12 +622,7 @@ describe("index", () => {
         filterRule("simple-aspect", "IS", ["simple-aspect-conjunct"]),
         dateRule("2026-03-01", "2026-03-30"),
       ]);
-      const group = encodeURIComponent(
-        JSON.stringify({
-          filters: ["body/body-mars", "body/body-venus"],
-          levels: ["body"],
-        }),
-      );
+      const group = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
       const open = encodeURIComponent(JSON.stringify(["/0:body-mars"]));
       const sort = sortingParameter([{ field: "body", order: "ASCENDING" }]);
 

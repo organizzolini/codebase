@@ -247,7 +247,7 @@ function keepFilter(
     : { ...query, filtering: { rules: kept } };
 }
 
-/** The query with these levels, a grouping keeping only their filters. */
+/** The query with these levels. */
 function writeLevels(
   query: QueryState,
   strip: "group" | "sort",
@@ -260,20 +260,10 @@ function writeLevels(
   }
 
   const levels: string[] = [];
-  const filters: string[] = [];
 
   for (const { field } of next) levels.push(field);
 
-  for (const filter of query.grouping?.filters ?? []) {
-    if (levels.includes(filter.slice(0, filter.indexOf("/")))) {
-      filters.push(filter);
-    }
-  }
-
-  const grouping =
-    levels.length === 0
-      ? undefined
-      : { ...(filters.length === 0 ? {} : { filters }), levels };
+  const grouping = levels.length === 0 ? undefined : { levels };
 
   return { ...query, grouping };
 }

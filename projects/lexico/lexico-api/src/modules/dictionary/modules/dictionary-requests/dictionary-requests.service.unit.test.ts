@@ -44,14 +44,12 @@ describe(DictionaryRequestsService, () => {
     expect(
       service.read({
         grouping: {
-          filters: ["gender/neuter"],
           levels: ["part-of-speech", "gender"],
         },
         pagination: { page: 2, size: 5 },
         path: ["part-of-speech/proper-noun", "gender/other"],
       }),
     ).toStrictEqual({
-      chosen: [{ field: "gender", value: "neuter" }],
       filtering: undefined,
       levels: ["part-of-speech", "gender"],
       pagination: { page: 2, size: 5 },
@@ -67,7 +65,6 @@ describe(DictionaryRequestsService, () => {
     expect(
       service.read({
         grouping: {
-          filters: ["preposition-case/ablative"],
           levels: ["usage", "gender"],
         },
         pagination: { page: 1, size: 5 },

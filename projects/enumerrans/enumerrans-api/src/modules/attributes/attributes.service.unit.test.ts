@@ -15,7 +15,6 @@ import {
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   QueryRootsService,
   SELECTING_MAXIMUM_ATTRIBUTES,
@@ -636,7 +635,6 @@ describe(AttributesService, () => {
 
     expect(limits).toStrictEqual({
       filterNodes: FILTER_MAXIMUM_NODES,
-      groupingFilters: GROUPING_MAXIMUM_FILTERS,
       groupingLevels: GROUPING_MAXIMUM_LEVELS,
       selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
       sortingLevels: SORTING_MAXIMUM_LEVELS,

@@ -57,7 +57,8 @@ condition value counting as one more (a `BETWEEN` counts one in all), which is a
 what bounds a condition's list of values, grouping
 and sorting hold 8 levels, a level query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
-`grouping.filters` names up to 64 filters, each of one of its levels, to keep as headings.
+A grouping names only its levels: it says how results nest, and `filtering` alone
+narrows them.
 `queryInputSchema(limits)` builds the schema once per application, with those caps as
 defaults: an application may set its own for grouping, sorting, selecting, the path and
 the page, never for the filter tree.
@@ -66,7 +67,7 @@ match, by a `ConditionOperator`: `BETWEEN` takes a start and an end,
 two numbers or two calendar days (`2026-01-31`), both included, either left open by an empty string; every other operator takes values that
 are not blank. `IS` matches the exact text; on a field with options the values are the
 options' slugs, and the application, not this package, refuses one it does not hold. A selection names up to 128 `attributes`, and
-`grouping.filters` and `path` name headings as `group/filter`.
+a `path` names headings as `group/filter`.
 
 A query keeping the perfect numbers whose divisors sum to less than 100, opened at one
 heading:
@@ -121,7 +122,6 @@ The catalog behind the query above holds, among others:
   ],
   "limits": {
     "filterNodes": 64,
-    "groupingFilters": 64,
     "groupingLevels": 8,
     "selectingAttributes": 128,
     "sortingLevels": 8

@@ -111,12 +111,6 @@ const KEYED: readonly Case[] = [
     12,
   ],
   [
-    "a chosen whole double",
-    { field: "score", headings: ["12", "12.0"] },
-    [["12", 1]],
-    12,
-  ],
-  [
     "a boolean's values",
     { field: "active" },
     [
@@ -177,34 +171,6 @@ const KEYED: readonly Case[] = [
     ],
     12,
   ],
-  [
-    "chosen keys, in the order chosen",
-    { field: "rank", headings: ["10", "99", "2", "10"] },
-    [
-      ["10", 1],
-      ["2", 2],
-    ],
-    12,
-  ],
-  [
-    "chosen odd slugs",
-    { field: "name", headings: ["O'Neil", "' or '1'='1", "100% sure"] },
-    [
-      ["O'Neil", 1],
-      ["100% sure", 1],
-    ],
-    12,
-  ],
-  [
-    "chosen keys and `other`",
-    { field: "initial", headings: ["other", "o", "a"] },
-    [
-      ["o", 2],
-      ["a", 4],
-      ["other", 1],
-    ],
-    12,
-  ],
 ];
 
 /** Flags' and links' headings, in menu order. */
@@ -262,34 +228,6 @@ const LISTED: readonly Case[] = [
       ["wood", 5],
       ["other", 6],
     ],
-    12,
-  ],
-  [
-    "chosen flags",
-    { field: "color", headings: ["other", "blue", "red", "blue"] },
-    [
-      ["blue", 2],
-      ["red", 4],
-      ["other", 5],
-    ],
-    12,
-  ],
-  [
-    "chosen links, one with no id",
-    { field: "material", headings: ["cloth", "metal"] },
-    [["metal", 3]],
-    12,
-  ],
-  [
-    "no link with an id chosen",
-    { field: "material", headings: ["cloth"] },
-    [],
-    12,
-  ],
-  [
-    "links under `other` alone",
-    { field: "material", headings: ["other"] },
-    [["other", 6]],
     12,
   ],
   [
@@ -401,14 +339,7 @@ describe(QuerySqlLevelService, () => {
           const total = headings.length;
 
           await expect(level(map, query)).resolves.toStrictEqual(
-            total === 0
-              ? [{ count: null, items, slug: null, total }]
-              : headings.map(([slug, count]) => ({
-                  count,
-                  items,
-                  slug,
-                  total,
-                })),
+            headings.map(([slug, count]) => ({ count, items, slug, total })),
           );
         },
       );
@@ -578,10 +509,29 @@ describe(QuerySqlLevelService, () => {
         };
 
         await expect(
-          level(own, { field: "any", headings: ["r2", "2", "other"] }),
+          level(own, { field: "any", page: { limit: 2, offset: 0 } }),
         ).resolves.toStrictEqual([
-          { count: 2, items: 12, slug: "r2", total: 2 },
-          { count: 2, items: 12, slug: "other", total: 2 },
+          { count: 1, items: 12, slug: "r1", total: 10 },
+          { count: 2, items: 12, slug: "r2", total: 10 },
+        ]);
+      });
+
+      it("counts every record under `other` when no linked value has an id", async () => {
+        expect.hasAssertions();
+
+        const own: QuerySqlMap = {
+          ...map,
+          read: (slug) => {
+            const storage = map.read(slug);
+
+            return storage?.kind === "link"
+              ? { ...storage, values: ["cloth"] }
+              : storage;
+          },
+        };
+
+        await expect(level(own, { field: "material" })).resolves.toStrictEqual([
+          { count: 12, items: 12, slug: "other", total: 1 },
         ]);
       });
 

@@ -101,8 +101,8 @@ write the word where the layout draws that whole period, else two days, as an ar
 or any other pick does. A rule with empty `values` is unfinished and not sent. A link
 with a value that fails these shows the error screen, as does a filter of more than
 45 rules and values, or a `grouping` level naming an attribute another level does.
-`grouping` is `{"levels":["sign","body"],"filters":["sign/sign-aries"]}`: one field or
-time step a level, and the values chosen of a level as `level/value`. `sorting` is
+`grouping` is `{"levels":["sign","body"]}`: one field or time step a level, which
+only says how events nest; `filtering` alone narrows them. `sorting` is
 `{"levels":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
 ## Skyfield link parameters

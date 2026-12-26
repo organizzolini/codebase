@@ -60,7 +60,6 @@ describe("query outputs schema", () => {
       "CatalogLimits",
       [
         "filterNodes: Int!",
-        "groupingFilters: Int!",
         "groupingLevels: Int!",
         "selectingAttributes: Int!",
         "sortingAttributes: Int\n",

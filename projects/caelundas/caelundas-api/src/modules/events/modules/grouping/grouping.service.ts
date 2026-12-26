@@ -4,9 +4,7 @@ import { WEEKDAY_NAMES } from "../../../attributes/attributes.constants";
 import { AttributesService } from "../../../attributes/attributes.service";
 
 import {
-  ALL_ATTRIBUTES_FIELD,
   ATTRIBUTE_PREFIX,
-  CALENDAR_GROUP_IDS,
   END_FIELD_PREFIX,
   eventGroupingSchema,
   HOURS_PER_HALF_DAY,
@@ -36,19 +34,6 @@ export class GroupingService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Rejects any picked attribute id kept out by isGroupable. */
-  private assertAttributesAllowed(
-    attributes: readonly string[],
-    blocked: ReadonlySet<string>,
-    keyById?: ReadonlyMap<string, string>,
-  ): void {
-    for (const attribute of attributes) {
-      if (blocked.has(attribute)) {
-        this.rejectBlocked(attribute, keyById);
-      }
-    }
-  }
 
   /** Formats a calendar date period, from a `day` to a `century`, or null. */
   private formatDatePeriod(period: string, raw: string): null | string {
@@ -104,13 +89,6 @@ export class GroupingService {
     return `${String(twelveHour)} ${hour < HOURS_PER_HALF_DAY ? "AM" : "PM"}`;
   }
 
-  /** Whether an attribute pick names a time period or time key rather than a stored attribute. */
-  private isTimeEntry(value: string): boolean {
-    return CALENDAR_GROUP_IDS.some(
-      (id) => value === id || value.startsWith(`${id}-`),
-    );
-  }
-
   /** Rejects an attribute id kept out by isGroupable, naming its key in the message. */
   private rejectBlocked(
     id: string,
@@ -128,11 +106,9 @@ export class GroupingService {
     level: EventGroupLevelInput,
     index: AttributeIndex,
   ): EventGroupLevelInput {
-    const field =
-      level.field.startsWith(ATTRIBUTE_PREFIX) &&
-      level.field !== ALL_ATTRIBUTES_FIELD
-        ? `${ATTRIBUTE_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_PREFIX.length)) ?? ""}`
-        : level.field;
+    const field = level.field.startsWith(ATTRIBUTE_PREFIX)
+      ? `${ATTRIBUTE_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_PREFIX.length)) ?? ""}`
+      : level.field;
     return {
       field,
       ...(level.attributes === undefined
@@ -140,9 +116,7 @@ export class GroupingService {
         : {
             attributes:
               level.attributes?.map(
-                (attribute) =>
-                  index.idByKey.get(attribute) ??
-                  (this.isTimeEntry(attribute) ? attribute : ""),
+                (attribute) => index.idByKey.get(attribute) ?? "",
               ) ?? null,
           }),
     };
@@ -228,10 +202,7 @@ export class GroupingService {
     return key;
   }
 
-  /**
-   * Checks one level against isGroupable: its field's flag when it names one,
-   * else its picks'.
-   */
+  /** Checks a level's field, when it names one, against isGroupable. */
   public keepLevel(
     level: EventGroupLevelInput | null | undefined,
     blocked: ReadonlySet<string>,
@@ -241,13 +212,14 @@ export class GroupingService {
       return undefined;
     }
 
-    const named =
-      level.field.startsWith(ATTRIBUTE_PREFIX) &&
-      level.field !== ALL_ATTRIBUTES_FIELD
-        ? [level.field.slice(ATTRIBUTE_PREFIX.length)]
-        : (level.attributes ?? []);
+    // A field is picked by its own flag, not by its values'.
+    const named = level.field.startsWith(ATTRIBUTE_PREFIX)
+      ? level.field.slice(ATTRIBUTE_PREFIX.length)
+      : undefined;
 
-    this.assertAttributesAllowed(named, blocked, keyById);
+    if (named !== undefined && blocked.has(named)) {
+      this.rejectBlocked(named, keyById);
+    }
 
     return level;
   }

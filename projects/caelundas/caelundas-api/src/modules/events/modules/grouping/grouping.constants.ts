@@ -9,9 +9,6 @@ import type { EventGroupLevel } from "./grouping.types";
 /** Prefix of an attribute root's field id. */
 export const ATTRIBUTE_PREFIX = "attribute:";
 
-/** The field that groups by attributes of several fields, or by time keys. */
-export const ALL_ATTRIBUTES_FIELD = "attribute:*";
-
 /** The group of events matching no group at a level. */
 export const OTHER_GROUP_LABEL = "Other";
 

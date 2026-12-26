@@ -6,7 +6,6 @@ import {
   COMPARE_UNAVAILABLE_NOTE,
   DISPLAY_OPTIONS,
   FILTER_NODE_LIMIT,
-  MAXIMUM_ENTRIES,
   MAXIMUM_SORTED_ATTRIBUTES,
   NAME_COLUMN,
   OFFERED_DISPLAYS,
@@ -49,7 +48,6 @@ export function toCalendarCatalog(
     layouts: LAYOUT_OPTIONS,
     limits: {
       filterNodes: FILTER_NODE_LIMIT,
-      groupingFilters: MAXIMUM_ENTRIES,
       groupingLevels: 16,
       sortingAttributes: MAXIMUM_SORTED_ATTRIBUTES,
       sortingLevels: MAXIMUM_SORTED_ATTRIBUTES,

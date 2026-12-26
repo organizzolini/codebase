@@ -159,10 +159,9 @@ no value included: the API gets the range under a `not`. A `ViewStrip` given
 `toHref` draws each view's row as a link to the query it sets, a plain click still
 calling `onChange`.
 
-**Grouping.** `levels` are one attribute or grouping step each, and `filters`, as
-`level/value`, narrow them: no control writes a filter, the level's facet names it
-and Remove takes it. A filter's field names an attribute before a grouping step of
-the same slug. A root in Group stands for its groupable attributes: count a
+**Grouping.** `levels` are one attribute or grouping step each, and only say how
+results nest: the filter alone narrows them. A filter's field names an attribute
+before a grouping step of the same slug. A root in Group stands for its groupable attributes: count a
 grouping's depth by `expandLevels(attributes, levels)`, and a page that changes
 one attribute itself writes out the root holding it first, with `splitLevels`.
 `defaultGroup`'s levels are drawn while the query has no grouping: a level added

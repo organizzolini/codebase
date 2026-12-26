@@ -134,7 +134,7 @@ describe(GroupingService, () => {
 
       expect(
         service.describe(
-          level("attribute:*", { attributes: [MARS] }),
+          level("attribute:", { attributes: [MARS] }),
           MARS_KEY,
           index,
         ),
@@ -144,7 +144,7 @@ describe(GroupingService, () => {
         rank: "00000:body_00000:mars",
       });
       expect(
-        service.describe(level("attribute:*"), "nobody", index),
+        service.describe(level("attribute:"), "nobody", index),
       ).toStrictEqual({
         key: "nobody",
         label: "nobody",
@@ -207,19 +207,12 @@ describe(GroupingService, () => {
       expect(grouped.sanitize(index, null)).toStrictEqual({ levels: null });
     });
 
-    it("translates attribute keys to ids, keeping calendar fields, unknown keys, and groupable picks", async () => {
+    it("translates attribute keys to ids, keeping calendar fields and dropping unknown keys", async () => {
       expect.hasAssertions();
 
       const rootId = "0199b1a0-0000-7000-8000-000000000010";
       const keptId = "0199b1a0-0000-7000-8000-000000000011";
-      const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
       const { index, service: grouped } = await buildWithAttributes([
-        {
-          flags: { isGroupable: false },
-          id: hiddenId,
-          key: "no-group",
-          name: "Hidden",
-        },
         {
           children: [{ id: keptId, key: "root-kept", name: "Kept" }],
           id: rootId,
@@ -230,17 +223,7 @@ describe(GroupingService, () => {
 
       expect(
         grouped.sanitize(index, [
-          { field: "attribute:*" },
           { field: "day" },
-          {
-            attributes: [
-              "month-2026-03",
-              "end-month-2026-04",
-              "end_month",
-              "during-day",
-            ],
-            field: "month",
-          },
           {
             attributes: ["root-kept", "sign_nowhere"],
             field: "attribute:root",
@@ -248,12 +231,7 @@ describe(GroupingService, () => {
         ]),
       ).toStrictEqual({
         levels: [
-          { field: "attribute:*" },
           { field: "day" },
-          {
-            attributes: ["month-2026-03", "end-month-2026-04", "", ""],
-            field: "month",
-          },
           { attributes: [keptId, ""], field: `attribute:${rootId}` },
         ],
       });
@@ -285,11 +263,6 @@ describe(GroupingService, () => {
           { attributes: ["root-kept"], field: "attribute:no-group" },
         ]),
       ).toThrow(/no-group.*isGroupable/u);
-      expect(() =>
-        grouped.sanitize(index, [
-          { attributes: ["no-group", "root-kept"], field: "attribute:*" },
-        ]),
-      ).toThrow(/no-group.*isGroupable/u);
       // A field is picked by its own flag, not by its values'.
       expect(() =>
         grouped.sanitize(index, [
@@ -298,55 +271,11 @@ describe(GroupingService, () => {
       ).not.toThrow();
     });
 
-    it("resolves stored attributes starting with a time prefix before checking time entries", async () => {
-      expect.hasAssertions();
-
-      const blockedSolsticeId = "0199b1a0-0000-7000-8000-000000000020";
-      const allowedSolsticeId = "0199b1a0-0000-7000-8000-000000000021";
-      const { index: blockedIndex, service: blockedService } =
-        await buildWithAttributes([
-          {
-            flags: { isGroupable: false },
-            id: blockedSolsticeId,
-            key: "day-solstice",
-            name: "Day Solstice",
-          },
-        ]);
-      const { index: allowedIndex, service: allowedService } =
-        await buildWithAttributes([
-          {
-            flags: { isGroupable: true },
-            id: allowedSolsticeId,
-            key: "day-solstice",
-            name: "Day Solstice",
-          },
-        ]);
-
-      expect(() =>
-        blockedService.sanitize(blockedIndex, [
-          { attributes: ["day-solstice"], field: "attribute:*" },
-        ]),
-      ).toThrow(/day-solstice.*isGroupable/u);
-      expect(
-        allowedService.sanitize(allowedIndex, [
-          { attributes: ["day-solstice"], field: "attribute:*" },
-        ]).levels,
-      ).toStrictEqual([
-        { attributes: [allowedSolsticeId], field: "attribute:*" },
-      ]);
-    });
-
     it("checks single levels and lists via keepLevel and sanitizeLevels", () => {
       expect.hasAssertions();
 
       expect(() =>
         service.keepLevel({ field: "attribute:header" }, BLOCKED),
-      ).toThrow(/header.*isGroupable/u);
-      expect(() =>
-        service.keepLevel(
-          { attributes: ["header", "leaf"], field: "attribute:*" },
-          BLOCKED,
-        ),
       ).toThrow(/header.*isGroupable/u);
       expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
       expect(service.keepLevel({ field: "day" }, BLOCKED)).toStrictEqual({

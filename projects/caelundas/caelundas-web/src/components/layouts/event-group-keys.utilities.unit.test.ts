@@ -97,33 +97,29 @@ describe("event group keys utilities", () => {
           attributeIds: ["simple-aspect-conjunct", "body-mars", "body-venus"],
         });
 
-        expect(readGroupKeys(conjunction, ["body"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(conjunction, "body", ATTRIBUTES)).toStrictEqual([
           "body-venus",
           "body-mars",
         ]);
         expect(
-          readGroupKeys(conjunction, ["simple-aspect"], ATTRIBUTES),
+          readGroupKeys(conjunction, "simple-aspect", ATTRIBUTES),
         ).toStrictEqual(["simple-aspect-conjunct"]);
       });
 
       it("returns empty when an event carries no value of the field", () => {
         const fieldOnly = makeEvent({ attributeIds: ["body"] });
 
-        expect(readGroupKeys(fieldOnly, ["body"], ATTRIBUTES)).toStrictEqual(
-          [],
-        );
+        expect(readGroupKeys(fieldOnly, "body", ATTRIBUTES)).toStrictEqual([]);
       });
 
       it("matches a value directly", () => {
         const mars = makeEvent({ attributeIds: ["body-mars"] });
         const venus = makeEvent({ attributeIds: ["body-venus"] });
 
-        expect(readGroupKeys(mars, ["body-mars"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(mars, "body-mars", ATTRIBUTES)).toStrictEqual([
           "body-mars",
         ]);
-        expect(readGroupKeys(venus, ["body-mars"], ATTRIBUTES)).toStrictEqual(
-          [],
-        );
+        expect(readGroupKeys(venus, "body-mars", ATTRIBUTES)).toStrictEqual([]);
       });
     });
 
@@ -139,22 +135,22 @@ describe("event group keys utilities", () => {
           timezone: "America/New_York",
         });
 
-        expect(readGroupKeys(event, ["year"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "year", ATTRIBUTES)).toStrictEqual([
           "year-2026",
         ]);
-        expect(readGroupKeys(event, ["month"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "month", ATTRIBUTES)).toStrictEqual([
           "month-2026-03",
         ]);
-        expect(readGroupKeys(event, ["week"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "week", ATTRIBUTES)).toStrictEqual([
           "week-2026-03-01",
         ]);
-        expect(readGroupKeys(event, ["day"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "day", ATTRIBUTES)).toStrictEqual([
           "day-2026-03-04",
         ]);
-        expect(readGroupKeys(event, ["weekday"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "weekday", ATTRIBUTES)).toStrictEqual([
           "weekday-3",
         ]);
-        expect(readGroupKeys(event, ["hour"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "hour", ATTRIBUTES)).toStrictEqual([
           "hour-10",
         ]);
       });
@@ -167,17 +163,17 @@ describe("event group keys utilities", () => {
           timezone: "America/New_York",
         });
 
-        expect(readGroupKeys(event, ["day"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "day", ATTRIBUTES)).toStrictEqual([
           "day-2026-03-04",
         ]);
-        expect(readGroupKeys(event, ["hour"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "hour", ATTRIBUTES)).toStrictEqual([
           "hour-21",
         ]);
         // 2026-03-05T05:15Z is 2026-03-05 00:15 EST in America/New_York (midnight hour = 00).
-        expect(readGroupKeys(event, ["end-day"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-day", ATTRIBUTES)).toStrictEqual([
           "end-day-2026-03-05",
         ]);
-        expect(readGroupKeys(event, ["end-hour"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-hour", ATTRIBUTES)).toStrictEqual([
           "end-hour-00",
         ]);
       });
@@ -190,22 +186,22 @@ describe("event group keys utilities", () => {
           timezone: "UTC",
         });
 
-        expect(readGroupKeys(event, ["end-year"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-year", ATTRIBUTES)).toStrictEqual([
           "end-year-2026",
         ]);
-        expect(readGroupKeys(event, ["end-month"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-month", ATTRIBUTES)).toStrictEqual([
           "end-month-2026-04",
         ]);
-        expect(readGroupKeys(event, ["end-week"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-week", ATTRIBUTES)).toStrictEqual([
           "end-week-2026-04-05",
         ]);
-        expect(readGroupKeys(event, ["end-day"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-day", ATTRIBUTES)).toStrictEqual([
           "end-day-2026-04-05",
         ]);
-        expect(readGroupKeys(event, ["end-weekday"], ATTRIBUTES)).toStrictEqual(
-          ["end-weekday-0"],
-        );
-        expect(readGroupKeys(event, ["end-hour"], ATTRIBUTES)).toStrictEqual([
+        expect(readGroupKeys(event, "end-weekday", ATTRIBUTES)).toStrictEqual([
+          "end-weekday-0",
+        ]);
+        expect(readGroupKeys(event, "end-hour", ATTRIBUTES)).toStrictEqual([
           "end-hour-23",
         ]);
       });
@@ -219,7 +215,7 @@ describe("event group keys utilities", () => {
 
         expect(
           ["decade", "end-decade", "century", "end-century"].flatMap((level) =>
-            readGroupKeys(turn, [level], ATTRIBUTES),
+            readGroupKeys(turn, level, ATTRIBUTES),
           ),
         ).toStrictEqual([
           "decade-1990",
@@ -228,83 +224,9 @@ describe("event group keys utilities", () => {
           "end-century-2000",
         ]);
       });
-
-      it("matches a specific single time key when the event falls in it, else empty", () => {
-        const event = makeEvent({
-          end: new Date("2026-03-04T15:20:00.000Z"),
-          start: new Date("2026-03-04T15:20:00.000Z"),
-          timezone: "UTC",
-        });
-
-        expect(
-          readGroupKeys(event, ["month-2026-03"], ATTRIBUTES),
-        ).toStrictEqual(["month-2026-03"]);
-        expect(
-          readGroupKeys(event, ["month-2026-04"], ATTRIBUTES),
-        ).toStrictEqual([]);
-      });
     });
 
-    describe("multi-entry levels", () => {
-      it("returns matched entries from a multi-attribute level in rank order", () => {
-        const event = makeEvent({ attributeIds: ["body-mars", "body-venus"] });
-
-        expect(
-          readGroupKeys(
-            event,
-            ["body-mars", "body-venus", "body-saturn"],
-            ATTRIBUTES,
-          ),
-        ).toStrictEqual(["body-venus", "body-mars"]);
-      });
-
-      it("matches a field an event has a value of", () => {
-        const event = makeEvent({
-          attributeIds: ["simple-aspect-conjunct", "body-mars"],
-        });
-
-        expect(
-          readGroupKeys(event, ["simple-aspect", "body", "sign"], ATTRIBUTES),
-        ).toStrictEqual(["body", "simple-aspect"]);
-      });
-
-      it("returns matched entries from a multi-time-key level", () => {
-        const spanning = makeEvent({
-          end: new Date("2026-04-02T00:00:00.000Z"),
-          start: new Date("2026-03-30T00:00:00.000Z"),
-          timezone: "UTC",
-        });
-
-        expect(
-          readGroupKeys(
-            spanning,
-            ["month-2026-03", "month-2026-04"],
-            ATTRIBUTES,
-          ),
-        ).toStrictEqual(["month-2026-03"]);
-        expect(
-          readGroupKeys(
-            spanning,
-            ["end-month-2026-03", "end-month-2026-04"],
-            ATTRIBUTES,
-          ),
-        ).toStrictEqual(["end-month-2026-04"]);
-      });
-
-      it("orders matches of several fields by the fields' rank", () => {
-        const event = makeEvent({
-          attributeIds: ["simple-aspect-square", "body-mars"],
-        });
-
-        expect(
-          readGroupKeys(
-            event,
-            ["simple-aspect-square", "body-mars"],
-            ATTRIBUTES,
-          ),
-        ).toStrictEqual(["body-mars", "simple-aspect-square"]);
-      });
-
+    describe("attribute keys like time keys", () => {
       it("matches attribute keys that share a time-period prefix instead of swallowing them as time keys", () => {
         const prefixedAttributes = createAttributeIndex([
           makeAttributeField("cycle", "Cycle", [
@@ -317,22 +239,15 @@ describe("event group keys utilities", () => {
         });
 
         expect(
-          readGroupKeys(event, ["day_solstice"], prefixedAttributes),
+          readGroupKeys(event, "day_solstice", prefixedAttributes),
         ).toStrictEqual(["day_solstice"]);
         expect(
-          readGroupKeys(event, ["hour_golden"], prefixedAttributes),
+          readGroupKeys(event, "hour_golden", prefixedAttributes),
         ).toStrictEqual(["hour_golden"]);
         expect(
           readGroupKeys(
-            event,
-            ["day_solstice", "hour_golden"],
-            prefixedAttributes,
-          ),
-        ).toStrictEqual(["day_solstice", "hour_golden"]);
-        expect(
-          readGroupKeys(
             makeEvent({ attributeIds: ["day_solstice"] }),
-            ["day_solstice"],
+            "day_solstice",
             ATTRIBUTES,
           ),
         ).toStrictEqual(["day_solstice"]);
@@ -343,46 +258,27 @@ describe("event group keys utilities", () => {
       it("returns an empty list when an event matches none of the level entries", () => {
         const unattributed = makeEvent({ attributeIds: [] });
 
-        expect(readGroupKeys(unattributed, ["body"], ATTRIBUTES)).toStrictEqual(
+        expect(readGroupKeys(unattributed, "body", ATTRIBUTES)).toStrictEqual(
           [],
         );
         expect(
-          readGroupKeys(unattributed, ["body-mars", "body-venus"], ATTRIBUTES),
-        ).toStrictEqual([]);
-        expect(readGroupKeys(unattributed, [], ATTRIBUTES)).toStrictEqual([]);
-        expect(
-          readGroupKeys(unattributed, ["unknown_attribute"], ATTRIBUTES),
+          readGroupKeys(unattributed, "unknown_attribute", ATTRIBUTES),
         ).toStrictEqual([]);
       });
     });
   });
 
-  describe("a level of slugs", () => {
+  describe("a level", () => {
     it("groups by every value of the level's field", () => {
       const conjunction = makeEvent({
         attributeIds: ["body-mars", "body-venus", "body-type-planet"],
       });
 
-      expect(readGroupKeys(conjunction, ["body"], ATTRIBUTES)).toStrictEqual([
+      expect(readGroupKeys(conjunction, "body", ATTRIBUTES)).toStrictEqual([
         "body-venus",
         "body-mars",
       ]);
-      expect(readGroupKeys(conjunction, ["sign"], ATTRIBUTES)).toStrictEqual(
-        [],
-      );
-    });
-
-    it("keeps to the picked values, and makes one group of a field among others", () => {
-      const conjunction = makeEvent({
-        attributeIds: ["body-mars", "body-venus"],
-      });
-
-      expect(
-        readGroupKeys(conjunction, ["body-mars"], ATTRIBUTES),
-      ).toStrictEqual(["body-mars"]);
-      expect(
-        readGroupKeys(conjunction, ["body", "sign"], ATTRIBUTES),
-      ).toStrictEqual(["body"]);
+      expect(readGroupKeys(conjunction, "sign", ATTRIBUTES)).toStrictEqual([]);
     });
 
     it("resolves derived time fields", () => {
@@ -392,7 +288,7 @@ describe("event group keys utilities", () => {
         timezone: "UTC",
       });
 
-      expect(readGroupKeys(event, ["end-month"], ATTRIBUTES)).toStrictEqual([
+      expect(readGroupKeys(event, "end-month", ATTRIBUTES)).toStrictEqual([
         "end-month-2026-04",
       ]);
     });

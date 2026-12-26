@@ -299,14 +299,7 @@ function toGroupingPart(
 ): Pick<CalendarEventsVariables["query"], "grouping"> {
   if (!grouping?.levels.length) return {};
 
-  const { filters, levels } = grouping;
-
-  return {
-    grouping: {
-      ...(filters?.length ? { filters: [...filters] } : {}),
-      levels: [...levels],
-    },
-  };
+  return { grouping: { levels: [...grouping.levels] } };
 }
 
 /** A value's metric and number, as a map's entry. */

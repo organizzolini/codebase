@@ -86,17 +86,6 @@ export class CalendarEventsRootsService {
       );
     }
 
-    // A heading of a level no longer there would be dropped unsaid.
-    const unmatched = grouping.filters?.find(
-      (filter) => !levels.includes(filter.slice(0, filter.indexOf("/"))),
-    );
-
-    if (unmatched !== undefined) {
-      throw new BadRequestException(
-        `"${unmatched}" names a heading of an attribute, not a root.`,
-      );
-    }
-
     return { ...grouping, levels };
   }
 

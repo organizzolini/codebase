@@ -386,21 +386,6 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       ]);
     });
 
-    it("keeps only the chosen headings of a grouping", async () => {
-      const { headings, pageInfo } = await level({
-        grouping: {
-          filters: ["abundance/perfect", "abundance/abundant"],
-          levels: ["abundance"],
-        },
-      });
-
-      expect(headings.map(({ filter }) => filter).toSorted()).toStrictEqual([
-        "abundance/abundant",
-        "abundance/perfect",
-      ]);
-      expect(pageInfo.total).toBe(2);
-    });
-
     it("returns the mean-divisor-sum metric computed from the heading's rows", async () => {
       const { headings } = await level(
         { grouping: { levels: ["primality"] } },
@@ -558,16 +543,6 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           },
         },
         "perfect\u0000",
-      ],
-      [
-        "a grouping filter",
-        {
-          grouping: {
-            filters: ["abundance/no-such-heading"],
-            levels: ["abundance"],
-          },
-        },
-        "no-such-heading",
       ],
       [
         "a sort slug",
@@ -812,29 +787,25 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           found.numbers,
         );
 
-        const { headings } = await level({
-          grouping: { filters: [filter], levels: [group] },
-        });
+        const { headings } = await level({ grouping: { levels: [group] } });
 
-        expect(headings.map((heading) => [heading.filter, heading.count]))
-          // A heading with no number is left out.
-          .toStrictEqual(
-            found.numbers.pageInfo.total === 0
-              ? []
-              : [[filter, found.numbers.pageInfo.total]],
-          );
+        // A heading with no number is left out.
+        expect(
+          headings.find((heading) => heading.filter === filter)?.count ?? 0,
+        ).toBe(found.numbers.pageInfo.total);
       },
     );
 
-    it("opens every chosen heading with its own count", async () => {
-      const filters = ["abundance/abundant", "abundance/deficient"];
+    it("opens every heading with its own count", async () => {
       const { headings } = await level({
-        grouping: { filters, levels: ["abundance"] },
+        grouping: { levels: ["abundance"] },
       });
 
-      expect(headings.map(({ filter }) => filter)).toStrictEqual(
-        filters.toReversed(),
-      );
+      expect(headings.map(({ filter }) => filter)).toStrictEqual([
+        "abundance/deficient",
+        "abundance/perfect",
+        "abundance/abundant",
+      ]);
 
       for (const { count, filter } of headings) {
         await expect(opened("abundance", filter)).resolves.toHaveProperty(
@@ -860,9 +831,6 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("refuses a tag that is not below the group as a bad query", async () => {
       for (const query of [
         { filtering: { root: is("abundance", "prime") } },
-        {
-          grouping: { filters: ["abundance/prime"], levels: ["abundance"] },
-        },
         { grouping: { levels: ["abundance"] }, path: ["abundance/prime"] },
       ]) {
         const error = await application.fail(LEVEL, {

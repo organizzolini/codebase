@@ -59,36 +59,23 @@ export function listChoices(
 
 // 🔏 Private Functions
 
-/**
- * A group level's steps, each grouping by it in place without the old one's
- * headings' filters.
- */
+/** A group level's steps, each grouping by it in place of the old one. */
 function listSteps(
   { attributes, steps }: AttributeIndex,
   query: QueryState,
   at: number,
 ): FacetChoice[] {
-  const { filters = [], levels = [] } = query.grouping ?? {};
+  const { levels = [] } = query.grouping ?? {};
   const level = levels[at] ?? "";
   const offered =
     attributes.get(steps.get(level) ?? level)?.groupingSteps ?? [];
-  const kept: string[] = [];
-
-  for (const filter of filters) {
-    if (!filter.startsWith(`${level}/`)) kept.push(filter);
-  }
-
   const choices: FacetChoice[] = [];
 
   for (const { name, slug } of offered.length > 1 ? offered : []) {
     const isHeld = slug === level;
     const stepped = [...levels];
     stepped[at] = slug;
-    const grouping = {
-      ...(kept.length === 0 ? {} : { filters: kept }),
-      levels: stepped,
-    };
-    const next = isHeld ? query : { ...query, grouping };
+    const next = isHeld ? query : { ...query, grouping: { levels: stepped } };
 
     choices.push({ isHeld, label: name, next, value: slug });
   }

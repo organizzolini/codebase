@@ -121,11 +121,6 @@ describe("query-results utilities", () => {
       ],
       ["no filter", { filtering: undefined }, true],
       ["another group", { grouping: { levels: ["shape"] } }, true],
-      [
-        "a chosen heading",
-        { grouping: { filters: ["color/red"], levels: ["color"] } },
-        true,
-      ],
       ["another attribute", { selecting: { attributes: ["color"] } }, true],
       [
         "a metric",

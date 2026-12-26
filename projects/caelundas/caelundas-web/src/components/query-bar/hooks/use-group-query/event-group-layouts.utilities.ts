@@ -77,32 +77,9 @@ export function isOfferedGroup(slug: string, layout: LayoutName): boolean {
   return !DATED_LAYOUTS.has(layout);
 }
 
-/** What each level's headings are: the chosen keys, or the level's own slug for all of them. */
-export function listLevelKeys({
-  filters = [],
-  levels,
-}: LevelsGrouping): string[][] {
-  const keys: string[][] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of levels) {
-    const chosen: string[] = [];
-
-    for (const filter of filters) {
-      if (filter.startsWith(`${level}/`)) {
-        chosen.push(filter.slice(level.length + 1));
-      }
-    }
-
-    keys.push(chosen.length === 0 ? [level] : chosen);
-  }
-
-  return keys;
-}
-
 /** The grouping without the date groups a layout cannot draw; none when nothing is left. */
 export function toOfferedGrouping(
-  { filters = [], levels }: LevelsGrouping,
+  { levels }: LevelsGrouping,
   layout: LayoutName,
 ): LevelsGrouping | undefined {
   const offered: string[] = [];
@@ -112,13 +89,7 @@ export function toOfferedGrouping(
     if (isOfferedGroup(slug, layout)) offered.push(slug);
   }
 
-  const kept = filters.filter((filter) =>
-    offered.includes(filter.slice(0, filter.indexOf("/"))),
-  );
-
-  return offered.length === 0
-    ? undefined
-    : { ...(kept.length === 0 ? {} : { filters: kept }), levels: offered };
+  return offered.length === 0 ? undefined : { levels: offered };
 }
 
 // 🔏 Private Functions

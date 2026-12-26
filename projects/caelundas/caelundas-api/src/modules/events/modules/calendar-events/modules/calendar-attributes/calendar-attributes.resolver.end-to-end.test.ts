@@ -69,7 +69,6 @@ const CATALOG_FIELDS = `
   }
   limits {
     filterNodes
-    groupingFilters
     groupingLevels
     selectingAttributes
     sortingLevels
@@ -192,7 +191,6 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     );
     expect(limits).toStrictEqual({
       filterNodes: 64,
-      groupingFilters: 256,
       groupingLevels: 16,
       selectingAttributes: 128,
       sortingLevels: 8,

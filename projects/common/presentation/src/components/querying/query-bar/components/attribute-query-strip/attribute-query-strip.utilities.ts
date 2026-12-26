@@ -366,7 +366,6 @@ function toOwnGrouping(
   if (added.length > 0) return { levels: added };
 
   const isStandard =
-    !grouping?.filters?.length &&
     JSON.stringify(grouping?.levels) === JSON.stringify(standard);
 
   return isStandard ? undefined : grouping;

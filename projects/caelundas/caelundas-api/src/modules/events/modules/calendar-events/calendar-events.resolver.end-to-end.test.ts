@@ -561,7 +561,7 @@ describe(
       ]);
     });
 
-    it("counts a multi-attribute event in both groups and resolves Other for a multi-entry grouping level", async () => {
+    it("counts a multi-attribute event in both groups", async () => {
       expect.hasAssertions();
 
       const dateRule = on("date", "BETWEEN", "2026-05-01", "2026-05-31");
@@ -583,49 +583,35 @@ describe(
       await refreshAttributeViews(application.database);
 
       try {
-        const [
-          byBody,
-          openMars,
-          openVenus,
-          multiEntry,
-          openOther,
-          whole,
-          otherWhole,
-        ] = await Promise.all([
-          read({
-            filtering: [dateRule],
-            levels: ["body"],
-            metrics: ["events"],
-            sorting: [{ field: "name", order: "ASCENDING" }],
-          }),
-          read({
-            filtering: [dateRule, on("body", "IS", "body-mars")],
-          }),
-          read({
-            filtering: [dateRule, on("body", "IS", "body-venus")],
-          }),
-          read({
-            filtering: [dateRule],
-            filters: ["body/body-mars", "body/body-venus"],
-            levels: ["body"],
-            metrics: ["events"],
-            sorting: [{ field: "name", order: "ASCENDING" }],
-          }),
-          read({
-            filtering: [
-              dateRule,
-              { not: on("body", "IS", "body-mars", "body-venus") },
-            ],
-          }),
-          read({ filtering: [dateRule], metrics: ["events"] }),
-          read({
-            filtering: [
-              dateRule,
-              { not: on("body", "IS", "body-mars", "body-venus") },
-            ],
-            metrics: ["events"],
-          }),
-        ]);
+        const [byBody, openMars, openVenus, openOther, whole, otherWhole] =
+          await Promise.all([
+            read({
+              filtering: [dateRule],
+              levels: ["body"],
+              metrics: ["events"],
+              sorting: [{ field: "name", order: "ASCENDING" }],
+            }),
+            read({
+              filtering: [dateRule, on("body", "IS", "body-mars")],
+            }),
+            read({
+              filtering: [dateRule, on("body", "IS", "body-venus")],
+            }),
+            read({
+              filtering: [
+                dateRule,
+                { not: on("body", "IS", "body-mars", "body-venus") },
+              ],
+            }),
+            read({ filtering: [dateRule], metrics: ["events"] }),
+            read({
+              filtering: [
+                dateRule,
+                { not: on("body", "IS", "body-mars", "body-venus") },
+              ],
+              metrics: ["events"],
+            }),
+          ]);
 
         expect(whole.groupPage?.nodes[0]?.values).toStrictEqual([
           { field: "events", value: 2 },
@@ -651,20 +637,6 @@ describe(
           openVenus.eventPage?.nodes.map((event) => event.name),
         ).toStrictEqual(["Mars Conjunct Venus"]);
 
-        expect(multiEntry.groupPage?.nodes).toStrictEqual([
-          {
-            levels: [{ key: "body-mars", label: "Mars" }],
-            values: [{ field: "events", value: 1 }],
-          },
-          {
-            levels: [{ key: null, label: "Other" }],
-            values: [{ field: "events", value: 1 }],
-          },
-          {
-            levels: [{ key: "body-venus", label: "Venus" }],
-            values: [{ field: "events", value: 1 }],
-          },
-        ]);
         expect(
           openOther.eventPage?.nodes.map((event) => event.name),
         ).toStrictEqual(["Jupiter Ingress"]);
@@ -1248,28 +1220,29 @@ describe(
         });
       });
 
-      it("groups two levels, the values not kept as headings under Other", async () => {
+      it("groups two levels, the events with no value under Other", async () => {
         expect.hasAssertions();
 
         await expect(
-          counted({ filters: [venus.key], levels: [venus.field, "month"] }),
+          counted({ levels: [venus.field, "month"] }),
         ).resolves.toStrictEqual([
+          ["body-jupiter", "month-2027-08", 1],
           ["body-venus", "month-2027-08", 1],
-          [null, "month-2027-08", 3],
+          [null, "month-2027-08", 2],
         ]);
       });
 
       it("lists the events of a path to a leaf", async () => {
         expect.hasAssertions();
 
-        const grouping = { filters: [venus.key], levels: ["body", "month"] };
+        const grouping = { levels: ["body", "month"] };
 
         await expect(
           names({ ...grouping, path: [venus.key, "month/month-2027-08"] }),
         ).resolves.toStrictEqual(["Alpha"]);
         await expect(
           names({ ...grouping, path: ["body/other", "month/month-2027-08"] }),
-        ).resolves.toStrictEqual(["Bravo", "Delta", "Charlie"]);
+        ).resolves.toStrictEqual(["Delta", "Charlie"]);
       });
 
       it.each([
@@ -1304,7 +1277,6 @@ describe(
         expect.hasAssertions();
 
         const groups = await counted({
-          filters: [venus.key],
           levels: ["body", level],
         });
         const totals = new Map<null | string, number>();

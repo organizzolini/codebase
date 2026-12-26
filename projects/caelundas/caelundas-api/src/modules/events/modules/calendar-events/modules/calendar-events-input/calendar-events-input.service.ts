@@ -2,10 +2,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
-import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import {
-  ALL_ATTRIBUTES_FIELD,
   ATTRIBUTE_PREFIX,
   CALENDAR_GROUP_IDS,
   EDGE_STEPS,
@@ -52,7 +50,6 @@ export class CalendarEventsInputService {
   constructor(
     private readonly attributesService: AttributesService,
     private readonly calendarEventsRootsService: CalendarEventsRootsService,
-    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -68,14 +65,6 @@ export class CalendarEventsInputService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Whether a filter is a key of a time step, as `day-2026-12-15` of `day`. */
-  private isStepKey(step: string, key: string): boolean {
-    return (
-      key.startsWith(`${step}-`) &&
-      this.eventFilterTimeKeysService.parseTimeKey(key) !== null
-    );
-  }
 
   /** The query within its limits, its roots then written out. */
   private readQuery(query: unknown, index: AttributeIndex): QueryInputValue {
@@ -119,10 +108,9 @@ export class CalendarEventsInputService {
     return { attributes, columns };
   }
 
-  /** An attribute's level: a group a value, or a group each value picked. */
+  /** An attribute's level: a group a value. */
   private toFieldLevel(
     slug: string,
-    headings: readonly string[],
     index: AttributeIndex,
   ): EventGroupLevelInput {
     const id = index.idByKey.get(slug);
@@ -137,17 +125,6 @@ export class CalendarEventsInputService {
     const values = (index.children.get(id) ?? []).flatMap(
       (value) => index.keyById.get(value) ?? [],
     );
-
-    for (const key of headings) {
-      if (key !== slug && !values.includes(key)) {
-        throw new BadRequestException(`"${key}" is not a value of "${slug}".`);
-      }
-    }
-
-    // Picked values answer for their own flags, not their attribute's.
-    if (headings.length > 0) {
-      return { attributes: [...headings], field: ALL_ATTRIBUTES_FIELD };
-    }
 
     return {
       attributes: values.length > 0 ? values : [slug],
@@ -168,10 +145,9 @@ export class CalendarEventsInputService {
     return { and: [...(root?.and ?? (root ? [root] : [])), ...opened] };
   }
 
-  /** One level: a time step or an attribute, whole or by some of its headings. */
+  /** One level: a time step or an attribute. */
   private toGroupLevel(
     slug: string,
-    headings: readonly string[],
     index: AttributeIndex,
   ): EventGroupLevelInput {
     const steps = EDGE_STEPS.get(slug);
@@ -182,34 +158,9 @@ export class CalendarEventsInputService {
       );
     }
 
-    if (!this.timePeriods.has(slug)) {
-      return this.toFieldLevel(slug, headings, index);
-    }
-
-    const unknown = headings.find((key) => !this.isStepKey(slug, key));
-
-    if (unknown !== undefined) {
-      throw new BadRequestException(`Unknown ${slug} "${unknown}".`);
-    }
-
-    return headings.length === 0
+    return this.timePeriods.has(slug)
       ? { field: slug }
-      : { attributes: [...headings], field: ALL_ATTRIBUTES_FIELD };
-  }
-
-  /** The keys each grouping level keeps as headings, by its slug. */
-  private toHeadings(
-    grouping: QueryInputValue["grouping"],
-  ): Map<string, string[]> {
-    const headings = new Map<string, string[]>();
-
-    for (const filter of grouping?.filters ?? []) {
-      const [level = "", key = ""] = filter.split("/");
-
-      headings.set(level, [...(headings.get(level) ?? []), key]);
-    }
-
-    return headings;
+      : this.toFieldLevel(slug, index);
   }
 
   /** The levels left to group: the path's are answered by the filter. */
@@ -217,21 +168,16 @@ export class CalendarEventsInputService {
     { grouping, path }: QueryInputValue,
     index: AttributeIndex,
   ): EventGroupLevel[] {
-    const headings = this.toHeadings(grouping);
-    const levels = (grouping?.levels ?? []).map(
-      (level) => [level, headings.get(level) ?? []] as const,
+    return this.toGrouping(grouping?.levels ?? [], index).slice(
+      path?.length ?? 0,
     );
-
-    return this.toGrouping(levels, index).slice(path?.length ?? 0);
   }
 
-  /** The condition of each opened heading: its key, or none of its level's headings. */
+  /** The condition of each opened heading: its key, or no value at its level. */
   private toPathConditions({
     grouping,
     path,
   }: QueryInputValue): QuerySqlNode[] {
-    const headings = this.toHeadings(grouping);
-
     return (path ?? []).map((step, at) => {
       const [level = "", key = ""] = step.split("/");
 
@@ -246,7 +192,7 @@ export class CalendarEventsInputService {
         condition: {
           field: level,
           operator: "is",
-          values: isOther ? [...(headings.get(level) ?? [level])] : [key],
+          values: [isOther ? level : key],
         },
       };
 
@@ -322,14 +268,12 @@ export class CalendarEventsInputService {
 
   /** Parses every level, refusing those a flag keeps out. */
   public toGrouping(
-    levels: readonly (readonly [string, readonly string[]])[],
+    levels: readonly string[],
     index: AttributeIndex,
   ): EventGroupLevel[] {
     if (levels.length === 0) return [];
 
-    const rawLevels = levels.map(([slug, headings]) =>
-      this.toGroupLevel(slug, headings, index),
-    );
+    const rawLevels = levels.map((slug) => this.toGroupLevel(slug, index));
 
     return this.groupingService.parse(
       this.groupingService.sanitize(index, rawLevels),

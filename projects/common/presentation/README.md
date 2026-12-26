@@ -181,9 +181,8 @@ offered.
 A catalog may set `requiresSelect`, keeping the last pick. A catalog's option with
 `picksLeaves` has a box that picks what is beneath it.
 
-A grouping is `levels`, one attribute or grouping step each, narrowed by
-`filters`, as `level/value`. `defaultGroup` is drawn while the query has no
-grouping.
+A grouping is `levels`, one attribute or grouping step each, and narrows nothing:
+the filter alone does. `defaultGroup` is drawn while the query has no grouping.
 
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
 

@@ -291,9 +291,8 @@ describe("query string", () => {
       layout: "table" as const,
       metricCatalog: CATALOG,
     };
-    it("reads the levels and the chosen headings as the link holds them", () => {
+    it("reads the levels as the link holds them", () => {
       const grouping = {
-        filters: ["body/planet"],
         levels: ["body", "during_month", "nothing"],
       };
 
@@ -304,7 +303,6 @@ describe("query string", () => {
 
     it("writes a link back as it was read, keeping the page", () => {
       const grouping = {
-        filters: ["sign/aries"],
         levels: ["sign", "body", "during_month"],
       };
       const pagination = { page: 2, size: 100 as const };

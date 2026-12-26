@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 
-import { listLevelKeys } from "../../../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { EMPTY_ATTRIBUTE_INDEX } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { readGroupKeys } from "../../../../../../../../event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../use-layout-calendar-groups/event-group-time.utilities";
@@ -37,7 +36,7 @@ export function useClusterInput(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const level = useMemo(() => listLevelKeys(grouping)[0], [grouping]);
+  const [level] = grouping.levels;
   const edges = useMemo(
     () =>
       enabled
@@ -110,7 +109,7 @@ function readFirstGroup(
   event: CalendarEventRecord,
   context: Readonly<{
     attributes: AttributeIndex;
-    level: readonly string[];
+    level: string;
     ranks: ReadonlyMap<null | string, number>;
   }>,
 ): CalendarGroupReference {

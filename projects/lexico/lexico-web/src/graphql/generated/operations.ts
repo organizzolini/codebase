@@ -205,8 +205,6 @@ export type CatalogLimits = {
   __typename?: 'CatalogLimits';
   /** Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none). */
   filterNodes: Scalars['Int']['output'];
-  /** Filters narrowing a grouping. */
-  groupingFilters: Scalars['Int']['output'];
   /** Levels in a grouping. */
   groupingLevels: Scalars['Int']['output'];
   /** Attributes a selection returns. */
@@ -393,8 +391,6 @@ export type GerundForm = Form & {
 };
 
 export type GroupingInput = {
-  /** Filter slugs to keep as headings, as group/filter; a level naming none keeps all. */
-  filters?: InputMaybe<Array<Scalars['String']['input']>>;
   /** Group slugs, outermost first; at most 8. */
   levels: Array<Scalars['String']['input']>;
 };

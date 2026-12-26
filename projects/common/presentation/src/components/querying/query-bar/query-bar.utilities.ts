@@ -100,12 +100,6 @@ export function listNamedAttributes(
 ): string[] {
   const named = new Set<string>();
 
-  for (const reference of value.grouping?.filters ?? []) {
-    const end = reference.indexOf("/");
-
-    if (end !== -1) named.add(reference.slice(0, end));
-  }
-
   for (const rule of value.filtering?.rules ?? []) {
     if (PICKING_OPERATORS.has(rule.operator) && rule.values.length > 0) {
       named.add(rule.field);
@@ -295,26 +289,6 @@ export function toFilterLimitReason(maximum: number): string {
   return `Filter limit reached: ${maximum} parts.`;
 }
 
-/** The grouping of some levels, keeping only their filters. */
-export function toGrouping(
-  filters: readonly string[],
-  levels: readonly string[],
-): QueryState["grouping"] {
-  const kept: string[] = [];
-
-  for (const filter of filters) {
-    if (levels.includes(filter.slice(0, filter.indexOf("/")))) {
-      kept.push(filter);
-    }
-  }
-
-  if (levels.length === 0) {
-    return undefined;
-  }
-
-  return { ...(kept.length === 0 ? {} : { filters: kept }), levels };
-}
-
 /**
  * The query as the API takes it: no layout or display, the page named, and
  * the slices copied as plain mutable lists.
@@ -349,12 +323,7 @@ export function toQueryInput(
     ...(grouping === undefined
       ? {}
       : {
-          grouping: {
-            ...(grouping.filters === undefined
-              ? {}
-              : { filters: [...grouping.filters] }),
-            levels: [...grouping.levels],
-          },
+          grouping: { levels: [...grouping.levels] },
         }),
     pagination: state.pagination ?? {
       page: 1,

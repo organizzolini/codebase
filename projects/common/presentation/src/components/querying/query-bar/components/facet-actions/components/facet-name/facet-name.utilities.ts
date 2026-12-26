@@ -55,7 +55,6 @@ export function toFacetName(
       : (index.steps.get(field) ?? field);
   const attribute = index.attributes.get(slug);
   let operator: string | undefined, values: string | undefined;
-  let headings = "";
 
   if (rule !== undefined) {
     const isPicked =
@@ -75,45 +74,13 @@ export function toFacetName(
       values = toTyped(rule.values, attribute?.valueType);
     }
   } else if (strip === "group") {
-    ({ headings, operator } = toGroupWords(index, query, { attribute, field }));
+    operator = toStepName(attribute, field);
   }
 
-  return {
-    name: `${toName(index, { field, slug, strip })}${headings}`,
-    operator,
-    values,
-  };
+  return { name: toName(index, { field, slug, strip }), operator, values };
 }
 
 // 🔏 Private Functions
-
-/** A level's step, where it has several, and the headings a link or a page narrows it to. */
-function toGroupWords(
-  { attributes }: AttributeIndex,
-  query: QueryState,
-  { attribute, field }: { attribute: Attribute | undefined; field: string },
-): { headings: string; operator: string | undefined } {
-  const steps = attribute?.groupingSteps ?? [];
-  const headings: string[] = [];
-  let operator: string | undefined;
-
-  for (const step of steps) {
-    if (steps.length > 1 && step.slug === field) operator = step.name;
-  }
-
-  for (const filter of query.grouping?.filters ?? []) {
-    const heading = filter.slice(field.length + 1);
-
-    if (filter.startsWith(`${field}/`)) {
-      headings.push(attributes.get(heading)?.name ?? heading);
-    }
-  }
-
-  return {
-    headings: headings.length === 0 ? "" : `: ${headings.join(", ")}`,
-    operator,
-  };
-}
 
 /** An attribute's name, or in Filter its step's; a root's says how many it stands for. */
 function toName(
@@ -176,6 +143,21 @@ function toPicked(
     operator: listed === undefined ? words : `${words} except`,
     values: listed,
   };
+}
+
+/** A level's step, where its attribute has several. */
+function toStepName(
+  attribute: Attribute | undefined,
+  field: string,
+): string | undefined {
+  const steps = attribute?.groupingSteps ?? [];
+  let name: string | undefined;
+
+  for (const step of steps) {
+    if (steps.length > 1 && step.slug === field) name = step.name;
+  }
+
+  return name;
 }
 
 /** Typed or dated values in words. A day has its year unless both ends are of this one. */

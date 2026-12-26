@@ -1,9 +1,6 @@
 import { PERIODS_BY_SLUG } from "../query-bar/hooks/use-group-query/event-groups.constants";
 
-import {
-  matchTimeEntry,
-  ownerOfTimeKey,
-} from "./components/layout-calendar/hooks/use-layout-calendar-groups/event-group-time.utilities";
+import { matchTimeEntry } from "./components/layout-calendar/hooks/use-layout-calendar-groups/event-group-time.utilities";
 
 import type { CalendarEventRecord } from "../calendar-frame/events-api.types";
 import type {
@@ -35,29 +32,12 @@ export function createAttributeIndex(
 /** Computes an event's group keys at a single normalized grouping level. */
 export function readGroupKeys(
   event: CalendarEventRecord,
-  level: readonly string[],
+  level: string,
   attributes: AttributeIndex,
 ): string[] {
-  const [first] = level;
-
-  if (first === undefined) {
-    return [];
-  }
-
-  if (level.length > 1) {
-    return readNamedEntries(event, level, attributes);
-  }
-
-  if (attributes.nodes.has(first)) {
-    return readSingleAttributeKey(event, first, attributes);
-  }
-
-  const owner =
-    PERIODS_BY_SLUG.get(first) === undefined ? ownerOfTimeKey(first) : first;
-
-  return owner === undefined
-    ? readSingleAttributeKey(event, first, attributes)
-    : matchTimeEntry(event, owner, first);
+  return !attributes.nodes.has(level) && PERIODS_BY_SLUG.has(level)
+    ? matchTimeEntry(event, level)
+    : readSingleAttributeKey(event, level, attributes);
 }
 
 // 🔏 Private Functions
@@ -132,40 +112,6 @@ function readChildrenKeys(
   return matched;
 }
 
-/** Resolves explicit attribute and time picks for one event without expanding a field. */
-function readNamedEntries(
-  event: CalendarEventRecord,
-  entries: readonly string[],
-  attributes: AttributeIndex,
-): string[] {
-  const eventAttributes = closeEventAttributes(event, attributes);
-  const attributeKeys = new Set<string>();
-  const timeKeys = new Set<string>();
-
-  for (const entry of entries) {
-    if (attributes.nodes.has(entry)) {
-      if (eventAttributes.has(entry)) {
-        attributeKeys.add(entry);
-      }
-
-      continue;
-    }
-
-    const owner =
-      PERIODS_BY_SLUG.get(entry) === undefined ? ownerOfTimeKey(entry) : entry;
-
-    if (owner !== undefined) {
-      for (const matched of matchTimeEntry(event, owner, entry)) {
-        timeKeys.add(matched);
-      }
-    } else if (eventAttributes.has(entry)) {
-      attributeKeys.add(entry);
-    }
-  }
-
-  return [...sortAttributeKeys([...attributeKeys], attributes), ...timeKeys];
-}
-
 /** Resolves a single attribute entry: a field's values, else the value itself. */
 function readSingleAttributeKey(
   event: CalendarEventRecord,
@@ -179,27 +125,4 @@ function readSingleAttributeKey(
   }
 
   return closeEventAttributes(event, attributes).has(entry) ? [entry] : [];
-}
-
-/** Orders matched attribute keys by their rank in `attributes`, without callback frames. */
-function sortAttributeKeys(
-  keys: readonly string[],
-  attributes: AttributeIndex,
-): string[] {
-  const sorted: string[] = [];
-  const ranks: string[] = [];
-
-  for (const key of keys) {
-    const rank = attributes.nodes.get(key)?.rank ?? key;
-    let position = sorted.length;
-
-    while (position > 0 && String(ranks[position - 1]) > rank) {
-      position -= 1;
-    }
-
-    sorted.splice(position, 0, key);
-    ranks.splice(position, 0, rank);
-  }
-
-  return sorted;
 }

@@ -47,15 +47,7 @@ export function toMockCall({
   query,
 }: CalendarEventsQueryVariables): MockCall {
   const { filtering, grouping, pagination, path, selecting, sorting } = query;
-  const entries = (grouping?.levels ?? []).map((level) => {
-    const headings = (grouping?.filters ?? []).filter((filter) =>
-      filter.startsWith(`${level}/`),
-    );
-
-    return headings.length === 0
-      ? [level]
-      : headings.map((filter) => filter.slice(level.length + 1));
-  });
+  const entries = (grouping?.levels ?? []).map((level) => [level]);
   const opened = (path ?? []).map((segment, at): MockRule => {
     const key = segment.slice(segment.indexOf("/") + 1);
 

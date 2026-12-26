@@ -127,9 +127,6 @@ type CatalogLimits {
   """
   filterNodes: Int!
 
-  """Filters narrowing a grouping."""
-  groupingFilters: Int!
-
   """Levels in a grouping."""
   groupingLevels: Int!
 
@@ -338,11 +335,6 @@ input FilteringInput {
 }
 
 input GroupingInput {
-  """
-  Filter slugs to keep as headings, as group/filter; a level naming none keeps all.
-  """
-  filters: [String!]
-
   """Group slugs, outermost first; at most 8."""
   levels: [String!]!
 }

@@ -124,7 +124,7 @@ export function toApiQuery(
   const { grouping, sorting, viewing: _viewing, ...sent } = state;
   const input = toQueryInput({
     ...sent,
-    ...(grouping?.levels.length ? { grouping: toSentGrouping(grouping) } : {}),
+    ...(grouping?.levels.length ? { grouping } : {}),
     ...(sorting?.levels.length ? { sorting } : {}),
   });
 
@@ -299,18 +299,4 @@ function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
       })),
     },
   };
-}
-
-/** A grouping as sent: a heading's slug holds no dot, though a fraction's option does. */
-function toSentGrouping(
-  grouping: NonNullable<QueryState["grouping"]>,
-): NonNullable<QueryState["grouping"]> {
-  const { filters } = grouping;
-
-  return filters
-    ? {
-        ...grouping,
-        filters: filters.map((chosen) => chosen.replaceAll(".", "-")),
-      }
-    : grouping;
 }

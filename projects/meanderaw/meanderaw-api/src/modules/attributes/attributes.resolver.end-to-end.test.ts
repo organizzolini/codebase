@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -31,7 +30,7 @@ const QUERY = `{ attributes {
     isFilterable isGroupable isGroupingRequired isMultivalued isSelectable
     isSortable
   }
-  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingAttributes sortingLevels }
+  limits { filterNodes groupingLevels selectingAttributes sortingAttributes sortingLevels }
   metrics { slug }
 } }`;
 
@@ -150,7 +149,6 @@ describe("attributes resolver end-to-end suite", () => {
       attributes: [],
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,

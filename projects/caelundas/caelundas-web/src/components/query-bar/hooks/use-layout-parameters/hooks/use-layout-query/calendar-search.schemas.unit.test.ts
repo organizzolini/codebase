@@ -173,28 +173,17 @@ describe("calendar search schemas", () => {
       { grouping: { levels: [1] } },
       { grouping: { levels: "type" } },
       { grouping: { levels: ["type"], lists: [] } },
-      { grouping: { filters: ["type"], levels: ["type"] } },
-      { grouping: { filters: [], levels: ["type"] } },
       {
         grouping: {
           levels: Array.from({ length: 17 }, (_, index) => String(index)),
-        },
-      },
-      {
-        grouping: {
-          filters: Array.from({ length: 257 }, (_, index) => `a/${index}`),
-          levels: ["a"],
         },
       },
     ])("refuses the grouping $grouping", (search) => {
       expect(calendarSearchSchema.safeParse(search).success).toBe(false);
     });
 
-    it("reads one slug a level, and the headings chosen of them", () => {
-      const grouping = {
-        filters: ["sign/sign-aries", "sign/sign-taurus"],
-        levels: ["sign", "body"],
-      };
+    it("reads one slug a level, sixteen levels at most", () => {
+      const grouping = { levels: ["sign", "body"] };
 
       expect(read({ grouping })["grouping"]).toStrictEqual(grouping);
       expect(
@@ -206,17 +195,10 @@ describe("calendar search schemas", () => {
       ).toBe(true);
     });
 
-    it.each([
-      {
-        grouping: { filters: ["sign/sign-aries"], levels: ["body"] },
-        message: "A grouping's filters must belong to its levels.",
-      },
-      {
-        grouping: { levels: ["body", "body"] },
-        message: "Each group level names one attribute of its own.",
-      },
-    ])("refuses a grouping: $message", ({ grouping, message }) => {
-      expect(() => read({ grouping })).toThrow(message);
+    it("refuses a level named twice", () => {
+      expect(() => read({ grouping: { levels: ["body", "body"] } })).toThrow(
+        "Each group level names one attribute of its own.",
+      );
     });
 
     it("refuses a period its layout does not offer", () => {

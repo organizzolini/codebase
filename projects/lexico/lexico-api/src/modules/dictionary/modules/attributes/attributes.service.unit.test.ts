@@ -294,18 +294,19 @@ describe(AttributesService, () => {
     });
   });
 
-  it("names every option a query can filter and group by", () => {
+  it("names every option a query can filter by and open", () => {
     const schema = queryInputSchema();
 
     for (const level of CATEGORIES) {
-      const filters = childrenOf(level).map((value) => `${level}/${value}`);
-
-      expect(() =>
-        schema.parse({
-          grouping: { filters, levels: [level] },
-          pagination: { page: 1, size: 1 },
-        }),
-      ).not.toThrow();
+      for (const value of childrenOf(level)) {
+        expect(() =>
+          schema.parse({
+            grouping: { levels: [level] },
+            pagination: { page: 1, size: 1 },
+            path: [`${level}/${value}`],
+          }),
+        ).not.toThrow();
+      }
     }
   });
 
@@ -321,7 +322,6 @@ describe(AttributesService, () => {
     expect(metrics).toStrictEqual([]);
     expect(limits).toStrictEqual({
       filterNodes: 64,
-      groupingFilters: 64,
       groupingLevels: 8,
       selectingAttributes: 128,
       sortingLevels: 8,

@@ -1,6 +1,5 @@
 import { keepRequired } from "../../../query-link/query-link.utilities";
 import { PICKING_OPERATORS } from "../../query-bar.constants";
-import { toGrouping } from "../../query-bar.utilities";
 
 import { boxState } from "./components/attribute-index/attribute-index.utilities";
 
@@ -114,10 +113,8 @@ export function toggleLevel(
     return { ...query, sorting };
   }
 
-  const grouping = toGrouping(
-    query.grouping?.filters ?? [],
-    Array.from(next, ({ field }) => field),
-  );
+  const grouped = Array.from(next, ({ field }) => field);
+  const grouping = grouped.length === 0 ? undefined : { levels: grouped };
 
   return { ...query, grouping };
 }

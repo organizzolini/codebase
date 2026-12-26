@@ -215,10 +215,10 @@ describe(NumbersCheckService, () => {
     });
 
     expect(() =>
-      instance.check({ chosenHeadings: ["abundant-type/weird"], page: PAGE }),
+      instance.check({ page: PAGE, path: ["abundant-type/weird"] }),
     ).not.toThrow();
     expect(() =>
-      instance.check({ chosenHeadings: ["abundance/prime"], page: PAGE }),
+      instance.check({ page: PAGE, path: ["abundance/prime"] }),
     ).toThrow("prime is not a value of abundance.");
   });
 

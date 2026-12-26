@@ -327,12 +327,9 @@ export interface GroupPagesOptions {
 }
 
 /**
- * A grouping of one attribute a level, and its chosen headings.
+ * A grouping of one attribute a level.
  */
-export type LevelsGrouping = Extract<
-  NonNullable<QueryState["grouping"]>,
-  { levels: readonly string[] }
->;
+export type LevelsGrouping = NonNullable<QueryState["grouping"]>;
 
 /**
  * A tree group: `children` is null until loaded.

@@ -85,10 +85,10 @@ export function defaultSort(): SortLevelInput[] {
 
 /** Whether a grouping is the default's levels, with every heading. */
 export function isDefaultGroup(
-  { filters = [], levels }: LevelsGrouping,
+  { levels }: LevelsGrouping,
   standard: LevelsGrouping,
 ): boolean {
-  return filters.length === 0 && isSame(levels, standard.levels);
+  return isSame(levels, standard.levels);
 }
 
 /** The "or" names narrowing nothing: two fields, or a rule naming nothing the events have. */
@@ -328,14 +328,11 @@ function toGroupSearch(
   grouping: QueryState["grouping"],
   fields: readonly EventGroupField[],
 ): LevelsGrouping | undefined {
-  const { filters = [], levels = [] } = grouping ?? {};
+  const { levels = [] } = grouping ?? {};
 
   if (levels.length === 0) return undefined;
 
-  const next = {
-    ...(filters.length === 0 ? {} : { filters }),
-    levels,
-  };
+  const next = { levels };
 
   return isDefaultGroup(next, defaultGroup(fields)) ? undefined : next;
 }

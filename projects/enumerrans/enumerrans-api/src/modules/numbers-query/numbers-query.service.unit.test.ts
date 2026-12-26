@@ -122,57 +122,17 @@ describe(NumbersQueryService, () => {
     expect(sql).toContain(`sum(n."aliquot_sum")`);
   });
 
-  it.each([
-    ["lists only direct children", [], ["deficient", "perfect", "abundant"]],
-    [
-      "ranks chosen headings of any depth in catalog order",
-      ["abundance/abundant", "abundance/deficient"],
-      ["deficient", "abundant"],
-    ],
-  ])("%s", async (_, chosenHeadings, slugs) => {
+  it("lists only direct children, then other", async () => {
     expect.hasAssertions();
 
     const { parameters } = await service.compileLevel({
-      chosenHeadings,
       levels: ["abundance"],
       page,
     });
 
     expect(
       parameters.filter((value) => typeof value === "string"),
-    ).toStrictEqual(chosenHeadings.length === 0 ? [...slugs, "other"] : slugs);
-  });
-
-  it("binds the chosen bucket slugs of its own level alone", async () => {
-    expect.hasAssertions();
-
-    const { parameters } = await service.compileLevel({
-      chosenHeadings: ["abundancy-by-0-5/1-5", "primality/prime"],
-      levels: ["abundancy-by-0-5"],
-      page,
-    });
-
-    expect(parameters).toStrictEqual(["1-5", 10, 20]);
-  });
-
-  it("counts the path's numbers for a level with no heading to group", async () => {
-    expect.hasAssertions();
-
-    const { parameters, sql } = await service.compileLevel({
-      chosenHeadings: ["near-miss-type/quasi-perfect"],
-      filter: {
-        condition: {
-          field: "divisor-count",
-          operator: ConditionOperator.BETWEEN,
-          values: ["2", ""],
-        },
-      },
-      levels: ["near-miss-type"],
-      page,
-    });
-
-    expect(sql).toContain(`from "filtering") as "items"`);
-    expect(parameters).toStrictEqual([2]);
+    ).toStrictEqual(["deficient", "perfect", "abundant", "other"]);
   });
 
   it("orders only the buckets a page of numbers falls in", async () => {
@@ -248,36 +208,6 @@ describe(NumbersQueryService, () => {
       `"sorting" as (select n."value" as "id", n."aliquot_sum" as "key_1" from enumerrans_analytical.numbers as n where`,
     );
     expect(parameters).toStrictEqual([2, 20, 10]);
-  });
-
-  describe("chosenSlugsOf", () => {
-    it.each<[string, string, string[], string[] | undefined]>([
-      ["none of its own", "primality", ["abundance/weird"], []],
-      [
-        "values in the attribute's order, other last",
-        "abundance",
-        ["abundance/other", "abundance/abundant", "abundance/deficient"],
-        ["deficient", "abundant", "other"],
-      ],
-      [
-        "buckets in their order",
-        "divisor-count-by-10",
-        [
-          "divisor-count-by-10/other",
-          "divisor-count-by-10/20",
-          "divisor-count-by-10/10",
-        ],
-        ["10", "20", "other"],
-      ],
-      [
-        "only a disabled value",
-        "near-miss-type",
-        ["near-miss-type/quasi-perfect"],
-        undefined,
-      ],
-    ])("lists %s", (_what, level, chosen, slugs) => {
-      expect(service.chosenSlugsOf(level, chosen)).toStrictEqual(slugs);
-    });
   });
 
   describe("headingOf", () => {
