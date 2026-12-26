@@ -4,6 +4,14 @@
 
 **Mermaid diagram rendering, Markdown anchor splicing, and JSON export for Codependix dependency graphs.**
 
+## Comparison report
+
+`ComparisonReportService.render` turns a `CodependixComparison` into markdown:
+the counts, the new, changed and gone cycles, then the added and removed
+dependencies of each graph, file imports by project. It returns an empty string
+when nothing changed, and shortens to `maximumCharacters` by leaving whole rows
+out.
+
 ## Test
 
 ```bash

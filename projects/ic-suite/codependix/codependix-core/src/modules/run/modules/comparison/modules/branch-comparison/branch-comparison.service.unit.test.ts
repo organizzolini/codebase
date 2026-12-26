@@ -1,0 +1,249 @@
+import { existsSync, mkdtempSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import {
+  LinksService,
+  SidesService,
+  SnapshotsService,
+} from "@codebase/processes";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { comparedRepository } from "../../../../../../../testing/branch-repository";
+import { moduleSource } from "../../../../../../../testing/measured-workspace";
+import { ComparisonService } from "../../comparison.service";
+
+import { SIDE_PREFIX } from "./branch-comparison.constants";
+import { BranchComparisonService } from "./branch-comparison.service";
+
+import type { ComparedRepository } from "../../../../../../../testing/branch-repository";
+import type { FixtureProject } from "../../../../../../../testing/measured-workspace";
+import type { CodependixComparison } from "@codependix/interface";
+
+/** Lines enough for git to follow a file through an edited import. */
+const LINES = Array.from(
+  { length: 8 },
+  (_, line) => `export const line${String(line)} = ${String(line)};\n`,
+).join("");
+
+/** A library whose module and file the app below imports. */
+const LIBRARY: FixtureProject = {
+  files: {
+    "src/first.ts": `import "./second";\n\n${LINES}`,
+    "src/lib.module.ts": moduleSource("LibraryModule"),
+    "src/second.ts": "export const second = 2;\n",
+  },
+  tags: ["framework:nestjs"],
+};
+
+/** An app depending on the library's project and module. */
+const APP: FixtureProject = {
+  dependencies: ["lib"],
+  files: {
+    "src/app.module.ts": moduleSource("AppModule", {
+      LibraryModule: "../../lib/src/lib.module",
+    }),
+  },
+  tags: ["framework:nestjs"],
+};
+
+const PROJECTS = { app: APP, lib: LIBRARY };
+
+/** A repository whose branch commits what `change` does to it. */
+async function changed(
+  change: (repository: ComparedRepository) => void,
+): Promise<CodependixComparison> {
+  const repository = await comparedRepository(PROJECTS);
+  change(repository);
+  repository.git("add", "--all");
+  repository.git("commit", "--allow-empty", "--message", "branch");
+
+  return repository.compare({ head: "HEAD" });
+}
+
+/** Every dependency and cycle a comparison lists, of any graph. */
+function countChanges({ graphs }: CodependixComparison): number {
+  return Object.values(graphs).reduce(
+    (total, { created, cycles, deleted }) =>
+      total +
+      created.length +
+      deleted.length +
+      cycles.created.length +
+      cycles.deleted.length +
+      cycles.changed.length,
+    0,
+  );
+}
+
+/** Each case writes a repository and both its snapshots to disk. */
+const REPOSITORY = { timeout: 30_000 };
+
+describe(BranchComparisonService, REPOSITORY, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(BranchComparisonService, {
+      mocks: [ComparisonService, LinksService, SidesService, SnapshotsService],
+    });
+
+    expect(instance).toBeInstanceOf(BranchComparisonService);
+  });
+
+  it("finds nothing comparing a commit with itself", async () => {
+    const repository = await comparedRepository(PROJECTS);
+
+    const comparison = await repository.compare({
+      base: "HEAD",
+      head: "HEAD",
+    });
+
+    expect(countChanges(comparison)).toBe(0);
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("reports the edges and cycle the working tree adds", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.write({
+      "packages/lib/src/second.ts": 'import "./first";\n',
+    });
+
+    const { graphs } = await repository.compare();
+
+    expect(graphs.fileImports.created).toStrictEqual([
+      {
+        source: { name: "packages/lib/src/second.ts", project: "lib" },
+        target: { name: "packages/lib/src/first.ts", project: "lib" },
+      },
+    ]);
+    expect(graphs.fileImports.cycles.created).toHaveLength(1);
+  });
+
+  it("shows nothing of moved files", async () => {
+    const comparison = await changed(({ git, write }) => {
+      git("mv", "packages/lib/src/second.ts", "packages/lib/src/third.ts");
+      git("mv", "packages/lib/src/first.ts", "packages/lib/src/fourth.ts");
+      write({
+        "packages/lib/src/fourth.ts": `import "./third";\n\n${LINES}`,
+      });
+    });
+
+    expect(countChanges(comparison)).toBe(0);
+  });
+
+  it("shows nothing of a moved project folder", async () => {
+    const comparison = await changed(({ git, write }) => {
+      git("mv", "packages/lib", "packages/library");
+      write({
+        "packages/app/src/app.module.ts": moduleSource("AppModule", {
+          LibraryModule: "../../library/src/lib.module",
+        }),
+      });
+    });
+
+    expect(countChanges(comparison)).toBe(0);
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("shows nothing of a renamed project", async () => {
+    const comparison = await changed(({ write }) => {
+      write({
+        "packages/app/project.json": JSON.stringify({
+          implicitDependencies: ["library"],
+          name: "app",
+          tags: ["framework:nestjs"],
+        }),
+        "packages/lib/project.json": JSON.stringify({
+          implicitDependencies: [],
+          name: "library",
+          tags: ["framework:nestjs"],
+        }),
+      });
+    });
+
+    expect(countChanges(comparison)).toBe(0);
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("measures a project only one side holds on that side alone", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.write({
+      "packages/tool/project.json": JSON.stringify({
+        implicitDependencies: ["lib"],
+        name: "tool",
+        tags: [],
+      }),
+    });
+
+    const comparison = await repository.compare({
+      directories: ["packages/tool"],
+    });
+
+    expect(comparison.projects).toStrictEqual({
+      created: ["tool"],
+      deleted: [],
+    });
+    expect(comparison.graphs.nxProjects.created).toHaveLength(1);
+  });
+
+  it("covers a moved folder's old path on the before side", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.git("mv", "packages/lib", "packages/library");
+
+    const comparison = await repository.compare({
+      directories: ["packages/library"],
+    });
+
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+    expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
+  });
+
+  it("refuses a directory neither side holds a project at", async () => {
+    const repository = await comparedRepository(PROJECTS);
+
+    await expect(
+      repository.compare({ directories: ["packages/gone"] }),
+    ).rejects.toThrow("neither side holds a project at packages/gone");
+  });
+
+  it("compares a base whose configuration is of an older format", async () => {
+    const repository = await comparedRepository(PROJECTS, {
+      files: { "codependix.config.json": JSON.stringify({ graphs: ["nx"] }) },
+    });
+    repository.write({
+      "codependix.config.json": JSON.stringify({
+        projectConfigurationPath: "codependix.config.json",
+        projectTsconfigPath: "tsconfig.json",
+      }),
+    });
+
+    const comparison = await repository.compare();
+
+    expect(countChanges(comparison)).toBe(0);
+  });
+
+  it("says which side failed, with its own error", async () => {
+    const repository = await comparedRepository({
+      app: {
+        ...APP,
+        files: { "src/app.module.ts": 'throw new Error("broken at base");\n' },
+      },
+      lib: LIBRARY,
+    });
+    repository.write({ "packages/app/src/app.module.ts": "export {};\n" });
+
+    await expect(repository.compare()).rejects.toThrow(
+      /the side before the branch could not be measured: .*graph of app could not be built: broken at base/,
+    );
+  });
+
+  it("removes the folder a killed run left behind", async () => {
+    const leftover = mkdtempSync(path.join(tmpdir(), SIDE_PREFIX));
+    const long = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    utimesSync(leftover, long, long);
+    const repository = await comparedRepository(PROJECTS);
+
+    await repository.compare({ base: "HEAD", head: "HEAD" });
+
+    expect(existsSync(leftover)).toBe(false);
+  });
+});

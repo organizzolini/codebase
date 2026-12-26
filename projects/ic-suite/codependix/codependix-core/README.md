@@ -138,6 +138,26 @@ Nothing here depends on `@codependix/cli` — the host calls in, never the
 reverse — and a rule in `configuration/ic-suite/codependix.config.ts` says so, so the
 two cannot close a cycle.
 
+## Comparing two refs
+
+`BranchComparisonService.compareReferences` writes out the merge base and the
+head (the working tree by default), measures each in its own process (`./side`),
+and compares the two: the Nx, NestJS module and file import edges each gained and
+lost, and the cycles of each graph. `MeasurementService.measure` is one side of
+it, and `ComparisonService.compare` the pure part. `codependix-output` renders the
+result as markdown.
+
+- A cycle is a set of nodes that all reach one another. Sets sharing two or more
+  members count as one cycle that changed.
+- Files are followed through git's renames, so a moved file or project folder
+  shows none of its imports.
+- Both sides are measured under the after side's configuration, and each builds
+  its own Nx project graph. A configured `projectGraph` file is not read.
+- Named project directories limit what is compared to the Nx edges touching them,
+  and to their own containers' module edges and their own file imports.
+- **Both sides use the packages installed now**: a dependency the branch upgraded
+  is read at its new version on both sides.
+
 ## Test
 
 ```bash

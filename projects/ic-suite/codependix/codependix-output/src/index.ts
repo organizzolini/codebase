@@ -40,6 +40,9 @@ export type {
   PathFormat,
   PathReportArguments,
 } from "./modules/path-report/path-report.types";
+export { ComparisonReportModule } from "./modules/reporting/modules/comparison-report/comparison-report.module";
+export { ComparisonReportService } from "./modules/reporting/modules/comparison-report/comparison-report.service";
+export type { RenderComparisonArguments } from "./modules/reporting/modules/comparison-report/comparison-report.types";
 export { ReportingModule } from "./modules/reporting/reporting.module";
 export { ReportingService } from "./modules/reporting/reporting.service";
 export type { UnmatchedSelection } from "./modules/reporting/reporting.types";

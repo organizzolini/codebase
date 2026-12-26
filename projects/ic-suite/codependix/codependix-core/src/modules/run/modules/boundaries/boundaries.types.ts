@@ -40,6 +40,16 @@ export interface BoundaryNode {
   readonly tags?: readonly string[] | undefined;
 }
 
+/** What one pass gathering strongly connected sets carries. */
+export interface ComponentWalkState {
+  readonly adjacency: ReadonlyMap<string, readonly string[]>;
+  readonly components: string[][];
+  /** The nodes not yet in a component, in the order reached. */
+  readonly open: Set<string>;
+  /** When each node was first reached. */
+  readonly orders: Map<string, number>;
+}
+
 /** Bookkeeping of one depth-first cycle walk, passed as one object. */
 export interface CycleWalkState {
   /** Every cycle found so far. */

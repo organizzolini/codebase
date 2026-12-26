@@ -416,6 +416,7 @@ const MODULE_BOUNDARIES = {
         "name:codependix-interface",
         "name:codependix-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:codependix-core",

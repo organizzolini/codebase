@@ -11,6 +11,8 @@ describe("codependix-output index", () => {
       "BoundaryReportService",
       "CombinedOutputModule",
       "CombinedOutputService",
+      "ComparisonReportModule",
+      "ComparisonReportService",
       "DeliveryModule",
       "DeliveryService",
       "FILE_IMPORTS_MARKDOWN_SUBHEADING",

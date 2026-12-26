@@ -6,6 +6,17 @@ export type {
   CodependixBoundaryLevel,
 } from "./modules/codependix-interface/codependix-boundary-report.types";
 export type {
+  ChangedCycle,
+  CodependixComparison,
+  CodependixMeasurement,
+  ComparedGraph,
+  MeasuredEdge,
+  MeasuredGraph,
+  MeasuredNode,
+  MeasuredProject,
+} from "./modules/codependix-interface/codependix-comparison.types";
+
+export type {
   CombinedPathResults,
   FileImportsWorkspaceGraph,
   FileImportsWorkspaceGraphEdge,
@@ -24,7 +35,6 @@ export type {
   TypescriptImportGraphEdge,
   WorkspaceGraph,
 } from "./modules/codependix-interface/codependix-graphs.types";
-
 export {
   CHECK_BOUNDARIES,
   CHECK_NAMES,

@@ -68,40 +68,6 @@ export class NestjsProjectService {
   }
 
   /**
-   * Discovers declaring files for every module in a project, relative to its
-   * root.
-   */
-  private async discoverModuleDeclaringFiles(
-    project: NestjsProject,
-  ): Promise<Map<string, string>> {
-    const moduleFiles = this.findModuleFiles(
-      path.join(project.absoluteRoot, "src"),
-    );
-
-    if (
-      project.rootModuleFile !== undefined &&
-      !moduleFiles.includes(project.rootModuleFile)
-    ) {
-      moduleFiles.push(project.rootModuleFile);
-    }
-
-    const declaringFiles = new Map<string, string>();
-
-    for (const file of moduleFiles) {
-      const relativePath = path
-        .relative(project.absoluteRoot, file)
-        .replaceAll("\\", "/");
-      const loadedClasses = await this.loadModuleClasses(file);
-
-      for (const moduleClass of loadedClasses) {
-        declaringFiles.set(moduleClass.name, relativePath);
-      }
-    }
-
-    return declaringFiles;
-  }
-
-  /**
    * Lists every module with its imports, in registration order, skipping ignored ones.
    * A global module appears as an import of every module.
    */
@@ -240,7 +206,7 @@ export class NestjsProjectService {
       rootModuleFile === undefined || rootModuleExport === undefined
         ? await this.buildSyntheticRootModule(project)
         : await this.loadRootModule(rootModuleFile, rootModuleExport);
-    const declaringFiles = await this.discoverModuleDeclaringFiles(project);
+    const declaringFiles = await this.listModuleFiles(project);
 
     const application = await NestFactory.createApplicationContext(
       rootModule,
@@ -272,5 +238,36 @@ export class NestjsProjectService {
   /** Reports whether a project's Nx tags mark it as a NestJS project. */
   isNestjsProject(project: { tags: string[] }): boolean {
     return project.tags.includes(NESTJS_PROJECT_TAG);
+  }
+
+  /** Each module class of a project by name, with its declaring file. */
+  public async listModuleFiles(
+    project: NestjsProject,
+  ): Promise<Map<string, string>> {
+    const moduleFiles = this.findModuleFiles(
+      path.join(project.absoluteRoot, "src"),
+    );
+
+    if (
+      project.rootModuleFile !== undefined &&
+      !moduleFiles.includes(project.rootModuleFile)
+    ) {
+      moduleFiles.push(project.rootModuleFile);
+    }
+
+    const declaringFiles = new Map<string, string>();
+
+    for (const file of moduleFiles) {
+      const relativePath = path
+        .relative(project.absoluteRoot, file)
+        .replaceAll("\\", "/");
+      const loadedClasses = await this.loadModuleClasses(file);
+
+      for (const moduleClass of loadedClasses) {
+        declaringFiles.set(moduleClass.name, relativePath);
+      }
+    }
+
+    return declaringFiles;
   }
 }

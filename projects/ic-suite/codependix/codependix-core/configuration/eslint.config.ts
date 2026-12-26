@@ -11,13 +11,14 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // @codebase/observability: inlined into the bundled output.
+          // @codebase/observability, @codebase/processes: inlined into the bundled output.
           // @golevelup/ts-vitest: a devDependency used only in test files.
           // pino, pino-pretty: runtime dependencies of the inlined observability package;
           // pino-pretty is loaded by runtime string.
           // vitest: named in tsconfig "types"; this rule misreads it as a production dependency.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "pino",
