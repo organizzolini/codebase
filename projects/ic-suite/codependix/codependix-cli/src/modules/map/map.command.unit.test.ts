@@ -113,6 +113,18 @@ describe(MapCommand, () => {
     );
   });
 
+  it("words an empty selection's hint for the command line's selection", async () => {
+    resolveRun({ exportRun: exportRunOf({ failures: [], results: [] }) });
+
+    await run({ projects: "a" });
+
+    expect(loggerService.warn).toHaveBeenCalledWith(
+      "🕸️ Selected no project to export",
+      undefined,
+      { hint: expect.stringContaining("--projects") as unknown },
+    );
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MapCommand, {
       mocks: [ConfigurationService, ReportingService, RunService],

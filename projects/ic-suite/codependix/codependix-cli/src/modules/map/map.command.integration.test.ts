@@ -96,9 +96,7 @@ describe("map command", () => {
       });
       mkdirSync(
         path.join(workingDirectory, "packages/project-with-defaults-only"),
-        {
-          recursive: true,
-        },
+        { recursive: true },
       );
       mkdirSync(
         path.join(workingDirectory, "packages/project-without-a-file"),
@@ -233,9 +231,7 @@ describe("map command", () => {
       );
       const workspaceGraph = JSON.parse(
         readFileSync(workspaceGraphPath, "utf8"),
-      ) as {
-        projectNames: string[];
-      };
+      ) as { projectNames: string[] };
 
       expect(workspaceGraph.projectNames).toContain("project-without-a-file");
     });
@@ -930,10 +926,7 @@ describe("map command", () => {
     it("warns about the entries of a partly matching selection, judging the rest", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        {
-          projects: "a,a-typo",
-          tags: "scope:nothing",
-        },
+        { projects: "a,a-typo", tags: "scope:nothing" },
       );
 
       expect(loggedWarns).toContainEqual([
@@ -961,9 +954,7 @@ describe("map command", () => {
     it("keeps a partly matching selection that finds nothing wrong passing", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        {
-          projects: "d,d-typo",
-        },
+        { projects: "d,d-typo" },
       );
 
       expect(exitCode).toBe(0);
@@ -989,9 +980,7 @@ describe("map command", () => {
     it("passes a named project that depends on neither end of a cycle", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        {
-          projects: "d",
-        },
+        { projects: "d" },
       );
 
       expect(exitCode).toBe(0);
@@ -1002,9 +991,7 @@ describe("map command", () => {
     it("passes a named project depending on a cycle, noting it in the dependency", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        {
-          projects: "c",
-        },
+        { projects: "c" },
       );
 
       expect(exitCode).toBe(0);

@@ -49,7 +49,7 @@ export class MapCommand extends CommandRunner {
    * Logs what a run found, in the order it found it, and fails the run when a pass did. Both
    * passes are weighed independently, so one failure never hides the other's.
    */
-  private report(run: MapRun): void {
+  private report(run: MapRun, options: MapCommandOptions): void {
     if (run.rejection !== undefined) {
       this.reportingService.reportRejection(run.rejection);
       return;
@@ -63,6 +63,7 @@ export class MapCommand extends CommandRunner {
       this.reportingService.reportEmptySelection(
         run.exportRun.outcome.results.length +
           run.exportRun.outcome.failures.length,
+        options,
       );
     }
 
@@ -303,6 +304,9 @@ export class MapCommand extends CommandRunner {
     _passedParameters: string[],
     options: MapCommandOptions = {},
   ): Promise<void> {
-    this.report(await this.runService.mapWorkspace(options, process.cwd()));
+    this.report(
+      await this.runService.mapWorkspace(options, process.cwd()),
+      options,
+    );
   }
 }

@@ -125,12 +125,17 @@ report means codependix was configured to produce nothing. Work down:
 3. **Does each project have a file at `projectConfigurationPath`?** A
    configuration still using the old `defaults`/`projects` fields loads (unknown
    keys are stripped) and does nothing.
-4. **Does the configuration name an `include`?** It defaults to nothing. The run
-   warns `🕸️ Selected no project to export` and exits zero, and
-   `--check boundaries` stays green regardless because it ignores `include`.
-   Write `include: ["**"]` for whole-workspace coverage.
-5. **Do projects match `include` and escape `exclude`?** Both match a project's
-   Nx name and its workspace-relative root.
+4. **Without `--projects` or `--tags`, does the configuration name an
+   `include`?** It defaults to nothing. The run warns
+   `🕸️ Selected no project to export` and exits zero, and `--check boundaries`
+   stays green regardless because it ignores `include`. Write `include: ["**"]`
+   for whole-workspace coverage.
+5. **Do the projects in question escape `exclude`, and match `include`?** Under
+   `--projects` or `--tags`, `include` is ignored: check that a selected project
+   has an export configured and is not excluded, and remember the `workspace`
+   destinations are only written without a selection. Otherwise a project must
+   match `include`. Both lists match a project's Nx name and its
+   workspace-relative root.
 6. **Is `--directory` the workspace root?** Nx resolves the graph from the
    working directory; pointed at one project's folder, every project resolves
    underneath it and exports land wrong or fail on a missing readme.
