@@ -203,4 +203,52 @@ describe(ComparisonService, () => {
 
     expect(service.compare({ after, before })).toStrictEqual(NOTHING);
   });
+
+  it("reports a deleted project's words when another moves into its folder", () => {
+    const before = measurement(
+      { gone: { stale: "" }, kept: { node: "" } },
+      { gone: "packages/home", kept: "packages/kept" },
+    );
+    const after = measurement(
+      { kept: { node: "" } },
+      { kept: "packages/home" },
+    );
+
+    expect(service.compare({ after, before })).toStrictEqual({
+      ...NOTHING,
+      deleted: [
+        { listings: [{ definition: "", projects: ["gone"] }], word: "stale" },
+      ],
+    });
+  });
+
+  it("keeps apart two projects that share a manifest name", () => {
+    const twins = {
+      projects: [
+        { name: "twin", root: "a", words: new Map([["gather", ""]]) },
+        { name: "twin", root: "b", words: new Map([["nest", ""]]) },
+      ],
+    };
+    const one = { projects: twins.projects.slice(1) };
+
+    expect(service.compare({ after: twins, before: twins })).toStrictEqual(
+      NOTHING,
+    );
+    expect(service.compare({ after: one, before: twins })).toStrictEqual({
+      ...NOTHING,
+      deleted: [
+        { listings: [{ definition: "", projects: ["twin"] }], word: "gather" },
+      ],
+    });
+    expect(service.compare({ after: twins, before: one })).toStrictEqual({
+      ...NOTHING,
+      created: [
+        {
+          alsoIn: [],
+          listings: [{ definition: "", projects: ["twin"] }],
+          word: "gather",
+        },
+      ],
+    });
+  });
 });

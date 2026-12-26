@@ -4,11 +4,7 @@ import type {
   ProjectDefinition,
   RedefinedDefinition,
 } from "./comparison.types";
-import type {
-  MeasuredProject,
-  RedefinedWord,
-  WordListing,
-} from "@coinagerie/interface";
+import type { RedefinedWord, WordListing } from "@coinagerie/interface";
 
 // 🔐 Private Constants
 
@@ -17,9 +13,9 @@ const MANIFEST_NAMES = ["project.json", "package.json"] as const;
 
 // 🔑 Public Constants
 
-/** Orders two different keys by code unit, alike everywhere. */
+/** Orders two keys by code unit, alike everywhere. */
 export const compareKeys = (first: string, second: string): number =>
-  first < second ? -1 : 1;
+  Number(first > second) - Number(first < second);
 
 /** A definition as compared and shown: white space collapsed. */
 export const collapse = (definition: string): string =>
@@ -68,9 +64,3 @@ export const listRedefinitions = (
 
   return [...changes.values()];
 };
-
-/** Each project's name after, by its folder. */
-export const nameByRoot = (
-  projects: readonly MeasuredProject[],
-): ReadonlyMap<string, string> =>
-  new Map(projects.map(({ name, root }) => [root, name]));

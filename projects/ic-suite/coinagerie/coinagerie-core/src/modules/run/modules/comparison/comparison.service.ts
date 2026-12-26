@@ -6,7 +6,6 @@ import {
   followProject,
   listByDefinition,
   listRedefinitions,
-  nameByRoot,
 } from "./comparison.constants";
 
 import type {
@@ -18,6 +17,7 @@ import type {
   CoinagerieComparison,
   CreatedWord,
   DeletedWord,
+  MeasuredProject,
   MovedWord,
   RedefinedWord,
 } from "@coinagerie/interface";
@@ -97,14 +97,14 @@ export class ComparisonService {
 
   /** Every word's changes, over the projects by name. */
   private gatherWords(
-    projects: ReadonlyMap<string, ComparedProject>,
+    projects: readonly ComparedProject[],
   ): Map<string, WordChanges> {
     const words = new Map<string, WordChanges>();
-    const sorted = [...projects].toSorted(([first], [second]) =>
-      compareKeys(first, second),
+    const sorted = projects.toSorted((first, second) =>
+      compareKeys(first.name, second.name),
     );
 
-    for (const [project, { after, before }] of sorted) {
+    for (const { after, before, name } of sorted) {
       for (const word of new Set([...before.keys(), ...after.keys()])) {
         const changes = words.get(word) ?? {
           joined: [],
@@ -113,7 +113,7 @@ export class ComparisonService {
           redefined: [],
         };
         words.set(word, changes);
-        this.gatherWord(changes, project, {
+        this.gatherWord(changes, name, {
           after: after.get(word),
           before: before.get(word),
         });
@@ -124,32 +124,68 @@ export class ComparisonService {
   }
 
   /**
-   * The projects of both sides under the after side's names: one is matched by
-   * its folder, followed through git's renames, else by its name.
+   * The projects of both sides, a pair under the after side's name. Each is in
+   * one entry, so none takes another's words.
    */
-  private matchProjects({
+  private matchProjects(args: CompareArguments): ComparedProject[] {
+    const none = new Map<string, string>();
+    const pairs = this.pairByFolder(args);
+    const paired = new Set(pairs.values());
+    const gone: ComparedProject[] = [];
+
+    for (const project of args.before.projects) {
+      if (paired.has(project)) continue;
+
+      const namesake = args.after.projects.find(
+        (other) => other.name === project.name && !pairs.has(other),
+      );
+
+      if (namesake) pairs.set(namesake, project);
+      else
+        gone.push({ after: none, before: project.words, name: project.name });
+    }
+
+    return [
+      ...args.after.projects.map((project) => ({
+        after: project.words,
+        before: pairs.get(project)?.words ?? none,
+        name: project.name,
+      })),
+      ...gone,
+    ];
+  }
+
+  /**
+   * Each after project with the before one its folder held, followed through
+   * git's renames. A folder is not taken from a namesake elsewhere.
+   */
+  private pairByFolder({
     after,
     before,
     renames = new Map(),
-  }: CompareArguments): Map<string, ComparedProject> {
-    const names = nameByRoot(after.projects);
-    const projects = new Map<string, ComparedProject>(
-      after.projects.map(({ name, words }) => [
-        name,
-        { after: words, before: new Map<string, string>() },
-      ]),
+  }: CompareArguments): Map<MeasuredProject, MeasuredProject> {
+    const folders = new Map(
+      after.projects.map((project) => [project.root, project]),
     );
+    const names = new Set(before.projects.map(({ name }) => name));
+    const pairs = new Map<MeasuredProject, MeasuredProject>();
 
-    for (const { name, root, words } of before.projects) {
-      const current = names.get(followProject(root, renames)) ?? name;
-      const project = projects.get(current) ?? {
-        after: new Map<string, string>(),
-        before: new Map<string, string>(),
-      };
-      projects.set(current, { ...project, before: words });
+    for (const project of before.projects) {
+      const folder = followProject(project.root, renames);
+      const held = folders.get(folder);
+
+      if (
+        held &&
+        !pairs.has(held) &&
+        (folder !== project.root ||
+          held.name === project.name ||
+          !names.has(held.name))
+      ) {
+        pairs.set(held, project);
+      }
     }
 
-    return projects;
+    return pairs;
   }
 
   // 🌎 Public Methods

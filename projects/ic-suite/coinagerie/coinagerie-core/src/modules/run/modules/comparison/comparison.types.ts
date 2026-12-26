@@ -14,6 +14,7 @@ export interface CompareArguments {
 export interface ComparedProject {
   after: ReadonlyMap<string, string>;
   before: ReadonlyMap<string, string>;
+  name: string;
 }
 
 /** One project's definition of a word. */
