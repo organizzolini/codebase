@@ -2,6 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
+import {
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RequestsService } from "../requests/requests.service";
@@ -21,6 +26,9 @@ const PROVIDERS = [
   RequestsService,
   BucketsService,
   FractionService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 ];
 
 const page = { limit: 10, offset: 20 };
@@ -215,7 +223,7 @@ describe(NumbersQueryService, () => {
       const statement = await compile();
 
       expect(statement.sort).toStrictEqual(sort);
-      // The sort is left to `queryAnalytical` to append.
+      // The sort is left to `AnalyticalIngestService.query` to append.
       expect(statement.sql).not.toMatch(/order by [^()]*$/u);
     },
   );

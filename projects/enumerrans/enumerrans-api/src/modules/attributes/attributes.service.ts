@@ -15,7 +15,7 @@ import {
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
-import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { LevelsService } from "../levels/levels.service";
 import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
@@ -53,6 +53,7 @@ export class AttributesService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly levelsService: LevelsService,
     private readonly numbersMapService: NumbersMapService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
 
   // 🔐 Private Fields
@@ -85,11 +86,14 @@ from (select ${this.numbersMapService.bucketRankSql(bucket)} as "rank", (count(*
   private async bucketValues(): Promise<
     ReadonlyMap<string, EnumerransBucketEntity[]>
   > {
-    const rows = await queryAnalytical<BucketRow>(this.dataSource, {
-      ...ANALYTICAL_QUERY_SETTINGS,
-      sort: BUCKETS_SORT,
-      sql: this.bucketsSql(),
-    });
+    const rows = await this.analyticalIngestService.query<BucketRow>(
+      this.dataSource,
+      {
+        ...ANALYTICAL_QUERY_SETTINGS,
+        sort: BUCKETS_SORT,
+        sql: this.bucketsSql(),
+      },
+    );
 
     return new Map(
       BUCKETS.map(({ slug }) => {
@@ -138,20 +142,23 @@ from (select ${this.numbersMapService.bucketRankSql(bucket)} as "rank", (count(*
 
   /** The snapshot the copies are at, read once however many ask together. */
   private async snapshot(): Promise<string> {
-    this.reading ??= readAnalyticalSnapshot(this.dataSource).finally(() => {
-      this.reading = undefined;
-    });
+    this.reading ??= this.analyticalIngestService
+      .readSnapshot(this.dataSource)
+      .finally(() => {
+        this.reading = undefined;
+      });
 
     return this.reading;
   }
 
   /** Every value's numbers, from one statement. */
   private async tagCounts(): Promise<TagCountsRow> {
-    const [counts = {}] = await queryAnalytical<TagCountsRow>(this.dataSource, {
-      ...ANALYTICAL_QUERY_SETTINGS,
-      sort: TAG_COUNTS_SORT,
-      sql: this.tagCountsSql(),
-    });
+    const [counts = {}] =
+      await this.analyticalIngestService.query<TagCountsRow>(this.dataSource, {
+        ...ANALYTICAL_QUERY_SETTINGS,
+        sort: TAG_COUNTS_SORT,
+        sql: this.tagCountsSql(),
+      });
 
     return counts;
   }

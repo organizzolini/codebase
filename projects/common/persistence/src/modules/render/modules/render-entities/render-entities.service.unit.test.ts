@@ -1,14 +1,19 @@
-import { describe, expect, it } from "vitest";
+import path from "node:path";
+
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { Network } from "../../../../../testing/fixtures/graphs/generated/network.entities";
+import { ClosureTag } from "../../../../../testing/fixtures/trees/closure-tag.entities";
+import { ListTag } from "../../../../../testing/fixtures/trees/list-tag.entities";
 import { Widget } from "../../../../../testing/fixtures/widget.entities";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 
 import { RenderEntitiesGeneratedService } from "./modules/render-entities-generated/render-entities-generated.service";
+import { withGeneratedEdges } from "./modules/render-entities-generated/render-entities-generated.utilities";
 import { RenderEntitiesEdgeError } from "./render-entities.constants";
 import { RenderEntitiesService } from "./render-entities.service";
 import {
@@ -48,6 +53,8 @@ class GraphLink {
   target!: string;
 }
 
+class InheritedLink extends GraphEdgeLink {}
+
 @DirectedAcyclicGraph()
 class StepLink {
   @GraphSource()
@@ -66,6 +73,18 @@ class TaskLink {
   target!: string;
 }
 
+class UndecoratedEdge {
+  @GraphSource()
+  source!: string;
+
+  @GraphTarget()
+  target!: string;
+}
+
+const FIXTURE_TREES = path.join(
+  import.meta.dirname,
+  "../../../../../testing/fixtures/trees",
+);
 const NAMING = new PluralSnakeNamingStrategy();
 const GLOBS = ["src/**/*.entity.ts"];
 const ALL = [TaskLink, StepLink, GraphLink];
@@ -76,6 +95,14 @@ const PROVIDERS = [
 ];
 
 describe(RenderEntitiesService, () => {
+  let service: RenderEntitiesService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(RenderEntitiesService, {
+      providers: PROVIDERS,
+    }));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderEntitiesService, {
       providers: PROVIDERS,
@@ -195,6 +222,151 @@ describe(RenderEntitiesService, () => {
         sourceColumn: "source",
         targetColumn: "target",
       });
+    });
+  });
+
+  describe("columnNames", () => {
+    it("names the columns an entity declares itself, and those it inherits from its base layers", () => {
+      const names = service.columnNames(Widget);
+
+      expect(names).toContain("displayName");
+      expect(names).toContain("id");
+      expect(names).toContain("createdAt");
+      expect(names).toStrictEqual([...new Set(names)]);
+    });
+
+    it("names the columns of an entity that extends nothing", () => {
+      expect(service.columnNames(ListTag).toSorted()).toStrictEqual([
+        "id",
+        "name",
+      ]);
+    });
+
+    it("names the generated columns by their property for --filter and --sort", () => {
+      const edge = withGeneratedEdges([Network]).find(
+        (entity) => entity.name === "NetworkLine",
+      );
+
+      expect(edge).toBeDefined();
+      expect(service.columnNames(edge ?? Network)).toStrictEqual([
+        "sourceNode",
+        "targetNode",
+      ]);
+    });
+  });
+
+  describe("treeCandidates", () => {
+    it("lists each tree entity with the table its name maps to, skipping plain entities", () => {
+      const candidates = service.treeCandidates(
+        [ClosureTag, Widget, ListTag],
+        NAMING,
+      );
+
+      expect(candidates).toStrictEqual([
+        { entity: ClosureTag, tableName: "closure_tags" },
+        { entity: ListTag, tableName: "list_tags" },
+      ]);
+    });
+
+    it("lists no candidates when no entity is a tree", () => {
+      expect(service.treeCandidates([Widget], NAMING)).toStrictEqual([]);
+    });
+  });
+
+  describe("pickTree", () => {
+    /** A pick over `entities`, as a tree command makes it. */
+    const treePick = (
+      entities: readonly GraphEntity[],
+      table?: string,
+    ): GraphEntity =>
+      service.pickTree({
+        entities,
+        globs: ["a.ts"],
+        namingStrategy: NAMING,
+        table,
+      });
+
+    it("picks the only tree entity when --table is not given", () => {
+      expect(treePick([ClosureTag])).toBe(ClosureTag);
+    });
+
+    it("picks the tree entity whose table --table names", () => {
+      expect(treePick([ClosureTag, ListTag], "list_tags")).toBe(ListTag);
+    });
+
+    it("fails naming every tree table when several match and --table is not given", () => {
+      expect(() => treePick([ClosureTag, ListTag])).toThrow(
+        "Several @Tree entities match --entities: closure_tags, list_tags; name one with --table",
+      );
+    });
+
+    it("fails when no tree entity matched the globs", () => {
+      expect(() => treePick([])).toThrow(
+        "No @Tree entity matched --entities a.ts",
+      );
+    });
+
+    it("fails naming the trees found when --table names none of them", () => {
+      expect(() => treePick([ClosureTag], "gadgets")).toThrow(
+        "No @Tree entity has table gadgets; the trees found are closure_tags",
+      );
+    });
+  });
+
+  describe("resolveFiles", () => {
+    it("resolves each glob to its files, sorted and without repeats", () => {
+      const files = service.resolveFiles([
+        `${FIXTURE_TREES}/*.entities.ts`,
+        `${FIXTURE_TREES}/closure-tag.entities.ts`,
+      ]);
+
+      expect(files.map((file) => path.basename(file))).toStrictEqual([
+        "closure-tag.entities.ts",
+        "list-tag.entities.ts",
+        "path-tag.entities.ts",
+        "set-tag.entities.ts",
+      ]);
+    });
+
+    it("fails naming a glob that matches no file", () => {
+      expect(() =>
+        service.resolveFiles([`${FIXTURE_TREES}/nothing-*.ts`]),
+      ).toThrow("--entities matched no files: ");
+    });
+  });
+
+  describe("importEntityClasses", () => {
+    it("keeps the entity classes a file exports and skips its other exports", async () => {
+      const entities = await service.importEntityClasses([
+        path.join(import.meta.dirname, "render-entities.constants.ts"),
+        path.join(FIXTURE_TREES, "closure-tag.entities.ts"),
+      ]);
+
+      expect(entities).toStrictEqual([ClosureTag]);
+    });
+  });
+
+  describe("edgeEntities", () => {
+    it("lists the classes decorated with @DirectedAcyclicGraph or @Graph, inherited or not", () => {
+      expect(
+        service.edgeEntities([
+          Widget,
+          StepLink,
+          UndecoratedEdge,
+          InheritedLink,
+          GraphLink,
+        ]),
+      ).toStrictEqual([StepLink, InheritedLink, GraphLink]);
+    });
+
+    it("keeps a class marked with both kinds, so reading it names the conflict", () => {
+      expect(service.edgeEntities([BothLink])).toStrictEqual([BothLink]);
+    });
+
+    it("lists the graph entity, never the generated edge, as the declaring entity", () => {
+      expect(service.edgeEntities(withGeneratedEdges([Network]))).toStrictEqual(
+        [Network],
+      );
     });
   });
 });

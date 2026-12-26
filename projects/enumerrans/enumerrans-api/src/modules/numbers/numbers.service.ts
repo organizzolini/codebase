@@ -5,7 +5,7 @@ import { DataSource } from "typeorm";
 import { childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
 import { metricsSchema } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
 import { LevelsService } from "../levels/levels.service";
@@ -39,6 +39,7 @@ export class NumbersService {
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly requestsService: RequestsService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
 
   // 🔐 Private Fields
@@ -134,7 +135,7 @@ export class NumbersService {
 
       const { parameters, sort, sql } =
         await this.numbersQueryService.compileNumbers(request);
-      const rows = await queryAnalytical<NumbersRow>(
+      const rows = await this.analyticalIngestService.query<NumbersRow>(
         this.dataSource,
         { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
         parameters,

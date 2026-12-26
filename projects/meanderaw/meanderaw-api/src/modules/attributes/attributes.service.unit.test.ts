@@ -1,11 +1,12 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "./attributes.service";
 
-/** The latest snapshot, which `readAnalyticalSnapshot` reads. */
+/** The latest snapshot, which `AnalyticalIngestService.readSnapshot` reads. */
 const snapshot = vi.fn<() => Promise<[{ snapshot: string }]>>();
 /** The analytical statement, by its SQL. */
 const statement = vi.fn<() => unknown[]>();
@@ -33,6 +34,7 @@ const build = async (attributes: unknown[]): Promise<AttributesService> => {
           query: snapshot,
         },
       },
+      AnalyticalIngestService,
     ],
   });
 
@@ -84,7 +86,10 @@ const ROOT = {
 describe(AttributesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
-      providers: [{ provide: getDataSourceToken(), useValue: {} }],
+      providers: [
+        { provide: getDataSourceToken(), useValue: {} },
+        AnalyticalIngestService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(AttributesService);

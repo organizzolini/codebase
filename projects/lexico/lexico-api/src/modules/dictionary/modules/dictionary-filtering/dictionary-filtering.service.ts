@@ -2,9 +2,9 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { ConditionOperator } from "@codebase/interface";
 import {
-  compileFilter,
   type QuerySqlBinder,
   type QuerySqlCondition,
+  QuerySqlFilterService,
   type QuerySqlMap,
   type QuerySqlNode,
 } from "@codebase/persistence";
@@ -43,6 +43,7 @@ export class DictionaryFilteringService {
     @Inject(DictionaryTextService)
     private readonly textService: DictionaryTextService,
     @Inject(MeaningService) private readonly meaningService: MeaningService,
+    private readonly querySqlFilterService: QuerySqlFilterService,
   ) {}
 
   // 🔐 Private Fields
@@ -244,7 +245,11 @@ export class DictionaryFilteringService {
 
     const guard =
       node.and && context.isAlternative
-        ? await compileFilter(node, context.map, context.binder)
+        ? await this.querySqlFilterService.compileFilter(
+            node,
+            context.map,
+            context.binder,
+          )
         : undefined;
     const bestOf = (terms: string[]): string => {
       const list = terms.join(", ");

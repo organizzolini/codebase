@@ -12,6 +12,12 @@ import {
 } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LevelsService } from "../levels/levels.service";
@@ -67,6 +73,10 @@ describe(AttributesResolver, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalIngestService,
+        QuerySqlFilterService,
+        QuerySqlLevelService,
+        QuerySqlPageService,
       ],
     });
     application = module.createNestApplication<INestApplication<Server>>();

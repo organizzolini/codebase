@@ -6,7 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **admin**:
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
-- **analytical**: The DuckLake copies of the events and their attributes, in the `caelundas_analytical` schema, which every calendar read queries through `queryAnalytical`.
+- **analytical**: The DuckLake copies of the events and their attributes, in the `caelundas_analytical` schema, which every calendar read queries through `AnalyticalIngestService.query`.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
 - **ap**: Short for apsis, an end of an orbit, as the plural in `nod_aps_ut`, the Swiss Ephemeris nodes-and-apsides function that places the lunar apogee and perigee in `SkyfieldBodiesService`.
 - **aphelion**: The point of Earth's orbit farthest from the Sun, reached in early July, marked on the ecliptic by `SkyfieldWheelService`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `aphelion` holds the lunar apogee.

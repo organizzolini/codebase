@@ -3,7 +3,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
 import { BUCKETS, BucketsService, TAGS } from "@codebase/enumerrans-core";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import {
@@ -32,6 +32,7 @@ export class LevelsService {
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly bucketsService: BucketsService,
     private readonly requestsService: RequestsService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
 
   // 🔐 Private Fields
@@ -101,7 +102,7 @@ export class LevelsService {
   }> {
     const { parameters, sort, sql } =
       await this.numbersQueryService.compileLevel(request);
-    const rows = await queryAnalytical<LevelRow>(
+    const rows = await this.analyticalIngestService.query<LevelRow>(
       this.dataSource,
       { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
       parameters,

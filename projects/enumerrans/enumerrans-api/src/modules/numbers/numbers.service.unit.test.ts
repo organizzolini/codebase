@@ -2,6 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
@@ -15,7 +16,7 @@ const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
 /** Every other statement the session runs. */
 const setting = vi.fn<(sql: string) => void>();
 
-/** The analytical session `queryAnalytical` opens, its statement answered. */
+/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
 const runner = {
   commitTransaction: vi.fn<() => void>(),
   query: (sql: string, parameters?: unknown[]): unknown => {
@@ -51,6 +52,7 @@ const build = async (): Promise<NumbersService> => {
         },
       },
       RequestsService,
+      AnalyticalIngestService,
     ],
   });
 
@@ -89,6 +91,7 @@ describe(NumbersService, () => {
         { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
         RequestsService,
+        AnalyticalIngestService,
       ],
     });
 
@@ -250,7 +253,9 @@ describe(NumbersService, () => {
 
       await expect(
         service.numbers({ pagination: { page: 1, size: 2 } }),
-      ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
+      ).rejects.toMatchObject({
+        extensions: { code: "BAD_USER_INPUT" },
+      });
     });
   });
 

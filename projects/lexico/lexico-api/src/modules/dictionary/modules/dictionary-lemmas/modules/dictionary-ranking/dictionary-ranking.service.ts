@@ -2,9 +2,9 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import {
-  compilePage,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlPageService,
 } from "@codebase/persistence";
 
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
@@ -31,6 +31,8 @@ export class DictionaryRankingService {
     private readonly lexemeRepository: Repository<Lexeme>,
     @Inject(DictionaryFilteringService)
     private readonly filteringService: DictionaryFilteringService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly querySqlPageService: QuerySqlPageService,
   ) {}
 
   // 🔐 Private Fields
@@ -53,7 +55,7 @@ export class DictionaryRankingService {
         binder,
         path.map(({ field }) => field),
       );
-    const statement = await compilePage(
+    const statement = await this.querySqlPageService.compilePage(
       {
         columns: { latin_score: () => latinScore, score: () => score },
         filter,
@@ -68,7 +70,7 @@ export class DictionaryRankingService {
       binder,
     );
 
-    return queryAnalytical<DictionaryPageRow>(
+    return this.analyticalIngestService.query<DictionaryPageRow>(
       this.lexemeRepository.manager.dataSource,
       statement,
       [...binder.parameters],

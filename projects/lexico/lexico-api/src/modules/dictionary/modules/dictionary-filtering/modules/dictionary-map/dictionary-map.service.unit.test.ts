@@ -1,8 +1,8 @@
 /* cspell:words ltrim */
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
@@ -27,6 +27,14 @@ function flag(map: QuerySqlMap, field: string, value: string): string {
 }
 
 describe(DictionaryMapService, () => {
+  let querySqlFilterService: QuerySqlFilterService;
+
+  beforeAll(async () => {
+    ({ instance: querySqlFilterService } = await buildTestingModule(
+      QuerySqlFilterService,
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DictionaryMapService, {
       providers: PROVIDERS,
@@ -101,8 +109,12 @@ describe(DictionaryMapService, () => {
     );
     const binder = new QuerySqlBinder();
     const filtered = [
-      await compileFilter({ condition }, map, binder),
-      await compileFilter({ condition: first }, map, binder),
+      await querySqlFilterService.compileFilter({ condition }, map, binder),
+      await querySqlFilterService.compileFilter(
+        { condition: first },
+        map,
+        binder,
+      ),
     ];
 
     expect(filtered).toStrictEqual([

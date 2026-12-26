@@ -117,11 +117,13 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
-- `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
-  [analytical tables](#analytical-ingest) in step with its transactional ones
-- `compileFilter`, `compileLevel`, `compilePage`: Turn a query into
-  [SQL](#query-sql) over a project's attribute map
-- `queryAnalytical`: Reads the analytical tables at the memory cap, one query
+- `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
+  `uninstall` keep a project's [analytical tables](#analytical-ingest) in step
+  with its transactional ones
+- `QuerySqlFilterService`, `QuerySqlLevelService`, `QuerySqlPageService`, each
+  from its module: Turn a query into [SQL](#query-sql) over a project's
+  attribute map
+- `AnalyticalIngestService.query`: Reads the analytical tables at the memory cap, one query
   at a time per process, so an API's two replicas run two at once, each statement
   bounded at 30 s. It then frees the query's memory, since each pooled session would
   otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
@@ -129,7 +131,7 @@ Key exports and responsibilities:
   `{ sort, sql, threads }`: `sort` is the statement's [final
   `order by`](#why-a-statement-needs-a-sort), and `threads` its DuckLake threads,
   `ducklake.threads` when unset
-- `readAnalyticalSnapshot`: The id of the database's latest DuckLake snapshot, which
+- `AnalyticalIngestService.readSnapshot`: The id of the database's latest DuckLake snapshot, which
   moves whenever a copy changes, so an answer built from the copies can be kept
   until it does. One catalog covers every schema of a database
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
@@ -256,7 +258,7 @@ reads, and Postgres code is not safe to run on two threads at once, so a backend
 can crash, which restarts Postgres for every project it serves. A final sort
 finishes all reading before the first row.
 
-So `queryAnalytical` requires `sort`, the terms of the final `order by`, and
+So `AnalyticalIngestService.query` requires `sort`, the terms of the final `order by`, and
 appends it: leave it out of `sql`. End the terms in a column that no two rows of
 the result share. They are written into the SQL as they are, so they come from
 code, never from a reader's input. A page keeps its own `order by` beside its
@@ -271,13 +273,13 @@ is the example. In `up`, set the DuckLake path before the first `USING ducklake`
 table, create each table under the same name as its source, and schedule the job
 last. In `down`, unschedule it last.
 
-The helpers install the same ingest for tests and other callers that are not
-migrations:
+`AnalyticalIngestService` installs the same ingest for tests and other callers
+that are not migrations:
 
 ```ts
-await installAnalyticalIngest(queryRunner, schema, ["event", "event_tag"]);
+await analyticalIngestService.install(queryRunner, schema, ["event", "event_tag"]);
 // … CREATE TABLE <schema>_analytical.event (…) USING ducklake, and the rest
-await uninstallAnalyticalIngest(queryRunner, schema); // keeps the tables
+await analyticalIngestService.uninstall(queryRunner, schema); // keeps the tables
 ```
 
 It installs:
@@ -467,7 +469,7 @@ new GraphRepository(NumberEntity, dataSource.manager).withEdges(DivisorEdge);
 
 `manager.withRepository(tags)` walks inside a transaction.
 
-`refreshMaterializedViews(manager, [View])` refreshes views
+`PostgresqlConnectionService.refreshMaterializedViews(manager, [View])` refreshes views
 concurrently, naming each from its entity.
 
 ### Shared columns
@@ -669,7 +671,10 @@ with a letter, so it can prefix a variable and name a database unquoted.
 
 ## Query SQL
 
-`compileFilter(root, map, binder)` turns a filter tree into one condition that
+Import `QuerySqlFilterModule`, `QuerySqlLevelModule` or `QuerySqlPageModule`
+and inject its service.
+
+`QuerySqlFilterService.compileFilter(root, map, binder)` turns a filter tree into one condition that
 is true or false, never null, so a record with no value never matches a plain
 comparison and always matches its `not`. The `map` says where the records are
 (`items`), what breaks sorting's ties (`ties`), and how each attribute is
@@ -687,15 +692,15 @@ The values of `any` are its exceptions. For `link` and `flags`, `is` also takes
 does not take, or a value not of its type throws a `RangeError`.
 
 `binder` binds every value, so none reaches the SQL text. Pass its
-`parameters` to `queryAnalytical` with the statement. `compileHeading` gives the
+`parameters` to `AnalyticalIngestService.query` with the statement. `compileHeading` gives the
 condition of one opened heading.
 
 ```ts
 const binder = new QuerySqlBinder();
-const condition = await compileFilter(filtering?.root, map, binder);
+const condition = await querySqlFilterService.compileFilter(filtering?.root, map, binder);
 ```
 
-`compileLevel(query, map, binder)` is a page of the headings of `query.field`
+`QuerySqlLevelService.compileLevel(query, map, binder)` is a page of the headings of `query.field`
 among the records `filter` and `path` keep. Its statement's rows hold `total`
 (headings with records), `items` (records kept), `slug`, `count` and one column
 per metric; a page with no heading keeps one row, its `slug` and `count` null.
@@ -716,15 +721,15 @@ per metric; a page with no heading keeps one row, its `slug` and `count` null.
 
 ```ts
 const binder = new QuerySqlBinder();
-const statement = await compileLevel(
+const statement = await querySqlLevelService.compileLevel(
   { field: "color", page: { limit: 50, offset: 0 } },
   map,
   binder,
 );
-const rows = await queryAnalytical(dataSource, statement, binder.parameters);
+const rows = await analyticalIngestService.query(dataSource, statement, binder.parameters);
 ```
 
-`compilePage(query, map, binder)` is a page of the records `filter` and `path`
+`QuerySqlPageService.compilePage(query, map, binder)` is a page of the records `filter` and `path`
 keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,
 `id` and one column per entry of `columns`; a page with no record keeps one row,
 its `id` and `columns` null.
@@ -1374,7 +1379,7 @@ export class Station {
   its `entities`, so listing the declaring entity is enough;
   `withGeneratedEdges(entities)` does the same for any other data source, adding
   the edge, node, and declaring entities of each graph once, as the drawing
-  commands and `createGraphDataSource` do. The edge has no class to import, so
+  commands do. The edge has no class to import, so
   callers address it by name: `manager.getRepository("NetworkLine")`.
 - **Reverse relations:** on a node entity, `@GraphOutgoingEdges(edge)` lists
   the edges that start at it and `@GraphIncomingEdges(edge)` those that end at

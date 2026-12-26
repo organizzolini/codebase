@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { QuerySqlBinder } from "@codebase/persistence";
+import {
+  QuerySqlBinder,
+  QuerySqlFilterService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -38,6 +42,8 @@ const PROVIDERS = [
   GroupingService,
   GroupOrderService,
   EventPageService,
+  QuerySqlFilterService,
+  QuerySqlPageService,
   { provide: MeasuresService, useValue: createMeasuresService() },
   {
     provide: FilteringService,
@@ -318,7 +324,7 @@ describe(EventsQueryService, () => {
       const statement = await service.compile(await query(fields));
 
       expect(statement.sort).toStrictEqual(sort);
-      // The sort is left to `queryAnalytical` to append.
+      // The sort is left to `AnalyticalIngestService.query` to append.
       expect(statement.sql).not.toMatch(/order by [^()]*$/u);
     },
   );

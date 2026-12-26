@@ -5,10 +5,10 @@ import { DataSource } from "typeorm";
 import { queryInputSchema } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import {
-  compileLevel,
-  compilePage,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 } from "@codebase/persistence";
 
 import {
@@ -64,6 +64,9 @@ export class MeandersQueryService {
     private readonly meandersMapService: MeandersMapService,
     private readonly queryLookupService: QueryLookupService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
+    private readonly querySqlPageService: QuerySqlPageService,
   ) {}
 
   // 🔐 Private Fields
@@ -141,7 +144,7 @@ export class MeandersQueryService {
     sort,
     sql,
   }: SqlStatement): Promise<Row[]> {
-    return queryAnalytical<Row>(
+    return this.analyticalIngestService.query<Row>(
       this.dataSource,
       { sort, sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
@@ -285,12 +288,16 @@ export class MeandersQueryService {
       path: opened,
     };
     const statement = level
-      ? await compileLevel(
+      ? await this.querySqlLevelService.compileLevel(
           { ...kept, field: level.field.slug, headings: level.headings },
           map,
           binder,
         )
-      : await compilePage({ ...kept, sorting }, map, binder);
+      : await this.querySqlPageService.compilePage(
+          { ...kept, sorting },
+          map,
+          binder,
+        );
 
     return { ...statement, parameters: [...binder.parameters] };
   }

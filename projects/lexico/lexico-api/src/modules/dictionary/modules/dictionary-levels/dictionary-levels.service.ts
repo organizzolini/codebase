@@ -2,9 +2,9 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import {
-  compileLevel,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlLevelService,
 } from "@codebase/persistence";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -36,6 +36,8 @@ export class DictionaryLevelsService {
     @Inject(DictionaryRequestsService)
     private readonly requestsService: DictionaryRequestsService,
     private readonly attributesService: AttributesService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
   ) {}
 
   // 🔐 Private Fields
@@ -70,7 +72,7 @@ export class DictionaryLevelsService {
       binder,
       [level, ...path.map(({ field }) => field)],
     );
-    const statement = await compileLevel(
+    const statement = await this.querySqlLevelService.compileLevel(
       {
         field: level,
         filter,
@@ -86,7 +88,7 @@ export class DictionaryLevelsService {
       binder,
     );
 
-    return queryAnalytical<DictionaryLevelRow>(
+    return this.analyticalIngestService.query<DictionaryLevelRow>(
       this.lexemeRepository.manager.dataSource,
       statement,
       [...binder.parameters],

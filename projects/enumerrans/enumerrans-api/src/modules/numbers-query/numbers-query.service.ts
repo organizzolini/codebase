@@ -2,12 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import { ATTRIBUTES, BUCKETS } from "@codebase/enumerrans-core";
 import {
-  compileFilter,
-  compileHeading,
-  compileLevel,
-  compilePage,
   QUERY_SQL_OTHER,
   QuerySqlBinder,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 } from "@codebase/persistence";
 
 import { RequestsService } from "../requests/requests.service";
@@ -31,6 +30,9 @@ export class NumbersQueryService {
     private readonly numbersCheckService: NumbersCheckService,
     private readonly numbersMapService: NumbersMapService,
     private readonly requestsService: RequestsService,
+    private readonly querySqlFilterService: QuerySqlFilterService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
+    private readonly querySqlPageService: QuerySqlPageService,
   ) {}
 
   // 🔐 Private Fields
@@ -55,9 +57,13 @@ export class NumbersQueryService {
     let clause = "";
     if (levels[path.length] !== undefined) {
       const conditions = await Promise.all([
-        compileFilter(filter, map, binder),
+        this.querySqlFilterService.compileFilter(filter, map, binder),
         ...path.map(async (heading) =>
-          compileHeading(this.headingOf(heading), map, binder),
+          this.querySqlFilterService.compileHeading(
+            this.headingOf(heading),
+            map,
+            binder,
+          ),
         ),
       ]);
       clause = `with "filtering" as (select ${map.items.id} from ${map.items.from} where ${conditions.join(" and ")})\n`;
@@ -132,7 +138,7 @@ export class NumbersQueryService {
       return this.emptyLevel(request, map);
     }
     const binder = new QuerySqlBinder();
-    const statement = await compileLevel(
+    const statement = await this.querySqlLevelService.compileLevel(
       {
         field: level,
         filter,
@@ -162,7 +168,7 @@ export class NumbersQueryService {
     const { number } = this.numbersCheckService.check(request);
     const { filter, page, path = [] } = request;
     const binder = new QuerySqlBinder();
-    const statement = await compilePage(
+    const statement = await this.querySqlPageService.compilePage(
       {
         filter,
         page,

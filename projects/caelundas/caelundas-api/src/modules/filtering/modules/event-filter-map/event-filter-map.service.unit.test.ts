@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributeIndex } from "../../../../../testing/attributes/attribute-index";
@@ -13,6 +13,7 @@ import type { QuerySqlOperator } from "@codebase/persistence";
 
 const PROVIDERS = [EventFilterTimeKeysService, EventFilterValuesService];
 
+const querySqlFilterService = new QuerySqlFilterService();
 const values = new EventFilterValuesService();
 const service = new EventFilterMapService(
   new EventFilterTimeKeysService(values),
@@ -52,7 +53,7 @@ async function compile(
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
   const binder = new QuerySqlBinder();
   const index = await createAttributeIndex(ATTRIBUTES);
-  const sql = await compileFilter(
+  const sql = await querySqlFilterService.compileFilter(
     { condition: { field, operator, values: operands } },
     service.mapOf(index),
     binder,

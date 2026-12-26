@@ -2,6 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
@@ -16,7 +17,7 @@ const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
 /** Every other statement the session runs. */
 const setting = vi.fn<(sql: string) => void>();
 
-/** The analytical session `queryAnalytical` opens, its statement answered. */
+/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
 const runner = {
   commitTransaction: vi.fn<() => void>(),
   query: (sql: string, parameters?: unknown[]): unknown => {
@@ -47,6 +48,7 @@ const build = async (): Promise<LevelsService> => {
       { provide: getDataSourceToken(), useValue: dataSource },
       BucketsService,
       RequestsService,
+      AnalyticalIngestService,
     ],
   });
 
@@ -90,6 +92,7 @@ describe(LevelsService, () => {
         { provide: getDataSourceToken(), useValue: {} },
         BucketsService,
         RequestsService,
+        AnalyticalIngestService,
       ],
     });
 

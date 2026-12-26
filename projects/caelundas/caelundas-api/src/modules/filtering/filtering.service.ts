@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 
 import {
   CALENDAR_FIELDS,
@@ -31,6 +31,7 @@ export class FilteringService {
     private readonly eventFilterMapService: EventFilterMapService,
     private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly eventFilterValuesService: EventFilterValuesService,
+    private readonly querySqlFilterService: QuerySqlFilterService,
   ) {}
 
   // 🔐 Private Fields
@@ -107,7 +108,8 @@ export class FilteringService {
 
     const { built, parameters } = await this.build(
       options,
-      async (map, binder) => compileFilter(root, map, binder),
+      async (map, binder) =>
+        this.querySqlFilterService.compileFilter(root, map, binder),
     );
 
     return { condition: built, parameters };

@@ -2,6 +2,7 @@ import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import { SortOrder } from "@codebase/interface";
+import { QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -116,6 +117,7 @@ function providers(): Provider[] {
     EventFilterMapService,
     EventFilterTimeKeysService,
     FilteringService,
+    QuerySqlFilterService,
     GroupingService,
     PaginationService,
     SelectionService,

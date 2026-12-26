@@ -151,7 +151,10 @@ describe(NumbersIngestService, () => {
 
   it("records Object as its injection type, as a circular import would", async () => {
     vi.resetModules();
-    vi.doMock("@codebase/observability", () => ({ LoggerService: undefined }));
+    vi.doMock("@codebase/observability", async (importOriginal) => ({
+      ...(await importOriginal<object>()),
+      LoggerService: undefined,
+    }));
 
     const { NumbersIngestService: Reloaded } =
       await import("./numbers-ingest.service");

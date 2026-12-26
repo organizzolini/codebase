@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
   ANALYTICAL_QUERY_THREADS,
@@ -23,7 +23,10 @@ import type {
 export class QueryLookupService {
   // 🏗 Dependency Injection
 
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -53,7 +56,7 @@ export class QueryLookupService {
         `parent_id in (select id from attributes where value_type = 'category' and parent_id in (select id from attributes where value_type is null and ${any}))`,
       );
     }
-    const rows = await queryAnalytical<NamedAttributeRow>(
+    const rows = await this.analyticalIngestService.query<NamedAttributeRow>(
       this.dataSource,
       {
         sort: ["rank", `"value"`, "slug", "id"],

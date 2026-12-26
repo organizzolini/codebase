@@ -11,10 +11,11 @@ import {
   queryInputSchema,
 } from "@codebase/interface";
 import {
-  compileFilter,
-  compileHeading,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -90,12 +91,22 @@ function sigma(value: number): number {
 }
 
 describe(NumbersMapService, { timeout: 120_000 }, () => {
+  let querySqlFilterService: QuerySqlFilterService;
+  let analyticalIngestService: AnalyticalIngestService;
+
   let numbersQueryService: NumbersQueryService;
 
   let database: DatabaseTestingModule;
   let service: NumbersMapService;
 
   beforeAll(async () => {
+    ({ instance: querySqlFilterService } = await buildTestingModule(
+      QuerySqlFilterService,
+    ));
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     ({ instance: numbersQueryService } = await buildTestingModule(
       NumbersQueryService,
       {
@@ -106,6 +117,9 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
           RequestsService,
           BucketsService,
           FractionService,
+          QuerySqlFilterService,
+          QuerySqlLevelService,
+          QuerySqlPageService,
         ],
       },
     ));
@@ -132,9 +146,13 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       const binder = new QuerySqlBinder();
       const map = service.mapOf(relation);
       const conditions = await Promise.all([
-        compileFilter(root, map, binder),
+        querySqlFilterService.compileFilter(root, map, binder),
         ...path.map(async (heading) =>
-          compileHeading(numbersQueryService.headingOf(heading), map, binder),
+          querySqlFilterService.compileHeading(
+            numbersQueryService.headingOf(heading),
+            map,
+            binder,
+          ),
         ),
       ]);
 
@@ -151,7 +169,7 @@ describe(NumbersMapService, { timeout: 120_000 }, () => {
       `${transactionalQuery.sql} order by 1`,
       [...transactionalQuery.parameters],
     );
-    const analytical = await queryAnalytical<{ value: string }>(
+    const analytical = await analyticalIngestService.query<{ value: string }>(
       database.dataSource,
       { sort: [`n."value"`], sql: analyticalQuery.sql },
       analyticalQuery.parameters,
