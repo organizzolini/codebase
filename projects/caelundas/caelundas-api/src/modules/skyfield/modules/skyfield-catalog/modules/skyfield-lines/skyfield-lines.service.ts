@@ -11,7 +11,8 @@ import type { SkyPoint, SkyVector } from "../../../../skyfield.types";
 
 /**
  * Traces the constellation figures and borders as points across the sky,
- * close enough together to bend with any projection.
+ * close enough together to bend with any projection, and rounds every point
+ * traced.
  */
 @Injectable()
 export class SkyfieldLinesService {
