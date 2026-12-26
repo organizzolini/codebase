@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, realpathSync, utimesSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  realpathSync,
+  symlinkSync,
+  utimesSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -9,6 +15,7 @@ import {
   SidesService,
   SnapshotsModule,
 } from "@codebase/processes";
+import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -189,6 +196,22 @@ describe(BranchComparisonService, () => {
     });
 
     expect(names(comparison.created)).toStrictEqual(["nest"]);
+  });
+
+  it("takes absolute folders given through a symlink, one since deleted", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("old", { code: "const stale = 1;\n" }),
+    });
+    repository.remove("old");
+    const link = path.join(createTemporaryDirectory("coinagerie-link"), "link");
+    symlinkSync(repository.root, link);
+
+    const comparison = await repository.compare({
+      directories: [path.join(link, "app"), path.join(link, "old")],
+    });
+
+    expect(names(comparison.deleted)).toStrictEqual(["source", "stale"]);
   });
 
   it("refuses a configuration path no project holds on either side", async () => {

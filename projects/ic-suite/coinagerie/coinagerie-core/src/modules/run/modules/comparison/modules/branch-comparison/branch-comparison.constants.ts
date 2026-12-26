@@ -1,13 +1,25 @@
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 // 🔐 Private Constants
+
+/** A path with its symlinks followed, as far as it exists. */
+const followLinks = (folder: string): string => {
+  let existing = folder;
+
+  // A folder one side deleted is not on disk to resolve.
+  while (!existsSync(existing)) existing = path.dirname(existing);
+
+  return path.join(realpathSync(existing), path.relative(existing, folder));
+};
 
 // 🔑 Public Constants
 
 /** A named folder as told from the root, `.` for itself. */
 export const nameFolder = (root: string, directory: string): string =>
-  path.relative(root, path.resolve(root, directory)).replaceAll("\\", "/") ||
-  ".";
+  path
+    .relative(root, followLinks(path.resolve(root, directory)))
+    .replaceAll("\\", "/") || ".";
 
 /** Prefixes temporary folders, so later runs sweep a killed run's. */
 export const SIDE_PREFIX = "coinagerie-compare-";
