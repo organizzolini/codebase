@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.13.0](https://github.com/organizzolini/codebase/compare/v8.12.0...v8.13.0) (2026-12-26)
+
+### ✨ Features
+
+* **caelundas:** ✨ put every attribute on one of three levels ([#4118](https://github.com/organizzolini/codebase/issues/4118)) ([79ac9ec](https://github.com/organizzolini/codebase/commit/79ac9ec093d0ef71bb509460dda4b694941eb979)), closes [#3992](https://github.com/organizzolini/codebase/issues/3992), references [#4085](https://github.com/organizzolini/codebase/issues/4085) [#3988](https://github.com/organizzolini/codebase/issues/3988) [#3996](https://github.com/organizzolini/codebase/issues/3996) [#4125](https://github.com/organizzolini/codebase/issues/4125) [#4085](https://github.com/organizzolini/codebase/issues/4085) [#3982](https://github.com/organizzolini/codebase/issues/3982)
+* **installation,processes,scripts:** ✨ install linux tools at the same time and time each step ([#4110](https://github.com/organizzolini/codebase/issues/4110)) ([e7a4492](https://github.com/organizzolini/codebase/commit/e7a449231cb484e944054977a0403b0ed3c01aaf)), closes [#4102](https://github.com/organizzolini/codebase/issues/4102)
+* **persistence:** ✨ recreate one project's local database ([#4137](https://github.com/organizzolini/codebase/issues/4137)) ([c5bb007](https://github.com/organizzolini/codebase/commit/c5bb0078546705d51ef6fbc94253c5cd63c79207)), closes [#4133](https://github.com/organizzolini/codebase/issues/4133)
+* **presentation,caelundas:** ✨ share the date range picker ([#4105](https://github.com/organizzolini/codebase/issues/4105)) ([05a47f4](https://github.com/organizzolini/codebase/commit/05a47f4b642aab530e48ee9523ef2d8d806ff531)), closes [#3996](https://github.com/organizzolini/codebase/issues/3996), references [#4125](https://github.com/organizzolini/codebase/issues/4125) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#3997](https://github.com/organizzolini/codebase/issues/3997)
+* **presentation:** ✨ draw the query menus from any set of attributes ([#4119](https://github.com/organizzolini/codebase/issues/4119)) ([fcacdcf](https://github.com/organizzolini/codebase/commit/fcacdcf475207dae1bd5fd62a74438c0dd1eff70)), closes [#3997](https://github.com/organizzolini/codebase/issues/3997), references [#3998](https://github.com/organizzolini/codebase/issues/3998) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4105](https://github.com/organizzolini/codebase/issues/4105) [#3998](https://github.com/organizzolini/codebase/issues/3998)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 focus tag search when the keyboard opens an event submenu ([#4130](https://github.com/organizzolini/codebase/issues/4130)) ([625d83e](https://github.com/organizzolini/codebase/commit/625d83ee3dd2465a3cf718dbd860cbc25d849eee)), closes [#4129](https://github.com/organizzolini/codebase/issues/4129), references [#4110](https://github.com/organizzolini/codebase/issues/4110) [#4125](https://github.com/organizzolini/codebase/issues/4125) [#4110](https://github.com/organizzolini/codebase/issues/4110) [#4110](https://github.com/organizzolini/codebase/issues/4110)
+* **persistence:** 🐛 merge self-references a check constraint reads ([#4135](https://github.com/organizzolini/codebase/issues/4135)) ([66df68c](https://github.com/organizzolini/codebase/commit/66df68c97d213e211e3b6a66aa07a0e3012e227d)), closes [#4132](https://github.com/organizzolini/codebase/issues/4132)
+* **persistence:** 🐛 refresh analytical copies after a replace ([#4146](https://github.com/organizzolini/codebase/issues/4146)) ([89420d0](https://github.com/organizzolini/codebase/commit/89420d013911785a76af92fdc93f2e5f2f0678ba)), closes [#4145](https://github.com/organizzolini/codebase/issues/4145), references [#3826](https://github.com/organizzolini/codebase/issues/3826)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from shipping the date range picker ([#4142](https://github.com/organizzolini/codebase/issues/4142)) ([1dacabc](https://github.com/organizzolini/codebase/commit/1dacabcdd7a1803e451e60a085851028d8b268e3)), closes [#4141](https://github.com/organizzolini/codebase/issues/4141)
+* **documentation:** 📝 record the lessons from shipping the meanderaw levels ([#4131](https://github.com/organizzolini/codebase/issues/4131)) ([e180703](https://github.com/organizzolini/codebase/commit/e180703806be24c8e59290cd7d08cffeacbc7a88)), closes [#4128](https://github.com/organizzolini/codebase/issues/4128)
+* **documentation:** 📝 tidy the root readme badges and links ([#4136](https://github.com/organizzolini/codebase/issues/4136)) ([13016ce](https://github.com/organizzolini/codebase/commit/13016ce7a2627d14f3200aae33aa179b70e5c115)), closes [#4134](https://github.com/organizzolini/codebase/issues/4134)
+
 ## [8.12.0](https://github.com/organizzolini/codebase/compare/v8.11.0...v8.12.0) (2026-12-26)
 
 ### ✨ Features

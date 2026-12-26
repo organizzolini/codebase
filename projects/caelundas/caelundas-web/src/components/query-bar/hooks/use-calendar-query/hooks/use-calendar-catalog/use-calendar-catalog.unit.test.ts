@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { renderHook } from "@testing-library/react";
@@ -83,14 +83,10 @@ const TAXONOMY = readFileSync(
 );
 
 /** Every source but tests; the date facet writes no key. */
-const SOURCES = import.meta.glob<string>(
-  [
-    "../../../../../../**/*.{ts,tsx}",
-    "!**/*.test.{ts,tsx}",
-    "!**/date-facet/**",
-  ],
-  { eager: true, import: "default", query: "?raw" },
-);
+const SOURCES = globSync("src/**/*.{ts,tsx}", {
+  cwd: process.cwd(),
+  exclude: ["**/*.test.{ts,tsx}", "**/date-facet/**"],
+}).map((file) => readFileSync(path.resolve(process.cwd(), file), "utf8"));
 
 const slug = (name: string): string =>
   name.toLowerCase().replaceAll(/[^\da-z]+/gu, "-");
@@ -155,7 +151,7 @@ describe(useCalendarCatalog, () => {
         };
       });
     const written = (pattern: RegExp): string[] =>
-      Object.values(SOURCES).flatMap((source) =>
+      SOURCES.flatMap((source) =>
         [...source.matchAll(pattern)].map(([, found = ""]) => found),
       );
 

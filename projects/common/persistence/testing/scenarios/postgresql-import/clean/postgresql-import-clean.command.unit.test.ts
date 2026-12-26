@@ -6,7 +6,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../command-line-runner";
-import { mockProcesses, mockStandardInputTerminal } from "../../../mocks";
+import {
+  mockDataSource,
+  mockProcesses,
+  mockStandardInputTerminal,
+} from "../../../mocks";
 
 import type { SpawnedProcess } from "../../../mocks";
 
@@ -63,6 +67,7 @@ describe("postgresql-import --clean", () => {
     ["with no terminal", false],
   ])("runs --clean without asking %s", async (_case, isTerminal) => {
     setStandardInputTerminal(isTerminal);
+    mockDataSource();
     const spawned = mockProcesses({ list: { stdout: LISTING } });
 
     const result = await run(argv("--clean"));
@@ -74,6 +79,7 @@ describe("postgresql-import --clean", () => {
   });
 
   it("adds no clean flags without --clean", async () => {
+    mockDataSource();
     const spawned = mockProcesses({ list: { stdout: LISTING } });
 
     const result = await run(argv());

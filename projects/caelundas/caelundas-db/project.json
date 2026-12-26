@@ -91,6 +91,7 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "recreate": {},
     "render-attribute-graph": {
       "cache": false,
       "description": "Draw the caelundas attribute graph, one arrow from each attribute to each attribute beneath it, as a Mermaid flowchart from the local database with the render-graph-data command; an attribute under two parents has two arrows into it; pass --args=\"--limit 8 --output-markdown attributes.md\" for the filter, sort, paging and output options",

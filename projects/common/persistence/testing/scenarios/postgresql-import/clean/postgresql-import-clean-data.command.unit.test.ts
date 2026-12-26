@@ -8,7 +8,7 @@ import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 import { PostgresReferencedTablesError } from "../../../../src/modules/postgresql-utilities/postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "../../../../src/modules/postgresql-utilities/postgresql-utilities.service";
 import { runCliCommandLine } from "../../../command-line-runner";
-import { mockProcesses } from "../../../mocks";
+import { mockDataSource, mockProcesses } from "../../../mocks";
 
 import type { SpawnedProcess } from "../../../mocks";
 
@@ -138,8 +138,9 @@ describe("postgresql-import --clean --data", () => {
     expect(restoresOf(spawned)).toStrictEqual([]);
   });
 
-  it("drops through pg_restore rather than connecting itself when --ddl is given too", async () => {
+  it("drops through pg_restore rather than truncating when --ddl is given too", async () => {
     vi.restoreAllMocks();
+    mockDataSource();
     const spawned = mockProcesses({ list: { stdout: LISTING } });
 
     const result = await run("--ddl");

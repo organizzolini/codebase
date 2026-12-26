@@ -218,7 +218,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 
 - The layouts are year, month, week, day, timeline, table, charts and totals, listed in
   `src/components/query-bar/hooks/use-layout-parameters/layout-names.constants.ts`; the app owns that list, so a
-  layout is added or cut there. The `layout` search parameter holds the one picked.
+  layout is added or cut there. A map keyed by layout then fails to compile until it has the new one, but a
+  list or a comparison (`layout === "calendar-month"`) misses it in silence, so search for a similar layout's
+  name and decide each place. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - Charts and Totals measure the events of the table's days (the date rule's,
