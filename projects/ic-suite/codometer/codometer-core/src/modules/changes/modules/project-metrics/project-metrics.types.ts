@@ -3,7 +3,7 @@ import type {
   MeasurementResult,
 } from "../../../measure/measure.types";
 import type { Project } from "../projects/projects.types";
-import type { Branch, Snapshot } from "../snapshots/snapshots.types";
+import type { Branch, Snapshot } from "@codebase/processes";
 import type {
   ResolvedCodometerChanges,
   ResolvedCodometerConfiguration,

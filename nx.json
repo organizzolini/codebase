@@ -106,6 +106,7 @@
           "{workspaceRoot}/configuration/ic-suite/.codometerignore",
           "{workspaceRoot}/configuration/ic-suite/codometer.config.ts",
           "{workspaceRoot}/configuration/ic-suite/codometer-changes.config.ts",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/codometer/*/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/codometer/codometer-nx/executors.json"
         ],

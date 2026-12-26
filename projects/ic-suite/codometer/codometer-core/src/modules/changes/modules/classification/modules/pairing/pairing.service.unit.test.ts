@@ -11,7 +11,7 @@ import { LinesService } from "../lines/lines.service";
 import { PairingService } from "./pairing.service";
 
 import type { TreeItem } from "../../../items/items.types";
-import type { ChangedFile } from "../../../snapshots/snapshots.types";
+import type { ChangedFile } from "@codebase/processes";
 import type { ResolvedCodometerChangeType } from "@codometer/input";
 
 /** A `folders` item, whose path is its folder and which has no code. */

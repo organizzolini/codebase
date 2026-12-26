@@ -3,16 +3,17 @@ import path from "node:path";
 import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
+import { SnapshotsService } from "@codebase/processes";
+
 import { MeasureService } from "../measure/measure.service";
 
-import { MissingChangesError } from "./changes.constants";
+import { MissingChangesError, SNAPSHOT_PREFIX } from "./changes.constants";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
 import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
 import { ProjectsService } from "./modules/projects/projects.service";
-import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 
 import type { MeasurementResult } from "../measure/measure.types";
 import type {
@@ -21,7 +22,7 @@ import type {
   ReportChangesArguments,
 } from "./changes.types";
 import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
-import type { Branch } from "./modules/snapshots/snapshots.types";
+import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
   ChangeFailure,
@@ -139,7 +140,12 @@ export class ChangesService {
     }
 
     const { base, head, workingDirectory } = args;
-    const branch = this.snapshots.open({ base, head, workingDirectory });
+    const branch = this.snapshots.open({
+      base,
+      head,
+      prefix: SNAPSHOT_PREFIX,
+      workingDirectory,
+    });
 
     return { branch, configurationPath, settings };
   }

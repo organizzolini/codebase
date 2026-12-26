@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ExecutionService, SnapshotsService } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -10,7 +11,6 @@ import { HclSyntaxService } from "../../../syntax/modules/hcl-syntax/hcl-syntax.
 import { ScriptSyntaxService } from "../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../syntax/syntax.service";
 import { ProjectsService } from "../projects/projects.service";
-import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { ItemsService } from "./items.service";
 import { NamesService } from "./modules/names/names.service";
@@ -23,6 +23,7 @@ const PROVIDERS = [
   NamesService,
   ProjectsService,
   ScriptSyntaxService,
+  ExecutionService,
   SnapshotsService,
   SyntaxService,
 ];

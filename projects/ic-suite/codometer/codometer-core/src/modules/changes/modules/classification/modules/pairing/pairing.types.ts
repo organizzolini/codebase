@@ -1,5 +1,5 @@
 import type { TreeItem } from "../../../items/items.types";
-import type { Branch } from "../../../snapshots/snapshots.types";
+import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 
 // 🏷️ Types

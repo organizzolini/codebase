@@ -12,12 +12,43 @@ export { GitModule } from "./modules/git/git.module";
 export { GitService } from "./modules/git/git.service";
 export { GithubModule } from "./modules/github/github.module";
 export { GithubService } from "./modules/github/github.service";
+export type {
+  FindCommentArguments,
+  UpsertCommentArguments,
+} from "./modules/github/github.types";
 export { HelmModule } from "./modules/helm/helm.module";
 export { HelmService } from "./modules/helm/helm.service";
 export { LocatorModule } from "./modules/locator/locator.module";
 export { LocatorService } from "./modules/locator/locator.service";
 export { NxModule } from "./modules/nx/nx.module";
 export { NxService } from "./modules/nx/nx.service";
+export type { AffectedArguments, AffectedProject } from "./modules/nx/nx.types";
+export { NotInstalledError } from "./modules/snapshots/modules/links/links.constants";
+export { LinksModule } from "./modules/snapshots/modules/links/links.module";
+export { LinksService } from "./modules/snapshots/modules/links/links.service";
+export type { LinkArguments } from "./modules/snapshots/modules/links/links.types";
+export { SidesFailedError } from "./modules/snapshots/modules/sides/sides.constants";
+export { SidesModule } from "./modules/snapshots/modules/sides/sides.module";
+export { SidesService } from "./modules/snapshots/modules/sides/sides.service";
+export type {
+  RunArguments,
+  SideResults,
+} from "./modules/snapshots/modules/sides/sides.types";
+export {
+  GIT_LOCATION_VARIABLES,
+  InvalidPrefixError,
+  NoSharedCommitError,
+  NotARepositoryError,
+  UnknownRevisionError,
+} from "./modules/snapshots/snapshots.constants";
+export { SnapshotsModule } from "./modules/snapshots/snapshots.module";
+export { SnapshotsService } from "./modules/snapshots/snapshots.service";
+export type {
+  Branch,
+  ChangedFile,
+  CompareArguments,
+  Snapshot,
+} from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";
 export { SupervisorService } from "./modules/supervisor/supervisor.service";
 export { ProcessesModule } from "./processes.module";

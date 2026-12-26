@@ -2,11 +2,12 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { SnapshotsService } from "@codebase/processes";
+
 import { SyntaxParseError } from "../../../syntax/syntax.constants";
 import { SyntaxService } from "../../../syntax/syntax.service";
 import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 import { ProjectsService } from "../projects/projects.service";
-import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { isCounted, matchesAny } from "./items.utilities";
 import { NamesService } from "./modules/names/names.service";

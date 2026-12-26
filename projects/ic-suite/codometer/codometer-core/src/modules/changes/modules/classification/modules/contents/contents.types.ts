@@ -1,5 +1,5 @@
 import type { TreeItem } from "../../../items/items.types";
-import type { Branch, ChangedFile } from "../../../snapshots/snapshots.types";
+import type { Branch, ChangedFile } from "@codebase/processes";
 
 // 🏷️ Types
 

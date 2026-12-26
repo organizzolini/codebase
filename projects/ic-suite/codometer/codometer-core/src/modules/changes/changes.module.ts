@@ -1,6 +1,8 @@
 import { ConfigurationModule } from "@codometer/input";
 import { Module } from "@nestjs/common";
 
+import { SnapshotsModule } from "@codebase/processes";
+
 import { MeasureModule } from "../measure/measure.module";
 
 import { ChangesService } from "./changes.service";
@@ -9,7 +11,6 @@ import { ClassificationModule } from "./modules/classification/classification.mo
 import { ItemsModule } from "./modules/items/items.module";
 import { ProjectMetricsModule } from "./modules/project-metrics/project-metrics.module";
 import { ProjectsModule } from "./modules/projects/projects.module";
-import { SnapshotsModule } from "./modules/snapshots/snapshots.module";
 
 /**
  * Changes module: says what a branch changed.

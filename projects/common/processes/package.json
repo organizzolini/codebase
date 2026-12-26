@@ -1,7 +1,9 @@
 {
   "dependencies": {
     "@codebase/testing": "workspace:*",
-    "@nestjs/common": "catalog:"
+    "@nestjs/common": "catalog:",
+    "tslib": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@golevelup/ts-vitest": "catalog:",
@@ -39,6 +41,7 @@
     "main": "./dist/src/index.js",
     "types": "./dist/src/index.d.ts"
   },
+  "sideEffects": false,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

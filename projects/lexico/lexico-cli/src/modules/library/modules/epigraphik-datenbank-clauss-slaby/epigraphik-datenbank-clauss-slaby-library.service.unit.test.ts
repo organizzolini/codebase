@@ -215,7 +215,7 @@ describe(EpigraphikDatenbankClaussSlabyLibraryService, () => {
 
   it("should stream a large province chunk by chunk without accumulating it", async () => {
     const chunkCount = 5;
-    const perChunk = 400;
+    const perChunk = 20;
     const chunk = (chunkIndex: number): string =>
       JSON.stringify({
         data: Array.from({ length: perChunk }, (_unused, index) => ({

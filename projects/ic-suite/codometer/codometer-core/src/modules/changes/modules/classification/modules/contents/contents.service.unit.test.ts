@@ -3,13 +3,13 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ExecutionService, SnapshotsService } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
 import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../../../syntax/syntax.service";
-import { SnapshotsService } from "../../../snapshots/snapshots.service";
 
 import { ContentsService } from "./contents.service";
 
@@ -62,6 +62,7 @@ describe(ContentsService, () => {
       providers: [
         HclSyntaxService,
         ScriptSyntaxService,
+        ExecutionService,
         SnapshotsService,
         SyntaxService,
       ],
@@ -74,6 +75,7 @@ describe(ContentsService, () => {
       providers: [
         HclSyntaxService,
         ScriptSyntaxService,
+        ExecutionService,
         SnapshotsService,
         SyntaxService,
       ],
