@@ -6,9 +6,9 @@ import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../../../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
-import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryRankingService } from "./dictionary-ranking.service";
 

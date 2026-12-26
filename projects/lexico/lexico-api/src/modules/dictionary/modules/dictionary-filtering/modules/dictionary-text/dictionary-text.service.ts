@@ -11,7 +11,7 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
 

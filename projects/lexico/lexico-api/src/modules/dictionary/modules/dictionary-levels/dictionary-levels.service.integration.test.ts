@@ -31,8 +31,8 @@ import {
   where,
 } from "../../../../../testing/fixtures/dictionary-queries";
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
 

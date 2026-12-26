@@ -20,7 +20,7 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DICTIONARY_ATTRIBUTES } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";

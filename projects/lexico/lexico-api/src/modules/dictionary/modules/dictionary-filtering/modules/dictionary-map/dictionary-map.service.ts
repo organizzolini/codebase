@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
-import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 import { TEXT_SOURCES } from "../dictionary-text/dictionary-text.constants";
 
 import {

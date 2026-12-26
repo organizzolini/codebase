@@ -10,7 +10,7 @@ import {
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import {
   ATTRIBUTE_ROWS,
