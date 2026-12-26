@@ -236,7 +236,6 @@ const TOOLING = [
 
 /** Source that only an ignore glob could mistake for tests or documentation. */
 const KEPT_SOURCE = [
-  "documentation/src/documentation.main.ts",
   "tools/documentation/configuration/settings.ts",
   "tools/src/modules/documentation/render.ts",
   "tools/src/modules/testing/fake.ts",
