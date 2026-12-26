@@ -553,6 +553,20 @@ describe("query-bar utilities", () => {
       operator: QueryOperator = "IS",
     ): QueryFilterRule => ({ field: "a", operator, values });
 
+    // A request has no negative comparison: it sends the positive under `not`.
+    it.each<[string, QueryFilterRule, number]>([
+      ["does not equal", rule(["1"], "NEQ"), 4],
+      ["is not between", rule(["1", "2"], "NOT_BETWEEN"), 3],
+      ["negated does not equal", { ...rule(["1"], "NEQ"), negated: true }, 3],
+      [
+        "negated is not between",
+        { ...rule(["1", "2"], "NOT_BETWEEN"), negated: true },
+        2,
+      ],
+    ])("counts the not of %s", (_name, one, count) => {
+      expect(countFilterNodes([one])).toBe(count);
+    });
+
     // Each value counts, so no condition is sent more values than the cap.
     it.each<[string, QueryFilterRule[], number]>([
       ["no rules", [], 0],
@@ -603,7 +617,7 @@ describe("query-bar utilities", () => {
 
     it.each([
       ["EQ", 3],
-      ["NOT_BETWEEN", 2],
+      ["NOT_BETWEEN", 3],
     ] as const)("counts %s as %i nodes", (operator, count) => {
       expect(
         countFilterNodes(

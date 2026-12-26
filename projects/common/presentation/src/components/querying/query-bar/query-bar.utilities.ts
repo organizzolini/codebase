@@ -58,8 +58,13 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
     const isRange =
       rule.operator === "BETWEEN" || rule.operator === "NOT_BETWEEN";
 
+    // A request has no negative comparison: it sends the positive under `not`,
+    // which negating the rule cancels.
+    const isOpposite =
+      rule.operator === "NEQ" || rule.operator === "NOT_BETWEEN";
+
     count += isRange ? 1 : sent + 1;
-    count += rule.negated === true ? 1 : 0;
+    count += (rule.negated === true) === isOpposite ? 0 : 1;
   }
 
   return count === 0 ? 0 : count + 1;
