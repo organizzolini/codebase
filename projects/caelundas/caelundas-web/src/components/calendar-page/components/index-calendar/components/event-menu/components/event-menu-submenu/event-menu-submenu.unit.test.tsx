@@ -270,10 +270,11 @@ async function openTags(tags: EventQueryItem[]): Promise<void> {
 
   const trigger = screen.getByRole("menuitem", { name: "Filter by" });
 
-  // A pointer is over an item before it clicks, and the menu then moves the focus there a frame later.
-  fireEvent.mouseMove(trigger);
+  // The menu moves the focus into itself a frame after it opens, which would take it from the search box.
   await waitFor(() => {
-    expect(document.activeElement).toBe(trigger);
+    expect(screen.getByRole("menu").contains(document.activeElement)).toBe(
+      true,
+    );
   });
 
   fireEvent.click(trigger);

@@ -7,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService, LocatorService } from "@codebase/processes";
 
+import { CURL_RETRY_ARGUMENTS } from "../../../release-archives/release-archives.constants";
 import {
   PGDG_APT_SOURCE_FILE,
   PGDG_KEY_FILE,
@@ -46,7 +47,7 @@ export class SoftwareDatabaseService {
    * Adds the PostgreSQL apt source and its signing key.
    * Both are built in a scratch directory first, since `/etc` belongs to root.
    */
-  private addAptRepository(codename: string): void {
+  private async addAptRepository(codename: string): Promise<void> {
     const scratch = path.join(os.tmpdir(), "postgresql-apt");
     const key = `${scratch}.asc`;
     const keyring = `${scratch}.gpg`;
@@ -57,34 +58,31 @@ export class SoftwareDatabaseService {
       `deb ${PGDG_REPOSITORY_URL} ${codename}-pgdg main\n`,
     );
     // postgresql.org drops the odd connection, so let curl try again.
-    this.execution.executeOrThrow(
-      [
-        "curl",
-        "-fsSL",
-        "--retry",
-        "5",
-        "--retry-all-errors",
-        "--retry-delay",
-        "2",
-        "-o",
-        key,
-        PGDG_KEY_URL,
-      ],
-      { output: "inherit" },
-    );
-    this.execution.executeOrThrow(
-      ["gpg", "--batch", "--yes", "--dearmor", "-o", keyring, key],
-      { output: "inherit" },
-    );
-    this.asRoot("install", ["-m", "644", source, PGDG_APT_SOURCE_FILE]);
-    this.asRoot("install", ["-m", "644", keyring, PGDG_KEY_FILE]);
+    await this.execution.executeAsyncOrThrow([
+      "curl",
+      "-fsSL",
+      ...CURL_RETRY_ARGUMENTS,
+      "-o",
+      key,
+      PGDG_KEY_URL,
+    ]);
+    await this.execution.executeAsyncOrThrow([
+      "gpg",
+      "--batch",
+      "--yes",
+      "--dearmor",
+      "-o",
+      keyring,
+      key,
+    ]);
+    await this.asRoot("install", ["-m", "644", source, PGDG_APT_SOURCE_FILE]);
+    await this.asRoot("install", ["-m", "644", keyring, PGDG_KEY_FILE]);
   }
 
   /** Runs a command as root: directly when this process is root, else through `sudo`. */
-  private asRoot(command: string, args: string[]): void {
-    this.execution.executeOrThrow(
+  private async asRoot(command: string, args: string[]): Promise<void> {
+    await this.execution.executeAsyncOrThrow(
       this.isRoot() ? [command, ...args] : ["sudo", command, ...args],
-      { output: "inherit" },
     );
   }
 
@@ -97,7 +95,7 @@ export class SoftwareDatabaseService {
   }
 
   /** Installs PostgreSQL 18 on this machine, however its package manager does. */
-  private installPostgresClient(): void {
+  private async installPostgresClient(): Promise<void> {
     if (this.locator.platform() === "darwin") {
       this.execution.executeOrThrow(["brew", "install", "postgresql@18"], {
         output: "inherit",
@@ -119,11 +117,11 @@ export class SoftwareDatabaseService {
       );
     }
 
-    this.installPostgresWithApt();
+    await this.installPostgresWithApt();
   }
 
   /** Installs PostgreSQL 18 from the PostgreSQL apt repository, as root or through `sudo`. */
-  private installPostgresWithApt(): void {
+  private async installPostgresWithApt(): Promise<void> {
     const codename = /^VERSION_CODENAME=(\S+)$/mu.exec(
       fs.readFileSync("/etc/os-release", "utf8"),
     )?.[1];
@@ -132,10 +130,15 @@ export class SoftwareDatabaseService {
       throw new Error("/etc/os-release does not name a VERSION_CODENAME");
     }
 
-    this.addAptRepository(codename);
-    this.asRoot("apt-get", ["update", "-qq"]);
-    this.asRoot("apt-get", ["install", "-y", "-qq", POSTGRES_APT_PACKAGE]);
-    this.linkPostgresTools();
+    await this.addAptRepository(codename);
+    await this.asRoot("apt-get", ["update", "-qq"]);
+    await this.asRoot("apt-get", [
+      "install",
+      "-y",
+      "-qq",
+      POSTGRES_APT_PACKAGE,
+    ]);
+    await this.linkPostgresTools();
   }
 
   /** Whether this process is root, which needs no `sudo`. */
@@ -147,23 +150,18 @@ export class SoftwareDatabaseService {
    * Links PostgreSQL 18's tools into `~/.local/bin`, ahead of any other server's.
    * Another version's `pg_dump` wrapper in /usr/bin would otherwise win.
    */
-  private linkPostgresTools(): void {
+  private async linkPostgresTools(): Promise<void> {
     const binaryDirectory = path.join(os.homedir(), ".local", "bin");
 
-    this.execution.executeOrThrow(["mkdir", "-p", binaryDirectory], {
-      output: "inherit",
-    });
+    await this.execution.executeAsyncOrThrow(["mkdir", "-p", binaryDirectory]);
 
     for (const tool of POSTGRES_LINKED_TOOLS) {
-      this.execution.executeOrThrow(
-        [
-          "ln",
-          "-sf",
-          path.join(POSTGRES_APT_BIN_DIRECTORY, tool),
-          path.join(binaryDirectory, tool),
-        ],
-        { output: "inherit" },
-      );
+      await this.execution.executeAsyncOrThrow([
+        "ln",
+        "-sf",
+        path.join(POSTGRES_APT_BIN_DIRECTORY, tool),
+        path.join(binaryDirectory, tool),
+      ]);
     }
   }
 
@@ -179,13 +177,13 @@ export class SoftwareDatabaseService {
   // 🌎 Public Methods
 
   /** Installs squawk and the PostgreSQL 18 tools. */
-  public installDatabaseTools(): void {
-    this.installSquawk();
-    this.installPostgres();
+  public async installDatabaseTools(): Promise<void> {
+    await this.installSquawk();
+    await this.installPostgres();
   }
 
   /** Installs PostgreSQL 18 unless its tools are already present. */
-  public installPostgres(): void {
+  public async installPostgres(): Promise<void> {
     console.info(
       "🔍 Checking for PostgreSQL 18 tools (pg_dump, pg_restore)...",
     );
@@ -196,7 +194,7 @@ export class SoftwareDatabaseService {
       console.info(
         "📦 PostgreSQL 18 tools not found or incorrect version. Installing...",
       );
-      this.installPostgresClient();
+      await this.installPostgresClient();
       console.info("✅ PostgreSQL 18 tools installed.");
     }
 
@@ -207,14 +205,17 @@ export class SoftwareDatabaseService {
    * Installs squawk globally through pnpm, which Node's own packages use, so
    * lint-staged finds a native binary on `PATH`.
    */
-  public installSquawk(): void {
+  public async installSquawk(): Promise<void> {
     console.info("🔍 Checking for squawk installation...");
 
     if (this.locator.locate("squawk") === undefined) {
       console.info("📦 squawk not found. Installing via pnpm...");
-      this.execution.executeOrThrow(["pnpm", "add", "-g", "squawk-cli"], {
-        output: "inherit",
-      });
+      await this.execution.executeAsyncOrThrow([
+        "pnpm",
+        "add",
+        "-g",
+        "squawk-cli",
+      ]);
       console.info("✅ squawk installed via pnpm.");
     } else {
       console.info("👍 squawk is already installed.");

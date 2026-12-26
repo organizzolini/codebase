@@ -4,6 +4,15 @@ import type { ReleaseArchiveTool } from "./release-archives.types";
 
 // 🔑 Public Constants
 
+/** Makes curl retry any failure, as downloads drop the odd connection. */
+export const CURL_RETRY_ARGUMENTS: readonly string[] = [
+  "--retry",
+  "5",
+  "--retry-all-errors",
+  "--retry-delay",
+  "2",
+];
+
 /** Linux archive tools a test keeps level with the devcontainer. */
 export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
   {
@@ -17,6 +26,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     members: ["linux-{architecture}/helm"],
     name: "helm",
     version: "4.1.1",
+    versionArguments: ["version", "--short"],
   },
   {
     architectures: { arm64: "arm64", x64: "amd64" },
@@ -29,6 +39,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     members: ["kubectl"],
     name: "kubectl",
     version: "1.35.1",
+    versionArguments: ["version", "--client"],
   },
   {
     architectures: { arm64: "arm64", x64: "amd64" },
@@ -41,6 +52,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     members: ["terraform"],
     name: "terraform",
     version: "1.17.2",
+    versionArguments: ["version"],
   },
   {
     architectures: { arm64: "arm64", x64: "x64" },
@@ -53,6 +65,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     members: ["gitleaks"],
     name: "gitleaks",
     version: "8.30.1",
+    versionArguments: ["version"],
   },
   {
     architectures: { arm64: "arm64", x64: "x86_64" },
@@ -65,6 +78,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     members: ["hadolint-linux-{architecture}"],
     name: "hadolint",
     version: "2.14.0",
+    versionArguments: ["--version"],
   },
   {
     architectures: { arm64: "ARM64", x64: "64bit" },
@@ -77,6 +91,7 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     members: ["trivy"],
     name: "trivy",
     version: "0.74.0",
+    versionArguments: ["--version"],
   },
   {
     architectures: { arm64: "aarch64", x64: "x86_64" },
@@ -92,5 +107,6 @@ export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [
     ],
     name: "uv",
     version: "0.12.3",
+    versionArguments: ["--version"],
   },
 ];

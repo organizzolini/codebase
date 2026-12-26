@@ -102,9 +102,9 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    expect(() => {
-      subject.install(["gitleaks", "git"]);
-    }).toThrow("Unknown software git");
+    await expect(subject.install(["gitleaks", "git"])).rejects.toThrow(
+      "Unknown software git",
+    );
     expect(install).not.toHaveBeenCalled();
   });
 
@@ -113,7 +113,7 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    subject.install(["helm", "kubectl", "terraform", "uv"]);
+    await subject.install(["helm", "kubectl", "terraform", "uv"]);
 
     expect(installedNames()).toStrictEqual([
       "helm",
@@ -128,7 +128,7 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    subject.install(["helm-unittest"]);
+    await subject.install(["helm-unittest"]);
 
     expect(installHelmPlugin).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ name: "unittest", version: "1.2.1" }),
@@ -140,9 +140,9 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build({}, { platform: "darwin" });
 
-    expect(() => {
-      subject.install(["trivy"]);
-    }).toThrow("run software with no names");
+    await expect(subject.install(["trivy"])).rejects.toThrow(
+      "run software with no names",
+    );
     expect(install).not.toHaveBeenCalled();
   });
 
@@ -159,7 +159,7 @@ describe(SoftwareNamedService, () => {
       },
     );
 
-    subject.install(["postgres-client"]);
+    await subject.install(["postgres-client"]);
 
     expect(installPostgres).toHaveBeenCalledTimes(1);
   });
@@ -169,7 +169,7 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    subject.install(["trivy", "gitleaks"]);
+    await subject.install(["trivy", "gitleaks"]);
 
     expect(installedNames()).toStrictEqual(["trivy", "gitleaks"]);
     expect(installPostgres).not.toHaveBeenCalled();
@@ -180,7 +180,7 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    subject.install(["kubeconform", "actionlint", "kubeconform"]);
+    await subject.install(["kubeconform", "actionlint", "kubeconform"]);
 
     expect(installGoTool.mock.calls.map(([tool]) => tool.name)).toStrictEqual([
       "kubeconform",
@@ -194,7 +194,7 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    subject.install(["configuration", "infrastructure"]);
+    await subject.install(["configuration", "infrastructure"]);
 
     expect(installedNames()).toStrictEqual(["gitleaks", "trivy", "hadolint"]);
     expect(installGoTool.mock.calls.map(([tool]) => tool.name)).toStrictEqual([
@@ -218,7 +218,7 @@ describe(SoftwareNamedService, () => {
       },
     );
 
-    subject.install(["persistence"]);
+    await subject.install(["persistence"]);
 
     expect(installPostgres).toHaveBeenCalledTimes(1);
   });
@@ -228,7 +228,7 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    subject.install(["gitleaks", "gitleaks"]);
+    await subject.install(["gitleaks", "gitleaks"]);
 
     expect(installedNames()).toStrictEqual(["gitleaks"]);
   });
@@ -245,7 +245,7 @@ describe(SoftwareNamedService, () => {
       },
     );
 
-    subject.install(["postgres-client"]);
+    await subject.install(["postgres-client"]);
 
     expect(installPostgres).toHaveBeenCalledTimes(1);
     expect(install).not.toHaveBeenCalled();
@@ -263,9 +263,9 @@ describe(SoftwareNamedService, () => {
       },
     );
 
-    expect(() => {
-      subject.install(["postgres-client"]);
-    }).toThrow("pg_dump is not PostgreSQL 18");
+    await expect(subject.install(["postgres-client"])).rejects.toThrow(
+      "pg_dump is not PostgreSQL 18",
+    );
   });
 
   it("puts the install directory first on PATH, and in the file Actions reads", async () => {
@@ -275,7 +275,7 @@ describe(SoftwareNamedService, () => {
     const pathFile = path.join(directory, "github-path");
     const subject = await build({ GITHUB_PATH: pathFile });
 
-    subject.install(["gitleaks"]);
+    await subject.install(["gitleaks"]);
 
     expect(
       process.env["PATH"]?.startsWith(`${BINARY_DIRECTORY}${path.delimiter}`),
@@ -291,7 +291,7 @@ describe(SoftwareNamedService, () => {
     const subject = await build();
 
     delete process.env["PATH"];
-    subject.install(["gitleaks"]);
+    await subject.install(["gitleaks"]);
 
     expect(process.env["PATH"]).toBe(`${BINARY_DIRECTORY}${path.delimiter}`);
   });
@@ -301,22 +301,20 @@ describe(SoftwareNamedService, () => {
 
     const subject = await build();
 
-    expect(() => {
-      subject.install(["gitleaks"]);
-    }).not.toThrow();
+    await expect(subject.install(["gitleaks"])).resolves.toBeUndefined();
   });
 
   it("lets a failed install fail the run", async () => {
     expect.hasAssertions();
 
-    install.mockImplementationOnce(() => {
-      throw new Error("gitleaks does not match its published checksum");
-    });
+    install.mockRejectedValueOnce(
+      new Error("gitleaks does not match its published checksum"),
+    );
 
     const subject = await build();
 
-    expect(() => {
-      subject.install(["gitleaks"]);
-    }).toThrow("published checksum");
+    await expect(subject.install(["gitleaks"])).rejects.toThrow(
+      "published checksum",
+    );
   });
 });
