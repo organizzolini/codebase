@@ -2,6 +2,12 @@
 
 // 🔑 Public Constants
 
+/**
+ * A side's heap. A whole workspace peaks near 5 GB, Node's default holds 2,
+ * and the two sides of a 16 GB machine must both fit.
+ */
+export const SIDE_NODE_FLAGS: readonly string[] = ["--max-old-space-size=7168"];
+
 /** Makes a snapshot its own repository, for matching ignore files. */
 export const INDEX_COMMANDS: readonly (readonly string[])[] = [
   ["init", "--quiet"],
