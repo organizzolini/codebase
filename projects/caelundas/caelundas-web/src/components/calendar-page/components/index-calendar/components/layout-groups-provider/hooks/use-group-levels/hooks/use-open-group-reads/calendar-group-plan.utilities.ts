@@ -9,7 +9,6 @@ import {
   toTableQuery,
   toTimelineInputQuery,
 } from "../../../use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
-import { listClauses } from "../../calendar-events-api.utilities";
 
 import type {
   CalendarEventsCall,
@@ -35,21 +34,46 @@ import type { QueryFilterNode } from "@codebase/presentation";
 
 /** Adds to `into` a level's count reads: through each span a bar draws, then by start and end day or month when asked. */
 export function appendCountCalls(
-  { query }: CalendarEventsCall,
-  extras: GroupExtras | undefined,
+  query: GroupedCallQuery,
+  { periods, spans = [] }: GroupExtras,
   into: CalendarEventsCall[],
 ): void {
-  const { periods, spans = [] } = { ...extras };
-  const read = toCountRead(query);
+  const { filtering, grouping } = query;
+  const metrics = ["events"];
+  const read = { ...query, pagination: { page: 1, size: COUNT_PAGE_SIZE } };
 
-  if (read === null) return;
+  delete read.selecting;
+  delete read.sorting;
 
-  // Listed here, not beneath, to keep the call stack within its limit.
-  const clauses = listClauses(read.filtering?.root);
+  // Written here, not beneath, to keep the call stack within its limit.
+  for (const { first, last } of spans) {
+    const through: QueryFilterNode[] = filtering?.root ? [filtering.root] : [];
 
-  for (const span of spans) into.push(toSpanCountCall(read, clauses, span));
+    // The events running on both the span's ends.
+    for (const day of [first, last]) {
+      through.push({
+        condition: {
+          field: DATE_FIELD,
+          operator: "BETWEEN",
+          values: [day, day],
+        },
+      });
+    }
 
-  if (periods) into.push(...toPeriodCountCalls(read, periods.by));
+    into.push({
+      metrics,
+      query: { ...read, filtering: { root: { and: through } } },
+    });
+  }
+
+  for (const level of periods ? PERIOD_READ_LEVELS[periods.by] : []) {
+    const levels = [...grouping.levels, level];
+
+    into.push({
+      metrics,
+      query: { ...read, grouping: { ...grouping, levels } },
+    });
+  }
 }
 
 /** Sets each group's events through every span, leaving 0 where a span's read lacks it. */
@@ -298,79 +322,4 @@ function readGridLayout(
     layout === "calendar-year"
     ? layout
     : undefined;
-}
-
-/** What a level's count reads ask of its call: its groups, in one page; none for a leaf or nothing grouped. */
-function toCountRead({
-  filtering,
-  grouping,
-  path,
-}: CalendarEventsCall["query"]): GroupedCallQuery | null {
-  if (grouping === undefined || grouping.levels.length <= (path?.length ?? 0)) {
-    return null;
-  }
-
-  return {
-    ...(filtering ? { filtering } : {}),
-    grouping,
-    pagination: { page: 1, size: COUNT_PAGE_SIZE },
-    ...(path ? { path } : {}),
-  };
-}
-
-/** The counts of a level's groups by each event's start day or month, then by its end's. */
-function toPeriodCountCalls(
-  read: GroupedCallQuery,
-  by: PeriodWindow["by"],
-): CalendarEventsCall[] {
-  const calls: CalendarEventsCall[] = [];
-
-  for (const level of PERIOD_READ_LEVELS[by]) {
-    calls.push({
-      metrics: ["events"],
-      query: {
-        ...read,
-        grouping: {
-          ...read.grouping,
-          levels: [...read.grouping.levels, level],
-        },
-      },
-    });
-  }
-
-  return calls;
-}
-
-/** The count of a level's groups through one span: those holding events that run on both its ends. */
-function toSpanCountCall(
-  read: CalendarEventsCall["query"],
-  clauses: readonly QueryFilterNode[],
-  { first, last }: Readonly<{ first: string; last: string }>,
-): CalendarEventsCall {
-  const through: QueryFilterNode[] = [
-    {
-      condition: {
-        field: DATE_FIELD,
-        operator: "BETWEEN",
-        values: [first, first],
-      },
-    },
-    {
-      condition: {
-        field: DATE_FIELD,
-        operator: "BETWEEN",
-        values: [last, last],
-      },
-    },
-  ];
-
-  return {
-    metrics: ["events"],
-    query: {
-      ...read,
-      filtering: {
-        root: { and: [...clauses, ...through] },
-      },
-    },
-  };
 }

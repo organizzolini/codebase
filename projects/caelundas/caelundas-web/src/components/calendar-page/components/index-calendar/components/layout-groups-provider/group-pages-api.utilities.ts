@@ -77,7 +77,7 @@ export async function findGroupPages(
       };
 
       plan.calls.push(
-        toCountedGroupCall(
+        toOpenGroupCall(
           {
             ...wave.query,
             base: bases.current,
@@ -89,7 +89,7 @@ export async function findGroupPages(
         ),
         ...(bases.previous
           ? [
-              toCountedGroupCall(
+              toOpenGroupCall(
                 {
                   ...wave.query,
                   base: bases.previous,
@@ -112,7 +112,7 @@ export async function findGroupPages(
       plan.eventSlots.push({
         index:
           plan.calls.push(
-            toCountedGroupCall(
+            toOpenGroupCall(
               {
                 ...wave.query,
                 base: bases.leaf,
@@ -196,20 +196,17 @@ export async function readGroupBatch(
       currentIndex: plan.calls.length,
     };
 
-    const current = toOpenGroupCall(
-      {
-        ...query,
-        base: bases.current,
-        extras: query.extras,
-        pagination: { page: target.page, size },
-      },
-      target.parent,
-    );
-
-    // Counted here, not beneath, to keep the call stack within its limit.
-    appendCountCalls(current, query.extras, plan.counts);
     plan.calls.push(
-      current,
+      toOpenGroupCall(
+        {
+          ...query,
+          base: bases.current,
+          extras: query.extras,
+          pagination: { page: target.page, size },
+        },
+        target.parent,
+        plan.counts,
+      ),
       ...(bases.previous
         ? [
             toOpenGroupCall(
@@ -232,9 +229,6 @@ export async function readGroupBatch(
   }
 
   for (const target of options.events) {
-    // A group's own id starts at its first slash, after the place it is open in.
-    const place = target.parent.slice(0, target.parent.indexOf("/"));
-
     plan.eventSlots.push({
       index:
         plan.calls.push(
@@ -245,7 +239,11 @@ export async function readGroupBatch(
                 ...query,
                 extras: undefined,
                 ...query.leaf,
-                ...toPlacedRead(place, query.filter),
+                // A group's own id starts at its first slash, after its place.
+                ...toPlacedRead(
+                  target.parent.slice(0, target.parent.indexOf("/")),
+                  query.filter,
+                ),
               }),
               isLeaf: true,
               pagination: { page: target.page, size },
@@ -280,27 +278,33 @@ export async function readGroupBatch(
   return { events: collectEventPages(answers, plan.eventSlots), levels };
 }
 
-/** Builds one `calendarEvents` call for an opened path. */
+/** Builds one `calendarEvents` call for an opened path, adding to any `counts` the reads that count its groups. */
 export function toOpenGroupCall(
   context: Readonly<OpenGroupCallContext>,
   path: readonly OpenGroupStep[] | string,
+  counts?: CalendarEventsCall[],
 ): CalendarEventsCall {
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
-  const { grouping } = context.base.query;
+  const grouping = context.base.query.grouping ?? { levels: [] };
   const depth = steps.length + (context.isLeaf === true ? 0 : 1);
-  const levels = (grouping?.levels ?? []).slice(0, depth);
+  const levels = grouping.levels.slice(0, depth);
   const opened = toPathSlugs(levels, steps.slice(0, levels.length));
-  // Called here, not beneath, to keep the call stack within its limit.
+  const isGrouped = levels.length > opened.length;
   const call = assembleOpenCall(context.base, {
     // Every group is counted, though the strips ask other metrics or none.
-    counted: toCountedMetrics(
-      context.base.metrics,
-      levels.length > opened.length,
-    ),
-    grouping: toKeptGrouping(levels, grouping?.filters),
+    counted: toCountedMetrics(context.base.metrics, isGrouped),
+    grouping: toKeptGrouping(levels, grouping.filters),
     pagination: context.pagination,
     path: opened,
   });
+
+  if (counts && isGrouped && call.query.grouping) {
+    appendCountCalls(
+      { ...call.query, grouping: call.query.grouping },
+      context.extras ?? {},
+      counts,
+    );
+  }
 
   return call;
 }
@@ -445,19 +449,6 @@ function initExpandWave(
     },
     remaining: options.depth,
   };
-}
-
-/** An opened path's call, adding to any `counts` the reads that count its groups. */
-function toCountedGroupCall(
-  context: Readonly<OpenGroupCallContext>,
-  path: string,
-  counts?: CalendarEventsCall[],
-): CalendarEventsCall {
-  const call = toOpenGroupCall(context, path);
-
-  if (counts) appendCountCalls(call, context.extras, counts);
-
-  return call;
 }
 
 /** The metrics a call asks, with `events` among them when it answers groups. */

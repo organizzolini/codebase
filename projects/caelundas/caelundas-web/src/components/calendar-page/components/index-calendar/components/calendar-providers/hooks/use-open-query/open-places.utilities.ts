@@ -1,4 +1,4 @@
-import { toSpanningFilter } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import {
   CLOSED_PREFIX,
@@ -278,10 +278,16 @@ export function toPlacedRead(
     months,
   );
 
-  return {
-    days: [first, last],
-    filter: toSpanningFilter(filter, [[first, last]]),
-  };
+  const through: QueryFilterNode[] = filter ? [filter] : [];
+
+  // Written here, not beneath, to keep the call stack within its limit.
+  for (const day of [first, last]) {
+    through.push({
+      condition: { field: DATE_FIELD, operator: "BETWEEN", values: [day, day] },
+    });
+  }
+
+  return { days: [first, last], filter: { and: through } };
 }
 
 // 🔏 Private Functions

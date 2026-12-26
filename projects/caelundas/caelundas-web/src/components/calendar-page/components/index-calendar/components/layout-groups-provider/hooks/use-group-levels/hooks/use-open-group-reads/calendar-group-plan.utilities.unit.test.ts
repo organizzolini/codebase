@@ -399,10 +399,8 @@ describe(planGroupTree, () => {
 
       appendCountCalls(
         {
-          query: {
-            grouping: { levels: ["body"] },
-            pagination: { page: 1, size: 100 },
-          },
+          grouping: { levels: ["body"] },
+          pagination: { page: 1, size: 100 },
         },
         { periods: { by: "day", first: "2026-03-01", last: "2026-03-31" } },
         calls,

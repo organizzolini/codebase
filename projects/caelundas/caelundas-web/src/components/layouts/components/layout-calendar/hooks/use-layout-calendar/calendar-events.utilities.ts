@@ -85,14 +85,22 @@ export function toSpanningFilter(
 ): QueryFilterNode {
   const spans: QueryFilterNode[] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [first, last] of weeks) {
+  // Loops rather than mapping callbacks keep the call stacks shallow.
+  for (const ends of weeks) {
+    const rules: QueryFilterNode[] = [];
+
     // One day is one rule, which the request's node cap counts.
-    spans.push(
-      first === last
-        ? toDayRule(first)
-        : { and: [toDayRule(first), toDayRule(last)] },
-    );
+    for (const day of new Set(ends)) {
+      rules.push({
+        condition: {
+          field: DATE_FIELD,
+          operator: "BETWEEN",
+          values: [day, day],
+        },
+      });
+    }
+
+    spans.push(...(rules.length === 1 ? rules : [{ and: rules }]));
   }
 
   return { and: [...listClauses(filter), { or: spans }] };
@@ -105,15 +113,6 @@ export function toSpanningFilter(
  */
 function isInDays(day: string, days: readonly [string, string]): boolean {
   return day >= days[0] && day <= days[1];
-}
-
-/**
- * The rule an event meets when it overlaps a day.
- */
-function toDayRule(day: string): QueryFilterNode {
-  return {
-    condition: { field: DATE_FIELD, operator: "BETWEEN", values: [day, day] },
-  };
 }
 
 /**
