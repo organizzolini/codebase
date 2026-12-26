@@ -106,7 +106,7 @@ A command-line project's `<name>.main.ts` only calls `CommandFactory.run`, and a
 
 ## Nesting a Module
 
-A module used by one other module sits in that module's `modules/`, and one used by several sits under their nearest shared owner. Read the callers from the [callidescope trace](../callidescope-trace/SKILL.md) or the imports, not from the subject the names share.
+A module used by one other module sits in that module's `modules/`, and one used by several sits under their nearest shared owner. Read the callers from the [callidescope call stacks](../callidescope-measure/SKILL.md) or the imports, not from the subject the names share.
 
 - **Correct placement outranks folder breadth.** Never park a module above its owner to free a slot, and never add a parent that only groups or re-exports. A parent has a service of its own that calls its children.
 - **Shrink a full folder in this order**: delete empty scaffolding; turn `*.utilities.ts` into service methods, porting each test case to the service's test; then move a secondary service or dataloader, with its tests, into a child module. Never combine the tests of different units.

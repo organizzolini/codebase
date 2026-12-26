@@ -1,6 +1,6 @@
 ---
-name: callidescope-trace
-description: "Run and read callidescope call-stack traces, fix a failed run (limit breach, stale report), configure limits and entry points."
+name: callidescope-measure
+description: "Run and read callidescope: measure to check call stacks against limits, fix a failed run (breach, stale report) or configure it; compare to see how a branch changed those stacks."
 license: MIT
 ---
 
@@ -21,11 +21,10 @@ npx callidescope depth --config callidescope.config.ts --addresses src/foo.servi
 npx callidescope breadth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar   # one callable, horizontally
 ```
 
-`measure` exits non-zero past a depth or breadth limit, unless `--write` stands
-alone.
-
-`compare` reads the working tree unless `--head` names a ref, needs installed
-packages, and passes whatever changed: it fails only when it cannot compare.
+**`measure` says where the code stands**: run it to check stacks against their
+limits, or to publish reports. **`compare` says what a change did to them**: run
+it before a review or a pull request. `compare` judges no limit, so it never
+stands in for `measure`.
 
 `--config` is required on all four and is never searched for or defaulted.
 Each traced project must also have its own complete configuration, or the run
@@ -35,6 +34,7 @@ is refused before tracing.
 
 | Situation                                                                         | Open                                                                                                               |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Comparing a branch, or reading a comparison report                                | [references/results/comparison-reports.md](references/results/comparison-reports.md)                               |
 | Reading a stack, a project's verdict, a React result, or a committed block        | [references/results/reading-results.md](references/results/reading-results.md)                                     |
 | Why a scoped run shows other packages' frames, or what calls the graph follows    | [references/results/scope-and-graph.md](references/results/scope-and-graph.md)                                     |
 | A run exited non-zero: which failure is it?                                       | [references/failures.md](references/failures.md)                                                                   |
@@ -82,8 +82,22 @@ In a workspace using the `@callidescope/nx` plugin, a project's
 `callidescope-measure` target does this. Its `check` configuration, the default,
 prints only the findings that project owns and exits non-zero on a breach. Its
 `write` prints the project's whole report, rewrites the reports the project
-declares, and fails over the same limits. `callidescope-compare` reports how the
-call stacks changed since a base ref.
+declares, and fails over the same limits.
+
+## `compare`: what a branch changed
+
+```bash
+npx callidescope compare --config callidescope.config.ts --base origin/main -d packages/foo
+```
+
+It measures where the branch left `--base` and the working tree (or `--head`),
+both under the checked-out configuration, and prints only what changed, as
+markdown: stacks created and deleted, and callables whose depth or breadth
+moved. It exits `0` whatever changed, and fails only when it cannot compare.
+Nothing changed prints `No call stacks changed.`
+
+In a workspace using the `@callidescope/nx` plugin, run a project's
+`callidescope-compare` target.
 
 ## Addressing one callable
 

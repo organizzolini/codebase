@@ -642,10 +642,10 @@ every measurement instead of showing up.
 Agent skills for coding agents working with callidescope are published in
 [`@callidescope/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents):
 
-| Skill                                                                                                                                                      | Description                                                                            |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [`callidescope-trace`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace)   | Run callidescope and read a trace; fix a failed run; configure limits and entry points |
-| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review) | Review a change by reading its call stacks as sentences                                |
+| Skill                                                                                                                                                        | Description                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [`callidescope-measure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure) | Measure or compare call stacks; fix a failed run; configure limits and entry points |
+| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review)   | Review a change by reading its call stacks as sentences                             |
 
 ## Examples
 

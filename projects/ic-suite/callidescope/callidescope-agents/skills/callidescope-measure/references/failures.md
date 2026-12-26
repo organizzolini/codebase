@@ -8,6 +8,7 @@ Read which failure occurred first; most of the work is that.
 | A breadth row over the limit              | A **finding**. Split the callable                                                                         |
 | A React metric over its limit             | A **finding**. Refactor that tree                                                                         |
 | `🔬 Found stale reports`                  | **Drift**. Re-run `--write`                                                                               |
+| `🔬 Failed to compare the call stacks`    | `compare` could not compare: the logged `reason` says why                                                 |
 | `## Read nothing of its own (0 files)`    | A gate judged a project whose files it never read; its verdict means nothing                              |
 | `🔬 Rejected a project it could not read` | A project's tsconfig is missing at `projectTsconfigPath` or did not parse                                 |
 | `🔬 Traced nothing`                       | The run saw no code at all                                                                                |

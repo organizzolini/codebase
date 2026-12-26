@@ -55,8 +55,8 @@ analysis` log line.
 
 To understand a project, read its whole report (summary, per-project `Projects`
 index, `Depth headroom`). `--configuration=write` prints it and also rewrites
-the committed reports; `callidescope measure -d <project directory>` without
-`--write` prints it and changes nothing.
+the committed reports; `callidescope measure --config callidescope.config.ts -d
+<project directory>` without `--write` prints it and changes nothing.
 
 ## Reading a React result
 

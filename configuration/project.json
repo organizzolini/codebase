@@ -27,8 +27,8 @@
     ],
     "vendored-skills": [
       "!{workspaceRoot}/.agents/skills/brainstorming/**",
+      "!{workspaceRoot}/.agents/skills/callidescope-measure/**",
       "!{workspaceRoot}/.agents/skills/callidescope-review/**",
-      "!{workspaceRoot}/.agents/skills/callidescope-trace/**",
       "!{workspaceRoot}/.agents/skills/codependix-map/**",
       "!{workspaceRoot}/.agents/skills/codependix-review/**",
       "!{workspaceRoot}/.agents/skills/codometer-measure/**",

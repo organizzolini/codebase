@@ -7,15 +7,15 @@
       "skillPath": "skills/brainstorming/SKILL.md",
       "computedHash": "b344a85378eb5e5da192bceb0f9c0c15a4820a3ee8b5ad867e3a70ef3c691e3d"
     },
+    "callidescope-measure": {
+      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure",
+      "sourceType": "local",
+      "computedHash": "6cb41e6d5c98c705c5a6f01f4e7d13651d67a8020f80b8378b356c94a80e970b"
+    },
     "callidescope-review": {
       "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local",
-      "computedHash": "4a00255301ba21674dda953c672cb3120130a9ed9ec768a0dcbc7356137cc09b"
-    },
-    "callidescope-trace": {
-      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
-      "sourceType": "local",
-      "computedHash": "2190aa27137482483ee084a2ca56228334c2b5af5209e306ef43f30e2d412dce"
+      "computedHash": "1d3407fab3e00793890ab2408e7a1ec7b8016f2846938555031fc3c9cd011b9c"
     },
     "codependix-map": {
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-map",
