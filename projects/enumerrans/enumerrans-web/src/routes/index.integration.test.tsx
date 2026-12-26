@@ -202,6 +202,46 @@ describe("index", () => {
     expect(screen.getByRole("button", { name: "3 to 6" })).toBeDefined();
   });
 
+  it("reads a link's ranges back beside its typed filter, and clears them", async () => {
+    const rules = [
+      { field: "parity", negated: true, operator: "IS", values: ["odd"] },
+      { field: "digit-sum", operator: "AT_LEAST", values: ["3"] },
+    ];
+    const { router } = await renderNumbersRoute(link({ filtering: { rules } }));
+
+    await expect(
+      screen.findByRole("button", { name: "is none of" }),
+    ).resolves.toBeDefined();
+    expect(screen.getByRole("button", { name: "is at least" })).toBeDefined();
+    expect(router.state.location.search).toMatchObject({
+      filtering: { rules },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "odd" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: "odd" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        filtering: { rules: [rules[1]] },
+      });
+    });
+  });
+
+  it.each([["no-such-set"], ["digit-sum-by-ten"]])(
+    "shows %s as not found",
+    async (field) => {
+      await renderNumbersRoute(
+        link({
+          filtering: { rules: [{ field, operator: "IS", values: ["odd"] }] },
+        }),
+      );
+
+      await expect(
+        screen.findByText(`No group is named ${field}.`),
+      ).resolves.toBeDefined();
+    },
+  );
+
   it("round-trips the query state through the URL", async () => {
     const state = {
       grouping: { levels: ["parity"] },

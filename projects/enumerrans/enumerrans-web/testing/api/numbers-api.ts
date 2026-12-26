@@ -87,8 +87,22 @@ export const FIXTURE_ATTRIBUTES: Omit<
     ...TAG_ATTRIBUTES,
     field("digit-sum", "Digit sum", {
       groupingSteps: [
-        { name: "Parity", slug: "parity" },
-        { name: "Size", slug: "size" },
+        {
+          buckets: [
+            { name: "even", slug: "even" },
+            { name: "odd", slug: "odd" },
+          ],
+          name: "Parity",
+          slug: "parity",
+        },
+        {
+          buckets: [
+            { name: "small", slug: "small" },
+            { name: "large", slug: "large" },
+          ],
+          name: "Size",
+          slug: "size",
+        },
       ],
       note: "The sum of its digits.",
       oeis: ["A007953"],

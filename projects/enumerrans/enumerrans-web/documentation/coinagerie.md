@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aliquot**: Relating to the sum of a number's proper divisors; also the menu heading over those tags.
 - **average**: Only in divisor averages: harmonic and sublime numbers, identities on the mean and sum of a number's divisors.
 - **divisor**: A number that divides another with no remainder.
+- **either**: In a filter rule, the name shared by the rules of one "or", any of which a number may match.
 - **fate**: Where a number's aliquot sequence ends up, the `aliquot-fate` group the Aliquot fates view reads.
 - **filterable**: In `isFilterable` on the API's `Attribute`, one a query's filtering may name.
 - **fire**: In Testing Library's `fireEvent`, to dispatch a DOM event in a test.

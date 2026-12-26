@@ -3,6 +3,10 @@ query Attributes {
     attributes {
       count
       groupingSteps {
+        buckets {
+          name
+          slug
+        }
         name
         slug
       }

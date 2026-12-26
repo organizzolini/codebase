@@ -96,7 +96,10 @@ which its facet changes.
 ## Filter menu
 
 The filter menu lists each attribute with its values: Weird is `abundant-type` IS `weird`.
-A number takes every comparison the API lists for it, typed. A filter also offers any value
+A number takes every comparison the API lists for it, typed. Under the inputs, a number with
+ready-made ranges lists each set as boxes to tick, several sets folding under their names. The
+ticked ones match any of them (or none of them), beside a typed comparison, which must match
+too. The search box does not find ranges. A filter also offers any value
 and no value, the numbers holding none of an attribute's values.
 
 ## Sort menu

@@ -169,6 +169,90 @@ describe(NumbersPage, () => {
     ]);
   });
 
+  it("ticks and clears ready-made ranges beside a typed comparison", async () => {
+    serveNumbersApi();
+    renderPage();
+    const menu = await openMenu("Filter");
+
+    walk(menu, "Number", "Digit sum", "odd", "even");
+    fireEvent.change(within(menu).getByRole("spinbutton", { name: "Value" }), {
+      target: { value: "3" },
+    });
+    fireEvent.click(within(menu).getByRole("button", { name: "Apply" }));
+
+    await expect(
+      screen.findByRole("button", { name: "even, odd" }),
+    ).resolves.toBeDefined();
+    expect(screen.getByRole("button", { name: "is any of" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "3" })).toBeDefined();
+
+    walk(menu, "odd", "even");
+
+    expect(screen.queryByRole("button", { name: "is any of" })).toBeNull();
+    expect(screen.getByRole("button", { name: "3" })).toBeDefined();
+  });
+
+  it("joins a range with Or…, which the next tick writes to", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    function Watched(): ReactNode {
+      const [value, setValue] = useState<QueryState>({
+        display: [],
+        filtering: {
+          rules: [{ field: "parity", operator: "IS", values: ["odd"] }],
+        },
+        layout: "table",
+      });
+
+      return (
+        <NumbersPage
+          catalog={CATALOG}
+          onChange={(next) => {
+            onChange(next);
+            setValue(next);
+          }}
+          value={value}
+        />
+      );
+    }
+    render(<Watched />, { wrapper: RouterWrapper });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Parity" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Or…" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Size/u }));
+    fireEvent.click(screen.getByRole("treeitem", { name: "large" }));
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      { either: "or-1", field: "parity", operator: "IS", values: ["odd"] },
+      { either: "or-1", field: "size", operator: "IS", values: ["large"] },
+    ]);
+  });
+
+  it("ticks a range in a phone's sheet", async () => {
+    serveNumbersApi();
+    vi.stubGlobal("innerWidth", 390);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: /^Filter/u }));
+    const sheet = await screen.findByRole("dialog");
+    fireEvent.click(
+      await within(sheet).findByRole("button", { name: "Digit sum, values" }),
+    );
+    fireEvent.click(within(sheet).getByRole("treeitem", { name: "even" }));
+
+    expect(
+      within(sheet).getByRole("button", { name: "Parity: even" }),
+    ).toBeDefined();
+    expect(
+      within(sheet)
+        .getByRole("treeitem", { name: "even" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
   it("ticks Perfect under each of its parents", async () => {
     serveNumbersApi();
     renderPage({
