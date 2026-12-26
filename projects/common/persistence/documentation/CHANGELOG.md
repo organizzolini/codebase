@@ -1,3 +1,14 @@
+## 0.0.29 (2026-12-26)
+
+### 🚀 Features
+
+- **persistence:** ✨ recreate one project's local database ([#4137](https://github.com/organizzolini/codebase/pull/4137), [#4133](https://github.com/organizzolini/codebase/issues/4133))
+
+### 🩹 Fixes
+
+- **persistence:** 🐛 refresh analytical copies after a replace ([#4146](https://github.com/organizzolini/codebase/pull/4146), [#4145](https://github.com/organizzolini/codebase/issues/4145))
+- **persistence:** 🐛 merge self-references a check constraint reads ([#4135](https://github.com/organizzolini/codebase/pull/4135), [#4132](https://github.com/organizzolini/codebase/issues/4132))
+
 ## 0.0.28 (2026-12-26)
 
 This was a version bump only for persistence to align it with other projects, there were no code changes.

@@ -16,7 +16,7 @@ import {
   toFilterEdit,
 } from "./date-rules.utilities";
 
-const SUN = filterRule("body", "IS_ANY_OF", ["body_sun"]);
+const SUN = filterRule("body", "IS", ["body_sun"]);
 const MARCH = dateRule("2026-03-04", "2026-03-20");
 describe("date rules utilities", () => {
   describe(readDates, () => {
@@ -65,14 +65,17 @@ describe("date rules utilities", () => {
 
   describe(toDatesSearch, () => {
     it("replaces the date rule, from the first page", () => {
-      const search = toDatesSearch({ filter: [MARCH, SUN], page: 3 }, [
-        "2026-04-01",
-        "2026-04-02",
-      ]);
+      const search = toDatesSearch(
+        {
+          filtering: { rules: [MARCH, SUN] },
+          pagination: { page: 3, size: 100 },
+        },
+        ["2026-04-01", "2026-04-02"],
+      );
 
       expect(search).toStrictEqual({
-        filter: [SUN, dateRule("2026-04-01", "2026-04-02")],
-        page: undefined,
+        filtering: { rules: [SUN, dateRule("2026-04-01", "2026-04-02")] },
+        pagination: undefined,
       });
     });
   });

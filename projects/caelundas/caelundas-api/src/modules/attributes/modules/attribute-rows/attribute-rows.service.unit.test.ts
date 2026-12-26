@@ -16,7 +16,7 @@ type Row = GraphQLData<Attribute>;
 
 const ROOT_FIELDS: AttributeSpec[] = [
   {
-    children: [{ id: "solar", key: "event-type_solar", name: "Solar" }],
+    children: [{ id: "solar", key: "event-type-solar", name: "Solar" }],
     id: "event-type",
     name: "Event Type",
     rank: 1,
@@ -30,8 +30,8 @@ const ROOT_FIELDS: AttributeSpec[] = [
   },
   {
     children: [
-      { id: "hour", key: "duration_hour", name: "Hour", rank: 2 },
-      { id: "day", key: "duration_day", name: "Day", rank: 1 },
+      { id: "hour", key: "duration-hour", name: "Hour", rank: 2 },
+      { id: "day", key: "duration-day", name: "Day", rank: 1 },
     ],
     flags: { isSelectable: false, isSortable: false },
     id: "duration",
@@ -41,8 +41,8 @@ const ROOT_FIELDS: AttributeSpec[] = [
   },
   {
     children: [
-      { id: "moon", key: "body_moon", name: "Moon", rank: 2 },
-      { id: "sun", key: "body_sun", name: "Sun", rank: 1 },
+      { id: "moon", key: "body-moon", name: "Moon", rank: 2 },
+      { id: "sun", key: "body-sun", name: "Sun", rank: 1 },
     ],
     id: "body",
     name: "Body",
@@ -94,8 +94,8 @@ describe(AttributeRowsService, () => {
     const slugs = rows.map(({ slug }) => slug);
 
     expect(slugs).toStrictEqual([
-      "root_body",
-      "root_event",
+      "root-body",
+      "root-event",
       "event-type",
       "temporality",
       "start",
@@ -103,11 +103,11 @@ describe(AttributeRowsService, () => {
       "duration",
       "body",
       "body-type",
-      "event-type_solar",
-      "duration_day",
-      "duration_hour",
-      "body_sun",
-      "body_moon",
+      "event-type-solar",
+      "duration-day",
+      "duration-hour",
+      "body-sun",
+      "body-moon",
     ]);
     expect(new Set(slugs).size).toBe(slugs.length);
   });
@@ -117,18 +117,18 @@ describe(AttributeRowsService, () => {
 
     const { bySlug, rows } = await readRows();
 
-    expect(queryRootsService.expandRoots(["root_body"], rows)).toStrictEqual([
+    expect(queryRootsService.expandRoots(["root-body"], rows)).toStrictEqual([
       "body",
       "body-type",
     ]);
-    expect(queryRootsService.expandRoots(["root_event"], rows)).toStrictEqual([
+    expect(queryRootsService.expandRoots(["root-event"], rows)).toStrictEqual([
       "event-type",
       "temporality",
       "start",
       "end",
       "duration",
     ]);
-    expect(bySlug.get("root_body")).toMatchObject({
+    expect(bySlug.get("root-body")).toMatchObject({
       parent: null,
       parents: null,
       section: null,
@@ -136,10 +136,10 @@ describe(AttributeRowsService, () => {
     });
     expect(bySlug.get("body")).toMatchObject({
       parent: null,
-      parents: [{ order: 1, slug: "root_body" }],
+      parents: [{ order: 1, slug: "root-body" }],
       section: "Body",
     });
-    expect(bySlug.get("body_moon")).toMatchObject({
+    expect(bySlug.get("body-moon")).toMatchObject({
       parent: "body",
       parents: [{ order: 2, slug: "body" }],
     });
@@ -183,7 +183,7 @@ describe(AttributeRowsService, () => {
       isMultivalued: false,
       isSelectingDefault: true,
       operators: [],
-      parents: [{ order: 3, slug: "root_event" }],
+      parents: [{ order: 3, slug: "root-event" }],
       section: "Event",
       strips: ["group", "select", "sort"],
       valueType: AttributeValueType.DATE,
@@ -202,7 +202,7 @@ describe(AttributeRowsService, () => {
     ]);
     expect(bySlug.get("end")?.groupingSteps?.at(1)).toStrictEqual({
       name: "Decade",
-      slug: "end_decade",
+      slug: "end-decade",
     });
   });
 
@@ -213,8 +213,8 @@ describe(AttributeRowsService, () => {
 
     expect(bySlug.get("duration")).toMatchObject({
       groupingSteps: [
-        { name: "Day", slug: "duration_day" },
-        { name: "Hour", slug: "duration_hour" },
+        { name: "Day", slug: "duration-day" },
+        { name: "Hour", slug: "duration-hour" },
       ],
       isMultivalued: false,
       valueType: AttributeValueType.CATEGORY,
@@ -240,7 +240,7 @@ describe(AttributeRowsService, () => {
 
     const { bySlug } = await readRows(new Map([["sun", 3]]));
 
-    expect(bySlug.get("body_sun")).toMatchObject({ count: 3, implies: null });
-    expect(bySlug.get("body_moon")).toMatchObject({ count: 0, implies: null });
+    expect(bySlug.get("body-sun")).toMatchObject({ count: 3, implies: null });
+    expect(bySlug.get("body-moon")).toMatchObject({ count: 0, implies: null });
   });
 });

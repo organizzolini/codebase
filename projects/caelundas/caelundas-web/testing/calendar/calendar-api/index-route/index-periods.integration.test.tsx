@@ -26,9 +26,9 @@ describe("a link naming a current period", () => {
     await expect(
       screen.findByRole("grid", { name: "January 2027" }, BUILDER_WAIT),
     ).resolves.toBeDefined();
-    expect(readLinkSearch()["filter"]).toStrictEqual([
-      periodRule("this-month"),
-    ]);
+    expect(readLinkSearch()["filtering"]).toStrictEqual({
+      rules: [periodRule("this-month")],
+    });
   });
 
   it("takes the reader's day, though the data's zone is still in the month before", async () => {
@@ -54,7 +54,7 @@ describe("a link naming a current period", () => {
 
     await waitFor(() => {
       expect(readLinkSearch()).toMatchObject({
-        filter: [dateRule("2026-03-29", "2026-05-02")],
+        filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
       });
     }, BUILDER_WAIT);
   });

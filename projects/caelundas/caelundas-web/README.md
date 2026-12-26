@@ -76,26 +76,31 @@ The public host `caelundas.organizzolini.net`, its DNS record and tunnel routes,
 ## Link parameters
 
 The page link holds the query and the layout. One key drives each query strip:
-`layout`, `display`, `filter`, `group`, `sort`, `select` (columns, attributes and metrics),
-`page`, `size` (100, 250, 500 or 1000) and `fold`, a list of the folded strips.
+`layout`, `display`, `filtering`, `grouping`, `sorting`, `selecting` (columns and
+attributes, apart from metrics), `pagination` (a page, and a size of 100, 250, 500 or 1000) and `folded`, a list of the folded strips.
 The API sorts, selects and pages. The link is read strictly: an unknown key or a
 value that does not parse shows an error screen with "Open the calendar" and
 reads no events. Old links are not translated. An attribute is
-named by its key: a field (`sign`) or one of its values (`sign_aries`). An attribute, column or metric the API
+named by its key: a field (`sign`) or one of its values (`sign-aries`). An attribute, column or metric the API
 does not know shows its refusal.
 
-`filter` is a flat list of rules in the API's shape, all of which events must
-match: `{"field","operator","values"}`. The fields are an attribute field
-(`IS_ANY_OF`, `IS_NONE_OF`), `weekday` (the same, `0` to `6`), `text`
-(`CONTAINS`, `NOT_CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NE`, `GT`,
+`filtering` is `{"rules":[…]}`, each rule `{"field","operator","values"}`, and
+`"negated":true` where it excludes. Events must match every rule, save that rules
+sharing an `"either"` name need only one of them. The fields are an attribute field
+(`IS`), `weekday` (the same, `0` to `6`), `text`
+(`CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NEQ`, `GT`,
 `LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
-rule is the date rule, and it alone names the days shown; with none, the layout
+rule is the date rule, never an alternative, and it alone names the days shown; with none, the layout
 opens on today. Its `values` are two days, or one word, `this-week`, `this-month`
 or `this-year`, which always means the current one by your own clock and time
 zone (weeks start on Sunday). The date picker's This week, This month and This year
 write the word where the layout draws that whole period, else two days, as an arrow
 or any other pick does. A rule with empty `values` is unfinished and not sent. A link
-with a value that fails these shows the error screen.
+with a value that fails these shows the error screen, as does a filter of more than
+45 rules and values, or a `grouping` level naming an attribute another level does.
+`grouping` is `{"levels":["sign","body"],"filters":["sign/sign-aries"]}`: one field or
+time step a level, and the values chosen of a level as `level/value`. `sorting` is
+`{"levels":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
 ## Skyfield link parameters
 

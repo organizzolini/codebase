@@ -18,14 +18,14 @@ import { dateParameter } from "../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
-const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}`;
+const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight this week. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
-    attributeIds: ["body_mars"],
+    attributeIds: ["body-mars"],
     end,
     id: `event-${name}`,
     name,
@@ -60,7 +60,7 @@ const PAST_MIDNIGHT = mars(
 function listOpenReads(): unknown[] {
   return readServedApi().requests.calendarEvents.filter((call) =>
     readCalendarEventsOpenKeys(call.filtering).some(
-      (key) => !key.startsWith("day_") && !key.startsWith("end_day_"),
+      (key) => !key.startsWith("day-") && !key.startsWith("end-day-"),
     ),
   );
 }
@@ -198,7 +198,7 @@ describe("the week draws the groups and events the API read", () => {
 
   it("shows three placeholder pills in each column while the week's groups first load", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
     );
     await screen.findAllByTestId(
       "calendar-group-pill",
@@ -239,7 +239,7 @@ describe("the week draws the groups and events the API read", () => {
     const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
       (event): FixtureEvent => ({
         ...event,
-        attributeIds: ["body_mars"],
+        attributeIds: ["body-mars"],
       }),
     );
 
@@ -281,11 +281,11 @@ describe("the week draws the groups and events the API read", () => {
       // Monday 22:00 to Tuesday 02:00: shorter than a day.
       mars("Night", "2026-03-03T03:00:00.000Z", "2026-03-03T07:00:00.000Z"),
       // Monday 18:00 to Thursday 06:00: longer than a day.
-      { ...LONG, attributeIds: ["body_mercury"] },
+      { ...LONG, attributeIds: ["body-mercury"] },
       // Monday 22:00 to Tuesday 00:00: its only day is Monday.
       {
         ...mars("Dusk", "2026-03-03T03:00:00.000Z", "2026-03-03T05:00:00.000Z"),
-        attributeIds: ["body_venus"],
+        attributeIds: ["body-venus"],
       },
       // Saturday 22:00 to Sunday 01:00: only its first day is shown.
       mars("Late", "2026-03-08T03:00:00.000Z", "2026-03-08T06:00:00.000Z"),

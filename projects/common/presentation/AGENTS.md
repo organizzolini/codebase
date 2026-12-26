@@ -156,8 +156,9 @@ others, which are the application's to send. `continuous` also takes `minimum`,
 A grouping is `levels`, one attribute each with `filters` narrowing them, or
 `lists`, each level holding any attributes (`attribute`) and options
 (`attribute/option`). `GroupStrip listedLevels` edits `lists`, every level's
-menu the whole tree; `catalog.defaultGroup` is drawn while the query lists none,
-`describeLevel` names a level, and `limits.groupingLevels` caps them.
+menu the whole tree. In either form `catalog.defaultGroup` draws as one facet
+while the query has no grouping, any pick replacing it, `describeLevel` names a
+level (given its filters, else its slug), and `limits.groupingLevels` caps them.
 `toQueryInput` leaves `lists` out.
 
 **Selecting.** `requiresSelect` keeps one pick, and an attribute or option with

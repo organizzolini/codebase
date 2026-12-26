@@ -34,9 +34,9 @@ export const Route = createFileRoute("/")({
   beforeLoad: async ({ cause, context: { queryClient }, preload, search }) => {
     if (
       cause !== "stay" &&
-      search.filter === undefined &&
-      search.group === undefined &&
-      search.sort === undefined
+      search.filtering === undefined &&
+      search.grouping === undefined &&
+      search.sorting === undefined
     ) {
       const view = await readOpeningView(queryClient, search);
 
