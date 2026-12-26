@@ -16,6 +16,7 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 
 import {
   refuseEmptySelection,
+  SIDE_NODE_FLAGS,
   SIDE_PREFIX,
   SIDE_SCRIPT,
   unionMatches,
@@ -72,6 +73,7 @@ export class BranchComparisonService {
 
     return this.sidesService.exchange({
       branch,
+      nodeFlags: SIDE_NODE_FLAGS,
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,
       requestFor: ({ directory }, side): SideRequest => {

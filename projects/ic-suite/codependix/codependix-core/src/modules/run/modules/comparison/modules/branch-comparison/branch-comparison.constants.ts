@@ -10,6 +10,9 @@ import type { Side } from "@codebase/processes";
 
 // 🔑 Public Constants
 
+/** Node flags for each side: a whole workspace outgrows Node's default heap. */
+export const SIDE_NODE_FLAGS: readonly string[] = ["--max-old-space-size=4096"];
+
 /** Prefixes temporary folders, so later runs sweep a killed run's. */
 export const SIDE_PREFIX = "codependix-compare-";
 
