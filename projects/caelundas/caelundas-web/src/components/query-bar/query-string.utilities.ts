@@ -24,7 +24,6 @@ import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utili
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
-  FOLDABLE_STRIPS,
   NAMING_OPERATORS,
   OFFERED_DISPLAYS,
 } from "./query-string.constants";
@@ -41,11 +40,7 @@ import type { EventGroupField } from "./hooks/use-group-query/event-groups.types
 import type { CalendarSearch } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
-import type {
-  QueryFilterRule,
-  QueryFoldableStrip,
-  QueryState,
-} from "@codebase/presentation";
+import type { QueryFilterRule, QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -210,7 +205,7 @@ export function toCalendarQuery(
 ): QueryState {
   const rules = readRules(search.filtering?.rules);
   const selecting = toSelecting(search.selecting, layout, metricCatalog);
-  const { folded, grouping, sorting } = search;
+  const { grouping, sorting } = search;
 
   const view = findViewSlug({
     filtering: { rules },
@@ -227,7 +222,6 @@ export function toCalendarQuery(
   return {
     display: toShownDisplay(search, layout, expanded.grouping),
     layout,
-    ...(folded === undefined ? {} : { folded }),
     ...(rules.length === 0 ? {} : { filtering: { rules } }),
     ...(selecting === undefined ? {} : { selecting }),
     ...(grouping === undefined ? {} : { grouping }),
@@ -266,7 +260,6 @@ export function toQueryString(
     ...previous,
     display: toDisplaySearch(previous, state.display, { attributes, layout }),
     filtering,
-    folded: toFold(state.folded),
     grouping,
     // Only a layout the link names draws date groups.
     ...(previous.layout === undefined && hasDateGroup(grouping)
@@ -328,15 +321,6 @@ function toDisplaySearch(
 /** A `display` as the link writes it: none for the default. */
 function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
-}
-
-/** The folded strips as the link lists them, in the strips' order; none for none. */
-function toFold(
-  folded: readonly QueryFoldableStrip[] | undefined,
-): CalendarSearch["folded"] {
-  const strips = FOLDABLE_STRIPS.filter((strip) => folded?.includes(strip));
-
-  return strips.length === 0 ? undefined : strips;
 }
 
 /** The link's grouping: none for no level, or for the default. */

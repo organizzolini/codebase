@@ -9,8 +9,8 @@ import { findOption, nameOf } from "../../../../query-bar.utilities";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
-  AnyCatalogStripProperties,
   QueryBarInputStripProperties,
+  QueryBarStripProperties,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
  */
 export function LayoutStrip(
   properties: Readonly<
-    AnyCatalogStripProperties & Pick<QueryBarInputStripProperties, "items">
+    Pick<QueryBarInputStripProperties, "items"> & QueryBarStripProperties
   >,
 ): ReactNode {
   const {

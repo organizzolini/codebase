@@ -880,14 +880,4 @@ describe("index", () => {
       expect(screen.queryByTestId("layout-error")).toBeNull();
     },
   );
-
-  it("opens a link with Select folded", async () => {
-    setViewportWidth(1280);
-    await renderCalendarRoute("/?layout=table&folded=%5B%22select%22%5D");
-    const strip = await screen.findByTestId("select-strip", {}, BUILDER_WAIT);
-
-    expect(
-      within(strip).getByRole("button", { name: /facets?,/u }),
-    ).toBeDefined();
-  });
 });

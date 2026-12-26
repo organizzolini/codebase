@@ -948,7 +948,7 @@ describe(NumbersPage, () => {
     expect(api.numbersRequests).toHaveLength(0);
   });
 
-  it("does not read again as a heading reopens or a strip folds", async () => {
+  it("does not read again as a heading reopens", async () => {
     const api = serveNumbersApi();
     renderPage(NESTED);
     await press("odd");
@@ -959,16 +959,6 @@ describe(NumbersPage, () => {
     await press("odd");
     await press("large");
     await screen.findByRole("rowheader", { name: "4" });
-    fireEvent.click(
-      within(screen.getByRole("group", { name: "Select" })).getByRole(
-        "button",
-        {
-          name: "Divisor count",
-        },
-      ),
-    );
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
-    await screen.findByRole("button", { name: /3 facets/u });
     await settleGraphqlMockServer();
 
     expect(api.levelRequests).toHaveLength(2);

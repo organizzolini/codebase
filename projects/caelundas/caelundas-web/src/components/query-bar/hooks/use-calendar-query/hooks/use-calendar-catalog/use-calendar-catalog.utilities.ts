@@ -23,23 +23,15 @@ import type {
   CalendarCatalogSources,
   ViewLink,
 } from "./use-calendar-catalog.types";
-import type {
-  AttributeCatalog,
-  QueryCatalogOption,
-} from "@codebase/presentation";
+import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
 /** What the shared strips offer on a layout. */
 export function toCalendarCatalog(
   sources: Readonly<CalendarCatalogSources>,
-): AttributeCatalog {
+): QueryCatalog {
   const { attributes, layout, standing = [], views } = sources;
-  const levels: string[][] = [];
-
-  // Each default level a list of its own.
-  for (const level of standing) levels.push([level]);
-
   // Built side by side here, which keeps the call stacks shallow.
   const isMetric = isMetricLayout(layout);
   const sorts = [
@@ -49,7 +41,7 @@ export function toCalendarCatalog(
 
   return {
     attributes,
-    defaultGroup: levels,
+    defaultGroup: standing,
     defaultSort: defaultSort()[0],
     displays: toDisplayOptions(sources),
     // Text is filtered, never ranked.

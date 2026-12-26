@@ -1,5 +1,5 @@
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QuerySortLevel,
   QueryState,
 } from "../../../../query-bar.types";
@@ -31,7 +31,7 @@ export interface EditedFilter {
 /** What the facets are drawn from. */
 export interface FacetsContext {
   /** Whose limits choices may not pass, and whose icons are drawn. */
-  catalog: Pick<AttributeCatalog, "limits" | "toIcon">;
+  catalog: Pick<QueryCatalog, "limits" | "toIcon">;
   /** The place of the filter whose values are open. */
   editedAt: number;
   /** Each facet's words, by its place in the query. */
@@ -48,7 +48,7 @@ export interface FacetsContext {
 /** What the strip and its menus draw of a query. */
 export interface QueryDrawing {
   /** What it was drawn from. */
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
   /** The sorts chosen beside the standing default. */
   chosen: readonly QuerySortLevel[];
   /** The default levels, while they stand for a grouping of none. */

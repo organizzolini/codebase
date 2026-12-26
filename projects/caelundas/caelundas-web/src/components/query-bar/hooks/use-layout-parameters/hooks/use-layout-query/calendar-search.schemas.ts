@@ -9,7 +9,6 @@ import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield
 import {
   DATE_FIELD,
   displaySchema,
-  FOLDABLE_STRIPS,
   groupingSchema,
   MAXIMUM_DAYS,
   MAXIMUM_ENTRIES,
@@ -171,7 +170,6 @@ const SKYFIELD_SHAPE = {
 const pageShape = {
   display: displaySchema,
   filtering: filteringSchema,
-  folded: z.array(z.enum(FOLDABLE_STRIPS)),
   grouping: groupingSchema,
   layout: layoutNameSchema,
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.

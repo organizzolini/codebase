@@ -129,15 +129,6 @@ describe(useMeandersQuery, () => {
     });
   });
 
-  it("nests by nothing where the grouping is lists, not levels", () => {
-    const { result } = renderQuery({
-      ...VALUE,
-      grouping: { lists: [["pattern"]] },
-    });
-
-    expect(result.current.depth).toBe(0);
-  });
-
   it("nests a root by every attribute the API expands it to", () => {
     // Unseen, under Pieces, is held by no meander and still a level.
     const { result } = renderQuery({

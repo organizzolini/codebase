@@ -35,47 +35,24 @@ export function observeStripLines(root: HTMLDivElement): () => void {
 
 /**
  * The move, only and remove handlers of one item, each undefined where it can
- * do nothing. No move parts items sharing an `either`.
+ * do nothing.
  */
 export function toListOptions<T>(
   items: readonly T[],
   index: number,
   onChange: (next: T[]) => void,
-): Pick<
-  QueryFacetOptions,
-  "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove"
-> {
-  const groups: unknown[] = [];
-
-  for (const item of items) {
-    const isGrouped =
-      typeof item === "object" && item !== null && "either" in item;
-
-    groups.push(isGrouped ? item.either : undefined);
-  }
-
+): QueryFacetOptions {
   const moveBy = (step: -1 | 1): (() => void) | undefined => {
-    let start = Math.min(index, index + step);
-    const middle = start + 1;
-    let end = middle + 1;
+    const start = Math.min(index, index + step);
 
-    if (start < 0 || end > items.length) return undefined;
-
-    const before = groups[start];
-    const after = groups[middle];
-
-    // Past its group, an item takes all of it along.
-    if (before === undefined || before !== after) {
-      while (before !== undefined && groups[start - 1] === before) start -= 1;
-      while (after !== undefined && groups[end] === after) end += 1;
-    }
+    if (start < 0 || start + 2 > items.length) return undefined;
 
     return () => {
       onChange([
         ...items.slice(0, start),
-        ...items.slice(middle, end),
-        ...items.slice(start, middle),
-        ...items.slice(end),
+        ...items.slice(start + 1, start + 2),
+        ...items.slice(start, start + 1),
+        ...items.slice(start + 2),
       ]);
     };
   };

@@ -9,35 +9,61 @@ import {
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EMPTY_QUERY, TREE_CATALOG } from "../../../../query-bar.fixtures";
+import { EMPTY_QUERY } from "../../../../query-bar.fixtures";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 
 import { SelectStrip } from "./select-strip";
 
-import type {
-  AttributeCatalog,
-  QueryCatalog,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-/** The tree beneath a select heading. */
+/** An attribute or value Select offers, beneath a parent or at the top. */
+function selectable(
+  name: string,
+  parent?: string,
+  facts: Partial<Attribute> = {},
+): Attribute {
+  return {
+    isDisabled: false,
+    isFilteringRequired: false,
+    isSelectable: true,
+    name,
+    note: "",
+    parents: parent === undefined ? [] : [{ order: 1, slug: parent }],
+    slug: name.toLowerCase(),
+    ...facts,
+  };
+}
+
+/** A selectable attribute and one only its values pick, under a root. */
 const HEADED: QueryCatalog = {
-  ...TREE_CATALOG,
-  attributes: TREE_CATALOG.attributes.map((attribute) =>
-    attribute.slug === "size" || attribute.slug === "parity"
-      ? { ...attribute, select: { heading: "Fields" } }
-      : attribute,
-  ),
+  attributes: [
+    selectable("Fields", undefined, { isSelectable: false }),
+    selectable("Parity", "fields"),
+    selectable("Even", "parity"),
+    selectable("Shape", "fields", { isSelectable: false }),
+    selectable("Round", "shape"),
+    selectable("Square"),
+  ],
+  displays: [],
+  layouts: [],
+  views: [],
 };
 
 // 🔐 Private Functions
 
 /** Every query the strip handed over, in order. */
 const emitted: QueryState[] = [];
+
+/** The names of the facets drawn, in order. */
+function facetNames(): (null | string)[] {
+  return screen
+    .queryAllByTestId("query-facet")
+    .map((facet) => facet.textContent);
+}
 
 /** The strip over a query it keeps. */
 function Harness(
@@ -124,43 +150,19 @@ function tick(branch: HTMLElement): void {
   fireEvent.click(box);
 }
 
-/** Columns and metrics in one run, metrics under a picking folder. */
-const MIXED: QueryCatalog = {
-  attributes: [
-    { name: "Name", slug: "name", strips: ["select"] },
-    { name: "Start", slug: "start", strips: ["select"] },
-    { name: "Minutes", picksLeaves: true, slug: "minutes", strips: [] },
-    { name: "Total", parents: ["minutes"], slug: "total", strips: ["select"] },
-    { name: "Mean", parents: ["minutes"], slug: "mean", strips: ["select"] },
-    { name: "Mars", slug: "mars", strips: [], title: "Body › Mars" },
-    { name: "Filtered", slug: "filtered", strips: ["filter"] },
-  ],
-  displays: [],
-  layouts: [],
-  views: [],
-};
-
-/** The names of the facets drawn, in order. */
-function facetNames(): (null | string)[] {
-  return screen
-    .queryAllByTestId("query-facet")
-    .map((facet) => facet.textContent);
-}
-
 describe("select strip", () => {
   beforeEach(() => {
     cleanup();
     emitted.length = 0;
   });
 
-  it("nests attributes beneath a heading's attributes", async () => {
+  it("nests values beneath a heading's attributes", async () => {
     const tree = await openMenu("Select");
-    const size = open(tree, /^Fields/, /^Size/);
+    const fields = open(tree, /^Fields/);
 
-    expect(size.getAttribute("aria-checked")).toBeNull();
-    expect(row(size, /^Parity/).getAttribute("aria-level")).toBe("3");
+    expect(row(fields, /^Parity/).getAttribute("aria-level")).toBe("2");
 
-    const parity = open(size, /^Parity/);
+    const parity = open(fields, /^Parity/);
 
     tick(parity);
     fireEvent.click(row(parity, /^Even/));
@@ -171,9 +173,16 @@ describe("select strip", () => {
     ]);
   });
 
+  it("gives a branch no menu for picking what is beneath it", async () => {
+    const tree = await openMenu("Select");
+    open(tree, /^Fields/);
+
+    expect(screen.queryByRole("button", { name: /options$/u })).toBeNull();
+  });
+
   it("keeps a picked attribute as the folder of those beneath it", async () => {
     const tree = await openMenu("Square", ["square", "parity"]);
-    const parity = row(open(tree, /^Fields/, /^Size/), /^Parity/);
+    const parity = row(open(tree, /^Fields/), /^Parity/);
 
     expect(within(parity).queryByTestId("query-option-box")).toBeNull();
     fireEvent.click(parity);
@@ -182,10 +191,12 @@ describe("select strip", () => {
   });
 
   it("drops a folder left empty from a facet's menu", async () => {
-    const tree = await openMenu("Even", ["even", "square"]);
+    const tree = await openMenu("Square", ["square", "round"]);
+    const fields = open(tree, /^Fields/);
 
-    expect(within(tree).queryByRole("treeitem", { name: /^Shape/ })).toBeNull();
-    expect(row(tree, /^Fields/)).toBeDefined();
+    expect(
+      within(fields).queryByRole("treeitem", { name: /^Shape/ }),
+    ).toBeNull();
   });
 
   describe("a facet's actions", () => {
@@ -210,7 +221,6 @@ describe("select strip", () => {
         "Move left",
         "Move right",
         "Only",
-        "Fold",
         "Remove",
       ]);
     });
@@ -238,7 +248,7 @@ describe("select strip", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Replace…" }));
       // Listed by heading, as any selection is.
       const tree = await screen.findByRole("tree");
-      const parity = open(tree, /^Fields/, /^Size/, /^Parity/);
+      const parity = open(tree, /^Fields/, /^Parity/);
 
       fireEvent.click(row(parity, /^Even/));
 
@@ -255,89 +265,57 @@ describe("select strip", () => {
     });
   });
 
-  describe("over one ordered selection", () => {
-    it("draws a pick only another strip offers as its slug", () => {
-      render(
-        <Harness
-          catalog={MIXED}
-          initial={{
-            ...EMPTY_QUERY,
-            selecting: { attributes: ["filtered"] },
-          }}
-        />,
-      );
-
-      expect(facetNames()).toStrictEqual(["filtered"]);
-    });
-
-    it("draws picks in their order, even one it does not offer", () => {
-      render(
-        <Harness
-          catalog={MIXED}
-          initial={{
-            ...EMPTY_QUERY,
-            selecting: { attributes: ["total", "name", "mars", "start"] },
-          }}
-        />,
-      );
-
-      expect(facetNames()).toStrictEqual(["Total", "Name", "Mars", "Start"]);
-      expect(screen.getByTitle("Body › Mars")).toBeDefined();
-    });
-
-    it("takes every leaf from the box of a folder that picks them", async () => {
-      const tree = await openMenu("Select", ["name"], MIXED);
-      const folder = row(tree, /^Minutes/);
-
-      fireEvent.click(within(folder).getByTestId("query-option-box"));
-
-      expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual([
-        "name",
-        "total",
-        "mean",
-      ]);
-    });
-
-    it("keeps the last pick where a selection is required", async () => {
-      render(
-        <Harness
-          catalog={{ ...MIXED, requiresSelect: true }}
-          initial={{ ...EMPTY_QUERY, selecting: { attributes: ["name"] } }}
-        />,
-      );
-      fireEvent.click(screen.getByRole("button", { name: "Name" }));
-
-      const remove = await screen.findByRole("menuitem", { name: "Remove" });
-
-      expect(remove.getAttribute("aria-disabled")).toBe("true");
-
-      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-      fireEvent.click(screen.getByRole("button", { name: "Select" }));
-      fireEvent.click(await screen.findByRole("treeitem", { name: /^Name/u }));
-
-      expect(emitted).toStrictEqual([]);
-    });
-  });
-
-  it("stops at the most attributes a query takes, saying why", async () => {
-    emitted.length = 0;
-    const tree = await openMenu("Select", ["parity"], {
-      ...TREE_CATALOG,
-      limits: { selectingAttributes: 1 },
-    });
-    const size = open(tree, /^Size/);
-
-    expect(row(size, /^Square/).getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByRole("status").textContent).toBe(
-      "Most this selection takes: attributes 1.",
+  it("draws picks in their order, even one it does not offer", () => {
+    render(
+      <Harness
+        catalog={HEADED}
+        initial={{
+          ...EMPTY_QUERY,
+          selecting: { attributes: ["square", "gone", "parity"] },
+        }}
+      />,
     );
 
-    fireEvent.click(row(size, /^Square/));
+    expect(facetNames()).toStrictEqual(["Parity", "Square", "gone"]);
+  });
+
+  it("keeps the last pick where a selection is required", async () => {
+    render(
+      <Harness
+        catalog={{ ...HEADED, requiresSelect: true }}
+        initial={{ ...EMPTY_QUERY, selecting: { attributes: ["square"] } }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Square" }));
+
+    const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+    expect(remove.getAttribute("aria-disabled")).toBe("true");
+
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Square/u }));
 
     expect(emitted).toStrictEqual([]);
   });
 
-  describe("over the shared attributes", () => {
+  it("stops at the most attributes a query takes, saying why", async () => {
+    const tree = await openMenu("Select", ["parity"], {
+      ...HEADED,
+      limits: { selectingAttributes: 1 },
+    });
+
+    expect(row(tree, /^Square/).getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe(
+      "Most this selection takes: attributes 1.",
+    );
+
+    fireEvent.click(row(tree, /^Square/));
+
+    expect(emitted).toStrictEqual([]);
+  });
+
+  describe("over sample attributes", () => {
     const attributes: readonly Attribute[] = SAMPLE_ATTRIBUTES.map(
       (attribute) => ({
         ...attribute,
@@ -351,7 +329,7 @@ describe("select strip", () => {
         }),
       }),
     );
-    const catalog: AttributeCatalog = {
+    const catalog: QueryCatalog = {
       attributes,
       displays: [],
       layouts: [],

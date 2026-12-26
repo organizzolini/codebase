@@ -11,8 +11,8 @@ import type { UseGroupCapabilitiesResult } from "../../hooks/use-group-capabilit
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
 import type { UseSkyRowsResult } from "../../hooks/use-sky-rows/use-sky-rows.types";
 import type {
-  AttributeCatalog,
   FilterDateRange,
+  QueryCatalog,
   QueryState,
 } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 
 /** What the sheet draws over, and where it sits. */
 export interface CompactBarProperties {
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
   className?: string;
   /** The days the layout shows, drawn first in Filter. */
   date?: FilterDateRange | undefined;

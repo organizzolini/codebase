@@ -1,6 +1,5 @@
 import { useIsMobile } from "../../../../../../../../../hooks/use-mobile";
 import { COMPACT_DISPLAY } from "../../../../../../query-bar.constants";
-import { isAttributeCatalog } from "../../../../../../query-bar.utilities";
 
 import type {
   UseSheetCatalogOptions,
@@ -22,14 +21,9 @@ export function useSheetCatalog(
   const isPhone = useIsMobile();
 
   // 🏗 Setup
-  // Only the shared attributes have a sheet; elsewhere nothing changes.
-  const shared = isAttributeCatalog(catalog) ? catalog : undefined;
   // Compact does nothing on a phone, so it is not offered there.
   const compact = isPhone ? [] : [COMPACT_DISPLAY];
-  const offered = shared && {
-    ...shared,
-    displays: [...shared.displays, ...compact],
-  };
+  const offered = { ...catalog, displays: [...catalog.displays, ...compact] };
   const folded = value.display.includes(COMPACT_DISPLAY.slug)
     ? ("side" as const)
     : undefined;
@@ -42,6 +36,6 @@ export function useSheetCatalog(
   // 🎁 Result
   return {
     offered,
-    sheet: offered && variant && { catalog: offered, variant },
+    sheet: variant && { catalog: offered, variant },
   };
 }

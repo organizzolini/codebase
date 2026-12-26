@@ -1,7 +1,6 @@
 import { Button } from "../../../../../../../../ui/button";
 import { Input } from "../../../../../../../../ui/input";
 
-import type { QueryRangeLimits } from "../../../../../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";
 
 // 🔖 Type
@@ -24,12 +23,7 @@ export interface BoundsFormProperties {
    * What is wrong with what was typed.
    */
   error?: string | undefined;
-  /**
-   * What every box must keep to; the form refuses others.
-   */
-  limits?: QueryRangeLimits | undefined;
   onApply: () => void;
-  testId?: string | undefined;
 }
 
 // 🧩 Component
@@ -47,9 +41,7 @@ export function BoundsForm(
     className = "flex flex-col gap-2 p-2",
     error,
     onApply,
-    testId = "bounds-form",
   } = properties;
-  const { maximum, minimum, step = "any" } = properties.limits ?? {};
 
   // 🪝 Hooks
 
@@ -73,7 +65,7 @@ export function BoundsForm(
   return (
     <form
       className={className}
-      data-testid={testId}
+      data-testid="bounds-form"
       onSubmit={handleSubmit}
     >
       {boxes.map(({ label, onChange, value }) => (
@@ -83,12 +75,10 @@ export function BoundsForm(
         >
           <span className="w-12">{label}</span>
           <Input
-            max={maximum}
-            min={minimum}
             onChange={(event) => {
               onChange(event.target.value);
             }}
-            step={step}
+            step="any"
             type="number"
             value={value}
           />

@@ -145,7 +145,6 @@ describe("query-results utilities", () => {
       ["another view", { viewing: { view: "second" } }, true],
       ["another layout", { layout: "table" }, false],
       ["an opened heading", { open: { "color/red": 2 } }, false],
-      ["a folded strip", { folded: ["select"] }, false],
       ["another display", { display: ["large"] }, false],
     ])("reads rows again for %s: %j %s", async (_name, change, isAgain) => {
       const next = { ...QUERY, ...change };

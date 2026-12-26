@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SheetSetting } from "./sheet-setting";
 
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryState,
 } from "../../../../../../query-bar.types";
 
-const CATALOG: AttributeCatalog = {
+const CATALOG: QueryCatalog = {
   attributes: [],
   displays: [],
   layouts: [

@@ -16,8 +16,8 @@ import {
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
 
 import type {
-  AnyCatalogStripProperties,
-  AttributeCatalog,
+  QueryBarStripProperties,
+  QueryCatalog,
   QueryState,
 } from "../../../../query-bar.types";
 import type {
@@ -31,13 +31,13 @@ import type { ReactElement, ReactNode } from "react";
 
 /** The strip drawn, its catalog and query, and what loads and collapses. */
 export interface AttributeQueryStripProperties extends Omit<
-  AnyCatalogStripProperties,
-  "catalog" | "menus"
+  QueryBarStripProperties,
+  "menus"
 > {
   /** Whether a level has headings to close; offered without it. */
   canCollapse?: ((level: number) => boolean) | undefined;
   canExpand?: ((level: number) => boolean) | undefined;
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
   /** The attributes whose values could not be read. */
   failedAttributes?: readonly string[] | undefined;
   /** The opener's tooltip. */
@@ -55,7 +55,7 @@ export interface AttributeQueryStripProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders a group, sort or filter strip over the shared attributes: the opener opens their menu, each facet its actions, operator or values.
+ * Renders a group, sort or filter strip over the attributes: the opener opens their menu, each facet its actions, operator or values.
  */
 export function AttributeQueryStrip(
   properties: Readonly<AttributeQueryStripProperties>,

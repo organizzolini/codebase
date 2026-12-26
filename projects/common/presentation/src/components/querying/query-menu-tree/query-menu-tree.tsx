@@ -41,37 +41,14 @@ export interface QueryMenuTreeProperties {
    * Notes matches that share a name with the branch of each.
    */
   noteBranches?: boolean | undefined;
-  /**
-   * Called with a lazy branch's value as it first opens.
-   */
-  onExpand?: ((value: string) => void) | undefined;
   onValueChange: (value: string[]) => void;
   /** Typing highlights the first match, so Enter picks it. */
   pickOnEnter?: boolean | undefined;
   /** What the empty search box says, else "Search…". */
   placeholder?: string | undefined;
-  /** Whether no branch has an ellipsis menu, whatever the verb. */
-  plain?: boolean | undefined;
-  /**
-   * The picks ellipsis menus read and edit, when not the tree's own.
-   */
-  relations?:
-    | undefined
-    | {
-        onValueChange: (value: string[]) => void;
-        value: readonly string[];
-      };
   /** Opens the branches leading to a pick on mount. */
   revealPicks?: boolean | undefined;
-  /**
-   * Said in place of "No results", as while options are on their way.
-   */
-  status?: string | undefined;
   value: readonly string[];
-  /**
-   * Gives branches an ellipsis menu; what it does with picks, as "Filter".
-   */
-  verb?: string | undefined;
 }
 
 // 🧩 Component
@@ -88,20 +65,15 @@ export function QueryMenuTree(
     label = "Search",
     limit,
     multiple,
-    onExpand,
     onValueChange,
     placeholder,
-    relations,
-    status = "No results",
     value,
-    verb,
   } = properties;
 
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const { open: openKeys, toggle } = useQueryMenuOpen(
     items,
-    onExpand,
     properties.revealPicks === true ? value : [],
   );
   const { isCut, rows } = listRows(items, {
@@ -117,9 +89,7 @@ export function QueryMenuTree(
     limit,
     multiple,
     onValueChange,
-    relations,
     value,
-    verb: properties.plain === true ? undefined : verb,
   });
 
   // 💪 Handlers
@@ -142,7 +112,6 @@ export function QueryMenuTree(
   });
   const tree = {
     active: activeKey,
-    ellipsis: picks.ellipsis,
     highlighted: search.highlighted,
     idPrefix: search.idPrefix,
     isBlocked: picks.isBlocked,
@@ -194,7 +163,9 @@ export function QueryMenuTree(
         tabIndex={-1}
       >
         {rows.length === 0 ? (
-          <p className="text-muted-foreground px-2 py-1.5 text-sm">{status}</p>
+          <p className="text-muted-foreground px-2 py-1.5 text-sm">
+            No results
+          </p>
         ) : null}
         {nestRows(rows).map((nested) => (
           <QueryOption

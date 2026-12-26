@@ -6,7 +6,7 @@ import {
   toWritten,
 } from "../../../attribute-query-strip/attribute-query-strip.utilities";
 
-import type { AttributeCatalog } from "../../../../../../query-bar.types";
+import type { QueryCatalog } from "../../../../../../query-bar.types";
 import type { QuerySheetProperties } from "../../../../../query-sheet/query-sheet";
 import type { AttributeQueryStripProperties } from "../../../attribute-query-strip/attribute-query-strip";
 import type { ReactNode } from "react";
@@ -39,7 +39,7 @@ export interface SheetStripsProperties
       | "strips"
       | "variant"
     > {
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
 }
 
 // 🧩 Component

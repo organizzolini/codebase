@@ -81,15 +81,6 @@ async function renderBar(
   );
 }
 
-async function renderFolded(
-  fold: string[],
-): ReturnType<typeof renderWithSearch> {
-  return renderBar(
-    { layout: "table" },
-    { filtering: { rules: [] }, folded: fold },
-  );
-}
-
 function row(name: RegExp): HTMLElement {
   return screen.getByRole("treeitem", { name });
 }
@@ -365,29 +356,6 @@ describe(QueryBar, () => {
       expect(
         row(/^Compare to previous period/u).getAttribute("aria-disabled"),
       ).not.toBe("true");
-    });
-  });
-
-  describe("folding", () => {
-    it("folds Select alone, the other strips having no fold", async () => {
-      await renderFolded(["select", "sort"]);
-
-      expect(
-        within(screen.getByTestId("select-strip")).getAllByRole("button"),
-      ).toHaveLength(2);
-      expect(screen.getAllByRole("button", { name: /facets?,/u })).toHaveLength(
-        1,
-      );
-    });
-
-    it("writes the link without a strip once it is unfolded, and drops it when none is left", async () => {
-      const { getSearch } = await renderFolded(["select"]);
-
-      fireEvent.click(screen.getByRole("button", { name: /3 facets,/u }));
-
-      await waitFor(() => {
-        expect(getSearch().folded).toBeUndefined();
-      });
     });
   });
 });

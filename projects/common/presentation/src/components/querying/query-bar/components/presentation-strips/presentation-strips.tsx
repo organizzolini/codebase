@@ -4,9 +4,9 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
 import type {
-  AnyCatalogStripProperties,
   QueryBarIcons,
   QueryBarPickStripProperties,
+  QueryBarStripProperties,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 
 /** What every strip takes, and the icons in place of their own. */
 export interface PresentationStripsProperties extends Omit<
-  AnyCatalogStripProperties,
+  QueryBarStripProperties,
   "className" | "facets" | "icon"
 > {
   /** A page's own rows of Display. */

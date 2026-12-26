@@ -27,7 +27,7 @@ export function useQueryOptionHandlers(
   tree: QueryOptionTree,
   options: Readonly<UseQueryOptionHandlersOptions>,
 ): UseQueryOptionHandlersResult {
-  const { isLink, openMenuFromKey } = options;
+  const { isLink } = options;
 
   // 🪝 Hooks
 
@@ -72,10 +72,6 @@ export function useQueryOptionHandlers(
     if (target !== currentTarget) {
       leaveInput(event);
 
-      return;
-    }
-
-    if (openMenuFromKey(event)) {
       return;
     }
 

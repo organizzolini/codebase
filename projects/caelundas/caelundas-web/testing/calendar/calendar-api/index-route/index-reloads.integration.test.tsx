@@ -459,7 +459,7 @@ describe("index", () => {
       expect(queryMonthEvent(/^Mars Square Saturn/u)).toBeNull();
     });
 
-    it("sends nothing for a change of only the sky, the folded strips or the open groups' keys", async () => {
+    it("sends nothing for a change of only the sky or the open groups' keys", async () => {
       await renderCalendarRoute(
         `/?layout=calendar-month&${dateParameter("2026-03-01")}`,
       );
@@ -470,11 +470,7 @@ describe("index", () => {
       const sent = countRequests();
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
-      for (const change of [
-        { "skyfield.lat": 51.5 },
-        { folded: ["sort" as const] },
-        { open: ["/0:2026"] },
-      ]) {
+      for (const change of [{ "skyfield.lat": 51.5 }, { open: ["/0:2026"] }]) {
         await router.navigate({
           search: (previous) => ({ ...previous, ...change }),
           to: "/",

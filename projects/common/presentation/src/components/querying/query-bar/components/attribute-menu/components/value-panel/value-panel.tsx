@@ -5,12 +5,12 @@ import {
   countFilterNodes,
   toFilterLimitReason,
 } from "../../../../query-bar.utilities";
-import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/components/bounds-form/bounds-form";
-import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
 
+import { BoundsForm } from "./components/bounds-form/bounds-form";
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
 import { OptionGroups } from "./components/option-groups/option-groups";
+import { TextPanel } from "./components/text-panel/text-panel";
 import {
   listComparisons,
   toEnds,
@@ -285,7 +285,6 @@ function NumberInputs({
           setTyped([back[0] ?? "", back[1] ?? ""]);
         }
       }}
-      testId="number-inputs"
     />
   );
 }

@@ -16,8 +16,7 @@ import {
 
 import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
-  AnyQueryCatalog,
-  QueryAttribute,
+  QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
   QueryState,
@@ -32,17 +31,9 @@ import type {
 // 🌎 Public Functions
 
 /** Whether an attribute takes an operator that scores, so relevance sorts. */
-export function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
+export function canScore(attributes: QueryCatalog["attributes"]): boolean {
   for (const attribute of attributes) {
-    let operators: readonly string[] = [];
-
-    if (!("strips" in attribute)) {
-      operators = attribute.operators ?? [];
-    } else if (attribute.continuous?.kind === "text") {
-      operators = attribute.continuous.operators;
-    }
-
-    for (const operator of operators) {
+    for (const operator of attribute.operators ?? []) {
       if (SCORING_OPERATORS.has(operator)) return true;
     }
   }
@@ -53,7 +44,7 @@ export function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
 /** The rules meeting a required filter, and those that alone meet theirs. */
 export function findRequired(
   rules: readonly QueryFilterRule[],
-  catalog: AnyQueryCatalog,
+  catalog: QueryCatalog,
 ): { only: Set<QueryFilterRule>; required: Set<QueryFilterRule> } {
   const required = new Set<QueryFilterRule>();
   const only = new Map<string, QueryFilterRule | undefined>();
@@ -73,7 +64,7 @@ export function findRequired(
 
 /** The first slug the query names that the catalog lacks, so that no read is made for it. */
 export function findUnknownSlug(
-  catalog: AnyQueryCatalog,
+  catalog: QueryCatalog,
   value: QueryState,
 ): QueryUnknownSlug | undefined {
   const filtered = listFilterSlugs(value);
@@ -118,7 +109,7 @@ export function fitOpen(value: QueryState): QueryState {
  */
 export function isRequiredRule(
   rule: QueryFilterRule,
-  { attributes }: AnyQueryCatalog,
+  { attributes }: QueryCatalog,
 ): boolean {
   const { either, field, operator, values } = rule;
   const isUnfinished =
@@ -127,13 +118,8 @@ export function isRequiredRule(
   if (either !== undefined || isUnfinished) return false;
 
   // Loops rather than callbacks keep these call stacks shallow.
-  for (const attribute of attributes) {
-    const isKept =
-      "strips" in attribute
-        ? attribute.required !== undefined
-        : attribute.isFilteringRequired;
-
-    if (attribute.slug === field && isKept) return true;
+  for (const { isFilteringRequired, slug } of attributes) {
+    if (slug === field && isFilteringRequired) return true;
   }
 
   return false;
@@ -276,7 +262,7 @@ export function withOpenPaths(
  */
 export function withRequiredFilters(
   state: QueryState,
-  catalog: AnyQueryCatalog,
+  catalog: QueryCatalog,
 ): QueryState {
   const {
     filtering = findOption(catalog.views, state.viewing?.view ?? "")?.query
@@ -291,16 +277,11 @@ export function withRequiredFilters(
   }
 
   for (const attribute of catalog.attributes) {
-    const { slug } = attribute;
-    let rule: QueryFilterRule | undefined;
+    const { defaultFilter, isFilteringRequired, slug } = attribute;
 
-    if ("strips" in attribute) {
-      rule = attribute.required?.rule;
-    } else if (attribute.isFilteringRequired && attribute.defaultFilter) {
-      rule = { field: slug, ...attribute.defaultFilter };
+    if (isFilteringRequired && defaultFilter && !met.has(slug)) {
+      missing.push({ field: slug, ...defaultFilter });
     }
-
-    if (rule !== undefined && !met.has(slug)) missing.push(rule);
   }
 
   return missing.length === 0
@@ -309,51 +290,6 @@ export function withRequiredFilters(
 }
 
 // 🔏 Private Functions
-
-/** Adds what each strip offers of the shared attribute shape. */
-function addShared(
-  offered: ReturnType<typeof toOffered>,
-  attributes: AnyQueryCatalog["attributes"],
-): void {
-  const shared = new Map<string, Attribute>();
-
-  for (const attribute of attributes) {
-    if (!("strips" in attribute)) shared.set(attribute.slug, attribute);
-  }
-
-  for (const attribute of shared.values()) {
-    const offers = {
-      filter: attribute.isFilterable || attribute.isFilteringRequired,
-      group: attribute.isGroupable || attribute.isGroupingRequired,
-      sort: attribute.isSortable,
-    };
-    // A root is offered wherever anything of its is.
-    const named: QueryCatalogOption[] = [attribute];
-
-    for (const { slug } of attribute.parents ?? []) {
-      const parent = shared.get(slug);
-
-      if (parent && !parent.parents?.length) named.push(parent);
-    }
-
-    // A value is under no root and is no field: no strip names it as one.
-    for (const strip of ["filter", "group", "sort"] as const) {
-      if (offers[strip] && (named.length > 1 || !attribute.parents?.length)) {
-        offered[strip].push(...named);
-      }
-    }
-
-    offered.select.push(...(attribute.isSelectable ? [attribute] : []));
-
-    // Grouped by its steps, and filtered by those with ready-made ranges.
-    for (const step of attribute.groupingSteps ?? []) {
-      offered.group.push(...(offers.group ? [step] : []));
-      offered.filter.push(
-        ...(offers.filter && step.buckets?.length ? [step] : []),
-      );
-    }
-  }
-}
 
 /** The sort levels that apply: the latest of each field and of each exclusive set. */
 function latestSortLevels<TLevel extends { field: string }>(
@@ -396,15 +332,10 @@ function listFilterSlugs(value: QueryState): {
 function listGroupingSlugs({
   filters = [],
   levels = [],
-  lists = [],
-}: Partial<{
-  filters: readonly string[];
-  levels: readonly string[];
-  lists: readonly (readonly string[])[];
-}>): string[] {
+}: Partial<NonNullable<QueryState["grouping"]>>): string[] {
   const slugs = [...levels];
 
-  for (const reference of [...filters, ...lists.flat()]) {
+  for (const reference of filters) {
     const end = reference.indexOf("/");
 
     slugs.push(end === -1 ? reference : reference.slice(0, end));
@@ -415,7 +346,7 @@ function listGroupingSlugs({
 
 /** Every slug the query names, by the kind of catalog option it must be. */
 function listNamedSlugs(
-  catalog: AnyQueryCatalog,
+  catalog: QueryCatalog,
   value: QueryState,
   { grouped, picked, ranged }: ReturnType<typeof listFilterSlugs>,
 ): {
@@ -428,7 +359,6 @@ function listNamedSlugs(
   };
   const sorted: string[] = [];
   const offered = toOffered(catalog);
-  addShared(offered, catalog.attributes);
 
   // Relevance is the strips' own sort, which no catalog need list.
   if (canScore(catalog.attributes)) offered.sort.push(RELEVANCE_OPTION);
@@ -481,27 +411,51 @@ function toEncodedLength(text: string): number {
 function toOffered({
   attributes,
   sorts = [],
-}: AnyQueryCatalog): Record<
-  QueryAttribute["strips"][number],
+}: QueryCatalog): Record<
+  "filter" | "group" | "select" | "sort",
   QueryCatalogOption[]
 > {
-  const offered: Record<
-    QueryAttribute["strips"][number],
-    QueryCatalogOption[]
-  > = {
+  const offered: ReturnType<typeof toOffered> = {
     filter: [],
     group: [],
     select: [],
     sort: [...sorts],
   };
+  const bySlug = new Map<string, Attribute>();
 
-  for (const attribute of attributes) {
-    if (!("strips" in attribute)) continue;
+  for (const attribute of attributes) bySlug.set(attribute.slug, attribute);
 
-    for (const strip of attribute.strips) offered[strip].push(attribute);
+  for (const attribute of bySlug.values()) {
+    const offers = {
+      filter: attribute.isFilterable || attribute.isFilteringRequired,
+      group: attribute.isGroupable || attribute.isGroupingRequired,
+      sort: attribute.isSortable,
+    };
+    // A root is offered wherever anything of its is.
+    const named: QueryCatalogOption[] = [attribute];
 
-    // An attribute no strip offers is there to name a pick.
-    if (attribute.strips.length === 0) offered.select.push(attribute);
+    for (const { slug } of attribute.parents ?? []) {
+      const parent = bySlug.get(slug);
+
+      if (parent && !parent.parents?.length) named.push(parent);
+    }
+
+    // A value is under no root and is no field: no strip names it as one.
+    for (const strip of ["filter", "group", "sort"] as const) {
+      if (offers[strip] && (named.length > 1 || !attribute.parents?.length)) {
+        offered[strip].push(...named);
+      }
+    }
+
+    offered.select.push(...(attribute.isSelectable ? [attribute] : []));
+
+    // Grouped by its steps, and filtered by those with ready-made ranges.
+    for (const step of attribute.groupingSteps ?? []) {
+      offered.group.push(...(offers.group ? [step] : []));
+      offered.filter.push(
+        ...(offers.filter && step.buckets?.length ? [step] : []),
+      );
+    }
   }
 
   return offered;

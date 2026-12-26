@@ -144,11 +144,10 @@ describe("calendar search", () => {
       expect(getCalendarReloadKey({ layout: "calendar-week" })).toBe(phone);
     });
 
-    it("keeps the all-day state, open groups and folded strips out of what decides a reload", () => {
+    it("keeps the all-day state, open groups out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
           display: ["colors", "all-day-contracted"],
-          folded: ["select"],
           open: ["/0:Body"],
         }),
       ).toBe(getCalendarReloadKey({}));

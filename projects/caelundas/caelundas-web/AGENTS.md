@@ -271,7 +271,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   menu tree of its own: it composes the exported strips of
   [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
   calendar's catalog (`useCalendarCatalog`) and query state (`useCalendarQuery`).
-  Rows, boxes, ellipsis menus, search keys and facets behave as that file says;
+  Rows, boxes, search keys and facets behave as that file says;
   `query-string.constants.ts` sets each strip's `menus`. What a strip lacks is
   added there, not here.
 - **The Display strip** `display` names what is ticked
@@ -299,8 +299,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   anything reads levels or sorts, so the API never sees a root there, and sends at most 8 sorts. The event
   menu, column headers and chart sort buttons instead change the link's own levels (`GroupingWrite`,
   `SortWrite`), writing out only a root that holds the pick (`splitLevels`). Filter sends a root as it is.
-- Only the Select strip folds (`folded` in the link; `getCalendarReloadKey` leaves it out). Unselecting a
-  table column also drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes the page
+- Unselecting a table column also drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
   `compact`), `CompactBar` draws presentation's `ArrangementSheet`: Group, Filter and Sort, with the date range
@@ -509,7 +508,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
   `getCalendarReloadKey` and the day it anchors on (so a link with no date rule loads anew on
   another day). The key is the link's calendar search with `layout` as the layout the page opens
-  on, without what that layout's load does not read. Never in it: `folded`, `display`
+  on, without what that layout's load does not read. Never in it: `display`
   and `open` (a load reads the open groups, but a change to `open` alone loads
   nothing; `useGroupLevels` reads those). Only on the table: whether `display` has `colors`, the columns in `selecting`,
   and `pagination`. Only on Charts and Totals:
@@ -667,7 +666,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 
 Each key is named for the strip or area it drives, read by one hook (`compact` is one of `display`'s):
 `useLayoutParameters` owns `layout` and `display`, the `use*Query` hooks own the strips'
-keys (`filtering`, `grouping`, `sorting`, `selecting`, `folded`,
+keys (`filtering`, `grouping`, `sorting`, `selecting`,
 `pagination`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names an attribute, it
 uses the field's or value's key (such as `sign`, `sign-aries` or

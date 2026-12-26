@@ -49,14 +49,6 @@ async function findStrip(testId: string): Promise<HTMLElement> {
 }
 
 /**
- * Folds a strip through the ellipsis menu of its facet, named by the label its button carries.
- */
-async function foldFrom(strip: HTMLElement, label: string): Promise<void> {
-  fireEvent.click(within(strip).getByRole("button", { name: label }));
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
-}
-
-/**
  * The link's search, as the router holds it.
  */
 function readLink(): Record<string, unknown> {
@@ -70,49 +62,9 @@ function readLink(): Record<string, unknown> {
 }
 
 describe("the query bar", () => {
-  describe("folding the query strips", () => {
+  describe("the Display menu", () => {
     afterEach(() => {
       cleanup();
-    });
-
-    it("folds Select to its button and a count through a facet's menu, writing it to the link, and unfolds it again", async () => {
-      await renderCalendarRoute(TABLE);
-
-      const strip = await findStrip("select-strip");
-
-      await within(strip).findByRole("button", { name: "Start" });
-      await foldFrom(strip, "Start");
-
-      const count = await within(strip).findByRole("button", {
-        name: /3 facets,/u,
-      });
-
-      expect(count.getAttribute("aria-expanded")).toBe("false");
-      expect(count.title).toBe("Name, Start, End");
-      expect(within(strip).getAllByRole("button")).toHaveLength(2);
-      expect(within(strip).queryByRole("button", { name: "Start" })).toBeNull();
-      expect(readLink()["folded"]).toStrictEqual(["select"]);
-
-      fireEvent.click(count);
-
-      await within(strip).findByRole("button", { name: "Start" });
-
-      expect(readLink()["folded"]).toBeUndefined();
-      expect(within(strip).queryByTestId("strip-fold-button")).toBeNull();
-    });
-
-    it("folds the metrics' Select strip in the Charts and the Totals", async () => {
-      await renderCalendarRoute(
-        `/?layout=charts&${monthParameter("2026-03-04")}&${selectingParameter(["events", "total-duration"])}`,
-      );
-
-      const select = await findStrip("select-strip");
-
-      await within(select).findByRole("button", { name: "Events" });
-      await foldFrom(select, "Events");
-      await within(select).findByRole("button", { name: /2 facets,/u });
-
-      expect(readLink()["folded"]).toStrictEqual(["select"]);
     });
 
     it("draws a row of the Display menu as the Layout menu's", async () => {

@@ -8,9 +8,9 @@ import {
   hasScoredRule,
   listSortLevels,
   setSlice,
+  toChosenBeside,
 } from "../../../../query-bar.utilities";
 import { expandLevels } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
-import { toChosenBeside } from "../sort-strip/sort-strip.utilities";
 
 import { RESULTS_ROOT } from "./attribute-query-strip.constants";
 
@@ -19,7 +19,7 @@ import type {
   QueryFacetSegmentModel,
 } from "../../../../../query-strip/query-strip.types";
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
   QuerySortLevel,
@@ -65,7 +65,7 @@ export function toCollapseHandlers(
   const toHandler =
     <Result>(handle: (level: number) => Result) =>
     (at: number): Result => {
-      const before = query.grouping?.levels?.slice(0, at) ?? [];
+      const before = query.grouping?.levels.slice(0, at) ?? [];
 
       return handle(expandLevels(attributes, before).length);
     };
@@ -81,7 +81,7 @@ export function toCollapseHandlers(
 
 /** What is drawn of a query: the standing default sort among its levels. */
 export function toDrawing(
-  catalog: AttributeCatalog,
+  catalog: QueryCatalog,
   value: QueryState,
 ): QueryDrawing {
   const { defaultSort, exclusiveSorts = [] } = catalog;
@@ -100,7 +100,7 @@ export function toDrawing(
   const drawn = standing ? [...chosen, standing] : levels;
   const isAsWritten = !standing && drawn.length === written.length;
   const sorted = isAsWritten ? value : { ...value, sorting: { levels: drawn } };
-  const standard = catalog.defaultGroup?.flat() ?? [];
+  const standard = catalog.defaultGroup ?? [];
   const grouped =
     value.grouping === undefined && standard.length > 0 ? standard : undefined;
   const query = grouped ? { ...sorted, grouping: { levels: grouped } } : sorted;
@@ -177,7 +177,7 @@ export function toFacets({
     const rule = strip === "filter" ? rules[at] : undefined;
     const level = strip === "sort" ? query.sorting?.levels[at] : undefined;
     const field =
-      rule?.field ?? level?.field ?? query.grouping?.levels?.[at] ?? "";
+      rule?.field ?? level?.field ?? query.grouping?.levels[at] ?? "";
     const { name = field } = names[at] ?? {};
     const segments = toSegments(
       { at, rule, words: names[at] },
@@ -211,7 +211,7 @@ export function toFacets({
  * exclusive sets and the standing default.
  */
 export function toMenuAttributes(
-  catalog: AttributeCatalog,
+  catalog: QueryCatalog,
   { grouped, isScored, query, standing }: Readonly<QueryDrawing>,
 ): readonly MenuAttribute[] {
   const listed = toWithResults(catalog, isScored);
@@ -439,7 +439,7 @@ function toSegments(
 
 /** The attributes, then the sorts that are none of them, under Results. */
 function toWithResults(
-  { attributes, sorts = [] }: AttributeCatalog,
+  { attributes, sorts = [] }: QueryCatalog,
   isScored: boolean,
 ): MenuAttribute[] {
   const others = new Map<string, QueryCatalogOption>();

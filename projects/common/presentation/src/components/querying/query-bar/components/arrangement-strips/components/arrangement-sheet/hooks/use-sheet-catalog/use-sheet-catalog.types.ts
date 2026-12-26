@@ -1,6 +1,5 @@
 import type {
-  AnyQueryCatalog,
-  AttributeCatalog,
+  QueryCatalog,
   QueryState,
 } from "../../../../../../query-bar.types";
 
@@ -8,14 +7,14 @@ import type {
 
 /** The bar's catalog and query. */
 export interface UseSheetCatalogOptions {
-  catalog: AnyQueryCatalog;
+  catalog: QueryCatalog;
   value: QueryState;
 }
 
 /** The catalog the bar draws, and its sheet. */
 export interface UseSheetCatalogResult {
-  /** The shared catalog with Compact offered; none of an old one. */
-  offered: AttributeCatalog | undefined;
+  /** The catalog with Compact offered. */
+  offered: QueryCatalog;
   /** Drawn in the strips' place; none draws the strips. */
-  sheet: undefined | { catalog: AttributeCatalog; variant: "bottom" | "side" };
+  sheet: undefined | { catalog: QueryCatalog; variant: "bottom" | "side" };
 }

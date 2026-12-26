@@ -11,7 +11,7 @@ import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
 
 import type { QueryMenuOptions } from "../../../../../query-strip/query-strip.types";
-import type { AttributeCatalog } from "../../../../query-bar.types";
+import type { QueryCatalog } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { PresentationStripsProperties } from "../../../presentation-strips/presentation-strips";
 import type { QuerySheetProperties } from "../../../query-sheet/query-sheet";
@@ -36,7 +36,7 @@ export interface ArrangementSheetProperties extends Pick<
   | "renderValuePanel"
   | "value"
 > {
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
   className?: string | undefined;
   /** The date range, drawn first in Filter. */
   date?: QuerySheetProperties["date"];

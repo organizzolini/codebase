@@ -8,7 +8,7 @@ import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-la
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type {
   Attribute,
-  AttributeCatalog,
+  QueryCatalog,
   QueryCatalogOption,
   QueryState,
 } from "@codebase/presentation";
@@ -56,7 +56,7 @@ export interface UseCalendarCatalogProperties {
 /** The catalog of the layout. */
 export interface UseCalendarCatalogResult {
   /** What the shared strips offer. */
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
 }
 
 /** A preset view: its name, note and icon, and what it writes. */

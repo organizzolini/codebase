@@ -60,7 +60,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   });
   const sky = useSkyRows({ layout });
   const grouping = useGroupCapabilities(layout, facets);
-  const { offered = catalog, sheet } = useSheetCatalog({
+  const { offered, sheet } = useSheetCatalog({
     catalog,
     value: query.value,
   });

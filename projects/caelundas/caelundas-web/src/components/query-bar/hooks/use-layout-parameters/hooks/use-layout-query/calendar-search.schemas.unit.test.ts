@@ -56,7 +56,6 @@ describe("calendar search schemas", () => {
       const search = {
         display: ["compare", "emojis", "all-day-expanded"],
         filtering: { rules: [dateRule("2026-03-01", "2026-04-30")] },
-        folded: ["group"],
         grouping: { levels: ["type"] },
         layout: "table",
         pagination: { page: 2, size: 250 },
@@ -79,6 +78,7 @@ describe("calendar search schemas", () => {
       "page",
       "size",
       "fold",
+      "folded",
       "viewing",
       "clusters",
       "color",
@@ -231,16 +231,6 @@ describe("calendar search schemas", () => {
       );
       // Only a layout the link names draws date groups.
       expect(isRead({ grouping })).toBe(false);
-    });
-
-    it("reads the folded strips as a list, and refuses any other", () => {
-      const folded = ["select", "sort"];
-
-      expect(read({ folded })["folded"]).toStrictEqual(folded);
-
-      for (const bad of ["select,sort", ["nope"], 3]) {
-        expect(isRead({ folded: bad })).toBe(false);
-      }
     });
   });
 

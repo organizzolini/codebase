@@ -11,13 +11,13 @@ import {
 } from "./attribute-query-strip.utilities";
 
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryFilterRule,
   QueryState,
 } from "../../../../query-bar.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 
-const CATALOG: AttributeCatalog = {
+const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,
   displays: [],
   layouts: [],
@@ -183,9 +183,9 @@ describe("attribute-query-strip utilities", () => {
   describe(toWritten, () => {
     const place = { field: "place", order: "ASCENDING" as const };
     const color = { field: "color", order: "ASCENDING" as const };
-    const placed: AttributeCatalog = { ...CATALOG, defaultSort: place };
+    const placed: QueryCatalog = { ...CATALOG, defaultSort: place };
     const sorted = (
-      catalog: AttributeCatalog,
+      catalog: QueryCatalog,
       from: QueryState["sorting"],
       to: NonNullable<QueryState["sorting"]>["levels"],
     ): QueryState["sorting"] => {
@@ -253,7 +253,7 @@ describe("attribute-query-strip utilities", () => {
     });
 
     it("is the caller's query when only the standing default is dropped", () => {
-      const catalog: AttributeCatalog = {
+      const catalog: QueryCatalog = {
         ...CATALOG,
         defaultSort: { field: "place", order: "ASCENDING" },
       };

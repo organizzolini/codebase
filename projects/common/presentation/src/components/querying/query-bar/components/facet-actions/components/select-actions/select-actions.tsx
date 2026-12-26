@@ -1,4 +1,4 @@
-import { Crosshair, FoldHorizontal, Replace, Trash2 } from "lucide-react";
+import { Crosshair, Replace, Trash2 } from "lucide-react";
 import { useRef as useReference } from "react";
 
 import {
@@ -35,13 +35,13 @@ export interface SelectActionsProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders a Select facet's actions: Replace, the moves, Only, Fold and Remove.
+ * Renders a Select facet's actions: Replace, the moves, Only and Remove.
  */
 export function SelectActions(
   properties: Readonly<SelectActionsProperties>,
 ): ReactNode {
   const { className, isSheet, label, options, replace, trigger } = properties;
-  const { isKept, onFold, onMoveLeft, onMoveRight, onOnly, onRemove } = options;
+  const { onMoveLeft, onMoveRight, onOnly, onRemove } = options;
 
   // 🪝 Hooks
   const replacing = useStripMenu();
@@ -59,10 +59,7 @@ export function SelectActions(
     { ...(isSheet ? MOVES.up : MOVES.left), onSelect: onMoveLeft },
     { ...(isSheet ? MOVES.down : MOVES.right), onSelect: onMoveRight },
     { icon: Crosshair, label: "Only", onSelect: onOnly },
-    onFold && { icon: FoldHorizontal, label: "Fold", onSelect: onFold },
-    isKept === true
-      ? undefined
-      : { icon: Trash2, label: "Remove", onSelect: onRemove },
+    { icon: Trash2, label: "Remove", onSelect: onRemove },
   ];
 
   // 💪 Handlers

@@ -46,7 +46,7 @@ export function toFacetName(
   const level =
     strip === "sort"
       ? query.sorting?.levels[at]?.field
-      : query.grouping?.levels?.[at];
+      : query.grouping?.levels[at];
   const field = rule?.field ?? level ?? "";
   // A step may share its slug with an attribute, which is what a filter names.
   const slug =

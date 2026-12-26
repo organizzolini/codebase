@@ -5,11 +5,11 @@ import { toSharedChoices } from "../../../presentation-strips/components/select-
 
 import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
 
-import type { AttributeCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
 const EMPTY: QueryState = { display: [], layout: "table" };
-const NOTHING: AttributeCatalog = {
+const NOTHING: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,
   displays: [],
   layouts: [],
@@ -20,7 +20,7 @@ const draw = (): null => null;
 
 /** Each listed strip and its setting. */
 function listed(
-  catalog: AttributeCatalog,
+  catalog: QueryCatalog,
   value: QueryState,
   view = "custom",
 ): [string, unknown][] {
@@ -81,7 +81,7 @@ describe("arrangement-sheet utilities", () => {
     });
 
     it("says each offered strip's setting", () => {
-      const catalog: AttributeCatalog = {
+      const catalog: QueryCatalog = {
         ...NOTHING,
         displays: [
           { name: "Icons", slug: "icons" },

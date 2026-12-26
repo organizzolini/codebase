@@ -6,13 +6,13 @@ import { QueryStrip } from "../../../query-strip/query-strip";
 
 import { toPager } from "./page-strip.utilities";
 
-import type { AnyCatalogStripProperties } from "../../query-bar.types";
+import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The strip's properties, and how many rows it pages. */
-export interface PageStripProperties extends AnyCatalogStripProperties {
+export interface PageStripProperties extends QueryBarStripProperties {
   total?: number | undefined;
 }
 

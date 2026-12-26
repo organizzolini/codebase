@@ -52,7 +52,7 @@ export function RowActions(
       ({ either: held, field }) =>
         held === either && (index.ranged.get(field) ?? field) === slug,
     ),
-    group: query.grouping?.levels?.map((level) => steps.has(level)),
+    group: query.grouping?.levels.map((level) => steps.has(level)),
     sort: query.sorting?.levels.map(({ field }) => field === slug),
   };
   const at = places[strip]?.indexOf(true) ?? -1;

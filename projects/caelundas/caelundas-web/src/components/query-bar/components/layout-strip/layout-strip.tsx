@@ -4,14 +4,14 @@ import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layo
 import { LAYOUT_PLACEHOLDER } from "../../hooks/use-layout-parameters/layout-names.constants";
 import { parseLayoutName } from "../../hooks/use-layout-parameters/layout-names.utilities";
 
-import type { AnyQueryCatalog, QueryState } from "@codebase/presentation";
+import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The layouts offered, and the one shown. */
 export interface LayoutStripProperties {
-  catalog: AnyQueryCatalog;
+  catalog: QueryCatalog;
   className?: string;
   value: QueryState;
 }

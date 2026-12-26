@@ -9,8 +9,8 @@ import {
 import type { UseGroupCapabilitiesResult } from "../../hooks/use-group-capabilities/use-group-capabilities.types";
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
 import type {
-  AttributeCatalog,
   FilterDateRange,
+  QueryCatalog,
   QueryState,
 } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 
 /** What Group, Sort and Filter draw, and the layout's say. */
 export interface ArrangementStripsProperties {
-  catalog: AttributeCatalog;
+  catalog: QueryCatalog;
   className?: string;
   /** The days the layout shows, drawn first in Filter. */
   date?: FilterDateRange | undefined;

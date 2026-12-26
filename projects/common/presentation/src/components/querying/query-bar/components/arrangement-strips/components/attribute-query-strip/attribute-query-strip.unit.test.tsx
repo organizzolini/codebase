@@ -17,13 +17,13 @@ import {
 import { AttributeQueryStrip } from "./attribute-query-strip";
 
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryFilterRule,
   QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
-const CATALOG: AttributeCatalog = {
+const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,
   displays: [],
   layouts: [],
@@ -58,7 +58,7 @@ async function escape(): Promise<void> {
 function Harness(
   properties: Readonly<{
     canCollapse?: (level: number) => boolean;
-    catalog?: Partial<AttributeCatalog>;
+    catalog?: Partial<QueryCatalog>;
     initial?: Partial<QueryState>;
     /** Takes a change later, as a router does. */
     isLate?: boolean;
@@ -828,7 +828,7 @@ describe(AttributeQueryStrip, () => {
   it("draws the default grouping while there is none, a pick taking its place", async () => {
     render(
       <Harness
-        catalog={{ defaultGroup: [["color"]] }}
+        catalog={{ defaultGroup: ["color"] }}
         strip="group"
       />,
     );
@@ -845,7 +845,7 @@ describe(AttributeQueryStrip, () => {
   it("writes no grouping for the default alone", async () => {
     render(
       <Harness
-        catalog={{ defaultGroup: [["color"], ["shape"]] }}
+        catalog={{ defaultGroup: ["color", "shape"] }}
         strip="group"
       />,
     );
@@ -865,7 +865,7 @@ describe(AttributeQueryStrip, () => {
   it("offers no Remove on a default level standing alone", async () => {
     render(
       <Harness
-        catalog={{ defaultGroup: [["color"]] }}
+        catalog={{ defaultGroup: ["color"] }}
         strip="group"
       />,
     );

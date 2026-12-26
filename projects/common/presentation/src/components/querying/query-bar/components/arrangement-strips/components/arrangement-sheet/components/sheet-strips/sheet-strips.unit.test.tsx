@@ -9,11 +9,11 @@ import {
 import { SheetStrips } from "./sheet-strips";
 
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryState,
 } from "../../../../../../query-bar.types";
 
-const CATALOG: AttributeCatalog = {
+const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,
   displays: [],
   layouts: [],

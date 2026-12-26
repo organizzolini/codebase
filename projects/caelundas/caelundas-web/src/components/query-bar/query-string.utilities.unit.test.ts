@@ -100,18 +100,16 @@ describe("query string", () => {
   });
 
   describe(toCalendarQuery, () => {
-    it("reads the sort and the folded strips into the state", () => {
+    it("reads the sort into the state", () => {
       expect(
         toCalendarQuery(
           {
-            folded: ["sort" as const],
             sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
           },
           { ...CONTEXT, layout: "timeline" },
         ),
       ).toStrictEqual({
         display: ["colors"],
-        folded: ["sort"],
         layout: "timeline",
         sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
@@ -132,7 +130,6 @@ describe("query string", () => {
       [{ sorting: { levels: [{ field: "count", order: "DESCENDING" }] } }],
       [
         {
-          folded: ["select", "sort"],
           sorting: {
             levels: [
               { field: "group", order: "ASCENDING" },
@@ -155,7 +152,6 @@ describe("query string", () => {
         ).toStrictEqual({
           display: undefined,
           filtering: undefined,
-          folded: undefined,
           grouping: undefined,
           pagination: undefined,
           sorting: undefined,
@@ -179,7 +175,6 @@ describe("query string", () => {
       expect(toQueryString(state, context)).toStrictEqual({
         display: undefined,
         filtering: undefined,
-        folded: undefined,
         grouping: undefined,
         pagination,
         sorting: undefined,

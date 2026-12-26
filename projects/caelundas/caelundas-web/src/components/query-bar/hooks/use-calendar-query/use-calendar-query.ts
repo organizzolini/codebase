@@ -21,7 +21,7 @@ import type { QueryState } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, folding and display in place.
+ * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, display in place.
  */
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
@@ -35,7 +35,6 @@ export function useCalendarQuery(
     select: (current) => ({
       display: current.display,
       filtering: current.filtering,
-      folded: current.folded,
       grouping: current.grouping,
       layout: current.layout,
       pagination: current.pagination,

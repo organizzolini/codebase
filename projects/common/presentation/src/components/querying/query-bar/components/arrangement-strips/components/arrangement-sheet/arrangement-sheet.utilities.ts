@@ -2,7 +2,7 @@ import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
 import { nameOf } from "../../../../query-bar.utilities";
 
-import type { AttributeCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "./arrangement-sheet.types";
@@ -39,7 +39,7 @@ export function toSheetEntries(
     value,
     view,
   }: Readonly<{
-    catalog: AttributeCatalog;
+    catalog: QueryCatalog;
     /** What the Select strip offers, by `toSharedChoices`. */
     choices: SelectChoices | undefined;
     /** The strips the page does not draw. */

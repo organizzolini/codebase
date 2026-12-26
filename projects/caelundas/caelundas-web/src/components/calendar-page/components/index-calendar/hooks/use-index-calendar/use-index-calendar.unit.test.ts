@@ -114,8 +114,8 @@ describe(useIndexCalendar, () => {
 
   it("writes a date grouping from a link naming no layout with the layout, so the link reads back", async () => {
     const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
-      folded: ["group"],
       pagination: { page: 3, size: 100 },
+      "skyfield.lines": false,
     });
     const { result } = renderHook(() => useEventMenuHandlers("table"), {
       wrapper,
@@ -130,9 +130,9 @@ describe(useIndexCalendar, () => {
     });
 
     expect(getSearch()).toStrictEqual({
-      folded: ["group"],
       grouping: { levels: ["month"] },
       layout: "table",
+      "skyfield.lines": false,
     });
     expect(getHistoryLength()).toBe(before + 1);
   });

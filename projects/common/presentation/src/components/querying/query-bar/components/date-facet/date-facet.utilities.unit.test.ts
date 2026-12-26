@@ -20,14 +20,13 @@ const RANGE: FilterDateRange = {
 
 describe("date range utilities", () => {
   describe(toDateFacet, () => {
-    it("makes the date range one pinned facet of back, the range and forward, with no menu", () => {
+    it("makes the date range one facet of back, the range and forward, with no menu", () => {
       const facet = toDateFacet(RANGE);
 
       expect(facet).toMatchObject({
         iconOnly: true,
         key: "date",
         label: "Previous",
-        pinned: true,
       });
       expect(facet.menu).toBeUndefined();
       expect(facet.segments.map((segment) => segment.label)).toStrictEqual([

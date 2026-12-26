@@ -28,7 +28,6 @@ export function toDateFacet(
     key: "date",
     label: "Previous",
     onPress: navigation.prev,
-    pinned: true,
     segments: [
       {
         key: "range",

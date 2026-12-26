@@ -14,11 +14,11 @@ import {
 
 import { ArrangementSheet } from "./arrangement-sheet";
 
-import type { AttributeCatalog, QueryState } from "../../../../query-bar.types";
+import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { ArrangementSheetProperties } from "./arrangement-sheet";
 
 const EMPTY: QueryState = { display: [], layout: "table" };
-const CATALOG: AttributeCatalog = {
+const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,
   displays: [{ name: "Notes", slug: "notes" }],
   layouts: [{ name: "Table", slug: "table" }],

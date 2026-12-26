@@ -6,14 +6,14 @@ import { isMetricLayout } from "../../hooks/use-layout-parameters/layout-names.u
 import { PICKER_MENUS } from "../../query-string.constants";
 
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
-import type { AnyQueryCatalog, QueryState } from "@codebase/presentation";
+import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** What can be selected, what is, and the layout that shows it. */
 export interface SelectStripProperties {
-  catalog: AnyQueryCatalog;
+  catalog: QueryCatalog;
   className?: string;
   layout: LayoutName;
   onChange: (next: QueryState) => void;

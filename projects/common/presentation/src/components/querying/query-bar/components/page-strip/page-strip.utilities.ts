@@ -1,7 +1,7 @@
 import { setSlice, toDefaultPageSize } from "../../query-bar.utilities";
 
 import type { QueryPagerProperties } from "../../../query-pager/query-pager";
-import type { AnyCatalogStripProperties } from "../../query-bar.types";
+import type { QueryBarStripProperties } from "../../query-bar.types";
 
 // 🌎 Public Functions
 
@@ -11,7 +11,7 @@ export function toPager({
   onChange,
   total,
   value,
-}: Readonly<AnyCatalogStripProperties & { total?: number | undefined }>): Omit<
+}: Readonly<QueryBarStripProperties & { total?: number | undefined }>): Omit<
   QueryPagerProperties,
   "className"
 > {

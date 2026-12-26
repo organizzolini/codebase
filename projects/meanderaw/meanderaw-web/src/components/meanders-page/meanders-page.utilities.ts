@@ -124,7 +124,7 @@ export function toApiQuery(
   const { grouping, sorting, viewing: _viewing, ...sent } = state;
   const input = toQueryInput({
     ...sent,
-    ...(grouping?.levels?.length ? { grouping: toSentGrouping(grouping) } : {}),
+    ...(grouping?.levels.length ? { grouping: toSentGrouping(grouping) } : {}),
     ...(sorting?.levels.length ? { sorting } : {}),
   });
 
@@ -180,7 +180,7 @@ export function toResultsShape(
     selecting: NonNullable<QueryState["selecting"]>;
   },
 ): { depth: number; headers: QueryCatalogOption[] } {
-  const grouped = expandLevels(attributes, grouping.levels ?? []);
+  const grouped = expandLevels(attributes, grouping.levels);
 
   return {
     depth: grouped.length,
@@ -218,7 +218,7 @@ export function toViewAttribute({
   attributes,
   defaults,
 }: MeandersCatalog): Attribute | undefined {
-  const [grouped] = defaults.grouping.levels ?? [];
+  const [grouped] = defaults.grouping.levels;
 
   return attributes.find(({ slug }) => slug === grouped);
 }

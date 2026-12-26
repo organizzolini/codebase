@@ -73,22 +73,6 @@ describe(useCalendarQuery, () => {
     expect(getSearch()).toStrictEqual({ sorting: { levels } });
   });
 
-  it("folds a strip without leaving the page", async () => {
-    const { getSearch, result } = await renderCalendarQuery({
-      pagination: PAGED,
-    });
-
-    await act(async () => {
-      result.current.onChange({ ...result.current.value, folded: ["sort"] });
-      await Promise.resolve();
-    });
-
-    expect(getSearch()).toStrictEqual({
-      folded: ["sort"],
-      pagination: PAGED,
-    });
-  });
-
   it("changes a look in place, a sort as a new history entry", async () => {
     const { getHistoryLength, wrapper } = await createSearchWrapper({
       layout: "charts",

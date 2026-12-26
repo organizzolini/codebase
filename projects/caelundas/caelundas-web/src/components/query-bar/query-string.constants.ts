@@ -3,19 +3,9 @@ import { z } from "zod";
 import type { EventFieldLook } from "./components/select-strip/select-strip.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
-import type { QueryFoldableStrip } from "@codebase/presentation";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** The foldable strips, in link order. */
-export const FOLDABLE_STRIPS = [
-  "select",
-  "group",
-  "sort",
-  "filter",
-] as const satisfies readonly QueryFoldableStrip[];
 
 /** The rows a page of the table can hold. */
 export const PAGE_SIZES = [100, 250, 500, 1000] as const;
@@ -130,7 +120,6 @@ export const SKYFIELD_MENUS = {
 export const PICKER_MENUS = {
   noteBranches: true,
   pickOnEnter: true,
-  plain: true,
   revealPicks: true,
 } as const;
 
