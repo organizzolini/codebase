@@ -6,10 +6,10 @@ import {
   createLoadedGroup,
 } from "../../../../../../../../../testing/calendar/calendar-groups";
 
-import { CalendarMonthBand } from "./calendar-month-band";
+import { CalendarPeriodBand } from "./calendar-period-band";
 
 import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { CalendarMonthBandProperties } from "./calendar-month-band";
+import type { CalendarPeriodBandProperties } from "./calendar-period-band";
 import type { ReactNode } from "react";
 
 const GROUPING = [["id-Aspect", "id-Sign"]];
@@ -19,7 +19,7 @@ const GROUPS = [createLoadedGroup("Aspect", { events: [], spanCounts: [2] })];
 /** The band under the layout's shared groups, which count its span. */
 function Band(
   properties: Readonly<
-    CalendarMonthBandProperties & {
+    CalendarPeriodBandProperties & {
       grouping?: typeof GROUPING;
       groups?: null | readonly LoadedGroup[];
     }
@@ -33,7 +33,7 @@ function Band(
       groups={groups}
       spans={[MONTH]}
     >
-      <CalendarMonthBand {...band} />
+      <CalendarPeriodBand {...band} />
     </CalendarGroupsHarness>
   );
 }
@@ -44,14 +44,14 @@ function countPlaceholders(): number | undefined {
 }
 
 function createProperties(
-  overrides: Partial<CalendarMonthBandProperties> = {},
-): CalendarMonthBandProperties {
+  overrides: Partial<CalendarPeriodBandProperties> = {},
+): CalendarPeriodBandProperties {
   return {
     groupColors: undefined,
     kind: "month",
     label: "March",
     mode: "contracted",
-    onModeChange: vi.fn<CalendarMonthBandProperties["onModeChange"]>(),
+    onModeChange: vi.fn<CalendarPeriodBandProperties["onModeChange"]>(),
     span: MONTH,
     timeZone: "UTC",
     ...overrides,
@@ -73,18 +73,18 @@ function GroupsWrapper({
   );
 }
 
-describe(CalendarMonthBand, () => {
+describe(CalendarPeriodBand, () => {
   it("applies its class name", () => {
     render(
-      <CalendarMonthBand
+      <CalendarPeriodBand
         {...createProperties()}
-        className="calendar-month-band"
+        className="calendar-period-band"
       />,
       { wrapper: GroupsWrapper },
     );
 
-    expect(screen.getByTestId("calendar-month-band").className).toBe(
-      "calendar-month-band",
+    expect(screen.getByTestId("calendar-period-band").className).toBe(
+      "calendar-period-band",
     );
   });
 
@@ -171,8 +171,8 @@ describe(CalendarMonthBand, () => {
         groups={GROUPS}
         spans={[MONTH]}
       >
-        <CalendarMonthBand {...createProperties({ mode: "grouped" })} />
-        <CalendarMonthBand
+        <CalendarPeriodBand {...createProperties({ mode: "grouped" })} />
+        <CalendarPeriodBand
           {...createProperties({ kind: "week", mode: "grouped" })}
         />
       </CalendarGroupsHarness>,
@@ -206,7 +206,7 @@ describe(CalendarMonthBand, () => {
   });
 
   it("asks for the next state when its button is clicked", () => {
-    const onModeChange = vi.fn<CalendarMonthBandProperties["onModeChange"]>();
+    const onModeChange = vi.fn<CalendarPeriodBandProperties["onModeChange"]>();
 
     render(<Band {...createProperties({ onModeChange })} />);
     fireEvent.click(

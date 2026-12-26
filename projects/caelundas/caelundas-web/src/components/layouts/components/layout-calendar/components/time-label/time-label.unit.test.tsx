@@ -110,6 +110,6 @@ describe(TimeLabel, () => {
 
     fireEvent.contextMenu(screen.getByTestId("time-label-heading"));
 
-    await expect(screen.findAllByRole("menuitem")).resolves.toHaveLength(3);
+    await expect(screen.findAllByRole("menuitem")).resolves.toHaveLength(4);
   });
 });

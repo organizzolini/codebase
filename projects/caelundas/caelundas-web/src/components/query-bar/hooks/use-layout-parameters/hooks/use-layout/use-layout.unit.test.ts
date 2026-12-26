@@ -74,7 +74,7 @@ describe(useLayout, () => {
 
     const { result } = renderHook(() => useLayout("America/New_York"));
 
-    result.current.handleDayOpen("year", "2026-03-12");
+    result.current.handleDayOpen("hour", "2026-03-12");
 
     expect(navigate).not.toHaveBeenCalled();
   });

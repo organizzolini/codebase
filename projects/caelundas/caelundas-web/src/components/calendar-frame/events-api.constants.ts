@@ -98,8 +98,8 @@ export const CALENDAR_NON_TAG_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** Prefix of a `during_day` group's key, followed by the day as `YYYY_MM_DD`. */
-export const DAY_KEY_PREFIX = "during_day_";
+/** What comes before the date in a `during_day` or `during_month` key. */
+export const COUNT_KEY_PREFIX = /^during_(?:day|month)_/u;
 
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";

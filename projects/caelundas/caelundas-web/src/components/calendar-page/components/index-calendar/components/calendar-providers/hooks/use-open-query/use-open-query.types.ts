@@ -1,6 +1,11 @@
 // 🏷️ Types
 
 /**
+ * Which places a layout draws its read groups in.
+ */
+export type DrawnPlaces = "all-day" | "month" | "year";
+
+/**
  * What one id of the open groups says.
  */
 export interface OpenEntry {
@@ -25,7 +30,15 @@ export interface OpenEntry {
 /**
  * The kinds of place whose groups open on their own.
  */
-export type PlaceKind = "all-day" | "block" | "day" | "month" | "week";
+export type PlaceKind =
+  | "all-day"
+  | "block"
+  | "day"
+  | "half"
+  | "month"
+  | "quarter"
+  | "week"
+  | "year";
 
 /**
  * The link's open groups and their handler.

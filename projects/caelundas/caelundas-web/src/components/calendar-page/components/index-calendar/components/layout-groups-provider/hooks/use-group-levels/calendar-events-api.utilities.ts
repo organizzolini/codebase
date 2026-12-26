@@ -1,7 +1,7 @@
 import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_NON_TAG_COLUMNS,
-  DAY_KEY_PREFIX,
+  COUNT_KEY_PREFIX,
   DAY_MILLISECONDS,
   OPEN_END,
   OPEN_START,
@@ -182,12 +182,12 @@ function mapEventPage(
   return { events, page: toPageData(rawEventPage) };
 }
 
-/** Maps one raw group: its level's key and label, any day, and values by the web's names. */
+/** Maps one raw group: its level's key and label, any period, and values by the web's names. */
 function mapGroup({
   levels,
   values,
 }: CalendarGroupFieldsFragment): CalendarGroupRead {
-  const [level, dayLevel] = levels;
+  const [level, periodLevel] = levels;
   const mapped: MetricValue[] = [];
 
   for (const { field, value } of values) {
@@ -195,7 +195,7 @@ function mapGroup({
   }
 
   return {
-    ...toDayPart(dayLevel?.key),
+    ...toPeriodPart(periodLevel?.key),
     key: level?.key ?? null,
     label: level?.label ?? "",
     values: mapped,
@@ -324,15 +324,6 @@ function startFilterState(
   return { created: [], items, stack };
 }
 
-/** The day of a group counted by day, as `YYYY-MM-DD`, or nothing. */
-function toDayPart(
-  key: null | string | undefined,
-): Pick<CalendarGroupRead, "day"> {
-  return key
-    ? { day: key.slice(DAY_KEY_PREFIX.length).replaceAll("_", "-") }
-    : {};
-}
-
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
 function toFilterRuleItem(
   rule: EventFilterRuleInput,
@@ -411,6 +402,15 @@ function toPaginationPart(
   };
 
   return Object.keys(pagination).length > 0 ? { pagination } : {};
+}
+
+/** The day or month a group is counted by, as `2026-03-15` or `2026-03`, or nothing. */
+function toPeriodPart(
+  key: null | string | undefined,
+): Pick<CalendarGroupRead, "period"> {
+  return key
+    ? { period: key.replace(COUNT_KEY_PREFIX, "").replaceAll("_", "-") }
+    : {};
 }
 
 /** The sort levels as a partial `{ sorting }` object, none for none. */

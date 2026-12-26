@@ -1,5 +1,6 @@
 import { toEventSelectInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toMonthSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.utilities";
+import { toYearSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/calendar-year-grid/calendar-year-grid.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import {
   CALENDAR_PAGE_SIZE,
@@ -32,7 +33,7 @@ import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 // 🌎 Public Functions
 
 /**
- * What a calendar's groups are read by: the days, grouping and sort, counts per day or per span, and calendar-sized pages.
+ * What a calendar's groups are read by: the days, grouping and sort, counts per day, month or span, and calendar-sized pages.
  */
 export function toCalendarInputQuery(
   options: Readonly<{
@@ -45,31 +46,38 @@ export function toCalendarInputQuery(
 ): GroupLevelsQuery {
   const { anchor, filter, grouping, layout, sort } = options;
   const { read, visible } = getLayoutDays(layout, anchor);
-  const isMonth = layout === "calendar-month";
-  // A week or day column draws what runs through its day, which no event of a day around them does.
-  const days = toDays(isMonth ? read : visible);
-  const daySpans: EventSpan[] = [];
-
-  if (!isMonth) {
-    for (let day = days[0]; day <= days[1]; day = addCalendarDays(day, 1)) {
-      daySpans.push({
-        first: addCalendarDays(day, -1),
-        last: addCalendarDays(day, 1),
-      });
-    }
-  }
-
-  const query = toGroupLevelsQuery({
-    days,
-    // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
-    extras: isMonth
-      ? { days: true, spans: toMonthSpans(getMonthGrid(anchor)) }
-      : { spans: daySpans },
+  const shared = {
     filter,
     grouping,
     pageSize: CALENDAR_PAGE_SIZE,
     select: undefined,
     sort,
+  };
+
+  // The year counts each group's events per month, for its cells, and per span, for its bars.
+  if (layout === "calendar-year") {
+    return toGroupLevelsQuery({
+      ...shared,
+      days: toDays(visible),
+      extras: {
+        countBy: "during_month",
+        spans: toYearSpans(anchor),
+      },
+    });
+  }
+
+  const isMonth = layout === "calendar-month";
+  // A week or day column draws what runs through its day, which no event of a day around them does.
+  const days = toDays(isMonth ? read : visible);
+  const daySpans = isMonth ? [] : listDaySpans(days);
+
+  const query = toGroupLevelsQuery({
+    ...shared,
+    days,
+    // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
+    extras: isMonth
+      ? { countBy: "during_day", spans: toMonthSpans(getMonthGrid(anchor)) }
+      : { spans: daySpans },
   });
 
   // An open group reads only its events that overlap both ends of a span, not every event of the days.
@@ -172,3 +180,19 @@ export function toTimelineInputQuery(
 }
 
 // 🔏 Private Functions
+
+/**
+ * For each day, the span from the day before to the day after: what runs through it runs through the day.
+ */
+function listDaySpans([first, last]: readonly [string, string]): EventSpan[] {
+  const spans: EventSpan[] = [];
+
+  for (let day = first; day <= last; day = addCalendarDays(day, 1)) {
+    spans.push({
+      first: addCalendarDays(day, -1),
+      last: addCalendarDays(day, 1),
+    });
+  }
+
+  return spans;
+}
