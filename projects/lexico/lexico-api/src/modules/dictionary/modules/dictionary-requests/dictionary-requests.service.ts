@@ -4,12 +4,7 @@ import { ZodError } from "zod";
 import { expandRoots, queryInputSchema } from "@codebase/interface";
 
 import { AttributesService } from "../attributes/attributes.service";
-import {
-  badInput,
-  headingOptionsOf,
-  notFound,
-  refusalOf,
-} from "../dictionary-filtering/dictionary-filtering.utilities";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
 
@@ -34,6 +29,8 @@ export class DictionaryRequestsService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -62,15 +59,26 @@ export class DictionaryRequestsService {
   /** The heading an `attribute/option` or `attribute/other` slug names. */
   private headingOf(reference: string): QuerySqlHeading {
     const [attribute = "", slug = ""] = reference.split("/");
-    const options = headingOptionsOf(attribute);
+    const options = this.attributesService.headingOptionsOf(attribute);
 
     if (!options.some((candidate) => candidate.slug === slug)) {
-      const missing = notFound("group or filter", reference);
+      const missing = this.dictionaryErrorsService.notFound(
+        "group or filter",
+        reference,
+      );
 
       // Only an attribute that groups has headings.
       throw options.length > 0
-        ? refusalOf(slug, `${slug} is not a value of ${attribute}.`, missing)
-        : refusalOf(attribute, `${attribute} cannot be grouped by.`, missing);
+        ? this.attributesService.refusalOf(
+            slug,
+            `${slug} is not a value of ${attribute}.`,
+            missing,
+          )
+        : this.attributesService.refusalOf(
+            attribute,
+            `${attribute} cannot be grouped by.`,
+            missing,
+          );
     }
 
     return { field: attribute, value: slug };
@@ -83,10 +91,10 @@ export class DictionaryRequestsService {
 
     for (const level of levels) {
       if (!attributes.find(({ slug }) => slug === level)?.isGroupable) {
-        throw refusalOf(
+        throw this.attributesService.refusalOf(
           level,
           `${level} cannot be grouped by.`,
-          notFound("group or filter", level),
+          this.dictionaryErrorsService.notFound("group or filter", level),
         );
       }
     }
@@ -102,7 +110,9 @@ export class DictionaryRequestsService {
       if (!(error instanceof ZodError)) throw error;
 
       // A ZodError's own message is its issues as JSON.
-      throw badInput(error.issues.map((issue) => issue.message).join(" "));
+      throw this.dictionaryErrorsService.badInput(
+        error.issues.map((issue) => issue.message).join(" "),
+      );
     }
   }
 
@@ -114,7 +124,7 @@ export class DictionaryRequestsService {
     const path = references.map((reference) => this.headingOf(reference));
 
     if (path.some(({ field }, depth) => field !== levels[depth])) {
-      throw badInput(
+      throw this.dictionaryErrorsService.badInput(
         "A path's headings must belong to the grouping levels, in order.",
       );
     }
@@ -133,15 +143,17 @@ export class DictionaryRequestsService {
       );
 
       if (!isSortable && !ADDED_SORTS.has(field)) {
-        throw refusalOf(
+        throw this.attributesService.refusalOf(
           field,
           `${field} cannot be sorted by.`,
-          notFound("sort", field),
+          this.dictionaryErrorsService.notFound("sort", field),
         );
       }
     }
     if (sorts.filter(({ field }) => field === "count").length > 1) {
-      throw badInput("A sorting takes at most one count level.");
+      throw this.dictionaryErrorsService.badInput(
+        "A sorting takes at most one count level.",
+      );
     }
 
     return sorts;
@@ -157,7 +169,8 @@ export class DictionaryRequestsService {
     // Roots expand first, so headings are checked against what they stand for.
     const query = this.parse(this.asLevels(input));
 
-    if (query.viewing) throw notFound("view", query.viewing.view);
+    if (query.viewing)
+      throw this.dictionaryErrorsService.notFound("view", query.viewing.view);
 
     const levels = this.levelsOf(query);
     // Chosen headings narrow no lemmas, but must exist.

@@ -5,6 +5,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { EpigraphikDatenbankClaussSlabyCommand } from "./epigraphik-datenbank-clauss-slaby.command";
@@ -17,6 +18,7 @@ describe(EpigraphikDatenbankClaussSlabyCommand, () => {
   const librarySources = createMock<LibrarySourcesService>();
   const providers = [
     { provide: LibrarySourcesService, useValue: librarySources },
+    IngestionRunService,
   ];
   let command: EpigraphikDatenbankClaussSlabyCommand;
   let logger: BuiltTestingModule<EpigraphikDatenbankClaussSlabyCommand>["logger"];

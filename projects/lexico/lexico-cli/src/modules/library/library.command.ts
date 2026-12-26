@@ -4,7 +4,6 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
-import { describeError } from "../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
@@ -165,9 +164,13 @@ export class LibraryCommand extends CommandRunner {
       await provider.ingest(library, ingestOptions);
     } catch (error: unknown) {
       if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
-      this.logger.error("🔌 Failed running provider", describeError(error), {
-        providerName,
-      });
+      this.logger.error(
+        "🔌 Failed running provider",
+        this.ingestionRunService.describeError(error),
+        {
+          providerName,
+        },
+      );
       return true;
     }
     await this.libraryTextsService.replace({

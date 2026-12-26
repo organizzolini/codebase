@@ -1,25 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getEntityManagerToken } from "@nestjs/typeorm";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { refreshLexemeFrequencies } from "@codebase/lexico-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LexemeFrequencyService } from "./lexeme-frequency.service";
 
-import type * as LexicoDatabase from "@codebase/lexico-db";
-import type * as Testing from "@codebase/testing";
 import type { EntityManager } from "typeorm";
-
-vi.mock("@codebase/lexico-db", async (importOriginal) => {
-  const { mockPartially } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockPartially(await importOriginal<typeof LexicoDatabase>(), {
-    refreshLexemeFrequencies: vi.fn<typeof refreshLexemeFrequencies>(),
-  });
-});
 
 describe(LexemeFrequencyService, () => {
   const entityManager = createMock<EntityManager>();
@@ -39,8 +27,8 @@ describe(LexemeFrequencyService, () => {
     await expectLoggerContext(LexemeFrequencyService, { providers });
   });
 
-  it("recounts the lemma frequencies and logs how many changed", async () => {
-    vi.mocked(refreshLexemeFrequencies).mockResolvedValue(3);
+  it("recounts in one statement and logs how many changed", async () => {
+    entityManager.query.mockResolvedValue([{ changed: 3 }]);
     const { instance, logger } = await buildTestingModule(
       LexemeFrequencyService,
       { providers },
@@ -48,8 +36,8 @@ describe(LexemeFrequencyService, () => {
 
     await instance.refresh();
 
-    expect(refreshLexemeFrequencies).toHaveBeenCalledExactlyOnceWith(
-      entityManager,
+    expect(entityManager.query).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("UPDATE"),
     );
     expect(logger.info).toHaveBeenCalledWith(
       "🔢 Refreshed lemma frequencies",

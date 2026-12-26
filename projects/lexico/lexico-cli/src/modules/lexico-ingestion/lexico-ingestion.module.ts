@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { LexicoDatabaseModule } from "@codebase/lexico-db";
 import { LoggerModule } from "@codebase/observability";
 
+import { IngestionRunModule } from "../ingestion-run/ingestion-run.module";
 import { WordsModule } from "../lexemes/modules/words/words.module";
 import { LibraryModule } from "../library/library.module";
 import { CorpusScriptorumEcclesiasticorumLatinorumModule } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.module";
@@ -44,6 +45,7 @@ import { WiktionaryModule } from "./modules/wiktionary/wiktionary.module";
     PerseusModule,
     WiktionaryModule,
     WordsModule,
+    IngestionRunModule,
   ],
   providers: [LexicoIngestionCommand],
 })

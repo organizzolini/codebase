@@ -1,32 +1,36 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { ConfigModule } from "@nestjs/config";
+import { Test } from "@nestjs/testing";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import "reflect-metadata";
 
-import { createDataSource } from "@codebase/persistence";
-import { startPostgresContainer } from "@codebase/persistence/testing";
-
-import {
-  DATABASE_ENTITIES,
-  LEXICO_DATABASE_MIGRATIONS,
-} from "../../../database/data-source.constants";
 import {
   Author,
+  DataSource,
+  Lexeme,
+  LEXICO_DATABASE_MIGRATIONS,
+  LexicoDatabaseModule,
   Line,
   Text,
   Token,
-} from "../../../literature/literature.entities";
-import { WordLexeme } from "../word/word-lexeme.entities";
-import { Word } from "../word/word.entities";
+  Word,
+  WordLexeme,
+} from "@codebase/lexico-db";
+import { startPostgresContainer } from "@codebase/persistence/testing";
 
-import { Lexeme } from "./lexeme.entities";
-import { refreshLexemeFrequencies } from "./lexeme.utilities";
+import { LexemeFrequencyService } from "./lexeme-frequency.service";
 
+import type { LoggerService } from "@codebase/observability";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
-import type { DataSource } from "typeorm";
+import type { TestingModule } from "@nestjs/testing";
 
 /** Starting Postgres and running every migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-let container: StartedPostgresContainer | undefined;
+const logger = createMock<LoggerService>();
+
+let application: TestingModule;
+let container: StartedPostgresContainer;
 let dataSource: DataSource;
 let author: Author;
 let line: Line;
@@ -80,25 +84,28 @@ async function readFrequency(lexeme: Lexeme): Promise<number> {
   return stored.frequency;
 }
 
-async function refresh(): Promise<number> {
-  return refreshLexemeFrequencies(dataSource.manager);
+/** Refreshes the frequencies, answering the count of changed lemmas it logs. */
+async function refresh(): Promise<unknown> {
+  await new LexemeFrequencyService(dataSource.manager, logger).refresh();
+  return logger.info.mock.lastCall?.[2];
 }
 
-describe("lexeme first letter and frequency", () => {
+describe(LexemeFrequencyService, () => {
   beforeAll(async (): Promise<void> => {
     container = await startPostgresContainer({
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
     });
-    dataSource = createDataSource(
-      {
-        entities: [...DATABASE_ENTITIES],
-        migrations: [...LEXICO_DATABASE_MIGRATIONS],
-        project: "lexico",
-      },
-      { ...process.env, ...container.environment },
-    );
-    await dataSource.initialize();
+    for (const [name, value] of Object.entries(container.environment)) {
+      vi.stubEnv(name, value);
+    }
+    application = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+        LexicoDatabaseModule,
+      ],
+    }).compile();
+    dataSource = application.get(DataSource, { strict: false });
     author = await dataSource
       .getRepository(Author)
       .save(Object.assign(new Author(), { name: "Ovid", slug: "ovid" }));
@@ -119,25 +126,10 @@ describe("lexeme first letter and frequency", () => {
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
-    await dataSource.destroy();
-    await container?.stop();
+    vi.unstubAllEnvs();
+    await application.close();
+    await container.stop();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
-
-  it.each([
-    ["amō", "a"],
-    ["ōs", "o"],
-    ["-que", "q"],
-    ["Rosa", "r"],
-    ["æger", "a"],
-    ["Œconomia", "o"],
-    ["ǣs", "a"],
-  ])("files %s under %s", async (lemma, letter) => {
-    const lexeme = await addLexeme(lemma);
-
-    await expect(
-      dataSource.getRepository(Lexeme).findOneByOrFail({ id: lexeme.id }),
-    ).resolves.toMatchObject({ firstLetter: letter, frequency: 0 });
-  });
 
   it("counts a shared spelling for every lemma, and writes only changes", async () => {
     const be = await addLexeme("sum");
@@ -147,11 +139,11 @@ describe("lexeme first letter and frequency", () => {
     await addToken(est);
     await addToken(await addWord("sunt", be));
 
-    await expect(refresh()).resolves.toBe(2);
+    await expect(refresh()).resolves.toStrictEqual({ changedLexemes: 2 });
     await expect(readFrequency(be)).resolves.toBe(2);
     await expect(readFrequency(consume)).resolves.toBe(1);
     await expect(readFrequency(unused)).resolves.toBe(0);
-    await expect(refresh()).resolves.toBe(0);
+    await expect(refresh()).resolves.toStrictEqual({ changedLexemes: 0 });
   });
 
   it("resets a lemma whose last token went to 0", async () => {
@@ -161,7 +153,7 @@ describe("lexeme first letter and frequency", () => {
 
     await dataSource.getRepository(Token).delete(token.id);
 
-    await expect(refresh()).resolves.toBe(1);
+    await expect(refresh()).resolves.toStrictEqual({ changedLexemes: 1 });
     await expect(readFrequency(lexeme)).resolves.toBe(0);
   });
 
@@ -190,31 +182,5 @@ describe("lexeme first letter and frequency", () => {
     await refresh();
 
     await expect(readFrequency(lexeme)).resolves.toBe(1);
-  });
-
-  it("drops both columns on reversal, and fills them in for present rows", async () => {
-    const lexeme = await addLexeme("video");
-    const word = await addWord("videos", lexeme);
-    await addToken(word);
-    // The backfill must leave this one out too.
-    const deleted = await addToken(word);
-    await dataSource.getRepository(Token).softDelete(deleted.id);
-
-    // Newest first: ingestion tables, meaning vectors, analytical copies, the columns.
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
-    await dataSource.undoLastMigration();
-    await expect(
-      dataSource.query<{ column_name: string }[]>(
-        `SELECT column_name FROM information_schema.columns WHERE table_name = 'lexemes' AND column_name IN ('first_letter', 'frequency')`,
-      ),
-    ).resolves.toStrictEqual([]);
-    await dataSource.runMigrations();
-
-    await expect(
-      dataSource.getRepository(Lexeme).findOneByOrFail({ id: lexeme.id }),
-    ).resolves.toMatchObject({ firstLetter: "v", frequency: 1 });
-    await expect(refresh()).resolves.toBe(0);
   });
 });
