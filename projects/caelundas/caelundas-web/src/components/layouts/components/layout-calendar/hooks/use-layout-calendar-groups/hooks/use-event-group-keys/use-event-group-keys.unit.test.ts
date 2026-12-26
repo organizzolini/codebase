@@ -477,7 +477,7 @@ describe(useEventGroupKeys, () => {
     ])("is in no %s", (period) => {
       expect(readGroupKeys(open, [period], NO_ATTRIBUTES)).toStrictEqual([]);
       expect(
-        readGroupKeys(open, [`end_${period}`], NO_ATTRIBUTES),
+        readGroupKeys(open, [`end-${period}`], NO_ATTRIBUTES),
       ).toStrictEqual([]);
     });
 
