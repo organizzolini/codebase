@@ -59,9 +59,9 @@ infer: true
 - Supported in VS Code, JetBrains IDEs, Eclipse, and Xcode
 - Example: `'Claude Sonnet 4.5'`, `'Claude Haiku 4.5'`, `'Claude Opus 4.6'`, or OpenAI `'Sol'`, `'Terra'`, `'Luna'` equivalents
 - Match the model tier to the agent's role:
-  - **Planning agents (main session)**: Use an **Opus/Sol-level** model for clarifying requirements, authoring specs, and decomposing tickets (selectable only by humans for main sessions — never spawn a subagent on Opus/Sol or higher)
+  - **Planning agents (main session)**: Use an **Opus/Sol-level** model for clarifying requirements, authoring specs, and decomposing tickets (only humans select a model above this level, for main sessions — never spawn a subagent on one)
   - **Implementation orchestrators**: Use a **Sonnet/Terra-level** model for coordinating ticket sets, managing worktrees and stacks, and dispatching subagents
-  - **Implementation task subagents**: Use a **Haiku/Luna-level** model by default, or a **Sonnet/Terra-level** model only when really necessary (complex multi-file integration or non-trivial architectural judgment)
+  - **Implementation task subagents**: Use a **Haiku/Luna-level** model by default, or a **Sonnet/Terra-level** or **Opus/Sol-level** model only when really necessary (complex multi-file integration or non-trivial architectural judgment)
 
 #### **target** (OPTIONAL)
 

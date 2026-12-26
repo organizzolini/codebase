@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import yamlLintBatchExecutor from "./batch-executor";
 import yamlLintExecutor from "./executor";
-import { buildYamlLintArguments, chargedRoots } from "./yaml-lint.utilities";
 
+import type { YamlLintExecutorOptions } from "./yaml-lint.types";
 import type {
-  YamlLintBatchExecutorArguments,
-  YamlLintExecutorContext,
-  YamlLintExecutorOptions,
-} from "./yaml-lint.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** What a test has a process print. */
 type Printed = Pick<
@@ -19,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -39,8 +40,8 @@ const CONFIGURATION = "configuration/lint/yamllint.yaml";
 function buildArguments(
   names: string[],
   extra: Partial<YamlLintExecutorOptions> = {},
-  context: YamlLintExecutorContext = buildContext(names),
-): YamlLintBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<YamlLintExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -62,7 +63,7 @@ function buildArguments(
 }
 
 /** Builds a project graph context rooted at `projects/<name>`. */
-function buildContext(names: string[]): YamlLintExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
@@ -73,38 +74,11 @@ function buildContext(names: string[]): YamlLintExecutorContext {
   };
 }
 
-describe("yaml-lint executor and utilities", () => {
+describe("yaml-lint executor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     executeAsync.mockReset();
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
-  });
-
-  it("builds uv yamllint arguments and charges only [error] findings", () => {
-    expect(
-      buildYamlLintArguments({
-        configuration: CONFIGURATION,
-        format: "parsable",
-        project: "configuration/python",
-        roots: ["projects/a"],
-      }),
-    ).toStrictEqual([
-      "run",
-      "--project",
-      "configuration/python",
-      "yamllint",
-      "-c",
-      CONFIGURATION,
-      "-f",
-      "parsable",
-      "projects/a",
-    ]);
-    expect(
-      chargedRoots(
-        "projects/a/f.yaml:1:10: [warning] line too long\n./projects/b/g.yaml:2:1: [error] syntax error",
-        ["projects/a", "projects/b"],
-      ),
-    ).toStrictEqual(new Set(["projects/b"]));
   });
 
   it("runs single tasks and validates project context", async () => {
@@ -193,7 +167,7 @@ describe("yaml-lint executor and utilities", () => {
     const crashed = await yamlLintBatchExecutor(...buildArguments(["a"]));
 
     expect(crashed["a:yaml-lint"]?.terminalOutput).toContain(
-      "charged no error finding",
+      "without saying which project",
     );
   });
 });

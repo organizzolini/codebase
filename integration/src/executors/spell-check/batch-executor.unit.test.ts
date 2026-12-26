@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import spellCheckBatchExecutor from "./batch-executor";
 
+import type { SpellCheckExecutorOptions } from "./spell-check.types";
 import type {
-  SpellCheckBatchExecutorArguments,
-  SpellCheckExecutorContext,
-} from "./spell-check.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 import type { MockInstance } from "vitest";
 
 /** What a test has a process print. */
@@ -17,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -37,8 +40,8 @@ const CONFIGURATION = "configuration/lint/cspell.config.yaml";
 /** The arguments of a batch of one `spell-check` task per project. */
 function buildArguments(
   names: string[],
-  context: SpellCheckExecutorContext = buildContext(names),
-): SpellCheckBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<SpellCheckExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -60,7 +63,7 @@ function buildArguments(
 }
 
 /** A context over the named projects, each rooted at `projects/<name>`. */
-function buildContext(names: string[]): SpellCheckExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
@@ -230,7 +233,7 @@ describe(spellCheckBatchExecutor, () => {
 
     const printed = write.mock.calls.map(([chunk]) => String(chunk)).join("");
 
-    expect(printed).toContain("> a:spell-check");
-    expect(printed).not.toContain("> b:spell-check");
+    expect(printed).toContain("> nx run a:spell-check");
+    expect(printed).not.toContain("b:spell-check");
   });
 });

@@ -1,5 +1,6 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { Test } from "@nestjs/testing";
+import { onTestFinished } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -9,9 +10,25 @@ import type {
 } from "./testing-module.types";
 import type { LoggerServiceContract } from "@codebase/observability";
 import type { DeepMocked } from "@golevelup/ts-vitest";
-import type { Type } from "@nestjs/common";
+import type { DynamicModule, Type } from "@nestjs/common";
+import type { TestingModule } from "@nestjs/testing";
 
 // 🌎 Public Functions
+
+/** Boots a root module with its real providers, closing it once the running test finishes. */
+export async function bootModule(
+  module: DynamicModule | Type<unknown>,
+): Promise<TestingModule> {
+  const compiled = await Test.createTestingModule({
+    imports: [module],
+  }).compile();
+
+  onTestFinished(async () => {
+    await compiled.close();
+  });
+
+  return compiled;
+}
 
 /**
  * Compiles a testing module around the class, with a logger mock and a deep

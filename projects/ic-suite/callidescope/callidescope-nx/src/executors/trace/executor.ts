@@ -3,8 +3,8 @@
 import {
   resolveOptionsService,
   resolvePluginService,
+  resolveScopeService,
 } from "../../plugin-context.utilities";
-import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type { TraceExecutorOptions } from "./executor.types";
 import type { ExecutorContext } from "@nx/devkit";
@@ -16,7 +16,8 @@ export default async function traceExecutor(
   options: TraceExecutorOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
-  const scope = await resolveExecutorScope({
+  const scopeService = await resolveScopeService();
+  const scope = await scopeService.resolveScope({
     context,
     label: "trace",
     options,
