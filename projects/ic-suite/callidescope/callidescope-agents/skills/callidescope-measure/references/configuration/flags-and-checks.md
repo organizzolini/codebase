@@ -13,8 +13,9 @@ plus the configured destinations decides what it rewrites. A run with neither
 `--write` nor `--check reports` reads and rewrites no destination, so a bare
 `measure` is safe in anyone's checkout.
 
-**Checking is the default.** A bare `measure` judges `depth`, and `breadth` wherever a limit for it is configured, and exits
-non-zero on a breach. `--write` alone judges nothing.
+**Checking is the default.** A bare `measure` runs every limit check (all but
+`reports`), each judging only what has a limit, and exits non-zero on a breach.
+`--write` alone judges nothing.
 
 ## The flags
 

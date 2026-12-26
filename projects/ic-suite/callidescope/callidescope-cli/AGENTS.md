@@ -10,7 +10,7 @@ The run itself lives in `@callidescope/core`; each command here only parses its 
 - `compare` — Report how the call stacks changed between two git refs. (`src/modules/compare/compare.command.ts`)
 - `depth` — Print every call stack above and below one or more callables, each addressed as `<file>#<qualified-name>`. (`src/modules/depth/depth.command.ts`)
 - `limits` — List every project's resolved call-stack and React limits, and the file each came from. (`src/modules/limits/limits.command.ts`)
-- `measure` — Trace call stacks, print them, check depth and breadth unless `--write` stands alone. (`src/modules/measure/measure.command.ts`)
+- `measure` — Trace call stacks, print them, check every limit unless `--write` stands alone. (`src/modules/measure/measure.command.ts`)
 - No command — Prints the help and fails; there is no default command. (`src/callidescope-cli.command.ts`)
 
 Render measurements use only successfully resolved `entryPoints.addresses` as roots; shared components remain templates, not additional roots.

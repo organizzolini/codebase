@@ -56,7 +56,7 @@ Two questions this answers that reading code does not:
 
 | Command   | What it does                                                                             |
 | --------- | ---------------------------------------------------------------------------------------- |
-| `measure` | Traces the workspace and prints it, checking depth and breadth; `--write` writes instead |
+| `measure` | Traces the workspace and prints it, checking every limit; `--write` writes instead    |
 | `compare` | Reports how the call stacks changed between two git refs                                 |
 | `depth`   | Every stack above and below a named callable                                             |
 | `breadth` | The direct callers and callees of a named callable                                       |
@@ -133,9 +133,9 @@ messages unreadable.
 | `dom-breadth`       | A component rendering more DOM nodes directly than `limits.maximumDomBreadth`        |
 | `reports`           | A configured destination no longer holding what a fresh run would write              |
 
-Checking is the default. A bare `measure` judges
-`depth`, and `breadth` wherever a limit for it is configured: it prints the
-report and exits non-zero on a breach. It does not look for stale reports.
+Checking is the default. A bare `measure` runs every check in the table but
+`reports`, each judging only what has a limit: it prints the report and exits
+non-zero on a breach. It does not look for stale reports.
 `--write` alone writes and judges nothing; add `--check` to judge as well.
 
 `--check` refuses a value it does not recognize, an empty one, and none at all:

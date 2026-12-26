@@ -28,7 +28,7 @@ import type { LogData } from "@codebase/observability";
  */
 @Command({
   description:
-    "Trace and print the call stacks, checking depth and breadth unless --write",
+    "Trace and print the call stacks, checking every limit unless --write",
   name: "measure",
 })
 @Injectable()
@@ -183,7 +183,7 @@ export class MeasureCommand extends CommandRunner {
    * Parses the set of checks that fail the run. A `--check` with no value is refused later.
    */
   @Option({
-    description: `Fail on a comma-separated set drawn from ${CHECK_NAMES.map((name) => `"${name}"`).join(" and ")} (depth and breadth when omitted; nothing when --write stands alone)`,
+    description: `Fail on a comma-separated set drawn from ${CHECK_NAMES.map((name) => `"${name}"`).join(" and ")} (all but reports when omitted; nothing when --write stands alone)`,
     flags: "--check [check]",
   })
   public parseCheck(value: string): string {

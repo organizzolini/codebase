@@ -15,7 +15,10 @@ import { Injectable } from "@nestjs/common";
 
 import { flagResolutionError } from "./modules/flag-resolution/flag-resolution.constants";
 import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution.service";
-import { DESTINATION_FLAG_NAMES } from "./run-plan.constants";
+import {
+  DEFAULT_CHECK_NAMES,
+  DESTINATION_FLAG_NAMES,
+} from "./run-plan.constants";
 
 import type { RunMode } from "../../configuration.types";
 import type { ConfigurationFileReader } from "../configuration-file/configuration-file.types";
@@ -50,7 +53,7 @@ export class RunPlanService {
   }
 
   /**
-   * Reads `--check` into the checks a run fails on: depth and breadth without it, none for `--write` alone.
+   * Reads `--check` into the checks a run fails on: every limit without it, none for `--write` alone.
    */
   private readCheckNames(
     options: Partial<CallidescopeCommandOptions>,
@@ -59,7 +62,7 @@ export class RunPlanService {
     const { check: value, write } = options;
 
     if (value === undefined) {
-      return write === true ? new Set() : new Set([CHECK_BREADTH, CHECK_DEPTH]);
+      return write === true ? new Set() : new Set(DEFAULT_CHECK_NAMES);
     }
 
     if (value === true) {

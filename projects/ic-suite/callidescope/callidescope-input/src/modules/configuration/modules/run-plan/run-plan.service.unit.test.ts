@@ -72,17 +72,17 @@ describe(RunPlanService, () => {
 
   // 🎛️ Reading the check set
 
-  it("judges depth and breadth on no flag", () => {
+  it("judges every limit on no flag, and no report", () => {
     const { errors, mode } = service.selectMode({});
 
     expect(errors).toStrictEqual([]);
     expect(mode).toStrictEqual({
       checksBreadth: true,
-      checksComponentBreadth: false,
-      checksComponentDepth: false,
+      checksComponentBreadth: true,
+      checksComponentDepth: true,
       checksDepth: true,
-      checksDomBreadth: false,
-      checksDomDepth: false,
+      checksDomBreadth: true,
+      checksDomDepth: true,
       checksReports: false,
       writes: false,
     });
