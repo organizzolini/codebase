@@ -11,6 +11,7 @@ import {
 
 import { OTHER_HEADING } from "../attributes/attributes.constants";
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 import { MeaningService } from "../meaning/meaning.service";
 
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
@@ -35,6 +36,8 @@ export class DictionaryFilteringService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
     @Inject(DictionaryMapService)
     private readonly mapService: DictionaryMapService,
     @Inject(DictionaryTextService)
@@ -81,9 +84,10 @@ export class DictionaryFilteringService {
       .findAll()
       .attributes.find(({ slug }) => slug === field);
 
-    if (!attribute) throw this.attributesService.notFound("attribute", field);
+    if (!attribute)
+      throw this.dictionaryErrorsService.notFound("attribute", field);
     if (!attribute.operators.includes(operator)) {
-      throw this.attributesService.badInput(
+      throw this.dictionaryErrorsService.badInput(
         `${operator} does not apply to ${field}.`,
       );
     }
@@ -133,7 +137,7 @@ export class DictionaryFilteringService {
       return read && { condition: read };
     }
 
-    throw this.attributesService.badInput(
+    throw this.dictionaryErrorsService.badInput(
       "A filter node sets none of and, or, not or condition.",
     );
   }
@@ -157,7 +161,7 @@ export class DictionaryFilteringService {
         throw this.attributesService.refusalOf(
           value,
           `${value} is not a value of ${field}.`,
-          this.attributesService.notFound(
+          this.dictionaryErrorsService.notFound(
             "group or filter",
             `${field}/${value}`,
           ),

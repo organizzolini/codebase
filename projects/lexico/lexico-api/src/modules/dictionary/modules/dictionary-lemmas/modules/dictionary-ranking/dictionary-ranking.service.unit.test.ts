@@ -1,5 +1,4 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -7,9 +6,9 @@ import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AttributesService } from "../../../attributes/attributes.service";
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../../../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
+import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryRankingService } from "./dictionary-ranking.service";
 
@@ -66,10 +65,7 @@ describe(DictionaryRankingService, () => {
     const { instance: mapService } = await buildTestingModule(
       DictionaryMapService,
       {
-        providers: [
-          AttributesService,
-          { provide: ConfigService, useValue: new ConfigService({}) },
-        ],
+        providers: [DictionaryErrorsService],
       },
     );
     const prepare = vi.fn<DictionaryFilteringService["prepare"]>(

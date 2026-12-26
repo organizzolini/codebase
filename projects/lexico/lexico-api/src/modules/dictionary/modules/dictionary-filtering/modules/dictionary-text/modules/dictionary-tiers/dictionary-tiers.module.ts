@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { DictionaryTiersService } from "./dictionary-tiers.service";
 
 /**
- * TODO: Document the dictionaryTiers module.
+ * Dictionary tiers module: the scored tiers of a text condition.
  */
 @Module({
   controllers: [],

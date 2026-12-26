@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { IngestionRunService } from "./ingestion-run.service";
 
 /**
- * Judges what a failure means for an ingestion run.
+ * Picks the items an ingestion run reads, and judges and describes its failures.
  */
 @Module({
   controllers: [],

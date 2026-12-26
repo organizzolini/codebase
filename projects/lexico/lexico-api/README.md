@@ -216,8 +216,8 @@ entity drift apart:
   `*RelationField` union are declared as GraphQL types, and must keep the
   entity relation's cardinality and nullability.
 
-Resolvers never return an entity. Each module's `*.utilities.ts` maps an
-entity to its type, such as `toLexemeType`, copying only the fields the type
+Resolvers never return an entity. Each module's service maps an entity
+to its type, such as `LexemesService.toLexemeType`, copying only the fields the type
 declares; a relation the query did not join stays unset. The `Form` and
 `Inflection` interfaces resolve by the class a row is mapped to, so their
 object types are registered as `ORPHANED_GRAPHQL_TYPES` in

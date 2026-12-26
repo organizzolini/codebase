@@ -1,12 +1,12 @@
-import { ConfigService } from "@nestjs/config";
 /* cspell:words ltrim */
+
 import { describe, expect, it } from "vitest";
 
 import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
-import { AttributesService } from "../../../attributes/attributes.service";
+import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryMapService } from "./dictionary-map.service";
 
@@ -17,10 +17,7 @@ import type {
   QuerySqlStorage,
 } from "@codebase/persistence";
 
-const PROVIDERS = [
-  AttributesService,
-  { provide: ConfigService, useValue: new ConfigService({}) },
-];
+const PROVIDERS = [DictionaryErrorsService];
 
 /** The condition an attribute's flags put on a value. */
 function flag(map: QuerySqlMap, field: string, value: string): string {

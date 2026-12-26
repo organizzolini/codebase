@@ -20,6 +20,7 @@ import { DictionaryTiersService } from "../../src/modules/dictionary/modules/dic
 import { DictionaryRankingService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
 import { DictionaryRequestsService } from "../../src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service";
+import { DictionaryErrorsService } from "../../src/modules/dictionary/modules/dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 import { MacronsService } from "../../src/modules/dictionary/modules/macrons/macrons.service";
 import { MeaningService } from "../../src/modules/dictionary/modules/meaning/meaning.service";
 import { SearchMatchingService } from "../../src/modules/dictionary/modules/search-matching/search-matching.service";
@@ -34,6 +35,7 @@ import type { Provider } from "@nestjs/common";
 /** What the lemma and level services are built from, besides the repository. */
 export const DICTIONARY_PROVIDERS: Provider[] = [
   AttributesService,
+  DictionaryErrorsService,
   DictionaryFilteringService,
   DictionaryMapService,
   DictionaryRankingService,

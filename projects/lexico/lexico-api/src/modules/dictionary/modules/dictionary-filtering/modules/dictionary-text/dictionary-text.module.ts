@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
-import { AttributesModule } from "../../../attributes/attributes.module";
+import { DictionaryErrorsModule } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.module";
 import { MacronsModule } from "../../../macrons/macrons.module";
 import { SearchMatchingModule } from "../../../search-matching/search-matching.module";
 
@@ -19,7 +19,7 @@ import { DictionaryTiersModule } from "./modules/dictionary-tiers/dictionary-tie
     MacronsModule,
     SearchMatchingModule,
     TypeOrmModule.forFeature([Lexeme]),
-    AttributesModule,
+    DictionaryErrorsModule,
     DictionaryTiersModule,
   ],
   providers: [DictionaryTextService],

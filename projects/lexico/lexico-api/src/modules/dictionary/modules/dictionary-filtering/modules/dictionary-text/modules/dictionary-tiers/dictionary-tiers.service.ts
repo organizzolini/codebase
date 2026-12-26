@@ -2,13 +2,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { ConditionOperator } from "@codebase/interface";
-import {
-  type DataSource,
-  Lexeme,
-  Translation,
-  Word,
-  WordLexeme,
-} from "@codebase/lexico-db";
 
 import { COMBINING_DIACRITICS_PATTERN } from "../../../../../macrons/macrons.constants";
 import {
@@ -25,10 +18,8 @@ import {
 import { LITERAL_SCORES } from "../../dictionary-text.constants";
 
 import type {
-  FilterTables,
   FilterWriter,
   TextComparison,
-  TextSelect,
   TextSource,
 } from "../../dictionary-text.types";
 
@@ -60,11 +51,6 @@ export class DictionaryTiersService {
   /** Text with `like`'s wildcards made plain. */
   private escapePattern(text: string): string {
     return text.replaceAll(/[%\\_]/g, String.raw`\$&`);
-  }
-
-  /** A score column of the matches as one comma-joined string. */
-  private joinedScores(column: "latin_score" | "score"): string {
-    return `string_agg(coalesce(matched.${column}::text, ''), ',')`;
   }
 
   /** The best of a text's exact, prefix and substring scores for any value. */
@@ -135,19 +121,6 @@ export class DictionaryTiersService {
     });
   }
 
-  /** The schema-qualified tables, as the entities name them. */
-  public filterTables(dataSource: DataSource): FilterTables {
-    const path = (entity: Parameters<DataSource["getMetadata"]>[0]): string =>
-      dataSource.getMetadata(entity).tablePath;
-
-    return {
-      lexemes: path(Lexeme),
-      translations: path(Translation),
-      wordLexemes: path(WordLexeme),
-      words: path(Word),
-    };
-  }
-
   /** Text compared as written by `is`, `starts with` or `contains`; scored only to rank it against alternatives. */
   public literalTier(
     writer: FilterWriter,
@@ -168,21 +141,6 @@ export class DictionaryTiersService {
         : "null::numeric",
       source,
     });
-  }
-
-  /** One row of a text condition's live lemmas, comma joined with any scores. */
-  public matchesSelect(
-    { isScored, sql }: TextSelect,
-    index: number,
-    lexemes: string,
-  ): string {
-    const live = "lexemes.deleted_at is null";
-    const condition = `select ${String(index)} as condition, string_agg(lexemes.id::text, ',') as ids`;
-
-    // Without scores a semi-join dedupes the ids, and is cheaper.
-    return isScored
-      ? `${condition}, ${this.joinedScores("score")} as scores, ${this.joinedScores("latin_score")} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and ${live} having count(*) > 0`
-      : `${condition}, null::text as scores, null::text as latin_scores from ${lexemes} as lexemes where ${live} and lexemes.id in (${sql}) having count(*) > 0`;
   }
 
   /** A lemma or word that is the term, or for a lemma not to be `whole`, starts with it. */

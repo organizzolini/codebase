@@ -20,6 +20,8 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+
 import { DICTIONARY_ATTRIBUTES } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";
 
@@ -71,7 +73,10 @@ const SHOWN = [
 ];
 
 describe(AttributesService, () => {
-  const service = new AttributesService(new ConfigService({}));
+  const service = new AttributesService(
+    new ConfigService({}),
+    new DictionaryErrorsService(),
+  );
   const { attributes } = service.findAll();
   const slugs = attributes.map(({ slug }) => slug);
   const roots = attributes.filter(({ parents }) => parents?.length === 0);
@@ -101,7 +106,10 @@ describe(AttributesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributesService, {
-      providers: [{ provide: ConfigService, useValue: new ConfigService({}) }],
+      providers: [
+        DictionaryErrorsService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
+      ],
     });
 
     expect(instance).toBeInstanceOf(AttributesService);
@@ -316,7 +324,10 @@ describe(AttributesService, () => {
     [{ OPENROUTER_EMBEDDING_MODEL: "model" }, false],
     [{ OPENROUTER_API_KEY: "key", OPENROUTER_EMBEDDING_MODEL: "model" }, true],
   ])("offers means on translation alone, given %o: %s", (values, offered) => {
-    const configured = new AttributesService(new ConfigService(values));
+    const configured = new AttributesService(
+      new ConfigService(values),
+      new DictionaryErrorsService(),
+    );
     const withMeans = configured
       .findAll()
       .attributes.filter(({ operators }) =>
@@ -340,9 +351,12 @@ describe(AttributesService, () => {
   });
 
   describe("refusalOf", () => {
-    let missing: ReturnType<AttributesService["notFound"]>;
+    let missing: ReturnType<DictionaryErrorsService["notFound"]>;
     beforeAll(() => {
-      missing = service.notFound("group or filter", "shade");
+      missing = new DictionaryErrorsService().notFound(
+        "group or filter",
+        "shade",
+      );
     });
 
     it("blames the query for a known slug used wrongly", () => {

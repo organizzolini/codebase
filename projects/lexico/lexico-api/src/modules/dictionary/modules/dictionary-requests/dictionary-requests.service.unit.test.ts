@@ -6,9 +6,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
+import { DictionaryErrorsService } from "./modules/dictionary-errors/dictionary-errors.service";
 
 const PROVIDERS = [
   AttributesService,
+  DictionaryErrorsService,
   { provide: ConfigService, useValue: new ConfigService({}) },
 ];
 

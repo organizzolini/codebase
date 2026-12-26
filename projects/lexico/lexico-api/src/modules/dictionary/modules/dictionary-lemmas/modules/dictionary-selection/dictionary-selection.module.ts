@@ -4,6 +4,7 @@ import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
 import { LexemesModule } from "../../../../../lexemes/lexemes.module";
 import { AttributesModule } from "../../../attributes/attributes.module";
+import { DictionaryErrorsModule } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.module";
 
 import { DictionarySelectionService } from "./dictionary-selection.service";
 
@@ -15,6 +16,7 @@ import { DictionarySelectionService } from "./dictionary-selection.service";
   exports: [DictionarySelectionService],
   imports: [
     AttributesModule,
+    DictionaryErrorsModule,
     LexemesModule,
     TypeOrmModule.forFeature([Lexeme]),
   ],

@@ -1,9 +1,17 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { ConditionOperator } from "@codebase/interface";
-import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
+import {
+  type DataSource,
+  InjectRepository,
+  Lexeme,
+  type Repository,
+  Translation,
+  Word,
+  WordLexeme,
+} from "@codebase/lexico-db";
 
-import { AttributesService } from "../../../attributes/attributes.service";
+import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
 
@@ -15,6 +23,7 @@ import {
 import { DictionaryTiersService } from "./modules/dictionary-tiers/dictionary-tiers.service";
 
 import type {
+  FilterTables,
   FilterWriter,
   PostgresStatement,
   TextComparison,
@@ -39,7 +48,7 @@ export class DictionaryTextService {
     @Inject(MacronsService) private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
-    private readonly attributesService: AttributesService,
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
     private readonly dictionaryTiersService: DictionaryTiersService,
   ) {}
 
@@ -99,6 +108,24 @@ export class DictionaryTextService {
     });
   }
 
+  /** The schema-qualified tables, as the entities name them. */
+  private filterTables(dataSource: DataSource): FilterTables {
+    const path = (entity: Parameters<DataSource["getMetadata"]>[0]): string =>
+      dataSource.getMetadata(entity).tablePath;
+
+    return {
+      lexemes: path(Lexeme),
+      translations: path(Translation),
+      wordLexemes: path(WordLexeme),
+      words: path(Word),
+    };
+  }
+
+  /** A score column of the matches as one comma-joined string. */
+  private joinedScores(column: "latin_score" | "score"): string {
+    return `string_agg(coalesce(matched.${column}::text, ''), ',')`;
+  }
+
   /** What Postgres found for one text condition, as a DuckDB relation. */
   private matchedSelect(
     matches: TextMatches | undefined,
@@ -118,6 +145,21 @@ export class DictionaryTextService {
         : `cast(nullif(${column(values)}, '') as double precision)`;
 
     return `select cast(${column(matches.ids)} as uuid) as lexeme_id, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
+  }
+
+  /** One row of a text condition's live lemmas, comma joined with any scores. */
+  private matchesSelect(
+    { isScored, sql }: TextSelect,
+    index: number,
+    lexemes: string,
+  ): string {
+    const live = "lexemes.deleted_at is null";
+    const condition = `select ${String(index)} as condition, string_agg(lexemes.id::text, ',') as ids`;
+
+    // Without scores a semi-join dedupes the ids, and is cheaper.
+    return isScored
+      ? `${condition}, ${this.joinedScores("score")} as scores, ${this.joinedScores("latin_score")} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and ${live} having count(*) > 0`
+      : `${condition}, null::text as scores, null::text as latin_scores from ${lexemes} as lexemes where ${live} and lexemes.id in (${sql}) having count(*) > 0`;
   }
 
   /**
@@ -141,7 +183,7 @@ export class DictionaryTextService {
     } catch (error) {
       // Postgres's code for a cancelled statement.
       if (error instanceof Error && "code" in error && error.code === "57014") {
-        throw this.attributesService.badInput(
+        throw this.dictionaryErrorsService.badInput(
           "This search takes too long. Try longer or fewer texts.",
         );
       }
@@ -246,9 +288,7 @@ export class DictionaryTextService {
 
           return `$${String(parameters.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
         },
-        tables: this.dictionaryTiersService.filterTables(
-          this.lexemeRepository.manager.dataSource,
-        ),
+        tables: this.filterTables(this.lexemeRepository.manager.dataSource),
       },
     };
   }
@@ -283,7 +323,7 @@ export class DictionaryTextService {
   /** A text condition's values as searched, each once, blanks dropped. */
   public queriesOf(values: readonly string[]): string[] {
     if (values.some((value) => value.includes("\0"))) {
-      throw this.attributesService.badInput(
+      throw this.dictionaryErrorsService.badInput(
         "A filter value holds a null character.",
       );
     }
@@ -324,11 +364,7 @@ export class DictionaryTextService {
     });
 
     const selects = texts.map((text, index) =>
-      this.dictionaryTiersService.matchesSelect(
-        text,
-        index,
-        writer.tables.lexemes,
-      ),
+      this.matchesSelect(text, index, writer.tables.lexemes),
     );
     const rows =
       texts.length === 0

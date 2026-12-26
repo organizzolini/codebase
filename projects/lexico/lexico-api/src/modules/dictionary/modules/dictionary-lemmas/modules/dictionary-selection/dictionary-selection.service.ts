@@ -9,6 +9,7 @@ import {
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
 import { AttributesService } from "../../../attributes/attributes.service";
+import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { SELECTED_RELATIONS } from "./dictionary-selection.constants";
 
@@ -27,6 +28,8 @@ export class DictionarySelectionService {
     private readonly lexemeRepository: Repository<Lexeme>,
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
     @Inject(LexemesService) private readonly lexemesService: LexemesService,
   ) {}
 
@@ -97,7 +100,10 @@ export class DictionarySelectionService {
         throw this.attributesService.refusalOf(
           attribute,
           `${attribute} cannot be selected.`,
-          this.attributesService.notFound("selectable attribute", attribute),
+          this.dictionaryErrorsService.notFound(
+            "selectable attribute",
+            attribute,
+          ),
         );
       }
     }

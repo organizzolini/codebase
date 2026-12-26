@@ -65,7 +65,6 @@ describe(DictionaryCommand, () => {
 
   const createProviders = (): Provider[] => [
     IngestionRunService,
-    IngestionRunService,
     {
       provide: LexemesService,
       useValue: lexemesService,

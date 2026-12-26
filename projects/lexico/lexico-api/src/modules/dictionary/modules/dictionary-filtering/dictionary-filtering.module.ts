@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AttributesModule } from "../attributes/attributes.module";
+import { DictionaryErrorsModule } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.module";
 import { MeaningModule } from "../meaning/meaning.module";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
@@ -15,6 +16,7 @@ import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.
   exports: [DictionaryFilteringService],
   imports: [
     AttributesModule,
+    DictionaryErrorsModule,
     DictionaryMapModule,
     DictionaryTextModule,
     MeaningModule,

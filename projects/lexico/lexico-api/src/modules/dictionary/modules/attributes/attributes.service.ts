@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { GraphQLError } from "graphql";
 
 import {
   ConditionOperator,
@@ -11,6 +10,8 @@ import {
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 
+import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+
 import {
   ATTRIBUTE_ROWS,
   DICTIONARY_ATTRIBUTES,
@@ -20,10 +21,10 @@ import {
 import type { DictionaryAttributesEntity } from "./attributes.entities";
 import type { DictionaryOptionDefinition } from "./attributes.types";
 import type { GraphQLData } from "@codebase/interface";
+import type { GraphQLError } from "graphql";
 
 /**
- * Serves everything a dictionary query can name, from its one list of attributes,
- * and the errors for what it cannot.
+ * Serves everything a dictionary query can name, from its one list of attributes.
  */
 @Injectable()
 export class AttributesService {
@@ -31,6 +32,8 @@ export class AttributesService {
 
   public constructor(
     @Inject(ConfigService) private readonly configuration: ConfigService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -47,13 +50,6 @@ export class AttributesService {
   }
 
   // 🌎 Public Methods
-
-  /** An error that blames the query. */
-  public badInput(message: string): GraphQLError {
-    return new GraphQLError(message, {
-      extensions: { code: "BAD_USER_INPUT" },
-    });
-  }
 
   /** Every row and limit, `means` offered on translation when set up. */
   public findAll(): GraphQLData<DictionaryAttributesEntity> {
@@ -87,13 +83,6 @@ export class AttributesService {
     return options ? [...options, OTHER_HEADING] : [];
   }
 
-  /** A NOT_FOUND error naming what nothing is called. */
-  public notFound(kind: string, name: string): GraphQLError {
-    return new GraphQLError(`No ${kind} is named ${name}.`, {
-      extensions: { code: "NOT_FOUND" },
-    });
-  }
-
   /** A known slug used wrongly is bad input; an unknown one is `missing`. */
   public refusalOf(
     slug: string,
@@ -104,6 +93,6 @@ export class AttributesService {
       slug === OTHER_HEADING.slug ||
       ATTRIBUTE_ROWS.some((row) => row.slug === slug);
 
-    return isKnown ? this.badInput(misuse) : missing;
+    return isKnown ? this.dictionaryErrorsService.badInput(misuse) : missing;
   }
 }

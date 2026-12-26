@@ -11,6 +11,7 @@ import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
+import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
 
@@ -38,6 +39,7 @@ describe(DictionaryLevelsService, () => {
         },
         REPOSITORY,
         AttributesService,
+        DictionaryErrorsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
@@ -62,6 +64,7 @@ describe(DictionaryLevelsService, () => {
         { provide: DictionaryRequestsService, useValue: requestsService },
         REPOSITORY,
         AttributesService,
+        DictionaryErrorsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
@@ -82,6 +85,7 @@ describe(DictionaryLevelsService, () => {
       {
         providers: [
           AttributesService,
+          DictionaryErrorsService,
           { provide: ConfigService, useValue: new ConfigService({}) },
         ],
       },
@@ -119,6 +123,7 @@ describe(DictionaryLevelsService, () => {
         },
         REPOSITORY,
         AttributesService,
+        DictionaryErrorsService,
         { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });

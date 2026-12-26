@@ -32,6 +32,7 @@ import {
 } from "../../../../../testing/fixtures/dictionary-queries";
 import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
+import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
 
@@ -137,6 +138,7 @@ function counts({ headings }: GraphQLData<LevelPage>): string[] {
 
 const { attributes: ATTRIBUTES } = new AttributesService(
   new ConfigService({}),
+  new DictionaryErrorsService(),
 ).findAll();
 
 const GROUP_ATTRIBUTES = ATTRIBUTES.filter(

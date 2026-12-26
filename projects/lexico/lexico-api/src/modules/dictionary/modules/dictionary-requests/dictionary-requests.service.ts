@@ -6,6 +6,7 @@ import { expandRoots, queryInputSchema } from "@codebase/interface";
 import { AttributesService } from "../attributes/attributes.service";
 
 import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
+import { DictionaryErrorsService } from "./modules/dictionary-errors/dictionary-errors.service";
 
 import type {
   DictionaryRequest,
@@ -28,6 +29,8 @@ export class DictionaryRequestsService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -59,7 +62,7 @@ export class DictionaryRequestsService {
     const options = this.attributesService.headingOptionsOf(attribute);
 
     if (!options.some((candidate) => candidate.slug === slug)) {
-      const missing = this.attributesService.notFound(
+      const missing = this.dictionaryErrorsService.notFound(
         "group or filter",
         reference,
       );
@@ -91,7 +94,7 @@ export class DictionaryRequestsService {
         throw this.attributesService.refusalOf(
           level,
           `${level} cannot be grouped by.`,
-          this.attributesService.notFound("group or filter", level),
+          this.dictionaryErrorsService.notFound("group or filter", level),
         );
       }
     }
@@ -107,7 +110,7 @@ export class DictionaryRequestsService {
       if (!(error instanceof ZodError)) throw error;
 
       // A ZodError's own message is its issues as JSON.
-      throw this.attributesService.badInput(
+      throw this.dictionaryErrorsService.badInput(
         error.issues.map((issue) => issue.message).join(" "),
       );
     }
@@ -121,7 +124,7 @@ export class DictionaryRequestsService {
     const path = references.map((reference) => this.headingOf(reference));
 
     if (path.some(({ field }, depth) => field !== levels[depth])) {
-      throw this.attributesService.badInput(
+      throw this.dictionaryErrorsService.badInput(
         "A path's headings must belong to the grouping levels, in order.",
       );
     }
@@ -143,12 +146,12 @@ export class DictionaryRequestsService {
         throw this.attributesService.refusalOf(
           field,
           `${field} cannot be sorted by.`,
-          this.attributesService.notFound("sort", field),
+          this.dictionaryErrorsService.notFound("sort", field),
         );
       }
     }
     if (sorts.filter(({ field }) => field === "count").length > 1) {
-      throw this.attributesService.badInput(
+      throw this.dictionaryErrorsService.badInput(
         "A sorting takes at most one count level.",
       );
     }
@@ -167,7 +170,7 @@ export class DictionaryRequestsService {
     const query = this.parse(this.asLevels(input));
 
     if (query.viewing)
-      throw this.attributesService.notFound("view", query.viewing.view);
+      throw this.dictionaryErrorsService.notFound("view", query.viewing.view);
 
     const levels = this.levelsOf(query);
     // Chosen headings narrow no lemmas, but must exist.
