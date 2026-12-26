@@ -4,8 +4,8 @@ import { EMPTY_SCOPE_REPORT } from "../../modules/plugin/plugin.constants";
 import {
   resolveOptionsService,
   resolvePluginService,
+  resolveScopeService,
 } from "../../plugin-context.utilities";
-import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type {
   RunGateBatchTask,
@@ -112,7 +112,8 @@ async function resolveTask(args: {
 }): Promise<ResolvedTask> {
   try {
     const optionsService = await resolveOptionsService();
-    const scope = await resolveExecutorScope({
+    const scopeService = await resolveScopeService();
+    const scope = await scopeService.resolveScope({
       context: { ...args.context, projectName: args.projectName },
       label: "gate",
       options: args.options,

@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
-import type { UnresolvedCallableAddress } from "../../../callables/modules/address/address.types";
+import type { UnresolvedCallableAddress } from "../../../callables/modules/callable-address/callable-address.types";
 import type { CallGraph } from "../../../graph/graph.types";
 import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
 import type { CallableId, EntryPointKind } from "@callidescope/interface";

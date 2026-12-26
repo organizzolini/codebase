@@ -26,13 +26,14 @@ binary would only duplicate it with flags that drift.
 
 ## Modules
 
-- `address/` — Answers `depth` and `breadth` about the callables it is named, inside a resolved selection of Nx projects (`AddressService`). `address.utilities.ts` holds the one prologue its two executors share.
+- `address/` — Answers `depth` and `breadth` about the callables it is named, inside a resolved selection of Nx projects (`AddressService`). `runExecutor` is the whole of its two executors.
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
 - `plugin/` — Everything this plugin does, behind one injectable: inference, the trace, and the gate (`PluginService`), over `@callidescope/core`'s `RunService` for the configuration a run reads and the report it renders.
 - `projects/` — Resolves Nx project names to the directories a callidescope run traces (`ProjectsService`). It takes the Nx graph as an argument everywhere but `readProjectGraph`, so every resolution rule is testable without a workspace.
+- `scope/` — Decides which projects one executor invocation covers, and refuses a name or tag the workspace lacks (`ScopeService`).
 
 `plugin/` nests the one module only it calls, under `plugin/modules/`:
 
 - `verdict/` — Decides whether a traced result passes, for every target that reads one (`VerdictService`).
 
-`src/index.ts` is the plugin entry Nx loads. `src/plugin-context.utilities.ts` and `src/plugin.utilities.ts` resolve the services for it and for the executors, which is why they sit beside it rather than inside `plugin/`.
+`src/index.ts` is the plugin entry Nx loads. `src/plugin-context.utilities.ts` resolves the services for it and for the executors, which is why it sits beside it rather than inside `plugin/`.

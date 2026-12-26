@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput } from "@codebase/testing";
 
 import { OptionsService } from "../../modules/options/options.service";
+import { ScopeService } from "../../modules/scope/scope.service";
 
 import traceExecutor from "./executor";
 
@@ -18,18 +19,19 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 const pluginService = createMock<PluginService>();
 
+const optionsService = new OptionsService(
+  createMock<ConfigurationService>({
+    requireConfigurationPath: (path: string | undefined): string => path ?? "",
+  }),
+);
+
 vi.mock("../../plugin-context.utilities", () => ({
   resolveOptionsService: async (): Promise<OptionsService> =>
-    await Promise.resolve(
-      new OptionsService(
-        createMock<ConfigurationService>({
-          requireConfigurationPath: (path: string | undefined): string =>
-            path ?? "",
-        }),
-      ),
-    ),
+    await Promise.resolve(optionsService),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
+  resolveScopeService: async (): Promise<ScopeService> =>
+    await Promise.resolve(new ScopeService(optionsService, pluginService)),
 }));
 
 /**

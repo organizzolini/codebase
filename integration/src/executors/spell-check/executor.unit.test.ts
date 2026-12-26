@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import spellCheckExecutor from "./executor";
 
-import type { SpellCheckExecutorContext } from "./spell-check.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+import type {
+  Command,
+  ExecutionResult,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** What a test has a process print. */
 type Printed = Pick<
@@ -13,7 +16,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -29,7 +33,7 @@ vi.mock("@codebase/processes", () => ({
 
 const OPTIONS = { configuration: "configuration/lint/cspell.config.yaml" };
 
-const CONTEXT: SpellCheckExecutorContext = {
+const CONTEXT: NxExecutorContext = {
   projectGraph: { nodes: { a: { data: { root: "projects/a" } } } },
   projectName: "a",
   root: "/workspace",

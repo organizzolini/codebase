@@ -237,4 +237,12 @@ describe("the GraphQL mock server", () => {
       /Cannot bypass a request/u,
     );
   });
+
+  it("leaves no request pending after one no handler answers", async () => {
+    PENDING_REQUESTS.clear();
+
+    await failure("Unhandled");
+
+    expect(PENDING_REQUESTS.size).toBe(0);
+  });
 });

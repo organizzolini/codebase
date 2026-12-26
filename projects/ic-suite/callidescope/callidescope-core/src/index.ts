@@ -12,13 +12,13 @@ export type {
   DiscoveredCallable,
 } from "./modules/callables/callables.types";
 // 📤 Exports
-export { AddressService } from "./modules/callables/modules/address/address.service";
+export { CallableAddressService as AddressService } from "./modules/callables/modules/callable-address/callable-address.service";
 export type {
   CallableAddressCandidate,
   CallableAddressResolution,
   ResolveAddressArguments,
   UnresolvedCallableAddress,
-} from "./modules/callables/modules/address/address.types";
+} from "./modules/callables/modules/callable-address/callable-address.types";
 export { CallidescopeModule } from "./modules/callidescope/callidescope.module";
 export { CallidescopeService } from "./modules/callidescope/callidescope.service";
 export type {

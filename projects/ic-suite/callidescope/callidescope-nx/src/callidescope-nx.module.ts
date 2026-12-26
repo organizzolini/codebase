@@ -4,6 +4,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { AddressModule } from "./modules/address/address.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
+import { ScopeModule } from "./modules/scope/scope.module";
 
 /**
  * Root module of the plugin's application context.
@@ -14,8 +15,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [AddressModule, PluginModule],
-  imports: [AddressModule, LoggerModule, PluginModule],
+  exports: [AddressModule, PluginModule, ScopeModule],
+  imports: [AddressModule, LoggerModule, PluginModule, ScopeModule],
   providers: [],
 })
 export class MainModule {}

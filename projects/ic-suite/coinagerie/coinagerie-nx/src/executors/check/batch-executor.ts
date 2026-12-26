@@ -2,14 +2,13 @@
 
 import { RunService } from "@coinagerie/core";
 
+import { CheckService } from "../../modules/check/check.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
-
-import { groupTasks, settle } from "./executor.utilities";
 
 import type {
   CheckBatchExecutorArguments,
   CheckBatchTaskResult,
-} from "./executor.types";
+} from "../../modules/check/check.types";
 
 /** Judges every Nx-batched task in one in-process run. Each task still passes or fails alone. */
 export default async function checkBatchExecutor(
@@ -17,32 +16,32 @@ export default async function checkBatchExecutor(
 ): Promise<Record<string, CheckBatchTaskResult>> {
   // The run is called from here, not through a helper: every frame between
   // this and the analysis deepens the call stack the gate measures.
-  const { failures, groups } = groupTasks(...args);
-  const results = { ...failures };
+  const context = await openRunContext();
+  const results: Record<string, CheckBatchTaskResult> = {};
 
-  if (groups.length > 0) {
-    const context = await openRunContext();
+  try {
+    const checkService = context.get(CheckService);
+    const runService = context.get(RunService);
+    const { failures, groups } = checkService.groupTasks(...args);
 
-    try {
-      const runService = context.get(RunService);
+    Object.assign(results, failures);
 
-      for (const group of groups) {
-        const outcome = await runService
-          .batch({
-            directories: group.tasks.map(({ directory }) => directory),
-            mode: group.mode,
-            projectConfigurationPath: group.projectConfigurationPath,
-            workspaceRoot: args[3].root,
-          })
-          .catch((error: unknown) =>
-            error instanceof Error ? error : new Error(String(error)),
-          );
+    for (const { mode, projectConfigurationPath, tasks } of groups) {
+      const outcome = await runService
+        .batch({
+          directories: tasks.map(({ directory }) => directory),
+          mode,
+          projectConfigurationPath,
+          workspaceRoot: args[3].root,
+        })
+        .catch((error: unknown) =>
+          error instanceof Error ? error : new Error(String(error)),
+        );
 
-        Object.assign(results, settle({ outcome, tasks: group.tasks }));
-      }
-    } finally {
-      await context.close();
+      Object.assign(results, checkService.settle({ outcome, tasks }));
     }
+  } finally {
+    await context.close();
   }
 
   printFailures(results);

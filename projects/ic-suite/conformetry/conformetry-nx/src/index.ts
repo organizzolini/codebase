@@ -14,10 +14,6 @@ import type {
 export { MainModule } from "./conformetry-nx.module";
 export { AdapterModule } from "./modules/adapter/adapter.module";
 export { AdapterService } from "./modules/adapter/adapter.service";
-export {
-  bootstrapPlugin,
-  runBootstrapCli,
-} from "./modules/generator/bootstrap.utilities";
 export { InstancesModule } from "./modules/instances/instances.module";
 export { InstancesService } from "./modules/instances/instances.service";
 export type { ProjectScope } from "./modules/instances/instances.types";
@@ -35,7 +31,11 @@ export type {
   ConformetryNxProjectInstanceGroup,
   ConformetryNxWorkspaceInstanceGroup,
 } from "./modules/scope/scope.types";
-export { resolvePluginService } from "./plugin-context.utilities";
+export {
+  bootstrapPlugin,
+  resolvePluginService,
+  runBootstrapCli,
+} from "./plugin-context.utilities";
 
 /** Infers `conformetry-validate` per instance-holding project, reading config once. */
 const createNodes: CreateNodes = [

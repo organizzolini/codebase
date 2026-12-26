@@ -1,39 +1,22 @@
 // 🛠️ Utilities
 
-import { runCspell } from "./spell-check.utilities";
+import { ExecutionService, NxExecutorService } from "@codebase/processes";
 
-import type {
-  SpellCheckExecutorContext,
-  SpellCheckExecutorOptions,
-} from "./spell-check.types";
+import { SpellCheckService } from "./spell-check.service";
 
-/**
- * Fails one project's task when cspell finds a misspelling under its root.
- * Runs when batching is off or a task stands alone.
- */
+import type { SpellCheckExecutorOptions } from "./spell-check.types";
+import type { NxExecutorContext } from "@codebase/processes";
+
+/** Runs cspell over one project, when batching is off or a task stands alone. */
 export default async function spellCheckExecutor(
   options: SpellCheckExecutorOptions,
-  context: SpellCheckExecutorContext,
+  context: NxExecutorContext,
 ): Promise<{ success: boolean }> {
-  if (context.projectName === undefined) {
-    throw new Error("The spell-check executor must be run against a project.");
-  }
+  const nxExecutor = new NxExecutorService(new ExecutionService());
 
-  const root = context.projectGraph.nodes[context.projectName]?.data.root;
-
-  if (root === undefined) {
-    throw new Error(
-      `The project graph has no project named ${context.projectName}.`,
-    );
-  }
-
-  const result = await runCspell({
-    configuration: options.configuration,
-    roots: [root],
-    workspaceRoot: context.root,
-  });
-
-  process.stdout.write(`${result.stdout}${result.stderr}`);
-
-  return { success: result.status === 0 };
+  return await nxExecutor.runProject(
+    new SpellCheckService(nxExecutor),
+    options,
+    context,
+  );
 }

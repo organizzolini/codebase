@@ -68,6 +68,25 @@ describe(BatchService, () => {
     expect(instance).toBeInstanceOf(BatchService);
   });
 
+  describe("describeError", () => {
+    it("gives an error's message", () => {
+      expect(service.describeError(new Error("spawn ENOENT"))).toBe(
+        "spawn ENOENT",
+      );
+    });
+
+    it.each([
+      ["a string", "boom", "boom"],
+      ["a number", 7, "7"],
+      ["an object with no message", { code: 1 }, "[object Object]"],
+    ])(
+      "describes %s that was thrown in place of an error",
+      (_name, thrown, expected) => {
+        expect(service.describeError(thrown)).toBe(expected);
+      },
+    );
+  });
+
   describe("planRuns", () => {
     it("judges every own-project task from one run, over their projects together", () => {
       expect.hasAssertions();

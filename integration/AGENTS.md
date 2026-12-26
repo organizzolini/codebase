@@ -179,9 +179,14 @@ which the batch executor prints under the task id.
 Codometer's executor lives with its Nx plugin, `@codometer/nx`, the way
 coinagerie's does; `codometer-limit` and `codometer-weigh` are inferred from it.
 
-An executor here is plain functions rather than a NestJS service, since Nx calls
-it directly, and it declares only the fields of Nx's context it reads, so this
-project needs no dependency on `@nx/devkit`.
+Each executor here is a service that implements `NxTool` from
+`@codebase/processes`: how to build its tool's command, which projects a run's
+output charges, and whether its options ask for a fix. `NxExecutorService` there
+does the rest for all seven: grouping tasks by command, judging them, rerunning
+a charged project alone, and printing failures. To add a tool, write its service and
+two entry files, not another batch loop. Nx calls the entry files without a NestJS
+container, so they construct the services themselves. `NxExecutorContext` declares
+only the fields of Nx's context it reads, so neither project depends on `@nx/devkit`.
 
 Steps that run before `pnpm install` cannot live here, because a command needs
 the installed dependencies.

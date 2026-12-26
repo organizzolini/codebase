@@ -13,7 +13,7 @@ import {
 } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 import { readRejection } from "../../callidescope.constants";
 import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
@@ -44,7 +44,7 @@ export class RunService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly addressService: AddressService,
+    private readonly callableAddressService: CallableAddressService,
     private readonly configurationService: ConfigurationService,
     private readonly markdownReportService: MarkdownReportService,
     private readonly outputJsonService: OutputJsonService,
@@ -59,7 +59,7 @@ export class RunService {
 
   /**
    * Explains why a declared address failed to resolve, naming its project and field.
-   * Candidates are rendered by `AddressService`, as in `depth` and `breadth`.
+   * Candidates are rendered by `CallableAddressService`, as in `depth` and `breadth`.
    */
   private describeUnresolvedAddress(
     unresolvedAddress: UnresolvedEntryPointAddress,
@@ -76,7 +76,7 @@ export class RunService {
       return `${label} declares an invalid entryPoints.addresses entry. ${resolution.reason}`;
     }
 
-    return `${label} declares an entryPoints.addresses entry that matches more than one declaration: "${address}". ${this.addressService.describeCandidates(
+    return `${label} declares an entryPoints.addresses entry that matches more than one declaration: "${address}". ${this.callableAddressService.describeCandidates(
       { address, candidates: resolution.candidates },
     )}`;
   }

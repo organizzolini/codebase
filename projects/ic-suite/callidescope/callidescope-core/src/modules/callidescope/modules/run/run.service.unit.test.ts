@@ -16,7 +16,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.constants";
 
 import { RunService } from "./run.service";
@@ -121,7 +121,9 @@ function buildPrepared(overrides: Partial<PreparedRun> = {}): PreparedRun {
 }
 
 describe(RunService, () => {
-  let addressService: ReturnType<typeof createMock<AddressService>>;
+  let callableAddressService: ReturnType<
+    typeof createMock<CallableAddressService>
+  >;
   let configurationService: ReturnType<typeof createMock<ConfigurationService>>;
   let markdownReportService: ReturnType<
     typeof createMock<MarkdownReportService>
@@ -133,7 +135,7 @@ describe(RunService, () => {
   >;
 
   beforeEach(async () => {
-    addressService = createMock<AddressService>();
+    callableAddressService = createMock<CallableAddressService>();
     configurationService = createMock<ConfigurationService>();
     markdownReportService = createMock<MarkdownReportService>();
     outputJsonService = createMock<OutputJsonService>();
@@ -141,7 +143,7 @@ describe(RunService, () => {
 
     ({ instance: service } = await buildTestingModule(RunService, {
       providers: [
-        { provide: AddressService, useValue: addressService },
+        { provide: CallableAddressService, useValue: callableAddressService },
         { provide: ConfigurationService, useValue: configurationService },
         { provide: MarkdownReportService, useValue: markdownReportService },
         { provide: OutputJsonService, useValue: outputJsonService },
@@ -156,7 +158,7 @@ describe(RunService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RunService, {
       mocks: [
-        AddressService,
+        CallableAddressService,
         ConfigurationService,
         MarkdownReportService,
         OutputJsonService,
@@ -505,7 +507,7 @@ describe(RunService, () => {
     ] as const)(
       "describes a %j address in the refusal",
       (resolution, sentence) => {
-        addressService.describeCandidates.mockReturnValue("Pick one.");
+        callableAddressService.describeCandidates.mockReturnValue("Pick one.");
 
         const result = service.render({
           outcome: buildOutcome({
