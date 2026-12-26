@@ -204,7 +204,9 @@ export class BranchComparisonService {
     });
 
     try {
+      // Made a repository before the links, which are no part of a side.
       for (const { directory } of [branch.before, branch.after]) {
+        this.snapshotsService.initialize(directory);
         this.linksService.link({ directory, root: branch.root });
       }
 

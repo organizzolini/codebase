@@ -58,6 +58,19 @@ function libraryProject(name: string, module: string): FixtureProject {
   };
 }
 
+/** An Nx plugin that asks git about the workspace, as callidescope's does. */
+const GIT_PLUGIN = [
+  'const { execFileSync } = require("node:child_process");',
+  "exports.createNodesV2 = [",
+  '  "**/project.json",',
+  "  (_files, _options, { workspaceRoot }) => {",
+  '    execFileSync("git", ["ls-files"], { cwd: workspaceRoot, stdio: "inherit" });',
+  "    return [];",
+  "  },",
+  "];",
+  "",
+].join("\n");
+
 const PROJECTS = {
   app: appProject("lib", "LibraryModule"),
   lib: libraryProject("lib", "LibraryModule"),
@@ -110,8 +123,30 @@ async function measureFolder(root: string): Promise<SideOutcome> {
 
 describe("branchComparisonService (integration)", () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
+
+  it(
+    "gives a plugin that runs git a repository to ask",
+    PROCESSES,
+    async () => {
+      loadTypescript();
+      const repository = await comparedRepository(PROJECTS, {
+        files: {
+          "nx.json": JSON.stringify({ plugins: ["./tools/git-plugin.js"] }),
+          "tools/git-plugin.js": GIT_PLUGIN,
+        },
+        processes: true,
+      });
+      install(repository.root, "lib");
+      const errors = vi.spyOn(process.stderr, "write");
+
+      await repository.compare();
+
+      expect(errors.mock.calls.join("")).not.toContain("fatal");
+    },
+  );
 
   it(
     "builds each side's own graph, whatever Nx variables surround it",
