@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -19,12 +20,14 @@ import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sq
 import { SortingService } from "../sorting/sorting.service";
 
 import { EventsQueryService } from "./events-query.service";
+import { EventPageService } from "./modules/event-page/event-page.service";
 import { EventsSpanService } from "./modules/events-span/events-span.service";
 import { GroupOrderService } from "./modules/group-order/group-order.service";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { FilterSql } from "../../../filtering/filtering.types";
 import type { EventsQuery } from "./events-query.types";
+import type { QuerySqlMap } from "@codebase/persistence";
 
 const PROVIDERS = [
   ...ATTRIBUTES_PROVIDERS,
@@ -34,10 +37,27 @@ const PROVIDERS = [
   SortingService,
   GroupingService,
   GroupOrderService,
+  EventPageService,
   { provide: MeasuresService, useValue: createMeasuresService() },
   {
     provide: FilteringService,
     useValue: {
+      build: async (
+        _: unknown,
+        run: (map: QuerySqlMap, binder: QuerySqlBinder) => Promise<unknown>,
+      ): Promise<{ built: unknown; parameters: unknown[] }> => {
+        const binder = new QuerySqlBinder();
+        const built = await run(
+          {
+            items: { from: "", id: "" },
+            read: () => undefined,
+            ties: ["e.id"],
+          },
+          binder,
+        );
+
+        return { built, parameters: [...binder.parameters] };
+      },
       compile: async (root: unknown): Promise<FilterSql> => {
         await Promise.resolve();
 
@@ -138,36 +158,33 @@ describe(EventsQueryService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const { sql } = await service.compile(await query({ dates: null }));
+      const { sql } = await service.compile(
+        await query({ grouping: BY_MONTH }),
+      );
 
       expect(count(sql, "filtering as materialized")).toBe(1);
       expect(sql).not.toContain("calendar_event_attributes");
-      expect(sql).not.toContain("grouping as");
-      expect(sql).not.toContain("measures as");
     });
 
-    it("pages the events in SQL, a place past the last page reading as it", async () => {
+    it("leaves a page of events to the shared builder", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const { sql } = await service.compile(
-        await query({ page: { page: 3, size: 5 } }),
-      );
+      const { sort, sql } = await service.compile(await query());
 
-      expect(sql).toContain(
-        "order by start, name, id limit 5 offset cast(least(10, floor(greatest((select count(*) from sorting) - 1, 0) / 5) * 5) as bigint))",
-      );
-      // A window over every event would hold them all.
-      expect(sql).not.toContain("over (");
+      expect(sql).toContain('"pagination" as');
+      expect(sql).not.toContain("filtering");
+      expect(sort).toStrictEqual([`p."position"`, `p."id"`]);
     });
 
-    it("places each event once for the sort, over the matched links", async () => {
+    it("places each event once for the sort of groups, over the matched links", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const { sql } = await service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
+          grouping: BY_MONTH,
           sort: [{ attribute: "body", direction: "desc", kind: "attribute" }],
         }),
       );
@@ -176,7 +193,6 @@ describe(EventsQueryService, () => {
         "l.calendar_event_id in (select id from filtering)",
       );
       expect(count(sql, "as place0")).toBe(1);
-      expect(sql).toContain("order by o0 desc, start, name, id");
     });
 
     it("keys each group, and measures the whole set as one with none", async () => {
@@ -271,12 +287,6 @@ describe(EventsQueryService, () => {
   });
 
   it.each<[string, Partial<EventsQuery>, string[]]>([
-    ["events", {}, ["start", "name", "id"]],
-    [
-      "events sorted by their name",
-      { sort: [{ direction: "desc", kind: "name" }] },
-      ["o0 desc", "start", "name", "id"],
-    ],
     [
       "groups",
       { grouping: BY_MONTH },

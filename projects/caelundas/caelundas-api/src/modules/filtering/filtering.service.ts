@@ -13,7 +13,11 @@ import { EventFilterValuesService } from "./modules/event-filter-values/event-fi
 
 import type { AttributeIndex } from "../attributes/attributes.types";
 import type { DateRange, FilterSql, ReadDates } from "./filtering.types";
-import type { QuerySqlCondition, QuerySqlNode } from "@codebase/persistence";
+import type {
+  QuerySqlCondition,
+  QuerySqlMap,
+  QuerySqlNode,
+} from "@codebase/persistence";
 
 /**
  * Compiles a query's filter to a condition on `calendar_events e`, and reads the
@@ -67,15 +71,13 @@ export class FilteringService {
   // 🌎 Public Methods
 
   /**
-   * The filter as SQL over `calendar_events e`, every reader value bound. The
-   * dates bound the attribute links it reads.
+   * Runs the shared builder over the calendar's fields, every reader value
+   * bound. The dates bound the attribute links it reads.
    */
-  public async compile(
-    root: null | QuerySqlNode,
+  public async build<Built>(
     { dates, index }: { dates: DateRange | null; index: AttributeIndex },
-  ): Promise<FilterSql> {
-    if (root === null) return { condition: null, parameters: [] };
-
+    run: (map: QuerySqlMap, binder: QuerySqlBinder) => Promise<Built>,
+  ): Promise<{ built: Built; parameters: unknown[] }> {
     const binder = new QuerySqlBinder();
     const map = this.eventFilterMapService.mapOf(
       index,
@@ -83,9 +85,9 @@ export class FilteringService {
     );
 
     try {
-      const condition = await compileFilter(root, map, binder);
+      const built = await run(map, binder);
 
-      return { condition, parameters: [...binder.parameters] };
+      return { built, parameters: [...binder.parameters] };
     } catch (error) {
       // The builder's refusal of a field or an operator is the reader's fault.
       if (error instanceof RangeError) {
@@ -94,6 +96,21 @@ export class FilteringService {
 
       throw error;
     }
+  }
+
+  /** The filter as SQL over `calendar_events e`. */
+  public async compile(
+    root: null | QuerySqlNode,
+    options: { dates: DateRange | null; index: AttributeIndex },
+  ): Promise<FilterSql> {
+    if (root === null) return { condition: null, parameters: [] };
+
+    const { built, parameters } = await this.build(
+      options,
+      async (map, binder) => compileFilter(root, map, binder),
+    );
+
+    return { condition: built, parameters };
   }
 
   /**

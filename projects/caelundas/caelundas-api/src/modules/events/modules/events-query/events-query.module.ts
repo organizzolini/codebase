@@ -7,6 +7,7 @@ import { GroupingSqlModule } from "../grouping/modules/grouping-sql/grouping-sql
 import { SortingModule } from "../sorting/sorting.module";
 
 import { EventsQueryService } from "./events-query.service";
+import { EventPageModule } from "./modules/event-page/event-page.module";
 import { EventsSpanModule } from "./modules/events-span/events-span.module";
 import { GroupOrderModule } from "./modules/group-order/group-order.module";
 
@@ -17,6 +18,7 @@ import { GroupOrderModule } from "./modules/group-order/group-order.module";
   controllers: [],
   exports: [EventsQueryService],
   imports: [
+    EventPageModule,
     EventsSpanModule,
     FilteringModule,
     GroupingSqlModule,

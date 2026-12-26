@@ -1139,6 +1139,189 @@ describe(
       }
     });
 
+    describe("sorts, pages, headings and periods", () => {
+      const DATES = on("date", "BETWEEN", "2027-08-01", "2027-08-31");
+      const inserted: CalendarEvent[] = [];
+      const venus = { field: "body", key: "body/body-venus" };
+
+      beforeAll(async () => {
+        for (const [name, start, end, attributes] of [
+          [
+            "Alpha",
+            "2027-08-01T14:00:00Z",
+            "2027-08-03T16:00:00Z",
+            [bodyVenus],
+          ],
+          [
+            "Bravo",
+            "2027-08-02T14:00:00Z",
+            "2027-08-02T15:00:00Z",
+            [bodyJupiter],
+          ],
+          ["Charlie", "2027-08-31T16:00:00Z", "2027-09-02T16:00:00Z", []],
+          ["Delta", "2027-08-05T14:00:00Z", "infinity", []],
+        ] as const) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              attributes: [...attributes],
+              end,
+              name,
+              start,
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshAttributeViews(application.database);
+      }, DATABASE_TIMEOUT_MILLISECONDS);
+
+      afterAll(async () => {
+        await application.database
+          .repository(CalendarEvent)
+          .delete(inserted.map((event) => event.id));
+        await refreshAttributeViews(application.database);
+      });
+
+      /** The names of a page of events, in order. */
+      async function names(asked: Asked): Promise<(null | string)[]> {
+        const { eventPage } = await read({ filtering: [DATES], ...asked });
+
+        return (eventPage?.nodes ?? []).map(({ name }) => name);
+      }
+
+      /** Each group's keys and count of events. */
+      async function counted(asked: Asked): Promise<unknown[]> {
+        const { groupPage } = await read({
+          filtering: [DATES],
+          metrics: ["events"],
+          ...asked,
+        });
+
+        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
+          ...levels.map(({ key }) => key),
+          values[0]?.value,
+        ]);
+      }
+
+      it.each([
+        ["start", "ASCENDING", ["Alpha", "Bravo", "Delta", "Charlie"]],
+        ["start", "DESCENDING", ["Charlie", "Delta", "Bravo", "Alpha"]],
+        ["name", "ASCENDING", ["Alpha", "Bravo", "Charlie", "Delta"]],
+        ["name", "DESCENDING", ["Delta", "Charlie", "Bravo", "Alpha"]],
+        ["end", "ASCENDING", ["Bravo", "Alpha", "Charlie", "Delta"]],
+        ["end", "DESCENDING", ["Delta", "Charlie", "Alpha", "Bravo"]],
+        ["duration", "ASCENDING", ["Bravo", "Charlie", "Alpha", "Delta"]],
+        ["duration", "DESCENDING", ["Delta", "Alpha", "Charlie", "Bravo"]],
+        ["body", "ASCENDING", ["Bravo", "Alpha", "Delta", "Charlie"]],
+        ["body", "DESCENDING", ["Delta", "Charlie", "Alpha", "Bravo"]],
+      ])("sorts events by %s, %s", async (field, order, expected) => {
+        expect.hasAssertions();
+
+        await expect(
+          names({ sorting: [{ field, order }] }),
+        ).resolves.toStrictEqual(expected);
+      });
+
+      it("reads a page past the end as the last, and no events as one empty page", async () => {
+        expect.hasAssertions();
+
+        const [past, none] = await Promise.all([
+          read({ filtering: [DATES], page: 9, size: 3 }),
+          read({
+            filtering: [DATES, on("text", "CONTAINS", "zulu")],
+            page: 9,
+            size: 3,
+          }),
+        ]);
+
+        expect(past.eventPage?.pageInfo).toStrictEqual({
+          count: 2,
+          page: 2,
+          size: 3,
+        });
+        expect(past.eventPage?.nodes.map(({ name }) => name)).toStrictEqual([
+          "Charlie",
+        ]);
+        expect(none.eventPage).toStrictEqual({
+          nodes: [],
+          pageInfo: { count: 1, page: 1, size: 3 },
+          totalCount: 0,
+        });
+      });
+
+      it("groups two levels, the values not kept as headings under Other", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          counted({ filters: [venus.key], levels: [venus.field, "month"] }),
+        ).resolves.toStrictEqual([
+          ["body-venus", "month-2027-08", 1],
+          [null, "month-2027-08", 3],
+        ]);
+      });
+
+      it("lists the events of a path to a leaf", async () => {
+        expect.hasAssertions();
+
+        const grouping = { filters: [venus.key], levels: ["body", "month"] };
+
+        await expect(
+          names({ ...grouping, path: [venus.key, "month/month-2027-08"] }),
+        ).resolves.toStrictEqual(["Alpha"]);
+        await expect(
+          names({ ...grouping, path: ["body/other", "month/month-2027-08"] }),
+        ).resolves.toStrictEqual(["Bravo", "Delta", "Charlie"]);
+      });
+
+      it.each([
+        [
+          "day",
+          [
+            ["day-2027-08-01", 1],
+            ["day-2027-08-02", 1],
+            ["day-2027-08-05", 1],
+            ["day-2027-08-31", 1],
+          ],
+        ],
+        [
+          "end-day",
+          [
+            ["end-day-2027-08-02", 1],
+            ["end-day-2027-08-03", 1],
+            ["end-day-2027-09-02", 1],
+            [null, 1],
+          ],
+        ],
+        ["month", [["month-2027-08", 4]]],
+        [
+          "end-month",
+          [
+            ["end-month-2027-08", 2],
+            ["end-month-2027-09", 1],
+            [null, 1],
+          ],
+        ],
+      ])("counts by %s as the last level", async (level, expected) => {
+        expect.hasAssertions();
+
+        const groups = await counted({
+          filters: [venus.key],
+          levels: ["body", level],
+        });
+        const totals = new Map<null | string, number>();
+
+        for (const group of groups) {
+          const [, period, count] = group as [unknown, null | string, number];
+          totals.set(period, (totals.get(period) ?? 0) + count);
+        }
+
+        expect(
+          [...totals].toSorted(([left], [right]) =>
+            (left ?? "zzz").localeCompare(right ?? "zzz"),
+          ),
+        ).toStrictEqual(expected);
+      });
+    });
+
     it.each([
       ["start", "day, week, month, year, decade, century, weekday, hour"],
       [

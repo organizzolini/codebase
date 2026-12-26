@@ -63,7 +63,8 @@ export class CalendarEventsReadService {
   ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>> {
     const { index, parsed } = options;
     const total = Number(rows[0]?.["total"] ?? 0);
-    const ids = rows.map((row) => String(row["id"]));
+    // A page with no event still answers one row, its id null.
+    const ids = rows.flatMap(({ id }) => (id === null ? [] : [String(id)]));
     const records = await this.eventsService.findRecords(ids, index);
 
     return {
