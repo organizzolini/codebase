@@ -9,10 +9,6 @@ import {
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
 import { AttributesService } from "../../../attributes/attributes.service";
-import {
-  notFound,
-  refusalOf,
-} from "../../../dictionary-filtering/dictionary-filtering.utilities";
 
 import { SELECTED_RELATIONS } from "./dictionary-selection.constants";
 
@@ -98,10 +94,10 @@ export class DictionarySelectionService {
 
     for (const attribute of input.selecting.attributes) {
       if (!selectable.includes(attribute)) {
-        throw refusalOf(
+        throw this.attributesService.refusalOf(
           attribute,
           `${attribute} cannot be selected.`,
-          notFound("selectable attribute", attribute),
+          this.attributesService.notFound("selectable attribute", attribute),
         );
       }
     }

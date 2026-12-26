@@ -17,6 +17,7 @@ import { SearchMatchingService } from "../search-matching/search-matching.servic
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
+import { DictionaryTiersService } from "./modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service";
 
 /** A filter prepared on a new binder, as a statement would read it. */
 async function compiled(
@@ -59,6 +60,7 @@ async function serviceWith(
   query: (sql: string, values?: unknown[]) => Promise<unknown[]>,
 ): Promise<DictionaryFilteringService> {
   const { instance } = await buildTestingModule(DictionaryFilteringService, {
+    mocks: [ConfigService],
     providers: [
       ...PROVIDERS.slice(0, -1),
       {
@@ -81,6 +83,7 @@ const PROVIDERS = [
   AttributesService,
   DictionaryMapService,
   DictionaryTextService,
+  DictionaryTiersService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: MeaningService,

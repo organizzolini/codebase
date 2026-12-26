@@ -16,6 +16,7 @@ import { AttributesService } from "../../src/modules/dictionary/modules/attribut
 import { DictionaryFilteringService } from "../../src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryTextService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service";
+import { DictionaryTiersService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service";
 import { DictionaryRankingService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
 import { DictionaryRequestsService } from "../../src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service";
@@ -39,6 +40,7 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   DictionaryRequestsService,
   DictionarySelectionService,
   DictionaryTextService,
+  DictionaryTiersService,
   FormsService,
   GraphqlServerService,
   InflectionsService,

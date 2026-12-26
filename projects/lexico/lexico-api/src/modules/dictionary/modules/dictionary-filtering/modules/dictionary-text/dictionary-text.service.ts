@@ -3,25 +3,16 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ConditionOperator } from "@codebase/interface";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 
+import { AttributesService } from "../../../attributes/attributes.service";
 import { MacronsService } from "../../../macrons/macrons.service";
 import { SearchMatchingService } from "../../../search-matching/search-matching.service";
-import { badInput } from "../../dictionary-filtering.utilities";
 
 import {
   SIMILAR_MAXIMUM_LENGTH,
   TEXT_SOURCES,
   TEXT_STATEMENT_TIMEOUT,
 } from "./dictionary-text.constants";
-import {
-  encliticTier,
-  filterTables,
-  literalTier,
-  matchesSelect,
-  matchTier,
-  similarTier,
-  stemTier,
-  translationTier,
-} from "./dictionary-text.utilities";
+import { DictionaryTiersService } from "./modules/dictionary-tiers/dictionary-tiers.service";
 
 import type {
   FilterWriter,
@@ -48,6 +39,8 @@ export class DictionaryTextService {
     @Inject(MacronsService) private readonly macronsService: MacronsService,
     @Inject(SearchMatchingService)
     private readonly matchingService: SearchMatchingService,
+    private readonly attributesService: AttributesService,
+    private readonly dictionaryTiersService: DictionaryTiersService,
   ) {}
 
   // 🔐 Private Fields
@@ -68,7 +61,7 @@ export class DictionaryTextService {
     const { parameters, writer } = this.writer();
     const selects = enclitics.map(({ enclitic, host }) => {
       const tiers = (["lemma", "forms"] as const).map((source) =>
-        literalTier(writer, source, {
+        this.dictionaryTiersService.literalTier(writer, source, {
           isScored: false,
           operator: ConditionOperator.IS,
           values: [host],
@@ -148,7 +141,7 @@ export class DictionaryTextService {
     } catch (error) {
       // Postgres's code for a cancelled statement.
       if (error instanceof Error && "code" in error && error.code === "57014") {
-        throw badInput(
+        throw this.attributesService.badInput(
           "This search takes too long. Try longer or fewer texts.",
         );
       }
@@ -165,7 +158,12 @@ export class DictionaryTextService {
     const edits = this.matchingService.maximumFuzzyDistance(term);
 
     return edits > 0 && term.length <= SIMILAR_MAXIMUM_LENGTH
-      ? [similarTier(writer, source, { edits, term })]
+      ? [
+          this.dictionaryTiersService.similarTier(writer, source, {
+            edits,
+            term,
+          }),
+        ]
       : [];
   }
 
@@ -181,7 +179,11 @@ export class DictionaryTextService {
 
     if (!isSimilar && operator !== ConditionOperator.MATCHES) {
       return [
-        literalTier(writer, source, { isScored, operator, values: terms }),
+        this.dictionaryTiersService.literalTier(writer, source, {
+          isScored,
+          operator,
+          values: terms,
+        }),
       ];
     }
     if (source === "translation") {
@@ -191,9 +193,14 @@ export class DictionaryTextService {
         return isSimilar
           ? [
               ...this.similarTiers(writer, source, term),
-              stemTier(writer, query),
+              this.dictionaryTiersService.stemTier(writer, query),
             ]
-          : [translationTier(writer, { query, term })];
+          : [
+              this.dictionaryTiersService.translationTier(writer, {
+                query,
+                term,
+              }),
+            ];
       });
     }
 
@@ -209,11 +216,14 @@ export class DictionaryTextService {
       ...words.flatMap((term) => this.similarTiers(writer, source, term)),
       // A word under an enclitic is the word itself, not a near spelling.
       ...(isSimilar ? hosts : words).map((term) =>
-        matchTier(writer, source, { isWhole: isSimilar, term }),
+        this.dictionaryTiersService.matchTier(writer, source, {
+          isWhole: isSimilar,
+          term,
+        }),
       ),
       ...(source === "lemma"
         ? splits.map(({ enclitic, host }) =>
-            encliticTier(writer, enclitic, host),
+            this.dictionaryTiersService.encliticTier(writer, enclitic, host),
           )
         : []),
     ];
@@ -236,7 +246,9 @@ export class DictionaryTextService {
 
           return `$${String(parameters.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
         },
-        tables: filterTables(this.lexemeRepository.manager.dataSource),
+        tables: this.dictionaryTiersService.filterTables(
+          this.lexemeRepository.manager.dataSource,
+        ),
       },
     };
   }
@@ -271,7 +283,9 @@ export class DictionaryTextService {
   /** A text condition's values as searched, each once, blanks dropped. */
   public queriesOf(values: readonly string[]): string[] {
     if (values.some((value) => value.includes("\0"))) {
-      throw badInput("A filter value holds a null character.");
+      throw this.attributesService.badInput(
+        "A filter value holds a null character.",
+      );
     }
 
     return [
@@ -310,7 +324,11 @@ export class DictionaryTextService {
     });
 
     const selects = texts.map((text, index) =>
-      matchesSelect(text, index, writer.tables.lexemes),
+      this.dictionaryTiersService.matchesSelect(
+        text,
+        index,
+        writer.tables.lexemes,
+      ),
     );
     const rows =
       texts.length === 0

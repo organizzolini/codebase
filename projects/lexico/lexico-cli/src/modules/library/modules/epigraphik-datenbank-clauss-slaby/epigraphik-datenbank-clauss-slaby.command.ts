@@ -3,10 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  assertAnyStored,
-  describeError,
-} from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -33,6 +30,7 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
 
   constructor(
     private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -64,9 +62,13 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
     try {
       data = await this.fetchChunk(start);
     } catch (error: unknown) {
-      this.logger.error("🌐 Failed fetching chunk", describeError(error), {
-        start,
-      });
+      this.logger.error(
+        "🌐 Failed fetching chunk",
+        this.ingestionRunService.describeError(error),
+        {
+          start,
+        },
+      );
       return false;
     }
     if (!data) return false;
@@ -162,7 +164,7 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       if (outcome === "end") break;
       outcomes.push(outcome);
     }
-    assertAnyStored(LIBRARY_SOURCES.edcs, outcomes);
+    this.ingestionRunService.assertAnyStored(LIBRARY_SOURCES.edcs, outcomes);
 
     this.logger.info("📥 Downloaded chunks");
   }

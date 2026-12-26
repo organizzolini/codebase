@@ -1,4 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
+import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,6 +7,7 @@ import { Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
@@ -35,6 +37,8 @@ describe(DictionaryLevelsService, () => {
           useValue: createMock<DictionaryRequestsService>(),
         },
         REPOSITORY,
+        AttributesService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
 
@@ -57,6 +61,8 @@ describe(DictionaryLevelsService, () => {
         { provide: DictionaryFilteringService, useValue: filteringService },
         { provide: DictionaryRequestsService, useValue: requestsService },
         REPOSITORY,
+        AttributesService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
 
@@ -71,8 +77,15 @@ describe(DictionaryLevelsService, () => {
   });
 
   it("names the shared builder's rows, the chosen headings in menu order", async () => {
-    const { instance: mapService } =
-      await buildTestingModule(DictionaryMapService);
+    const { instance: mapService } = await buildTestingModule(
+      DictionaryMapService,
+      {
+        providers: [
+          AttributesService,
+          { provide: ConfigService, useValue: new ConfigService({}) },
+        ],
+      },
+    );
     const prepare = vi.fn<DictionaryFilteringService["prepare"]>(
       async () =>
         await Promise.resolve({
@@ -105,6 +118,8 @@ describe(DictionaryLevelsService, () => {
           }),
         },
         REPOSITORY,
+        AttributesService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
 

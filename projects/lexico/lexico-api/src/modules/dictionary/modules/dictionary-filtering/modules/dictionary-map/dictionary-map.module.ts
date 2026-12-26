@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { AttributesModule } from "../../../attributes/attributes.module";
+
 import { DictionaryMapService } from "./dictionary-map.service";
 
 /**
@@ -8,7 +10,7 @@ import { DictionaryMapService } from "./dictionary-map.service";
 @Module({
   controllers: [],
   exports: [DictionaryMapService],
-  imports: [],
+  imports: [AttributesModule],
   providers: [DictionaryMapService],
 })
 export class DictionaryMapModule {}

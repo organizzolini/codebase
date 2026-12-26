@@ -3,11 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  assertAnyStored,
-  describeError,
-  selectRange,
-} from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -29,6 +25,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
 
   constructor(
     private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -107,9 +104,13 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
         status: response.status,
       });
     } catch (error: unknown) {
-      this.logger.error("📥 Failed downloading", describeError(error), {
-        xmlPath,
-      });
+      this.logger.error(
+        "📥 Failed downloading",
+        this.ingestionRunService.describeError(error),
+        {
+          xmlPath,
+        },
+      );
     }
     return null;
   }
@@ -144,7 +145,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
     const tree = await this.fetchTree(
       "https://api.github.com/repos/OpenGreekAndLatin/csel-dev/git/trees/master?recursive=1",
     );
-    const xmlPaths = selectRange(
+    const xmlPaths = this.ingestionRunService.selectRange(
       tree
         .filter(
           (node) =>
@@ -169,7 +170,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
       });
       outcomes.push(await this.downloadSourceXmlFile(xmlPath));
     }
-    assertAnyStored(LIBRARY_SOURCES.csel, outcomes);
+    this.ingestionRunService.assertAnyStored(LIBRARY_SOURCES.csel, outcomes);
 
     this.logger.info("📥 Downloaded CSEL source files");
   }

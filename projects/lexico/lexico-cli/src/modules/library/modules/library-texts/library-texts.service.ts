@@ -7,7 +7,7 @@ import { LibraryText } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
-import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 
 import { LIBRARY_TEXTS_BATCH_SIZE } from "./library-texts.constants";
@@ -30,6 +30,7 @@ export class LibraryTextsService {
     @InjectRepository(LibraryText)
     private readonly textRepository: Repository<LibraryText>,
     private readonly storedTextService: StoredTextService,
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(LibraryTextsService.name);
@@ -88,7 +89,11 @@ export class LibraryTextsService {
     texts: string[],
     range: LibrarySourceRange,
   ): string[] {
-    return selectRange(texts, (text) => `${source}/${text}`, range);
+    return this.ingestionRunService.selectRange(
+      texts,
+      (text) => `${source}/${text}`,
+      range,
+    );
   }
 
   /** Deletes one batch of `<author>/<path>`s of a source. */

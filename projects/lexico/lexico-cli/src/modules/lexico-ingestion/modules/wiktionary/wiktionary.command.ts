@@ -4,10 +4,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  assertAnyStored,
-  describeError,
-} from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { StoredTextService } from "../../../stored-text/stored-text.service";
 import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
@@ -38,6 +35,7 @@ export class WiktionaryCommand extends CommandRunner {
   constructor(
     private readonly pagesService: WiktionaryPagesService,
     private readonly storedTextService: StoredTextService,
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -121,10 +119,14 @@ export class WiktionaryCommand extends CommandRunner {
     urlPath: string,
     error: unknown,
   ): void {
-    this.logger.error("🌐 Failed ingesting category", describeError(error), {
-      category,
-      url: `${this.host}${urlPath}`,
-    });
+    this.logger.error(
+      "🌐 Failed ingesting category",
+      this.ingestionRunService.describeError(error),
+      {
+        category,
+        url: `${this.host}${urlPath}`,
+      },
+    );
   }
 
   /**
@@ -348,9 +350,13 @@ export class WiktionaryCommand extends CommandRunner {
     try {
       return await this.parseLatinSection(href);
     } catch (error: unknown) {
-      this.logger.error("🔤 Failed ingesting word", describeError(error), {
-        word,
-      });
+      this.logger.error(
+        "🔤 Failed ingesting word",
+        this.ingestionRunService.describeError(error),
+        {
+          word,
+        },
+      );
       return undefined;
     }
   }
@@ -376,7 +382,7 @@ export class WiktionaryCommand extends CommandRunner {
         endWord?.toLowerCase(),
       );
     }
-    assertAnyStored("wiktionary", this.outcomes);
+    this.ingestionRunService.assertAnyStored("wiktionary", this.outcomes);
     this.logger.info("🌐 Ingested wiktionary");
   }
 

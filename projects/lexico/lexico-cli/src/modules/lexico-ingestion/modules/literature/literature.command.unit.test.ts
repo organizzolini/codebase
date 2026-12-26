@@ -11,6 +11,7 @@ import {
   runCommandLine,
 } from "../../../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../../../testing/mocks";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -72,6 +73,7 @@ describe(LiteratureCommand, () => {
   };
 
   const createProviders = (): Provider[] => [
+    IngestionRunService,
     { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
     { provide: LiteratureAuthorEraService, useValue: authorEraService },
     { provide: LiteratureWordLinkingService, useValue: wordLinkingService },
@@ -242,6 +244,7 @@ describe(LiteratureCommand, () => {
         argv: ["literature", ...flags],
         providers: [
           IngestionOptionsService,
+          IngestionRunService,
           LiteratureCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LiteratureService, useValue: literatureService },

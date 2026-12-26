@@ -3,7 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
@@ -32,6 +32,7 @@ export class LiteratureCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
     private readonly helper: LiteratureService,
     private readonly authorEraService: LiteratureAuthorEraService,
@@ -248,7 +249,7 @@ export class LiteratureCommand extends CommandRunner {
       );
     }
     // By `<author>/<path>`, so a stopped run resumes at the last position.
-    return selectRange(
+    return this.ingestionRunService.selectRange(
       this.deduplicateByProvider(filtered),
       (entry) => `${entry.authorSlug}/${entry.path}`,
       range,

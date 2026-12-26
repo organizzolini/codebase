@@ -1,5 +1,5 @@
 import { ConfigService } from "@nestjs/config";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   ConditionOperator,
@@ -325,5 +325,35 @@ describe(AttributesService, () => {
       .map(({ slug }) => slug);
 
     expect(withMeans).toStrictEqual(offered ? ["translation"] : []);
+  });
+
+  describe("headingOptionsOf", () => {
+    it("lists an attribute's options with other last", () => {
+      expect(
+        service.headingOptionsOf("degree").map(({ slug }) => slug),
+      ).toStrictEqual(["positive", "comparative", "superlative", "other"]);
+    });
+
+    it("lists none for an attribute without options", () => {
+      expect(service.headingOptionsOf("lemma")).toStrictEqual([]);
+    });
+  });
+
+  describe("refusalOf", () => {
+    let missing: ReturnType<AttributesService["notFound"]>;
+    beforeAll(() => {
+      missing = service.notFound("group or filter", "shade");
+    });
+
+    it("blames the query for a known slug used wrongly", () => {
+      expect(service.refusalOf("gender", "misused", missing)).toMatchObject({
+        extensions: { code: "BAD_USER_INPUT" },
+        message: "misused",
+      });
+    });
+
+    it("keeps what is missing for an unknown slug", () => {
+      expect(service.refusalOf("shade", "misused", missing)).toBe(missing);
+    });
   });
 });
