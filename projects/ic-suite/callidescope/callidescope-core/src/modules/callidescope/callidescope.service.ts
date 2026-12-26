@@ -4,7 +4,6 @@ import { Injectable } from "@nestjs/common";
 
 import { CallablesService } from "../callables/callables.service";
 import { ExternalService } from "../classes/modules/external/external.service";
-import { GraphService } from "../graph/graph.service";
 import { ProgramService } from "../program/program.service";
 import { FileFilterService } from "../workspace/file-filter.service";
 import { WorkspaceService } from "../workspace/workspace.service";
@@ -12,11 +11,10 @@ import { WorkspaceService } from "../workspace/workspace.service";
 import { INCLUDE_CONSTRUCTOR_EDGES } from "./callidescope.constants";
 import { CallStacksService } from "./modules/call-stacks/call-stacks.service";
 import { EntriesService } from "./modules/entries/entries.service";
+import { GraphService } from "./modules/graph/graph.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { CallableCollection } from "../callables/callables.types";
-import type { DepthMeasurement, ReactRootGroup } from "../graph/graph.types";
-import type { AssembledCallableGraph } from "../graph/modules/callable-graph/callable-graph.types";
 import type { ProgramSet } from "../program/program.types";
 import type {
   FileFilter,
@@ -31,6 +29,11 @@ import type {
   ProjectDeclarations,
 } from "./callidescope.types";
 import type { EntryPointCollection } from "./modules/entries/entries.types";
+import type {
+  DepthMeasurement,
+  ReactRootGroup,
+} from "./modules/graph/graph.types";
+import type { AssembledCallableGraph } from "./modules/graph/modules/callable-graph/callable-graph.types";
 import type {
   CallidescopeLimitOverrides,
   ProjectLimitsLookup,

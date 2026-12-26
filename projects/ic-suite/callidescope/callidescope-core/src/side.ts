@@ -4,9 +4,9 @@ import { NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
 
-import { SIDE_CONTEXT_OPTIONS } from "./modules/callidescope/modules/comparison/modules/side-measurement/side-measurement.constants";
-import { SideMeasurementModule } from "./modules/callidescope/modules/comparison/modules/side-measurement/side-measurement.module";
-import { SideMeasurementService } from "./modules/callidescope/modules/comparison/modules/side-measurement/side-measurement.service";
+import { SIDE_CONTEXT_OPTIONS } from "./modules/comparison/modules/side-measurement/side-measurement.constants";
+import { SideMeasurementModule } from "./modules/comparison/modules/side-measurement/side-measurement.module";
+import { SideMeasurementService } from "./modules/comparison/modules/side-measurement/side-measurement.service";
 
 // Top-level `await`, not a `main`, which would be one call deeper than the limit allows.
 // Logs go to standard error, which the starting process passes on.

@@ -13,15 +13,15 @@ import {
   FIXTURE_ROOT,
 } from "../../../../../testing/programs";
 import { AddressService } from "../../../callables/modules/address/address.service";
-import { CallableBreadthService } from "../../../graph/modules/callable-breadth/callable-breadth.service";
-import { CallableGraphService } from "../../../graph/modules/callable-graph/callable-graph.service";
-import { GraphDepthService } from "../../../graph/modules/graph-depth/graph-depth.service";
-import { StronglyConnectedComponentsService } from "../../../graph/modules/strongly-connected-components/strongly-connected-components.service";
+import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
+import { CallableGraphService } from "../graph/modules/callable-graph/callable-graph.service";
+import { GraphDepthService } from "../graph/modules/graph-depth/graph-depth.service";
+import { StronglyConnectedComponentsService } from "../graph/modules/strongly-connected-components/strongly-connected-components.service";
 
 import { EntriesService } from "./entries.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
-import type { CallGraph } from "../../../graph/graph.types";
+import type { CallGraph } from "../graph/graph.types";
 import type { EntryPointCollection } from "./entries.types";
 import type { PackageExportsService } from "./modules/package-exports/package-exports.service";
 import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";

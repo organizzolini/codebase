@@ -10,9 +10,9 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AddressService } from "../../../callables/modules/address/address.service";
-import { CallableBreadthService } from "../../../graph/modules/callable-breadth/callable-breadth.service";
-import { CallableDepthService } from "../../../graph/modules/callable-depth/callable-depth.service";
 import { CallidescopeService } from "../../callidescope.service";
+import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
+import { CallableDepthService } from "../graph/modules/callable-depth/callable-depth.service";
 
 import { AddressLookupService } from "./address-lookup.service";
 

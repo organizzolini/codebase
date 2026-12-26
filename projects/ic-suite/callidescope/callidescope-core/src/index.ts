@@ -28,16 +28,14 @@ export type {
   LocatedWorkspace,
   LocateResult,
 } from "./modules/callidescope/modules/address-lookup/address-lookup.types";
-export {
-  NOTHING_CHANGED,
-  readComparisonReport,
-  readMaximumCharacters,
-  refuseComparisonOutput,
-} from "./modules/callidescope/modules/comparison/comparison.constants";
-export { BranchComparisonModule } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.module";
-export { BranchComparisonService } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.service";
-export type { CompareReferencesArguments } from "./modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.types";
 export type { UnresolvedEntryPointAddress } from "./modules/callidescope/modules/entries/entries.types";
+export type { CallGraph } from "./modules/callidescope/modules/graph/graph.types";
+export type {
+  CallEdge,
+  EdgeResolution,
+  UnresolvedCall,
+  UnresolvedReason,
+} from "./modules/callidescope/modules/graph/modules/edges/edges.types";
 export { LimitsModule } from "./modules/callidescope/modules/limits/limits.module";
 export { LimitsService } from "./modules/callidescope/modules/limits/limits.service";
 export type {
@@ -57,13 +55,15 @@ export type {
   RenderMarkdownArguments,
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
-export type { CallGraph } from "./modules/graph/graph.types";
-export type {
-  CallEdge,
-  EdgeResolution,
-  UnresolvedCall,
-  UnresolvedReason,
-} from "./modules/graph/modules/edges/edges.types";
+export {
+  NOTHING_CHANGED,
+  readComparisonReport,
+  readMaximumCharacters,
+  refuseComparisonOutput,
+} from "./modules/comparison/comparison.constants";
+export { BranchComparisonModule } from "./modules/comparison/modules/branch-comparison/branch-comparison.module";
+export { BranchComparisonService } from "./modules/comparison/modules/branch-comparison/branch-comparison.service";
+export type { CompareReferencesArguments } from "./modules/comparison/modules/branch-comparison/branch-comparison.types";
 export { ProgramConfigurationError } from "./modules/program/program.constants";
 export type { ProjectProgram } from "./modules/program/program.types";
 export { FileFilterService } from "./modules/workspace/file-filter.service";

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
 import { CallableIdentityService } from "../../../callables/callable-identity.service";
-import { CallablePathsService } from "../../../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
+import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type {

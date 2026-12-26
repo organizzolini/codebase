@@ -9,7 +9,7 @@ import {
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../../../testing/programs";
-import { GraphService } from "../../../graph/graph.service";
+import { GraphService } from "../graph/graph.service";
 
 import { CallStacksService } from "./call-stacks.service";
 

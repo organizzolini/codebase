@@ -4,13 +4,13 @@ import { Module } from "@nestjs/common";
 
 import { CallablesModule } from "../callables/callables.module";
 import { ClassesModule } from "../classes/classes.module";
-import { GraphModule } from "../graph/graph.module";
 import { ProgramModule } from "../program/program.module";
 import { WorkspaceModule } from "../workspace/workspace.module";
 
 import { CallidescopeService } from "./callidescope.service";
 import { CallStacksModule } from "./modules/call-stacks/call-stacks.module";
 import { EntriesModule } from "./modules/entries/entries.module";
+import { GraphModule } from "./modules/graph/graph.module";
 import { ReportBuilderModule } from "./modules/report-builder/report-builder.module";
 
 /**

@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { CallablesModule } from "../../../callables/callables.module";
-import { GraphModule } from "../../../graph/graph.module";
+import { GraphModule } from "../graph/graph.module";
 
 import { CallStacksService } from "./call-stacks.service";
 

@@ -28,7 +28,8 @@ npm install --save-dev @callidescope/core
 - **`edges`** — resolves call sites to callee declarations
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
-- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) `limits` (lists every project's resolved limits), `call-stacks` (reads a run into named callables and their deepest paths) and `comparison` (compares two measurements, and two refs) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
+- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) `limits` (lists every project's resolved limits) and `call-stacks` (reads a run into named callables and their deepest paths) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
+- **`comparison`** — compares two measurements, and two refs, over the run above
 
 ## Comparing the call stacks of two refs
 

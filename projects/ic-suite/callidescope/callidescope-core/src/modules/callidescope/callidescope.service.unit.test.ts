@@ -13,26 +13,26 @@ import {
   FIXTURE_ROOT,
 } from "../../../testing/programs";
 import { AddressService } from "../callables/modules/address/address.service";
-import { GraphService } from "../graph/graph.service";
-import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
-import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
-import { DocumentationService } from "../graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service";
-import { CallableGraphService } from "../graph/modules/callable-graph/callable-graph.service";
-import { ComponentTemplatesService } from "../graph/modules/component-templates/component-templates.service";
-import { GraphDepthService } from "../graph/modules/graph-depth/graph-depth.service";
-import { ComponentChildrenService } from "../graph/modules/react-graph/modules/component-children/component-children.service";
-import { ComponentGraphService } from "../graph/modules/react-graph/modules/component-graph/component-graph.service";
-import { ComponentMeasurementService } from "../graph/modules/react-graph/modules/component-measurement/component-measurement.service";
-import { ComponentTreeService } from "../graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
-import { DomGraphService } from "../graph/modules/react-graph/modules/dom-graph/dom-graph.service";
-import { DomMeasurementService } from "../graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
-import { DomTreeService } from "../graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
-import { ReactGraphService } from "../graph/modules/react-graph/react-graph.service";
-import { StronglyConnectedComponentsService } from "../graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { SignaturesService } from "../signatures/signatures.service";
 
 import { CallidescopeService } from "./callidescope.service";
 import { EntriesService } from "./modules/entries/entries.service";
+import { GraphService } from "./modules/graph/graph.service";
+import { CallableBreadthService } from "./modules/graph/modules/callable-breadth/callable-breadth.service";
+import { CallablePathsService } from "./modules/graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
+import { DocumentationService } from "./modules/graph/modules/callable-depth/modules/callable-paths/modules/documentation/documentation.service";
+import { CallableGraphService } from "./modules/graph/modules/callable-graph/callable-graph.service";
+import { ComponentTemplatesService } from "./modules/graph/modules/component-templates/component-templates.service";
+import { GraphDepthService } from "./modules/graph/modules/graph-depth/graph-depth.service";
+import { ComponentChildrenService } from "./modules/graph/modules/react-graph/modules/component-children/component-children.service";
+import { ComponentGraphService } from "./modules/graph/modules/react-graph/modules/component-graph/component-graph.service";
+import { ComponentMeasurementService } from "./modules/graph/modules/react-graph/modules/component-measurement/component-measurement.service";
+import { ComponentTreeService } from "./modules/graph/modules/react-graph/modules/component-measurement/modules/component-tree/component-tree.service";
+import { DomGraphService } from "./modules/graph/modules/react-graph/modules/dom-graph/dom-graph.service";
+import { DomMeasurementService } from "./modules/graph/modules/react-graph/modules/dom-measurement/dom-measurement.service";
+import { DomTreeService } from "./modules/graph/modules/react-graph/modules/dom-measurement/modules/dom-tree/dom-tree.service";
+import { ReactGraphService } from "./modules/graph/modules/react-graph/react-graph.service";
+import { StronglyConnectedComponentsService } from "./modules/graph/modules/strongly-connected-components/strongly-connected-components.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";

@@ -5,11 +5,11 @@ import { ExecutionService } from "@codebase/processes";
 
 import { CallableIdentityService } from "../src/modules/callables/callable-identity.service";
 import { CallablesService } from "../src/modules/callables/callables.service";
+import { EdgesService } from "../src/modules/callidescope/modules/graph/modules/edges/edges.service";
+import { CallSitesService } from "../src/modules/callidescope/modules/graph/modules/edges/modules/call-sites/call-sites.service";
+import { SymbolResolutionService } from "../src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service";
 import { ClassesService } from "../src/modules/classes/classes.service";
 import { ExternalService } from "../src/modules/classes/modules/external/external.service";
-import { EdgesService } from "../src/modules/graph/modules/edges/edges.service";
-import { CallSitesService } from "../src/modules/graph/modules/edges/modules/call-sites/call-sites.service";
-import { SymbolResolutionService } from "../src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service";
 import { CompilerHostService } from "../src/modules/program/compiler-host.service";
 import { ProgramService } from "../src/modules/program/program.service";
 import { FileFilterService } from "../src/modules/workspace/file-filter.service";

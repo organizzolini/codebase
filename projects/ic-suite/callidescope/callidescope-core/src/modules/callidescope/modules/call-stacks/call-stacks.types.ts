@@ -1,12 +1,12 @@
 // 🏷️ Types
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
+import type { EntryPoint } from "../entries/entries.types";
 import type {
   CallGraph,
   CondensedGraph,
   DepthMeasurement,
-} from "../../../graph/graph.types";
-import type { EntryPoint } from "../entries/entries.types";
+} from "../graph/graph.types";
 import type { CallableId } from "@callidescope/interface";
 
 /** One named callable: what a comparison reads of it. */

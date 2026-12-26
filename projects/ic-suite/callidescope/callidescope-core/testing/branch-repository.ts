@@ -8,13 +8,13 @@ import { ExecutionService, GIT_LOCATION_VARIABLES } from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ComparisonService } from "../src/modules/callidescope/modules/comparison/comparison.service";
-import { BranchComparisonModule } from "../src/modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.module";
-import { BranchComparisonService } from "../src/modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.service";
-import { SideMeasurementModule } from "../src/modules/callidescope/modules/comparison/modules/side-measurement/side-measurement.module";
-import { SideMeasurementService } from "../src/modules/callidescope/modules/comparison/modules/side-measurement/side-measurement.service";
+import { ComparisonService } from "../src/modules/comparison/comparison.service";
+import { BranchComparisonModule } from "../src/modules/comparison/modules/branch-comparison/branch-comparison.module";
+import { BranchComparisonService } from "../src/modules/comparison/modules/branch-comparison/branch-comparison.service";
+import { SideMeasurementModule } from "../src/modules/comparison/modules/side-measurement/side-measurement.module";
+import { SideMeasurementService } from "../src/modules/comparison/modules/side-measurement/side-measurement.service";
 
-import type { CompareReferencesArguments } from "../src/modules/callidescope/modules/comparison/modules/branch-comparison/branch-comparison.types";
+import type { CompareReferencesArguments } from "../src/modules/comparison/modules/branch-comparison/branch-comparison.types";
 import type { CallidescopeComparison } from "@callidescope/interface";
 
 /** The configuration file name, of the workspace and of each project. */

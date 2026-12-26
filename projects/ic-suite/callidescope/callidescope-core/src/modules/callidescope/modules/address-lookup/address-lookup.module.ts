@@ -3,8 +3,8 @@ import { AddressReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { CallablesModule } from "../../../callables/callables.module";
-import { GraphModule } from "../../../graph/graph.module";
 import { CallidescopeModule } from "../../callidescope.module";
+import { GraphModule } from "../graph/graph.module";
 
 import { AddressLookupService } from "./address-lookup.service";
 
