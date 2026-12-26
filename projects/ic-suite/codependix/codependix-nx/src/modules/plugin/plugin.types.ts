@@ -10,7 +10,7 @@ export interface BuildTargetsArguments {
   /** Whether it holds the workspace configuration. */
   readonly isWorkspace: boolean;
   /** Where a configuration that cannot be read is named. */
-  readonly logger: ToolInputsLogger;
+  readonly logger: InferenceLogger;
   readonly pluginOptions: CodependixPluginOptions;
   readonly projectRoot: string;
   readonly workspaceRoot: string;
@@ -52,6 +52,11 @@ export interface ExtendsChain {
   readonly packages: Set<string>;
 }
 
+/** The part of Nx's logger that inference reports through. */
+export interface InferenceLogger {
+  warn: (message: string) => void;
+}
+
 /** Cache input: a file glob, or npm packages versioning it. */
 export type InferredInput = string | { externalDependencies: string[] };
 
@@ -73,7 +78,7 @@ export type InferredTargets = Record<string, InferredTarget>;
 /** Arguments for inferring targets across every project in a workspace. */
 export interface InferTargetsArguments {
   /** Where an unresolved package or tsconfig base is named. */
-  readonly logger?: ToolInputsLogger | undefined;
+  readonly logger?: InferenceLogger | undefined;
   /** Whatever the `nx.json` registration holds, unvalidated. */
   readonly options: unknown;
   /** Every file Nx matched, workspace-root relative. */
@@ -97,7 +102,7 @@ export interface ResolvePluginOptionsArguments {
 /** Arguments for resolving the analysis's own cache inputs. */
 export interface ResolveToolInputsArguments {
   /** Where a package that cannot be resolved is named. */
-  readonly logger: ToolInputsLogger;
+  readonly logger: InferenceLogger;
   /**
    * Where `@codependix/core` is resolved from, as a path or file URL. Defaults
    * to this plugin's own install.
@@ -109,13 +114,8 @@ export interface ResolveToolInputsArguments {
 /** Arguments for resolving the cache inputs of the compiler options. */
 export interface ResolveTsconfigInputsArguments {
   /** Where a base that cannot be read or hashed is named. */
-  readonly logger: ToolInputsLogger;
+  readonly logger: InferenceLogger;
   readonly workspaceRoot: string;
-}
-
-/** The part of Nx's logger that inference reports through. */
-export interface ToolInputsLogger {
-  warn: (message: string) => void;
 }
 
 /** Workspace packages reached by the analysis, and unresolved names. */

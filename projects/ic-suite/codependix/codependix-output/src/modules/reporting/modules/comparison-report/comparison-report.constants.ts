@@ -4,28 +4,18 @@ import type { ComparedGraph, MeasuredNode } from "@codependix/interface";
 
 // 🔑 Public Constants
 
-/** Names the tool that wrote the report. */
-export const HEADING = "## 🕸️ Codependix";
-
-/** Says what the report's words mean, to a reader new to them. */
-export const LEGEND =
-  "_Each line names what imports or depends on others, then what it gained and lost. A cycle is a set where each reaches every other through its dependencies._";
-
 /** A test file's path from its project's root, in TypeScript or Python. */
 export const TEST_FILE =
   /(?:^|\/)(?:testing|tests)\/|\.test\.tsx?$|(?:^|\/)(?:test_[^/]*|[^/]*_test|conftest)\.py$/;
 
-/** The longest section shown unfolded. */
-export const UNFOLDED_ROWS = 10;
-
-/** The graphs in report order, their section titles and node nouns. */
+/** The graphs in report order, and their node nouns. */
 export const GRAPH_TITLES = [
-  ["nxProjects", "Nx project dependencies", "Nx projects"],
-  ["nestjsModules", "NestJS module imports", "NestJS modules"],
-  ["fileImports", "File imports", "files"],
+  ["nxProjects", "Nx projects"],
+  ["nestjsModules", "NestJS modules"],
+  ["fileImports", "files"],
 ] as const;
 
-/** A count of nothing is left out, as is a line counting only nothing. */
+/** Counts of nothing are left out, as is an empty line. */
 export const describeCounts = (
   title: string,
   counts: readonly (readonly [number, string])[],
@@ -46,7 +36,7 @@ export const fromRoot = (file: string, root: string | undefined): string =>
     ? file.slice(root.length + 1)
     : file;
 
-/** The fewest last parts of a path that no other file ends in. */
+/** The fewest last path parts that no other file ends in. */
 export const shortestEnding = (
   files: readonly string[],
   file: string,

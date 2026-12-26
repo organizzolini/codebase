@@ -16,7 +16,7 @@ export interface FixtureProject {
 /** The configuration a fixture workspace is measured with. */
 export const FIXTURE_CONFIGURATION = "codependix.config.json";
 
-/** The tsconfig of a fixture project: resolving nothing outside `src`, so no dependency is parsed. */
+/** A fixture's tsconfig, resolving nothing outside `src`: no dependency is parsed. */
 const TSCONFIG = JSON.stringify({
   compilerOptions: { noLib: true, noResolve: true, target: "es2022" },
   include: ["src/**/*.ts"],

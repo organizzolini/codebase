@@ -13,7 +13,7 @@ import { TsconfigInputsModule } from "./modules/tsconfig-inputs/tsconfig-inputs.
 import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs.service";
 import { PluginService } from "./plugin.service";
 
-import type { InferredTargets, ToolInputsLogger } from "./plugin.types";
+import type { InferenceLogger, InferredTargets } from "./plugin.types";
 
 /** The two targets of one project, hashing `cacheInputs` last. */
 function targetsOf(
@@ -46,7 +46,7 @@ function targetsOf(
 }
 
 describe(PluginService, () => {
-  let logger: ToolInputsLogger;
+  let logger: InferenceLogger;
   let service: PluginService;
   let toolInputsService: ReturnType<typeof createMock<ToolInputsService>>;
   let tsconfigInputsService: ReturnType<
@@ -68,7 +68,7 @@ describe(PluginService, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    logger = createMock<ToolInputsLogger>();
+    logger = createMock<InferenceLogger>();
     toolInputsService.resolveToolInputs.mockReturnValue([
       "{workspaceRoot}/tool/src/**/*",
     ]);

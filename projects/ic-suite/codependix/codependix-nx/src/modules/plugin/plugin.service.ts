@@ -21,11 +21,11 @@ import {
 
 import type {
   CodependixPluginOptions,
+  InferenceLogger,
   InferredInput,
   InferredTargets,
   InferTargetsArguments,
   ResolvePluginOptionsArguments,
-  ToolInputsLogger,
 } from "./plugin.types";
 
 /**
@@ -76,7 +76,7 @@ export class PluginService {
 
   /** Uses caller-supplied cache inputs, or resolves them from the workspace. */
   private resolveCacheInputs(args: {
-    logger?: ToolInputsLogger | undefined;
+    logger?: InferenceLogger | undefined;
     toolInputs?: readonly InferredInput[] | undefined;
     workspaceRoot: string;
   }): InferredInput[] {

@@ -5,22 +5,23 @@ import {
   findRepeated,
   fromRoot,
   GRAPH_TITLES,
-  HEADING,
   identifyDeclaration,
-  LEGEND,
   ownerOf,
   shortestEnding,
   TEST_FILE,
-  UNFOLDED_ROWS,
 } from "./comparison-report.constants";
+import { ComparisonLayoutService } from "./modules/comparison-layout/comparison-layout.service";
 
 import type {
   ChangeWord,
-  ComparisonRow,
   DescribedEdge,
+  NamingContext,
+  ProjectRow,
   RenderComparisonArguments,
   SourceChanges,
+  TestCounts,
 } from "./comparison-report.types";
+import type { ComparisonRow } from "./modules/comparison-layout/comparison-layout.types";
 import type {
   CodependixComparison,
   ComparedGraph,
@@ -29,14 +30,16 @@ import type {
 } from "@codependix/interface";
 
 /**
- * Renders a comparison as markdown: the counts, the cycles, then the
- * dependencies of each graph, file imports by project.
+ * Renders a comparison as markdown: the counts, the cycles, the Nx project
+ * dependencies, then each project's modules and file imports.
  */
 @Injectable()
 export class ComparisonReportService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly comparisonLayoutService: ComparisonLayoutService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -81,30 +84,25 @@ export class ComparisonReportService {
     ).length;
   }
 
-  /** Each project's test imports, counted in one row. */
+  /** How many file imports each project's test files gained and lost. */
   private countTests(
-    created: readonly MeasuredEdge[],
-    deleted: readonly MeasuredEdge[],
-  ): ComparisonRow[] {
-    const owners = new Set(
-      [...created, ...deleted].map(({ source }) => ownerOf(source)),
-    );
+    comparison: CodependixComparison,
+  ): Map<string, TestCounts> {
+    const { created, deleted } = comparison.graphs.fileImports;
+    const totals = new Map<string, TestCounts>();
 
-    return [...owners].map((owner) => {
-      const count = (edges: readonly MeasuredEdge[]): number =>
-        edges.filter(({ source }) => ownerOf(source) === owner).length;
-      const counts = [
-        [count(created), "added"] as const,
-        [count(deleted), "removed"] as const,
-      ]
-        .filter(([total]) => total > 0)
-        .map(([total, word]) => `${String(total)} ${word}`);
+    for (const [edges, word] of [
+      [created, "added"],
+      [deleted, "removed"],
+    ] as const) {
+      for (const { source } of this.selectImports(comparison, edges, true)) {
+        const owner = ownerOf(source);
+        const counts = totals.get(owner) ?? { added: 0, removed: 0 };
+        totals.set(owner, { ...counts, [word]: counts[word] + 1 });
+      }
+    }
 
-      return {
-        line: `- _Test files: ${counts.join(", ")}_`,
-        section: `File imports in ${this.formatName(owner)}`,
-      };
-    });
+    return totals;
   }
 
   /** A file import, both ends named from within the importer's project. */
@@ -117,7 +115,8 @@ export class ComparisonReportService {
     const held = files.map((file) => fromRoot(file, root));
 
     return {
-      section: `File imports in ${this.formatName(project)}`,
+      block: "File imports",
+      project,
       source: this.formatName(fromRoot(source.name, root)),
       target: this.formatName(
         shortestEnding(held, fromRoot(target.name, root)),
@@ -125,19 +124,36 @@ export class ComparisonReportService {
     };
   }
 
+  /** Each project with more than test imports to show. */
+  private findChangedProjects(
+    { graphs: { nxProjects } }: CodependixComparison,
+    rows: readonly ProjectRow[],
+  ): ReadonlySet<string> {
+    return new Set([
+      ...rows.map(({ project }) => project),
+      ...[...nxProjects.created, ...nxProjects.deleted].map(({ source }) =>
+        ownerOf(source),
+      ),
+    ]);
+  }
+
   /** A source's row: what was added, then what was removed. */
   private formatChanges({
     added,
+    block,
+    project,
     removed,
-    section,
     source,
-  }: SourceChanges): ComparisonRow {
-    const parts = [
-      ...(added.length === 0 ? [] : [`added ${added.join(", ")}`]),
-      ...(removed.length === 0 ? [] : [`removed ${removed.join(", ")}`]),
-    ];
-
-    return { line: `- ${source}: ${parts.join("; ")}`, section, source };
+  }: SourceChanges): ProjectRow {
+    return {
+      block,
+      groups: [
+        { items: added, label: "added" },
+        { items: removed, label: "removed" },
+      ],
+      head: `- ${source}:`,
+      project,
+    };
   }
 
   /** A name as HTML code, holding nothing markdown or HTML would read. */
@@ -150,11 +166,13 @@ export class ComparisonReportService {
     return `<code>${escaped}</code>`;
   }
 
-  /** A node by its name, a module with its project, and its file if need be. */
+  /**
+   * A node by its name, with its project unless that is its section's, and
+   * its file if need be.
+   */
   private formatNode(
     node: MeasuredNode,
-    repeated: ReadonlySet<string>,
-    { projectFiles }: CodependixComparison,
+    { own, projectFiles, repeated }: NamingContext,
   ): string {
     const { file, name, project } = node;
 
@@ -162,12 +180,16 @@ export class ComparisonReportService {
       return this.formatName(name);
     }
 
-    const held = repeated.has(identifyDeclaration(node))
-      ? [fromRoot(file, projectFiles[project]?.root)]
-      : [];
-    const places = [project, ...held].map((place) => this.formatName(place));
+    const places = [
+      ...(project === own ? [] : [project]),
+      ...(repeated.has(identifyDeclaration(node))
+        ? [fromRoot(file, projectFiles[project]?.root)]
+        : []),
+    ].map((place) => this.formatName(place));
 
-    return `${this.formatName(name)} (${places.join(", ")})`;
+    return places.length === 0
+      ? this.formatName(name)
+      : `${this.formatName(name)} (${places.join(", ")})`;
   }
 
   /** Whether a test file does the importing. */
@@ -183,128 +205,148 @@ export class ComparisonReportService {
   /** Every cycle that is new, then changed, then gone. */
   private listCycles(comparison: CodependixComparison): ComparisonRow[] {
     const { graphs } = comparison;
-    const repeated = findRepeated(graphs.nestjsModules);
-    const list = (members: readonly MeasuredNode[]): string =>
-      members
-        .map((member) => this.formatNode(member, repeated, comparison))
-        .join(", ");
-    const lines = [
-      ...GRAPH_TITLES.flatMap(([graph, , noun]) =>
-        graphs[graph].cycles.created.map(
-          (members) => `- **New** among ${noun}: ${list(members)}`,
+    const naming = {
+      projectFiles: comparison.projectFiles,
+      repeated: findRepeated(graphs.nestjsModules),
+    };
+    const list = (members: readonly MeasuredNode[]): string[] =>
+      members.map((member) => this.formatNode(member, naming));
+    const row = (
+      head: string,
+      ...groups: ComparisonRow["groups"]
+    ): ComparisonRow => ({ groups, head, section: "Cycles" });
+    const whole = (
+      kind: "created" | "deleted",
+      word: string,
+    ): ComparisonRow[] =>
+      GRAPH_TITLES.flatMap(([graph, noun]) =>
+        graphs[graph].cycles[kind].map((members) =>
+          row(`- **${word}** among ${noun}:`, {
+            items: list(members),
+            label: "",
+          }),
+        ),
+      );
+    const changed = GRAPH_TITLES.flatMap(([graph, noun]) =>
+      graphs[graph].cycles.changed.map(({ joined, left, members }) =>
+        row(
+          `- **Changed** among ${noun},`,
+          { items: list(members), label: "now" },
+          { items: list(joined), label: "joined:" },
+          { items: list(left), label: "left:" },
         ),
       ),
-      ...GRAPH_TITLES.flatMap(([graph, , noun]) =>
-        graphs[graph].cycles.changed.map(({ joined, left, members }) =>
-          [
-            `- **Changed** among ${noun}, now ${list(members)}`,
-            ...(joined.length === 0 ? [] : [`joined: ${list(joined)}`]),
-            ...(left.length === 0 ? [] : [`left: ${list(left)}`]),
-          ].join("; "),
-        ),
-      ),
-      ...GRAPH_TITLES.flatMap(([graph, , noun]) =>
-        graphs[graph].cycles.deleted.map(
-          (members) => `- **Gone** among ${noun}: ${list(members)}`,
-        ),
-      ),
-    ];
+    );
 
-    return lines.map((line) => ({ line, section: "Cycles" }));
+    return [
+      ...whole("created", "New"),
+      ...changed,
+      ...whole("deleted", "Gone"),
+    ];
   }
 
-  /** File imports by project, a new or deleted project's counted in one row. */
-  private listFileImports(comparison: CodependixComparison): ComparisonRow[] {
+  /** File imports outside tests, and one row for a new or deleted project. */
+  private listFileImports(comparison: CodependixComparison): ProjectRow[] {
     const { created, deleted } = comparison.graphs.fileImports;
     const whole = [
-      [comparison.projects.created, created, "is new"],
-      [comparison.projects.deleted, deleted, "was deleted"],
+      [comparison.projects.created, created, "New"],
+      [comparison.projects.deleted, deleted, "Deleted"],
     ] as const;
     const summaries = whole.flatMap(([projects, edges, change]) =>
       this.summarizeProjects(projects, edges, change),
     );
-    const summarized = new Set(whole.flatMap(([projects]) => projects));
-    const split = (
-      edges: readonly MeasuredEdge[],
-      tests: boolean,
-    ): MeasuredEdge[] =>
-      edges.filter(
-        (edge) =>
-          !summarized.has(ownerOf(edge.source)) &&
-          this.isTestImport(comparison, edge) === tests,
-      );
-    const rows = this.listSources(
-      { created: split(created, false), deleted: split(deleted, false) },
-      (edge) => this.describeImport(comparison, edge),
-      this.countTests(split(created, true), split(deleted, true)),
-    );
+    const listed = (edges: readonly MeasuredEdge[]): MeasuredEdge[] =>
+      this.selectImports(comparison, edges, false);
 
-    return [...summaries, ...rows];
+    return [
+      ...summaries,
+      ...this.listSources(
+        { created: listed(created), deleted: listed(deleted) },
+        (edge) => this.describeImport(comparison, edge),
+      ),
+    ];
   }
 
   /** The NestJS imports of each module, under its project. */
-  private listModules(comparison: CodependixComparison): ComparisonRow[] {
-    const { created, deleted } = comparison.graphs.nestjsModules;
+  private listModules(comparison: CodependixComparison): ProjectRow[] {
     const repeated = findRepeated(comparison.graphs.nestjsModules);
-    const nodes = [...created, ...deleted].flatMap(({ source, target }) => [
-      source,
-      target,
-    ]);
-    const shared = new Set(
-      nodes
-        .filter(({ file, name }) =>
-          nodes.some((other) => other.name === name && other.file !== file),
-        )
-        .map(({ name }) => name),
-    );
-    const format = (node: MeasuredNode, from: string | undefined): string =>
-      node.project !== from || shared.has(node.name)
-        ? this.formatNode(node, repeated, comparison)
-        : this.formatName(node.name);
+    const { projectFiles } = comparison;
+    const format = (node: MeasuredNode, own: string): string =>
+      this.formatNode(node, { own, projectFiles, repeated });
 
     return this.listSources(
       comparison.graphs.nestjsModules,
-      ({ source, target }) => ({
-        section:
-          source.project === undefined
-            ? "NestJS module imports"
-            : `NestJS modules in ${this.formatName(source.project)}`,
-        source: format(source, source.project),
-        target: format(target, source.project),
-      }),
+      ({ source, target }) => {
+        const project = ownerOf(source);
+
+        return {
+          block: "NestJS modules",
+          project,
+          source: format(source, project),
+          target: format(target, project),
+        };
+      },
     );
+  }
+
+  /**
+   * Every project's rows under its heading, its test imports counted last;
+   * projects where nothing else changed share one row at the end.
+   */
+  private listProjects(comparison: CodependixComparison): ComparisonRow[] {
+    const rows = [
+      ...this.listModules(comparison),
+      ...this.listFileImports(comparison),
+    ];
+    const tests = this.countTests(comparison);
+    const changed = this.findChangedProjects(comparison, rows);
+
+    return [
+      ...this.placeRows([...rows, ...this.listTestRows(tests, changed)]),
+      ...this.listTestOnly(tests, changed),
+    ];
   }
 
   /** Every row a report can show, the ones that matter most first. */
   private listRows(comparison: CodependixComparison): ComparisonRow[] {
-    const { nxProjects } = comparison.graphs;
+    const nxProjects = this.listSources(
+      comparison.graphs.nxProjects,
+      ({ source, target }) => ({
+        project: "",
+        source: this.formatName(source.name),
+        target: this.formatName(target.name),
+      }),
+    );
 
     return [
       ...this.listCycles(comparison),
-      ...this.listSources(nxProjects, ({ source, target }) => ({
+      ...nxProjects.map((row) => ({
+        ...row,
         section: "Nx project dependencies",
-        source: this.formatName(source.name),
-        target: this.formatName(target.name),
       })),
-      ...this.listModules(comparison),
-      ...this.listFileImports(comparison),
+      ...this.listProjects(comparison),
     ];
   }
 
-  /** One row for each source, by section; `last` rows end their sections. */
+  /** One row for each source, ordered by name. */
   private listSources(
     { created, deleted }: Pick<ComparedGraph, "created" | "deleted">,
     describe: (edge: MeasuredEdge) => DescribedEdge,
-    last: readonly ComparisonRow[] = [],
-  ): ComparisonRow[] {
+  ): ProjectRow[] {
     const sources = new Map<string, SourceChanges>();
     const gather = (edges: readonly MeasuredEdge[], word: ChangeWord): void => {
-      for (const { section, source, target } of edges.map((edge) =>
+      for (const { block, project, source, target } of edges.map((edge) =>
         describe(edge),
       )) {
-        const key = `${section}\n${source}`;
+        const key = `${project}\n${source}`;
         const found = sources.get(key);
-        const changes = found ?? { added: [], removed: [], section, source };
+        const changes = found ?? {
+          added: [],
+          block,
+          project,
+          removed: [],
+          source,
+        };
         changes[word].push(target);
         sources.set(key, changes);
       }
@@ -312,81 +354,83 @@ export class ComparisonReportService {
     gather(created, "added");
     gather(deleted, "removed");
 
-    const rows = [...sources.values()].map((changes) =>
-      this.formatChanges(changes),
-    );
-
-    return [...rows, ...last].toSorted(
-      (first, second) =>
-        first.section.localeCompare(second.section) ||
-        Number(first.source === undefined) -
-          Number(second.source === undefined) ||
-        (first.source ?? "").localeCompare(second.source ?? ""),
-    );
+    return [...sources.values()]
+      .toSorted((first, second) => first.source.localeCompare(second.source))
+      .map((changes) => this.formatChanges(changes));
   }
 
-  /** A report showing only `shown` of the `total` rows. */
-  private renderKept(
-    counts: readonly string[],
-    shown: readonly ComparisonRow[],
-    total: number,
-  ): string {
-    const note = this.renderNote(total - shown.length);
-    const sections = [...new Set(shown.map(({ section }) => section))].map(
-      (title) =>
-        this.renderSection(
-          title,
-          shown.filter(({ section }) => section === title),
-        ),
-    );
+  /** The closing row for the projects where only test imports changed. */
+  private listTestOnly(
+    tests: ReadonlyMap<string, TestCounts>,
+    changed: ReadonlySet<string>,
+  ): ComparisonRow[] {
+    const items = [...tests]
+      .filter(([project]) => !changed.has(project))
+      .toSorted(([first], [second]) => first.localeCompare(second))
+      .map(
+        ([project, { added, removed }]) =>
+          `${this.formatName(project)} (${String(added + removed)})`,
+      );
 
-    return [
-      HEADING,
-      ...counts,
-      ...(shown.length === 0 ? [] : [LEGEND]),
-      ...sections,
-      ...note,
-    ].join("\n\n");
-  }
-
-  /** The line saying how much was left out, when anything was. */
-  private renderNote(left: number): string[] {
-    return left === 0
+    return items.length === 0
       ? []
-      : [`_${String(left)} ${left === 1 ? "row" : "rows"} left out to fit._`];
+      : [
+          {
+            groups: [{ items, label: "" }],
+            head: "Only test imports changed:",
+          },
+        ];
   }
 
-  /** A titled list, folded when long. */
-  private renderSection(title: string, rows: readonly ComparisonRow[]): string {
-    const list = rows.map(({ line }) => line).join("\n");
+  /** The row counting a changed project's test imports. */
+  private listTestRows(
+    tests: ReadonlyMap<string, TestCounts>,
+    changed: ReadonlySet<string>,
+  ): ProjectRow[] {
+    return [...tests]
+      .filter(([project]) => changed.has(project))
+      .map(([project, { added, removed }]) => {
+        const counts = [
+          ...(added === 0 ? [] : [`${String(added)} added`]),
+          ...(removed === 0 ? [] : [`${String(removed)} removed`]),
+        ];
 
-    return rows.length > UNFOLDED_ROWS
-      ? `<details><summary>${title} (${String(rows.length)})</summary>\n\n${list}\n\n</details>`
-      : `### ${title}\n\n${list}`;
+        return {
+          groups: [],
+          head: `_Test files: ${counts.join(", ")}_`,
+          project,
+        };
+      });
   }
 
-  /** The most of a report a limit holds, skipping each row too long to add. */
-  private renderWithin(
-    counts: readonly string[],
-    rows: readonly ComparisonRow[],
-    maximum: number,
-  ): string {
-    const shown: ComparisonRow[] = [];
-    let markdown = this.renderKept(counts, shown, rows.length);
+  /** Each row under its project's heading, the projects by name. */
+  private placeRows(rows: readonly ProjectRow[]): ComparisonRow[] {
+    // Sorting keeps the order given within a project: modules, files, tests.
+    return rows
+      .toSorted((first, second) => first.project.localeCompare(second.project))
+      .map((row) => ({
+        ...row,
+        section:
+          row.project === ""
+            ? "Outside any project"
+            : this.formatName(row.project),
+      }));
+  }
 
-    for (const row of rows) {
-      // Adding a row adds its line, less at most a character of the note.
-      if (markdown.length + row.line.length > maximum) continue;
+  /** The imports test files make, or those the other files make. */
+  private selectImports(
+    comparison: CodependixComparison,
+    edges: readonly MeasuredEdge[],
+    tests: boolean,
+  ): MeasuredEdge[] {
+    const { created, deleted } = comparison.projects;
+    const summarized = new Set([...created, ...deleted]);
 
-      const candidate = this.renderKept(counts, [...shown, row], rows.length);
-
-      if (candidate.length <= maximum) {
-        shown.push(row);
-        markdown = candidate;
-      }
-    }
-
-    return markdown;
+    return edges.filter(
+      (edge) =>
+        !summarized.has(ownerOf(edge.source)) &&
+        this.isTestImport(comparison, edge) === tests,
+    );
   }
 
   /** One row for each of the projects that has file imports. */
@@ -394,7 +438,7 @@ export class ComparisonReportService {
     projects: readonly string[],
     edges: readonly MeasuredEdge[],
     change: string,
-  ): ComparisonRow[] {
+  ): ProjectRow[] {
     return projects.flatMap((project) => {
       const { length } = edges.filter(
         ({ source }) => source.project === project,
@@ -405,8 +449,10 @@ export class ComparisonReportService {
         ? []
         : [
             {
-              line: `- ${this.formatName(project)} ${change}, with ${String(length)} file ${noun}`,
-              section: "File imports of new and deleted projects",
+              block: "File imports",
+              groups: [],
+              head: `- ${change} project: ${String(length)} file ${noun}`,
+              project,
             },
           ];
     });
@@ -418,21 +464,18 @@ export class ComparisonReportService {
    * A comparison as markdown, never longer than asked: empty when nothing
    * changed, and `undefined` when a limit leaves no room for what did.
    */
-  public render(args: RenderComparisonArguments): string | undefined {
-    const rows = this.listRows(args.comparison);
+  public render({
+    comparison,
+    maximumCharacters,
+  }: RenderComparisonArguments): string | undefined {
+    const rows = this.listRows(comparison);
 
-    if (rows.length === 0) return "";
-
-    const counts = this.countChanges(args.comparison);
-    const maximum = args.maximumCharacters ?? Number.POSITIVE_INFINITY;
-    const whole = this.renderKept(counts, rows, rows.length);
-
-    if (whole.length <= maximum) return whole;
-
-    // A limit too small for even the counts gets less, never more.
-    return [
-      this.renderWithin(counts, rows, maximum),
-      this.renderNote(rows.length).join(""),
-    ].find((markdown) => markdown.length <= maximum);
+    return rows.length === 0
+      ? ""
+      : this.comparisonLayoutService.render({
+          counts: this.countChanges(comparison),
+          maximumCharacters,
+          rows,
+        });
   }
 }

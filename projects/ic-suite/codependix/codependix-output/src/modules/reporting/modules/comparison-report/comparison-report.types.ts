@@ -1,23 +1,30 @@
 // 🏷️ Types
 
+import type { ComparisonRow } from "./modules/comparison-layout/comparison-layout.types";
 import type { CodependixComparison } from "@codependix/interface";
 
 /** Which side of a source's row an edge belongs on. */
 export type ChangeWord = "added" | "removed";
 
-/** One row of a report, under the section it belongs to. */
-export interface ComparisonRow {
-  readonly line: string;
-  readonly section: string;
-  /** What orders it within its section; rows without one come last. */
-  readonly source?: string | undefined;
-}
-
 /** One edge as its line words it. */
 export interface DescribedEdge {
-  readonly section: string;
+  readonly block?: string | undefined;
+  readonly project: string;
   readonly source: string;
   readonly target: string;
+}
+
+/** What naming a node in a line reads. */
+export interface NamingContext {
+  /** The project of the section the line is in, left unsaid. */
+  readonly own?: string | undefined;
+  readonly projectFiles: CodependixComparison["projectFiles"];
+  readonly repeated: ReadonlySet<string>;
+}
+
+/** A row of one project's section. */
+export interface ProjectRow extends ComparisonRow {
+  readonly project: string;
 }
 
 /** What rendering a comparison reads. */
@@ -30,7 +37,14 @@ export interface RenderComparisonArguments {
 /** What one source gained and lost. */
 export interface SourceChanges {
   readonly added: string[];
+  readonly block?: string | undefined;
+  readonly project: string;
   readonly removed: string[];
-  readonly section: string;
   readonly source: string;
+}
+
+/** How many imports test files gained and lost. */
+export interface TestCounts {
+  readonly added: number;
+  readonly removed: number;
 }
