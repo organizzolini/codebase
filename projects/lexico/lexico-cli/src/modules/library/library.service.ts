@@ -128,6 +128,11 @@ export class LibraryService {
     );
   }
 
+  /** Whether a TEI document lacks its closing root tag, as a cut-off download does. */
+  public isTruncated(xml: string): boolean {
+    return !/<\/TEI(?:\.2)?\s*>/.test(xml);
+  }
+
   /**
    * Pulls the typed Text attributes out of extracted source metadata, leaving the rest.
    */

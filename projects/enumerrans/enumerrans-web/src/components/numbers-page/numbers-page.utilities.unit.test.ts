@@ -144,7 +144,10 @@ describe("numbers-page utilities", () => {
     it.each([
       [
         "perfect-family",
-        { grouping: { levels: ["perfection"] }, sorting: { levels: [count] } },
+        {
+          grouping: { levels: ["perfection-type"] },
+          sorting: { levels: [count] },
+        },
       ],
       [
         "aliquot-fates",
@@ -200,6 +203,89 @@ describe("numbers-page utilities", () => {
         }
       },
     );
+  });
+
+  // What each menu let a reader pick before the three levels, by what draws it now.
+  describe("everything a reader could pick before", () => {
+    const fields = [
+      "divisor-count",
+      "divisor-sum",
+      "unitary-divisor-count",
+      "unitary-divisor-sum",
+      "bi-unitary-divisor-sum",
+      "infinitary-divisor-sum",
+      "abundancy",
+      "abundancy-numerator",
+      "abundancy-denominator",
+      "aliquot-sum",
+      "aliquot-length",
+      "unitary-aliquot-sum",
+      "quasi-aliquot-sum",
+      "quasi-aliquot-length",
+    ];
+    /** Each former level, by the attribute splitting it now. */
+    const levels = {
+      abundance: "abundance",
+      abundant: "abundant-type",
+      "aliquot-fate": "aliquot-fate",
+      "chosen-divisors": "chosen-divisor-type",
+      "divisor-averages": "divisor-average-type",
+      "divisor-rich": "divisor-rich",
+      "exact-ratio": "ratio-type",
+      friendliness: "friendliness",
+      "in-a-loop": "loop-type",
+      "in-a-quasi-loop": "quasi-loop-type",
+      "joins-a-loop": "loop-type",
+      "joins-a-quasi-loop": "quasi-loop-type",
+      magnitude: "magnitude",
+      "multi-perfect": "exact-ratio-type",
+      "near-misses": "near-miss-type",
+      perfection: "perfection-type",
+      primality: "primality",
+      "quasi-abundance": "quasi-abundance",
+      "quasi-aliquot-fate": "quasi-aliquot-fate",
+      "quasi-touchability": "quasi-touchability",
+      touchability: "touchability",
+    };
+    /** The tags that could be filtered by and are not disabled. */
+    const picked = `magnitude-1-10 magnitude-11-100 magnitude-101-1000
+      magnitude-1001-10000 magnitude-10001-100000 magnitude-100001-1000000
+      unit prime mersenne-prime composite exact-ratio multi-perfect deficient
+      perfect tri-perfect quad-perfect hemi-perfect near-misses almost-perfect
+      near-perfect quasi-deficient chosen-divisors semi-perfect unitary-perfect
+      bi-unitary-perfect infinitary-perfect divisor-averages harmonic sublime
+      highly-composite superabundant colossally-abundant robin-violator friendly
+      solitary friendliness-unknown abundant primitive-abundant weird terminates
+      in-a-loop amicable sociable joins-a-loop aspiring socially-aspiring
+      unresolved touchable untouchable quasi-abundant quasi-terminates
+      in-a-quasi-loop betrothed quasi-sociable joins-a-quasi-loop
+      quasi-socially-aspiring quasi-unresolved quasi-touchable
+      quasi-untouchable`.split(/\s+/u);
+    /** Former columns, but those now picked by values. */
+    const columns = [
+      "exact-ratio",
+      "multi-perfect",
+      "near-misses",
+      "chosen-divisors",
+      "divisor-averages",
+      "abundant",
+      "in-a-loop",
+      "joins-a-loop",
+      "in-a-quasi-loop",
+      "joins-a-quasi-loop",
+    ];
+    it.each([
+      ["filter", [...picked, ...fields]],
+      ["group", Object.values(levels)],
+      ["select", [...columns, ...fields]],
+      ["sort", ["magnitude", "abundance", "quasi-abundance", ...fields]],
+    ])("is still offered by %s", (strip, slugs) => {
+      const missing = slugs.filter(
+        (slug) => !STRIPS.get(slug)?.includes(strip),
+      );
+
+      expect(missing).toStrictEqual([]);
+    });
   });
 
   describe("the reads of the results", () => {

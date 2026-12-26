@@ -28,11 +28,3 @@ export interface SelectChoiceArguments {
   message: string;
   noSelectionTitle: string;
 }
-
-/** Cached Wiktionary metadata; `html` is filled in after download. */
-export interface WiktionaryPage {
-  category: string;
-  href: string;
-  html?: string;
-  word: string;
-}

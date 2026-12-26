@@ -2,41 +2,20 @@
 
 <!-- postgresql-erd:start -->
 
-[Tag (4 tables)](#tag-4-tables) · [ConstellationEdge (4 tables)](#constellationedge-4-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
+[Attribute (4 tables)](#attribute-4-tables) · [ConstellationEdge (4 tables)](#constellationedge-4-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
 
-## Tag (4 tables)
+## Attribute (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  CalendarEventTag }o--|| CalendarEvent : calendarEvent
-  CalendarEventTag }o--|| Tag : tag
-  Tag ||--o{ TagEdge : childEdges
-  Tag ||--o{ TagEdge : parentEdges
-  TagEdge }o--|| Tag : source
-  TagEdge }o--|| Tag : target
-  CalendarEvent {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    date end "not nullable"
-    date endLocalDay "not nullable"
-    float latitude "not nullable"
-    float longitude "not nullable"
-    string name "not nullable"
-    string note "not nullable"
-    date start "not nullable"
-    date startLocalDay "not nullable"
-    int startLocalHour "nullable"
-    string timezone "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  CalendarEventTag {
-    string calendarEventId PK "not nullable"
-    string tagId PK "not nullable"
-  }
-  Tag {
+  Attribute ||--o{ AttributeEdge : childEdges
+  Attribute ||--o{ AttributeEdge : parentEdges
+  AttributeEdge }o--|| Attribute : source
+  AttributeEdge }o--|| Attribute : target
+  CalendarEventAttribute }o--|| Attribute : attribute
+  CalendarEventAttribute }o--|| CalendarEvent : calendarEvent
+  Attribute {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -55,9 +34,30 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  TagEdge {
+  AttributeEdge {
     string source_node PK "not nullable"
     string target_node PK "not nullable"
+  }
+  CalendarEvent {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date end "not nullable"
+    date endLocalDay "not nullable"
+    float latitude "not nullable"
+    float longitude "not nullable"
+    string name "not nullable"
+    string note "not nullable"
+    date start "not nullable"
+    date startLocalDay "not nullable"
+    int startLocalHour "nullable"
+    string timezone "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  CalendarEventAttribute {
+    string attributeId PK "not nullable"
+    string calendarEventId PK "not nullable"
   }
 ```
 
@@ -166,7 +166,7 @@ erDiagram
 ```mermaid
 erDiagram
   direction LR
-  tag_trees["tag_trees (materialized view)"] {
+  attribute_trees["attribute_trees (materialized view)"] {
     string ancestorId "not nullable"
     string descendantId "not nullable"
   }

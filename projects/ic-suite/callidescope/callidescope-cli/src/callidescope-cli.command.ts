@@ -29,16 +29,15 @@ export class CallidescopeCliCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Fails: with the help when nothing was named, else naming the unknown word. */
+  /** Fails, saying which command is unknown or that none was named; commander adds the help. */
   public async run([unknown]: string[]): Promise<void> {
-    if (unknown === undefined) {
-      this.command.outputHelp({ error: true });
-      process.exitCode = 1;
-    } else {
-      this.command.error(`error: unknown command '${unknown}'`);
-    }
-
     await Promise.resolve();
+
+    this.command.error(
+      unknown === undefined
+        ? "error: no command named"
+        : `error: unknown command '${unknown}'`,
+    );
   }
 
   /**

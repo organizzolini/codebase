@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "projects/lexico/lexico-web/src",
   "tags": [
+    "container:image",
     "domain:lexico",
     "framework:react",
     "framework:tanstack-start",
@@ -53,6 +54,7 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},

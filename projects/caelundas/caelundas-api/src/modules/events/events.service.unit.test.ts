@@ -1,7 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
+import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
 import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -28,7 +28,7 @@ const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const COMPILE_FACETS = vi.fn<EventsQueryService["compileFacets"]>(() => ({
   parameters: ["2026-03-01"],
-  sort: ["tag_id"],
+  sort: ["attribute_id"],
   sql: "select facets",
 }));
 
@@ -65,7 +65,7 @@ async function build(
       ),
     );
   const linkFind = vi
-    .fn<Repository<CalendarEventTag>["find"]>()
+    .fn<Repository<CalendarEventAttribute>["find"]>()
     .mockResolvedValue(
       (stored.links ?? []).map(([event, tag]) =>
         createCalendarEventTagRow(event, tag),
@@ -84,7 +84,7 @@ async function build(
         useValue: { find: eventFind },
       },
       {
-        provide: getRepositoryToken(CalendarEventTag),
+        provide: getRepositoryToken(CalendarEventAttribute),
         useValue: { find: linkFind },
       },
     ],
@@ -110,7 +110,7 @@ describe(EventsService, () => {
         { provide: TagsService, useValue: {} },
         { provide: EventsQueryService, useValue: {} },
         { provide: getRepositoryToken(CalendarEvent), useValue: {} },
-        { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
+        { provide: getRepositoryToken(CalendarEventAttribute), useValue: {} },
       ],
     });
 
@@ -199,7 +199,7 @@ describe(EventsService, () => {
       expect.hasAssertions();
 
       const { index, query, service } = await build([
-        [{ count: "3", tag_id: MARS }],
+        [{ attribute_id: MARS, count: "3" }],
       ]);
       const facets = await service.findFacets(
         ["2026-03-01", "2026-03-31"],
@@ -217,7 +217,7 @@ describe(EventsService, () => {
       );
       expect(query).toHaveBeenCalledExactlyOnceWith({
         parameters: ["2026-03-01"],
-        sort: ["tag_id"],
+        sort: ["attribute_id"],
         sql: "select facets",
       });
     });
@@ -237,7 +237,7 @@ describe(EventsService, () => {
             provide: getRepositoryToken(CalendarEvent),
             useValue: { manager: { dataSource } },
           },
-          { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
+          { provide: getRepositoryToken(CalendarEventAttribute), useValue: {} },
         ],
       });
 

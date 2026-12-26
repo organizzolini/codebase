@@ -1,7 +1,5 @@
 import { QueryBar } from "@codebase/presentation";
 
-import { toMenuCatalog } from "./numbers-catalog.utilities";
-
 import type { NumbersCatalog } from "../../numbers-page.types";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -21,13 +19,13 @@ export interface NumbersQueryBarProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders the query bar, its menus drawing what the numbers' catalog offers them.
+ * Renders the query bar over the numbers' catalog.
  */
 export function NumbersQueryBar(
   properties: Readonly<NumbersQueryBarProperties>,
 ): ReactNode {
   // No box of its own, so that the bar lays out as the page's own child.
-  const { catalog, className = "contents", value, ...rest } = properties;
+  const { className = "contents", ...rest } = properties;
 
   // 🪝 Hooks
 
@@ -45,11 +43,7 @@ export function NumbersQueryBar(
       className={className}
       data-testid="numbers-query-bar"
     >
-      <QueryBar
-        {...rest}
-        catalog={toMenuCatalog(catalog, value.selecting)}
-        value={value}
-      />
+      <QueryBar {...rest} />
     </div>
   );
 }

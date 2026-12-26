@@ -6,7 +6,7 @@ import { Repository } from "typeorm";
 import { Lexeme } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { LEXICO_INGESTION_BY_ID } from "../lexico-ingestion/lexico-ingestion.constants";
+import { LEXICO_INGESTION_BY_ID } from "../ingestion-run/ingestion-run.constants";
 
 import { skipPOS, validPOS } from "./lexemes.constants";
 import { EtymologyService } from "./modules/etymology/etymology.service";
@@ -18,9 +18,9 @@ import { PronunciationService } from "./modules/pronunciation/pronunciation.serv
 import { TranslationsService } from "./modules/translations/translations.service";
 import { WordsService } from "./modules/words/words.service";
 
-import type { WiktionaryPage } from "../lexico-ingestion/lexico-ingestion.types";
-import type { PartOfSpeech } from "@codebase/lexico-db";
+import type { PartOfSpeech, WiktionaryPage } from "@codebase/lexico-db";
 import type { AnyNode } from "domhandler";
+import type { EntityManager } from "typeorm";
 
 /**
  * Coordinates conversion of Wiktionary lemma sections into persisted `Lexeme`
@@ -202,6 +202,7 @@ export class LexemesService {
   private async saveInflection(
     lexeme: Lexeme,
     savedLexeme: Lexeme,
+    manager?: EntityManager,
   ): Promise<void> {
     if (!lexeme.inflection) return;
     if (savedLexeme.inflection) {
@@ -211,11 +212,15 @@ export class LexemesService {
       ) {
         lexeme.inflection.id = savedLexeme.inflection.id;
       } else {
-        await savedLexeme.inflection.remove();
+        await (manager
+          ? manager.remove(savedLexeme.inflection)
+          : savedLexeme.inflection.remove());
       }
     }
     lexeme.inflection.lexeme = savedLexeme;
-    await lexeme.inflection.save();
+    await (manager
+      ? manager.save(lexeme.inflection)
+      : lexeme.inflection.save());
     savedLexeme.inflection = lexeme.inflection;
   }
 
@@ -225,28 +230,35 @@ export class LexemesService {
   private async saveLexemeRelations(
     lexeme: Lexeme,
     savedLexeme: Lexeme,
+    manager?: EntityManager,
   ): Promise<void> {
-    await this.saveInflection(lexeme, savedLexeme);
+    await this.saveInflection(lexeme, savedLexeme, manager);
 
     await this.principalPartsService.ingestLexemePrincipalParts(
       savedLexeme,
       lexeme.principalParts,
+      manager,
     );
 
     if (lexeme.pronunciations !== undefined && lexeme.pronunciations !== null) {
       await this.pronunciationService.ingestLexemePronunciations(
         savedLexeme,
         lexeme.pronunciations,
+        manager,
       );
     }
 
-    await this.saveTranslations(lexeme, savedLexeme);
+    await this.saveTranslations(lexeme, savedLexeme, manager);
 
     if (lexeme.forms.length > 0) {
-      await this.formsService.ingestLexemeForms(lexeme.forms, savedLexeme);
+      await this.formsService.ingestLexemeForms(
+        lexeme.forms,
+        savedLexeme,
+        manager,
+      );
     }
 
-    await this.wordsService.ingestLexemeWords(savedLexeme);
+    await this.wordsService.ingestLexemeWords(savedLexeme, manager);
   }
 
   /**
@@ -255,6 +267,7 @@ export class LexemesService {
   private async saveTranslations(
     lexeme: Lexeme,
     savedLexeme: Lexeme,
+    manager?: EntityManager,
   ): Promise<void> {
     if (lexeme.translations !== undefined && lexeme.translations !== null) {
       const preparedTranslations =
@@ -263,7 +276,9 @@ export class LexemesService {
           lexeme.translations,
         );
       savedLexeme.translations = preparedTranslations;
-      await this.lexemeRepository.save(savedLexeme);
+      await (manager?.getRepository(Lexeme) ?? this.lexemeRepository).save(
+        savedLexeme,
+      );
     }
   }
 
@@ -284,8 +299,9 @@ export class LexemesService {
   async fetchSavedLexeme(
     lemma: string,
     disambiguator: number,
+    manager?: EntityManager,
   ): Promise<Lexeme | null> {
-    return this.lexemeRepository.findOne({
+    return (manager?.getRepository(Lexeme) ?? this.lexemeRepository).findOne({
       relations: {
         inflection: true,
         principalParts: true,
@@ -299,8 +315,11 @@ export class LexemesService {
   /**
    * Finds all lexeme variants for a lemma and eagerly loads translation rows.
    */
-  async findLexemesByLemmaWithTranslations(lemma: string): Promise<Lexeme[]> {
-    return this.lexemeRepository
+  async findLexemesByLemmaWithTranslations(
+    lemma: string,
+    manager?: EntityManager,
+  ): Promise<Lexeme[]> {
+    return (manager?.getRepository(Lexeme) ?? this.lexemeRepository)
       .createQueryBuilder("lexeme")
       .leftJoinAndSelect("lexeme.translations", "translations")
       .where("lexeme.lemma = :lemma", { lemma })
@@ -312,7 +331,7 @@ export class LexemesService {
    * sections and enriching each accepted part of speech, numbering them from the offset.
    */
   async parseLexemes(
-    wiktionaryPage: WiktionaryPage,
+    wiktionaryPage: Pick<WiktionaryPage, "html" | "word">,
     disambiguatorOffset = 0,
   ): Promise<Lexeme[]> {
     if (!wiktionaryPage.html) return [];
@@ -351,15 +370,21 @@ export class LexemesService {
    * Upserts a parsed lexeme row, then persists related inflection, forms, pronunciations,
    * principal parts, translations, and derived words.
    */
-  async saveParsedLexeme(lexeme: Lexeme): Promise<Lexeme | null> {
-    await this.upsertLexeme(lexeme);
+  async saveParsedLexeme(
+    lexeme: Lexeme,
+    manager?: EntityManager,
+  ): Promise<Lexeme | null> {
+    await this.upsertLexeme(lexeme, manager);
     const savedLexeme = await this.fetchSavedLexeme(
       lexeme.lemma,
       lexeme.disambiguator,
+      manager,
     );
     if (!savedLexeme) return null;
 
-    await this.saveLexemeRelations(lexeme, savedLexeme);
+    // An upsert that changes nothing returns no id, and the parsed relations point here.
+    lexeme.id = savedLexeme.id;
+    await this.saveLexemeRelations(lexeme, savedLexeme, manager);
 
     this.logger.debug("🔑 Upserted lexeme", undefined, {
       disambiguator: lexeme.disambiguator,
@@ -368,15 +393,25 @@ export class LexemesService {
     return savedLexeme;
   }
 
+  /** Runs `work` in one database transaction, committing only if it returns. */
+  async transaction(
+    work: (manager: EntityManager) => Promise<void>,
+  ): Promise<void> {
+    await this.lexemeRepository.manager.transaction(work);
+  }
+
   /**
    * Writes the base lexeme row with ingestion attribution metadata.
    */
-  async upsertLexeme(lexeme: Lexeme): Promise<void> {
+  async upsertLexeme(lexeme: Lexeme, manager?: EntityManager): Promise<void> {
     lexeme.createdBy = LEXICO_INGESTION_BY_ID;
     lexeme.updatedBy = LEXICO_INGESTION_BY_ID;
-    await this.lexemeRepository.upsert(lexeme, {
-      conflictPaths: ["lemma", "disambiguator"],
-      skipUpdateIfNoValuesChanged: true,
-    });
+    await (manager?.getRepository(Lexeme) ?? this.lexemeRepository).upsert(
+      lexeme,
+      {
+        conflictPaths: ["lemma", "disambiguator"],
+        skipUpdateIfNoValuesChanged: true,
+      },
+    );
   }
 }

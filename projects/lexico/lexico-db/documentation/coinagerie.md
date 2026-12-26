@@ -11,6 +11,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bellun**: A misspelling of _bellum_, one of the four terms the dictionary search benchmark times.
 - **benchmark**: The timing of dictionary search on a loaded database, `nx run lexico-db:benchmark`, in `infrastructure/benchmark/`.
 - **cardinality**: The function that counts a vector's numbers, in the check on its dimensions.
+- **collate**: The SQL clause that names the collation text is compared by. The
+  word index of `wiktionary_pages` compares by bytes, under `"C"`, in
+  `1798400000000-migration.ts`, as `WiktionaryPagesService` queries it.
 - **conjunction**: Part-of-speech value for conjunctions, stored in the lexemes part_of_speech enum with the other word classes.
 - **cosine**: Cosine similarity, how near two embeddings point, by which `means` ranks lemmas.
 - **csel**: Collection value for the Corpus Scriptorum Ecclesiasticorum Latinorum editions, one of the text collection enum values.
@@ -68,5 +71,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: Part-of-speech value and inflection kind for verbs, covered by VerbInflection and the verb conjugation enum.
 - **volatile**: Postgres volatility of a function that may answer differently on each call, as `benchmark.unit_vector` does.
 - **warm**: A run after the session's first, when DuckDB and the file caches are ready.
+- **wiktionary**: The online dictionary whose scraped pages the `WiktionaryPage` entity in `ingestion.entities.ts` keeps, so the dictionary can be rebuilt without scraping again.
 
 <!-- coinagerie:end -->

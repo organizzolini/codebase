@@ -42,7 +42,7 @@ const WINDOW = "b.end_local_day >= $1::date and b.start_local_day <= $2::date";
 
 /** The tag links every tag rule reads. */
 const LINKS =
-  "e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where";
+  "e.id in (select l.calendar_event_id from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id where";
 
 /** The tag test of a rule, given its tags' placeholders. */
 const tagged = (...placeholders: string[]): string => {

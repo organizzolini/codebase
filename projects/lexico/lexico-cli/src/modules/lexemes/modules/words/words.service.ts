@@ -5,7 +5,9 @@ import { In, Repository } from "typeorm";
 import { Form, Lexeme, Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { LEXICO_INGESTION_BY_ID } from "../../../lexico-ingestion/lexico-ingestion.constants";
+import { LEXICO_INGESTION_BY_ID } from "../../../ingestion-run/ingestion-run.constants";
+
+import type { EntityManager } from "typeorm";
 
 /**
  * Ingests Word search records from all dictionary lexemes.
@@ -70,6 +72,7 @@ export class WordsService {
    */
   private async insertWordFormChunks(
     wordFormValues: Partial<WordForm>[],
+    manager?: EntityManager,
   ): Promise<void> {
     if (wordFormValues.length === 0) return;
     const chunkSize = 1000;
@@ -80,7 +83,7 @@ export class WordsService {
     let chunksWritten = 0;
     for (let index = 0; index < wordFormValues.length; index += chunkSize) {
       const chunk = wordFormValues.slice(index, index + chunkSize);
-      await this.wordFormRepository
+      await (manager?.getRepository(WordForm) ?? this.wordFormRepository)
         .createQueryBuilder()
         .insert()
         .into(WordForm)
@@ -116,7 +119,10 @@ export class WordsService {
   }
 
   /** Persists a `Word` row for every inflected form and principal part of the lexeme, upserted in bulk to avoid N+1 queries. */
-  async ingestLexemeWords(lexeme: Lexeme): Promise<void> {
+  async ingestLexemeWords(
+    lexeme: Lexeme,
+    manager?: EntityManager,
+  ): Promise<void> {
     this.logger.info("🔤 Ingesting words for lexeme", undefined, {
       lexemeId: lexeme.id,
     });
@@ -132,7 +138,7 @@ export class WordsService {
 
     if (normalizedWords.length > 0) {
       // Upsert all Word rows by their unique word strings.
-      await this.wordsRepository.upsert(
+      await (manager?.getRepository(Word) ?? this.wordsRepository).upsert(
         normalizedWords.map((word) => ({ data: word })),
         {
           conflictPaths: ["data"],
@@ -141,13 +147,15 @@ export class WordsService {
       );
 
       // Fetch the inserted words to get their IDs for the junction table
-      const words = await this.wordsRepository.find({
+      const words = await (
+        manager?.getRepository(Word) ?? this.wordsRepository
+      ).find({
         where: { data: In(normalizedWords) },
       });
 
       // Insert WordLexeme junction rows — ignore if the pair already exists.
       if (words.length > 0) {
-        await this.wordLexemeRepository
+        await (manager?.getRepository(WordLexeme) ?? this.wordLexemeRepository)
           .createQueryBuilder()
           .insert()
           .into(WordLexeme)
@@ -166,11 +174,12 @@ export class WordsService {
   async upsertWordsAndJunctions(
     formsByWord: Map<string, Set<Form>>,
     lexeme: Lexeme,
+    manager?: EntityManager,
   ): Promise<void> {
     const normalizedWords = [...formsByWord.keys()];
     if (normalizedWords.length === 0) return;
 
-    await this.wordsRepository.upsert(
+    await (manager?.getRepository(Word) ?? this.wordsRepository).upsert(
       normalizedWords.map((w) => ({
         createdBy: LEXICO_INGESTION_BY_ID,
         data: w,
@@ -179,7 +188,9 @@ export class WordsService {
       { conflictPaths: ["data"], skipUpdateIfNoValuesChanged: true },
     );
 
-    const words = await this.wordsRepository.find({
+    const words = await (
+      manager?.getRepository(Word) ?? this.wordsRepository
+    ).find({
       where: { data: In(normalizedWords) },
     });
 
@@ -193,7 +204,7 @@ export class WordsService {
     }));
 
     if (wordLexemeValues.length > 0) {
-      await this.wordLexemeRepository
+      await (manager?.getRepository(WordLexeme) ?? this.wordLexemeRepository)
         .createQueryBuilder()
         .insert()
         .into(WordLexeme)
@@ -204,6 +215,7 @@ export class WordsService {
 
     await this.insertWordFormChunks(
       this.buildWordFormValues(formsByWord, wordMap),
+      manager,
     );
   }
 }

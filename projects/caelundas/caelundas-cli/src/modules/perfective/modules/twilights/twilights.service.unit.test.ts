@@ -1,9 +1,11 @@
+import _ from "lodash";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { bodiesOf } from "../../../../../testing/support/attribute-paths";
 import { EphemerisModule } from "../../../ephemeris/ephemeris.module";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../progressive-utilities/progressive-utilities.service";
@@ -118,28 +120,40 @@ describe(TwilightsService, () => {
         end: moment.utc("2024-03-22T05:00:00.000Z"),
         start: moment.utc("2024-03-22T05:00:00.000Z"),
         summary: "🌠 Astronomical Dawn",
-        tags: ["Astronomy", "Astrology", "Twilight", "Astronomical Dawn"],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Twilight",
+          "Sun",
+          "Astronomical Dawn",
+        ],
       };
       const civilDawn: DetectedCalendarEvent = {
         description: "Civil Dawn",
         end: moment.utc("2024-03-21T06:00:00.000Z"),
         start: moment.utc("2024-03-21T06:00:00.000Z"),
         summary: "🌄 Civil Dawn",
-        tags: ["Astronomy", "Astrology", "Twilight", "Civil Dawn"],
+        tags: ["Astronomy", "Astrology", "Twilight", "Sun", "Civil Dawn"],
       };
       const civilDusk: DetectedCalendarEvent = {
         description: "Civil Dusk",
         end: moment.utc("2024-03-21T19:00:00.000Z"),
         start: moment.utc("2024-03-21T19:00:00.000Z"),
         summary: "🌇 Civil Dusk",
-        tags: ["Astronomy", "Astrology", "Twilight", "Civil Dusk"],
+        tags: ["Astronomy", "Astrology", "Twilight", "Sun", "Civil Dusk"],
       };
       const astronomicalDusk: DetectedCalendarEvent = {
         description: "Astronomical Dusk",
         end: moment.utc("2024-03-21T20:00:00.000Z"),
         start: moment.utc("2024-03-21T20:00:00.000Z"),
         summary: "🌌 Astronomical Dusk",
-        tags: ["Astronomy", "Astrology", "Twilight", "Astronomical Dusk"],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Twilight",
+          "Sun",
+          "Astronomical Dusk",
+        ],
       };
 
       const events = service.detectProgressive([
@@ -408,6 +422,40 @@ describe(TwilightsService, () => {
         buildEvent("dusk"),
         buildEvent("pair"),
       ]);
+    });
+  });
+
+  describe("bodies", () => {
+    it("puts the Sun, and only the Sun, on twilights, daylight and night", () => {
+      const at = (day: number, hour: number): Moment =>
+        moment.utc({ date: day, hour, month: 2, year: 2024 });
+      const instants = [
+        service.buildAstronomicalDawnEvent(at(21, 4)),
+        service.buildNauticalDawnEvent(at(21, 5)),
+        service.buildCivilDawnEvent(at(21, 6)),
+        service.buildCivilDuskEvent(at(21, 19)),
+        service.buildNauticalDuskEvent(at(21, 20)),
+        service.buildAstronomicalDuskEvent(at(21, 21)),
+        service.buildAstronomicalDawnEvent(at(22, 4)),
+      ];
+      const spans = service.detectProgressive(instants);
+
+      expect(
+        _.uniq(spans.map((span) => span.description)).toSorted(),
+      ).toStrictEqual([
+        "Astronomical Twilight (Evening)",
+        "Astronomical Twilight (Morning)",
+        "Daylight",
+        "Nautical Twilight (Evening)",
+        "Nautical Twilight (Morning)",
+        "Night",
+      ]);
+
+      const events = [...instants, ...spans];
+
+      expect(events.map((event) => bodiesOf(event))).toStrictEqual(
+        events.map(() => ["Sun"]),
+      );
     });
   });
 });

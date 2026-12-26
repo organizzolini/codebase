@@ -125,6 +125,34 @@ load of 2.3 to 3.8. Postgres finds text matches; DuckDB does everything else.
 matches a large part of the dictionary: _a_ alone matches 45,088 of the 53,257
 lemmas.
 
+### On the shared query builder
+
+Median milliseconds before and after the dictionary moved onto the query builder
+of `@codebase/persistence` (task #3987), measured on 2026-12-25 over HTTP on a
+4-core machine: 15 warm calls each, the two APIs taking turns call by call.
+The data is 1,188 lemmas scraped from Wiktionary, 40 times each, and 4,033 manual
+ones: 51,553 lemmas and 774,900 word links. 346 queries returned the same lemmas,
+order, matches and totals from both.
+
+| Query                           | Before | After |
+| ------------------------------- | -----: | ----: |
+| Group by first letter           |     38 |    40 |
+| Group by frequency              |     53 |    48 |
+| Group by declension             |     50 |    54 |
+| No gender                       |    106 |    94 |
+| `text matches` _amor_           |    183 |   172 |
+| `text matches` _puellamque_     |    150 |   134 |
+| `text is similar to` _bellun_   |    225 |   242 |
+| `forms contains` _a_            |    335 |   355 |
+| `translation contains` _love_   |    241 |   236 |
+| The search box, _love_          |    407 |   405 |
+| The same, grouped by declension |    428 |   423 |
+| No filter                       |    104 |    96 |
+| Sorted by frequency             |     94 |    87 |
+| Sorted by lemma, page 3         |     95 |    89 |
+| Lemmas under three headings     |     54 |    47 |
+| Two genders and two frequencies |    103 |    69 |
+
 ## Search by meaning
 
 Task #3588: can `means` (spec #3556) stay under a warm p95 of 500 ms? **Yes at

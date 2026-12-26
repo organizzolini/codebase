@@ -6,13 +6,13 @@ import {
   refreshTagViews,
   startEventsApplication,
 } from "../../../../../testing/events-application";
-import { tagRepository } from "../../../../../testing/tags/tag-repository";
+import { attributeRepository } from "../../../../../testing/tags/attribute-repository";
 
 import type {
   EventsApplication,
   InsertedEvent,
 } from "../../../../../testing/events-application";
-import type { Tag } from "@codebase/caelundas-db";
+import type { Attribute } from "@codebase/caelundas-db";
 
 /** One group returned by calendarEvents. */
 interface MeasuredGroup {
@@ -69,8 +69,8 @@ const QUERY = `
  */
 describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
-  let kind: Tag;
-  let progressive: Tag;
+  let kind: Attribute;
+  let progressive: Attribute;
 
   /** Inserts an event with its tags. */
   async function insertEvent(seed: InsertedEvent): Promise<void> {
@@ -130,7 +130,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   beforeAll(async () => {
     application = await startEventsApplication();
 
-    const repository = tagRepository(application.database.dataSource);
+    const repository = attributeRepository(application.database.dataSource);
     const temporality = await repository.save(
       repository.create({ name: "Temporality", slug: "temporality" }),
     );

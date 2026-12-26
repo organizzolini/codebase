@@ -8,7 +8,6 @@
   },
   "devDependencies": {
     "@codebase/testing": "workspace:*",
-    "@nx/eslint-plugin": "catalog:",
     "@swc-node/register": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",

@@ -125,60 +125,64 @@ describe("progressiveService span pairing", () => {
     expectNoInvertedSpans(progressive);
   });
 
-  it("finds the true boundaries of the parallels in orb through a window", () => {
-    const input = inputSchema.parse({
-      endDate: "2026-03-11",
-      latitude: 51.4779,
-      longitude: 0,
-      startDate: "2026-03-10",
-    });
-    const spans = progressiveService.detect([], input, {
-      families: new Set(["declinationAspects"]),
-    });
-    const isInOrb = (
-      span: DetectedCalendarEvent,
-      minute: moment.Moment,
-    ): boolean => {
-      const bodies = physicalBodies.filter((body) =>
-        span.tags.includes(_.startCase(body)),
-      );
-      const [first, second] = bodies;
-      if (first === undefined || second === undefined) {
-        return false;
-      }
-      const declinations = declinationAspectsService.getDeclinations({
-        bodies,
-        coordinateEphemerisByBody:
-          ephemerisService.getCoordinateEphemerisByBody({
-            bodies,
-            end: minute,
-            start: minute,
-            timezone: "UTC",
-          }),
-        minute,
+  it(
+    "finds the true boundaries of the parallels in orb through a window",
+    { timeout: EDGE_SEARCH_TIMEOUT_MILLISECONDS },
+    () => {
+      const input = inputSchema.parse({
+        endDate: "2026-03-11",
+        latitude: 51.4779,
+        longitude: 0,
+        startDate: "2026-03-10",
       });
+      const spans = progressiveService.detect([], input, {
+        families: new Set(["declinationAspects"]),
+      });
+      const isInOrb = (
+        span: DetectedCalendarEvent,
+        minute: moment.Moment,
+      ): boolean => {
+        const bodies = physicalBodies.filter((body) =>
+          span.tags.includes(_.startCase(body)),
+        );
+        const [first, second] = bodies;
+        if (first === undefined || second === undefined) {
+          return false;
+        }
+        const declinations = declinationAspectsService.getDeclinations({
+          bodies,
+          coordinateEphemerisByBody:
+            ephemerisService.getCoordinateEphemerisByBody({
+              bodies,
+              end: minute,
+              start: minute,
+              timezone: "UTC",
+            }),
+          minute,
+        });
 
-      return (
-        declinationAspectsService.getOrbMargin({
-          aspect: span.tags.includes("Parallel")
-            ? "parallel"
-            : "contraparallel",
-          bodies: [first, second],
-          declinations,
-        }) >= 0
+        return (
+          declinationAspectsService.getOrbMargin({
+            aspect: span.tags.includes("Parallel")
+              ? "parallel"
+              : "contraparallel",
+            bodies: [first, second],
+            declinations,
+          }) >= 0
+        );
+      };
+      const wrong = spans.filter(
+        (span) =>
+          !isInOrb(span, span.start) ||
+          !isInOrb(span, span.end) ||
+          isInOrb(span, span.start.clone().subtract(1, "minute")) ||
+          isInOrb(span, span.end.clone().add(1, "minute")),
       );
-    };
-    const wrong = spans.filter(
-      (span) =>
-        !isInOrb(span, span.start) ||
-        !isInOrb(span, span.end) ||
-        isInOrb(span, span.start.clone().subtract(1, "minute")) ||
-        isInOrb(span, span.end.clone().add(1, "minute")),
-    );
 
-    expect(spans.length).toBeGreaterThan(0);
-    expect(wrong.map((span) => span.summary)).toStrictEqual([]);
-  });
+      expect(spans.length).toBeGreaterThan(0);
+      expect(wrong.map((span) => span.summary)).toStrictEqual([]);
+    },
+  );
 
   it(
     "gives a parallel the same span from either of two overlapping windows",

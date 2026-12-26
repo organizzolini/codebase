@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "projects/lexico/lexico-api",
   "tags": [
+    "container:image",
     "domain:lexico",
     "framework:nestjs",
     "generator:nestjs-graphql-application",
@@ -17,25 +18,28 @@
         "url": "http://localhost:${LEXICO_API_PORT:-5003}/graphql"
       }
     },
-    "build": {
-      "executor": "@nx/js:tsc",
+    "build-projects": {},
+    "bundle": {
+      "description": "Bundle the API and its workspace packages to dist/lexico-api with a production-only node_modules, ready to run with node",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/configuration/typescript/rolldown.application.config.ts",
+        "dependency-versions",
+        "production"
+      ],
       "options": {
-        "assets": [
-          {
-            "glob": "README.md",
-            "input": "projects/lexico/lexico-api",
-            "output": "."
-          }
-        ],
-        "generatePackageJson": false,
-        "main": "projects/lexico/lexico-api/src/lexico-api.ts",
-        "outputPath": "projects/lexico/lexico-api/dist",
-        "tsConfig": "projects/lexico/lexico-api/configuration/tsconfig.build.json"
+        "command": "rolldown --config configuration/rolldown.config.ts",
+        "cwd": "{projectRoot}"
       },
-      "outputs": ["{options.outputPath}"]
+      "outputs": ["{workspaceRoot}/dist/lexico-api"]
+    },
+    "codometer-measure-build": {
+      "dependsOn": ["...", "bundle"]
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "graphql-schema": {

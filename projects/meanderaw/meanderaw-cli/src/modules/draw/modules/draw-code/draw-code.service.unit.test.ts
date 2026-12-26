@@ -4,7 +4,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AttributesService } from "../../../attributes/attributes.service";
 import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
@@ -27,7 +26,6 @@ describe(DrawCodeService, () => {
   const savedMeander = createMock<Meander>({ id: "7" });
   const moduleOptions: TestingModuleOptions = {
     mocks: [
-      AttributesService,
       DrawRecordService,
       DrawWriteService,
       MeanderawDatabaseService,

@@ -1,29 +1,30 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import { Lexeme, Translation } from "@codebase/lexico-db";
+import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
+import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
+import { WORD_BATCH_SIZE } from "../wiktionary-pages/wiktionary-pages.constants";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
 import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
 
 import type {
   CommandOptionChoice,
   CommandOptionValue,
-  WiktionaryPage,
 } from "../../lexico-ingestion.types";
 import type { DictionaryCommandOptions } from "./dictionary.types";
+import type { EntityManager } from "typeorm";
 
 /**
- * Ingests cached Wiktionary pages into lexemes, resolves cross-translation references,
+ * Ingests stored Wiktionary pages into lexemes, resolves cross-translation references,
  * and applies manual dictionary corrections.
  */
 @Command({
@@ -42,139 +43,90 @@ export class DictionaryCommand extends CommandRunner {
     private readonly lexemeFrequencyService: LexemeFrequencyService,
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
+    private readonly pagesService: WiktionaryPagesService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     super();
     this.logger.setContext(DictionaryCommand.name);
-
-    const outputDirectory = path.join(process.cwd(), "output");
-    if (!fs.existsSync(outputDirectory))
-      fs.mkdirSync(outputDirectory, { recursive: true });
-    this.errorLogFilePath = path.join(
-      outputDirectory,
-      `dictionary-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.log`,
-    );
   }
 
   // 🔐 Private Fields
 
-  private readonly dataDirectory = path.join(
-    process.cwd(),
-    "./data/wiktionary",
-  );
-  private readonly errorLogFilePath: string;
-  private fileIndex: Map<string, string> | null = null;
+  /** Named words this run could not ingest, so their markers stay. */
+  private readonly failedWords = new Set<string>();
   private readonly inProgressWords = new Set<string>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /**
-   * Parses and normalizes inputs for dictionary ingestion.
-   */
-  private escapeCapitals(word: string): string {
-    return word.replaceAll(
-      /[A-Z]/g,
-      (character) => `_${character.toLowerCase()}`,
-    );
+  /** The text with its answered markers removed, and the translations they stand for. */
+  private async expandMarkers(
+    translation: Translation,
+    matches: RegExpMatchArray[],
+    manager?: EntityManager,
+  ): Promise<{ copies: Translation[]; data: string }> {
+    const copies: Translation[] = [];
+    let data = translation.data;
+    for (const match of matches) {
+      const found = await this.processTranslationMatch(
+        match,
+        translation,
+        manager,
+      );
+      if (!found) continue;
+      data = data.replace(match[0], "");
+      copies.push(...found);
+    }
+    return { copies, data: data.trim() };
+  }
+
+  /** Finds the page of a word as written, or else without its macrons. */
+  private async findPage(word: string): Promise<null | WiktionaryPage> {
+    const page = await this.pagesService.findPage(word);
+    const plain = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
+    if (page || plain === word) return page;
+    return this.pagesService.findPage(plain);
   }
 
   /** A capitalized page shares its lemma with its lowercase twin, so its lexemes number above the twin's. */
-  private getDisambiguatorOffset(word: string): number {
+  private async getDisambiguatorOffset(word: string): Promise<number> {
     const lowercase = this.normalize(word);
     const hasTwin =
-      word !== lowercase &&
-      fs.existsSync(path.join(this.dataDirectory, `${lowercase}.json`));
+      word !== lowercase && (await this.pagesService.hasPage(lowercase));
     return hasTwin ? CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET : 0;
   }
 
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getLemmaChoices(): CommandOptionChoice[] {
-    if (!fs.existsSync(this.dataDirectory)) return [];
-
-    return fs
-      .readdirSync(this.dataDirectory)
-      .filter((file) => file.endsWith(".json"))
-      .map((file) => {
-        const title = file.replace(".json", "");
-        return { title, value: title };
-      });
+  /** Every stored word from `start` on, for a prompt to offer. */
+  private async getWordChoices(start?: string): Promise<CommandOptionChoice[]> {
+    const words = await this.pagesService.findWords({ start });
+    return words.map((word) => ({ title: word, value: word }));
   }
 
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getLemmaFileRange(
-    files: string[],
-    startLemma?: string,
-    endLemma?: string,
-  ): string[] {
-    if (!startLemma && !endLemma) return files;
-
-    const startIndex = startLemma
-      ? files.findIndex((f) => f.replace(".json", "") === startLemma)
-      : 0;
-    const endIndex = endLemma
-      ? files.findIndex((f) => f.replace(".json", "") === endLemma)
-      : files.length - 1;
-
-    const start = Math.max(0, startIndex);
-    const end = endIndex === -1 ? files.length - 1 : endIndex;
-
-    return files.slice(start, end + 1);
-  }
-
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getPageForLexeme(
-    word: string,
-    wiktionaryPage?: WiktionaryPage,
-  ): WiktionaryPage {
-    if (wiktionaryPage) return wiktionaryPage;
-
-    const page = this.loadWiktionaryPageForWord(word);
-    if (!page) {
-      throw new Error(`File missing or unreadable for word: ${word}`);
+  /** Ingests a new word another names; its failure spares that one. */
+  private async ingestReferencedWord(word: string): Promise<void> {
+    if (this.failedWords.has(word)) return;
+    if (await this.lexemesService.existsByLemma(word)) return;
+    try {
+      const page = await this.findPage(word);
+      const title = page?.word ?? word;
+      if (this.inProgressWords.has(title)) return;
+      await this.ingestLexeme(title, page ?? undefined);
+    } catch (error: unknown) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+      this.failedWords.add(word);
+      this.logFailure(word, error);
     }
-    return page;
-  }
-
-  /** Resolves derived values needed by dictionary ingestion. */
-  private getWiktionaryFilePathForWord(word: string): null | string {
-    const fileWord = word.normalize("NFD").replaceAll(/[\u0300-\u036F]/gu, "");
-
-    // Exact match
-    const p = path.join(
-      this.dataDirectory,
-      `${this.escapeCapitals(fileWord)}.json`,
-    );
-    if (fs.existsSync(p)) return p;
-
-    // Build the case-insensitive index on first miss
-    if (this.fileIndex === null) {
-      this.fileIndex = new Map();
-      if (fs.existsSync(this.dataDirectory)) {
-        for (const file of fs.readdirSync(this.dataDirectory)) {
-          if (!file.endsWith(".json")) continue;
-          // Reverse escapeCapitals: Remove all '_' and lowercase the string
-          const normalized = file.replaceAll("_", "").toLowerCase();
-          this.fileIndex.set(normalized, file);
-        }
-      }
-    }
-
-    const fallbackFileName = this.fileIndex.get(
-      `${fileWord.toLowerCase()}.json`,
-    );
-    if (fallbackFileName) {
-      return path.join(this.dataDirectory, fallbackFileName);
-    }
-
-    return null;
   }
 
   /**
-   * Handles an internal workflow step for dictionary ingestion.
+   * Replaces `{*word*}` markers with translations not already `held`;
+   * a failed word keeps its marker.
    */
   private async ingestTranslationReference(
     translation: Translation,
+    held = new Set<string>(),
+    manager?: EntityManager,
   ): Promise<void> {
     const matches = [...translation.data.matchAll(/\{\*(.+?)\*\}/g)];
     if (matches.length === 0) {
@@ -184,35 +136,35 @@ export class DictionaryCommand extends CommandRunner {
       return;
     }
 
-    const newTranslations: Translation[] = [];
-
-    for (const match of matches) {
-      await this.processTranslationMatch(match, translation, newTranslations);
+    const { copies, data } = await this.expandMarkers(
+      translation,
+      matches,
+      manager,
+    );
+    const added = copies.filter((copy) => {
+      if (held.has(copy.data)) return false;
+      held.add(copy.data);
+      return true;
+    });
+    if (added.length > 0) {
+      await this.translationsService.saveTranslations(added, manager);
     }
 
-    if (newTranslations.length > 0) {
-      await this.translationsService.saveTranslations(newTranslations);
+    if (data === translation.data) return;
+    if (held.has(data)) {
+      await this.translationsService.deleteTranslation(translation, manager);
+      return;
     }
-
-    translation.data = translation.data.replaceAll(/\{\*(.+?)\*\}/g, "").trim();
-    await this.translationsService.saveTranslations([translation]);
+    held.add(data);
+    translation.data = data;
+    await this.translationsService.saveTranslations([translation], manager);
   }
 
-  /**
-   * Loads source data required by dictionary ingestion.
-   */
-  private loadWiktionaryPageForWord(word: string): null | WiktionaryPage {
-    const filePath = this.getWiktionaryFilePathForWord(word);
-    if (!filePath) {
-      this.logger.warn("📄 Missing data file for word", undefined, { word });
-      return null;
-    }
-    const page = this.readWiktionaryPageFromFile(filePath);
-    if (!page) {
-      this.logger.warn("📄 Missing data file for word", undefined, { word });
-      return null;
-    }
-    return page;
+  /** Records a word whose own page failed, so the run carries on. */
+  private logFailure(word: string, error: unknown): void {
+    this.logger.error("📄 Failed processing page", describeError(error), {
+      word,
+    });
   }
 
   /**
@@ -227,44 +179,21 @@ export class DictionaryCommand extends CommandRunner {
   }
 
   /**
-   * Processes one workflow step for dictionary ingestion.
-   */
-  private async processFile(
-    file: string,
-    current: number,
-    total: number,
-  ): Promise<void> {
-    try {
-      const filePath = path.join(this.dataDirectory, file);
-      const wiktionaryPage = this.readWiktionaryPageFromFile(filePath);
-      if (!wiktionaryPage) {
-        throw new Error("File missing or unreadable");
-      }
-      await this.ingestLexeme(wiktionaryPage.word, wiktionaryPage, {
-        current,
-        total,
-      });
-    } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(file, error);
-      this.logger.error("📄 Failed processing file", undefined, { file });
-      fs.appendFileSync(this.errorLogFilePath, logLine);
-    }
-  }
-
-  /**
-   * Processes one workflow step for dictionary ingestion.
+   * The translations a marker stands for: none if no lexeme answers to it, and
+   * undefined to keep the marker because its word failed.
    */
   private async processTranslationMatch(
     match: RegExpMatchArray,
     translation: Translation,
-    newTranslations: Translation[],
-  ): Promise<void> {
+    manager?: EntityManager,
+  ): Promise<Translation[] | undefined> {
     let reference = match[1] ?? "";
     if (/\(.*\)/.test(reference)) reference = reference.replace(/ ?\(.*\)/, "");
 
     const lexemes =
       await this.lexemesService.findLexemesByLemmaWithTranslations(
         this.normalize(reference),
+        manager,
       );
 
     const lexeme =
@@ -274,135 +203,121 @@ export class DictionaryCommand extends CommandRunner {
       ) ?? lexemes[0];
 
     if (!lexeme) {
+      if (this.failedWords.has(reference)) return undefined;
       this.logger.warn("🔑 Missing lexeme for reference", undefined, {
         reference,
       });
-      return;
+      return [];
     }
 
-    const mapped = (lexeme.translations ?? []).map(
+    return (lexeme.translations ?? []).map(
       (t) => new Translation(t.data, translation.lexeme),
     );
-    newTranslations.push(...mapped);
   }
 
   /**
    * Processes one workflow step for dictionary ingestion.
    */
-  private async processTranslationReferences(saved: Lexeme): Promise<void> {
-    const referencedWords =
-      this.translationsService.extractTranslationReferences(
-        saved.translations ?? [],
-      );
-    for (const referenceWord of referencedWords) {
-      if (!this.inProgressWords.has(referenceWord)) {
-        const referenceExists =
-          await this.lexemesService.existsByLemma(referenceWord);
-        if (!referenceExists) {
-          await this.ingestLexeme(referenceWord);
-        }
-      }
-    }
-
+  private async processTranslationReferences(
+    saved: Lexeme,
+    manager?: EntityManager,
+  ): Promise<void> {
     const translations =
-      await this.translationsService.findTranslationsWithReferences(saved.id);
+      await this.translationsService.findTranslationsWithReferences(
+        saved.id,
+        manager,
+      );
+    const held = new Set((saved.translations ?? []).map((t) => t.data));
     for (const translation of translations) {
-      await this.ingestTranslationReference(translation);
+      await this.ingestTranslationReference(translation, held, manager);
     }
   }
 
   /**
-   * Loads source data required by dictionary ingestion.
+   * Processes one workflow step for dictionary ingestion.
    */
-  private readWiktionaryPageFromFile(filePath: string): null | WiktionaryPage {
-    if (!fs.existsSync(filePath)) return null;
-    const raw = fs.readFileSync(filePath, "utf8");
-    return JSON.parse(raw) as WiktionaryPage;
+  private async processWord(
+    word: string,
+    current: number,
+    total: number,
+  ): Promise<void> {
+    this.logger.info("📍 Reached position", undefined, { position: word });
+    try {
+      await this.ingestLexeme(word, undefined, { current, total });
+    } catch (error: unknown) {
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+      this.logFailure(word, error);
+    }
   }
 
   // 🌎 Public Methods
 
   /**
-   * Resolves the end-lemma bound: a given lemma must be a cached page at or after `startLemma`; a bare flag prompts; otherwise no bound.
+   * Resolves the end bound: given text stands as it is; a bare flag prompts; otherwise no bound.
    */
-  private async resolveEndLemma(
-    endLemma: CommandOptionValue,
-    startLemma: string | undefined,
+  private async resolveEnd(
+    end: CommandOptionValue,
+    start: string | undefined,
   ): Promise<string | undefined> {
-    const choices = this.getLemmaChoices().filter(
-      (choice) => !startLemma || choice.value >= startLemma,
-    );
-    const text = this.optionsService.getOptionText(endLemma);
-    if (text) {
-      return this.optionsService.requireChoice(
-        text,
-        choices,
-        `End lemma "${text}" not found in the dataset.`,
-      );
-    }
-    if (endLemma !== true) return undefined;
+    const text = this.optionsService.getOptionText(end);
+    if (text) return text;
+    if (end !== true) return undefined;
 
     return this.optionsService.selectChoice({
-      choices,
-      message: "Select the ending lemma",
+      choices: await this.getWordChoices(start),
+      message: "Select the ending word",
       noSelectionTitle: "None",
     });
   }
 
   /**
-   * Resolves the start-lemma bound: a given lemma must be a cached page; a bare flag prompts; otherwise no bound.
+   * Resolves the start bound: given text stands as it is; a bare flag prompts; otherwise no bound.
    */
-  private async resolveStartLemma(
-    startLemma: CommandOptionValue,
+  private async resolveStart(
+    start: CommandOptionValue,
   ): Promise<string | undefined> {
-    const choices = this.getLemmaChoices();
-    const text = this.optionsService.getOptionText(startLemma);
-    if (text) {
-      return this.optionsService.requireChoice(
-        text,
-        choices,
-        `Start lemma "${text}" not found in the dataset.`,
-      );
-    }
-    if (startLemma !== true) return undefined;
+    const text = this.optionsService.getOptionText(start);
+    if (text) return text;
+    if (start !== true) return undefined;
 
     return this.optionsService.selectChoice({
-      choices,
-      message: "Select the starting lemma",
+      choices: await this.getWordChoices(),
+      message: "Select the starting word",
       noSelectionTitle: "None",
     });
   }
 
   /**
-   * Iterates cached `data/wiktionary/*.json` pages within an optional lemma range
-   * and ingests each file into persisted lexeme data.
+   * Ingests every stored page from `start` to `end`, both included, loading one page at a time.
    */
-  async ingestAll(startLemma?: string, endLemma?: string): Promise<void> {
-    if (!fs.existsSync(this.dataDirectory)) {
-      this.logger.warn("📁 Missing data directory", undefined, {
-        dataDirectory: this.dataDirectory,
-        hint: "Run the Wikipedia dump extraction first",
+  async ingestAll(start?: string, end?: string): Promise<void> {
+    const total = await this.pagesService.countWords({ end, start });
+    if (total === 0) {
+      this.logger.warn("📄 Missing wiktionary pages", undefined, {
+        end,
+        hint: "Run the wiktionary command first",
+        start,
       });
       return;
     }
 
-    const allFiles = fs
-      .readdirSync(this.dataDirectory)
-      .filter((fileName) => fileName.endsWith(".json"));
-
-    const files = this.getLemmaFileRange(allFiles, startLemma, endLemma);
-
-    this.logger.info("📖 Processing lexemes", undefined, {
-      count: files.length,
-    });
+    this.logger.info("📖 Processing lexemes", undefined, { count: total });
+    this.failedWords.clear();
 
     let current = 0;
-    const total = files.length;
-
-    for (const file of files) {
-      current++;
-      await this.processFile(file, current, total);
-    }
+    let words: string[] = [];
+    do {
+      words = await this.pagesService.findWords({
+        after: words.at(-1),
+        end,
+        limit: WORD_BATCH_SIZE,
+        start,
+      });
+      for (const word of words) {
+        current++;
+        await this.processWord(word, current, total);
+      }
+    } while (words.length === WORD_BATCH_SIZE);
 
     this.logger.info("📖 Ingested dictionary");
   }
@@ -418,10 +333,11 @@ export class DictionaryCommand extends CommandRunner {
   ): Promise<void> {
     this.inProgressWords.add(word);
     try {
-      const page = this.getPageForLexeme(word, wiktionaryPage);
+      const page = wiktionaryPage ?? (await this.findPage(word));
+      if (!page) throw new Error(`Missing wiktionary page for word: ${word}`);
 
       if (!page.html) {
-        throw new Error(`Missing HTML data in file for word: ${word}`);
+        throw new Error(`Missing HTML in the page for word: ${word}`);
       }
 
       const progressData = progress
@@ -440,14 +356,23 @@ export class DictionaryCommand extends CommandRunner {
       });
       const parsedLexemes = await this.lexemesService.parseLexemes(
         page,
-        this.getDisambiguatorOffset(word),
+        await this.getDisambiguatorOffset(word),
       );
-      for (const lexeme of parsedLexemes) {
-        const saved = await this.lexemesService.saveParsedLexeme(lexeme);
-        if (!saved) continue;
-
-        await this.processTranslationReferences(saved);
+      // Named words first, each to its own end, so no transaction waits on another.
+      for (const reference of this.translationsService.extractTranslationReferences(
+        parsedLexemes.flatMap((lexeme) => lexeme.translations ?? []),
+      )) {
+        await this.ingestReferencedWord(reference);
       }
+      await this.lexemesService.transaction(async (manager) => {
+        for (const lexeme of parsedLexemes) {
+          const saved = await this.lexemesService.saveParsedLexeme(
+            lexeme,
+            manager,
+          );
+          if (saved) await this.processTranslationReferences(saved, manager);
+        }
+      });
       this.logger.info("📝 Ingested lexeme", undefined, {
         word,
         ...progressData,
@@ -458,31 +383,31 @@ export class DictionaryCommand extends CommandRunner {
   }
 
   /**
-   * Passes the `--endLemma` text through to `run`, which validates it; commander
-   * never calls this for a bare flag, which reaches `run` as `true` instead.
+   * Passes the `--end` text through to `run`; commander never calls this for a
+   * bare flag, which reaches `run` as `true` instead.
    */
   @Option({
-    description: "The lemma to end ingestion at (bare flag: pick one)",
-    flags: "-e, --endLemma [lemma]",
+    description: "The word to end ingestion at (bare flag: pick one)",
+    flags: "-e, --end [word]",
   })
-  parseEndLemma(endLemma: string): string {
-    return endLemma;
+  parseEnd(end: string): string {
+    return end;
   }
 
   /**
-   * Passes the `--startLemma` text through to `run`, which validates it; commander
-   * never calls this for a bare flag, which reaches `run` as `true` instead.
+   * Passes the `--start` text through to `run`; commander never calls this for a
+   * bare flag, which reaches `run` as `true` instead.
    */
   @Option({
-    description: "The lemma to start ingestion from (bare flag: pick one)",
-    flags: "-s, --startLemma [lemma]",
+    description: "The word to start ingestion from (bare flag: pick one)",
+    flags: "-s, --start [word]",
   })
-  parseStartLemma(startLemma: string): string {
-    return startLemma;
+  parseStart(start: string): string {
+    return start;
   }
 
   /**
-   * Runs full dictionary ingestion for the selected lemma range, then applies manual entries.
+   * Runs full dictionary ingestion for the selected word range, then applies manual entries.
    */
   async run(
     _arguments: string[],
@@ -492,10 +417,10 @@ export class DictionaryCommand extends CommandRunner {
     this.logger.info("⚙️ Parsed command options", undefined, { options });
     const startTime = performance.now();
 
-    const startLemma = await this.resolveStartLemma(options.startLemma);
-    const endLemma = await this.resolveEndLemma(options.endLemma, startLemma);
+    const start = await this.resolveStart(options.start);
+    const end = await this.resolveEnd(options.end, start);
 
-    await this.ingestAll(startLemma, endLemma);
+    await this.ingestAll(start, end);
     await this.manualService.ingestManual();
     await this.lexemeFrequencyService.refresh();
 

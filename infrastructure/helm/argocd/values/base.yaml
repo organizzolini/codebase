@@ -125,3 +125,35 @@ applications:
     valueFiles:
       - values/base.yaml
       - $values/projects/enumerrans/enumerrans-web/infrastructure/helm-values.yaml
+
+  - name: lexico-api
+    syncWave: 5
+    namespace: lexico
+    path: infrastructure/helm/kubernetes-deployment
+    valueFiles:
+      - values/base.yaml
+      - $values/projects/lexico/lexico-api/infrastructure/helm-values.yaml
+
+  - name: lexico-web
+    syncWave: 5
+    namespace: lexico
+    path: infrastructure/helm/kubernetes-deployment
+    valueFiles:
+      - values/base.yaml
+      - $values/projects/lexico/lexico-web/infrastructure/helm-values.yaml
+
+  - name: meanderaw-api
+    syncWave: 5
+    namespace: meanderaw
+    path: infrastructure/helm/kubernetes-deployment
+    valueFiles:
+      - values/base.yaml
+      - $values/projects/meanderaw/meanderaw-api/infrastructure/helm-values.yaml
+
+  - name: meanderaw-web
+    syncWave: 5
+    namespace: meanderaw
+    path: infrastructure/helm/kubernetes-deployment
+    valueFiles:
+      - values/base.yaml
+      - $values/projects/meanderaw/meanderaw-web/infrastructure/helm-values.yaml

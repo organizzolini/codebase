@@ -12,7 +12,7 @@ import {
 } from "vitest";
 import { z } from "zod";
 
-import { CaelundasDatabaseModule, Tag } from "@codebase/caelundas-db";
+import { Attribute, CaelundasDatabaseModule } from "@codebase/caelundas-db";
 
 import { NoDatabaseModule } from "../testing/no-database/no-database.module";
 
@@ -92,7 +92,7 @@ describe("caelundas api skyfield end-to-end suite", () => {
     })
       .overrideModule(CaelundasDatabaseModule)
       .useModule(NoDatabaseModule)
-      .overrideProvider(getRepositoryToken(Tag))
+      .overrideProvider(getRepositoryToken(Attribute))
       .useValue({})
       .compile();
 
