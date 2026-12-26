@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "description": "Fail a project whose call stacks broke the depth or breadth limits it is held to, or write its reports.",
+  "properties": {
+    "configuration": {
+      "description": "Required. Path to the callidescope configuration file, relative to the workspace root.",
+      "type": "string"
+    },
+    "covered": {
+      "default": true,
+      "description": "False where the configuration excludes the project, so a check passes without reading it.",
+      "type": "boolean"
+    },
+    "markdownReport": {
+      "description": "The Markdown report a write publishes, set by the plugin as its output.",
+      "type": "string"
+    },
+    "mermaidReport": {
+      "description": "The diagram a write publishes, set by the plugin as its output.",
+      "type": "string"
+    },
+    "projects": {
+      "description": "Nx project names to measure, replacing the project this target belongs to.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tags": {
+      "description": "Nx project tags to measure, selecting every project carrying ANY of them.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "withDependencies": {
+      "default": true,
+      "description": "Widen the selection along the Nx dependency graph, so a call stack is not truncated at a project boundary.",
+      "type": "boolean"
+    },
+    "workspace": {
+      "default": false,
+      "description": "Write every project's reports and the workspace's, unless projects or tags are named.",
+      "type": "boolean"
+    },
+    "write": {
+      "default": false,
+      "description": "Write the reports, in place of failing on broken limits alone.",
+      "type": "boolean"
+    }
+  },
+  "required": ["configuration"],
+  "title": "Callidescope measure",
+  "type": "object"
+}

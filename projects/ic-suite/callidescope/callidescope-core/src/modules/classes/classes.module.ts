@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ProgramModule } from "../program/program.module";
+
 import { ClassesService } from "./classes.service";
 import { ExternalModule } from "./modules/external/external.module";
 
@@ -9,7 +11,7 @@ import { ExternalModule } from "./modules/external/external.module";
 @Module({
   controllers: [],
   exports: [ClassesService, ExternalModule],
-  imports: [ExternalModule],
+  imports: [ExternalModule, ProgramModule],
   providers: [ClassesService],
 })
 export class ClassesModule {}

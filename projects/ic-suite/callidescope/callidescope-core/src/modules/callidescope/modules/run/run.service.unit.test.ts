@@ -21,7 +21,7 @@ import { ADDRESS_NOT_FOUND_ADVICE } from "../address-lookup/address-lookup.const
 
 import { RunService } from "./run.service";
 
-import type { TraceOutcome } from "../../callidescope.types";
+import type { CallidescopeMeasurement } from "../../callidescope.types";
 import type { PreparedRun } from "./run.types";
 import type {
   ProjectLimitsLookup,
@@ -38,7 +38,7 @@ function buildConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -74,8 +74,15 @@ function buildMode(overrides: Partial<RunMode> = {}): RunMode {
 }
 
 /** A traced outcome that found nothing and left no address unresolved. */
-function buildOutcome(overrides: Partial<TraceOutcome> = {}): TraceOutcome {
+function buildOutcome(
+  overrides: Partial<CallidescopeMeasurement> = {},
+): CallidescopeMeasurement {
   return {
+    callStacks: {
+      callables: [],
+      entryPoints: [],
+      projectNames: [],
+    },
     projectLimits: createMock<ProjectLimitsLookup>(),
     projectNames: [],
     result: {

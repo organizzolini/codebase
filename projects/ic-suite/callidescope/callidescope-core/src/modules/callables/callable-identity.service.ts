@@ -43,21 +43,33 @@ export class CallableIdentityService {
     return `${callee}(…)`;
   }
 
+  /** What a function literal is bound to, past the syntax wrapped round it. */
+  private findBinding(declaration: CallableDeclaration): ts.Node {
+    let node = declaration.parent;
+
+    while (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node)
+    ) {
+      node = node.parent;
+    }
+
+    return node;
+  }
+
   /** Reads the name a property, variable, or parameter declaration binds. */
   private readBindingName(node: ts.Node): string | undefined {
-    if (
-      (ts.isPropertyDeclaration(node) ||
-        ts.isPropertyAssignment(node) ||
-        ts.isVariableDeclaration(node)) &&
-      ts.isIdentifier(node.name)
-    ) {
+    if (ts.isPropertyDeclaration(node) || ts.isPropertyAssignment(node)) {
+      return this.readNameText(node.name);
+    }
+
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
       return node.name.text;
     }
 
-    return undefined;
+    return ts.isExportAssignment(node) ? "default" : undefined;
   }
-
-  // 🌎 Public Methods
 
   /**
    * Classifies a function literal by whatever binds it, since a literal has no
@@ -71,6 +83,13 @@ export class CallableIdentityService {
     return ts.isPropertyAssignment(parent) || ts.isVariableDeclaration(parent)
       ? "object-literal-method"
       : "callback";
+  }
+
+  // 🌎 Public Methods
+
+  /** A member's name as written, a computed one brackets and all. */
+  private readNameText(name: ts.PropertyName): string {
+    return ts.isComputedPropertyName(name) ? name.getText() : name.text;
   }
 
   /** Builds the identifier for one declaration. */
@@ -92,26 +111,13 @@ export class CallableIdentityService {
     return body.statements.length;
   }
 
-  /**
-   * True when a declaration is reachable from outside its own file.
-   * The keyword may sit on the variable statement, not the arrow.
-   */
-  public isExported(declaration: CallableDeclaration): boolean {
-    const modifierFlags = ts.getCombinedModifierFlags(declaration);
-
-    if ((modifierFlags & ts.ModifierFlags.Export) !== 0) {
-      return true;
-    }
-
-    const owner = ts.findAncestor(
-      declaration,
-      (node): node is ts.ClassDeclaration | ts.VariableDeclaration =>
-        ts.isClassDeclaration(node) || ts.isVariableDeclaration(node),
-    );
-
+  /** Whether a declaration is anything but an unnamed, unbound function. */
+  public isNamed(declaration: CallableDeclaration): boolean {
     return (
-      owner !== undefined &&
-      (ts.getCombinedModifierFlags(owner) & ts.ModifierFlags.Export) !== 0
+      (!ts.isArrowFunction(declaration) &&
+        !ts.isFunctionExpression(declaration)) ||
+      declaration.name !== undefined ||
+      this.readBindingName(this.findBinding(declaration)) !== undefined
     );
   }
 
@@ -157,7 +163,7 @@ export class CallableIdentityService {
 
     return ts.isFunctionDeclaration(declaration)
       ? "function"
-      : this.readBoundKind(declaration.parent);
+      : this.readBoundKind(this.findBinding(declaration));
   }
 
   /** Reads the one-based line and column a declaration starts at. */
@@ -183,20 +189,23 @@ export class CallableIdentityService {
       return "constructor";
     }
 
-    if (declaration.name !== undefined && ts.isIdentifier(declaration.name)) {
+    if (declaration.name !== undefined) {
       const accessor = ts.isGetAccessorDeclaration(declaration)
         ? "get "
         : ts.isSetAccessorDeclaration(declaration)
           ? "set "
           : "";
 
-      return `${accessor}${declaration.name.text}`;
+      return `${accessor}${this.readNameText(declaration.name)}`;
     }
 
     return (
-      this.readBindingName(declaration.parent) ??
+      this.readBindingName(this.findBinding(declaration)) ??
       this.describeCallbackArgument(declaration) ??
-      ANONYMOUS_MEMBER_NAME
+      // Only a default export declares a function with no name.
+      (ts.isFunctionDeclaration(declaration)
+        ? "default"
+        : ANONYMOUS_MEMBER_NAME)
     );
   }
 }

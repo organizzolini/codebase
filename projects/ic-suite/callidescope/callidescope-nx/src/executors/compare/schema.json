@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/schema",
+  "additionalProperties": false,
+  "description": "Report how the call stacks changed since a base ref.",
+  "properties": {
+    "base": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "description": "Compare with the point where the branch left this ref: main, else origin/main, by default."
+    },
+    "configuration": {
+      "description": "Required. Path to the callidescope configuration file, relative to the workspace root.",
+      "type": "string"
+    },
+    "head": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "description": "Compare this ref instead of the working tree."
+    },
+    "maximumCharacters": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "description": "Most characters the report may hold."
+    },
+    "output": {
+      "description": "File to write the report to, in place of standard output.",
+      "type": "string"
+    },
+    "projectDirectory": {
+      "description": "The one project to compare. Set by the plugin; without it, every affected project is.",
+      "type": "string"
+    }
+  },
+  "required": ["configuration"],
+  "title": "Callidescope compare",
+  "type": "object"
+}

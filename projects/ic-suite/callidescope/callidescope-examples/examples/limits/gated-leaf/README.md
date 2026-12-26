@@ -71,7 +71,7 @@ project is one of the several that now do:
 
 ```bash
 node --import @swc-node/register/esm-register projects/ic-suite/callidescope/callidescope-cli/src/callidescope-cli.main.ts \
-  callidescope --check breadth \
+  measure --check breadth \
   --config projects/ic-suite/callidescope/callidescope-examples/callidescope.workspace.config.ts \
   --directories projects/ic-suite/callidescope/callidescope-examples,projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf
 ```

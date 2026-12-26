@@ -127,7 +127,6 @@ export class CallablesService {
           declaration,
           workspaceRelativePath,
         }),
-        isExported: this.callableIdentityService.isExported(declaration),
         kind: this.callableIdentityService.readKind(declaration),
         location: this.callableIdentityService.readLocation({
           declaration,

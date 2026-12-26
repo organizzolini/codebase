@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
 
 import { ConfigService } from "@nestjs/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,13 +16,20 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
 
-import { COMPARISON_TOOLS } from "./comment-comparison.constants";
 import { CommentComparisonService } from "./comment-comparison.service";
 import { DescriptionSectionService } from "./modules/description-section/description-section.service";
 
 import type { CommentComparisonOutcome } from "./comment-comparison.types";
 import type { ExecutionResult } from "@codebase/processes";
 
+/** How the installed Nx is started. */
+const NX = [
+  process.execPath,
+  path.join(
+    path.dirname(createRequire(import.meta.url).resolve("nx/package.json")),
+    "dist/bin/nx.js",
+  ),
+];
 const MERGE = "git rev-parse --verify --quiet HEAD^2";
 const ARTIFACTS =
   'gh api repos/owner/repository/actions/artifacts?name=codometer-reports-main&per_page=30 --jq=[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id';
@@ -139,7 +148,8 @@ describe(CommentComparisonService, () => {
         ),
       commands: fake.commands,
       compared:
-        fake.calls.find(({ command }) => command[0] === "pnpm")?.command ?? [],
+        fake.calls.find(({ command }) => command[0] === process.execPath)
+          ?.command ?? [],
       outcome,
       output,
     };
@@ -169,7 +179,7 @@ describe(CommentComparisonService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "❌ unknown is no tool with a comparison to comment; name one of: codometer",
+        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope",
       ],
     });
     expect(commands).toStrictEqual([]);
@@ -229,9 +239,7 @@ describe(CommentComparisonService, () => {
     const { bodies, commands, compared, outcome, output } = await comment();
 
     expect(compared).toStrictEqual([
-      "pnpm",
-      "exec",
-      "nx",
+      ...NX,
       "run",
       "configuration:codometer-compare",
       "--base=HEAD^1",
@@ -400,7 +408,7 @@ describe(CommentComparisonService, () => {
     vi.stubEnv("PULL_REQUEST", "7");
     vi.stubEnv("RUNNER_TEMP", temporary);
     fake.execution.respond((command) =>
-      command[0] === "pnpm" ? failed("", 3) : succeeded("null"),
+      command[0] === process.execPath ? failed("", 3) : succeeded("null"),
     );
 
     expect(service.comment("codometer")).toStrictEqual({
@@ -542,26 +550,30 @@ describe(CommentComparisonService, () => {
     expect(body.endsWith(`too long._\n\n${NO_BASELINE}`)).toBe(true);
   });
 
-  it("never speaks of sizes for a tool with no baseline", async () => {
+  it("asks callidescope only to fit, with no baseline, links or old section", async () => {
     expect.hasAssertions();
 
-    vi.spyOn(COMPARISON_TOOLS, "find").mockReturnValue({
-      hasLinkAndLimit: false,
-      hasOldSection: false,
-      name: "codependix",
-      target: "configuration:codependix-compare",
-    });
-    const { bodies, commands, compared } = await comment(
+    const { bodies, commands, compared, output } = await comment(
       {},
       {
         environment: { COMPARISON_BUILD_OUTCOME: "failure" },
-        tool: "codependix",
+        tool: "callidescope",
       },
     );
+    const marker = "<!-- callidescope-compare -->";
 
-    expect(bodies).toStrictEqual(["<!-- codependix-compare -->\n## Report"]);
+    expect(compared).toStrictEqual([
+      ...NX,
+      "run",
+      "configuration:callidescope-compare",
+      "--base=HEAD^1",
+      "--head=HEAD",
+      `--output=${output}`,
+      `--maximumCharacters=${String(65_536 - marker.length - 1)}`,
+    ]);
+    expect(bodies).toStrictEqual([`${marker}\n## Report`]);
     expect(commands.join("\n")).not.toContain("artifacts");
-    expect(compared.join(" ")).not.toContain("--baseline");
+    expect(commands).not.toContain(DESCRIPTION);
   });
 
   it.each([

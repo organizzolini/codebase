@@ -350,11 +350,22 @@ export class ProjectConfigurationService {
     const loaded: LoadedProjectConfiguration[] = [];
 
     for (const project of args.projects) {
-      const configurationPath = path.resolve(
-        args.workspaceRoot,
-        project,
-        args.projectConfigurationPath,
-      );
+      const replaced =
+        args.projectConfigurationRoot === undefined
+          ? undefined
+          : path.resolve(
+              args.projectConfigurationRoot,
+              project,
+              args.projectConfigurationPath,
+            );
+      const configurationPath =
+        replaced !== undefined && reader.configurationFileExists(replaced)
+          ? replaced
+          : path.resolve(
+              args.workspaceRoot,
+              project,
+              args.projectConfigurationPath,
+            );
 
       if (configurationPath === workspaceConfigurationPath) {
         continue;

@@ -43,8 +43,8 @@ export interface ComparisonRequest {
 export interface ComparisonTool {
   /** The baseline sizes are compared with; absent for a tool without sizes. */
   baseline?: ComparisonBaseline;
-  /** Whether it takes `--pullRequestUrl` and `--maximumCharacters`. */
-  hasLinkAndLimit: boolean;
+  /** Whether it takes `--pullRequestUrl`. */
+  hasLink: boolean;
   /** Whether it once wrote a section into the description. */
   hasOldSection: boolean;
   /** What the command is given. */

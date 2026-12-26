@@ -83,7 +83,11 @@ export class AddressService {
     address: string;
     workspaceRoot: string;
   }): ParsedAddress | undefined {
-    const separatorIndex = args.address.lastIndexOf("#");
+    const last = args.address.lastIndexOf("#");
+    // A private member's name starts with a `#` of its own.
+    const separatorIndex = /[.#]/.test(args.address.charAt(last - 1))
+      ? args.address.lastIndexOf("#", last - 1)
+      : last;
 
     if (separatorIndex <= 0 || separatorIndex === args.address.length - 1) {
       return undefined;

@@ -27,8 +27,8 @@ export interface AddressCommandOptions {
   readonly excludeCallees?: string[] | undefined;
   /** `--format`, exactly as it was typed, for the resolver to judge. */
   readonly format?: string | undefined;
-  /** Overrides `entryPoints.includeExportedFunctions`, as it was typed. */
-  readonly includeExportedFunctions?: string | true | undefined;
+  /** Overrides `entryPoints.includeExports`, as it was typed. */
+  readonly includeExports?: string | true | undefined;
   /** Overrides `entryPoints.includeOrphans`, as it was typed. */
   readonly includeOrphans?: string | true | undefined;
   /** Overrides `entryPoints.includeTests`, as it was typed. */
@@ -52,8 +52,8 @@ export interface CallidescopeCommandOptions {
   readonly excludeCallees?: string[] | undefined;
   /** `--format` as typed. Left unvalidated so the resolver, which knows the formats, refuses a bad one. */
   readonly format?: string | undefined;
-  /** Overrides `entryPoints.includeExportedFunctions`, as typed. `true` is the flag written with no value. */
-  readonly includeExportedFunctions?: string | true | undefined;
+  /** Overrides `entryPoints.includeExports`, as typed. `true` is the flag written with no value. */
+  readonly includeExports?: string | true | undefined;
   /** Overrides `entryPoints.includeOrphans`, exactly as it was typed. */
   readonly includeOrphans?: string | true | undefined;
   /** Overrides `entryPoints.includeTests`, exactly as it was typed. */

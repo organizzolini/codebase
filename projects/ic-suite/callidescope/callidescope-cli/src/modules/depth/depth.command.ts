@@ -9,7 +9,7 @@ import {
   readRefusalHeadline,
   readRejectionHeadline,
   REJECTED_ADDRESS,
-} from "../callidescope/callidescope.constants";
+} from "../measure/measure.constants";
 
 import type { LocatedWorkspace } from "@callidescope/core";
 import type { AddressCommandOptions } from "@callidescope/input";
@@ -193,15 +193,14 @@ export class DepthCommand extends CommandRunner {
   }
 
   /**
-   * Parses `--include-exported-functions`, carried through as written like `--format`.
+   * Parses `--include-exports`, carried through as written like `--format`.
    */
   @Option({
-    description: 'Treat every src/index.ts export as a root: "true" or "false"',
-    flags: "--include-exported-functions [includeExportedFunctions]",
+    description:
+      'Treat every callable a package exports as a root: "true" or "false"',
+    flags: "--include-exports [includeExports]",
   })
-  public parseIncludeExportedFunctions(
-    value: string | undefined,
-  ): string | undefined {
+  public parseIncludeExports(value: string | undefined): string | undefined {
     return this.configurationService.parseOptionalOption(value);
   }
 

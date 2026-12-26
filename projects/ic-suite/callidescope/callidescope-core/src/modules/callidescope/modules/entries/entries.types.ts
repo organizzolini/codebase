@@ -2,7 +2,7 @@
 
 import type { DiscoveredCallable } from "../../../callables/callables.types";
 import type { UnresolvedCallableAddress } from "../../../callables/modules/address/address.types";
-import type { CallGraph } from "../../../graph/graph.types";
+import type { CallGraph } from "../graph/graph.types";
 import type { ResolvedCallidescopeEntryPoints } from "@callidescope/input";
 import type { CallableId, EntryPointKind } from "@callidescope/interface";
 
@@ -41,12 +41,14 @@ export interface EntryPointPassArguments {
 /** Entry-point rules, with decorator names in a set, built once. */
 export interface ProjectEntryRules {
   readonly decorators: ReadonlySet<string>;
-  readonly includeExportedFunctions: boolean;
+  readonly includeExports: boolean;
   readonly includeOrphans: boolean;
 }
 
 /** Arguments for deciding which callables root a call stack. */
 export interface ResolveEntriesArguments {
+  /** Where to find a declared address's file when its own path resolves nothing. */
+  readonly addressRenames?: ReadonlyMap<string, string> | undefined;
   readonly callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
   /**
    * The rules a project with no configuration of its own is judged by — the

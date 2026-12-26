@@ -90,14 +90,32 @@ export class SidesService {
   }
 
   /** How a side's script is started. */
-  private commandFor({ folder, script, side }: CommandArguments): Command {
+  private commandFor({
+    folder,
+    nodeFlags,
+    script,
+    side,
+  }: CommandArguments): Command {
     return [
       process.execPath,
+      ...this.flagsNotSet(nodeFlags),
       ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),
     ];
+  }
+
+  /** The flags asked for, less any option NODE_OPTIONS already sets. */
+  private flagsNotSet(flags: readonly string[]): string[] {
+    // Node reads `_` as `-` in a flag's name, which a space or `=` ends.
+    const set = new Set(
+      (process.env["NODE_OPTIONS"] ?? "").replaceAll("_", "-").split(/[\s=]+/),
+    );
+
+    return flags.filter(
+      (flag) => !set.has(String(flag.split("=", 1)[0]).replaceAll("_", "-")),
+    );
   }
 
   /** What a failed side printed that its error line leaves out. */
@@ -247,6 +265,7 @@ export class SidesService {
    */
   async exchange<Output>({
     branch,
+    nodeFlags = [],
     outputSchema,
     prefix,
     requestFor,
@@ -266,7 +285,7 @@ export class SidesService {
     const commandOf = (side: Side): Command | undefined =>
       bodies[side] === undefined
         ? undefined
-        : this.commandFor({ folder, script, side });
+        : this.commandFor({ folder, nodeFlags, script, side });
 
     try {
       this.writeRequests({ bodies, folder, scrub });

@@ -7,14 +7,14 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
-    "callidescope-review": {
-      "computedHash": "d33931b9d4647796cf3c227ee4ed6057f95f50be7b03b599cbfc93f4d888865b",
-      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
+    "callidescope-measure": {
+      "computedHash": "63ec55b71885799e33d0bdf1c910a1dfaea58a828b6030d284c3b6e4c3b37832",
+      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure",
       "sourceType": "local"
     },
-    "callidescope-trace": {
-      "computedHash": "7c42d4905ddc22b07d2f853f88d63a3392fa66bc48cebd028dad020b2d8d3cfc",
-      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace",
+    "callidescope-review": {
+      "computedHash": "39d6cde0af9f56496c75edfaf1e16dfb463e6fb7f41702c7568dd6ac47370975",
+      "source": "./projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review",
       "sourceType": "local"
     },
     "codependix-map": {

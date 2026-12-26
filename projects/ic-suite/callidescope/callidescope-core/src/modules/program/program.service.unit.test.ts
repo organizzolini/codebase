@@ -171,6 +171,42 @@ describe(ProgramService, () => {
     expect(seen.size).toBe(2);
   });
 
+  it("prints a union the same whatever was read before it", async () => {
+    const printed: string[] = [];
+
+    for (const first of ["left", "right"]) {
+      const { project, workspaceRoot } = await buildProject({
+        name: "example",
+        sources: {
+          "src/a.ts": `export const first = "${first}" as const;\n`,
+          "src/b.ts": 'export const side: "left" | "right" = "left";\n',
+        },
+      });
+      const [projectProgram] = buildSubject().buildPrograms({
+        startingProjects: [project],
+        workspaceProjects: [project],
+        workspaceRoot,
+      }).programs;
+
+      projectProgram?.withChecker((checker) => {
+        const types = projectProgram.program
+          .getSourceFiles()
+          .flatMap((sourceFile) => sourceFile.statements)
+          .filter((statement) => ts.isVariableStatement(statement))
+          .flatMap(
+            (statement) => statement.declarationList.declarations[0] ?? [],
+          )
+          .map((declaration) =>
+            checker.typeToString(checker.getTypeAtLocation(declaration.name)),
+          );
+
+        printed.push(String(types[1]));
+      });
+    }
+
+    expect(printed[0]).toBe(printed[1]);
+  });
+
   it("records the files a project owns", async () => {
     const { project, workspaceRoot } = await buildProject({
       name: "example",
@@ -482,6 +518,13 @@ describe(ProgramService, () => {
       root: "",
     };
 
+    // Every workspace project's file list is read, to say which files are its.
+    await writeFile(
+      workspaceRootProject.configurationPath,
+      JSON.stringify({ files: [] }),
+      "utf8",
+    );
+
     const programSet = buildSubject().buildPrograms({
       startingProjects: [project],
       workspaceProjects: [project, workspaceRootProject],
@@ -516,6 +559,13 @@ describe(ProgramService, () => {
     await writeFile(
       path.join(workspaceRoot, "settings.ts"),
       "export const SETTINGS = { name: 'x' };\n",
+      "utf8",
+    );
+
+    // Every workspace project's file list is read, to say which files are its.
+    await writeFile(
+      workspaceRootProject.configurationPath,
+      JSON.stringify({ files: [] }),
       "utf8",
     );
 

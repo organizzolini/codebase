@@ -1,13 +1,15 @@
 import { createMock } from "@golevelup/ts-vitest";
 import ts from "typescript";
 
+import { ExecutionService } from "@codebase/processes";
+
 import { CallableIdentityService } from "../src/modules/callables/callable-identity.service";
 import { CallablesService } from "../src/modules/callables/callables.service";
+import { EdgesService } from "../src/modules/callidescope/modules/graph/modules/edges/edges.service";
+import { CallSitesService } from "../src/modules/callidescope/modules/graph/modules/edges/modules/call-sites/call-sites.service";
+import { SymbolResolutionService } from "../src/modules/callidescope/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service";
 import { ClassesService } from "../src/modules/classes/classes.service";
 import { ExternalService } from "../src/modules/classes/modules/external/external.service";
-import { EdgesService } from "../src/modules/graph/modules/edges/edges.service";
-import { CallSitesService } from "../src/modules/graph/modules/edges/modules/call-sites/call-sites.service";
-import { SymbolResolutionService } from "../src/modules/graph/modules/edges/modules/symbol-resolution/symbol-resolution.service";
 import { CompilerHostService } from "../src/modules/program/compiler-host.service";
 import { ProgramService } from "../src/modules/program/program.service";
 import { FileFilterService } from "../src/modules/workspace/file-filter.service";
@@ -37,6 +39,20 @@ export interface FixtureServices {
   readonly identity: CallableIdentityService;
   readonly programService: ProgramService;
   readonly workspace: WorkspaceService;
+}
+
+/** A class-hierarchy service wired to a real program service. */
+export function buildFixtureHierarchy(
+  external: ExternalService,
+): ClassesService {
+  return new ClassesService(
+    external,
+    new ProgramService(
+      new CompilerHostService(),
+      createMock<LoggerService>(),
+      new WorkspaceService(createMock<LoggerService>()),
+    ),
+  );
 }
 
 /**
@@ -113,13 +129,12 @@ export function buildFixtureServices(args: {
     workspace,
   );
   const external = new ExternalService();
-  const hierarchy = new ClassesService(external);
+  const hierarchy = buildFixtureHierarchy(external);
 
   external.configure({
     ownedFilePaths: args.projectProgram.ownedFilePaths,
     workspaceRoot: FIXTURE_ROOT,
   });
-  hierarchy.build({ programs: [args.projectProgram] });
 
   return {
     callables: new CallablesService(identity, programService, workspace),
@@ -132,7 +147,11 @@ export function buildFixtureServices(args: {
       createMock<LoggerService>(),
     ),
     external,
-    fileFilter: new FileFilterService(workspace, createMock<LoggerService>()),
+    fileFilter: new FileFilterService(
+      new ExecutionService(),
+      workspace,
+      createMock<LoggerService>(),
+    ),
     hierarchy,
     identity,
     programService,

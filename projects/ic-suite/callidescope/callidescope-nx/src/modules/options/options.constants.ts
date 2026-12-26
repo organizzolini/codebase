@@ -1,21 +1,32 @@
+import { z } from "zod";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
+/** An unvalidated list from Nx; anything else is none. */
+export const listSchema = z.array(z.unknown());
+
+/** The options object of a registration, empty when there is none. */
+export const recordSchema = z.record(z.string(), z.unknown()).catch({});
+
+/** A string option that says something; anything else reads as absent. */
+export const textSchema = z.string().min(1);
+
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const CALLIDESCOPE_NX_PLUGIN_NAME = "@callidescope/nx";
 
-/** Default inferred target names; prefixed to group and avoid collisions. */
-export const DEFAULT_TRACE_TARGET_NAME = "callidescope-trace";
+/** Default inferred target names are prefixed, to group them and avoid collisions. */
+export const DEFAULT_COMPARE_TARGET_NAME = "callidescope-compare";
+
+/** Name of the inferred measure target. */
+export const DEFAULT_MEASURE_TARGET_NAME = "callidescope-measure";
 
 /** Name of the inferred per-project depth-lookup target. */
 export const DEFAULT_DEPTH_TARGET_NAME = "callidescope-depth";
 
 /** Name of the inferred per-project breadth-lookup target. */
 export const DEFAULT_BREADTH_TARGET_NAME = "callidescope-breadth";
-
-/** Inferred gate target, named for its verdict, which pipelines read. */
-export const DEFAULT_GATE_TARGET_NAME = "callidescope-restrict";
 
 /** Named input a target hashes when the registration names none: every file of a project. */
 export const DEFAULT_SOURCE_INPUT = "default";
@@ -33,5 +44,21 @@ export const PLUGIN_PROJECT_TSCONFIG_SURFACE = `The "projectTsconfigPath" option
 export const EXECUTOR_CONFIGURATION_SURFACE =
   'The "configuration" executor option';
 
-/** Workspace-root project, skipped: a target there would trace everything. */
+/** Workspace-root project, skipped: it owns every other project's files. */
 export const WORKSPACE_PROJECT_ROOT = ".";
+
+/** Each former target-name option, and its replacement. */
+export const RENAMED_OPTIONS = {
+  gateTargetName: "measureTargetName",
+  traceTargetName: "measureTargetName",
+};
+
+/** Raised when the registration still sets a renamed option, which would otherwise be ignored. */
+export class OptionRenamedError extends Error {
+  constructor(removed: string, replacement: string) {
+    super(
+      `The "${removed}" option was renamed to "${replacement}" in ${CALLIDESCOPE_NX_PLUGIN_NAME}.`,
+    );
+    this.name = "OptionRenamedError";
+  }
+}

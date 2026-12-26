@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ANALYSIS_MODULES } from "../../../testing/modules";
-import { buildFixtureProgram } from "../../../testing/programs";
+import {
+  buildFixtureHierarchy,
+  buildFixtureProgram,
+} from "../../../testing/programs";
 
 import { MAXIMUM_IMPLEMENTATION_CANDIDATES } from "./classes.constants";
 import { ClassesService } from "./classes.service";
@@ -26,9 +29,7 @@ function resolve(args: {
     workspaceRoot: "/workspace",
   });
 
-  const subject = new ClassesService(external);
-
-  subject.build({ programs: [projectProgram] });
+  const subject = buildFixtureHierarchy(external);
 
   let ownerSymbol: ts.Symbol | undefined;
 
@@ -52,8 +53,8 @@ function resolve(args: {
   return subject.resolveImplementations({
     checker: projectProgram.checker,
     memberName: args.memberName,
-    ownerName: args.ownerName,
     ownerSymbol,
+    projectProgram,
   });
 }
 
@@ -238,9 +239,7 @@ describe(ClassesService, () => {
       workspaceRoot: "/workspace",
     });
 
-    const subject = new ClassesService(external);
-
-    subject.build({ programs: [projectProgram] });
+    const subject = buildFixtureHierarchy(external);
 
     let ownerSymbol: ts.Symbol | undefined;
 
@@ -264,8 +263,8 @@ describe(ClassesService, () => {
     const query = {
       checker: projectProgram.checker,
       memberName: "run",
-      ownerName: "Runner",
       ownerSymbol,
+      projectProgram,
     };
 
     expect(subject.resolveImplementations(query)).toBe(
@@ -288,9 +287,7 @@ describe(ClassesService, () => {
       workspaceRoot: "/nowhere",
     });
 
-    const subject = new ClassesService(external);
-
-    subject.build({ programs: [projectProgram] });
+    const subject = buildFixtureHierarchy(external);
 
     let ownerSymbol: ts.Symbol | undefined;
 
@@ -315,8 +312,8 @@ describe(ClassesService, () => {
       subject.resolveImplementations({
         checker: projectProgram.checker,
         memberName: "run",
-        ownerName: "Runner",
         ownerSymbol,
+        projectProgram,
       }).declarations,
     ).toStrictEqual([]);
   });

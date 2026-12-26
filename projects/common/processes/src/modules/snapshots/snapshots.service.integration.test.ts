@@ -584,6 +584,69 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     await expect(compare(root, readRoot)).rejects.toThrow("ENOENT");
   });
 
+  describe("listing what a branch deleted", () => {
+    it("lists committed and uncommitted deletions, a renamed file by its old path", async () => {
+      const root = createRepository({
+        "moved.ts": LINES,
+        "one/committed.ts": "one\n",
+        "one/kept.ts": "two\n",
+        "uncommitted.ts": "three\n",
+      });
+
+      rmSync(path.join(root, "one/committed.ts"));
+      renameSync(path.join(root, "moved.ts"), path.join(root, "there.ts"));
+      commit(root);
+      rmSync(path.join(root, "uncommitted.ts"));
+      const service: SnapshotsService = await build();
+
+      expect(service.listDeletions({ workingDirectory: root })).toStrictEqual({
+        base: "main",
+        deleted: ["moved.ts", "one/committed.ts", "uncommitted.ts"],
+        isHeadCheckedOut: true,
+      });
+    });
+
+    it("leaves the working tree out given a head, and lists from the working folder", async () => {
+      const root = createRepository({
+        "one/committed.ts": "one\n",
+        "one/kept.ts": "two\n",
+        "outside.ts": "three\n",
+      });
+
+      rmSync(path.join(root, "one/committed.ts"));
+      rmSync(path.join(root, "outside.ts"));
+      commit(root);
+      rmSync(path.join(root, "one/kept.ts"));
+      writeFileTree(root, { "one/new.ts": "four\n" });
+      const service: SnapshotsService = await build();
+
+      expect(
+        service.listDeletions({
+          base: "main",
+          head: "HEAD",
+          workingDirectory: path.join(root, "one"),
+        }),
+      ).toStrictEqual({
+        base: "main",
+        deleted: ["committed.ts"],
+        isHeadCheckedOut: true,
+      });
+    });
+
+    it("says when the head is not the checked-out commit", async () => {
+      const root = createRepository({ "a.txt": "a\n" });
+      git(root, "switch", "--create", "elsewhere");
+      writeFileTree(root, { "b.txt": "b\n" });
+      commit(root);
+      git(root, "switch", "main");
+      const service: SnapshotsService = await build();
+
+      expect(
+        service.listDeletions({ head: "elsewhere", workingDirectory: root }),
+      ).toMatchObject({ isHeadCheckedOut: false });
+    });
+  });
+
   describe("reading an entry of a side", () => {
     it.each([
       ["a file's bytes", "a.txt", Buffer.from("a\n")],

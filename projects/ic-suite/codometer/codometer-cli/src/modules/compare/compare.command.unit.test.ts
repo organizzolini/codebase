@@ -181,6 +181,21 @@ describe(CompareCommand, () => {
     expect(runService.emitChanges).not.toHaveBeenCalled();
   });
 
+  it("refuses an argument, naming --base, without measuring", async () => {
+    await command.run(["HEAD~3"], { config: "codometer.config.ts" });
+
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "📊 Failed to compare the branch",
+      undefined,
+      {
+        reason:
+          "compare takes no arguments, so HEAD~3 is refused. Name the ref with --base.",
+      },
+    );
+    expect(process.exitCode).toBe(1);
+    expect(changesService.report).not.toHaveBeenCalled();
+  });
+
   it.each([new Error("No."), "No."])(
     "says why the comparison failed, without a stack: %s",
     async (thrown) => {

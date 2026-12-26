@@ -14,6 +14,10 @@
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
   },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
   "main": "src/index.ts",
   "name": "@callidescope/examples",
   "private": true,

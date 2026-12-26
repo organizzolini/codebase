@@ -9,6 +9,7 @@ interface CommandFactoryRunOptions {
 }
 
 const mockLoggerError = vi.fn<(message: unknown, stack?: string) => void>();
+const mockLogToStandardError = vi.fn<() => void>();
 const mockLoggerSetContext = vi.fn<(context: string) => void>();
 const mockCommandFactoryRun = vi.fn<
   (_module: unknown, _options: CommandFactoryRunOptions) => Promise<void>
@@ -19,6 +20,10 @@ const mockCommandFactoryRun = vi.fn<
 // own package's tests.
 vi.mock("@codebase/observability", () => {
   class MockLoggerService {
+    static logToStandardError(): void {
+      mockLogToStandardError();
+    }
+
     error(message: unknown, stack?: string): void {
       mockLoggerError(message, stack);
     }
@@ -74,6 +79,7 @@ describe("main", () => {
   it("bootstraps the command factory with a buffered logger", async () => {
     await import("../src/callidescope-cli.main");
 
+    expect(mockLogToStandardError).toHaveBeenCalledBefore(mockLoggerSetContext);
     expect(mockLoggerSetContext).toHaveBeenCalledWith("CommandFactory");
     expect(mockCommandFactoryRun).toHaveBeenCalledTimes(1);
 

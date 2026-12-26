@@ -4,7 +4,7 @@ import { ExecutionModule } from "../execution/execution.module";
 
 import { NxService } from "./nx.service";
 
-/** Provides the service that runs Nx through `pnpm exec`. */
+/** Provides the service that runs Nx with `node`. */
 @Module({
   controllers: [],
   exports: [NxService],

@@ -38,7 +38,7 @@ function buildConfiguration(
     entryPoints: {
       addresses: [],
       decorators: [],
-      includeExportedFunctions: true,
+      includeExports: true,
       includeOrphans: true,
       includeTests: false,
     },
@@ -231,6 +231,13 @@ describe(ConfigurationService, () => {
         name: "promptForSelect",
         read: ({ inputService }) =>
           inputService.promptForSelect.mock.calls[0]?.[0],
+      },
+      {
+        ask: (subject) =>
+          subject.resolveDirectories({ configured: ["a"], named: undefined }),
+        name: "resolveDirectories",
+        read: ({ runPlanService }) =>
+          runPlanService.resolveDirectories.mock.calls[0]?.[0],
       },
       {
         ask: (subject) => subject.resolveLimits(limitsArguments),

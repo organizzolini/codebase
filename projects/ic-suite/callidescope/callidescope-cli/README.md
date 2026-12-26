@@ -19,8 +19,12 @@ most of this kind of codebase's control flow actually lives.
 npm install --save-dev @callidescope/cli
 ```
 
+The package provides the `callidescope` binary. Run it through `npx` by the
+package's full name, never as `npx callidescope`, which would fetch an
+unrelated name:
+
 ```bash
-callidescope --config configuration/ic-suite/callidescope.config.ts
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts
 ```
 
 ```text
@@ -54,49 +58,54 @@ Two questions this answers that reading code does not:
 
 ## Usage
 
-Tracing the workspace is the **default command**, so the flags below sit
-directly on `callidescope`:
+| Command   | What it does                                                                       |
+| --------- | ---------------------------------------------------------------------------------- |
+| `measure` | Traces the workspace and prints it, checking every limit; `--write` writes instead |
+| `compare` | Reports how the call stacks changed between two git refs                           |
+| `depth`   | Every stack above and below a named callable                                       |
+| `breadth` | The direct callers and callees of a named callable                                 |
+| `limits`  | Each project's resolved limits                                                     |
+
+There is no default command: `callidescope` alone, or a word naming none of
+these, prints the help and fails. Logs go to standard error, so standard output
+holds only what a command reports.
 
 ```bash
-npx callidescope --config configuration/ic-suite/callidescope.config.ts --check depth
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --check depth
 ```
 
-`callidescope callidescope --config configuration/ic-suite/callidescope.config.ts --check depth` is the same run written out, which is
-what a task runner that always names a command spells. `depth`, `breadth`,
-`limits`, and `reports` are matched by name before anything falls through to
-the default, so they are unaffected — and a word that names none of them is
-refused rather than quietly traced.
+The flags of `measure`:
 
-| Flag                           | Meaning                                                                                                                                                                                                                            |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--config`                     | Required. Path to the workspace `callidescope.config.ts`. Nothing is searched for, and a run without it is refused naming the flag                                                                                                 |
-| `-d, --directories`            | Comma-separated project directories to trace, each holding a tsconfig at the configuration's `projectTsconfigPath`. The projects their imports reach are traced too. Every such directory under the working directory when omitted |
-| `--entry-point-addresses`      | Comma-separated `path#name` roots, overriding `entryPoints.addresses`                                                                                                                                                              |
-| `--entry-point-decorators`     | Comma-separated decorator names, overriding `entryPoints.decorators`                                                                                                                                                               |
-| `--exclude`                    | Comma-separated globs, overriding an authored `exclude`. The tool's own default globs are kept, exactly as they are under a configured `exclude`                                                                                   |
-| `--exclude-callees`            | Comma-separated callee patterns, overriding `excludeCallees`                                                                                                                                                                       |
-| `-f, --format`                 | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten                                                                                                          |
-| `--include-exported-functions` | `true` or `false`, overriding `entryPoints.includeExportedFunctions`. The bare flag means `true`                                                                                                                                   |
-| `--include-orphans`            | `true` or `false`, overriding `entryPoints.includeOrphans`. The bare flag means `true`                                                                                                                                             |
-| `--include-tests`              | `true` or `false`, overriding `entryPoints.includeTests`. The bare flag means `true`                                                                                                                                               |
-| `--json`                       | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
-| `-m, --markdown`               | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
-| `--maximum-callable-breadth`   | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
-| `--maximum-callable-depth`     | A number, overriding `limits.maximumCallableDepth` wherever a project declared one                                                                                                                                                 |
-| `--maximum-component-breadth`  | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
-| `--maximum-component-depth`    | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
-| `--maximum-dom-breadth`        | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
-| `--maximum-dom-depth`          | A number, overriding `limits.maximumDomDepth`                                                                                                                                                                                      |
-| `--mermaid`                    | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
-| `--check`                      | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
-| `--write`                      | Write every configured destination                                                                                                                                                                                                 |
+| Flag                          | Meaning                                                                                                                                                                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--config`                    | Required. Path to the workspace `callidescope.config.ts`. Nothing is searched for, and a run without it is refused naming the flag                                                                                                 |
+| `-d, --directories`           | Comma-separated project directories to trace, each holding a tsconfig at the configuration's `projectTsconfigPath`. The projects their imports reach are traced too. Every such directory under the working directory when omitted |
+| `--entry-point-addresses`     | Comma-separated `path#name` roots, overriding `entryPoints.addresses`                                                                                                                                                              |
+| `--entry-point-decorators`    | Comma-separated decorator names, overriding `entryPoints.decorators`                                                                                                                                                               |
+| `--exclude`                   | Comma-separated globs, overriding an authored `exclude`. The tool's own default globs are kept, exactly as they are under a configured `exclude`                                                                                   |
+| `--exclude-callees`           | Comma-separated callee patterns, overriding `excludeCallees`                                                                                                                                                                       |
+| `-f, --format`                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten                                                                                                          |
+| `--include-exports`           | `true` or `false`, overriding `entryPoints.includeExports`. The bare flag means `true`                                                                                                                                             |
+| `--include-orphans`           | `true` or `false`, overriding `entryPoints.includeOrphans`. The bare flag means `true`                                                                                                                                             |
+| `--include-tests`             | `true` or `false`, overriding `entryPoints.includeTests`. The bare flag means `true`                                                                                                                                               |
+| `--json`                      | Where the machine-readable report goes. Overrides the path of a declared `write.json`, and nothing else about it. Needs `--write` or `--check reports`                                                                             |
+| `-m, --markdown`              | Where the markdown block goes. Overrides the path of a declared `write.markdown`, and nothing else about it. Needs `--write` or `--check reports`                                                                                  |
+| `--maximum-callable-breadth`  | A number, overriding `limits.maximumCallableBreadth` wherever a project declared one. Refused against a configuration declaring none, because callable breadth has no default to override                                          |
+| `--maximum-callable-depth`    | A number, overriding `limits.maximumCallableDepth` wherever a project declared one                                                                                                                                                 |
+| `--maximum-component-breadth` | A number, overriding `limits.maximumComponentBreadth`                                                                                                                                                                              |
+| `--maximum-component-depth`   | A number, overriding `limits.maximumComponentDepth`                                                                                                                                                                                |
+| `--maximum-dom-breadth`       | A number, overriding `limits.maximumDomBreadth`                                                                                                                                                                                    |
+| `--maximum-dom-depth`         | A number, overriding `limits.maximumDomDepth`                                                                                                                                                                                      |
+| `--mermaid`                   | Where the diagram goes. Overrides the path of a declared `write.mermaid`, and nothing else about it. Needs `--write` or `--check reports`                                                                                          |
+| `--check`                     | Fail on a comma-separated set drawn from `breadth`, `depth`, `component-breadth`, `component-depth`, `dom-breadth`, `dom-depth`, and `reports`                                                                                     |
+| `--write`                     | Write every configured destination                                                                                                                                                                                                 |
 
 `callidescope limits` lists the workspace defaults and every project's
 call-stack and React thresholds, including which configuration file declared
 each value:
 
 ```bash
-callidescope limits --config configuration/ic-suite/callidescope.config.ts
+npx @callidescope/cli limits --config configuration/ic-suite/callidescope.config.ts
 ```
 
 Every flag but `--check`, `--write`, `--format`, and `--config` (which is
@@ -106,7 +115,8 @@ not supply one it does not, so no flag can make an under-configured run legal.
 `excludeFrom` is the one configured field with no flag — it names the ignore
 files a run _reads_, which is what the run is rather than a value it judges by.
 A list flag written empty reads as absent, so a configured list cannot be
-cleared from the command line.
+cleared from the command line. `--directories` written empty is refused
+instead, rather than read as every project.
 
 ### Findings, named separately
 
@@ -127,58 +137,54 @@ messages unreadable.
 | `dom-breadth`       | A component rendering more DOM nodes directly than `limits.maximumDomBreadth`        |
 | `reports`           | A configured destination no longer holding what a fresh run would write              |
 
-`--check` refuses a value it does not recognize, and refuses a flag carrying no
-value at all. A set with nothing in it looks exactly like the flag having been
-left off, so it is a mistake rather than a shorthand: read as "gate nothing" it
-would be a gate that cannot fail. Every traced project's own configuration is
-complete, so `limits.maximumCallableBreadth` is always there to judge `--check
-breadth` against — there is no project left to leave it undeclared, and so
-nothing left for `--check breadth` to be refused over.
+Checking is the default. A bare `measure` runs every check in the table but
+`reports`, each judging only what has a limit: it prints the report and exits
+non-zero on a breach. It does not look for stale reports.
+`--write` alone writes and judges nothing; add `--check` to judge as well.
+
+`--check` refuses a value it does not recognize, an empty one, and none at all:
+`--check $GATES` with the variable unset is a mistake, not the default. Every
+traced project's own configuration is complete, so
+`limits.maximumCallableBreadth` is always there to judge `--check breadth`
+against — there is no project left to leave it undeclared, and so nothing left
+for `--check breadth` to be refused over.
 
 `depth` and `reports` are separate because they belong on opposite sides of a
 pull request. Depth is always gated; breadth and each React metric are gated
 when configured. In this workspace neither flag is invoked directly for that:
-the callidescope Nx plugin infers a `gate` target onto every project it does not
-exclude, judging depth always and breadth or React metrics wherever a project
-declares their limits — the same rules the corresponding `--check` values
-apply, reached through the plugin's own executor rather than a subprocess —
-scoped to just the projects a change touched:
+the callidescope Nx plugin infers a `callidescope-measure` target onto every
+project it does not exclude, whose `check` judges depth always and breadth or
+React metrics wherever a project declares their limits — the same rules the
+corresponding `--check` values apply, reached through the plugin's own executor
+rather than a subprocess — scoped to just the projects a change touched:
 
 ```bash
-nx affected --target=gate
+nx affected -t callidescope-measure --configuration=check
 ```
 
 Opaque vendor render paths are reported as unresolved DOM output, even below a
-limit. They do not fail a gate unless a measured metric exceeds its limit.
+limit. They do not fail a check unless a measured metric exceeds its limit.
 
-Staleness is not, because a report goes stale whenever the call graph moves
-anywhere, which is nearly every change. The report is published on the default
-branch instead, where nothing else is competing to rewrite the same block:
+Staleness is not gated, because a report goes stale whenever the call graph
+moves anywhere, which is nearly every change. The reports are published on the
+default branch instead, where nothing else is competing to rewrite the same
+block:
 
 ```bash
-nx run configuration:callidescope:write
+nx run configuration:callidescope-measure:write
 ```
 
 Nothing writes unless it is asked to. A run given neither `--write` nor
-`--check reports` reads no destination and rewrites none, so a gate on a pull
+`--check reports` reads no destination and rewrites none, so a check on a pull
 request leaves every committed report exactly as it found it.
 `--write --check reports` is refused outright: a report cannot be stale in the
 run that just wrote it.
 
-Those two configurations are the whole target — there is no third one for the
-release, because nothing forwards a configuration to it. `lint-code` does
-not depend on `callidescope`: Nx forwards an explicit configuration down
-`dependsOn`, so if it did, `lint-code --configuration=write` would publish
-the report from a branch. `configuration:codometer-measure` sits outside that list for the
-same reason. The depth gate is therefore named directly, alongside
-`lint-code` and inside the same `nx affected` invocation, in both places
-that gate: the
-[🔬 Callidescope Restrict](../../../../.github/workflows/continuous-integration.yml) check, so it
-runs on every pull request, and
-[`configuration/repository/lint-staged.config.ts`](../../../configuration/lint-staged.config.ts),
-so it runs on every commit. Depth reads source and needs no build, which is
-what keeps it in the commit path where codometer's size limits — read from
-compiled output — cannot go.
+No aggregator depends on `callidescope-measure`: Nx forwards an explicit
+configuration down `dependsOn`, so `guard-code --configuration=write` would
+publish reports from a branch. The
+[🔬 Callidescope Measure](../../../../.github/workflows/continuous-integration.yml)
+check names the target itself, so it runs on every pull request.
 
 ### Two failures no flag turns off
 
@@ -296,13 +302,36 @@ fact about the document rather than about the run.
 
 Under `--check reports` a stale section fails and names every file that drifted,
 rather than stopping at the first. This repository does not run that on a pull
-request: `nx run configuration:callidescope:write` writes the sections on the
+request: `nx run configuration:callidescope-measure:write` writes the sections on the
 default branch, and the release commits them.
 
 Narrowing with `--directories` is the difference between a whole-workspace
 analysis and a check that finishes in seconds, because each project needs its
 own TypeScript program. What such a run measures — and what it deliberately
 leaves out — is [its own section below](#what-a-scoped-run-measures).
+
+## Compare two refs
+
+```bash
+npx @callidescope/cli compare --config configuration/ic-suite/callidescope.config.ts --base origin/main
+```
+
+Both refs are written out and measured, each with the same project
+configuration, and only what changed is printed as markdown: stacks created and
+deleted, and each callable whose depth or breadth moved. Nothing changed prints
+one sentence. It exits `0` whatever changed, and fails only when it cannot
+compare. The workspace must be in a git repository with its packages installed.
+A positional argument, and an `--output` in a folder that does not exist, are
+refused before anything is compared.
+
+| Flag                   | Meaning                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| `--config <path>`      | Required, as for `measure`. The checked-out file configures both refs             |
+| `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
+| `--head <ref>`         | Compared instead of the working tree                                              |
+| `-d, --directories`    | Comma-separated project directories to compare. Every project when omitted        |
+| `--maximum-characters` | The most the markdown may hold, reached by leaving rows out                       |
+| `--output [file]`      | Writes the markdown to a file, empty when nothing changed, instead of printing it |
 
 ## Depth and breadth for named callables
 
@@ -312,15 +341,15 @@ traceback or an ESLint rule id points at a symbol — the file path and the
 qualified name callidescope already prints in every stack, joined by `#`:
 
 ```bash
-callidescope depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
-callidescope breadth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+npx @callidescope/cli depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+npx @callidescope/cli breadth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
 ```
 
 `--addresses` is comma-separated, so one run can report on several callables —
 which is what a rename spanning a handful of them actually needs:
 
 ```bash
-callidescope depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar,src/bar.service.ts#BarService.baz
+npx @callidescope/cli depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar,src/bar.service.ts#BarService.baz
 ```
 
 **Every address has to resolve, or the run prints nothing.** A report covering
@@ -342,7 +371,7 @@ rather than drawing a menu nothing can answer.
 Both accept every graph-shaping flag `callidescope` itself does, since
 resolving an address still means tracing the workspace first:
 `--directories`, `--entry-point-addresses`, `--entry-point-decorators`,
-`--exclude`, `--exclude-callees`, `--include-exported-functions`,
+`--exclude`, `--exclude-callees`, `--include-exports`,
 `--include-orphans`, and `--include-tests`, plus the required `--config` and
 `--format`.
 Each means exactly what it means above.
@@ -450,17 +479,18 @@ tool you use — a directory holding a tsconfig at the configured
 `projectTsconfigPath` is the whole contract, and it holds in a monorepo, a single package, or neither.
 
 An Nx workspace can hand the selecting to Nx instead, through
-[`@callidescope/nx`](../callidescope-nx/README.md) — a plugin that infers a
-trace target onto every project:
+[`@callidescope/nx`](../callidescope-nx/README.md) — a plugin that infers
+`callidescope-measure` and `callidescope-compare` targets onto every project it
+does not exclude, and `callidescope-depth` and `callidescope-breadth` onto
+every one:
 
 ```bash
-nx run-many -t trace --projects=tag:type:package
-nx affected -t trace
-nx run callidescope-core:depth --addresses="src/foo.service.ts#FooService.bar"
+nx run-many -t callidescope-measure --projects=tag:type:package
+nx affected -t callidescope-compare
+nx run callidescope-core:callidescope-depth --addresses="src/foo.service.ts#FooService.bar"
 ```
 
-It infers a `trace`, a `depth`, and a `breadth` target onto every project, so
-`callidescope`, `depth`, and `breadth` all become tasks — with Nx's own project
+Every command becomes a task — with Nx's own project
 selection, caching, and affected-detection for free, none of which a flag here
 could offer. It also resolves each project's **Nx dependencies** into
 directories of their own, which makes them projects the run is _scoped_ to
@@ -586,6 +616,11 @@ Structural matching is not optional: classes here routinely satisfy an interface
 without writing `implements`, and its members are usually arrow-typed properties
 rather than method signatures. A nominal-only index finds none of them.
 
+Only classes in the files the calling project compiles are candidates, so a port
+call does not reach an adapter that project never imports.
+A call into the workspace root's own files, or into a project with no
+`package.json`, is not followed from another project.
+
 ## Recursion
 
 Cycles are collapsed before depth is measured, so a mutually recursive cluster
@@ -599,8 +634,8 @@ on their own is not usable as a gate.
 
 Depth is only meaningful relative to a root, and most code here is called by a
 framework rather than by the repository. Roots are therefore configurable:
-decorated methods, lifecycle hooks, `main.ts` bootstraps, and every `src/index.ts`
-export.
+decorated methods, lifecycle hooks, `main.ts` bootstraps, and everything a
+package's `exports` hands out, public class methods included.
 
 Anything left with no caller is promoted to an **orphan root**. That is the
 safety net: without it, a missing rule silently removes a whole subtree from
@@ -611,10 +646,10 @@ every measurement instead of showing up.
 Agent skills for coding agents working with callidescope are published in
 [`@callidescope/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents):
 
-| Skill                                                                                                                                                      | Description                                                                            |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [`callidescope-trace`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-trace)   | Run callidescope and read a trace; fix a failed run; configure limits and entry points |
-| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review) | Review a change by reading its call stacks as sentences                                |
+| Skill                                                                                                                                                        | Description                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [`callidescope-measure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-measure) | Measure or compare call stacks; fix a failed run; configure limits and entry points |
+| [`callidescope-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-agents/skills/callidescope-review)   | Review a change by reading its call stacks as sentences                             |
 
 ## Examples
 
@@ -622,7 +657,7 @@ Every rule, finding, and output on this page has a worked example in
 [`@callidescope/examples`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-examples) — a small
 codebase written to be traced, with its rendered reports committed. Its
 [`AGENTS.md`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/callidescope/callidescope-examples/AGENTS.md) is a "callidescope reported X
-→ open this example" table, so a failing `gate` has somewhere to go.
+→ open this example" table, so a failing check has somewhere to go.
 
 ## Non-goals
 
@@ -637,14 +672,14 @@ every resolver ends the same way. `jscpd` already covers real duplication.
 
 ## Packages
 
-| Package                                                        | Role                                                                                             |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [`@callidescope/cli`](.)                                       | The command line over the run: parses arguments, prints, and sets the exit code                  |
-| [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                                           |
-| [`@callidescope/core`](../callidescope-core/README.md)         | Builds the call graph, measures it, and runs the whole trace the commands wrap                   |
-| [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `trace`/`depth`/`breadth` targets, scoped through the Nx dependency graph |
-| [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                                                |
-| [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above                        |
+| Package                                                        | Role                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`@callidescope/cli`](.)                                       | The command line over the run: parses arguments, prints, and sets the exit code |
+| [`@callidescope/input`](../callidescope-input/README.md)       | Reads `callidescope.config.ts` and resolves the limits                          |
+| [`@callidescope/core`](../callidescope-core/README.md)         | Builds the call graph, measures it, and runs the whole trace the commands wrap  |
+| [`@callidescope/nx`](../callidescope-nx/README.md)             | Nx plugin: per-project `measure`, `compare`, `depth`, and `breadth` targets     |
+| [`@callidescope/output`](../callidescope-output/README.md)     | Renders findings into markdown, mermaid, and JSON                               |
+| [`@callidescope/examples`](../callidescope-examples/README.md) | A traced fixture codebase carrying one worked example of everything above       |
 
 ## Start
 

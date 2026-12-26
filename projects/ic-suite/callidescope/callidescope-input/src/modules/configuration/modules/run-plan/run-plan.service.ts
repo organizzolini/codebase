@@ -15,10 +15,14 @@ import { Injectable } from "@nestjs/common";
 
 import { flagResolutionError } from "./modules/flag-resolution/flag-resolution.constants";
 import { FlagResolutionService } from "./modules/flag-resolution/flag-resolution.service";
-import { DESTINATION_FLAG_NAMES } from "./run-plan.constants";
+import {
+  DEFAULT_CHECK_NAMES,
+  DESTINATION_FLAG_NAMES,
+} from "./run-plan.constants";
 
 import type { RunMode } from "../../configuration.types";
 import type { ConfigurationFileReader } from "../configuration-file/configuration-file.types";
+import type { ResolveDirectoriesArguments } from "./modules/flag-resolution/flag-resolution.types";
 import type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
@@ -49,14 +53,16 @@ export class RunPlanService {
   }
 
   /**
-   * Reads `--check` into the checks the run fails on. A valueless or empty flag is refused, not read as no gate.
+   * Reads `--check` into the checks a run fails on: every limit without it, none for `--write` alone.
    */
   private readCheckNames(
-    value: string | true | undefined,
+    options: Partial<CallidescopeCommandOptions>,
     errors: string[],
   ): Set<string> {
+    const { check: value, write } = options;
+
     if (value === undefined) {
-      return new Set();
+      return write === true ? new Set() : new Set(DEFAULT_CHECK_NAMES);
     }
 
     if (value === true) {
@@ -69,8 +75,7 @@ export class RunPlanService {
       .map((name) => name.trim())
       .filter((name) => name !== "");
 
-    // An empty or comma-only value is refused like a valueless flag. Read as no gate,
-    // it would pass forever over any stack.
+    // Read as no gate, an empty or comma-only value would pass forever over any stack.
     if (names.length === 0) {
       errors.push(this.describeAcceptedCheckNames("--check needs a value"));
       return new Set();
@@ -129,7 +134,7 @@ export class RunPlanService {
           exclude: options.exclude,
           excludeCallees: options.excludeCallees,
           format: options.format,
-          includeExportedFunctions: options.includeExportedFunctions,
+          includeExports: options.includeExports,
           includeOrphans: options.includeOrphans,
           includeTests: options.includeTests,
         },
@@ -189,7 +194,7 @@ export class RunPlanService {
           exclude: options.exclude,
           excludeCallees: options.excludeCallees,
           format: options.format,
-          includeExportedFunctions: options.includeExportedFunctions,
+          includeExports: options.includeExports,
           includeOrphans: options.includeOrphans,
           includeTests: options.includeTests,
           json: options.json,
@@ -223,6 +228,11 @@ export class RunPlanService {
     };
   }
 
+  /** The directories a run covers, by the rule its flags are resolved with. */
+  public resolveDirectories(args: ResolveDirectoriesArguments): string[] {
+    return this.flagResolutionService.resolveDirectories(args);
+  }
+
   /**
    * Reads the flags into what the run writes and fails on. `--write` with `--check reports` is refused.
    */
@@ -230,7 +240,7 @@ export class RunPlanService {
     options: Partial<CallidescopeCommandOptions>,
   ): RunModeSelection {
     const errors: string[] = [];
-    const names = this.readCheckNames(options.check, errors);
+    const names = this.readCheckNames(options, errors);
     const writes = options.write === true;
 
     if (writes && names.has(CHECK_REPORTS)) {

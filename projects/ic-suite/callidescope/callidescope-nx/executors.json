@@ -6,22 +6,22 @@
       "implementation": "@callidescope/nx/src/executors/breadth/executor",
       "schema": "./src/executors/breadth/schema.json"
     },
+    "compare": {
+      "description": "Report how the call stacks changed since a base ref.",
+      "implementation": "@callidescope/nx/src/executors/compare/executor",
+      "schema": "./src/executors/compare/schema.json"
+    },
     "depth": {
       "description": "Print every call stack above and below one callable, resolved against a project and its Nx dependencies.",
       "implementation": "@callidescope/nx/src/executors/depth/executor",
       "schema": "./src/executors/depth/schema.json"
     },
-    "gate": {
-      "batchImplementation": "@callidescope/nx/src/executors/gate/batch-executor",
-      "description": "Fail a project whose call stacks broke the depth or breadth limits it is held to, resolved against the project and its Nx dependencies.",
-      "implementation": "@callidescope/nx/src/executors/gate/executor",
+    "measure": {
+      "batchImplementation": "@callidescope/nx/src/executors/measure/batch-executor",
+      "description": "Fail a project whose call stacks broke the depth or breadth limits it is held to, or write its reports.",
+      "implementation": "@callidescope/nx/src/executors/measure/executor",
       "preferBatch": true,
-      "schema": "./src/executors/gate/schema.json"
-    },
-    "trace": {
-      "description": "Trace a project's call stacks with callidescope, following its Nx dependencies.",
-      "implementation": "@callidescope/nx/src/executors/trace/executor",
-      "schema": "./src/executors/trace/schema.json"
+      "schema": "./src/executors/measure/schema.json"
     }
   }
 }

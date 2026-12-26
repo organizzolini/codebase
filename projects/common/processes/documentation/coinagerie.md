@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rdonly**: The `O_RDONLY` flag: open for reading alone.
 - **smudge**: Git's filter that turns a stored file into its working-tree form; `GIT_LFS_SKIP_SMUDGE` stops LFS downloading while a side is written out.
 - **submodule**: Another repository pinned inside this one at a commit, with the mode `SUBMODULE_MODE`; it is a changed path with no file in a `Snapshot`.
+- **uncommitted**: Said of a change in the working tree that no commit holds yet, which a comparison without `head` measures.
 - **untracked**: A file git neither tracks nor ignores; comparing against the working tree counts it.
 
 <!-- coinagerie:end -->

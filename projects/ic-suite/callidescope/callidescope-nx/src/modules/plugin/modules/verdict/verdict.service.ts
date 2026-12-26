@@ -24,7 +24,7 @@ export class VerdictService {
 
   // 🔏 Private Methods
 
-  /** Judged project's files were never read. Gates fail; traces pass. */
+  /** Judged project's files were never read. A check fails; a write passes. */
   private reportUnreadProjects(projectNames: readonly string[]): string {
     return [
       "## Read nothing of its own (0 files)",
@@ -33,8 +33,8 @@ export class VerdictService {
       "",
       ...projectNames.map((projectName) => `- \`${projectName}\``),
       "",
-      "A `gate` fails on this and a `trace` does not: a gate that never looked",
-      "cannot tell a clean project from an unread one, where a trace decides",
+      "A `check` fails on this and a `write` does not: a check that never looked",
+      "cannot tell a clean project from an unread one, where a write decides",
       "nothing and is a report for a reader to open. The run itself was not",
       "empty — the dependencies it traced were read — so only the judged",
       "project's own sources went missing.",

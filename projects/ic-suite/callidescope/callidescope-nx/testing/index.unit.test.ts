@@ -16,11 +16,11 @@ vi.mock("../src/plugin-context.utilities", () => ({
   resolveProjectsService: vi.fn<() => void>(),
 }));
 
-/** One project's inferred trace target. */
+/** One project's inferred measure target. */
 const TARGETS: InferredTargets = {
   callidescope: {
     cache: true,
-    executor: "@callidescope/nx:trace",
+    executor: "@callidescope/nx:measure",
     options: {},
   },
 };

@@ -1,3 +1,4 @@
+// 📤 Exports
 export {
   CALLIDESCOPE_OUTPUT_FORMATS,
   CHECK_BREADTH,
@@ -26,10 +27,9 @@ export {
   ProjectTsconfigPathRequiredError,
   UnknownConfigurationFileTypeError,
 } from "./modules/callidescope-interface/callidescope-interface.constants";
-
 export { CallidescopeInterfaceModule } from "./modules/callidescope-interface/callidescope-interface.module";
 export { CallidescopeInterfaceService } from "./modules/callidescope-interface/callidescope-interface.service";
-// 📤 Exports
+
 export type {
   CallableBreadthReport,
   CallableDirectCalls,
@@ -42,6 +42,7 @@ export type {
   CallAddressTreeResult,
   CallGraphResult,
   CallGraphSummary,
+  CallidescopeComparison,
   CallidescopeConfiguration,
   CallidescopeEntryPoints,
   CallidescopeLimits,
@@ -54,6 +55,9 @@ export type {
   CallidescopeReactLimits,
   CallidescopeWriteConfiguration,
   CallStack,
+  CallStackChange,
+  CallStackUpdate,
+  ComparedDepth,
   DeepStackFinding,
   EntryPointKind,
   MarkdownAnchorHelpers,
@@ -66,6 +70,8 @@ export type {
   RenderMarkdownOutput,
   SourceLocation,
   StackFrame,
+  UnresolvedComparedAddress,
+  UnresolvedEntryPointKind,
   WideCallableFinding,
   WriteMarkdownArguments,
   WriteMarkdownOutput,

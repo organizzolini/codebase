@@ -3,22 +3,18 @@ import { ProjectReportsService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { CallablesService } from "../callables/callables.service";
-import { ClassesService } from "../classes/classes.service";
 import { ExternalService } from "../classes/modules/external/external.service";
-import { GraphService } from "../graph/graph.service";
 import { ProgramService } from "../program/program.service";
 import { FileFilterService } from "../workspace/file-filter.service";
 import { WorkspaceService } from "../workspace/workspace.service";
 
 import { INCLUDE_CONSTRUCTOR_EDGES } from "./callidescope.constants";
+import { CallStacksService } from "./modules/call-stacks/call-stacks.service";
 import { EntriesService } from "./modules/entries/entries.service";
+import { GraphService } from "./modules/graph/graph.service";
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
-import type {
-  CallableCollection,
-  DiscoveredCallable,
-} from "../callables/callables.types";
-import type { DepthMeasurement, ReactRootGroup } from "../graph/graph.types";
+import type { CallableCollection } from "../callables/callables.types";
 import type { ProgramSet } from "../program/program.types";
 import type {
   FileFilter,
@@ -26,17 +22,22 @@ import type {
 } from "../workspace/workspace.types";
 import type {
   AnalyzeOutcome,
+  CallidescopeMeasurement,
   DiscoveredWorkspace,
   LocateOutcome,
+  MeasureArguments,
   ProjectDeclarations,
-  TraceArguments,
-  TraceOutcome,
 } from "./callidescope.types";
+import type { EntryPointCollection } from "./modules/entries/entries.types";
+import type {
+  DepthMeasurement,
+  ReactRootGroup,
+} from "./modules/graph/graph.types";
+import type { AssembledCallableGraph } from "./modules/graph/modules/callable-graph/callable-graph.types";
 import type {
   CallidescopeLimitOverrides,
   ProjectLimitsLookup,
   ResolvedCallidescopeConfiguration,
-  ResolvedCallidescopeEntryPoints,
 } from "@callidescope/input";
 import type {
   CallableId,
@@ -44,6 +45,7 @@ import type {
   CallGraphSummary,
   CallidescopeLimits,
   ProjectReport,
+  ReactResult,
 } from "@callidescope/interface";
 
 /**
@@ -54,8 +56,8 @@ export class CallidescopeService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly callStacksService: CallStacksService,
     private readonly callablesService: CallablesService,
-    private readonly classHierarchyService: ClassesService,
     private readonly entryPointsService: EntriesService,
     private readonly externalService: ExternalService,
     private readonly fileFilterService: FileFilterService,
@@ -72,6 +74,67 @@ export class CallidescopeService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Derives every finding from the collected callables and their graph. */
+  private analyze({
+    assembled,
+    collection,
+    entryPoints,
+    projectLimits,
+    projectNames,
+    reactResults,
+  }: {
+    assembled: AssembledCallableGraph;
+    collection: CallableCollection;
+    entryPoints: EntryPointCollection;
+    /** The depth and breadth limits each traced project is judged against. */
+    projectLimits: ProjectLimitsLookup;
+    projectNames: readonly string[];
+    reactResults: ReactResult[];
+  }): AnalyzeOutcome {
+    const { breadthMeasurement, condensed, graph, measurement } = assembled;
+    const projects = this.reportBuilderService.build({
+      breadthMeasurement,
+      callablesById: collection.byId,
+      condensed,
+      entryPoints,
+      fileCountByProject: collection.fileCountByProject,
+      graph,
+      measurement,
+      projectNames,
+      reactResults,
+    });
+
+    const summary: CallGraphSummary = {
+      callableCount: collection.byId.size,
+      cyclicComponentCount: condensed.memberIdsByComponent.filter(
+        (members) => members.length > 1,
+      ).length,
+      edgeCount: graph.edges.length,
+      entryPointCount: entryPoints.entryPoints.length,
+      fileCount: collection.fileCount,
+      maximumDepth: this.readMaximumDepth(measurement),
+      projectCount: projectNames.length,
+      unresolvedCallCount: graph.unresolvedCalls.length,
+    };
+
+    const findings = this.findFindings({
+      limits: projectLimits,
+      reports: projects,
+    });
+
+    return {
+      projectLimits,
+      result: {
+        deepStacks: findings.deepStacks,
+        projects,
+        reactResults,
+        summary,
+        wideCallables: findings.wideCallables,
+      },
+      unresolvedAddresses: entryPoints.unresolvedAddresses,
+    };
+  }
 
   /** Measures only roots explicitly resolved from the configured address lists. */
   private buildReactRootGroups(args: {
@@ -116,12 +179,23 @@ export class CallidescopeService {
     return rootGroups;
   }
 
+  /** Teaches the external service what the programs own. */
+  private configureExternal(args: {
+    programSet: ProgramSet;
+    workspaceRoot: string;
+  }): void {
+    this.externalService.configure({
+      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
+      workspaceRoot: args.workspaceRoot,
+    });
+  }
+
   /**
-   * Collects every callable, before analysis. Both `trace` and `locate` read the same
+   * Collects every callable, before analysis. Both `measure` and `locate` read the same
    * declarations, so an address resolves against the files a gated run measures.
    */
   private async discoverCallables(
-    args: TraceArguments,
+    args: MeasureArguments,
   ): Promise<DiscoveredWorkspace> {
     const { fileFilter, programSet, projects, startingProjects } =
       this.discoverPrograms(args);
@@ -134,11 +208,12 @@ export class CallidescopeService {
       configuration: args.configuration,
       configurationPath: args.configurationPath,
       limitOverrides: args.limitOverrides,
+      projectConfigurationRoot: args.projectConfigurationRoot,
       projectNames,
       workspaceRoot: args.workspaceRoot,
     });
 
-    this.indexClasses({ programSet, workspaceRoot: args.workspaceRoot });
+    this.configureExternal({ programSet, workspaceRoot: args.workspaceRoot });
 
     const collection = this.callablesService.collect({
       fileFilter: this.fileFilterService.buildProjectFileFilter({
@@ -179,7 +254,7 @@ export class CallidescopeService {
    * Builds a program for each project a run covers. Excluded projects are dropped
    * before their tsconfig opens.
    */
-  private discoverPrograms(args: TraceArguments): {
+  private discoverPrograms(args: MeasureArguments): {
     fileFilter: FileFilter;
     programSet: ProgramSet;
     projects: WorkspaceProject[];
@@ -242,18 +317,6 @@ export class CallidescopeService {
     };
   }
 
-  /** Teaches the external and class-hierarchy services what the programs own. */
-  private indexClasses(args: {
-    programSet: ProgramSet;
-    workspaceRoot: string;
-  }): void {
-    this.externalService.configure({
-      ownedFilePaths: new Set(args.programSet.ownerByFilePath.keys()),
-      workspaceRoot: args.workspaceRoot,
-    });
-    this.classHierarchyService.build({ programs: args.programSet.programs });
-  }
-
   /**
    * Reads each traced project's entry-point rules, exclusions, limits, and destinations
    * in one load, so a run never mixes two reads.
@@ -263,11 +326,13 @@ export class CallidescopeService {
     configuration: ResolvedCallidescopeConfiguration;
     configurationPath: string;
     limitOverrides: CallidescopeLimitOverrides | undefined;
+    projectConfigurationRoot: string | undefined;
     projectNames: readonly string[];
     workspaceRoot: string;
   }): Promise<ProjectDeclarations> {
     const loaded = await this.configurationService.loadProjectConfigurations({
       projectConfigurationPath: args.configuration.projectConfigurationPath,
+      projectConfigurationRoot: args.projectConfigurationRoot,
       projects: args.projectNames,
       workspaceConfigurationPath: args.configurationPath,
       workspaceRoot: args.workspaceRoot,
@@ -324,94 +389,10 @@ export class CallidescopeService {
 
   // 🌎 Public Methods
 
-  /** Derives every finding from the collected callables. */
-  public analyze(args: {
-    callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;
-    collection: CallableCollection;
-    configuration: ResolvedCallidescopeConfiguration;
-    /** Entry-point rules a project declared for itself, keyed by project name. */
-    entryPointsByProject: ReadonlyMap<string, ResolvedCallidescopeEntryPoints>;
-    fileCount: number;
-    fileCountByProject: ReadonlyMap<string, number>;
-    projectCount: number;
-    /** The depth and breadth limits each traced project is judged against. */
-    projectLimits: ProjectLimitsLookup;
-    projectNames: readonly string[];
-    workspaceRoot: string;
-  }): AnalyzeOutcome {
-    const { breadthMeasurement, condensed, graph, measurement } =
-      this.graphService.assembleCallables({
-        callablesById: args.callablesById,
-        excludeCallees: args.configuration.excludeCallees,
-        includeConstructorEdges: INCLUDE_CONSTRUCTOR_EDGES,
-        workspaceRoot: args.workspaceRoot,
-      });
-    const entryPoints = this.entryPointsService.resolve({
-      callablesById: args.callablesById,
-      entryPoints: args.configuration.entryPoints,
-      entryPointsByProject: args.entryPointsByProject,
-      graph,
-      workspaceRoot: args.workspaceRoot,
-    });
-    const reactRootGroups = this.buildReactRootGroups({
-      addressCallableIds: entryPoints.addressCallableIds,
-      collection: args.collection,
-      projectLimits: args.projectLimits,
-    });
-    const reactResults =
-      reactRootGroups.length === 0
-        ? []
-        : this.graphService.measureReactCollection({
-            collection: args.collection,
-            rootGroups: reactRootGroups,
-          });
-    const projects = this.reportBuilderService.build({
-      breadthMeasurement,
-      callablesById: args.callablesById,
-      condensed,
-      entryPoints,
-      fileCountByProject: args.fileCountByProject,
-      graph,
-      measurement,
-      projectNames: args.projectNames,
-      reactResults,
-    });
-
-    const summary: CallGraphSummary = {
-      callableCount: args.callablesById.size,
-      cyclicComponentCount: condensed.memberIdsByComponent.filter(
-        (members) => members.length > 1,
-      ).length,
-      edgeCount: graph.edges.length,
-      entryPointCount: entryPoints.entryPoints.length,
-      fileCount: args.fileCount,
-      maximumDepth: this.readMaximumDepth(measurement),
-      projectCount: args.projectCount,
-      unresolvedCallCount: graph.unresolvedCalls.length,
-    };
-
-    const findings = this.findFindings({
-      limits: args.projectLimits,
-      reports: projects,
-    });
-
-    return {
-      projectLimits: args.projectLimits,
-      result: {
-        deepStacks: findings.deepStacks,
-        projects,
-        reactResults,
-        summary,
-        wideCallables: findings.wideCallables,
-      },
-      unresolvedAddresses: entryPoints.unresolvedAddresses,
-    };
-  }
-
   /**
    * Collects and assembles the graph without the full analysis, for `depth` and `breadth`.
    */
-  public async locate(args: TraceArguments): Promise<LocateOutcome> {
+  public async locate(args: MeasureArguments): Promise<LocateOutcome> {
     const { collection, startingProjectRoots } =
       await this.discoverCallables(args);
     const { graph } = this.graphService.assembleCallables({
@@ -424,8 +405,10 @@ export class CallidescopeService {
     return { callablesById: collection.byId, graph, startingProjectRoots };
   }
 
-  /** Traces a workspace and returns everything the run found. */
-  public async trace(args: TraceArguments): Promise<TraceOutcome> {
+  /** Measures a workspace and returns everything the run found. */
+  public async measure(
+    args: MeasureArguments,
+  ): Promise<CallidescopeMeasurement> {
     const {
       collection,
       entryPointsByProject,
@@ -434,21 +417,45 @@ export class CallidescopeService {
       startingProjectRoots,
       writeByProject,
     } = await this.discoverCallables(args);
-    const analyzed = this.analyze({
+    const assembled = this.graphService.assembleCallables({
       callablesById: collection.byId,
-      collection,
-      configuration: args.configuration,
+      excludeCallees: args.configuration.excludeCallees,
+      includeConstructorEdges: INCLUDE_CONSTRUCTOR_EDGES,
+      workspaceRoot: args.workspaceRoot,
+    });
+    const entryPoints = this.entryPointsService.resolve({
+      addressRenames: args.addressRenames,
+      callablesById: collection.byId,
+      entryPoints: args.configuration.entryPoints,
       entryPointsByProject,
-      fileCount: collection.fileCount,
-      fileCountByProject: collection.fileCountByProject,
-      projectCount: projectNames.length,
+      graph: assembled.graph,
+      workspaceRoot: args.workspaceRoot,
+    });
+    const reactResults = this.graphService.measureReactCollection({
+      collection,
+      rootGroups: this.buildReactRootGroups({
+        addressCallableIds: entryPoints.addressCallableIds,
+        collection,
+        projectLimits,
+      }),
+    });
+    const analyzed = this.analyze({
+      assembled,
+      collection,
+      entryPoints,
       projectLimits,
       projectNames,
-      workspaceRoot: args.workspaceRoot,
+      reactResults,
     });
 
     return {
       ...analyzed,
+      callStacks: this.callStacksService.read({
+        ...assembled,
+        callablesById: collection.byId,
+        entryPoints: entryPoints.entryPoints,
+        projectNames: [...startingProjectRoots.keys()],
+      }),
       projectNames,
       startingProjectRoots,
       writeByProject,

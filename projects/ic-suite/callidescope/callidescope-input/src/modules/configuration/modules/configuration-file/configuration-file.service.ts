@@ -117,7 +117,7 @@ export class ConfigurationFileService {
     return {
       addresses: authored.addresses ?? [],
       decorators: authored.decorators ?? [...DEFAULT_ENTRY_POINT_DECORATORS],
-      includeExportedFunctions: authored.includeExportedFunctions ?? true,
+      includeExports: authored.includeExports ?? true,
       includeOrphans: authored.includeOrphans ?? true,
       includeTests: authored.includeTests ?? false,
     };

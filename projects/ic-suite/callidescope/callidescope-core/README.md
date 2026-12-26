@@ -9,7 +9,7 @@ This package is the analysis layer of the
 on [`@callidescope/interface`](../callidescope-interface/README.md), the graph's
 leaf, [`@callidescope/input`](../callidescope-input/README.md) and
 [`@callidescope/output`](../callidescope-output/README.md), and
-`@codebase/observability`. It owns the whole run; the `cli` and `nx` hosts only
+`@codebase/observability` and `@codebase/processes`, both bundled into it. It owns the whole run; the `cli` and `nx` hosts only
 wrap it.
 
 ```bash
@@ -22,13 +22,41 @@ npm install --save-dev @callidescope/core
 - **`workspace`** — resolves which projects and files are in scope
 - **`callables`** — discovers the callable declarations
 - **`entry-points`** — resolves configured entry points
-- **`class-hierarchy`** — resolves interface members to concrete implementations, capped by `MAXIMUM_IMPLEMENTATION_CANDIDATES`
+- **`class-hierarchy`** — resolves interface members to implementations among the calling program's files, capped by `MAXIMUM_IMPLEMENTATION_CANDIDATES`
 - **`signatures`** — reads callable signatures
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
-- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) and `limits` (lists every project's resolved limits) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
+- **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) `limits` (lists every project's resolved limits) and `call-stacks` (reads a run into named callables and their deepest paths) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
+- **`comparison`** — compares two measurements, and two refs, over the run above; `comparison-delivery` (`ComparisonDeliveryService`) checks a report's destination and writes or prints it, for `callidescope-cli` and `callidescope-nx`
+
+## Comparing the call stacks of two refs
+
+`BranchComparisonService.compareReferences` writes out both refs, measures each in a
+process of its own (the `./side` export) and compares the two measurements:
+
+```ts
+const comparison = await branchComparisonService.compareReferences({
+  base: "main",
+  configurationPath: "callidescope.config.ts",
+  directories: [],
+  workingDirectory: process.cwd(),
+});
+```
+
+Without a `head`, the after side is the working tree. Both sides are measured
+with the after side's configuration and ignore files, so only the code differs.
+A stack is named by its entry point's `<file>#<name>`, and a renamed file is
+followed, in declared entry-point addresses too. A stack that moved is reported
+as its cause: the last callable on its path, there on both sides, whose depth
+moved the same way. A cycle of calls names one of its members. A project that
+cannot be read fails the comparison, naming the project and the side. A declared
+entry point that names no single callable on a side does not, and the comparison
+lists it with why.
+
+Unnamed callbacks get no row, so a compared breadth counts what a callable and
+the callbacks inside it call, which can differ from the number a gate reports.
 
 ## React tree measurements
 

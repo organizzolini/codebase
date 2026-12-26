@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ExecutionService, NxService } from "@codebase/processes";
+import { nxCommandLine } from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../../../testing/environment";
@@ -28,8 +29,9 @@ import type { TemporaryWorkspace } from "../../../../../../../testing/temporary-
 const TOKEN = "made-up-token";
 const IMAGE_CHECK = "docker image inspect persistence-postgres:local";
 const LOGIN = "docker login ghcr.io --username codebase --password-stdin";
-const PULL =
-  "pnpm exec nx run persistence:postgres-image:pull --output-style=stream";
+const PULL = nxCommandLine(
+  "run persistence:postgres-image:pull --output-style=stream",
+);
 
 describe(PostgresImageService, () => {
   let workspace: TemporaryWorkspace;

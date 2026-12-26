@@ -15,20 +15,20 @@ this one is called by a framework rather than by the repository. So roots are
 named by rules, and every rule has a fixture — plus one kind that is no rule at
 all, which [`declared-entry-points`](../declared-entry-points/README.md) is for:
 
-| Kind | Fixture | Rule |
-| ---- | ------- | ---- |
-| `decorated-method` | `EntryPointsService.readReport` | Carries `@Get()`, one of the configured decorators |
-| `lifecycle` | `EntryPointsService.onModuleInit` | A NestJS lifecycle method name |
+| Kind               | Fixture                                                                                          | Rule                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `decorated-method` | `EntryPointsService.readReport`                                                                  | Carries `@Get()`, one of the configured decorators           |
+| `lifecycle`        | `EntryPointsService.onModuleInit`                                                                | A NestJS lifecycle method name                               |
 | `module-bootstrap` | `bootstrap` in [`src/callidescope-examples.main.ts`](../../../src/callidescope-examples.main.ts) | A function named `bootstrap` or `main` in a `*.main.ts` file |
-| `exported-function` | `normalizeExampleLabel` in [`src/index.ts`](../../../src/index.ts) | Exported from the barrel |
-| `orphan-root` | `summarizeOrphanedWork`, here | Nothing calls it |
-| `declared` | [`DeclaredEntryPointsService.collect`](../declared-entry-points/README.md) | No rule at all — a project named its address |
+| `exported`         | `normalizeExampleLabel` in [`src/index.ts`](../../../src/index.ts)                               | Named by the package's `exports`                             |
+| `orphan-root`      | `summarizeOrphanedWork`, here                                                                    | Nothing calls it                                             |
+| `declared`         | [`DeclaredEntryPointsService.collect`](../declared-entry-points/README.md)                       | No rule at all — a project named its address                 |
 
 ## Why two of them live in `src/`
 
-The bootstrap and barrel rules key on the **literal paths** `src/main.ts` and
-`src/index.ts`, so those two fixtures cannot move into this directory with the
-rest. They are the only files in this package outside `examples/`, and that is
+The bootstrap rule keys on the file name `*.main.ts`, and the export rule on
+the `src/index.ts` that `package.json` `exports` names, so those two fixtures
+stay in `src/`. They are the only files in this package outside `examples/`, and that is
 why.
 
 ## Orphan promotion is a safety net, not a feature

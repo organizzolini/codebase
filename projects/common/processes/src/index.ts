@@ -31,6 +31,7 @@ export { InvalidPrefixError } from "./modules/snapshots/modules/scratch/scratch.
 export { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
 export { ScratchService } from "./modules/snapshots/modules/scratch/scratch.service";
 export {
+  SIDE_NAMES,
   SideOutputError,
   SideRequestError,
   SidesFailedError,
@@ -54,6 +55,7 @@ export type {
   Branch,
   ChangedFile,
   CompareArguments,
+  Deletions,
   Snapshot,
 } from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";

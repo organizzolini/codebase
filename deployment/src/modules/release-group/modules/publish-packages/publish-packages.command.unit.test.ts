@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { ExecutionService } from "@codebase/processes";
-import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import {
+  buildProcessesTestingModule,
+  nxCommandLine,
+} from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
@@ -57,10 +60,10 @@ describe(PublishPackagesCommand, () => {
   const script = (): Record<string, ScriptedCommand> => ({
     "npm publish *": succeeded("+ published\n"),
     "npm view *": failed("E404"),
-    "pnpm --dir *": succeeded(),
-    "pnpm exec nx graph *": succeeded(),
-    "pnpm exec nx show projects --projects projects/ic-suite/*/* --json":
+    [nxCommandLine("graph *")]: succeeded(),
+    [nxCommandLine("show projects --projects projects/ic-suite/*/* --json")]:
       succeeded(JSON.stringify(Object.keys(PACKAGES))),
+    "pnpm --dir *": succeeded(),
     "tar -xzf *": succeeded(),
   });
 
@@ -92,7 +95,7 @@ describe(PublishPackagesCommand, () => {
       },
     );
     const calls = scriptCommands(fake, answers, {
-      "pnpm exec nx graph *": (command): void => {
+      [nxCommandLine("graph *")]: (command): void => {
         fs.writeFileSync(
           String(command.at(-1)).replace("--file=", ""),
           JSON.stringify({

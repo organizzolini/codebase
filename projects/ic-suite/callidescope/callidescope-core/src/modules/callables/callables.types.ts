@@ -39,7 +39,6 @@ export interface CallableNode {
   readonly displayName: string;
   readonly enclosingTypeName: string | undefined;
   readonly id: CallableId;
-  readonly isExported: boolean;
   readonly kind: CallableKind;
   readonly location: SourceLocation;
   readonly memberName: string;

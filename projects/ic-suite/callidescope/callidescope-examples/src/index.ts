@@ -2,6 +2,6 @@ import { normalizeLabel } from "../examples/resolution/plain-call/normalize-labe
 
 // 📤 Exports
 
-/** `exported-function` entry kind; the rule keys on `src/`. */
+/** `exported` entry kind; `package.json` names this file in `exports`. */
 export const normalizeExampleLabel = (label: string): string =>
   normalizeLabel(label);

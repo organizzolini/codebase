@@ -13,7 +13,7 @@ export interface NxProject {
 export interface ResolvedProjectDirectories extends ResolvedProjectSelection {
   /**
    * Workspace-relative roots of the names that resolved, sorted and
-   * deduplicated — the form `callidescope --directories` takes.
+   * deduplicated — the form `callidescope measure --directories` takes.
    */
   readonly directories: string[];
 }
