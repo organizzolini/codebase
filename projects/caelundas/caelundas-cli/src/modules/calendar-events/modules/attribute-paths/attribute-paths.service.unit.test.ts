@@ -1,5 +1,5 @@
 import moment from "moment-timezone";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -46,6 +46,14 @@ function under(
 }
 
 describe(AttributePathsService, () => {
+  let service: AttributePathsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(AttributePathsService, {
+      providers: [EphemerisConstantsService, AttributeMapService],
+    }));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributePathsService, {
       providers: ATTRIBUTE_PATHS_PROVIDERS,
@@ -479,6 +487,37 @@ describe(AttributePathsService, () => {
       expect(subject.attributePathKey(["Sign", "Sign"])).not.toBe(
         subject.attributePathKey(["Sign Sign"]),
       );
+    });
+  });
+
+  describe("attributeSlug", () => {
+    it.each([
+      ["Aspect", "aspect"],
+      ["Sign Stay", "sign-stay"],
+      ["Sign / Sign", "sign-sign"],
+      ["  --Mars's  Retrograde!! ", "mars-s-retrograde"],
+      ["Decan 2", "decan-2"],
+    ])("slugs %s as %s", (name, slug) => {
+      expect(service.attributeSlug(name)).toBe(slug);
+    });
+
+    it("refuses a name with no letters or digits", () => {
+      expect(() => service.attributeSlug(" / ")).toThrow(
+        "no letters or digits",
+      );
+    });
+  });
+
+  describe("attributeSlugPath", () => {
+    it.each([
+      [[], ""],
+      [["Body"], "body"],
+      [
+        ["Body", "Asteroid", "Trans-Neptunian"],
+        "body_asteroid_trans-neptunian",
+      ],
+    ])("joins the slugs of %j as %s", (path, slugPath) => {
+      expect(service.attributeSlugPath(path)).toBe(slugPath);
     });
   });
 });
