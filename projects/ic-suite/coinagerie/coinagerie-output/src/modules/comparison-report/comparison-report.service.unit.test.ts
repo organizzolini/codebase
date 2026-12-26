@@ -4,10 +4,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonReportService } from "./comparison-report.service";
 import { ComparisonLayoutModule } from "./modules/comparison-layout/comparison-layout.module";
+import { CreatedRowsModule } from "./modules/created-rows/created-rows.module";
+import { MovedRowsModule } from "./modules/moved-rows/moved-rows.module";
 
 import type { CoinagerieComparison, WordListing } from "@coinagerie/interface";
 
-const DEPENDENCIES = { imports: [ComparisonLayoutModule] };
+const DEPENDENCIES = {
+  imports: [ComparisonLayoutModule, CreatedRowsModule, MovedRowsModule],
+};
 
 const NOTHING: CoinagerieComparison = {
   created: [],

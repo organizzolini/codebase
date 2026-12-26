@@ -1,28 +1,23 @@
 import { Injectable } from "@nestjs/common";
 
 import {
-  describeBarePlace,
-  describeCounts,
-  describeDeletedPlaces,
-  describeSameRoute,
-  groupChanges,
+  formatDefinition,
+  formatProjects,
+  formatWord,
   groupWords,
-  listBare,
   listGroupRows,
-  listUnchanged,
-  toCreatedRows,
-  toMovedRows,
-  toRedefinedRow,
+  projectsOf,
+  toRow,
 } from "./comparison-report.constants";
 import { ComparisonLayoutService } from "./modules/comparison-layout/comparison-layout.service";
+import { CreatedRowsService } from "./modules/created-rows/created-rows.service";
+import { MovedRowsService } from "./modules/moved-rows/moved-rows.service";
 
 import type { RenderComparisonArguments } from "./comparison-report.types";
 import type { ComparisonRow } from "./modules/comparison-layout/comparison-layout.types";
 import type {
   CoinagerieComparison,
-  CreatedWord,
   DeletedWord,
-  MovedWord,
   RedefinedWord,
 } from "@coinagerie/interface";
 
@@ -36,6 +31,8 @@ export class ComparisonReportService {
 
   constructor(
     private readonly comparisonLayoutService: ComparisonLayoutService,
+    private readonly createdRowsService: CreatedRowsService,
+    private readonly movedRowsService: MovedRowsService,
   ) {}
 
   // 🔐 Private Fields
@@ -44,34 +41,82 @@ export class ComparisonReportService {
 
   // 🔏 Private Methods
 
-  /**
-   * The created words: those with no definition first, grouped by where they
-   * are, then each definition on its own line.
-   */
-  private listCreated(created: readonly CreatedWord[]): ComparisonRow[] {
-    const bare = groupWords(listBare(created), describeBarePlace);
+  /** One change before and after, after the projects it names. */
+  private describeChange(
+    { after, before }: RedefinedWord,
+    place: string,
+  ): string {
+    return `\n  - ${place}before: ${formatDefinition(before)}\n  - ${place}after: ${formatDefinition(after)}`;
+  }
 
-    return [...listGroupRows(bare, "Created", true), ...toCreatedRows(created)];
+  /** A word's changes of definition, naming the projects of each. */
+  private describeChanges(
+    changes: readonly [RedefinedWord, ...RedefinedWord[]],
+  ): string {
+    const [first, ...others] = changes;
+
+    return others.length === 0
+      ? ` in ${formatProjects(first.projects)}:${this.describeChange(first, "")}`
+      : `:${changes.map((change) => this.describeChange(change, `in ${formatProjects(change.projects)}, `)).join("")}`;
+  }
+
+  /** How many words each list holds. */
+  private describeCounts({
+    created,
+    deleted,
+    moved,
+    redefined,
+  }: CoinagerieComparison): string {
+    const undefinedWords = created.filter(({ listings }) =>
+      listings.some(({ definition }) => definition === ""),
+    ).length;
+    const counts = [
+      [moved.length, "moved", ""],
+      [new Set(redefined.map(({ word }) => word)).size, "redefined", ""],
+      [
+        created.length,
+        "created",
+        undefinedWords === 0 ? "" : ` (${String(undefinedWords)} undefined)`,
+      ],
+      [deleted.length, "deleted", ""],
+    ] as const;
+
+    return `**Words:** ${counts
+      .filter(([count]) => count > 0)
+      .map(([count, label, note]) => `${String(count)} ${label}${note}`)
+      .join(" · ")}`;
+  }
+
+  /** The changes of each word together. */
+  private groupChanges(
+    redefined: readonly RedefinedWord[],
+  ): [RedefinedWord, ...RedefinedWord[]][] {
+    const groups = new Map<string, [RedefinedWord, ...RedefinedWord[]]>();
+
+    for (const change of redefined) {
+      const group = groups.get(change.word);
+
+      if (group) group.push(change);
+      else groups.set(change.word, [change]);
+    }
+
+    return [...groups.values()];
   }
 
   /** The deleted words, grouped by the projects that lost them. */
   private listDeleted(deleted: readonly DeletedWord[]): ComparisonRow[] {
-    return listGroupRows(groupWords(deleted, describeDeletedPlaces), "Deleted");
-  }
+    const groups = groupWords(deleted, ({ listings }) =>
+      formatProjects(projectsOf(listings)),
+    );
 
-  /**
-   * The moved words: those that mean the same grouped by their route, the
-   * others each with what it meant before and after.
-   */
-  private listMoved(moved: readonly MovedWord[]): ComparisonRow[] {
-    const same = groupWords(listUnchanged(moved), describeSameRoute);
-
-    return [...listGroupRows(same, "Moved"), ...toMovedRows(moved)];
+    return listGroupRows(groups, "Deleted");
   }
 
   /** Each redefined word, its changes before and after on their own lines. */
   private listRedefined(redefined: readonly RedefinedWord[]): ComparisonRow[] {
-    return groupChanges(redefined).map((changes) => toRedefinedRow(changes));
+    return this.groupChanges(redefined).map((changes) =>
+      this.toRedefinedRow(changes),
+    );
   }
 
   /** Every row a report can show, the ones that matter most first. */
@@ -82,11 +127,21 @@ export class ComparisonReportService {
     redefined,
   }: CoinagerieComparison): ComparisonRow[] {
     return [
-      ...this.listMoved(moved),
+      ...this.movedRowsService.list(moved),
       ...this.listRedefined(redefined),
-      ...this.listCreated(created),
+      ...this.createdRowsService.list(created),
       ...this.listDeleted(deleted),
     ];
+  }
+
+  /** A redefined word's row. */
+  private toRedefinedRow(
+    changes: readonly [RedefinedWord, ...RedefinedWord[]],
+  ): ComparisonRow {
+    return toRow(
+      "Redefined",
+      `- ${formatWord(changes[0].word)}${this.describeChanges(changes)}`,
+    );
   }
 
   // 🌎 Public Methods
@@ -104,7 +159,7 @@ export class ComparisonReportService {
     return rows.length === 0
       ? ""
       : this.comparisonLayoutService.render({
-          counts: describeCounts(comparison),
+          counts: this.describeCounts(comparison),
           maximumCharacters,
           rows,
         });

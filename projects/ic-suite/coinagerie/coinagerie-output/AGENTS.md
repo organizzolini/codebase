@@ -4,7 +4,7 @@ Renders and parses the markdown and JSON glossaries and compares them with the v
 
 ## Modules
 
-- `comparison-report/` — Renders what two refs' words differ in as markdown (`ComparisonReportService`): counts, then moved, redefined, created and deleted words, the undefined new ones first. Empty for no change; under `maximumCharacters` it leaves whole rows out and says how many words. Its `modules/comparison-layout` folds long lists and fits the limit.
+- `comparison-report/` — Renders what two refs' words differ in as markdown (`ComparisonReportService`): counts, then moved, redefined, created and deleted words, the undefined new ones first. Empty for no change; under `maximumCharacters` it leaves whole rows out and says how many words. Its `modules/` are `created-rows` and `moved-rows`, which list those words, and `comparison-layout`, which folds long lists and fits the limit; `comparison-report.constants.ts` holds how words, projects and definitions are written.
 - `reconciliation/` — Finds where a glossary and the codebase's vocabulary disagree, and reconciles one to the other (`ReconciliationService`).
 - `delivery/` — Checks and writes every configured glossary destination (`DeliveryService`).
 - `json/` — Renders and parses the JSON glossary: a flat object sorted by word, each value a definition or empty (`JsonService`).

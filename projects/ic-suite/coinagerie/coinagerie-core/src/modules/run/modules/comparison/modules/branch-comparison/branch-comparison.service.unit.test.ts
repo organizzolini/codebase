@@ -124,6 +124,35 @@ describe(BranchComparisonService, () => {
     await expect(repository.compare()).resolves.toStrictEqual(NOTHING);
   });
 
+  it("compares a workspace below the git root, a moved folder by its old path", async () => {
+    const repository = await comparedRepository({
+      ...projectFiles("workspace/app", {
+        code: "const gather = 1;\n",
+        glossary: { gather: "To collect." },
+      }),
+    });
+    repository.move("workspace/app", "workspace/moved");
+    repository.write({
+      "workspace/moved/source.ts": "const gather = 1;\nconst nest = 2;\n",
+    });
+
+    const comparison = await repository.compare({
+      directories: ["moved"],
+      workingDirectory: path.join(repository.root, "workspace"),
+    });
+
+    expect(comparison).toStrictEqual({
+      ...NOTHING,
+      created: [
+        {
+          alsoIn: [],
+          listings: [{ definition: "", projects: ["app"] }],
+          word: "nest",
+        },
+      ],
+    });
+  });
+
   it("compares only the folders named, a moved one under its old path", async () => {
     const repository = await comparedRepository({
       ...APP,
