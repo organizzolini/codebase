@@ -31,6 +31,8 @@ nx affected --target=vitest --base=main
 
 For one kind across several projects, name the configuration: `nx run-many --targets=vitest --configuration=unit --projects=<a>,<b>`. `--targets=vitest:unit` matches nothing and still exits 0, so read the test counts, never the exit code alone.
 
+After changing a query builder, run every integration test of each project that calls it, not only the files that name it: a wrong clause shows up in whichever test reads those rows.
+
 There is no `test` target. `vitest:end-to-end` runs end-to-end tests against source; the separate `end-to-end` target runs packed tests, as [end-to-end.md](references/end-to-end.md) describes.
 
 ## Reach for a Helper First
