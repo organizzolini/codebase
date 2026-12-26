@@ -13,9 +13,9 @@ const NAVIGATION = {
 };
 
 const BINDING = {
-  layout: "calendar-month",
   onApply: () => {},
   range: { from: "2026-03-01", to: "2026-03-31" },
+  smallest: "month",
   timeZone: "UTC",
 } as const;
 

@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 // 🏷️ Types
 
 /**
- * What coloring a group reads: id, tag, children.
+ * What coloring a group reads: id, attribute, children.
  */
 export interface ColorableGroup {
   children: null | readonly ColorableGroup[];
@@ -18,18 +18,18 @@ export interface ColorableGroup {
  */
 export interface UseTableGroupRowResult {
   /**
-   * Colors every group by its node id: a tag's own color.
+   * Colors every group by its node id: an attribute's own color.
    */
   createNodeColors: (
     roots: readonly ColorableGroup[],
-    tagColors: ReadonlyMap<string, string>,
+    attributeColors: ReadonlyMap<string, string>,
   ) => ReadonlyMap<string, string>;
   /**
    * The node colors of the top groups among rows, or none.
    */
   createRowColors: (
     rows: readonly TableRowModel[],
-    tagColors: ReadonlyMap<string, string> | undefined,
+    attributeColors: ReadonlyMap<string, string> | undefined,
   ) => ReadonlyMap<string, string> | undefined;
   /**
    * The height every group header has, as a CSS length.

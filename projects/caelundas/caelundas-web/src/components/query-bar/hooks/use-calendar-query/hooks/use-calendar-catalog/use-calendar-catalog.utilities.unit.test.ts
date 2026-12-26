@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
@@ -17,7 +18,7 @@ import { toCalendarCatalog } from "./use-calendar-catalog.utilities";
 
 import type { QueryCatalog } from "@codebase/presentation";
 
-const TAGS = [
+const ATTRIBUTES = [
   {
     children: [{ name: "Type", slug: "type" }],
     name: "Kind",
@@ -44,15 +45,15 @@ function toSlugs(catalog: QueryCatalog): unknown[] {
 
 describe(toCalendarCatalog, () => {
   const base = {
-    fields: [],
-    groups: toGroupAttributes(TAGS, []),
+    fields: createEventGroupFields(DERIVED_FACETS),
+    groups: toGroupAttributes(ATTRIBUTES, []),
     layout: "timeline",
     metricCatalog: CATALOG,
     selectable: [],
-    tags: [{ name: "Type", slug: "type" }],
+    sortFields: [{ name: "Type", slug: "type" }],
   } as const;
 
-  it("defaults to the tag order, holding each tag field", () => {
+  it("defaults to the attribute order, holding each attribute field", () => {
     const catalog = toCalendarCatalog(base);
 
     expect(catalog.defaultSort).toStrictEqual({
@@ -62,6 +63,47 @@ describe(toCalendarCatalog, () => {
     expect(toSlugs(catalog)).toStrictEqual([
       ["group", ["type"]],
       ["metrics", ["name", "count", "duration", "start", "end"]],
+    ]);
+  });
+
+  it("offers only the event columns the site reads, each by the answer's name", () => {
+    const fields = createEventGroupFields(
+      ["start", "age"].map((slug) =>
+        facet({
+          eventField: {
+            icon: "ghost",
+            isSelectable: true,
+            isSortable: true,
+            name: slug === "start" ? "Beginning" : "Age",
+            note: `What ${slug} says.`,
+            slug,
+          },
+          id: slug,
+          name: slug,
+        }),
+      ),
+    );
+    const catalog = toCalendarCatalog({ ...base, fields, layout: "table" });
+    const [, metrics] = catalog.sorts ?? [];
+
+    expect(
+      catalog.attributes.flatMap(({ name, note, slug, strips }) =>
+        strips.includes("select") ? [[slug, name, note]] : [],
+      ),
+    ).toStrictEqual([
+      ["name", "Name", "The event's name."],
+      ["start", "Beginning", "When the event starts."],
+    ]);
+    expect(
+      metrics?.children?.map(({ name, note }) => [name, note]),
+    ).toContainEqual([
+      "Beginning",
+      "By when the event, or the group's first, starts.",
+    ]);
+    expect(metrics?.children?.map(({ name }) => name)).toStrictEqual([
+      "Name",
+      "Count",
+      "Beginning",
     ]);
   });
 
@@ -78,7 +120,7 @@ describe(toCalendarCatalog, () => {
     ]);
   });
 
-  it("offers the metric layouts no tag, only the name and each metric", () => {
+  it("offers the metric layouts no attribute, only the name and each metric", () => {
     const catalog = toCalendarCatalog({
       ...base,
       layout: "charts",
@@ -110,7 +152,7 @@ describe(toCalendarCatalog, () => {
     ]);
   });
 
-  it("opens the tag order and Metrics from the start", () => {
+  it("opens the attribute order and Metrics from the start", () => {
     const catalog = toCalendarCatalog(base);
 
     expect(catalog.sorts?.map((sort) => sort.defaultOpen)).toStrictEqual([
@@ -119,11 +161,11 @@ describe(toCalendarCatalog, () => {
     ]);
   });
 
-  it("offers the table its columns, then the tag fields under their open headings", () => {
-    const selectable = TAGS[0]?.children ?? [];
+  it("offers the table its columns, then the attribute fields under their open headings", () => {
+    const selectable = ATTRIBUTES[0]?.children ?? [];
     const { attributes, requiresSelect } = toCalendarCatalog({
       ...base,
-      groups: toGroupAttributes(TAGS, selectable),
+      groups: toGroupAttributes(ATTRIBUTES, selectable),
       layout: "table",
       selectable,
     });
@@ -143,7 +185,7 @@ describe(toCalendarCatalog, () => {
       attributes.find(({ slug }) => slug === "heading:Kind"),
     ).toMatchObject({
       defaultOpen: true,
-      name: TAGS[0]?.name,
+      name: ATTRIBUTES[0]?.name,
       strips: [],
     });
     expect(requiresSelect).toBeUndefined();

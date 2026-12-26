@@ -19,6 +19,17 @@ export interface CalendarEventRowFields {
   timezone?: string;
 }
 
+/** A link of an event to an attribute. */
+export function createCalendarEventAttributeRow(
+  calendarEventId: string,
+  attributeId: string,
+): CalendarEventAttribute {
+  return Object.assign(new CalendarEventAttribute(), {
+    attributeId,
+    calendarEventId,
+  });
+}
+
 /** A calendar event row, the fields a test does not set left at one day in UTC. */
 export function createCalendarEventRow(
   fields: CalendarEventRowFields,
@@ -39,17 +50,6 @@ export function createCalendarEventRow(
   row.end = toMoment(fields.end);
 
   return row;
-}
-
-/** A link of an event to a tag. */
-export function createCalendarEventTagRow(
-  calendarEventId: string,
-  attributeId: string,
-): CalendarEventAttribute {
-  return Object.assign(new CalendarEventAttribute(), {
-    attributeId,
-    calendarEventId,
-  });
 }
 
 /** An instant written as text, as the entities carry it. */

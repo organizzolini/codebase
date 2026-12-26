@@ -106,7 +106,7 @@ describe("index", () => {
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
     });
 
-    it("reloads when the colors are picked on the table, which selects the tags they read", async () => {
+    it("reloads when the colors are picked on the table, which selects the attributes they read", async () => {
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-01")}`,
       );
@@ -272,7 +272,7 @@ describe("index", () => {
           .requests.calendarEvents.filter(isCalendarEventsEventPageCall)
           .filter((request) => (request.pagination?.page ?? 1) > 1),
       ).toHaveLength(0);
-      // The busy events, with no tag, are the left week's alone.
+      // The busy events, with no attribute, are the left week's alone.
       expect(
         [
           ...document.querySelectorAll('[data-slot="event-calendar-event"]'),

@@ -2,30 +2,22 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTags } from "../../../../../testing/tags/tag-index";
-import { TagsService } from "../../../tags/tags.service";
+import { createAttributes } from "../../../../../testing/attributes/attribute-index";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { SelectionService } from "./selection.service";
 
-import type { TagSpec } from "../../../../../testing/tags/tag-index";
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeSpec } from "../../../../../testing/attributes/attribute-index";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { CalendarEventEntity } from "../../events.entities";
 import type { GraphQLData } from "@codebase/interface";
 
-const TAG = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
+const ATTRIBUTE = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
 const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
-const TAG_KEY = "sign_aries";
+const ATTRIBUTE_KEY = "sign_aries";
 const HIDDEN_KEY = "hidden";
 const EVENT: GraphQLData<CalendarEventEntity> = {
-  durationMinutes: 60,
-  end: "2026-03-01T01:00:00.000Z",
-  id: "event",
-  name: "Mars Retrograde",
-  note: "",
-  start: "2026-03-01T00:00:00.000Z",
-  startLocalDay: "2026-03-01",
-  startLocalHour: 0,
-  tags: [
+  attributes: [
     {
       depth: 1,
       id: "a",
@@ -51,26 +43,36 @@ const EVENT: GraphQLData<CalendarEventEntity> = {
       slug: "mars",
     },
   ],
+  durationMinutes: 60,
+  end: "2026-03-01T01:00:00.000Z",
+  id: "event",
+  name: "Mars Retrograde",
+  note: "",
+  start: "2026-03-01T00:00:00.000Z",
+  startLocalDay: "2026-03-01",
+  startLocalHour: 0,
   timezone: "UTC",
 };
 
 /** The service over a graph of the given roots. */
-async function build(
-  roots: readonly TagSpec[],
-): Promise<{ index: TagIndex; service: SelectionService; tags: TagsService }> {
-  const { index, service: tags } = await createTags(roots);
+async function build(roots: readonly AttributeSpec[]): Promise<{
+  attributes: AttributesService;
+  index: AttributeIndex;
+  service: SelectionService;
+}> {
+  const { index, service: attributes } = await createAttributes(roots);
 
-  return { index, service: new SelectionService(tags), tags };
+  return { attributes, index, service: new SelectionService(attributes) };
 }
 
 describe(SelectionService, () => {
   let service: SelectionService;
-  let index: TagIndex;
+  let index: AttributeIndex;
 
   beforeEach(async () => {
     ({ index, service } = await build([
       {
-        children: [{ id: TAG, key: TAG_KEY, name: "Aries" }],
+        children: [{ id: ATTRIBUTE, key: ATTRIBUTE_KEY, name: "Aries" }],
         id: "75c2f6c2-1111-4c6d-8e9f-0a1b2c3d4e5f",
         key: "sign",
         name: "Sign",
@@ -88,7 +90,7 @@ describe(SelectionService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(SelectionService, {
-      providers: [{ provide: TagsService, useValue: {} }],
+      providers: [{ provide: AttributesService, useValue: {} }],
     });
 
     expect(instance).toBeInstanceOf(SelectionService);
@@ -98,7 +100,7 @@ describe(SelectionService, () => {
     it("selects everything for no selection", () => {
       expect.hasAssertions();
 
-      const everything = { columns: null, tagPaths: null };
+      const everything = { attributePaths: null, columns: null };
 
       expect(service.sanitize(undefined, index)).toStrictEqual(everything);
       expect(service.sanitize(null, index)).toStrictEqual(everything);
@@ -111,8 +113,8 @@ describe(SelectionService, () => {
       expect(
         service.sanitize({ columns: ["name", "start", "name"] }, index),
       ).toStrictEqual({
+        attributePaths: null,
         columns: ["name", "start"],
-        tagPaths: null,
       });
     });
 
@@ -124,57 +126,69 @@ describe(SelectionService, () => {
       ).toThrow(/name, start, end, duration/);
     });
 
-    it("selects no tag for an empty list", () => {
+    it("selects no attribute for an empty list", () => {
       expect.hasAssertions();
 
-      expect(service.sanitize({ tags: [] }, index)).toStrictEqual({
+      expect(service.sanitize({ attributes: [] }, index)).toStrictEqual({
+        attributePaths: [],
         columns: null,
-        tagPaths: [],
       });
     });
 
-    it("reads the paths of the selectable tags named by key, a root by its field id too", () => {
+    it("reads the paths of the selectable attributes named by key, a root by its field id too", () => {
       expect.hasAssertions();
 
       expect(
         service.sanitize(
-          { tags: [`tag:${TAG_KEY}`, TAG_KEY, "not-a-key", TAG] },
+          {
+            attributes: [
+              `attribute:${ATTRIBUTE_KEY}`,
+              ATTRIBUTE_KEY,
+              "not-a-key",
+              ATTRIBUTE,
+            ],
+          },
           index,
         ),
       ).toStrictEqual({
+        attributePaths: ["sign_aries"],
         columns: null,
-        tagPaths: ["sign_aries"],
       });
     });
 
-    it("rejects a tag the isSelectable flag keeps out, naming its key and the flag", () => {
+    it("rejects an attribute the isSelectable flag keeps out, naming its key and the flag", () => {
       expect.hasAssertions();
 
-      expect(() => service.sanitize({ tags: [HIDDEN_KEY] }, index)).toThrow(
-        /hidden.*isSelectable/u,
-      );
       expect(() =>
-        service.sanitize({ tags: [`tag:${HIDDEN_KEY}`, TAG_KEY] }, index),
+        service.sanitize({ attributes: [HIDDEN_KEY] }, index),
+      ).toThrow(/hidden.*isSelectable/u);
+      expect(() =>
+        service.sanitize(
+          { attributes: [`attribute:${HIDDEN_KEY}`, ATTRIBUTE_KEY] },
+          index,
+        ),
       ).toThrow(/hidden.*isSelectable/u);
     });
 
-    it("selects no path for a tag key the graph lacks or a raw uuid", () => {
+    it("selects no path for an attribute key the graph lacks or a raw uuid", () => {
       expect.hasAssertions();
 
       expect(
-        service.sanitize({ tags: ["sign_nowhere", TAG] }, index),
+        service.sanitize({ attributes: ["sign_nowhere", ATTRIBUTE] }, index),
       ).toStrictEqual({
+        attributePaths: [],
         columns: null,
-        tagPaths: [],
       });
     });
 
-    it("selects no tag when none named is an id", () => {
+    it("selects no attribute when none named is an id", () => {
       expect.hasAssertions();
 
-      expect(service.sanitize({ tags: ["not-an-id"] }, index)).toStrictEqual({
+      expect(
+        service.sanitize({ attributes: ["not-an-id"] }, index),
+      ).toStrictEqual({
+        attributePaths: [],
         columns: null,
-        tagPaths: [],
       });
     });
   });
@@ -182,14 +196,14 @@ describe(SelectionService, () => {
   describe("apply", () => {
     it("returns every event whole for no selection", () => {
       expect(
-        service.apply([EVENT], { columns: null, tagPaths: null }),
+        service.apply([EVENT], { attributePaths: null, columns: null }),
       ).toStrictEqual([EVENT]);
     });
 
     it("leaves out the name and duration that are not selected", () => {
       const [event] = service.apply([EVENT], {
+        attributePaths: null,
         columns: ["start", "end"],
-        tagPaths: null,
       });
 
       expect(event).toMatchObject({
@@ -203,8 +217,8 @@ describe(SelectionService, () => {
 
     it("keeps the name and duration that are selected", () => {
       const [event] = service.apply([EVENT], {
+        attributePaths: null,
         columns: ["name", "duration"],
-        tagPaths: null,
       });
 
       expect(event).toMatchObject({
@@ -213,24 +227,30 @@ describe(SelectionService, () => {
       });
     });
 
-    it("keeps only the tags beneath a selected tag", () => {
+    it("keeps only the attributes beneath a selected attribute", () => {
       const [event] = service.apply([EVENT], {
+        attributePaths: ["body", "sign"],
         columns: null,
-        tagPaths: ["body", "sign"],
       });
 
-      expect(event?.tags.map((tag) => tag.id)).toStrictEqual(["a", "b"]);
+      expect(event?.attributes.map((attribute) => attribute.id)).toStrictEqual([
+        "a",
+        "b",
+      ]);
     });
 
-    it("keeps no tag when none is selected, and none at the selected tag itself", () => {
-      const [none] = service.apply([EVENT], { columns: null, tagPaths: [] });
-      const [itself] = service.apply([EVENT], {
+    it("keeps no attribute when none is selected, and none at the selected attribute itself", () => {
+      const [none] = service.apply([EVENT], {
+        attributePaths: [],
         columns: null,
-        tagPaths: ["body_mars"],
+      });
+      const [itself] = service.apply([EVENT], {
+        attributePaths: ["body_mars"],
+        columns: null,
       });
 
-      expect(none?.tags).toStrictEqual([]);
-      expect(itself?.tags).toStrictEqual([]);
+      expect(none?.attributes).toStrictEqual([]);
+      expect(itself?.attributes).toStrictEqual([]);
     });
   });
 });

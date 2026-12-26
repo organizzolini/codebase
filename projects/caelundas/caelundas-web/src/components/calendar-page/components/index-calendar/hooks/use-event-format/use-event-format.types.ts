@@ -7,7 +7,7 @@ import type { CalendarEventRecord } from "../../../../../calendar-frame/events-a
  */
 export interface UseEventFormatResult {
   /**
-   * Spells out an event's tag paths and its duration.
+   * Spells out an event's attribute paths and its duration.
    */
   describeEvent: (event: CalendarEventRecord) => string;
   /**

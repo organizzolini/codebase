@@ -1,13 +1,18 @@
 import { createElement } from "react";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
-import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
-import { TagLead } from "../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
+import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 import {
-  COLUMN_OPTIONS,
+  listEventFieldOptions,
+  listSortOptions,
+} from "../../../../components/select-strip/select-strip.utilities";
+import {
+  COLUMN_LOOKS,
   COMPARE_UNAVAILABLE_NOTE,
   DISPLAY_OPTIONS,
+  NAME_COLUMN,
   OFFERED_DISPLAYS,
   PAGE_SIZES,
   SORT_OPTIONS,
@@ -16,6 +21,7 @@ import { defaultSort } from "../../../../query-string.utilities";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 import { toGroupLists, toQueryRules } from "../../use-calendar-query.utilities";
 
+import type { EventFieldOption } from "../../../../components/select-strip/select-strip.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type {
@@ -35,13 +41,19 @@ export function toCalendarCatalog(
   sources: Readonly<CalendarCatalogSources>,
 ): QueryCatalog {
   // Built side by side here, which keeps the call stacks shallow.
-  const measures = [...toKeyOptions(sources), ...toMetricOptions(sources)];
-  const offered = toSortOptions(sources.layout, sources.tags, measures);
-  const carried = toCarriedOptions(offered, sources);
+  const keys = listSortOptions(sources.fields);
+  const measures = [
+    ...toKeyOptions(sources, keys),
+    ...toMetricOptions(sources),
+  ];
+  const offered = toSortOptions(sources.layout, sources.sortFields, measures);
+  const carried = toCarriedOptions(offered, keys, sources);
   const picks = toPicks(sources);
-  // Only the table selects tags, which its menu lists beneath their headings.
-  const tags =
-    sources.layout === "table" ? toSelectedTags(picks.attributes, sources) : [];
+  // Only the table selects values, which its menu lists beneath their headings.
+  const values =
+    sources.layout === "table"
+      ? toSelectedAttributes(picks.attributes, sources)
+      : [];
 
   return {
     defaultSort: defaultSort()[0],
@@ -49,7 +61,7 @@ export function toCalendarCatalog(
     limits: { groupingLevels: 16 },
     pageSizes: [...PAGE_SIZES],
     ...picks,
-    attributes: [...picks.attributes, ...tags],
+    attributes: [...picks.attributes, ...values],
     sorts: [...offered, ...carried],
     views: [],
   };
@@ -67,7 +79,7 @@ export function toViewOptions(
     const { filter, group, sort } = search;
 
     views.push({
-      icon: createElement(TagIcon, { name: icon }),
+      icon: createElement(AttributeIcon, { name: icon }),
       name,
       note: description,
       query: {
@@ -106,6 +118,7 @@ function findSlug(
 /** A sort carried from another layout keeps its name, and can be cleared. */
 function toCarriedOptions(
   offered: readonly QueryCatalogOption[],
+  keys: readonly EventFieldOption[],
   sources: Readonly<CalendarCatalogSources>,
 ): QueryCatalogOption[] {
   const carried: QueryCatalogOption[] = [];
@@ -113,11 +126,11 @@ function toCarriedOptions(
   for (const { field } of sources.sorting ?? []) {
     if (findSlug(offered, field) !== undefined) continue;
 
-    const key = SORT_OPTIONS.find((entry) => entry.slug === field);
+    const key = keys.find((entry) => entry.slug === field);
     const option = key
       ? toKeyOption(key)
       : (toMetricOption(field, sources) ??
-        findSlug(sources.tags, field) ??
+        findSlug(sources.sortFields, field) ??
         toUnofferedOption(field, sources.fields));
 
     if (option !== undefined) carried.push(option);
@@ -143,7 +156,7 @@ function toDisplayOptions({
       ...(option.slug === "compare" && !comparable
         ? { disabled: true, note: COMPARE_UNAVAILABLE_NOTE }
         : {}),
-      icon: createElement(TagIcon, { name: option.icon }),
+      icon: createElement(AttributeIcon, { name: option.icon }),
     });
   }
 
@@ -151,19 +164,20 @@ function toDisplayOptions({
 }
 
 /** A sort the calendar itself names. */
-function toKeyOption(key: (typeof SORT_OPTIONS)[number]): QueryCatalogOption {
-  return { ...key, icon: createElement(TagIcon, { name: key.icon }) };
+function toKeyOption(key: EventFieldOption): QueryCatalogOption {
+  return { ...key, icon: createElement(AttributeIcon, { name: key.icon }) };
 }
 
-/** The keys Metrics holds: those offered but the tag order; only the name on metric layouts. */
+/** The keys Metrics holds: those offered but the attribute order; only the name on metric layouts. */
 function toKeyOptions(
   sources: Readonly<CalendarCatalogSources>,
+  keys: readonly EventFieldOption[],
 ): QueryCatalogOption[] {
   const offered = isMetricLayout(sources.layout) ? ["name"] : sources.keys;
   const options: QueryCatalogOption[] = [];
 
-  // The first key, the tag order, stands above Metrics rather than within.
-  for (const key of SORT_OPTIONS.slice(1)) {
+  // The first key, the attribute order, stands above Metrics rather than within.
+  for (const key of keys.slice(1)) {
     if (offered?.includes(key.slug) === false) continue;
 
     options.push(toKeyOption(key));
@@ -187,7 +201,7 @@ function toMeasured({
       if (layout === "charts" && unit === "INSTANT") continue;
 
       metrics.push({
-        icon: createElement(TagIcon, { name: metric.icon }),
+        icon: createElement(AttributeIcon, { name: metric.icon }),
         keywords: [metric.name],
         name: metric.name,
         note: metric.note,
@@ -202,7 +216,7 @@ function toMeasured({
     // The unit's box ticks its metrics; the unit itself is no metric.
     const branch: QueryAttribute = {
       defaultOpen: true,
-      icon: createElement(TagIcon, { name: icon }),
+      icon: createElement(AttributeIcon, { name: icon }),
       name: label,
       picksLeaves: true,
       slug: value,
@@ -224,7 +238,7 @@ function toMetricOption(
 
   return (
     metric && {
-      icon: createElement(TagIcon, { name: metric.icon }),
+      icon: createElement(AttributeIcon, { name: metric.icon }),
       name: metric.name,
       note: `By each group's ${metric.name.toLowerCase()}.`,
       slug,
@@ -269,10 +283,13 @@ function toPicks(
   const columns: QueryAttribute[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const column of COLUMN_OPTIONS) {
+  for (const column of [
+    NAME_COLUMN,
+    ...listEventFieldOptions(sources.fields, COLUMN_LOOKS, "isSelectable"),
+  ]) {
     columns.push({
       ...column,
-      icon: createElement(TagIcon, { name: column.icon }),
+      icon: createElement(AttributeIcon, { name: column.icon }),
       keywords: [column.name],
       strips: ["select"],
     });
@@ -282,17 +299,17 @@ function toPicks(
 }
 
 /**
- * The selected tags, offered nowhere as attributes: each names and draws its facet.
+ * The selected attributes, offered nowhere as columns: each names and draws its facet.
  */
-function toSelectedTags(
-  attributes: readonly QueryAttribute[],
+function toSelectedAttributes(
+  columns: readonly QueryAttribute[],
   { fields, selectable, selected = [] }: Readonly<CalendarCatalogSources>,
 ): QueryAttribute[] {
   const known = new Set<string>();
-  const tags: QueryAttribute[] = [];
+  const values: QueryAttribute[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
-  for (const { slug } of attributes) known.add(slug);
+  for (const { slug } of columns) known.add(slug);
 
   for (const slug of selected) {
     if (known.has(slug)) continue;
@@ -304,13 +321,13 @@ function toSelectedTags(
 
     const { icon, name, title } = option;
 
-    tags.push({ icon, name, slug, strips: [], ...(title && { title }) });
+    values.push({ icon, name, slug, strips: [], ...(title && { title }) });
   }
 
-  return tags;
+  return values;
 }
 
-/** The options of a sort: the tag order with each tag field beneath, then Metrics. */
+/** The options of a sort: the attribute order with each attribute field beneath, then Metrics. */
 function toSortOptions(
   layout: LayoutName,
   fields: readonly QueryCatalogOption[],
@@ -319,12 +336,12 @@ function toSortOptions(
   const [{ icon, name, note, slug }] = SORT_OPTIONS;
   const sorts: QueryCatalogOption[] = [
     {
-      // The metric layouts rank no group by a tag.
+      // The metric layouts rank no group by an attribute.
       ...(isMetricLayout(layout) || fields.length === 0
         ? {}
         : { children: fields }),
       defaultOpen: true,
-      icon: createElement(TagIcon, { name: icon }),
+      icon: createElement(AttributeIcon, { name: icon }),
       name,
       note,
       slug,
@@ -336,7 +353,7 @@ function toSortOptions(
       children: measures,
       defaultOpen: true,
       folder: true,
-      icon: createElement(TagIcon, { name: "ruler" }),
+      icon: createElement(AttributeIcon, { name: "ruler" }),
       name: "Metrics",
       note: "What each group measures.",
       slug: "metrics",
@@ -346,7 +363,7 @@ function toSortOptions(
   return sorts;
 }
 
-/** A tag no menu offers, named and drawn as any other. */
+/** An attribute no menu offers, named and drawn as any other. */
 function toUnofferedOption(
   slug: string,
   fields: readonly EventGroupField[],
@@ -360,7 +377,7 @@ function toUnofferedOption(
       if (id !== slug) continue;
 
       return {
-        icon: createElement(TagLead, {
+        icon: createElement(AttributeLead, {
           icon: icon ?? undefined,
           id,
           label: `${field.label}${NAME_SEPARATOR}${name}`,

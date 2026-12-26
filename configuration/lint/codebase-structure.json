@@ -308,284 +308,6 @@
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
-    "documentation-project": {
-      "children": [
-        {
-          "children": [
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": ".vscode"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "configuration"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "documentation"
-        },
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "ruleId": "module-folder"
-                }
-              ],
-              "name": "modules"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "kind-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "components"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "kebab-case-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "lib"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "kebab-case-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "routes"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "kind-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "hooks"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "kebab-case-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "styles"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "kebab-case-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "assets"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "executor-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "executors"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "executor-folder"
-                },
-                {
-                  "ruleId": "restricted-file"
-                }
-              ],
-              "name": "generators"
-            },
-            {
-              "enforceExistence": "__plugin_entrypoints_are_forbidden__",
-              "name": "plugin.ts"
-            },
-            {
-              "children": [
-                {
-                  "ruleId": "source-python-file"
-                }
-              ],
-              "name": "python"
-            },
-            {
-              "ruleId": "source-entry-file"
-            },
-            {
-              "ruleId": "source-entry-support-file"
-            },
-            {
-              "ruleId": "source-python-file"
-            }
-          ],
-          "name": "src"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kind-folder"
-            },
-            {
-              "ruleId": "non-bare-file"
-            }
-          ],
-          "name": "testing"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "scripts"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "examples"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "skills"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "data"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "coverage"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "output"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "public"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "agents"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "openwiki"
-        },
-        {
-          "children": [
-            {
-              "ruleId": "kebab-case-folder"
-            },
-            {
-              "ruleId": "restricted-file"
-            }
-          ],
-          "name": "codebase"
-        },
-        {
-          "ruleId": "restricted-file"
-        }
-      ],
-      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
-    },
     "executor-folder": {
       "children": [
         {
@@ -1112,8 +834,45 @@
         "name": "docs"
       },
       {
-        "name": "documentation",
-        "ruleId": "documentation-project"
+        "children": [
+          {
+            "children": [
+              {
+                "ruleId": "kebab-case-folder"
+              },
+              {
+                "ruleId": "restricted-file"
+              }
+            ],
+            "name": "agents"
+          },
+          {
+            "children": [
+              {
+                "ruleId": "kebab-case-folder"
+              },
+              {
+                "ruleId": "restricted-file"
+              }
+            ],
+            "name": "codebase"
+          },
+          {
+            "children": [
+              {
+                "ruleId": "kebab-case-folder"
+              },
+              {
+                "ruleId": "restricted-file"
+              }
+            ],
+            "name": "openwiki"
+          },
+          {
+            "ruleId": "restricted-file"
+          }
+        ],
+        "name": "documentation"
       },
       {
         "ruleId": "infrastructure-project"

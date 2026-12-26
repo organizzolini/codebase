@@ -21,7 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **organizzolini**: GitHub organization and the `organizzolini.net` domain that this project's resources live under; every other glossary leaves the word to this one.
 - **poddisruptionbudget**: Kubernetes object that limits how many pods of a Deployment a node drain may evict at once, in `helm/kubernetes-deployment/templates/poddisruptionbudget.yaml`.
 - **regexall**: Terraform function that returns every match of a pattern, used by the `cluster-reader` tests to list the resources the module declares.
-- **sempientor**: The application whose OpenRouter preset, guardrail, and key this Terraform root provisions, kept apart from the refresh-documentation job's.
+- **sempientor**: The application whose OpenRouter preset, guardrail, and key this Terraform root provisions, kept apart from affirmancy's.
 - **strcontain**: Terraform function `strcontains`, used by the root tests to check that the reader's kubeconfig holds no administrator token.
 - **surge**: The extra pod a rollout starts before it stops an old one, `maxSurge` in `helm/kubernetes-deployment/templates/deployment.yaml`.
 - **termination**: The stopping of a pod, from its preStop sleep to its exit, bounded by `terminationGracePeriodSeconds` in `helm/kubernetes-deployment/templates/deployment.yaml`.

@@ -1,5 +1,4 @@
 import { formatCalendarDay } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
-import { DERIVED_GROUPS } from "../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { WEEKDAY_LABELS } from "../../../../../query-bar/query-string.constants";
 
 import type { DerivedPeriodId } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -8,13 +7,17 @@ import type { DerivedPeriodId } from "../../../../../query-bar/hooks/use-group-q
 
 const HOURS_PER_HALF_DAY = 12;
 
+// 🔑 Public Constants
+
 /**
- * How each derived field writes its keys for a heading.
+ * How each period writes a key as a heading.
  */
-const DERIVED_KEY_FORMATS: Readonly<
+export const DERIVED_KEY_FORMATS: Readonly<
   Record<DerivedPeriodId, (key: string) => string>
 > = {
+  century: (key) => `${key}s`,
   day: formatCalendarDay,
+  decade: (key) => `${key}s`,
   hour: (key) => {
     const hour = Number(key);
     const twelveHour = hour % HOURS_PER_HALF_DAY || HOURS_PER_HALF_DAY;
@@ -31,14 +34,6 @@ const DERIVED_KEY_FORMATS: Readonly<
   weekday: (key) => WEEKDAY_LABELS[Number(key)] ?? key,
   year: (key) => key,
 };
-
-// 🔑 Public Constants
-/**
- * Each derived field's key format, the end's as the start's.
- */
-export const KEY_FORMATS_BY_FIELD = new Map<string, (key: string) => string>(
-  DERIVED_GROUPS.map((group) => [group.id, DERIVED_KEY_FORMATS[group.period]]),
-);
 
 /** Compares text counting digits as numbers: "Harmonic 2" precedes "Harmonic 10". */
 export const NATURAL_COLLATOR = new Intl.Collator("en-US", { numeric: true });

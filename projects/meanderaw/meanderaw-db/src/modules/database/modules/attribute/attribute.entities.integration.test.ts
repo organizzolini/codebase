@@ -329,7 +329,9 @@ describe(Attribute, () => {
     }).initialize();
     try {
       await pauseCronJob(database.container.admin, INGEST_JOB);
-      // The later table drop, then the attributes.
+      // The letters, the roots, the later table drop, then the attributes.
+      await dataSource.undoLastMigration();
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 
@@ -343,6 +345,8 @@ describe(Attribute, () => {
       await expect(dataSource.runMigrations()).resolves.toMatchObject([
         { name: ATTRIBUTES_MIGRATION },
         { name: "Migration1798163924360" },
+        { name: "Migration1798219404736" },
+        { name: "Migration1798222631561" },
       ]);
     } finally {
       await dataSource.destroy();

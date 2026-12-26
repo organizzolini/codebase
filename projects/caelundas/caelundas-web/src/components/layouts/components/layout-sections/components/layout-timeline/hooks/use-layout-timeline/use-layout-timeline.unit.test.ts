@@ -13,6 +13,7 @@ import type {
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: AT,
@@ -21,7 +22,6 @@ const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
   name: `Event ${id}`,
   note: "",
   start: AT,
-  tags: [],
   timezone: "UTC",
 }));
 const ROWS_OPTIONS = {

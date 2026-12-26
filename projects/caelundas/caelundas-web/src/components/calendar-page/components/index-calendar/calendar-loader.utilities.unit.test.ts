@@ -15,7 +15,7 @@ import {
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   createBusyEvents,
-  FIXTURE_TAGS,
+  FIXTURE_ATTRIBUTES,
 } from "../../../../../testing/calendar/calendar-fixture";
 import {
   dateRule,
@@ -23,7 +23,7 @@ import {
   monthRule,
 } from "../../../../../testing/event-filters";
 import {
-  createTagIndex,
+  createAttributeIndex,
   readGroupKeys,
 } from "../../../layouts/event-group-keys.utilities";
 import {
@@ -81,26 +81,29 @@ describe(loadCalendar, () => {
     client.clear();
   });
 
-  it.each(LAYOUT_NAMES)("sorts by a hyphenated tag on %s", async (layout) => {
-    const api = serveCalendarApi();
+  it.each(LAYOUT_NAMES)(
+    "sorts by a hyphenated attribute on %s",
+    async (layout) => {
+      const api = serveCalendarApi();
 
-    await loadCalendar(client, {
-      ...MARCH,
-      layout,
-      sort: [{ field: "event-type", order: "ASCENDING" }],
-    });
+      await loadCalendar(client, {
+        ...MARCH,
+        layout,
+        sort: [{ field: "event-subtype", order: "ASCENDING" }],
+      });
 
-    const calls = layoutCalendarCalls(api);
+      const calls = layoutCalendarCalls(api);
 
-    expect(calls.flatMap(({ sorting }) => sorting ?? [])).toContainEqual({
-      field: "event-type",
-      order: "ASCENDING",
-    });
-    // And measures no metric of that name.
-    expect(
-      calls.flatMap((call) => readCalendarEventsMetrics(call.selection)),
-    ).not.toContain("event-type");
-  });
+      expect(calls.flatMap(({ sorting }) => sorting ?? [])).toContainEqual({
+        field: "event-subtype",
+        order: "ASCENDING",
+      });
+      // And measures no metric of that name.
+      expect(
+        calls.flatMap((call) => readCalendarEventsMetrics(call.selection)),
+      ).not.toContain("event-subtype");
+    },
+  );
 
   it.each(["calendar-month", "table", "timeline"] as const)(
     "refuses a link sorting by a metric on %s",
@@ -120,7 +123,7 @@ describe(loadCalendar, () => {
   );
 
   it.each(["charts", "table", "totals", "timeline", "calendar-week"] as const)(
-    "refuses a link naming a column, tag or metric there is none of on %s",
+    "refuses a link naming a column, attribute or metric there is none of on %s",
     async (layout) => {
       serveCalendarApi();
 
@@ -132,13 +135,13 @@ describe(loadCalendar, () => {
         }).catch((error: unknown) => error);
 
         expect(describeLinkError(refused)).toBe(
-          `select: No column, tag or metric is named "${name}".`,
+          `select: No column, attribute or metric is named "${name}".`,
         );
       }
     },
   );
 
-  it("takes every column, tag and metric a link names, whatever the layout", async () => {
+  it("takes every column, attribute and metric a link names, whatever the layout", async () => {
     serveCalendarApi();
 
     await expect(
@@ -167,8 +170,8 @@ describe(loadCalendar, () => {
       layout: "skyfield",
     });
 
-    expect(api.requests.tags).toHaveLength(1);
-    expect(api.requests.tags[0]?.filtering).toStrictEqual([
+    expect(api.requests.attributes).toHaveLength(1);
+    expect(api.requests.attributes[0]?.filtering).toStrictEqual([
       {
         field: "date",
         operator: "BETWEEN",
@@ -209,7 +212,7 @@ describe(loadCalendar, () => {
     expect(data.emptiness).toStrictEqual({ kind: "database" });
   });
 
-  it("counts each tag's events only in the days the view shows", async () => {
+  it("counts each attribute's events only in the days the view shows", async () => {
     const api = serveCalendarApi();
     const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
       data.facets
@@ -228,7 +231,7 @@ describe(loadCalendar, () => {
 
     expect(countOf(march)).toBe(1);
     expect(countOf(april)).toBe(0);
-    expect(api.requests.tags).toHaveLength(2);
+    expect(api.requests.attributes).toHaveLength(2);
   });
 
   it("reads the counts again for each window, once", async () => {
@@ -247,7 +250,7 @@ describe(loadCalendar, () => {
       layout: "calendar-day",
     });
 
-    expect(api.requests.tags).toHaveLength(2);
+    expect(api.requests.attributes).toHaveLength(2);
   });
 
   it("forgets a read that failed, so a retry asks the API again", async () => {
@@ -292,7 +295,7 @@ describe(loadCalendar, () => {
         : readGroupKeys(
             conjunction,
             ["body"],
-            createTagIndex(createEventGroupFields(data.facets)),
+            createAttributeIndex(createEventGroupFields(data.facets)),
           ),
     ).toStrictEqual(["body_venus", "body_mars"]);
   });
@@ -323,7 +326,7 @@ describe(loadCalendar, () => {
     });
 
     it("sends the link's sort with an ungrouped timeline's events, with no group order", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
       const data = await loadCalendar(client, {
         ...SORTED,
         group: undefined,
@@ -336,7 +339,7 @@ describe(loadCalendar, () => {
 
     it("sends the link's sort with the table's page, which lists the events itself, with no group order", async () => {
       const api = serveCalendarApi({
-        tags: [],
+        attributes: [],
       });
       await loadCalendar(client, {
         ...SORTED,
@@ -349,7 +352,7 @@ describe(loadCalendar, () => {
     });
 
     it("reads the table's page over the whole month of its date", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
 
       await loadCalendar(client, {
         ...SORTED,
@@ -388,7 +391,7 @@ describe(loadCalendar, () => {
       ).toStrictEqual(LEVELS);
       expect(data.events).toStrictEqual([]);
       expect(data.emptiness).toBeNull();
-      expect(data.groups?.query.extras).toMatchObject({ days: true });
+      expect(data.groups?.query.extras).toHaveProperty("periods.by", "day");
       expect(data.groups?.query.extras?.spans).not.toHaveLength(0);
     });
 
@@ -403,7 +406,7 @@ describe(loadCalendar, () => {
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
       ).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      expect(data.groups?.query.extras).toMatchObject({ days: true });
+      expect(data.groups?.query.extras).toHaveProperty("periods.by", "day");
     });
 
     it.each(["charts", "totals"] as const)(
@@ -426,7 +429,7 @@ describe(loadCalendar, () => {
     it.each(["charts", "totals"] as const)(
       "reads no events and no tree for %s without a grouping",
       async (layout) => {
-        const api = serveCalendarApi({ tags: [] });
+        const api = serveCalendarApi({ attributes: [] });
         const data = await loadCalendar(client, { ...MARCH, layout });
 
         expect(
@@ -438,7 +441,7 @@ describe(loadCalendar, () => {
     );
 
     it("reads a month without a grouping as before: its events, and no tree", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
       const data = await loadCalendar(client, {
         ...MARCH,
         layout: "calendar-month",
@@ -476,7 +479,7 @@ describe(loadCalendar, () => {
     );
 
     it("asks for no order when the link holds no sort", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
       await loadCalendar(client, {
         ...SORTED,
         group: undefined,
@@ -522,12 +525,12 @@ describe(loadCalendar, () => {
     } as const;
     // Sunday the 8th to Saturday the 14th, which it runs through whole.
     const WHOLE_WEEK: FixtureEvent = {
+      attributeIds: ["body_mars"],
       end: "2026-03-15T16:00:00.000Z",
       id: "event-whole-week",
       name: "Whole Week",
       note: "Runs through every day of a week",
       start: "2026-03-07T16:00:00.000Z",
-      tagIds: ["body_mars"],
       timezone: "America/New_York",
     };
     // Through March from outside it on both sides.
@@ -572,7 +575,7 @@ describe(loadCalendar, () => {
   });
 
   describe("the selection", () => {
-    it("asks the table for the columns and tags it shows, and no group order is asked for", async () => {
+    it("asks the table for the columns and attributes it shows, and no group order is asked for", async () => {
       const api = serveCalendarApi();
 
       await loadCalendar(client, {
@@ -593,8 +596,8 @@ describe(loadCalendar, () => {
       expect(leafCall?.selection).toStrictEqual(["name", "duration", "body"]);
     });
 
-    it("selects the default columns and no tag on a table whose link names none", async () => {
-      const api = serveCalendarApi({ tags: [] });
+    it("selects the default columns and no attribute on a table whose link names none", async () => {
+      const api = serveCalendarApi({ attributes: [] });
 
       await loadCalendar(client, {
         ...MARCH,
@@ -624,7 +627,7 @@ describe(loadCalendar, () => {
       });
     });
 
-    it("drops the tags no column shows once colors are off when grouped", async () => {
+    it("drops the attributes no column shows once colors are off when grouped", async () => {
       serveCalendarApi();
 
       const data = await loadCalendar(client, {
@@ -643,16 +646,21 @@ describe(loadCalendar, () => {
       expect(
         events.every(
           (event) =>
-            event.tags.length > 0 &&
-            event.tags.every((tag) => tag.path.startsWith("body_")),
+            event.attributes.length > 0 &&
+            event.attributes.every((attribute) =>
+              attribute.path.startsWith("body_"),
+            ),
         ),
       ).toBe(true);
     });
 
-    it("keeps tags when an ungrouped table has zero tag columns, because SelectionItemInput omits tags for colors", async () => {
+    it("keeps attributes when an ungrouped table has zero attribute columns, because SelectionItemInput omits attributes for colors", async () => {
       // Without a default grouping the table lists its events flat.
       const api = serveCalendarApi({
-        tags: FIXTURE_TAGS.map((tag) => ({ ...tag, hiddenFrom: ["default"] })),
+        attributes: FIXTURE_ATTRIBUTES.map((attribute) => ({
+          ...attribute,
+          hiddenFrom: ["default"],
+        })),
       });
 
       const data = await loadCalendar(client, {
@@ -661,8 +669,8 @@ describe(loadCalendar, () => {
         layout: "table",
       });
 
-      // SelectionItemInput cannot distinguish tags: undefined (colors on) from tags: []
-      // (zero tag columns), so CalendarEventsInputService.toSelection and shapeEvent both leave tags unconstrained.
+      // SelectionItemInput cannot distinguish attributes: undefined (colors on) from attributes: []
+      // (zero attribute columns), so CalendarEventsInputService.toSelection and shapeEvent both leave attributes unconstrained.
       expect(data.groups).toBeNull();
       expect(data.events.length).toBeGreaterThan(0);
       expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual([
@@ -670,7 +678,9 @@ describe(loadCalendar, () => {
         "start",
         "end",
       ]);
-      expect(data.events.some((event) => event.tags.length > 0)).toBe(true);
+      expect(data.events.some((event) => event.attributes.length > 0)).toBe(
+        true,
+      );
     });
 
     it("selects nothing on a layout that is not the table, so every event comes whole", async () => {
@@ -685,13 +695,13 @@ describe(loadCalendar, () => {
     });
   });
 
-  it("falls back to Event Type when the link's grouping is empty", async () => {
+  it("falls back to Event Subtype when the link's grouping is empty", async () => {
     serveCalendarApi();
 
     const fallback = await loadCalendar(client, MARCH);
     const none = await loadCalendar(client, { ...MARCH, group: [] });
 
-    expect(fallback.grouping).toStrictEqual([["event-type"]]);
+    expect(fallback.grouping).toStrictEqual([["event-subtype"]]);
     expect(none.grouping).toStrictEqual(fallback.grouping);
   });
 
@@ -704,7 +714,7 @@ describe(loadCalendar, () => {
     const week = await loadCalendar(client, MARCH);
 
     expect(week.grouping).toStrictEqual(timeline.grouping);
-    expect(week.grouping).toStrictEqual([["event-type"]]);
+    expect(week.grouping).toStrictEqual([["event-subtype"]]);
     // The timeline reads its groups itself, so the week's is the one flat events read.
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
@@ -713,7 +723,7 @@ describe(loadCalendar, () => {
 
   describe("the page", () => {
     it("reads the table's first page of a hundred rows when the link names none", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
       const data = await loadCalendar(client, { ...MARCH, layout: "table" });
 
       expect(layoutCalendarCalls(api)[0]?.pagination).toStrictEqual({
@@ -725,7 +735,7 @@ describe(loadCalendar, () => {
     });
 
     it("reads the page and limit the link names, and answers where the page sits", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
       const data = await loadCalendar(client, {
         ...MARCH,
         filter: [monthRule("2026-03-15")],
@@ -745,21 +755,21 @@ describe(loadCalendar, () => {
     it("reads the table's days as the data's zone midnights, so an evening is on its own day", async () => {
       const zone = "America/New_York";
       const event = (id: string, start: string): FixtureEvent => ({
+        attributeIds: ["body_mars"],
         end: start,
         id,
         name: id,
         note: "",
         start,
-        tagIds: ["body_mars"],
         timezone: zone,
       });
       const api = serveCalendarApi({
+        attributes: [],
         events: [
           // 22:00 on 3 March and on 4 March, New York time.
           event("evening-before", "2026-03-04T03:00:00.000Z"),
           event("evening", "2026-03-05T03:00:00.000Z"),
         ],
-        tags: [],
       });
       const data = await loadCalendar(client, {
         filter: [dateRule("2026-03-04", "2026-03-04")],
@@ -811,8 +821,8 @@ describe(loadCalendar, () => {
 
       it("reads no events on a metric layout, whatever it holds", async () => {
         const api = serveCalendarApi({
+          attributes: [],
           events: createBusyEvents("2026-03-11T01:00:00.000Z", 1100),
-          tags: [],
         });
 
         await loadCalendar(client, {
@@ -834,6 +844,7 @@ describe(loadCalendar, () => {
         const hour = 3_600_000;
 
         serveCalendarApi({
+          attributes: [],
           events: [
             ...createBusyEvents(
               new Date(visible.start.getTime() - 20 * hour).toISOString(),
@@ -844,7 +855,6 @@ describe(loadCalendar, () => {
               1,
             ).map((one) => ({ ...one, id: "visible" })),
           ],
-          tags: [],
         });
 
         const data = await loadCalendar(client, { ...BUSY, layout: "charts" });
@@ -858,7 +868,7 @@ describe(loadCalendar, () => {
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
               (one) => ({
                 ...one,
-                tagIds: ["body_venus"],
+                attributeIds: ["body_venus"],
               }),
             ),
             ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
@@ -881,8 +891,8 @@ describe(loadCalendar, () => {
       });
     });
 
-    it("reads the table's page and days for a link with no layout at a phone's width and no tag roots", async () => {
-      const api = serveCalendarApi({ tags: [] });
+    it("reads the table's page and days for a link with no layout at a phone's width and no attribute roots", async () => {
+      const api = serveCalendarApi({ attributes: [] });
       setViewportWidth(375);
 
       const data = await loadCalendar(client, {
@@ -966,7 +976,7 @@ describe(loadCalendar, () => {
   });
 
   it("reads the days the view shows around the day, a day wider either side", async () => {
-    const api = serveCalendarApi({ tags: [] });
+    const api = serveCalendarApi({ attributes: [] });
     await loadCalendar(client, {
       filter: [dateRule("2026-03-15", "2026-03-24")],
       layout: "table",
@@ -978,7 +988,7 @@ describe(loadCalendar, () => {
   });
 
   describe("a date group the layout does not offer", () => {
-    const DORMANT = ["during_day"];
+    const DORMANT = ["end_day"];
 
     it("loads a link with no layout and no group as it does the month, on a desktop", async () => {
       const api = serveCalendarApi();
@@ -1026,7 +1036,7 @@ describe(loadCalendar, () => {
       expect(data.metrics?.metrics).toStrictEqual([
         "events",
         "unique-names",
-        "unique-tags",
+        "unique-attributes",
         "days-with-events",
         "duration",
         "average-duration",
@@ -1137,7 +1147,7 @@ describe(loadCalendar, () => {
       expect(api.requests.catalog).toBe(1);
     });
 
-    it("reads no metrics for a layout that is not a metric one, and the catalog once, to tell a metric from a tag", async () => {
+    it("reads no metrics for a layout that is not a metric one, and the catalog once, to tell a metric from an attribute", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...MARCH,
@@ -1220,7 +1230,7 @@ describe(loadCalendar, () => {
     });
 
     it.each(["totals", "calendar-month"] as const)(
-      "fails the load of %s when the catalog could not be read, as nothing else tells a metric from a tag",
+      "fails the load of %s when the catalog could not be read, as nothing else tells a metric from an attribute",
       async (layout) => {
         serveCalendarApi({ catalogError: "The catalog is down" });
 
@@ -1275,7 +1285,7 @@ describe(loadCalendar, () => {
       // The days are counted by a read of the same groups, grouped by them too.
       expect(
         layoutCalendarCalls(api).map((call) => call.grouping),
-      ).toContainEqual([expect.any(Array), ["during_day"]]);
+      ).toContainEqual([expect.any(Array), ["end_day"]]);
       expect(
         readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(
@@ -1355,7 +1365,7 @@ describe(loadCalendar, () => {
         api.requests.calendarEvents
           .slice(0, afterMonth)
           .map((call) => call.grouping),
-      ).toContainEqual([expect.any(Array), ["during_day"]]);
+      ).toContainEqual([expect.any(Array), ["end_day"]]);
 
       setViewportWidth(375);
       await loadCalendar(client, { ...GROUPED });
@@ -1366,7 +1376,7 @@ describe(loadCalendar, () => {
     });
 
     it("reads no tree without a grouping", async () => {
-      const api = serveCalendarApi({ tags: [] });
+      const api = serveCalendarApi({ attributes: [] });
       const data = await loadCalendar(client, {
         ...GROUPED,
         group: [],

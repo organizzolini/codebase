@@ -74,4 +74,36 @@ describe(useOpenGroupReads, () => {
 
     expect(readGroupBatch).toHaveBeenCalledTimes(1);
   });
+
+  it("reads no events of a group read since, in a place its counts leave empty", async () => {
+    expect.hasAssertions();
+
+    readGroupBatch.mockReset();
+    readGroupBatch.mockResolvedValue({
+      events: [],
+      levels: [level(A, [{ ...node(A_X, false), spanCounts: [0] }])],
+    });
+    const loaded = tree(
+      {
+        ...GROUPED,
+        extras: { spans: [{ first: "2026-01-01", last: "2026-12-31" }] },
+      },
+      level("", [node(A, true)]),
+    );
+    const { rerender, result } = renderHook(
+      ({ open }) => useOpenGroupReads(loaded, open),
+      {
+        initialProps: { open: new Set([`y2026-01-01${A}`]) },
+        wrapper: createQueryWrapper(),
+      },
+    );
+
+    await waitFor(() => {
+      expect(result.current.reads).toHaveLength(1);
+    });
+
+    rerender({ open: new Set([`y2026-01-01${A_X}`, `y2026-01-01${A}`]) });
+
+    expect(readGroupBatch).toHaveBeenCalledTimes(1);
+  });
 });

@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.12.0](https://github.com/organizzolini/codebase/compare/v8.11.0...v8.12.0) (2026-12-26)
+
+### ✨ Features
+
+* **caelundas:** ✨ add a year layout to the calendar ([#4125](https://github.com/organizzolini/codebase/issues/4125)) ([192cb8e](https://github.com/organizzolini/codebase/commit/192cb8ef6cf633521444ba7696a346021c808b31)), closes [#4122](https://github.com/organizzolini/codebase/issues/4122)
+* **meanderaw:** ✨ compare counts through the shared query builder ([#4116](https://github.com/organizzolini/codebase/issues/4116)) ([07f12f8](https://github.com/organizzolini/codebase/commit/07f12f8ec4b4dbda17145fdcd9daa30f478e7f44)), closes [#3989](https://github.com/organizzolini/codebase/issues/3989), references [#3981](https://github.com/organizzolini/codebase/issues/3981)
+* **meanderaw:** ✨ describe meanders in three levels ([#4109](https://github.com/organizzolini/codebase/issues/4109)) ([ec9c66a](https://github.com/organizzolini/codebase/commit/ec9c66a373c7c022fee91e1c68129e213af43378)), closes [#3995](https://github.com/organizzolini/codebase/issues/3995), references [#3983](https://github.com/organizzolini/codebase/issues/3983)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record how to update a dependabot branch from a session ([#4124](https://github.com/organizzolini/codebase/issues/4124)) ([b04640f](https://github.com/organizzolini/codebase/commit/b04640f2bfea11a1e8c4c932024fbe5817ffa6a9)), closes [#4123](https://github.com/organizzolini/codebase/issues/4123)
+
+## [8.11.0](https://github.com/organizzolini/codebase/compare/v8.10.0...v8.11.0) (2026-12-26)
+
+### ✨ Features
+
+* **lexico,persistence:** ✨ query the dictionary through the shared builder ([#4113](https://github.com/organizzolini/codebase/issues/4113)) ([c3bf96c](https://github.com/organizzolini/codebase/commit/c3bf96c80682626139c488b01b9d43f31180c5fc)), closes [#3987](https://github.com/organizzolini/codebase/issues/3987), references [#3981](https://github.com/organizzolini/codebase/issues/3981)
+* **lexico:** ✨ describe the dictionary's attributes in three levels ([#4100](https://github.com/organizzolini/codebase/issues/4100)) ([1e5b029](https://github.com/organizzolini/codebase/commit/1e5b0298b62d0ebdae2bf9a93a7f17c971927769)), closes [#3993](https://github.com/organizzolini/codebase/issues/3993), references [#3983](https://github.com/organizzolini/codebase/issues/3983)
+
 ## [8.10.0](https://github.com/organizzolini/codebase/compare/v8.9.1...v8.10.0) (2026-12-25)
 
 ### ✨ Features

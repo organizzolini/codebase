@@ -14,7 +14,7 @@ export interface UseTableResult
     Pick<
       UseTableCellsResult,
       | "formatCellTime"
-      | "getTagCellEntries"
+      | "getAttributeCellEntries"
       | "isPositionColumn"
       | "isTimeColumn"
     >,

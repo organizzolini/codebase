@@ -1,14 +1,17 @@
-import type { EventQueryItem, EventQueryTag } from "../../event-menu.types";
+import type {
+  EventQueryAttribute,
+  EventQueryItem,
+} from "../../event-menu.types";
 
 // 🏷️ Types
 
-/** An action's view of a tag row: takes it, state, effect. */
-export interface EventQueryTagRule {
+/** An action's view of an attribute row: takes it, state, effect. */
+export interface EventQueryAttributeRule {
   describe: (
-    tag: Readonly<EventQueryTag>,
+    attribute: Readonly<EventQueryAttribute>,
   ) => Pick<
     EventQueryItem,
     "checked" | "count" | "direction" | "id" | "onSelect"
   >;
-  isEnabled: (tag: Readonly<EventQueryTag>) => boolean;
+  isEnabled: (attribute: Readonly<EventQueryAttribute>) => boolean;
 }

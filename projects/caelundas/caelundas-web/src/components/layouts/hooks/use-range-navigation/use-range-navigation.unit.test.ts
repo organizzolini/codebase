@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useRangeNavigation } from "./use-range-navigation";
 
-import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
-import type { ToolbarNavigation } from "../use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseRangeNavigationOptions } from "./use-range-navigation.types";
+import type {
+  DateRangeNavigation,
+  DateRangeValue,
+} from "@codebase/presentation";
 
 function createOptions(): UseRangeNavigationOptions {
   return {
@@ -21,7 +23,7 @@ function navigate(
   context: Omit<UseRangeNavigationOptions, "onNavigationChange"> & {
     onNavigationChange?: UseRangeNavigationOptions["onNavigationChange"];
   },
-): ToolbarNavigation {
+): DateRangeNavigation {
   return renderHook(() =>
     useRangeNavigation({ onNavigationChange: vi.fn(), ...context }),
   ).result.current.navigation;

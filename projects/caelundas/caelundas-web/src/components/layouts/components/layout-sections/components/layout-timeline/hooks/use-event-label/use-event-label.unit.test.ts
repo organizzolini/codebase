@@ -9,6 +9,7 @@ const { getEventLabel } = renderHook(() => useEventLabel()).result.current;
 
 function event(name: string, note = ""): CalendarEventRecord {
   return {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: new Date("2026-03-01T00:00:00Z"),
@@ -16,7 +17,6 @@ function event(name: string, note = ""): CalendarEventRecord {
     name,
     note,
     start: new Date("2026-03-01T00:00:00Z"),
-    tags: [],
     timezone: "UTC",
   };
 }

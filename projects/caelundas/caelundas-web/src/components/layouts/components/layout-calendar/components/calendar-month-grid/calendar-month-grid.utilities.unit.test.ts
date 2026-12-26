@@ -28,9 +28,9 @@ const VIEW = {
   colors: undefined,
   expanded: new Set<string>(),
   failed: new Set<string>(),
+  leftOut: WEEK,
   spans: SPANS,
   timeZone: "UTC",
-  week: WEEK,
 };
 
 /** A day cell's groups, as the cell reads them. */
@@ -53,6 +53,35 @@ describe("calendar month grid utilities", () => {
       expect(toDayGroups(groups, DAY, VIEW)).toMatchObject([
         { count: 2, id: "/0:Aspect", label: "Aspect" },
       ]);
+    });
+
+    it("draws a year's month as it draws a day, less what runs through its quarter", () => {
+      const quarter = { first: "2026-01-01", last: "2026-03-31" };
+      const view = {
+        ...VIEW,
+        expanded: new Set(["2026-03/0:Aspect"]),
+        leftOut: quarter,
+        spans: [quarter],
+      };
+      const events = [
+        createRecord("within", "2026-02-27T10:00:00Z", "2026-03-02T10:00:00Z"),
+        createRecord("before", "2026-02-27T10:00:00Z"),
+        createRecord("through", "2025-12-31T10:00:00Z", "2026-04-02T10:00:00Z"),
+      ];
+      const [node] = toDayGroups(
+        [
+          createLoadedGroup("Aspect", {
+            days: { "2026-03": 2 },
+            events,
+            spanCounts: [1],
+          }),
+        ],
+        "2026-03",
+        view,
+      );
+
+      expect(node?.count).toBe(1);
+      expect(node?.events.map(({ id }) => id)).toStrictEqual(["within"]);
     });
 
     it("gives a closed group no children and no events", () => {
@@ -316,8 +345,8 @@ describe("calendar month grid utilities", () => {
       const view = {
         ...VIEW,
         expanded: new Set(["/0:Aspect"]),
+        leftOut: week,
         spans: [{ first: "2026-03-01", last: "2026-04-04" }, week],
-        week,
       };
       // From before the grid to past it, so the month's bar draws it.
       const across = createRecord(
@@ -352,6 +381,7 @@ describe("calendar month grid utilities", () => {
       ...VIEW,
       expanded: new Set(["/0:Aspect"]),
       kind: "month",
+      leftOut: undefined,
       span: MONTH,
     };
     const WEEK_BAND: BandGroupsView = {

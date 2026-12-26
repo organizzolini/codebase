@@ -10,12 +10,12 @@ import type { QueryState } from "@codebase/presentation";
 
 const VALUE: QueryState = { display: [], layout: "list" };
 
-const ROWS = { field: "rows", operator: "IS", values: ["rows-4"] } as const;
+const ROWS = { field: "rows", operator: "IS", values: ["4"] } as const;
 
 const TWO_COLUMNS = {
   field: "columns",
   operator: "IS",
-  values: ["columns-2"],
+  values: ["2"],
 } as const;
 
 /** The hook over one link, and the changes it hands on. */
@@ -138,8 +138,11 @@ describe(useMeandersQuery, () => {
     expect(result.current.depth).toBe(0);
   });
 
-  it("offers no view where no field holds patterns", () => {
-    const catalog = { ...CATALOG, attributes: [] };
+  it("offers no view where the page groups by nothing", () => {
+    const catalog = {
+      ...CATALOG,
+      defaults: { ...CATALOG.defaults, grouping: { levels: [] } },
+    };
     const { result } = renderHook(
       () => useMeandersQuery(catalog, VALUE, () => {}),
       { wrapper: RouterWrapper },

@@ -7,10 +7,10 @@ import type { MetricGroup } from "../../../../../../../calendar-frame/events-api
  */
 export interface UseChartColorsResult {
   /**
-   * Colors every group by its id: a tag's own color.
+   * Colors every group by its id: an attribute's own color.
    */
   colorMetricGroups: (
     groups: readonly MetricGroup[],
-    tagColors: ReadonlyMap<string, string> | undefined,
+    attributeColors: ReadonlyMap<string, string> | undefined,
   ) => ReadonlyMap<string, string> | undefined;
 }

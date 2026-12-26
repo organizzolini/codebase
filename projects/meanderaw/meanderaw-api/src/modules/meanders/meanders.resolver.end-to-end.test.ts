@@ -50,7 +50,7 @@ describe("meanders resolver end-to-end suite", () => {
         query: {
           filtering: {
             root: {
-              condition: { field: "rows", operator: "IS", values: ["rows"] },
+              condition: { field: "rows", operator: "ANY", values: [] },
             },
           },
           pagination: { page: 1, size: 10 },
@@ -87,7 +87,10 @@ describe("meanders resolver end-to-end suite", () => {
       {
         isFilterRequired: true,
         slug: "rows",
-        values: [{ slug: "rows-1" }, { slug: "rows-4" }],
+        values: [
+          { slug: "rows-1", value: 1 },
+          { slug: "rows-4", value: 4 },
+        ],
       },
     ]);
 

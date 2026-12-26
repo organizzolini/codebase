@@ -308,7 +308,7 @@ describe(useCharts, () => {
       expect(colorMetricGroups([PARENT], undefined)).toBeUndefined();
     });
 
-    it("gives a tag its own color and a subgroup a shade near its parent's", () => {
+    it("gives an attribute its own color and a subgroup a shade near its parent's", () => {
       const colors = colorMetricGroups(
         [PARENT, OTHER],
         new Map([["a", "oklch(0.7 0.15 30)"]]),

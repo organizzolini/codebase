@@ -24,7 +24,7 @@ export interface EventGroupCalendarBlockDrawing {
    */
   expanded: boolean;
   /**
-   * The tag fields and derived fields the grouping names.
+   * The attribute fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   group: CalendarGroupReference | EventGroupNode;

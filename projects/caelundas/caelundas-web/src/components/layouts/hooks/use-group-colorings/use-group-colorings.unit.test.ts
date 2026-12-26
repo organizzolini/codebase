@@ -8,6 +8,15 @@ import type { CalendarEventRecord } from "../../../calendar-frame/events-api.typ
 
 const [RULE] = EVENT_COLOR_RULES;
 const EVENT: CalendarEventRecord = {
+  attributes: [
+    {
+      depth: 1,
+      id: RULE?.path ?? "",
+      name: "Attribute",
+      names: ["Attribute"],
+      path: RULE?.path ?? "",
+    },
+  ],
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-01T00:00:00Z"),
@@ -15,15 +24,6 @@ const EVENT: CalendarEventRecord = {
   name: "Event",
   note: "",
   start: new Date("2026-03-01T00:00:00Z"),
-  tags: [
-    {
-      depth: 1,
-      id: RULE?.path ?? "",
-      name: "Tag",
-      names: ["Tag"],
-      path: RULE?.path ?? "",
-    },
-  ],
   timezone: "UTC",
 };
 

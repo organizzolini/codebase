@@ -21,7 +21,7 @@ import {
 } from "./layout-skyfield.constants";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
-import type { ToolbarNavigation } from "../../../layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -32,7 +32,7 @@ export interface LayoutSkyfieldProperties {
   className?: string;
   events?: readonly CalendarEventRecord[] | undefined;
   lastDay?: string | undefined;
-  onNavigationChange?: ((navigation: ToolbarNavigation) => void) | undefined;
+  onNavigationChange?: ((navigation: DateRangeNavigation) => void) | undefined;
   onRangeChange?: ((range: { from: string; to: string }) => void) | undefined;
   timeZone?: string | undefined;
 }

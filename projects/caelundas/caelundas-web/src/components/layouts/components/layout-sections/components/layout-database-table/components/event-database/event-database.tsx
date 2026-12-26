@@ -1,8 +1,8 @@
 import { useTable } from "../../hooks/use-table/use-table";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
+import { TableAttributeCell } from "./components/table-attribute-cell/table-attribute-cell";
 import { TableNameCell } from "./components/table-name-cell/table-name-cell";
-import { TableTagCell } from "./components/table-tag-cell/table-tag-cell";
 
 import type {
   TableColumn,
@@ -61,8 +61,8 @@ export function EventDatabase(
           record={row.record}
         />
       ) : null}
-      {column.kind === "tag" ? (
-        <TableTagCell
+      {column.kind === "attribute" ? (
+        <TableAttributeCell
           className="contents"
           prefix={column.prefix ?? ""}
           record={row.record}

@@ -75,7 +75,7 @@ override_resource {
 }
 
 override_resource {
-  target = module.openrouter.openrouter_api_key.refresh_documentation
+  target = module.openrouter.openrouter_api_key.affirmancy
 }
 
 variables {
@@ -87,7 +87,7 @@ variables {
   openrouter_management_key = "mock-key"
   ghcr_pull_token           = "mock-token"
   # A mock provider cannot list the workspace's keys to find the one to import.
-  refresh_documentation_key_hash = "mock-hash"
+  affirmancy_key_hash = "mock-hash"
 }
 
 run "the_cloudflare_module_serves_the_zone" {
@@ -205,15 +205,6 @@ run "the_linode_module_wires_state_backups_and_nx_cache_to_outputs_and_github" {
   assert {
     condition     = module.github.nx_cache_bucket_variable == "organizzolini-nx-cache"
     error_message = "NX_CACHE_BUCKET must come from the Linode module's Nx cache bucket."
-  }
-}
-
-run "the_documentation_workflow_calls_the_preset" {
-  command = plan
-
-  assert {
-    condition     = module.github.openwiki_model_id_variable == "@preset/refresh-documentation"
-    error_message = "OPENWIKI_MODEL_ID must be the refresh-documentation preset."
   }
 }
 

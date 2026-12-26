@@ -1,7 +1,9 @@
 import {
+  PICKING_OPERATORS,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
+  VALUE_OPTIONAL_OPERATORS,
 } from "../query-bar/query-bar.constants";
 import { findOption } from "../query-bar/query-bar.utilities";
 
@@ -92,13 +94,17 @@ export function fitOpen(value: QueryState): QueryState {
 }
 
 /**
- * Whether a rule meets a required filter: on its attribute, no alternative, with a value.
+ * Whether a rule meets a required filter: on its attribute, no alternative, finished.
  */
 export function isRequiredRule(
-  { either, field, values }: QueryFilterRule,
+  rule: QueryFilterRule,
   { attributes }: QueryCatalog,
 ): boolean {
-  if (either !== undefined || values.join("").trim() === "") return false;
+  const { either, field, operator, values } = rule;
+  const isUnfinished =
+    !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
+
+  if (either !== undefined || isUnfinished) return false;
 
   // Loops rather than callbacks keep these call stacks shallow.
   for (const { required, slug } of attributes) {
@@ -119,9 +125,12 @@ export function keepRequired(
   const kept = [...next];
   const met = new Set<string>();
 
-  // A required filter is met by any rule of it with a value and no alternative.
-  for (const { either, field, values } of next) {
-    if (either === undefined && values.join("").trim() !== "") met.add(field);
+  // A required filter is met by any finished rule of it with no alternative.
+  for (const { either, field, operator, values } of next) {
+    const isUnfinished =
+      !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
+
+    if (either === undefined && !isUnfinished) met.add(field);
   }
 
   for (const [index, rule] of previous.entries()) {
@@ -310,7 +319,7 @@ function listFilterSlugs(value: QueryState): {
   const ranged: string[] = [];
 
   for (const { field, operator } of value.filtering?.rules ?? []) {
-    if (operator === "IS") picked.push(field);
+    if (PICKING_OPERATORS.has(operator)) picked.push(field);
     else ranged.push(field);
   }
 

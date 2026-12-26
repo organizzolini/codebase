@@ -39,7 +39,8 @@ describe(AttributesService, () => {
       section: null,
       slug: "mars",
     };
-    const root = { ...stored, id: "body-id", name: "Body", slug: "body" };
+    const field = { ...stored, id: "body-id", name: "Body", slug: "body" };
+    const root = { ...field, id: "root-body-id" };
     const update = vi.fn<(id: string, fields: object) => void>();
     const { instance } = await buildTestingModule(AttributesService, {
       providers: [
@@ -51,8 +52,11 @@ describe(AttributesService, () => {
               .fn<() => Promise<object[]>>()
               .mockResolvedValue([
                 {
-                  edges: [{ source: root.id, target: stored.id }],
-                  nodes: [root, stored],
+                  edges: [
+                    { source: root.id, target: field.id },
+                    { source: field.id, target: stored.id },
+                  ],
+                  nodes: [root, field, stored],
                 },
               ]),
           },

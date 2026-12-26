@@ -110,9 +110,12 @@ rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them i
 `querying/query-link/` keeps the query in the page's link, without a router:
 `readQuery` reads it, dropping each invalid part (it restores no worded
 comparison but `BETWEEN`, and no `lists`: an application using those reads and
-sends them itself), `findUnknownSlug` checks it against the catalog, `toChosen`
-leaves out defaults, and its hooks take `value` and `onChange`, which the page
-wires to its router.
+sends them itself), and it keeps `ANY`, `ALL_OF`, `GREATER_THAN`, `AT_LEAST`,
+`LESS_THAN` and `AT_MOST`, which `toQueryInput` sends. An `ANY` rule with no
+values is finished: a rule is unfinished only when its operator is not in
+`VALUE_OPTIONAL_OPERATORS` (`querying/query-bar/`) and its values are blank.
+`findUnknownSlug` checks it against the catalog, `toChosen` leaves out defaults,
+and its hooks take `value` and `onChange`, which the page wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
@@ -183,6 +186,18 @@ cycle, are ignored. In the Group menu a nested attribute takes the place of a
 parent's option of the same slug, which the level's own menu still picks. A Group
 menu row reads as partial when anything beneath it is picked.
 
+**Date range.** `toDateFacet` makes a strip's facet of the days shown, from a
+`FilterDateRange`: back, the range button, forward, and Today while
+`navigation.isToday` is not set. With a `picker`, the range button opens the date
+picker, by day, week, month or year, none smaller than `smallest`; every pick
+applies at once. The caller keeps the days, as `YYYY-MM-DD`, and writes them.
+The footer button picks the current period of the mode shown (Today, This week,
+This month, This year). The last three also hand `onApply` a `word` (`this-week`,
+`this-month`, `this-year`), taken from the reader's own day rather than
+`timeZone`, which a caller may keep in place of the days and turn back into them
+with `toRelativeRange(word, new Date())`; `isRelativePeriod` and
+`RELATIVE_PERIODS` check one read back.
+
 **Your own strips.** An application composes the exported strips, `QueryStrip`
 or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and
 `facets.after`; the layout, display and filter strips take `items`, rows
@@ -221,6 +236,42 @@ about every value a change would add at once.
 
 **Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`
 (drawn while the strip is folded), icon-only, or a plain button with `onPress`.
+With `actions`, the name opens the facet's `FacetActions` and there is no
+ellipsis: `{ strip: "select" }` takes them from `options`, with `menu` behind
+Replace.
+
+**Attribute menu.** `AttributeMenu`'s value inputs write only comparisons the
+attribute's `operators` list (absent: between for numbers and days, is for
+text), negatives by `negated`, either end of a between open. A number, text or
+date that lists `ANY` also offers any value and no value, which take no input.
+Give `renderRowEnd` a `RowActions` for the "⋮" of a picked row, which Tab reaches
+from the active row. A date filter is `BETWEEN` two `YYYY-MM-DD` days, which the
+link keeps as it does two numbers, never one of each. Its columns are `tree`s
+with one tab stop each. `ValuePanel` and `AttributeResults` assume no columns,
+for a sheet to draw.
+
+Callable depth is 3, so a function that calls helpers, such as `toggleFilter`,
+`toggleLevel`, `pickedSlugs`, `toPlaces` or `indexAttributes`, is called by a
+component directly, and its helpers are leaves that loop rather than take
+callbacks, as a row's are. `LimitedRow` tries each tick itself to say why a limit
+refuses it. Whoever draws `FacetActions`, `FacetOperator` or `RowActions` calls
+`indexAttributes` once and passes the index.
+
+**Facet actions.** What an action does is a plain function (`moveLevel`,
+`keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
+itself where it can do nothing; `listChoices` lists the operators or grouping
+steps, drawn by `FacetOperator`, and `toFacetName` words a facet for strips,
+menus and sheets. `onOr(either, field)` asks the caller to open `AttributeMenu`
+with that `either`, on that attribute; as it closes, run `tidyFilters`, which
+makes an `either` of one part plain.
+
+**Query sheet.** `QuerySheet`'s `variant` is `bottom` for a phone and `side` for
+Compact; the caller measures the screen. The bottom bar floats and leaves room
+where it is mounted, so mount it after the page's content. Escape closes the
+innermost thing first, and leaving an "or" runs `tidyFilters`. Editing an "or"
+ends once no rule carries it, and a drawer keeps the Escapes of its page.
+`AttributeState` works out what `AttributeMenu` and the sheet draw from, and
+writes their ticks.
 
 ### Query Client
 

@@ -1,7 +1,8 @@
-import { snapDates } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { layoutNameSchema } from "../../layout-names.constants";
 import { useLayoutQuery } from "../use-layout-query/use-layout-query";
+
+import { snapLinkDays } from "./date-rules.utilities";
 
 import type { UseLayoutResult } from "./use-layout.types";
 
@@ -40,8 +41,11 @@ export function useLayout(timeZone: string): UseLayoutResult {
     handleLayoutChange: (layout) => {
       write({ layout, page: undefined });
     },
-    handleRangeChange: (layout, { from, to }) => {
-      write({ dates: snapDates(layout, [from, to]), page: undefined });
+    handleRangeChange: (layout, { from, to, word }) => {
+      const days =
+        word === undefined ? ([from, to] as const) : ([word] as const);
+
+      write({ dates: snapLinkDays(layout, days), page: undefined });
     },
   };
 }

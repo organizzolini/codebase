@@ -31,7 +31,7 @@ export interface EventGroupCalendarBlockProperties {
    */
   expanded: boolean;
   /**
-   * The tag fields and derived fields the grouping names, which name the subgroups.
+   * The attribute fields and derived fields the grouping names, which name the subgroups.
    */
   fields: readonly EventGroupField[];
   group: CalendarGroupReference;

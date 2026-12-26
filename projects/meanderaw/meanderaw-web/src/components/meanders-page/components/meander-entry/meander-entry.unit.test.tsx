@@ -50,6 +50,28 @@ describe(MeanderEntry, () => {
     expect(screen.getAllByRole("cell").at(-1)?.textContent).toBe("2");
   });
 
+  it("draws a number's text as it is, an absent count as 0", () => {
+    render(
+      <MeanderEntry
+        attributes={CATALOG.attributes}
+        layout="list"
+        meander={{
+          ...MEANDER,
+          attributes: [
+            { slug: "rows", values: ["3"] },
+            { slug: "columns", values: ["0"] },
+          ],
+        }}
+        repeats={3}
+        selected={["rows", "columns"]}
+      />,
+    );
+
+    expect(screen.getByText("3")).toBeDefined();
+    expect(screen.getByText("0")).toBeDefined();
+    expect(screen.queryByText("—")).toBeNull();
+  });
+
   it("names a field or value the catalog lacks by its slug", () => {
     render(
       <MeanderEntry

@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LayoutCalendarFrame } from "./layout-calendar-frame";
 
-import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const OPENING: UseLayoutCalendarProperties["opening"] = {
@@ -26,7 +26,7 @@ describe(LayoutCalendarFrame, () => {
         groupColors={undefined}
         layout="calendar-month"
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         opening={OPENING}
         timeZone="UTC"
         tree={null}
@@ -39,7 +39,11 @@ describe(LayoutCalendarFrame, () => {
     expect(screen.getByTestId("layout-calendar-month")).toBeDefined();
   });
 
-  it("renders the week grid for week and day scales", () => {
+  it.each([
+    ["calendar-week", "layout-calendar-week"],
+    ["calendar-day", "layout-calendar-week"],
+    ["calendar-year", "layout-calendar-year"],
+  ] as const)("renders the grid of the %s layout", (layout, grid) => {
     render(
       <LayoutCalendarFrame
         anchor={ANCHOR}
@@ -48,15 +52,15 @@ describe(LayoutCalendarFrame, () => {
         events={[]}
         fields={[]}
         groupColors={undefined}
-        layout="calendar-week"
+        layout={layout}
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         opening={OPENING}
         timeZone="UTC"
         tree={null}
       />,
     );
 
-    expect(screen.getByTestId("layout-calendar-week")).toBeDefined();
+    expect(screen.getByTestId(grid)).toBeDefined();
   });
 });

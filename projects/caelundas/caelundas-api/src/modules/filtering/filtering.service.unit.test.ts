@@ -126,7 +126,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["during_month_2026_03"],
+              values: ["month_2026_03"],
             },
           ]),
         ),
@@ -170,11 +170,11 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["end_month_2026_03", "during_month_2026_04"],
+              values: ["end_month_2026_03", "decade_2030"],
             },
           ]),
         ),
-      ).toStrictEqual(["2026-03-01", "2026-04-30"]);
+      ).toStrictEqual(["2026-03-01", "2039-12-31"]);
       expect(
         service.readBoundingDateRange(
           group("and", [
@@ -200,55 +200,6 @@ describe(FilteringService, () => {
         ),
       ).toBeNull();
       expect(service.readBoundingDateRange(null)).toBeNull();
-    });
-  });
-
-  describe("readOverlapDateRange", () => {
-    it("reads explicit date rules and during time-key rules, but not start or end edge keys", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.readOverlapDateRange(
-          group("and", [rule("date", "between", ["2026-03-02", "2026-03-09"])]),
-        ),
-      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
-      expect(
-        service.readOverlapDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["during_month_2026_03"],
-            },
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(
-        service.readOverlapDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["month_2026_03"],
-            },
-          ]),
-        ),
-      ).toBeNull();
-      expect(
-        service.readOverlapDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["end_month_2026_03", "during_month_2026_04"],
-            },
-          ]),
-        ),
-      ).toBeNull();
-      expect(service.readOverlapDateRange(null)).toBeNull();
     });
   });
 
@@ -369,13 +320,13 @@ describe(FilteringService, () => {
       const empty = service.read(undefined);
 
       expect(explicit.dates).toStrictEqual(["2026-03-01", "2026-03-02"]);
-      expect(explicit.overlapDates).toStrictEqual(["2026-03-01", "2026-03-02"]);
+      expect(explicit.spanDates).toStrictEqual(["2026-03-01", "2026-03-02"]);
       expect(startOnly.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(startOnly.overlapDates).toBeNull();
+      expect(startOnly.spanDates).toBeNull();
       expect(empty).toStrictEqual({
         dates: null,
         filter: null,
-        overlapDates: null,
+        spanDates: null,
       });
     });
   });

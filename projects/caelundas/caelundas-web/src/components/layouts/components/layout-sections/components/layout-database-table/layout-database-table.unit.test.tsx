@@ -3,6 +3,7 @@ import { use } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  DERIVED_FACETS,
   facet,
   facetValue,
 } from "../../../../../../../testing/calendar/calendar-builders";
@@ -43,6 +44,7 @@ const LOADED_TREE: GroupTree = {
 };
 
 const FACETS = [
+  ...DERIVED_FACETS,
   facet({
     id: "type",
     name: "Type",
@@ -63,11 +65,20 @@ const FACETS = [
 
 function event(
   id: string,
-  tag: Readonly<{ id: string; name: string }>,
+  attribute: Readonly<{ id: string; name: string }>,
 ): CalendarEventRecord {
   const at = new Date("2026-03-04T10:00:00.000Z");
 
   return {
+    attributes: [
+      {
+        depth: 1,
+        id: attribute.id,
+        name: attribute.name,
+        names: [attribute.name],
+        path: attribute.id,
+      },
+    ],
     color: null,
     durationMinutes: 0,
     end: at,
@@ -75,9 +86,6 @@ function event(
     name: `Event ${id}`,
     note: "",
     start: at,
-    tags: [
-      { depth: 1, id: tag.id, name: tag.name, names: [tag.name], path: tag.id },
-    ],
     timezone: "UTC",
   };
 }

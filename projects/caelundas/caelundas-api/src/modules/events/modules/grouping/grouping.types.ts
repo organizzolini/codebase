@@ -1,20 +1,15 @@
-import type { COVERED_PERIODS } from "./grouping.constants";
-
 // 🏷️ Types
 
-/** A period a During field groups by. */
-export type CoveredPeriod = (typeof COVERED_PERIODS)[number];
-
-/** A grouping level: its field, and the tags it picks. */
+/** A grouping level: its field, and the attributes it picks. */
 export interface EventGroupLevel {
+  attributes: string[];
   field: string;
-  tags: string[];
 }
 
 /** Unvalidated grouping level input. */
 export interface EventGroupLevelInput {
+  attributes?: null | string[];
   field: string;
-  tags?: null | string[];
 }
 
 /** What a group is named and ranked by. */

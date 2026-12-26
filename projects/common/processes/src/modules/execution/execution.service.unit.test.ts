@@ -400,6 +400,34 @@ describe(ExecutionService, () => {
     });
   });
 
+  describe("executeAsyncOrThrow", () => {
+    it("resolves with the result of a command that succeeds", async () => {
+      expect.hasAssertions();
+
+      const result = await service.executeAsyncOrThrow(
+        node("console.log('ok')"),
+      );
+
+      expect(result.stdout).toBe("ok\n");
+    });
+
+    it("rejects with the command line, status, and standard error", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.executeAsyncOrThrow([
+          "node",
+          "-e",
+          "console.error('bad');process.exit(2)",
+        ]),
+      ).rejects.toThrow(
+        new Error(
+          "❌ node -e console.error('bad');process.exit(2) exited 2: bad",
+        ),
+      );
+    });
+  });
+
   describe("executeOrThrow", () => {
     it("returns the result of a command that succeeds", () => {
       expect.hasAssertions();

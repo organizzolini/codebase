@@ -35,7 +35,6 @@ export class EmbeddedUCountAttributeService implements AttributeEvaluator<number
     formula: String.raw`\left|\left\{\, W \subseteq M : W \text{ carries a U's arms, in any rotation} \,\right\}\right|`,
     key: "embeddedUCount",
     name: "Embedded U Count",
-    section: "Measures",
     submatrix: { columns: 2, rows: 2 },
     valueType: "number",
   };

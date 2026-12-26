@@ -1,4 +1,8 @@
-import { Gantt, GanttView } from "@codebase/presentation";
+import {
+  type DateRangeNavigation,
+  Gantt,
+  GanttView,
+} from "@codebase/presentation";
 
 import { LayoutGroupsError } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/components/layout-groups-error/layout-groups-error";
 import { useGroupLevels } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
@@ -29,7 +33,6 @@ import type {
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { TimelineBar } from "./components/event-timeline/event-timeline.types";
 import type { ReactNode } from "react";
 
@@ -54,7 +57,7 @@ export interface LayoutTimelineProperties {
    */
   events: readonly CalendarEventRecord[];
   /**
-   * The colors of the groups by tag id, for the rows' names; absent when colors are off.
+   * The colors of the groups by attribute id, for the rows' names; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
@@ -69,7 +72,7 @@ export interface LayoutTimelineProperties {
    * Called with how the timeline moves, whenever that changes, for the
    * toolbar that sits above it.
    */
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
    * The span the timeline shows at once, from a day in columns of minutes
    * to a year in months; a month when absent.

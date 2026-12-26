@@ -20,7 +20,7 @@ export interface UseTableCellTextInput {
   /**
    * The names of the values an event has of a field.
    */
-  getTagCellText: UseTableCellsResult["getTagCellText"];
+  getAttributeCellText: UseTableCellsResult["getAttributeCellText"];
 }
 
 /**

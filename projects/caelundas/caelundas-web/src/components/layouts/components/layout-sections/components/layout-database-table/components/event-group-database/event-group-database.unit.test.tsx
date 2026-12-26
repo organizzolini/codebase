@@ -11,10 +11,21 @@ import type {
 
 type GroupRow = Extract<TableRowModel, { kind: "group" }>;
 
-function event(id: string, start: string, tags: string[]): CalendarEventRecord {
+function event(
+  id: string,
+  start: string,
+  attributes: string[],
+): CalendarEventRecord {
   const at = new Date(start);
 
   return {
+    attributes: attributes.map((name) => ({
+      depth: 1,
+      id: name,
+      name,
+      names: ["Body", name],
+      path: `body_${name.toLowerCase()}`,
+    })),
     color: null,
     durationMinutes: 0,
     end: at,
@@ -22,13 +33,6 @@ function event(id: string, start: string, tags: string[]): CalendarEventRecord {
     name: `Event ${id}`,
     note: "",
     start: at,
-    tags: tags.map((name) => ({
-      depth: 1,
-      id: name,
-      name,
-      names: ["Body", name],
-      path: `body_${name.toLowerCase()}`,
-    })),
     timezone: "UTC",
   };
 }
@@ -42,8 +46,8 @@ const COLUMNS: TableColumn[] = [
   { id: "group", kind: "group", label: "Group" },
   { id: "name", kind: "name", label: "Name" },
   { id: "start", kind: "start", label: "Start" },
-  { id: "tag", kind: "tag", label: "Body", prefix: "body" },
-  { id: "empty", kind: "tag", label: "Zodiac", prefix: "zodiac" },
+  { id: "attribute", kind: "attribute", label: "Body", prefix: "body" },
+  { id: "empty", kind: "attribute", label: "Zodiac", prefix: "zodiac" },
 ];
 const ROW: GroupRow = {
   // The API's count of the distinct values of each column, group column first.
@@ -105,7 +109,7 @@ describe(EventGroupDatabase, () => {
     );
   });
 
-  it("tints its pill with the color of its tag", () => {
+  it("tints its pill with the color of its attribute", () => {
     renderRow(ROW, new Map([["group-id", "rgb(255, 0, 0)"]]));
 
     const { background } = screen.getByRole("button", {
@@ -116,7 +120,7 @@ describe(EventGroupDatabase, () => {
     expect(background).toContain("rgb(255, 0, 0)");
   });
 
-  it("leaves its pill plain with colors off or no color for its tag", () => {
+  it("leaves its pill plain with colors off or no color for its attribute", () => {
     renderRow(ROW);
 
     expect(
@@ -124,7 +128,7 @@ describe(EventGroupDatabase, () => {
     ).toBe("");
   });
 
-  it("leaves its pill plain when the legend lacks its tag", () => {
+  it("leaves its pill plain when the legend lacks its attribute", () => {
     renderRow(ROW, new Map([["other", "red"]]));
 
     expect(

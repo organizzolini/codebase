@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useMemo } from "react";
 import {
   emptyStore,
   mergeEvents,
-  mergePages,
+  mergeLevels,
   pruneOpenIds,
 } from "./calendar-group-store.utilities";
 
@@ -26,12 +26,8 @@ export function useGroupLevelStore(
 ): UseGroupLevelStoreResult {
   // 🪝 Hooks
   const store = useMemo((): GroupLevelsStore => {
-    let next = tree?.store ?? emptyStore("");
-
     // Every level first, so the events a level brings never replace a later page of them.
-    for (const { levels } of reads) {
-      next = mergePages(next, levels);
-    }
+    let next = mergeLevels(tree?.store ?? emptyStore(""), reads);
 
     for (const { events } of reads) {
       for (const entry of events) {

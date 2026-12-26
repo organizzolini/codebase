@@ -30,17 +30,44 @@ const boundSchema = z
         Number.isFinite(Number(bound))),
   );
 
+/** A real calendar day as `YYYY-MM-DD`, or "" if open. */
+const daySchema = z.union([z.literal(""), z.iso.date()]);
+
+/** Two numbers or two days, never one of each. */
+const rangeSchema = z.union([
+  z.tuple([boundSchema, boundSchema]),
+  z.tuple([daySchema, daySchema]),
+]);
+
+/** One number, as a number comparison takes it. */
+const comparedSchema = z.tuple([boundSchema.refine((bound) => bound !== "")]);
+
 /** Every operator a link holds: worded comparisons are their application's. */
 const OPERATORS = {
+  ALL_OF: "ALL_OF",
+  ANY: "ANY",
+  AT_LEAST: "AT_LEAST",
+  AT_MOST: "AT_MOST",
   BETWEEN: "BETWEEN",
   CONTAINS: "CONTAINS",
+  GREATER_THAN: "GREATER_THAN",
   IS: "IS",
+  LESS_THAN: "LESS_THAN",
   MATCHES: "MATCHES",
   MEANS: "MEANS",
   SIMILAR_TO: "SIMILAR_TO",
   STARTS_WITH: "STARTS_WITH",
 } as const satisfies {
   [Operator in QueryFilterCondition["operator"]]: Operator;
+};
+
+/** What an operator's values must be, where not any texts. */
+const VALUE_SCHEMAS: Partial<Record<keyof typeof OPERATORS, z.ZodType>> = {
+  AT_LEAST: comparedSchema,
+  AT_MOST: comparedSchema,
+  BETWEEN: rangeSchema,
+  GREATER_THAN: comparedSchema,
+  LESS_THAN: comparedSchema,
 };
 
 /** Every strip that folds. */
@@ -67,8 +94,7 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
   })
   .refine(
     ({ operator, values }) =>
-      operator !== "BETWEEN" ||
-      z.tuple([boundSchema, boundSchema]).safeParse(values).success,
+      VALUE_SCHEMAS[operator]?.safeParse(values).success !== false,
   );
 
 // 🔑 Public Constants

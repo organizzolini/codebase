@@ -1,7 +1,7 @@
 import type {
   CalendarEventsQueryVariables,
+  EventAttributeFieldsFragment,
   EventFilterCombinator,
-  EventTagFieldsFragment,
   FilterItemInput,
   FilterOperator,
   PaginationInput,
@@ -10,6 +10,15 @@ import type {
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
+
+/**
+ * A menu flag: Filter, Group, Select or Sort.
+ */
+export type AttributeMenuFlag =
+  | "isFilterable"
+  | "isGroupable"
+  | "isSelectable"
+  | "isSortable";
 
 /**
  * One level or event page target among the reads made together.
@@ -23,6 +32,7 @@ export interface BatchTarget {
  * An astronomical event; equal start and end mark an instant.
  */
 export interface CalendarEventRecord {
+  attributes: EventAttributeFieldsFragment[];
   /**
    * The color views paint it in, set by `colorEvents`; none for a view's default.
    */
@@ -44,7 +54,6 @@ export interface CalendarEventRecord {
    * Local hour `0..23` the event starts in within its own zone.
    */
   startLocalHour?: null | number;
-  tags: EventTagFieldsFragment[];
   timezone: string;
 }
 
@@ -118,10 +127,10 @@ export interface CalendarGroupPageRead {
  * One group as a read answered it.
  */
 export interface CalendarGroupRead {
-  /** The `during_day` level's day, on a read grouped by it too. */
-  day?: string;
   key: null | string;
   label: string;
+  /** The day, `2026-03-15`, or month, `2026-03`, on a read by one; null is open. */
+  period?: null | string;
   values: MetricValue[];
 }
 
@@ -129,9 +138,12 @@ export interface CalendarGroupRead {
  * A level's count reads, and where their counts go.
  */
 export interface CountSlot {
-  days: {
-    byKey: Map<null | string, { count: number; day: string }[]>;
-    pages: number[];
+  /** Where each group's start and end periods were read, when counted. */
+  periods: null | {
+    byKey: Map<null | string, PeriodCount[]>;
+    ends: number[];
+    starts: number[];
+    window: PeriodWindow;
   };
   spans: { byKey: Map<null | string, number[]>; reads: number[][] };
 }
@@ -142,6 +154,18 @@ export interface CountSlot {
 export interface DateSpan {
   end: Date;
   start: Date;
+}
+
+/**
+ * A field of each event itself, such as its start.
+ */
+export interface EventFieldFragment {
+  icon: null | string;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  slug: string;
 }
 
 /**
@@ -187,11 +211,11 @@ export interface EventsDataset {
 }
 
 /**
- * Selected columns and tags carried through client state.
+ * Selected columns and attributes carried through client state.
  */
 export interface EventSelectionInput {
+  attributes?: null | string[] | undefined;
   columns?: null | string[] | undefined;
-  tags?: null | string[] | undefined;
 }
 
 /**
@@ -216,6 +240,50 @@ export interface EventsReadQuery {
 }
 
 /**
+ * An attribute or date group with its values, as menus read it.
+ */
+export interface FacetFieldsFragment {
+  /**
+   * The event field it is, or whose date group it is.
+   */
+  eventField?: EventFieldFragment;
+  icon: null | string;
+  id: string;
+  isDefaultGroup: boolean;
+  isDerived: boolean;
+  isFilterable: boolean;
+  isGroupable: boolean;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  /**
+   * A date group's period, such as `decade`, and the answer's name for it.
+   */
+  period?: string;
+  periodName?: string;
+  section: null | string;
+  values: FacetValueFieldsFragment[];
+}
+
+/**
+ * One value of an attribute, with the events that carry it.
+ */
+export interface FacetValueFieldsFragment {
+  count: number;
+  icon: null | string;
+  id: string;
+  isDefaultGroup: boolean;
+  isFilterable: boolean;
+  isGroupable: boolean;
+  isSelectable: boolean;
+  isSortable: boolean;
+  name: string;
+  note: null | string;
+  section: null | string;
+}
+
+/**
  * One filter rule as the link and the API spell it.
  */
 export interface FilterRule {
@@ -236,13 +304,14 @@ export interface GroupBatchRead {
  * Extra counts and metrics for a group read.
  */
 export interface GroupExtras {
+  attributeRoot?: null | string | undefined;
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
-  days?: boolean | null | undefined;
   metrics?: null | string[] | undefined;
+  /** The days or months each group counts its events on. */
+  periods?: PeriodWindow | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;
-  tagRoot?: null | string | undefined;
   /** Metric slugs reading 0 over an empty compare side. */
   zeroIfEmpty?: readonly string[] | undefined;
 }
@@ -253,7 +322,6 @@ export interface GroupExtras {
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: { count: number; day: string }[];
   /** Its first page of events, when the depth reached it and it has no children. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -261,6 +329,7 @@ export interface GroupNodeRead {
   key: null | string;
   label: string;
   level: number;
+  periodCounts?: PeriodCount[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -298,7 +367,6 @@ export interface LoadedGroup {
   children: LoadedGroup[] | null;
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: { count: number; day: string }[];
   /** Its first page of events once read; null before. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -306,6 +374,9 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
+  periodCounts?: PeriodCount[];
+  /** Events read for one place alone, by the place's name. */
+  placeEvents?: ReadonlyMap<string, EventPageRead>;
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -421,17 +492,21 @@ export interface PendingContents {
   kind: "events" | "groups";
 }
 
+/** A group's events in one day, `2026-03-15`, or month, `2026-03`. */
+export interface PeriodCount {
+  count: number;
+  period: string;
+}
+
+/** The days or months counted, first to last, as `PeriodCount` names them. */
+export interface PeriodWindow {
+  by: "day" | "month";
+  first: string;
+  last: string;
+}
+
 /** A read the client keeps: its key and its fetch. */
 export interface ReadOptions<TData> {
   queryFn: QueryFunction<TData>;
   queryKey: QueryKey;
 }
-
-/**
- * A menu flag: Filter, Group, Select or Sort.
- */
-export type TagMenuFlag =
-  | "isFilterable"
-  | "isGroupable"
-  | "isSelectable"
-  | "isSortable";

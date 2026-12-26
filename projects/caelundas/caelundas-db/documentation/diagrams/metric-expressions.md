@@ -33,8 +33,8 @@ generated content between the markers.
 | Progressive time counted | `progressive-total-percent`   | [none](#unit-none)         | `progressive-clipped-duration % of period-length`         |
 | Shortest duration        | `shortest-duration`           | [duration](#unit-duration) | `shortest-progressive-duration`                           |
 | Time counted             | `total-time-percent`          | [none](#unit-none)         | `clipped-duration % of period-length`                     |
+| Unique attributes        | `unique-attributes`           | [count](#unit-count)       | `unique-attributes`                                       |
 | Unique names             | `unique-names`                | [count](#unit-count)       | `unique-names`                                            |
-| Unique tags              | `unique-tags`                 | [count](#unit-count)       | `unique-tags`                                             |
 
 ## Unit count
 
@@ -60,13 +60,13 @@ flowchart LR
         direction TB
         m3n0["measure (progressive-events)"]
     end
-    subgraph m4["Unique names"]
+    subgraph m4["Unique attributes"]
         direction TB
-        m4n0["measure (unique-names)"]
+        m4n0["measure (unique-attributes)"]
     end
-    subgraph m5["Unique tags"]
+    subgraph m5["Unique names"]
         direction TB
-        m5n0["measure (unique-tags)"]
+        m5n0["measure (unique-names)"]
     end
     m0 ~~~ m1 ~~~ m2
     m3 ~~~ m4 ~~~ m5

@@ -1,3 +1,4 @@
+import type { DrawnPlaces } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/use-open-query.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 
 // 🔐 Private Constants
@@ -14,9 +15,10 @@ export const CALENDAR_PAGE_SIZE = 500;
  */
 export const DEFAULT_PAGE_SIZE = 100;
 
-// Which kind of place draws a layout's read groups: a month's days, a week's or day's all-day columns.
-export const DRAWN_PLACES: Partial<Record<LayoutName, "all-day" | "month">> = {
+// Which kind of place draws a layout's read groups: a month's days, a week's or day's all-day columns, a year's months.
+export const DRAWN_PLACES: Partial<Record<LayoutName, DrawnPlaces>> = {
   "calendar-day": "all-day",
   "calendar-month": "month",
   "calendar-week": "all-day",
+  "calendar-year": "year",
 };

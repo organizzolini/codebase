@@ -34,7 +34,7 @@ describe(useEventGroupOrder, () => {
       ]);
     });
 
-    it("puts a parent before the tags beneath it, and keeps them together", () => {
+    it("puts a parent before the attributes beneath it, and keeps them together", () => {
       const paths = ["harmonic_harmonic-10", "harmonic", "harmonic_harmonic-2"];
 
       expect(paths.toSorted(compareNatural)).toStrictEqual([

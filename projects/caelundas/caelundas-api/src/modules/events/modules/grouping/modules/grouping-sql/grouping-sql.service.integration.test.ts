@@ -7,69 +7,53 @@ import {
   ingestAnalyticalData,
   insertCalendarEvent,
   seedEvents,
-  seedFilterTags,
+  seedFilterAttributes,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
+import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterSqlService } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.service";
-import { TagsService } from "../../../../../tags/tags.service";
-import { EventsSpanService } from "../../../events-query/modules/events-span/events-span.service";
 import { GroupingService } from "../../grouping.service";
 
 import { GroupingSqlService } from "./grouping-sql.service";
 
 import type { EventsApplication } from "../../../../../../../testing/events-application";
-import type { DateRange } from "../../../../../filtering/filtering.types";
-import type { TagIndex } from "../../../../../tags/tags.types";
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { EventGroupLevelInput } from "../../grouping.types";
 import type { GroupingSource } from "./grouping-sql.types";
 
 const SOURCE: GroupingSource = {
-  days: "span_days",
   events: "calendar_events",
   links: "calendar_event_attributes",
 };
 
 describe(GroupingSqlService, { timeout: 60_000 }, () => {
   let application: EventsApplication;
-  let index: TagIndex;
+  let index: AttributeIndex;
 
   beforeAll(async () => {
     application = await startEventsApplication();
     const { database } = application;
     await seedEvents(database);
-    const { aries } = await seedFilterTags(database);
+    const { aries } = await seedFilterAttributes(database);
     await insertCalendarEvent(database, {
+      attributes: [aries],
       end: "2026-04-14T10:00:00.000Z",
       name: "Long Watch",
       start: "2026-03-28T20:00:00.000Z",
-      tags: [aries],
     });
     await ingestAnalyticalData(database);
-    index = await database.module.get(TagsService, { strict: false }).index();
+    index = await database.module
+      .get(AttributesService, { strict: false })
+      .index();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  /** The clause of the read's days, as the one statement opens with it. */
-  function withSpanDays(
-    dates: DateRange | undefined,
-    parameters: unknown[],
-  ): string {
-    const spanDays = application.database.module
-      .get(EventsSpanService, { strict: false })
-      .compileDays(dates ?? null, "calendar_events", parameters);
-
-    return `with span_days as (select * from ${spanDays} as d)`;
-  }
-
   /** The `event|key` pairs each level holds, a line a level. */
-  async function pairs(
-    levels: EventGroupLevelInput[],
-    dates?: DateRange,
-  ): Promise<string[]> {
+  async function pairs(levels: EventGroupLevelInput[]): Promise<string[]> {
     const { dataSource, module } = application.database;
     const grouping = module.get(GroupingService, { strict: false });
     const parsed = grouping.parse({
@@ -81,21 +65,16 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     // One level a statement, so each binds only the parameters it names.
     for (const level of parsed) {
       const own: unknown[] = [];
-      const days = withSpanDays(dates, own);
       const [relation] = compiler.compile([level], {
         index,
         parameters: own,
         source: SOURCE,
       });
-      const window =
-        dates === undefined
-          ? ""
-          : ` where e.end_local_day >= '${dates[0]}' and e.start_local_day <= '${dates[1]}'`;
       const rows = await queryAnalytical<{ group_key: string; name: string }>(
         dataSource,
         {
           sort: ["e.name", "g.group_key"],
-          sql: `${days} select e.name, g.group_key from calendar_events e join (${relation}) g on g.event_id = e.id${window}`,
+          sql: `select e.name, g.group_key from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
         },
         own,
       );
@@ -114,7 +93,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const found = await pairs([
-      { field: "tag:sign", tags: ["sign_aries", "sign_taurus"] },
+      { attributes: ["sign_aries", "sign_taurus"], field: "attribute:sign" },
       { field: "month" },
     ]);
 
@@ -130,12 +109,12 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const found = await pairs([
-      { field: "tag:body", tags: ["body_mars", "body_moon"] },
-      { field: "tag:body-type", tags: ["body-type"] },
-      { field: "tag:*" },
+      { attributes: ["body_mars", "body_moon"], field: "attribute:body" },
+      { attributes: ["body-type"], field: "attribute:body-type" },
+      { field: "attribute:*" },
       {
-        field: "tag:*",
-        tags: ["sign_aries", "body", "weekday_4", "month"],
+        attributes: ["sign_aries", "body", "weekday_4", "month"],
+        field: "attribute:*",
       },
     ]);
     // A second grouping: one holds at most 16 levels.
@@ -150,9 +129,11 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       { field: "end_week" },
       { field: "end_month" },
       { field: "end_hour" },
-      { field: "end-weekday" },
-      { field: "during_day" },
-      { field: "during_week" },
+      { field: "end_weekday" },
+      { field: "decade" },
+      { field: "century" },
+      { field: "end_decade" },
+      { field: "end_century" },
     ]);
 
     // A field as its own pick holds the events carrying any of its values.
@@ -177,61 +158,12 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         "Equinox Watch|end_month_2026_03, Long Watch|end_month_2026_04, Mars Retrograde|end_month_2026_03, Moon Conjunct Mars|end_month_2026_03, Sun Enters Aries|end_month_2026_03",
         "Equinox Watch|end_hour_00, Long Watch|end_hour_06, Mars Retrograde|end_hour_00, Moon Conjunct Mars|end_hour_08, Sun Enters Aries|end_hour_05",
         "Equinox Watch|end_weekday_6, Long Watch|end_weekday_2, Mars Retrograde|end_weekday_4, Moon Conjunct Mars|end_weekday_2, Sun Enters Aries|end_weekday_5",
-        "Equinox Watch|during_day_2026_03_20, Equinox Watch|during_day_2026_03_21, Long Watch|during_day_2026_03_28, Long Watch|during_day_2026_03_29, Long Watch|during_day_2026_03_30, Long Watch|during_day_2026_03_31, Long Watch|during_day_2026_04_01, Long Watch|during_day_2026_04_02, Long Watch|during_day_2026_04_03, Long Watch|during_day_2026_04_04, Long Watch|during_day_2026_04_05, Long Watch|during_day_2026_04_06, Long Watch|during_day_2026_04_07, Long Watch|during_day_2026_04_08, Long Watch|during_day_2026_04_09, Long Watch|during_day_2026_04_10, Long Watch|during_day_2026_04_11, Long Watch|during_day_2026_04_12, Long Watch|during_day_2026_04_13, Long Watch|during_day_2026_04_14, Mars Retrograde|during_day_2026_03_04, Mars Retrograde|during_day_2026_03_05, Moon Conjunct Mars|during_day_2026_03_10, Sun Enters Aries|during_day_2026_03_20",
-        "Equinox Watch|during_week_2026_03_15, Long Watch|during_week_2026_03_22, Long Watch|during_week_2026_03_29, Long Watch|during_week_2026_04_05, Long Watch|during_week_2026_04_12, Mars Retrograde|during_week_2026_03_01, Moon Conjunct Mars|during_week_2026_03_08, Sun Enters Aries|during_week_2026_03_15",
+        "Equinox Watch|decade_2020, Long Watch|decade_2020, Mars Retrograde|decade_2020, Moon Conjunct Mars|decade_2020, Sun Enters Aries|decade_2020",
+        "Equinox Watch|century_2000, Long Watch|century_2000, Mars Retrograde|century_2000, Moon Conjunct Mars|century_2000, Sun Enters Aries|century_2000",
+        "Equinox Watch|end_decade_2020, Long Watch|end_decade_2020, Mars Retrograde|end_decade_2020, Moon Conjunct Mars|end_decade_2020, Sun Enters Aries|end_decade_2020",
+        "Equinox Watch|end_century_2000, Long Watch|end_century_2000, Mars Retrograde|end_century_2000, Moon Conjunct Mars|end_century_2000, Sun Enters Aries|end_century_2000",
       ]
     `);
-  });
-
-  it("clips the covered periods to a time window", async () => {
-    expect.hasAssertions();
-
-    const found = await pairs(
-      [
-        { field: "during_month" },
-        { field: "during_year" },
-        { field: "during_day", tags: ["during_month_2026_04"] },
-      ],
-      ["2026-04-01", "2026-04-03"],
-    );
-
-    expect(found).toMatchInlineSnapshot(`
-      [
-        "Long Watch|during_month_2026_04",
-        "Long Watch|during_year_2026",
-        "Long Watch|during_month_2026_04",
-      ]
-    `);
-  });
-
-  it("returns no covered period for an event outside the queried days", async () => {
-    expect.hasAssertions();
-
-    const { dataSource, module } = application.database;
-    const parameters: unknown[] = [];
-    const days = withSpanDays(["2026-03-10", "2026-03-20"], parameters);
-    // Within one month, where only the guard drops an empty intersection.
-    const [relation] = module
-      .get(GroupingSqlService, { strict: false })
-      .compile([{ field: "during_month", tags: [] }], {
-        index,
-        parameters,
-        source: SOURCE,
-      });
-    const rows = await queryAnalytical<{ name: string }>(
-      dataSource,
-      {
-        sort: ["e.name"],
-        sql: `${days} select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
-      },
-      parameters,
-    );
-
-    expect(rows.map(({ name }) => name).toSorted()).toStrictEqual([
-      "Equinox Watch",
-      "Moon Conjunct Mars",
-      "Sun Enters Aries",
-    ]);
   });
 
   it("joins a filter and nested levels in one statement", async () => {
@@ -241,12 +173,11 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const grouping = module.get(GroupingService, { strict: false });
     const levels = grouping.parse({
       levels: grouping.sanitize(index, [
-        { field: "tag:sign", tags: ["sign_aries", "sign_taurus"] },
-        { field: "during_month" },
+        { attributes: ["sign_aries", "sign_taurus"], field: "attribute:sign" },
+        { field: "end_month" },
       ]).levels,
     });
     const parameters: unknown[] = [];
-    const days = withSpanDays(undefined, parameters);
     const { filter } = module.get(FilteringService, { strict: false }).read({
       combinator: "and",
       rules: [
@@ -271,7 +202,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       dataSource,
       {
         sort: ["sign", "month"],
-        sql: `${days} select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
+        sql: `select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
       },
       parameters,
     );
@@ -282,8 +213,8 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         .toSorted(),
     ).toMatchInlineSnapshot(`
       [
-        "sign_aries|during_month_2026_03|3",
-        "sign_aries|during_month_2026_04|1",
+        "sign_aries|end_month_2026_03|2",
+        "sign_aries|end_month_2026_04|1",
       ]
     `);
   });

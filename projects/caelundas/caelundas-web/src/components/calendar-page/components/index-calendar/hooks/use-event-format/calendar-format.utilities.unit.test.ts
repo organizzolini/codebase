@@ -21,6 +21,7 @@ const {
 
 const START = new Date("2026-03-04T10:00:00.000Z");
 const EVENT: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: START,
@@ -28,7 +29,6 @@ const EVENT: CalendarEventRecord = {
   name: "Event",
   note: "",
   start: START,
-  tags: [],
   timezone: "UTC",
 };
 

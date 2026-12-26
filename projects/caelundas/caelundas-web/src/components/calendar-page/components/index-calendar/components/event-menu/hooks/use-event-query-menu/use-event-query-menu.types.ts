@@ -3,7 +3,7 @@ import type {
   DerivedPeriodId,
   EventGroupField,
 } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { EventQueryTag } from "../../event-menu.types";
+import type { EventQueryAttribute } from "../../event-menu.types";
 
 // 🏷️ Types
 
@@ -20,12 +20,12 @@ export interface UseEventQueryMenuResult {
     period: DerivedPeriodId,
   ) => string;
   /**
-   * The tags an event carries and those above them, each tag.
+   * The attributes an event carries and those above them, each attribute.
    */
-  listEventTags: (
+  listEventAttributes: (
     event: Readonly<CalendarEventRecord>,
     fields: readonly EventGroupField[],
-  ) => EventQueryTag[];
+  ) => EventQueryAttribute[];
   /**
    * The hour of day, 0 to 23, an instant falls.
    */

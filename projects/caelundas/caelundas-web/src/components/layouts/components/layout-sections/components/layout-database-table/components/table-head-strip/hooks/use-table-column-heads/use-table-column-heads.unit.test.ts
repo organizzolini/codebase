@@ -18,7 +18,7 @@ const NAME: TableColumn = { id: "name", kind: "name", label: "Name" };
 const START: TableColumn = { id: "start", kind: "start", label: "Start" };
 const VENUS: TableColumn = {
   id: "venus",
-  kind: "tag",
+  kind: "attribute",
   label: "Venus",
   prefix: "venus",
 };
@@ -79,7 +79,7 @@ describe(useTableColumnHeads, () => {
       ]);
     });
 
-    it("tells tags apart by their id", () => {
+    it("tells attributes apart by their id", () => {
       expect(
         setColumnSort(
           [{ field: "mars", order: "ASCENDING" }],

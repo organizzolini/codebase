@@ -153,9 +153,7 @@ describe(QueryBar, () => {
       { select: ["events", "progressive-events"] },
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Progressive events options" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Progressive events" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
@@ -195,7 +193,7 @@ describe(QueryBar, () => {
     ]);
   });
 
-  it("words the sort menu's search, and opens its tag order and Metrics", async () => {
+  it("words the sort menu's search, and opens its attribute order and Metrics", async () => {
     await renderBar({ layout: "table" });
 
     fireEvent.click(
@@ -356,7 +354,7 @@ describe(QueryBar, () => {
 
       fireEvent.click(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: "Tag order options",
+          name: "Attribute order options",
         }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));

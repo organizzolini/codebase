@@ -44,13 +44,13 @@ describe(EventTimeline, () => {
           names: ["Moon square Mars"],
           records: [
             {
+              attributes: [],
               durationMinutes: 7200,
               end: new Date("2026-03-09T00:00:00.000Z"),
               groups: [],
               id: "span",
               name: "Moon square Mars",
               start: new Date("2026-03-04T00:00:00.000Z"),
-              tags: [],
             },
           ],
         },

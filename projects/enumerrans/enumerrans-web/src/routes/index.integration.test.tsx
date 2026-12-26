@@ -183,9 +183,7 @@ describe("index", () => {
     );
     const strip = await screen.findByRole("group", { name: "Select" });
 
-    fireEvent.click(
-      within(strip).getByRole("button", { name: "Digit sum options" }),
-    );
+    fireEvent.click(within(strip).getByRole("button", { name: "Digit sum" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {

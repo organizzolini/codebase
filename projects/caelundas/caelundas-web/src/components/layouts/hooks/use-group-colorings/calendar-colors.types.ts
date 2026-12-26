@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * A tag key, its color and its name.
+ * An attribute key, its color and its name.
  */
 export interface EventColorRule {
   color: string;

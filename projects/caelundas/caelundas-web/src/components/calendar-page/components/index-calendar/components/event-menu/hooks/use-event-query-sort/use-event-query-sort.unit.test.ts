@@ -21,10 +21,10 @@ describe(useEventQuerySort, () => {
   });
 
   it("lists the event's fields and values, graying the values a sort cannot rank by", () => {
-    const { tags } = buildSortSections(QUERY_EVENT, createQueryValue());
+    const { attributes } = buildSortSections(QUERY_EVENT, createQueryValue());
 
     expect(
-      tags.map((item) => [item.label, item.depth, item.disabled]),
+      attributes.map((item) => [item.label, item.depth, item.disabled]),
     ).toStrictEqual([
       ["Body", 0, false],
       ["Mars", 1, true],
@@ -34,13 +34,15 @@ describe(useEventQuerySort, () => {
   });
 
   it("offers the fields, and the event's own times", () => {
-    const { tags, timings } = buildSortSections(
+    const { attributes, timings } = buildSortSections(
       QUERY_EVENT,
       createQueryValue(),
     );
 
     expect(
-      tags.filter((item) => item.disabled !== true).map((item) => item.label),
+      attributes
+        .filter((item) => item.disabled !== true)
+        .map((item) => item.label),
     ).toStrictEqual(["Body", "Simple Aspect"]);
     expect(timings.map((item) => item.label)).toStrictEqual([
       "Duration",
@@ -81,7 +83,7 @@ describe(useEventQuerySort, () => {
     const query = createQueryValue({
       sort: [{ field: "end", order: "ASCENDING" }],
     });
-    const body = buildSortSections(QUERY_EVENT, query).tags.find(
+    const body = buildSortSections(QUERY_EVENT, query).attributes.find(
       (item) => item.label === "Body",
     );
 

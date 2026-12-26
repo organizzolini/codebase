@@ -107,7 +107,9 @@ the Argo CD application tree, stays in the root `infrastructure` project.
 
 `infrastructure/docker/docker-compose.yml` is the local Postgres service
 (`nx run persistence:postgres:up`, `down`, `recreate`), with its init script
-inline; `infrastructure/terraform/postgres-backups-bucket` and
+inline. `nx run <project>-db:recreate` runs that script for one project,
+replacing its local database and no other; `persistence:postgres:recreate`
+deletes every project's data. `infrastructure/terraform/postgres-backups-bucket` and
 `postgres-backups-secret` are the Terraform modules the root project's
 `modules/linode` and `modules/kubernetes` call for the backups bucket, its key,
 and the `postgres-backups` Secret.
@@ -303,6 +305,8 @@ the README's [Moving data between databases](README.md#moving-data-between-datab
 `-up.sql` and `-down.sql` files beside it. Its `check` mode (the default) reports
 drift, comparing normalized SQL because the committed files are lint-fixed and
 formatted, and `write` rewrites the files. It imports nothing from `integration`, so it adds no
-edge to the CI plumbing.
+edge to the CI plumbing. Normalizing does not undo sqlfluff's reordering of a join
+condition, so write a migration's joins with the earlier table first
+(`on earlier.id = later.earlier_id`), or `check` reports drift once the SQL is formatted.
 
 A project with a `migration` target and no migration files fails this sweep, so scaffold a database project without the `migration` target and add it, with `squawk` and `sqlfluff`, in the commit that adds its first migration.
