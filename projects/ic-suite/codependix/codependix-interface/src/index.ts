@@ -14,6 +14,7 @@ export type {
   MeasuredGraph,
   MeasuredNode,
   MeasuredProject,
+  ProjectFiles,
 } from "./modules/codependix-interface/codependix-comparison.types";
 
 export type {

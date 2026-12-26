@@ -15,6 +15,7 @@ import type {
   MeasuredEdge,
   MeasuredGraph,
   MeasuredNode,
+  ProjectFiles,
 } from "@codependix/interface";
 
 /**
@@ -122,6 +123,37 @@ export class ComparisonService {
       .toSorted((first, second) => second.shared - first.shared);
   }
 
+  /** Each project's root and files, for those whose file imports differ. */
+  private listProjectFiles(
+    sides: readonly CodependixMeasurement[],
+    { created, deleted }: ComparedGraph,
+  ): Record<string, ProjectFiles> {
+    const changed = new Set(
+      [...created, ...deleted].map(({ source }) => source.project),
+    );
+    const files = sides.flatMap(({ graphs }) =>
+      graphs.fileImports.edges.flatMap(({ source, target }) => [
+        source,
+        target,
+      ]),
+    );
+    // A later side's root wins, so a moved project is named where it is now.
+    const roots = sides.flatMap(({ projects }) =>
+      projects.map(({ name, root }) => [name, root] as const),
+    );
+
+    return Object.fromEntries(
+      [...new Map(roots)]
+        .filter(([name]) => changed.has(name))
+        .map(([name, root]) => {
+          const held = files.filter(({ project }) => project === name);
+          const names = new Set(held.map((file) => file.name));
+
+          return [name, { files: [...names].toSorted(), root }];
+        }),
+    );
+  }
+
   /** The before measurement under the after side's paths and project names. */
   private rename(
     before: CodependixMeasurement,
@@ -185,12 +217,15 @@ export class ComparisonService {
     const diff = (graph: CodependixGraphType): ComparedGraph =>
       this.compareGraph(after.graphs[graph], before.graphs[graph]);
 
+    const graphs = {
+      fileImports: diff("fileImports"),
+      nestjsModules: diff("nestjsModules"),
+      nxProjects: diff("nxProjects"),
+    };
+
     return {
-      graphs: {
-        fileImports: diff("fileImports"),
-        nestjsModules: diff("nestjsModules"),
-        nxProjects: diff("nxProjects"),
-      },
+      graphs,
+      projectFiles: this.listProjectFiles([before, after], graphs.fileImports),
       projects: {
         created: [...now].filter((name) => !then.has(name)).toSorted(),
         deleted: [...then].filter((name) => !now.has(name)).toSorted(),

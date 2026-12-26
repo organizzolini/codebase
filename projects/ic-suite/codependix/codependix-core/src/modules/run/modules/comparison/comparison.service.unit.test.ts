@@ -61,6 +61,7 @@ describe(ComparisonService, () => {
         nestjsModules: nothing,
         nxProjects: nothing,
       },
+      projectFiles: {},
       projects: { created: [], deleted: [] },
     });
   });
@@ -168,6 +169,39 @@ describe(ComparisonService, () => {
     expect(comparison.graphs.nxProjects.created).toStrictEqual([]);
     expect(comparison.graphs.nxProjects.deleted).toStrictEqual([]);
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("lists the files of each project whose imports changed, as both sides hold them", () => {
+    const comparison = service.compare({
+      after: measurementOf(
+        {
+          fileImports: {
+            edges: edgesOf(["packages/new/a.ts>packages/new/b.ts"], fileNode),
+          },
+        },
+        [projectAt("new"), projectAt("still")],
+      ),
+      before: measurementOf(
+        {
+          fileImports: {
+            edges: edgesOf(["packages/old/c.ts>packages/old/b.ts"], fileNode),
+          },
+        },
+        [projectAt("old"), projectAt("still")],
+      ),
+      renames: new Map(),
+    });
+
+    expect(comparison.projectFiles).toStrictEqual({
+      new: {
+        files: ["packages/new/a.ts", "packages/new/b.ts"],
+        root: "packages/new",
+      },
+      old: {
+        files: ["packages/old/b.ts", "packages/old/c.ts"],
+        root: "packages/old",
+      },
+    });
   });
 
   it("names the projects only one side holds", () => {

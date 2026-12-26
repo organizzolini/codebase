@@ -155,6 +155,12 @@ result as markdown.
   its own Nx project graph. A configured `projectGraph` file is not read.
 - Named project directories limit what is compared to the Nx edges touching them,
   and to their own containers' module edges and their own file imports.
+- A NestJS or file import from a project that was not named into one that was is
+  not listed, since only a changed source file changes an import.
+- A project without the after side's `projectTsconfigPath` file shows no file
+  imports on that side.
+- Each snapshot is made a git repository before it is linked, so tools that ask
+  git find one.
 - **Both sides use the packages installed now**: a dependency the branch upgraded
   is read at its new version on both sides.
 

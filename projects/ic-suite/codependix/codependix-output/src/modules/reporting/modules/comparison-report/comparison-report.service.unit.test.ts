@@ -16,6 +16,7 @@ import type {
 function comparisonOf(
   graphs: Partial<Record<CodependixGraphType, Partial<ComparedGraph>>> = {},
   projects: Partial<CodependixComparison["projects"]> = {},
+  projectFiles: CodependixComparison["projectFiles"] = {},
 ): CodependixComparison {
   const graph = (given: Partial<ComparedGraph> = {}): ComparedGraph => ({
     created: [],
@@ -30,6 +31,7 @@ function comparisonOf(
       nestjsModules: graph(graphs.nestjsModules),
       nxProjects: graph(graphs.nxProjects),
     },
+    projectFiles,
     projects: { created: [], deleted: [], ...projects },
   };
 }
@@ -45,6 +47,22 @@ function imports(owner: string, count: number): MeasuredEdge[] {
     source: file(owner, `${String(index)}.ts`),
     target: file(owner, "shared.ts"),
   }));
+}
+
+/** A project at `packages/<name>` holding the files. */
+function layout(
+  name: string,
+  files: readonly string[],
+): CodependixComparison["projectFiles"][string] {
+  return {
+    files: files.map((held) => `packages/${name}/${held}`),
+    root: `packages/${name}`,
+  };
+}
+
+/** A NestJS module of a project. */
+function module(owner: string, name: string): MeasuredNode {
+  return { file: `packages/${owner}/${name}.ts`, name, project: owner };
 }
 
 /** An Nx project. */
@@ -76,31 +94,35 @@ describe(ComparisonReportService, () => {
 
   it("counts first, then cycles, then each graph", () => {
     const markdown = service.render({
-      comparison: comparisonOf({
-        fileImports: { created: imports("app", 1) },
-        nestjsModules: {
-          created: [
-            {
-              source: { file: "a.ts", name: "AppModule", project: "app" },
-              target: { name: "OutsideModule" },
-            },
-          ],
-        },
-        nxProjects: {
-          cycles: {
-            changed: [
+      comparison: comparisonOf(
+        {
+          fileImports: { created: imports("app", 1) },
+          nestjsModules: {
+            created: [
               {
-                joined: [project("c")],
-                left: [project("d")],
-                members: [project("a"), project("b"), project("c")],
+                source: { file: "a.ts", name: "AppModule", project: "app" },
+                target: { name: "OutsideModule" },
               },
             ],
-            created: [[project("e"), project("f")]],
-            deleted: [[project("g"), project("h")]],
           },
-          deleted: [{ source: project("a"), target: project("b") }],
+          nxProjects: {
+            cycles: {
+              changed: [
+                {
+                  joined: [project("c")],
+                  left: [project("d")],
+                  members: [project("a"), project("b"), project("c")],
+                },
+              ],
+              created: [[project("e"), project("f")]],
+              deleted: [[project("g"), project("h")]],
+            },
+            deleted: [{ source: project("a"), target: project("b") }],
+          },
         },
-      }),
+        {},
+        { app: layout("app", ["0.ts", "shared.ts"]) },
+      ),
     });
 
     expect(markdown).toBe(
@@ -108,7 +130,7 @@ describe(ComparisonReportService, () => {
         "## 🕸️ Codependix",
         "**Dependencies:** 2 added · 1 removed",
         "**Cycles:** 1 new · 1 changed · 1 gone",
-        "_`a → b` means a imports or depends on b. A cycle is a set where each reaches every other through such arrows._",
+        "_Each line names what imports or depends on others, then what it gained and lost. A cycle is a set where each reaches every other through its dependencies._",
         "### Cycles",
         [
           "- **New** among Nx projects: <code>e</code>, <code>f</code>",
@@ -116,11 +138,11 @@ describe(ComparisonReportService, () => {
           "- **Gone** among Nx projects: <code>g</code>, <code>h</code>",
         ].join("\n"),
         "### Nx project dependencies",
-        "- removed <code>a</code> → <code>b</code>",
-        "### NestJS module imports",
-        "- added <code>AppModule</code> (<code>app</code>) → <code>OutsideModule</code>",
+        "- <code>a</code>: removed <code>b</code>",
+        "### NestJS modules in <code>app</code>",
+        "- <code>AppModule</code>: added <code>OutsideModule</code>",
         "### File imports in <code>app</code>",
-        "- added <code>packages/app/0.ts</code> → <code>packages/app/shared.ts</code>",
+        "- <code>0.ts</code>: added <code>shared.ts</code>",
       ].join("\n\n"),
     );
   });
@@ -161,7 +183,7 @@ describe(ComparisonReportService, () => {
     expect(markdown).toContain(
       "- <code>new</code> is new, with 3 file imports\n- <code>gone</code> was deleted, with 1 file import",
     );
-    expect(markdown).toContain("- added <code>new</code> → <code>app</code>");
+    expect(markdown).toContain("- <code>new</code>: added <code>app</code>");
     expect(markdown).not.toContain("packages/new/0.ts");
     expect(markdown).toContain("**Dependencies:** 4 added · 1 removed");
   });
@@ -200,7 +222,7 @@ describe(ComparisonReportService, () => {
       (maximumCharacters) => {
         const markdown =
           service.render({ comparison, maximumCharacters }) ?? "";
-        const shown = markdown.split("\n- added ").length - 1;
+        const shown = markdown.split("\n- <code>").length - 1;
 
         expect(markdown.length).toBeLessThanOrEqual(maximumCharacters);
         expect(shown).toBeGreaterThan(0);
@@ -261,5 +283,106 @@ describe(ComparisonReportService, () => {
       "### File imports in <code>a</code>",
       "### File imports in <code>z</code>",
     ]);
+  });
+
+  it("gives each source one line, naming files within their project", () => {
+    const source = file("app", "src/a/compare.ts");
+    const markdown = service.render({
+      comparison: comparisonOf(
+        {
+          fileImports: {
+            created: [
+              { source, target: file("app", "src/a/types.ts") },
+              { source, target: file("app", "src/a/unique.ts") },
+              { source, target: file("app", "src/index.ts") },
+            ],
+            deleted: [{ source, target: file("app", "src/b/types.ts") }],
+          },
+        },
+        {},
+        {
+          app: layout("app", [
+            "src/a/compare.ts",
+            "src/a/types.ts",
+            "src/a/unique.ts",
+            "src/b/types.ts",
+            "src/index.ts",
+            "index.ts",
+          ]),
+        },
+      ),
+    });
+
+    expect(markdown).toContain(
+      "- <code>src/a/compare.ts</code>: added <code>a/types.ts</code>, <code>unique.ts</code>, <code>src/index.ts</code>; removed <code>b/types.ts</code>",
+    );
+  });
+
+  it.each([
+    "src/a.unit.test.ts",
+    "src/a.test.tsx",
+    "testing/fixtures.ts",
+    "tests/helper.py",
+    "src/test_a.py",
+    "src/a_test.py",
+    "conftest.py",
+  ])("counts the imports %s makes in one line after the others", (name) => {
+    const markdown = service.render({
+      comparison: comparisonOf(
+        {
+          fileImports: {
+            created: [
+              {
+                source: file("testing", name),
+                target: file("testing", "a.ts"),
+              },
+              {
+                source: file("testing", "src/z.ts"),
+                target: file("testing", "a.ts"),
+              },
+            ],
+            deleted: [
+              {
+                source: file("testing", name),
+                target: file("testing", "b.ts"),
+              },
+            ],
+          },
+        },
+        {},
+        { testing: layout("testing", [name, "a.ts", "b.ts", "src/z.ts"]) },
+      ),
+    });
+
+    expect(markdown).toContain(
+      "**Dependencies:** 2 added · 1 removed (2 from test files)",
+    );
+    expect(markdown).toContain(
+      "- <code>src/z.ts</code>: added <code>a.ts</code>\n- _Test files: 1 added, 1 removed_",
+    );
+    expect(markdown).not.toContain(`<code>${name}`);
+  });
+
+  it("names a module's project only for another project's, or a shared name", () => {
+    const source = module("app", "AppModule");
+    const markdown = service.render({
+      comparison: comparisonOf({
+        nestjsModules: {
+          created: [
+            { source, target: module("app", "OwnModule") },
+            { source, target: module("lib", "LibModule") },
+            { source, target: module("lib", "RunModule") },
+            {
+              source: module("app", "RunModule"),
+              target: module("app", "OwnModule"),
+            },
+          ],
+        },
+      }),
+    });
+
+    expect(markdown).toContain(
+      "- <code>AppModule</code>: added <code>OwnModule</code>, <code>LibModule</code> (<code>lib</code>), <code>RunModule</code> (<code>lib</code>)\n- <code>RunModule</code> (<code>app</code>): added <code>OwnModule</code>",
+    );
   });
 });

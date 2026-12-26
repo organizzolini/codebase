@@ -9,7 +9,11 @@ export const HEADING = "## 🕸️ Codependix";
 
 /** Says what the report's words mean, to a reader new to them. */
 export const LEGEND =
-  "_`a → b` means a imports or depends on b. A cycle is a set where each reaches every other through such arrows._";
+  "_Each line names what imports or depends on others, then what it gained and lost. A cycle is a set where each reaches every other through its dependencies._";
+
+/** A test file's path from its project's root, in TypeScript or Python. */
+export const TEST_FILE =
+  /(?:^|\/)(?:testing|tests)\/|\.test\.tsx?$|(?:^|\/)(?:test_[^/]*|[^/]*_test|conftest)\.py$/;
 
 /** The longest section shown unfolded. */
 export const UNFOLDED_ROWS = 10;
@@ -35,3 +39,27 @@ export const describeCounts = (
 
 /** The project a file belongs to. */
 export const ownerOf = ({ project }: MeasuredNode): string => project ?? "";
+
+/** A file's path from its project's root. */
+export const fromRoot = (file: string, root: string | undefined): string =>
+  root !== undefined && file.startsWith(`${root}/`)
+    ? file.slice(root.length + 1)
+    : file;
+
+/** The fewest last parts of a path that no other file ends in. */
+export const shortestEnding = (
+  files: readonly string[],
+  file: string,
+): string => {
+  const parts = file.split("/");
+  const endings = parts.map((_part, index) =>
+    parts.slice(-index - 1).join("/"),
+  );
+  const unique = endings.find(
+    (ending) =>
+      files.filter((held) => held === ending || held.endsWith(`/${ending}`))
+        .length <= 1,
+  );
+
+  return unique ?? file;
+};
