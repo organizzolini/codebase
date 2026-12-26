@@ -7,6 +7,7 @@ import type { z } from "zod";
 /** What starting one side's script takes. */
 export interface CommandArguments {
   folder: string;
+  nodeFlags: readonly string[];
   script: string;
   side: Side;
 }
@@ -14,6 +15,8 @@ export interface CommandArguments {
 /** What `exchange` asks of each side. */
 export interface ExchangeArguments<Output> {
   branch: Branch;
+  /** Node flags for each side, such as a heap limit. This process's win. */
+  nodeFlags?: readonly string[];
   /** The schema of an output file, or what gives each side's. */
   outputSchema:
     | ((snapshot: Snapshot, side: Side) => z.ZodType<Output>)

@@ -90,9 +90,15 @@ export class SidesService {
   }
 
   /** How a side's script is started. */
-  private commandFor({ folder, script, side }: CommandArguments): Command {
+  private commandFor({
+    folder,
+    nodeFlags,
+    script,
+    side,
+  }: CommandArguments): Command {
     return [
       process.execPath,
+      ...nodeFlags,
       ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
@@ -247,6 +253,7 @@ export class SidesService {
    */
   async exchange<Output>({
     branch,
+    nodeFlags = [],
     outputSchema,
     prefix,
     requestFor,
@@ -266,7 +273,7 @@ export class SidesService {
     const commandOf = (side: Side): Command | undefined =>
       bodies[side] === undefined
         ? undefined
-        : this.commandFor({ folder, script, side });
+        : this.commandFor({ folder, nodeFlags, script, side });
 
     try {
       this.writeRequests({ bodies, folder, scrub });

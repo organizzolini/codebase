@@ -692,4 +692,29 @@ describe(SidesService, () => {
 
     expect(started.mock.calls[0]?.[0].slice(1, -3)).toStrictEqual(expected);
   });
+
+  it("starts each side with the flags asked for, before this process's", async () => {
+    expect.hasAssertions();
+
+    const { execution, service } = await build();
+    const started = vi.spyOn(execution, "executeAsync").mockResolvedValue({
+      status: 1,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    });
+    process.execArgv = ["--no-warnings"];
+
+    await failureOf(
+      service.exchange({
+        ...exchange(),
+        nodeFlags: ["--max-old-space-size=64"],
+      }),
+    );
+
+    expect(started.mock.calls[0]?.[0].slice(1, -3)).toStrictEqual([
+      "--max-old-space-size=64",
+      "--no-warnings",
+    ]);
+  });
 });
