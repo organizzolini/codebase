@@ -7,8 +7,6 @@ import {
   SKY_STEP_DEGREES,
 } from "../../../../skyfield.constants";
 
-import { roundSkyPoint } from "./skyfield-lines.utilities";
-
 import type { SkyPoint, SkyVector } from "../../../../skyfield.types";
 
 /**
@@ -59,7 +57,7 @@ export class SkyfieldLinesService {
     return Array.from({ length: steps }, (_, index) => {
       const fraction = (index + 1) / steps;
 
-      return roundSkyPoint([
+      return this.roundSkyPoint([
         (fromHours + deltaHours * fraction + 24) % 24,
         fromDegrees + deltaDegrees * fraction,
       ]);
@@ -72,7 +70,7 @@ export class SkyfieldLinesService {
   private toSkyPoint([x, y, z]: SkyVector): SkyPoint {
     const hours = Math.atan2(y, x) / RADIANS_PER_DEGREE / DEGREES_PER_HOUR + 24;
 
-    return roundSkyPoint([
+    return this.roundSkyPoint([
       hours % 24,
       Math.atan2(z, Math.hypot(x, y)) / RADIANS_PER_DEGREE,
     ]);
@@ -98,6 +96,15 @@ export class SkyfieldLinesService {
 
   // 🌎 Public Methods
 
+  /** Rounds a sampled point, so the payload stays small. */
+  public roundSkyPoint([hours, degrees]: SkyPoint): SkyPoint {
+    // Adding zero turns a rounded -0 into 0.
+    return [
+      (Math.round(hours * 100_000) / 100_000 + 0) % 24,
+      Math.round(degrees * 10_000) / 10_000 + 0,
+    ];
+  }
+
   /**
    * A border through its vertices. Borders run along right ascension and
    * declination, so each edge is stepped along those.
@@ -107,7 +114,7 @@ export class SkyfieldLinesService {
       const previous = vertices[index - 1];
 
       return previous === undefined
-        ? [roundSkyPoint(vertex)]
+        ? [this.roundSkyPoint(vertex)]
         : this.stepEdge(previous, vertex);
     });
   }

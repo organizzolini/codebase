@@ -20,13 +20,7 @@ import {
   DURATION_SQL,
   END_HOUR_SQL,
 } from "./event-filter-sql.constants";
-import {
-  bind,
-  join,
-  negate,
-  readNegation,
-  toRefusal,
-} from "./event-filter-sql.utilities";
+import { EventFilterConditionsService } from "./modules/event-filter-conditions/event-filter-conditions.service";
 
 import type {
   EventFilterGroup,
@@ -48,6 +42,7 @@ export class EventFilterSqlService {
     private readonly eventFilterNumbersService: EventFilterNumbersService,
     private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly eventFilterValuesService: EventFilterValuesService,
+    private readonly conditions: EventFilterConditionsService,
   ) {}
 
   // 🔐 Private Fields
@@ -89,7 +84,7 @@ export class EventFilterSqlService {
       index,
     );
 
-    return negate(
+    return this.conditions.negate(
       this.toAttributed(ids, parameters, window),
       condition.negated,
     );
@@ -113,14 +108,14 @@ export class EventFilterSqlService {
       !this.discreteOperators.has(operator) ||
       (scope === undefined && !keys.every((key) => this.isTimeKey(key)))
     ) {
-      throw toRefusal(
+      throw this.conditions.toRefusal(
         rule,
         `takes is_any_of or is_none_of over ${scope === undefined ? "time keys" : "attribute or time keys"}`,
       );
     }
 
-    return negate(
-      join(this.toKeyTests(keys, parameters, scope), "or"),
+    return this.conditions.negate(
+      this.conditions.join(this.toKeyTests(keys, parameters, scope), "or"),
       operator === DISCRETE_OPERATORS.IS_NONE_OF,
     );
   }
@@ -144,7 +139,10 @@ export class EventFilterSqlService {
         return this.compileWeekdayRule(rule, parameters);
       }
       default: {
-        throw toRefusal(rule, "names no field that takes this operator");
+        throw this.conditions.toRefusal(
+          rule,
+          "names no field that takes this operator",
+        );
       }
     }
   }
@@ -155,13 +153,13 @@ export class EventFilterSqlService {
     parameters: unknown[],
   ): string {
     const range = this.eventFilterValuesService.readDateRange(rule.values);
-    const negated = readNegation(rule.operator, {
+    const negated = this.conditions.readNegation(rule.operator, {
       negative: NUMBER_OPERATORS.NOT_BETWEEN,
       positive: NUMBER_OPERATORS.BETWEEN,
     });
 
     if (range === null || negated === null) {
-      throw toRefusal(
+      throw this.conditions.toRefusal(
         rule,
         "takes between or not_between over two YYYY-MM-DD days in order",
       );
@@ -170,9 +168,11 @@ export class EventFilterSqlService {
     const [type, cast] = this.eventFilterValuesService.areCalendarDays(range)
       ? ["date", ""]
       : ["text", "::text"];
-    const [first, last] = range.map((day) => bind(parameters, day, type));
+    const [first, last] = range.map((day) =>
+      this.conditions.bind(parameters, day, type),
+    );
 
-    return negate(
+    return this.conditions.negate(
       `(e.end_local_day${cast} >= ${first} and e.start_local_day${cast} <= ${last})`,
       negated,
     );
@@ -199,7 +199,9 @@ export class EventFilterSqlService {
       }
     }
 
-    return parts.length === 0 ? null : join(parts, group.combinator);
+    return parts.length === 0
+      ? null
+      : this.conditions.join(parts, group.combinator);
   }
 
   /** A range of hours the event starts in. */
@@ -211,22 +213,25 @@ export class EventFilterSqlService {
       rule.values,
       HOURS,
     );
-    const negated = readNegation(rule.operator, {
+    const negated = this.conditions.readNegation(rule.operator, {
       negative: NUMBER_OPERATORS.NOT_BETWEEN,
       positive: NUMBER_OPERATORS.BETWEEN,
     });
 
     if (range === null || negated === null) {
-      throw toRefusal(
+      throw this.conditions.toRefusal(
         rule,
         "takes a comparison, or between or not_between over two whole hours from 0 to 23 in order",
       );
     }
 
-    const first = bind(parameters, range[0], "integer");
-    const last = bind(parameters, range[1], "integer");
+    const first = this.conditions.bind(parameters, range[0], "integer");
+    const last = this.conditions.bind(parameters, range[1], "integer");
 
-    return negate(`(e.start_local_hour between ${first} and ${last})`, negated);
+    return this.conditions.negate(
+      `(e.start_local_hour between ${first} and ${last})`,
+      negated,
+    );
   }
 
   /** A rule comparing the hour or the duration in minutes with a number. */
@@ -241,14 +246,14 @@ export class EventFilterSqlService {
         ? "e.start_local_hour"
         : DURATION_SQL;
     const [first, second] = condition.operands;
-    const operand = bind(parameters, first, "double precision");
+    const operand = this.conditions.bind(parameters, first, "double precision");
     // `neq` and `not_between` compare as their opposites, then negate.
     const comparison =
       second === undefined
         ? `${column} ${String(COMPARISON_OPERATORS_SQL[rule.operator])} ${operand}`
-        : `${column} between ${operand} and ${bind(parameters, second, "double precision")}`;
+        : `${column} between ${operand} and ${this.conditions.bind(parameters, second, "double precision")}`;
 
-    return negate(comparison, condition.negated);
+    return this.conditions.negate(comparison, condition.negated);
   }
 
   /** Compiles one rule by its field, flipping it when the rule is negated. */
@@ -280,7 +285,7 @@ export class EventFilterSqlService {
       compiled = this.compileCalendarRule(rule, parameters);
     }
 
-    return negate(compiled, rule.negated);
+    return this.conditions.negate(compiled, rule.negated);
   }
 
   /** Text found in an event's name or note, whatever its case. */
@@ -289,21 +294,21 @@ export class EventFilterSqlService {
     parameters: unknown[],
   ): string {
     const [text] = rule.values;
-    const negated = readNegation(rule.operator, {
+    const negated = this.conditions.readNegation(rule.operator, {
       negative: TEXT_OPERATORS.NOT_CONTAINS,
       positive: TEXT_OPERATORS.CONTAINS,
     });
 
     if (rule.values.length !== 1 || !text?.trim() || negated === null) {
-      throw toRefusal(
+      throw this.conditions.toRefusal(
         rule,
         "takes contains or not_contains over one text that is not blank",
       );
     }
 
-    const needle = bind(parameters, text.toLowerCase(), "text");
+    const needle = this.conditions.bind(parameters, text.toLowerCase(), "text");
 
-    return negate(
+    return this.conditions.negate(
       `(strpos(lower(e.name), ${needle}) > 0 or strpos(lower(e.note), ${needle}) > 0)`,
       negated,
     );
@@ -318,13 +323,13 @@ export class EventFilterSqlService {
       rule.values,
       WEEKDAYS,
     );
-    const negated = readNegation(rule.operator, {
+    const negated = this.conditions.readNegation(rule.operator, {
       negative: DISCRETE_OPERATORS.IS_NONE_OF,
       positive: DISCRETE_OPERATORS.IS_ANY_OF,
     });
 
     if (!weekdays?.length || negated === null) {
-      throw toRefusal(
+      throw this.conditions.toRefusal(
         rule,
         "takes is_any_of or is_none_of over weekdays from 0, Sunday, to 6",
       );
@@ -332,10 +337,10 @@ export class EventFilterSqlService {
 
     const tests = weekdays.map(
       (day) =>
-        `extract(dow from e.start_local_day) = ${bind(parameters, day, "integer")}`,
+        `extract(dow from e.start_local_day) = ${this.conditions.bind(parameters, day, "integer")}`,
     );
 
-    return negate(join(tests, "or"), negated);
+    return this.conditions.negate(this.conditions.join(tests, "or"), negated);
   }
 
   /** Whether a key names a time period or a time value rather than an attribute. */
@@ -352,7 +357,7 @@ export class EventFilterSqlService {
       this.eventFilterNumbersService.compileNumberCondition(rule);
 
     if (condition === null) {
-      throw toRefusal(
+      throw this.conditions.toRefusal(
         rule,
         "takes one number, or two in order for between and not_between",
       );
@@ -376,7 +381,7 @@ export class EventFilterSqlService {
 
     // Not `in (...)`: Postgres reads that as an array, which loses the types.
     const picked = ids.map(
-      (id) => `t.ancestor_id = ${bind(parameters, id, "uuid")}`,
+      (id) => `t.ancestor_id = ${this.conditions.bind(parameters, id, "uuid")}`,
     );
 
     const conditions =
@@ -386,7 +391,7 @@ export class EventFilterSqlService {
             `l.start >= (select min(b.start) from calendar_events b where ${window})`,
             `l.start <= (select max(b.start) from calendar_events b where ${window})`,
           ];
-    conditions.push(join(picked, "or"));
+    conditions.push(this.conditions.join(picked, "or"));
 
     return `e.id in (select l.calendar_event_id from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id where ${conditions.join(" and ")})`;
   }
@@ -437,15 +442,15 @@ export class EventFilterSqlService {
     if (parsed.period === "hour") {
       const column = edge === "end" ? END_HOUR_SQL : "e.start_local_hour";
 
-      return `${column} = ${bind(parameters, parsed.value, "integer")}`;
+      return `${column} = ${this.conditions.bind(parameters, parsed.value, "integer")}`;
     }
 
     if (parsed.period === "weekday") {
-      return `extract(dow from e.${edge}_local_day) = ${bind(parameters, parsed.value, "integer")}`;
+      return `extract(dow from e.${edge}_local_day) = ${this.conditions.bind(parameters, parsed.value, "integer")}`;
     }
 
-    const first = bind(parameters, parsed.range[0], "date");
-    const last = bind(parameters, parsed.range[1], "date");
+    const first = this.conditions.bind(parameters, parsed.range[0], "date");
+    const last = this.conditions.bind(parameters, parsed.range[1], "date");
 
     return `(e.${edge}_local_day between ${first} and ${last})`;
   }

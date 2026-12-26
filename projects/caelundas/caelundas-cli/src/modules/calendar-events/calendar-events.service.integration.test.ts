@@ -16,6 +16,7 @@ import {
   CalendarEvent,
 } from "@codebase/caelundas-db";
 import { LoggerModule } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { attributeRepository } from "../../../testing/support/attribute-repository";
 import {
@@ -23,12 +24,14 @@ import {
   startCaelundasDatabase,
 } from "../../../testing/support/database";
 import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
+import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
+import { AttributePathsService } from "./modules/attribute-paths/attribute-paths.service";
+import { AttributeMapService } from "./modules/attribute-paths/modules/attribute-map/attribute-map.service";
 import { AttributesService } from "./modules/attributes/attributes.service";
-import { attributeSlug } from "./modules/attributes/attributes.utilities";
 import { AttributeMetadataService } from "./modules/attributes/modules/attribute-metadata/attribute-metadata.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
@@ -41,6 +44,7 @@ const philadelphia = {
   longitude: -75.171_69,
   timezone: "America/New_York",
 };
+
 const sydney = {
   latitude: -33.8688,
   longitude: 151.2093,
@@ -79,12 +83,19 @@ describe(
   "calendar events service integration",
   { timeout: UPSERT_TIMEOUT_MILLISECONDS },
   () => {
+    let attributePathsService: AttributePathsService;
+
     let database: DatabaseTestingModule;
     let service: CalendarEventsService;
     let repository: Repository<CalendarEvent>;
     let attributes: Repository<Attribute>;
 
     beforeAll(async () => {
+      ({ instance: attributePathsService } = await buildTestingModule(
+        AttributePathsService,
+        { providers: [EphemerisConstantsService, AttributeMapService] },
+      ));
+
       database = await startCaelundasDatabase([
         LoggerModule,
         CalendarEventsModule,
@@ -440,7 +451,7 @@ describe(
           key,
           name,
           parent,
-          slug: attributeSlug(name),
+          slug: attributePathsService.attributeSlug(name),
         });
       }
 

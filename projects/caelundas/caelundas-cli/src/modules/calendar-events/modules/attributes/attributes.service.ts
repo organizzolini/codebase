@@ -7,7 +7,6 @@ import { Attribute } from "@codebase/caelundas-db";
 import { AttributePathsService } from "../attribute-paths/attribute-paths.service";
 
 import { ATTRIBUTE_EDGE_ENTITY } from "./attributes.constants";
-import { attributeSlug, attributeSlugPath } from "./attributes.utilities";
 import { AttributeMetadataService } from "./modules/attribute-metadata/attribute-metadata.service";
 
 import type {
@@ -49,7 +48,7 @@ export class AttributesService {
     parentId: null | string,
     name: string,
   ): string {
-    const slug = attributeSlug(name);
+    const slug = this.attributePathsService.attributeSlug(name);
     const key = this.attributePathsService.attributeNodeKey(parentId, slug);
     const sibling = slugs.get(key);
 
@@ -98,12 +97,12 @@ export class AttributesService {
     const nodes = [
       {
         fields: this.attributeMetadataService.rootFields(root),
-        key: attributeSlugPath(["root", root]),
+        key: this.attributePathsService.attributeSlugPath(["root", root]),
         name: root,
       },
       {
         fields: this.attributeMetadataService.attributeFields([field]),
-        key: attributeSlugPath([field]),
+        key: this.attributePathsService.attributeSlugPath([field]),
         name: field,
       },
     ];
@@ -114,7 +113,7 @@ export class AttributesService {
           ...nodes,
           {
             fields: this.attributeMetadataService.attributeFields(path),
-            key: attributeSlugPath([field, value]),
+            key: this.attributePathsService.attributeSlugPath([field, value]),
             name: value,
           },
         ];
