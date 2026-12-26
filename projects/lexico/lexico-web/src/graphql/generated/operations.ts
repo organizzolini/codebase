@@ -219,6 +219,8 @@ export type CatalogLimits = {
   groupingLevels: Scalars['Int']['output'];
   /** Attributes a selection returns. */
   selectingAttributes: Scalars['Int']['output'];
+  /** Attributes a sorting reaches once its roots are expanded; null when uncapped. */
+  sortingAttributes?: Maybe<Scalars['Int']['output']>;
   /** Levels in a sorting. */
   sortingLevels: Scalars['Int']['output'];
 };

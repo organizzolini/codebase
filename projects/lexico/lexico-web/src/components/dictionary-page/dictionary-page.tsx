@@ -10,7 +10,7 @@ import { NOUN } from "./dictionary-page.constants";
 import {
   describeFailure,
   readLevel,
-  readRows,
+  toRowsReader,
 } from "./dictionary-page.utilities";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
 
@@ -89,7 +89,7 @@ export function DictionaryPage(
             onChange={handleChange}
             onTotal={query.onTotal}
             readLevel={readLevel}
-            readRows={readRows}
+            readRows={toRowsReader(catalog)}
             renderCard={(result) => (
               <LemmaEntry
                 columns={columns}

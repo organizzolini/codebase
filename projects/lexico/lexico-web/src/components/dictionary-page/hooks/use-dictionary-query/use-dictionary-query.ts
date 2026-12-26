@@ -42,7 +42,7 @@ export function useDictionaryQuery(
   const { recordSearch } = useLookupHistory();
 
   // 🏗 Setup
-  const search = findSearch(value);
+  const search = findSearch(catalog, value);
   const columns = shown.selecting.attributes;
   const { depth, headers } = toResultsShape(catalog, shown);
   const unknownError = toUnknownError(catalog, value);

@@ -2,7 +2,11 @@ import type {
   AttributesQuery,
   DictionaryLemmasQuery,
 } from "../../graphql/generated/operations";
-import type { AttributeCatalog, QueryState } from "@codebase/presentation";
+import type {
+  AttributeCatalog,
+  QuerySearchWay,
+  QueryState,
+} from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -26,4 +30,6 @@ export interface CatalogOptions {
 export interface DictionaryCatalog extends AttributeCatalog {
   /** What a query that names no selection selects. */
   defaultSelecting: NonNullable<QueryState["selecting"]>;
+  /** What the search box searches. */
+  search: readonly QuerySearchWay[];
 }

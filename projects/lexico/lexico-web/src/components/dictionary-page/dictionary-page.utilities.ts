@@ -68,10 +68,15 @@ export function describeFailure(
 }
 
 /** The text a query searches for, or none. */
-export function findSearch({
-  filtering,
-}: Pick<QueryState, "filtering">): string {
-  const rules = filtering?.rules.filter(({ negated }) => negated !== true);
+export function findSearch(
+  { search }: Pick<DictionaryCatalog, "search">,
+  { filtering }: Pick<QueryState, "filtering">,
+): string {
+  // A pick in a part's "or" shares the search's `either`, but is no text.
+  const texts = new Set(search.map(({ field }) => field));
+  const rules = filtering?.rules.filter(
+    ({ field, negated }) => negated !== true && texts.has(field),
+  );
   const rule =
     rules?.find(({ either }) => either === SEARCH_EITHER) ??
     rules?.find(({ operator }) => operator === "MATCHES");
@@ -119,26 +124,6 @@ export async function readLevel(
   return {
     headings: dictionaryLevel.headings,
     total: dictionaryLevel.pageInfo.total,
-  };
-}
-
-/** One page of the lemmas at a path. */
-export async function readRows(
-  query: QueryState,
-  path: readonly string[],
-  read: Readonly<{ signal?: AbortSignal }> = {},
-): Promise<QueryRowsAnswer<LexemeResult>> {
-  const { dictionaryLemmas } = await readApi(
-    DictionaryLemmasDocument,
-    { query: toApiQuery(query, path) },
-    { signal: read.signal, timeLimit: READ_TIME_LIMIT },
-  );
-
-  return {
-    rows: dictionaryLemmas.lemmas.map((lemma) =>
-      toLemmaResult(lemma, findSearch(query).toLowerCase()),
-    ),
-    total: dictionaryLemmas.pageInfo.total,
   };
 }
 
@@ -228,9 +213,34 @@ export function toResultsShape(
   };
 }
 
+/** Reads one page of the lemmas at a path, marking what the query searches. */
+export function toRowsReader(
+  catalog: Pick<DictionaryCatalog, "search">,
+): (
+  query: QueryState,
+  path: readonly string[],
+  read?: Readonly<{ signal?: AbortSignal }>,
+) => Promise<QueryRowsAnswer<LexemeResult>> {
+  return async (query, path, read = {}) => {
+    const { dictionaryLemmas } = await readApi(
+      DictionaryLemmasDocument,
+      { query: toApiQuery(query, path) },
+      { signal: read.signal, timeLimit: READ_TIME_LIMIT },
+    );
+    const search = findSearch(catalog, query).toLowerCase();
+
+    return {
+      rows: dictionaryLemmas.lemmas.map((lemma) =>
+        toLemmaResult(lemma, search),
+      ),
+      total: dictionaryLemmas.pageInfo.total,
+    };
+  };
+}
+
 /** The query of a search, as the search box writes it. */
 export function toSearchQuery(
-  { search = [] }: DictionaryCatalog,
+  { search }: DictionaryCatalog,
   text: string,
 ): QueryState {
   const values = [text.trim()];

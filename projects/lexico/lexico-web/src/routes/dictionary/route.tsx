@@ -28,8 +28,9 @@ import type { ReactNode } from "react";
 export const Route = createFileRoute("/dictionary")({
   component: RoutePage,
   errorComponent: DictionaryUnavailable,
-  head: ({ match }) => {
-    const search = findSearch(match.search);
+  head: ({ loaderData, match }) => {
+    // No catalog, as when it cannot be read, names no search.
+    const search = loaderData ? findSearch(loaderData, match.search) : "";
 
     return {
       meta: [

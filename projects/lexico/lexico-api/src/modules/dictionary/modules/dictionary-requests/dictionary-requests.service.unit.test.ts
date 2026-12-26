@@ -1,7 +1,7 @@
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, FILTER_MAXIMUM_NODES } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -142,6 +142,39 @@ describe(DictionaryRequestsService, () => {
           condition: { field, operator: ConditionOperator.ANY, values: [] },
         })),
       },
+    });
+  });
+
+  it("takes a filter at the node limit whose root's `any` expands past it", () => {
+    // The `and`, the root's `any`, and a condition with its values.
+    const read = (count: number): unknown =>
+      service.read({
+        filtering: {
+          root: {
+            and: [
+              {
+                condition: {
+                  field: "usage",
+                  operator: ConditionOperator.ANY,
+                  values: [],
+                },
+              },
+              {
+                condition: {
+                  field: "gender",
+                  operator: ConditionOperator.IS,
+                  values: Array.from({ length: count }, () => "feminine"),
+                },
+              },
+            ],
+          },
+        },
+        pagination: { page: 1, size: 5 },
+      }).filtering;
+
+    expect(() => read(FILTER_MAXIMUM_NODES - 2)).toThrow("nodes");
+    expect(read(FILTER_MAXIMUM_NODES - 3)).toMatchObject({
+      root: { and: [{ or: [{}, {}] }, {}] },
     });
   });
 });

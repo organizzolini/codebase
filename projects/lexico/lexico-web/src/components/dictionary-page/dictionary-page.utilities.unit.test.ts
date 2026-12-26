@@ -23,9 +23,9 @@ import {
   loadForms,
   readCatalog,
   readLevel,
-  readRows,
   toLemmaResult,
   toQueryCatalog,
+  toRowsReader,
   toSearchQuery,
   toShownQuery,
 } from "./dictionary-page.utilities";
@@ -67,21 +67,37 @@ describe("dictionary-page utilities", () => {
   });
 
   it("reads the search box's text over a filter that matches any text", () => {
-    const { filtering } = toSearchQuery(
-      toQueryCatalog(DICTIONARY_ATTRIBUTES),
-      "rosa",
-    );
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+    const { filtering } = toSearchQuery(catalog, "rosa");
     const rules = [
       { field: "text", operator: "MATCHES" as const, values: [" amo "] },
     ];
 
-    expect(findSearch({ filtering: { rules } })).toBe("amo");
+    expect(findSearch(catalog, { filtering: { rules } })).toBe("amo");
     expect(
-      findSearch({
+      findSearch(catalog, {
         filtering: { rules: [...rules, ...(filtering?.rules ?? [])] },
       }),
     ).toBe("rosa");
-    expect(findSearch({})).toBe("");
+    expect(findSearch(catalog, {})).toBe("");
+  });
+
+  it("reads no search from a pick that shares the search's either", () => {
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+    const { filtering } = toSearchQuery(catalog, "rosa");
+    const picked = {
+      either: "search",
+      field: "gender",
+      operator: "IS" as const,
+      values: ["feminine"],
+    };
+
+    expect(
+      findSearch(catalog, {
+        filtering: { rules: [picked, ...(filtering?.rules ?? [])] },
+      }),
+    ).toBe("rosa");
+    expect(findSearch(catalog, { filtering: { rules: [picked] } })).toBe("");
   });
 
   it("passes the attributes on as the API lists them", () => {
@@ -241,7 +257,10 @@ describe("dictionary-page utilities", () => {
       refusal,
     );
     await expect(
-      readRows({ display: [], layout: "table" }, []),
+      toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
+        { display: [], layout: "table" },
+        [],
+      ),
     ).rejects.toStrictEqual(refusal);
   });
 
@@ -267,7 +286,10 @@ describe("dictionary-page utilities", () => {
     const limit = vi.spyOn(AbortSignal, "timeout");
 
     await readCatalog(createQueryClient());
-    await readRows({ display: [], layout: "table" }, []);
+    await toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
+      { display: [], layout: "table" },
+      [],
+    );
     await readLevel(
       { display: [], grouping: { levels: ["gender"] }, layout: "table" },
       [],
@@ -285,7 +307,7 @@ describe("dictionary-page utilities", () => {
   const settings = {
     noun: "lemmas",
     readLevel,
-    readRows,
+    readRows: toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES)),
     value: { display: [], grouping: { levels: ["gender"] }, layout: "table" },
   };
 
