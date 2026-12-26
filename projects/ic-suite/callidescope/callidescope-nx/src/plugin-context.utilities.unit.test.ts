@@ -4,11 +4,13 @@ import { AddressService } from "./modules/address/address.service";
 import { OptionsService } from "./modules/options/options.service";
 import { PluginService } from "./modules/plugin/plugin.service";
 import { ProjectsService } from "./modules/projects/projects.service";
+import { ScopeService } from "./modules/scope/scope.service";
 import {
   resolveAddressService,
   resolveOptionsService,
   resolvePluginService,
   resolveProjectsService,
+  resolveScopeService,
 } from "./plugin-context.utilities";
 
 describe("plugin context", () => {
@@ -25,6 +27,7 @@ describe("plugin context", () => {
     await expect(resolveProjectsService()).resolves.toBeInstanceOf(
       ProjectsService,
     );
+    await expect(resolveScopeService()).resolves.toBeInstanceOf(ScopeService);
   });
 
   it("builds the application context once per process", async () => {
