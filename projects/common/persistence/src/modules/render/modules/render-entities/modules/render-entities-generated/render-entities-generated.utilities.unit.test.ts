@@ -9,12 +9,10 @@ import { PluralSnakeNamingStrategy } from "../../../../../postgresql/postgresql.
 import { RenderEntitiesEdgeError } from "../../render-entities.constants";
 import {
   DirectedAcyclicGraph,
-  entityColumnNames,
   getGraphEdgeMetadata,
   Graph,
   GraphLabel,
   GraphSource,
-  listGraphEdgeEntities,
 } from "../../render-entities.utilities";
 
 import {
@@ -172,18 +170,6 @@ describe("generated edge entities", () => {
       expect(isGraphEntity("jobs")).toBe(false);
     });
 
-    it("names the generated columns by their property for --filter and --sort", () => {
-      const edge = withGeneratedEdges([Network]).find(
-        (entity) => entity.name === "NetworkLine",
-      );
-
-      expect(edge).toBeDefined();
-      expect(entityColumnNames(edge ?? Network)).toStrictEqual([
-        "sourceNode",
-        "targetNode",
-      ]);
-    });
-
     it("adds the generated edge and the nodes once, whichever entities are listed", () => {
       const names = (
         entities: ReturnType<typeof withGeneratedEdges>,
@@ -222,12 +208,6 @@ describe("generated edge entities", () => {
         directed: true,
         kind: "directed-acyclic-graph",
       });
-    });
-
-    it("lists the graph entity, never the generated edge, as the declaring entity", () => {
-      expect(
-        listGraphEdgeEntities(withGeneratedEdges([Network])),
-      ).toStrictEqual([Network]);
     });
   });
 

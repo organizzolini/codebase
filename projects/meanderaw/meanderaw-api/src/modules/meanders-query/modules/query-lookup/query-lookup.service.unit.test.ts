@@ -1,6 +1,7 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ATTRIBUTE_LEVEL_SQL } from "../../../../meanderaw-api.constants";
@@ -26,7 +27,10 @@ const ROW = {
 describe(QueryLookupService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(QueryLookupService, {
-      providers: [{ provide: getDataSourceToken(), useValue: {} }],
+      providers: [
+        { provide: getDataSourceToken(), useValue: {} },
+        AnalyticalIngestService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(QueryLookupService);
@@ -51,6 +55,7 @@ describe(QueryLookupService, () => {
             options: { schema: "meanderaw", type: "postgres" },
           },
         },
+        AnalyticalIngestService,
       ],
     });
     const catalog = await instance.readAttributes([

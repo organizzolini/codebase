@@ -22,9 +22,9 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 import {
-  compileFilter,
-  queryAnalytical,
+  AnalyticalIngestService,
   QuerySqlBinder,
+  QuerySqlFilterService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -171,6 +171,9 @@ const EVERY_LEMMA = SEEDS.map(({ lemma }) => lemma).filter(
  * Runs the SQL the service compiles against a real `lexico_testing` database.
  */
 describe("dictionary filtering integration suite", () => {
+  let querySqlFilterService: QuerySqlFilterService;
+  let analyticalIngestService: AnalyticalIngestService;
+
   let database: DatabaseTestingModule;
   let service: DictionaryFilteringService;
 
@@ -219,9 +222,13 @@ describe("dictionary filtering integration suite", () => {
     );
     const { filter, map } = prepared;
     const score = prepared[column];
-    const condition = await compileFilter(filter, map, binder);
+    const condition = await querySqlFilterService.compileFilter(
+      filter,
+      map,
+      binder,
+    );
     const filtered = `filtered as (select lexemes.id as lexeme_id, ${score} as score from ${map.items.from} where ${condition})`;
-    const rows = await queryAnalytical<{
+    const rows = await analyticalIngestService.query<{
       lemma: string;
       score: null | number;
     }>(
@@ -246,6 +253,13 @@ describe("dictionary filtering integration suite", () => {
   }
 
   beforeAll(async () => {
+    ({ instance: querySqlFilterService } = await buildTestingModule(
+      QuerySqlFilterService,
+    ));
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     database = await startLexicoDatabaseTestingModule([
       Lexeme,
       Translation,

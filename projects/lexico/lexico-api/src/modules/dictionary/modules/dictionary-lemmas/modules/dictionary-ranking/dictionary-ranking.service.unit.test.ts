@@ -3,7 +3,11 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
@@ -12,10 +16,13 @@ import { DictionaryErrorsService } from "../../../dictionary-requests/modules/di
 
 import { DictionaryRankingService } from "./dictionary-ranking.service";
 
-vi.mock("@codebase/persistence", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  queryAnalytical: vi.fn<typeof queryAnalytical>(),
-}));
+const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
+
+const PERSISTENCE = [
+  { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
+  QuerySqlFilterService,
+  QuerySqlPageService,
+];
 
 const REPOSITORY = {
   provide: getRepositoryToken(Lexeme),
@@ -42,6 +49,7 @@ describe(DictionaryRankingService, () => {
             provide: getRepositoryToken(Lexeme),
             useValue: createMock<Repository<Lexeme>>(),
           },
+          ...PERSISTENCE,
         ],
       },
     ));
@@ -55,6 +63,7 @@ describe(DictionaryRankingService, () => {
           useValue: createMock<DictionaryFilteringService>(),
         },
         REPOSITORY,
+        ...PERSISTENCE,
       ],
     });
 
@@ -81,6 +90,7 @@ describe(DictionaryRankingService, () => {
       providers: [
         { provide: DictionaryFilteringService, useValue: { prepare } },
         REPOSITORY,
+        ...PERSISTENCE,
       ],
     });
 
@@ -92,7 +102,7 @@ describe(DictionaryRankingService, () => {
       sorts: [],
     });
     const [, statement, parameters] =
-      vi.mocked(queryAnalytical).mock.lastCall ?? [];
+      ANALYTICAL_INGEST.query.mock.lastCall ?? [];
 
     expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
     expect(statement?.sort).toStrictEqual([`p."position"`, `p."id"`]);

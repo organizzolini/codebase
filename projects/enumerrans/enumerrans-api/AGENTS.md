@@ -9,7 +9,7 @@
 ## Stack
 
 - **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run enumerrans-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
-- **Queries**: `attributes`, `numbers` and `number`. `numbers` runs one analytical statement from `numbers-query` through `queryAnalytical`. Until the path is as deep as the grouping, it answers `groups` through `LevelsService`, whose statement's `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` answers from the constants; only when `count` or `isDisabled` is asked does one analytical statement count each value's numbers, and only when a grouping step's `buckets` are asked does a second read every bucket set's, each kept until the DuckLake snapshot changes. A unit test writes `testing/attribute-strips.txt`, which `enumerrans-web` checks its views against.
+- **Queries**: `attributes`, `numbers` and `number`. `numbers` runs one analytical statement from `numbers-query` through `AnalyticalIngestService.query`. Until the path is as deep as the grouping, it answers `groups` through `LevelsService`, whose statement's `items` column counts the path's numbers; then it lists numbers, reading fields and tags from Postgres, and `number` reads only Postgres. `attributes` answers from the constants; only when `count` or `isDisabled` is asked does one analytical statement count each value's numbers, and only when a grouping step's `buckets` are asked does a second read every bucket set's, each kept until the DuckLake snapshot changes. A unit test writes `testing/attribute-strips.txt`, which `enumerrans-web` checks its views against.
 - **Errors**: `RequestsService.guarded` turns a bad query into `BAD_USER_INPUT` and an unknown slug into `NOT_FOUND`.
 
 ## Modules
@@ -18,11 +18,11 @@
 - A row's tags are those `number_tags` links, plus, for each branch selected, the children `tag_trees` puts the number under.
 - A root as a grouping level stands for its groupable attributes, and a number attribute for its first bucket set, once, in `RequestsService`.
 - `requests`: the query's validation. Views are the web's alone, so `viewing` is refused. `cors`: the allowed browser origins.
-- `numbers-query`: SQL over the tags, through `compileLevel` and `compilePage` of `@codebase/persistence`. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each. `numbers-check` refuses a bad request in the query's own words; `numbers-map` is the attribute map over the numbers (an attribute's values as `flags`, bucket sets and ranges as `custom`, ranges comparing exact fractions); `numbers-paging` is its `paging`.
+- `numbers-query`: SQL over the tags, through `QuerySqlLevelService` and `QuerySqlPageService` of `@codebase/persistence`. `NumbersQueryService` compiles a level of headings and a page of numbers, one statement each. `numbers-check` refuses a bad request in the query's own words; `numbers-map` is the attribute map over the numbers (an attribute's values as `flags`, bucket sets and ranges as `custom`, ranges comparing exact fractions); `numbers-paging` is its `paging`.
 
 ## Analytical SQL
 
-Each statement and condition runs on the DuckLake table `enumerrans_analytical.numbers` through `queryAnalytical`, and on its Postgres source `enumerrans_analytical.numbers_source`, both aliased `n`; the integration tests compare the two. Every user value is bound.
+Each statement and condition runs on the DuckLake table `enumerrans_analytical.numbers` through `AnalyticalIngestService.query`, and on its Postgres source `enumerrans_analytical.numbers_source`, both aliased `n`; the integration tests compare the two. Every user value is bound.
 
 - pg_duckdb loses a parameter's type in arithmetic and in `in (...)`: bind `$1::text::bigint`, and join `=` with `or`.
 - Every condition is true or false, never null, so `not` keeps the numbers without a value.

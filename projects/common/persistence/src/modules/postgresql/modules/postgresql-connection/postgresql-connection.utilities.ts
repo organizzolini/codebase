@@ -27,12 +27,7 @@ import type {
   PostgresqlOptions,
   PostgresSettingsShape,
 } from "../../postgresql.types";
-import type {
-  DataSourceOptions,
-  EntityManager,
-  EntityTarget,
-  QueryRunner,
-} from "typeorm";
+import type { DataSourceOptions, QueryRunner } from "typeorm";
 
 // 🌎 Public Functions
 
@@ -247,25 +242,6 @@ export function postgresSettingsSchema(
     schema: z.string().regex(PROJECT_NAME_PATTERN).default(project),
     username: z.string().min(1).default(`${project}_username`),
   });
-}
-
-/**
- * Refreshes each materialized `ViewEntity` in `views` in order, without locking readers; the one statement TypeORM cannot write.
- */
-export async function refreshMaterializedViews(
-  manager: EntityManager,
-  views: readonly EntityTarget<object>[],
-): Promise<void> {
-  for (const view of views) {
-    const { tablePath } = manager.dataSource.getMetadata(view);
-    const parts: string[] = [];
-    for (const part of tablePath.split(".")) {
-      parts.push(manager.dataSource.driver.escape(part));
-    }
-    await manager.query(
-      `refresh materialized view concurrently ${parts.join(".")}`,
-    );
-  }
 }
 
 // The lock lives and dies with the transaction, so it holds through a

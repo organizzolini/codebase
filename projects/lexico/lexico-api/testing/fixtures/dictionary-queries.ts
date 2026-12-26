@@ -11,6 +11,12 @@ import {
 } from "@codebase/interface";
 import { QueryEmbedding, type Repository } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 
 import { AttributesService } from "../../src/modules/dictionary/modules/attributes/attributes.service";
 import { DictionaryFilteringService } from "../../src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service";
@@ -34,6 +40,7 @@ import type { Provider } from "@nestjs/common";
 
 /** What the lemma and level services are built from, besides the repository. */
 export const DICTIONARY_PROVIDERS: Provider[] = [
+  AnalyticalIngestService,
   AttributesService,
   DictionaryErrorsService,
   DictionaryFilteringService,
@@ -50,6 +57,9 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   LexemesService,
   MacronsService,
   MeaningService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
   SearchMatchingService,
   {
     provide: LexemeQueriesService,

@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
+import { AnalyticalIngestModule } from "@codebase/persistence";
 
 import { QueryLookupService } from "./query-lookup.service";
 
@@ -10,7 +11,7 @@ import { QueryLookupService } from "./query-lookup.service";
 @Module({
   controllers: [],
   exports: [QueryLookupService],
-  imports: [MeanderawDatabaseModule],
+  imports: [MeanderawDatabaseModule, AnalyticalIngestModule],
   providers: [QueryLookupService],
 })
 export class QueryLookupModule {}

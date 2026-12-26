@@ -18,6 +18,7 @@ import type {
   PostgresqlModuleOptions,
 } from "../../postgresql.types";
 import type { TypeOrmModuleOptions } from "@nestjs/typeorm";
+import type { EntityManager, EntityTarget } from "typeorm";
 
 /** Builds a project's Postgres connection and TypeORM module options from its prefixed variables. */
 @Injectable()
@@ -54,6 +55,25 @@ export class PostgresqlConnectionService {
     }
 
     return postgresSettingsSchema(project).parse(settings);
+  }
+
+  /**
+   * Refreshes each materialized `ViewEntity` in `views` in order, without locking readers; the one statement TypeORM cannot write.
+   */
+  public async refreshMaterializedViews(
+    manager: EntityManager,
+    views: readonly EntityTarget<object>[],
+  ): Promise<void> {
+    for (const view of views) {
+      const { tablePath } = manager.dataSource.getMetadata(view);
+      const parts: string[] = [];
+      for (const part of tablePath.split(".")) {
+        parts.push(manager.dataSource.driver.escape(part));
+      }
+      await manager.query(
+        `refresh materialized view concurrently ${parts.join(".")}`,
+      );
+    }
   }
 
   /** Builds TypeORM's module options for `connection`, expanding generated graph entities and retrying only non-migration errors. */

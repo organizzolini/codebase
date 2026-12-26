@@ -21,17 +21,13 @@ export { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./modules/postgresql/modules/anal
 export { AnalyticalIngestModule } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.module";
 export { AnalyticalIngestService } from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
 export {
-  installAnalyticalIngest,
-  queryAnalytical,
-  readAnalyticalSnapshot,
-  uninstallAnalyticalIngest,
-} from "./modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
-export {
   PostgresqlCreatableEntity,
   PostgresqlDeletableEntity,
   PostgresqlIdentifiableEntity,
   PostgresqlUpdatableEntity,
 } from "./modules/postgresql/modules/base-entities/base-entities.entities";
+export { PostgresqlConnectionModule } from "./modules/postgresql/modules/postgresql-connection/postgresql-connection.module";
+export { PostgresqlConnectionService } from "./modules/postgresql/modules/postgresql-connection/postgresql-connection.service";
 export {
   createDataSource,
   postgresConnection,
@@ -40,7 +36,6 @@ export {
   postgresEnvironmentKey,
   postgresEnvironmentKeys,
   postgresEnvironmentSchema,
-  refreshMaterializedViews,
 } from "./modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 export {
   EMOJI_CHECK_EXPRESSION,
@@ -103,12 +98,12 @@ export type {
   PostgresqlModuleOptions,
   PostgresqlOptions,
 } from "./modules/postgresql/postgresql.types";
-export {
-  compileFilter,
-  compileHeading,
-} from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.utilities";
-export { compileLevel } from "./modules/query-sql/modules/query-sql-level/query-sql-level.utilities";
-export { compilePage } from "./modules/query-sql/modules/query-sql-page/query-sql-page.utilities";
+export { QuerySqlFilterModule } from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.module";
+export { QuerySqlFilterService } from "./modules/query-sql/modules/query-sql-filter/query-sql-filter.service";
+export { QuerySqlLevelModule } from "./modules/query-sql/modules/query-sql-level/query-sql-level.module";
+export { QuerySqlLevelService } from "./modules/query-sql/modules/query-sql-level/query-sql-level.service";
+export { QuerySqlPageModule } from "./modules/query-sql/modules/query-sql-page/query-sql-page.module";
+export { QuerySqlPageService } from "./modules/query-sql/modules/query-sql-page/query-sql-page.service";
 export { QUERY_SQL_OTHER } from "./modules/query-sql/query-sql.constants";
 export { QuerySqlBinder } from "./modules/query-sql/query-sql.entities";
 export { QuerySqlModule } from "./modules/query-sql/query-sql.module";
@@ -153,7 +148,6 @@ export {
   GraphSource,
   GraphTarget,
   GraphWeight,
-  listGraphEdgeEntities,
 } from "./modules/render/modules/render-entities/render-entities.utilities";
 export { RenderMermaidModule as GraphMermaidModule } from "./modules/render/modules/render-mermaid/render-mermaid.module";
 export { RenderMermaidService as GraphMermaidService } from "./modules/render/modules/render-mermaid/render-mermaid.service";

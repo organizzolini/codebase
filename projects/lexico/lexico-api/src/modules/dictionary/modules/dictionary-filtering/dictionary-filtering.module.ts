@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { QuerySqlFilterModule } from "@codebase/persistence";
+
 import { AttributesModule } from "../attributes/attributes.module";
 import { DictionaryErrorsModule } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.module";
 import { MeaningModule } from "../meaning/meaning.module";
@@ -20,6 +22,7 @@ import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.
     DictionaryMapModule,
     DictionaryTextModule,
     MeaningModule,
+    QuerySqlFilterModule,
   ],
   providers: [DictionaryFilteringService],
 })

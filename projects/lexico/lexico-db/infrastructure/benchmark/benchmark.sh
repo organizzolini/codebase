@@ -110,7 +110,7 @@ facts() {
   } | tee "$OUT/facts.txt"
 }
 
-# What queryAnalytical (@codebase/persistence) runs in a transaction before its query.
+# What AnalyticalIngestService.query (@codebase/persistence) runs in a transaction before its query.
 prologue() {
   cat <<'SQL'
 begin;
@@ -183,7 +183,7 @@ measure() {
 }
 
 # `means` at each vector size, over that size's copy. The vectors are random, so the
-# figures are for speed only. A run frees DuckLake's memory, as queryAnalytical does.
+# figures are for speed only. A run frees DuckLake's memory, as AnalyticalIngestService.query does.
 measure_means() {
   local QUERIES="$HERE/means" EPILOGUE="select ducklake.raw_query('SET memory_limit = ''16MB''');"
   local size ingest bytes vector query binding

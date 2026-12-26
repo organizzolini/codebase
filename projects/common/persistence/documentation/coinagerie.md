@@ -36,7 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gap**:
 - **guid**: Zod's name for text shaped as a UUID of any version, which `QUERY_SQL_VALUE_SCHEMAS` accepts for a `uuid` value.
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
-- **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `installAnalyticalIngest` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
+- **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `AnalyticalIngestService.install` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
 - **isready**:
 - **jobid**: The id pg_cron gives a scheduled job, in `cron.job` and `cron.job_run_details`, which the DuckLake tests poll and then unschedule.

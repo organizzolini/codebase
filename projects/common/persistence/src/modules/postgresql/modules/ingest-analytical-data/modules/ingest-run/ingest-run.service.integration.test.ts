@@ -1,3 +1,4 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -9,13 +10,18 @@ import {
   startPostgresContainer,
 } from "../../../../../../../testing/postgres-container/postgres-container.utilities";
 import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
-import { installAnalyticalIngest } from "../../../analytical-ingest/analytical-ingest.utilities";
+import { AnalyticalIngestService } from "../../../analytical-ingest/analytical-ingest.service";
 import { postgresDataSourceOptions } from "../../../postgresql-connection/postgresql-connection.utilities";
 
 import { IngestRunService } from "./ingest-run.service";
 
 import type { StartedPostgresContainer } from "../../../../../../../testing/postgres-container/postgres-container.types";
 import type { MigrationInterface, QueryRunner } from "typeorm";
+
+/** The service the fixture's migrations install through. */
+const ANALYTICAL_INGEST = new AnalyticalIngestService(
+  createMock<LoggerService>(),
+);
 
 // 🧩 Helpers
 
@@ -30,7 +36,7 @@ class FixtureMigration1700000000002 implements MigrationInterface {
        CREATE MATERIALIZED VIEW fixture.event_head AS SELECT id FROM fixture.event WHERE id <= 2;
        CREATE VIEW fixture.former_event AS SELECT id FROM fixture.event`,
     );
-    await installAnalyticalIngest(queryRunner, "fixture", [
+    await ANALYTICAL_INGEST.install(queryRunner, "fixture", [
       "event",
       "event_head",
     ]);

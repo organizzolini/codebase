@@ -1,19 +1,7 @@
-import { globSync } from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
-
-import {
-  DataSource,
-  getMetadataArgsStorage as getMetadataArgumentsStorage,
-} from "typeorm";
-
-import { postgresDataSourceOptions } from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
-
 import {
   generatedEdgeOf,
   generatedNamesOf,
   generateEdgeEntity,
-  withGeneratedEdges,
 } from "./modules/render-entities-generated/render-entities-generated.utilities";
 import {
   edgeDeclarationsOf,
@@ -25,14 +13,8 @@ import {
   renderEntitiesEdgeKindsMessage,
   renderEntitiesEdgeMissingMessage,
   renderEntitiesEdgeNoKindMessage,
-  RenderEntitiesError,
-  renderEntitiesGlobMessage,
-  renderEntitiesNoTableMessage,
-  renderEntitiesNoTreeMessage,
-  renderEntitiesSeveralTreesMessage,
 } from "./render-entities.constants";
 
-import type { PostgresConnection } from "../../../postgresql/postgresql.types";
 import type {
   GraphEdgeDeclaration,
   GraphEdgeMetadata,
@@ -41,27 +23,9 @@ import type {
   GraphEntity,
   GraphGeneratedNames,
   GraphGeneratedOptions,
-  GraphTreeCandidate,
 } from "./render-entities.types";
-import type { NamingStrategyInterface } from "typeorm";
 
 // 🌎 Public Functions
-
-/**
- * A data source over `entities`, with the connection's schema on its search
- * path. Built from the shared Postgres options, so synchronize stays off.
- */
-export function createGraphDataSource(
-  connection: PostgresConnection,
-  entities: readonly GraphEntity[],
-): DataSource {
-  return new DataSource(
-    postgresDataSourceOptions(connection, {
-      entities: withGeneratedEdges(entities),
-      migrations: [],
-    }),
-  );
-}
 
 /** Marks a directed acyclic graph. With `edge` and `nodes`, it generates the edge entity. */
 export function DirectedAcyclicGraph(
@@ -71,35 +35,6 @@ export function DirectedAcyclicGraph(
     { directed: true, kind: "directed-acyclic-graph" },
     generatedNamesOf(names ?? {}, "@DirectedAcyclicGraph"),
   );
-}
-
-/**
- * The property names of the columns `entity` declares or inherits, read from
- * decorator metadata before connecting, so `--filter` and `--sort` can name
- * them.
- */
-export function entityColumnNames(entity: GraphEntity): string[] {
-  const storage = getMetadataArgumentsStorage();
-  const names = new Set<string>();
-  for (
-    let target: unknown = entity;
-    isClass(target);
-    target = Object.getPrototypeOf(target)
-  ) {
-    for (const column of storage.filterColumns(target)) {
-      names.add(column.propertyName);
-    }
-  }
-  return [...names];
-}
-
-/** The unqualified table `entity` maps to under `namingStrategy`, read from its `@Entity`. */
-export function entityTableName(
-  entity: GraphEntity,
-  namingStrategy: NamingStrategyInterface,
-): string {
-  const [table] = getMetadataArgumentsStorage().filterTables(entity);
-  return namingStrategy.tableName(entity.name, table?.name);
 }
 
 /**
@@ -173,120 +108,6 @@ export function GraphWeight(): PropertyDecorator {
   return edgePropertyDecorator("GraphWeight");
 }
 
-/**
- * The entity classes `files` define, imported through the module loader, whose
- * swc hook compiles TypeScript. A class counts when it carries `@Entity`.
- */
-export async function importEntityClasses(
-  files: readonly string[],
-): Promise<GraphEntity[]> {
-  const entities = new Set<GraphEntity>();
-
-  for (const file of files) {
-    const exported: unknown = await import(pathToFileURL(file).href);
-    const values = isRecord(exported) ? Object.values(exported) : [];
-    for (const value of values) {
-      if (isEntityClass(value)) {
-        entities.add(value);
-      }
-    }
-  }
-
-  return [...entities];
-}
-
-/**
- * The classes among `entities` that carry `@DirectedAcyclicGraph()` or
- * `@Graph()`, inherited or declared, other than the edge entities they generated.
- */
-export function listGraphEdgeEntities(
-  entities: readonly GraphEntity[],
-): GraphEntity[] {
-  const edges: GraphEntity[] = [];
-  for (const entity of entities) {
-    if (generatedEdgeOf(entity)?.edge === entity) continue;
-    if (edgeDeclarationsOf(entity).length > 0) edges.push(entity);
-  }
-  return edges;
-}
-
-/**
- * The one tree entity the command reads; `table` picks among several.
- * @throws RenderEntitiesError when none, or several without `table`, match.
- */
-export function pickTreeCandidate<Candidate extends GraphTreeCandidate>(
-  candidates: readonly Candidate[],
-  table: string | undefined,
-  globs: readonly string[],
-): Candidate {
-  const picked =
-    table === undefined
-      ? candidates
-      : candidates.filter((candidate) => candidate.tableName === table);
-  const tables = candidates.map((candidate) => candidate.tableName);
-
-  const [only, ...others] = picked;
-  if (only === undefined) {
-    throw new RenderEntitiesError(
-      table === undefined
-        ? renderEntitiesNoTreeMessage(globs)
-        : renderEntitiesNoTableMessage(table, tables),
-    );
-  }
-  if (others.length > 0) {
-    throw new RenderEntitiesError(
-      renderEntitiesSeveralTreesMessage(
-        picked.map((candidate) => candidate.tableName),
-      ),
-    );
-  }
-  return only;
-}
-
-/**
- * The absolute path of every file the globs name, sorted and without repeats.
- * @throws RenderEntitiesError naming the first glob that matches no file.
- */
-export function resolveEntityFiles(globs: readonly string[]): string[] {
-  const files = new Set<string>();
-
-  for (const glob of globs) {
-    const matches = globSync(glob, { cwd: process.cwd() });
-    if (matches.length === 0) {
-      throw new RenderEntitiesError(renderEntitiesGlobMessage(glob));
-    }
-    for (const match of matches) files.add(path.resolve(match));
-  }
-
-  return [...files].toSorted();
-}
-
-/**
- * The `@Tree` entities among `entities`, and those whose generated `@Graph`
- * edge joins their own rows, each with its table under `namingStrategy`.
- */
-export function treeCandidates(
-  entities: readonly GraphEntity[],
-  namingStrategy: NamingStrategyInterface,
-): GraphTreeCandidate[] {
-  const trees = getMetadataArgumentsStorage().trees.flatMap((tree) => {
-    const entity = entities.find((candidate) => candidate === tree.target);
-    return entity === undefined ? [] : [entity];
-  });
-  const graphs: GraphEntity[] = [];
-  for (const entity of entities) {
-    const generated = generatedEdgeOf(entity);
-    if (generated?.graph === entity && generated.nodes === entity) {
-      graphs.push(entity);
-    }
-  }
-
-  return [...new Set([...trees, ...graphs])].map((entity) => ({
-    entity,
-    tableName: entityTableName(entity, namingStrategy),
-  }));
-}
-
 // 🔏 Private Functions
 
 /**
@@ -315,18 +136,6 @@ function edgePropertyDecorator(role: GraphEdgeRole): PropertyDecorator {
 /** Whether `value` is a class, not the `Function.prototype` that ends every class chain. */
 function isClass(value: unknown): value is GraphEntity {
   return typeof value === "function" && value !== Function.prototype;
-}
-
-/** Whether `value` is a class carrying `@Entity`, which TypeORM registers. */
-function isEntityClass(value: unknown): value is GraphEntity {
-  return getMetadataArgumentsStorage().tables.some(
-    (table) => table.target === value,
-  );
-}
-
-/** Whether `value` is an object, such as a module namespace, whose values can be read. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
 }
 
 /**

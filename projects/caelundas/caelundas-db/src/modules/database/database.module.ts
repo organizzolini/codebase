@@ -4,6 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import {
   GraphRepositoryModule,
   DatabaseModule as PersistenceDatabaseModule,
+  PostgresqlConnectionModule,
 } from "@codebase/persistence";
 
 import {
@@ -33,6 +34,7 @@ import { DatabaseService } from "./database.service";
     }),
     TypeOrmModule.forFeature(PLAIN_ENTITIES),
     GraphRepositoryModule.forFeature(GRAPH_ENTITIES),
+    PostgresqlConnectionModule,
   ],
   providers: [DatabaseService],
 })

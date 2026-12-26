@@ -1,5 +1,11 @@
 import { Module } from "@nestjs/common";
 
+import {
+  QuerySqlFilterModule,
+  QuerySqlLevelModule,
+  QuerySqlPageModule,
+} from "@codebase/persistence";
+
 import { RequestsModule } from "../requests/requests.module";
 
 import { NumbersCheckModule } from "./modules/numbers-check/numbers-check.module";
@@ -12,7 +18,14 @@ import { NumbersQueryService } from "./numbers-query.service";
 @Module({
   controllers: [],
   exports: [NumbersQueryService],
-  imports: [NumbersCheckModule, NumbersMapModule, RequestsModule],
+  imports: [
+    NumbersCheckModule,
+    NumbersMapModule,
+    RequestsModule,
+    QuerySqlFilterModule,
+    QuerySqlLevelModule,
+    QuerySqlPageModule,
+  ],
   providers: [NumbersQueryService],
 })
 export class NumbersQueryModule {}

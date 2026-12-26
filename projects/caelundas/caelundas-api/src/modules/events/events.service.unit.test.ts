@@ -2,7 +2,7 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createAttributes } from "../../../testing/attributes/attribute-index";
@@ -19,11 +19,9 @@ import type { AttributeSpec } from "../../../testing/attributes/attribute-index"
 import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { Repository } from "typeorm";
 
-vi.mock("@codebase/persistence", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  queryAnalytical: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
-}));
-
+const QUERY_ANALYTICAL = vi
+  .fn<() => Promise<unknown[]>>()
+  .mockResolvedValue([]);
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const COMPILE_ATTRIBUTE_COUNTS = vi.fn<
@@ -78,6 +76,10 @@ async function build(
     providers: [
       NaturalOrderService,
       {
+        provide: AnalyticalIngestService,
+        useValue: { query: QUERY_ANALYTICAL },
+      },
+      {
         provide: EventsQueryService,
         useValue: { compileAttributeCounts: COMPILE_ATTRIBUTE_COUNTS },
       },
@@ -109,6 +111,10 @@ describe(EventsService, () => {
     const { instance } = await buildTestingModule(EventsService, {
       providers: [
         NaturalOrderService,
+        {
+          provide: AnalyticalIngestService,
+          useValue: { query: QUERY_ANALYTICAL },
+        },
         { provide: EventsQueryService, useValue: {} },
         { provide: getRepositoryToken(CalendarEvent), useValue: {} },
         { provide: getRepositoryToken(CalendarEventAttribute), useValue: {} },
@@ -227,6 +233,10 @@ describe(EventsService, () => {
       const { instance } = await buildTestingModule(EventsService, {
         providers: [
           NaturalOrderService,
+          {
+            provide: AnalyticalIngestService,
+            useValue: { query: QUERY_ANALYTICAL },
+          },
           { provide: EventsQueryService, useValue: {} },
           {
             provide: getRepositoryToken(CalendarEvent),
@@ -242,7 +252,7 @@ describe(EventsService, () => {
         sql: "select $1",
       });
 
-      expect(queryAnalytical).toHaveBeenCalledExactlyOnceWith(
+      expect(QUERY_ANALYTICAL).toHaveBeenCalledExactlyOnceWith(
         dataSource,
         { sort: ["id"], sql: "select $1", threads: 2 },
         ["a"],

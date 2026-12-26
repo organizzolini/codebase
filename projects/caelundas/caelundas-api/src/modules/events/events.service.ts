@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
 import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { NaturalOrderService } from "../attributes/modules/natural-order/natural-order.service";
 
@@ -35,6 +35,7 @@ export class EventsService {
     private readonly calendarEventAttributeRepository: Repository<CalendarEventAttribute>,
     private readonly eventsQueryService: EventsQueryService,
     private readonly naturalOrderService: NaturalOrderService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
 
   // 🔐 Private Fields
@@ -175,7 +176,7 @@ export class EventsService {
     sort,
     sql,
   }: EventsStatement): Promise<Row[]> {
-    return queryAnalytical<Row>(
+    return this.analyticalIngestService.query<Row>(
       this.calendarEventRepository.manager.dataSource,
       { sort, sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
