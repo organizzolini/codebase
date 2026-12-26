@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { DictionaryErrorsModule } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.module";
+import { DictionaryErrorsModule } from "../../../dictionary-errors/dictionary-errors.module";
 
 import { DictionaryMapService } from "./dictionary-map.service";
 

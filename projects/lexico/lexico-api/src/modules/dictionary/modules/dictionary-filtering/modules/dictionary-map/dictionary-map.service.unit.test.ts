@@ -6,7 +6,7 @@ import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
-import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryMapService } from "./dictionary-map.service";
 

@@ -4,9 +4,9 @@ import { ZodError } from "zod";
 import { expandRoots, queryInputSchema } from "@codebase/interface";
 
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
-import { DictionaryErrorsService } from "./modules/dictionary-errors/dictionary-errors.service";
 
 import type {
   DictionaryRequest,

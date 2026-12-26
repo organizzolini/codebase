@@ -11,12 +11,12 @@ import {
 
 import { OTHER_HEADING } from "../attributes/attributes.constants";
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
-import { MeaningService } from "../meaning/meaning.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { TEXT_SOURCES } from "./modules/dictionary-text/dictionary-text.constants";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
+import { MeaningService } from "./modules/meaning/meaning.service";
 
 import type {
   DictionaryCondition,

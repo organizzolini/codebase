@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { Lexeme, TypeOrmModule } from "@codebase/lexico-db";
 
-import { DictionaryErrorsModule } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.module";
+import { DictionaryErrorsModule } from "../../../dictionary-errors/dictionary-errors.module";
 import { MacronsModule } from "../../../macrons/macrons.module";
 import { SearchMatchingModule } from "../../../search-matching/search-matching.module";
 

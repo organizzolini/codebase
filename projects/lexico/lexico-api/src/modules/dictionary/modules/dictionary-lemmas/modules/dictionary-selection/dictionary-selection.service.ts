@@ -9,7 +9,7 @@ import {
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
 import { AttributesService } from "../../../attributes/attributes.service";
-import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 
 import { SELECTED_RELATIONS } from "./dictionary-selection.constants";
 

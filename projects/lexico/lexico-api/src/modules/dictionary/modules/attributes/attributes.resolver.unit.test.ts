@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { AttributesResolver } from "./attributes.resolver";
 import { AttributesService } from "./attributes.service";

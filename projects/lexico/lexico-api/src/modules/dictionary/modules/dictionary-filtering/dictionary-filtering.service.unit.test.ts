@@ -10,15 +10,15 @@ import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { MacronsService } from "../macrons/macrons.service";
-import { MeaningService } from "../meaning/meaning.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
 import { DictionaryTiersService } from "./modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service";
+import { MeaningService } from "./modules/meaning/meaning.service";
 
 /** A filter prepared on a new binder, as a statement would read it. */
 async function compiled(

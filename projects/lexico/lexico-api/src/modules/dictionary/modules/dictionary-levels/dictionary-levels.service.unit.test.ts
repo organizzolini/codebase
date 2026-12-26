@@ -12,10 +12,10 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
-import { DictionaryErrorsService } from "../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
 

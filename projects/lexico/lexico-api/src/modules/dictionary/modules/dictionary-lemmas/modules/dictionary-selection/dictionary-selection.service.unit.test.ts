@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LexemesService } from "../../../../../lexemes/lexemes.service";
 import { AttributesService } from "../../../attributes/attributes.service";
-import { DictionaryErrorsService } from "../../../dictionary-requests/modules/dictionary-errors/dictionary-errors.service";
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 
 import { DictionarySelectionService } from "./dictionary-selection.service";
 

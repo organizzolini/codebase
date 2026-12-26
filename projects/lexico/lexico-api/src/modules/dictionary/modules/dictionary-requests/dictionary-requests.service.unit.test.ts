@@ -4,9 +4,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
-import { DictionaryErrorsService } from "./modules/dictionary-errors/dictionary-errors.service";
 
 const PROVIDERS = [
   AttributesService,

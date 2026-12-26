@@ -16,7 +16,7 @@ import { LoggerService } from "@codebase/observability";
 import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MacronsService } from "../macrons/macrons.service";
+import { MacronsService } from "../../../macrons/macrons.service";
 
 import { MeaningService } from "./meaning.service";
 
