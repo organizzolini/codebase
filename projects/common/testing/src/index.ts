@@ -6,8 +6,8 @@ export {
   captureOutput,
   expectProcessExitOne,
   mockProcessExit,
+  overrideEnvironment,
 } from "./modules/capture/capture.utilities";
-export { overrideEnvironment } from "./modules/capture/environment.utilities";
 export { FakeProcessRunner } from "./modules/fake-process-runner/fake-process-runner.service";
 export type {
   FakeProcessResult,
@@ -24,9 +24,10 @@ export type {
   FileSystemMock,
 } from "./modules/file-system-mock/file-system-mock.types";
 export { mockFileSystem } from "./modules/file-system-mock/file-system-mock.utilities";
-export { DEFAULT_TEST_DATE } from "./modules/mocks/clock.constants";
-export { mockDates } from "./modules/mocks/clock.utilities";
-export { promptsMock } from "./modules/mocks/mocks.constants";
+export {
+  DEFAULT_TEST_DATE,
+  promptsMock,
+} from "./modules/mocks/mocks.constants";
 export type {
   ChildProcessMock,
   ExecFileExit,
@@ -38,6 +39,7 @@ export type {
 export {
   answerPrompts,
   mockChildProcess,
+  mockDates,
   mockExecFile,
   mockPartially,
   processFailure,
@@ -46,14 +48,14 @@ export {
 export type { FileTreeOptions } from "./modules/temporary-directory/modules/file-tree/file-tree.types";
 export {
   createFileTree,
+  loadFixture,
   writeFileTree,
 } from "./modules/temporary-directory/modules/file-tree/file-tree.utilities";
 export type { ApplicationBundleExpectations } from "./modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.types";
 export { describeApplicationBundle } from "./modules/temporary-directory/modules/file-tree/modules/application-bundle/application-bundle.utilities";
-export { loadFixture } from "./modules/temporary-directory/modules/file-tree/modules/fixtures/fixtures.utilities";
-export { useWorkingDirectory } from "./modules/temporary-directory/modules/working-directory/working-directory.utilities";
 export { TEMPORARY_DIRECTORY_PREFIX } from "./modules/temporary-directory/temporary-directory.constants";
 export {
   createTemporaryDirectory,
   useTemporaryDirectory,
+  useWorkingDirectory,
 } from "./modules/temporary-directory/temporary-directory.utilities";

@@ -1,6 +1,6 @@
-import { onTestFinished, vi } from "vitest";
+import { afterEach, beforeEach, onTestFinished, vi } from "vitest";
 
-import { promptsMock } from "./mocks.constants";
+import { DEFAULT_TEST_DATE, promptsMock } from "./mocks.constants";
 
 import type {
   ChildProcessMock,
@@ -46,6 +46,21 @@ export function mockChildProcess(
     spawn: vi.fn(actual.spawn),
     spawnSync: vi.fn(actual.spawnSync),
   };
+}
+
+/**
+ * Fakes timers at a fixed system time around each test, restoring real timers
+ * after. Call it inside a `describe`.
+ */
+export function mockDates(date: Date = DEFAULT_TEST_DATE): void {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(date);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 }
 
 /**
