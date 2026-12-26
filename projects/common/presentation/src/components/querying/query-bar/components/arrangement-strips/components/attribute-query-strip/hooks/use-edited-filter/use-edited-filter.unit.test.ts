@@ -38,4 +38,27 @@ describe(useEditedFilter, () => {
       expect(result.current.editedAt).toBe(-1);
     });
   });
+
+  it("waits for a filter whose rules are still to come", () => {
+    const joined: readonly QueryFilterRule[] = [
+      { either: "or-1", field: "color", operator: "IS", values: ["red"] },
+    ];
+    const { rerender, result } = renderHook(
+      (rules) => useEditedFilter({ rules }),
+      { initialProps: RULES },
+    );
+
+    act(() => {
+      result.current.setEdited({ either: undefined, field: "color" });
+    });
+    act(() => {
+      result.current.setEdited({ either: "or-1", field: "color" });
+    });
+
+    expect(result.current.editedAt).toBe(-1);
+
+    rerender(joined);
+
+    expect(result.current.editedAt).toBe(0);
+  });
 });

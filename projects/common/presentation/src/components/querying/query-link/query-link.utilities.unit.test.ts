@@ -895,6 +895,28 @@ describe("query-link utilities", () => {
         "kind",
       ],
       ["field", { selecting: { attributes: ["color"] } }, "color"],
+      [
+        "group",
+        {
+          filtering: {
+            rules: [
+              { field: "red", operator: "IS" as const, values: ["gold"] },
+            ],
+          },
+        },
+        "red",
+      ],
+      [
+        "field",
+        {
+          filtering: {
+            rules: [
+              { field: "red", operator: "BETWEEN" as const, values: ["1"] },
+            ],
+          },
+        },
+        "red",
+      ],
     ])("names a %s the strip does not offer", (kind, query, slug) => {
       expect(findUnknownSlug(catalog, { ...empty, ...query })).toStrictEqual({
         kind,

@@ -100,4 +100,26 @@ describe(AttributeRow, () => {
       reason === "" ? null : "true",
     );
   });
+
+  it.each([
+    [4, ""],
+    [3, "Grouping limit reached: levels 3."],
+  ])("counts a root's levels against a limit of %i", (limit, reason) => {
+    render(
+      createElement(AttributeRow, {
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: {
+          ...ROW,
+          attribute: { ...ROW.attribute, name: "Look", slug: "look" },
+          box: "off",
+          path: ["look"],
+          trail: undefined,
+        },
+        view: { ...VIEW, limits: { groupingLevels: limit }, strip: "group" },
+      }),
+    );
+
+    expect(screen.getByRole("treeitem").textContent).toBe(`Look${reason}`);
+  });
 });

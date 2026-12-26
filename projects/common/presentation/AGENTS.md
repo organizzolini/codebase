@@ -293,6 +293,7 @@ is to go.
   `{ order, slug }` pairs. `sorts` stay, listed under "Results".
 - Count a grouping's depth by `expandLevels(attributes, levels)`, since a root in
   Group stands for its groupable attributes.
+- `QueryResults` takes either catalog.
 - `menus`, `icons` and `failedAttributes` mean what they did wherever a menu or
   opener is drawn. No strip folds, and `QueryCatalog`'s `describeLevel` and
   `defaultGroup` are not drawn.

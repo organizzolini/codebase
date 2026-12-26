@@ -320,8 +320,11 @@ function addShared(
       if (parent && !parent.parents?.length) named.push(parent);
     }
 
+    // A value is under no root and is no field: no strip names it as one.
+    const isValue = named.length === 1 && Boolean(attribute.parents?.length);
+
     for (const [strip, isOffered] of strips) {
-      if (isOffered) offered[strip].push(...named);
+      if (isOffered && !isValue) offered[strip].push(...named);
     }
 
     if (attribute.isSelectable === true) offered.select.push(attribute);

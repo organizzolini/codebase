@@ -21,23 +21,30 @@ export function useEditedFilter(
   // 🪝 Hooks
   const [edited, setEdited] = useState<EditedFilter>();
   const strip = useReference<HTMLDivElement>(null);
+  /** The open filter once its rule has been drawn. */
+  const drawn = useReference<EditedFilter | null | undefined>(null);
 
   // 🏗 Setup
   const editedAt = edited === undefined ? -1 : toEditedAt(rules, edited);
-  const isGone = edited !== undefined && editedAt === -1;
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
   // Clearing a filter's last value takes its menu away with its facet.
   useEffect(() => {
-    if (!isGone) return;
+    if (editedAt !== -1) {
+      drawn.current = edited;
+
+      return;
+    }
+    // A page may apply a change later, so a new "or" is awaited, not gone.
+    if (edited === undefined || drawn.current !== edited) return;
 
     setEdited(undefined);
     strip.current
       ?.querySelector<HTMLElement>("[data-strip-trigger] button")
       ?.focus();
-  }, [isGone]);
+  }, [edited, editedAt]);
 
   // 🎁 Result
   return { editedAt, setEdited, strip };

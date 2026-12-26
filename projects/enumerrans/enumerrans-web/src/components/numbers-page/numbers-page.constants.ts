@@ -32,14 +32,6 @@ export const DEFAULT_SORT = {
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
-/** An attribute's last option: numbers holding none of its values. */
-export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
-  name: "Other",
-  note: "Holds none of these values.",
-  slug: "other",
-  solo: true,
-};
-
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";
 

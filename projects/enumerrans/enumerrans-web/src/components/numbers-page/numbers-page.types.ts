@@ -3,15 +3,12 @@ import type {
   NumbersQuery,
 } from "../../graphql/generated/operations";
 import type {
-  QueryCatalog,
+  AttributeCatalog,
   QueryCatalogOption,
   QueryState,
 } from "@codebase/presentation";
 
 // 🏷️ Types
-
-/** One root, attribute or value as the API sends it. */
-export type ApiAttribute = ApiAttributes["attributes"][number];
 
 /** Every row, limit and metric, as the API sends them. */
 export type ApiAttributes = AttributesQuery["attributes"];
@@ -26,7 +23,7 @@ export interface Columns {
 export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
 
 /** The query bar's catalog, its views knowing their levels. */
-export interface NumbersCatalog extends QueryCatalog {
+export interface NumbersCatalog extends AttributeCatalog {
   /** What a query that names no selection selects. */
   defaultSelecting: NonNullable<QueryState["selecting"]>;
   /** Every slug a number's tags can be, or hold. */

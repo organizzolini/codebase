@@ -57,7 +57,10 @@ export type {
   QueryInputValue,
   QueryLimits,
 } from "./modules/query-inputs/query-inputs.types";
-export { expandRoots } from "./modules/query-outputs/query-outputs-attributes.utilities";
+export {
+  expandRootFilters,
+  expandRoots,
+} from "./modules/query-outputs/query-outputs-attributes.utilities";
 export {
   CatalogAttribute,
   CatalogLimits,

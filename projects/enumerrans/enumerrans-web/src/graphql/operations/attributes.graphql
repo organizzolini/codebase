@@ -3,21 +3,21 @@ query Attributes {
     attributes {
       count
       groupingSteps {
-        buckets {
-          name
-          slug
-        }
         name
-        note
         slug
       }
       isDisabled
+      isFilterable
+      isFilteringRequired
       isGroupable
+      isMultivalued
+      isSelectable
       isSelectingDefault
       isSortable
       name
       note
       oeis
+      operators
       parents {
         order
         slug

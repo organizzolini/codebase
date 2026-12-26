@@ -84,8 +84,19 @@ describe(toRows, () => {
   });
 
   it("refuses only what passes the maximum and grows", () => {
-    const filter = { maximum: 2, query: EMPTY, strip: "filter" as const };
-    const group = { maximum: 0, query: GROUPED, strip: "group" as const };
+    const { index } = VIEW;
+    const filter = {
+      index,
+      maximum: 2,
+      query: EMPTY,
+      strip: "filter" as const,
+    };
+    const group = {
+      index,
+      maximum: 0,
+      query: GROUPED,
+      strip: "group" as const,
+    };
 
     expect(toOverReason(filter, EMPTY, [3, 1])).toBe(
       "Filter limit reached: 2 parts.",

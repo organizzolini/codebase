@@ -83,14 +83,17 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
           aria-labelledby={`${baseId}-name`}
           className={cn(
             FOCUS_RING,
-            "flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1 ps-3.5 pe-2 text-sm",
+            "flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1 pe-2 text-sm",
           )}
           data-target=""
           onClick={tick}
           role="checkbox"
           type="button"
         >
-          {drawnBox}
+          {/* A heading's box column, so names line up. */}
+          <span className="-me-2 flex w-11 shrink-0 justify-center">
+            {drawnBox}
+          </span>
           {icon}
           {text}
           {facts}
@@ -130,7 +133,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
               aria-label={`${name}, values`}
               className={cn(
                 FOCUS_RING,
-                "flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 py-1 text-sm",
+                "flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1 pe-1 text-sm",
               )}
               data-target=""
               onClick={isDisabled ? undefined : onOpen}
@@ -139,20 +142,36 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
               {icon}
               {text}
               {facts}
-              <Chevron
-                aria-hidden="true"
-                className="text-muted-foreground size-4 shrink-0"
-              />
             </button>
           )}
         </>
       )}
       {toReferences(attribute).map((reference): ReactNode => toLink(reference))}
+      {kind === "open"
+        ? toArrow(Chevron, isDisabled ? undefined : onOpen)
+        : null}
     </div>
   );
 }
 
 // 🔏 Private Functions
+
+/** Past any link, so arrows keep one edge; the name's button is what a key or reader presses. */
+function toArrow(
+  Chevron: typeof ChevronDown,
+  onOpen: (() => void) | undefined,
+): ReactNode {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex w-8 shrink-0 cursor-pointer items-center justify-center"
+      data-testid="sheet-row-arrow"
+      onClick={onOpen}
+    >
+      <Chevron className="text-muted-foreground size-4" />
+    </span>
+  );
+}
 
 /** One of the attribute's references. */
 function toLink({

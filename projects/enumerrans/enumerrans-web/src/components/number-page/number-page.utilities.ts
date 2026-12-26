@@ -53,7 +53,7 @@ export async function readNumberPage(
       .then(({ number }) => number, failMissingNumber),
     queryClient
       .query({
-        // Its own document: no count or bucket, so nothing analytical to wait on.
+        // Its own document: no count, so nothing analytical to wait on.
         queryFn: async ({ signal }) =>
           queryApi(NumberAttributesDocument, {}, { signal }),
         queryKey: ["number-attributes"],

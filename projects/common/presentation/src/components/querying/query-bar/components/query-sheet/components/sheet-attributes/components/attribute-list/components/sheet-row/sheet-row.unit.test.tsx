@@ -102,4 +102,24 @@ describe(SheetRow, () => {
     expect(link.getAttribute("href")).toBe("https://example.com/shape");
     expect(screen.getByRole("checkbox").contains(link)).toBe(false);
   });
+
+  it("ends with its arrow, past any link, and opens by it too", () => {
+    render(
+      <SheetRow
+        kind="open"
+        onOpen={onOpen}
+        onTick={onTick}
+        row={{
+          ...ROW,
+          attribute: { ...ROW.attribute, link: "https://example.com/shape" },
+        }}
+      />,
+    );
+    const arrow = screen.getByTestId("sheet-row-arrow");
+
+    fireEvent.click(arrow);
+
+    expect(screen.getByTestId("sheet-row").lastElementChild).toBe(arrow);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
 });

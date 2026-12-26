@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import { toSharedChoices } from "../../../presentation-strips/components/select-strip/select-strip.utilities";
 
 import { toSheetEntries } from "./arrangement-sheet.utilities";
 
@@ -23,7 +24,9 @@ function listed(
   value: QueryState,
   view = "custom",
 ): [string, unknown][] {
-  return toSheetEntries({ catalog, value, view }, draw).map(
+  const choices = toSharedChoices(catalog);
+
+  return toSheetEntries({ catalog, choices, value, view }, draw).map(
     (entry): [string, unknown] => [entry.label, entry.value],
   );
 }
@@ -32,7 +35,12 @@ describe("arrangement-sheet utilities", () => {
   describe(toSheetEntries, () => {
     it("draws each entry by its strip's name", () => {
       const entries = toSheetEntries(
-        { catalog: NOTHING, value: EMPTY, view: "custom" },
+        {
+          catalog: NOTHING,
+          choices: undefined,
+          value: EMPTY,
+          view: "custom",
+        },
         (setting): string => setting,
       );
 
@@ -43,6 +51,19 @@ describe("arrangement-sheet utilities", () => {
 
     it("leaves out what the catalog does not offer", () => {
       expect(listed(NOTHING, EMPTY)).toStrictEqual([["Page", "Page 1"]]);
+    });
+
+    it("lists Select only where its strip would draw one", () => {
+      // A root with attributes is no choice of its own.
+      const attributes = SAMPLE_ATTRIBUTES.map((attribute) =>
+        attribute.slug === "look"
+          ? { ...attribute, isSelectable: true }
+          : attribute,
+      );
+
+      expect(listed({ ...NOTHING, attributes }, EMPTY)).toStrictEqual([
+        ["Page", "Page 1"],
+      ]);
     });
 
     it("says each offered strip's setting", () => {

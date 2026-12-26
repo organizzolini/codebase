@@ -9,9 +9,9 @@ import {
   ROOTS,
   TAGS,
 } from "@codebase/enumerrans-core";
-import { expandRoots } from "@codebase/interface";
+import { expandRootFilters, expandRoots } from "@codebase/interface";
 
-import { QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
+import { FILTER_ROWS, QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
 
 import type {
   FieldDefinition,
@@ -183,7 +183,10 @@ function statementRequestOf(
 
   return {
     chosenHeadings: filters ?? [],
-    ...(present(filtering) ? { filter: filtering.root } : {}),
+    // Expanded once parsed: the limits count the tree as sent.
+    ...(present(filtering)
+      ? { filter: expandRootFilters(filtering.root, FILTER_ROWS) }
+      : {}),
     levels,
     metrics,
     page: { limit: size, offset: (page - 1) * size },

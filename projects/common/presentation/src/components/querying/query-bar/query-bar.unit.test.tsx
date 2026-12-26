@@ -2232,6 +2232,21 @@ describe(QueryBar, () => {
       expect(emitted.at(-1)?.display).toStrictEqual(["compact", "icons"]);
     });
 
+    it("counts a single result as one", () => {
+      vi.stubGlobal("innerWidth", 390);
+      render(
+        <Page
+          initial={empty}
+          total={1}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: / more: / }));
+
+      expect(
+        screen.getByRole("button", { name: "Show 1 result" }),
+      ).toBeDefined();
+    });
+
     it("lists the rest with their settings, each changing the query", async () => {
       vi.stubGlobal("innerWidth", 390);
       render(

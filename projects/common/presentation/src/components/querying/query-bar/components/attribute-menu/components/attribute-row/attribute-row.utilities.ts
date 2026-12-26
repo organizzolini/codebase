@@ -1,5 +1,8 @@
 import { toFilterLimitReason } from "../../../../query-bar.utilities";
-import { boxState } from "../attribute-index/attribute-index.utilities";
+import {
+  boxState,
+  expandLevels,
+} from "../attribute-index/attribute-index.utilities";
 
 import type {
   QueryCatalogLimits,
@@ -19,13 +22,9 @@ import type { KeyboardEvent, MouseEvent } from "react";
 
 /** What a strip's ticks may not pass: its own maximum, and a sorting's reach. */
 export function toCaps(
-  index: AttributeIndex,
   limits: QueryCatalogLimits | undefined,
   strip: AttributeStrip,
-): {
-  maximum: number | undefined;
-  reach: undefined | { index: AttributeIndex; maximum: number };
-} {
+): { maximum: number | undefined; reach: number | undefined } {
   const maximum = {
     filter: limits?.filterNodes,
     group: limits?.groupingLevels,
@@ -33,25 +32,23 @@ export function toCaps(
   }[strip];
   const reached = strip === "sort" ? limits?.sortingAttributes : undefined;
 
-  return {
-    maximum,
-    reach:
-      typeof reached === "number" ? { index, maximum: reached } : undefined,
-  };
+  return { maximum, reach: reached ?? undefined };
 }
 
 /** Why a toggled query passes a limit by growing; clears never do. */
 export function toOverReason(
   {
+    index,
     maximum = Infinity,
     query,
     reach,
     strip,
   }: {
+    index: AttributeIndex;
     maximum?: number | undefined;
     query: QueryState;
     /** The most attributes a sorting reaches, its roots expanded. */
-    reach?: undefined | { index: AttributeIndex; maximum: number };
+    reach?: number | undefined;
     strip: AttributeStrip;
   },
   next: QueryState,
@@ -63,20 +60,27 @@ export function toOverReason(
       : undefined;
   }
 
-  const key = strip === "group" ? "grouping" : "sorting";
-  const count = next[key]?.levels?.length ?? 0;
   const name = strip === "group" ? "Grouping" : "Sorting";
+  // A root in Group is as many levels in the results; in Sort it is one.
+  let count = next.sorting?.levels.length ?? 0;
+  let before = query.sorting?.levels.length ?? 0;
 
-  if (count > maximum && count > (query[key]?.levels?.length ?? 0)) {
+  if (strip === "group") {
+    const attributes = [...index.attributes.values()];
+    count = expandLevels(attributes, next.grouping?.levels ?? []).length;
+    before = expandLevels(attributes, query.grouping?.levels ?? []).length;
+  }
+
+  if (count > maximum && count > before) {
     return `${name} limit reached: levels ${maximum}.`;
   }
 
   if (reach === undefined) return undefined;
 
-  const after = toReached(reach.index, next);
+  const after = toReached(index, next);
 
-  return after > reach.maximum && after > toReached(reach.index, query)
-    ? `Sorting limit reached: attributes ${reach.maximum}.`
+  return after > reach && after > toReached(index, query)
+    ? `Sorting limit reached: attributes ${reach}.`
     : undefined;
 }
 

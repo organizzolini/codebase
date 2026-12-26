@@ -59,6 +59,8 @@ function Harness(
   properties: Readonly<{
     catalog?: Partial<AttributeCatalog>;
     initial?: Partial<QueryState>;
+    /** Takes a change later, as a router does. */
+    isLate?: boolean;
     onCollapseAll?: (level: number) => void;
     strip: "filter" | "group" | "sort";
   }>,
@@ -73,7 +75,8 @@ function Harness(
       catalog={{ ...CATALOG, ...properties.catalog }}
       onChange={(next) => {
         emitted.push(next);
-        setValue(next);
+        if (properties.isLate) setTimeout(setValue, 0, next);
+        else setValue(next);
       }}
       onCollapseAll={properties.onCollapseAll}
       renderValuePanel={renderSampleValuePanel}
@@ -232,6 +235,42 @@ describe(AttributeQueryStrip, () => {
 
     expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([RED]);
   });
+
+  it.each(["facet", "row"])(
+    "opens an or from a %s though the query changes later",
+    async (from) => {
+      render(
+        <Harness
+          initial={{ filtering: { rules: [RED] } }}
+          strip="filter"
+          isLate
+        />,
+      );
+      if (from === "row") {
+        await open("Filter");
+        fireEvent.click(row("look"));
+        await open("color options", "menu");
+      } else {
+        await open("color", "menu");
+      }
+      fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+
+      await waitFor(() => {
+        expect(screen.getByRole("dialog").textContent).toContain("shape");
+        expect(buttons()).toContain("color");
+      });
+      await waitFor(() => {
+        expect(screen.getAllByTestId("attribute-menu")).toHaveLength(1);
+      });
+
+      fireEvent.click(row("shape"));
+      tick("round");
+
+      await waitFor(() => {
+        expect(buttons()).toContain("or shape");
+      });
+    },
+  );
 
   it("joins an or from a row of the opener's menu", async () => {
     render(

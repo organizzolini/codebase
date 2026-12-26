@@ -9,10 +9,11 @@
 ## Rules
 
 - The app reads the API in the browser only (`ssr: false`); the query lives in the link.
-- The API's queries are `attributes`, `numbers` and `number`. Read them through `queryApi`; the attributes and number pages also go through the router's query client, which keeps them. The number page reads its own `NumberAttributes` document, which asks for no count or bucket.
+- The API's queries are `attributes`, `numbers` and `number`. Read them through `queryApi`; the attributes and number pages also go through the router's query client, which keeps them. The number page reads its own `NumberAttributes` document, which asks for no count.
 - Views are only this app's: `VIEWS` in `numbers-page.constants.ts`. `toApiQuery` turns a link's `viewing` into what the view sets, and never sends it.
 - The query client also keeps each level of headings and page of rows, by its query, path and page, so reopening a heading asks nothing.
-- `numbers-query-bar/numbers-catalog.utilities.ts` maps the API's roots, attributes and values to the menus once; a link is checked against the same catalog. A root only names a category.
+- The menus read the API's attributes as they are: `numbers-query-bar/numbers-catalog.utilities.ts` only adds each OEIS sequence as a link, and the menus check a link against the same catalog. Add to the `attributes` document what a menu comes to need, never map it here.
+- A root as a grouping level is several in the results: count depth with `expandLevels`.
 - A selected slug is a tag column unless it is a number attribute.
 - Menu headings are the API's root names and the default selection its `isSelectingDefault` rows; the site names no attribute but in its views.
 - The view's or default selection is added for drawing and reading only; never write it to the link.

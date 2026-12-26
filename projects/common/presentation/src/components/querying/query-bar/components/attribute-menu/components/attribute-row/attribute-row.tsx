@@ -69,7 +69,7 @@ export function AttributeRow(
   // 🏗 Setup
   // Tried here, in a component: any deeper would pass the depth limit.
   let { blocked } = properties.row;
-  const { maximum, reach } = toCaps(index, limits, strip);
+  const { maximum, reach } = toCaps(limits, strip);
 
   if (
     blocked === undefined &&
@@ -82,7 +82,7 @@ export function AttributeRow(
         ? toggleFilter(index, query, { either, path })
         : toggleLevel(index, query, { path, strip });
 
-    blocked = toOverReason({ maximum, query, reach, strip }, next, [
+    blocked = toOverReason({ index, maximum, query, reach, strip }, next, [
       countFilterNodes(next.filtering?.rules ?? []),
       countFilterNodes(query.filtering?.rules ?? []),
     ]);

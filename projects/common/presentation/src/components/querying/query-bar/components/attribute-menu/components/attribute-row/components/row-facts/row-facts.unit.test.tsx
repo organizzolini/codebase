@@ -44,4 +44,14 @@ describe(RowFacts, () => {
     expect(facts.id).toBe("facts");
     expect(facts.textContent).toBe("71/3Place 2");
   });
+
+  it("writes a count in groups of thousands", () => {
+    render(
+      <RowFacts
+        row={{ ...ROW, attribute: { ...ROW.attribute, count: 1743 } }}
+      />,
+    );
+
+    expect(screen.getByTestId("row-facts").textContent).toContain("1,743");
+  });
 });

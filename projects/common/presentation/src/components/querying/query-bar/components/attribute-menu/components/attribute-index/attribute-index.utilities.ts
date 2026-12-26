@@ -35,15 +35,15 @@ export function expandLevels(
   // Loops rather than callbacks keep these call stacks shallow.
   for (const level of levels) {
     const found: { order: number; slug: string }[] = [];
-    const isRoot = !attributes.some(
-      ({ parents, slug }) => slug === level && parents?.length,
-    );
 
-    for (const attribute of isRoot ? attributes : []) {
+    // Only a root holds what groups: an attribute holds values, which never do.
+    for (const attribute of attributes) {
       const { isDisabled, isGroupable, isGroupingRequired } = attribute;
-      const link = attribute.parents?.find((parent) => parent.slug === level);
+      const isGrouped = !isDisabled && (isGroupable || isGroupingRequired);
 
-      if (link && !isDisabled && (isGroupable || isGroupingRequired)) {
+      for (const link of (isGrouped && attribute.parents) || []) {
+        if (link.slug !== level) continue;
+
         // A stepped attribute is grouped by its first step.
         const slug = attribute.groupingSteps?.[0]?.slug ?? attribute.slug;
         let at = found.length;
