@@ -45,15 +45,27 @@ the extensions and must be recreated once with
 `nx run persistence:postgres:recreate`, which rebuilds the image and then removes
 its data. Reusing the
 volume instead needs `REINDEX DATABASE` per database, since the Debian image's
-glibc collation differs from the Alpine image's. Then add a new project by
-hand, naming only that project:
+glibc collation differs from the Alpine image's.
+
+### Recreating one project's local database
+
+Every `*-db` project has a `recreate` target. It replaces that project's local
+database with an empty one that has its role, schema, extensions, and grants,
+and leaves every other project's data alone. Use it to add a project to an
+existing volume, or when a local schema no longer matches its migrations:
 
 ```bash
-docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh
+pnpm exec nx run sempientor-db:recreate
+pnpm exec nx run sempientor-db:seed       # create the tables again
 ```
 
-The script fails if the project's role already exists, so run it once per
-project.
+It first recreates the shared container on the current settings, keeping its
+volume, so connections to every local database drop for a few seconds. The old
+database's DuckLake files stay on the volume, under
+`/var/lib/postgresql/data/ducklake`, and its pg_cron jobs stay scheduled, so they
+fail until the migrations run again.
+
+### Repairing an older volume
 
 A volume created when only some projects had DuckLake needs it added to the
 rest once, on the rebuilt image. It is safe to repeat; name only the projects the

@@ -82,13 +82,13 @@ variable "openrouter_management_key" {
   sensitive   = true
 }
 
-variable "refresh_documentation_key_name" {
-  description = "Name of the existing OpenRouter key to import for the refresh-documentation job."
+variable "affirmancy_key_name" {
+  description = "Name of the existing OpenRouter key to import, which affirmancy-cli uses."
   type        = string
   default     = "Default key"
 }
 
-variable "refresh_documentation_key_hash" {
+variable "affirmancy_key_hash" {
   description = "Hash of that key. Null looks it up by name; a value skips the lookup."
   type        = string
   default     = null
@@ -100,27 +100,8 @@ variable "workspace_id" {
   default     = "a55a93d8-c818-5cf7-9119-f46e67835043"
 }
 
-variable "models" {
-  description = "Models OpenRouter may route to, ranked: the first is tried first and each later one is a fallback when it is rate-limited, down or rejects the request. Only :free models are allowed, to keep requests free. Each needs tool calling and 16,384 output tokens, which the documentation refresh asks for, and the fallback comes from another provider than the first."
-  type        = list(string)
-  default = [
-    "nvidia/nemotron-3.5-super-vl:free",
-    "google/gemma-4-31b-it:free",
-  ]
-
-  validation {
-    condition     = length(var.models) > 0
-    error_message = "List at least one model."
-  }
-
-  validation {
-    condition     = alltrue([for model in var.models : endswith(model, ":free")])
-    error_message = "List only :free models, so requests stay free."
-  }
-}
-
-variable "guardrail_allowed_models" {
-  description = "Models the refresh-documentation guardrail permits, as OpenRouter now stores them: dated slugs, the free embedding models it added, and the free models affirmancy-cli calls by name. A superset of `models`, so the preset's choices stay allowed."
+variable "affirmancy_guardrail_allowed_models" {
+  description = "Free models the affirmancy guardrail permits, as OpenRouter now stores them: the dated slugs of the text models affirmancy-cli calls by name, and the embedding models OpenRouter added."
   type        = list(string)
   default = [
     "google/gemma-4-31b-it-20260402:free",
@@ -133,31 +114,25 @@ variable "guardrail_allowed_models" {
   ]
 
   validation {
-    condition     = alltrue([for model in var.guardrail_allowed_models : endswith(model, ":free")])
+    condition     = alltrue([for model in var.affirmancy_guardrail_allowed_models : endswith(model, ":free")])
     error_message = "List only :free models, so requests stay free."
   }
 }
 
-variable "guardrail_non_free_models" {
-  description = "Non-free models the refresh-documentation guardrail also permits, as dated slugs. affirmancy-cli uses the same key and calls them by name; the preset never routes to them."
+variable "affirmancy_guardrail_non_free_models" {
+  description = "Non-free models the affirmancy guardrail also permits, as dated slugs. affirmancy-cli calls them by name."
   type        = list(string)
   default     = ["anthropic/claude-haiku-5.5-20261007"]
 }
 
-variable "refresh_documentation_limit_usd" {
-  description = "Monthly spend cap in USD for the refresh-documentation guardrail."
+variable "affirmancy_limit_usd" {
+  description = "Monthly spend cap in USD for the affirmancy guardrail."
   type        = number
   default     = 5
 }
 
-variable "preset_slug" {
-  description = "Slug of the preset the workflow calls as @preset/<slug>."
-  type        = string
-  default     = "refresh-documentation"
-}
-
 variable "sempientor_models" {
-  description = "Ranked :free models the sempientor preset routes text generation to, in the same fallback order as models. Only :free models are allowed, to keep requests free."
+  description = "Ranked :free models the sempientor preset routes text generation to, the first tried first and each later one a fallback when it is rate-limited, down or rejects the request. Only :free models are allowed, to keep requests free."
   type        = list(string)
   default = [
     "google/gemma-4-31b-it:free",

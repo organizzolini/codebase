@@ -188,26 +188,24 @@ import {
 }
 
 import {
-  to = module.openrouter.openrouter_api_key.refresh_documentation
-  id = module.openrouter.refresh_documentation_key_hash
+  to = module.openrouter.openrouter_api_key.affirmancy
+  id = module.openrouter.affirmancy_key_hash
 }
 
 module "openrouter" {
   source = "./modules/openrouter"
 
-  management_key                      = var.openrouter_management_key
-  workspace_id                        = var.workspace_id
-  refresh_documentation_key_name      = var.refresh_documentation_key_name
-  refresh_documentation_key_hash      = var.refresh_documentation_key_hash
-  models                              = var.models
-  guardrail_allowed_models            = var.guardrail_allowed_models
-  guardrail_non_free_models           = var.guardrail_non_free_models
-  refresh_documentation_limit_usd     = var.refresh_documentation_limit_usd
-  preset_slug                         = var.preset_slug
-  sempientor_models                   = var.sempientor_models
-  sempientor_guardrail_allowed_models = var.sempientor_guardrail_allowed_models
-  sempientor_limit_usd                = var.sempientor_limit_usd
-  sempientor_preset_slug              = var.sempientor_preset_slug
+  management_key                       = var.openrouter_management_key
+  workspace_id                         = var.workspace_id
+  affirmancy_key_name                  = var.affirmancy_key_name
+  affirmancy_key_hash                  = var.affirmancy_key_hash
+  affirmancy_guardrail_allowed_models  = var.affirmancy_guardrail_allowed_models
+  affirmancy_guardrail_non_free_models = var.affirmancy_guardrail_non_free_models
+  affirmancy_limit_usd                 = var.affirmancy_limit_usd
+  sempientor_models                    = var.sempientor_models
+  sempientor_guardrail_allowed_models  = var.sempientor_guardrail_allowed_models
+  sempientor_limit_usd                 = var.sempientor_limit_usd
+  sempientor_preset_slug               = var.sempientor_preset_slug
 }
 
 # 🐙 GitHub
@@ -238,7 +236,6 @@ module "github" {
   owner                                 = var.owner
   repository                            = var.repository
   github_token                          = var.github_token
-  openwiki_model_id                     = module.openrouter.preset_model_id
   sempientor_model_id                   = module.openrouter.sempientor_preset_model_id
   sempientor_openrouter_api_key         = module.openrouter.sempientor_api_key
   sempientor_embedding_model            = var.sempientor_embedding_model

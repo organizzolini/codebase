@@ -3,11 +3,6 @@ output "nx_cache_bucket_variable" {
   value       = github_actions_variable.nx_cache_bucket.value
 }
 
-output "openwiki_model_id_variable" {
-  description = "Value written to the OPENWIKI_MODEL_ID Actions variable."
-  value       = github_actions_variable.openwiki_model_id.value
-}
-
 output "sempientor_model_id_variable" {
   description = "Value written to the SEMPIENTOR_MODEL_ID Actions variable."
   value       = github_actions_variable.sempientor_model_id.value

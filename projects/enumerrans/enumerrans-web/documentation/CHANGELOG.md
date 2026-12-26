@@ -1,3 +1,9 @@
+## 0.0.24 (2026-12-26)
+
+### 🚀 Features
+
+- **presentation:** ✨ draw the query menus from any set of attributes ([#4119](https://github.com/organizzolini/codebase/pull/4119), [#3997](https://github.com/organizzolini/codebase/issues/3997))
+
 ## 0.0.23 (2026-12-25)
 
 ### 🚀 Features

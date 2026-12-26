@@ -1,3 +1,16 @@
+## 0.0.96 (2026-12-26)
+
+### 🚀 Features
+
+- **presentation:** ✨ draw the query menus from any set of attributes ([#4119](https://github.com/organizzolini/codebase/pull/4119), [#3997](https://github.com/organizzolini/codebase/issues/3997))
+- **presentation,caelundas:** ✨ share the date range picker ([#4105](https://github.com/organizzolini/codebase/pull/4105), [#3996](https://github.com/organizzolini/codebase/issues/3996))
+- **caelundas:** ✨ put every attribute on one of three levels ([#4118](https://github.com/organizzolini/codebase/pull/4118), [#3992](https://github.com/organizzolini/codebase/issues/3992))
+- **installation,processes,scripts:** ✨ install linux tools at the same time and time each step ([#4110](https://github.com/organizzolini/codebase/pull/4110), [#4102](https://github.com/organizzolini/codebase/issues/4102))
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 focus tag search when the keyboard opens an event submenu ([#4130](https://github.com/organizzolini/codebase/pull/4130), [#4129](https://github.com/organizzolini/codebase/issues/4129))
+
 ## 0.0.95 (2026-12-26)
 
 ### 🚀 Features

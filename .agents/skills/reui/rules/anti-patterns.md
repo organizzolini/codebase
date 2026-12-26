@@ -1,6 +1,6 @@
 # Anti-patterns
 
-Read this at the Check step, after the self-checks in [quality.md](./quality.md). Each entry: an `Incorrect:` line, then its `Correct:` fix. Detector: the self-check that prints it (C1 to C4), or `visual` when reading finds it. Source: the pilot run that wrote it, or `default` (a training-data habit).
+Read this at the Check step, after the self-checks in [quality.md](./quality.md). Detector: the self-check that prints it (C1 to C4), or `visual` when reading finds it. Source: the pilot run that wrote it, or `default` (a training-data habit).
 
 ## Pairs
 
@@ -37,7 +37,7 @@ Correct: `initial={{ opacity: 0, scale: 0.95 }}`: start at scale 0.95 or more an
 ### 7. Hand-built modal or toast (Detector: C4; source: run-15)
 
 Incorrect: `<div className="fixed inset-0 z-50 bg-black/50">` as a modal
-Correct: `Dialog`, `AlertDialog` for a destructive confirm, `sonner` for toasts; a palette: `<CommandDialog><Command><CommandInput /><CommandList>`, as `CommandDialog` holds no `Command`
+Correct: `Dialog`, `AlertDialog` for a destructive confirm, `sonner` (UI SDK: `toast`) for toasts; a palette: `<CommandDialog><Command><CommandInput /><CommandList>`, as `CommandDialog` holds no `Command`
 
 ### 8. Native select (Detector: C4; source: run-15)
 
@@ -57,7 +57,7 @@ Correct: the `Button` alone: 1 interactive element, and it already has a press s
 ### 11. Radix asChild on Base UI (Detector: C4; source: run-17, judge)
 
 Incorrect: `<DialogTrigger asChild><Button>Open</Button></DialogTrigger>`
-Correct: `<DialogTrigger render={<Button variant="outline" />}>Open</DialogTrigger>` on base-nova; a link: `<Button nativeButton={false} render={<Link href="/x" />}>`
+Correct: `<DialogTrigger render={<Button variant="outline" />}>Open</DialogTrigger>` on Base UI and UI SDK; a link: `<Button render={<Link href="/x" />}>`, plus `nativeButton={false}` on Base UI
 
 ### 12. Component defined inside render (Detector: visual; source: Haiku runs, judge)
 
@@ -111,7 +111,7 @@ Correct: specific, plausible data: "Mara Lind", `$1,284.50`, 37 open orders
 | `framer-motion`               | `motion/react`                                                  |
 | `<DataGrid data columns>`     | `useTable({ features: dataGridFeatures })` plus `table={table}` |
 | A fixed div modal             | `Dialog` or `AlertDialog`                                       |
-| A hand-built toast            | `sonner`                                                        |
+| A hand-built toast            | `sonner`, `toast` on UI SDK                                     |
 | `w-5 h-5`                     | `size-5`                                                        |
 | never `space-y-4` in new code | `flex flex-col gap-4`                                           |
-| `asChild`                     | `render` on base-nova                                           |
+| `asChild`                     | `render` on base-nova and ui-sdk-nova                           |
