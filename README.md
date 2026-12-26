@@ -92,7 +92,7 @@
 `└` **🧔‍♂️ [identity](projects/identity)** - Personal GitHub profile README\
 **💾 [installation](installation)** - Sets up developer machines, devcontainers, and sessions, and checks each new session\
 **🛠️ [configuration](configuration)** - Workspace tool configuration for linting, formatting, and types, run through Nx\
-**📚 [documentation](documentation)** - Refreshes the generated OpenWiki from code and holds agent settings and reports\
+**📚 [documentation](documentation)** - Holds the generated OpenWiki, agent settings, and workspace reports\
 **🏗️ [infrastructure](infrastructure)** - Terraform, Helm, and Docker for deployment infrastructure and local services\
 **🧩 [integration](integration)** - Guards changes with commit, push, and pull request checks, and CI job steps\
 **🏛️ [compliance](compliance)** - Checks repository governance, contribution requirements, and the pull request template\

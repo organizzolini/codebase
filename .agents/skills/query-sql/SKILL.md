@@ -18,6 +18,7 @@ Use this skill when you need to:
 ## Prerequisites
 
 - Fill the database first with `nx run <project>-db:seed`: it starts Postgres and migrates, and for `caelundas` and `enumerrans` also loads production data. To only start the container, use `nx run persistence:postgres:up`.
+- When the database is missing, or its tables do not match its migrations, run `nx run <project>-db:recreate`, then `seed`. It empties that project's local database, so ask first when the data matters.
 - `psql` (PostgreSQL client) must be installed locally.
 - Know which project's data you are querying. Each database-backed project has its own database, schema, and role:
 

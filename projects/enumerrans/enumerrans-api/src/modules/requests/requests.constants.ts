@@ -1,4 +1,4 @@
-import { ATTRIBUTES, ROOTS } from "@codebase/enumerrans-core";
+import { ATTRIBUTES, ROOTS, TAGS } from "@codebase/enumerrans-core";
 import { ConditionOperator, queryInputSchema } from "@codebase/interface";
 
 // 🔐 Private Constants
@@ -37,6 +37,11 @@ export const ROOT_ROWS = [
 // The server leaves DuckLake at 1 thread, which keeps its other sessions small.
 /** About a third faster than one; heavy filters need two CPUs. */
 export const ANALYTICAL_QUERY_SETTINGS = { threads: 2 } as const;
+
+/** The attributes whose values form a scale, so records sort by them. */
+export const SCALES: ReadonlySet<string> = new Set(
+  TAGS.filter(({ isSortable }) => isSortable).map(({ slug }) => slug),
+);
 
 /** The sort slug that orders headings by their count. */
 export const COUNT_SORT = "count";

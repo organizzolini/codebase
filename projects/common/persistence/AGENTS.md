@@ -107,7 +107,9 @@ the Argo CD application tree, stays in the root `infrastructure` project.
 
 `infrastructure/docker/docker-compose.yml` is the local Postgres service
 (`nx run persistence:postgres:up`, `down`, `recreate`), with its init script
-inline; `infrastructure/terraform/postgres-backups-bucket` and
+inline. `nx run <project>-db:recreate` runs that script for one project,
+replacing its local database and no other; `persistence:postgres:recreate`
+deletes every project's data. `infrastructure/terraform/postgres-backups-bucket` and
 `postgres-backups-secret` are the Terraform modules the root project's
 `modules/linode` and `modules/kubernetes` call for the backups bucket, its key,
 and the `postgres-backups` Secret.

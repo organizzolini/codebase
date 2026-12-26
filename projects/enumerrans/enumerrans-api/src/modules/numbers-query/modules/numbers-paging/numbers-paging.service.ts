@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { BUCKETS } from "@codebase/enumerrans-core";
 
-import { VALUE_SORT } from "../../../requests/requests.constants";
-import { fieldOf, isScale } from "../../../requests/requests.utilities";
+import { SCALES, VALUE_SORT } from "../../../requests/requests.constants";
+import { RequestsService } from "../../../requests/requests.service";
 
 import {
   ABUNDANCY_BUCKETS_PER_WHOLE,
@@ -25,7 +25,7 @@ import type {
 export class NumbersPagingService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly requestsService: RequestsService) {}
 
   // 🔐 Private Fields
 
@@ -45,11 +45,11 @@ export class NumbersPagingService {
 
     if (field === VALUE_SORT) return { bucket: ranged, tied: low };
     // A scale's key is a value's place.
-    if (isScale(field)) {
+    if (SCALES.has(field)) {
       return { bucket: `k."key"`, tied: "true" };
     }
     // A fraction steps too, but has many values, each of few numbers.
-    if (fieldOf(field).isFractional === true) {
+    if (this.requestsService.fieldOf(field).isFractional === true) {
       const buckets = String(ABUNDANCY_BUCKETS_PER_WHOLE);
 
       return { bucket: `trunc(k."key" * ${buckets})`, tied: "false" };

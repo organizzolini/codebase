@@ -24,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **sieve**: A pass that marks a whole range at once: primes by Eratosthenes, the divisor tables, the semi-perfect numbers and the values some s(m) takes.
 - **transactional**: In `transactionalDataSource`, the test's mocked data source whose transaction runs its work with a mocked manager.
 - **unitary**: Of the divisors d of n with gcd(d, n / d) = 1.
 

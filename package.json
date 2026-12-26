@@ -57,7 +57,6 @@
     "lint-staged": "catalog:",
     "markdownlint-cli2": "catalog:",
     "nx": "catalog:",
-    "openwiki": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",

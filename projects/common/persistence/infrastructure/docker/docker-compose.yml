@@ -53,7 +53,9 @@ services:
     init: true
     healthcheck:
       # `$$` leaves the variables to the container, where env_file sets them.
-      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
+      # Over TCP, which the server that runs the init script does not serve.
+      test:
+        [CMD-SHELL, pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -69,14 +71,25 @@ configs:
   analytical-settings:
     file: ../helm/postgres/files/analytical.conf
   # Inline, needing no checkout.
-  # Runs only on an empty volume. For an existing one, run the script by hand.
-  # Each project in `POSTGRES_PROJECTS` gets a role, database, schema, and
-  # DuckLake, so `--clean` imports need existing tables.
+  # Runs only on an empty volume. On an existing one, `nx run <project>-db:recreate`
+  # runs it for one project, whose database `POSTGRES_RECREATE` replaces.
+  # Each project gets DuckLake, so `--clean` imports need existing tables.
   # `$$` escapes Compose's interpolation, leaving `$` for the shell.
   postgres-databases:
     content: |
       #!/bin/sh
       set -eu
+
+      # Without the preload, a database gets no DuckLake and its migrations fail later.
+      preloaded=$$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW shared_preload_libraries")
+      case "$$preloaded" in
+        *pg_ducklake*) ;;
+        *)
+          echo "This container runs without the analytical settings. Recreate it, keeping its volume:" >&2
+          echo "docker compose -f projects/common/persistence/infrastructure/docker/docker-compose.yml up -d --force-recreate --wait postgres" >&2
+          exit 1
+          ;;
+      esac
 
       # pg_cron keeps its jobs in the database named by cron.database_name. The
       # server already runs with that setting, so ask it rather than repeat the name.
@@ -93,8 +106,14 @@ configs:
         case "$$project" in
           '' | [!a-z]* | *[!a-z0-9_]*) echo "bad project: $$project" >&2; exit 1 ;;
         esac
+        if [ "$${POSTGRES_RECREATE:-}" = true ]; then
+          psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" \
+            -c "DROP DATABASE IF EXISTS $${project}_development WITH (FORCE);"
+        fi
         psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" <<SQL
-      CREATE ROLE $${project}_username LOGIN PASSWORD '$${project}_password' IN ROLE cron_scheduler;
+      SELECT 'CREATE ROLE $${project}_username' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '$${project}_username') \gexec
+      ALTER ROLE $${project}_username LOGIN PASSWORD '$${project}_password';
+      GRANT cron_scheduler TO $${project}_username;
       CREATE DATABASE $${project}_development OWNER $${project}_username;
       \connect $${project}_development
       CREATE SCHEMA $${project} AUTHORIZATION $${project}_username;

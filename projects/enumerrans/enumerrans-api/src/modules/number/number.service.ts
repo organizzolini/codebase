@@ -3,9 +3,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
 import { NumbersService } from "../numbers/numbers.service";
-import { guarded, notFound } from "../requests/requests.utilities";
-
-import { partnersOf, sequenceOf } from "./number.utilities";
+import { RequestsService } from "../requests/requests.service";
 
 import type { NumberPageEntity, SequenceEntity } from "./number.entities";
 import type { GraphQLData } from "@codebase/interface";
@@ -21,6 +19,7 @@ export class NumberService {
   constructor(
     private readonly numbersService: NumbersService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly requestsService: RequestsService,
   ) {}
 
   // 🔐 Private Fields
@@ -62,7 +61,7 @@ export class NumberService {
       [value, kind],
     );
 
-    return sequenceOf(kind, row?.path.map(Number) ?? [value], maximum);
+    return this.sequenceOf(kind, row?.path.map(Number) ?? [value], maximum);
   }
 
   // 🌎 Public Methods
@@ -72,11 +71,11 @@ export class NumberService {
    * @throws a NOT_FOUND error naming a number that is not stored.
    */
   public async number(value: number): Promise<GraphQLData<NumberPageEntity>> {
-    return guarded(async () => {
+    return this.requestsService.guarded(async () => {
       const [row] = await this.numbersService.rowsOf([value]);
 
       if (row === undefined) {
-        throw notFound(String(value), "number");
+        throw this.requestsService.notFound(String(value), "number");
       }
 
       const [range] = await this.dataSource.query<{ maximum: string }[]>(
@@ -89,9 +88,35 @@ export class NumberService {
       return {
         ...row,
         divisors: await this.divisors(value),
-        partners: partnersOf(aliquot),
+        partners: this.partnersOf(aliquot),
         sequences: [aliquot, quasi],
       };
     });
+  }
+
+  /** The other members of the cycle an aliquot sequence closes on the number it started from; none when it does not return there. */
+  public partnersOf({ ending, terms }: GraphQLData<SequenceEntity>): number[] {
+    const [start] = terms;
+
+    return ending === "repeat" && terms.at(-1) === start
+      ? terms.slice(1, -1).filter((term) => term !== start)
+      : [];
+  }
+
+  /** A walked path as a sequence: it ends in a repeat, past the stored numbers, or at a missing next term. */
+  public sequenceOf(
+    kind: string,
+    path: readonly number[],
+    maximum: number,
+  ): GraphQLData<SequenceEntity> {
+    const last = path.at(-1) ?? 0;
+    const ending =
+      path.indexOf(last) === path.length - 1
+        ? last > maximum
+          ? "beyond-range"
+          : "missing"
+        : "repeat";
+
+    return { ending, kind, terms: [...path] };
   }
 }

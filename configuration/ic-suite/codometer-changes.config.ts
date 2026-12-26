@@ -11,7 +11,7 @@ const IGNORED = [
   "**/*.md",
   // `**` never enters a dot folder, so those are named.
   ".*/**/*.md",
-  // Screenshots. By kind, so a project named `documentation` keeps its source.
+  // Screenshots. By kind, so a source module named `documentation` keeps its code.
   "**/documentation/**/*.{gif,jpg,jpeg,png,svg,webp}",
   // Written by OpenWiki; `**` never enters its dot files.
   "documentation/openwiki/.*",

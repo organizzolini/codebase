@@ -9,7 +9,7 @@ import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
-import { mockProcesses } from "../../../../../testing/mocks";
+import { mockDataSource, mockProcesses } from "../../../../../testing/mocks";
 import { PostgresqlUtilitiesService } from "../../postgresql-utilities.service";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "../postgresql-dump/postgresql-dump.service";
@@ -190,6 +190,7 @@ describe(PostgresqlImportCommand, () => {
     [["--ddl"], "--schema-only"],
     [["--data", "--ddl"], undefined],
   ])("maps %o to the pg_restore content flag %s", async (content, flag) => {
+    mockDataSource();
     const spawned = mockProcesses({
       list: {
         stdout: `${LISTING}3491; 0 16396 TABLE DATA archive parts fixture_username\n`,
@@ -207,6 +208,7 @@ describe(PostgresqlImportCommand, () => {
   });
 
   it("uses a schema-qualified name as written, outside --schema", async () => {
+    mockDataSource();
     const spawned = mockProcesses({ list: { stdout: LISTING } });
 
     const result = await runImport(argv(["--ddl"], ["archive.parts"]));
