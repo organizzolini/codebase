@@ -52,6 +52,7 @@ export type {
 } from "./modules/snapshots/modules/sides/sides.types";
 export {
   GIT_LOCATION_VARIABLES,
+  HeadNotCheckedOutError,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,

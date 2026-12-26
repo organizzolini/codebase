@@ -65,7 +65,6 @@ describe(compareExecutor, () => {
     vi.spyOn(SnapshotsService.prototype, "listDeletions").mockReturnValue({
       base: "origin/main",
       deleted,
-      isHeadCheckedOut: true,
     });
   };
 

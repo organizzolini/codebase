@@ -2,6 +2,7 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  HeadNotCheckedOutError,
   NxModule,
   NxService,
   SnapshotsModule,
@@ -39,7 +40,6 @@ describe(AffectedProjectsService, () => {
         "packages/gone/project.json",
         "project.json",
       ],
-      isHeadCheckedOut: true,
     });
   });
 
@@ -67,10 +67,8 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, whose projects it cannot list", () => {
-    snapshotsService.listDeletions.mockReturnValue({
-      base: "main",
-      deleted: [],
-      isHeadCheckedOut: false,
+    snapshotsService.listDeletions.mockImplementationOnce(() => {
+      throw new HeadNotCheckedOutError("other");
     });
 
     expect(() =>
