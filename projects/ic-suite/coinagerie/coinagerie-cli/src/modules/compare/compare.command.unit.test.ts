@@ -104,6 +104,17 @@ describe(CompareCommand, () => {
     expect(exitCode()).toBeUndefined();
   });
 
+  it("names no file for an --output naming none", async () => {
+    await command.run([], { ...OPTIONS, output: true });
+
+    expect(
+      built.mock(ComparisonDeliveryService).readDestination,
+    ).toHaveBeenCalledExactlyOnceWith({
+      maximumCharacters: undefined,
+      output: undefined,
+    });
+  });
+
   it.each([
     [new Error("no such ref"), "no such ref"],
     ["a string", "a string"],

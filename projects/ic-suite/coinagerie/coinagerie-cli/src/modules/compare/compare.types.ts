@@ -5,6 +5,7 @@ export interface CompareCommandOptions {
   readonly base?: string;
   readonly head?: string;
   readonly maximumCharacters?: string;
-  readonly output?: string;
+  /** `true` when `--output` named no file. */
+  readonly output?: string | true;
   readonly projectConfigurationPath: string;
 }

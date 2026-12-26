@@ -11,6 +11,7 @@ describe("coinagerie-core index", () => {
         "COLLECT_FORMATS",
         "ComparisonModule",
         "ComparisonService",
+        "findModeConflict",
         "MeasurementModule",
         "MeasurementService",
         "NOTHING_CHANGED",

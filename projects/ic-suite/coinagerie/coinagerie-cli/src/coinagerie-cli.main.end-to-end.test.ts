@@ -66,7 +66,7 @@ const POLYGLOT_WORDS = [
   "telescope",
 ];
 
-/** Runs `coinagerie --config <name>.config.ts <flags>` over a failure example. */
+/** Runs `coinagerie measure` over a failure example, with its `<name>.config.ts`. */
 async function runCheckFailure(
   root: string,
   name: string,
@@ -375,6 +375,23 @@ describe("main end-to-end suite", () => {
   );
 
   it(
+    "takes -f as --format",
+    async () => {
+      const result = await run(stage("minimal-config"), [
+        "measure",
+        "--config",
+        "coinagerie.config.ts",
+        "-f",
+        "json",
+      ]);
+
+      expect(result.exitCode).toBe(0);
+      expect(JSON.parse(result.standardOutput)).toHaveProperty("telescope", "");
+    },
+    SPAWN_TIMEOUT,
+  );
+
+  it(
     "checks when measure is given neither --check nor --write",
     async () => {
       const staged = stage("check-failures");
@@ -462,7 +479,6 @@ describe("main end-to-end suite", () => {
     [["compare"], "--project-configuration-path <path>' not specified"],
     [["compare", "--base"], "--base <ref>' argument missing"],
     [["compare", "--head"], "--head <ref>' argument missing"],
-    [["compare", "--output"], "--output <file>' argument missing"],
     [["compare", "--maximum-characters"], "argument missing"],
   ])(
     "refuses %o with a reason and no stack trace",

@@ -71,7 +71,7 @@ export class CompareCommand extends CommandRunner {
   /** Reads `--output`, the file the report is written to. */
   @Option({
     description: "File to write the report to, in place of standard output",
-    flags: "--output <file>",
+    flags: "--output [file]",
   })
   public parseOutput(value: string): string {
     return value;
@@ -96,7 +96,8 @@ export class CompareCommand extends CommandRunner {
     try {
       const destination = this.comparisonDeliveryService.readDestination({
         maximumCharacters: options.maximumCharacters,
-        output: options.output,
+        // A bare `--output` arrives as `true`, and names no file.
+        output: typeof options.output === "string" ? options.output : undefined,
       });
       const comparison = await this.branchComparisonService.compareReferences({
         base: options.base,

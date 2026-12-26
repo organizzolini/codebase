@@ -12,7 +12,7 @@ export { MeasurementModule } from "./modules/run/modules/measurement/measurement
 export { MeasurementService } from "./modules/run/modules/measurement/measurement.service";
 export type { MeasureArguments } from "./modules/run/modules/measurement/measurement.types";
 
-export { COLLECT_FORMATS } from "./modules/run/run.constants";
+export { COLLECT_FORMATS, findModeConflict } from "./modules/run/run.constants";
 
 export { RunModule } from "./modules/run/run.module";
 

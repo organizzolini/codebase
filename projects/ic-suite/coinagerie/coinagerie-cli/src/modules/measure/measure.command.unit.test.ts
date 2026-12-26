@@ -171,8 +171,6 @@ describe(MeasureCommand, () => {
   it("refuses directories without --project-configuration-path, never assuming a file", async () => {
     expect.hasAssertions();
 
-    expect.hasAssertions();
-
     await command.run(["packages/a"]);
 
     expectRejection(
@@ -183,8 +181,6 @@ describe(MeasureCommand, () => {
   });
 
   it("refuses --project-configuration-path without a directory", async () => {
-    expect.hasAssertions();
-
     expect.hasAssertions();
 
     await command.run([], PROJECT);
@@ -213,8 +209,6 @@ describe(MeasureCommand, () => {
   });
 
   it("refuses --check beside --write over directories", async () => {
-    expect.hasAssertions();
-
     expect.hasAssertions();
 
     await command.run(["a"], { ...PROJECT, check: true, write: true });

@@ -4,15 +4,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { findDirectoriesRefusal, rejectCommandLine } from "./measure.constants";
+import { findDirectoriesRefusal } from "./measure.constants";
 
 import type { MeasureCommandOptions } from "./measure.types";
-import type {
-  BatchArguments,
-  BatchVerdict,
-  CollectOptions,
-  CollectResult,
-} from "@coinagerie/core";
+import type { BatchVerdict, CollectResult } from "@coinagerie/core";
 
 /**
  * The `measure` command: collects the vocabulary, then checks, writes, or prints it.
@@ -63,27 +58,21 @@ export class MeasureCommand extends CommandRunner {
     }
   }
 
-  /** What the command line asks for: several directories, this one, or nothing it can run. */
-  private readRequest(
-    directories: string[],
+  /** Refuses a run over directories that cannot go ahead, saying why. */
+  private refuseDirectories(
+    directories: readonly string[],
     options: MeasureCommandOptions,
-  ): BatchArguments | CollectOptions | CollectResult {
-    const { projectConfigurationPath, ...single } = options;
+  ): boolean {
+    const reason = findDirectoriesRefusal(directories, options);
 
-    if (directories.length === 0 && projectConfigurationPath === undefined) {
-      return single;
+    if (reason === undefined) {
+      return false;
     }
 
-    const refusal = findDirectoriesRefusal(directories, options);
+    this.logger.error("🪙 Rejected the command line", undefined, { reason });
+    process.exitCode = 1;
 
-    return refusal === undefined
-      ? {
-          directories,
-          mode: options.write === true ? "write" : "check",
-          projectConfigurationPath: String(projectConfigurationPath),
-          workspaceRoot: process.cwd(),
-        }
-      : rejectCommandLine(refusal);
+    return true;
   }
 
   /** Prints every directory's verdict, failing when any did. */
@@ -137,7 +126,7 @@ export class MeasureCommand extends CommandRunner {
   /** Reads `--format`, which prints the words instead of checking them. */
   @Option({
     description: `Print the words to standard output as ${COLLECT_FORMATS.join(" or ")}, instead of checking; not with --check or --write`,
-    flags: "--format <format>",
+    flags: "-f, --format <format>",
   })
   public parseFormat(value: string): string {
     return value;
@@ -198,15 +187,18 @@ export class MeasureCommand extends CommandRunner {
     directories: string[],
     options: MeasureCommandOptions = {},
   ): Promise<void> {
-    const request = this.readRequest(directories, options);
+    const { projectConfigurationPath, ...single } = options;
 
-    if ("directories" in request) {
-      this.report(await this.runService.batch(request));
-    } else {
-      this.deliver(
-        "entries" in request
-          ? request
-          : await this.runService.collect(request, process.cwd()),
+    if (directories.length === 0 && projectConfigurationPath === undefined) {
+      this.deliver(await this.runService.collect(single, process.cwd()));
+    } else if (!this.refuseDirectories(directories, options)) {
+      this.report(
+        await this.runService.batch({
+          directories,
+          mode: options.write === true ? "write" : "check",
+          projectConfigurationPath: String(projectConfigurationPath),
+          workspaceRoot: process.cwd(),
+        }),
       );
     }
   }

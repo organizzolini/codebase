@@ -15,7 +15,11 @@ import {
 import { Injectable } from "@nestjs/common";
 
 import { MeasurementService } from "./modules/measurement/measurement.service";
-import { COLLECT_FORMATS, REPORT_MARK } from "./run.constants";
+import {
+  COLLECT_FORMATS,
+  findModeConflict,
+  REPORT_MARK,
+} from "./run.constants";
 
 import type { ReadProject } from "./modules/measurement/measurement.types";
 import type {
@@ -199,8 +203,10 @@ export class RunService {
 
   /** Why the flags cannot be run, or `undefined` when they can. */
   private rejectionOf(options: CollectOptions): string | undefined {
-    if (options.check === true && options.write === true) {
-      return "--check and --write cannot be combined";
+    const conflict = findModeConflict(options);
+
+    if (conflict !== undefined) {
+      return conflict;
     }
 
     if (

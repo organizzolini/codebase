@@ -1,7 +1,7 @@
+import { findModeConflict } from "@coinagerie/core";
 import { ConfigurationPathRequiredError } from "@coinagerie/interface";
 
 import type { MeasureCommandOptions } from "./measure.types";
-import type { CollectResult } from "@coinagerie/core";
 
 // 🔐 Private Constants
 
@@ -40,20 +40,5 @@ export const findDirectoriesRefusal = (
     return `${mixed[1]} is for the working directory, so it cannot be combined with directories`;
   }
 
-  return options.check === true && options.write === true
-    ? "--check and --write cannot be combined"
-    : undefined;
+  return findModeConflict(options);
 };
-
-/** A refused command line, as a failed run that says why. */
-export const rejectCommandLine = (reason: string): CollectResult => ({
-  entries: [
-    {
-      context: { reason },
-      level: "error",
-      message: "🪙 Rejected the command line",
-    },
-  ],
-  failed: true,
-  printed: undefined,
-});

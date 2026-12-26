@@ -183,13 +183,17 @@ describe("the packed coinagerie command", () => {
     expect.hasAssertions();
 
     const directory = writeRepository();
-    const compare = async (base: string): Promise<CommandResult> =>
+    const compare = async (
+      base: string,
+      ...flags: string[]
+    ): Promise<CommandResult> =>
       packed.run(directory, [
         "compare",
         "--base",
         base,
         "--project-configuration-path",
         "coinagerie.config.mjs",
+        ...flags,
       ]);
 
     const changed = await compare("HEAD~1");
@@ -199,6 +203,12 @@ describe("the packed coinagerie command", () => {
       /^## 🪙 Coinagerie\n\n\*\*Words:\*\* 1 created/u,
     );
     expect(changed.stdout).toContain("**comet**");
+
+    // An --output naming no file prints, as without it.
+    const bare = await compare("HEAD~1", "--output");
+
+    expect(bare.exitCode).toBe(0);
+    expect(bare.stdout).toBe(changed.stdout);
 
     const unchanged = await compare("HEAD");
 
