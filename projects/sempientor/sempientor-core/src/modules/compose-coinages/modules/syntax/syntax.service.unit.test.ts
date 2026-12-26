@@ -10,8 +10,8 @@ import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
+import { ModelRepliesService } from "../../../model/modules/model-replies/model-replies.service";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
-import { ReadRepliesService } from "../semant/modules/synthesize-definitions/modules/read-replies/read-replies.service";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
 import {
@@ -115,7 +115,7 @@ function build(): {
   const matcher = createMock<MatchMorphemesService>();
   const ranker = new RankCandidatesService(
     createMock<Model>(),
-    new ReadRepliesService(),
+    new ModelRepliesService(),
   );
 
   dataSource.query.mockResolvedValue([]);

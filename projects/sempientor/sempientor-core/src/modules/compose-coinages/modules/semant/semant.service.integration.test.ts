@@ -26,12 +26,12 @@ import { MODEL } from "../../../model/model.constants";
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../model/modules/deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
+import { ModelRepliesService } from "../../../model/modules/model-replies/model-replies.service";
 import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
 
 import { MorphemizeWordModule } from "./modules/morphemize-word/morphemize-word.module";
 import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import { SelectReadingsService } from "./modules/select-readings/select-readings.service";
-import { ReadRepliesService } from "./modules/synthesize-definitions/modules/read-replies/read-replies.service";
 import { SynthesizeDefinitionsService } from "./modules/synthesize-definitions/synthesize-definitions.service";
 import {
   SEMANT_NOTES,
@@ -165,7 +165,7 @@ describe(SemantService, () => {
       service: new SemantService(
         morphemizer,
         new SelectReadingsService(new EscapeMarkdownService()),
-        new SynthesizeDefinitionsService(model, new ReadRepliesService()),
+        new SynthesizeDefinitionsService(model, new ModelRepliesService()),
         graphRuns,
         new ModelFailuresService(),
       ),
@@ -187,7 +187,7 @@ describe(SemantService, () => {
   beforeAll(async () => {
     ({ instance: synthesizeDefinitionsService } = await buildTestingModule(
       SynthesizeDefinitionsService,
-      { providers: [ReadRepliesService, { provide: MODEL, useValue: {} }] },
+      { providers: [ModelRepliesService, { provide: MODEL, useValue: {} }] },
     ));
     ({ instance: selectReadingsService } = await buildTestingModule(
       SelectReadingsService,

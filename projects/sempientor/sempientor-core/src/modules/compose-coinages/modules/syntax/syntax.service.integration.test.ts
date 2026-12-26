@@ -38,6 +38,7 @@ import { ClusterAffixSensesService } from "../../../induce-definitions/modules/c
 import { NO_USAGE } from "../../../model/model.constants";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
+import { ModelRepliesService } from "../../../model/modules/model-replies/model-replies.service";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
 import { LearnPhonotacticsService } from "../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service";
@@ -46,7 +47,6 @@ import { ScoreWordlikenessService } from "../../../survey-phonotactic/modules/sc
 import { ComposeReadingsService } from "../compose-readings/compose-readings.service";
 import { DescribePartsService } from "../define-coinages/modules/describe-parts/describe-parts.service";
 import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
-import { ReadRepliesService } from "../semant/modules/synthesize-definitions/modules/read-replies/read-replies.service";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
 import { ScreenCandidatesService } from "./modules/compose-candidates-from-matches/modules/screen-candidates/screen-candidates.service";
@@ -273,7 +273,7 @@ describe(SyntaxService, () => {
         similar,
         new VectorsService(),
       ),
-      new RankCandidatesService(over, new ReadRepliesService()),
+      new RankCandidatesService(over, new ModelRepliesService()),
       new SelectShownService(),
       new ModelFailuresService(),
     );

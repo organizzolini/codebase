@@ -23,7 +23,7 @@ import type {
 
 /**
  * Loads the learned phonotactic probabilities into memory, so sequences can be
- * scored by the pure functions without touching the database again.
+ * scored by this service's methods without touching the database again.
  */
 @Injectable()
 export class ScoreWordlikenessService {

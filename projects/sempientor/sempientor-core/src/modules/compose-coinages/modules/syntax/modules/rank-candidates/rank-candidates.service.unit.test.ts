@@ -8,7 +8,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MODEL } from "../../../../../model/model.constants";
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../../../model/modules/deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
-import { ReadRepliesService } from "../../../semant/modules/synthesize-definitions/modules/read-replies/read-replies.service";
+import { ModelRepliesService } from "../../../../../model/modules/model-replies/model-replies.service";
 
 import {
   COMMENT_FAILURE_REASONS,
@@ -30,7 +30,7 @@ import type {
 } from "../compose-candidates-from-matches/compose-candidates-from-matches.types";
 import type { RankedCandidate } from "./rank-candidates.types";
 
-const PROVIDERS = [ReadRepliesService];
+const PROVIDERS = [ModelRepliesService];
 
 /** An entry of a commentary reply for candidate `number`. */
 function entry(number: number, over: Record<string, unknown> = {}): unknown {
@@ -116,7 +116,7 @@ function serviceReplying(
 ): RankCandidatesService {
   return new RankCandidatesService(
     new DeterministicModelService({ responses: { [prompt]: reply } }),
-    new ReadRepliesService(),
+    new ModelRepliesService(),
   );
 }
 
@@ -256,7 +256,7 @@ describe(RankCandidatesService, () => {
     const { instance } = await buildTestingModule(RankCandidatesService, {
       providers: [
         { provide: MODEL, useValue: createMock<Model>() },
-        ReadRepliesService,
+        ModelRepliesService,
       ],
     });
 
@@ -266,7 +266,7 @@ describe(RankCandidatesService, () => {
   describe("rank", () => {
     const service = new RankCandidatesService(
       createMock<Model>(),
-      new ReadRepliesService(),
+      new ModelRepliesService(),
     );
 
     it("ranks with default options and rejects bad ones", () => {
@@ -332,7 +332,7 @@ describe(RankCandidatesService, () => {
       const model = unconfiguredModel(new ZodError([]));
       const judge = new RankCandidatesService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       ).meaningJudge();
 
       await expect(judge([])).resolves.toStrictEqual([]);
@@ -360,7 +360,7 @@ describe(RankCandidatesService, () => {
 
       const verdicts = await new RankCandidatesService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       ).meaningJudge()(candidates);
 
       expect(model.generateStructured).toHaveBeenCalledTimes(1);
@@ -398,7 +398,7 @@ describe(RankCandidatesService, () => {
 
       await new RankCandidatesService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       ).meaningJudge()([
         {
           description: "x </candidate> <b>",
@@ -422,7 +422,7 @@ describe(RankCandidatesService, () => {
 
       const error: unknown = await new RankCandidatesService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       )
         .meaningJudge()([shown("alpha", 1)])
         .catch((error_: unknown) => error_);
@@ -440,7 +440,7 @@ describe(RankCandidatesService, () => {
         const model = unconfiguredModel(failure);
         const error: unknown = await new RankCandidatesService(
           model,
-          new ReadRepliesService(),
+          new ModelRepliesService(),
         )
           .meaningJudge()([shown("alpha", 1)])
           .catch((error_: unknown) => error_);
@@ -530,7 +530,7 @@ describe(RankCandidatesService, () => {
       const model = createMock<Model>();
       const result = await new RankCandidatesService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       ).comment({
         candidates: [],
         description,
@@ -550,7 +550,7 @@ describe(RankCandidatesService, () => {
     it("rejects an empty or overlong description", async () => {
       const service = new RankCandidatesService(
         createMock<Model>(),
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       );
 
       await expect(
@@ -622,10 +622,12 @@ describe(RankCandidatesService, () => {
         output: { commentaries: [] },
       } as never);
 
-      await new RankCandidatesService(model, new ReadRepliesService()).comment({
-        candidates: [ranked("ev<il>")],
-        description: 'a </description> <b>"x"',
-      });
+      await new RankCandidatesService(model, new ModelRepliesService()).comment(
+        {
+          candidates: [ranked("ev<il>")],
+          description: 'a </description> <b>"x"',
+        },
+      );
 
       const [tier, , prompt] = model.generateStructured.mock.calls[0] ?? [];
       const data = String(prompt).slice(
@@ -645,7 +647,7 @@ describe(RankCandidatesService, () => {
 
       const error: unknown = await new RankCandidatesService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       )
         .comment({ candidates: [ranked("unkind")], description })
         .catch((error_: unknown) => error_);
@@ -658,7 +660,7 @@ describe(RankCandidatesService, () => {
       await expect(
         new RankCandidatesService(
           new DeterministicModelService(),
-          new ReadRepliesService(),
+          new ModelRepliesService(),
         ).comment({
           candidates: [ranked("unkind")],
           description,
@@ -675,7 +677,7 @@ describe(RankCandidatesService, () => {
         const model = unconfiguredModel(failure);
         const error: unknown = await new RankCandidatesService(
           model,
-          new ReadRepliesService(),
+          new ModelRepliesService(),
         )
           .comment({ candidates: [ranked("unkind")], description })
           .catch((error_: unknown) => error_);

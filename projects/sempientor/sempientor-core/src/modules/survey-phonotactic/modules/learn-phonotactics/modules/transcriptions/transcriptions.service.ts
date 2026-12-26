@@ -73,7 +73,7 @@ export class TranscriptionsService {
 
   // 🌎 Public Methods
 
-  /** Orders text by code unit, so row order never depends on the locale. */
+  /** Orders segments and forms by code unit, so row order never depends on the locale. */
   public compareText(a: string, b: string): number {
     if (a === b) {
       return 0;

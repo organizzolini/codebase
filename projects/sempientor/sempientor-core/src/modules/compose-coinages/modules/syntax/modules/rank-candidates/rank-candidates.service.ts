@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { MODEL } from "../../../../../model/model.constants";
+import { ModelRepliesService } from "../../../../../model/modules/model-replies/model-replies.service";
 import { JUDGE_TIER } from "../../../../compose-coinages.constants";
-import { ReadRepliesService } from "../../../semant/modules/synthesize-definitions/modules/read-replies/read-replies.service";
 
 import {
   COMMENT_FAILURE_REASONS,
@@ -51,7 +51,7 @@ export class RankCandidatesService {
 
   constructor(
     @Inject(MODEL) private readonly model: Model,
-    private readonly readRepliesService: ReadRepliesService,
+    private readonly modelRepliesService: ModelRepliesService,
   ) {}
 
   // 🔐 Private Fields
@@ -106,7 +106,7 @@ export class RankCandidatesService {
 
   /** Reads the generation model's name, so an unset one fails before any request. */
   private configured(): string {
-    return this.readRepliesService.readModelName(
+    return this.modelRepliesService.readModelName(
       this.model,
       (cause) => new RankingConfigurationError(cause),
     );
@@ -115,16 +115,16 @@ export class RankCandidatesService {
   /** A part as a tag: its place, kind, form and how it fit, with the matched sense and the applied definition. */
   private describePart(part: CandidatePart): string {
     const lines = [
-      `- matched sense: ${this.readRepliesService.clip(this.readRepliesService.plain(part.gloss))}`,
+      `- matched sense: ${this.modelRepliesService.clip(this.modelRepliesService.plain(part.gloss))}`,
     ];
 
     if (part.definition !== null) {
       lines.push(
-        `- applied as: ${this.readRepliesService.clip(this.readRepliesService.plain(part.definition))}`,
+        `- applied as: ${this.modelRepliesService.clip(this.modelRepliesService.plain(part.definition))}`,
       );
     }
 
-    return `<part n="${part.position + 1}" kind="${this.readRepliesService.plain(part.kind)}" form="${this.readRepliesService.plain(part.form)}" similarity="${part.similarity.toFixed(2)}">\n${lines.join("\n")}\n</part>`;
+    return `<part n="${part.position + 1}" kind="${this.modelRepliesService.plain(part.kind)}" form="${this.modelRepliesService.plain(part.form)}" similarity="${part.similarity.toFixed(2)}">\n${lines.join("\n")}\n</part>`;
   }
 
   /** One judging request over the first `JUDGE_CEILING` candidates with neighbors; the rest stay unjudged. */
@@ -185,7 +185,7 @@ export class RankCandidatesService {
     schema: z.ZodType<Output>;
     tier: Parameters<Model["generateStructured"]>[0];
   }): Promise<Output | undefined> {
-    return this.readRepliesService.structuredReply(
+    return this.modelRepliesService.structuredReply(
       this.model,
       request,
       (cause) => new RankingModelError(cause),
@@ -222,8 +222,8 @@ export class RankCandidatesService {
 
     if (!parsed.success) return { reason: COMMENT_FAILURE_REASONS.invalid };
 
-    const rationale = this.readRepliesService.oneLine(parsed.data.rationale);
-    const commentary = this.readRepliesService.oneLine(parsed.data.commentary);
+    const rationale = this.modelRepliesService.oneLine(parsed.data.rationale);
+    const commentary = this.modelRepliesService.oneLine(parsed.data.commentary);
     const reason = this.problem(rationale, commentary);
 
     return reason === undefined
@@ -291,10 +291,10 @@ export class RankCandidatesService {
   ): string {
     return [
       COMMENT_INSTRUCTIONS,
-      `<description>${this.readRepliesService.plain(description)}</description>`,
+      `<description>${this.modelRepliesService.plain(description)}</description>`,
       ...ranked.map(
         ({ candidate }, index) =>
-          `<candidate n="${index + 1}" form="${this.readRepliesService.plain(candidate.form)}" attested="${String(candidate.flags.attested)}">\n${candidate.parts
+          `<candidate n="${index + 1}" form="${this.modelRepliesService.plain(candidate.form)}" attested="${String(candidate.flags.attested)}">\n${candidate.parts
             .map((part) => this.describePart(part))
             .join("\n")}\n</candidate>`,
       ),
@@ -306,7 +306,7 @@ export class RankCandidatesService {
     output: z.output<typeof commentaryReplySchema>,
     size: number,
   ): unknown[] {
-    return this.readRepliesService.placeEntries(
+    return this.modelRepliesService.placeEntries(
       output.commentaries,
       size,
       (entry) => this.numberOf(entry),
@@ -408,7 +408,7 @@ export class RankCandidatesService {
     named: readonly unknown[] | undefined,
     candidate: number,
   ): CheckedCommentary {
-    return this.readRepliesService.settleEntry(named, candidate, {
+    return this.modelRepliesService.settleEntry(named, candidate, {
       check: (entry) => this.checkCommentary(entry),
       reasons: COMMENT_FAILURE_REASONS,
     });

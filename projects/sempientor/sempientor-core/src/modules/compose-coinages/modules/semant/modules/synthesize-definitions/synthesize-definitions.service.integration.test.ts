@@ -18,10 +18,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MODEL } from "../../../../../model/model.constants";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
+import { ModelRepliesService } from "../../../../../model/modules/model-replies/model-replies.service";
 import { MorphemizeWordModule } from "../morphemize-word/morphemize-word.module";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 
-import { ReadRepliesService } from "./modules/read-replies/read-replies.service";
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -114,7 +114,7 @@ describe(SynthesizeDefinitionsService, () => {
   beforeAll(async () => {
     ({ instance: synthesizeDefinitionsService } = await buildTestingModule(
       SynthesizeDefinitionsService,
-      { providers: [ReadRepliesService, { provide: MODEL, useValue: {} }] },
+      { providers: [ModelRepliesService, { provide: MODEL, useValue: {} }] },
     ));
 
     database = await startDatabaseTestingModule({
@@ -174,7 +174,7 @@ describe(SynthesizeDefinitionsService, () => {
     const generate = vi.spyOn(model, "generateStructured");
     const service = new SynthesizeDefinitionsService(
       model,
-      new ReadRepliesService(),
+      new ModelRepliesService(),
     );
     const result = await service.synthesizeDefinitions({
       sequences: morphemized.sequences,
@@ -198,7 +198,7 @@ describe(SynthesizeDefinitionsService, () => {
     const generate = vi.spyOn(model, "generateStructured");
     const result = await new SynthesizeDefinitionsService(
       model,
-      new ReadRepliesService(),
+      new ModelRepliesService(),
     ).synthesizeDefinitions({
       sequences: morphemized.sequences,
       word: "tree",

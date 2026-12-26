@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { MODEL } from "../../../../../model/model.constants";
+import { ModelRepliesService } from "../../../../../model/modules/model-replies/model-replies.service";
 import { MAX_DEFINITION_LENGTH } from "../../../define-coinages/define-coinages.constants";
 
-import { ReadRepliesService } from "./modules/read-replies/read-replies.service";
 import {
   MAX_ALTERNATIVES,
   MAX_COMMENTARY_LENGTH,
@@ -45,7 +45,7 @@ export class SynthesizeDefinitionsService {
 
   constructor(
     @Inject(MODEL) private readonly model: Model,
-    private readonly readRepliesService: ReadRepliesService,
+    private readonly modelRepliesService: ModelRepliesService,
   ) {}
 
   // 🔐 Private Fields
@@ -61,10 +61,10 @@ export class SynthesizeDefinitionsService {
     if (!parsed.success) return { reason: SYNTHESIS_FAILURE_REASONS.invalid };
 
     const { alternatives, commentary, partOfSpeech, primary } = parsed.data;
-    const one = this.readRepliesService.oneLine(primary);
-    const note = this.readRepliesService.oneLine(commentary);
+    const one = this.modelRepliesService.oneLine(primary);
+    const note = this.modelRepliesService.oneLine(commentary);
     const others = alternatives.map((alternative) =>
-      this.readRepliesService.oneLine(alternative),
+      this.modelRepliesService.oneLine(alternative),
     );
     const reason = this.problem(one, note, others);
 
@@ -96,18 +96,18 @@ export class SynthesizeDefinitionsService {
         ? ["- no sense known"]
         : shown.map((sense) => `- ${this.describeSense(sense)}`);
 
-    return `<morpheme n="${index + 1}" kind="${this.readRepliesService.plain(morpheme.kind)}" form="${this.readRepliesService.plain(morpheme.form)}">\n${lines.join("\n")}\n</morpheme>`;
+    return `<morpheme n="${index + 1}" kind="${this.modelRepliesService.plain(morpheme.kind)}" form="${this.modelRepliesService.plain(morpheme.form)}">\n${lines.join("\n")}\n</morpheme>`;
   }
 
   /** One sense as a line: a dictionary gloss with its part of speech, or an induced definition. */
   private describeSense(sense: AffixSense | WordSense): string {
     if (sense.source === "lexicon") {
-      return `(${this.readRepliesService.plain(sense.partOfSpeech)}) ${this.readRepliesService.clip(this.readRepliesService.plain(sense.gloss))}`;
+      return `(${this.modelRepliesService.plain(sense.partOfSpeech)}) ${this.modelRepliesService.clip(this.modelRepliesService.plain(sense.gloss))}`;
     }
 
     return sense.definition === null
       ? `no definition induced (${sense.members} attested uses)`
-      : `${this.readRepliesService.clip(this.readRepliesService.plain(sense.definition))} (${sense.members} attested uses)`;
+      : `${this.modelRepliesService.clip(this.modelRepliesService.plain(sense.definition))} (${sense.members} attested uses)`;
   }
 
   /** Each reading's first entry in the reply, by index; a reading it does not name stays undefined. */
@@ -115,11 +115,20 @@ export class SynthesizeDefinitionsService {
     output: z.output<typeof synthesisReplySchema>,
     size: number,
   ): unknown[] {
-    return this.readRepliesService.placeEntries(
+    return this.modelRepliesService.placeEntries(
       output.sequences,
       size,
-      (entry) => this.readRepliesService.numberOf(entry),
+      (entry) => this.numberOf(entry),
     );
+  }
+
+  /** The number an entry names, or 0 when it names none. */
+  private numberOf(entry: unknown): number {
+    const parsed = synthesisEntrySchema
+      .pick({ sequence: true })
+      .safeParse(entry);
+
+    return parsed.success ? parsed.data.sequence : 0;
   }
 
   /** Why the fields cannot be kept, or undefined when each is written, within its cap and free of angle brackets. */
@@ -150,7 +159,7 @@ export class SynthesizeDefinitionsService {
     named: readonly unknown[] | undefined,
     sequence: number,
   ): CheckedSynthesis {
-    return this.readRepliesService.settleEntry(named, sequence, {
+    return this.modelRepliesService.settleEntry(named, sequence, {
       check: (entry) => this.checkEntry(entry),
       reasons: SYNTHESIS_FAILURE_REASONS,
     });
@@ -165,7 +174,7 @@ export class SynthesizeDefinitionsService {
   ): string {
     return [
       SYNTHESIZE_INSTRUCTIONS,
-      `<word>${this.readRepliesService.plain(word)}</word>`,
+      `<word>${this.modelRepliesService.plain(word)}</word>`,
       ...sequences.map(
         (sequence, index) =>
           `<reading n="${index + 1}" source="${sequence.stated ? "stated by an etymology" : "spelled by peeling affixes"}">\n${sequence.morphemes
@@ -194,11 +203,11 @@ export class SynthesizeDefinitionsService {
       };
     }
 
-    const model = this.readRepliesService.readModelName(
+    const model = this.modelRepliesService.readModelName(
       this.model,
       (cause) => new SynthesisConfigurationError(cause),
     );
-    const reply = await this.readRepliesService.structuredReply(
+    const reply = await this.modelRepliesService.structuredReply(
       this.model,
       {
         prompt: this.synthesisPrompt(word, kept),

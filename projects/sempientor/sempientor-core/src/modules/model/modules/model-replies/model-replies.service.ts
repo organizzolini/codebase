@@ -3,19 +3,17 @@ import { ZodError } from "zod";
 
 import { InferenceMissError } from "@codebase/inference";
 
-import {
-  MAX_SENSE_LENGTH,
-  synthesisEntrySchema,
-} from "../../synthesize-definitions.constants";
+import { MAX_SENSE_LENGTH } from "./model-replies.constants";
 
-import type { Model } from "../../../../../../../model/model.types";
+import type { Model } from "../../model.types";
 import type { z } from "zod";
 
 /**
- * Asks a model for a structured reply, and checks each entry it answers.
+ * Holds one structured exchange with a model: cleans the text it is shown, asks,
+ * and settles each entry it answers.
  */
 @Injectable()
-export class ReadRepliesService {
+export class ModelRepliesService {
   // 🏗 Dependency Injection
 
   constructor() {}
@@ -33,15 +31,6 @@ export class ReadRepliesService {
     return text.length > MAX_SENSE_LENGTH
       ? `${text.slice(0, MAX_SENSE_LENGTH)}…`
       : text;
-  }
-
-  /** The number an entry names, or 0 when it names none. */
-  public numberOf(entry: unknown): number {
-    const parsed = synthesisEntrySchema
-      .pick({ sequence: true })
-      .safeParse(entry);
-
-    return parsed.success ? parsed.data.sequence : 0;
   }
 
   /** The text on one line with its whitespace collapsed, trimmed. */

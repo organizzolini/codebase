@@ -8,11 +8,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MODEL } from "../../../../../model/model.constants";
 import { DETERMINISTIC_GENERATION_MODEL } from "../../../../../model/modules/deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
+import { MAX_SENSE_LENGTH } from "../../../../../model/modules/model-replies/model-replies.constants";
+import { ModelRepliesService } from "../../../../../model/modules/model-replies/model-replies.service";
 
-import { ReadRepliesService } from "./modules/read-replies/read-replies.service";
 import {
   MAX_ALTERNATIVES,
-  MAX_SENSE_LENGTH,
   MAX_SENSES_SHOWN,
   PART_OF_SPEECH_EXAMPLES,
   SYNTHESIS_FAILURE_REASONS,
@@ -25,7 +25,7 @@ import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
 import type { Model } from "../../../../../model/model.types";
 import type { MorphemeSequence } from "../morphemize-word/morphemize-word.types";
 
-const PROVIDERS = [ReadRepliesService];
+const PROVIDERS = [ModelRepliesService];
 
 /** Synthetic `un` plus `kind` reading of `unkind`. */
 const UNKIND: MorphemeSequence = {
@@ -109,7 +109,7 @@ describe(SynthesizeDefinitionsService, () => {
           [service.synthesisPrompt("unkind", readings)]: reply,
         },
       }),
-      new ReadRepliesService(),
+      new ModelRepliesService(),
     );
   }
 
@@ -172,7 +172,7 @@ describe(SynthesizeDefinitionsService, () => {
       {
         providers: [
           { provide: MODEL, useValue: createMock<Model>() },
-          ReadRepliesService,
+          ModelRepliesService,
         ],
       },
     );
@@ -248,7 +248,7 @@ describe(SynthesizeDefinitionsService, () => {
     const model = createMock<Model>();
     const service = new SynthesizeDefinitionsService(
       model,
-      new ReadRepliesService(),
+      new ModelRepliesService(),
     );
     const result = await service.synthesizeDefinitions({
       sequences: [],
@@ -283,7 +283,7 @@ describe(SynthesizeDefinitionsService, () => {
 
       const service = new SynthesizeDefinitionsService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       );
       const error: unknown = await service
         .synthesizeDefinitions({ sequences: [UNKIND], word: "unkind" })
@@ -447,7 +447,7 @@ describe(SynthesizeDefinitionsService, () => {
 
       const error: unknown = await new SynthesizeDefinitionsService(
         model,
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       )
         .synthesizeDefinitions({ sequences: [UNKIND], word: "unkind" })
         .catch((error_: unknown) => error_);
@@ -459,7 +459,7 @@ describe(SynthesizeDefinitionsService, () => {
     it("wraps a missing captured response too", async () => {
       const service = new SynthesizeDefinitionsService(
         new DeterministicModelService(),
-        new ReadRepliesService(),
+        new ModelRepliesService(),
       );
 
       await expect(
