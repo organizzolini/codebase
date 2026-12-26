@@ -160,10 +160,10 @@ describe(ComparisonService, () => {
     const private_ = { ...one, calls: undefined };
     const idle = { breadth: 0, calls: [], depth: 1, id: "a.ts#one" };
 
-    const becameEntry = await compare([private_, two], [one, two]);
+    const asEntry = await compare([private_, two], [one, two]);
     const stoppedCalling = await compare([one, two], [idle, two]);
 
-    expect(becameEntry.created).toStrictEqual([
+    expect(asEntry.created).toStrictEqual([
       {
         address: "a.ts#one",
         depth: exact(2),

@@ -205,10 +205,10 @@ export class ComparisonService {
       }
 
       const moved = causes.get(key);
-      const rankWider =
+      const isWider =
         scope.has(now.projectName) && now.breadth !== then.breadth;
 
-      if (moved === undefined && !rankWider) {
+      if (moved === undefined && !isWider) {
         return [];
       }
 
@@ -217,7 +217,7 @@ export class ComparisonService {
       return [
         {
           address: now.address,
-          ...(rankWider
+          ...(isWider
             ? { breadth: { after: now.breadth, before: then.breadth } }
             : {}),
           ...(now.depth === then.depth
