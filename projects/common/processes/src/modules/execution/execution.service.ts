@@ -59,8 +59,12 @@ export class ExecutionService {
       stderr,
       stdout,
       timedOut,
-      // A negative status is libuv's code for a process that never started.
-      status: status !== null && status >= 0 ? status : ABNORMAL_EXIT_STATUS,
+      // Negative is libuv's code for never started. A failed run is never 0:
+      // a process can exit before the cap or the deadline stops it.
+      status:
+        status !== null && status >= (reason === undefined ? 0 : 1)
+          ? status
+          : ABNORMAL_EXIT_STATUS,
     };
   }
 
@@ -283,9 +287,10 @@ export class ExecutionService {
       stderr: completion.stderr ?? "",
       stdout: completion.stdout ?? "",
       timedOut: error?.code === "ETIMEDOUT",
-      // A negative status is libuv's code for a process that never started.
+      // Never 0 for a failed run, as in `buildResult`.
       status:
-        completion.status !== null && completion.status >= 0
+        completion.status !== null &&
+        completion.status >= (error === undefined ? 0 : 1)
           ? completion.status
           : ABNORMAL_EXIT_STATUS,
     };
