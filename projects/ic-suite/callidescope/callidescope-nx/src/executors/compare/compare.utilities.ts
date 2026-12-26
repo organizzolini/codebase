@@ -1,9 +1,5 @@
 // 🛠️ Utilities
 
-import { writeFile } from "node:fs/promises";
-
-import { readComparisonReport } from "@callidescope/core";
-
 import {
   resolveAffectedProjectsService,
   resolveBranchComparisonService,
@@ -20,11 +16,11 @@ import type { ExecutorContext } from "@nx/devkit";
 // 🌎 Public Functions
 
 /** Renders how the selected directories' call stacks changed. */
-export async function compareSelection(args: {
+export async function renderSelection(args: {
   maximumCharacters: number | undefined;
   selection: ComparisonSelection;
   workingDirectory: string;
-}): Promise<string> {
+}): Promise<string | undefined> {
   const { maximumCharacters, selection, workingDirectory } = args;
   const branchComparisonService = await resolveBranchComparisonService();
   const comparisonReportService = await resolveComparisonReportService();
@@ -33,25 +29,7 @@ export async function compareSelection(args: {
     workingDirectory,
   });
 
-  return readComparisonReport({
-    markdown: comparisonReportService.render({ comparison, maximumCharacters }),
-    maximumCharacters,
-  });
-}
-
-/** Writes a report to the output file, or else prints it or why it is empty. */
-export async function deliverReport(args: {
-  emptyMessage: string;
-  output: string | undefined;
-  report: string;
-}): Promise<void> {
-  const { emptyMessage, output, report } = args;
-
-  if (output === undefined) {
-    process.stdout.write(report === "" ? emptyMessage : report);
-  } else {
-    await writeFile(output, report, "utf8");
-  }
+  return comparisonReportService.render({ comparison, maximumCharacters });
 }
 
 /** What one run compares: its target's project, or every affected one. */

@@ -29,7 +29,7 @@ npm install --save-dev @callidescope/core
 - **`tags`** — classifies JSX tags into components, vendored components, DOM elements, and fragments
 - **`graph`** — shares directed-graph cycle condensation and depth algorithms across its `callables`, `components`, and `dom` submodules
 - **`callidescope`** — runs a trace from each project's tsconfig to findings (`CallidescopeService`), with `report-builder` (scopes the graph and measurements to one report per traced project), `address-lookup` (resolves a callable address against a traced workspace and renders its `depth` and `breadth` reports), `run` (prepares a command line, renders a traced run's report and syncs its destinations, plans a plugin's trace) `limits` (lists every project's resolved limits) and `call-stacks` (reads a run into named callables and their deepest paths) beneath it; `callidescope-cli` and `callidescope-nx` only wrap this run
-- **`comparison`** — compares two measurements, and two refs, over the run above
+- **`comparison`** — compares two measurements, and two refs, over the run above; `comparison-delivery` (`ComparisonDeliveryService`) checks a report's destination and writes or prints it, for `callidescope-cli` and `callidescope-nx`
 
 ## Comparing the call stacks of two refs
 

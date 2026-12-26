@@ -56,7 +56,7 @@ export class BranchComparisonService {
   // 🔏 Private Methods
 
   /** Measures both sides at once, each asked for its own workspace root. */
-  private async exchange(args: {
+  private async measureSides(args: {
     /** Each renamed file's path after, to the one it had before. */
     addressRenames: readonly (readonly [string, string])[];
     branch: Branch;
@@ -174,7 +174,7 @@ export class BranchComparisonService {
             path.posix.relative(folder, to),
           ] as const,
       );
-      const outcomes = await this.exchange({
+      const outcomes = await this.measureSides({
         addressRenames: renames.map(([from, to]) => [to, from]),
         branch,
         configurationPath: path.relative(

@@ -50,7 +50,7 @@ export class ComparisonService {
       return cause;
     }
 
-    const isWider = (key: string): number =>
+    const rankWider = (key: string): number =>
       Number(
         deeper.callables.get(key)?.breadth !==
           other.callables.get(key)?.breadth,
@@ -60,7 +60,7 @@ export class ComparisonService {
       .filter((key) => deeper.callables.get(key)?.cycle === cycle && moved(key))
       .toSorted(
         (first, second) =>
-          isWider(second) - isWider(first) || first.localeCompare(second),
+          rankWider(second) - rankWider(first) || first.localeCompare(second),
       );
 
     return String(members[0]);
@@ -205,10 +205,10 @@ export class ComparisonService {
       }
 
       const moved = causes.get(key);
-      const isWider =
+      const rankWider =
         scope.has(now.projectName) && now.breadth !== then.breadth;
 
-      if (moved === undefined && !isWider) {
+      if (moved === undefined && !rankWider) {
         return [];
       }
 
@@ -217,7 +217,7 @@ export class ComparisonService {
       return [
         {
           address: now.address,
-          ...(isWider
+          ...(rankWider
             ? { breadth: { after: now.breadth, before: then.breadth } }
             : {}),
           ...(now.depth === then.depth

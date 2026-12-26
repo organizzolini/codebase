@@ -1,18 +1,9 @@
 // 🛠️ Utilities
 
-import {
-  NOTHING_CHANGED,
-  readMaximumCharacters,
-  refuseComparisonOutput,
-} from "@callidescope/core";
-
 import { NO_AFFECTED_PROJECTS } from "../../modules/plugin/plugin.constants";
+import { resolveComparisonDeliveryService } from "../../plugin-context.utilities";
 
-import {
-  compareSelection,
-  deliverReport,
-  selectComparison,
-} from "./compare.utilities";
+import { renderSelection, selectComparison } from "./compare.utilities";
 
 import type { CompareExecutorOptions } from "./executor.types";
 import type { ExecutorContext } from "@nx/devkit";
@@ -24,26 +15,24 @@ export default async function compareExecutor(
   options: CompareExecutorOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
-  const { output } = options;
-  refuseComparisonOutput(output);
-
-  const maximumCharacters = readMaximumCharacters(options.maximumCharacters);
+  const comparisonDeliveryService = await resolveComparisonDeliveryService();
+  const destination = comparisonDeliveryService.readDestination(options);
   const selection = await selectComparison(options, context);
 
   // No directory would read as every directory.
   if (selection.directories.length === 0) {
     process.stdout.write(NO_AFFECTED_PROJECTS);
-    await deliverReport({ emptyMessage: "", output, report: "" });
-
-    return { success: true };
+    await comparisonDeliveryService.deliverNothing(destination);
+  } else {
+    await comparisonDeliveryService.deliver({
+      destination,
+      markdown: await renderSelection({
+        maximumCharacters: destination.maximumCharacters,
+        selection,
+        workingDirectory: context.root,
+      }),
+    });
   }
-
-  const report = await compareSelection({
-    maximumCharacters,
-    selection,
-    workingDirectory: context.root,
-  });
-  await deliverReport({ emptyMessage: NOTHING_CHANGED, output, report });
 
   return { success: true };
 }

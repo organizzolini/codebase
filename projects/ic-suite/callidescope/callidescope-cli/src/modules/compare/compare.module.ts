@@ -1,4 +1,7 @@
-import { BranchComparisonModule } from "@callidescope/core";
+import {
+  BranchComparisonModule,
+  ComparisonDeliveryModule,
+} from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { ComparisonReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
@@ -15,6 +18,7 @@ import { CompareCommand } from "./compare.command";
   exports: [CompareCommand],
   imports: [
     BranchComparisonModule,
+    ComparisonDeliveryModule,
     ComparisonReportModule,
     ConfigurationModule,
     LoggerModule,

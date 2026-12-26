@@ -1,11 +1,6 @@
-import { writeFile } from "node:fs/promises";
-
 import {
   BranchComparisonService,
-  NOTHING_CHANGED,
-  readComparisonReport,
-  readMaximumCharacters,
-  refuseComparisonOutput,
+  ComparisonDeliveryService,
 } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { ComparisonReportService } from "@callidescope/output";
@@ -14,7 +9,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { refuseRequest } from "./compare.constants";
+import { NO_DIRECTORIES } from "../measure/measure.constants";
 
 import type { CompareCommandOptions } from "./compare.types";
 
@@ -32,6 +27,7 @@ export class CompareCommand extends CommandRunner {
 
   constructor(
     private readonly branchComparisonService: BranchComparisonService,
+    private readonly comparisonDeliveryService: ComparisonDeliveryService,
     private readonly comparisonReportService: ComparisonReportService,
     private readonly configurationService: ConfigurationService,
     private readonly logger: LoggerService,
@@ -45,6 +41,25 @@ export class CompareCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Refuses what would compare something other than what was asked. */
+  private refuseRequest(
+    passedParameters: readonly string[],
+    options: CompareCommandOptions,
+  ): void {
+    const [unexpected] = passedParameters;
+
+    if (unexpected !== undefined) {
+      throw new Error(
+        `compare takes no arguments, so ${unexpected} is refused. Name the ref with --base.`,
+      );
+    }
+
+    // `-d ""` splits to no names, which would compare every project.
+    if (options.directories?.length === 0) {
+      throw new Error(NO_DIRECTORIES);
+    }
+  }
 
   // 🌎 Public Methods
 
@@ -114,16 +129,13 @@ export class CompareCommand extends CommandRunner {
     options: CompareCommandOptions,
   ): Promise<void> {
     try {
-      refuseRequest({ options, passedParameters });
+      this.refuseRequest(passedParameters, options);
 
-      // A bare `--output` arrives as `true`, and names no file.
-      const output =
-        typeof options.output === "string" ? options.output : undefined;
-      refuseComparisonOutput(output);
-
-      const maximumCharacters = readMaximumCharacters(
-        options.maximumCharacters,
-      );
+      const destination = this.comparisonDeliveryService.readDestination({
+        maximumCharacters: options.maximumCharacters,
+        // A bare `--output` arrives as `true`, and names no file.
+        output: typeof options.output === "string" ? options.output : undefined,
+      });
       const comparison = await this.branchComparisonService.compareReferences({
         base: options.base,
         configurationPath: options.config,
@@ -131,17 +143,13 @@ export class CompareCommand extends CommandRunner {
         head: options.head,
         workingDirectory: process.cwd(),
       });
-      const markdown = this.comparisonReportService.render({
-        comparison,
-        maximumCharacters,
+      await this.comparisonDeliveryService.deliver({
+        destination,
+        markdown: this.comparisonReportService.render({
+          comparison,
+          maximumCharacters: destination.maximumCharacters,
+        }),
       });
-      const report = readComparisonReport({ markdown, maximumCharacters });
-
-      if (output === undefined) {
-        process.stdout.write(report === "" ? NOTHING_CHANGED : report);
-      } else {
-        await writeFile(output, report, "utf8");
-      }
     } catch (error: unknown) {
       this.logger.error("🔬 Failed to compare the call stacks", undefined, {
         reason: error instanceof Error ? error.message : String(error),

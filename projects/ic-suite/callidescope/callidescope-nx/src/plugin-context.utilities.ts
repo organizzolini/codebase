@@ -1,5 +1,8 @@
 import "reflect-metadata";
-import { BranchComparisonService } from "@callidescope/core";
+import {
+  BranchComparisonService,
+  ComparisonDeliveryService,
+} from "@callidescope/core";
 import { ComparisonReportService } from "@callidescope/output";
 import { NestFactory } from "@nestjs/core";
 
@@ -39,6 +42,13 @@ export async function resolveBranchComparisonService(): Promise<BranchComparison
   const context = await resolvePluginContext();
 
   return context.get(BranchComparisonService);
+}
+
+/** Resolves the service that delivers a comparison's report. */
+export async function resolveComparisonDeliveryService(): Promise<ComparisonDeliveryService> {
+  const context = await resolvePluginContext();
+
+  return context.get(ComparisonDeliveryService);
 }
 
 /** Resolves the service that renders a comparison. */

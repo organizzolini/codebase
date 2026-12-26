@@ -55,15 +55,16 @@ export type {
   RenderMarkdownArguments,
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
-export {
-  NOTHING_CHANGED,
-  readComparisonReport,
-  readMaximumCharacters,
-  refuseComparisonOutput,
-} from "./modules/comparison/comparison.constants";
 export { BranchComparisonModule } from "./modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/comparison/modules/branch-comparison/branch-comparison.types";
+export { ComparisonDeliveryModule } from "./modules/comparison/modules/comparison-delivery/comparison-delivery.module";
+export { ComparisonDeliveryService } from "./modules/comparison/modules/comparison-delivery/comparison-delivery.service";
+export type {
+  ComparisonDestination,
+  DeliverReportArguments,
+  ReadDestinationArguments,
+} from "./modules/comparison/modules/comparison-delivery/comparison-delivery.types";
 export { ProgramConfigurationError } from "./modules/program/program.constants";
 export type { ProjectProgram } from "./modules/program/program.types";
 export { FileFilterService } from "./modules/workspace/file-filter.service";

@@ -1,9 +1,5 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-
 import { createMock } from "@golevelup/ts-vitest";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
@@ -12,7 +8,10 @@ import { OptionsService } from "../../modules/options/options.service";
 import compareExecutor from "./executor";
 
 import type { AffectedProjectsService } from "../../modules/affected-projects/affected-projects.service";
-import type { BranchComparisonService } from "@callidescope/core";
+import type {
+  BranchComparisonService,
+  ComparisonDeliveryService,
+} from "@callidescope/core";
 import type { ConfigurationService } from "@callidescope/input";
 import type { ComparisonReportService } from "@callidescope/output";
 import type { CapturedOutput } from "@codebase/testing";
@@ -22,6 +21,7 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 
 const affectedProjectsService = createMock<AffectedProjectsService>();
 const branchComparisonService = createMock<BranchComparisonService>();
+const comparisonDeliveryService = createMock<ComparisonDeliveryService>();
 const comparisonReportService = createMock<ComparisonReportService>();
 
 vi.mock("../../plugin-context.utilities", () => ({
@@ -29,6 +29,9 @@ vi.mock("../../plugin-context.utilities", () => ({
     await Promise.resolve(affectedProjectsService),
   resolveBranchComparisonService: async (): Promise<BranchComparisonService> =>
     await Promise.resolve(branchComparisonService),
+  resolveComparisonDeliveryService:
+    async (): Promise<ComparisonDeliveryService> =>
+      await Promise.resolve(comparisonDeliveryService),
   resolveComparisonReportService: async (): Promise<ComparisonReportService> =>
     await Promise.resolve(comparisonReportService),
   resolveOptionsService: async (): Promise<OptionsService> =>
@@ -47,14 +50,15 @@ const CONTEXT = createMock<ExecutorContext>({
   targetName: "callidescope-compare",
 });
 
+const DESTINATION = { maximumCharacters: 500, output: undefined };
+
 describe(compareExecutor, () => {
   let output: CapturedOutput;
-  let directory: string;
 
   beforeEach(() => {
     vi.clearAllMocks();
     output = captureOutput();
-    directory = mkdtempSync(path.join(tmpdir(), "compare-executor-"));
+    comparisonDeliveryService.readDestination.mockReturnValue(DESTINATION);
     comparisonReportService.render.mockReturnValue("**Call stacks**");
     affectedProjectsService.list.mockResolvedValue({
       base: "origin/main",
@@ -62,23 +66,21 @@ describe(compareExecutor, () => {
     });
   });
 
-  afterEach(() => {
-    rmSync(directory, { force: true, recursive: true });
-  });
-
   it("compares the project its target belongs to, alone", async () => {
-    await expect(
-      compareExecutor(
-        {
-          base: 1_234_567,
-          configuration: CONFIGURATION_PATH,
-          head: 7_654_321,
-          maximumCharacters: "500",
-          projectDirectory: "packages/alpha",
-        },
-        CONTEXT,
-      ),
-    ).resolves.toStrictEqual({ success: true });
+    const options = {
+      base: 1_234_567,
+      configuration: CONFIGURATION_PATH,
+      head: 7_654_321,
+      maximumCharacters: "500",
+      projectDirectory: "packages/alpha",
+    };
+
+    await expect(compareExecutor(options, CONTEXT)).resolves.toStrictEqual({
+      success: true,
+    });
+    expect(comparisonDeliveryService.readDestination).toHaveBeenCalledWith(
+      options,
+    );
     expect(branchComparisonService.compareReferences).toHaveBeenCalledWith({
       base: "1234567",
       configurationPath: CONFIGURATION_PATH,
@@ -89,7 +91,10 @@ describe(compareExecutor, () => {
     expect(comparisonReportService.render).toHaveBeenCalledWith(
       expect.objectContaining({ maximumCharacters: 500 }),
     );
-    expect(output.stdout()).toBe("**Call stacks**\n");
+    expect(comparisonDeliveryService.deliver).toHaveBeenCalledWith({
+      destination: DESTINATION,
+      markdown: "**Call stacks**",
+    });
     expect(affectedProjectsService.list).not.toHaveBeenCalled();
   });
 
@@ -111,50 +116,19 @@ describe(compareExecutor, () => {
     );
   });
 
-  it("says so when nothing changed", async () => {
-    comparisonReportService.render.mockReturnValue("");
+  it("says when no project is affected, and compares nothing", async () => {
+    affectedProjectsService.list.mockResolvedValue({
+      base: "main",
+      directories: [],
+    });
 
-    await compareExecutor(
-      { configuration: CONFIGURATION_PATH, projectDirectory: "packages/a" },
-      CONTEXT,
+    await expect(
+      compareExecutor({ configuration: CONFIGURATION_PATH }, CONTEXT),
+    ).resolves.toStrictEqual({ success: true });
+    expect(output.stdout()).toBe("No affected projects to compare.\n");
+    expect(comparisonDeliveryService.deliverNothing).toHaveBeenCalledWith(
+      DESTINATION,
     );
-
-    expect(output.stdout()).toBe("No call stacks changed.\n");
+    expect(branchComparisonService.compareReferences).not.toHaveBeenCalled();
   });
-
-  it("writes the report to the output file instead", async () => {
-    const file = path.join(directory, "comparison.md");
-
-    await compareExecutor(
-      { configuration: CONFIGURATION_PATH, output: file },
-      CONTEXT,
-    );
-
-    expect(readFileSync(file, "utf8")).toBe("**Call stacks**\n");
-    expect(output.stdout()).toBe("");
-  });
-
-  it.each([{ named: false }, { named: true }])(
-    "says when no project is affected, with an output file: $named",
-    async ({ named }) => {
-      const file = path.join(directory, "comparison.md");
-      affectedProjectsService.list.mockResolvedValue({
-        base: "main",
-        directories: [],
-      });
-
-      await expect(
-        compareExecutor(
-          {
-            configuration: CONFIGURATION_PATH,
-            ...(named ? { output: file } : {}),
-          },
-          CONTEXT,
-        ),
-      ).resolves.toStrictEqual({ success: true });
-      expect(output.stdout()).toBe("No affected projects to compare.\n");
-      expect(existsSync(file)).toBe(named);
-      expect(branchComparisonService.compareReferences).not.toHaveBeenCalled();
-    },
-  );
 });
