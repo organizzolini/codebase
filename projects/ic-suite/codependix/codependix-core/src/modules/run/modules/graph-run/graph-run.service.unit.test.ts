@@ -5,6 +5,7 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
+import { createBuiltGraphs } from "../graph-reader/graph-reader.constants";
 
 import { GraphRunService } from "./graph-run.service";
 import { ProjectGraphsService } from "./modules/project-graphs/project-graphs.service";
@@ -35,6 +36,7 @@ describe(GraphRunService, () => {
 
     return {
       buildProjects: projects,
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
@@ -109,10 +111,16 @@ describe(GraphRunService, () => {
     });
     vi.mocked(
       workspaceGraphsService.exportFileImportsWorkspaceGraph,
-    ).mockReturnValue({ entry: undefined, result: undefined });
+    ).mockReturnValue({
+      entry: undefined,
+      result: undefined,
+    });
     vi.mocked(
       workspaceGraphsService.exportNestjsModulesWorkspaceGraph,
-    ).mockResolvedValue({ entry: undefined, result: undefined });
+    ).mockResolvedValue({
+      entry: undefined,
+      result: undefined,
+    });
     vi.mocked(pythonImportsService.exportGraphs).mockReturnValue(
       emptyOutcome(),
     );

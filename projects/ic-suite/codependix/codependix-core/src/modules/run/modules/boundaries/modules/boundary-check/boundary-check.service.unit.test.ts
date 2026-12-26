@@ -9,6 +9,8 @@ import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-proje
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
+import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 import { BoundariesService } from "../../boundaries.service";
 
 import { BoundaryCheckService } from "./boundary-check.service";
@@ -103,6 +105,7 @@ describe(BoundaryCheckService, () => {
   ): BoundaryCheckContext {
     return {
       buildProjects: PROJECTS,
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: buildBoundaries(boundaries),
         exclude: [],
@@ -132,6 +135,7 @@ describe(BoundaryCheckService, () => {
 
     ({ instance: service } = await buildTestingModule(BoundaryCheckService, {
       providers: [
+        GraphReaderService,
         BoundaryFailureService,
         BoundaryGraphService,
         NeighborhoodService,
@@ -170,6 +174,7 @@ describe(BoundaryCheckService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(BoundaryCheckService, {
       providers: [
+        GraphReaderService,
         BoundaryFailureService,
         BoundaryGraphService,
         NeighborhoodService,

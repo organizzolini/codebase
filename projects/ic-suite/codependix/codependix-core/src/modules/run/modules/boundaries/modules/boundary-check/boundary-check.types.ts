@@ -4,6 +4,7 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../../../../../neighborhood/neighborhood.types";
+import type { BuiltGraphs } from "../../../graph-reader/graph-reader.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryLevel,
@@ -23,6 +24,8 @@ export interface BoundaryCheckContext {
    * `--no-dependencies` — see `RunContextService.resolveBuildProjects`.
    */
   readonly buildProjects: NxProject[];
+  /** The project graphs this run has built so far. */
+  readonly builtGraphs: BuiltGraphs;
   readonly configuration: ResolvedCodependixConfiguration;
   /**
    * The graph types this run judges, resolved by

@@ -15,7 +15,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
+import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
+import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 
 import { ProjectGraphsService } from "./project-graphs.service";
 
@@ -73,6 +76,7 @@ describe(ProjectGraphsService, () => {
 
     return {
       buildProjects: projects,
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
@@ -112,6 +116,8 @@ describe(ProjectGraphsService, () => {
 
     ({ instance: service } = await buildTestingModule(ProjectGraphsService, {
       providers: [
+        GraphReaderService,
+        { provide: PythonService, useValue: createMock<PythonService>() },
         AnchorsService,
         DeliveryService,
         {
@@ -166,6 +172,8 @@ describe(ProjectGraphsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProjectGraphsService, {
       providers: [
+        GraphReaderService,
+        { provide: PythonService, useValue: createMock<PythonService>() },
         AnchorsService,
         DeliveryService,
         {

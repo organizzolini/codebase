@@ -9,6 +9,7 @@ import { PythonService } from "../../../python/python.service";
 import { TypescriptService } from "../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../workspace-graph/workspace-graph.service";
 import { FileImportsWorkspaceGraphService } from "../file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { createBuiltGraphs } from "../graph-reader/graph-reader.constants";
 import { NestjsModulesWorkspaceGraphService } from "../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 
 import { PathQueryService } from "./path-query.service";
@@ -33,6 +34,7 @@ describe(PathQueryService, () => {
       buildProjects: [
         { absoluteRoot: "/root/package-a", name: "package-a", tags: [] },
       ],
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },

@@ -6,6 +6,7 @@ import {
   BoundaryGraphService,
   BoundarySelectorService,
   FileImportsWorkspaceGraphService,
+  GraphReaderService,
   ModuleGraphService,
   NeighborhoodService,
   NestjsModulesWorkspaceGraphService,
@@ -144,12 +145,20 @@ export const boundaryOutcomeReportService = new BoundaryOutcomeReportService(
   boundaryReportService,
 );
 
+/** Builds each project's graph once, for every pass. */
+export const graphReaderService = new GraphReaderService(
+  moduleGraphService,
+  nestjsProjectService,
+  pythonService,
+  typescriptService,
+);
+
 /** Judges every level against its rules, charging findings to projects. */
 export const boundaryCheckService = new BoundaryCheckService(
   boundariesService,
   new BoundaryFailureService(neighborhoodService),
   new BoundaryGraphService(),
-  moduleGraphService,
+  graphReaderService,
   nestjsProjectService,
   pythonService,
   typescriptService,

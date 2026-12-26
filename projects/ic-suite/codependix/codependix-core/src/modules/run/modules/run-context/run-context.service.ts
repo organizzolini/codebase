@@ -5,6 +5,7 @@ import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
+import { createBuiltGraphs } from "../graph-reader/graph-reader.constants";
 
 import { emptySelectionError } from "./run-context.constants";
 
@@ -238,6 +239,7 @@ export class RunContextService {
         projects,
         workingDirectory,
       }),
+      builtGraphs: createBuiltGraphs(),
       configuration,
       enabledGraphTypes: this.resolveEnabledGraphTypes(options),
       graph,

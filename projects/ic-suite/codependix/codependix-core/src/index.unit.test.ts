@@ -12,6 +12,7 @@ describe("codependix-core index", () => {
       "BoundaryGraphService",
       "BoundarySelectorService",
       "FileImportsWorkspaceGraphService",
+      "GraphReaderService",
       "ModuleGraphService",
       "NeighborhoodService",
       "NestjsModulesWorkspaceGraphService",

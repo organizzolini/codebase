@@ -10,6 +10,7 @@ import {
 import { Injectable } from "@nestjs/common";
 
 import { PythonService } from "../../../../../python/python.service";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 import { FILE_IMPORTS_GRAPH_TYPE } from "../../graph-run.constants";
 
 import type { PythonProject } from "../../../../../python/python.types";
@@ -22,6 +23,7 @@ import type {
   MarkdownSectionArguments,
   ProjectRunFailure,
   ProjectRunResult,
+  PythonImportGraph,
 } from "@codependix/interface";
 
 /**
@@ -37,6 +39,7 @@ export class PythonImportsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
+    private readonly graphReaderService: GraphReaderService,
     private readonly mermaidService: MermaidService,
     private readonly pythonService: PythonService,
   ) {}
@@ -68,13 +71,14 @@ export class PythonImportsService {
 
   /** Builds, renders, and delivers one project's Python import graph. */
   private exportProject(args: {
+    graph: PythonImportGraph;
     mode: CodependixRunMode;
     project: PythonProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): ProjectRunResult {
     const { mode, project, resolvedOutput } = args;
-    const pythonImportGraph = this.pythonService.buildGraph(project);
-    const jsonExport: PythonImportGraphExport = pythonImportGraph;
+
+    const jsonExport: PythonImportGraphExport = args.graph;
 
     return this.deliveryService.deliverGraphOutput({
       jsonContent:
@@ -84,7 +88,7 @@ export class PythonImportsService {
       markdownContent:
         resolvedOutput.markdown === undefined
           ? undefined
-          : this.mermaidService.renderPythonImportGraph(pythonImportGraph),
+          : this.mermaidService.renderPythonImportGraph(args.graph),
       markdownSection: this.buildMarkdownSection(),
       mode,
       project,
@@ -137,8 +141,18 @@ export class PythonImportsService {
       }
 
       try {
+        const graph = this.graphReaderService.readPythonGraph(
+          context.builtGraphs,
+          project,
+        );
+
         results.push(
-          this.exportProject({ mode: context.mode, project, resolvedOutput }),
+          this.exportProject({
+            graph,
+            mode: context.mode,
+            project,
+            resolvedOutput,
+          }),
         );
       } catch (error) {
         failures.push(this.collectProjectFailure(project.name, error));

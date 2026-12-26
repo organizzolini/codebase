@@ -35,6 +35,8 @@ export { BoundaryGraphService } from "./modules/run/modules/boundaries/modules/b
 export { BoundaryCyclesService } from "./modules/run/modules/boundaries/modules/boundary-cycles/boundary-cycles.service";
 export { BoundarySelectorService } from "./modules/run/modules/boundaries/modules/boundary-selector/boundary-selector.service";
 export { FileImportsWorkspaceGraphService } from "./modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+export { GraphReaderService } from "./modules/run/modules/graph-reader/graph-reader.service";
+export type { BuiltGraphs } from "./modules/run/modules/graph-reader/graph-reader.types";
 export type { MapRunResult } from "./modules/run/modules/graph-run/graph-run.types";
 export { NestjsModulesWorkspaceGraphService } from "./modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 export { PathQueryService } from "./modules/run/modules/path-query/path-query.service";

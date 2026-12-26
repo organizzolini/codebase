@@ -19,6 +19,8 @@ import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
 import { FileImportsWorkspaceGraphService } from "../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 import { NestjsModulesWorkspaceGraphService } from "../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
@@ -54,6 +56,7 @@ describe(WorkspaceGraphsService, () => {
 
     return {
       buildProjects: projects,
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
@@ -99,6 +102,7 @@ describe(WorkspaceGraphsService, () => {
 
     ({ instance: service } = await buildTestingModule(WorkspaceGraphsService, {
       providers: [
+        GraphReaderService,
         AnchorsService,
         DeliveryService,
         {
@@ -136,7 +140,10 @@ describe(WorkspaceGraphsService, () => {
     vi.mocked(pythonService.discoverProjects).mockReturnValue([]);
     vi.mocked(
       fileImportsWorkspaceGraphService.buildWorkspaceGraph,
-    ).mockReturnValue({ edges: [], fileNames: [] });
+    ).mockReturnValue({
+      edges: [],
+      fileNames: [],
+    });
     vi.mocked(mermaidService.renderFileImportsWorkspaceGraph).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
@@ -144,7 +151,10 @@ describe(WorkspaceGraphsService, () => {
     vi.mocked(nestjsProjectService.exploreProject).mockResolvedValue([]);
     vi.mocked(
       nestjsModulesWorkspaceGraphService.buildWorkspaceGraph,
-    ).mockReturnValue({ edges: [], moduleNames: [] });
+    ).mockReturnValue({
+      edges: [],
+      moduleNames: [],
+    });
     vi.mocked(mermaidService.renderNestjsModulesWorkspaceGraph).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
@@ -160,6 +170,7 @@ describe(WorkspaceGraphsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WorkspaceGraphsService, {
       providers: [
+        GraphReaderService,
         AnchorsService,
         DeliveryService,
         {
@@ -196,7 +207,10 @@ describe(WorkspaceGraphsService, () => {
 
       expect(
         service.exportFileImportsWorkspaceGraph(buildContext()),
-      ).toStrictEqual({ entry: undefined, result: undefined });
+      ).toStrictEqual({
+        entry: undefined,
+        result: undefined,
+      });
     });
 
     it("builds the graph over the selected typescript and python projects only", () => {

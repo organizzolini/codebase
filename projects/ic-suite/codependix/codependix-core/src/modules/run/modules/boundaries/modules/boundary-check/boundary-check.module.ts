@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
 
-import { ModuleGraphModule } from "../../../../../module-graph/module-graph.module";
 import { NestjsProjectModule } from "../../../../../nestjs-project/nestjs-project.module";
 import { PythonModule } from "../../../../../python/python.module";
 import { TypescriptModule } from "../../../../../typescript/typescript.module";
 import { WorkspaceGraphModule } from "../../../../../workspace-graph/workspace-graph.module";
+import { GraphReaderModule } from "../../../graph-reader/graph-reader.module";
 import { BoundariesModule } from "../../boundaries.module";
 
 import { BoundaryCheckService } from "./boundary-check.service";
@@ -21,10 +21,10 @@ import { BoundaryGraphModule } from "./modules/boundary-graph/boundary-graph.mod
     BoundaryGraphModule,
   ],
   imports: [
+    GraphReaderModule,
     BoundariesModule,
     BoundaryFailureModule,
     BoundaryGraphModule,
-    ModuleGraphModule,
     NestjsProjectModule,
     PythonModule,
     TypescriptModule,

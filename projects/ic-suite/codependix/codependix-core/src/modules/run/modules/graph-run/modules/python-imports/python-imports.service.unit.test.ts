@@ -13,7 +13,12 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
+import { TypescriptService } from "../../../../../typescript/typescript.service";
+import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 
 import { PythonImportsService } from "./python-imports.service";
 
@@ -44,6 +49,7 @@ describe(PythonImportsService, () => {
 
     return {
       buildProjects: projects,
+      builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: {
           fileImports: { python: [], typescript: [] },
@@ -81,6 +87,19 @@ describe(PythonImportsService, () => {
 
     ({ instance: service } = await buildTestingModule(PythonImportsService, {
       providers: [
+        GraphReaderService,
+        {
+          provide: ModuleGraphService,
+          useValue: createMock<ModuleGraphService>(),
+        },
+        {
+          provide: NestjsProjectService,
+          useValue: createMock<NestjsProjectService>(),
+        },
+        {
+          provide: TypescriptService,
+          useValue: createMock<TypescriptService>(),
+        },
         AnchorsService,
         DeliveryService,
         {
@@ -108,6 +127,19 @@ describe(PythonImportsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PythonImportsService, {
       providers: [
+        GraphReaderService,
+        {
+          provide: ModuleGraphService,
+          useValue: createMock<ModuleGraphService>(),
+        },
+        {
+          provide: NestjsProjectService,
+          useValue: createMock<NestjsProjectService>(),
+        },
+        {
+          provide: TypescriptService,
+          useValue: createMock<TypescriptService>(),
+        },
         AnchorsService,
         DeliveryService,
         {

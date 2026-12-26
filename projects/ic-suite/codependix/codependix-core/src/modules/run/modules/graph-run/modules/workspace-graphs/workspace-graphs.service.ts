@@ -8,12 +8,12 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
 import { FileImportsWorkspaceGraphService } from "../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 import { NestjsModulesWorkspaceGraphService } from "../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
@@ -51,8 +51,8 @@ export class WorkspaceGraphsService {
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
     private readonly fileImportsWorkspaceGraphService: FileImportsWorkspaceGraphService,
+    private readonly graphReaderService: GraphReaderService,
     private readonly mermaidService: MermaidService,
-    private readonly moduleGraphService: ModuleGraphService,
     private readonly nestjsModulesWorkspaceGraphService: NestjsModulesWorkspaceGraphService,
     private readonly nestjsProjectService: NestjsProjectService,
     private readonly pythonService: PythonService,
@@ -75,19 +75,21 @@ export class WorkspaceGraphsService {
    * Explores and builds every discovered NestJS project's module graph. Kept apart to stay under the breadth limit.
    */
   private async buildNestjsModuleGraphs(
-    selectedProjects: GraphRunContext["selectedProjects"],
-    rootModules: GraphRunContext["configuration"]["nestjsRootModules"],
+    context: GraphRunContext,
   ): Promise<NestjsModuleGraph[]> {
     const nestjsProjects = this.nestjsProjectService.discoverProjects(
-      selectedProjects,
-      rootModules,
+      context.selectedProjects,
+      context.configuration.nestjsRootModules,
     );
     const moduleGraphs: NestjsModuleGraph[] = [];
 
     for (const project of nestjsProjects) {
-      const tree = await this.nestjsProjectService.exploreProject(project);
+      const { graph } = await this.graphReaderService.readModuleGraph(
+        context.builtGraphs,
+        project,
+      );
 
-      moduleGraphs.push(this.moduleGraphService.buildGraph(tree, project.name));
+      moduleGraphs.push(graph);
     }
 
     return moduleGraphs;
@@ -100,14 +102,17 @@ export class WorkspaceGraphsService {
    * reason `buildNestjsModuleGraphs` is.
    */
   private buildTypescriptGraphs(
-    selectedProjects: GraphRunContext["selectedProjects"],
-    projectTsconfigPath: string,
+    context: GraphRunContext,
   ): TypescriptImportGraph[] {
     return this.typescriptService
-      .discoverProjects(selectedProjects, projectTsconfigPath)
+      .discoverProjects(
+        context.selectedProjects,
+        context.configuration.projectTsconfigPath,
+      )
       .map((project) =>
-        this.typescriptService.buildGraph(
-          this.typescriptService.buildProgram(project),
+        this.graphReaderService.readTypescriptGraph(
+          context.builtGraphs,
+          project,
         ),
       );
   }
@@ -169,13 +174,12 @@ export class WorkspaceGraphsService {
       return { entry: undefined, result: undefined };
     }
 
-    const typescriptGraphs = this.buildTypescriptGraphs(
-      context.selectedProjects,
-      context.configuration.projectTsconfigPath,
-    );
+    const typescriptGraphs = this.buildTypescriptGraphs(context);
     const pythonGraphs = this.pythonService
       .discoverProjects(context.selectedProjects)
-      .map((project) => this.pythonService.buildGraph(project));
+      .map((project) =>
+        this.graphReaderService.readPythonGraph(context.builtGraphs, project),
+      );
     const workspaceGraph =
       this.fileImportsWorkspaceGraphService.buildWorkspaceGraph({
         pythonGraphs,
@@ -213,10 +217,7 @@ export class WorkspaceGraphsService {
       return { entry: undefined, result: undefined };
     }
 
-    const moduleGraphs = await this.buildNestjsModuleGraphs(
-      context.selectedProjects,
-      context.configuration.nestjsRootModules,
-    );
+    const moduleGraphs = await this.buildNestjsModuleGraphs(context);
     const workspaceGraph =
       this.nestjsModulesWorkspaceGraphService.buildWorkspaceGraph(moduleGraphs);
     const jsonExport: NestjsModulesWorkspaceGraphExport = workspaceGraph;

@@ -11,9 +11,9 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
+import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
@@ -23,6 +23,7 @@ import {
 import type { NxProject } from "../../../../../neighborhood/neighborhood.types";
 import type { NestjsProject } from "../../../../../nestjs-project/nestjs-project.types";
 import type { TypescriptProject } from "../../../../../typescript/typescript.types";
+import type { BuiltGraphs } from "../../../graph-reader/graph-reader.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
 import type {
   NestjsModuleGraphExport,
@@ -51,8 +52,8 @@ export class ProjectGraphsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
+    private readonly graphReaderService: GraphReaderService,
     private readonly mermaidService: MermaidService,
-    private readonly moduleGraphService: ModuleGraphService,
     private readonly nestjsProjectService: NestjsProjectService,
     private readonly typescriptService: TypescriptService,
   ) {}
@@ -96,13 +97,16 @@ export class ProjectGraphsService {
 
   /** Builds, renders, and delivers one project's file-level import Graph. */
   private exportImportProject(args: {
+    builtGraphs: BuiltGraphs;
     mode: CodependixRunMode;
     project: TypescriptProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): ProjectRunResult {
     const { mode, project, resolvedOutput } = args;
-    const projectProgram = this.typescriptService.buildProgram(project);
-    const importGraph = this.typescriptService.buildGraph(projectProgram);
+    const importGraph = this.graphReaderService.readTypescriptGraph(
+      args.builtGraphs,
+      project,
+    );
     const jsonExport: TypescriptImportGraphExport = importGraph;
 
     return this.deliveryService.deliverGraphOutput({
@@ -125,13 +129,14 @@ export class ProjectGraphsService {
 
   /** Explores, renders, and delivers one NestJS project's module graph. */
   private async exportNestjsProject(args: {
+    builtGraphs: BuiltGraphs;
     mode: CodependixRunMode;
     project: NestjsProject;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): Promise<ProjectRunResult> {
     const { mode, project, resolvedOutput } = args;
-    const tree = await this.nestjsProjectService.exploreProject(project);
-    const moduleGraph = this.moduleGraphService.buildGraph(tree, project.name);
+    const { graph: moduleGraph } =
+      await this.graphReaderService.readModuleGraph(args.builtGraphs, project);
     const jsonExport: NestjsModuleGraphExport = moduleGraph;
 
     return this.deliveryService.deliverGraphOutput({
@@ -229,6 +234,7 @@ export class ProjectGraphsService {
       try {
         results.push(
           this.exportImportProject({
+            builtGraphs: context.builtGraphs,
             mode: context.mode,
             project,
             resolvedOutput,
@@ -267,6 +273,7 @@ export class ProjectGraphsService {
       try {
         results.push(
           await this.exportNestjsProject({
+            builtGraphs: context.builtGraphs,
             mode: context.mode,
             project,
             resolvedOutput,
