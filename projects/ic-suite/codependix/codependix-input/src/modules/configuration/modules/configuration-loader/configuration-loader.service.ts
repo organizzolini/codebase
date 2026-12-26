@@ -60,7 +60,10 @@ export class ConfigurationLoaderService {
       return JSON.parse(await readFile(args.configurationPath, "utf8"));
     }
 
-    const jiti = createJiti(fileURLToPath(import.meta.url));
+    // The Nx daemon outlives an edit, so a cached module would be read stale.
+    const jiti = createJiti(fileURLToPath(import.meta.url), {
+      moduleCache: false,
+    });
 
     return this.readDefaultExport(
       await jiti.import(args.configurationPath, { default: true }),
