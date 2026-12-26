@@ -22,19 +22,23 @@ const attribute = (
   isRequired: false,
   isSelectable: true,
   isSortable: true,
+  level: "attribute",
   parentId: null,
   slug,
+  valueType: null,
   ...overrides,
 });
 
 const ROWS = attribute("rows", { isRequired: true });
 const ATTRIBUTES = [
   ROWS,
-  attribute("rows-2", { parentId: "rows" }),
-  attribute("rows-4", { parentId: "rows" }),
+  attribute("rows-2", { level: "value", parentId: "rows" }),
+  attribute("rows-4", { level: "value", parentId: "rows" }),
   attribute("trait"),
-  attribute("loop", { parentId: "trait" }),
+  attribute("loop", { level: "value", parentId: "trait" }),
   attribute("hidden", { isFilterable: false }),
+  // Every flag set, so only its level refuses it.
+  attribute("size", { level: "root" }),
 ];
 const CATALOG: AttributeCatalog = {
   bySlug: new Map(ATTRIBUTES.map((entry) => [entry.slug, entry])),
@@ -204,6 +208,12 @@ describe(FilteringSqlService, () => {
         },
       },
       "Only IS applies to rows.",
+    ],
+    ["a root as the field", is("size", "size"), "size cannot be filtered by."],
+    [
+      "a root over an attribute",
+      is("size", "rows"),
+      "size cannot be filtered by.",
     ],
     ["an empty node", {}, "A filter node sets none"],
   ])("refuses %s", async (_case, node, message) => {

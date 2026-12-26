@@ -42,6 +42,7 @@ const build = async (attributes: unknown[]): Promise<AttributesService> => {
 /** A field with no values, no meander and no flag. */
 const ROW = {
   count: null,
+  default_value: null,
   icon: null,
   is_filter_required: false,
   is_filterable: false,
@@ -51,15 +52,33 @@ const ROW = {
   is_selected_default: false,
   is_sortable: false,
   is_sorted_default: false,
+  level: "attribute",
   link: null,
   name: "Lone",
   note: null,
-  numbers: null,
-  options: null,
-  parent_slug: null,
+  parent_slug: "size",
+  rank: 2,
   section: null,
   slug: "lone",
   value: null,
+  value_type: "category",
+};
+
+/** A value of the field. */
+const VALUE = {
+  ...ROW,
+  level: "value",
+  parent_slug: "lone",
+  rank: 0,
+  value_type: null,
+};
+
+/** A root. */
+const ROOT = {
+  ...ROW,
+  level: "root",
+  parent_slug: null,
+  value_type: null,
 };
 
 describe(AttributesService, () => {
@@ -80,7 +99,11 @@ describe(AttributesService, () => {
       attributes: [
         {
           count: 0,
+          defaultFilter: null,
+          groupingSteps: null,
+          implies: null,
           isDisabled: true,
+          isGroupingRequired: false,
           note: "",
           operators: [],
           parent: null,
@@ -90,38 +113,30 @@ describe(AttributesService, () => {
     });
   });
 
-  it("tells a field from its values, and offers the strips its flags set", async () => {
+  it("answers each flag from its column, and the strips they set", async () => {
     expect.hasAssertions();
 
     const service = await build([
-      {
-        ...ROW,
-        is_filterable: true,
-        is_groupable: true,
-        numbers: "2",
-        options: "2",
-      },
-      {
-        ...ROW,
-        count: "3",
-        is_selectable: true,
-        is_sortable: true,
-        parent_slug: "lone",
-      },
+      { ...ROW, is_filterable: true, is_groupable: true },
+      { ...VALUE, count: "3", is_selectable: true, is_sortable: true },
     ]);
     const { attributes } = await service.findAll();
 
     expect(attributes).toMatchObject([
       {
-        isDiscrete: true,
-        isNumeric: true,
+        isFilterable: true,
+        isGroupable: true,
+        isSelectable: false,
+        isSortable: false,
         operators: ["is"],
         strips: ["filter", "group"],
       },
       {
         count: 3,
-        isDiscrete: false,
-        isNumeric: false,
+        isFilterable: false,
+        isGroupable: false,
+        isSelectable: true,
+        isSortable: true,
         operators: [],
         parent: "lone",
         strips: ["select", "sort"],
@@ -129,21 +144,124 @@ describe(AttributesService, () => {
     ]);
   });
 
-  it("calls only a field with options discrete", async () => {
+  it("calls a category discrete and multivalued, a number numeric and single", async () => {
     expect.hasAssertions();
 
     const service = await build([
       ROW,
-      { ...ROW, options: "3" },
-      { ...ROW, parent_slug: "lone" },
+      { ...ROW, value_type: "number" },
+      VALUE,
+      ROOT,
     ]);
     const { attributes } = await service.findAll();
 
-    expect(attributes.map(({ isDiscrete }) => isDiscrete)).toStrictEqual([
-      false,
-      true,
-      false,
+    expect(
+      attributes.map(({ isDiscrete, isMultivalued, isNumeric }) => [
+        isDiscrete,
+        isMultivalued,
+        isNumeric,
+      ]),
+    ).toStrictEqual([
+      [true, true, false],
+      [false, false, true],
+      [false, null, false],
+      [false, null, false],
     ]);
+  });
+
+  it.each([
+    ["the value of that number", 4, "lone-4"],
+    ["its first value where none stands for it", 9, "lone-2"],
+  ])("starts a required filter at %s", async (_case, number, slug) => {
+    expect.hasAssertions();
+
+    const service = await build([
+      { ...ROW, default_value: number, value_type: "number" },
+      { ...VALUE, slug: "lone-2", value: 2 },
+      { ...VALUE, slug: "lone-4", value: 4 },
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ defaultFilter }) => defaultFilter)).toStrictEqual([
+      { operator: "is", values: [slug] },
+      null,
+      null,
+    ]);
+  });
+
+  it("starts no filter on an attribute with a default and no value", async () => {
+    expect.hasAssertions();
+
+    const service = await build([{ ...ROW, default_value: 4 }]);
+
+    await expect(service.findAll()).resolves.toMatchObject({
+      attributes: [{ defaultFilter: null }],
+    });
+  });
+
+  it("places each value among its attribute's, from 1, in the answer's order", async () => {
+    expect.hasAssertions();
+
+    const service = await build([
+      ROOT,
+      ROW,
+      { ...VALUE, slug: "a" },
+      { ...VALUE, slug: "b" },
+      { ...ROW, rank: 3, slug: "next" },
+      { ...VALUE, parent_slug: "next", slug: "c" },
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ parents }) => parents)).toStrictEqual([
+      [],
+      [{ order: 2, slug: "size" }],
+      [{ order: 1, slug: "lone" }],
+      [{ order: 2, slug: "lone" }],
+      [{ order: 3, slug: "size" }],
+      [{ order: 1, slug: "next" }],
+    ]);
+  });
+
+  it("kinds an attribute by its column, and a value or a root not at all", async () => {
+    expect.hasAssertions();
+
+    const service = await build([
+      ROW,
+      { ...ROW, value_type: "number" },
+      VALUE,
+      ROOT,
+    ]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ valueType }) => valueType)).toStrictEqual([
+      "category",
+      "number",
+      null,
+      null,
+    ]);
+  });
+
+  it("names a parent only for a value", async () => {
+    expect.hasAssertions();
+
+    const service = await build([ROOT, ROW, VALUE]);
+    const { attributes } = await service.findAll();
+
+    expect(attributes.map(({ parent }) => parent)).toStrictEqual([
+      null,
+      null,
+      "lone",
+    ]);
+  });
+
+  it("counts nothing under a root, and never disables it", async () => {
+    expect.hasAssertions();
+
+    const service = await build([ROOT]);
+
+    await expect(service.findAll()).resolves.toMatchObject({
+      attributes: [{ count: null, isDisabled: false }],
+    });
   });
 
   it("counts again only once the snapshot changes", async () => {

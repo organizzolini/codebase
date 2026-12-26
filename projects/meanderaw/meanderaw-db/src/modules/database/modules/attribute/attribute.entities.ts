@@ -26,10 +26,14 @@ import type { Relation } from "typeorm";
 // 🧬 Entities
 
 /**
- * One row of the `attributes` table: a field, such as `rows` or `pattern`, or a value of exactly one field, such as `rows-4` or `arcade`.
+ * One row of `attributes`: a root such as `size`, a field under a root such as `rows`, or a field's value such as `rows-4`.
  *
  * A meander links to values only. A field's flags say how a query may use it. Its natural key is its `slug`.
  */
+@Check(
+  "attributes_value_type",
+  `"value_type" IS NULL OR ("value_type" IN ('category', 'number') AND "parent_id" IS NOT NULL)`,
+)
 @Entity({ name: "attributes" })
 @Index("attributes_expression_id", ["expressionId"], { unique: true })
 @Index("attributes_parent_id", ["parentId"])
@@ -41,6 +45,10 @@ export class Attribute extends Sluggable(
   /** Its values, when it is a field. */
   @OneToMany(() => Attribute, (attribute) => attribute.parent)
   children?: Relation<Attribute[]>;
+
+  /** The number a required filter on it starts at. */
+  @Column("double precision", { nullable: true })
+  defaultValue?: null | number;
 
   /** The root of the tree that combines it from other attributes. */
   @JoinColumn({ name: "expression_id" })
@@ -99,7 +107,7 @@ export class Attribute extends Sluggable(
   @Column("text")
   name!: string;
 
-  /** The field it is a value of. */
+  /** The field it is a value of, or its root. */
   @JoinColumn({ name: "parent_id" })
   @ManyToOne(() => Attribute, (attribute) => attribute.children, {
     nullable: true,
@@ -107,17 +115,21 @@ export class Attribute extends Sluggable(
   })
   parent?: null | Relation<Attribute>;
 
-  /** Its field's id; none for a field. */
+  /** Its parent's id; none for a root. */
   @Column("uuid", { nullable: true })
   parentId?: null | string;
 
-  /** The heading a field is listed under. */
+  /** The script a letter field is listed under. */
   @Column("text", { nullable: true })
   section?: null | string;
 
   /** The number a value stands for. */
   @Column("double precision", { nullable: true })
   value?: null | number;
+
+  /** An attribute's kind, `category` or `number`; else none. */
+  @Column("text", { nullable: true })
+  valueType?: null | string;
 }
 
 /**

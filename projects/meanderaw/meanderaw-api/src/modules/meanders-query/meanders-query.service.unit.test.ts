@@ -20,15 +20,19 @@ const lookup = (slug: string, overrides: object = {}): object => ({
   is_groupable: true,
   is_selectable: true,
   is_sortable: true,
+  level: "attribute",
   parent_id: null,
   slug,
+  value_type: "category",
   ...overrides,
 });
 
 const LOOKUP = [
-  lookup("rows", { is_filter_required: true }),
+  lookup("rows", { is_filter_required: true, value_type: "number" }),
   lookup("dot-count"),
   lookup("mute", { is_selectable: false, is_sortable: false }),
+  // Every flag set, so only its level refuses it.
+  lookup("size", { level: "root" }),
 ];
 
 /** Two meanders of a page, which the page statement answers with. */
@@ -48,8 +52,16 @@ const PAGE = ["9", "4"].map((id) => ({
 const answerTo = (sql: string): object[] => {
   if (sql.includes("is_filter_required or")) return LOOKUP;
   if (sql.includes('"picked" as') && sql.includes('"sorted" as')) return PAGE;
-  if (sql.includes('"option".parent_id from')) {
-    return [{ id: "r2", meander_id: "4", parent_id: "rows", slug: "rows-2" }];
+  if (sql.includes('"option"."value" from')) {
+    return [
+      {
+        id: "r2",
+        meander_id: "4",
+        parent_id: "rows",
+        slug: "rows-2",
+        value: 2,
+      },
+    ];
   }
 
   return [];
@@ -160,7 +172,7 @@ describe(MeandersQueryService, () => {
     });
     const [sql = "", parameters] =
       query.mock.calls.find(([text]) =>
-        text.includes('"option".parent_id from'),
+        text.includes('"option"."value" from'),
       ) ?? [];
 
     expect(sql).toContain(
@@ -180,10 +192,24 @@ describe(MeandersQueryService, () => {
 
     expect(page.meanders?.map(({ id }) => id)).toStrictEqual(["9", "4"]);
     expect(page.meanders?.map(({ attributes }) => attributes)).toMatchObject([
-      [{ slug: "rows", values: [] }],
-      [{ slug: "rows", values: ["rows-2"] }],
+      [{ slug: "rows", values: ["0"] }],
+      [{ slug: "rows", values: ["2"] }],
     ]);
     expect(page.pageInfo).toStrictEqual({ ...pagination, total: 2 });
+  });
+
+  it("answers a category's slugs, and a selected value's, as they are", async () => {
+    const service = await build();
+    const page = await service.meanders({
+      filtering: ROWS,
+      pagination,
+      selecting: { attributes: ["dot-count"] },
+    });
+
+    expect(page.meanders?.map(({ attributes }) => attributes)).toMatchObject([
+      [{ slug: "dot-count", values: [] }],
+      [{ slug: "dot-count", values: [] }],
+    ]);
   });
 
   it("answers an empty page of headings with both totals", async () => {
@@ -241,6 +267,16 @@ describe(MeandersQueryService, () => {
       "an unselectable attribute",
       { selecting: { attributes: ["mute"] } },
       "mute cannot be selected.",
+    ],
+    [
+      "a sort by a root",
+      { sorting: { levels: [{ field: "size", order: SortOrder.ASCENDING }] } },
+      "size cannot be sorted by.",
+    ],
+    [
+      "a root selected",
+      { selecting: { attributes: ["size"] } },
+      "size cannot be selected.",
     ],
     ["a view", { viewing: { view: "arcade" } }, "Meanderaw keeps no views"],
     ["an oversized page", { pagination: { page: 1, size: 101 } }, "100"],

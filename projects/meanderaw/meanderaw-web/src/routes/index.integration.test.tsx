@@ -111,6 +111,120 @@ describe("index", () => {
     expect(api.rows[0]?.grouping).toBeUndefined();
   });
 
+  it.each([
+    ["is empty", { filtering: { rules: [] } }],
+    ["has a bad filter", { filtering: "nonsense" }],
+    [
+      "has a blank rows filter",
+      { filtering: { rules: [{ field: "rows", operator: "IS", values: [] }] } },
+    ],
+    [
+      "filters another field",
+      {
+        filtering: {
+          rules: [{ field: "columns", operator: "IS", values: ["columns-2"] }],
+        },
+      },
+    ],
+  ])("starts rows at 4 for a link that %s", async (_case, query) => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    await renderRoute(getRouter(), pathOf(query));
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    expect(api.levels.at(-1)?.filtering?.root.and).toContainEqual(ROWS_4);
+  });
+
+  it("keeps a link's negated rows filter", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    await renderRoute(
+      getRouter(),
+      pathOf({
+        filtering: {
+          rules: [
+            {
+              field: "rows",
+              negated: true,
+              operator: "IS",
+              values: ["rows-3"],
+            },
+          ],
+        },
+      }),
+    );
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      root: {
+        and: [
+          {
+            not: {
+              condition: { field: "rows", operator: "IS", values: ["rows-3"] },
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("keeps rows through the bar, which offers no way to remove it", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    await renderRoute(
+      getRouter(),
+      pathOf({
+        filtering: {
+          rules: [{ field: "pattern", operator: "IS", values: ["comb"] }],
+        },
+      }),
+    );
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    const filter = within(screen.getByRole("group", { name: "Filter" }));
+    fireEvent.click(filter.getByRole("button", { name: "Rows options" }));
+    await screen.findByRole("menu");
+
+    expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.click(filter.getByRole("button", { name: "Pattern options" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+        root: { and: [ROWS_4] },
+      });
+    });
+  });
+
+  it("starts rows at 4 again on the way back to the defaults", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    await renderRoute(
+      getRouter(),
+      pathOf({
+        filtering: {
+          rules: [{ field: "rows", operator: "IS", values: ["rows-3"] }],
+        },
+        viewing: { view: "nope" },
+      }),
+    );
+
+    fireEvent.click(
+      await screen.findByRole("link", { name: "Back to the defaults" }),
+    );
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    expect(api.levels.at(-1)?.filtering).toStrictEqual({
+      root: { and: [ROWS_4] },
+    });
+  });
+
   it("reads back a link the page wrote", async () => {
     expect.hasAssertions();
 

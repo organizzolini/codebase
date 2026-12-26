@@ -64,13 +64,18 @@ repeating unit's width as `unitColumns`, a measured attribute of its own, since 
 none; `draw-run.service.integration.test.ts` records how many meanders each holds. Adding one means adding its tree and its key, never a motif service or a stored
 column. Links are written only by a draw, so a changed definition needs a redraw.
 
-**Every attribute is a field or a value of one field.** `AttributeCatalogService.sync` writes
-them into `attributes`, and each combined one's tree into `attribute_expressions`, from
-`modules/attributes/modules/attribute-catalog/`; `addValues` adds a value per number found.
-Each number is a field, listed under its metadata's `section`; a yes-or-no attribute is a
-value of its metadata's `field`: `pattern`, `comparison` or `trait`. A new key without one is
-refused. A value's slug spells its point as `-` (`density-0-25`), since a query's path names
-attributes by slug.
+**Every attribute is a field under a root, or a value of one field.** `AttributeCatalogService.sync`
+writes the roots, fields and values into `attributes`, and each combined one's tree into
+`attribute_expressions`, from `modules/attributes/modules/attribute-catalog/`; `addValues` adds
+a value per number found. Each number is a field, placed by `ROOTS` in
+`attribute-definitions.constants.ts`. Each letter form (`a-latin`) is a category under `letters`,
+from its evaluators' `letter` metadata, its sixteen turnings its values: a meander links to a turning
+it counts any number of times, so no query reads how many, and no expression tree reads a letter.
+Only a letter form has a `section`, its script. A yes-or-no
+attribute is a value of its metadata's `field`: `pattern`, `comparison` or `trait`. A new number
+no root lists, or a flag without a field, is refused. A migration moves stored rows to the same
+places, so `sync` changes nothing on them. A value's slug spells its point as `-`
+(`density-0-25`), since a query's path names attributes by slug.
 
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded

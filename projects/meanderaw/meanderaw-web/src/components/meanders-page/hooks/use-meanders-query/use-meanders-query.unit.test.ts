@@ -138,8 +138,11 @@ describe(useMeandersQuery, () => {
     expect(result.current.depth).toBe(0);
   });
 
-  it("offers no view where no field holds patterns", () => {
-    const catalog = { ...CATALOG, attributes: [] };
+  it("offers no view where the page groups by nothing", () => {
+    const catalog = {
+      ...CATALOG,
+      defaults: { ...CATALOG.defaults, grouping: { levels: [] } },
+    };
     const { result } = renderHook(
       () => useMeandersQuery(catalog, VALUE, () => {}),
       { wrapper: RouterWrapper },

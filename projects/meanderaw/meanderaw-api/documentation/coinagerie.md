@@ -12,10 +12,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **forget**: Drops a kept answer that failed to build, so the next request builds again.
 - **golden**:
 - **groupable**: Said of a field a grouping may name.
+- **imply**: What one value does when it holds wherever another does; no meander value does.
 - **ingest**: The copy of the tables into the analytical ones, which tests run by hand.
 - **lattice**:
 - **letter**: A field of a test whose meanders may hold two values at once.
 - **meander**:
+- **multivalued**: Said of a field a meander may hold several values of: a category.
 - **pause**: Test step that stops the scheduled ingest, so a test decides when the copies change.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **under**: Said of the meanders a path keeps: those holding each heading it names.

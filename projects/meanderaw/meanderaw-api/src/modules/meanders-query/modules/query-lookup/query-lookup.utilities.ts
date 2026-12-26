@@ -36,8 +36,8 @@ export function linksToSql(
   column: string,
   picks: readonly NamedAttribute[],
 ): string {
-  const terms = picks.map(({ id, parentId }) =>
-    parentId === null
+  const terms = picks.map(({ id, level }) =>
+    level === "attribute"
       ? `${column} in (select id from attributes where parent_id = ${bind(id)})`
       : `${column} = ${bind(id)}`,
   );
@@ -54,8 +54,8 @@ export function namesSql(
   table = "",
 ): string {
   const terms = picks.map(
-    ({ id, parentId }) =>
-      `${table}${parentId === null ? "parent_id" : "id"} = ${bind(id)}`,
+    ({ id, level }) =>
+      `${table}${level === "attribute" ? "parent_id" : "id"} = ${bind(id)}`,
   );
 
   return `(${terms.join(" or ")})`;

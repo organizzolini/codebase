@@ -4,6 +4,7 @@ import {
   attributeOf,
   badInput,
   linksToSql,
+  namesSql,
   notFound,
 } from "./query-lookup.utilities";
 
@@ -16,10 +17,17 @@ const ROWS: NamedAttribute = {
   isRequired: true,
   isSelectable: true,
   isSortable: true,
+  level: "attribute",
   parentId: null,
   slug: "rows",
+  valueType: null,
 };
-const FOURS: NamedAttribute = { ...ROWS, id: "4", parentId: "r" };
+const FOURS: NamedAttribute = {
+  ...ROWS,
+  id: "4",
+  level: "value",
+  parentId: "r",
+};
 
 const CATALOG: AttributeCatalog = {
   bySlug: new Map([["rows", ROWS]]),
@@ -43,6 +51,16 @@ describe("query lookup utilities", () => {
 
   it("returns the attribute of a slug", () => {
     expect(attributeOf(CATALOG, "rows")).toBe(ROWS);
+  });
+
+  it("reads an attribute by its level, under a parent or not", () => {
+    const bind = vi.fn<(id: string) => string>((id) => `$${id}`);
+    const rooted = { ...ROWS, parentId: "size" };
+
+    expect(linksToSql(bind, "a", [rooted])).toBe(
+      `(a in (select id from attributes where parent_id = $r))`,
+    );
+    expect(namesSql(bind, [rooted, FOURS])).toBe(`(parent_id = $r or id = $4)`);
   });
 
   it("keeps links to a value by its id and a field by its values'", () => {

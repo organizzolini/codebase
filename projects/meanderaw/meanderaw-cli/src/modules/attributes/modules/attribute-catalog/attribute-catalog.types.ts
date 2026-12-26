@@ -6,6 +6,7 @@ import type { Attribute, MeanderRecord } from "@codebase/meanderaw-db";
 export type AttributeFields = Required<
   Pick<
     Attribute,
+    | "defaultValue"
     | "isFilterable"
     | "isFilterRequired"
     | "isGroupable"
@@ -22,6 +23,7 @@ export type AttributeFields = Required<
     | "section"
     | "slug"
     | "value"
+    | "valueType"
   >
 >;
 

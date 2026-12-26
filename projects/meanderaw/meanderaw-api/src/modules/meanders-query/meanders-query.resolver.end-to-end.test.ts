@@ -248,6 +248,14 @@ const TREES = Array.from({ length: 40 }, (_, index) => ({
 /** The one value ranked ahead of the rest. */
 const FIRST_RANKED = "chain";
 
+/** The number a meander holds of a field, an absent one 0. */
+const numberOf = (meander: Seeded, field: string): number =>
+  Number(
+    meander.linked
+      .find((slug) => slug.startsWith(`${field}-`))
+      ?.slice(field.length + 1) ?? 0,
+  );
+
 /** A field's values. */
 const optionsOf = (level: string): readonly string[] =>
   TREE.find(([field]) => field === level)?.[1] ?? [];
@@ -508,12 +516,6 @@ describe("meanders query end-to-end suite", () => {
     async (_case, levels) => {
       expect.hasAssertions();
 
-      const numberOf = (meander: Seeded, field: string): number =>
-        Number(
-          meander.linked
-            .find((slug) => slug.startsWith(`${field}-`))
-            ?.slice(field.length + 1) ?? 0,
-        );
       const expected = inOrder(MEANDERS)
         .toSorted((left, right) => {
           for (const [field, order] of levels) {
@@ -575,12 +577,16 @@ describe("meanders query end-to-end suite", () => {
     });
     const expected = inOrder(MEANDERS).map((meander) => ({
       attributes: [
-        ...["dot-count", "pattern"].map((slug) => ({
-          slug,
+        {
+          slug: "dot-count",
+          values: [String(numberOf(meander, "dot-count"))],
+        },
+        {
+          slug: "pattern",
           values: meander.linked
-            .filter((value) => optionsOf(slug).includes(value))
+            .filter((value) => optionsOf("pattern").includes(value))
             .toSorted(),
-        })),
+        },
         {
           slug: "chain",
           values: meander.linked.filter((value) => value === "chain"),
@@ -593,6 +599,29 @@ describe("meanders query end-to-end suite", () => {
     }));
 
     expect(meanders).toStrictEqual(expected);
+  });
+
+  it("sorts and selects an absent count as 0, apart from a selected value", async () => {
+    expect.hasAssertions();
+
+    const { meanders } = await read({
+      ...where(EVERY_ROW),
+      selecting: { attributes: ["turn-count", "rows-4"] },
+      sorting: { levels: [{ field: "turn-count", order: "ASCENDING" }] },
+    });
+    const counts = meanders.map(({ attributes }) => attributes[0]?.values);
+    const absent = MEANDERS.filter(
+      (meander) => numberOf(meander, "turn-count") === 0,
+    ).length;
+
+    expect(absent).toBeGreaterThan(0);
+    expect(counts.slice(0, absent)).toStrictEqual(
+      Array.from({ length: absent }, () => ["0"]),
+    );
+    expect(counts.slice(absent)).not.toContainEqual(["0"]);
+    for (const { attributes, rows } of meanders) {
+      expect(attributes[1]?.values).toStrictEqual(rows === 4 ? ["rows-4"] : []);
+    }
   });
 
   it("gives the same rows from Postgres and from the copies", async () => {

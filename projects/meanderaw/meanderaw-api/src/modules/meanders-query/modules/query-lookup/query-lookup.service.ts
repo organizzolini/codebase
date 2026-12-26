@@ -4,7 +4,10 @@ import { DataSource } from "typeorm";
 
 import { queryAnalytical } from "@codebase/persistence";
 
-import { ANALYTICAL_QUERY_THREADS } from "../../../../meanderaw-api.constants";
+import {
+  ANALYTICAL_QUERY_THREADS,
+  ATTRIBUTE_LEVEL_SQL,
+} from "../../../../meanderaw-api.constants";
 
 import type {
   AttributeCatalog,
@@ -44,7 +47,7 @@ export class QueryLookupService {
       this.dataSource,
       {
         sort: ["id"],
-        sql: `select id, slug, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable
+        sql: `select id, slug, parent_id, is_filterable, is_filter_required, is_groupable, is_selectable, is_sortable, value_type, ${ATTRIBUTE_LEVEL_SQL} as level
 from attributes where ${terms.join(" or ")}`,
         threads: ANALYTICAL_QUERY_THREADS,
       },
@@ -57,8 +60,10 @@ from attributes where ${terms.join(" or ")}`,
       isRequired: row.is_filter_required,
       isSelectable: row.is_selectable,
       isSortable: row.is_sortable,
+      level: row.level,
       parentId: row.parent_id,
       slug: row.slug,
+      valueType: row.value_type,
     }));
 
     return {

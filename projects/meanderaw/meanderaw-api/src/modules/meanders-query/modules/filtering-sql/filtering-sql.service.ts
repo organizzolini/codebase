@@ -79,7 +79,7 @@ export class FilteringSqlService {
   private driverSql(bindings: Bindings, { picks }: FilterLinks): string {
     // A meander holds one value once; anything wider may repeat one.
     const once =
-      picks.length === 1 && picks[0]?.parentId !== null ? "" : "distinct ";
+      picks.length === 1 && picks[0]?.level === "value" ? "" : "distinct ";
 
     return `select ${once}meander_id as "id" from meander_attributes where ${linksToSql((id) => this.bind(bindings, id), "attribute_id", picks)}`;
   }
@@ -134,6 +134,10 @@ export class FilteringSqlService {
     // Before the values, which another operator does not read as slugs.
     if (operator !== ConditionOperator.IS) {
       throw badInput(`Only IS applies to ${field}.`);
+    }
+    // Its attributes are no values of it.
+    if (named.level === "root") {
+      throw badInput(`${field} cannot be filtered by.`);
     }
 
     const picks = [...new Set(values)].map((value) =>
@@ -207,7 +211,7 @@ export class FilteringSqlService {
   /** A semi join to the driver's meanders, when it picks only some values. */
   private semiSql(bindings: Bindings, driver: FilterLinks | undefined): string {
     // A field among its picks is the required one, picked whole.
-    if (!driver || driver.picks.some(({ parentId }) => parentId === null)) {
+    if (!driver || driver.picks.some(({ level }) => level === "attribute")) {
       return "";
     }
 

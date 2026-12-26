@@ -52,9 +52,12 @@ Scaffold with the `nestjs-service-module` template, then add the resolver and en
 
 `attributes` and `meanders` read the DuckLake copies (`meanderaw_analytical`) through `queryAnalytical`, at `ANALYTICAL_QUERY_THREADS` (2), so a write to the database shows after the next ingest, within about a minute. Every statement carries the sort it ends in, down to a unique column.
 
-An attribute is a field, or a value whose `parent` is its field: two levels and no more. A value is linked to meanders in `meander_attributes`; a field is not.
+A root heads fields, and a field has values, whose `parent` it is: three levels and no more. A value is linked to meanders in `meander_attributes`; a field and a root are not. The answer lists each root before its fields and each field before its values, in rank order, and `parents` names what each row is under.
 
-- **Counts**: a number (every value of it has a `value`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). Only other fields count distinct meanders.
+- **Levels**: a row is a `root`, an `attribute` or a `value`, worked out in `ATTRIBUTE_LEVEL_SQL` alone; code reads the level, never a missing parent. A root has no parent, and a query naming one is refused; an attribute has a `value_type`, the answer's `valueType`, `NUMBER` or `CATEGORY`, null otherwise. A root has no `count` and is never disabled.
+- **Shape**: every field of the shared `Attribute` is answered. A value's `parents.order` is its place among its field's values, from 1, in the answer's order: by stored rank (a letter's turnings; 0 otherwise), number, then slug. `defaultFilter` is null without a `default_value`, else `IS` the value of that number, or the field's first value where none has it. A category is discrete and multivalued, a number numeric and single.
+
+- **Counts**: a number (`value_type`) is the sum of its values' links, since a meander holds one value of it (`meanderaw-cli` tests this). A category counts distinct meanders.
 - **Kept answer**: in memory until the copies' latest DuckLake snapshot changes.
 
 ## Meanders
@@ -64,6 +67,7 @@ An attribute is a field, or a value whose `parent` is its field: two levels and 
 - **Filter**: `IS` keeps meanders holding any of the values; a condition on a field naming the field itself keeps meanders holding any of its values. "Is not" is a `not` node. Values must be the field or its values.
 - **Required fields** (`is_filter_required`, today `rows`): a filter on one can be changed, never removed. Every meander holds a value of a required field: a filter that only excludes values reads its meanders from that field's links, so one holding none would be lost. Every way of meeting the filter needs a condition on the field, including or excluding values: `and` needs one child to have it, `or` every child, and under `not` the two swap.
 - **One a request**: an operation asks for `meanders` once and `attributes` once, whatever aliases or fragments it uses, since each scan holds the pod's one analytical connection in turn.
+- **Selected values**: `Meander.attributes` answers a number attribute with its number as text, `0` where none is stored, and anything else with value slugs.
 - **Views**: none are kept, so `viewing` is refused.
 - **Groups**: while `path` is shorter than the grouping, the answer holds `groups` and no `meanders`; `pageInfo.total` counts the meanders under the path, and `groups.pageInfo.total` the headings. A grouping names groupable fields.
 - **Headings**: a field's values holding any meander, in rank, value then slug order; then `<field>/other` for meanders holding none. `grouping.filters` lists a level's chosen headings instead; a path may open any of those too.

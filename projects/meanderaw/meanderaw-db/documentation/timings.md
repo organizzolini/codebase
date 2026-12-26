@@ -5,7 +5,7 @@ through `queryAnalytical` at 2 DuckDB threads. Times are the median and the slow
 
 ## Data and limits
 
-1,499,616 meanders, 45,938,832 links and 3,918 attributes: a 16-edge draw copied 48 times.
+1,499,616 meanders, 45,938,832 links and 3,083 attributes: a 16-edge draw copied 48 times.
 Postgres ran in the repository's image with production's `analytical.conf` (`shared_buffers`
 128 MB, `duckdb.max_memory` 384 MB, DuckLake 1 thread) at 2 CPUs and 3 GB, on a shared virtual
 machine with 4 CPUs and 15 GiB. The API had no limit. No request ran out of memory.

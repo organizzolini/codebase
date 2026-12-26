@@ -38,6 +38,9 @@ const collectRootFields = (
 
 // 🔑 Public Constants
 
+/** An `attributes` row's level, from its own columns alone. */
+export const ATTRIBUTE_LEVEL_SQL = `case when parent_id is null then 'root' when value_type is not null then 'attribute' else 'value' end`;
+
 /** The DuckLake threads of every statement on the copies. */
 export const ANALYTICAL_QUERY_THREADS = 2;
 
