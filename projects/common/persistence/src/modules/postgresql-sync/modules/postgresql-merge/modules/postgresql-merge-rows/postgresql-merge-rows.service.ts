@@ -142,7 +142,7 @@ export class PostgresqlMergeRowsService {
       const rows = POSTGRES_MERGE_FETCH_SCHEMA.parse(
         await query(`FETCH FORWARD ${String(pageRows)} FROM ${cursor}`),
       );
-      const levels = new Map<number | null | undefined, string[]>();
+      const levels = new Map<null | number | undefined, string[]>();
       for (const { level, row } of rows) {
         const texts = levels.get(level);
         if (texts === undefined) levels.set(level, [row]);
