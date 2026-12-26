@@ -9,6 +9,8 @@ export interface BuildTargetsArguments {
   readonly cacheInputs: readonly InferredInput[];
   /** Whether it holds the workspace configuration. */
   readonly isWorkspace: boolean;
+  /** Where a configuration that cannot be read is named. */
+  readonly logger: ToolInputsLogger;
   readonly pluginOptions: CodependixPluginOptions;
   readonly projectRoot: string;
   readonly workspaceRoot: string;
@@ -111,7 +113,7 @@ export interface ResolveTsconfigInputsArguments {
   readonly workspaceRoot: string;
 }
 
-/** The part of Nx's logger that tool input resolution reports through. */
+/** The part of Nx's logger that inference reports through. */
 export interface ToolInputsLogger {
   warn: (message: string) => void;
 }

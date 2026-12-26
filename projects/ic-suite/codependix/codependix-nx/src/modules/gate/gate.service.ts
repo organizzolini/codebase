@@ -179,7 +179,7 @@ export class GateService {
   }
 
   /**
-   * Which projects a run covers: those named, else its own; a workspace `write` covers all. Never none.
+   * Judges a finished run's findings, or a `write`'s exports. A refused or stopped run, or one with no pass, fails.
    */
   public judgeRun(
     run: MapRun,
@@ -258,7 +258,7 @@ export class GateService {
   }
 
   /**
-   * Judges a finished run's findings, or a `write`'s exports. A refused or stopped run, or one with no pass, fails.
+   * Which projects a run covers: those named, else its own; a workspace `write` covers all. Never none.
    */
   public resolveSelection(args: {
     options: GateOptions;

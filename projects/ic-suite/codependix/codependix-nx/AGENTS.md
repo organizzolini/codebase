@@ -42,6 +42,8 @@ charged to another project of the batch is that project's, and one in a
 dependency is a note. Nx never prints a batch task's output, so the batch
 executor prints each failure under its task id. A run that failed or made no
 boundary pass fails every task it judged. A `write` is judged by its exports.
+`--batch=false` turns batching off. Each task is still hashed, cached and
+replayed on its own.
 
 The compare executor is a thin wrapper over what `codependix compare` calls:
 `BranchComparisonService`, `ComparisonReportService` and
@@ -49,8 +51,7 @@ The compare executor is a thin wrapper over what `codependix compare` calls:
 project's case, `AffectedProjectsService` lists what to cover: **affected**
 projects, since a dependent's NestJS graph can move when a dependency's file
 does, plus the folders a `project.json` was deleted from. `@codebase/processes`
-is bundled into the published build. `--batch=false` turns batching off.
-Each task is still hashed, cached and replayed on its own.
+is bundled into the published build.
 
 ## Modules
 

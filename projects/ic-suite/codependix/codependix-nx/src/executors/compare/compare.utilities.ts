@@ -18,7 +18,7 @@ import type {
 import type { INestApplicationContext } from "@nestjs/common";
 import type { ExecutorContext } from "@nx/devkit";
 
-// 🔐 Private Functions
+// 🌎 Public Functions
 
 /** Publishes what one run compares, or that there is nothing to. */
 export async function publishComparison(args: {
@@ -38,6 +38,8 @@ export async function publishComparison(args: {
     ? deliverNothing(delivery, destination)
     : deliverComparison({ destination, runContext, selection }));
 }
+
+// 🔐 Private Functions
 
 /** Compares the selection and delivers its report. */
 async function deliverComparison(args: {
@@ -67,8 +69,6 @@ async function deliverNothing(
   process.stdout.write(NO_AFFECTED_PROJECTS);
   await delivery.deliverNothing(destination);
 }
-
-// 🌎 Public Functions
 
 /**
  * What one run compares: its target's project, or every affected one, or nothing when the branch affects none.

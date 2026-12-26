@@ -155,6 +155,7 @@ export class PluginService {
               await this.targetsService.buildTargets({
                 cacheInputs,
                 isWorkspace: projectRoot === workspaceProject,
+                logger: args.logger ?? logger,
                 pluginOptions,
                 projectRoot,
                 workspaceRoot: args.workspaceRoot,

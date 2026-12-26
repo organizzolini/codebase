@@ -1,5 +1,5 @@
 import { ConfigurationModule } from "@codependix/input";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -30,11 +30,13 @@ describe(TargetsService, () => {
   const fixtureRoot = useTemporaryDirectory("codependix-targets");
   let service: TargetsService;
   let workspaceRoot: string;
+  const warn = vi.fn<(message: string) => void>();
 
   /** The arguments for one project of the fixture. */
   const argumentsFor = (projectRoot: string): BuildTargetsArguments => ({
     cacheInputs: [],
     isWorkspace: false,
+    logger: { warn },
     pluginOptions: {
       compareTargetName: "codependix-compare",
       configurationPath: "configuration/codependix.config.json",
@@ -57,6 +59,10 @@ describe(TargetsService, () => {
     ({ instance: service } = await buildTestingModule(TargetsService, {
       imports: [ConfigurationModule],
     }));
+  });
+
+  beforeEach(() => {
+    warn.mockClear();
   });
 
   it("resolves with its dependencies", async () => {
@@ -85,14 +91,25 @@ describe(TargetsService, () => {
     });
   });
 
-  it.each(["packages/broken", "packages/unconfigured"])(
-    "declares no output for %s, whose configuration cannot be read",
-    async (projectRoot) => {
-      expect.hasAssertions();
+  it("says which project's configuration it cannot read, declaring no output", async () => {
+    expect.hasAssertions();
 
-      const targets = await service.buildTargets(argumentsFor(projectRoot));
+    const targets = await service.buildTargets(argumentsFor("packages/broken"));
 
-      expect(targets["codependix-measure"]?.outputs).toStrictEqual([]);
-    },
-  );
+    expect(targets["codependix-measure"]?.outputs).toStrictEqual([]);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringMatching(/packages\/broken.*could not be read.*: ./s),
+    );
+  });
+
+  it("says nothing of a project with no configuration", async () => {
+    expect.hasAssertions();
+
+    const targets = await service.buildTargets(
+      argumentsFor("packages/unconfigured"),
+    );
+
+    expect(targets["codependix-measure"]?.outputs).toStrictEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

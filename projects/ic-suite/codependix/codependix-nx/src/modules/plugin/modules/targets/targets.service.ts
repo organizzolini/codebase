@@ -48,7 +48,7 @@ export class TargetsService {
   private async readGraphFiles(
     args: BuildTargetsArguments,
   ): Promise<Record<string, string>> {
-    const { pluginOptions, projectRoot, workspaceRoot } = args;
+    const { logger, pluginOptions, projectRoot, workspaceRoot } = args;
 
     try {
       const configuration =
@@ -67,7 +67,11 @@ export class TargetsService {
           path.posix.join(projectRoot, file),
         ]),
       );
-    } catch {
+    } catch (error) {
+      logger.warn(
+        `🕸️ Declared no graph outputs for ${projectRoot}, whose codependix configuration could not be read, so a cached write restores none: ${String(error)}`,
+      );
+
       return {};
     }
   }
