@@ -179,13 +179,12 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
     colors: isTable ? readDisplay(read.display).colors : undefined,
     compare: isMetric ? readDisplay(read.display).compare : undefined,
     display: undefined,
-    fold: undefined,
+    folded: undefined,
     layout,
     open: undefined,
-    page: isTable ? read.page : undefined,
+    pagination: isTable ? read.pagination : undefined,
     // Whole, as only the metrics table tells its columns from its metrics.
-    select: isTable || isMetric ? read.select : undefined,
-    size: isTable ? read.size : undefined,
+    selecting: isTable || isMetric ? read.selecting : undefined,
   });
 }
 

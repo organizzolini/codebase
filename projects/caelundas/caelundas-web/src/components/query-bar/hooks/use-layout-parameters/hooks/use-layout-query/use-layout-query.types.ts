@@ -5,23 +5,22 @@ import type { QueryParameters } from "./calendar-search.types";
 // 🏷️ Types
 
 /**
- * A change to the layout's keys, the page and the days shown.
+ * A change to the layout's keys and days, from page one.
  */
 export type LayoutQueryChange = Partial<
-  Pick<LayoutParameters, "display" | "layout"> &
-    Pick<QueryParameters, "page"> & {
-      /** Two days or a period's word, written as the filter's date rule. */
-      dates: LinkDays;
-      /** A day to show the layout's period of. */
-      day: string;
-    }
+  Pick<LayoutParameters, "display" | "layout"> & {
+    /** Two days or a period's word, written as the filter's date rule. */
+    dates: LinkDays;
+    /** A day to show the layout's period of. */
+    day: string;
+  }
 >;
 
 /**
  * The layout, display and filter the link names.
  */
 export type LayoutQueryValue = Pick<LayoutParameters, "display" | "layout"> &
-  Pick<QueryParameters, "filter">;
+  Pick<QueryParameters, "filtering">;
 
 /**
  * The link's layout keys, with the handler that writes them.

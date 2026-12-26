@@ -1,6 +1,9 @@
 import { useCallback } from "react";
 
-import { isOfferedGroup } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
+import {
+  isOfferedGroup,
+  listLevelKeys,
+} from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { defaultGroup } from "../../../../../../../query-bar/query-string.utilities";
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
@@ -41,7 +44,7 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
       const grouping = isDefaultGrouping
         ? defaultGroup(fields)
         : query.grouping;
-      const ticked = grouping.flat();
+      const ticked = listLevelKeys(grouping).flat();
       const sections: EventQuerySections = {
         attributes: [],
         timings: [],

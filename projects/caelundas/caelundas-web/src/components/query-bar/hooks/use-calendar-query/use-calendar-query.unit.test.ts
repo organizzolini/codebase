@@ -27,6 +27,8 @@ async function renderCalendarQuery(search: Record<string, unknown>): Promise<{
   return { getSearch, result };
 }
 
+const PAGED = { page: 2, size: 100 };
+
 describe(useCalendarQuery, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
@@ -47,13 +49,17 @@ describe(useCalendarQuery, () => {
 
   it("reads the link's sort as the strips' state", async () => {
     const sort = [{ field: "duration", order: "DESCENDING" }];
-    const { result } = await renderCalendarQuery({ sort });
+    const { result } = await renderCalendarQuery({
+      sorting: { levels: sort },
+    });
 
     expect(result.current.value.sorting).toStrictEqual({ levels: sort });
   });
 
   it("writes a new sort and returns to the first page", async () => {
-    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+    const { getSearch, result } = await renderCalendarQuery({
+      pagination: PAGED,
+    });
     const levels = [{ field: "name", order: "ASCENDING" as const }];
 
     await act(async () => {
@@ -64,18 +70,23 @@ describe(useCalendarQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch()).toStrictEqual({ sort: levels });
+    expect(getSearch()).toStrictEqual({ sorting: { levels } });
   });
 
   it("folds a strip without leaving the page", async () => {
-    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+    const { getSearch, result } = await renderCalendarQuery({
+      pagination: PAGED,
+    });
 
     await act(async () => {
       result.current.onChange({ ...result.current.value, folded: ["sort"] });
       await Promise.resolve();
     });
 
-    expect(getSearch()).toStrictEqual({ fold: ["sort"], page: 2 });
+    expect(getSearch()).toStrictEqual({
+      folded: ["sort"],
+      pagination: PAGED,
+    });
   });
 
   it("changes a look in place, a sort as a new history entry", async () => {
@@ -112,14 +123,18 @@ describe(useCalendarQuery, () => {
   });
 
   it("writes the columns a table head orders as a new history entry", async () => {
-    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+    const { getSearch, result } = await renderCalendarQuery({
+      pagination: PAGED,
+    });
 
     await act(async () => {
       result.current.onColumnsChange(["end", "name"]);
       await Promise.resolve();
     });
 
-    expect(getSearch()).toStrictEqual({ select: ["end", "name"] });
+    expect(getSearch()).toStrictEqual({
+      selecting: { attributes: ["end", "name"] },
+    });
   });
 
   it("writes a page and its size, leaving the defaults out", async () => {
@@ -135,7 +150,10 @@ describe(useCalendarQuery, () => {
 
     await write(2, 250);
 
-    expect(getSearch()).toStrictEqual({ layout: "table", page: 2, size: 250 });
+    expect(getSearch()).toStrictEqual({
+      layout: "table",
+      pagination: { page: 2, size: 250 },
+    });
 
     await write(1, 100);
 

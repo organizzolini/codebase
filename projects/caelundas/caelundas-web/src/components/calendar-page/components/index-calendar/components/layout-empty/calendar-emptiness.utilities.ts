@@ -7,15 +7,16 @@ import {
   toDays,
   toEventDays,
 } from "../../hooks/use-calendar-days/calendar-days.utilities";
-import { toCalendarEventsInput } from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import {
+  listClauses,
+  toCalendarEventsInput,
+} from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
   CalendarEventRecord,
   CalendarEventsRead,
   DateSpan,
-  EventFilterGroupInput,
-  EventFilterRuleInput,
 } from "../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
@@ -26,6 +27,7 @@ import type {
   GroupTree,
   LoadedLevel,
 } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -237,19 +239,18 @@ function toOwnEventDays(event: CalendarEventRecord): [string, string] {
  * The filter with its events that end on `day` left out, beside any the link holds.
  */
 function withoutEndingOn(
-  filter: EventFilterGroupInput | null,
+  filter: null | QueryFilterNode,
   day: string,
-): EventFilterGroupInput {
-  const ending: EventFilterRuleInput = {
-    filterOperator: "IS_ANY_OF",
-    negated: true,
-    path: [],
-    values: [`end_day_${day.replaceAll("-", "_")}`],
+): QueryFilterNode {
+  const ending: QueryFilterNode = {
+    not: {
+      condition: {
+        field: "end-day",
+        operator: "IS",
+        values: [`end-day-${day}`],
+      },
+    },
   };
 
-  return {
-    combinator: "AND",
-    groups: filter === null ? [] : [filter],
-    rules: [ending],
-  };
+  return { and: [...listClauses(filter), ending] };
 }

@@ -1,15 +1,17 @@
 import { DAY_MILLISECONDS } from "../../../../../calendar-frame/events-api.constants";
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
-import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import {
+  listClauses,
+  toCalendarEventsInput,
+} from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { toEventDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DATE_FIELD } from "../../../../../query-bar/query-string.constants";
 
 import type {
   CalendarEventRecord,
-  EventFilterGroupInput,
-  EventFilterRuleInput,
   EventsReadQuery,
 } from "../../../../../calendar-frame/events-api.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -78,38 +80,30 @@ export async function readEveryEvent(
  * The filter narrowed to events through a whole week: those that overlap both its first and its last day.
  */
 export function toSpanningFilter(
-  filter: EventFilterGroupInput | null | undefined,
+  filter: null | QueryFilterNode | undefined,
   weeks: readonly (readonly [string, string])[],
-): EventFilterGroupInput {
-  const spans: EventFilterGroupInput[] = [];
+): QueryFilterNode {
+  const spans: QueryFilterNode[] = [];
 
   // Loops rather than mapping callbacks keep the call stacks shallow.
-  for (const [first, last] of weeks) {
-    const rules: EventFilterRuleInput[] = [];
+  for (const ends of weeks) {
+    const rules: QueryFilterNode[] = [];
 
-    for (const day of [first, last]) {
+    // One day is one rule, which the request's node cap counts.
+    for (const day of new Set(ends)) {
       rules.push({
-        filterOperator: "BETWEEN",
-        path: [DATE_FIELD],
-        values: [day, day],
+        condition: {
+          field: DATE_FIELD,
+          operator: "BETWEEN",
+          values: [day, day],
+        },
       });
     }
 
-    spans.push({ combinator: "AND", rules });
+    spans.push(...(rules.length === 1 ? rules : [{ and: rules }]));
   }
 
-  const spanning: EventFilterGroupInput = { combinator: "OR", groups: spans };
-
-  // An OR cannot hold a group every event must meet, so it nests beside it.
-  return filter?.combinator === "AND"
-    ? { ...filter, groups: [...(filter.groups ?? []), spanning] }
-    : {
-        combinator: "AND",
-        groups: [
-          ...(filter === null || filter === undefined ? [] : [filter]),
-          spanning,
-        ],
-      };
+  return { and: [...listClauses(filter), { or: spans }] };
 }
 
 // 🔏 Private Functions
@@ -122,18 +116,17 @@ function isInDays(day: string, days: readonly [string, string]): boolean {
 }
 
 /**
- * The time keys of the events starting on a day of `days`, or ending on one through the day after its last.
+ * The rules an event meets by starting on a day of `days`, or ending on one through the day after its last.
  */
-function toEdgeKeys(days: readonly [string, string]): string[] {
+function toEdgeRules(days: readonly [string, string]): QueryFilterNode[] {
   const firstMs = Date.parse(`${days[0]}T00:00:00Z`);
   const lastMs = Date.parse(`${days[1]}T00:00:00Z`);
-  const keys: string[] = [];
+  const starts: string[] = [];
+  const ends: string[] = [];
 
   // Loops rather than a mapping callback keep the call stacks shallow.
   for (let at = firstMs; at <= lastMs; at += DAY_MILLISECONDS) {
-    keys.push(
-      `day_${new Date(at).toISOString().slice(0, 10).replaceAll("-", "_")}`,
-    );
+    starts.push(`day-${new Date(at).toISOString().slice(0, 10)}`);
   }
 
   for (
@@ -141,32 +134,20 @@ function toEdgeKeys(days: readonly [string, string]): string[] {
     at <= lastMs + DAY_MILLISECONDS;
     at += DAY_MILLISECONDS
   ) {
-    keys.push(
-      `end_day_${new Date(at).toISOString().slice(0, 10).replaceAll("-", "_")}`,
-    );
+    ends.push(`end-day-${new Date(at).toISOString().slice(0, 10)}`);
   }
 
-  return keys;
+  return [
+    { condition: { field: "day", operator: "IS", values: starts } },
+    { condition: { field: "end-day", operator: "IS", values: ends } },
+  ];
 }
 
 /**
  * The query's filter with the time keys of an edges read ANDed in, beside the filter the link holds.
  */
-function withEdgeFilter(query: EventsReadQuery): EventFilterGroupInput {
-  const rule: EventFilterRuleInput = {
-    filterOperator: "IS_ANY_OF",
-    path: [],
-    values: toEdgeKeys(query.days),
+function withEdgeFilter(query: EventsReadQuery): QueryFilterNode {
+  return {
+    and: [{ or: toEdgeRules(query.days) }, ...listClauses(query.filter)],
   };
-  const filter = query.filter;
-
-  if (filter === null || filter === undefined) {
-    return { combinator: "AND", rules: [rule] };
-  }
-
-  if (filter.combinator === "AND") {
-    return { ...filter, rules: [rule, ...(filter.rules ?? [])] };
-  }
-
-  return { combinator: "AND", groups: [filter], rules: [rule] };
 }

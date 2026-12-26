@@ -14,14 +14,14 @@ export function createRecord(
 
   return {
     attributes: types.map((name) => {
-      const key = `event-subtype_${name.toLowerCase().replaceAll(" ", "-")}`;
+      const slug = name.toLowerCase().replaceAll(" ", "-");
 
       return {
         depth: 1,
-        id: key,
+        id: `event-subtype-${slug}`,
         name,
         names: ["Event Subtype", name],
-        path: key,
+        path: `event-subtype_${slug}`,
       };
     }),
     color: null,

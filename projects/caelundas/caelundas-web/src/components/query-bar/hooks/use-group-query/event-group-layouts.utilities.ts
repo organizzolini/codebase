@@ -4,26 +4,24 @@ import {
   RECURRING_PERIODS,
 } from "./event-groups.constants";
 
-import type { EventGrouping } from "../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { EventGroupField } from "./event-groups.types";
 
 // 🌎 Public Functions
 
-/** The first slug of a grouping the layout cannot group by; none without one. */
+/** The first level a layout cannot group by; none without one. */
 export function findUnofferedPeriod(
-  group: EventGrouping | undefined,
+  levels: readonly string[] | undefined,
   layout: LayoutName | undefined,
 ): string | undefined {
   if (layout === undefined) {
     return undefined;
   }
 
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of group ?? []) {
-    for (const slug of level) {
-      if (!isOfferedGroup(slug, layout)) return slug;
-    }
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const slug of levels ?? []) {
+    if (!isOfferedGroup(slug, layout)) return slug;
   }
 
   return undefined;
@@ -32,15 +30,13 @@ export function findUnofferedPeriod(
 /**
  * Whether the period before has the same groups as this one: no level divides the period by a date that varies within it.
  */
-export function isComparable(group: EventGrouping): boolean {
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of group) {
-    for (const slug of level) {
-      const period = PERIODS_BY_SLUG.get(slug);
+export function isComparable(levels: readonly string[]): boolean {
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const slug of levels) {
+    const period = PERIODS_BY_SLUG.get(slug);
 
-      if (period !== undefined && !RECURRING_PERIODS.has(period)) {
-        return false;
-      }
+    if (period !== undefined && !RECURRING_PERIODS.has(period)) {
+      return false;
     }
   }
 
@@ -52,9 +48,9 @@ export function isComparable(group: EventGrouping): boolean {
  */
 export function isComparing(
   compare: boolean | undefined,
-  group: EventGrouping,
+  levels: readonly string[],
 ): boolean {
-  return compare === true && isComparable(group);
+  return compare === true && isComparable(levels);
 }
 
 /** Whether a slug names a field or one of its attributes. */
@@ -68,9 +64,9 @@ export function isFieldSlug(
 /** Whether a link's `display` compares, as `isComparing` allows. */
 export function isLinkComparing(
   display: readonly string[] = [],
-  group: EventGrouping,
+  levels: readonly string[],
 ): boolean {
-  return display.includes("compare") && isComparable(group);
+  return display.includes("compare") && isComparable(levels);
 }
 
 /**
@@ -90,25 +86,48 @@ export function isOfferedGroup(slug: string, layout: LayoutName): boolean {
   return !DATED_LAYOUTS.has(layout);
 }
 
-/** The grouping without the date groups a layout cannot draw, emptied levels going. */
-export function toOfferedGrouping(
-  group: EventGrouping,
-  layout: LayoutName,
-): string[][] {
-  const offered: string[][] = [];
+/** What each level's headings are: the chosen keys, or the level's own slug for all of them. */
+export function listLevelKeys({
+  filters = [],
+  levels,
+}: LevelsGrouping): string[][] {
+  const keys: string[][] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of group) {
-    const kept: string[] = [];
+  for (const level of levels) {
+    const chosen: string[] = [];
 
-    for (const slug of level) {
-      if (isOfferedGroup(slug, layout)) kept.push(slug);
+    for (const filter of filters) {
+      if (filter.startsWith(`${level}/`)) {
+        chosen.push(filter.slice(level.length + 1));
+      }
     }
 
-    if (kept.length > 0) offered.push(kept);
+    keys.push(chosen.length === 0 ? [level] : chosen);
   }
 
-  return offered;
+  return keys;
+}
+
+/** The grouping without the date groups a layout cannot draw; none when nothing is left. */
+export function toOfferedGrouping(
+  { filters = [], levels }: LevelsGrouping,
+  layout: LayoutName,
+): LevelsGrouping | undefined {
+  const offered: string[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const slug of levels) {
+    if (isOfferedGroup(slug, layout)) offered.push(slug);
+  }
+
+  const kept = filters.filter((filter) =>
+    offered.includes(filter.slice(0, filter.indexOf("/"))),
+  );
+
+  return offered.length === 0
+    ? undefined
+    : { ...(kept.length === 0 ? {} : { filters: kept }), levels: offered };
 }
 
 // 🔏 Private Functions

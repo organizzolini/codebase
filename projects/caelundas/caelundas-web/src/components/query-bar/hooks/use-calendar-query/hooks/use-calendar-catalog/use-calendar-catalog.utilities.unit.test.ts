@@ -198,16 +198,16 @@ describe(toCalendarCatalog, () => {
         facet({
           id: "body",
           name: "Body",
-          values: [facetValue({ count: 1, id: "body_sun", name: "Sun" })],
+          values: [facetValue({ count: 1, id: "body-sun", name: "Sun" })],
         }),
       ]),
       layout: "table",
-      selected: ["name", "body_sun", "nothing"],
+      selected: ["name", "body-sun", "nothing"],
     });
 
     expect(attributes.filter(({ slug }) => slug === "name")).toHaveLength(1);
     expect(attributes.slice(-1)).toMatchObject([
-      { name: "Sun", slug: "body_sun", strips: [], title: "Body / Sun" },
+      { name: "Sun", slug: "body-sun", strips: [], title: "Body / Sun" },
     ]);
   });
 

@@ -111,7 +111,7 @@ export interface QueryCatalog {
    * How results order when the query names no sort.
    */
   defaultSort?: QuerySortLevel | undefined;
-  /** Draws a listed level's facet; absent, its entries name it. */
+  /** Draws a level's facet; absent, its entries name it. */
   describeLevel?:
     | ((entries: readonly string[]) => QueryPickLook | undefined)
     | undefined;

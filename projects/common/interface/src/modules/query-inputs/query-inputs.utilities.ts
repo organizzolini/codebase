@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type {
   FilterNodeValue,
   FilterTreeLimits,
@@ -19,13 +21,17 @@ export function findBetweenProblem(
 ): string | undefined {
   if (values.length !== 2) return "BETWEEN takes a start and an end.";
 
-  const bounds = values
-    .filter((value) => value !== "")
-    .map((value) => readNumber(value));
+  const sides = values.filter((value) => value !== "");
 
-  if (bounds.length === 0) return "BETWEEN needs a start, an end, or both.";
+  if (sides.length === 0) return "BETWEEN needs a start, an end, or both.";
+
+  const isDays = sides.every((side) => z.iso.date().safeParse(side).success);
+  const bounds = sides.map((side) =>
+    isDays ? Date.parse(side) : readNumber(side),
+  );
+
   if (!bounds.every((bound) => Number.isFinite(bound))) {
-    return "BETWEEN's values must be numbers.";
+    return "BETWEEN's values must be all numbers or all calendar days.";
   }
 
   const [start = 0, end = start] = bounds;

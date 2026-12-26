@@ -38,13 +38,19 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 // Five events within ten minutes of the first, on 4 March: more than a week takes.
 const EVENTS = [at("a", 0), at("b", 2), at("c", 5), at("d", 7), at("e", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
-const GROUPING: [] = [];
+const GROUPING = { levels: [] };
 const OPENING = {
   expanded: new Set<string>(),
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = [["event-subtype_direction", "event-subtype_eclipse"]];
+const EVENT_TYPES = {
+  filters: [
+    "event-subtype/event-subtype-direction",
+    "event-subtype/event-subtype-eclipse",
+  ],
+  levels: ["event-subtype"],
+};
 
 /** Events of 4 March from one hour to another, of the event types given. */
 function between(
@@ -141,7 +147,7 @@ function render(
     useLayoutCalendarClusters({
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
-      grouping: [],
+      grouping: { levels: [] },
       layout,
       opening: OPENING,
       timeZone: "UTC",
@@ -167,7 +173,7 @@ describe(useLayoutCalendarClusters, () => {
         anchor: new Date(Date.UTC(2026, 2, 4)),
         crowdingLimit: CROWDING_LIMITS.week,
         events: [],
-        grouping: [],
+        grouping: { levels: [] },
         layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",
@@ -316,7 +322,7 @@ describe(useLayoutCalendarClusters, () => {
         draw(
           "calendar-week",
           [...both, ...signs],
-          ["event-subtype_eclipse", "event-subtype_direction"],
+          ["event-subtype-eclipse", "event-subtype-direction"],
         ),
       ).toStrictEqual({
         alone: [],

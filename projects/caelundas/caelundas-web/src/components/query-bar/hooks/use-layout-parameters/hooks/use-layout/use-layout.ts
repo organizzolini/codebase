@@ -25,27 +25,24 @@ export function useLayout(timeZone: string): UseLayoutResult {
   // 🎁 Result
   return {
     handleDateChange: (date) => {
-      write({
-        day: formatCalendarDate(date, timeZone),
-        page: undefined,
-      });
+      write({ day: formatCalendarDate(date, timeZone) });
     },
     // A new history entry, so back returns to the layout above; everything else in the link stays.
     handleDayOpen: (level, day) => {
       const opened = layoutNameSchema.safeParse(`calendar-${level}`);
 
       if (opened.success) {
-        write({ day, layout: opened.data, page: undefined });
+        write({ day, layout: opened.data });
       }
     },
     handleLayoutChange: (layout) => {
-      write({ layout, page: undefined });
+      write({ layout });
     },
     handleRangeChange: (layout, { from, to, word }) => {
       const days =
         word === undefined ? ([from, to] as const) : ([word] as const);
 
-      write({ dates: snapLinkDays(layout, days), page: undefined });
+      write({ dates: snapLinkDays(layout, days) });
     },
   };
 }

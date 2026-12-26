@@ -7,13 +7,14 @@ import {
   isComparable,
   isComparing,
   isOfferedGroup,
+  listLevelKeys,
   toOfferedGrouping,
 } from "./event-group-layouts.utilities";
 
-const day = ["end_day"];
-const hour = ["hour"];
-const planet = ["planet"];
-const sign = ["sign"];
+const day = "end-day";
+const hour = "hour";
+const planet = "planet";
+const sign = "sign";
 
 describe("event group layouts utilities", () => {
   describe(isOfferedGroup, () => {
@@ -25,15 +26,15 @@ describe("event group layouts utilities", () => {
     it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
       "offers no date group in %s",
       (layout) => {
-        expect(isOfferedGroup("end_day", layout)).toBe(false);
+        expect(isOfferedGroup("end-day", layout)).toBe(false);
         expect(isOfferedGroup("year", layout)).toBe(false);
-        expect(isOfferedGroup("end_hour", layout)).toBe(false);
+        expect(isOfferedGroup("end-hour", layout)).toBe(false);
       },
     );
 
     it("offers the start and end weekday and hour in the timeline, and no period a date divides by", () => {
       expect(
-        ["weekday", "hour", "end_weekday", "end_hour"].map((field) =>
+        ["weekday", "hour", "end-weekday", "end-hour"].map((field) =>
           isOfferedGroup(field, "timeline"),
         ),
       ).toStrictEqual([true, true, true, true]);
@@ -41,9 +42,9 @@ describe("event group layouts utilities", () => {
         [
           "year",
           "day",
-          "end_day",
+          "end-day",
           "decade",
-          "end_century",
+          "end-century",
           "week",
           "month",
         ].map((field) => isOfferedGroup(field, "timeline")),
@@ -53,8 +54,8 @@ describe("event group layouts utilities", () => {
     it.each(["table", "charts", "totals"] as const)(
       "offers every date group in %s",
       (layout) => {
-        expect(isOfferedGroup("end_decade", layout)).toBe(true);
-        expect(isOfferedGroup("end_month", layout)).toBe(true);
+        expect(isOfferedGroup("end-decade", layout)).toBe(true);
+        expect(isOfferedGroup("end-month", layout)).toBe(true);
         expect(isOfferedGroup("weekday", layout)).toBe(true);
       },
     );
@@ -65,19 +66,19 @@ describe("event group layouts utilities", () => {
       for (const field of [
         "day",
         "month",
-        "end_week",
+        "end-week",
         "year",
         "decade",
-        "end_century",
+        "end-century",
       ]) {
-        expect(isComparable([[field]])).toBe(false);
+        expect(isComparable([field])).toBe(false);
       }
     });
 
     it("is true for weekday, hour, an attribute level, and no level", () => {
       expect(isComparable([])).toBe(true);
-      expect(isComparable([hour, ["end_hour"]])).toBe(true);
-      expect(isComparable([["weekday"], planet, sign])).toBe(true);
+      expect(isComparable([hour, "end-hour"])).toBe(true);
+      expect(isComparable(["weekday", planet, sign])).toBe(true);
     });
 
     it("is false when any one level is a date that splits the period", () => {
@@ -100,7 +101,7 @@ describe("event group layouts utilities", () => {
   describe(findUnofferedPeriod, () => {
     it("names the first period the layout cannot group by", () => {
       expect(findUnofferedPeriod([planet, day, hour], "calendar-month")).toBe(
-        "end_day",
+        "end-day",
       );
       expect(findUnofferedPeriod([planet, hour], "timeline")).toBeUndefined();
     });
@@ -112,17 +113,38 @@ describe("event group layouts utilities", () => {
   });
 
   describe(toOfferedGrouping, () => {
-    it("drops the periods the layout does not offer, and the levels left empty", () => {
-      const group = [day, ["planet", "year"], hour];
+    it("drops the periods the layout does not offer, with their headings", () => {
+      const grouping = {
+        filters: ["end-day/2026-03-01", "planet/venus"],
+        levels: [day, planet, hour],
+      };
 
-      expect(toOfferedGrouping(group, "calendar-month")).toStrictEqual([
-        planet,
-      ]);
-      expect(toOfferedGrouping(group, "timeline")).toStrictEqual([
-        planet,
-        hour,
-      ]);
-      expect(toOfferedGrouping(group, "charts")).toStrictEqual(group);
+      expect(toOfferedGrouping(grouping, "calendar-month")).toStrictEqual({
+        filters: ["planet/venus"],
+        levels: [planet],
+      });
+      expect(toOfferedGrouping(grouping, "timeline")).toStrictEqual({
+        filters: ["planet/venus"],
+        levels: [planet, hour],
+      });
+      expect(toOfferedGrouping(grouping, "charts")).toStrictEqual(grouping);
+    });
+
+    it("is none when no level is left", () => {
+      expect(
+        toOfferedGrouping({ levels: [day] }, "calendar-month"),
+      ).toBeUndefined();
+    });
+  });
+
+  describe(listLevelKeys, () => {
+    it("is each level's chosen headings, or its own slug for all of them", () => {
+      expect(
+        listLevelKeys({
+          filters: ["planet/venus", "planet/mars"],
+          levels: [planet, sign],
+        }),
+      ).toStrictEqual([["venus", "mars"], [sign]]);
     });
   });
 });

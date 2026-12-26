@@ -37,7 +37,7 @@ vi.setConfig({ testTimeout: 30_000 });
 // with the mocked API's one small tree of metrics.
 describe("totals layout", () => {
   describe("totals read their groups one level at a time", () => {
-    const year = "/0:year_2026";
+    const year = "/0:year-2026";
 
     it("draws each group's own card closed on first load, reading no events and no group order", async () => {
       await renderCalendarRoute(
@@ -88,7 +88,7 @@ describe("totals layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
     });
 
     it("offers a Retry when a group's subgroups could not be read, and Retry reads only them again", async () => {
@@ -121,7 +121,7 @@ describe("totals layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"], ["year-2026"]]);
     });
 
     it("shows the groups a link holds open, read with the first level", async () => {
@@ -142,7 +142,7 @@ describe("totals layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
     });
 
     it("renders without writing the open groups again on a rerender that changes nothing", async () => {
@@ -152,7 +152,7 @@ describe("totals layout", () => {
       const loaded = {
         anchor: new Date("2026-03-01T12:00:00.000Z"),
         compare: false,
-        grouping: [["year"], ["month"]],
+        grouping: { levels: ["year", "month"] },
         loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
@@ -196,7 +196,7 @@ describe("totals layout", () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          group: [["weekday"]],
+          grouping: { levels: ["weekday"] },
           metrics: ["events"],
         }),
       );

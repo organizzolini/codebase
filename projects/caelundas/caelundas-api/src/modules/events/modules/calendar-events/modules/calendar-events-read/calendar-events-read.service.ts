@@ -63,7 +63,8 @@ export class CalendarEventsReadService {
   ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>> {
     const { index, parsed } = options;
     const total = Number(rows[0]?.["total"] ?? 0);
-    const ids = rows.map((row) => String(row["id"]));
+    // A page with no event still answers one row, its id null.
+    const ids = rows.flatMap(({ id }) => (id === null ? [] : [String(id)]));
     const records = await this.eventsService.findRecords(ids, index);
 
     return {
@@ -183,7 +184,7 @@ export class CalendarEventsReadService {
     );
     const query = this.toQuery(parsed, context);
     const rows = await this.eventsService.query<EventsRow>(
-      this.eventsQueryService.compile(query),
+      await this.eventsQueryService.compile(query),
     );
     const options = { index, parsed };
     const events =

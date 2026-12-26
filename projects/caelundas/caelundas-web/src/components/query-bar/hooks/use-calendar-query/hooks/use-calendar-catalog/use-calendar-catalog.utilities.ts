@@ -12,6 +12,8 @@ import {
   COLUMN_LOOKS,
   COMPARE_UNAVAILABLE_NOTE,
   DISPLAY_OPTIONS,
+  FILTER_NODE_LIMIT,
+  MAXIMUM_ENTRIES,
   NAME_COLUMN,
   OFFERED_DISPLAYS,
   PAGE_SIZES,
@@ -19,7 +21,6 @@ import {
 } from "../../../../query-string.constants";
 import { defaultSort } from "../../../../query-string.utilities";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
-import { toGroupLists, toQueryRules } from "../../use-calendar-query.utilities";
 
 import type { EventFieldOption } from "../../../../components/select-strip/select-strip.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";
@@ -58,7 +59,11 @@ export function toCalendarCatalog(
   return {
     defaultSort: defaultSort()[0],
     layouts: [],
-    limits: { groupingLevels: 16 },
+    limits: {
+      filterNodes: FILTER_NODE_LIMIT,
+      groupingFilters: MAXIMUM_ENTRIES,
+      groupingLevels: 16,
+    },
     pageSizes: [...PAGE_SIZES],
     ...picks,
     attributes: [...picks.attributes, ...values],
@@ -70,24 +75,21 @@ export function toCalendarCatalog(
 /** Each preset view, with what picking it sets; the table draws every group one names. */
 export function toViewOptions(
   offered: readonly ViewLink[],
-  fields: readonly EventGroupField[],
 ): QueryCatalogOption[] {
   const views: QueryCatalogOption[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const { description, icon, id, name, search } of offered) {
-    const { filter, group, sort } = search;
+    const { filtering, grouping, sorting } = search;
 
     views.push({
       icon: createElement(AttributeIcon, { name: icon }),
       name,
       note: description,
       query: {
-        ...(filter?.length
-          ? { filtering: { rules: toQueryRules(filter) } }
-          : {}),
-        ...(group && { grouping: { lists: toGroupLists(group, fields) } }),
-        ...(sort && { sorting: { levels: [...sort] } }),
+        ...(filtering?.rules.length ? { filtering } : {}),
+        ...(grouping && { grouping }),
+        ...(sorting && { sorting }),
       },
       slug: id,
     });

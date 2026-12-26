@@ -47,7 +47,7 @@ describe(AttributeLead, () => {
     render(
       <CalendarSymbolsContext value="emojis">
         <AttributeLead
-          id="sign-portion_whole"
+          id="sign-portion-whole"
           label="Whole"
         />
       </CalendarSymbolsContext>,

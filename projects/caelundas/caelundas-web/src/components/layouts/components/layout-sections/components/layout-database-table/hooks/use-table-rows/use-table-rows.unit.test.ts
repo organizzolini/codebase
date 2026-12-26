@@ -76,7 +76,7 @@ function record(index: number): CalendarEventRecord {
 const EVENTS = Array.from({ length: 250 }, (_value, index) => record(index));
 const OPTIONS: UseTableRowsOptions = {
   events: EVENTS,
-  grouping: [],
+  grouping: { levels: [] },
 };
 const FIRST_OF_TWO: PageData = { count: 2, page: 1, size: 1, total: 2 };
 
@@ -140,7 +140,7 @@ describe(useTableRows, () => {
   describe("a grouped table", () => {
     const grouped: UseTableRowsOptions = {
       ...OPTIONS,
-      grouping: [["year"], ["month"]],
+      grouping: { levels: ["year", "month"] },
     };
 
     /**

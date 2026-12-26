@@ -8,6 +8,7 @@ import {
   PATH_SEPARATOR,
   RANK_WIDTH,
 } from "./attributes.constants";
+import { toExternalKey } from "./attributes.utilities";
 import { AttributeRowsService } from "./modules/attribute-rows/attribute-rows.service";
 import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
 
@@ -128,7 +129,7 @@ export class AttributesService {
    */
   private toNode(attribute: Attribute, root?: Attribute): AttributeNode {
     return {
-      heading: root?.key ?? null,
+      heading: root === undefined ? null : toExternalKey(root.key),
       icon: attribute.icon ?? null,
       id: attribute.id,
       isDefaultGroup: attribute.isDefaultGroup,
@@ -136,7 +137,7 @@ export class AttributesService {
       isGroupable: attribute.isGroupable,
       isSelectable: attribute.isSelectable,
       isSortable: attribute.isSortable,
-      key: attribute.key,
+      key: toExternalKey(attribute.key),
       label: attribute.name,
       name: attribute.name,
       note: attribute.note ?? null,
@@ -156,7 +157,7 @@ export class AttributesService {
   ): AttributePath {
     const step = `${String(attribute.rank).padStart(RANK_WIDTH, "0")}:${attribute.slug}`;
     return {
-      attributeKey: attribute.key,
+      attributeKey: toExternalKey(attribute.key),
       name: attribute.name,
       names: [...(field?.names ?? []), attribute.name],
       parentId: fieldId,

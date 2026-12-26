@@ -15,6 +15,8 @@ import {
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 import { getRouter } from "../../../../router";
 
+import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
+
 // The route helper builds its own router, so the one it built is kept to read the link from.
 vi.mock(import("../../../../router"), async (importOriginal) => {
   const original = await importOriginal();
@@ -28,8 +30,8 @@ vi.setConfig({ testTimeout: 45_000 });
 /**
  * The table's address for a day grouped by levels, with the grouping as a JSON search parameter.
  */
-function groupedLink(date: string, grouping: unknown): string {
-  return `/?layout=table&${monthParameter(date)}&group=${encodeURIComponent(JSON.stringify(grouping))}`;
+function groupedLink(date: string, grouping: LevelsGrouping): string {
+  return `/?layout=table&${monthParameter(date)}&grouping=${encodeURIComponent(JSON.stringify(grouping))}`;
 }
 
 /**
@@ -85,7 +87,9 @@ describe("the link's grouping", () => {
     });
 
     it("reads the table's groups again with the grouping picked", async () => {
-      await renderCalendarRoute(groupedLink("2026-03-04", [["simple-aspect"]]));
+      await renderCalendarRoute(
+        groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
+      );
       const api = readServedApi();
 
       await openGroupBy();
@@ -107,14 +111,19 @@ describe("the link's grouping", () => {
 
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", [["body"], ["simple-aspect_square"]]),
+        groupedLink("2026-03-04", {
+          filters: ["simple-aspect/simple-aspect-square"],
+          levels: ["body", "simple-aspect"],
+        }),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupBodySquare");
     });
 
     it("returns to Event Subtype when the last level is removed from the link", async () => {
-      await renderCalendarRoute(groupedLink("2026-03-04", [["simple-aspect"]]));
+      await renderCalendarRoute(
+        groupedLink("2026-03-04", { levels: ["simple-aspect"] }),
+      );
 
       fireEvent.click(
         await within(await findToolbar()).findByRole("button", {
@@ -129,7 +138,9 @@ describe("the link's grouping", () => {
     });
 
     it("carries the grouping from the table to the timeline", async () => {
-      await renderCalendarRoute(groupedLink("2026-03-04", [["weekday"]]));
+      await renderCalendarRoute(
+        groupedLink("2026-03-04", { levels: ["weekday"] }),
+      );
 
       await pickCalendarLayout("Timeline");
 
@@ -218,8 +229,13 @@ describe("the link's grouping", () => {
       return [];
     }
 
-    const group: unknown = router.state.location.search.group;
-    return Array.isArray(group) ? (group as string[][]).flat() : [];
+    const grouping = router.state.location.search.grouping as
+      | LevelsGrouping
+      | undefined;
+
+    return (grouping?.filters ?? []).map((filter) =>
+      filter.slice(filter.indexOf("/") + 1),
+    );
   }
 
   /**
@@ -251,7 +267,7 @@ describe("the link's grouping", () => {
       fireEvent.click(await waitFor(() => findRow("Aries")));
 
       await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual(["sign_aries"]);
+        expect(readGroupedAttributes()).toStrictEqual(["sign-aries"]);
       });
       await expectMenuOpen();
 
@@ -259,8 +275,8 @@ describe("the link's grouping", () => {
 
       await waitFor(() => {
         expect(readGroupedAttributes()).toStrictEqual([
-          "sign_aries",
-          "sign_cancer",
+          "sign-aries",
+          "sign-cancer",
         ]);
       });
       await expectMenuOpen();
@@ -269,7 +285,7 @@ describe("the link's grouping", () => {
 
       fireEvent.click(findRow("Aries"));
       await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual(["sign_cancer"]);
+        expect(readGroupedAttributes()).toStrictEqual(["sign-cancer"]);
       });
       fireEvent.click(findRow("Cancer"));
 
@@ -285,7 +301,7 @@ describe("the link's grouping", () => {
       await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
 
       const strip = await screen.findByTestId("group-strip");
-      const before = readSearch()["filter"];
+      const before = readSearch()["filtering"];
 
       fireEvent.click(
         within(strip).getByRole("button", { name: "Event Subtype" }),
@@ -295,17 +311,19 @@ describe("the link's grouping", () => {
       fireEvent.click(await waitFor(() => findRow("Aries")));
 
       await waitFor(() => {
-        expect(readSearch()["group"]).toBeDefined();
+        expect(readSearch()["grouping"]).toBeDefined();
       });
 
-      expect(readSearch()["filter"]).toStrictEqual(before);
+      expect(readSearch()["filtering"]).toStrictEqual(before);
     });
 
     it("draws an event in none of the groups under Other", async () => {
-      const group = encodeURIComponent(JSON.stringify([["body_mercury"]]));
+      const group = encodeURIComponent(
+        JSON.stringify({ levels: ["body-mercury"] }),
+      );
 
       await renderCalendarRoute(
-        `/?layout=table&${monthParameter("2026-03-01")}&group=${group}`,
+        `/?layout=table&${monthParameter("2026-03-01")}&grouping=${group}`,
       );
 
       await waitFor(() => {
@@ -317,14 +335,17 @@ describe("the link's grouping", () => {
   describe("a link of levels", () => {
     it("draws the levels it names, sending each as written", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", [["sign_aries"], ["element_fire"]]),
+        groupedLink("2026-03-04", {
+          filters: ["sign/sign-aries", "element/element-fire"],
+          levels: ["sign", "element"],
+        }),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupAriesFire");
       await waitFor(() => {
         expect(
           readServedApi().requests.calendarEvents.at(-1)?.grouping,
-        ).toStrictEqual([["sign_aries"]]);
+        ).toStrictEqual([["sign-aries"]]);
       });
     });
   });

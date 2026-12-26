@@ -5,8 +5,11 @@ import { loadCalendar } from "../../../../src/components/calendar-page/component
 import {
   dateParameter,
   dateRule,
+  filteringParameter,
   filterRule,
   monthParameter,
+  selectingParameter,
+  sortingParameter,
 } from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import {
@@ -69,7 +72,7 @@ vi.mock(import("../../../../src/router"), async (importOriginal) => {
 vi.setConfig({ testTimeout: 45_000 });
 
 // The year the levels link opens, when it opens one: its first level's id.
-const YEAR = "/0:year_2026";
+const YEAR = "/0:year-2026";
 
 /**
  * The open-group filter key chains the grouped `calendarEvents` calls named (excluding preview calls).
@@ -118,7 +121,7 @@ describe("index", () => {
       await screen.findByRole("grid", { name: "April 2026" });
 
       expect(router.state.location.search).toMatchObject({
-        filter: [dateRule("2026-03-29", "2026-05-02")],
+        filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
         "skyfield.lat": 51.5,
       });
     });
@@ -164,7 +167,7 @@ describe("index", () => {
       await router.navigate({
         search: (previous) => ({
           ...previous,
-          filter: [dateRule("2026-04-01")],
+          filtering: { rules: [dateRule("2026-04-01")] },
         }),
         to: "/",
       });
@@ -258,32 +261,32 @@ describe("index", () => {
   });
 
   describe("groups the loader read", () => {
-    const columns = encodeURIComponent(JSON.stringify(["name", "duration"]));
+    const columns = selectingParameter(["name", "duration"]);
 
     // The month and the timeline group by attributes, as the calendar does, so their link names two levels of attributes.
     const attributes = encodeURIComponent(
-      JSON.stringify([["event-subtype"], ["body"]]),
+      JSON.stringify({ levels: ["event-subtype", "body"] }),
     );
-    const SIMPLE = "/0:event-subtype_simple-aspect";
+    const SIMPLE = "/0:event-subtype-simple-aspect";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
       [
         "month",
-        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${attributes}${openSimple}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${attributes}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
       [
         "timeline",
-        `/?layout=timeline&${monthParameter("2026-03-04")}&group=${attributes}${openSimple}`,
+        `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${attributes}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
       [
         "table",
         createLevelsLink("table", {
-          extra: `&select=${columns}`,
+          extra: `&${columns}`,
           open: [YEAR],
         }),
         YEAR,
@@ -292,7 +295,7 @@ describe("index", () => {
       [
         "charts",
         createLevelsLink("charts", {
-          extra: `&select=${encodeURIComponent('["events"]')}`,
+          extra: `&${selectingParameter(["events"])}`,
           open: [YEAR],
         }),
         YEAR,
@@ -301,7 +304,7 @@ describe("index", () => {
       [
         "totals",
         createLevelsLink("totals", {
-          extra: `&select=${encodeURIComponent('["events"]')}`,
+          extra: `&${selectingParameter(["events"])}`,
           open: [YEAR],
         }),
         YEAR,
@@ -335,7 +338,7 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are attributes.
-            group: [["event-subtype"], ["body"]],
+            grouping: { levels: ["event-subtype", "body"] },
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
@@ -344,7 +347,7 @@ describe("index", () => {
 
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
-          ["event-subtype_simple-aspect"],
+          ["event-subtype-simple-aspect"],
         ]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
@@ -361,8 +364,8 @@ describe("index", () => {
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
         ]);
 
         fireEvent.click(screen.getByRole("button", { name: "Unique names" }));
@@ -383,10 +386,10 @@ describe("index", () => {
           [],
           [],
           [],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -418,7 +421,7 @@ describe("index", () => {
       );
       await settle();
 
-      expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
+      expect(readGroupOpenKeys()).toStrictEqual([[], ["year-2026"]]);
       expect(readServedApi().requests.calendarEvents).toHaveLength(reads + 1);
       expect(readServedApi().requests.attributes).toStrictEqual(attributes);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
@@ -426,10 +429,10 @@ describe("index", () => {
     });
 
     it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
-      const body = encodeURIComponent(JSON.stringify([["body"]]));
+      const body = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
       await renderCalendarRoute(
-        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${body}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${body}`,
         {
           api: { groupPagesDelay: 300 },
         },
@@ -443,7 +446,7 @@ describe("index", () => {
       const reloaded = getRenderedRouter().navigate({
         search: (previous) => ({
           ...previous,
-          filter: [dateRule("2026-03-05")],
+          filtering: { rules: [dateRule("2026-03-05")] },
         }),
         to: "/",
       });
@@ -462,7 +465,7 @@ describe("index", () => {
         readServedApi().requests.calendarEvents.filter(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes("body_mercury"),
+            readCalendarEventsOpenKeys(call.filtering).includes("body-mercury"),
         ),
       ).toHaveLength(1);
 
@@ -472,12 +475,12 @@ describe("index", () => {
         ).toHaveLength(1);
       }, BUILDER_WAIT);
 
-      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body_mercury"]);
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body-mercury"]);
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
       await renderCalendarRoute(
-        createLevelsLink("calendar-month", { group: [["body"]] }),
+        createLevelsLink("calendar-month", { grouping: { levels: ["body"] } }),
       );
       await settle();
 
@@ -504,10 +507,10 @@ describe("index", () => {
     });
 
     it("renders the second page's groups when the Page strip moves to it", async () => {
-      const days = encodeURIComponent(JSON.stringify([["day"]]));
+      const days = encodeURIComponent(JSON.stringify({ levels: ["day"] }));
 
       await renderCalendarRoute(
-        `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&group=${days}`,
+        `/?layout=table&${dateParameter("2026-01-01", "2026-06-30")}&grouping=${days}`,
         { api: { events: MANY_DAYS } },
       );
 
@@ -556,8 +559,8 @@ describe("index", () => {
       const signsLink = await screen.findByRole("link", { name: /^Signs/u });
       const href = signsLink.getAttribute("href") ?? "";
 
-      expect(href).toContain("sign-portion_whole");
-      expect(href).toContain("event-subtype_sign-transit");
+      expect(href).toContain("sign-portion-whole");
+      expect(href).toContain("event-subtype-sign-transit");
 
       fireEvent.click(signsLink);
 
@@ -615,22 +618,21 @@ describe("index", () => {
     });
 
     it("loads a link written with attribute keys against the mocked API serving keys", async () => {
-      const filter = encodeURIComponent(
-        JSON.stringify([
-          filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect_conjunct"]),
-          dateRule("2026-03-01", "2026-03-30"),
-        ]),
-      );
+      const filter = filteringParameter([
+        filterRule("simple-aspect", "IS", ["simple-aspect-conjunct"]),
+        dateRule("2026-03-01", "2026-03-30"),
+      ]);
       const group = encodeURIComponent(
-        JSON.stringify([["body_mars", "body_venus"]]),
+        JSON.stringify({
+          filters: ["body/body-mars", "body/body-venus"],
+          levels: ["body"],
+        }),
       );
-      const open = encodeURIComponent(JSON.stringify(["/0:body_mars"]));
-      const sort = encodeURIComponent(
-        JSON.stringify([{ field: "body", order: "ASCENDING" }]),
-      );
+      const open = encodeURIComponent(JSON.stringify(["/0:body-mars"]));
+      const sort = sortingParameter([{ field: "body", order: "ASCENDING" }]);
 
       await renderCalendarRoute(
-        `/?layout=table&filter=${filter}&group=${group}&open=${open}&sort=${sort}`,
+        `/?layout=table&${filter}&grouping=${group}&open=${open}&${sort}`,
       );
       await settle();
 
@@ -643,7 +645,7 @@ describe("index", () => {
         readServedApi().requests.calendarEvents.some(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes("body_mars"),
+            readCalendarEventsOpenKeys(call.filtering).includes("body-mars"),
         ),
       ).toBe(true);
     });
@@ -691,7 +693,7 @@ describe("index", () => {
 
       gate.open();
       await waitFor(() => {
-        expect(router.state.location.search.filter).toBeDefined();
+        expect(router.state.location.search.filtering?.rules).toBeDefined();
       }, BUILDER_WAIT);
       await settle();
 

@@ -1,4 +1,4 @@
-import type { FilterRule } from "../../../calendar-frame/events-api.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -46,7 +46,7 @@ export interface SkyfieldAlmanacEclipse {
 
 /** What narrows or widens an almanac scan. */
 export interface SkyfieldAlmanacScanOptions {
-  filter?: readonly FilterRule[] | undefined;
+  filter?: readonly QueryFilterRule[] | undefined;
   /** Bodies kept plotted past their events, unless filtered out. */
   focusBodySlugs?: readonly string[] | undefined;
 }

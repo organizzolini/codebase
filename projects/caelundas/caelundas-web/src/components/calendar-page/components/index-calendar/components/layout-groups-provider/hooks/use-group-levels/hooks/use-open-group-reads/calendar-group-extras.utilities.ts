@@ -1,3 +1,5 @@
+import { OTHER_PATH_KEY } from "../../../../../../../../../calendar-frame/events-api.constants";
+
 import {
   applySpanCounts,
   countPeriods,
@@ -7,11 +9,9 @@ import {
   toSpanRead,
 } from "./calendar-group-plan.utilities";
 
-import type { FilterItemInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventsCall,
   CalendarEventsRead,
-  CalendarEventsVariables,
   CalendarGroupRead,
   CountSlot,
   GroupExtras,
@@ -84,33 +84,6 @@ export function buildExtraCalls(
   return { calls, counted: first.answers, countSlots };
 }
 
-/** Appends open-group filter items for `path` onto `base.filtering`. */
-export function buildPathFiltering(
-  base: CalendarEventsVariables,
-  path: readonly OpenGroupStep[],
-): FilterItemInput[] {
-  const filtering: FilterItemInput[] = [...(base.filtering ?? [])];
-  const baseGrouping = base.grouping ?? [];
-
-  for (const [stepIndex, step] of path.entries()) {
-    if (step.key === null) {
-      const entries = baseGrouping[stepIndex] ?? [];
-
-      if (entries.length > 0) {
-        filtering.push({
-          negated: true,
-          operator: "IS_ANY_OF",
-          values: [...entries],
-        });
-      }
-    } else {
-      filtering.push({ operator: "IS_ANY_OF", values: [step.key] });
-    }
-  }
-
-  return filtering;
-}
-
 /** Parses a client group id (`/0:a/1:b` or `/0:`) into its ancestor key steps. */
 export function parseGroupPath(parentId: string): OpenGroupStep[] {
   const steps: OpenGroupStep[] = [];
@@ -122,6 +95,21 @@ export function parseGroupPath(parentId: string): OpenGroupStep[] {
   }
 
   return steps;
+}
+
+/** The API's path of the opened headings: each level and its key, `other` for those in none. */
+export function toPathSlugs(
+  levels: readonly string[],
+  steps: readonly OpenGroupStep[],
+): string[] {
+  const path: string[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const [at, { key }] of steps.entries()) {
+    path.push(`${levels[at] ?? ""}/${key ?? OTHER_PATH_KEY}`);
+  }
+
+  return path;
 }
 
 // 🔏 Private Functions

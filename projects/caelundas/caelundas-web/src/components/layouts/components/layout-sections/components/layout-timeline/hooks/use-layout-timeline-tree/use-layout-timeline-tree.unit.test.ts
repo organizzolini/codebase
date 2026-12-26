@@ -21,7 +21,7 @@ describe(useLayoutTimelineTree, () => {
     const { result } = renderHook(() =>
       useLayoutTimelineTree({
         compact: false,
-        grouping: [],
+        grouping: { levels: [] },
         open: useLayoutOpen(),
         resources: ROWS.resources,
         rows: ROWS,
@@ -45,7 +45,7 @@ describe(useLayoutTimelineTree, () => {
     const { result } = renderHook(() =>
       useLayoutTimelineTree({
         compact: true,
-        grouping: [],
+        grouping: { levels: [] },
         open: useLayoutOpen(),
         resources: ROWS.resources,
         rows: ROWS,
@@ -60,7 +60,7 @@ describe(useLayoutTimelineTree, () => {
       ({ compact }) =>
         useLayoutTimelineTree({
           compact,
-          grouping: [],
+          grouping: { levels: [] },
           open: useLayoutOpen(),
           resources: ROWS.resources,
           rows: ROWS,

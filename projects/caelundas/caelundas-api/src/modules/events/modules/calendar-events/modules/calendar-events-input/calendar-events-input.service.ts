@@ -1,53 +1,54 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { FilteringService } from "../../../../../filtering/filtering.service";
-import {
-  ATTRIBUTE_FIELD_PREFIX,
-  TIME_PERIOD_IDS,
-} from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
+import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import {
   ALL_ATTRIBUTES_FIELD,
+  ATTRIBUTE_PREFIX,
+  CALENDAR_GROUP_IDS,
   EDGE_STEPS,
-  MAXIMUM_GROUP_ATTRIBUTES,
-  MAXIMUM_GROUP_LEVELS,
 } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { EVENT_COLUMNS } from "../../../selection/selection.constants";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
+import {
+  CALENDAR_METRICS_SCHEMA,
+  CALENDAR_QUERY_SCHEMA,
+} from "../../calendar-events.constants";
 
-import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
+import { OTHER_PATH_KEY } from "./calendar-events-input.constants";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
-import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type {
   EventGroupLevel,
   EventGroupLevelInput,
 } from "../../../grouping/grouping.types";
-import type { FilterItemInputEntity } from "../../calendar-events.entities";
 import type {
   CalendarEventsInput,
   ParsedCalendarEventsInput,
   ParsedSelection,
 } from "../../calendar-events.types";
-import type { GraphQLData } from "@codebase/interface";
+import type {
+  FilteringInput,
+  GraphQLData,
+  QueryInputValue,
+} from "@codebase/interface";
+import type { QuerySqlNode } from "@codebase/persistence";
 
 /**
- * Validates and translates the five calendarEvents inputs into the internal
- * filter, grouping, sort, selection and page structures.
+ * Validates the shared query and translates it into the filter tree,
+ * grouping, sort, selection and page structures.
  */
 @Injectable()
 export class CalendarEventsInputService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
-    private readonly calendarEventsFilterService: CalendarEventsFilterService,
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -58,129 +59,64 @@ export class CalendarEventsInputService {
 
   // 🔐 Private Fields
 
-  private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
+  private readonly timePeriods = new Set<string>(CALENDAR_GROUP_IDS);
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /**
-   * Rejects attribute keys that carry the legacy "attribute:" prefix.
-   */
-  private assertBareAttributeKey(raw: string): void {
-    if (raw.startsWith(ATTRIBUTE_FIELD_PREFIX)) {
-      throw new BadRequestException(
-        `Attribute keys must not use the "${ATTRIBUTE_FIELD_PREFIX}" prefix: "${raw}".`,
-      );
-    }
-  }
-
-  /** Rejects a bare `start` or `end`, which groups only by one of its steps. */
-  private assertStepNamed(entry: string): void {
-    const steps = EDGE_STEPS.get(entry);
-
-    if (steps !== undefined) {
-      throw new BadRequestException(
-        `"${entry}" groups by one of its steps: ${steps}.`,
-      );
-    }
-  }
-
-  /** Which bucket a selected name belongs to: a column, else an attribute, else a metric. */
-  private classifyName(
-    name: string,
-    index: AttributeIndex,
-    catalog: MetricCatalog,
-  ): "attributes" | "columns" | "metrics" {
-    if ((EVENT_COLUMNS as readonly string[]).includes(name)) {
-      return "columns";
-    }
-
-    this.assertBareAttributeKey(name);
-
-    if (index.idByKey.has(name)) {
-      return "attributes";
-    }
-
-    if (catalog.metrics.has(METRIC_ALIASES[name] ?? name)) {
-      return "metrics";
-    }
-
-    const metrics = this.measuresService
-      .orderMetrics(catalog)
-      .map(({ slug }) => slug);
-
-    throw new BadRequestException(
-      `Unknown selection "${name}": a name is a column (${EVENT_COLUMNS.join(", ")}), an attribute key, or a metric (${metrics.join(", ")}).`,
-    );
-  }
-
-  /** Whether an entry names a known time period, time key, or attribute key. */
-  private isValidGroupEntry(entry: string, index: AttributeIndex): boolean {
+  /** Whether a filter is a key of a time step, as `day-2026-12-15` of `day`. */
+  private isStepKey(step: string, key: string): boolean {
     return (
-      this.timePeriods.has(entry) ||
-      this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null ||
-      index.idByKey.has(entry)
+      key.startsWith(`${step}-`) &&
+      this.eventFilterTimeKeysService.parseTimeKey(key) !== null
     );
   }
 
-  /**
-   * Converts one grouping level's entries into an EventGroupLevelInput.
-   */
-  private toGroupLevel(
-    entries: readonly string[],
+  /** Refuses an ungrouped read that both measures the set and pages events. */
+  private refuseMixed({ attributes, columns, metrics }: ParsedSelection): void {
+    if (metrics.length > 0 && columns.length + attributes.length > 0) {
+      throw new BadRequestException(
+        "Ungrouped, select metrics to measure the whole set, or columns and attributes to page events, not both.",
+      );
+    }
+  }
+
+  /** Each selected name once, as an event column or an attribute. */
+  private splitNames(
+    selecting: null | readonly string[] | undefined,
     index: AttributeIndex,
-  ): EventGroupLevelInput {
-    if (entries.length === 0) {
-      throw new BadRequestException(
-        "A grouping level must contain at least one attribute or time key.",
-      );
-    }
+  ): { attributes: string[]; columns: string[] } {
+    const columns: string[] = [];
+    const attributes: string[] = [];
 
-    if (entries.length > MAXIMUM_GROUP_ATTRIBUTES) {
-      throw new BadRequestException(
-        `A grouping level may name at most ${String(MAXIMUM_GROUP_ATTRIBUTES)} entries.`,
-      );
-    }
-
-    const [first] = entries;
-
-    if (entries.length === 1 && first !== undefined) {
-      return this.toSingleEntryLevel(first, index);
-    }
-
-    for (const entry of entries) {
-      this.assertBareAttributeKey(entry);
-      this.assertStepNamed(entry);
-
-      if (!this.isValidGroupEntry(entry, index)) {
-        throw new BadRequestException(`Unknown grouping entry "${entry}".`);
+    for (const name of new Set(selecting)) {
+      if ((EVENT_COLUMNS as readonly string[]).includes(name)) {
+        columns.push(name);
+      } else if (index.idByKey.has(name)) {
+        attributes.push(name);
+      } else {
+        throw new BadRequestException(
+          `Unknown selection "${name}": a name is a column (${EVENT_COLUMNS.join(", ")}) or an attribute key.`,
+        );
       }
     }
 
-    return { attributes: [...entries], field: ALL_ATTRIBUTES_FIELD };
+    return { attributes, columns };
   }
 
-  /** Converts a single-entry grouping level into an EventGroupLevelInput. */
-  private toSingleEntryLevel(
-    entry: string,
+  /** An attribute's level: a group a value, or a group each value picked. */
+  private toFieldLevel(
+    slug: string,
+    headings: readonly string[],
     index: AttributeIndex,
   ): EventGroupLevelInput {
-    this.assertBareAttributeKey(entry);
-    this.assertStepNamed(entry);
+    const id = index.idByKey.get(slug);
 
-    if (this.timePeriods.has(entry)) {
-      return { field: entry };
-    }
-
-    if (this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null) {
-      return { attributes: [entry], field: ALL_ATTRIBUTES_FIELD };
-    }
-
-    const id = index.idByKey.get(entry);
-
-    if (id === undefined) {
-      throw new BadRequestException(`Unknown grouping entry "${entry}".`);
+    if (id === undefined || index.paths.get(id)?.parentId !== null) {
+      throw new BadRequestException(
+        `Unknown grouping "${slug}": a level is an attribute or a time step.`,
+      );
     }
 
     // A field stands for its values, a group each.
@@ -188,48 +124,162 @@ export class CalendarEventsInputService {
       (value) => index.keyById.get(value) ?? [],
     );
 
+    for (const key of headings) {
+      if (key !== slug && !values.includes(key)) {
+        throw new BadRequestException(`"${key}" is not a value of "${slug}".`);
+      }
+    }
+
+    // Picked values answer for their own flags, not their attribute's.
+    if (headings.length > 0) {
+      return { attributes: [...headings], field: ALL_ATTRIBUTES_FIELD };
+    }
+
     return {
-      attributes: values.length > 0 ? values : [entry],
-      field: `${ATTRIBUTE_FIELD_PREFIX}${entry}`,
+      attributes: values.length > 0 ? values : [slug],
+      field: `${ATTRIBUTE_PREFIX}${slug}`,
     };
+  }
+
+  /**
+   * The filter tree and the opened path as one tree, the path's conditions at
+   * its top, where dates and time keys bound a read.
+   */
+  private toFilter(query: QueryInputValue): null | QuerySqlNode {
+    const root = query.filtering?.root ?? null;
+    const opened = this.toPathConditions(query);
+
+    if (opened.length === 0) return root;
+
+    return { and: [...(root?.and ?? (root ? [root] : [])), ...opened] };
+  }
+
+  /** One level: a time step or an attribute, whole or by some of its headings. */
+  private toGroupLevel(
+    slug: string,
+    headings: readonly string[],
+    index: AttributeIndex,
+  ): EventGroupLevelInput {
+    const steps = EDGE_STEPS.get(slug);
+
+    if (steps !== undefined) {
+      throw new BadRequestException(
+        `"${slug}" groups by one of its steps: ${steps}.`,
+      );
+    }
+
+    if (!this.timePeriods.has(slug)) {
+      return this.toFieldLevel(slug, headings, index);
+    }
+
+    const unknown = headings.find((key) => !this.isStepKey(slug, key));
+
+    if (unknown !== undefined) {
+      throw new BadRequestException(`Unknown ${slug} "${unknown}".`);
+    }
+
+    return headings.length === 0
+      ? { field: slug }
+      : { attributes: [...headings], field: ALL_ATTRIBUTES_FIELD };
+  }
+
+  /** The keys each grouping level keeps as headings, by its slug. */
+  private toHeadings(
+    grouping: QueryInputValue["grouping"],
+  ): Map<string, string[]> {
+    const headings = new Map<string, string[]>();
+
+    for (const filter of grouping?.filters ?? []) {
+      const [level = "", key = ""] = filter.split("/");
+
+      headings.set(level, [...(headings.get(level) ?? []), key]);
+    }
+
+    return headings;
+  }
+
+  /** The levels left to group: the path's are answered by the filter. */
+  private toOpenGrouping(
+    { grouping, path }: QueryInputValue,
+    index: AttributeIndex,
+  ): EventGroupLevel[] {
+    const headings = this.toHeadings(grouping);
+    const levels = (grouping?.levels ?? []).map(
+      (level) => [level, headings.get(level) ?? []] as const,
+    );
+
+    return this.toGrouping(levels, index).slice(path?.length ?? 0);
+  }
+
+  /** The condition of each opened heading: its key, or none of its level's headings. */
+  private toPathConditions({
+    grouping,
+    path,
+  }: QueryInputValue): QuerySqlNode[] {
+    const headings = this.toHeadings(grouping);
+
+    return (path ?? []).map((step, at) => {
+      const [level = "", key = ""] = step.split("/");
+
+      if (grouping?.levels[at] !== level) {
+        throw new BadRequestException(
+          `The path's "${step}" is not a heading of level ${String(at + 1)}.`,
+        );
+      }
+
+      const isOther = key === OTHER_PATH_KEY;
+      const condition: QuerySqlNode = {
+        condition: {
+          field: level,
+          operator: "is",
+          values: isOther ? [...(headings.get(level) ?? [level])] : [key],
+        },
+      };
+
+      return isOther ? { not: condition } : condition;
+    });
+  }
+
+  /** The query within its schema, its problems as one refusal. */
+  private validate(query: unknown): QueryInputValue {
+    const result = CALENDAR_QUERY_SCHEMA.safeParse(query);
+
+    if (!result.success) {
+      throw new BadRequestException(
+        result.error.issues.map((issue) => issue.message).join(" "),
+      );
+    }
+
+    return result.data;
   }
 
   // 🌎 Public Methods
 
-  /**
-   * Validates and parses all five calendarEvents arguments.
-   */
+  /** Validates and parses a calendarEvents query and its metrics. */
   public parse(
     input: CalendarEventsInput,
     index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
-    const filterGroup = this.calendarEventsFilterService.toFilterGroup(
-      input.filtering,
+    const query = this.validate(input.query);
+    const filter = this.toFilter(query);
+    const { dates, spanDates } = this.filteringService.readDates(filter);
+    const grouping = this.toOpenGrouping(query, index);
+    const selection = this.toSelection(
+      { metrics: input.metrics, selecting: query.selecting?.attributes },
       index,
-    );
-    const { dates, filter, spanDates } =
-      this.filteringService.read(filterGroup);
-    const grouping = this.toGrouping(input.grouping, index);
-    const selection = this.toSelection(input.selection, index, catalog);
-    const measured = selection.metrics.length > 0;
-
-    if (
-      grouping.length === 0 &&
-      measured &&
-      selection.columns.length + selection.attributes.length > 0
-    ) {
-      throw new BadRequestException(
-        "Ungrouped, select metrics to measure the whole set, or columns and attributes to page events, not both.",
-      );
-    }
-
-    const sort = this.sortingService.sanitize(input.sorting, {
       catalog,
-      grouped: grouping.length > 0 || measured,
+    );
+    const grouped = grouping.length > 0;
+
+    if (!grouped) this.refuseMixed(selection);
+
+    const sort = this.sortingService.sanitize(query.sorting?.levels, {
+      catalog,
+      grouped: grouped || selection.metrics.length > 0,
       index,
     });
-    const page = this.paginationService.sanitize(input.pagination);
+    const page = this.paginationService.sanitize(query.pagination);
 
     return {
       dates,
@@ -242,59 +292,53 @@ export class CalendarEventsInputService {
     };
   }
 
-  /**
-   * Converts top-level FilterItemInput entries into an AND-ed EventFilterGroupInput.
-   */
-  public toFilterGroup(
-    items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
-    index: AttributeIndex,
-  ): EventFilterGroupInput | null {
-    return this.calendarEventsFilterService.toFilterGroup(items, index);
+  /** Validates a filtering input alone, as the attributes query takes it. */
+  public readFiltering(
+    filtering: GraphQLData<FilteringInput> | null | undefined,
+  ): Pick<ParsedCalendarEventsInput, "dates" | "filter"> {
+    const query = this.validate({
+      filtering,
+      pagination: { page: 1, size: 1 },
+    });
+    const filter = this.toFilter(query);
+
+    return { dates: this.filteringService.readDates(filter).dates, filter };
   }
 
-  /**
-   * Validates every grouping level against GroupableService and parses them.
-   */
+  /** Parses every level, refusing those a flag keeps out. */
   public toGrouping(
-    grouping: null | readonly (readonly string[])[] | undefined,
+    levels: readonly (readonly [string, readonly string[]])[],
     index: AttributeIndex,
   ): EventGroupLevel[] {
-    if (grouping === null || grouping === undefined || grouping.length === 0) {
-      return [];
-    }
+    if (levels.length === 0) return [];
 
-    if (grouping.length > MAXIMUM_GROUP_LEVELS) {
-      throw new BadRequestException(
-        `A grouping may have at most ${String(MAXIMUM_GROUP_LEVELS)} levels.`,
-      );
-    }
+    const rawLevels = levels.map(([slug, headings]) =>
+      this.toGroupLevel(slug, headings, index),
+    );
 
-    const rawLevels = grouping.map((level) => this.toGroupLevel(level, index));
-    const { levels } = this.groupingService.sanitize(index, rawLevels);
-
-    return this.groupingService.parse({ levels });
+    return this.groupingService.parse(
+      this.groupingService.sanitize(index, rawLevels),
+    );
   }
 
-  /**
-   * Resolves each selected name to an event column, an attribute or a catalog metric.
-   */
+  /** Each selected name as an event column or attribute, beside the metrics. */
   public toSelection(
-    selection: null | readonly string[] | undefined,
+    asked: Readonly<{
+      metrics: null | readonly string[] | undefined;
+      selecting: null | readonly string[] | undefined;
+    }>,
     index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedSelection {
-    const names = [...new Set(selection)];
-    const buckets = {
-      attributes: [] as string[],
-      columns: [] as string[],
-      metrics: [] as string[],
-    };
+    const requested = CALENDAR_METRICS_SCHEMA.safeParse(asked.metrics ?? []);
 
-    for (const name of names) {
-      buckets[this.classifyName(name, index, catalog)].push(name);
+    if (!requested.success) {
+      throw new BadRequestException(
+        "Metrics are slugs, lowercase words joined by hyphens, at most 128.",
+      );
     }
 
-    const { attributes, columns } = buckets;
+    const { attributes, columns } = this.splitNames(asked.selecting, index);
     const eventSelection = this.selectionService.sanitize(
       {
         attributes: attributes.length > 0 ? attributes : null,
@@ -302,11 +346,24 @@ export class CalendarEventsInputService {
       },
       index,
     );
-    const metrics = this.measuresService.resolveMetrics(
-      catalog,
-      buckets.metrics,
-    );
+    const asMetrics = [...new Set(requested.data)];
 
-    return { attributes, columns, eventSelection, metrics, names };
+    // A group answers one value a name.
+    const shared = asMetrics.find((name) => columns.includes(name));
+
+    if (shared !== undefined) {
+      throw new BadRequestException(
+        `Ask the ${shared} metric as total-${shared} beside its column.`,
+      );
+    }
+
+    return {
+      attributes,
+      columns,
+      eventSelection,
+      metrics: this.measuresService.resolveMetrics(catalog, asMetrics),
+      // Metrics, then columns and attributes, each name once.
+      names: [...new Set([...asMetrics, ...columns, ...attributes])],
+    };
   }
 }

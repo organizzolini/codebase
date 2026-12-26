@@ -183,7 +183,7 @@ function withOpened(
   open: readonly string[],
 ): ReadonlyMap<string, AskedParent> {
   const { query, store } = tree;
-  const missing = findMissing(store, open, query.grouping?.length);
+  const missing = findMissing(store, open, query.grouping?.levels.length);
   const events = dropEmptyPlaces(store, missing.events, query.extras?.spans);
   const added = [
     ...missing.parents.map((parent) => [parent, false] as const),

@@ -18,8 +18,8 @@ export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
     name: "Body",
     section: "Body",
     values: [
-      facetValue({ count: 1, id: "body_sun", name: "Sun" }),
-      facetValue({ count: 1, id: "body_mars", name: "Mars" }),
+      facetValue({ count: 1, id: "body-sun", name: "Sun" }),
+      facetValue({ count: 1, id: "body-mars", name: "Mars" }),
     ],
   }),
   facet({
@@ -30,7 +30,7 @@ export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
     values: [
       facetValue({
         count: 1,
-        id: "simple-aspect_conjunct",
+        id: "simple-aspect-conjunct",
         name: "Conjunct",
         section: "Major",
       }),
@@ -43,14 +43,14 @@ export const QUERY_EVENT: CalendarEventRecord = {
   attributes: [
     {
       depth: 1,
-      id: "simple-aspect_conjunct",
+      id: "simple-aspect-conjunct",
       name: "Conjunct",
       names: ["Simple Aspect", "Conjunct"],
       path: "simple-aspect_conjunct",
     },
     {
       depth: 1,
-      id: "body_mars",
+      id: "body-mars",
       name: "Mars",
       names: ["Body", "Mars"],
       path: "body_mars",
@@ -75,7 +75,7 @@ export function createQueryValue(
   return {
     fields: createEventGroupFields([...QUERY_FACETS, ...DERIVED_FACETS]),
     filter: [],
-    grouping: [],
+    grouping: { levels: [] },
     isDefaultGrouping: true,
     layout: "table",
     onFilterChange: vi.fn<EventQueryValue["onFilterChange"]>(),

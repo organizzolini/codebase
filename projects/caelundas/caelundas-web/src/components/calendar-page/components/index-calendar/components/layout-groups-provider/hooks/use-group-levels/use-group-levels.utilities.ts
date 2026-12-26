@@ -293,7 +293,7 @@ function indexPlacedEvents(
 
 /** Whether a node at `level` has a child level to open into. */
 function nodeHasChildren(level: number, query: GroupLevelsQuery): boolean {
-  return query.grouping?.[level + 1] !== undefined;
+  return query.grouping?.levels[level + 1] !== undefined;
 }
 
 /** Reads `{ values }` for a current node, merging optional previous values. */

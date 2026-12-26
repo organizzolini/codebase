@@ -24,8 +24,8 @@ const MOON = "0199b1a0-0000-7000-8000-000000000003";
 const INDEX: Promise<AttributeIndex> = createAttributeIndex([
   {
     children: [
-      { id: MARS, key: "body_mars", name: "Mars" },
-      { id: MOON, key: "body_moon", name: "Moon" },
+      { id: MARS, key: "body-mars", name: "Mars" },
+      { id: MOON, key: "body-moon", name: "Moon" },
     ],
     id: ROOT,
     key: "body",
@@ -64,7 +64,7 @@ describe(GroupingSqlService, () => {
     ]);
 
     expect(relations).toStrictEqual([
-      "select l.calendar_event_id as event_id, g.key as group_key from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id join attributes g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid or t.ancestor_id = $2::uuid) group by l.calendar_event_id, g.id, g.key",
+      "select l.calendar_event_id as event_id, replace(g.key, '_', '-') as group_key from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id join attributes g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid or t.ancestor_id = $2::uuid) group by l.calendar_event_id, g.id, g.key",
     ]);
     expect(parameters).toStrictEqual([MARS, MOON]);
   });
@@ -86,10 +86,10 @@ describe(GroupingSqlService, () => {
   it("derives a time key from the event's edge", async () => {
     expect.hasAssertions();
 
-    const { relations } = await compile([{ attributes: [], field: "end_day" }]);
+    const { relations } = await compile([{ attributes: [], field: "end-day" }]);
 
     expect(relations).toStrictEqual([
-      "select e.id as event_id, 'end_day_' || replace(cast(e.end_local_day as text), '-', '_') as group_key from calendar_events e where isfinite(e.end_local_day)",
+      "select e.id as event_id, 'end-day-' || cast(e.end_local_day as text) as group_key from calendar_events e where isfinite(e.end_local_day)",
     ]);
   });
 
@@ -119,7 +119,7 @@ describe(GroupingSqlService, () => {
     );
 
     expect(derived).toBe(
-      "select e.id as event_id, 'decade_' || substr(cast(e.start_local_day as text), 1, 3) || '0' as group_key from filtering e where isfinite(e.start_local_day)",
+      "select e.id as event_id, 'decade-' || substr(cast(e.start_local_day as text), 1, 3) || '0' as group_key from filtering e where isfinite(e.start_local_day)",
     );
     expect(attributed).toContain("from links l join attribute_trees");
   });

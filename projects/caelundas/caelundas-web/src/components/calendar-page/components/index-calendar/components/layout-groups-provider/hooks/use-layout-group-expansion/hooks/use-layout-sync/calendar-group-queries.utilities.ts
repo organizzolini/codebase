@@ -17,9 +17,8 @@ import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-le
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
-  EventFilterGroupInput,
-  EventGrouping,
   EventSpan,
+  LevelsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -29,6 +28,7 @@ import type {
 } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -38,8 +38,8 @@ import type { ToTableQueryOptions } from "./calendar-group-queries.types";
 export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
-    filter?: EventFilterGroupInput | null | undefined;
-    grouping: EventGrouping;
+    filter?: null | QueryFilterNode | undefined;
+    grouping: LevelsGrouping;
     layout: GridLayoutName;
     sort?: readonly SortLevelInput[] | undefined;
   }>,
@@ -111,7 +111,7 @@ export function toMetricInputQuery(
   options: Readonly<
     Pick<LoadedMetrics, "days" | "readMetrics"> &
       Pick<MetricLayoutOptions, "compare" | "grouping" | "sort"> & {
-        filter?: EventFilterGroupInput | null | undefined;
+        filter?: null | QueryFilterNode | undefined;
         zeroIfEmpty?: readonly string[] | undefined;
       }
   >,
@@ -167,8 +167,8 @@ export function toTableQuery(
 export function toTimelineInputQuery(
   options: Readonly<{
     anchor: Date;
-    filter?: EventFilterGroupInput | null | undefined;
-    grouping: EventGrouping;
+    filter?: null | QueryFilterNode | undefined;
+    grouping: LevelsGrouping;
     scale: TimelineScale;
     sort?: readonly SortLevelInput[] | undefined;
   }>,

@@ -69,9 +69,9 @@ describe(useLayout, () => {
       replace: false,
       search: {
         display: undefined,
-        filter: [dateRule("2026-03-08", "2026-03-14")],
+        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
         layout: "calendar-week",
-        page: undefined,
+        pagination: undefined,
       },
     });
   });
@@ -88,17 +88,21 @@ describe(useLayout, () => {
 
   it("snaps the linked days to a new calendar layout, leaving them for any other", () => {
     const { result } = renderHook(() => useLayout("America/New_York"));
-    const linked = { filter: [dateRule("2026-12-23", "2026-12-31")] };
+    const linked = {
+      filtering: { rules: [dateRule("2026-12-23", "2026-12-31")] },
+    };
 
     result.current.handleLayoutChange("calendar-week");
 
-    expect(readWritten(linked).search.filter).toStrictEqual([
+    expect(readWritten(linked).search.filtering?.rules).toStrictEqual([
       dateRule("2026-12-20", "2026-12-26"),
     ]);
 
     result.current.handleLayoutChange("table");
 
-    expect(readWritten(linked).search.filter).toStrictEqual(linked.filter);
+    expect(readWritten(linked).search.filtering?.rules).toStrictEqual(
+      linked.filtering.rules,
+    );
   });
 
   it("writes no days on a layout change of a link that names none", () => {
@@ -106,7 +110,7 @@ describe(useLayout, () => {
 
     result.current.handleLayoutChange("calendar-week");
 
-    expect(readWritten().search).not.toHaveProperty("filter");
+    expect(readWritten().search).not.toHaveProperty("filtering");
   });
 
   it("shows the period of an instant's day in the data's zone", () => {
@@ -114,9 +118,9 @@ describe(useLayout, () => {
 
     result.current.handleDateChange(new Date("2027-01-01T03:00:00.000Z"));
 
-    expect(readWritten({ layout: "calendar-day" }).search.filter).toStrictEqual(
-      [dateRule("2026-12-31")],
-    );
+    expect(
+      readWritten({ layout: "calendar-day" }).search.filtering?.rules,
+    ).toStrictEqual([dateRule("2026-12-31")]);
   });
 
   it("writes a range's days, snapped to the layout", () => {
@@ -125,13 +129,13 @@ describe(useLayout, () => {
 
     result.current.handleRangeChange("table", range);
 
-    expect(readWritten().search.filter).toStrictEqual([
+    expect(readWritten().search.filtering?.rules).toStrictEqual([
       dateRule("2026-11-03", "2026-11-09"),
     ]);
 
     result.current.handleRangeChange("calendar-week", range);
 
-    expect(readWritten().search.filter).toStrictEqual([
+    expect(readWritten().search.filtering?.rules).toStrictEqual([
       dateRule("2026-11-01", "2026-11-07"),
     ]);
   });
@@ -149,7 +153,9 @@ describe(useLayout, () => {
       word,
     });
 
-    expect(readWritten().search.filter).toStrictEqual([periodRule(word)]);
+    expect(readWritten().search.filtering?.rules).toStrictEqual([
+      periodRule(word),
+    ]);
   });
 
   it("writes fixed dates for a picked word the layout draws less of", () => {
@@ -163,7 +169,7 @@ describe(useLayout, () => {
       word: "this-year",
     });
 
-    expect(readWritten().search.filter).toStrictEqual([
+    expect(readWritten().search.filtering?.rules).toStrictEqual([
       dateRule("2025-12-28", "2026-01-31"),
     ]);
   });
@@ -177,7 +183,8 @@ describe(useLayout, () => {
     });
 
     expect(
-      readWritten({ filter: [periodRule("this-month")] }).search.filter,
+      readWritten({ filtering: { rules: [periodRule("this-month")] } }).search
+        .filtering?.rules,
     ).toStrictEqual([dateRule("2027-01-01", "2027-01-31")]);
   });
 });

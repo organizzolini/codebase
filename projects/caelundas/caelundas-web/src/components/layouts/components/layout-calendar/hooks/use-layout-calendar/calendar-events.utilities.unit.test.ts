@@ -16,18 +16,18 @@ import {
   toSpanningFilter,
 } from "./calendar-events.utilities";
 
-import type { EventFilterGroupInput } from "../../../../../calendar-frame/events-api.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 const WEEKS: [string, string][] = [["2026-03-01", "2026-03-07"]];
-const SPANNING: EventFilterGroupInput = {
-  combinator: "OR",
-  groups: [
+const SPANNING: QueryFilterNode = {
+  or: [
     {
-      combinator: "AND",
-      rules: ["2026-03-01", "2026-03-07"].map((day) => ({
-        filterOperator: "BETWEEN",
-        path: ["date"],
-        values: [day, day],
+      and: ["2026-03-01", "2026-03-07"].map((day) => ({
+        condition: {
+          field: "date",
+          operator: "BETWEEN",
+          values: [day, day],
+        },
       })),
     },
   ],
@@ -114,11 +114,11 @@ describe("calendar events", () => {
       expect(
         readCalendarEventsOpenKeys(api.requests.calendarEvents[0]?.filtering),
       ).toStrictEqual([
-        "day_2026_03_12",
-        "day_2026_03_13",
-        "end_day_2026_03_12",
-        "end_day_2026_03_13",
-        "end_day_2026_03_14",
+        "day-2026-03-12",
+        "day-2026-03-13",
+        "end-day-2026-03-12",
+        "end-day-2026-03-13",
+        "end-day-2026-03-14",
       ]);
     });
 
@@ -197,33 +197,28 @@ describe("calendar events", () => {
 
   describe(toSpanningFilter, () => {
     it("asks for events that overlap both ends of a week", () => {
-      expect(toSpanningFilter(null, WEEKS)).toStrictEqual({
-        combinator: "AND",
-        groups: [SPANNING],
-      });
+      expect(toSpanningFilter(null, WEEKS)).toStrictEqual({ and: [SPANNING] });
+    });
+
+    it("writes a span of one day as one rule", () => {
+      const spanning = toSpanningFilter(null, [["2026-03-04", "2026-03-04"]]);
+
+      expect(JSON.stringify(spanning).match(/BETWEEN/gu)).toHaveLength(1);
     });
 
     it("adds the weeks to a filter every event must meet", () => {
-      const nested: EventFilterGroupInput = { combinator: "OR", rules: [] };
+      const nested: QueryFilterNode = { or: [] };
 
-      expect(
-        toSpanningFilter({ combinator: "AND", groups: [nested] }, WEEKS),
-      ).toStrictEqual({
-        combinator: "AND",
-        groups: [nested, SPANNING],
-      });
-      expect(toSpanningFilter({ combinator: "AND" }, WEEKS)).toStrictEqual({
-        combinator: "AND",
-        groups: [SPANNING],
+      expect(toSpanningFilter({ and: [nested] }, WEEKS)).toStrictEqual({
+        and: [nested, SPANNING],
       });
     });
 
     it("nests a filter that any event may meet beside the weeks", () => {
-      const either: EventFilterGroupInput = { combinator: "OR", rules: [] };
+      const either: QueryFilterNode = { or: [] };
 
       expect(toSpanningFilter(either, WEEKS)).toStrictEqual({
-        combinator: "AND",
-        groups: [either, SPANNING],
+        and: [either, SPANNING],
       });
     });
   });

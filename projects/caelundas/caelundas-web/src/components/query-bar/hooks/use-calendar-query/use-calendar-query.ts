@@ -34,14 +34,13 @@ export function useCalendarQuery(
     from: "/",
     select: (current) => ({
       display: current.display,
-      filter: current.filter,
-      fold: current.fold,
-      group: current.group,
+      filtering: current.filtering,
+      folded: current.folded,
+      grouping: current.grouping,
       layout: current.layout,
-      page: current.page,
-      select: current.select,
-      size: current.size,
-      sort: current.sort,
+      pagination: current.pagination,
+      selecting: current.selecting,
+      sorting: current.sorting,
     }),
     structuralSharing: true,
   });
@@ -80,11 +79,15 @@ export function useCalendarQuery(
       replace: false,
       search: (previous) => ({
         ...previous,
-        page: page > standard.page ? page : undefined,
-        size:
-          size === standard.size
+        pagination:
+          page === standard.page && size === standard.size
             ? undefined
-            : PAGE_SIZES.find((offered) => offered === size),
+            : {
+                page,
+                size:
+                  PAGE_SIZES.find((offered) => offered === size) ??
+                  standard.size,
+              },
       }),
     });
   };
@@ -104,16 +107,11 @@ export function useCalendarQuery(
   // 🎁 Result
   return {
     columns:
-      layout === "table"
-        ? readSelectedColumns(search.select, metricCatalog)
-        : undefined,
+      layout === "table" ? readSelectedColumns(search.selecting) : undefined,
     onChange,
     onColumnsChange,
     onPageChange,
-    pagination: {
-      page: search.page ?? defaultPage().page,
-      size: search.size ?? defaultPage().size,
-    },
+    pagination: search.pagination ?? defaultPage(),
     toSearch,
     value,
   };

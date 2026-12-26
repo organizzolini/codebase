@@ -4,7 +4,7 @@ import type {
   SortLevelInput,
 } from "../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
+  LevelsGrouping,
   MetricDirection,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -58,7 +58,7 @@ export interface MetricChange {
 export interface MetricLayoutOptions {
   anchor: Date;
   compare: boolean;
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * The last day measured, as `YYYY-MM-DD`; the anchor's whole month when absent.
    */
