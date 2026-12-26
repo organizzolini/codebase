@@ -18,7 +18,7 @@ touched, top to bottom, and decide whether they read.
    diff touched, and print it rather than writing it:
 
    ```bash
-   callidescope measure --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
+   npx @callidescope/cli measure --config callidescope.config.ts --directories packages/foo,packages/bar --format markdown
    ```
 
    It exits non-zero on a breach, with the report printed all the same.
@@ -30,7 +30,7 @@ touched, top to bottom, and decide whether they read.
    deleted, deepened, or widened, so read those stacks first:
 
    ```bash
-   callidescope compare --config callidescope.config.ts --base origin/main --directories packages/foo,packages/bar
+   npx @callidescope/cli compare --config callidescope.config.ts --base origin/main --directories packages/foo,packages/bar
    ```
 
    It writes no report, so never regenerate a committed one to compare.
@@ -42,7 +42,7 @@ touched, top to bottom, and decide whether they read.
    it anyway:
 
    ```bash
-   callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+   npx @callidescope/cli depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
    ```
 
    `breadth` on the same address lists direct callers and callees, which is

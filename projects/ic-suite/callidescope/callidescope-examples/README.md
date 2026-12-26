@@ -329,9 +329,9 @@ exactly the drift this gate exists to catch.
 Three command lines are refused outright:
 
 ```bash
-callidescope measure --config configuration/ic-suite/callidescope.config.ts --write --check reports   # a report cannot be stale in the run that just wrote it
-callidescope measure --config configuration/ic-suite/callidescope.config.ts --check lint              # not a finding this tool has
-callidescope measure --config configuration/ic-suite/callidescope.config.ts --check                   # a gate with no names is a mistake, not the default
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --write --check reports   # a report cannot be stale in the run that just wrote it
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --check lint              # not a finding this tool has
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --check                   # a gate with no names is a mistake, not the default
 ```
 
 ## Acting on a finding

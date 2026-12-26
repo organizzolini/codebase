@@ -76,7 +76,7 @@ All unresolved addresses are collected before refusing, so fix them as a set.
 still seems ignored after the schema passed, ask what it resolved to:
 
 ```bash
-npx callidescope limits --config callidescope.config.ts
+npx @callidescope/cli limits --config callidescope.config.ts
 ```
 
 A project's `exclude` goes quiet when written workspace-relative: globs are

@@ -27,12 +27,16 @@ import { projectDefaults } from "../../configuration/callidescope.config.js";
 
 export default {
   ...projectDefaults,
-  limits: { maximumCallableBreadth: undefined, maximumCallableDepth: 10 },
+  limits: { ...projectDefaults.limits, maximumCallableDepth: 10 },
 };
 ```
 
-- **Name both limits.** `maximumCallableBreadth: undefined` states that the
-  project gates depth and not breadth, which an absent field cannot say.
+- **`limits` is replaced whole**, so spread `projectDefaults.limits` too, or
+  an inherited limit is dropped.
+- **Name both call limits.** `maximumCallableBreadth: undefined` states that
+  the project gates depth and not breadth, which an absent field cannot say.
+- **No limit covers a single function.** A limit applies to a project, and
+  `--maximum-callable-depth` overrides it for every project in the run.
 - **Spread `projectDefaults`, never the workspace's default export**; the
   latter carries workspace-only fields and earns a refusal.
 - **Nothing is resolved across two files**; the workspace number is a default,
@@ -43,7 +47,7 @@ export default {
 ### Reading the whole set back
 
 ```bash
-npx callidescope limits --config callidescope.config.ts
+npx @callidescope/cli limits --config callidescope.config.ts
 ```
 
 A table of `Project`, `Limit`, `Value`, `Declared in`; `none` means nothing

@@ -3,7 +3,7 @@
 Two surfaces are read together on every run: the flags, and the
 `callidescope.config.ts` they layer over. Neither is complete alone: `--check`
 names a limit the configuration must have set, and a file destination is only
-written when a flag asks for it. Run `callidescope measure --help` for the exact flag
+written when a flag asks for it. Run `npx @callidescope/cli measure --help` for the exact flag
 list.
 
 ## Two independent decisions
@@ -48,7 +48,7 @@ fixes it. It reads source and needs no build, so it is cheap enough for every
 pull request or commit hook:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts --check depth
+npx @callidescope/cli measure --config callidescope.config.ts --check depth
 ```
 
 **In an Nx workspace, prefer the per-project `callidescope-measure` target**
@@ -63,7 +63,7 @@ gating on it fails pull requests for drift they did not cause. Publish on the
 default branch:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts --write
+npx @callidescope/cli measure --config callidescope.config.ts --write
 ```
 
 `--write --check reports` is refused: a report cannot be stale in the run that
@@ -77,7 +77,7 @@ Naming directories turns a whole-workspace analysis into a seconds-long check;
 programs are built for them plus every project they transitively import:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts -d packages/foo,packages/bar --check depth
+npx @callidescope/cli measure --config callidescope.config.ts -d packages/foo,packages/bar --check depth
 ```
 
 Omitted, it walks the working directory for every tsconfig at

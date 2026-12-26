@@ -3,7 +3,7 @@
 Two surfaces are read together on every run: the flags, and the
 `callidescope.config.ts` they layer over. Neither is complete alone: `--check`
 names a limit the configuration must have set, and a file destination is only
-written when a flag asks for it. Run `callidescope measure --help` for the exact flag
+written when a flag asks for it. Run `npx @callidescope/cli measure --help` for the exact flag
 list.
 
 ## Two independent decisions
@@ -13,8 +13,9 @@ plus the configured destinations decides what it rewrites. A run with neither
 `--write` nor `--check reports` reads and rewrites no destination, so a bare
 `measure` is safe in anyone's checkout.
 
-**Checking is the default.** A bare `measure` judges `depth`, and `breadth` wherever a limit for it is configured, and exits
-non-zero on a breach. `--write` alone judges nothing.
+**Checking is the default.** A bare `measure` runs every limit check (all but
+`reports`), each judging only what has a limit, and exits non-zero on a breach.
+`--write` alone judges nothing.
 
 ## The flags
 
@@ -47,7 +48,7 @@ fixes it. It reads source and needs no build, so it is cheap enough for every
 pull request or commit hook:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts --check depth
+npx @callidescope/cli measure --config callidescope.config.ts --check depth
 ```
 
 **In an Nx workspace, prefer the per-project `callidescope-measure` target**
@@ -62,7 +63,7 @@ gating on it fails pull requests for drift they did not cause. Publish on the
 default branch:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts --write
+npx @callidescope/cli measure --config callidescope.config.ts --write
 ```
 
 `--write --check reports` is refused: a report cannot be stale in the run that
@@ -76,7 +77,7 @@ Naming directories turns a whole-workspace analysis into a seconds-long check;
 programs are built for them plus every project they transitively import:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts -d packages/foo,packages/bar --check depth
+npx @callidescope/cli measure --config callidescope.config.ts -d packages/foo,packages/bar --check depth
 ```
 
 Omitted, it walks the working directory for every tsconfig at

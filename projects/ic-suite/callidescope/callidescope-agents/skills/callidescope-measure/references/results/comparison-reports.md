@@ -1,7 +1,7 @@
 # Comparing a branch
 
 ```bash
-npx callidescope compare --config callidescope.config.ts --base origin/main
+npx @callidescope/cli compare --config callidescope.config.ts --base origin/main
 ```
 
 | Flag                       | Meaning                                                       |
@@ -11,6 +11,8 @@ npx callidescope compare --config callidescope.config.ts --base origin/main
 | `-d, --directories`        | Comma-separated project directories. Every project if omitted |
 | `--maximum-characters <n>` | Leaves items out to fit, and says how many                    |
 | `--output [file]`          | Writes the report to a file, empty when nothing changed       |
+
+To compare one commit, give it and its parent: `--base <sha>^ --head <sha>`.
 
 It needs a git repository with installed packages. Comparing every project of a
 large workspace takes much memory and time: name directories while working.
@@ -32,8 +34,17 @@ floor: a call on the path could not be followed.
 `existed, made no call before` or `still there, makes no call now` means the
 function is on both sides.
 
+**The header** counts stacks `created` and `deleted`; rows `deeper` and
+`shallower`, adding `(n entry points)` when they moved another number of them;
+callables `wider` and `narrower`; and functions `now` or `no longer` entry
+points.
+
 **Depth and breadth** has a row for each callable that is wider or narrower, or
-that caused a stack's depth to move. Its last column, **Entry points affected**:
+that caused a stack's depth to move. An empty Depth cell means its depth did not
+change; an empty Breadth cell, that its breadth did not, or that its project was
+not one compared. A new or removed callable gets no row: one that is no entry
+point shows only as a frame of a stack. The last column, **Entry points
+affected**:
 
 | It says                              | Meaning                                                           |
 | ------------------------------------ | ----------------------------------------------------------------- |
@@ -48,6 +59,8 @@ whose own depth moved: start a review there.
 **Stacks, entry point first** shows the chains that are new or deeper, bold
 marking what changed. A chain that is the tail of a longer one is not repeated,
 and names separated by commas are entry points sharing the rest of the line.
+A line opening `` in `project`: `` starts in that project: the section it sits
+under is another's, or the entry point's name is in more than one.
 
 **Only started or stopped being an entry point** lists functions on both sides
 whose role alone changed: `now` or `no longer`. No code was added or removed

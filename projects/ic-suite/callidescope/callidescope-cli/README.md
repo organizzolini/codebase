@@ -19,8 +19,12 @@ most of this kind of codebase's control flow actually lives.
 npm install --save-dev @callidescope/cli
 ```
 
+The package provides the `callidescope` binary. Run it through `npx` by the
+package's full name, never as `npx callidescope`, which would fetch an
+unrelated name:
+
 ```bash
-callidescope measure --config configuration/ic-suite/callidescope.config.ts
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts
 ```
 
 ```text
@@ -54,20 +58,20 @@ Two questions this answers that reading code does not:
 
 ## Usage
 
-| Command   | What it does                                                                             |
-| --------- | ---------------------------------------------------------------------------------------- |
-| `measure` | Traces the workspace and prints it, checking every limit; `--write` writes instead    |
-| `compare` | Reports how the call stacks changed between two git refs                                 |
-| `depth`   | Every stack above and below a named callable                                             |
-| `breadth` | The direct callers and callees of a named callable                                       |
-| `limits`  | Each project's resolved limits                                                           |
+| Command   | What it does                                                                       |
+| --------- | ---------------------------------------------------------------------------------- |
+| `measure` | Traces the workspace and prints it, checking every limit; `--write` writes instead |
+| `compare` | Reports how the call stacks changed between two git refs                           |
+| `depth`   | Every stack above and below a named callable                                       |
+| `breadth` | The direct callers and callees of a named callable                                 |
+| `limits`  | Each project's resolved limits                                                     |
 
 There is no default command: `callidescope` alone, or a word naming none of
 these, prints the help and fails. Logs go to standard error, so standard output
 holds only what a command reports.
 
 ```bash
-npx callidescope measure --config configuration/ic-suite/callidescope.config.ts --check depth
+npx @callidescope/cli measure --config configuration/ic-suite/callidescope.config.ts --check depth
 ```
 
 The flags of `measure`:
@@ -101,7 +105,7 @@ call-stack and React thresholds, including which configuration file declared
 each value:
 
 ```bash
-callidescope limits --config configuration/ic-suite/callidescope.config.ts
+npx @callidescope/cli limits --config configuration/ic-suite/callidescope.config.ts
 ```
 
 Every flag but `--check`, `--write`, `--format`, and `--config` (which is
@@ -309,7 +313,7 @@ leaves out — is [its own section below](#what-a-scoped-run-measures).
 ## Compare two refs
 
 ```bash
-npx callidescope compare --config configuration/ic-suite/callidescope.config.ts --base main
+npx @callidescope/cli compare --config configuration/ic-suite/callidescope.config.ts --base origin/main
 ```
 
 Both refs are written out and measured, each with the same project
@@ -337,15 +341,15 @@ traceback or an ESLint rule id points at a symbol — the file path and the
 qualified name callidescope already prints in every stack, joined by `#`:
 
 ```bash
-callidescope depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
-callidescope breadth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+npx @callidescope/cli depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
+npx @callidescope/cli breadth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar
 ```
 
 `--addresses` is comma-separated, so one run can report on several callables —
 which is what a rename spanning a handful of them actually needs:
 
 ```bash
-callidescope depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar,src/bar.service.ts#BarService.baz
+npx @callidescope/cli depth --config configuration/ic-suite/callidescope.config.ts --addresses src/foo.service.ts#FooService.bar,src/bar.service.ts#BarService.baz
 ```
 
 **Every address has to resolve, or the run prints nothing.** A report covering

@@ -10,7 +10,7 @@ longer is the change that fixes it.
 A gate is about **one project**: a stack is charged to the project owning its
 root, and a dependency's breach belongs to that dependency's own gate. The fix
 goes in that project's code, or (rarely) that project's own
-`callidescope.config.ts`. `callidescope limits --config callidescope.config.ts`
+`callidescope.config.ts`. `npx @callidescope/cli limits --config callidescope.config.ts`
 says which file a number is written in.
 
 Read the printed stack, especially the one-line summaries:
@@ -76,7 +76,7 @@ limit.
 The static JSX tree under an `entryPoints.addresses` root exceeded
 `maximumComponentDepth`, `maximumComponentBreadth`, `maximumDomDepth`, or
 `maximumDomBreadth`. Read the metric and JSX frames, then refactor that tree.
-`callidescope limits --config <path>` shows each project's effective React
+`npx @callidescope/cli limits --config <path>` shows each project's effective React
 limits. A printed `≥ n` is a lower bound: vendored components are opaque
 leaves, and `children` that cannot be located can also truncate the measurement.
 

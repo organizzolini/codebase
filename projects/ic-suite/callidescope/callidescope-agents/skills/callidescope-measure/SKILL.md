@@ -12,19 +12,34 @@ shape. It follows calls through **injected dependencies** (the hop from
 tool can see. When configured, it also measures static React trees below
 explicitly addressed components.
 
+`@callidescope/cli` provides the `callidescope` binary. Always call it through
+`npx` by the package's full name, as below: `npx callidescope` would fetch an
+unrelated, unclaimed name from the public registry.
+
 Four commands answer four questions:
 
 ```bash
-npx callidescope measure --config callidescope.config.ts                                         # the whole workspace
-npx callidescope compare --config callidescope.config.ts --base main                                     # what a branch changed
-npx callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar     # one callable, vertically
-npx callidescope breadth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar   # one callable, horizontally
+npx @callidescope/cli measure --config callidescope.config.ts                                         # the whole workspace
+npx @callidescope/cli compare --config callidescope.config.ts --base origin/main                       # what a branch changed
+npx @callidescope/cli depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar     # one callable, vertically
+npx @callidescope/cli breadth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar   # one callable, horizontally
 ```
 
 **`measure` says where the code stands**: run it to check stacks against their
 limits, or to publish reports. **`compare` says what a change did to them**: run
 it before a review or a pull request. `compare` judges no limit, so it never
 stands in for `measure`.
+
+In an Nx workspace with the `@callidescope/nx` plugin, prefer its targets.
+Add `--output-style=static` to see what a task printed:
+
+```bash
+nx run <project>:callidescope-measure --output-style=static
+nx run <project>:callidescope-compare --base origin/main --head HEAD --output-style=static
+```
+
+In the repository that builds callidescope, prefix these with `pnpm exec`, and
+run a command from source with `pnpm exec nx run callidescope-cli:start -- <command> --config configuration/ic-suite/callidescope.config.ts`.
 
 `--config` is required on all four and is never searched for or defaulted.
 Each traced project must also have its own complete configuration, or the run
@@ -87,7 +102,7 @@ declares, and fails over the same limits.
 ## `compare`: what a branch changed
 
 ```bash
-npx callidescope compare --config callidescope.config.ts --base origin/main -d packages/foo
+npx @callidescope/cli compare --config callidescope.config.ts --base origin/main -d packages/foo
 ```
 
 It measures where the branch left `--base` and the working tree (or `--head`),
@@ -106,7 +121,7 @@ stack frame. A name declared more than once in a file takes a trailing
 `:<line>`; an ambiguous address prints every candidate's line to copy.
 
 ```bash
-npx callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar:118
+npx @callidescope/cli depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar:118
 ```
 
 Both only print: no `--check`, `--write`, destination, or limit flags. They do

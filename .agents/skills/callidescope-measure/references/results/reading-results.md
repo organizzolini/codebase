@@ -55,8 +55,8 @@ analysis` log line.
 
 To understand a project, read its whole report (summary, per-project `Projects`
 index, `Depth headroom`). `--configuration=write` prints it and also rewrites
-the committed reports; `callidescope measure --config callidescope.config.ts -d
-<project directory>` without `--write` prints it and changes nothing.
+the committed reports; `npx @callidescope/cli measure --config callidescope.config.ts
+-d <project directory>` without `--write` prints it and changes nothing.
 
 ## Reading a React result
 
@@ -85,7 +85,7 @@ stack frame. A name declared more than once in a file takes a trailing
 `:<line>`; an ambiguous address prints every candidate's line to copy.
 
 ```bash
-npx callidescope depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar:118
+npx @callidescope/cli depth --config callidescope.config.ts --addresses src/foo.service.ts#FooService.bar:118
 ```
 
 Both only print: no `--check`, `--write`, destination, or limit flags. They do
