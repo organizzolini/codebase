@@ -1,3 +1,14 @@
+## 0.0.67 (2026-12-26)
+
+### 💅 Refactors
+
+- **codometer,coinagerie:** ♻️ move the nx executors' logic into services ([#4184](https://github.com/organizzolini/codebase/pull/4184), [#4183](https://github.com/organizzolini/codebase/issues/4183))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.154
+- Updated codometer-core to 0.0.158
+
 ## 0.0.66 (2026-12-26)
 
 ### 🧱 Updated Dependencies
