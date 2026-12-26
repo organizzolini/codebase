@@ -2,8 +2,6 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { pathPrefixOf } from "./ownership.utilities";
-
 import type { TreeItem } from "../../../items/items.types";
 
 /**
@@ -57,7 +55,7 @@ export class OwnershipService {
 
   /** Whether a folder holds a path, at any depth. */
   private holdsPath(folder: string, filePath: string): boolean {
-    return filePath.startsWith(pathPrefixOf(folder));
+    return filePath.startsWith(this.pathPrefixOf(folder));
   }
 
   /** The stem items with the longest stem the file's name starts with. */
@@ -101,6 +99,11 @@ export class OwnershipService {
     return stems.length > 0
       ? stems
       : this.folderOwners(items, filePath, unreadableFolders);
+  }
+
+  /** What every path inside a folder starts with; the tree itself is `.`. */
+  public pathPrefixOf(folder: string): string {
+    return folder === "." ? "" : `${folder}/`;
   }
 
   /** Whether a file sits inside an item's extent; a declaration has none. */

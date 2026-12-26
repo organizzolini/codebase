@@ -5,14 +5,34 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
+import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
+import { SyntaxService } from "../../../../../syntax/syntax.service";
+import { ItemsService } from "../../../items/items.service";
+import { NamesService } from "../../../items/modules/names/names.service";
+import { ProjectsService } from "../../../projects/projects.service";
+import { SnapshotsService } from "../../../snapshots/snapshots.service";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
+import { OwnershipService } from "../ownership/ownership.service";
 
 import { PairingService } from "./pairing.service";
 
 import type { TreeItem } from "../../../items/items.types";
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
 import type { ResolvedCodometerChangeType } from "@codometer/input";
+
+const PROVIDERS = [
+  HclSyntaxService,
+  ItemsService,
+  LinesService,
+  NamesService,
+  OwnershipService,
+  ProjectsService,
+  ScriptSyntaxService,
+  SnapshotsService,
+  SyntaxService,
+];
 
 /** A `folders` item, whose path is its folder and which has no code. */
 function folder(name: string, at: string): TreeItem {
@@ -88,7 +108,7 @@ describe(PairingService, () => {
   beforeAll(async () => {
     const { instance, mock } = await buildTestingModule(PairingService, {
       mocks: [ContentsService],
-      providers: [LinesService],
+      providers: PROVIDERS,
     });
     // The code of an item is whatever it was made to hold.
     mock(ContentsService).readDeclaration.mockImplementation(
@@ -101,7 +121,7 @@ describe(PairingService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PairingService, {
       mocks: [ContentsService],
-      providers: [LinesService],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(PairingService);
