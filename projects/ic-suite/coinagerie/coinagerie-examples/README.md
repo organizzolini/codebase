@@ -12,6 +12,11 @@ from this repository — and every command in every guide is runnable. A test
 asserts each glossary and each failure message, so a guide that drifts from the
 tool fails a check rather than misleading you.
 
+Every example runs `coinagerie measure`. `coinagerie compare` needs two git
+commits and has no example here: the
+[command-line guide](../coinagerie-cli/README.md#usage) shows a run and its
+report.
+
 ```bash
 nx run coinagerie-examples:examples   # run every example, gate on the exit code its guide promises
 nx run coinagerie-examples:vitest     # assert every glossary and message below

@@ -38,12 +38,12 @@
       "sourceType": "local"
     },
     "coinagerie-define": {
-      "computedHash": "f0de8227033b08ed19770221c97917e83453e931e46868c9afb2c03b904262e1",
+      "computedHash": "0ee7787dc3a5c9e380f75350eed82a1a05d9e4976594c95aa6e43e80ddd0ea82",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
       "sourceType": "local"
     },
     "coinagerie-review": {
-      "computedHash": "b40eb5a4f392573562bd9537462ecdcce16cdc88c993039d6591c8434ab2ee7c",
+      "computedHash": "7f17afcbd789a294e79df21977575b75fece21da631ac7e326829ce5f672861e",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-review",
       "sourceType": "local"
     },

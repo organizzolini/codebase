@@ -1,6 +1,6 @@
 ---
 name: coinagerie-define
-description: "List, check, or write a coinagerie glossary and define its words; act on a failed check; configure excluded words and families."
+description: "List, check, write, or compare coinagerie glossaries and define their words; act on a failed check; configure excluded words and families."
 license: MIT
 ---
 
@@ -22,18 +22,22 @@ Coinagerie reads names, never prose: identifiers (object keys, enum members,
 and JSON or YAML keys included) plus folder and file names without their
 extension. Comments, strings, and regular expressions contribute nothing.
 
-`--config <path>` is required on every run and names the configuration file,
-relative to the working directory. A run scans the folder the file sits in.
+Two commands: `measure` checks, writes, or prints the words the code uses now;
+`compare` says how they differ between two git refs.
+
+`measure` needs `--config <path>`, a configuration file relative to the working
+directory. It is never searched for, and the folder it sits in is the one
+scanned.
 
 ```bash
-coinagerie --config coinagerie.config.ts            # print the code's words, definitions empty
-coinagerie --config coinagerie.config.ts --check    # read-only: exits 1 on a missing or stale word
-coinagerie --config coinagerie.config.ts --write    # add missing words bare, drop stale ones
-coinagerie batch <directories...> --project-configuration-path coinagerie.config.ts [--write]
+coinagerie measure --config coinagerie.config.ts                    # check: exit 1 on a missing or stale word
+coinagerie measure --config coinagerie.config.ts --write            # add missing words bare, drop stale ones
+coinagerie measure --config coinagerie.config.ts --format markdown  # print the words, definitions empty; or json
 ```
 
-- `--check` and `--write` never combine, and each needs a destination: an
-  `outputs` entry in the configuration, or `--output-json` / `--output-markdown`.
+- `--check` is the default. It never combines with `--write` or `--format`.
+  Checking and writing need a destination: an `outputs` entry in the
+  configuration, or `--output-json` / `--output-markdown`.
 - **missing**: the code uses a word the destination lacks. **stale**: the
   destination lists a word the code no longer uses.
 - **A green check allows empty definitions.** It proves the words are listed,
@@ -41,9 +45,19 @@ coinagerie batch <directories...> --project-configuration-path coinagerie.config
 - `--write` adds each missing word as an empty bullet, keeps every existing
   definition, and **deletes each stale word with its definition**. Read the
   stale list first (a rename is the case that loses text; see
-  [failures](references/failures.md)), then re-run `--check`.
-- `batch` judges many folders in one process and prints a JSON array of
-  `directory`, `ok`, and a `report` of `missing` and `stale`.
+  [failures](references/failures.md)), then check again.
+
+For several folders at once, name them, with the path to the configuration
+inside each. Add `--write` to rewrite them:
+
+```bash
+coinagerie measure packages/widgets packages/gadgets --project-configuration-path coinagerie.config.ts
+```
+
+It prints a JSON array of `directory`, `ok`, and `report`, a text naming the
+missing and stale words, and exits 1 when any folder failed. The one-folder
+flags, such as `--config` and `--format`, are refused here.
+
 - Headwords are folded: plurals join their singular and inflections their
   lemma, so `settings` is listed as `set` and `configured` as `configure`.
   `configuration` and `configure` stay two words.
@@ -59,6 +73,54 @@ jq -r 'to_entries[] | select(.value == "") | .key' glossary.json
 A failed check, a refused glossary, a rejected configuration, or a word that
 should not be listed: see [failures](references/failures.md) and
 [configuration](references/configuration.md).
+
+## Compare two refs
+
+```bash
+coinagerie compare --project-configuration-path coinagerie.config.ts
+```
+
+It reports the words that differ between the point where the branch left `main`
+(else `origin/main`) and the working tree, uncommitted files included. A
+**project** is any folder holding a configuration at that path. It writes no
+glossary and exits 0 whatever changed; with no change it prints
+`No words changed.`
+
+| Flag                       | Does                                                          |
+| -------------------------- | ------------------------------------------------------------- |
+| `--base <ref>`             | compares from where the branch left this ref                  |
+| `--head <ref>`             | compares this ref instead of the working tree                 |
+| `--output <file>`          | writes the report to a file, left empty when nothing changed  |
+| `--maximum-characters <n>` | shortens the report to fit, saying how many words it left out |
+
+Name directories after `compare` to look at those projects only. A word that
+moved to a project you did not name then reads as deleted, so compare
+everything when moves matter.
+
+It needs a git repository with packages installed (a `node_modules` folder).
+Each ref is measured with its own configuration, and both with the packages
+installed now.
+
+### Reading the comparison
+
+The report opens with counts, such as `1 moved · 1 redefined · 2 created
+(1 undefined) · 1 deleted`, then a section for each kind that has words:
+
+| Section       | Means                                                            | Shown as                                                                     |
+| ------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Moved**     | a word left one project and joined another                       | the route, `widgets` → `gadgets`; before and after if the definition changed |
+| **Redefined** | a project kept the word under another definition                 | before and after                                                             |
+| **Created**   | a project gained a word it did not have                          | `(undefined)` ones first, the others with their definition                   |
+| **Deleted**   | a project's code no longer uses the word, and no other gained it | the word only, not its definition                                            |
+
+- **undefined** means the project's glossaries, at the head or in the working
+  tree, give the word no definition. Those are the ones to write.
+- **also in** on a created word names other projects that already list it:
+  read their definition before writing a new one.
+- Definitions come from each project's glossaries. A glossary entry the code
+  does not use is not a word, and a change of line wrapping is not a change.
+- A moved folder or renamed project is followed when git sees its
+  `package.json` or `project.json` as renamed, and reports nothing by itself.
 
 ## Step 2: define each word
 
@@ -108,7 +170,7 @@ defining by a synonym that is itself undefined.
 4. **Several meanings.** Define the dominant one and name the other in the same
    definition. A word that only completes a larger name (`service` in
    `HoldService`) is defined by how this codebase uses the suffix.
-5. **Check the file still parses.** Run `--check`. Definitions never change its
+5. **Check the file still parses.** Run `measure` again. Definitions never change its
    verdict, but a parse failure shows up there.
 
 ### Formats

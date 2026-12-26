@@ -21,6 +21,9 @@ coinagerie measure --config missing.config.ts --check
 
 ## Coinagerie said X — open this example
 
+These are `measure` messages. No example covers `compare`; its failures name
+their reason.
+
 | It said                                                                | It means                                                                                                                                                                                                | Open                                                                                                                                                                                                         |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Found a glossary out of step with the code`, with a `missing` list    | The code uses a word the glossary lacks. Run `--write`, then define the new bullet. Never add the word to `exclude.words` just to quiet it.                                                             | [`check-failures`](examples/check-failures/README.md) (`missing.config.ts`)                                                                                                                                  |

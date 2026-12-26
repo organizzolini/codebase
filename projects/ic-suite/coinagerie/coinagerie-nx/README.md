@@ -50,6 +50,12 @@ that lost its configuration; no affected project says so and passes. A head
 other than the one checked out is refused there. List that configuration in
 `inputs`, so that a change to it affects every project.
 
+```bash
+nx run <project>:coinagerie-measure                          # check the glossaries
+nx run <project>:coinagerie-measure:write                    # rewrite them
+nx run <project>:coinagerie-compare --base=origin/main       # what the branch changed
+```
+
 | Option                     | Default              | Meaning                                                    |
 | -------------------------- | -------------------- | ---------------------------------------------------------- |
 | `projectConfigurationPath` | required             | Each project's configuration, relative to its root         |

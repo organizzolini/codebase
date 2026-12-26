@@ -16,7 +16,9 @@ npx @coinagerie/cli measure --config coinagerie.config.ts
 
 `coinagerie` lists the words a codebase uses — every identifier, object key,
 enum member, folder name, and file name, split into lowercase words — and keeps
-a markdown glossary of them in step with the code.
+a markdown glossary of them in step with the code. It has two commands:
+`measure` checks, writes, or prints the words the code uses now, and `compare`
+reports how they changed between two git refs.
 
 ```bash
 coinagerie measure --config path/to/coinagerie.config.ts                    # exit 1 naming missing and stale words
@@ -36,16 +38,53 @@ coinagerie measure packages/a packages/b --project-configuration-path coinagerie
 ```
 
 `compare` reports the words created, deleted, moved, and redefined since the
-branch left `main` (or `--base <ref>`), in every project or in the directories
-named. It exits 0 whatever changed:
+branch left `main` (else `origin/main`, or `--base <ref>`), in every project
+holding a configuration at that path, or in the directories named:
 
 ```bash
-coinagerie compare --project-configuration-path coinagerie.config.ts --output words.md
+coinagerie compare --project-configuration-path coinagerie.config.ts
 ```
 
-`--head <ref>` compares a ref instead of the working tree, and
-`--maximum-characters <n>` bounds the report. `--output` leaves the file empty
-when nothing changed.
+```text
+## 🪙 Coinagerie
+
+**Words:** 1 moved · 1 redefined · 1 created (1 undefined) · 2 deleted
+
+### Moved
+
+- **timeout**: `widgets` → `gadgets`
+  - before: A wait.
+  - after: _undefined_
+
+### Redefined
+
+- **price** in `gadgets`:
+  - before: A cost.
+  - after: What a buyer pays.
+
+### Created
+
+- `widgets` (undefined): **color**
+
+### Deleted
+
+- `widgets`: **gadget**
+- `gadgets`: **widget**
+```
+
+It reads the working tree unless `--head <ref>` names a ref, and writes no
+glossary. It exits 0 whatever changed, printing `No words changed.` for no
+change, and exits 1 only when it cannot compare. It needs a git repository with
+packages installed. Each ref is measured with its own configuration.
+
+| Flag                       | Does                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| `--base <ref>`             | compares from where the branch left this ref                 |
+| `--head <ref>`             | compares this ref instead of the working tree                |
+| `--output <file>`          | writes the report to a file, left empty when nothing changed |
+| `--maximum-characters <n>` | shortens the report, saying how many words it left out       |
+
+A word moved to a project you did not name reads as deleted.
 
 `--config` is required: coinagerie never searches for or assumes a
 configuration file, and a `measure` of one project without it exits 1. The folder the configuration
