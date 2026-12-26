@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { CentroidsModule } from "./modules/centroids/centroids.module";
 import { PlanClustersService } from "./plan-clusters.service";
 
 /**
@@ -9,7 +10,7 @@ import { PlanClustersService } from "./plan-clusters.service";
 @Module({
   controllers: [],
   exports: [PlanClustersService],
-  imports: [],
+  imports: [CentroidsModule],
   providers: [PlanClustersService],
 })
 export class PlanClustersModule {}

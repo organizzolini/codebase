@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { ModelModule } from "../../../../../../../model/model.module";
 import { SimilarSensesModule } from "../../../../../../similar-senses.module";
 
+import { ProbeExpressionsModule } from "./modules/probe-expressions/probe-expressions.module";
 import { ProbePointsService } from "./probe-points.service";
 
 /**
@@ -13,7 +14,7 @@ import { ProbePointsService } from "./probe-points.service";
 @Module({
   controllers: [],
   exports: [ProbePointsService],
-  imports: [ModelModule, SimilarSensesModule],
+  imports: [ModelModule, SimilarSensesModule, ProbeExpressionsModule],
   providers: [ProbePointsService],
 })
 export class ProbePointsModule {}

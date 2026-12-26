@@ -14,10 +14,12 @@ import {
 } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
+  DataSource,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   removeLineFiles,
@@ -30,26 +32,27 @@ import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.mo
 import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
 import { DiscoverAffixesModule } from "../../../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../../../discover-affixes/discover-affixes.service";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { NO_USAGE } from "../../../model/model.constants";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
+import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
+import { ModelRepliesService } from "../../../model/modules/model-replies/model-replies.service";
 import { MatchMorphemesService } from "../../../similar-senses/modules/match-morphemes/match-morphemes.service";
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
-import {
-  emptyCounts,
-  parseTranscription,
-  tally,
-  toRows,
-} from "../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.utilities";
+import { LearnPhonotacticsService } from "../../../survey-phonotactic/modules/learn-phonotactics/learn-phonotactics.service";
+import { TranscriptionsService } from "../../../survey-phonotactic/modules/learn-phonotactics/modules/transcriptions/transcriptions.service";
 import { ScoreWordlikenessService } from "../../../survey-phonotactic/modules/score-wordlikeness/score-wordlikeness.service";
 import { ComposeReadingsService } from "../compose-readings/compose-readings.service";
+import { DescribePartsService } from "../define-coinages/modules/describe-parts/describe-parts.service";
+import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
 
 import { ComposeCandidatesFromMatchesService } from "./modules/compose-candidates-from-matches/compose-candidates-from-matches.service";
+import { ScreenCandidatesService } from "./modules/compose-candidates-from-matches/modules/screen-candidates/screen-candidates.service";
 import { RankCandidatesService } from "./modules/rank-candidates/rank-candidates.service";
+import { RenderSyntaxService } from "./modules/select-shown/modules/render-syntax/render-syntax.service";
 import { SelectShownService } from "./modules/select-shown/select-shown.service";
-import { renderSyntax } from "./modules/select-shown/select-shown.utilities";
 import {
   SYNTAX_NOTES,
   SYNTAX_RESULT_KEYS,
@@ -217,6 +220,11 @@ const FEW_MATCHES = [
 ];
 
 describe(SyntaxService, () => {
+  let vectorsService: VectorsService;
+  let learnPhonotacticsService: LearnPhonotacticsService;
+  let transcriptionsService: TranscriptionsService;
+  let renderSyntaxService: RenderSyntaxService;
+
   let database: DatabaseTestingModule;
   let model: ScriptedModel;
   let service: SyntaxService;
@@ -237,21 +245,37 @@ describe(SyntaxService, () => {
 
   /** The service over a model, with the real matcher, composer and ranker over the database. */
   function serviceOver(over: DeterministicModelService): SyntaxService {
-    const similar = new SimilarSensesService(database.dataSource, over);
+    const similar = new SimilarSensesService(
+      database.dataSource,
+      over,
+      new VectorsService(),
+    );
 
     return new SyntaxService(
       new ComposeCandidatesFromMatchesService(
         database.dataSource,
         over,
         new ComposeReadingsService(),
-        new ScoreWordlikenessService(database.dataSource),
+        new ScoreWordlikenessService(
+          database.dataSource,
+          new TranscriptionsService(),
+        ),
         similar,
+        new DescribePartsService(),
+        new ScreenCandidatesService(new TranscriptionsService()),
+        new VectorsService(),
       ),
       database.dataSource,
       database.module.get(GraphRunsService),
-      new MatchMorphemesService(database.dataSource, over, similar),
-      new RankCandidatesService(over),
+      new MatchMorphemesService(
+        database.dataSource,
+        over,
+        similar,
+        new VectorsService(),
+      ),
+      new RankCandidatesService(over, new ModelRepliesService()),
       new SelectShownService(),
+      new ModelFailuresService(),
     );
   }
 
@@ -339,7 +363,11 @@ describe(SyntaxService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(${WIDTH}), embedding_model = $3,
               embedding_dimensions = ${WIDTH}, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
+      [
+        id,
+        vectorsService.vectorLiteral(rotate(described, aside, angle)),
+        BASE_MODEL,
+      ],
     );
   }
 
@@ -367,7 +395,11 @@ describe(SyntaxService, () => {
     await database.dataSource.query(
       `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
          from morphemes a where a.id = m.morpheme_id and a.form = $1`,
-      [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
+      [
+        form,
+        vectorsService.vectorLiteral(rotate(described, aside, angle)),
+        BASE_MODEL,
+      ],
     );
   }
 
@@ -378,13 +410,17 @@ describe(SyntaxService, () => {
         where w.lemma = any($1::text[]) and p.ipa like '/%/'`,
       [lemmas],
     );
-    const counts = emptyCounts();
+    const counts = learnPhonotacticsService.emptyCounts();
 
     for (const { ipa } of stored) {
-      tally(counts, parseTranscription(ipa) ?? [], 1);
+      learnPhonotacticsService.tally(
+        counts,
+        transcriptionsService.parseTranscription(ipa) ?? [],
+        1,
+      );
     }
 
-    const rows = toRows(counts);
+    const rows = learnPhonotacticsService.toRows(counts);
 
     await database.dataSource.query(
       `insert into phonotactic_segments (slot, slot_index, segment, occurrences, probability)
@@ -410,6 +446,19 @@ describe(SyntaxService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+    ({ instance: learnPhonotacticsService } = await buildTestingModule(
+      LearnPhonotacticsService,
+      { mocks: [DataSource], providers: [TranscriptionsService] },
+    ));
+    ({ instance: transcriptionsService } = await buildTestingModule(
+      TranscriptionsService,
+    ));
+    ({ instance: renderSyntaxService } = await buildTestingModule(
+      RenderSyntaxService,
+      { providers: [EscapeMarkdownService] },
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -464,7 +513,7 @@ describe(SyntaxService, () => {
       [
         senses.map(({ id }) => id),
         senses.map(({ lemma, position }) =>
-          vectorLiteral(
+          vectorsService.vectorLiteral(
             axis(["newer", "singer"].includes(lemma) ? 3 : 0, position),
           ),
         ),
@@ -635,13 +684,12 @@ describe(SyntaxService, () => {
         includeDictionary: true,
         limit: 2,
       });
-      const parsed = JSON.parse(renderSyntax(result, "json")) as Record<
-        string,
-        unknown
-      >;
+      const parsed = JSON.parse(
+        renderSyntaxService.renderSyntax(result, "json"),
+      ) as Record<string, unknown>;
 
       expect(Object.keys(parsed)).toStrictEqual([...SYNTAX_RESULT_KEYS]);
-      expect(renderSyntax(result, "markdown")).toContain(
+      expect(renderSyntaxService.renderSyntax(result, "markdown")).toContain(
         "## 1. unkind (existing word)",
       );
     });

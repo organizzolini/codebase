@@ -3,9 +3,9 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  renderSempientorSyntax,
   SEMPIENTOR_SYNTAX_FORMATS,
   SEMPIENTOR_SYNTAX_MAXIMUM_LIMIT,
+  SempientorRenderSyntaxService,
   SempientorSyntaxService,
 } from "@codebase/sempientor-core";
 
@@ -26,6 +26,7 @@ export class SyntaxCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly renderSyntaxService: SempientorRenderSyntaxService,
     private readonly logger: LoggerService,
     @Inject(SempientorSyntaxService)
     private readonly syntaxService: SempientorSyntaxService,
@@ -116,6 +117,8 @@ export class SyntaxCommand extends CommandRunner {
       limit,
     });
 
-    process.stdout.write(`${renderSempientorSyntax(result, format)}\n`);
+    process.stdout.write(
+      `${this.renderSyntaxService.renderSyntax(result, format)}\n`,
+    );
   }
 }

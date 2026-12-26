@@ -3,9 +3,9 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  renderSempientorSemant,
   SEMPIENTOR_SEMANT_FORMATS,
   SEMPIENTOR_SEMANT_MAXIMUM_READINGS,
+  SempientorSelectReadingsService,
   SempientorSemantService,
 } from "@codebase/sempientor-core";
 
@@ -28,6 +28,7 @@ export class SemantCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly selectReadingsService: SempientorSelectReadingsService,
     private readonly logger: LoggerService,
     @Inject(SempientorSemantService)
     private readonly semantService: SempientorSemantService,
@@ -139,6 +140,8 @@ export class SemantCommand extends CommandRunner {
       word,
     });
 
-    process.stdout.write(`${renderSempientorSemant(result, format)}\n`);
+    process.stdout.write(
+      `${this.selectReadingsService.renderSemant(result, format)}\n`,
+    );
   }
 }

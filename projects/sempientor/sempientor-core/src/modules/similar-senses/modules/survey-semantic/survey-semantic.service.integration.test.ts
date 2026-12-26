@@ -13,6 +13,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   removeLineFiles,
@@ -21,11 +22,12 @@ import {
 import { AssaySurveyService } from "../../../compose-coinages/modules/assay-survey/assay-survey.service";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
 import { SimilarSensesService } from "../../similar-senses.service";
 
 import { PlaceAxesService } from "./modules/reduce-domain/modules/place-axes/place-axes.service";
+import { ProbeExpressionsService } from "./modules/reduce-domain/modules/probe-points/modules/probe-expressions/probe-expressions.service";
 import { ProbePointsService } from "./modules/reduce-domain/modules/probe-points/probe-points.service";
 import { EmptyDomainError } from "./modules/reduce-domain/reduce-domain.constants";
 import { ReduceDomainService } from "./modules/reduce-domain/reduce-domain.service";
@@ -100,6 +102,8 @@ function sparse(components: Record<number, number>): number[] {
 }
 
 describe(SurveySemanticService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let ids: string[];
   let survey: SurveySemanticService;
@@ -136,7 +140,7 @@ describe(SurveySemanticService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
               embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(vector), BASE_MODEL, WIDTH],
+      [id, vectorsService.vectorLiteral(vector), BASE_MODEL, WIDTH],
     );
   }
 
@@ -178,6 +182,8 @@ describe(SurveySemanticService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -207,14 +213,23 @@ describe(SurveySemanticService, () => {
 
     ids = rows.map(({ id }) => id);
     const model = new DeterministicModelService();
-    const similar = new SimilarSensesService(database.dataSource, model);
+    const similar = new SimilarSensesService(
+      database.dataSource,
+      model,
+      new VectorsService(),
+    );
 
     survey = new SurveySemanticService(
       database.dataSource,
       new ReduceDomainService(
         database.dataSource,
-        new PlaceAxesService(),
-        new ProbePointsService(database.dataSource, model, similar),
+        new PlaceAxesService(new ProbeExpressionsService()),
+        new ProbePointsService(
+          database.dataSource,
+          model,
+          similar,
+          new ProbeExpressionsService(),
+        ),
         similar,
       ),
     );

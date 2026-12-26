@@ -21,11 +21,11 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { forgetRuns } from "../../../../../testing/forget-runs";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../../../model/modules/deterministic-model/deterministic-model.service";
-import { hashVector } from "../../../model/modules/deterministic-model/deterministic-model.utilities";
 import { SimilarSensesService } from "../../../similar-senses/similar-senses.service";
 
 import { AssaySurveyService } from "./assay-survey.service";
@@ -175,6 +175,9 @@ class JudgingModel implements Model {
 }
 
 describe(AssaySurveyService, () => {
+  let vectorsService: VectorsService;
+  let deterministicModelService: DeterministicModelService;
+
   let database: DatabaseTestingModule;
   let surveyId: string;
 
@@ -182,9 +185,14 @@ describe(AssaySurveyService, () => {
   function serviceWith(model: Model): AssaySurveyService {
     const meaning = new AssayPhasesService(
       database.dataSource,
-      new SimilarSensesService(database.dataSource, model),
+      new SimilarSensesService(
+        database.dataSource,
+        model,
+        new VectorsService(),
+      ),
       model,
       database.module.get(ScoreCoinagesService),
+      new VectorsService(),
     );
 
     return new AssaySurveyService(
@@ -227,7 +235,7 @@ describe(AssaySurveyService, () => {
       `insert into senses (word_id, position, gloss, embedding, embedding_model,
                            embedding_dimensions, embedding_version)
        values ($1, 0, $2, $3::halfvec(${WIDTH}), $4, ${WIDTH}, 'test')`,
-      [word?.id, gloss, vectorLiteral(vector), EMBEDDING_MODEL],
+      [word?.id, gloss, vectorsService.vectorLiteral(vector), EMBEDDING_MODEL],
     );
 
     return word?.id ?? "";
@@ -321,7 +329,7 @@ describe(AssaySurveyService, () => {
       const wordId = await addWord(
         base,
         gloss,
-        hashVector(`sense ${base}`, WIDTH),
+        deterministicModelService.hashVector(`sense ${base}`, WIDTH),
       );
 
       baseIds.set(base, await addMorpheme(base, "root", wordId));
@@ -331,12 +339,15 @@ describe(AssaySurveyService, () => {
     const unkindWord = await addWord(
       "unkind",
       "cruel",
-      hashVector(glossOf("kind", "gentle", "un"), WIDTH),
+      deterministicModelService.hashVector(
+        glossOf("kind", "gentle", "un"),
+        WIDTH,
+      ),
     );
     const unfairWord = await addWord(
       "unfair",
       "biased",
-      hashVector("something else entirely", WIDTH),
+      deterministicModelService.hashVector("something else entirely", WIDTH),
     );
     const words = new Map([
       ["unfair", unfairWord],
@@ -367,6 +378,11 @@ describe(AssaySurveyService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+    ({ instance: deterministicModelService } = await buildTestingModule(
+      DeterministicModelService,
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -474,8 +490,14 @@ describe(AssaySurveyService, () => {
       expect.hasAssertions();
 
       // Disclosed test input: two hashed vectors are all but orthogonal, so this mix of them lies at the similarity.
-      const gloss = hashVector(glossOf("kind", "gentle", "un"), WIDTH);
-      const other = hashVector("something else entirely", WIDTH);
+      const gloss = deterministicModelService.hashVector(
+        glossOf("kind", "gentle", "un"),
+        WIDTH,
+      );
+      const other = deterministicModelService.hashVector(
+        "something else entirely",
+        WIDTH,
+      );
       const vector = gloss.map(
         (value, index) =>
           similarity * value +
@@ -485,7 +507,7 @@ describe(AssaySurveyService, () => {
       await database.dataSource.query(
         `update senses s set embedding = $1::halfvec(${WIDTH})
            from words w where w.id = s.word_id and w.lemma = 'unkind'`,
-        [vectorLiteral(vector)],
+        [vectorsService.vectorLiteral(vector)],
       );
       await serviceWith(new JudgingModel()).assaySurvey({ surveyId });
 

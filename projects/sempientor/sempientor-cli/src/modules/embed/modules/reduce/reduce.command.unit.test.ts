@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { SempientorReduceDomainService } from "@codebase/sempientor-core";
+import {
+  SempientorPlaceAxesService,
+  SempientorProbeExpressionsService,
+  SempientorReduceDomainService,
+} from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ReduceCommand } from "./reduce.command";
+
+const PROVIDERS = [
+  SempientorPlaceAxesService,
+  SempientorProbeExpressionsService,
+];
 
 const SEED = "00000000-0000-4000-8000-000000000001";
 const SUMMARY = {
@@ -30,12 +39,14 @@ describe(ReduceCommand, () => {
   async function build(): ReturnType<typeof buildTestingModule<ReduceCommand>> {
     return buildTestingModule(ReduceCommand, {
       mocks: [SempientorReduceDomainService],
+      providers: PROVIDERS,
     });
   }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ReduceCommand, {
       mocks: [SempientorReduceDomainService],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(ReduceCommand);
@@ -44,6 +55,7 @@ describe(ReduceCommand, () => {
   it("sets logger context", async () => {
     await expectLoggerContext(ReduceCommand, {
       mocks: [SempientorReduceDomainService],
+      providers: PROVIDERS,
     });
   });
 

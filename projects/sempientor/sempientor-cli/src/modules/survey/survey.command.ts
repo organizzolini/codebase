@@ -3,9 +3,9 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  parseSempientorAxis,
-  parseSempientorProbeExpression,
   SempientorComposeCoinagesService,
+  SempientorPlaceAxesService,
+  SempientorProbeExpressionsService,
   SempientorScoreCoinagesService,
   SempientorSurveyPhonotacticService,
   SempientorSurveySemanticService,
@@ -37,6 +37,8 @@ export class SurveyCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly placeAxesService: SempientorPlaceAxesService,
+    private readonly probeExpressionsService: SempientorProbeExpressionsService,
     private readonly logger: LoggerService,
     @Inject(SempientorComposeCoinagesService)
     private readonly composeService: SempientorComposeCoinagesService,
@@ -85,11 +87,11 @@ export class SurveyCommand extends CommandRunner {
     const { axis = [], bins, limit, partOfSpeech, size } = options;
     const { axes, cells, ...summary } =
       await this.semanticService.surveySemantic({
-        axes: axis.map((text) => parseSempientorAxis(text)),
+        axes: axis.map((text) => this.placeAxesService.parseAxis(text)),
         bins,
         limit,
         partOfSpeech,
-        seeds: parseSempientorProbeExpression([...seeds]),
+        seeds: this.probeExpressionsService.parseProbeExpression([...seeds]),
         size,
       });
 

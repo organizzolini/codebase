@@ -14,13 +14,15 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MODEL } from "../../../../../model/model.constants";
 import { DeterministicModelService } from "../../../../../model/modules/deterministic-model/deterministic-model.service";
+import { ModelRepliesService } from "../../../../../model/modules/model-replies/model-replies.service";
 import { MorphemizeWordModule } from "../morphemize-word/morphemize-word.module";
 import { MorphemizeWordService } from "../morphemize-word/morphemize-word.service";
 
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
-import { synthesisPrompt } from "./synthesize-definitions.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -41,6 +43,8 @@ const AFFIXES: [string, string, (null | string)[]][] = [
 ];
 
 describe(SynthesizeDefinitionsService, () => {
+  let synthesizeDefinitionsService: SynthesizeDefinitionsService;
+
   let database: DatabaseTestingModule;
   let reader: MorphemizeWordService;
 
@@ -108,6 +112,11 @@ describe(SynthesizeDefinitionsService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: synthesizeDefinitionsService } = await buildTestingModule(
+      SynthesizeDefinitionsService,
+      { providers: [ModelRepliesService, { provide: MODEL, useValue: {} }] },
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -135,7 +144,10 @@ describe(SynthesizeDefinitionsService, () => {
       limit: 2,
       word: "unhappiness",
     });
-    const prompt = synthesisPrompt("unhappiness", morphemized.sequences);
+    const prompt = synthesizeDefinitionsService.synthesisPrompt(
+      "unhappiness",
+      morphemized.sequences,
+    );
     const model = new DeterministicModelService({
       responses: {
         [prompt]: {
@@ -160,7 +172,10 @@ describe(SynthesizeDefinitionsService, () => {
       },
     });
     const generate = vi.spyOn(model, "generateStructured");
-    const service = new SynthesizeDefinitionsService(model);
+    const service = new SynthesizeDefinitionsService(
+      model,
+      new ModelRepliesService(),
+    );
     const result = await service.synthesizeDefinitions({
       sequences: morphemized.sequences,
       word: "unhappiness",
@@ -183,6 +198,7 @@ describe(SynthesizeDefinitionsService, () => {
     const generate = vi.spyOn(model, "generateStructured");
     const result = await new SynthesizeDefinitionsService(
       model,
+      new ModelRepliesService(),
     ).synthesizeDefinitions({
       sequences: morphemized.sequences,
       word: "tree",

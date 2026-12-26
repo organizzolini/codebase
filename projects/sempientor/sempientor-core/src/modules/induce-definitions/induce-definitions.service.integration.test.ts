@@ -18,6 +18,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { splitWordsByAffix } from "../../../testing/affix-splits";
 import {
@@ -29,7 +30,7 @@ import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
-import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { NO_USAGE } from "../model/model.constants";
 import { MissingCapturedResponseError } from "../model/modules/deterministic-model/deterministic-model.constants";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
@@ -160,6 +161,8 @@ interface Stored {
 }
 
 describe(InduceDefinitionsService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let evidence: { negative: AffixEvidence; reversive: AffixEvidence };
   let lines: string[];
@@ -281,6 +284,8 @@ describe(InduceDefinitionsService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     const text = await readFile(FIXTURE, "utf8");
 
     lines = text.split("\n").filter(Boolean);
@@ -325,7 +330,9 @@ describe(InduceDefinitionsService, () => {
       [
         senseIds.map(({ id }) => id),
         senseIds.map(({ lemma, position }) =>
-          vectorLiteral(vectorOf(directionOf(lemma, position), position)),
+          vectorsService.vectorLiteral(
+            vectorOf(directionOf(lemma, position), position),
+          ),
         ),
         EMBEDDING_MODEL,
       ],

@@ -9,12 +9,8 @@ import {
   SYLLABLE_END,
   SYLLABLE_START,
 } from "./modules/learn-phonotactics/learn-phonotactics.constants";
-import {
-  compareText,
-  parseTranscription,
-} from "./modules/learn-phonotactics/learn-phonotactics.utilities";
+import { TranscriptionsService } from "./modules/learn-phonotactics/modules/transcriptions/transcriptions.service";
 import { ScoreWordlikenessService } from "./modules/score-wordlikeness/score-wordlikeness.service";
-import { scoreSyllables } from "./modules/score-wordlikeness/score-wordlikeness.utilities";
 import {
   OCCUPANTS_SQL,
   PAIRS_SQL,
@@ -57,6 +53,7 @@ export class SurveyPhonotacticService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly scoreWordlikeness: ScoreWordlikenessService,
+    private readonly transcriptionsService: TranscriptionsService,
   ) {}
 
   // 🔐 Private Fields
@@ -207,7 +204,7 @@ export class SurveyPhonotacticService {
     }
 
     for (const found of positions.values()) {
-      found.sort(compareText);
+      found.sort((a, b) => this.transcriptionsService.compareText(a, b));
     }
 
     return {
@@ -222,7 +219,10 @@ export class SurveyPhonotacticService {
 
   /** Highest score first, then by form, so ties never depend on arrival order. */
   compareGaps(a: RankedGap, b: RankedGap): number {
-    return b.score - a.score || compareText(a.form, b.form);
+    return (
+      b.score - a.score ||
+      this.transcriptionsService.compareText(a.form, b.form)
+    );
   }
 
   /** Every monosyllable the inventory allows: each position holds a shown segment, and each adjacent pair, edges included, is shown. */
@@ -286,7 +286,7 @@ export class SurveyPhonotacticService {
     let rejected = 0;
 
     for (const { ipa, wordIds } of rows) {
-      const syllables = parseTranscription(ipa);
+      const syllables = this.transcriptionsService.parseTranscription(ipa);
       const [only, ...rest] = syllables ?? [];
 
       if (syllables === undefined) {
@@ -328,7 +328,9 @@ export class SurveyPhonotacticService {
 
     for (const syllable of this.enumerateSyllables(inventory, bounds)) {
       const form = this.formOf(syllable);
-      const { score, unseen } = scoreSyllables(model, [syllable]);
+      const { score, unseen } = this.scoreWordlikeness.scoreSyllables(model, [
+        syllable,
+      ]);
 
       enumerated += 1;
 

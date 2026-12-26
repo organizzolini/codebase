@@ -1,9 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
 import { MINIMUM_POLE_SEPARATION } from "../../reduce-domain.constants";
-import { ZERO_LENGTH } from "../probe-points/probe-points.constants";
+import { ProbeExpressionsService } from "../probe-points/modules/probe-expressions/probe-expressions.service";
+import {
+  ProbeExpressionError,
+  ZERO_LENGTH,
+} from "../probe-points/probe-points.constants";
 
-import type { AxisFrame, AxisSummary } from "../../reduce-domain.types";
+import type {
+  AxisFrame,
+  AxisInput,
+  AxisSummary,
+} from "../../reduce-domain.types";
 
 /**
  * Places semantic axes between positive and negative pole vectors, projects
@@ -13,7 +21,9 @@ import type { AxisFrame, AxisSummary } from "../../reduce-domain.types";
 export class PlaceAxesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly probeExpressionsService: ProbeExpressionsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -60,6 +70,32 @@ export class PlaceAxesService {
     );
 
     return (2 * dot) / (length * separation);
+  }
+
+  /** Reads `name=positive vs negative`, each pole a probe expression. */
+  public parseAxis(text: string): AxisInput {
+    const equals = text.indexOf("=");
+    const tokens = text
+      .slice(equals + 1)
+      .trim()
+      .split(/\s+/);
+    const split = tokens.indexOf("vs");
+
+    if (equals < 1 || split === -1) {
+      throw new ProbeExpressionError(
+        `"${text}" is not name=positive vs negative`,
+      );
+    }
+
+    return {
+      name: text.slice(0, equals),
+      negative: this.probeExpressionsService.parseProbeExpression(
+        tokens.slice(split + 1),
+      ),
+      positive: this.probeExpressionsService.parseProbeExpression(
+        tokens.slice(0, split),
+      ),
+    };
   }
 
   /** The extremes, mean and standard deviation of the values. */

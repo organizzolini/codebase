@@ -7,6 +7,9 @@ import {
 } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
+import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
+
 import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import { SelectReadingsService } from "./modules/select-readings/select-readings.service";
 import {
@@ -31,6 +34,12 @@ import type {
 import type { SynthesizedDefinitions } from "./modules/synthesize-definitions/synthesize-definitions.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
+
+const PROVIDERS = [
+  EscapeMarkdownService,
+  ModelFailuresService,
+  SelectReadingsService,
+];
 
 const MOCKS = [
   GraphRunsService,
@@ -150,7 +159,7 @@ interface Built extends BuiltTestingModule<SemantService> {
 async function build(morphemized: MorphemizedWord): Promise<Built> {
   const built = await buildTestingModule(SemantService, {
     mocks: MOCKS,
-    providers: [SelectReadingsService],
+    providers: PROVIDERS,
   });
   const graphRuns = built.mock(GraphRunsService);
   const morphemizer = built.mock(MorphemizeWordService);
@@ -166,7 +175,7 @@ describe(SemantService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SemantService, {
       mocks: MOCKS,
-      providers: [SelectReadingsService],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(SemantService);

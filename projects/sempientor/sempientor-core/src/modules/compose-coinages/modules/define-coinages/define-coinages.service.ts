@@ -22,7 +22,7 @@ import {
   MAX_DEFINITION_LENGTH,
   SET_DEFINITION_SQL,
 } from "./define-coinages.constants";
-import { groupDescriptions } from "./define-coinages.utilities";
+import { DescribePartsService } from "./modules/describe-parts/describe-parts.service";
 
 import type { Model } from "../../../model/model.types";
 import type { PartRow } from "../../compose-coinages.types";
@@ -53,6 +53,7 @@ export class DefineCoinagesService {
     private readonly dataSource: DataSource,
     private readonly graphRuns: GraphRunsService,
     @Inject(MODEL) private readonly model: Model,
+    private readonly describePartsService: DescribePartsService,
   ) {}
 
   // 🔐 Private Fields
@@ -128,13 +129,13 @@ export class DefineCoinagesService {
       ROOT_GLOSS_LIMIT,
     ]);
 
-    return groupDescriptions(readings, rows).map(
-      ({ coinageId, description, form }) => ({
+    return this.describePartsService
+      .groupDescriptions(readings, rows)
+      .map(({ coinageId, description, form }) => ({
         description,
         form,
         id: coinageId,
-      }),
-    );
+      }));
   }
 
   /** The sentences of the instructions as lower-case words, those long enough to be recognised. */

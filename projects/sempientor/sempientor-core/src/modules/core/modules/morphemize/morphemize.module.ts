@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { GraphRunsModule } from "@codebase/inference";
 import { SempientorDatabaseModule } from "@codebase/sempientor-db";
 
+import { ReadDecompositionsModule } from "./modules/read-decompositions/read-decompositions.module";
 import { MorphemizeService } from "./morphemize.service";
 
 /**
@@ -12,7 +13,11 @@ import { MorphemizeService } from "./morphemize.service";
 @Module({
   controllers: [],
   exports: [MorphemizeService],
-  imports: [GraphRunsModule, SempientorDatabaseModule],
+  imports: [
+    GraphRunsModule,
+    SempientorDatabaseModule,
+    ReadDecompositionsModule,
+  ],
   providers: [MorphemizeService],
 })
 export class MorphemizeModule {}

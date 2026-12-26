@@ -9,10 +9,12 @@ import { ZodError } from "zod";
 import { CheckpointerModule } from "@codebase/inference";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import {
+  DataSource,
   SEMPIENTOR_DATABASE_ENTITIES,
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { AssaySurveyService } from "../compose-coinages/modules/assay-survey/assay-survey.service";
@@ -23,10 +25,9 @@ import { PronunciationBackfillService } from "../core/modules/pronunciation-back
 
 import { LearnPhonotacticsModule } from "./modules/learn-phonotactics/learn-phonotactics.module";
 import { LearnPhonotacticsService } from "./modules/learn-phonotactics/learn-phonotactics.service";
-import { parseTranscription } from "./modules/learn-phonotactics/learn-phonotactics.utilities";
+import { TranscriptionsService } from "./modules/learn-phonotactics/modules/transcriptions/transcriptions.service";
 import { ScoreWordlikenessModule } from "./modules/score-wordlikeness/score-wordlikeness.module";
 import { ScoreWordlikenessService } from "./modules/score-wordlikeness/score-wordlikeness.service";
-import { scoreTranscription } from "./modules/score-wordlikeness/score-wordlikeness.utilities";
 import { SurveyPhonotacticModule } from "./survey-phonotactic.module";
 import { SurveyPhonotacticService } from "./survey-phonotactic.service";
 
@@ -58,6 +59,9 @@ const DEFAULTS = {
 };
 
 describe(SurveyPhonotacticService, () => {
+  let scoreWordlikenessService: ScoreWordlikenessService;
+  let transcriptionsService: TranscriptionsService;
+
   let database: DatabaseTestingModule;
   let survey: SurveyPhonotacticService;
 
@@ -123,6 +127,14 @@ describe(SurveyPhonotacticService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: scoreWordlikenessService } = await buildTestingModule(
+      ScoreWordlikenessService,
+      { mocks: [DataSource], providers: [TranscriptionsService] },
+    ));
+    ({ instance: transcriptionsService } = await buildTestingModule(
+      TranscriptionsService,
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -218,7 +230,9 @@ describe(SurveyPhonotacticService, () => {
     expect(gap).toBeDefined();
     expect(found.has("/pæt/")).toBe(true);
     expect(found.get("/pæt/")).toBeNull();
-    expect(gap?.score).toBe(scoreTranscription(model, "/pæt/").score);
+    expect(gap?.score).toBe(
+      scoreWordlikenessService.scoreTranscription(model, "/pæt/").score,
+    );
     expect(gap?.unseen).toBe(0);
     expect(summary.coinagesGap).toBe(summary.gaps.length);
     expect(summary.sequencesUnattested).toBe(summary.gaps.length);
@@ -243,7 +257,7 @@ describe(SurveyPhonotacticService, () => {
         where w.language = 'en' and p.ipa like '/%/'`,
     );
     const expected = rows.filter(
-      ({ ipa }) => parseTranscription(ipa) === undefined,
+      ({ ipa }) => transcriptionsService.parseTranscription(ipa) === undefined,
     );
     const summary = await run();
 

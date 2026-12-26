@@ -9,12 +9,8 @@ import {
   WordMorpheme,
 } from "@codebase/sempientor-db";
 
+import { ReadDecompositionsService } from "./modules/read-decompositions/read-decompositions.service";
 import { EMPTY_MORPHEMIZE_SUMMARY } from "./morphemize.constants";
-import {
-  addMorphemizeSummaries,
-  parseMorphemizeLine,
-  sum,
-} from "./morphemize.utilities";
 
 import type {
   Decomposition,
@@ -40,6 +36,7 @@ export class MorphemizeService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly graphRuns: GraphRunsService,
+    private readonly readDecompositionsService: ReadDecompositionsService,
   ) {}
 
   // 🔐 Private Fields
@@ -48,12 +45,33 @@ export class MorphemizeService {
 
   // 🔏 Private Methods
 
+  /** The two runs' counts added; the resume point stays the first's. */
+  private addMorphemizeSummaries(
+    first: MorphemizeSummary,
+    second: MorphemizeSummary,
+  ): MorphemizeSummary {
+    return {
+      decomposed: first.decomposed + second.decomposed,
+      entriesRead: first.entriesRead + second.entriesRead,
+      linesRead: first.linesRead + second.linesRead,
+      malformed: first.malformed + second.malformed,
+      otherLanguage: first.otherLanguage + second.otherLanguage,
+      partsWritten: first.partsWritten + second.partsWritten,
+      resumedFrom: first.resumedFrom,
+      splitsWritten: first.splitsWritten + second.splitsWritten,
+      unmatched: first.unmatched + second.unmatched,
+      unmorphemized: first.unmorphemized + second.unmorphemized,
+    };
+  }
+
   /** Writes one batch, then returns what it did. */
   private async commitBatch(
     lines: string[],
     manager: EntityManager,
   ): Promise<MorphemizeSummary> {
-    const parsed = lines.map((line) => parseMorphemizeLine(line));
+    const parsed = lines.map((line) =>
+      this.readDecompositionsService.parseMorphemizeLine(line),
+    );
     const words = parsed.flatMap((line) =>
       line.kind === "word" ? [line.word] : [],
     );
@@ -148,6 +166,11 @@ export class MorphemizeService {
         await manager.delete(Morpheme, { id: morphemeId });
       }
     }
+  }
+
+  /** The total of `numbers`. */
+  private sum(numbers: number[]): number {
+    return numbers.reduce((total, number) => total + number, 0);
   }
 
   /** Upserts a piece's morpheme form, linked to its word when it is a root, and returns its id. */
@@ -249,7 +272,7 @@ export class MorphemizeService {
     });
     await this.removeUnused(manager, before);
 
-    return { parts: sum(parts), readings: decompositions.length };
+    return { parts: this.sum(parts), readings: decompositions.length };
   }
 
   // 🌎 Public Methods
@@ -273,7 +296,7 @@ export class MorphemizeService {
     });
 
     return results.reduce(
-      (total, batch) => addMorphemizeSummaries(total, batch),
+      (total, batch) => this.addMorphemizeSummaries(total, batch),
       { ...EMPTY_MORPHEMIZE_SUMMARY, resumedFrom },
     );
   }

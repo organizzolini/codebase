@@ -12,6 +12,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
@@ -20,7 +21,7 @@ import {
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 
 import { ClusterAffixSensesModule } from "./cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "./cluster-affix-senses.service";
@@ -44,6 +45,7 @@ const WIDTH = 4096;
 
 /** The senses the nine fixture words have, and the occurrences of `un-`. */
 const SENSE_COUNT = 28;
+
 const UN_WORDS = 7;
 
 // Each direction owns two dimensions, so directions are exactly orthogonal and
@@ -109,6 +111,8 @@ function vectorOf(direction: Direction, variation: number): number[] {
 }
 
 describe(ClusterAffixSensesService, () => {
+  let vectorsService: VectorsService;
+
   let service: ClusterAffixSensesService;
   let database: DatabaseTestingModule;
   let lines: string[];
@@ -127,7 +131,9 @@ describe(ClusterAffixSensesService, () => {
     const rows = senseIds.map(({ id, lemma, position }) => ({
       id,
       model: modelOf(lemma),
-      vector: vectorLiteral(vectorOf(directionFor(lemma, position), position)),
+      vector: vectorsService.vectorLiteral(
+        vectorOf(directionFor(lemma, position), position),
+      ),
     }));
 
     await database.dataSource.query(
@@ -211,11 +217,13 @@ describe(ClusterAffixSensesService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(${WIDTH})
         where word_id = (select id from words where lemma = $1)`,
-      [lemma, vectorLiteral(vector)],
+      [lemma, vectorsService.vectorLiteral(vector)],
     );
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     const text = await readFile(FIXTURE, "utf8");
 
     lines = text.split("\n").filter(Boolean);
