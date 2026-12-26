@@ -32,13 +32,17 @@ import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
-/** Adds to `into` a level's count reads: through each span a bar draws, then by start and end day or month when asked. */
+/** Adds to `into` a level's count reads: through each span a bar draws, and by day or month. */
 export function appendCountCalls(
-  query: GroupedCallQuery,
-  { periods, spans = [] }: GroupExtras,
+  {
+    clauses,
+    ...query
+  }: GroupedCallQuery & Readonly<{ clauses: readonly QueryFilterNode[] }>,
+  extras: GroupExtras | undefined,
   into: CalendarEventsCall[],
 ): void {
-  const { filtering, grouping } = query;
+  const { periods, spans = [] } = extras ?? {};
+  const { grouping } = query;
   const metrics = ["events"];
   const read = { ...query, pagination: { page: 1, size: COUNT_PAGE_SIZE } };
 
@@ -47,7 +51,7 @@ export function appendCountCalls(
 
   // Written here, not beneath, to keep the call stack within its limit.
   for (const { first, last } of spans) {
-    const through: QueryFilterNode[] = filtering?.root ? [filtering.root] : [];
+    const through: QueryFilterNode[] = [...clauses];
 
     // The events running on both the span's ends.
     for (const day of [first, last]) {

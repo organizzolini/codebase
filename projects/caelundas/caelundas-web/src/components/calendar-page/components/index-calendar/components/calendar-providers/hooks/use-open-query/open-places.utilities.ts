@@ -1,4 +1,5 @@
 import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
+import { listClauses } from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 
 import {
   CLOSED_PREFIX,
@@ -278,7 +279,8 @@ export function toPlacedRead(
     months,
   );
 
-  const through: QueryFilterNode[] = filter ? [filter] : [];
+  // Listed beside the span's rules: a date rule bounds a read only at the top.
+  const through: QueryFilterNode[] = [...listClauses(filter)];
 
   // Written here, not beneath, to keep the call stack within its limit.
   for (const day of [first, last]) {

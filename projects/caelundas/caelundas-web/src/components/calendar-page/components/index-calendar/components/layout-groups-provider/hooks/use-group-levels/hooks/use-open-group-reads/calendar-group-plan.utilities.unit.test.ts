@@ -399,6 +399,7 @@ describe(planGroupTree, () => {
 
       appendCountCalls(
         {
+          clauses: [],
           grouping: { levels: ["body"] },
           pagination: { page: 1, size: 100 },
         },

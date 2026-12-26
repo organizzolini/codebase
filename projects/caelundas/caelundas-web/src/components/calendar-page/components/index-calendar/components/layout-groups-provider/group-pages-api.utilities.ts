@@ -2,7 +2,10 @@ import { readCalendarEvents } from "../../../../../calendar-frame/events-api.uti
 import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { toPlacedRead } from "../calendar-providers/hooks/use-open-query/open-places.utilities";
 
-import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
+import {
+  listClauses,
+  toCalendarEventsInput,
+} from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import {
   applyExtraAnswers,
@@ -300,8 +303,12 @@ export function toOpenGroupCall(
 
   if (counts && isGrouped && call.query.grouping) {
     appendCountCalls(
-      { ...call.query, grouping: call.query.grouping },
-      context.extras ?? {},
+      {
+        ...call.query,
+        clauses: listClauses(call.query.filtering?.root),
+        grouping: call.query.grouping,
+      },
+      context.extras,
       counts,
     );
   }
