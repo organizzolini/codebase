@@ -126,6 +126,9 @@ describe(WorkspaceGraphsService, () => {
   beforeEach(() => {
     projectRoot = createTemporaryDirectory("workspace-graphs-service");
 
+    vi.mocked(configurationService.hasCommandLineSelection).mockReturnValue(
+      false,
+    );
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([]);
     vi.mocked(typescriptService.buildProgram).mockReturnValue(
       createMock<TypescriptProjectProgram>(),
@@ -133,7 +136,10 @@ describe(WorkspaceGraphsService, () => {
     vi.mocked(pythonService.discoverProjects).mockReturnValue([]);
     vi.mocked(
       fileImportsWorkspaceGraphService.buildWorkspaceGraph,
-    ).mockReturnValue({ edges: [], fileNames: [] });
+    ).mockReturnValue({
+      edges: [],
+      fileNames: [],
+    });
     vi.mocked(mermaidService.renderFileImportsWorkspaceGraph).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
@@ -141,7 +147,10 @@ describe(WorkspaceGraphsService, () => {
     vi.mocked(nestjsProjectService.exploreProject).mockResolvedValue([]);
     vi.mocked(
       nestjsModulesWorkspaceGraphService.buildWorkspaceGraph,
-    ).mockReturnValue({ edges: [], moduleNames: [] });
+    ).mockReturnValue({
+      edges: [],
+      moduleNames: [],
+    });
     vi.mocked(mermaidService.renderNestjsModulesWorkspaceGraph).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
@@ -193,7 +202,10 @@ describe(WorkspaceGraphsService, () => {
 
       expect(
         service.exportFileImportsWorkspaceGraph(buildContext()),
-      ).toStrictEqual({ entry: undefined, result: undefined });
+      ).toStrictEqual({
+        entry: undefined,
+        result: undefined,
+      });
     });
 
     it("builds the graph over the selected typescript and python projects only", () => {
@@ -608,6 +620,25 @@ describe(WorkspaceGraphsService, () => {
         edges: [{ implicit: false, source: "lexico", target: "logger" }],
         projectNames: ["lexico", "logger"],
       });
+    });
+
+    it("keeps the graph to print but delivers nothing when projects were selected", async () => {
+      vi.mocked(configurationService.resolveForWorkspace).mockReturnValue({
+        json: { path: "workspace-graph.json" },
+        markdown: undefined,
+        target: "json",
+      });
+      vi.mocked(
+        configurationService.hasCommandLineSelection,
+      ).mockReturnValueOnce(true);
+      const exportPath = path.join(projectRoot, "workspace-graph.json");
+      await writeFile(exportPath, "untouched");
+
+      const outcome = service.exportNxWorkspaceGraph(buildContext());
+
+      expect(outcome.entry).toBeDefined();
+      expect(outcome.result).toBeUndefined();
+      await expect(readFile(exportPath, "utf8")).resolves.toBe("untouched");
     });
 
     it("reports a missing JSON export as stale in check mode", () => {

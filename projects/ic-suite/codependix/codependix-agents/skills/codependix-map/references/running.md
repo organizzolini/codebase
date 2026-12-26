@@ -25,9 +25,10 @@
 `--tags` (exact Nx tags) take comma-separated lists. With either, only the
 matching projects get per-project graphs, whether or not `include` names them
 (`exclude` still wins), so other projects' files are neither written nor
-checked. Whole-workspace graphs draw only the selection, and
-`--check boundaries` judges only it. Do not `--write` with a selection when a
-`workspace` destination exists, or the narrowed graph overwrites it.
+checked. The `workspace` destinations are left alone too: a partial graph is
+never compared with, or written over, the committed whole one. Whole-workspace
+graphs that print or go to `--json-output`/`--markdown-output` draw only the
+selection, and `--check boundaries` judges only it.
 
 `--check boundaries` builds over the selection plus its transitive
 dependencies. A finding fails the run only when charged to a selected project;

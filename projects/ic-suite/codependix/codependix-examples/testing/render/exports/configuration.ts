@@ -360,7 +360,7 @@ async function buildResolutionSections(): Promise<ExampleSection[]> {
         configurationService.resolveForWorkspace(configuration, "nxProjects"),
       ),
       heading: "The Workspace Graph ignores both glob lists",
-      note: "It is exported once for the repository rather than once per project, so it carries no per-project override and `include`/`exclude` never apply to it. `--projects` and `--tags` are the exception: they narrow which projects are **nodes** in it, while its destination is still read from `workspace.nxProjects`.",
+      note: "It is exported once for the repository rather than once per project, so it carries no per-project override and `include`/`exclude` never apply to it. A `--projects` or `--tags` run narrows which projects are **nodes** in the printed graph, and neither writes nor checks its destination.",
     },
   ];
 }

@@ -265,11 +265,11 @@ export class MapCommand extends CommandRunner {
   }
 
   /**
-   * Parses the projects a run selects, replacing `include`. Also narrows the Workspace Graph and boundary gate to them.
+   * Parses the projects a run selects, replacing `include`. Narrows the printed Workspace Graph and boundary gate.
    */
   @Option({
     description:
-      "Comma-separated project names or roots, as globs: only these get per-project graphs, instead of those include selects. Also narrows the Workspace Graph to them, and --check boundaries to failing only on findings charged to them",
+      "Comma-separated project names or roots, as globs: only these get per-project graphs, instead of those include selects. The workspace's own files are neither written nor checked; a printed Workspace Graph is narrowed to them, and --check boundaries fails only on findings charged to them",
     flags: "--projects [projects]",
   })
   public parseProjects(value: string | undefined): string | undefined {
@@ -282,7 +282,7 @@ export class MapCommand extends CommandRunner {
    */
   @Option({
     description:
-      "Comma-separated Nx tags: only the tagged projects get per-project graphs, instead of those include selects. Narrows the Workspace Graph and --check boundaries to them, as --projects does",
+      "Comma-separated Nx tags: only the tagged projects get per-project graphs, instead of those include selects. Narrows the run and leaves the workspace's own files alone, as --projects does",
     flags: "--tags [tags]",
   })
   public parseTags(value: string | undefined): string | undefined {

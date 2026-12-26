@@ -31,7 +31,6 @@ import type {
 } from "../../graph-run.types";
 import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
-  CodependixRunMode,
   MarkdownSectionArguments,
   NestjsModuleGraph,
   ProjectRunResult,
@@ -114,17 +113,24 @@ export class WorkspaceGraphsService {
   }
 
   /**
-   * Delivers one already-built whole-workspace graph's configured destinations, at the workspace root.
-   * The one place both builders hand off to `DeliveryService`.
+   * Writes or checks a built graph's workspace destinations, unless projects were selected: a
+   * partial graph never meets the committed whole one.
    */
   private deliverWorkspaceGraph(args: {
+    context: GraphRunContext;
     jsonExport: unknown;
     markdownContent: string;
     markdownSubheading: string | undefined;
-    mode: CodependixRunMode;
     resolvedOutput: ResolvedCodependixGraphOutput;
-    workingDirectory: string;
-  }): ProjectRunResult {
+  }): ProjectRunResult | undefined {
+    const { configuration, mode, workingDirectory } = args.context;
+
+    if (
+      this.configurationService.hasCommandLineSelection(configuration.selection)
+    ) {
+      return undefined;
+    }
+
     return this.deliveryService.deliverGraphOutput({
       jsonContent:
         args.resolvedOutput.json === undefined
@@ -135,9 +141,9 @@ export class WorkspaceGraphsService {
           ? undefined
           : args.markdownContent,
       markdownSection: this.buildMarkdownSection(args.markdownSubheading),
-      mode: args.mode,
+      mode,
       project: {
-        absoluteRoot: args.workingDirectory,
+        absoluteRoot: workingDirectory,
         name: WORKSPACE_GRAPH_PROJECT_NAME,
       },
       resolvedOutput: args.resolvedOutput,
@@ -153,7 +159,7 @@ export class WorkspaceGraphsService {
   exportFileImportsWorkspaceGraph(
     context: GraphRunContext,
   ): WorkspaceGraphRunOutcome {
-    const { configuration, mode, workingDirectory } = context;
+    const { configuration } = context;
     const resolvedOutput = this.configurationService.resolveForWorkspace(
       configuration,
       FILE_IMPORTS_GRAPH_TYPE,
@@ -182,12 +188,11 @@ export class WorkspaceGraphsService {
     return {
       entry: { json: jsonExport, markdown: markdownContent },
       result: this.deliverWorkspaceGraph({
+        context,
         jsonExport,
         markdownContent,
         markdownSubheading: FILE_IMPORTS_MARKDOWN_SUBHEADING,
-        mode,
         resolvedOutput,
-        workingDirectory,
       }),
     };
   }
@@ -198,7 +203,7 @@ export class WorkspaceGraphsService {
   async exportNestjsModulesWorkspaceGraph(
     context: GraphRunContext,
   ): Promise<WorkspaceGraphRunOutcome> {
-    const { configuration, mode, workingDirectory } = context;
+    const { configuration } = context;
     const resolvedOutput = this.configurationService.resolveForWorkspace(
       configuration,
       NESTJS_MODULES_GRAPH_TYPE,
@@ -221,12 +226,11 @@ export class WorkspaceGraphsService {
     return {
       entry: { json: jsonExport, markdown: markdownContent },
       result: this.deliverWorkspaceGraph({
+        context,
         jsonExport,
         markdownContent,
         markdownSubheading: NESTJS_MODULES_MARKDOWN_SUBHEADING,
-        mode,
         resolvedOutput,
-        workingDirectory,
       }),
     };
   }
@@ -236,7 +240,7 @@ export class WorkspaceGraphsService {
    * Nx project graph. Skipped when the resolved target is `"none"`.
    */
   exportNxWorkspaceGraph(context: GraphRunContext): WorkspaceGraphRunOutcome {
-    const { configuration, graph, mode, workingDirectory } = context;
+    const { configuration, graph } = context;
     const resolvedOutput = this.configurationService.resolveForWorkspace(
       configuration,
       NX_PROJECTS_GRAPH_TYPE,
@@ -258,12 +262,11 @@ export class WorkspaceGraphsService {
     return {
       entry: { json: jsonExport, markdown: markdownContent },
       result: this.deliverWorkspaceGraph({
+        context,
         jsonExport,
         markdownContent,
         markdownSubheading: undefined,
-        mode,
         resolvedOutput,
-        workingDirectory,
       }),
     };
   }

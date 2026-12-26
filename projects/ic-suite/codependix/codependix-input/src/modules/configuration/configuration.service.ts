@@ -65,13 +65,6 @@ export class ConfigurationService {
 
   // 🔏 Private Methods
 
-  /** Whether `--projects` or `--tags` was given at all. */
-  private hasCommandLineSelection(
-    selection: ResolvedCodependixSelection,
-  ): boolean {
-    return selection.projects.length > 0 || selection.tags.length > 0;
-  }
-
   /** Whether `--projects` or `--tags` names a project. */
   private isProjectNamedOnCommandLine(
     args: ProjectSelectionArguments,
@@ -161,6 +154,13 @@ export class ConfigurationService {
       .split(SELECTION_SEPARATOR)
       .map((entry) => entry.trim())
       .filter((entry) => entry.length > 0);
+  }
+
+  /** Whether `--projects` or `--tags` was given at all. */
+  public hasCommandLineSelection(
+    selection: ResolvedCodependixSelection,
+  ): boolean {
+    return selection.projects.length > 0 || selection.tags.length > 0;
   }
 
   /**

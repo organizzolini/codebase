@@ -96,7 +96,9 @@ describe("map command", () => {
       });
       mkdirSync(
         path.join(workingDirectory, "packages/project-with-defaults-only"),
-        { recursive: true },
+        {
+          recursive: true,
+        },
       );
       mkdirSync(
         path.join(workingDirectory, "packages/project-without-a-file"),
@@ -231,7 +233,9 @@ describe("map command", () => {
       );
       const workspaceGraph = JSON.parse(
         readFileSync(workspaceGraphPath, "utf8"),
-      ) as { projectNames: string[] };
+      ) as {
+        projectNames: string[];
+      };
 
       expect(workspaceGraph.projectNames).toContain("project-without-a-file");
     });
@@ -311,6 +315,49 @@ describe("map command", () => {
       await run({ directory: workingDirectory, write: true });
 
       expect(readFileSync(other, "utf8")).not.toBe("untouched");
+    });
+
+    it("leaves the workspace's own file alone when projects are selected", async () => {
+      const workspaceGraphPath = path.join(
+        workingDirectory,
+        "workspace-graph.json",
+      );
+      const combinedPath = path.join(workingDirectory, "combined.json");
+      const selection = {
+        directory: workingDirectory,
+        projects: "project-with-own-file",
+      };
+
+      await run({ directory: workingDirectory, write: true });
+      const whole = readFileSync(workspaceGraphPath, "utf8");
+
+      // The whole graph differs from the narrowed one, yet is not judged.
+      const judged = await run({ ...selection, check: "reports" });
+
+      expect(judged.exitCode).toBe(0);
+
+      writeFileSync(workspaceGraphPath, "untouched");
+      await run({ ...selection, jsonOutput: combinedPath, write: true });
+
+      expect(readFileSync(workspaceGraphPath, "utf8")).toBe("untouched");
+      // What the run prints or combines is still narrowed to the selection.
+      expect(
+        JSON.parse(readFileSync(combinedPath, "utf8")) as unknown,
+      ).toMatchObject({
+        nxProjects: { projectNames: ["project-with-own-file"] },
+      });
+
+      const everything = await run({
+        check: "reports",
+        directory: workingDirectory,
+      });
+
+      expect(everything.exitCode).toBe(1);
+      expect(JSON.stringify(everything.loggedErrors)).toContain("workspace");
+
+      await run({ directory: workingDirectory, write: true });
+
+      expect(readFileSync(workspaceGraphPath, "utf8")).toBe(whole);
     });
   });
 
@@ -883,7 +930,10 @@ describe("map command", () => {
     it("warns about the entries of a partly matching selection, judging the rest", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        { projects: "a,a-typo", tags: "scope:nothing" },
+        {
+          projects: "a,a-typo",
+          tags: "scope:nothing",
+        },
       );
 
       expect(loggedWarns).toContainEqual([
@@ -911,7 +961,9 @@ describe("map command", () => {
     it("keeps a partly matching selection that finds nothing wrong passing", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        { projects: "d,d-typo" },
+        {
+          projects: "d,d-typo",
+        },
       );
 
       expect(exitCode).toBe(0);
@@ -937,7 +989,9 @@ describe("map command", () => {
     it("passes a named project that depends on neither end of a cycle", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        { projects: "d" },
+        {
+          projects: "d",
+        },
       );
 
       expect(exitCode).toBe(0);
@@ -948,7 +1002,9 @@ describe("map command", () => {
     it("passes a named project depending on a cycle, noting it in the dependency", async () => {
       const { exitCode, loggedErrors, loggedWarns } = await check(
         cycleWorkspace,
-        { projects: "c" },
+        {
+          projects: "c",
+        },
       );
 
       expect(exitCode).toBe(0);

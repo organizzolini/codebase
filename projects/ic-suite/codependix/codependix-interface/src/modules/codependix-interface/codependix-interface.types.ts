@@ -112,7 +112,7 @@ export interface CodependixConfiguration {
   projectTsconfigPath: string;
   /**
    * Export configuration for the Workspace Graph, exported once for the whole
-   * repository. Unaffected by `include`/`exclude`; `--projects`/`--tags` narrow its nodes.
+   * repository. Unaffected by `include`/`exclude`; a `--projects`/`--tags` run never writes or checks it.
    */
   workspace?: CodependixWorkspaceConfiguration | undefined;
 }

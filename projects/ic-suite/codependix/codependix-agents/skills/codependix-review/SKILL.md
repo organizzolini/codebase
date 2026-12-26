@@ -57,10 +57,8 @@ For `fileImports` and `nestjsModules` read `.fileImports.edges` and
 
 - A `--projects` selection draws only edges **between selected projects**, so
   to see a changed project's new edge into an unselected one, select both.
-- Never `--write` with a selection when a `workspace` destination exists: the
-  narrowed graph overwrites the committed one.
-- Without a workspace destination, `--write` regenerates each project's
-  committed exports; read `git diff` of them, then restore the files.
+- `--write --projects <changed>` regenerates only those projects' committed
+  exports, never the `workspace` ones; read `git diff`, then restore the files.
 - A multi-hop question ("can A now reach B through the new edge?") is
   `codependix path A B --config <path>` run at both refs; see
   `codependix-map`. A new path between nodes that had none is a bigger
