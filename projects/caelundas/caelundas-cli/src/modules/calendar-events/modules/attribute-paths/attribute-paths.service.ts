@@ -18,7 +18,8 @@ import type {
 } from "../attributes/attributes.types";
 
 /**
- * Works out the field values an event's raw tags and times stand for.
+ * Works out the field values an event's raw tags and times stand for, and the
+ * keys and slugs a path is known by.
  */
 @Injectable()
 export class AttributePathsService {
@@ -187,6 +188,32 @@ export class AttributePathsService {
   /** The key a path is told apart by: its names, in order. */
   public attributePathKey(path: AttributePath): string {
     return path.join("\u0000");
+  }
+
+  /**
+   * An attribute name as its `attributes.slug` column holds it: lowercase, runs of other
+   * characters as one `-`, trimmed. Throws when nothing is left.
+   */
+  public attributeSlug(name: string): string {
+    const slug = name
+      .toLowerCase()
+      .replaceAll(/[^a-z\d]+/gu, "-")
+      .replaceAll(/^-|-$/gu, "");
+
+    if (slug === "") {
+      throw new Error(
+        `🚫 The attribute name "${name}" has no letters or digits to slug.`,
+      );
+    }
+
+    return slug;
+  }
+
+  /**
+   * A path of attribute names as one string: the slug of each, joined by `_`.
+   */
+  public attributeSlugPath(path: readonly string[]): string {
+    return path.map((name) => this.attributeSlug(name)).join("_");
   }
 
   /**

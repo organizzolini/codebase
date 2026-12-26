@@ -10,6 +10,7 @@ import { EventFilterValuesService } from "../event-filter-values/event-filter-va
 
 import { DURATION_SQL, toMinutesSql } from "./event-filter-sql.constants";
 import { EventFilterSqlService } from "./event-filter-sql.service";
+import { EventFilterConditionsService } from "./modules/event-filter-conditions/event-filter-conditions.service";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventFilterGroup, EventFilterRule } from "../../filtering.types";
@@ -19,6 +20,7 @@ const service = new EventFilterSqlService(
   new EventFilterNumbersService(values),
   new EventFilterTimeKeysService(values),
   values,
+  new EventFilterConditionsService(),
 );
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000001";
@@ -96,6 +98,7 @@ describe(EventFilterSqlService, () => {
         EventFilterNumbersService,
         EventFilterTimeKeysService,
         EventFilterValuesService,
+        EventFilterConditionsService,
       ],
     });
 

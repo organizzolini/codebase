@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SKYFIELD_CACHE_SIZE } from "../../skyfield.constants";
 import { SkyfieldBodiesService } from "../skyfield-bodies/skyfield-bodies.service";
+import { SkyfieldLinesService } from "../skyfield-catalog/modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldCatalogService } from "../skyfield-catalog/skyfield-catalog.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
@@ -59,6 +60,7 @@ const providers = [
   SkyfieldInputService,
   SkyfieldSiderealTimeService,
   SkyfieldWheelService,
+  SkyfieldLinesService,
 ];
 
 /** Every curve a query shapes. */
