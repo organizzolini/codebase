@@ -150,6 +150,9 @@ Its projects come from the checked-out files, so it refuses a `--head` that is
 not the checked-out commit, before measuring anything: check that commit out and
 run it again. A comparison of one project takes any `--head`.
 
+A large workspace may need a bigger heap than Node's default for a `write` or a
+`check` that covers all of it: set `NODE_OPTIONS=--max-old-space-size=7168`.
+
 To write reports, run one or the other, never both at once. The workspace's
 `write` already writes every project's, so `run-many` over every project would
 write each twice, side by side:
