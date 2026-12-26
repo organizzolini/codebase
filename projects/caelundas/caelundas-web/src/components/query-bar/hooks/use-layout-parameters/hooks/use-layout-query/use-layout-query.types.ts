@@ -1,4 +1,5 @@
 import type { LayoutParameters } from "../../use-layout-parameters.types";
+import type { LinkDays } from "../use-layout/use-layout.types";
 import type { QueryParameters } from "./calendar-search.types";
 
 // 🏷️ Types
@@ -9,8 +10,8 @@ import type { QueryParameters } from "./calendar-search.types";
 export type LayoutQueryChange = Partial<
   Pick<LayoutParameters, "display" | "layout"> &
     Pick<QueryParameters, "page"> & {
-      /** The first and last day, written as the filter's date rule. */
-      dates: readonly [string, string];
+      /** Two days or a period's word, written as the filter's date rule. */
+      dates: LinkDays;
       /** A day to show the layout's period of. */
       day: string;
     }

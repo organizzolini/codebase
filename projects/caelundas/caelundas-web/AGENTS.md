@@ -685,8 +685,15 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link. No click may write a link the schema refuses, so every control writes through the
   strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows. `calendarEvents` and `attributes` receive the visible
+  strip, holds the picker and the arrows: presentation's `toDateFacet`. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` rule first in `filtering`.
+  The date rule's `values` may instead be one word (`this-week`, `this-month`,
+  `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the
+  reader's local day (never the dataset's zone), so layouts, the loader, query keys and
+  the API only see days; read the link's days through it. A writer that leaves the days
+  alone keeps the word (`readLinkDays`, `snapLinkDays`): strips, the event menu, views,
+  and a layout that draws the same period. A calendar layout that does not draw the word
+  (week draws `this-week`, month `this-month`, year `this-year`, day none) writes fixed days.
 - The `filter` search parameter is a flat list of rules in the API's shape, validated
   by `filterSchema` in `query-string.constants.ts`: a value that fails shows the error
   screen, and nothing is dropped or translated. `toQueryRules` and `toLinkRules` turn it

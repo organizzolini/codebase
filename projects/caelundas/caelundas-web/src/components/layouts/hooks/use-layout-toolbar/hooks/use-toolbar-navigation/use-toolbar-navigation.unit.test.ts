@@ -3,10 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useToolbarNavigation } from "./use-toolbar-navigation";
 
-import type {
-  ToolbarNavigation,
-  UseToolbarNavigationProperties,
-} from "./use-toolbar-navigation.types";
+import type { UseToolbarNavigationProperties } from "./use-toolbar-navigation.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 
 function renderNavigation(
   anchor: Date,
@@ -136,7 +134,7 @@ describe(useToolbarNavigation, () => {
   it("draws the title a view reports and calls its latest buttons", () => {
     const { result } = renderNavigation(new Date());
     const next = vi.fn<() => void>();
-    const reported: ToolbarNavigation = {
+    const reported: DateRangeNavigation = {
       isToday: false,
       next,
       prev: vi.fn<() => void>(),

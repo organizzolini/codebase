@@ -29,8 +29,10 @@ import {
 } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { LayoutSkyfield } from "./layout-skyfield";
 
-import type { ToolbarNavigation } from "../../../layouts/hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
-import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type {
+  DateRangeNavigation,
+  DateRangeValue,
+} from "@codebase/presentation";
 
 describe(LayoutSkyfield, () => {
   afterEach(() => {
@@ -52,7 +54,8 @@ describe(LayoutSkyfield, () => {
 
   it("syncs the selected date range to playback and advances smoothly while playing", async () => {
     const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
-    const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
+    const onNavigationChange =
+      vi.fn<(navigation: DateRangeNavigation) => void>();
     const anchor = new Date("2026-12-01T00:00:00.000Z");
 
     await renderWithSearch(

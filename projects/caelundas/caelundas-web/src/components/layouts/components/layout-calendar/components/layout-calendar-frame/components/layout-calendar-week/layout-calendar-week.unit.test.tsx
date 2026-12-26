@@ -6,8 +6,8 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 import { LayoutCalendarWeek } from "./layout-calendar-week";
 
 import type { EventGrouping } from "../../../../../../../calendar-frame/events-api.types";
-import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
@@ -23,7 +23,7 @@ function Harness(properties: Readonly<{ scale: "day" | "week" }>): ReactNode {
     <LayoutCalendarWeek
       calendar={useScale(`calendar-${properties.scale}`)}
       onDateChange={vi.fn<(date: Date) => void>()}
-      onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+      onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
       scale={properties.scale}
     />
   );
@@ -56,7 +56,7 @@ describe(LayoutCalendarWeek, () => {
         calendar={result.current}
         className="layout-calendar-week"
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         scale="week"
       />,
     );
@@ -73,7 +73,7 @@ describe(LayoutCalendarWeek, () => {
       <LayoutCalendarWeek
         calendar={result.current}
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         scale="week"
       />,
     );

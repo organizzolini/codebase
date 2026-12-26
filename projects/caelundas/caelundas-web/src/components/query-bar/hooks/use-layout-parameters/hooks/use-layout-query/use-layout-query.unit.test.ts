@@ -1,7 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { dateRule } from "../../../../../../../testing/event-filters";
+import {
+  dateRule,
+  periodRule,
+} from "../../../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 
 import { useLayoutQuery } from "./use-layout-query";
@@ -174,4 +177,42 @@ describe(useLayoutQuery, () => {
       ]);
     },
   );
+
+  it.each([
+    ["calendar-week", "table", "this-week"],
+    ["table", "calendar-month", "this-month"],
+    ["calendar-month", "charts", "this-month"],
+  ] as const)(
+    "keeps the word from %s to %s, which draws %s",
+    async (from, layout, word) => {
+      const { getSearch, result } = await setup({
+        filter: [periodRule(word)],
+        layout: from,
+      });
+
+      await act(async () => {
+        result.current.onChange({ layout });
+        await Promise.resolve();
+      });
+
+      expect(getSearch().layout).toBe(layout);
+      expect(getSearch().filter).toStrictEqual([periodRule(word)]);
+    },
+  );
+
+  it("writes fixed dates on changing to a layout that draws less of the word", async () => {
+    const { getSearch, result } = await setup({
+      filter: [periodRule("this-year")],
+      layout: "table",
+    });
+
+    await act(async () => {
+      result.current.onChange({ layout: "calendar-day" });
+      await Promise.resolve();
+    });
+
+    const year = String(new Date().getFullYear());
+
+    expect(getSearch().filter).toStrictEqual([dateRule(`${year}-01-01`)]);
+  });
 });
