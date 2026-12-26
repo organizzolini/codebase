@@ -1,5 +1,4 @@
 import {
-  nameOf,
   toChosen,
   useOpenPaths,
   useResults,
@@ -10,8 +9,9 @@ import { REPEATS } from "../../meanders-page.constants";
 import {
   readRepeats,
   toDisplay,
+  toResultsShape,
   toUnknownError,
-  toViewAttribute,
+  toViews,
 } from "../../meanders-page.utilities";
 
 import type {
@@ -20,7 +20,6 @@ import type {
 } from "../../meanders-page.types";
 import type { UseMeandersQueryResult } from "./use-meanders-query.types";
 import type {
-  QueryCatalogOption,
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
@@ -37,7 +36,10 @@ export function useMeandersQuery(
 ): UseMeandersQueryResult {
   // 🪝 Hooks
   // A link naming only a view takes its filter from the view.
-  const linked = withRequiredFilters(value, toViewedCatalog(catalog, value));
+  const linked = withRequiredFilters(value, {
+    ...catalog,
+    views: toViews(catalog, value),
+  });
   const shown = {
     ...linked,
     grouping: linked.grouping ?? catalog.defaults.grouping,
@@ -53,14 +55,7 @@ export function useMeandersQuery(
 
   // 🏗 Setup
   const repeats = readRepeats(shown.display);
-  const headers = [
-    { name: "Code", slug: "code" },
-    { name: "Drawing", slug: "drawing" },
-    ...shown.selecting.attributes.map((slug) => ({
-      name: nameOf(catalog.attributes, slug),
-      slug,
-    })),
-  ];
+  const { depth, headers } = toResultsShape(catalog, shown);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.
@@ -98,9 +93,13 @@ export function useMeandersQuery(
 
   // 🎁 Result
   return {
-    catalog: { ...toViewedCatalog(catalog, shown), displays: [slider] },
+    catalog: {
+      ...catalog,
+      displays: [slider],
+      views: toViews(catalog, shown),
+    },
     collapseAll,
-    depth: shown.grouping.levels?.length ?? 0,
+    depth,
     expandAll,
     handleChange,
     headers,
@@ -137,39 +136,4 @@ function toChosenQuery(
     ...chosen,
     ...(isRemoved ? { grouping: { levels: [] } } : grouping && { grouping }),
   };
-}
-
-/**
- * The catalog with a view per value of the default grouping: its filter
- * replaced, everything else in the query kept.
- */
-function toViewedCatalog(
-  catalog: MeandersCatalog,
-  value: QueryState,
-): MeandersCatalog {
-  const viewed = toViewAttribute(catalog);
-  if (viewed === undefined) return { ...catalog, views: [] };
-
-  const rules = value.filtering?.rules ?? [];
-  const at = rules.findIndex(({ field }) => field === viewed.slug);
-  const others = rules.filter(({ field }) => field !== viewed.slug);
-  const place = at === -1 ? others.length : at;
-  const views: QueryCatalogOption[] = (viewed.discrete?.options ?? []).map(
-    (option) => ({
-      ...option,
-      query: {
-        filtering: {
-          rules: others.toSpliced(place, 0, {
-            field: viewed.slug,
-            operator: "IS",
-            values: [option.slug],
-          }),
-        },
-        ...(value.grouping && { grouping: value.grouping }),
-        ...(value.sorting && { sorting: value.sorting }),
-      },
-    }),
-  );
-
-  return { ...catalog, views };
 }

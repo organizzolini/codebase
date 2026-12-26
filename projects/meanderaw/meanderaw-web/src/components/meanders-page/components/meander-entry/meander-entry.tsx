@@ -3,7 +3,7 @@ import { nameOf, TableCell } from "@codebase/presentation";
 import { useMeanderDrawing } from "./hooks/use-meander-drawing/use-meander-drawing";
 
 import type { MeanderRow } from "../../meanders-page.types";
-import type { QueryAttribute } from "@codebase/presentation";
+import type { Attribute } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -12,8 +12,8 @@ import type { ReactNode } from "react";
  * Properties for the MeanderEntry component.
  */
 export interface MeanderEntryProperties {
-  /** The fields a slug and its values are named by. */
-  attributes: readonly QueryAttribute[];
+  /** What a slug and its values are named by. */
+  attributes: readonly Attribute[];
   className?: string;
   layout: "list" | "table";
   meander: MeanderRow;
@@ -39,17 +39,14 @@ export function MeanderEntry(
   // 🏗 Setup
   const code = `${meander.code}r${String(repeats)}`;
   const fields = selected.map((slug) => {
-    const field = attributes.find((attribute) => attribute.slug === slug);
     const values =
       meander.attributes.find((held) => held.slug === slug)?.values ?? [];
 
     return {
       name: nameOf(attributes, slug),
       slug,
-      value:
-        values
-          .map((value) => nameOf(field?.discrete?.options ?? [], value))
-          .join(", ") || "—",
+      // A category's values are listed beside it; a number names itself.
+      value: values.map((value) => nameOf(attributes, value)).join(", ") || "—",
     };
   });
   const drawing = (

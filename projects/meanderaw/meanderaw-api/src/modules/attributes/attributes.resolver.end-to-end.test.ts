@@ -15,6 +15,7 @@ import {
   startMeanderawApplication,
   takeOverIngest,
 } from "../../../testing/meanderaw-application";
+import { SORTING_MAXIMUM_ATTRIBUTES } from "../../meanderaw-api.constants";
 
 import { AttributesModule } from "./attributes.module";
 
@@ -30,7 +31,7 @@ const QUERY = `{ attributes {
     isFilterable isGroupable isGroupingRequired isMultivalued isSelectable
     isSortable
   }
-  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
+  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingAttributes sortingLevels }
   metrics { slug }
 } }`;
 
@@ -152,6 +153,7 @@ describe("attributes resolver end-to-end suite", () => {
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
         sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       metrics: [],
