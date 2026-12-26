@@ -28,13 +28,31 @@ import {
   withClient,
 } from "./query-results.fixtures";
 
-import type { QueryState } from "../query-bar/query-bar.types";
+import type {
+  AttributeCatalog,
+  QueryState,
+} from "../query-bar/query-bar.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
 import type { ReactNode } from "react";
 
 // A loaded CI runner can take over a second, the default, to draw a hundred headings; a wait that succeeds ends at once either way.
 configure({ asyncUtilTimeout: 4000 });
+
+const SHARED_CATALOG: AttributeCatalog = {
+  attributes: [
+    {
+      isDisabled: false,
+      isFilteringRequired: false,
+      name: "Color",
+      note: "",
+      slug: "color",
+    },
+  ],
+  displays: [],
+  layouts: [],
+  views: [],
+};
 
 interface PageProperties {
   initial: QueryState;
@@ -229,6 +247,18 @@ describe(QueryResults, () => {
         .getAllByRole("button")
         .map((button) => button.textContent),
     ).toStrictEqual(["10", "20"]);
+  });
+
+  it("reads by the page sizes of a catalog of shared attributes", async () => {
+    const reads = serveReads();
+    renderPage({}, reads, {
+      catalog: { ...SHARED_CATALOG, pageSizes: [10] },
+    });
+
+    await expect(screen.findByTestId("query-results")).resolves.toBeDefined();
+    await waitFor(() => {
+      expect(reads.rowRequests.at(-1)?.query.pagination?.size).toBe(10);
+    });
   });
 
   it("applies its class name", () => {

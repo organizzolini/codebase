@@ -1,4 +1,5 @@
 import {
+  ALTERNATIVE_SCORED_OPERATORS,
   DEFAULT_PAGE_SIZE,
   NUMBER_OPERATORS,
   PAGE_KEEPING_SLICES,
@@ -10,6 +11,8 @@ import {
 
 import type { QueryStripFold } from "../query-strip/query-strip.types";
 import type {
+  AnyQueryCatalog,
+  AttributeCatalog,
   QueryAttribute,
   QueryBarStripProperties,
   QueryCatalogOption,
@@ -29,55 +32,35 @@ import type {
 
 // 🌎 Public Functions
 
-/** Whether an attribute takes an operator that scores, so relevance sorts. */
-export function canScore(attributes: readonly QueryAttribute[]): boolean {
-  for (const { continuous } of attributes) {
-    if (continuous?.kind !== "text") continue;
-
-    for (const operator of continuous.operators) {
-      if (SCORED_OPERATORS.has(operator)) return true;
-    }
-  }
-
-  return false;
-}
-
 /** The nodes the API counts against its cap: the tree's, and each value but a range's. */
 export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   const joined = new Map<string, number>();
   let count = 0;
 
   for (const rule of rules) {
-    const { operator, values } = rule;
+    const { either, negated, operator, values } = rule;
+    const isUnfinished =
+      !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
 
-    // Unfinished: nothing is sent.
-    if (
-      !VALUE_OPTIONAL_OPERATORS.has(operator) &&
-      values.join("").trim() === ""
-    ) {
-      continue;
-    }
+    // Nothing unfinished is sent.
+    if (isUnfinished) continue;
 
     const sent = toSentValues(rule).length;
 
-    if (rule.either !== undefined) {
-      const alternatives = joined.get(rule.either) ?? 0;
+    if (either !== undefined) {
+      const alternatives = joined.get(either) ?? 0;
 
       // A second alternative adds the node that joins them.
       count += alternatives === 1 ? 1 : 0;
-      joined.set(rule.either, alternatives + 1);
+      joined.set(either, alternatives + 1);
     }
 
-    const isRange =
-      rule.operator === "BETWEEN" || rule.operator === "NOT_BETWEEN";
-
-    // A request has no negative comparison: it sends the positive under `not`,
-    // which negating the rule cancels.
-    const isOpposite =
-      rule.operator === "NEQ" || rule.operator === "NOT_BETWEEN";
+    const isRange = operator === "BETWEEN" || operator === "NOT_BETWEEN";
+    // Sent as the positive under a `not`, which negating the rule cancels.
+    const isOpposite = operator === "NEQ" || operator === "NOT_BETWEEN";
 
     count += isRange ? 1 : sent + 1;
-    count += (rule.negated === true) === isOpposite ? 0 : 1;
+    count += (negated === true) === isOpposite ? 0 : 1;
   }
 
   return count === 0 ? 0 : count + 1;
@@ -134,7 +117,8 @@ export function findOption(
 
 /** Whether a finished rule scores its matches, so relevance can sort. */
 export function hasScoredRule(value: QueryState): boolean {
-  const joined = new Set<string>();
+  // Each "or" with a finished rule, and whether one of them compares text.
+  const joined = new Map<string, boolean>();
 
   for (const rule of value.filtering?.rules ?? []) {
     const { either, negated, operator, values } = rule;
@@ -144,11 +128,24 @@ export function hasScoredRule(value: QueryState): boolean {
     // Excluded matches have no score.
     if (negated === true || isUnfinished) continue;
     if (SCORED_OPERATORS.has(operator)) return true;
+    if (either === undefined) continue;
 
-    // Alternatives are ranked against each other, whatever their operators.
-    if (either !== undefined && joined.has(either)) return true;
+    // Text ranks its matches against those of its alternatives.
+    const isText = ALTERNATIVE_SCORED_OPERATORS.has(operator);
+    if (joined.has(either) && (isText || joined.get(either))) return true;
+    joined.set(either, isText);
+  }
 
-    joined.add(either ?? "");
+  return false;
+}
+
+/** Whether a catalog's attributes are of the shared shape. */
+export function isAttributeCatalog(
+  catalog: AnyQueryCatalog,
+): catalog is AttributeCatalog {
+  // Only an old attribute names its strips.
+  for (const attribute of catalog.attributes) {
+    if (!("strips" in attribute)) return true;
   }
 
   return false;
@@ -162,7 +159,10 @@ export function isNumberOperator(
 }
 
 /** The attributes a query names options of, whose names need loading. */
-export function listNamedAttributes(value: QueryState): string[] {
+export function listNamedAttributes(
+  value: QueryState,
+  skipped: readonly string[] = [],
+): string[] {
   const named = new Set<string>();
 
   const { filters = [], lists = [] } = value.grouping ?? {};
@@ -178,6 +178,8 @@ export function listNamedAttributes(value: QueryState): string[] {
       named.add(rule.field);
     }
   }
+
+  for (const slug of skipped) named.delete(slug);
 
   return [...named];
 }
@@ -208,6 +210,33 @@ export function listSortLevels(
   }
 
   return listed;
+}
+
+/**
+ * The attributes whose values are still to be read: listed options without
+ * any, or a category of the shared shape with nothing beneath it.
+ */
+export function listUnloaded(catalog: AnyQueryCatalog): ReadonlySet<string> {
+  const unloaded = new Set<string>();
+
+  if (isAttributeCatalog(catalog)) {
+    for (const { slug, valueType } of catalog.attributes) {
+      // Typed values are written, not read.
+      if ((valueType ?? "CATEGORY") === "CATEGORY") unloaded.add(slug);
+    }
+
+    for (const { parents } of catalog.attributes) {
+      for (const parent of parents ?? []) unloaded.delete(parent.slug);
+    }
+  } else {
+    for (const { discrete, slug } of catalog.attributes) {
+      if (discrete !== undefined && discrete.options === undefined) {
+        unloaded.add(slug);
+      }
+    }
+  }
+
+  return unloaded;
 }
 
 /** The name of the option with a slug, else the slug itself. */

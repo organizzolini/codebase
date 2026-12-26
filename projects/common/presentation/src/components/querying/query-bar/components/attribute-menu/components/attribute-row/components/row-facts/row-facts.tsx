@@ -1,5 +1,7 @@
 import { cn } from "cn";
 
+import { COUNT_FORMAT } from "../../../../../../../query-pager/query-pager.constants";
+
 import type { AttributeRowModel } from "../../../../attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -45,7 +47,7 @@ export function RowFacts(properties: Readonly<RowFactsProperties>): ReactNode {
     >
       {typeof attribute.count === "number" ? (
         <span className="text-muted-foreground text-xs tabular-nums">
-          {attribute.count}
+          {COUNT_FORMAT.format(attribute.count)}
         </span>
       ) : null}
       {beneath === undefined ? null : <span className={BADGE}>{beneath}</span>}

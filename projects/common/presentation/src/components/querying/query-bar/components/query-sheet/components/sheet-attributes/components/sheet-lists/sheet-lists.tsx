@@ -23,7 +23,7 @@ export interface SheetListsProperties
     >,
     Pick<
       SheetListing,
-      "actions" | "onToggle" | "opened" | "timeZone" | "toIcon" | "view"
+      "actions" | "onToggle" | "opened" | "renderValuePanel" | "toIcon" | "view"
     > {
   className?: string | undefined;
   /** The "or" edited; none edits the filters that must all match. */
@@ -89,7 +89,7 @@ export function SheetLists(
         onOpen={properties.onOpen}
         onToggle={properties.onToggle}
         opened={properties.opened}
-        timeZone={properties.timeZone}
+        renderValuePanel={properties.renderValuePanel}
         toIcon={properties.toIcon}
         view={properties.view}
       />

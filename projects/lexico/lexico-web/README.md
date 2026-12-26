@@ -97,8 +97,9 @@ holds the whole query (the grouping, the filter rules with the search among
 them, the sorts, the selected parts, the layout, the page, and which headings
 are open and on what page), so it can be shared, and Back undoes a change. The
 default layout is left out. The route's loader reads only the API's
-`attributes`, from which the query bar lists each attribute under its root with
-its values as options; the page reads what the link opens. Links elsewhere on the
+`attributes`, which the query bar lists as they are, each under its root with its
+values beneath; a root may be picked for all of its attributes, and "no value"
+finds the lemmas without one. The page reads what the link opens. Links elsewhere on the
 site name a search as `/search?query=…`, which reads the attributes and
 redirects here.
 

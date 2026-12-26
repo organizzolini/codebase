@@ -1,0 +1,746 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { useState } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../attribute-menu/attribute-menu.fixtures";
+
+import { AttributeQueryStrip } from "./attribute-query-strip";
+
+import type {
+  AttributeCatalog,
+  QueryFilterRule,
+  QueryState,
+} from "../../../../query-bar.types";
+import type { ReactNode } from "react";
+
+const CATALOG: AttributeCatalog = {
+  attributes: SAMPLE_ATTRIBUTES,
+  displays: [],
+  layouts: [],
+  views: [],
+};
+const EMPTY: QueryState = { display: [], layout: "table" };
+const RED: QueryFilterRule = {
+  field: "color",
+  operator: "IS",
+  values: ["red"],
+};
+const emitted: QueryState[] = [];
+
+/** The words of each button of the strip, in order. */
+function buttons(): string[] {
+  return screen
+    .getAllByRole("button")
+    .map((button) => button.getAttribute("aria-label") ?? button.textContent);
+}
+
+/** Presses Escape in what is open. */
+async function escape(): Promise<void> {
+  fireEvent.keyDown(document.activeElement ?? document.body, {
+    key: "Escape",
+  });
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+}
+
+/** A strip holding its own query, as a page does. */
+function Harness(
+  properties: Readonly<{
+    catalog?: Partial<AttributeCatalog>;
+    initial?: Partial<QueryState>;
+    /** Takes a change later, as a router does. */
+    isLate?: boolean;
+    onCollapseAll?: (level: number) => void;
+    strip: "filter" | "group" | "sort";
+  }>,
+): ReactNode {
+  const [value, setValue] = useState<QueryState>({
+    ...EMPTY,
+    ...properties.initial,
+  });
+
+  return (
+    <AttributeQueryStrip
+      catalog={{ ...CATALOG, ...properties.catalog }}
+      onChange={(next) => {
+        emitted.push(next);
+        if (properties.isLate) setTimeout(setValue, 0, next);
+        else setValue(next);
+      }}
+      onCollapseAll={properties.onCollapseAll}
+      renderValuePanel={renderSampleValuePanel}
+      strip={properties.strip}
+      value={value}
+    />
+  );
+}
+
+/** Presses a button and waits for what it opens. */
+async function open(
+  name: RegExp | string,
+  role: "dialog" | "menu" = "dialog",
+): Promise<HTMLElement> {
+  fireEvent.click(screen.getByRole("button", { name }));
+
+  return await screen.findByRole(role);
+}
+
+/** The tree row of an attribute. */
+function row(slug: string): HTMLElement {
+  const found = screen
+    .getAllByRole("treeitem")
+    .find((item) => item.dataset["slug"] === slug);
+
+  if (found === undefined) throw new Error(`No row of ${slug}.`);
+
+  return found;
+}
+
+/** Ticks a row's box. */
+function tick(slug: string): void {
+  fireEvent.click(
+    row(slug).querySelector('[data-slot="attribute-box"]') ?? row(slug),
+  );
+}
+
+describe(AttributeQueryStrip, () => {
+  beforeEach(() => {
+    cleanup();
+    emitted.length = 0;
+  });
+
+  it("opens the attribute menu from the opener, with row actions", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+    await open("Filter");
+
+    expect(screen.getByTestId("attribute-menu")).toBeDefined();
+
+    fireEvent.click(row("look"));
+
+    expect(screen.getByRole("button", { name: "color options" })).toBeDefined();
+  });
+
+  it("draws a filter's name, operator and values", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+
+    expect(buttons()).toStrictEqual(["Filter", "color", "is any of", "red"]);
+
+    await open("color", "menu");
+
+    expect(screen.getByRole("menuitem", { name: "Or…" })).toBeDefined();
+  });
+
+  it("changes a filter's comparison from its operator", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+    await open("is any of", "menu");
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "is none of" }));
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      { ...RED, negated: true },
+    ]);
+  });
+
+  it("opens a filter's values on its attribute, and returns to page one", async () => {
+    render(
+      <Harness
+        initial={{
+          filtering: { rules: [RED] },
+          pagination: { page: 3, size: 50 },
+        }}
+        strip="filter"
+      />,
+    );
+    await open("red");
+    tick("blue");
+
+    expect(emitted.at(-1)).toMatchObject({
+      filtering: { rules: [{ field: "color", values: ["red", "blue"] }] },
+      pagination: { page: 1 },
+    });
+
+    await escape();
+
+    expect(document.activeElement?.textContent).toBe("red, blue");
+  });
+
+  it("joins an or from the facet, drawn together", async () => {
+    render(
+      <Harness
+        initial={{
+          filtering: {
+            rules: [RED, { field: "place", operator: "IS", values: ["north"] }],
+          },
+        }}
+        strip="filter"
+      />,
+    );
+    await open("color", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(row("look"));
+    fireEvent.click(row("shape"));
+    tick("round");
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      { ...RED, either: "or-1" },
+      { field: "place", operator: "IS", values: ["north"] },
+      { either: "or-1", field: "shape", operator: "IS", values: ["round"] },
+    ]);
+
+    await escape();
+
+    expect(
+      buttons().filter((name) => /color|shape|place/.test(name)),
+    ).toStrictEqual(["color", "or shape", "place"]);
+    expect(emitted.at(-1)?.filtering?.rules[0]?.either).toBe("or-1");
+  });
+
+  it("leaves a plain filter when an or closes with no tick", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+    await open("color", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+    await screen.findByRole("dialog");
+    await escape();
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([RED]);
+  });
+
+  it.each(["facet", "row"])(
+    "opens an or from a %s though the query changes later",
+    async (from) => {
+      render(
+        <Harness
+          initial={{ filtering: { rules: [RED] } }}
+          strip="filter"
+          isLate
+        />,
+      );
+      if (from === "row") {
+        await open("Filter");
+        fireEvent.click(row("look"));
+        await open("color options", "menu");
+      } else {
+        await open("color", "menu");
+      }
+      fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+
+      await waitFor(() => {
+        expect(screen.getByRole("dialog").textContent).toContain("shape");
+        expect(buttons()).toContain("color");
+      });
+      await waitFor(() => {
+        expect(screen.getAllByTestId("attribute-menu")).toHaveLength(1);
+      });
+
+      fireEvent.click(row("shape"));
+      tick("round");
+
+      await waitFor(() => {
+        expect(buttons()).toContain("or shape");
+      });
+    },
+  );
+
+  it("joins an or from a row of the opener's menu", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+    await open("Filter");
+    fireEvent.click(row("look"));
+    await open("color options", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId("attribute-menu")).toHaveLength(1);
+    });
+    fireEvent.click(row("shape"));
+    tick("round");
+
+    expect(emitted.at(-1)?.filtering?.rules.at(-1)?.either).toBe("or-1");
+  });
+
+  it("keeps an or open when it is chosen again from a row", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+    await open("color", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(row("look"));
+    await open("color options", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+
+    expect(screen.getAllByTestId("attribute-menu")).toHaveLength(1);
+
+    fireEvent.click(row("shape"));
+    tick("round");
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      { ...RED, either: "or-1" },
+      { either: "or-1", field: "shape", operator: "IS", values: ["round"] },
+    ]);
+  });
+
+  it("keeps an or open on its other part when the first is cleared", async () => {
+    render(
+      <Harness
+        initial={{
+          filtering: {
+            rules: [
+              { ...RED, either: "or-1" },
+              {
+                either: "or-1",
+                field: "shape",
+                operator: "IS",
+                values: ["round"],
+              },
+            ],
+          },
+        }}
+        strip="filter"
+      />,
+    );
+    await open("red");
+    tick("red");
+
+    await waitFor(() => {
+      expect(row("round")).toBeDefined();
+    });
+    await escape();
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      { field: "shape", operator: "IS", values: ["round"] },
+    ]);
+  });
+
+  it("focuses the opener when clearing its last value takes the facet away", async () => {
+    render(
+      <Harness
+        initial={{ filtering: { rules: [RED] } }}
+        strip="filter"
+      />,
+    );
+    await open("red");
+    tick("red");
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe("Filter");
+    });
+  });
+
+  it("never removes a required filter", async () => {
+    render(
+      <Harness
+        initial={{
+          filtering: {
+            rules: [{ field: "status", operator: "IS", values: ["open"] }],
+          },
+        }}
+        strip="filter"
+      />,
+    );
+    await open("status", "menu");
+
+    expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Or…" })).toBeNull();
+  });
+
+  it("changes a required filter", async () => {
+    render(
+      <Harness
+        initial={{
+          filtering: {
+            rules: [{ field: "status", operator: "IS", values: ["open"] }],
+          },
+        }}
+        strip="filter"
+      />,
+    );
+    await open("open");
+    tick("open");
+
+    expect(emitted).toStrictEqual([]);
+
+    tick("closed");
+    tick("open");
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      { field: "status", operator: "ANY", values: ["open"] },
+    ]);
+  });
+
+  it("moves the focus to a neighbor after Remove, and keeps it after Only", async () => {
+    render(
+      <Harness
+        initial={{
+          sorting: {
+            levels: [
+              { field: "color", order: "ASCENDING" },
+              { field: "shape", order: "ASCENDING" },
+              { field: "place", order: "ASCENDING" },
+            ],
+          },
+        }}
+        strip="sort"
+      />,
+    );
+    await open("Sorted by color, ascending", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe("shape");
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+    await open("Sorted by place, ascending", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Only" }));
+
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe("place");
+    });
+    expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+      { field: "place", order: "ASCENDING" },
+    ]);
+  });
+
+  it("draws caller facets around its own", () => {
+    render(
+      <AttributeQueryStrip
+        catalog={CATALOG}
+        facets={{
+          after: [{ key: "after", label: "after" }],
+          before: [{ key: "before", label: "before" }],
+        }}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        renderValuePanel={renderSampleValuePanel}
+        strip="filter"
+        value={{ ...EMPTY, filtering: { rules: [RED] } }}
+      />,
+    );
+
+    expect(buttons()).toStrictEqual([
+      "Filter",
+      "before",
+      "color",
+      "is any of",
+      "red",
+      "after",
+    ]);
+  });
+
+  it("names a root in Group, steps a level and collapses from its first", async () => {
+    const onCollapseAll = vi.fn<(level: number) => void>();
+    render(
+      <Harness
+        initial={{ grouping: { levels: ["place", "look"] } }}
+        onCollapseAll={onCollapseAll}
+        strip="group"
+      />,
+    );
+    await open("look (4)", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Collapse all" }));
+
+    expect(onCollapseAll).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it("counts a root's attributes before a level's place", async () => {
+    const onCollapseAll = vi.fn<(level: number) => void>();
+    render(
+      <Harness
+        initial={{ grouping: { levels: ["look", "place"] } }}
+        onCollapseAll={onCollapseAll}
+        strip="group"
+      />,
+    );
+    await open("place", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Collapse all" }));
+
+    expect(onCollapseAll).toHaveBeenCalledExactlyOnceWith(4);
+  });
+
+  it("changes a level's step", async () => {
+    render(
+      <Harness
+        initial={{ grouping: { levels: ["weight-by-ten"] } }}
+        strip="group"
+      />,
+    );
+    await open("By ten", "menu");
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "By hundred" }));
+
+    expect(emitted.at(-1)?.grouping?.levels).toStrictEqual([
+      "weight-by-hundred",
+    ]);
+  });
+
+  describe("sorting", () => {
+    const sorts = {
+      exclusiveSorts: [["shape", "color"]],
+      sorts: [{ name: "Count", slug: "count" }],
+    };
+
+    beforeEach(() => {
+      cleanup();
+      emitted.length = 0;
+    });
+
+    it("offers the other sorts under Results, with no box on the root", async () => {
+      render(
+        <Harness
+          catalog={sorts}
+          strip="sort"
+        />,
+      );
+      await open("Sort");
+
+      expect(row("sorting-results").textContent).toContain("Results");
+      expect(row("sorting-results").getAttribute("aria-checked")).toBeNull();
+      expect(row("look").getAttribute("aria-checked")).toBeNull();
+      expect(row("origin").getAttribute("aria-checked")).toBe("false");
+
+      fireEvent.click(row("sorting-results"));
+      tick("count");
+
+      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+        { field: "count", order: "ASCENDING" },
+      ]);
+    });
+
+    it("lets a sort of an exclusive set replace the other", async () => {
+      render(
+        <Harness
+          catalog={{ ...sorts, limits: { sortingLevels: 2 } }}
+          initial={{
+            sorting: {
+              levels: [
+                { field: "shape", order: "DESCENDING" },
+                { field: "place", order: "ASCENDING" },
+              ],
+            },
+          }}
+          strip="sort"
+        />,
+      );
+      await open("Sort");
+      fireEvent.click(row("look"));
+
+      expect(row("color").getAttribute("aria-disabled")).toBeNull();
+
+      tick("color");
+
+      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+        { field: "color", order: "ASCENDING" },
+        { field: "place", order: "ASCENDING" },
+      ]);
+    });
+
+    it("blocks a tick past the attributes a sort may reach", async () => {
+      render(
+        <Harness
+          catalog={{ limits: { sortingAttributes: 3 } }}
+          strip="sort"
+        />,
+      );
+      await open("Sort");
+
+      expect(row("look").getAttribute("aria-disabled")).toBeNull();
+      expect(row("look").textContent).toContain(
+        "Sorting limit reached: attributes 3.",
+      );
+
+      tick("look");
+
+      expect(emitted).toStrictEqual([]);
+    });
+  });
+
+  describe("a standing sort", () => {
+    const standing = {
+      defaultSort: { field: "place", order: "ASCENDING" },
+    } as const;
+
+    beforeEach(() => {
+      cleanup();
+      emitted.length = 0;
+    });
+
+    it("draws the default, which can only be reversed", async () => {
+      render(
+        <Harness
+          catalog={standing}
+          strip="sort"
+        />,
+      );
+      await open("Sorted by place, ascending", "menu");
+
+      expect(
+        screen.getAllByRole("menuitem").map((item) => item.textContent),
+      ).toStrictEqual(["Descending"]);
+
+      fireEvent.click(screen.getByRole("menuitem", { name: "Descending" }));
+
+      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+        { field: "place", order: "DESCENDING" },
+      ]);
+    });
+
+    it("gives a row of the default no other action, and keeps it ticked", async () => {
+      render(
+        <Harness
+          catalog={standing}
+          strip="sort"
+        />,
+      );
+      await open("Sort");
+      fireEvent.click(row("origin"));
+      tick("place");
+
+      expect(emitted).toStrictEqual([]);
+      expect(row("place").textContent).toContain(
+        "The default sort can only be reversed.",
+      );
+      expect(row("place").getAttribute("aria-disabled")).toBe("true");
+
+      await open("place options", "menu");
+
+      expect(
+        screen.getAllByRole("menuitem").map((item) => item.textContent),
+      ).toStrictEqual(["Descending"]);
+    });
+
+    it("gives way to a sort picked, never written and never counted", async () => {
+      render(
+        <Harness
+          catalog={{ ...standing, limits: { sortingLevels: 1 } }}
+          strip="sort"
+        />,
+      );
+      await open("Sort");
+      fireEvent.click(row("look"));
+      tick("color");
+
+      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+        { field: "color", order: "ASCENDING" },
+      ]);
+    });
+
+    it("stands after sorts outside its exclusive set, unwritten", async () => {
+      render(
+        <Harness
+          catalog={{ ...standing, exclusiveSorts: [["place", "color"]] }}
+          initial={{
+            sorting: { levels: [{ field: "shape", order: "ASCENDING" }] },
+          }}
+          strip="sort"
+        />,
+      );
+
+      expect(buttons()).toStrictEqual([
+        "Sort",
+        "Sorted by shape, ascending",
+        "Sorted by place, ascending",
+      ]);
+
+      await open("Sorted by shape, ascending", "menu");
+
+      expect(
+        screen
+          .getByRole("menuitem", { name: "Move right" })
+          .getAttribute("aria-disabled"),
+      ).toBe("true");
+      expect(
+        screen
+          .getByRole("menuitem", { name: "Only" })
+          .getAttribute("aria-disabled"),
+      ).toBe("true");
+
+      fireEvent.click(screen.getByRole("menuitem", { name: "Descending" }));
+
+      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+        { field: "shape", order: "DESCENDING" },
+      ]);
+    });
+
+    it("orders by relevance while something is scored, and offers it only then", async () => {
+      const attributes = SAMPLE_ATTRIBUTES.map((attribute) =>
+        attribute.slug === "label"
+          ? { ...attribute, operators: ["MATCHES"] }
+          : attribute,
+      );
+      render(
+        <Harness
+          catalog={{ attributes }}
+          initial={{
+            filtering: {
+              rules: [{ field: "label", operator: "MATCHES", values: ["a"] }],
+            },
+          }}
+          strip="sort"
+        />,
+      );
+
+      expect(buttons()).toStrictEqual([
+        "Sort",
+        "Sorted by Relevance, descending",
+      ]);
+
+      cleanup();
+      render(
+        <Harness
+          catalog={{ attributes }}
+          strip="sort"
+        />,
+      );
+      await open("Sort");
+
+      expect(
+        within(screen.getByTestId("attribute-menu")).queryByText("Results"),
+      ).toBeNull();
+    });
+  });
+});

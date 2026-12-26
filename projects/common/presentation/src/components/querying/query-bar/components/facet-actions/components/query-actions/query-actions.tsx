@@ -11,6 +11,7 @@ import {
 import { SEARCH_EITHER } from "../../../../query-bar.constants";
 import { MOVES } from "../../facet-actions.constants";
 import {
+  dropStanding,
   joinWithOr,
   keepOnly,
   moveLevel,
@@ -38,6 +39,8 @@ interface Changes {
   earlier: QueryState;
   later: QueryState;
   only: QueryState;
+  /** The query they are made from. */
+  own: QueryState;
   removed: QueryState;
 }
 
@@ -55,11 +58,14 @@ export function QueryActions(
 
   // 🏗 Setup
   const place = { at, strip };
+  // A standing default is no level to move past, keep alone or remove.
+  const own = strip === "sort" ? dropStanding(index, query) : query;
   const items = toItems(properties, {
-    earlier: moveLevel(query, { ...place, step: -1 }),
-    later: moveLevel(query, { ...place, step: 1 }),
-    only: keepOnly(index, query, place),
-    removed: removeFacet(index, query, place),
+    earlier: moveLevel(own, { ...place, step: -1 }),
+    later: moveLevel(own, { ...place, step: 1 }),
+    only: keepOnly(index, own, place),
+    own,
+    removed: removeFacet(index, own, place),
   });
 
   // 💪 Handlers
@@ -84,18 +90,21 @@ export function QueryActions(
 /** The menu's rows, in order. */
 function toItems(
   properties: Readonly<QueryActionsProperties>,
-  { earlier, later, only, removed }: Changes,
+  { earlier, later, only, own, removed }: Changes,
 ): (FacetMenuItem | undefined)[] {
-  const { at, isSheet, onChange, onCollapseAll, onExpandAll } = properties;
-  const { onOnly, onOr, onRemove, query, strip } = properties;
+  const { at, index, isSheet, onChange, onCollapseAll } = properties;
+  const { onExpandAll, onOnly, onOr, onRemove, query, strip } = properties;
   // An action that would change nothing has no handler.
   const to = (next: QueryState): (() => void) | undefined =>
-    next === query
+    next === own
       ? undefined
       : () => {
           onChange(next);
         };
-  const isRequired = removed === query;
+  const isRequired = removed === own;
+  const standing = index.attributes.get(
+    (strip === "sort" && query.sorting?.levels[at]?.field) || "",
+  )?.standing;
   const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
   const rule = query.filtering?.rules[at];
   const moves =
@@ -105,6 +114,22 @@ function toItems(
           { ...(isSheet ? MOVES.up : MOVES.left), onSelect: to(earlier) },
           { ...(isSheet ? MOVES.down : MOVES.right), onSelect: to(later) },
         ];
+
+  const direction: FacetMenuItem | undefined =
+    strip === "sort"
+      ? {
+          icon: isAscending ? ArrowDown : ArrowUp,
+          label: isAscending ? "Descending" : "Ascending",
+          onSelect:
+            standing?.canReverse === false
+              ? undefined
+              : () => {
+                  onChange(reverseLevel(query, at));
+                },
+        }
+      : undefined;
+
+  if (standing) return [direction];
 
   return [
     onCollapseAll && {
@@ -121,15 +146,7 @@ function toItems(
         onExpandAll(at);
       },
     },
-    strip === "sort"
-      ? {
-          icon: isAscending ? ArrowDown : ArrowUp,
-          label: isAscending ? "Descending" : "Ascending",
-          onSelect: () => {
-            onChange(reverseLevel(query, at));
-          },
-        }
-      : undefined,
+    direction,
     ...moves,
     strip === "filter" &&
     onOr &&
@@ -151,7 +168,7 @@ function toItems(
       icon: Crosshair,
       label: "Only",
       onSelect:
-        only === query
+        only === own
           ? undefined
           : () => {
               onOnly?.();

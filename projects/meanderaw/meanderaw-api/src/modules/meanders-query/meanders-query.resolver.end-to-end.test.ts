@@ -1216,6 +1216,88 @@ describe("meanders query end-to-end suite", () => {
     expect(byRoot).not.toStrictEqual(await sorted("dot-count", "turn-count"));
   });
 
+  it.each(PATTERNS)("finds exactly the %s meanders by it", async (pattern) => {
+    expect.hasAssertions();
+
+    const root: Node = { and: [EVERY_ROW, is("pattern", pattern)] };
+
+    await expect(codesOf(where(root))).resolves.toStrictEqual(kept(root));
+  });
+
+  it.each<[string, Node, Node]>([
+    // Every meander with a glyph has a pattern, so `pattern` stands for both.
+    [
+      "any value of a root's categories",
+      when("seed-root", "ANY"),
+      when("pattern", "ANY"),
+    ],
+    [
+      "any value of another root's category",
+      when("seed-shapes", "ANY"),
+      when("letter", "ANY"),
+    ],
+    [
+      "a root with exceptions, hidden under the category listing them",
+      when("seed-root", "ANY", "fret"),
+      { and: [when("pattern", "ANY"), { not: is("pattern", "fret") }] },
+    ],
+    [
+      "no value of a root",
+      { not: when("counts-root", "ANY") },
+      { not: when("trait", "ANY") },
+    ],
+  ])("filters by %s, rows kept", async (_case, root, plain) => {
+    expect.hasAssertions();
+
+    await expect(
+      codesOf(where({ and: [EVERY_ROW, root] })),
+    ).resolves.toStrictEqual(kept({ and: [EVERY_ROW, plain] }));
+  });
+
+  it.each<[string, Node, string]>([
+    [
+      "with no condition on rows",
+      when("seed-root", "ANY"),
+      "A query must filter by rows",
+    ],
+    [
+      "excepting a value it does not list",
+      { and: [EVERY_ROW, when("seed-root", "ANY", "closed-loop")] },
+      "closed-loop is not a value of",
+    ],
+    [
+      "compared other than by any",
+      { and: [EVERY_ROW, is("seed-root", "fret")] },
+      "seed-root cannot be filtered by.",
+    ],
+  ])("refuses a root's filter %s", async (_case, root, message) => {
+    expect.hasAssertions();
+
+    const body = await application.query(QUERY, { query: where(root) });
+
+    expect(body.errors?.[0]?.message).toContain(message);
+    expect(body.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+
+  it("counts a root's filter as sent against the filter limit", async () => {
+    expect.hasAssertions();
+
+    // The limit of 64 nodes exactly: the tree's root, three conditions of no
+    // value and 30 of one. The root written out would pass it.
+    const full: Node = {
+      and: [
+        EVERY_ROW,
+        when("seed-root", "ANY"),
+        ...Array.from({ length: 30 }, () => when("rows", "AT_LEAST", "1")),
+        when("columns", "ANY"),
+      ],
+    };
+
+    await expect(codesOf(where(full))).resolves.toStrictEqual(
+      kept(when("pattern", "ANY")),
+    );
+  });
+
   it("counts the levels a reader sends against the limit, not a root's", async () => {
     expect.hasAssertions();
 

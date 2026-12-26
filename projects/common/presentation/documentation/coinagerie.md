@@ -33,6 +33,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**: Said of an attribute items may be grouped by, as `isGroupable` in the attribute shape.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
+- **hydration**: React taking over a server-drawn page, which the query bar's tests do with `hydrateRoot`.
 - **inert**: The HTML attribute that keeps an element from focus and presses, set on the input of a menu row that cannot be picked.
 - **ink**: Emoji picker flag set when a glyph measures as drawn by the device font, so the picker knows the emoji is supported.
 - **instant**: Scroll behavior value that jumps to the target without animation, used by data-grid when moving focus to a cell.
@@ -49,8 +50,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **reconnect**: A browser coming back online, after which `refetchOnReconnect` says whether to read again.
+- **recoverable**: An error React gets past by drawing again, told to `onRecoverableError` while it hydrates.
 - **refetch**: TanStack Query reading again a query it already holds, as `refetchOnWindowFocus` would.
-- **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
+- **relevance**: How well a result matches a search, the sort offered while a filter ranks text, by a scored operator or as one side of an "or".
 - **removal**: A facet's Remove, which `use-removal-focus` remembers until the facet is gone so focus can follow to a neighbor.
 - **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.
 - **solo**: A query menu row picked only by itself, which no branch's ellipsis menu takes.

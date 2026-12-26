@@ -1,6 +1,9 @@
 import { cn } from "cn";
 import { useId } from "react";
 
+import { COUNT_FORMAT } from "../../../../../../../../../query-pager/query-pager.constants";
+import { toReferences } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
+
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -24,7 +27,7 @@ export function SheetChip(
 ): ReactNode {
   const { className, icon, onTick, row } = properties;
   const { attribute, blocked, box, isDisabled } = row;
-  const { count, link, name, note } = attribute;
+  const { count, name, note } = attribute;
   const isOff = isDisabled || blocked !== undefined;
   const isOn = box === "on";
 
@@ -64,7 +67,7 @@ export function SheetChip(
         <span className="min-w-0 break-words">{name}</span>{" "}
         {typeof count === "number" ? (
           <span className="shrink-0 text-xs tabular-nums opacity-70">
-            {count}
+            {COUNT_FORMAT.format(count)}
           </span>
         ) : null}
       </button>
@@ -74,17 +77,18 @@ export function SheetChip(
       >
         {reason}
       </span>
-      {link ? (
+      {toReferences(attribute).map(({ href, label, spoken }) => (
         <a
-          aria-label={`Learn more about ${name}`}
+          key={href}
+          aria-label={spoken}
           className="text-primary flex min-h-11 items-center text-xs underline-offset-4 hover:underline"
-          href={link}
+          href={href}
           rel="noreferrer"
           target="_blank"
         >
-          Learn more
+          {label}
         </a>
-      ) : null}
+      ))}
     </span>
   );
 }

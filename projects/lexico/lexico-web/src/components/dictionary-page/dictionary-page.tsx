@@ -10,7 +10,7 @@ import { NOUN } from "./dictionary-page.constants";
 import {
   describeFailure,
   readLevel,
-  readRows,
+  toRowsReader,
 } from "./dictionary-page.utilities";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
 
@@ -69,46 +69,47 @@ export function DictionaryPage(
         onExpandAll={query.expandAll}
         total={query.total}
         value={shown}
-      />
-      <OpenNoticeRegion notice={query.notice} />
-      {unknownError ? (
-        <QueryFailure
-          className="mt-4"
-          error={unknownError}
-          {...describeFailure(unknownError)}
-        />
-      ) : (
-        <QueryResults
-          cardMinimumWidth="18rem"
-          catalog={catalog}
-          className="mt-4"
-          columns={query.headers}
-          depth={shown.grouping?.levels?.length ?? 0}
-          describeFailure={describeFailure}
-          noun={NOUN}
-          onChange={handleChange}
-          onTotal={query.onTotal}
-          readLevel={readLevel}
-          readRows={readRows}
-          renderCard={(result) => (
-            <LemmaEntry
-              columns={columns}
-              layout="list"
-              result={result}
-            />
-          )}
-          renderCells={(result) => (
-            <LemmaEntry
-              columns={columns}
-              layout="table"
-              result={result}
-            />
-          )}
-          results={query.results}
-          rowKey={(result) => result.id}
-          value={shown}
-        />
-      )}
+      >
+        <OpenNoticeRegion notice={query.notice} />
+        {unknownError ? (
+          <QueryFailure
+            className="mt-4"
+            error={unknownError}
+            {...describeFailure(unknownError)}
+          />
+        ) : (
+          <QueryResults
+            cardMinimumWidth="18rem"
+            catalog={catalog}
+            className="mt-4"
+            columns={query.headers}
+            depth={query.depth}
+            describeFailure={describeFailure}
+            noun={NOUN}
+            onChange={handleChange}
+            onTotal={query.onTotal}
+            readLevel={readLevel}
+            readRows={toRowsReader(catalog)}
+            renderCard={(result) => (
+              <LemmaEntry
+                columns={columns}
+                layout="list"
+                result={result}
+              />
+            )}
+            renderCells={(result) => (
+              <LemmaEntry
+                columns={columns}
+                layout="table"
+                result={result}
+              />
+            )}
+            results={query.results}
+            rowKey={(result) => result.id}
+            value={shown}
+          />
+        )}
+      </QueryBar>
     </div>
   );
 }

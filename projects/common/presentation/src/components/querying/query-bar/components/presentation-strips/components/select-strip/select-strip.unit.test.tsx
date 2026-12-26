@@ -7,13 +7,19 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_QUERY, TREE_CATALOG } from "../../../../query-bar.fixtures";
+import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 
 import { SelectStrip } from "./select-strip";
 
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type {
+  AttributeCatalog,
+  QueryCatalog,
+  QueryState,
+} from "../../../../query-bar.types";
+import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -67,7 +73,9 @@ function open(tree: HTMLElement, ...names: readonly RegExp[]): HTMLElement {
 async function openActions(name: string): Promise<string[]> {
   const button = within(
     screen.getByRole("group", { name: "Select" }),
-  ).getByRole("button", { name });
+  ).getByRole("button", {
+    name,
+  });
 
   button.focus();
   fireEvent.keyDown(button, { key: "ArrowDown" });
@@ -327,5 +335,104 @@ describe("select strip", () => {
     fireEvent.click(row(size, /^Square/));
 
     expect(emitted).toStrictEqual([]);
+  });
+
+  describe("over the shared attributes", () => {
+    const attributes: readonly Attribute[] = SAMPLE_ATTRIBUTES.map(
+      (attribute) => ({
+        ...attribute,
+        ...(["gold", "red", "shape"].includes(attribute.slug) && {
+          isSelectable: true,
+        }),
+        ...(attribute.slug === "shape" && {
+          link: "https://example.com/shape",
+          links: [{ href: "https://example.com/more", label: "More" }],
+          note: "Its outline",
+        }),
+      }),
+    );
+    const catalog: AttributeCatalog = {
+      attributes,
+      displays: [],
+      layouts: [],
+      views: [],
+    };
+
+    /** Renders the strip over a catalog, giving what its changes call. */
+    async function openShared(): Promise<{
+      onChange: (next: QueryState) => void;
+      tree: HTMLElement;
+    }> {
+      const onChange = vi.fn<(next: QueryState) => void>();
+      render(
+        <SelectStrip
+          catalog={catalog}
+          onChange={onChange}
+          value={EMPTY_QUERY}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Select" }));
+
+      return { onChange, tree: await screen.findByRole("tree") };
+    }
+
+    beforeEach(() => {
+      cleanup();
+    });
+
+    it("lists the selectable under their root's name, with notes and links", async () => {
+      const { onChange, tree } = await openShared();
+
+      expect(
+        within(tree)
+          .getAllByRole("treeitem")
+          .map((item) => item.textContent),
+      ).toStrictEqual([expect.stringMatching(/^look/)]);
+
+      const look = open(tree, /^look/);
+
+      expect(look.textContent).toContain("Its outline");
+      expect(
+        within(look)
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toStrictEqual([
+        "https://example.com/shape",
+        "https://example.com/more",
+      ]);
+
+      fireEvent.click(row(look, /^shape/));
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        ...EMPTY_QUERY,
+        selecting: { attributes: ["shape"] },
+      });
+    });
+
+    it("picks the values of an attribute that is not itself selectable", async () => {
+      const { onChange, tree } = await openShared();
+      const look = open(tree, /^look/);
+      const box = row(look, /^color/).querySelector(
+        '[data-slot="query-option-box"]',
+      );
+      fireEvent.click(box ?? look);
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        ...EMPTY_QUERY,
+        selecting: { attributes: ["red", "gold"] },
+      });
+    });
+
+    it("is not drawn with nothing to select", () => {
+      render(
+        <SelectStrip
+          catalog={{ ...catalog, attributes: SAMPLE_ATTRIBUTES }}
+          onChange={vi.fn<() => void>()}
+          value={EMPTY_QUERY}
+        />,
+      );
+
+      expect(screen.queryByTestId("query-strip")).toBeNull();
+    });
   });
 });

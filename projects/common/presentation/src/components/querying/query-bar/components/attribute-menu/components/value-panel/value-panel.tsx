@@ -20,20 +20,13 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../../../../query-bar.types";
-import type { Attribute } from "../../attribute-menu.types";
+import type { Attribute, ValuePanelBinding } from "../../attribute-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The attribute filtered, the query, and what writes it. */
-export interface ValuePanelProperties {
-  attribute: Attribute;
-  className?: string | undefined;
-  /** The filter edited; none edits those that must all match. */
-  either?: string | undefined;
-  limits?: QueryCatalogLimits | undefined;
-  onChange: (query: QueryState) => void;
-  query: QueryState;
+/** What the menu or sheet binds, and the zone of its days. */
+export interface ValuePanelProperties extends ValuePanelBinding {
   /** What days are picked in; the reader's own without it. */
   timeZone?: string | undefined;
 }
@@ -280,7 +273,16 @@ function NumberInputs({
       boxes={boxes}
       error={isBackwards ? "From must be no greater than To." : undefined}
       onApply={() => {
-        const back = onApply(boxes.map(({ value }) => value));
+        const back = onApply(
+          // A number input takes `.5` and `1E3`, which the APIs refuse. Any other
+          // is sent as typed, since a long one would lose digits.
+          boxes.map(({ value }) =>
+            /^(?:-?\d+(?:\.\d+)?)?$/u.test(value.trim()) ||
+            !Number.isFinite(Number(value))
+              ? value
+              : String(Number(value)),
+          ),
+        );
 
         if (typeof back === "object") {
           setTyped([back[0] ?? "", back[1] ?? ""]);

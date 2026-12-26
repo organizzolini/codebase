@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
-import { toRows } from "./attribute-row.utilities";
+import { toOverReason, toReferences, toRows } from "./attribute-row.utilities";
 
+import type { QueryState } from "../../../../query-bar.types";
 import type { AttributeView } from "../../attribute-menu.types";
 
 // 🔐 Private Constants
@@ -20,6 +21,10 @@ const VIEW: AttributeView = {
   query: { display: [], layout: "table" },
   strip: "filter",
 };
+
+const EMPTY: QueryState = { display: [], layout: "table" };
+
+const GROUPED: QueryState = { ...EMPTY, grouping: { levels: ["place"] } };
 
 describe(toRows, () => {
   it("draws what is picked beneath and what values are waiting on", () => {
@@ -50,5 +55,73 @@ describe(toRows, () => {
         isExpanded: false,
       },
     ]);
+  });
+
+  it("lists the link first, then the other references", () => {
+    const base = {
+      isDisabled: false,
+      isFilteringRequired: false,
+      name: "shape",
+      note: "",
+      slug: "shape",
+    };
+
+    expect(toReferences(base)).toStrictEqual([]);
+    expect(
+      toReferences({
+        ...base,
+        link: "https://a.example",
+        links: [{ href: "https://b.example", label: "B1" }],
+      }),
+    ).toStrictEqual([
+      {
+        href: "https://a.example",
+        label: "Learn more",
+        spoken: "Learn more about shape",
+      },
+      { href: "https://b.example", label: "B1", spoken: "B1, shape" },
+    ]);
+  });
+
+  it("counts a sort's reach as the API does: once each, disabled too", () => {
+    const sort = { index: VIEW.index, query: EMPTY, strip: "sort" as const };
+    const sorted = (...fields: string[]): QueryState => ({
+      ...EMPTY,
+      sorting: {
+        levels: fields.map((field) => ({ field, order: "ASCENDING" })),
+      },
+    });
+
+    expect(
+      toOverReason({ ...sort, reach: 4 }, sorted("look", "color"), [0, 0]),
+    ).toBeUndefined();
+    expect(toOverReason({ ...sort, reach: 1 }, sorted("record"), [0, 0])).toBe(
+      "Sorting limit reached: attributes 1.",
+    );
+  });
+
+  it("refuses only what passes the maximum and grows", () => {
+    const { index } = VIEW;
+    const filter = {
+      index,
+      maximum: 2,
+      query: EMPTY,
+      strip: "filter" as const,
+    };
+    const group = {
+      index,
+      maximum: 0,
+      query: GROUPED,
+      strip: "group" as const,
+    };
+
+    expect(toOverReason(filter, EMPTY, [3, 1])).toBe(
+      "Filter limit reached: 2 parts.",
+    );
+    expect(toOverReason(filter, EMPTY, [3, 3])).toBeUndefined();
+    expect(toOverReason(group, GROUPED, [0, 0])).toBeUndefined();
+    expect(toOverReason({ ...group, query: EMPTY }, GROUPED, [0, 0])).toBe(
+      "Grouping limit reached: levels 0.",
+    );
   });
 });

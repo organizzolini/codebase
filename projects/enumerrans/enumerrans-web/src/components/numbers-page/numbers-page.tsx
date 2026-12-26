@@ -64,51 +64,52 @@ export function NumbersPage(
         onExpandAll={query.expandAll}
         total={query.total}
         value={shown}
-      />
-      <OpenNoticeRegion notice={query.notice} />
-      {unknownError ? (
-        <QueryFailure
-          className="mt-4"
-          error={unknownError}
-          {...describeFailure(unknownError)}
-        />
-      ) : (
-        <QueryResults
-          catalog={catalog}
-          className="mt-4"
-          columns={query.headers}
-          depth={query.depth}
-          describeFailure={describeFailure}
-          noun="numbers"
-          onChange={handleChange}
-          onTotal={query.onTotal}
-          readLevel={async (read, path, options) =>
-            readLevel(catalog.views, { path, query: read }, options)
-          }
-          readRows={async (read, path, options) =>
-            readRows(catalog.views, { path, query: read }, options)
-          }
-          renderCard={(row) => (
-            <NumberEntry
-              attributes={catalog.attributes}
-              columns={columns}
-              layout="list"
-              row={row}
-            />
-          )}
-          renderCells={(row) => (
-            <NumberEntry
-              attributes={catalog.attributes}
-              columns={columns}
-              layout="table"
-              row={row}
-            />
-          )}
-          results={query.results}
-          rowKey={(row) => String(row.value)}
-          value={shown}
-        />
-      )}
+      >
+        <OpenNoticeRegion notice={query.notice} />
+        {unknownError ? (
+          <QueryFailure
+            className="mt-4"
+            error={unknownError}
+            {...describeFailure(unknownError)}
+          />
+        ) : (
+          <QueryResults
+            catalog={catalog}
+            className="mt-4"
+            columns={query.headers}
+            depth={query.depth}
+            describeFailure={describeFailure}
+            noun="numbers"
+            onChange={handleChange}
+            onTotal={query.onTotal}
+            readLevel={async (read, path, options) =>
+              readLevel(catalog.views, { path, query: read }, options)
+            }
+            readRows={async (read, path, options) =>
+              readRows(catalog.views, { path, query: read }, options)
+            }
+            renderCard={(row) => (
+              <NumberEntry
+                attributes={catalog.attributes}
+                columns={columns}
+                layout="list"
+                row={row}
+              />
+            )}
+            renderCells={(row) => (
+              <NumberEntry
+                attributes={catalog.attributes}
+                columns={columns}
+                layout="table"
+                row={row}
+              />
+            )}
+            results={query.results}
+            rowKey={(row) => String(row.value)}
+            value={shown}
+          />
+        )}
+      </NumbersQueryBar>
     </div>
   );
 }

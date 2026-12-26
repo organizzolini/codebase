@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../../../../../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../../../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { AttributeEntry } from "./attribute-entry";
@@ -23,6 +26,7 @@ const show = (opened: ReadonlySet<string>): void => {
       onChange={vi.fn<() => void>()}
       onToggle={onToggle}
       opened={opened}
+      renderValuePanel={renderSampleValuePanel}
       row={{
         attribute: {
           isDisabled: false,

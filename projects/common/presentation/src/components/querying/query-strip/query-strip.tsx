@@ -22,6 +22,7 @@ import type {
   QueryStripAdditions,
   QueryStripFold,
   QueryStripModel,
+  RenderStripInPlace,
 } from "./query-strip.types";
 import type { ReactNode } from "react";
 
@@ -47,6 +48,8 @@ export interface QueryStripProperties {
    */
   menus?: QueryMenuOptions | undefined;
   model: QueryStripModel;
+  /** Draws the opener's menu in place of the strip. */
+  renderInPlace?: RenderStripInPlace | undefined;
 }
 
 // 🧩 Component
@@ -64,6 +67,7 @@ export function QueryStrip(
     fold,
     menus,
     model,
+    renderInPlace,
   } = properties;
   const { closeOnPick, extra, hint, menu, panel, title } = model;
   const given = [
@@ -104,6 +108,9 @@ export function QueryStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (renderInPlace) {
+    return renderInPlace({ menu: opened && { ...menus, ...opened }, title });
+  }
 
   // 🎨 Markup
   return (

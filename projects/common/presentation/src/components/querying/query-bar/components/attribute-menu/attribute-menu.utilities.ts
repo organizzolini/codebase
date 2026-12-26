@@ -103,7 +103,7 @@ export function toggleLevel(
   const added = strip === "group" && step ? step.slug : slug;
   const next = toRemainingLevels(levels, {
     added: isOn ? undefined : added,
-    removed: toRemovable(index, covered, isOn && strip === "group"),
+    removed: toRemovable(index, covered, { isOn, slug, strip }),
   });
 
   if (next === undefined) return query;
@@ -422,18 +422,38 @@ function toRemainingLevels(
   return next;
 }
 
-/** The attributes clearing may take: never a required grouping. */
+/**
+ * The attributes a change takes: never a required grouping, and for a sort added
+ * those of its set and the standing default.
+ */
 function toRemovable(
   { attributes }: AttributeIndex,
   covered: readonly string[],
-  keepsRequired: boolean,
+  {
+    isOn,
+    slug: picked,
+    strip,
+  }: { isOn: boolean; slug: string; strip: "group" | "sort" },
 ): ReadonlySet<string> {
   const removable = new Set<string>();
 
   for (const slug of covered) {
-    if (!keepsRequired || attributes.get(slug)?.isGroupingRequired !== true) {
-      removable.add(slug);
-    }
+    const isKept =
+      isOn &&
+      strip === "group" &&
+      attributes.get(slug)?.isGroupingRequired === true;
+
+    if (!isKept) removable.add(slug);
+  }
+
+  if (isOn || strip === "group") return removable;
+
+  for (const slug of attributes.get(picked)?.replaces ?? []) {
+    removable.add(slug);
+  }
+
+  for (const { slug, standing } of attributes.values()) {
+    if (standing) removable.add(slug);
   }
 
   return removable;

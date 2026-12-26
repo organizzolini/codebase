@@ -70,38 +70,43 @@ A link naming an unknown view shows "Not found" and reads nothing.
 
 ## Menus
 
-The menus draw the API's three levels, built from one `attributes` request that also carries
-the limits, the metrics and every option, so no menu asks for more: an attribute sits under
-its root's name, and its values are its options, in its own order. A value several
-attributes list, such as Perfect, appears under each. Each value shows its count of numbers;
-one no number holds is greyed and cannot be picked. Attributes come root by root, each
-number followed by its bucket sets, under the same root.
+The menus are `@codebase/presentation`'s shared ones, drawn from one `attributes` request
+that also carries the limits, the metrics and every value, so no menu asks for more. The
+API's three levels are kept as they are: an attribute sits under its root, and its values
+are its children, in its own order. A value several attributes list, such as Perfect,
+appears, and is ticked, under each. Each value shows its count of numbers; one no number
+holds is greyed and cannot be picked. A number cites its OEIS sequences as links.
+
+On a phone, or with Compact query controls picked under Display, one sheet holds the
+strips.
 
 ## Select menu
 
 The select menu offers, under each root, its numbers and its attributes' values, then the
 metrics, which each heading shows for the numbers under it. Ticking an attribute
 picks all its values. Metrics show nothing in a query without groups, and are sent as the
-`numbers` query's `metrics` argument. The query bar draws no display strip while the catalog
-of displays is empty, as it is today.
+`numbers` query's `metrics` argument.
+
+## Group menu
+
+A level is an attribute or a root, which stands for each of its groupable attributes, so
+the results nest one heading level for each. A number groups by one of its grouping steps,
+which its facet changes.
 
 ## Filter menu
 
 The filter menu lists each attribute with its values: Weird is `abundant-type` IS `weird`.
-A bucket set's filters are the buckets that hold numbers, from each number's grouping
-steps. A number filters by range.
-
-An attribute's options end in Other, the numbers holding none of its values, which no
-bulk pick takes.
+A number takes every comparison the API lists for it, typed. A filter also offers any value
+and no value, the numbers holding none of an attribute's values.
 
 ## Sort menu
 
-The sort menu offers the attributes the API says can sort, and two sorts
+The sort menu offers the attributes the API says can sort and, under Results, two sorts
 that are not attributes: `count`, which orders headings, and `value`, which orders
 numbers. Numbers are ordered by one of them, so picking another replaces it. The menu
 names `value` "Number", and the strip shows it ascending, the API's own order, until
-another sort of the numbers replaces it. A view's own sort is shown too, and removing it
-is kept in the link as no levels.
+another sort of the numbers replaces it: it can be reversed, never removed. A view's own
+sort is shown too, and removing it is kept in the link as no levels.
 
 A link naming a group, field or value the API lacks shows "Not found", with the way
 back to the defaults.
@@ -114,7 +119,7 @@ back to the defaults.
 | `/numbers/$value` | One number's page. A value outside 1 to 1,000,000 is not found.                                  |
 
 The number page reads its own, smaller `attributes` request: each attribute's name and note,
-with no count and no bucket, so it never waits on one.
+with no count, so it never waits on one.
 
 ## Generate the API client
 

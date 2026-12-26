@@ -1,10 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
+import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
 import { AttributeRow } from "./attribute-row";
 
-import type { AttributeRowModel } from "../../attribute-menu.types";
+import type {
+  AttributeRowModel,
+  AttributeView,
+} from "../../attribute-menu.types";
 
 // 🔐 Private Constants
 
@@ -26,11 +32,29 @@ const ROW: AttributeRowModel = {
   trail: "Look",
 };
 
+const VIEW: AttributeView = {
+  either: undefined,
+  failed: new Set(),
+  index: indexAttributes(SAMPLE_ATTRIBUTES),
+  limits: { filterNodes: 2 },
+  loading: new Set(),
+  picked: new Set(),
+  places: new Map(),
+  query: { display: [], layout: "table" },
+  strip: "filter",
+};
+
 describe(AttributeRow, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
   it("tells a press from a tick of its box", () => {
     const onOpen = vi.fn<(byKey: boolean) => void>();
     const onTick = vi.fn<() => void>();
-    render(createElement(AttributeRow, { onOpen, onTick, row: ROW }));
+    render(
+      createElement(AttributeRow, { onOpen, onTick, row: ROW, view: VIEW }),
+    );
 
     const item = screen.getByRole("treeitem", { name: "Shape" });
 
@@ -44,5 +68,77 @@ describe(AttributeRow, () => {
 
     expect(onOpen.mock.calls).toStrictEqual([[false], [true]]);
     expect(onTick).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("keeps its facts on its name's line, its note having the width", () => {
+    render(
+      createElement(AttributeRow, {
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: { ...ROW, beneath: "3 picked", place: 1 },
+        view: VIEW,
+      }),
+    );
+
+    expect(screen.getByTestId("row-facts").parentElement).toBe(
+      screen.getByText("Shape").parentElement,
+    );
+  });
+
+  it.each([
+    [3, ""],
+    [1, "Filter limit reached: 1 parts."],
+  ])("says why a limit of %i refuses it", (filterNodes, reason) => {
+    render(
+      createElement(AttributeRow, {
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: {
+          attribute: {
+            isDisabled: false,
+            isFilteringRequired: false,
+            name: "Red",
+            note: "",
+            slug: "red",
+          },
+          beneath: undefined,
+          blocked: undefined,
+          box: "off",
+          isDisabled: false,
+          isExpanded: undefined,
+          path: ["look", "color", "red"],
+          place: undefined,
+          trail: undefined,
+        },
+        view: { ...VIEW, limits: { filterNodes } },
+      }),
+    );
+
+    expect(screen.getByRole("treeitem").textContent).toBe(`Red${reason}`);
+    expect(screen.getByRole("treeitem").getAttribute("aria-disabled")).toBe(
+      reason === "" ? null : "true",
+    );
+  });
+
+  it.each([
+    [4, ""],
+    [3, "Grouping limit reached: levels 3."],
+  ])("counts a root's levels against a limit of %i", (limit, reason) => {
+    render(
+      createElement(AttributeRow, {
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: {
+          ...ROW,
+          attribute: { ...ROW.attribute, name: "Look", slug: "look" },
+          box: "off",
+          path: ["look"],
+          trail: undefined,
+        },
+        view: { ...VIEW, limits: { groupingLevels: limit }, strip: "group" },
+      }),
+    );
+
+    expect(screen.getByRole("treeitem").textContent).toBe(`Look${reason}`);
   });
 });

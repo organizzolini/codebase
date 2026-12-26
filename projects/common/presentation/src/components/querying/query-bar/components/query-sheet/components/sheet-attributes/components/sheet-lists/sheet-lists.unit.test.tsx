@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { SheetLists } from "./sheet-lists";
@@ -42,6 +45,7 @@ describe(SheetLists, () => {
         onToggle={vi.fn<() => void>()}
         opened={new Set()}
         query={QUERY}
+        renderValuePanel={renderSampleValuePanel}
         strip="filter"
         view={{
           either: undefined,
@@ -91,6 +95,7 @@ describe(SheetLists, () => {
         onToggle={vi.fn<() => void>()}
         opened={new Set()}
         query={query}
+        renderValuePanel={renderSampleValuePanel}
         strip="filter"
         view={{
           either: undefined,

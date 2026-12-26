@@ -9,7 +9,10 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttributeMenu } from "../../../attribute-menu/attribute-menu";
-import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { tidyFilters } from "../../facet-actions.utilities";
 
@@ -61,6 +64,7 @@ function Harness(
             tabIndex={tabIndex}
           />
         )}
+        renderValuePanel={renderSampleValuePanel}
         strip={strip}
       />
       <button

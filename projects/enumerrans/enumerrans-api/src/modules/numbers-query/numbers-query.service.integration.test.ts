@@ -16,6 +16,7 @@ import {
   INGESTED_MAXIMUM,
   startNumbersDatabase,
 } from "../../../testing/enumerrans-application";
+import { toQueryRequest } from "../requests/requests.utilities";
 
 import { isEnabled } from "./modules/numbers-map/numbers-map.utilities";
 import { NumbersQueryModule } from "./numbers-query.module";
@@ -175,6 +176,89 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       values: rows.flatMap(({ id }) => (id === null ? [] : [Number(id)])),
     };
   }
+
+  describe("a root in the filter", () => {
+    const own = ATTRIBUTES.flatMap((attribute) =>
+      "values" in attribute && attribute.root === "perfection"
+        ? [...attribute.values]
+        : [],
+    );
+
+    /** How many numbers meet the SQL, read straight from their tag columns. */
+    async function counted(where: string): Promise<number> {
+      const [row] = await database.dataSource.query<{ count: number }[]>(
+        `select (count(*))::integer as "count" from enumerrans_analytical.numbers_source as n where ${where}`,
+      );
+
+      return row?.count ?? 0;
+    }
+
+    /** SQL holding the numbers with any of the values. */
+    function holding(values: readonly string[]): string {
+      const columns = values.map(
+        (value) => `n."${value.replaceAll("-", "_")}"`,
+      );
+
+      return `(${columns.join(" or ")})`;
+    }
+
+    /** How many numbers the API lists for `ANY` on the root. */
+    async function listed(
+      exceptions: string[],
+      isReversed = false,
+    ): Promise<number | undefined> {
+      const condition = {
+        condition: {
+          field: "perfection",
+          operator: ConditionOperator.ANY,
+          values: exceptions,
+        },
+      };
+      const { request } = toQueryRequest({
+        filtering: { root: isReversed ? { not: condition } : condition },
+        pagination: { page: 1, size: 1 },
+      });
+      const { total } = await numbers(
+        request.filter === undefined ? {} : { filter: request.filter },
+      );
+
+      return total;
+    }
+
+    it("holds the numbers with any of its values", async () => {
+      expect.hasAssertions();
+
+      const expected = await counted(holding(own));
+
+      expect(expected).toBeGreaterThan(0);
+      expect(expected).toBeLessThan(INGESTED_MAXIMUM);
+      await expect(listed([])).resolves.toBe(expected);
+      await expect(listed([], true)).resolves.toBe(INGESTED_MAXIMUM - expected);
+    });
+
+    it("hides everything holding an exception", async () => {
+      expect.hasAssertions();
+
+      const expected = await counted(
+        `${holding(own)} and not ${holding(["perfect"])}`,
+      );
+
+      expect(expected).toBeLessThan(await counted(holding(own)));
+      await expect(listed(["perfect"])).resolves.toBe(expected);
+      await expect(listed(["perfect"], true)).resolves.toBe(
+        INGESTED_MAXIMUM - expected,
+      );
+    });
+
+    it("refuses an exception none of its attributes lists", async () => {
+      expect.hasAssertions();
+
+      await expect(listed(["prime"])).rejects.toThrow(
+        "prime is not a value of",
+      );
+      await expect(listed(["unheard-of"])).rejects.toThrow("unheard-of");
+    });
+  });
 
   describe("headings", () => {
     const listed = ATTRIBUTES.flatMap((attribute) =>

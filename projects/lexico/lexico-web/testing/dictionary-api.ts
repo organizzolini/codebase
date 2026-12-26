@@ -1,6 +1,7 @@
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
+import { expandLevels } from "@codebase/presentation";
 
 import {
   AttributesDocument,
@@ -9,7 +10,6 @@ import {
   DictionaryLemmasDocument,
   DictionaryLevelDocument,
   LexemeCardDocument,
-  QueryStrip,
   SearchMatchSource,
 } from "../src/graphql/generated/operations";
 
@@ -28,7 +28,8 @@ type Attribute = AttributesQuery["attributes"]["attributes"][number];
 /** A lemma as a page lists it. */
 type Lemma = DictionaryLemmasQuery["dictionaryLemmas"]["lemmas"][number];
 
-const { Filter, Group, Select, Sort } = QueryStrip;
+/** What an attribute may be picked for. */
+type Use = "filter" | "group" | "select" | "sort";
 
 /** The operators of a text filter. */
 const TEXT_OPERATORS = [
@@ -50,28 +51,36 @@ function attribute(
   [parent, order]: [string, number],
   slug: string,
   name: string,
-  strips: QueryStrip[],
+  uses: Use[],
+  facts: Partial<Attribute> = {},
+): Attribute {
+  return row(slug, name, {
+    isFilterable: uses.includes("filter"),
+    isGroupable: uses.includes("group"),
+    isSelectable: uses.includes("select"),
+    isSortable: uses.includes("sort"),
+    operators: uses.includes("filter") ? TEXT_OPERATORS : [],
+    parents: [{ order, slug: parent }],
+    valueType: AttributeValueType.Text,
+    ...facts,
+  });
+}
+
+/** A row that may be picked for nothing, unless its facts say otherwise. */
+function row(
+  slug: string,
+  name: string,
   facts: Partial<Attribute> = {},
 ): Attribute {
   return {
+    isDisabled: false,
+    isFilterable: false,
+    isFilteringRequired: false,
+    isGroupable: false,
+    isMultivalued: null,
+    isSelectable: false,
     isSelectingDefault: false,
-    isSortingDefault: false,
-    name,
-    note: "",
-    operators: strips.includes(Filter) ? TEXT_OPERATORS : [],
-    parents: [{ order, slug: parent }],
-    searchOperator: null,
-    slug,
-    strips,
-    valueType: AttributeValueType.Text,
-    ...facts,
-  };
-}
-
-/** A root, which only names a group. */
-function root(slug: string, name: string): Attribute {
-  return {
-    isSelectingDefault: false,
+    isSortable: false,
     isSortingDefault: false,
     name,
     note: "",
@@ -79,8 +88,8 @@ function root(slug: string, name: string): Attribute {
     parents: [],
     searchOperator: null,
     slug,
-    strips: [],
     valueType: null,
+    ...facts,
   };
 }
 
@@ -91,86 +100,88 @@ function toName(slug: string): string {
 
 /** An attribute's values, in order. */
 function values(parent: string, ...slugs: string[]): Attribute[] {
-  return slugs.map((slug, index) => ({
-    isSelectingDefault: false,
-    isSortingDefault: false,
-    name: toName(slug),
-    note: "",
-    operators: [],
-    parents: [{ order: index + 1, slug: parent }],
-    searchOperator: null,
-    slug,
-    strips: [Filter],
-    valueType: null,
-  }));
+  return slugs.map((slug, index) =>
+    row(slug, toName(slug), {
+      isFilterable: true,
+      parents: [{ order: index + 1, slug: parent }],
+    }),
+  );
 }
 
 /** The attributes the fixture serves. */
 export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
   attributes: [
-    root("word", "Word"),
-    root("inflections", "Inflection"),
-    root("texts", "Text"),
+    row("word", "Word"),
+    row("inflections", "Inflection"),
+    row("texts", "Text"),
     attribute(
       ["word", 1],
       "first-letter",
       "First letter",
-      [Filter, Group],
+      ["filter", "group"],
       CATEGORY,
     ),
     attribute(
       ["word", 2],
       "part-of-speech",
       "Part of speech",
-      [Filter, Group],
+      ["filter", "group"],
       CATEGORY,
     ),
     attribute(
       ["word", 3],
       "frequency",
       "Frequency",
-      [Filter, Group, Select, Sort],
+      ["filter", "group", "select", "sort"],
+      CATEGORY,
+    ),
+    attribute(
+      ["inflections", 2],
+      "conjugation",
+      "Conjugation",
+      ["filter", "group"],
       CATEGORY,
     ),
     attribute(
       ["inflections", 3],
       "gender",
       "Gender",
-      [Filter, Group],
+      ["filter", "group"],
       CATEGORY,
     ),
-    attribute(["texts", 1], "lemma", "Lemma", [Filter, Sort], {
+    attribute(["texts", 1], "lemma", "Lemma", ["filter", "sort"], {
       isSortingDefault: true,
       searchOperator: ConditionOperator.StartsWith,
     }),
-    attribute(["texts", 2], "translation", "Translation", [Filter], {
+    attribute(["texts", 2], "translation", "Translation", ["filter"], {
       searchOperator: ConditionOperator.Contains,
     }),
-    attribute(["texts", 3], "forms", "Forms", [Filter], {
+    attribute(["texts", 3], "forms", "Forms", ["filter"], {
       searchOperator: ConditionOperator.Is,
     }),
-    attribute(["texts", 4], "text", "Any text", [Filter], {
+    attribute(["texts", 4], "text", "Any text", ["filter"], {
       searchOperator: ConditionOperator.SimilarTo,
     }),
     attribute(
       ["inflections", 5],
       "principal-parts",
       "Principal parts",
-      [Select],
+      ["select"],
       {
         isSelectingDefault: true,
       },
     ),
-    attribute(["texts", 5], "translations", "Translations", [Select], {
+    attribute(["texts", 5], "translations", "Translations", ["select"], {
       isSelectingDefault: true,
     }),
-    attribute(["texts", 6], "etymology", "Etymology", [Select]),
-    attribute(["texts", 7], "pronunciation", "Pronunciation", [Select]),
-    attribute(["inflections", 6], "inflection", "Inflection", [Select], {
+    attribute(["texts", 6], "etymology", "Etymology", ["select"]),
+    attribute(["texts", 7], "pronunciation", "Pronunciation", ["select"]),
+    attribute(["inflections", 6], "inflection", "Inflection", ["select"], {
       isSelectingDefault: true,
     }),
-    attribute(["inflections", 7], "inflected-forms", "Forms", [Select]),
+    attribute(["inflections", 7], "inflected-forms", "Forms", ["select"]),
     ...values("part-of-speech", "noun", "verb"),
+    ...values("conjugation", "first-conjugation", "second-conjugation"),
     ...values("gender", "feminine"),
     ...values("first-letter", "a", "r"),
     ...values("frequency", "rarer"),
@@ -225,6 +236,7 @@ export function toLemma(lemma: string, parts: Partial<Lemma> = {}): Lemma {
 
 /** The headings of each level, by its attribute. */
 const HEADINGS: Readonly<Record<string, readonly string[]>> = {
+  conjugation: ["first-conjugation", "other"],
   "first-letter": ["a", "r"],
   gender: ["feminine"],
   "part-of-speech": ["noun", "verb"],
@@ -301,7 +313,9 @@ export function serveDictionaryApi(): DictionaryApi {
     lexicoApi.query(DictionaryLevelDocument, ({ variables }) => {
       api.levelRequests.push(variables);
       const { grouping, path = [] } = variables.query;
-      const level = grouping?.levels[path?.length ?? 0] ?? "";
+      // As the API, a root in Group is the attributes it groups by.
+      const levels = expandLevels(api.attributes, grouping?.levels ?? []);
+      const level = levels[path?.length ?? 0] ?? "";
       const headings = (api.headings[level] ?? []).map((option) => ({
         count: 1,
         filter: `${level}/${option}`,

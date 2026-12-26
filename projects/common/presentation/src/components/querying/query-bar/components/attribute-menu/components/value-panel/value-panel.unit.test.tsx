@@ -120,6 +120,38 @@ describe(ValuePanel, () => {
     expect(rules()).toStrictEqual([]);
   });
 
+  it("writes a typed number as the API reads it, a blank as blank", () => {
+    const rules = open({ operators: ["BETWEEN"] });
+
+    type("From", ".5");
+    type("To", "1E3");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      { field: "size", operator: "BETWEEN", values: ["0.5", "1000"] },
+    ]);
+
+    type("From", "-0.1");
+    type("To", "9007199254740993");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      {
+        field: "size",
+        operator: "BETWEEN",
+        values: ["-0.1", "9007199254740993"],
+      },
+    ]);
+
+    type("From", "");
+    type("To", "1E3");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      { field: "size", operator: "BETWEEN", values: ["", "1000"] },
+    ]);
+  });
+
   it("compares a duration as a number, in its either", () => {
     const rules = open({ valueType: "DURATION" }, { either: "a" });
 

@@ -51,6 +51,17 @@ describe(SheetChip, () => {
     expect(screen.getByTestId("sheet-chip").className).toContain("sheet-chip");
   });
 
+  it("writes its count with its thousands", () => {
+    render(
+      <SheetChip
+        onTick={vi.fn<() => void>()}
+        row={{ ...ROW, attribute: { ...ROW.attribute, count: 17_737 } }}
+      />,
+    );
+
+    expect(screen.getByText("17,737")).toBeDefined();
+  });
+
   it("says why it is blocked, and takes no tick", () => {
     const onTick = vi.fn<() => void>();
     render(

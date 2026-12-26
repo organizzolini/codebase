@@ -1,13 +1,114 @@
-import { boxState } from "../attribute-index/attribute-index.utilities";
+import { toFilterLimitReason } from "../../../../query-bar.utilities";
+import {
+  boxState,
+  expandLevels,
+} from "../attribute-index/attribute-index.utilities";
 
 import type {
+  QueryCatalogLimits,
+  QueryState,
+} from "../../../../query-bar.types";
+import type {
+  Attribute,
+  AttributeIndex,
   AttributeRowModel,
+  AttributeStrip,
   AttributeView,
   BoxState,
 } from "../../attribute-menu.types";
 import type { KeyboardEvent, MouseEvent } from "react";
 
 // 🌎 Public Functions
+
+/** What a strip's ticks may not pass: its own maximum, and a sorting's reach. */
+export function toCaps(
+  limits: QueryCatalogLimits | undefined,
+  strip: AttributeStrip,
+): { maximum: number | undefined; reach: number | undefined } {
+  const maximum = {
+    filter: limits?.filterNodes,
+    group: limits?.groupingLevels,
+    sort: limits?.sortingLevels,
+  }[strip];
+  const reached = strip === "sort" ? limits?.sortingAttributes : undefined;
+
+  return { maximum, reach: reached ?? undefined };
+}
+
+/** Why a toggled query passes a limit by growing; clears never do. */
+export function toOverReason(
+  {
+    index,
+    maximum = Infinity,
+    query,
+    reach,
+    strip,
+  }: {
+    index: AttributeIndex;
+    maximum?: number | undefined;
+    query: QueryState;
+    /** The most attributes a sorting reaches, its roots expanded. */
+    reach?: number | undefined;
+    strip: AttributeStrip;
+  },
+  next: QueryState,
+  [nodes, held]: readonly [number, number],
+): string | undefined {
+  if (strip === "filter") {
+    return nodes > maximum && nodes > held
+      ? toFilterLimitReason(maximum)
+      : undefined;
+  }
+
+  const attributes = [...index.attributes.values()];
+  const name = strip === "group" ? "Grouping" : "Sorting";
+  // A root in Group is as many levels in the results; in Sort it is one.
+  let count = next.sorting?.levels.length ?? 0;
+  let before = query.sorting?.levels.length ?? 0;
+
+  if (strip === "group") {
+    count = expandLevels(attributes, next.grouping?.levels ?? []).length;
+    before = expandLevels(attributes, query.grouping?.levels ?? []).length;
+  }
+
+  if (count > maximum && count > before) {
+    return `${name} limit reached: levels ${maximum}.`;
+  }
+
+  if (reach === undefined) return undefined;
+
+  const after = expandLevels(
+    attributes,
+    (next.sorting?.levels ?? []).map(({ field }) => field),
+    "sort",
+  ).length;
+  const current = expandLevels(
+    attributes,
+    (query.sorting?.levels ?? []).map(({ field }) => field),
+    "sort",
+  ).length;
+
+  return after > reach && after > current
+    ? `Sorting limit reached: attributes ${reach}.`
+    : undefined;
+}
+
+/** An attribute's references, `link` first, each with what names it aloud. */
+export function toReferences({
+  link,
+  links = [],
+  name,
+}: Attribute): { href: string; label: string; spoken: string }[] {
+  const references = link
+    ? [{ href: link, label: "Learn more", spoken: `Learn more about ${name}` }]
+    : [];
+
+  for (const { href, label } of links) {
+    references.push({ href, label, spoken: `${label}, ${name}` });
+  }
+
+  return references;
+}
 
 /** A row's click and keys: what ticks, what opens, the rest the caller's. */
 export function toRowHandlers({
@@ -97,7 +198,10 @@ export function toRows(
     rows.push({
       attribute,
       beneath: opens ? toBeneath(view, slug) : undefined,
-      blocked: box === undefined || isDisabled ? undefined : waiting,
+      blocked:
+        box === undefined || isDisabled
+          ? undefined
+          : (waiting ?? toStandingReason(view, slug)),
       box,
       isDisabled,
       isExpanded: opens ? open[path.length - 1] === slug : undefined,
@@ -153,9 +257,27 @@ function toBox(
   // A value typed or picked as days has no box.
   if (strip === "filter" && index.inputs.has(slug)) return undefined;
 
+  if (strip === "sort" && index.attributes.get(slug)?.isSortHeading) {
+    return undefined;
+  }
+
   if (index.covered[strip].has(slug) && !isDisabled) return state;
 
   return isShown ? "off" : undefined;
+}
+
+/** Why a box standing for the default sort alone cannot be cleared. */
+function toStandingReason(
+  { index, strip }: AttributeView,
+  slug: string,
+): string | undefined {
+  if (strip !== "sort") return undefined;
+
+  const [only = "", ...others] = index.covered.sort.get(slug) ?? [];
+
+  return others.length === 0 && index.attributes.get(only)?.standing
+    ? "The default sort can only be reversed."
+    : undefined;
 }
 
 /** Why a node's values are not all here, if they are not. */

@@ -48,7 +48,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **recognise**:
 - **screenshot**: Committed capture of a page a person can see, kept under `documentation/screenshots`.
 - **similar**: Of the similar-to filter operator in the GraphQL types: matching near spellings of a text.
-- **solo**: Presentation's [solo](../../../common/presentation/documentation/coinagerie.md), as `OTHER_OPTION` is.
 - **spot**:
 - **sunrise**: Lucide icon marking the author start year sort attribute.
 - **sunset**: Lucide icon marking the author end year sort attribute.

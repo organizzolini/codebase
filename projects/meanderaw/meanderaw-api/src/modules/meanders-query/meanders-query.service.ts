@@ -25,6 +25,7 @@ import { QueryLookupService } from "./modules/query-lookup/query-lookup.service"
 import {
   attributeOf,
   badInput,
+  expandedFilter,
   expandedQuery,
   namesSql,
 } from "./modules/query-lookup/query-lookup.utilities";
@@ -312,6 +313,22 @@ export class MeandersQueryService {
     throw badInput(parsed.error.issues.map(({ message }) => message).join(" "));
   }
 
+  /**
+   * The query with each root written out. A filter's is once the limits have
+   * counted it as sent.
+   */
+  private writtenOut(
+    input: GraphQLData<QueryInput>,
+    catalog: AttributeCatalog,
+  ): QueryInputValue {
+    const query = this.validated(
+      expandedQuery(input, catalog),
+      this.expandedSchema,
+    );
+
+    return expandedFilter(query, catalog);
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -335,10 +352,7 @@ export class MeandersQueryService {
       this.sentSchema,
     );
     const catalog = await this.catalogOf(sent, input);
-    const query = this.validated(
-      expandedQuery(input, catalog),
-      this.expandedSchema,
-    );
+    const query = this.writtenOut(input, catalog);
     const { level, opened } = this.meandersHeadingsService.plan(query, catalog);
     this.meandersCheckService.check(query.filtering?.root, catalog);
     // Checked at every level, though only meanders are sorted and selected.

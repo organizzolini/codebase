@@ -1,15 +1,22 @@
 import type {
   QueryCatalogLimits,
+  QueryCatalogLink,
   QueryFilterRule,
   QuerySortLevel,
   QueryState,
 } from "../../query-bar.types";
+import type { ReactNode } from "react";
 
 // 🏷️ Types
 
 /** A root, attribute or value, shaped as every API returns it. */
 export interface Attribute {
   count?: null | number | undefined;
+  /** What a required filter on it starts as. */
+  defaultFilter?:
+    | null
+    | Pick<QueryFilterRule, "operator" | "values">
+    | undefined;
   /** The sizes it is grouped by, each slug a level of its own. */
   groupingSteps?: null | readonly { name: string; slug: string }[] | undefined;
   icon?: null | string | undefined;
@@ -19,8 +26,14 @@ export interface Attribute {
   isGroupable?: boolean | null | undefined;
   isGroupingRequired?: boolean | null | undefined;
   isMultivalued?: boolean | null | undefined;
+  /** Whether Select offers it. */
+  isSelectable?: boolean | null | undefined;
+  /** Whether items come with it unpicked. */
+  isSelectingDefault?: boolean | null | undefined;
   isSortable?: boolean | null | undefined;
   link?: null | string | undefined;
+  /** More references, beside `link`. */
+  links?: readonly QueryCatalogLink[] | undefined;
   name: string;
   note: string;
   /** The comparisons it accepts. */
@@ -61,7 +74,7 @@ export interface AttributeComparison {
 
 /** The attributes looked up once, for every row a menu draws. */
 export interface AttributeIndex {
-  attributes: ReadonlyMap<string, Attribute>;
+  attributes: ReadonlyMap<string, MenuAttribute>;
   /** Each parent's children, in menu order. */
   children: ReadonlyMap<string, readonly Attribute[]>;
   /** What each box stands for; a slug missing here has no box. */
@@ -148,3 +161,27 @@ export interface AttributeView {
 
 /** How a box is drawn. */
 export type BoxState = "off" | "on" | "partial";
+
+/** An attribute with what the bar works out about sorting by it. */
+export interface MenuAttribute extends Attribute {
+  /** A root Sort gives no box: its attributes are picked one at a time. */
+  isSortHeading?: boolean | undefined;
+  /** The sorts that picking it takes the place of. */
+  replaces?: readonly string[] | undefined;
+  /** The standing default sort, which only reverses, and whether it can be reversed. */
+  standing?: undefined | { canReverse: boolean };
+}
+
+/** Draws a typed attribute's comparison and inputs: numbers, text, days. */
+export type RenderValuePanel = (binding: ValuePanelBinding) => ReactNode;
+
+/** The typed attribute filtered, the query, and what writes it. */
+export interface ValuePanelBinding {
+  attribute: Attribute;
+  className?: string | undefined;
+  /** The filter edited; none edits those that must all match. */
+  either?: string | undefined;
+  limits?: QueryCatalogLimits | undefined;
+  onChange: (query: QueryState) => void;
+  query: QueryState;
+}

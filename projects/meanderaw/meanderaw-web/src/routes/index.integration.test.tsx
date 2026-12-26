@@ -22,13 +22,24 @@ vi.mock(import("./__root"), async () => {
   return { Route: createRootRoute() };
 });
 
-/** Opens a strip's menu and returns its tree. */
+/** Opens a filter facet's actions by its name. */
+async function openActions(name: string): Promise<HTMLElement> {
+  const filter = await screen.findByRole("group", { name: "Filter" });
+
+  fireEvent.click(within(filter).getByRole("button", { name }));
+
+  return screen.findByRole("menu");
+}
+
+/** Opens a strip's menu: the columns of an arranging strip, else its tree. */
 async function openMenu(strip: string): Promise<HTMLElement> {
   const group = await screen.findByRole("group", { name: strip });
 
   fireEvent.click(within(group).getByRole("button", { name: strip }));
 
-  return screen.findByRole("tree");
+  return ["Filter", "Group", "Sort"].includes(strip)
+    ? screen.findByTestId("attribute-menu")
+    : screen.findByRole("tree");
 }
 
 /** The path of a link holding a query. */
@@ -41,6 +52,24 @@ function pathOf(query: Record<string, unknown>): string {
   );
 
   return `/?${search.toString()}`;
+}
+
+/** Presses a row of a menu by the start of its name. */
+function press(menu: HTMLElement, name: string): HTMLElement {
+  const row = within(menu).getByRole("treeitem", {
+    name: new RegExp(`^${name}`, "u"),
+  });
+
+  fireEvent.click(row);
+
+  return row;
+}
+
+/** Ticks a row by its box, which a row that opens needs. */
+function tick(row: HTMLElement): void {
+  fireEvent.click(
+    row.querySelector('[data-slot="attribute-box"]') ?? expect.fail("No box."),
+  );
 }
 
 const ROWS_4 = {
@@ -170,7 +199,7 @@ describe("index", () => {
     });
   });
 
-  it("keeps rows through the bar, which offers no way to remove it", async () => {
+  it("keeps rows through the bar, which offers no way to remove or join it", async () => {
     expect.hasAssertions();
 
     const api = serveMeandersPageApi();
@@ -184,20 +213,169 @@ describe("index", () => {
     );
     await screen.findByRole("button", { name: /^Arcade /u });
 
-    const filter = within(screen.getByRole("group", { name: "Filter" }));
-    fireEvent.click(filter.getByRole("button", { name: "Rows options" }));
-    await screen.findByRole("menu");
+    const rows = await openActions("Rows");
 
-    expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+    expect(within(rows).queryByRole("menuitem", { name: "Remove" })).toBeNull();
+    expect(within(rows).queryByRole("menuitem", { name: /^Or/u })).toBeNull();
 
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    fireEvent.click(filter.getByRole("button", { name: "Pattern options" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+    fireEvent.keyDown(rows, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+    fireEvent.click(
+      within(await openActions("Pattern")).getByRole("menuitem", {
+        name: "Remove",
+      }),
+    );
 
     await waitFor(() => {
       expect(api.levels.at(-1)?.filtering).toStrictEqual({
         root: { and: [ROWS_4] },
       });
+    });
+  });
+
+  it("compares a count by the number typed", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    await renderRoute(getRouter(), "/");
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    const filters = await openMenu("Filter");
+    press(filters, "Lines");
+    press(filters, "Dot Count");
+    fireEvent.change(
+      within(filters).getByRole("combobox", { name: "Comparison" }),
+      { target: { value: "AT_LEAST" } },
+    );
+    const input = within(filters).getByRole("spinbutton", { name: "Value" });
+    fireEvent.change(input, { target: { value: "2" } });
+    fireEvent.submit(input);
+
+    await waitFor(() => {
+      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+        root: {
+          and: [
+            ROWS_4,
+            {
+              condition: {
+                field: "dot-count",
+                operator: "AT_LEAST",
+                values: ["2"],
+              },
+            },
+          ],
+        },
+      });
+    });
+  });
+
+  it("filters by any value of a root ticked, rows kept", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    await renderRoute(getRouter(), "/");
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    const filters = await openMenu("Filter");
+    tick(within(filters).getByRole("treeitem", { name: /^Patterns/u }));
+
+    await waitFor(() => {
+      expect(api.levels.at(-1)?.filtering).toStrictEqual({
+        root: {
+          and: [
+            ROWS_4,
+            { condition: { field: "patterns", operator: "ANY", values: [] } },
+          ],
+        },
+      });
+    });
+  });
+
+  it("sorts by a root, and says why a second would reach too far", async () => {
+    expect.hasAssertions();
+
+    const api = serveMeandersPageApi();
+    const router = getRouter();
+    await renderRoute(
+      router,
+      pathOf({ sorting: { levels: [{ field: "size", order: "ASCENDING" }] } }),
+    );
+    await screen.findByRole("button", { name: /^Arcade /u });
+
+    expect(api.levels[0]?.sorting?.levels).toStrictEqual([
+      { field: "size", order: "ASCENDING" },
+    ]);
+
+    const sorts = await openMenu("Sort");
+    // Size reaches 2 attributes, which is the fixture's whole limit.
+    const lines = within(sorts).getByRole("treeitem", { name: /^Lines/u });
+    tick(lines);
+
+    expect(lines.textContent).toContain("Sorting limit reached: attributes 2.");
+    expect(router.state.location.search.sorting?.levels).toHaveLength(1);
+  });
+
+  it.each([
+    ["arcade", "Arcade"],
+    ["comb", "Comb"],
+  ])(
+    "sends the filter of the %s view, beside the required one",
+    async (slug, name) => {
+      expect.hasAssertions();
+
+      const api = serveMeandersPageApi();
+      await renderRoute(getRouter(), "/");
+      await screen.findByRole("button", { name: /^Arcade /u });
+      press(await openMenu("View"), name);
+
+      await waitFor(() => {
+        expect(api.levels.at(-1)?.filtering).toStrictEqual({
+          root: {
+            and: [
+              ROWS_4,
+              {
+                condition: { field: "pattern", operator: "IS", values: [slug] },
+              },
+            ],
+          },
+        });
+      });
+    },
+  );
+
+  it("keeps Compact and Repeats together in the link", async () => {
+    expect.hasAssertions();
+
+    serveMeandersPageApi();
+    const router = getRouter();
+    await renderRoute(router, pathOf({ grouping: { levels: [] } }));
+    await screen.findByText("04x02y6a6a6a6ar12");
+
+    press(await openMenu("Display"), "Compact");
+    await waitFor(() => {
+      expect(router.state.location.search.display).toStrictEqual(["compact"]);
+    });
+    fireEvent.click(await screen.findByRole("button", { name: / more: /u }));
+    const rest = await screen.findByTestId("sheet-rest");
+    fireEvent.click(within(rest).getByText("Display"));
+    fireEvent.keyDown(await screen.findByRole("slider", { hidden: true }), {
+      key: "ArrowRight",
+    });
+
+    await screen.findByText("04x02y6a6a6a6ar13");
+    expect(router.state.location.search.display).toStrictEqual([
+      "compact",
+      "repeats-13",
+    ]);
+
+    press(screen.getByTestId("sheet-rest"), "Compact");
+
+    await waitFor(() => {
+      expect(router.state.location.search.display).toStrictEqual([
+        "repeats-13",
+      ]);
     });
   });
 
@@ -366,6 +544,7 @@ describe("index", () => {
     await renderRoute(getRouter(), "/");
     await screen.findByRole("button", { name: /^Arcade /u });
     const filters = await openMenu("Filter");
+    press(filters, "Pieces");
 
     expect(
       within(filters)

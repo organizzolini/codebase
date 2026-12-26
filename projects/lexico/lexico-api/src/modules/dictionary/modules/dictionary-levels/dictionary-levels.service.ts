@@ -13,12 +13,7 @@ import { DictionaryRequestsService } from "../dictionary-requests/dictionary-req
 
 import type { DictionaryRequest } from "../dictionary-requests/dictionary-requests.types";
 import type { DictionaryLevelRow } from "./dictionary-levels.types";
-import type {
-  FilteringInput,
-  GraphQLData,
-  LevelPage,
-  QueryInput,
-} from "@codebase/interface";
+import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";
 import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
@@ -58,8 +53,7 @@ export class DictionaryLevelsService {
   /** A page of one level's headings, from one statement. */
   private async rowsOf(
     level: string,
-    filtering: FilteringInput | undefined,
-    { chosen, pagination, path, sorts }: DictionaryRequest,
+    { chosen, filtering, pagination, path, sorts }: DictionaryRequest,
   ): Promise<DictionaryLevelRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, map } = await this.filteringService.prepare(
@@ -100,17 +94,16 @@ export class DictionaryLevelsService {
     input: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<LevelPage>> {
     const request = this.requestsService.read(input);
-    const filtering = input.filtering ?? undefined;
     const level = request.levels[request.path.length];
 
     if (level === undefined) {
       // A bad filter is refused at every depth.
-      this.filteringService.check(filtering);
+      this.filteringService.check(request.filtering);
 
       return { headings: [], pageInfo: { ...request.pagination, total: 0 } };
     }
 
-    const rows = await this.rowsOf(level, filtering, request);
+    const rows = await this.rowsOf(level, request);
 
     const options = headingOptionsOf(level);
 

@@ -148,6 +148,11 @@ type CatalogLimits {
   """Attributes a selection returns."""
   selectingAttributes: Int!
 
+  """
+  Attributes a sorting reaches once its roots are expanded; null when uncapped.
+  """
+  sortingAttributes: Int
+
   """Levels in a sorting."""
   sortingLevels: Int!
 }

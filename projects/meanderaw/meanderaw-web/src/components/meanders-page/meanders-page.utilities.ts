@@ -4,7 +4,9 @@ import { z } from "zod";
 import {
   ApiError,
   COUNT_FORMAT,
+  expandLevels,
   findUnknownSlug,
+  nameOf,
   readQuery,
   toQueryInput,
 } from "@codebase/presentation";
@@ -32,7 +34,7 @@ import type {
   MeandersDefaults,
 } from "./meanders-page.types";
 import type {
-  QueryAttribute,
+  Attribute,
   QueryCatalogOption,
   QueryFailureDescription,
   QueryLevelAnswer,
@@ -141,31 +143,55 @@ export function toDisplay(
     : [...others, `${REPEATS_PREFIX}${String(repeats)}`];
 }
 
-/** The query bar's catalog, from the API's attributes. */
+/**
+ * The query bar's catalog from the API's rows. A number is typed, so has no
+ * values listed, and Select offers no category's value.
+ */
 export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
-  const values = toValues(api.attributes);
-
-  // A root has no parents, and heads the attributes under it.
-  const headings = new Map(
-    api.attributes
-      .filter(({ parents }) => !parents?.length)
-      .map(({ name, slug }) => [slug, name]),
+  const kinds = new Map(
+    api.attributes.map(({ slug, valueType }) => [slug, valueType]),
   );
 
   return {
-    attributes: api.attributes
-      .filter(({ valueType }) => valueType !== null)
-      .map((field) =>
-        toField(field, {
-          category: headings.get(field.parents?.[0]?.slug ?? ""),
-          values: values.get(field.slug) ?? [],
-        }),
-      ),
+    attributes: api.attributes.flatMap((row) => {
+      // Only a value's parent holds a kind of value: a root holds none.
+      const kind = kinds.get(row.parents?.[0]?.slug ?? "");
+
+      if (kind === "NUMBER") return [];
+
+      return kind ? [{ ...row, isSelectable: false }] : [row];
+    }),
     defaults: toDefaults(api),
     displays: [],
     layouts: LAYOUTS,
     limits: api.limits,
     views: [],
+  };
+}
+
+/** The table's columns after the carets', and the levels of headings. */
+export function toResultsShape(
+  { attributes }: MeandersCatalog,
+  {
+    grouping,
+    selecting,
+  }: {
+    grouping: NonNullable<QueryState["grouping"]>;
+    selecting: NonNullable<QueryState["selecting"]>;
+  },
+): { depth: number; headers: QueryCatalogOption[] } {
+  const grouped = expandLevels(attributes, grouping.levels ?? []);
+
+  return {
+    depth: grouped.length,
+    headers: [
+      { name: "Code", slug: "code" },
+      { name: "Drawing", slug: "drawing" },
+      ...selecting.attributes.map((slug) => ({
+        name: nameOf(attributes, slug),
+        slug,
+      })),
+    ],
   };
 }
 
@@ -177,9 +203,7 @@ export function toUnknownError(
   const view = value.viewing?.view;
   const unknown =
     view === undefined ||
-    toViewAttribute(catalog)?.discrete?.options?.some(
-      ({ slug }) => slug === view,
-    )
+    toViews(catalog, value).some(({ slug }) => slug === view)
       ? findUnknownSlug(catalog, value)
       : { kind: "view", slug: view };
 
@@ -193,10 +217,57 @@ export function toUnknownError(
 export function toViewAttribute({
   attributes,
   defaults,
-}: MeandersCatalog): QueryAttribute | undefined {
+}: MeandersCatalog): Attribute | undefined {
   const [grouped] = defaults.grouping.levels ?? [];
 
   return attributes.find(({ slug }) => slug === grouped);
+}
+
+/**
+ * A view per value of the viewed attribute, in its order: its filter replaced,
+ * everything else in the query kept.
+ */
+export function toViews(
+  catalog: MeandersCatalog,
+  value: QueryState,
+): QueryCatalogOption[] {
+  const viewed = toViewAttribute(catalog)?.slug;
+  const rules = value.filtering?.rules ?? [];
+  const at = rules.findIndex(({ field }) => field === viewed);
+  const others = rules.filter(({ field }) => field !== viewed);
+  const place = at === -1 ? others.length : at;
+
+  return catalog.attributes
+    .flatMap((option) =>
+      (option.parents ?? [])
+        .filter(({ slug }) => slug === viewed)
+        .map(({ order, slug }) => ({ field: slug, option, order })),
+    )
+    .toSorted((left, right) => left.order - right.order)
+    .map(({ field, option }) => {
+      const { isDisabled, link, name, note, slug } = option;
+      const count = option.count ?? 0;
+      const counted = `${COUNT_FORMAT.format(count)} meander${count === 1 ? "" : "s"}`;
+
+      return {
+        ...(isDisabled ? { disabled: true } : {}),
+        links: link ? [{ href: link, label: "Reference" }] : [],
+        name,
+        note: note === "" ? counted : `${counted}. ${note}`,
+        query: {
+          filtering: {
+            rules: others.toSpliced(place, 0, {
+              field,
+              operator: "IS",
+              values: [slug],
+            }),
+          },
+          ...(value.grouping && { grouping: value.grouping }),
+          ...(value.sorting && { sorting: value.sorting }),
+        },
+        slug,
+      };
+    });
 }
 
 /** Reads the query out of a link's search. */
@@ -230,79 +301,6 @@ function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
   };
 }
 
-/** A field and its values as the strips read them. */
-function toField(
-  field: ApiAttributes["attributes"][number],
-  {
-    category,
-    values,
-  }: {
-    category: string | undefined;
-    values: readonly ApiAttributes["attributes"][number][];
-  },
-): QueryAttribute {
-  return {
-    ...toOption(field, field.isDisabled ? "0 meanders" : field.note),
-    ...(category === undefined ? {} : { category }),
-    ...(field.isDisabled ? { disabled: true } : {}),
-    discrete: {
-      options: values.map((value) => {
-        const count = value.count ?? 0;
-        // A number is filtered and headed by itself, not by a value's slug.
-        const number = String(value.value);
-        const counted = `${COUNT_FORMAT.format(count)} meander${count === 1 ? "" : "s"}`;
-
-        return {
-          ...toOption(
-            field.valueType === "NUMBER"
-              ? { ...value, name: number, slug: number }
-              : value,
-            value.note === "" ? counted : `${counted}. ${value.note}`,
-          ),
-          ...(value.isDisabled ? { disabled: true } : {}),
-          // The Filter menu searches values, so a field's name finds them.
-          keywords: [field.name],
-        };
-      }),
-    },
-    ...toRequired(field),
-    strips: toStrips(field),
-  };
-}
-
-/** One attribute as a menu lists it, linking where it is explained. */
-function toOption(
-  { link, name, slug }: ApiAttributes["attributes"][number],
-  note: string,
-): QueryCatalogOption {
-  return {
-    links: link === null ? [] : [{ href: link, label: "Reference" }],
-    name,
-    note: note === "" ? undefined : note,
-    slug,
-  };
-}
-
-/** The rule a required filter starts as, which the API's default names. */
-function toRequired({
-  defaultFilter,
-  isFilteringRequired,
-  slug,
-}: ApiAttributes["attributes"][number]): Pick<QueryAttribute, "required"> {
-  // The API filters everything with IS, which alone takes values as they are.
-  return isFilteringRequired && defaultFilter?.operator === "IS"
-    ? {
-        required: {
-          rule: {
-            field: slug,
-            operator: defaultFilter.operator,
-            values: defaultFilter.values,
-          },
-        },
-      }
-    : {};
-}
-
 /** A grouping as sent: a heading's slug holds no dot, though a fraction's option does. */
 function toSentGrouping(
   grouping: NonNullable<QueryState["grouping"]>,
@@ -315,41 +313,4 @@ function toSentGrouping(
         filters: filters.map((chosen) => chosen.replaceAll(".", "-")),
       }
     : grouping;
-}
-
-/** The strips the attribute's flags offer it in. */
-function toStrips(
-  field: ApiAttributes["attributes"][number],
-): QueryAttribute["strips"] {
-  const offered = [
-    ["filter", field.isFilterable],
-    ["group", field.isGroupable],
-    ["select", field.isSelectable],
-    ["sort", field.isSortable],
-  ] as const;
-
-  return offered.flatMap(([strip, isOffered]) => (isOffered ? [strip] : []));
-}
-
-/** Each attribute's values by its slug, by their place among them. */
-function toValues(
-  rows: ApiAttributes["attributes"],
-): ReadonlyMap<string, ApiAttributes["attributes"]> {
-  const placed = rows
-    // A value has no kind of its own, and names what it is a value of.
-    .filter(({ valueType }) => valueType === null)
-    .flatMap((value) =>
-      (value.parents ?? []).map(({ order, slug }) => ({ order, slug, value })),
-    )
-    .toSorted((left, right) => left.order - right.order);
-  const values = new Map<string, ApiAttributes["attributes"]>();
-
-  for (const { slug, value } of placed) {
-    const held = values.get(slug);
-
-    if (held) held.push(value);
-    else values.set(slug, [value]);
-  }
-
-  return values;
 }

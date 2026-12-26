@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
+import { toReferences } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 import { RowFacts } from "../../../../../../../attribute-menu/components/attribute-row/components/row-facts/row-facts";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
@@ -34,7 +35,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
   const { className, icon, isOpen = false, kind, row } = properties;
   const { onOpen, onTick } = properties;
   const { attribute, blocked, box, isDisabled } = row;
-  const { link, name } = attribute;
+  const { name } = attribute;
   const isOff = isDisabled || blocked !== undefined;
   const Chevron = isOpen ? ChevronUp : ChevronDown;
 
@@ -82,14 +83,17 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
           aria-labelledby={`${baseId}-name`}
           className={cn(
             FOCUS_RING,
-            "flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1 ps-3.5 pe-2 text-sm",
+            "flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1 pe-2 text-sm",
           )}
           data-target=""
           onClick={tick}
           role="checkbox"
           type="button"
         >
-          {drawnBox}
+          {/* A heading's box column, so names line up. */}
+          <span className="-me-2 flex w-11 shrink-0 justify-center">
+            {drawnBox}
+          </span>
           {icon}
           {text}
           {facts}
@@ -129,7 +133,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
               aria-label={`${name}, values`}
               className={cn(
                 FOCUS_RING,
-                "flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 py-1 text-sm",
+                "flex min-h-11 min-w-0 flex-1 items-center gap-2 py-1 pe-1 text-sm",
               )}
               data-target=""
               onClick={isDisabled ? undefined : onOpen}
@@ -138,35 +142,59 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
               {icon}
               {text}
               {facts}
-              <Chevron
-                aria-hidden="true"
-                className="text-muted-foreground size-4 shrink-0"
-              />
             </button>
           )}
         </>
       )}
-      {link ? toLink(link, name) : null}
+      {toReferences(attribute).map((reference): ReactNode => toLink(reference))}
+      {kind === "open"
+        ? toArrow(Chevron, isDisabled ? undefined : onOpen)
+        : null}
     </div>
   );
 }
 
 // 🔏 Private Functions
 
-/** The link to learn more about the attribute. */
-function toLink(link: string, name: string): ReactNode {
+/** Past any link, so arrows keep one edge; the name's button is what a key or reader presses. */
+function toArrow(
+  Chevron: typeof ChevronDown,
+  onOpen: (() => void) | undefined,
+): ReactNode {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex w-8 shrink-0 items-center justify-center",
+        onOpen && "cursor-pointer",
+      )}
+      data-testid="sheet-row-arrow"
+      onClick={onOpen}
+    >
+      <Chevron className="text-muted-foreground size-4" />
+    </span>
+  );
+}
+
+/** One of the attribute's references. */
+function toLink({
+  href,
+  label,
+  spoken,
+}: ReturnType<typeof toReferences>[number]): ReactNode {
   return (
     <a
-      aria-label={`Learn more about ${name}`}
+      key={href}
+      aria-label={spoken}
       className={cn(
         FOCUS_RING,
         "text-primary flex min-h-11 shrink-0 items-center px-2 text-xs underline-offset-4 hover:underline",
       )}
-      href={link}
+      href={href}
       rel="noreferrer"
       target="_blank"
     >
-      Learn more
+      {label}
     </a>
   );
 }

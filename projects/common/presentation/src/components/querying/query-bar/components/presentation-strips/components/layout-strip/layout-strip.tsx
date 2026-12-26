@@ -8,7 +8,10 @@ import { QueryStrip } from "../../../../../query-strip/query-strip";
 import { findOption, nameOf } from "../../../../query-bar.utilities";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
-import type { QueryBarInputStripProperties } from "../../../../query-bar.types";
+import type {
+  AnyCatalogStripProperties,
+  QueryBarInputStripProperties,
+} from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -17,7 +20,9 @@ import type { ReactNode } from "react";
  * Renders the layout strip: the one layout the results are drawn in.
  */
 export function LayoutStrip(
-  properties: Readonly<QueryBarInputStripProperties>,
+  properties: Readonly<
+    AnyCatalogStripProperties & Pick<QueryBarInputStripProperties, "items">
+  >,
 ): ReactNode {
   const {
     catalog,
@@ -69,6 +74,7 @@ export function LayoutStrip(
         menu: { ...menu, items: [...menu.items, ...items] },
         title: "Layout",
       }}
+      renderInPlace={properties.renderInPlace}
     />
   );
 }

@@ -1,7 +1,28 @@
+import { ConditionOperator } from "../query-inputs/query-inputs.entities";
+
 import type { GraphQLData } from "../graphql-server/graphql-server.types";
+import type { FilterNodeValue } from "../query-inputs/query-inputs.types";
 import type { Attribute } from "./query-outputs-attributes.entities";
 
 // 🌎 Public Functions
+
+/** Rewrites each `ANY` on a root in a filter tree as its attributes. */
+export function expandRootFilters(
+  node: FilterNodeValue,
+  attributes: readonly GraphQLData<
+    Pick<Attribute, "isFilterable" | "parents" | "slug">
+  >[],
+): FilterNodeValue {
+  const expand = (child: FilterNodeValue): FilterNodeValue =>
+    expandRootFilters(child, attributes);
+
+  if (node.and) return { and: node.and.map((child) => expand(child)) };
+  if (node.or) return { or: node.or.map((child) => expand(child)) };
+  if (node.not) return { not: expand(node.not) };
+  if (node.condition?.operator !== ConditionOperator.ANY) return node;
+
+  return anyOfRoot(node.condition, attributes) ?? node;
+}
 
 /**
  * Replaces each root in the levels with its attributes, once each.
@@ -21,6 +42,50 @@ export function expandRoots(
 }
 
 // 🔏 Private Functions
+
+/** `ANY` on a root; an exception none lists stays on the first, to be refused. */
+function anyOfRoot(
+  { field, values }: NonNullable<FilterNodeValue["condition"]>,
+  attributes: Parameters<typeof expandRootFilters>[1],
+): FilterNodeValue | undefined {
+  const listing = childrenOfRoot(field, attributes).flatMap((slug) => {
+    const isFilterable = attributes.some(
+      (row) => row.slug === slug && row.isFilterable,
+    );
+    const listed = new Set(
+      attributes
+        .filter(({ parents }) =>
+          parents?.some((parent) => parent.slug === slug),
+        )
+        .map((row) => row.slug),
+    );
+
+    return isFilterable && listed.size > 0 ? [{ listed, slug }] : [];
+  });
+
+  if (listing.length === 0) return undefined;
+
+  const unknown = values.filter(
+    (value) => !listing.some(({ listed }) => listed.has(value)),
+  );
+  const any = {
+    or: listing.map(({ slug }, index) => ({
+      condition: {
+        field: slug,
+        operator: ConditionOperator.ANY,
+        values: index === 0 ? unknown : [],
+      },
+    })),
+  };
+  const hidden = listing.flatMap(({ listed, slug }) => {
+    const own = values.filter((value) => listed.has(value));
+    const is = { field: slug, operator: ConditionOperator.IS, values: own };
+
+    return own.length > 0 ? [{ not: { condition: is } }] : [];
+  });
+
+  return hidden.length > 0 ? { and: [any, ...hidden] } : any;
+}
 
 /** The attributes of a root, in its order; none for anything else. */
 function childrenOfRoot(

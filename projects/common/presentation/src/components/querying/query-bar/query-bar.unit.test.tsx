@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -8,11 +9,14 @@ import {
 } from "@testing-library/react";
 import { Star } from "lucide-react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FilterStrip } from "./components/arrangement-strips/components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/arrangement-strips/components/group-strip/group-strip";
 import { SortStrip } from "./components/arrangement-strips/components/sort-strip/sort-strip";
+import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fixtures";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
 import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
@@ -30,6 +34,7 @@ import { toQueryInput } from "./query-bar.utilities";
 
 import type { QueryBarProperties } from "./query-bar";
 import type {
+  AttributeCatalog,
   QueryCatalog,
   QueryFilterRule,
   QueryState,
@@ -214,6 +219,32 @@ const RULES: QueryState["filtering"] = {
   ],
 };
 
+/** Opens the Display strip's menu, giving its compact row. */
+async function openDisplayMenu(): Promise<HTMLElement> {
+  fireEvent.click(screen.getByRole("button", { name: "Display" }));
+
+  return await screen.findByRole("treeitem", {
+    name: /^Compact query controls/,
+  });
+}
+
+/** Opens the list of the rest, and one of its entries. */
+async function openEntry(label: string): Promise<HTMLElement> {
+  fireEvent.click(screen.getByRole("button", { name: / more: / }));
+  const list = await screen.findByTestId("sheet-rest");
+  const entry = list.querySelector<HTMLElement>(`[data-entry="${label}"]`);
+  fireEvent.click(entry ?? list);
+
+  return screen.getByTestId("sheet-rest");
+}
+
+/** The labels of the rest, as its button says them. */
+function rest(): null | string {
+  return screen
+    .getByRole("button", { name: / more: / })
+    .getAttribute("aria-label");
+}
+
 describe(QueryBar, () => {
   it("draws the eight strips in order", () => {
     renderBar(EMPTY_QUERY);
@@ -223,6 +254,26 @@ describe(QueryBar, () => {
         .getAllByTestId("query-strip")
         .map((strip) => strip.getAttribute("aria-label")),
     ).toStrictEqual(STRIP_TITLES);
+  });
+
+  it("draws an old catalog as before on a phone and when compact", () => {
+    const value = { ...EMPTY_QUERY, display: ["compact"] };
+    const bar = (
+      <QueryBar
+        catalog={CATALOG}
+        onChange={vi.fn<() => void>()}
+        value={value}
+      />
+    );
+    const desktop = render(bar).container.innerHTML.replaceAll(/_r_\w+_/g, "");
+    cleanup();
+    vi.stubGlobal("innerWidth", 390);
+    const phone = render(bar).container.innerHTML.replaceAll(/_r_\w+_/g, "");
+    vi.unstubAllGlobals();
+
+    expect(phone).toBe(desktop);
+    expect(screen.queryByTestId("query-sheet")).toBeNull();
+    expect(screen.getAllByTestId("query-strip").length).toBeGreaterThan(5);
   });
 
   describe("strip icons", () => {
@@ -1109,7 +1160,9 @@ describe(QueryBar, () => {
     });
     const count = within(screen.getByRole("group", { name: title })).getByRole(
       "button",
-      { name: new RegExp(`facets?, unfold ${title}$`) },
+      {
+        name: new RegExp(`facets?, unfold ${title}$`),
+      },
     );
 
     fireEvent.click(count);
@@ -1452,7 +1505,9 @@ describe(QueryBar, () => {
       fireEvent.click(
         within(await openFacet("Sort", "Sorted by Count, ascending")).getByRole(
           "treeitem",
-          { name: /^Parity/u },
+          {
+            name: /^Parity/u,
+          },
         ),
       );
 
@@ -1881,6 +1936,499 @@ describe(QueryBar, () => {
         "1Width 0",
         "1Width 1",
       ]);
+    });
+  });
+
+  describe("query bar over the shared attributes", () => {
+    const catalog = {
+      attributes: SAMPLE_ATTRIBUTES,
+      displays: [],
+      layouts: [],
+      views: [],
+    };
+    const empty: QueryState = { display: [], layout: "table" };
+
+    it("draws the group, sort and filter strips, and no Select", () => {
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={vi.fn<() => void>()}
+          value={empty}
+        />,
+      );
+
+      expect(screen.getAllByTestId("attribute-query-strip")).toHaveLength(3);
+      expect(
+        screen.getAllByRole("button").map((button) => button.textContent),
+      ).toStrictEqual(expect.arrayContaining(["Group", "Sort", "Filter"]));
+      expect(screen.queryByRole("button", { name: "Select" })).toBeNull();
+    });
+
+    it("asks once for the values a link names and the catalog lacks", () => {
+      const onLoadOptions = vi.fn<(attribute: string) => void>();
+      const value: QueryState = {
+        ...empty,
+        filtering: {
+          rules: [{ field: "tag", operator: "IS", values: ["new"] }],
+        },
+      };
+      const bar = (
+        <QueryBar
+          catalog={{
+            ...catalog,
+            attributes: [
+              ...SAMPLE_ATTRIBUTES,
+              {
+                isDisabled: false,
+                isFilterable: true,
+                isFilteringRequired: false,
+                name: "tag",
+                note: "",
+                slug: "tag",
+              },
+            ],
+          }}
+          onChange={vi.fn<() => void>()}
+          onLoadOptions={onLoadOptions}
+          value={value}
+        />
+      );
+      const view = render(bar);
+
+      view.rerender(bar);
+
+      expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("tag");
+    });
+
+    it("draws a typed filter's inputs from the filter's values", async () => {
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={vi.fn<() => void>()}
+          timeZone="UTC"
+          value={{
+            ...empty,
+            filtering: {
+              rules: [{ field: "label", operator: "CONTAINS", values: ["a"] }],
+            },
+          }}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "“a”" }));
+
+      await expect(screen.findByTestId("value-panel")).resolves.toBeDefined();
+    });
+  });
+
+  describe("compact query controls and phones", () => {
+    const COMPACT = /^Compact query controls/;
+    /** Color holds values to select without being selectable itself. */
+    const attributes = SAMPLE_ATTRIBUTES.map((attribute) =>
+      ["gold", "red", "shape"].includes(attribute.slug)
+        ? { ...attribute, isSelectable: true }
+        : attribute,
+    );
+    const shared: AttributeCatalog = {
+      attributes,
+      displays: [{ name: "Icons", slug: "icons" }],
+      layouts: [
+        { name: "Table", slug: "table" },
+        { name: "Cards", slug: "cards" },
+      ],
+      pageSizes: [25, 50],
+      search: [{ field: "label", operator: "CONTAINS" }],
+      views: [{ name: "Recent", query: { layout: "cards" }, slug: "recent" }],
+    };
+    const empty: QueryState = { display: [], layout: "table" };
+    const compact: QueryState = { ...empty, display: ["compact"] };
+    const emitted: QueryState[] = [];
+
+    /** A page holding its own query, its results beneath the bar. */
+    function Page(
+      properties: Readonly<
+        Partial<QueryBarProperties> & { initial?: QueryState }
+      >,
+    ): ReactNode {
+      const { catalog = shared, initial = empty, ...rest } = properties;
+      const [value, setValue] = useState(initial);
+
+      return (
+        <QueryBar
+          {...rest}
+          catalog={catalog}
+          onChange={(next) => {
+            emitted.push(next);
+            setValue(next);
+          }}
+          value={value}
+        >
+          <p data-testid="results">Results</p>
+        </QueryBar>
+      );
+    }
+
+    beforeEach(() => {
+      cleanup();
+      emitted.length = 0;
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("swaps the strips for the buttons, and back", async () => {
+      render(<Page />);
+      const results = screen.getByTestId("results");
+
+      expect(screen.queryByTestId("query-sheet")).toBeNull();
+
+      fireEvent.click(await openDisplayMenu());
+
+      expect(emitted.at(-1)?.display).toStrictEqual(["compact"]);
+      expect(screen.queryByTestId("attribute-query-strip")).toBeNull();
+      expect(screen.queryByTestId("query-strip")).toBeNull();
+      expect(screen.queryByTestId("query-pager")).toBeNull();
+      expect(screen.getByRole("searchbox")).toBeDefined();
+      expect(screen.queryByTestId("query-sheet-room")).toBeNull();
+      // The results stay mounted, and the buttons are where the strips were.
+      expect(screen.getByTestId("results")).toBe(results);
+
+      const bar = screen.getByTestId("query-bar");
+      const sheet = within(bar).getByTestId("query-sheet");
+
+      expect(screen.getByRole("searchbox").compareDocumentPosition(sheet)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(sheet.compareDocumentPosition(results)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(
+        within(sheet).getByTestId("query-sheet-bar").className,
+      ).not.toContain("sticky");
+
+      const entry = await openEntry("Display");
+      fireEvent.click(within(entry).getByRole("treeitem", { name: COMPACT }));
+
+      expect(emitted.at(-1)?.display).toStrictEqual([]);
+      expect(screen.queryByTestId("query-sheet")).toBeNull();
+      expect(screen.getAllByTestId("attribute-query-strip")).toHaveLength(3);
+    });
+
+    it("moves the focus to the first button as Compact is turned on", async () => {
+      render(<Page />);
+      const row = await openDisplayMenu();
+      row.focus();
+      fireEvent.click(row);
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(
+          screen.getByRole("button", { name: /^Group/ }),
+        );
+      });
+    });
+
+    it("moves the focus to the Display opener as Compact is turned off", async () => {
+      render(<Page initial={compact} />);
+      const entry = await openEntry("Display");
+      const row = within(entry).getByRole("treeitem", { name: COMPACT });
+      row.focus();
+      fireEvent.click(row);
+
+      await waitFor(() => {
+        expect(document.activeElement).toBe(
+          screen.getByRole("button", { name: "Display" }),
+        );
+      });
+    });
+
+    it("takes no focus on load, or as the width changes", async () => {
+      const listeners = new Set<() => void>();
+      vi.stubGlobal("matchMedia", () => ({
+        addEventListener: (_type: string, listener: () => void) => {
+          listeners.add(listener);
+        },
+        removeEventListener: (_type: string, listener: () => void) => {
+          listeners.delete(listener);
+        },
+      }));
+      render(<Page initial={compact} />);
+
+      expect(document.activeElement).toBe(document.body);
+
+      for (const width of [390, 1200]) {
+        vi.stubGlobal("innerWidth", width);
+        act(() => {
+          for (const listener of listeners) listener();
+        });
+        await act(async () => {
+          await new Promise((resolve) => {
+            setTimeout(resolve);
+          });
+        });
+
+        expect(document.activeElement).toBe(document.body);
+      }
+    });
+
+    it.each([
+      { held: "searchbox", options: {} },
+      { held: "button", options: { name: "Display" } },
+    ] as const)(
+      "hydrates a phone's page with the $held focused before, without an error",
+      async ({ held, options }) => {
+        const onError = vi.spyOn(console, "error");
+        const onHydrationError = vi.fn<() => void>();
+        const container = document.createElement("div");
+        document.body.append(container);
+        container.innerHTML = renderToString(<Page />);
+        const focused = within(container).getByRole(held, options);
+        focused.focus();
+        vi.stubGlobal("innerWidth", 390);
+        const root = await act(() =>
+          hydrateRoot(container, <Page />, {
+            onRecoverableError: onHydrationError,
+          }),
+        );
+
+        expect(screen.getByTestId("query-sheet-room")).toBeDefined();
+        expect(onError).not.toHaveBeenCalled();
+        expect(onHydrationError).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(
+          held === "searchbox" ? focused : document.body,
+        );
+
+        act(() => {
+          root.unmount();
+        });
+        container.remove();
+        onError.mockRestore();
+      },
+    );
+
+    it("draws a phone's bar at the bottom, after the results", async () => {
+      vi.stubGlobal("innerWidth", 390);
+      render(<Page initial={compact} />);
+
+      expect(screen.getByTestId("query-sheet-room")).toBeDefined();
+      expect(screen.queryByTestId("query-strip")).toBeNull();
+      expect(screen.queryByTestId("attribute-query-strip")).toBeNull();
+      expect(screen.getByRole("searchbox")).toBeDefined();
+      expect(
+        screen
+          .getByTestId("results")
+          .compareDocumentPosition(screen.getByTestId("query-sheet")),
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+      // Compact does nothing on a phone, so Display leaves it out.
+      const entry = await openEntry("Display");
+
+      expect(
+        within(entry).queryByRole("treeitem", { name: COMPACT }),
+      ).toBeNull();
+
+      fireEvent.click(within(entry).getByRole("treeitem", { name: /^Icons/ }));
+
+      expect(emitted.at(-1)?.display).toStrictEqual(["compact", "icons"]);
+    });
+
+    it("counts a single result as one", () => {
+      vi.stubGlobal("innerWidth", 390);
+      render(
+        <Page
+          initial={empty}
+          total={1}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: / more: / }));
+
+      expect(
+        screen.getByRole("button", { name: "Show 1 result" }),
+      ).toBeDefined();
+    });
+
+    it("lists the rest with their settings, each changing the query", async () => {
+      vi.stubGlobal("innerWidth", 390);
+      render(
+        <Page
+          initial={{ ...empty, display: ["icons"] }}
+          total={1234}
+        />,
+      );
+
+      expect(rest()).toBe("5 more: Layout, Display, View, Select, Page");
+
+      fireEvent.click(screen.getByRole("button", { name: / more: / }));
+      const list = await screen.findByTestId("sheet-rest");
+
+      expect(
+        within(list)
+          .getAllByRole("button")
+          .map((button) => button.textContent),
+      ).toStrictEqual([
+        "LayoutTable",
+        "DisplayIcons",
+        "ViewCustom",
+        "SelectDefault",
+        "PagePage 1",
+      ]);
+      expect(
+        screen.getByRole("button", { name: "Show 1,234 results" }),
+      ).toBeDefined();
+
+      const press = async (label: string, name: RegExp): Promise<void> => {
+        fireEvent.click(
+          within(screen.getByTestId("sheet-rest")).getByRole("button", {
+            name: "All options",
+          }),
+        );
+        fireEvent.click(
+          within(screen.getByTestId("sheet-rest")).getByRole("button", {
+            name: new RegExp(`^${label}`),
+          }),
+        );
+        fireEvent.click(
+          await within(screen.getByTestId("sheet-rest")).findByRole(
+            "treeitem",
+            { name },
+          ),
+        );
+      };
+
+      fireEvent.click(within(list).getByRole("button", { name: /^Layout/ }));
+      fireEvent.click(
+        within(screen.getByTestId("sheet-rest")).getByRole("treeitem", {
+          name: /^Cards/,
+        }),
+      );
+
+      expect(emitted.at(-1)?.layout).toBe("cards");
+
+      await press("Display", /^Icons/);
+
+      expect(emitted.at(-1)?.display).toStrictEqual([]);
+
+      await press("View", /^Recent/);
+
+      expect(emitted.at(-1)?.viewing).toStrictEqual({ view: "recent" });
+
+      await press("Select", /^look/);
+      fireEvent.click(
+        within(screen.getByTestId("sheet-rest")).getByRole("treeitem", {
+          name: /^shape/,
+        }),
+      );
+
+      expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual(["shape"]);
+
+      fireEvent.click(
+        within(screen.getByTestId("sheet-rest")).getByRole("button", {
+          name: "All options",
+        }),
+      );
+      fireEvent.click(
+        within(screen.getByTestId("sheet-rest")).getByRole("button", {
+          name: /^Page/,
+        }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+      expect(emitted.at(-1)?.pagination).toStrictEqual({ page: 2, size: 50 });
+    });
+
+    it("lists only what the catalog offers, and counts no unknown total", () => {
+      vi.stubGlobal("innerWidth", 390);
+      render(
+        <Page
+          catalog={{
+            attributes: SAMPLE_ATTRIBUTES,
+            displays: [],
+            layouts: [],
+            views: [],
+          }}
+        />,
+      );
+
+      expect(rest()).toBe("1 more: Page");
+    });
+
+    it("edits Group, Sort and Filter as the strips do", async () => {
+      const onExpandAll = vi.fn<(level: number) => void>();
+      render(
+        <Page
+          catalog={{
+            ...shared,
+            defaultSort: { field: "place", order: "ASCENDING" },
+          }}
+          initial={{ ...compact, grouping: { levels: ["look", "place"] } }}
+          onExpandAll={onExpandAll}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^Group/ }));
+      const sheet = await screen.findByRole("dialog");
+      fireEvent.click(
+        within(within(sheet).getByRole("list", { name: "Picked" })).getByRole(
+          "button",
+          {
+            name: "place",
+          },
+        ),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Expand all" }),
+      );
+
+      // Look stands for its four attributes, a level each.
+      expect(onExpandAll).toHaveBeenCalledExactlyOnceWith(4);
+      expect(emitted).toStrictEqual([]);
+
+      fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: /^Sort/,
+        }),
+      );
+
+      // The standing default is drawn and never written.
+      fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("checkbox", {
+          name: /^color/,
+        }),
+      );
+
+      expect(emitted.at(-1)?.sorting?.levels).toStrictEqual([
+        { field: "color", order: "ASCENDING" },
+      ]);
+    });
+
+    it("reads the values of an attribute opened in Filter", async () => {
+      const onLoadOptions = vi.fn<(attribute: string) => void>();
+      vi.stubGlobal("innerWidth", 390);
+      render(
+        <Page
+          catalog={{
+            ...shared,
+            attributes: [
+              ...SAMPLE_ATTRIBUTES,
+              {
+                isDisabled: false,
+                isFilterable: true,
+                isFilteringRequired: false,
+                name: "tag",
+                note: "",
+                parents: [{ order: 5, slug: "record" }],
+                slug: "tag",
+              },
+            ],
+          }}
+          onLoadOptions={onLoadOptions}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^Filter/ }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "tag, values" }),
+      );
+
+      expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("tag");
     });
   });
 });

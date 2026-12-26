@@ -1,9 +1,13 @@
 import { GraphQLError } from "graphql";
 
-import { expandRoots } from "@codebase/interface";
+import { expandRootFilters, expandRoots } from "@codebase/interface";
 
 import type { AttributeCatalog, NamedAttribute } from "./query-lookup.types";
-import type { GraphQLData, QueryInput } from "@codebase/interface";
+import type {
+  GraphQLData,
+  QueryInput,
+  QueryInputValue,
+} from "@codebase/interface";
 
 // 🌎 Public Functions
 
@@ -28,6 +32,38 @@ export function badInput(message: string): GraphQLError {
   return new GraphQLError(message, {
     extensions: { code: "BAD_USER_INPUT" },
   });
+}
+
+/**
+ * The query with each root's `ANY` written as its attributes. Numbers list no
+ * values here, so only categories are.
+ */
+export function expandedFilter<
+  Query extends Pick<QueryInputValue, "filtering">,
+>(query: Query, { bySlug }: AttributeCatalog): Query {
+  const { filtering } = query;
+
+  if (!filtering) return query;
+
+  const rows = [...bySlug.values()];
+  const slugOf = new Map(rows.map(({ id, slug }) => [id, slug]));
+  // Rows are in menu order, so a place among them is an order. A row whose
+  // parent was not read keeps its id, so it is never taken for a root.
+  const offered = rows.map(
+    ({ isFilterable, level, parentId, slug }, order) => ({
+      isFilterable,
+      parents:
+        level === "root"
+          ? []
+          : [{ order, slug: slugOf.get(parentId ?? "") ?? parentId ?? "" }],
+      slug,
+    }),
+  );
+
+  return {
+    ...query,
+    filtering: { root: expandRootFilters(filtering.root, offered) },
+  };
 }
 
 /**

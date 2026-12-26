@@ -12,7 +12,10 @@ import { CatalogAttribute, CatalogLimits } from "./query-outputs.entities";
 
 import type { GraphQLData } from "../graphql-server/graphql-server.types";
 
-export { expandRoots } from "./query-outputs-attributes.utilities";
+export {
+  expandRootFilters,
+  expandRoots,
+} from "./query-outputs-attributes.utilities";
 
 // 🧬 Entities
 

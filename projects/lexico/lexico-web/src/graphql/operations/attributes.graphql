@@ -1,7 +1,14 @@
 query Attributes {
   attributes {
     attributes {
+      isDisabled
+      isFilterable
+      isFilteringRequired
+      isGroupable
+      isMultivalued
+      isSelectable
       isSelectingDefault
+      isSortable
       isSortingDefault
       name
       note
@@ -12,7 +19,6 @@ query Attributes {
       }
       searchOperator
       slug
-      strips
       valueType
     }
     limits {

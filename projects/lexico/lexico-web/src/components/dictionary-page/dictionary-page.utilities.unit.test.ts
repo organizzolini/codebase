@@ -16,7 +16,6 @@ import {
   serveDictionaryApi,
   toLemma,
 } from "../../../testing/dictionary-api";
-import { ConditionOperator } from "../../graphql/generated/operations";
 
 import {
   describeFailure,
@@ -24,9 +23,9 @@ import {
   loadForms,
   readCatalog,
   readLevel,
-  readRows,
   toLemmaResult,
   toQueryCatalog,
+  toRowsReader,
   toSearchQuery,
   toShownQuery,
 } from "./dictionary-page.utilities";
@@ -68,30 +67,44 @@ describe("dictionary-page utilities", () => {
   });
 
   it("reads the search box's text over a filter that matches any text", () => {
-    const { filtering } = toSearchQuery(
-      toQueryCatalog(DICTIONARY_ATTRIBUTES),
-      "rosa",
-    );
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+    const { filtering } = toSearchQuery(catalog, "rosa");
     const rules = [
       { field: "text", operator: "MATCHES" as const, values: [" amo "] },
     ];
 
-    expect(findSearch({ filtering: { rules } })).toBe("amo");
+    expect(findSearch(catalog, { filtering: { rules } })).toBe("amo");
     expect(
-      findSearch({
+      findSearch(catalog, {
         filtering: { rules: [...rules, ...(filtering?.rules ?? [])] },
       }),
     ).toBe("rosa");
-    expect(findSearch({})).toBe("");
+    expect(findSearch(catalog, {})).toBe("");
   });
 
-  it("leaves to the strips every sort but the count of headings", () => {
+  it("reads no search from a pick that shares the search's either", () => {
+    const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
+    const { filtering } = toSearchQuery(catalog, "rosa");
+    const picked = {
+      either: "search",
+      field: "gender",
+      operator: "IS" as const,
+      values: ["feminine"],
+    };
+
+    expect(
+      findSearch(catalog, {
+        filtering: { rules: [picked, ...(filtering?.rules ?? [])] },
+      }),
+    ).toBe("rosa");
+    expect(findSearch(catalog, { filtering: { rules: [picked] } })).toBe("");
+  });
+
+  it("passes the attributes on as the API lists them", () => {
     const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 
+    expect(catalog.attributes).toStrictEqual(DICTIONARY_ATTRIBUTES.attributes);
     expect(catalog.sorts?.map(({ slug }) => slug)).toStrictEqual(["count"]);
-    expect(
-      catalog.attributes.find(({ slug }) => slug === "lemma")?.strips,
-    ).toStrictEqual(["filter", "sort"]);
     expect(catalog.limits).toStrictEqual(DICTIONARY_ATTRIBUTES.limits);
   });
 
@@ -141,86 +154,6 @@ describe("dictionary-page utilities", () => {
       toShownQuery(catalog, { ...query, selecting: { attributes: [] } })
         .selecting,
     ).toStrictEqual({ attributes: [] });
-  });
-
-  it("lists each attribute under its root, and no root or value alone", () => {
-    const { attributes } = toQueryCatalog(DICTIONARY_ATTRIBUTES);
-
-    expect(
-      Object.fromEntries(
-        attributes.map(({ category, slug }) => [slug, category]),
-      ),
-    ).toStrictEqual({
-      etymology: "Text",
-      "first-letter": "Word",
-      forms: "Text",
-      frequency: "Word",
-      gender: "Inflection",
-      "inflected-forms": "Inflection",
-      inflection: "Inflection",
-      lemma: "Text",
-      "part-of-speech": "Word",
-      "principal-parts": "Inflection",
-      pronunciation: "Text",
-      text: "Text",
-      translation: "Text",
-      translations: "Text",
-    });
-  });
-
-  it("orders an attribute's options as its values say", () => {
-    const rows = [...DICTIONARY_ATTRIBUTES.attributes];
-    // Values first and backwards, so only their parents' order can sort them.
-    rows.reverse();
-    const { attributes } = toQueryCatalog({
-      ...DICTIONARY_ATTRIBUTES,
-      attributes: rows,
-    });
-
-    expect(
-      attributes
-        .find(({ slug }) => slug === "part-of-speech")
-        ?.discrete?.options?.map(({ slug }) => slug),
-    ).toStrictEqual(["noun", "verb", "other"]);
-  });
-
-  it("lists each attribute's options inside it, or its operators", () => {
-    const { attributes } = toQueryCatalog(DICTIONARY_ATTRIBUTES);
-
-    expect(
-      attributes.find(({ slug }) => slug === "gender")?.discrete?.options,
-    ).toStrictEqual([
-      { name: "Feminine", note: undefined, slug: "feminine" },
-      {
-        name: "Other",
-        note: "Has none of these values.",
-        slug: "other",
-        solo: true,
-      },
-    ]);
-    expect(
-      attributes.find(({ slug }) => slug === "text")?.continuous,
-    ).toStrictEqual({
-      kind: "text",
-      operators: ["MATCHES", "IS", "STARTS_WITH", "CONTAINS", "SIMILAR_TO"],
-    });
-  });
-
-  it.each([
-    [[ConditionOperator.Any, ConditionOperator.Is], ["IS"]],
-    [[ConditionOperator.Any], undefined],
-  ])("draws only the operators the query bar has of %j", (operators, drawn) => {
-    const { attributes } = toQueryCatalog({
-      ...DICTIONARY_ATTRIBUTES,
-      attributes: DICTIONARY_ATTRIBUTES.attributes.map((attribute) => ({
-        ...attribute,
-        operators,
-      })),
-    });
-
-    expect(
-      attributes.find(({ slug }) => slug === "text")?.continuous?.operators,
-    ).toStrictEqual(drawn);
   });
 
   it("maps a lemma's match as a search result's", () => {
@@ -324,7 +257,10 @@ describe("dictionary-page utilities", () => {
       refusal,
     );
     await expect(
-      readRows({ display: [], layout: "table" }, []),
+      toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
+        { display: [], layout: "table" },
+        [],
+      ),
     ).rejects.toStrictEqual(refusal);
   });
 
@@ -350,7 +286,10 @@ describe("dictionary-page utilities", () => {
     const limit = vi.spyOn(AbortSignal, "timeout");
 
     await readCatalog(createQueryClient());
-    await readRows({ display: [], layout: "table" }, []);
+    await toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES))(
+      { display: [], layout: "table" },
+      [],
+    );
     await readLevel(
       { display: [], grouping: { levels: ["gender"] }, layout: "table" },
       [],
@@ -368,7 +307,7 @@ describe("dictionary-page utilities", () => {
   const settings = {
     noun: "lemmas",
     readLevel,
-    readRows,
+    readRows: toRowsReader(toQueryCatalog(DICTIONARY_ATTRIBUTES)),
     value: { display: [], grouping: { levels: ["gender"] }, layout: "table" },
   };
 

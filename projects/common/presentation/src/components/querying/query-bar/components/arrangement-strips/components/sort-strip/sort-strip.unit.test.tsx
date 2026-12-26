@@ -224,7 +224,7 @@ describe("sort strip", () => {
       filtering: {
         rules: [
           { either: "a", field: "order", operator: "IS", values: ["mars"] },
-          { either: "a", field: "order", operator: "IS", values: ["venus"] },
+          { either: "a", field: "text", operator: "CONTAINS", values: ["ve"] },
         ],
       },
     };

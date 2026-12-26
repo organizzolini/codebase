@@ -1,5 +1,5 @@
 import type { TextSearch } from "./modules/dictionary-text/dictionary-text.types";
-import type { FilterNodeInput } from "@codebase/interface";
+import type { FilterNodeInput, QueryInputValue } from "@codebase/interface";
 import type {
   QuerySqlCondition,
   QuerySqlMap,
@@ -24,6 +24,9 @@ export interface DictionaryFilter {
   /** The `score` term over a lemma. */
   score: string;
 }
+
+/** A query's filter, as sent or with its roots expanded. */
+export type DictionaryFiltering = NonNullable<QueryInputValue["filtering"]>;
 
 /** A tree checked and rid of blanks, before any database. */
 export interface DictionaryReading {
