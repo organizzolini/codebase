@@ -6,17 +6,17 @@ The ReUI components: `alert`, `autocomplete`, `badge`, `cascader`, `code-block`,
 
 ## data-grid (the flagship - read its API every time)
 
-`data-grid` wraps TanStack Table v9. It is NOT a styled `<table>` and does NOT take `data`/`columns` props directly. The contract:
+`data-grid` wraps TanStack Table v9. It is NOT a styled `<table>` and does NOT take `data`/`columns` props. The contract:
 
 - Build a TanStack table with `useTable({ features: dataGridFeatures, ... })`. `dataGridFeatures` already bundles sorting, filtering, pagination, selection, expanding, pinning, resizing and faceting: no row models to wire.
-- Pass that instance to `<DataGrid table={table} recordCount={total}>`.
-- Compose the body with `DataGridTable` inside `DataGrid`, and enable features through `tableLayout` (e.g. `{ headerSticky: true, columnsResizable: true }`), not ad-hoc classes.
+- Pass it to `<DataGrid table={table} recordCount={total}>`.
+- Compose `DataGridTable` inside `DataGrid`, and enable features through `tableLayout` (e.g. `{ headerSticky: true, columnsResizable: true }`), not ad-hoc classes.
 - Server-side data: `manualPagination: true` and `rowCount: total` in `useTable`, `recordCount={total}`, and fetch with the table's `pagination` state (`DataGridPagination` changes `pageSize`).
-- Columns are TanStack v9, `ColumnDef<DataGridFeatures, Order>[]`, never v8's `ColumnDef<Order>[]`; a sortable column's `header` renders `DataGridColumnHeader` (a string header cannot sort).
+- Columns are TanStack v9, `ColumnDef<DataGridFeatures, Order>[]`, never v8's `ColumnDef<Order>[]`; a sortable column's `header` renders `DataGridColumnHeader` (a string header cannot sort), and a `meta` callback types its row, `(row: Order) =>`.
 - Imports, each from `@/components/reui/data-grid/<file>`: `DataGrid`, `DataGridFeatures` and `dataGridFeatures` from `data-grid`, `DataGridColumnHeader` from `data-grid-column-header`, `DataGridTable` from `data-grid-table`, `DataGridPagination` from `data-grid-pagination`, `DataGridScrollArea` from `data-grid-scroll-area`; `useTable` and `ColumnDef` from `@tanstack/react-table`.
 - States: `isLoading` renders skeleton rows from each column's `meta.skeleton` (a `ReactNode`: `<Skeleton className="h-4 w-20" />`); `emptyMessage` (a `ReactNode`) fills a grid with no rows: after a failed fetch, pass it the error with a Retry.
 - Numeric column: `meta: { headerClassName: "text-end [&>div]:justify-end", cellClassName: "text-end tabular-nums" }`.
-- Rows edited in place: `autoResetPageIndex: false` in `useTable`, or each write jumps back to page 1.
+- Rows edited in place: `autoResetPageIndex: false` in `useTable`, or each write jumps to page 1.
 - In a Frame: `<FramePanel className="p-0">` around `DataGridScrollArea` and `DataGridTable`, plus `tableClassNames={{ base: "min-w-[720px]" }}` so on a phone the table scrolls inside the panel instead of squeezing.
 
 ```tsx
@@ -163,7 +163,7 @@ const [query, setQuery] = useState<FilterQuery>(() => createFilterQuery())
 
 **Gotcha:** pressing a branch NAVIGATES, it does not select - only leaves are selectable until you pass `selectable="any"` or a predicate, and once a branch is selectable its chevron becomes the only way to open it. `CascaderInput` must stay inside `CascaderContent` (Base UI refills the query from the selection when the input sits outside the popup). Always include `CascaderStatus`: it is the live region announcing level changes, which the visual breadcrumb does not provide to screen readers. Accepts a flat adjacency list via `getParent` as well as nested `children`. `searchScope="deep"` searches the current level and everything under it, `searchScope="global"` the whole tree from any level, and both annotate results with their path; `multiple` gives checkbox rows; `inline` + a bare `CascaderPanel` embeds it with no popover.
 
-The shape above is `mode="drill"`, the default. `mode="tree"` keeps the same parts (drop `CascaderBreadcrumb`, pass `showBack={false}`, drive expansion with `expanded`/`onExpandedChange`); `mode="columns"` REPLACES `CascaderList` + `CascaderItems` with a single `CascaderColumns`, and has no breadcrumb. Other props worth knowing before you hand-roll them: `cascade` (multi-select only, parent/child selection with indeterminate branches - pair it with `selectable="any"`, since a leaf-only tree can never cascade), `virtualize` plus `CascaderVirtualItems` for long levels, and `getChildren` for async levels (paging, retry, `prefetch`). `CascaderFooter` pins commands below the list and `CascaderSubmenu` opens one as a side flyout. To head a run of rows use `CascaderGroup` wrapping a `CascaderLabel` - a bare label inside a listbox names nothing and is dropped from the accessibility tree - and `CascaderSeparator` for the rule between runs.
+The shape above is `mode="drill"`, the default. `mode="tree"` keeps the same parts (drop `CascaderBreadcrumb`, pass `showBack={false}`, drive expansion with `expanded`/`onExpandedChange`); `mode="columns"` REPLACES `CascaderList` + `CascaderItems` with one `CascaderColumns`, and has no breadcrumb. Also: `cascade` (multi-select only: parent/child selection with indeterminate branches, which needs `selectable="any"`), `virtualize` plus `CascaderVirtualItems` for long levels, and `getChildren` for async levels (paging, retry, `prefetch`). `CascaderFooter` pins commands below the list and `CascaderSubmenu` opens one as a side flyout. Columns, windowing and the footer install on their own: `@reui/cascader-columns`, `@reui/cascader-virtual`, `@reui/cascader-footer`. To head a run of rows use `CascaderGroup` wrapping a `CascaderLabel` (a bare label in a listbox is dropped from the accessibility tree) and `CascaderSeparator` between runs.
 
 ## date-selector
 
@@ -180,7 +180,7 @@ const [value, setValue] = useState<DateSelectorValue | undefined>()
 
 ## tree
 
-**Required:** `tree` (a `@headless-tree/core` instance you construct)
+**Required:** `tree` (a `@headless-tree/core` instance; UI SDK: `useTree` from `@/components/reui/tree`)
 **Shape:**
 
 ```tsx
@@ -193,7 +193,7 @@ const [value, setValue] = useState<DateSelectorValue | undefined>()
 </Tree>
 ```
 
-**Gotcha:** `Tree` is a styled shell - it takes a headless-tree instance via `tree`, NOT `data`/`items` props. Build the instance with `@headless-tree/react`. External API: https://headless-tree.lukasbach.com/
+**Gotcha:** `Tree` is a styled shell - it takes the instance via `tree`, NOT `data`/`items` props. Base UI and Radix use `@headless-tree/react` (https://headless-tree.lukasbach.com/).
 
 ## stepper
 
@@ -260,7 +260,7 @@ const [value, setValue] = useState<DateSelectorValue | undefined>()
 </Autocomplete>
 ```
 
-**Gotcha:** `AutocompleteList` takes a render-prop `(item) => ReactNode`, NOT a mapped array of children. External API: https://base-ui.com/react/components/autocomplete
+**Gotcha:** `AutocompleteList` takes a render-prop `(item) => ReactNode`, NOT a mapped array of children. Base UI API: https://base-ui.com/react/components/autocomplete
 
 ## phone-input
 
@@ -289,7 +289,7 @@ const [value, setValue] = useState<DateSelectorValue | undefined>()
 </NumberField>
 ```
 
-**Gotcha:** import from `@/components/reui/number-field`. The accessible label goes on `NumberFieldScrubArea`, not `NumberField`. External API: https://base-ui.com/react/components/number-field
+**Gotcha:** import from `@/components/reui/number-field`. The accessible label goes on `NumberFieldScrubArea`, not `NumberField`. Base UI API: https://base-ui.com/react/components/number-field
 
 ## rating
 
@@ -510,9 +510,9 @@ const [value, setValue] = useState<DateSelectorValue | undefined>()
 
 **Gotcha:** the value is a 24-hour `"HH:mm"` string (`"HH:mm:ss"` with `granularity="second"`) or `null`, never a `Date`, whatever `hourCycle={12}` shows. `minuteStep`, `min`, `max` and `isTimeDisabled` narrow the options; keep `isTimeDisabled` stable (module scope or memoized). `requireConfirm` holds picks as a draft until OK. `TimePickerInput` replaces `TimePickerTrigger` for a typable field, never beside it.
 
-## base vs radix - write for the project's base
+## base, radix, ui-sdk - write for the project's base
 
-Every component ships a `base` (Base UI) and a `radix` (Radix UI) build under 1 name, and the CLI installs the one the project uses. Read `components.json` `style`: the part before the first `-` is the base (`base-nova` is **Base UI**, `radix-nova` is **Radix UI**). Write against that base; the deltas mirror shadcn's:
+Every component ships a **Base UI**, **Radix UI** and **UI SDK** build under 1 name; the CLI installs the one your `components.json` `style` names (`base-nova`, `radix-nova`, `ui-sdk-nova`). Write against that base; the deltas mirror shadcn's (UI SDK as Base UI, plus the `registry` list):
 
 - Slot/composition: Base UI `render={<… />}` vs Radix `asChild`.
 - `Select`: Base UI takes `items`; Radix uses `<SelectItem>` children.
