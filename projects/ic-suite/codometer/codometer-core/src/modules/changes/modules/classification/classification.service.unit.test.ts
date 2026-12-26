@@ -2,13 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { HclSyntaxService } from "../../../syntax/modules/hcl-syntax/hcl-syntax.service";
-import { ScriptSyntaxService } from "../../../syntax/modules/script-syntax/script-syntax.service";
-import { SyntaxService } from "../../../syntax/syntax.service";
 import { ItemsService } from "../items/items.service";
-import { NamesService } from "../items/modules/names/names.service";
-import { ProjectsService } from "../projects/projects.service";
-import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { ClassificationService } from "./classification.service";
 import { ContentsService } from "./modules/contents/contents.service";
@@ -22,15 +16,9 @@ import type { ClassifyArguments } from "./classification.types";
 
 const PROVIDERS = [
   DecisionsService,
-  HclSyntaxService,
   LinesService,
-  NamesService,
   OwnershipService,
   PairingService,
-  ProjectsService,
-  ScriptSyntaxService,
-  SnapshotsService,
-  SyntaxService,
   UnlistedService,
 ];
 
