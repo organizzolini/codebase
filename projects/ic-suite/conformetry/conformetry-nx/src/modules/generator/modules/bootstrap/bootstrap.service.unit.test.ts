@@ -12,36 +12,27 @@ import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  resolveGeneratorService,
-  resolveOptionsService,
-  resolveProjectsService,
-} from "../../plugin-context.utilities";
+import { OptionsService } from "../../../options/options.service";
+import { ProjectsService } from "../../../plugin/modules/projects/projects.service";
+import { DEFAULT_OUTPUT_PATH } from "../../generator.constants";
+import { GeneratorService } from "../../generator.service";
 
-import { bootstrapPlugin, runBootstrapCli } from "./bootstrap.utilities";
-import { DEFAULT_OUTPUT_PATH } from "./generator.constants";
-
-import type { OptionsService } from "../options/options.service";
-import type { ProjectsService } from "../plugin/modules/projects/projects.service";
-import type { GeneratorService } from "./generator.service";
+import { BootstrapService } from "./bootstrap.service";
 
 // What the emitted files contain is the generator service's business and is
-// tested there; what these functions own is putting them where Nx looks.
-vi.mock("../../plugin-context.utilities", () => ({
-  resolveGeneratorService: vi.fn(),
-  resolveOptionsService: vi.fn(),
-  resolveProjectsService: vi.fn(),
-}));
+// tested there; what this service owns is putting them where Nx looks.
 
 const emitPlugin = vi.fn<GeneratorService["emitPlugin"]>();
 const resolveConfigurationPath =
   vi.fn<OptionsService["resolveConfigurationPath"]>();
 
-describe("bootstrap utilities", () => {
+describe(BootstrapService, () => {
+  let service: BootstrapService;
   let workspaceRoot: string;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     workspaceRoot = createTemporaryDirectory("bootstrap");
     emitPlugin.mockResolvedValue([
       {
@@ -53,25 +44,42 @@ describe("bootstrap utilities", () => {
         filePath: path.join(DEFAULT_OUTPUT_PATH, "src/schemas/kept.json"),
       },
     ]);
-    vi.mocked(resolveGeneratorService).mockResolvedValue(
-      createMock<GeneratorService>({ emitPlugin }),
-    );
     resolveConfigurationPath.mockReturnValue("conformetry.config.ts");
-    vi.mocked(resolveOptionsService).mockResolvedValue(
-      createMock<OptionsService>({ resolveConfigurationPath }),
-    );
-    vi.mocked(resolveProjectsService).mockResolvedValue(
-      createMock<ProjectsService>({ listWorkspaceProjects: () => [] }),
-    );
+    ({ instance: service } = await buildTestingModule(BootstrapService, {
+      providers: [
+        {
+          provide: GeneratorService,
+          useValue: createMock<GeneratorService>({ emitPlugin }),
+        },
+        {
+          provide: OptionsService,
+          useValue: createMock<OptionsService>({ resolveConfigurationPath }),
+        },
+        {
+          provide: ProjectsService,
+          useValue: createMock<ProjectsService>({
+            listWorkspaceProjects: () => [],
+          }),
+        },
+      ],
+    }));
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  describe(bootstrapPlugin, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(BootstrapService, {
+      mocks: [GeneratorService, OptionsService, ProjectsService],
+    });
+
+    expect(instance).toBeInstanceOf(BootstrapService);
+  });
+
+  describe("bootstrap", () => {
     it("writes every emitted file to disk", async () => {
-      await bootstrapPlugin(workspaceRoot);
+      await service.bootstrap(workspaceRoot);
 
       expect(
         readFileSync(
@@ -91,14 +99,14 @@ describe("bootstrap utilities", () => {
       mkdirSync(schemasPath, { recursive: true });
       writeFileSync(path.join(schemasPath, "removed.json"), "{}\n", "utf8");
 
-      await bootstrapPlugin(workspaceRoot);
+      await service.bootstrap(workspaceRoot);
 
       expect(existsSync(path.join(schemasPath, "removed.json"))).toBe(false);
       expect(existsSync(path.join(schemasPath, "kept.json"))).toBe(true);
     });
 
     it("links the emitted plugin into the root node_modules", async () => {
-      await bootstrapPlugin(workspaceRoot);
+      await service.bootstrap(workspaceRoot);
 
       const linkPath = path.join(workspaceRoot, "node_modules/conformetry");
       const linkStatistics = await lstat(linkPath);
@@ -112,9 +120,9 @@ describe("bootstrap utilities", () => {
     });
 
     it("replaces the link rather than failing when bootstrapped twice", async () => {
-      await bootstrapPlugin(workspaceRoot);
+      await service.bootstrap(workspaceRoot);
 
-      await expect(bootstrapPlugin(workspaceRoot)).resolves.toHaveLength(2);
+      await expect(service.bootstrap(workspaceRoot)).resolves.toHaveLength(2);
     });
 
     it("refuses to overwrite an installed package of the same name", async () => {
@@ -124,7 +132,7 @@ describe("bootstrap utilities", () => {
         recursive: true,
       });
 
-      await expect(bootstrapPlugin(workspaceRoot)).rejects.toThrow(
+      await expect(service.bootstrap(workspaceRoot)).rejects.toThrow(
         "is an installed package",
       );
     });
@@ -140,7 +148,7 @@ describe("bootstrap utilities", () => {
         "dir",
       );
 
-      await expect(bootstrapPlugin(workspaceRoot)).resolves.toHaveLength(2);
+      await expect(service.bootstrap(workspaceRoot)).resolves.toHaveLength(2);
 
       const linkPath = path.join(workspaceRoot, "node_modules/conformetry");
 
@@ -162,13 +170,13 @@ describe("bootstrap utilities", () => {
         "dir",
       );
 
-      await expect(bootstrapPlugin(workspaceRoot)).rejects.toThrow(
+      await expect(service.bootstrap(workspaceRoot)).rejects.toThrow(
         "is an installed package",
       );
     });
 
     it("returns the files it emitted", async () => {
-      await expect(bootstrapPlugin(workspaceRoot)).resolves.toHaveLength(2);
+      await expect(service.bootstrap(workspaceRoot)).resolves.toHaveLength(2);
     });
 
     it("emits from the path the workspace registered the plugin with", async () => {
@@ -190,7 +198,7 @@ describe("bootstrap utilities", () => {
         "elsewhere/conformetry.config.ts",
       );
 
-      await bootstrapPlugin(workspaceRoot);
+      await service.bootstrap(workspaceRoot);
 
       // A postinstall gets no options from Nx, so the registration is read.
       expect(resolveConfigurationPath).toHaveBeenCalledWith(
@@ -212,47 +220,13 @@ describe("bootstrap utilities", () => {
         throw new Error('The "configurationPath" option is required');
       });
 
-      await expect(bootstrapPlugin(workspaceRoot)).rejects.toThrow(
+      await expect(service.bootstrap(workspaceRoot)).rejects.toThrow(
         "configurationPath",
       );
       expect(resolveConfigurationPath).toHaveBeenCalledWith({
         nxConfiguration: undefined,
       });
       expect(emitPlugin).not.toHaveBeenCalled();
-    });
-  });
-
-  describe(runBootstrapCli, () => {
-    it("reports what it emitted", async () => {
-      const info = vi.spyOn(console, "info").mockReturnValue(undefined);
-
-      await runBootstrapCli(workspaceRoot);
-
-      // Emoji then a verb, matching the logger convention the rest of the
-      // toolchain follows, with the varying count carried as data.
-      expect(info).toHaveBeenCalledWith(
-        expect.stringMatching(/^👔 Emitted /u),
-        { count: 2 },
-      );
-    });
-
-    it("warns rather than failing the install when the emit throws", async () => {
-      const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
-
-      emitPlugin.mockRejectedValue(new Error("the configuration is broken"));
-
-      await expect(runBootstrapCli(workspaceRoot)).resolves.toBeUndefined();
-      expect(warn).toHaveBeenCalledWith("the configuration is broken");
-    });
-
-    it("warns with whatever was thrown when it is not an error", async () => {
-      const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
-
-      emitPlugin.mockRejectedValue("thrown as a string");
-
-      await runBootstrapCli(workspaceRoot);
-
-      expect(warn).toHaveBeenCalledWith("thrown as a string");
     });
   });
 });
