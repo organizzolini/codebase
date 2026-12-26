@@ -7,7 +7,7 @@ import { AnalyticalIngestModule } from "@codebase/persistence";
 import { QueryLookupService } from "./query-lookup.service";
 
 /**
- * Query lookup module: resolves the attribute slugs a query names.
+ * Query lookup module: resolves the attribute slugs a query names, or refuses them.
  */
 @Module({
   controllers: [],

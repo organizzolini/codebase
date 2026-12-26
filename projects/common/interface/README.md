@@ -1,8 +1,9 @@
 # interface
 
 Shared GraphQL package for the workspace's APIs and their clients, as
-[persistence](../persistence) is for Postgres. Two modules, one for each side
-of the wire, each behind its own entry so a client never imports the Nest
+[persistence](../persistence) is for Postgres. Modules for each side of the
+wire (`graphql-server` and `query-roots` for the API, `graphql-client` for its
+client), each side behind its own entry so a client never imports the Nest
 decorators a server needs, and a command line that writes each API's schema.
 
 ## graphql-server

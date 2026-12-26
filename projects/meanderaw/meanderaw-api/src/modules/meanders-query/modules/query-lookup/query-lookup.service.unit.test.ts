@@ -177,7 +177,12 @@ describe(QueryLookupService, () => {
   const field = (
     slug: string,
     overrides: Partial<NamedAttribute> = {},
-  ): NamedAttribute => ({ ...ROWS, id: slug, slug, ...overrides });
+  ): NamedAttribute => ({
+    ...ROWS,
+    id: slug,
+    slug,
+    ...overrides,
+  });
   /** A root heading three fields, one of each only groupable or sortable. */
   const ROOTED: AttributeCatalog = {
     bySlug: new Map(

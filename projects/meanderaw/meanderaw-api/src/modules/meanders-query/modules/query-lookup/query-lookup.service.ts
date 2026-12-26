@@ -20,7 +20,7 @@ import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
  * Turns the slugs a query names into attributes, read from the DuckLake copies
- * the meanders themselves are read from.
+ * the meanders themselves are read from, and refuses the ones it cannot read.
  */
 @Injectable()
 export class QueryLookupService {
