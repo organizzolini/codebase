@@ -4,6 +4,7 @@ import type { Command, ExecutionResult } from "../execution/execution.types";
 
 /** Batched tasks that one command serves. */
 export interface NxBatchGroup<Options> {
+  readonly fixes: boolean;
   readonly options: Options;
   readonly tasks: readonly NxBatchTask[];
   readonly tool: NxTool<Options>;
@@ -72,8 +73,8 @@ export interface NxTool<Options> {
     result: Pick<ExecutionResult, "stderr" | "stdout">,
     roots: readonly string[],
   ) => ReadonlySet<string> | undefined;
-  /** Whether these options ask it to rewrite files. */
-  readonly fixes: (options: Options) => boolean;
+  /** Whether these options ask it to rewrite files. Omitted when it never does. */
+  readonly fixes?: (options: Options) => boolean;
   /** Whether one run may fix every batched project. */
   readonly fixesTogether?: boolean;
   /** Whether a clean exit can still carry findings. */

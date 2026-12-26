@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
-import type { ExecutionResult } from "../execution/execution.types";
+import type { Command, ExecutionResult } from "../execution/execution.types";
 import type {
   NxBatchGroup,
   NxBatchParameters,
@@ -41,6 +41,23 @@ export class NxExecutorService {
     return Object.fromEntries(tasks.map((task) => [task.id, result]));
   }
 
+  /** The roots a run charges, as its tool reads them. */
+  private chargedRoots<Options>(
+    tool: NxTool<Options>,
+    result: ExecutionResult,
+    roots: readonly string[],
+  ): ReadonlySet<string> | undefined {
+    return tool.chargedRoots(result, roots);
+  }
+
+  /** The command of one run, as its tool builds it. */
+  private commandOf<Options>(
+    tool: NxTool<Options>,
+    run: NxExecutorRun<Options>,
+  ): Command {
+    return tool.buildCommand(run);
+  }
+
   /** Reruns a charged project alone for the tool's own report. It stays failed even if the rerun passes. */
   private async explain<Options>(
     group: NxBatchGroup<Options>,
@@ -62,7 +79,10 @@ export class NxExecutorService {
   ): Promise<NxBatchResults> {
     if (group.tool.fixesTogether === true) {
       const roots = group.tasks.map((task) => task.root);
-      const together = await this.run({ ...group, purpose: "fix", roots });
+      const together = await this.run(
+        this.commandOf(group.tool, { ...group, purpose: "fix", roots }),
+        group.workspaceRoot,
+      );
 
       if (together.status === 0) {
         return this.allTasks(group.tasks, {
@@ -90,15 +110,17 @@ export class NxExecutorService {
     const groups = new Map<string, NxBatchGroup<Options>>();
 
     for (const { id, options, root } of tasks) {
+      const fixes = this.wantsFix(tool, options);
       const key = JSON.stringify(
-        tool.buildCommand({
+        this.commandOf(tool, {
           options,
-          purpose: tool.fixes(options) ? "fix" : "judge",
+          purpose: fixes ? "fix" : "judge",
           roots: [],
           workspaceRoot,
         }),
       );
       const group = groups.get(key) ?? {
+        fixes,
         options,
         tasks: [],
         tool,
@@ -117,14 +139,17 @@ export class NxExecutorService {
   ): Promise<NxBatchResults> {
     const { tasks, tool } = group;
     const roots = tasks.map((task) => task.root);
-    const result = await this.run({ ...group, purpose: "judge", roots });
+    const result = await this.run(
+      this.commandOf(tool, { ...group, purpose: "judge", roots }),
+      group.workspaceRoot,
+    );
     const passed: NxTaskResult = { success: true, terminalOutput: "" };
 
     if (result.status === 0 && tool.judgesCleanExit !== true) {
       return this.allTasks(tasks, passed);
     }
 
-    const charged = tool.chargedRoots(result, roots);
+    const charged = this.chargedRoots(tool, result, roots);
 
     if (charged === undefined || (result.status !== 0 && charged.size === 0)) {
       return this.allTasks(tasks, {
@@ -162,14 +187,12 @@ export class NxExecutorService {
   }
 
   /** Runs a tool from the workspace root. One that never started printed nothing, so its reason joins `stderr`. */
-  private async run<Options>({
-    tool,
-    ...run
-  }: NxExecutorRun<Options> & {
-    readonly tool: NxTool<Options>;
-  }): Promise<ExecutionResult> {
-    const result = await this.execution.executeAsync(tool.buildCommand(run), {
-      cwd: run.workspaceRoot,
+  private async run(
+    command: Command,
+    workspaceRoot: string,
+  ): Promise<ExecutionResult> {
+    const result = await this.execution.executeAsync(command, {
+      cwd: workspaceRoot,
     });
 
     return { ...result, stderr: this.execution.stderrOf(result) };
@@ -181,12 +204,20 @@ export class NxExecutorService {
     task: NxBatchTask,
     purpose: "fix" | "report",
   ): Promise<NxTaskResult> {
-    const result = await this.run({ ...group, purpose, roots: [task.root] });
+    const result = await this.run(
+      this.commandOf(group.tool, { ...group, purpose, roots: [task.root] }),
+      group.workspaceRoot,
+    );
 
     return {
       success: result.status === 0,
       terminalOutput: `${result.stdout}${result.stderr}`.trim(),
     };
+  }
+
+  /** Whether these options ask a tool that can fix to do so. */
+  private wantsFix<Options>(tool: NxTool<Options>, options: Options): boolean {
+    return tool.fixes?.(options) === true;
   }
 
   // 🌎 Public Methods
@@ -196,7 +227,15 @@ export class NxExecutorService {
     files: readonly string[],
     roots: readonly string[],
   ): ReadonlySet<string> {
-    return new Set(files.flatMap((file) => this.rootsHolding(file, roots)));
+    const holders = new Set<string>();
+
+    for (const file of files) {
+      for (const root of this.rootsHolding(file, roots)) {
+        holders.add(root);
+      }
+    }
+
+    return holders;
   }
 
   /** The deepest root holding each file, so a nested project's parent is not charged. */
@@ -257,9 +296,7 @@ export class NxExecutorService {
     for (const group of this.groupTasks(tool, tasks, context.root)) {
       Object.assign(
         results,
-        tool.fixes(group.options)
-          ? await this.fixGroup(group)
-          : await this.judgeGroup(group),
+        group.fixes ? await this.fixGroup(group) : await this.judgeGroup(group),
       );
     }
 
@@ -288,13 +325,15 @@ export class NxExecutorService {
       );
     }
 
-    const result = await this.run({
-      options,
-      purpose: tool.fixes(options) ? "fix" : "report",
-      roots: [root],
-      tool,
-      workspaceRoot: context.root,
-    });
+    const result = await this.run(
+      this.commandOf(tool, {
+        options,
+        purpose: this.wantsFix(tool, options) ? "fix" : "report",
+        roots: [root],
+        workspaceRoot: context.root,
+      }),
+      context.root,
+    );
 
     process.stdout.write(`${result.stdout}${result.stderr}`);
 
