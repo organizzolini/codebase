@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **acyclic**:
 - **db**: Short for the sample project `lexico-db` that the boundary-report and boundary-failure tests use as a dependency target, so a violation names a project other than its source.

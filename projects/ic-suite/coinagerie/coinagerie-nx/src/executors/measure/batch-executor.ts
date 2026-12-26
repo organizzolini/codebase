@@ -7,14 +7,14 @@ import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 import { groupTasks, settle } from "./executor.utilities";
 
 import type {
-  CheckBatchExecutorArguments,
-  CheckBatchTaskResult,
+  MeasureBatchExecutorArguments,
+  MeasureBatchTaskResult,
 } from "./executor.types";
 
 /** Judges every Nx-batched task in one in-process run. Each task still passes or fails alone. */
-export default async function checkBatchExecutor(
-  ...args: CheckBatchExecutorArguments
-): Promise<Record<string, CheckBatchTaskResult>> {
+export default async function measureBatchExecutor(
+  ...args: MeasureBatchExecutorArguments
+): Promise<Record<string, MeasureBatchTaskResult>> {
   // The run is called from here, not through a helper: every frame between
   // this and the analysis deepens the call stack the gate measures.
   const { failures, groups } = groupTasks(...args);
@@ -54,7 +54,7 @@ export default async function checkBatchExecutor(
  * Prints each failed task's output under its id. Nx caches batch output without
  * printing it, so a failure would otherwise be silent.
  */
-function printFailures(results: Record<string, CheckBatchTaskResult>): void {
+function printFailures(results: Record<string, MeasureBatchTaskResult>): void {
   for (const [taskId, result] of Object.entries(results)) {
     if (!result.success) {
       process.stdout.write(`\n> ${taskId}\n${result.terminalOutput}\n`);

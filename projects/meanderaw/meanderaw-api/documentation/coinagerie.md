@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **admin**: The database's own role, which tests use to run an ingest that only it may run.
 - **analytical**: The DuckLake copies of the tables, which `attributes` and `meanders` read.

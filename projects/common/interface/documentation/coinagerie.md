@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **deletable**:
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.

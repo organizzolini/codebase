@@ -13,6 +13,6 @@
     }
   },
   "required": ["projectConfigurationPath"],
-  "title": "Coinagerie check",
+  "title": "Coinagerie measure",
   "type": "object"
 }

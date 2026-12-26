@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **analytical**: Of the DuckLake copies of the meanders, which the site reads and one scheduled job refreshes.
 - **arcade**: A pattern attribute for a unit with no cross or bare dot, defined by an expression tree.

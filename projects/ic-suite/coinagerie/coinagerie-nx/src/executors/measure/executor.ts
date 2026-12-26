@@ -7,15 +7,15 @@ import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
 import { resolveTask, settle } from "./executor.utilities";
 
 import type {
-  CheckExecutorContext,
-  CheckExecutorOptions,
+  MeasureExecutorContext,
+  MeasureExecutorOptions,
 } from "./executor.types";
 import type { BatchVerdict } from "@coinagerie/core";
 
 /** Judges one project's glossaries against its code's words, in this process. */
-export default async function checkExecutor(
-  options: CheckExecutorOptions,
-  context: CheckExecutorContext,
+export default async function measureExecutor(
+  options: MeasureExecutorOptions,
+  context: MeasureExecutorContext,
 ): Promise<{ success: boolean }> {
   // The run is called from here, not through a helper: every frame between
   // this and the analysis deepens the call stack the gate measures.

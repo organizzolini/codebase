@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **abundancy**: sigma(n) / n, the ratio a filter compares as `abundancy_numerator` over `abundancy_denominator`. Not abundance, the classification.
 - **abundant**: An abundance tag: a number with s(n) > n, or sigma(n) > 2n.

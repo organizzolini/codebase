@@ -5,13 +5,12 @@ import { Injectable } from "@nestjs/common";
 
 import { OptionsService } from "../options/options.service";
 
+import { TargetsService } from "./modules/targets/targets.service";
 import {
   PACKAGE_JSON_FILENAME,
-  PROJECT_FILES_INPUT,
   PROJECT_JSON_FILENAME,
 } from "./plugin.constants";
 
-import type { CoinageriePluginOptions } from "../options/options.types";
 import type { InferredTargets, InferTargetsArguments } from "./plugin.types";
 
 /**
@@ -25,7 +24,10 @@ import type { InferredTargets, InferTargetsArguments } from "./plugin.types";
 export class PluginService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly optionsService: OptionsService) {}
+  constructor(
+    private readonly optionsService: OptionsService,
+    private readonly targetsService: TargetsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -33,26 +35,14 @@ export class PluginService {
 
   // 🔏 Private Methods
 
-  /**
-   * Inputs are the project's configuration at its configured path, its files, and registered extras. A `{workspaceRoot}` path also marks the project affected on edit.
-   */
-  private buildCheckTarget(
-    pluginOptions: CoinageriePluginOptions,
-  ): InferredTargets {
-    return {
-      [pluginOptions.checkTargetName]: {
-        cache: true,
-        executor: "@coinagerie/nx:check",
-        inputs: [
-          `{projectRoot}/${pluginOptions.projectConfigurationPath}`,
-          PROJECT_FILES_INPUT,
-          ...pluginOptions.inputs,
-        ],
-        options: {
-          projectConfigurationPath: pluginOptions.projectConfigurationPath,
-        },
-      },
-    };
+  /** The deepest project holding the workspace configuration, which stands for the workspace. */
+  private findWorkspaceProject(
+    configurationPath: string | undefined,
+    projectRoots: readonly string[],
+  ): string | undefined {
+    return projectRoots
+      .filter((root) => configurationPath?.startsWith(`${root}/`))
+      .toSorted((first, second) => second.length - first.length)[0];
   }
 
   /** Whether a `package.json` names a package, which is what makes it a project. */
@@ -87,41 +77,60 @@ export class PluginService {
     );
   }
 
+  /** The folders Nx matched that are projects holding a configuration. */
+  private selectProjectRoots(
+    args: InferTargetsArguments,
+    projectConfigurationPath: string,
+  ): string[] {
+    const folders = new Set(
+      args.projectFiles.map((file) => path.posix.dirname(file)),
+    );
+
+    return [...folders].filter(
+      (projectRoot) =>
+        this.isProject({ projectRoot, workspaceRoot: args.workspaceRoot }) &&
+        existsSync(
+          path.join(args.workspaceRoot, projectRoot, projectConfigurationPath),
+        ),
+    );
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Infers a check target onto each project holding a configuration at the
+   * Infers both targets onto each project holding a configuration at the
    * configured path, reading options once per workspace.
    */
-  public inferTargets(
+  public async inferTargets(
     args: InferTargetsArguments,
-  ): Map<string, InferredTargets> {
+  ): Promise<Map<string, InferredTargets>> {
     const pluginOptions = this.optionsService.resolvePluginOptions(
       args.options,
     );
-    const targetsByProjectRoot = new Map<string, InferredTargets>();
+    const projectRoots = this.selectProjectRoots(
+      args,
+      pluginOptions.projectConfigurationPath,
+    );
+    const workspaceProject = this.findWorkspaceProject(
+      pluginOptions.configurationPath,
+      projectRoots,
+    );
 
-    for (const projectFile of args.projectFiles) {
-      const projectRoot = path.posix.dirname(projectFile);
-
-      if (
-        !targetsByProjectRoot.has(projectRoot) &&
-        this.isProject({ projectRoot, workspaceRoot: args.workspaceRoot }) &&
-        existsSync(
-          path.join(
-            args.workspaceRoot,
-            projectRoot,
-            pluginOptions.projectConfigurationPath,
-          ),
-        )
-      ) {
-        targetsByProjectRoot.set(
-          projectRoot,
-          this.buildCheckTarget(pluginOptions),
-        );
-      }
-    }
-
-    return targetsByProjectRoot;
+    return new Map(
+      await Promise.all(
+        projectRoots.map(
+          async (projectRoot) =>
+            [
+              projectRoot,
+              await this.targetsService.buildTargets({
+                isWorkspace: projectRoot === workspaceProject,
+                pluginOptions,
+                projectRoot,
+                workspaceRoot: args.workspaceRoot,
+              }),
+            ] as const,
+        ),
+      ),
+    );
   }
 }

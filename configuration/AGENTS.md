@@ -67,7 +67,7 @@ plural, such as `pisces`, goes in `unfoldedWords` so it is listed as written.
 No hook or pull request judges a glossary: the release workflow writes every
 glossary on the default branch, adding new words and removing stale ones, the
 way it writes the callidescope, codependix, and codometer reports. To see a
-project's words sooner, run `nx run <project>:coinagerie-check:write`.
+project's words sooner, run `nx run <project>:coinagerie-measure:write`.
 
 ## Python tooling without a Python project
 

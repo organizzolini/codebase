@@ -27,7 +27,10 @@ import type {
   SideOutcome,
   SideRequest,
 } from "../side-measurement/side-measurement.types";
-import type { CompareReferencesArguments } from "./branch-comparison.types";
+import type {
+  ComparedDirectories,
+  CompareReferencesArguments,
+} from "./branch-comparison.types";
 import type { Branch, ExchangeResults, Side } from "@codebase/processes";
 import type {
   CoinagerieComparison,
@@ -86,22 +89,32 @@ export class BranchComparisonService {
     }
 
     const renames = this.renamesFrom(branch, args.workingDirectory);
-    const directories = this.directoriesBySide(renames, args);
-    const outcomes = await this.askSides(branch, args, directories);
+    const { after, before, former } = this.directoriesBySide(renames, args);
+    const outcomes = await this.askSides(branch, args, {
+      after: [...after, ...former],
+      before: [...before, ...former],
+    });
     const sides = this.requireProjects(
       this.readSides(outcomes),
-      directories,
+      { after, before, former },
       args.projectConfigurationPath,
     );
 
     return this.comparisonService.compare({ ...sides, renames });
   }
 
-  /** The folders as each side holds them, a moved one under its old path. */
+  /**
+   * The named folders as each side holds them, a moved one under its old
+   * path, and those projects left.
+   */
   private directoriesBySide(
     renames: ReadonlyMap<string, string>,
-    { directories = [], workingDirectory }: CompareReferencesArguments,
-  ): Record<Side, string[]> {
+    {
+      directories = [],
+      formerDirectories = [],
+      workingDirectory,
+    }: CompareReferencesArguments,
+  ): ComparedDirectories {
     const backwards = new Map(
       [...renames].map(([before, after]) => [after, before]),
     );
@@ -112,6 +125,9 @@ export class BranchComparisonService {
     return {
       after,
       before: after.map((directory) => followProject(directory, backwards)),
+      former: formerDirectories.map((directory) =>
+        nameFolder(workingDirectory, directory),
+      ),
     };
   }
 
@@ -163,7 +179,7 @@ export class BranchComparisonService {
   /** Refuses a named folder, or a configuration path, that neither side holds a project at. */
   private requireProjects(
     sides: Record<Side, CoinagerieMeasurement>,
-    directories: Record<Side, readonly string[]>,
+    directories: ComparedDirectories,
     projectConfigurationPath: string,
   ): Record<Side, CoinagerieMeasurement> {
     const roots = {
@@ -181,7 +197,11 @@ export class BranchComparisonService {
     }
 
     // A mistyped path would otherwise read as two sides with nothing to change.
-    if (roots.before.size === 0 && roots.after.size === 0) {
+    if (
+      roots.before.size === 0 &&
+      roots.after.size === 0 &&
+      directories.former.length === 0
+    ) {
       throw new NoComparedProjectError(projectConfigurationPath);
     }
 

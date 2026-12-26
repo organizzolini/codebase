@@ -1,16 +1,31 @@
 // 🏷️ Types
 
-import type { PluginInput } from "../options/options.types";
+import type {
+  CoinageriePluginOptions,
+  PluginInput,
+} from "../options/options.types";
 import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
+
+/** Arguments for building the targets of one project. */
+export interface BuildTargetsArguments {
+  /** Whether the project stands for the workspace. */
+  readonly isWorkspace: boolean;
+  readonly pluginOptions: CoinageriePluginOptions;
+  readonly projectRoot: string;
+  readonly workspaceRoot: string;
+}
 
 /** A target this plugin infers onto a project. */
 export interface InferredTarget {
   readonly cache: boolean;
+  readonly configurations?: Record<string, Record<string, unknown>>;
+  readonly defaultConfiguration?: string;
   readonly executor: string;
   /** Files whose change must invalidate the cached result. */
-  readonly inputs: PluginInput[];
+  readonly inputs?: PluginInput[];
   readonly options: Record<string, unknown>;
+  readonly outputs?: string[];
 }
 
 /** One project's inferred targets, keyed by target name. */

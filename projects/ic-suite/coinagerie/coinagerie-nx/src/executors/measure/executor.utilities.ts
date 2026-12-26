@@ -1,12 +1,12 @@
 import { CommandOptionRemovedError } from "../../modules/options/options.constants";
 
 import type {
-  CheckBatchExecutorArguments,
-  CheckBatchTaskResult,
-  CheckExecutorContext,
-  CheckExecutorOptions,
-  CheckTask,
-  CheckTaskGroup,
+  MeasureBatchExecutorArguments,
+  MeasureBatchTaskResult,
+  MeasureExecutorContext,
+  MeasureExecutorOptions,
+  MeasureTask,
+  MeasureTaskGroup,
 } from "./executor.types";
 import type { BatchVerdict } from "@coinagerie/core";
 
@@ -17,13 +17,13 @@ import type { BatchVerdict } from "@coinagerie/core";
  * shares one run. A task whose project is unknown fails alone.
  */
 export function groupTasks(
-  ...[taskGraph, options, overrides, context]: CheckBatchExecutorArguments
+  ...[taskGraph, options, overrides, context]: MeasureBatchExecutorArguments
 ): {
-  failures: Record<string, CheckBatchTaskResult>;
-  groups: CheckTaskGroup[];
+  failures: Record<string, MeasureBatchTaskResult>;
+  groups: MeasureTaskGroup[];
 } {
-  const failures: Record<string, CheckBatchTaskResult> = {};
-  const groups = new Map<string, CheckTaskGroup>();
+  const failures: Record<string, MeasureBatchTaskResult> = {};
+  const groups = new Map<string, MeasureTaskGroup>();
 
   for (const [id, task] of Object.entries(taskGraph.tasks)) {
     const root = context.projectGraph.nodes[task.target.project]?.data.root;
@@ -57,16 +57,16 @@ export function groupTasks(
 
 /** The context's project as a task, refusing no project, an unknown one, or the removed `command`. */
 export function resolveTask(args: {
-  context: CheckExecutorContext;
-  options: CheckExecutorOptions;
-}): CheckTask {
+  context: MeasureExecutorContext;
+  options: MeasureExecutorOptions;
+}): MeasureTask {
   refuseRemovedCommand(args.options);
 
   const id = args.context.projectName;
 
   if (id === undefined) {
     throw new Error(
-      "The coinagerie check executor must be run against a project.",
+      "The coinagerie measure executor must be run against a project.",
     );
   }
 
@@ -82,9 +82,9 @@ export function resolveTask(args: {
 /** Reads each task's result from its run's outcome. A failed run or a missing verdict never passes. */
 export function settle(args: {
   outcome: BatchVerdict[] | Error;
-  tasks: readonly CheckTask[];
-}): Record<string, CheckBatchTaskResult> {
-  const results: Record<string, CheckBatchTaskResult> = {};
+  tasks: readonly MeasureTask[];
+}): Record<string, MeasureBatchTaskResult> {
+  const results: Record<string, MeasureBatchTaskResult> = {};
 
   for (const { directory, id } of args.tasks) {
     if (args.outcome instanceof Error) {

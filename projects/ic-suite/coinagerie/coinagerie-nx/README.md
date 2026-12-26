@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@coinagerie/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/nx)
 
-An Nx plugin that infers a coinagerie check target for every project that holds a coinagerie configuration at a configured path.
+An Nx plugin that infers coinagerie measure and compare targets for every project that holds a coinagerie configuration at a configured path.
 
 ```bash
 npm install --save-dev @coinagerie/nx
@@ -10,10 +10,10 @@ npm install --save-dev @coinagerie/nx
 
 ## Usage
 
-An Nx plugin that gives every project holding a coinagerie configuration its
-own check target, so `nx affected` runs the check only where something it reads
-has changed. The `coinagerie` command works without it, and the plugin does not
-need it: the check runs in-process.
+An Nx plugin that gives every project holding a coinagerie configuration two
+targets of its own, so `nx affected` measures only where something it reads has
+changed. The `coinagerie` command works without it, and the plugin does not need
+it: both run in-process.
 
 Register it in `nx.json`:
 
@@ -31,26 +31,44 @@ Register it in `nx.json`:
 }
 ```
 
-A project gets the target when it has a `project.json` or named `package.json`
+A project gets the targets when it has a `project.json` or named `package.json`
 and a file at `projectConfigurationPath`, relative to its root. Nothing else is
 searched for, and a registration without the option fails the graph with
-`projectConfigurationPath is required`. The target runs coinagerie in this
-process, as `coinagerie batch` does, and is cached.
+`projectConfigurationPath is required`.
 
-| Option                     | Default            | Meaning                                                   |
-| -------------------------- | ------------------ | --------------------------------------------------------- |
-| `projectConfigurationPath` | required           | Each project's configuration, relative to its root        |
-| `checkTargetName`          | `coinagerie-check` | Name of the inferred target                               |
-| `inputs`                   | none               | Extra cache inputs added to every inferred target (below) |
+| Target               | Configurations             | What it does                                                         |
+| -------------------- | -------------------------- | -------------------------------------------------------------------- |
+| `coinagerie-measure` | `check` (default), `write` | Judges the project's glossaries, or rewrites them; cached            |
+| `coinagerie-compare` | none                       | Reports how the words changed since a base ref; passes, never cached |
+
+`write` declares each glossary the project's configuration names as an output.
+`coinagerie-compare` takes `--base`, `--head`, `--output`, and
+`--maximumCharacters`, as `coinagerie compare` does. In the project holding
+`configurationPath`, it covers every project `nx affected` names, and every one
+that lost its configuration; no affected project says so and passes. A head
+other than the one checked out is refused there. Words are listed as also
+elsewhere only for the projects compared. List that configuration in `inputs`,
+so that a change to it affects every project.
+
+| Option                     | Default              | Meaning                                                    |
+| -------------------------- | -------------------- | ---------------------------------------------------------- |
+| `projectConfigurationPath` | required             | Each project's configuration, relative to its root         |
+| `configurationPath`        | none                 | Shared configuration, whose project compares the workspace |
+| `measureTargetName`        | `coinagerie-measure` | Name of the inferred measure target                        |
+| `compareTargetName`        | `coinagerie-compare` | Name of the inferred compare target                        |
+| `inputs`                   | none                 | Extra cache inputs added to every measure target (below)   |
+
+`checkTargetName` was renamed to `measureTargetName`: setting it fails, naming
+the new one.
 
 The configuration file at that path and every file in the project are cache inputs. A file
 the project does not hold but its configuration reads, such as a parent
-glossary behind `exclude.words`, goes in `inputs`: editing it re-runs the check,
+glossary behind `exclude.words`, goes in `inputs`: editing it re-runs the measure,
 and a path under `{workspaceRoot}` also makes `nx affected` select every project
 that declares it. One project can add its own in `project.json` with the
 spread entry, `"inputs": ["...", "{workspaceRoot}/other.json"]`.
 
-The check also depends on the analysis itself: to re-run every check when it
+A measure also depends on the analysis itself: to re-run every one when it
 changes, declare it as an input, for example
 `{ "externalDependencies": ["@coinagerie/core"] }`. An input may be a string or
 any other Nx input object.

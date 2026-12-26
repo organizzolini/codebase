@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **also**: As in `alsoIn`, the projects that already list a word another project newly gained.
 - **glossary**: The headword-to-definition mapping a destination stores, listing each word the codebase uses with its meaning here.

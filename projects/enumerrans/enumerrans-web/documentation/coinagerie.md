@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **abundance**: Whether a number's aliquot sum is below, equal to or above the number; an attribute the menus draw under Aliquot.
 - **abundant**: An abundance tag, for a number whose aliquot sum exceeds it.

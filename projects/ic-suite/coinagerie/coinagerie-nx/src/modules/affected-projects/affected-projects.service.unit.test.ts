@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+
+import { NxService, SnapshotsService } from "@codebase/processes";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { AffectedProjectsService } from "./affected-projects.service";
+
+const MODULE_OPTIONS = { mocks: [NxService, SnapshotsService] };
+
+describe(AffectedProjectsService, () => {
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      AffectedProjectsService,
+      MODULE_OPTIONS,
+    );
+
+    expect(instance).toBeInstanceOf(AffectedProjectsService);
+  });
+
+  it("sorts both lists, against the base it resolved", async () => {
+    const { instance, mock } = await buildTestingModule(
+      AffectedProjectsService,
+      MODULE_OPTIONS,
+    );
+    mock(SnapshotsService).listDeletions.mockReturnValue({
+      base: "origin/main",
+      deleted: ["b/words.config.ts", "a/words.config.ts"],
+    });
+    mock(NxService).listAffected.mockReturnValue([
+      { directory: "d", name: "d" },
+      { directory: "c", name: "c" },
+    ]);
+
+    expect(
+      instance.list({
+        projectConfigurationPath: "words.config.ts",
+        target: "coinagerie-compare",
+        workspaceRoot: "/workspace",
+      }),
+    ).toStrictEqual({
+      base: "origin/main",
+      directories: ["c", "d"],
+      formerDirectories: ["a", "b"],
+    });
+  });
+});

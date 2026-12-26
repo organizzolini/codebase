@@ -2,11 +2,12 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **also**: As in `alsoIn`, the projects that already list a word another project newly gained.
 - **aspect**: Example word in folding tests, where `aspects` folds into the singular `aspect`; also a fixture file name.
 - **disagree**: Of a glossary whose words differ from the code's, missing some or listing stale ones, so a check fails on it.
+- **former**: Where a project was before the branch: `formerDirectories` of `CompareReferencesArguments` names the folders a project's configuration was deleted from.
 - **glossary**: The `GLOSSARY.md` file discovery skips so a glossary's own headwords never count as codebase vocabulary.
 - **grammar**: The `LexicalGrammar` object a language constant supplies to the shared scanner, holding its rules and key patterns.
 - **headword**: The single form a word folds into, which the glossary lists once and exclusion compares against.

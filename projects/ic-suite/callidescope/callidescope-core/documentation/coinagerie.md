@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **ampersand**: The `&` character; in JSX, two form the `&&` operator, whose left and right operands both enter component-tree analysis.
 - **disambiguator**: Trailing line-number suffix that separates two callables sharing one address, such as a line suffix after the name.

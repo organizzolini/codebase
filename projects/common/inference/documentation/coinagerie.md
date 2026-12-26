@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **abandon**: To give up a wait for a limiter slot, as a caller does when its signal aborts; an abandoned wait spends nothing of the quota.
 - **abandonment**: The rejection `RateLimiterService.acquire` gives a caller as soon as its signal aborts.

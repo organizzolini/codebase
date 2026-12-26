@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **drain**: Reads one of a child's output streams to its end, stopping the process when it passes the cap.
 - **feed**: Writes the input to a child's standard input and closes it.

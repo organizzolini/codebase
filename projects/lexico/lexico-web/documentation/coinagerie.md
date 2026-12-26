@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **archaic**:
 - **book**: Child text of a work, such as Book 1 of the Aeneid, whose history label follows its parent work's title.

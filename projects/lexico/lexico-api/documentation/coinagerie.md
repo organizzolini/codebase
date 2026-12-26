@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **admin**: The database's superuser login, which a test uses to pause the schedule before copying tables itself.
 - **alphabetical**: A dictionary sort by the lemma as readers spell it, ignoring case, macrons, ligatures and a leading hyphen.

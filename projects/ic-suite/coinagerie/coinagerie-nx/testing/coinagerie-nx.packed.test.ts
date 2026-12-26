@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
@@ -75,11 +76,13 @@ describe("the coinagerie plugin installed from a registry", () => {
   it("passes the check of a project whose glossary covers its words", async () => {
     expect.hasAssertions();
 
-    const written = await runTarget("documented:coinagerie-check", ["--write"]);
+    const written = await runTarget("documented:coinagerie-measure", [
+      "--write",
+    ]);
 
     expect(written.exitCode).toBe(0);
 
-    const result = await runTarget("documented:coinagerie-check");
+    const result = await runTarget("documented:coinagerie-measure");
 
     expect(result.exitCode).toBe(0);
   }, 900_000);
@@ -87,9 +90,58 @@ describe("the coinagerie plugin installed from a registry", () => {
   it("fails the check of a project whose glossary lacks its words", async () => {
     expect.hasAssertions();
 
-    const result = await runTarget("undocumented:coinagerie-check");
+    const result = await runTarget("undocumented:coinagerie-measure");
 
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("orbit");
+  });
+
+  it("reports how a branch changed a project's words", async () => {
+    expect.hasAssertions();
+
+    const git = async (...args: readonly string[]): Promise<CommandResult> =>
+      workspace
+        .command("git", [
+          "-c",
+          "user.name=Test",
+          "-c",
+          "user.email=test@example.com",
+          "-c",
+          "commit.gpgsign=false",
+          ...args,
+        ])
+        .run();
+    fs.writeFileSync(
+      path.join(workspace.directory, ".gitignore"),
+      "node_modules\n.nx\n",
+    );
+    await git("init", "--initial-branch", "main");
+    await git("add", "--all");
+    await git("commit", "--message", "main");
+    fs.writeFileSync(
+      path.join(workspace.directory, "packages/documented/src/moon.ts"),
+      "export const gibbous = 1;\n",
+    );
+
+    const result = await runTarget("documented:coinagerie-compare", [
+      "--base=main",
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("**gibbous**");
+  });
+
+  it("declares every package its published code imports", () => {
+    // pnpm links only the plugin at the root; its packages sit in its store.
+    const packages = fs.globSync(
+      "node_modules/.pnpm/@coinagerie+*/node_modules/@coinagerie/*",
+      { cwd: workspace.directory },
+    );
+    const undeclared = packages.flatMap((directory) =>
+      findUndeclaredImports(path.join(workspace.directory, directory)),
+    );
+
+    expect(packages).not.toStrictEqual([]);
+    expect(undeclared).toStrictEqual([]);
   });
 });

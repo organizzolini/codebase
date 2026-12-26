@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **also**: As in `alsoIn`, the projects that already list a word another project newly gained.
 - **disagreement**: The words missing from a glossary and the words stale in it, which `ReconciliationService` finds.

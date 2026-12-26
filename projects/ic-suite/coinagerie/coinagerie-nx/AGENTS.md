@@ -1,8 +1,9 @@
 # coinagerie-nx
 
-Nx plugin that infers a coinagerie check target for every project with a coinagerie configuration. It depends on `@coinagerie/input`.
+Nx plugin that infers `coinagerie-measure` and `coinagerie-compare` for every project with a coinagerie configuration. It depends on `@coinagerie/core`, `-input`, `-interface` and `-output`, never on the CLI.
 
 ## Modules
 
+- `affected-projects/` — The projects a workspace comparison covers (`AffectedProjectsService`).
 - `options/` — Narrows the unvalidated options object Nx hands a plugin from `nx.json` (`OptionsService`).
-- `plugin/` — Everything this plugin does, behind one injectable (`PluginService`).
+- `plugin/` — Target inference behind one injectable (`PluginService`), its targets built by `modules/targets` (`TargetsService`).

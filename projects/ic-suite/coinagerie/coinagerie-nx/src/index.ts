@@ -11,9 +11,12 @@ import type {
   CreateNodesResultArray,
 } from "@nx/devkit";
 
-export type { CoinageriePluginOptions } from "./modules/options/options.types";
+export type {
+  CoinageriePluginOptions,
+  PluginInput,
+} from "./modules/options/options.types";
 
-/** Infers a check target where the configured configuration exists. */
+/** Infers the targets where the configured configuration exists. */
 const createNodes: CreateNodes = [
   PROJECT_MANIFEST_GLOB,
   async (
@@ -22,7 +25,7 @@ const createNodes: CreateNodes = [
     context: CreateNodesContext,
   ): Promise<CreateNodesResultArray> => {
     const pluginService = await resolvePluginService();
-    const targetsByProjectRoot = pluginService.inferTargets({
+    const targetsByProjectRoot = await pluginService.inferTargets({
       options,
       projectFiles,
       workspaceRoot: context.workspaceRoot,

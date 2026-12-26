@@ -120,6 +120,45 @@ describe(BranchComparisonService, () => {
     expect(names(comparison.deleted)).toStrictEqual(["stale"]);
   });
 
+  it("covers a folder a project left, which may hold none", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("old", { code: "const stale = 1;\n" }),
+    });
+    repository.remove("old");
+
+    const comparison = await repository.compare({
+      directories: ["app"],
+      formerDirectories: ["old", "never"],
+    });
+
+    expect(names(comparison.deleted)).toStrictEqual(["source", "stale"]);
+  });
+
+  it("compares the folders projects left alone, not every project", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("old", { code: "const stale = 1;\n" }),
+    });
+    repository.remove("old");
+    repository.write({ "app/source.ts": "const fresh = 1;\n" });
+
+    const comparison = await repository.compare({
+      formerDirectories: ["old"],
+    });
+
+    expect(names(comparison.deleted)).toStrictEqual(["source", "stale"]);
+    expect(comparison.created).toStrictEqual([]);
+  });
+
+  it("finds nothing, and refuses nothing, where only folders holding no project were left", async () => {
+    const repository = await comparedRepository(APP);
+
+    await expect(
+      repository.compare({ formerDirectories: ["never"] }),
+    ).resolves.toStrictEqual(NOTHING);
+  });
+
   it("reports nothing for a moved folder, or a renamed project", async () => {
     const repository = await comparedRepository({
       ...APP,

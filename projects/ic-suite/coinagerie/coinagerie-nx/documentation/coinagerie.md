@@ -2,9 +2,11 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **crash**: A fixture project name in the executors' unit tests, standing for a project whose run throws.
+- **former**: Where a project was before the branch: `formerDirectories` of `CompareReferencesArguments` names the folders a project's configuration was deleted from.
 - **gamma**: A fixture package name in the plugin's unit tests, standing for a project with a project.json but no configuration.
+- **redefine**: Of a word a project keeps under a different definition.
 
 <!-- coinagerie:end -->

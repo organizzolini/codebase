@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **aa**: ARPAbet symbol for the vowel of odd, written ɑ in IPA.
 - **abolitionist**: A fixture word whose second sense has a nested gloss, used to test that a parent and child gloss are joined.

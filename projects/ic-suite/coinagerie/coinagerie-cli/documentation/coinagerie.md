@@ -2,7 +2,7 @@
 
 ## 🪙 Coinagerie
 
-The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
+The words this project uses, regenerated with this project's `coinagerie-measure:write` Nx target.
 
 - **angle**: Sample glossary word the end-to-end tests define as the gap between two bodies, used to exercise a failing check.
 - **aspect**: Sample glossary word in the measure command's JSON and check-failure fixtures, standing for an identifier that must be defined.

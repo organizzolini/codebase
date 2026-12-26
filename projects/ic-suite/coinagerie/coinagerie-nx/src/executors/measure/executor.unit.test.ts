@@ -4,10 +4,10 @@ import { captureOutput } from "@codebase/testing";
 
 import { spyOnRun } from "../../../testing/run-spies";
 
-import checkExecutor from "./executor";
+import measureExecutor from "./executor";
 
 import type { RunSpies } from "../../../testing/run-spies";
-import type { CheckExecutorContext } from "./executor.types";
+import type { MeasureExecutorContext } from "./executor.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 
@@ -21,7 +21,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 const OPTIONS = { projectConfigurationPath: "coinagerie.config.ts" };
 
 /** A context for the named project, which the workspace knows as `a` and `bad-b`. */
-function contextFor(projectName: string | undefined): CheckExecutorContext {
+function contextFor(projectName: string | undefined): MeasureExecutorContext {
   return {
     projectName,
     projectsConfigurations: {
@@ -35,7 +35,7 @@ function contextFor(projectName: string | undefined): CheckExecutorContext {
   };
 }
 
-describe(checkExecutor, () => {
+describe(measureExecutor, () => {
   let output: CapturedOutput;
   let spies: RunSpies;
 
@@ -49,7 +49,7 @@ describe(checkExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      checkExecutor(OPTIONS, contextFor("a")),
+      measureExecutor(OPTIONS, contextFor("a")),
     ).resolves.toStrictEqual({ success: true });
     expect(spies.batch).toHaveBeenCalledExactlyOnceWith({
       directories: ["packages/a"],
@@ -64,7 +64,7 @@ describe(checkExecutor, () => {
 
     const childProcess = await import("node:child_process");
 
-    await checkExecutor(OPTIONS, contextFor("a"));
+    await measureExecutor(OPTIONS, contextFor("a"));
 
     expect(childProcess.spawn).not.toHaveBeenCalled();
     expect(spies.opened()).toBe(1);
@@ -75,7 +75,7 @@ describe(checkExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      checkExecutor(OPTIONS, contextFor("bad-b")),
+      measureExecutor(OPTIONS, contextFor("bad-b")),
     ).resolves.toStrictEqual({ success: false });
     expect(output.stdout()).toContain("missing: argv");
   });
@@ -84,7 +84,7 @@ describe(checkExecutor, () => {
     expect.hasAssertions();
 
     await expect(
-      checkExecutor(OPTIONS, contextFor("crash-c")),
+      measureExecutor(OPTIONS, contextFor("crash-c")),
     ).resolves.toStrictEqual({ success: false });
     expect(output.stdout()).toContain("something broke");
     expect(spies.closed()).toBe(1);
@@ -96,7 +96,7 @@ describe(checkExecutor, () => {
     spies.batch.mockRejectedValueOnce("plain failure");
 
     await expect(
-      checkExecutor(OPTIONS, contextFor("a")),
+      measureExecutor(OPTIONS, contextFor("a")),
     ).resolves.toStrictEqual({ success: false });
     expect(output.stdout()).toContain("plain failure");
   });
@@ -104,7 +104,7 @@ describe(checkExecutor, () => {
   it("writes when asked to", async () => {
     expect.hasAssertions();
 
-    await checkExecutor({ ...OPTIONS, write: true }, contextFor("a"));
+    await measureExecutor({ ...OPTIONS, write: true }, contextFor("a"));
 
     expect(output.stdout()).toContain("wrote");
   });
@@ -114,7 +114,7 @@ describe(checkExecutor, () => {
 
     const legacy = { ...OPTIONS, command: "coinagerie" };
 
-    await expect(checkExecutor(legacy, contextFor("a"))).rejects.toThrow(
+    await expect(measureExecutor(legacy, contextFor("a"))).rejects.toThrow(
       'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
     );
     expect(spies.opened()).toBe(0);
@@ -123,15 +123,15 @@ describe(checkExecutor, () => {
   it("refuses to run with no project", async () => {
     expect.hasAssertions();
 
-    await expect(checkExecutor(OPTIONS, contextFor(undefined))).rejects.toThrow(
-      "must be run against a project",
-    );
+    await expect(
+      measureExecutor(OPTIONS, contextFor(undefined)),
+    ).rejects.toThrow("must be run against a project");
   });
 
   it("refuses a project the workspace does not know", async () => {
     expect.hasAssertions();
 
-    await expect(checkExecutor(OPTIONS, contextFor("zzz"))).rejects.toThrow(
+    await expect(measureExecutor(OPTIONS, contextFor("zzz"))).rejects.toThrow(
       "Unknown project: zzz",
     );
   });
