@@ -40,10 +40,6 @@ describe(SpellCheckService, () => {
     ]);
   });
 
-  it("never fixes", () => {
-    expect(service.fixes()).toBe(false);
-  });
-
   it("charges every project that holds a file a finding names", () => {
     expect(
       service.chargedRoots(

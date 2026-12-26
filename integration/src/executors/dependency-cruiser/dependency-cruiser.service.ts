@@ -73,9 +73,4 @@ export class DependencyCruiserService implements NxTool<DependencyCruiserExecuto
 
     return strays > 0 ? undefined : owners;
   }
-
-  /** Never: dependency-cruiser only reads. */
-  public fixes(): boolean {
-    return false;
-  }
 }

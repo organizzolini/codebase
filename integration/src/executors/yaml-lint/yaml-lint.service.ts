@@ -56,9 +56,4 @@ export class YamlLintService implements NxTool<YamlLintExecutorOptions> {
       roots,
     );
   }
-
-  /** Never: yamllint only reads. */
-  public fixes(): boolean {
-    return false;
-  }
 }

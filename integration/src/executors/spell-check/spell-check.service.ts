@@ -63,9 +63,4 @@ export class SpellCheckService implements NxTool<SpellCheckExecutorOptions> {
       roots,
     );
   }
-
-  /** Never: cspell only reads. */
-  public fixes(): boolean {
-    return false;
-  }
 }

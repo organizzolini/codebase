@@ -38,10 +38,6 @@ describe(DependencyCruiserService, () => {
     ]);
   });
 
-  it("never fixes", () => {
-    expect(service.fixes()).toBe(false);
-  });
-
   describe("chargedRoots", () => {
     const roots = ["projects/a", "projects/b", "projects/a/nested"];
 
