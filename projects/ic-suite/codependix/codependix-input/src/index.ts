@@ -4,13 +4,7 @@ export type {
 } from "./modules/configuration/configuration-boundaries.types";
 // 📤 Exports
 export {
-  CHECK_SEPARATOR,
   codependixConfigurationSchema,
-  codependixProjectConfigurationSchema,
-  DEFAULT_EXPORT_TARGET,
-  DEFAULT_INCLUDE_GLOBS,
-  DEFAULT_MARKDOWN_PATH,
-  RUN_MODE_CHOICES,
   RUN_MODE_SUBJECT,
 } from "./modules/configuration/configuration.constants";
 export { ConfigurationModule } from "./modules/configuration/configuration.module";
@@ -27,8 +21,4 @@ export type {
   ResolvedCodependixSelection,
   ResolveForProjectArguments,
 } from "./modules/configuration/configuration.types";
-export {
-  missingInputError,
-  promptCancelledError,
-} from "./modules/input/input.constants";
-export type { ApplyOverridesArguments } from "./modules/override-resolution/override-resolution.types";
+export { missingInputError } from "./modules/input/input.constants";

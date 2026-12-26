@@ -1,11 +1,4 @@
 // 📤 Exports
-export {
-  AnchorNotFoundError,
-  buildEndMarker,
-  buildStartMarker,
-  CODEPENDIX_SECTION_HEADING,
-} from "./modules/anchors/anchors.constants";
-export { AnchorsModule } from "./modules/anchors/anchors.module";
 export { AnchorsService } from "./modules/anchors/anchors.service";
 export { BoundaryOutcomeReportService } from "./modules/boundary-report/boundary-outcome-report.service";
 export { BoundaryReportModule } from "./modules/boundary-report/boundary-report.module";
@@ -18,7 +11,6 @@ export type {
   JudgedBoundaryFinding,
 } from "./modules/boundary-report/boundary-report.types";
 export {
-  FORMAT_JSON,
   FORMAT_MARKDOWN,
   FORMAT_NAMES,
 } from "./modules/combined-output/combined-output.constants";
@@ -41,13 +33,7 @@ export { DeliveryService } from "./modules/delivery/delivery.service";
 export type { DeliveryDestinations } from "./modules/delivery/delivery.types";
 export { MermaidModule } from "./modules/mermaid/mermaid.module";
 export { MermaidService } from "./modules/mermaid/mermaid.service";
-export {
-  buildNoPathMessage,
-  FORMAT_MERMAID,
-  PATH_ARROW,
-  PATH_FORMAT_NAMES,
-  PATH_MERMAID_HEADER,
-} from "./modules/path-report/path-report.constants";
+export { PATH_FORMAT_NAMES } from "./modules/path-report/path-report.constants";
 export { PathReportModule } from "./modules/path-report/path-report.module";
 export { PathReportService } from "./modules/path-report/path-report.service";
 export type {

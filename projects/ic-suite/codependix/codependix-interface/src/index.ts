@@ -39,7 +39,6 @@ export {
   UnknownConfigurationFileTypeError,
 } from "./modules/codependix-interface/codependix-interface.constants";
 export { CodependixInterfaceModule } from "./modules/codependix-interface/codependix-interface.module";
-export { CodependixInterfaceService } from "./modules/codependix-interface/codependix-interface.service";
 // 📤 Exports
 export type {
   AnchorCheckResult,
