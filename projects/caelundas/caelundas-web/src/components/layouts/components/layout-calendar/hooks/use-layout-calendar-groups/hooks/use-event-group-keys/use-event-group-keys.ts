@@ -26,7 +26,7 @@ export function useEventGroupKeys(): UseEventGroupKeysResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { matchTimeEntry, ownerOfTimeKey, readGroupKeys };
+  return { ownerOfTimeKey, readGroupKeys };
 }
 
 // 🔏 Private Functions

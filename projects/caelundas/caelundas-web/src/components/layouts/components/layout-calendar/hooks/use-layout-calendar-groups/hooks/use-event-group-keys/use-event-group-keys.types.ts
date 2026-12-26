@@ -8,14 +8,6 @@ import type { AttributeIndex } from "../../../../../../../query-bar/hooks/use-gr
  */
 export interface UseEventGroupKeysResult {
   /**
-   * The keys of a time period, or specific key, one event is in.
-   */
-  matchTimeEntry: (
-    event: CalendarEventRecord,
-    owner: string,
-    normalized: string,
-  ) => string[];
-  /**
    * The date group that owns a time key, or undefined.
    */
   ownerOfTimeKey: (key: string) => string | undefined;

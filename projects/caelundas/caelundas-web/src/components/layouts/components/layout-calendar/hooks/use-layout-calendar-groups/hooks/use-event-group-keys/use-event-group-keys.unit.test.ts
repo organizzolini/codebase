@@ -20,9 +20,12 @@ import type {
 
 const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
   .current;
-const { matchTimeEntry, ownerOfTimeKey, readGroupKeys } = renderHook(() =>
-  useEventGroupKeys(),
-).result.current;
+const { ownerOfTimeKey, readGroupKeys } = renderHook(() => useEventGroupKeys())
+  .result.current;
+const NO_ATTRIBUTES: AttributeIndex = {
+  fieldByValue: new Map(),
+  nodes: new Map(),
+};
 
 let ATTRIBUTES: AttributeIndex = { fieldByValue: new Map(), nodes: new Map() };
 
@@ -89,7 +92,6 @@ describe(useEventGroupKeys, () => {
     const { result } = renderHook(() => useEventGroupKeys());
 
     expect(result.current).toStrictEqual({
-      matchTimeEntry: expect.any(Function),
       ownerOfTimeKey: expect.any(Function),
       readGroupKeys: expect.any(Function),
     });
@@ -435,22 +437,24 @@ describe(useEventGroupKeys, () => {
         start: new Date("2026-03-04T15:20:00.000Z"),
       });
 
-      expect(matchTimeEntry(event, "day", "day")).toStrictEqual([
+      expect(readGroupKeys(event, ["day"], NO_ATTRIBUTES)).toStrictEqual([
         "day-2026-03-04",
       ]);
-      expect(matchTimeEntry(event, "end-month", "end-month")).toStrictEqual([
+      expect(readGroupKeys(event, ["end-month"], NO_ATTRIBUTES)).toStrictEqual([
         "end-month-2026-04",
       ]);
-      expect(matchTimeEntry(event, "decade", "decade")).toStrictEqual([
+      expect(readGroupKeys(event, ["decade"], NO_ATTRIBUTES)).toStrictEqual([
         "decade-2020",
       ]);
-      expect(matchTimeEntry(event, "end-century", "end-century")).toStrictEqual(
-        ["end-century-2000"],
-      );
-      expect(matchTimeEntry(event, "month", "month-2026-03")).toStrictEqual([
-        "month-2026-03",
-      ]);
-      expect(matchTimeEntry(event, "month", "month-2026-04")).toStrictEqual([]);
+      expect(
+        readGroupKeys(event, ["end-century"], NO_ATTRIBUTES),
+      ).toStrictEqual(["end-century-2000"]);
+      expect(
+        readGroupKeys(event, ["month-2026-03"], NO_ATTRIBUTES),
+      ).toStrictEqual(["month-2026-03"]);
+      expect(
+        readGroupKeys(event, ["month-2026-04"], NO_ATTRIBUTES),
+      ).toStrictEqual([]);
     });
   });
 
@@ -471,17 +475,17 @@ describe(useEventGroupKeys, () => {
       "weekday",
       "year",
     ])("is in no %s", (period) => {
-      expect(matchTimeEntry(open, period, period)).toStrictEqual([]);
+      expect(readGroupKeys(open, [period], NO_ATTRIBUTES)).toStrictEqual([]);
       expect(
-        matchTimeEntry(open, `end_${period}`, `end_${period}`),
+        readGroupKeys(open, [`end_${period}`], NO_ATTRIBUTES),
       ).toStrictEqual([]);
     });
 
     it("is in no period of an open edge, and leaves the other edge its own", () => {
       const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
 
-      expect(matchTimeEntry(ended, "day", "day")).toStrictEqual([]);
-      expect(matchTimeEntry(ended, "end-year", "end-year")).toStrictEqual([
+      expect(readGroupKeys(ended, ["day"], NO_ATTRIBUTES)).toStrictEqual([]);
+      expect(readGroupKeys(ended, ["end-year"], NO_ATTRIBUTES)).toStrictEqual([
         "end-year-2026",
       ]);
     });
@@ -492,10 +496,10 @@ describe(useEventGroupKeys, () => {
     it("reads the week and the year of an event without a cached local day", () => {
       const event = makeEvent();
 
-      expect(matchTimeEntry(event, "week", "week")).toStrictEqual([
+      expect(readGroupKeys(event, ["week"], NO_ATTRIBUTES)).toStrictEqual([
         "week-2026-03-01",
       ]);
-      expect(matchTimeEntry(event, "year", "year")).toStrictEqual([
+      expect(readGroupKeys(event, ["year"], NO_ATTRIBUTES)).toStrictEqual([
         "year-2026",
       ]);
     });

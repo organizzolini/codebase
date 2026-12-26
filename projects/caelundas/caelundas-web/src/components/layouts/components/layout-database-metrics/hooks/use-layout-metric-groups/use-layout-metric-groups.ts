@@ -3,12 +3,13 @@ import { useMemo } from "react";
 import { useKeptGroups } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-kept-groups/use-kept-groups";
 import { usePendingContents } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-pending-contents/use-pending-contents";
 import { useMetricCatalog } from "../use-metric-catalog/use-metric-catalog";
+import { isMetricName } from "../use-metric-catalog/use-metric-catalog.utilities";
 import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
-import { useMetricSort } from "./hooks/use-metric-sort/use-metric-sort";
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   LoadedGroup,
   MetricGroup,
@@ -16,6 +17,7 @@ import type {
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { UsePendingContentsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-pending-contents/use-pending-contents.types";
+import type { MetricCatalog } from "../../layout-database-metrics.types";
 import type {
   UseLayoutMetricGroupsOptions,
   UseLayoutMetricGroupsResult,
@@ -35,7 +37,6 @@ export function useLayoutMetricGroups(
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
   const { getPendingContents } = usePendingContents();
-  const { toMetricSort } = useMetricSort();
   const { groups: loaded } = useKeptGroups(levels.groups);
   const { flattenMetricGroups, sortMetricGroups } = useMetricTree();
   const { failed } = levels;
@@ -62,7 +63,6 @@ export function useLayoutMetricGroups(
       loaded,
       sort,
       sortMetricGroups,
-      toMetricSort,
     ],
   );
   const { toggle } = useMetricExpansion(groups, shared);
@@ -125,6 +125,21 @@ function toMetricGroups(
   }
 
   return roots;
+}
+
+/**
+ * The sorts the client applies: the leading metric ones; the API's order holds from the first other.
+ */
+function toMetricSort(
+  catalog: Readonly<MetricCatalog>,
+  sort: readonly SortLevelInput[] | undefined,
+): SortLevelInput[] {
+  const levels = sort ?? [];
+  const other = levels.findIndex(
+    ({ field }) => field !== "duration" && !isMetricName(catalog, field),
+  );
+
+  return levels.slice(0, other === -1 ? levels.length : other);
 }
 
 /**

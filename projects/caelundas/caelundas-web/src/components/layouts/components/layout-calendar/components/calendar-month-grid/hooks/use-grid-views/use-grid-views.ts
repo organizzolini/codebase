@@ -8,7 +8,6 @@ import type {
   EventSpan,
   LoadedGroup,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type { UseOpenPlacesResult } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places.types";
 import type {
   BandGroupsView,
   DayGroupsView,
@@ -27,8 +26,24 @@ export function useGridViews(): UseGridViewsResult {
 
   // 🏗 Setup
   const toBandView = useCallback(
-    (view: Readonly<BandGroupsView>): PlacedGroupsView =>
-      readBandView(view, toPlace),
+    (view: Readonly<BandGroupsView>): PlacedGroupsView => {
+      const { colorOf, colors, expanded, failed, timeZone } = view;
+      const { kind, leftOut, span, spans } = view;
+
+      return {
+        colorOf,
+        colors,
+        countOf: (group) =>
+          countSpan(group, spans, span) -
+          (leftOut === undefined ? 0 : countSpan(group, spans, leftOut)),
+        expanded,
+        failed,
+        holds: (event) =>
+          isThrough(event, span, timeZone) &&
+          (leftOut === undefined || !isThrough(event, leftOut, timeZone)),
+        place: toPlace(kind, span.first),
+      };
+    },
     [toPlace],
   );
 
@@ -116,31 +131,6 @@ function isThrough(
     formatCalendarDate(event.start, timeZone) <= span.first &&
     formatCalendarDate(event.end, timeZone) >= span.last
   );
-}
-
-/**
- * What a bar draws of the loaded groups: the events through its span, less those another bar draws.
- */
-function readBandView(
-  view: Readonly<BandGroupsView>,
-  toPlace: UseOpenPlacesResult["toPlace"],
-): PlacedGroupsView {
-  const { colorOf, colors, expanded, failed, timeZone } = view;
-  const { kind, leftOut, span, spans } = view;
-
-  return {
-    colorOf,
-    colors,
-    countOf: (group) =>
-      countSpan(group, spans, span) -
-      (leftOut === undefined ? 0 : countSpan(group, spans, leftOut)),
-    expanded,
-    failed,
-    holds: (event) =>
-      isThrough(event, span, timeZone) &&
-      (leftOut === undefined || !isThrough(event, leftOut, timeZone)),
-    place: toPlace(kind, span.first),
-  };
 }
 
 /**

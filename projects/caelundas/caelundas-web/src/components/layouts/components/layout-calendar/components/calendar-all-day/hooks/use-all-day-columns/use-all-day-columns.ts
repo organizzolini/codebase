@@ -1,14 +1,18 @@
 import { use, useMemo } from "react";
 
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
-import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import {
+  addCalendarDays,
+  formatCalendarDate as formatDay,
+} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { useGridViews } from "../../../calendar-month-grid/hooks/use-grid-views/use-grid-views";
 import { usePlacedGroups } from "../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
 
-import { useColumnView } from "./hooks/use-column-view/use-column-view";
-
+import type { UseOpenPlacesResult } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places.types";
+import type { AllDayColumnView } from "../../../../layout-calendar.types";
+import type { PlacedGroupsView } from "../../../calendar-open-groups/calendar-open-groups.types";
 import type { AllDayColumn } from "../../calendar-all-day.types";
 import type {
   UseAllDayColumnsProperties,
@@ -30,7 +34,6 @@ export function useAllDayColumns(
   const { toPlace } = useOpenPlaces();
   const { findSpanIndex } = useGridViews();
   const { toPlacedGroups } = usePlacedGroups();
-  const { toColumnView } = useColumnView();
   const { colorOf, expanded, failed, grouping, groups, spans } = use(
     CalendarGroupsContext,
   );
@@ -55,15 +58,18 @@ export function useAllDayColumns(
             ? null
             : toPlacedGroups(
                 groups ?? [],
-                toColumnView({
-                  colorOf,
-                  colors: groupColors,
-                  day: formatted,
-                  expanded,
-                  failed,
-                  spanIndex,
-                  timeZone,
-                }),
+                toColumnView(
+                  {
+                    colorOf,
+                    colors: groupColors,
+                    day: formatted,
+                    expanded,
+                    failed,
+                    spanIndex,
+                    timeZone,
+                  },
+                  toPlace,
+                ),
               ),
         place: toPlace("all-day", formatted),
         time: day.getTime(),
@@ -83,7 +89,6 @@ export function useAllDayColumns(
     groups,
     spans,
     timeZone,
-    toColumnView,
     toPlace,
     toPlacedGroups,
   ]);
@@ -94,4 +99,30 @@ export function useAllDayColumns(
 
   // 🎁 Result
   return { columns };
+}
+
+// 🔏 Private Functions
+
+/**
+ * What an all-day column draws of the loaded groups: the events running through its day, as its span counted them.
+ */
+function toColumnView(
+  column: Readonly<AllDayColumnView>,
+  toPlace: UseOpenPlacesResult["toPlace"],
+): PlacedGroupsView {
+  const { colorOf, colors, day, expanded, failed, spanIndex, timeZone } =
+    column;
+
+  return {
+    colorOf,
+    colors,
+    countOf: (group) => group.spanCounts?.[spanIndex] ?? 0,
+    expanded,
+    failed,
+    // The days the span counts read: an event ending at the next midnight is through this day.
+    holds: (event) =>
+      formatDay(event.start, timeZone) < day &&
+      day < formatDay(event.end, timeZone),
+    place: toPlace("all-day", day),
+  };
 }

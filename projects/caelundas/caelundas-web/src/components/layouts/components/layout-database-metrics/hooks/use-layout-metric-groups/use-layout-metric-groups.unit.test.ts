@@ -483,4 +483,49 @@ describe(useLayoutMetricGroups, () => {
       expect(node?.values).toStrictEqual(values);
     });
   });
+
+  describe("toMetricSort", () => {
+    const TIED = [
+      group("/0:Zed", 4),
+      group("/0:Beta", 4),
+      group("/0:Alpha", 6),
+    ];
+    const readSorted = (
+      loaded: readonly LoadedGroup[],
+      sort: readonly SortLevelInput[] | undefined,
+    ): string[] =>
+      readIds(renderHook(() => useLayout(loaded, sort), { wrapper }).result);
+
+    it("keeps the leading metric sorts, the API's order holding from the first other", () => {
+      const metric = { field: "events", order: "ASCENDING" } as const;
+
+      expect(
+        readSorted(TIED, [
+          metric,
+          { field: "name", order: "ASCENDING" },
+          metric,
+        ]),
+      ).toStrictEqual(["/0:Zed", "/0:Beta", "/0:Alpha"]);
+      expect(
+        readSorted(PAIR, [{ field: "name", order: "ASCENDING" }, metric]),
+      ).toStrictEqual(["/0:Alpha", "/0:Beta"]);
+    });
+
+    it("takes a hyphenated attribute for no metric", () => {
+      // Were it a metric, the sort by events behind it would turn the two.
+      expect(
+        readSorted(PAIR, [
+          { field: "event-subtype", order: "ASCENDING" },
+          { field: "events", order: "ASCENDING" },
+        ]),
+      ).toStrictEqual(["/0:Alpha", "/0:Beta"]);
+    });
+
+    it("keeps none for no sort", () => {
+      expect(readSorted(PAIR, undefined)).toStrictEqual([
+        "/0:Alpha",
+        "/0:Beta",
+      ]);
+    });
+  });
 });

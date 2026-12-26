@@ -20,12 +20,26 @@ import {
   tree,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-levels";
 
+import {
+  emptyStore,
+  mergeEvents,
+  mergePages,
+} from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import { useGroupLevels } from "./use-group-levels";
 
-import type { GroupBatchRead } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  EventPageRead,
+  GroupBatchRead,
+  GroupNodeRead,
+  GroupPageRead,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type * as GroupPagesApi from "../../group-pages-api.utilities";
-import type { GroupTree } from "./hooks/use-group-level-store/calendar-group-tree.types";
+import type {
+  GroupLevelsStore,
+  GroupTree,
+} from "./hooks/use-group-level-store/calendar-group-tree.types";
 import type * as GroupPageWalk from "./hooks/use-group-page-walk/use-group-page-walk";
+import type { UseGroupLevelsResult } from "./use-group-levels.types";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -81,6 +95,12 @@ function draw(
   );
 }
 
+/** What the hook draws of these levels, with nothing open. */
+function drawStore(store: GroupLevelsStore): UseGroupLevelsResult {
+  return draw({ query: tree(GROUPED, level("", [])).query, store }).result
+    .current;
+}
+
 /** The pages sent, in order. */
 function listSent(): string[] {
   return readGroupBatch.mock.calls.map((call) => {
@@ -98,6 +118,41 @@ function serveLevel(...pages: GroupBatchRead["levels"]): void {
       levels: [read],
     });
   }
+}
+
+const NO_EVENTS: EventPageRead = {
+  events: [],
+  page: { count: 1, page: 1, size: 100, total: 0 },
+};
+
+/**
+ * One group as the API answers it.
+ */
+function groupNode(
+  id: string,
+  hasChildren: boolean,
+  events = false,
+): GroupNodeRead {
+  return {
+    count: 1,
+    events: events ? NO_EVENTS : null,
+    hasChildren,
+    id,
+    key: id,
+    label: id,
+    level: 0,
+  };
+}
+
+/**
+ * One page of a level that holds every group it has.
+ */
+function levelRead(parent: string, nodes: GroupNodeRead[]): GroupPageRead {
+  return {
+    nodes,
+    page: { count: 1, page: 1, size: 100, total: nodes.length },
+    parent,
+  };
 }
 
 describe(useGroupLevels, () => {
@@ -646,5 +701,82 @@ describe(useGroupLevels, () => {
     expect(result.current.error).toBeNull();
     expect(result.current.groups?.map((group) => group.id)).toStrictEqual([B]);
     expect(result.current.pages.get(A)?.total).toBe(0);
+  });
+
+  describe("toLoadedGroups", () => {
+    it("leaves children null until loaded, and empty for a group without", () => {
+      const store = mergePages(emptyStore("k"), [
+        levelRead("", [
+          groupNode("/0:a", true),
+          groupNode("/0:b", false),
+          groupNode("/0:c", true),
+        ]),
+        levelRead("/0:c", [groupNode("/0:c/1:x", false)]),
+      ]);
+      const { groups } = drawStore(store);
+
+      expect(groups?.map((group) => group.children?.length)).toStrictEqual([
+        undefined,
+        0,
+        1,
+      ]);
+      // A level never read has no groups, at the top or beneath one.
+      expect(groups?.[0]?.children).toBeNull();
+      expect(drawStore(emptyStore("k")).groups).toBeNull();
+    });
+
+    it("holds the events read for one place apart from those read for everywhere", () => {
+      const read = {
+        events: [],
+        page: { count: 1, page: 1, size: 100, total: 0 },
+      };
+      const store = mergeEvents(
+        mergePages(emptyStore("k"), [
+          levelRead("", [groupNode("/0:a", false), groupNode("/0:b", false)]),
+        ]),
+        { parent: "2026-03/0:a", read },
+      );
+      const [first, second] = drawStore(store).groups ?? [];
+
+      expect(first?.events).toBeNull();
+      expect(first?.placeEvents).toStrictEqual(new Map([["2026-03", read]]));
+      expect(second).not.toHaveProperty("placeEvents");
+    });
+
+    it("carries the counts and values a group arrived with", () => {
+      const store = mergePages(emptyStore("k"), [
+        levelRead("", [
+          {
+            ...groupNode("/0:a", false),
+            columnCounts: [2],
+            periodCounts: [{ count: 1, period: "2026-03-01" }],
+            spanCounts: [3, 0],
+            values: [{ metric: "count", previous: null, value: 1 }],
+          },
+        ]),
+      ]);
+
+      expect(drawStore(store).groups?.[0]).toMatchObject({
+        columnCounts: [2],
+        periodCounts: [{ count: 1, period: "2026-03-01" }],
+        spanCounts: [3, 0],
+        values: [{ metric: "count", previous: null, value: 1 }],
+      });
+    });
+  });
+
+  describe("toPages", () => {
+    it("gives each level's page by its parent", () => {
+      const store = mergePages(emptyStore("k"), [
+        levelRead("", [groupNode("/0:a", false)]),
+      ]);
+
+      expect(drawStore(store).pages.get("")).toStrictEqual({
+        count: 1,
+        page: 1,
+        size: 100,
+        total: 1,
+      });
+    });
   });
 });

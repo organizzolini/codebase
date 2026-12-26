@@ -39,7 +39,7 @@ flows one way:
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
 2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by path and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by path and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
@@ -475,7 +475,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
   `open` names, and the events of each open leaf by sending each wave's `calendarEvents` calls together (`readGroupBatch`), opening each group by path (`toOpenGroupCall` / `toPathSlugs` send `path`, a `level/key` or `level/other` per opened heading, with only the next level after it); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
   events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The tree's
-  `store` shape, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
+  `store` shape, and the pure functions that fill it, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`); `mergeLevels` and `pruneOpenIds` are in `useLevelMerging`.
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
   only what a user asks for. Nothing read is copied into state: what is drawn is the load's tree
   with its open groups' queries merged in (`useGroupLevelStore`). Each open group the tree lacks, and
@@ -583,7 +583,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - Events are colored by a level picked the way a grouping's level is: the
   `color` search parameter holds one, a field and, for an attribute field, the values,
   from the same fields the filters and the grouping offer, and the Color menu's
-  panel picks it, under its Color events switch, with the same picker. The client evaluates each event's color keys locally with `readGroupKeys` / `readLevelGroupKeys` (and `usePaintValues` for derived fields);
+  panel picks it, under its Color events switch, with the same picker. The client evaluates each event's color keys locally with `readGroupKeys` (and `usePaintValues` for derived fields);
   `createColorScheme` (`useColorSchemes`) turns
   them into colors, handing out the palette in the field's order, from the
   weekdays, hours and durations known ahead, or from a key's own text for a

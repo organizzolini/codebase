@@ -2,9 +2,8 @@ import { useCallback } from "react";
 
 import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-color-derive";
 
-import { useColorQueue } from "./hooks/use-color-queue/use-color-queue";
-
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
+import type { PendingGroup } from "../../../../components/layout-database-charts/layout-database-charts.types";
 import type { UseChartColorsResult } from "./use-chart-colors.types";
 
 // 🧩 Hook
@@ -15,7 +14,6 @@ import type { UseChartColorsResult } from "./use-chart-colors.types";
 export function useChartColors(): UseChartColorsResult {
   // 🪝 Hooks
   const { deriveChildColor, readOklch } = useColorDerive();
-  const { queueColored, seedPending } = useColorQueue();
 
   // 🏗 Setup
   // Colors every group by its id: an attribute's own color by its key, else a shade near its parent's; none when colors are off.
@@ -54,7 +52,7 @@ export function useChartColors(): UseChartColorsResult {
 
       return colors;
     },
-    [deriveChildColor, queueColored, readOklch, seedPending],
+    [deriveChildColor, readOklch],
   );
 
   // 💪 Handlers
@@ -63,4 +61,50 @@ export function useChartColors(): UseChartColorsResult {
 
   // 🎁 Result
   return { colorMetricGroups };
+}
+
+// 🔏 Private Functions
+
+/**
+ * Stacks a group's subgroups, so the first pops first.
+ */
+function queueColored(
+  pending: PendingGroup[],
+  group: MetricGroup,
+  above: Readonly<{ depth: number; parent: string | undefined }>,
+): void {
+  const children = group.children ?? [];
+  const queued: PendingGroup[] = [];
+
+  for (const [index, child] of children.entries()) {
+    queued.push({
+      count: children.length,
+      depth: above.depth + 1,
+      group: child,
+      index,
+      parent: above.parent,
+    });
+  }
+
+  pending.push(...queued.toReversed());
+}
+
+/**
+ * Stacks the groups to color so the first pops first: each with its place among its siblings, none yet colored above it.
+ */
+function seedPending(groups: readonly MetricGroup[]): PendingGroup[] {
+  const pending: PendingGroup[] = [];
+
+  // Loops rather than array callbacks keep the call stacks shallow.
+  for (const [index, group] of groups.entries()) {
+    pending.push({
+      count: groups.length,
+      depth: 1,
+      group,
+      index,
+      parent: undefined,
+    });
+  }
+
+  return pending.toReversed();
 }
