@@ -56,7 +56,7 @@ export class NxService {
   /** Writes the project graph to `file`. */
   public graph(file: string): void {
     this.execution.requireSuccess(
-      this.run(["graph", `--file=${file}`]),
+      this.execution.execute(this.commandOf(["graph", `--file=${file}`])),
       "nx graph",
     );
   }
@@ -117,7 +117,9 @@ export class NxService {
   /** Names the projects matching a comma-separated pattern list. */
   public showProjects(patterns: string): string[] {
     const shown = this.execution.requireSuccess(
-      this.run(["show", "projects", "--projects", patterns, "--json"]),
+      this.execution.execute(
+        this.commandOf(["show", "projects", "--projects", patterns, "--json"]),
+      ),
       "nx show projects",
     );
 
