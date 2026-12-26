@@ -95,8 +95,11 @@ export class TileEnumerationService {
     for (const start of permutation) {
       if (!seen.has(start)) cycles += 1;
 
-      for (let at = start; !seen.has(at); at = permutation[at] ?? at) {
+      let at: number | undefined = start;
+
+      while (at !== undefined && !seen.has(at)) {
         seen.add(at);
+        at = permutation[at];
       }
     }
 
