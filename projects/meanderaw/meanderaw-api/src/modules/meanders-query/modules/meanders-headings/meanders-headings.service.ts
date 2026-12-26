@@ -4,13 +4,7 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
 import { SLUG_MAXIMUM_LENGTH } from "../../../../meanderaw-api.constants";
-import {
-  attributeOf,
-  badInput,
-  headingNumber,
-  headingSlug,
-  notFound,
-} from "../query-lookup/query-lookup.utilities";
+import { QueryLookupService } from "../query-lookup/query-lookup.service";
 
 import type { MeandersPageEntity } from "../../meanders-query.entities";
 import type {
@@ -37,7 +31,7 @@ import type { QuerySqlHeading } from "@codebase/persistence";
 export class MeandersHeadingsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly queryLookupService: QueryLookupService) {}
 
   // 🔐 Private Fields
 
@@ -58,11 +52,13 @@ export class MeandersHeadingsService {
     );
 
     if (field.valueType === AttributeValueType.NUMBER) {
-      const numbers = [...chosen].map((value) => Number(headingNumber(value)));
+      const numbers = [...chosen].map((value) =>
+        Number(this.queryLookupService.headingNumber(value)),
+      );
 
       return numbers
         .toSorted((left, right) => left - right)
-        .map((number) => headingSlug(number));
+        .map((number) => this.queryLookupService.headingSlug(number));
     }
     const values = [...catalog.bySlug.values()].filter(
       ({ parentId, slug }) => parentId === field.id && chosen.has(slug),
@@ -80,9 +76,9 @@ export class MeandersHeadingsService {
     catalog: AttributeCatalog,
   ): NamedAttribute[] {
     return levels.map((slug) => {
-      const field = attributeOf(catalog, slug);
+      const field = this.queryLookupService.attributeOf(catalog, slug);
       if (!field.isGroupable || field.level !== "attribute") {
-        throw badInput(`${slug} cannot be grouped by.`);
+        throw this.queryLookupService.badInput(`${slug} cannot be grouped by.`);
       }
 
       return field;
@@ -103,7 +99,7 @@ export class MeandersHeadingsService {
     const { name, note } =
       isNumber || slug === QUERY_SQL_OTHER
         ? plain
-        : attributeOf(catalog, slug, "value");
+        : this.queryLookupService.attributeOf(catalog, slug, "value");
 
     return {
       count,
@@ -134,17 +130,20 @@ export class MeandersHeadingsService {
     catalog: AttributeCatalog,
   ): QuerySqlHeading {
     const { slug } = level;
-    const refusal = badInput(`${value} is not a heading of ${slug}.`);
+    const refusal = this.queryLookupService.badInput(
+      `${value} is not a heading of ${slug}.`,
+    );
 
     if (level.valueType === AttributeValueType.NUMBER) {
-      const number = headingNumber(value);
+      const number = this.queryLookupService.headingNumber(value);
       if (number === undefined) throw refusal;
 
       return { field: slug, value: String(number) };
     }
     if (
       value !== QUERY_SQL_OTHER &&
-      attributeOf(catalog, value, "value").parentId !== level.id
+      this.queryLookupService.attributeOf(catalog, value, "value").parentId !==
+        level.id
     ) {
       throw refusal;
     }
@@ -196,7 +195,11 @@ export class MeandersHeadingsService {
     for (const filter of chosen) {
       const [group = "", value = ""] = filter.split("/");
       // Refuses what a path could not open.
-      this.openedOf(attributeOf(catalog, group), value, catalog);
+      this.openedOf(
+        this.queryLookupService.attributeOf(catalog, group),
+        value,
+        catalog,
+      );
     }
 
     const opened = (path ?? []).map((step, index): QuerySqlHeading => {
@@ -204,8 +207,11 @@ export class MeandersHeadingsService {
       const level = fields[index];
 
       if (level?.slug !== group) {
-        if (!catalog.bySlug.has(group)) throw notFound(group, "attribute");
-        throw badInput(`${step} is not a heading of ${String(level?.slug)}.`);
+        if (!catalog.bySlug.has(group))
+          throw this.queryLookupService.notFound(group, "attribute");
+        throw this.queryLookupService.badInput(
+          `${step} is not a heading of ${String(level?.slug)}.`,
+        );
       }
 
       return this.openedOf(level, value, catalog);

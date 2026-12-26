@@ -8,7 +8,7 @@ import {
   CATEGORY_OPERATORS,
   NUMBER_OPERATORS,
 } from "../../../../meanderaw-api.constants";
-import { attributeOf, badInput } from "../query-lookup/query-lookup.utilities";
+import { QueryLookupService } from "../query-lookup/query-lookup.service";
 
 import type {
   AttributeCatalog,
@@ -24,7 +24,7 @@ import type {
 export class MeandersCheckService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly queryLookupService: QueryLookupService) {}
 
   // 🔐 Private Fields
 
@@ -37,11 +37,11 @@ export class MeandersCheckService {
     { field, operator, values }: NonNullable<FilterTreeNode["condition"]>,
     catalog: AttributeCatalog,
   ): void {
-    const attribute = attributeOf(catalog, field);
+    const attribute = this.queryLookupService.attributeOf(catalog, field);
 
     // A root's attributes, and a value, are no attribute to compare.
     if (attribute.level !== "attribute" || !attribute.isFilterable) {
-      throw badInput(`${field} cannot be filtered by.`);
+      throw this.queryLookupService.badInput(`${field} cannot be filtered by.`);
     }
 
     const isNumber = attribute.valueType === AttributeValueType.NUMBER;
@@ -50,7 +50,9 @@ export class MeandersCheckService {
     if (!operators.includes(operator)) {
       // As the schema names it.
       const name = operator.toUpperCase().replaceAll("-", "_");
-      throw badInput(`${name} does not apply to ${field}.`);
+      throw this.queryLookupService.badInput(
+        `${name} does not apply to ${field}.`,
+      );
     }
     if (isNumber) this.checkNumbers(values);
     else this.checkValues(attribute, { catalog, operator, values });
@@ -65,7 +67,9 @@ export class MeandersCheckService {
     } else if (node.condition) {
       this.checkCondition(node.condition, catalog);
     } else {
-      throw badInput("A filter node sets none of and, or, not or condition.");
+      throw this.queryLookupService.badInput(
+        "A filter node sets none of and, or, not or condition.",
+      );
     }
   }
 
@@ -75,7 +79,7 @@ export class MeandersCheckService {
       if (value === "") continue;
       const isDecimal = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/u.test(value);
       if (!isDecimal || !Number.isFinite(Number(value))) {
-        throw badInput(`${value} is not a number.`);
+        throw this.queryLookupService.badInput(`${value} is not a number.`);
       }
     }
   }
@@ -96,16 +100,26 @@ export class MeandersCheckService {
     for (const value of values) {
       if (value === QUERY_SQL_OTHER) {
         if (operator === ConditionOperator.IS) continue;
-        throw badInput(`${value} is not a value of ${slug}.`);
+        throw this.queryLookupService.badInput(
+          `${value} is not a value of ${slug}.`,
+        );
       }
 
-      const picked = attributeOf(catalog, value, "value");
+      const picked = this.queryLookupService.attributeOf(
+        catalog,
+        value,
+        "value",
+      );
 
       if (picked.parentId !== id) {
-        throw badInput(`${value} is not a value of ${slug}.`);
+        throw this.queryLookupService.badInput(
+          `${value} is not a value of ${slug}.`,
+        );
       }
       if (!picked.isFilterable) {
-        throw badInput(`${value} cannot be filtered by.`);
+        throw this.queryLookupService.badInput(
+          `${value} cannot be filtered by.`,
+        );
       }
     }
   }
@@ -145,7 +159,7 @@ export class MeandersCheckService {
 
     for (const required of catalog.required) {
       if (!root || !this.isKept(root, required)) {
-        throw badInput(
+        throw this.queryLookupService.badInput(
           `A query must filter by ${required.slug}: a condition on it, including or excluding values, can be changed but not removed.`,
         );
       }

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, QueryRootsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RequestsService } from "../../../requests/requests.service";
@@ -23,6 +23,7 @@ const PROVIDERS = [
   NumbersMapService,
   NumbersPagingService,
   RequestsService,
+  QueryRootsService,
 ];
 
 const PAGE = { limit: 1, offset: 0 };
@@ -51,7 +52,9 @@ describe(NumbersCheckService, () => {
   let service: NumbersCheckService;
 
   beforeAll(async () => {
-    ({ instance: requestsService } = await buildTestingModule(RequestsService));
+    ({ instance: requestsService } = await buildTestingModule(RequestsService, {
+      providers: [QueryRootsService],
+    }));
     ({ instance: service } = await buildTestingModule(NumbersCheckService, {
       providers: PROVIDERS,
     }));

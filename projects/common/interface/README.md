@@ -100,8 +100,6 @@ it is disabled or required), each `AttributeMetric` and the limits.
 An `Attribute` may also say its `parents` (each with its `order` there), what it
 `implies`, its `valueType`, what may be done with it, its `groupingSteps` and its
 `defaultFilter`; these are nullable until every API fills them in.
-`expandRoots`, also exported from `@codebase/interface`, replaces a root (no
-parents, and named in others') in grouping or sorting levels with its attributes.
 These have their own entry because NestJS adds every
 type a registered class refers to into the schema, used or not.
 
@@ -129,6 +127,11 @@ The catalog behind the query above holds, among others:
   }
 }
 ```
+
+## query-roots
+
+`QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
+parents, and named in others') in grouping or sorting levels with its attributes.
 
 ## Start
 

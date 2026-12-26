@@ -39,6 +39,7 @@ src/
       graphql-server.service.ts     # Cursors, connections, mapRelation* helpers, injectable
     query-inputs/                   # The QueryInput shape and its Zod schema
     query-outputs/                  # Heading, level page and catalog object types; attributes (./attributes entry)
+    query-roots/                    # QueryRootsService: a root in a grouping or sorting as its attributes
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions

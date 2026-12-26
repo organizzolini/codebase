@@ -57,7 +57,6 @@ export type {
   QueryInputValue,
   QueryLimits,
 } from "./modules/query-inputs/query-inputs.types";
-export { expandRoots } from "./modules/query-outputs/query-outputs-attributes.utilities";
 export {
   CatalogAttribute,
   CatalogLimits,
@@ -67,3 +66,5 @@ export {
   LevelPageInfo,
   QueryStrip,
 } from "./modules/query-outputs/query-outputs.entities";
+export { QueryRootsModule } from "./modules/query-roots/query-roots.module";
+export { QueryRootsService } from "./modules/query-roots/query-roots.service";

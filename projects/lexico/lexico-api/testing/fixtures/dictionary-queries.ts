@@ -8,6 +8,7 @@ import {
   GraphqlServerService,
   PaginationInput,
   QueryInput,
+  QueryRootsService,
 } from "@codebase/interface";
 import { QueryEmbedding, type Repository } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
@@ -57,6 +58,7 @@ export const DICTIONARY_PROVIDERS: Provider[] = [
   LexemesService,
   MacronsService,
   MeaningService,
+  QueryRootsService,
   QuerySqlFilterService,
   QuerySqlLevelService,
   QuerySqlPageService,
