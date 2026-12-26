@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { matchesAny } from "../../../items/items.utilities";
+import { ItemsService } from "../../../items/items.service";
 import { ContentsService } from "../contents/contents.service";
-import { sideOf } from "../contents/contents.utilities";
 import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
@@ -26,6 +25,7 @@ export class DecisionsService {
     private readonly contents: ContentsService,
     private readonly lines: LinesService,
     private readonly ownership: OwnershipService,
+    private readonly items: ItemsService,
   ) {}
 
   // 🔐 Private Fields
@@ -40,8 +40,18 @@ export class DecisionsService {
     file: ChangedFile,
   ): [Omit<CodeArguments, "imports">, Omit<CodeArguments, "imports">] {
     return [
-      sideOf({ branch, declarations: all.before, file, side: "before" }),
-      sideOf({ branch, declarations: all.after, file, side: "after" }),
+      this.contents.sideOf({
+        branch,
+        declarations: all.before,
+        file,
+        side: "before",
+      }),
+      this.contents.sideOf({
+        branch,
+        declarations: all.after,
+        file,
+        side: "after",
+      }),
     ];
   }
 
@@ -132,7 +142,7 @@ export class DecisionsService {
         continue;
       }
 
-      const counted = matchesAny(settings.ignore, filePath)
+      const counted = this.items.matchesAny(settings.ignore, filePath)
         ? readable[side].filter((item) => counting.has(item.type))
         : readable[side];
 
@@ -264,7 +274,12 @@ export class DecisionsService {
     for (const file of files) {
       codes.push(
         this.contents.readCode({
-          ...sideOf({ branch, declarations: all[side], file, side }),
+          ...this.contents.sideOf({
+            branch,
+            declarations: all[side],
+            file,
+            side,
+          }),
           imports: "names",
         }),
       );

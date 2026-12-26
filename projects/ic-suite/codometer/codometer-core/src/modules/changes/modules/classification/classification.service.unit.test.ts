@@ -14,17 +14,19 @@ import { UnlistedService } from "./modules/unlisted/unlisted.service";
 
 import type { ClassifyArguments } from "./classification.types";
 
+const PROVIDERS = [
+  DecisionsService,
+  LinesService,
+  OwnershipService,
+  PairingService,
+  UnlistedService,
+];
+
 describe(ClassificationService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ClassificationService, {
       mocks: [ContentsService, ItemsService],
-      providers: [
-        UnlistedService,
-        DecisionsService,
-        LinesService,
-        OwnershipService,
-        PairingService,
-      ],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(ClassificationService);
@@ -35,13 +37,7 @@ describe(ClassificationService, () => {
 
     const { instance } = await buildTestingModule(ClassificationService, {
       mocks: [ContentsService, ItemsService],
-      providers: [
-        UnlistedService,
-        DecisionsService,
-        LinesService,
-        OwnershipService,
-        PairingService,
-      ],
+      providers: PROVIDERS,
     });
     const search = { failures: [], items: [], unreadTypes: [] };
 
