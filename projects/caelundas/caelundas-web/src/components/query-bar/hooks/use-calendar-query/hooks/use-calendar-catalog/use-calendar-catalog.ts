@@ -76,7 +76,7 @@ export function useCalendarCatalog(
 
   // 🏗 Setup
   const views = useMemo(
-    () => toViewOptions(listKnownViews(listAttributeKeys(fields)), fields),
+    () => toViewOptions(listKnownViews(listAttributeKeys(fields))),
     [fields],
   );
   const catalog = useMemo(() => {
@@ -85,7 +85,7 @@ export function useCalendarCatalog(
         ? listFieldRows(selectAttributes).map(({ row }) => row)
         : [];
     const built = toCalendarCatalog({
-      comparable: isComparable(levels),
+      comparable: isComparable(levels.levels),
       fields,
       groups: toGroupAttributes(groupRows, selectable),
       keys: layout === "table" ? restrictSortKeys(columns) : undefined,
@@ -97,9 +97,14 @@ export function useCalendarCatalog(
       sorting,
     });
 
+    // The levels standing in for none, each a list of its own.
+    const standing: string[][] = [];
+
+    for (const level of defaultGroup(fields).levels) standing.push([level]);
+
     return {
       ...built,
-      defaultGroup: defaultGroup(fields),
+      defaultGroup: standing,
       describeLevel: toDescribeLevel({ fields, summarizeAttributes }),
       layouts: LAYOUT_OPTIONS,
       views,

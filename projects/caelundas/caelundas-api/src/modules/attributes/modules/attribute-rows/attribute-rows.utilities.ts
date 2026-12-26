@@ -26,7 +26,7 @@ export function toTimeRow(
       slug: `${prefix}${period}`,
     })),
     node: {
-      heading: "root_event",
+      heading: "root-event",
       icon,
       id: slug,
       isDefaultGroup: false,

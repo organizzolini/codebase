@@ -62,27 +62,27 @@ describe(useSkyfieldAspectEvent, () => {
       attributes: [
         { id: "simple-aspect", name: "Simple Aspect", parentId: null },
         {
-          id: "simple-aspect_sextile",
+          id: "simple-aspect-sextile",
           name: "Sextile",
           parentId: "simple-aspect",
         },
-        { id: "simple-aspect_trine", name: "Trine", parentId: "simple-aspect" },
+        { id: "simple-aspect-trine", name: "Trine", parentId: "simple-aspect" },
         { id: "body", name: "Body", parentId: null },
-        { id: "body_sun", name: "Sun", parentId: "body" },
-        { id: "body_moon", name: "Moon", parentId: "body" },
-        { id: "body_neptune", name: "Neptune", parentId: "body" },
-        { id: "body_pluto", name: "Pluto", parentId: "body" },
-        { id: "body_uranus", name: "Uranus", parentId: "body" },
+        { id: "body-sun", name: "Sun", parentId: "body" },
+        { id: "body-moon", name: "Moon", parentId: "body" },
+        { id: "body-neptune", name: "Neptune", parentId: "body" },
+        { id: "body-pluto", name: "Pluto", parentId: "body" },
+        { id: "body-uranus", name: "Uranus", parentId: "body" },
         { id: "sign", name: "Sign", parentId: null },
-        { id: "sign_virgo", name: "Virgo", parentId: "sign" },
+        { id: "sign-virgo", name: "Virgo", parentId: "sign" },
       ],
       events: [
         {
           attributeIds: [
-            "simple-aspect_sextile",
-            "body_neptune",
-            "body_pluto",
-            "body_uranus",
+            "simple-aspect-sextile",
+            "body-neptune",
+            "body-pluto",
+            "body-uranus",
           ],
           end: "2026-12-01T02:00:00.000Z",
           id: "ev-compound",
@@ -92,7 +92,7 @@ describe(useSkyfieldAspectEvent, () => {
           timezone: "America/New_York",
         },
         {
-          attributeIds: ["simple-aspect_sextile", "body_neptune", "body_pluto"],
+          attributeIds: ["simple-aspect-sextile", "body-neptune", "body-pluto"],
           end: "2033-07-15T03:33:00.000Z",
           id: "ev-exact",
           name: "♆⚹♇ Neptune sextile Pluto",
@@ -101,7 +101,7 @@ describe(useSkyfieldAspectEvent, () => {
           timezone: "America/New_York",
         },
         {
-          attributeIds: ["simple-aspect_trine", "body_sun", "body_moon"],
+          attributeIds: ["simple-aspect-trine", "body-sun", "body-moon"],
           end: "2026-12-01T18:00:00.000Z",
           id: "ev-later",
           name: "☉△☽ Sun trine Moon",
@@ -110,7 +110,7 @@ describe(useSkyfieldAspectEvent, () => {
           timezone: "America/New_York",
         },
         {
-          attributeIds: ["sign_virgo"],
+          attributeIds: ["sign-virgo"],
           end: "2026-12-01T12:00:00.000Z",
           id: "ev-other",
           name: "Moon enters Virgo",
@@ -226,7 +226,7 @@ describe(useSkyfieldAspectEvent, () => {
         attributes: [
           {
             depth: 2,
-            id: "eclipse_solar-eclipse",
+            id: "eclipse-solar-eclipse",
             name: "Solar Eclipse",
             names: ["Eclipse", "Solar Eclipse"],
             path: "eclipse_solar-eclipse",
@@ -304,21 +304,21 @@ describe(useSkyfieldAspectEvent, () => {
             attributes: [
               {
                 depth: 2,
-                id: "compound-aspect_grand-trine",
+                id: "compound-aspect-grand-trine",
                 name: "Grand Trine",
                 names: ["Compound Aspect", "Grand Trine"],
                 path: "compound-aspect_grand-trine",
               },
               {
                 depth: 2,
-                id: "body_sun",
+                id: "body-sun",
                 name: "Sun",
                 names: ["Body", "Sun"],
                 path: "body_sun",
               },
               {
                 depth: 2,
-                id: "body_jupiter",
+                id: "body-jupiter",
                 name: "Jupiter",
                 names: ["Body", "Jupiter"],
                 path: "body_jupiter",
@@ -367,14 +367,14 @@ describe(useSkyfieldAspectEvent, () => {
       attributes: [
         { id: "eclipse", name: "Eclipse", parentId: null },
         {
-          id: "eclipse_solar-eclipse",
+          id: "eclipse-solar-eclipse",
           name: "Solar Eclipse",
           parentId: "eclipse",
         },
       ],
       events: [
         {
-          attributeIds: ["eclipse_solar-eclipse"],
+          attributeIds: ["eclipse-solar-eclipse"],
           end: "2026-08-13T18:00:00.000Z",
           id: "ev-ecl-api",
           name: "Solar Eclipse",
@@ -408,7 +408,7 @@ describe(useSkyfieldAspectEvent, () => {
         attributes: [
           {
             depth: 2,
-            id: "eclipse_lunar-eclipse",
+            id: "eclipse-lunar-eclipse",
             name: "Lunar",
             names: ["Eclipse", "Lunar", "Partial"],
             path: "eclipse_lunar-eclipse",

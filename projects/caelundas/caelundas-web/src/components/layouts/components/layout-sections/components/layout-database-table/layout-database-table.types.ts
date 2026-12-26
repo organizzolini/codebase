@@ -1,8 +1,8 @@
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGrouping,
   FacetFieldsFragment,
+  LevelsGrouping,
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -95,7 +95,7 @@ export interface TableLayoutProperties {
    * Colors by attribute key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
    */

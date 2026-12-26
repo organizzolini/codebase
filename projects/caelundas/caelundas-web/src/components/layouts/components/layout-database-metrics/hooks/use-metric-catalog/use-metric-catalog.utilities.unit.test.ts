@@ -27,7 +27,7 @@ describe("use-metric-catalog utilities", () => {
       for (const name of [
         "event-subtype",
         "year-division",
-        "sign_aries",
+        "sign-aries",
         "body",
       ]) {
         expect(isMetricName(CATALOG, name)).toBe(false);

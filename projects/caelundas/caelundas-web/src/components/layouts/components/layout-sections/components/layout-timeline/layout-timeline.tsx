@@ -29,7 +29,7 @@ import {
 
 import type {
   CalendarEventRecord,
-  EventGrouping,
+  LevelsGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -63,7 +63,7 @@ export interface LayoutTimelineProperties {
   /**
    * The levels the rows nest by.
    */
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * Called with the new day when the toolbar moves the timeline.
    */
@@ -139,7 +139,7 @@ export function LayoutTimeline(
 
   // 🏁 Early Returns
   // A grouped layout is loading until the load's tree lands.
-  if (grouping.length > 0 && tree === null) {
+  if (grouping.levels.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"

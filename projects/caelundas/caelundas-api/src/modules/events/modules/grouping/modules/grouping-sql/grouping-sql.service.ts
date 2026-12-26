@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { END_HOUR_SQL } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { END_HOUR_SQL } from "../../../../../filtering/filtering.constants";
 import {
   ATTRIBUTE_PREFIX,
   CALENDAR_GROUP_IDS,
@@ -44,15 +44,15 @@ export class GroupingSqlService {
     const text = `cast(${day} as text)`;
     const value: Readonly<Record<typeof period, string>> = {
       century: `substr(${text}, 1, 2) || '00'`,
-      day: `replace(${text}, '-', '_')`,
+      day: text,
       decade: `substr(${text}, 1, 3) || '0'`,
-      month: `replace(substr(${text}, 1, 7), '-', '_')`,
-      week: `replace(cast(${day} - cast(extract(dow from ${day}) as integer) as text), '-', '_')`,
+      month: `substr(${text}, 1, 7)`,
+      week: `cast(${day} - cast(extract(dow from ${day}) as integer) as text)`,
       weekday: `cast(cast(extract(dow from ${day}) as integer) as text)`,
       year: `substr(${text}, 1, 4)`,
     };
 
-    return `'${prefix}${period}_' || ${value[period]}`;
+    return `'${prefix}${period}-' || ${value[period]}`;
   }
 
   /** The events carrying each of the attributes, or one beneath it. */
@@ -111,9 +111,9 @@ export class GroupingSqlService {
       return [this.toDerived(entry, source)];
     }
 
-    // The longest id prefixing the key owns it: `end_day` over `day`.
+    // The longest id prefixing the key owns it: `end-day` over `day`.
     const [owner] = CALENDAR_GROUP_IDS.filter((id) =>
-      entry.startsWith(`${id}_`),
+      entry.startsWith(`${id}-`),
     ).toSorted((left, right) => right.length - left.length);
 
     if (owner === undefined) {
@@ -138,7 +138,7 @@ export class GroupingSqlService {
     const period = DAY_PERIODS.find((candidate) => candidate === name);
     const key =
       period === undefined
-        ? `'${prefix}hour_' || lpad(cast(cast(${hour} as integer) as text), 2, '0')`
+        ? `'${prefix}hour-' || lpad(cast(cast(${hour} as integer) as text), 2, '0')`
         : this.keyOf(period, column, prefix);
 
     return `select e.id as event_id, ${key} as group_key from ${events} e where isfinite(${column})`;

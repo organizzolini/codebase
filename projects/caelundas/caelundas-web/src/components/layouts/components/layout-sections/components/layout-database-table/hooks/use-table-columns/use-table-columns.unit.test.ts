@@ -8,7 +8,7 @@ const FACETS: never[] = [];
 describe(useTableColumns, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useTableColumns({ facets: FACETS, grouping: [] }),
+      useTableColumns({ facets: FACETS, grouping: { levels: [] } }),
     );
 
     expect(result.current).toStrictEqual({
@@ -20,14 +20,14 @@ describe(useTableColumns, () => {
 
   it("leads an ungrouped table with the number column", () => {
     const { result } = renderHook(() =>
-      useTableColumns({ facets: FACETS, grouping: [] }),
+      useTableColumns({ facets: FACETS, grouping: { levels: [] } }),
     );
 
     expect(result.current.columns[0]?.kind).toBe("number");
   });
 
   it("leads a grouped table with the group column, and keeps the columns across a rerender", () => {
-    const grouping = [["year"]];
+    const grouping = { levels: ["year"] };
     const { rerender, result } = renderHook(() =>
       useTableColumns({ facets: FACETS, grouping }),
     );

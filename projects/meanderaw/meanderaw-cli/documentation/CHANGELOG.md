@@ -1,3 +1,15 @@
+## 0.0.10 (2026-12-26)
+
+### 🚀 Features
+
+- **meanderaw:** ✨ write and log a draw as it goes ([#4152](https://github.com/organizzolini/codebase/pull/4152), [#4150](https://github.com/organizzolini/codebase/issues/4150))
+
+## 0.0.9 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.29
+
 ## 0.0.8 (2026-12-26)
 
 ### 🚀 Features
