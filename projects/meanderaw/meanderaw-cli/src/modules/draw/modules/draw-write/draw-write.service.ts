@@ -13,7 +13,7 @@ import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
  * A draw's bulk writes over the rows it replaces and writes, all but `vacuum`
- * in the caller's transaction. Deleting keeps the old rows readable until it commits.
+ * in the caller's transaction.
  */
 @Injectable()
 export class DrawWriteService {
@@ -100,10 +100,24 @@ export class DrawWriteService {
 
   // 🌎 Public Methods
 
-  /** Deletes the meanders and their links. */
+  /** Empties the meanders and their links. */
   async clear(manager: EntityManager): Promise<void> {
-    await manager.query(`DELETE FROM ${this.linkTable()}`);
-    await manager.getRepository(Meander).deleteAll();
+    await manager.query(
+      `TRUNCATE ${this.linkTable()}, ${this.table(Meander, manager)}`,
+    );
+  }
+
+  /**
+   * Drops the change marks this transaction made, so the analytical copies
+   * refresh once, after the draw, and not every minute during it.
+   */
+  async dropChangeMarks(manager: EntityManager): Promise<void> {
+    const { schema } = this.meanderRepository.metadata;
+
+    await manager.query(
+      `DELETE FROM ${String(schema)}_analytical.ingest_changes
+       WHERE xmin = pg_current_xact_id()::xid`,
+    );
   }
 
   /** Drops the number values nothing links to. */

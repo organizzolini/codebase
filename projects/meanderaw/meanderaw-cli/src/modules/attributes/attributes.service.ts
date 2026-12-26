@@ -104,16 +104,16 @@ export class AttributesService implements OnApplicationBootstrap {
       this.discoveryService.getProviders();
     const byKey = new Map<string, AttributeEvaluator>();
 
-    for (const candidate of providers.flatMap(({ instance }) =>
-      this.candidates(instance),
-    )) {
-      const evaluator = this.verify(candidate);
-      if (byKey.has(evaluator.metadata.key)) {
-        throw new AttributeRegistryError(
-          `Two evaluators claim attribute "${evaluator.metadata.key}"`,
-        );
+    for (const { instance } of providers) {
+      for (const candidate of this.candidates(instance)) {
+        const evaluator = this.verify(candidate);
+        if (byKey.has(evaluator.metadata.key)) {
+          throw new AttributeRegistryError(
+            `Two evaluators claim attribute "${evaluator.metadata.key}"`,
+          );
+        }
+        byKey.set(evaluator.metadata.key, evaluator);
       }
-      byKey.set(evaluator.metadata.key, evaluator);
     }
 
     return ATTRIBUTE_KEYS.flatMap((key) =>

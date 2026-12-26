@@ -16,16 +16,11 @@ describe(DrawWriteService, () => {
   let manager: EntityManager;
   let service: DrawWriteService;
 
-  const deleted: string[] = [];
-
   /** A repository per entity, with its table path as TypeORM's metadata names it. */
   const getRepository = (entity: unknown): unknown => {
     const name = typeof entity === "function" ? entity.name : String(entity);
 
     return {
-      deleteAll: vi.fn<() => void>(() => {
-        deleted.push(name);
-      }),
       metadata: {
         closureJunctionTable: { tablePath: "meanderaw.closure" },
         tablePath: `meanderaw.${name}`,
@@ -53,6 +48,7 @@ describe(DrawWriteService, () => {
             tablePath: "meanderaw.meander_attributes",
           },
         }),
+        schema: "meanderaw",
         tablePath: "meanderaw.meanders",
       },
     });
@@ -62,7 +58,6 @@ describe(DrawWriteService, () => {
   });
 
   beforeEach(() => {
-    deleted.length = 0;
     manager = createMock<EntityManager>({
       getRepository: getRepository as EntityManager["getRepository"],
     });
@@ -77,12 +72,19 @@ describe(DrawWriteService, () => {
     expect(instance).toBeInstanceOf(DrawWriteService);
   });
 
-  it("deletes rather than truncates, so readers keep the old rows", async () => {
+  it("empties the links with the meanders they reference", async () => {
     await service.clear(manager);
 
-    expect(deleted).toStrictEqual(["Meander"]);
     expect(statements(manager)).toStrictEqual([
-      "DELETE FROM meanderaw.meander_attributes",
+      "TRUNCATE meanderaw.meander_attributes, meanderaw.Meander",
+    ]);
+  });
+
+  it("withholds only the change marks of its own transaction", async () => {
+    await service.dropChangeMarks(manager);
+
+    expect(statements(manager)).toStrictEqual([
+      "DELETE FROM meanderaw_analytical.ingest_changes WHERE xmin = pg_current_xact_id()::xid",
     ]);
   });
 

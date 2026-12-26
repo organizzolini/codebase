@@ -10,8 +10,8 @@ import { DrawRunService } from "./draw-run.service";
 import { DrawEnumerationModule } from "./modules/draw-enumeration/draw-enumeration.module";
 
 /**
- * Owns the full draw run: enumeration and the historical corpus, their links,
- * in one transaction.
+ * Owns the full draw run: enumeration and the historical corpus, with their
+ * links, a batch at a time.
  */
 @Module({
   controllers: [],

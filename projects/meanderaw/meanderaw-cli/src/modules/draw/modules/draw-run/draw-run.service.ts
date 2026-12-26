@@ -6,14 +6,15 @@ import { LoggerService } from "@codebase/observability";
 import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
 
+import { DRAW_PROGRESS_INTERVAL_MILLISECONDS } from "./draw-run.constants";
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
 
 import type { MeanderRecord } from "@codebase/meanderaw-db";
-import type { EntityManager } from "typeorm";
+import type { DataSource, EntityManager } from "typeorm";
 
 /**
- * Executes a full draw run in one transaction on one connection: replaces the
- * meanders and their links, or changes nothing.
+ * Executes a full draw run: replaces the meanders and their links, committing
+ * a batch at a time while other writers wait.
  */
 @Injectable()
 export class DrawRunService {
@@ -39,30 +40,62 @@ export class DrawRunService {
 
   // 🔏 Private Methods
 
+  /** Commits one step of a draw, which the analytical copies wait to read. */
+  private async commit<Result>(
+    dataSource: DataSource,
+    work: (manager: EntityManager) => Promise<Result>,
+  ): Promise<Result> {
+    return dataSource.transaction(async (manager) => {
+      const result = await work(manager);
+      await this.drawWriteService.dropChangeMarks(manager);
+
+      return result;
+    });
+  }
+
+  /** Logs how far a draw has come, out of its estimate. */
+  private logProgress(
+    written: number,
+    estimate: number,
+    startedAt: number,
+  ): void {
+    this.logger.log("⏳ Drawing meanders", undefined, {
+      estimate,
+      minutes: Math.round((Date.now() - startedAt) / 6000) / 10,
+      percent: Math.floor((100 * written) / estimate),
+      written,
+    });
+  }
+
   /**
-   * Writes a batch with its links, adding the values it is first to hold,
+   * Commits a batch with its links, adding the values it is first to hold,
    * and returns how many of the batch are hardcoded.
    */
   private async write(
-    manager: EntityManager,
+    dataSource: DataSource,
     ids: Map<string, string>,
-    linked: readonly { meander: MeanderRecord; slugs: readonly string[] }[],
+    meanders: readonly MeanderRecord[],
   ): Promise<number> {
-    const meanders = linked.map(({ meander }) => meander);
-    await this.catalogService.addValues(
-      manager,
-      ids,
-      linked.flatMap(({ slugs }) => slugs),
-    );
-    await this.drawWriteService.insert(
-      manager,
-      linked.map(({ meander, slugs }) => ({
-        attributeIds: slugs.map((slug) =>
-          this.catalogService.attributeId(ids, slug),
-        ),
-        meander,
-      })),
-    );
+    const linked = meanders.map((meander) => ({
+      meander,
+      slugs: this.catalogService.toSlugs(meander),
+    }));
+    await this.commit(dataSource, async (manager) => {
+      await this.catalogService.addValues(
+        manager,
+        ids,
+        linked.flatMap(({ slugs }) => slugs),
+      );
+      await this.drawWriteService.insert(
+        manager,
+        linked.map(({ meander, slugs }) => ({
+          attributeIds: slugs.map((slug) =>
+            this.catalogService.attributeId(ids, slug),
+          ),
+          meander,
+        })),
+      );
+    });
 
     return meanders.filter(({ isHardcoded }) => isHardcoded).length;
   }
@@ -70,31 +103,44 @@ export class DrawRunService {
   // 🌎 Public Methods
 
   /**
-   * Replaces every meander, a batch at a time. Others read the old ones until
-   * it commits.
+   * Replaces every meander, committing each batch. A failure leaves the batches
+   * before it, and the next draw starts over.
    */
   public async run(): Promise<void> {
+    const estimate = this.drawEnumerationService.estimate();
+    this.logger.log("🏁 Started a draw", undefined, { estimate });
+    // This transaction holds the writers' lock while others commit each batch.
     const counts = await this.databaseService.inWriteTransaction(
       async (manager) => {
-        await this.drawWriteService.clear(manager);
-        const ids = await this.catalogService.sync(manager);
+        const startedAt = Date.now();
+        const ids = await this.commit(manager.dataSource, async (batch) => {
+          await this.drawWriteService.clear(batch);
+
+          return this.catalogService.sync(batch);
+        });
         let hardcoded = 0;
+        let loggedAt = startedAt;
         let total = 0;
 
         for await (const meanders of this.drawEnumerationService.batches()) {
-          const linked = meanders.map((meander) => ({
-            meander,
-            slugs: this.catalogService.toSlugs(meander),
-          }));
-          hardcoded += await this.write(manager, ids, linked);
+          hardcoded += await this.write(manager.dataSource, ids, meanders);
           total += meanders.length;
+
+          if (Date.now() - loggedAt >= DRAW_PROGRESS_INTERVAL_MILLISECONDS) {
+            loggedAt = Date.now();
+            this.logProgress(total, estimate, startedAt);
+          }
         }
 
+        // Marks the one change the analytical copies refresh from.
         await this.drawWriteService.dropUnusedValues(manager);
 
         return { enumerated: total - hardcoded, hardcoded, total };
       },
     );
+    this.logger.log("🧽 Vacuuming the finished draw", undefined, {
+      total: counts.total,
+    });
 
     try {
       await this.drawWriteService.vacuum();

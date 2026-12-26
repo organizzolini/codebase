@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**:
 - **degree**: The number of ink edges meeting a point, which path and end attributes read to find degree-one ends and degree-two runs.
 - **divide**: The operator of an attribute expression that divides its first operand by its second.
+- **estimate**: About how many meanders a draw will write, counted by symmetry before it starts and slightly over the final total.
 - **filterable**: Offered by the Filter strip, as an attribute's isFilterable flag says, which its definition sets.
 - **fork**: A point with three branches of ink, which the fork submatrix attributes count for each unit.
 - **groupable**: Offered by the Group strip, true for a field: a number with its values, or one over yes-or-no attributes.
