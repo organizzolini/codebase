@@ -188,6 +188,24 @@ describe("query-bar utilities", () => {
         ).toBe(scored);
       },
     );
+
+    it.each<[QueryOperator, QueryOperator, boolean]>([
+      ["CONTAINS", "IS", true],
+      ["IS", "STARTS_WITH", true],
+      ["IS", "ANY", false],
+      ["GTE", "IS", false],
+    ])("reads %s or %s as %s", (first, second, scored) => {
+      const rules = [first, second].map((operator, index) => ({
+        either: "or-1",
+        field: `field-${index}`,
+        operator,
+        values: ["1"],
+      }));
+
+      expect(hasScoredRule({ ...EMPTY_QUERY, filtering: { rules } })).toBe(
+        scored,
+      );
+    });
   });
 
   describe("alternatives", () => {
@@ -209,13 +227,13 @@ describe("query-bar utilities", () => {
       filtering: { rules },
     });
 
-    it("scores only alternatives whose operator scores", () => {
-      const matched = { ...alternative("b"), operator: "MATCHES" as const };
+    it("scores two alternatives, but none that is excluded", () => {
+      const excluded = { ...alternative("b"), negated: true };
 
       expect(hasScoredRule(read([alternative("a"), alternative("b")]))).toBe(
-        false,
+        true,
       );
-      expect(hasScoredRule(read([alternative("a"), matched]))).toBe(true);
+      expect(hasScoredRule(read([excluded, excluded]))).toBe(false);
     });
 
     it("sends rules of one name as any, beside those required", () => {
@@ -226,7 +244,7 @@ describe("query-bar utilities", () => {
       });
       // Two nodes a condition, the root, and the or.
       expect(countFilterNodes(rules)).toBe(8);
-      expect(hasScoredRule(read(rules))).toBe(false);
+      expect(hasScoredRule(read(rules))).toBe(true);
     });
 
     it("requires the only one with a value", () => {

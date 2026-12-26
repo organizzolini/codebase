@@ -1,4 +1,5 @@
 import {
+  ALTERNATIVE_SCORED_OPERATORS,
   DEFAULT_PAGE_SIZE,
   NUMBER_OPERATORS,
   PAGE_KEEPING_SLICES,
@@ -118,12 +119,23 @@ export function findOption(
 
 /** Whether a finished rule scores its matches, so relevance can sort. */
 export function hasScoredRule(value: QueryState): boolean {
-  for (const rule of value.filtering?.rules ?? []) {
-    const { negated, operator, values } = rule;
+  // Each "or" with a finished rule, and whether one of them compares text.
+  const joined = new Map<string, boolean>();
 
-    // Excluded matches have no score, and an unfinished rule none yet.
-    if (negated === true || values.join("").trim() === "") continue;
+  for (const rule of value.filtering?.rules ?? []) {
+    const { either, negated, operator, values } = rule;
+    const isUnfinished =
+      !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
+
+    // Excluded matches have no score.
+    if (negated === true || isUnfinished) continue;
     if (SCORED_OPERATORS.has(operator)) return true;
+    if (either === undefined) continue;
+
+    // Text ranks its matches against those of its alternatives.
+    const isText = ALTERNATIVE_SCORED_OPERATORS.has(operator);
+    if (joined.has(either) && (isText || joined.get(either))) return true;
+    joined.set(either, isText);
   }
 
   return false;

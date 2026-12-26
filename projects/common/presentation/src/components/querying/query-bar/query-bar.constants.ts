@@ -142,6 +142,11 @@ export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "SIMILAR_TO",
 ]);
 
+/** The operators whose matches have a score only beside an alternative. */
+export const ALTERNATIVE_SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set(
+  ["CONTAINS", "STARTS_WITH"],
+);
+
 /** The operators whose rules are finished with no value. */
 export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "ANY",
