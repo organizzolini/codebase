@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { matchesAny } from "../../../items/items.utilities";
+import { ItemsService } from "../../../items/items.service";
 import { ContentsService } from "../contents/contents.service";
-import { sideOf } from "../contents/contents.utilities";
 import { OwnershipService } from "../ownership/ownership.service";
 
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
@@ -22,6 +21,7 @@ export class UnlistedService {
   constructor(
     private readonly contents: ContentsService,
     private readonly ownership: OwnershipService,
+    private readonly items: ItemsService,
   ) {}
 
   // 🔐 Private Fields
@@ -95,7 +95,8 @@ export class UnlistedService {
     { after, before }: ChangedFile,
   ): boolean {
     return [before, after].every(
-      (each) => each === undefined || matchesAny(settings.ignore, each),
+      (each) =>
+        each === undefined || this.items.matchesAny(settings.ignore, each),
     );
   }
 
@@ -124,7 +125,7 @@ export class UnlistedService {
   ): Omit<CodeArguments, "imports"> {
     const declarations = emitted.flatMap(({ pair }) => pair[side] ?? []);
 
-    return sideOf({ branch, declarations, file, side });
+    return this.contents.sideOf({ branch, declarations, file, side });
   }
 
   // 🌎 Public Methods

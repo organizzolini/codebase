@@ -13,6 +13,23 @@ import { SnapshotsService } from "../../../snapshots/snapshots.service";
 
 import { ContentsService } from "./contents.service";
 
+const PROVIDERS = [
+  HclSyntaxService,
+  ScriptSyntaxService,
+  SnapshotsService,
+  SyntaxService,
+];
+
+const branch = {
+  after: { directory: "/after", paths: [] },
+  before: { directory: "/before", paths: [] },
+  files: [],
+  renames: new Map<string, string>(),
+  root: "/root",
+};
+
+const file = { after: "new.ts", before: "old.ts", edits: 0 };
+
 describe(ContentsService, () => {
   let service: ContentsService;
 
@@ -59,24 +76,14 @@ describe(ContentsService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(ContentsService, {
-      providers: [
-        HclSyntaxService,
-        ScriptSyntaxService,
-        SnapshotsService,
-        SyntaxService,
-      ],
+      providers: PROVIDERS,
     });
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ContentsService, {
-      providers: [
-        HclSyntaxService,
-        ScriptSyntaxService,
-        SnapshotsService,
-        SyntaxService,
-      ],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(ContentsService);
@@ -129,5 +136,20 @@ describe(ContentsService, () => {
         type: "key",
       }),
     ).toBe("a:\nb: 1");
+  });
+
+  describe("sideOf", () => {
+    it.each([
+      { directory: "/after", path: "new.ts", side: "after" as const },
+      { directory: "/before", path: "old.ts", side: "before" as const },
+    ])("reads a file on the $side side", ({ directory, path, side }) => {
+      expect(
+        service.sideOf({ branch, declarations: [], file, side }),
+      ).toStrictEqual({
+        declarations: [],
+        directory,
+        path,
+      });
+    });
   });
 });
