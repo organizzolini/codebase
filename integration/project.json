@@ -72,6 +72,14 @@
       },
       "outputs": []
     },
+    "codependix-comment": {
+      "cache": false,
+      "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts comment-comparison codependix",
+      "description": "Comments what codependix's comparison found on the pull request `PULL_REQUEST` names; it runs `configuration:codependix-compare` itself. Uncached because it writes to GitHub.",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "codometer-comment": {
       "cache": false,
       "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts comment-comparison codometer",

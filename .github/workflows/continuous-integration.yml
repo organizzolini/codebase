@@ -183,6 +183,14 @@ jobs:
             comparison: true
             comparison-build: ""
             timeout-minutes: 18
+          # Measures the base and the merge at once, from source. About 5 minutes
+          # and 6 GB for every project, so 18 leaves room.
+          - target: codependix-comment
+            name: Codependix Compare
+            emoji: 🕸️
+            comparison: true
+            comparison-build: ""
+            timeout-minutes: 18
           # A changed conformetry template selects no instance project, because
           # `.nxignore` hides it, so this is the one leg that asks the affected
           # run to add them. See `INCLUDE_TEMPLATES` below.
