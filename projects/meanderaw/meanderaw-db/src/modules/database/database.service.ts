@@ -38,15 +38,15 @@ export class DatabaseService {
   // 🌎 Public Methods
 
   /** Truncates the meanders and their links in one statement. The catalog stays. */
-  async clear(): Promise<void> {
+  async clear(
+    within: EntityManager = this.meanderRepository.manager,
+  ): Promise<void> {
     const links = this.meanderRepository.metadata.manyToManyRelations.map(
       (relation) => this.quoted(relation.junctionEntityMetadata?.tablePath),
     );
     const meanders = this.quoted(this.meanderRepository.metadata.tablePath);
 
-    await this.meanderRepository.query(
-      `TRUNCATE TABLE ${[...links, meanders].join(", ")}`,
-    );
+    await within.query(`TRUNCATE TABLE ${[...links, meanders].join(", ")}`);
   }
 
   /**

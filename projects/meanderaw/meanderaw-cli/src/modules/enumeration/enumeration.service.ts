@@ -52,6 +52,11 @@ export class EnumerationService {
 
   // 🌎 Public Methods
 
+  /** How many meanders `enumerate` finds for a shape, without walking them. */
+  count(shape: MeanderShape): number {
+    return this.tileEnumerationService.count(shape);
+  }
+
   /**
    * Every structurally distinct meander of one shape, one per symmetry class,
    * each spelled by its canonical representative's Code.
