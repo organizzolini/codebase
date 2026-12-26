@@ -38,9 +38,9 @@ export const workspaceLimits = {
    * configuration/ic-suite/callidescope.config.ts` prints every number and the
    * file it is written in.
    *
-   * Seventeen is the deepest stack anywhere in the repository:
-   * `LexicoIngestionCommand.run`, and callidescope-nx's `depthExecutor` and
-   * `breadthExecutor`. Reaching 16 by collapsing one of those frames would buy
+   * Seventeen is this default, not the deepest stack: conformetry's projects
+   * declare 24. `LexicoIngestionCommand.run`, and callidescope-nx's
+   * `depthExecutor` and `breadthExecutor`, reach seventeen. Reaching 16 by collapsing one of those frames would buy
    * the number and cost the code, which is the trade this comment refuses.
    */
   maximumCallableDepth: 17,
