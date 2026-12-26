@@ -20,7 +20,10 @@ import type {
 import type { TypeOrmModuleOptions } from "@nestjs/typeorm";
 import type { EntityManager, EntityTarget } from "typeorm";
 
-/** Builds a project's Postgres connection and TypeORM module options from its prefixed variables. */
+/**
+ * Builds a project's Postgres connection and TypeORM module options from its
+ * prefixed variables, and refreshes materialized views over a connection.
+ */
 @Injectable()
 export class PostgresqlConnectionService {
   // 🏗 Dependency Injection
