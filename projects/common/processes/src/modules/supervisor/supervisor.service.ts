@@ -11,7 +11,7 @@ import type {
 } from "../execution/execution.types";
 
 /**
- * Runs several processes in order, starts one that outlives this process, and waits.
+ * Runs several processes in order, starts one that outlives this process, times a step, and waits.
  *
  * Every child process goes through `ExecutionService`, so a test replaces that one class.
  */
@@ -66,6 +66,19 @@ export class SupervisorService {
     }
 
     return finished;
+  }
+
+  /** Runs a step, then prints how long it took, whether or not it failed. */
+  public async time(step: string, run: () => Promise<void>): Promise<void> {
+    const start = performance.now();
+
+    try {
+      await run();
+    } finally {
+      const seconds = (performance.now() - start) / MILLISECONDS_PER_SECOND;
+
+      console.info(`⏱️  ${step}: ${seconds.toFixed(1)}s`);
+    }
   }
 
   /** Waits the given number of seconds. */
