@@ -1,4 +1,4 @@
-import type { MeasuredNode } from "@codependix/interface";
+import type { ComparedGraph, MeasuredNode } from "@codependix/interface";
 
 // 🔐 Private Constants
 
@@ -62,4 +62,34 @@ export const shortestEnding = (
   );
 
   return unique ?? file;
+};
+
+/** A node's project and name, which two files can share. */
+export const identifyDeclaration = ({ name, project }: MeasuredNode): string =>
+  JSON.stringify([project, name]);
+
+/** Each module name its project declares in more than one changed file. */
+export const findRepeated = ({
+  created,
+  cycles,
+  deleted,
+}: ComparedGraph): ReadonlySet<string> => {
+  const nodes = [
+    ...[...created, ...deleted].flatMap(({ source, target }) => [
+      source,
+      target,
+    ]),
+    ...[...cycles.created, ...cycles.deleted].flat(),
+    ...cycles.changed.flatMap(({ left, members }) => [...left, ...members]),
+  ];
+  const files = new Map<string, Set<string | undefined>>();
+
+  for (const node of nodes) {
+    const key = identifyDeclaration(node);
+    files.set(key, (files.get(key) ?? new Set()).add(node.file));
+  }
+
+  return new Set(
+    [...files].filter(([, held]) => held.size > 1).map(([key]) => key),
+  );
 };

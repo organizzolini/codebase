@@ -204,6 +204,31 @@ describe(ComparisonService, () => {
     });
   });
 
+  it("gives the root of a project whose modules alone differ", () => {
+    const { projectFiles } = service.compare({
+      after: measurementOf(
+        {
+          nestjsModules: {
+            edges: [
+              {
+                source: moduleNode("AppModule", "packages/app/app.ts"),
+                target: moduleNode("LibModule", "packages/lib/lib.ts"),
+              },
+            ],
+          },
+        },
+        [projectAt("app"), projectAt("lib"), projectAt("still")],
+      ),
+      before: measurementOf({}, [projectAt("app"), projectAt("lib")]),
+      renames: new Map(),
+    });
+
+    expect(projectFiles).toStrictEqual({
+      app: { files: [], root: "packages/app" },
+      lib: { files: [], root: "packages/lib" },
+    });
+  });
+
   it("names the projects only one side holds", () => {
     const { graphs, projects } = service.compare({
       after: measurementOf({ nxProjects: { edges: edgesOf(["new>a"]) } }, [

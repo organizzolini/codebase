@@ -237,6 +237,41 @@ describe(MeasurementService, () => {
     );
   });
 
+  it("says which imports it drops for an end no project declares", async () => {
+    const warn = vi.spyOn(LoggerService.prototype, "warn");
+
+    const measurement = await measured(
+      { directories: ["packages/app"] },
+      {
+        app: {
+          dependencies: ["lib"],
+          files: {
+            "src/app.module.ts": moduleSource("AppModule", {
+              LibraryModule: "../../lib/src/lib.module",
+            }),
+          },
+          tags: ["framework:nestjs"],
+        },
+        lib: {
+          files: {
+            "outside.ts": moduleSource("OutsideModule"),
+            "src/lib.module.ts": moduleSource("LibraryModule", {
+              OutsideModule: "../outside",
+            }),
+          },
+          tags: ["framework:nestjs"],
+        },
+      },
+    );
+
+    expect(measurement.graphs.nestjsModules.edges).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("not listed"),
+      undefined,
+      { imports: ["LibraryModule → OutsideModule"], project: "app" },
+    );
+  });
+
   it.each([
     ["the shared one names a file this side lacks", "src/gone.module.ts"],
     ["the shared one names none", undefined],

@@ -232,6 +232,26 @@ describe(ComparisonReportService, () => {
       },
     );
 
+    it("skips a row too long to fit and shows those after it", () => {
+      const long = Array.from({ length: 40 }, (_, index) =>
+        project(`member-${String(index)}`),
+      );
+      const markdown =
+        service.render({
+          comparison: comparisonOf({
+            fileImports: { created: imports("app", 2) },
+            nxProjects: {
+              cycles: { changed: [], created: [long], deleted: [] },
+            },
+          }),
+          maximumCharacters: 600,
+        }) ?? "";
+
+      expect(markdown).not.toContain("member-0");
+      expect(markdown.split("\n- <code>")).toHaveLength(3);
+      expect(markdown).toContain("_1 row left out to fit._");
+    });
+
     it("keeps the counts when no row fits, then only the note", () => {
       const counts = service.render({ comparison, maximumCharacters: 100 });
       const note = service.render({ comparison, maximumCharacters: 40 });
@@ -361,6 +381,48 @@ describe(ComparisonReportService, () => {
       "- <code>src/z.ts</code>: added <code>a.ts</code>\n- _Test files: 1 added, 1 removed_",
     );
     expect(markdown).not.toContain(`<code>${name}`);
+  });
+
+  it("tells same-named modules of one project apart by their files", () => {
+    const declared = (folder: string): MeasuredNode => ({
+      file: `packages/app/src/${folder}/settings.module.ts`,
+      name: "SettingsModule",
+      project: "app",
+    });
+    const [first, second] = [declared("a"), declared("b")];
+    const source = module("app", "AppModule");
+    const markdown = service.render({
+      comparison: comparisonOf(
+        {
+          nestjsModules: {
+            created: [
+              { source: first, target: source },
+              { source: second, target: source },
+              { source, target: first },
+              { source, target: second },
+            ],
+            cycles: {
+              changed: [],
+              created: [[first, second]],
+              deleted: [],
+            },
+          },
+        },
+        {},
+        { app: layout("app", []) },
+      ),
+    });
+    const named = (folder: string): string =>
+      `<code>SettingsModule</code> (<code>app</code>, <code>src/${folder}/settings.module.ts</code>)`;
+
+    expect(markdown).toContain(
+      `- **New** among NestJS modules: ${named("a")}, ${named("b")}`,
+    );
+    expect(markdown).toContain(`- ${named("a")}: added <code>AppModule</code>`);
+    expect(markdown).toContain(`- ${named("b")}: added <code>AppModule</code>`);
+    expect(markdown).toContain(
+      `- <code>AppModule</code>: added ${named("a")}, ${named("b")}`,
+    );
   });
 
   it("names a module's project only for another project's, or a shared name", () => {

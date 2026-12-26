@@ -123,13 +123,25 @@ export class ComparisonService {
       .toSorted((first, second) => second.shared - first.shared);
   }
 
-  /** Each project's root and files, for those whose file imports differ. */
+  /** Each project's root and files, for those a file or module edge differs in. */
   private listProjectFiles(
     sides: readonly CodependixMeasurement[],
-    { created, deleted }: ComparedGraph,
+    { fileImports, nestjsModules }: CodependixComparison["graphs"],
   ): Record<string, ProjectFiles> {
+    const { created, cycles, deleted } = nestjsModules;
+    // A module may be named by its file, from the root of its project.
     const changed = new Set(
-      [...created, ...deleted].map(({ source }) => source.project),
+      [
+        ...[...fileImports.created, ...fileImports.deleted].map(
+          ({ source }) => source,
+        ),
+        ...[...created, ...deleted].flatMap(({ source, target }) => [
+          source,
+          target,
+        ]),
+        ...[...cycles.created, ...cycles.deleted].flat(),
+        ...cycles.changed.flatMap(({ left, members }) => [...left, ...members]),
+      ].map(({ project }) => project),
     );
     const files = sides.flatMap(({ graphs }) =>
       graphs.fileImports.edges.flatMap(({ source, target }) => [
@@ -225,7 +237,7 @@ export class ComparisonService {
 
     return {
       graphs,
-      projectFiles: this.listProjectFiles([before, after], graphs.fileImports),
+      projectFiles: this.listProjectFiles([before, after], graphs),
       projects: {
         created: [...now].filter((name) => !then.has(name)).toSorted(),
         deleted: [...then].filter((name) => !now.has(name)).toSorted(),

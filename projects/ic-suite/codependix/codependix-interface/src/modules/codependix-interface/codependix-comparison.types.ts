@@ -15,7 +15,7 @@ export interface ChangedCycle {
 /** What two measurements differ in. */
 export interface CodependixComparison {
   readonly graphs: Readonly<Record<CodependixGraphType, ComparedGraph>>;
-  /** The files of each project whose file imports differ, by name. */
+  /** The files of each project a file or module edge differs in, by name. */
   readonly projectFiles: Readonly<Record<string, ProjectFiles>>;
   /** The projects that only one side has, by name. */
   readonly projects: {

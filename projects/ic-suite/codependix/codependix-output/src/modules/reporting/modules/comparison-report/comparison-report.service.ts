@@ -2,9 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import {
   describeCounts,
+  findRepeated,
   fromRoot,
   GRAPH_TITLES,
   HEADING,
+  identifyDeclaration,
   LEGEND,
   ownerOf,
   shortestEnding,
@@ -21,6 +23,7 @@ import type {
 } from "./comparison-report.types";
 import type {
   CodependixComparison,
+  ComparedGraph,
   MeasuredEdge,
   MeasuredNode,
 } from "@codependix/interface";
@@ -67,28 +70,6 @@ export class ComparisonReportService {
     return lines.map((line) =>
       tested === 0 ? line : `${line} (${String(tested)} from test files)`,
     );
-  }
-
-  /** The most rows that fit, by bisection: more rows never shorten a report. */
-  private countFitting(
-    counts: readonly string[],
-    rows: readonly ComparisonRow[],
-    maximum: number,
-  ): number {
-    let low = 0;
-    let high = rows.length - 1;
-
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-
-      if (this.renderKept(counts, rows, middle).length <= maximum) {
-        low = middle;
-      } else {
-        high = middle - 1;
-      }
-    }
-
-    return low;
   }
 
   /** How many added and removed file imports test files make. */
@@ -156,7 +137,7 @@ export class ComparisonReportService {
       ...(removed.length === 0 ? [] : [`removed ${removed.join(", ")}`]),
     ];
 
-    return { line: `- ${source}: ${parts.join("; ")}`, section };
+    return { line: `- ${source}: ${parts.join("; ")}`, section, source };
   }
 
   /** A name as HTML code, holding nothing markdown or HTML would read. */
@@ -169,11 +150,24 @@ export class ComparisonReportService {
     return `<code>${escaped}</code>`;
   }
 
-  /** A node by its name, a module with its project too. */
-  private formatNode({ file, name, project }: MeasuredNode): string {
-    return file === undefined || project === undefined
-      ? this.formatName(name)
-      : `${this.formatName(name)} (${this.formatName(project)})`;
+  /** A node by its name, a module with its project, and its file if need be. */
+  private formatNode(
+    node: MeasuredNode,
+    repeated: ReadonlySet<string>,
+    { projectFiles }: CodependixComparison,
+  ): string {
+    const { file, name, project } = node;
+
+    if (file === undefined || project === undefined) {
+      return this.formatName(name);
+    }
+
+    const held = repeated.has(identifyDeclaration(node))
+      ? [fromRoot(file, projectFiles[project]?.root)]
+      : [];
+    const places = [project, ...held].map((place) => this.formatName(place));
+
+    return `${this.formatName(name)} (${places.join(", ")})`;
   }
 
   /** Whether a test file does the importing. */
@@ -187,9 +181,13 @@ export class ComparisonReportService {
   }
 
   /** Every cycle that is new, then changed, then gone. */
-  private listCycles({ graphs }: CodependixComparison): ComparisonRow[] {
+  private listCycles(comparison: CodependixComparison): ComparisonRow[] {
+    const { graphs } = comparison;
+    const repeated = findRepeated(graphs.nestjsModules);
     const list = (members: readonly MeasuredNode[]): string =>
-      members.map((member) => this.formatNode(member)).join(", ");
+      members
+        .map((member) => this.formatNode(member, repeated, comparison))
+        .join(", ");
     const lines = [
       ...GRAPH_TITLES.flatMap(([graph, , noun]) =>
         graphs[graph].cycles.created.map(
@@ -235,27 +233,19 @@ export class ComparisonReportService {
           !summarized.has(ownerOf(edge.source)) &&
           this.isTestImport(comparison, edge) === tests,
       );
-    const rows = [
-      ...this.listSources(
-        split(created, false),
-        split(deleted, false),
-        (edge) => this.describeImport(comparison, edge),
-      ),
-      // Last, and so last within each project once sorted by section.
-      ...this.countTests(split(created, true), split(deleted, true)),
-    ];
+    const rows = this.listSources(
+      { created: split(created, false), deleted: split(deleted, false) },
+      (edge) => this.describeImport(comparison, edge),
+      this.countTests(split(created, true), split(deleted, true)),
+    );
 
-    return [
-      ...summaries,
-      ...rows.toSorted((first, second) =>
-        first.section.localeCompare(second.section),
-      ),
-    ];
+    return [...summaries, ...rows];
   }
 
   /** The NestJS imports of each module, under its project. */
-  private listModules({ graphs }: CodependixComparison): ComparisonRow[] {
-    const { created, deleted } = graphs.nestjsModules;
+  private listModules(comparison: CodependixComparison): ComparisonRow[] {
+    const { created, deleted } = comparison.graphs.nestjsModules;
+    const repeated = findRepeated(comparison.graphs.nestjsModules);
     const nodes = [...created, ...deleted].flatMap(({ source, target }) => [
       source,
       target,
@@ -269,26 +259,29 @@ export class ComparisonReportService {
     );
     const format = (node: MeasuredNode, from: string | undefined): string =>
       node.project !== from || shared.has(node.name)
-        ? this.formatNode(node)
+        ? this.formatNode(node, repeated, comparison)
         : this.formatName(node.name);
 
-    return this.listSources(created, deleted, ({ source, target }) => ({
-      section:
-        source.project === undefined
-          ? "NestJS module imports"
-          : `NestJS modules in ${this.formatName(source.project)}`,
-      source: format(source, source.project),
-      target: format(target, source.project),
-    }));
+    return this.listSources(
+      comparison.graphs.nestjsModules,
+      ({ source, target }) => ({
+        section:
+          source.project === undefined
+            ? "NestJS module imports"
+            : `NestJS modules in ${this.formatName(source.project)}`,
+        source: format(source, source.project),
+        target: format(target, source.project),
+      }),
+    );
   }
 
   /** Every row a report can show, the ones that matter most first. */
   private listRows(comparison: CodependixComparison): ComparisonRow[] {
-    const { created, deleted } = comparison.graphs.nxProjects;
+    const { nxProjects } = comparison.graphs;
 
     return [
       ...this.listCycles(comparison),
-      ...this.listSources(created, deleted, ({ source, target }) => ({
+      ...this.listSources(nxProjects, ({ source, target }) => ({
         section: "Nx project dependencies",
         source: this.formatName(source.name),
         target: this.formatName(target.name),
@@ -298,11 +291,11 @@ export class ComparisonReportService {
     ];
   }
 
-  /** One row for each source, saying what it gained and lost. */
+  /** One row for each source, by section; `last` rows end their sections. */
   private listSources(
-    created: readonly MeasuredEdge[],
-    deleted: readonly MeasuredEdge[],
+    { created, deleted }: Pick<ComparedGraph, "created" | "deleted">,
     describe: (edge: MeasuredEdge) => DescribedEdge,
+    last: readonly ComparisonRow[] = [],
   ): ComparisonRow[] {
     const sources = new Map<string, SourceChanges>();
     const gather = (edges: readonly MeasuredEdge[], word: ChangeWord): void => {
@@ -319,23 +312,26 @@ export class ComparisonReportService {
     gather(created, "added");
     gather(deleted, "removed");
 
-    return [...sources.values()]
-      .toSorted(
-        (first, second) =>
-          first.section.localeCompare(second.section) ||
-          first.source.localeCompare(second.source),
-      )
-      .map((changes) => this.formatChanges(changes));
+    const rows = [...sources.values()].map((changes) =>
+      this.formatChanges(changes),
+    );
+
+    return [...rows, ...last].toSorted(
+      (first, second) =>
+        first.section.localeCompare(second.section) ||
+        Number(first.source === undefined) -
+          Number(second.source === undefined) ||
+        (first.source ?? "").localeCompare(second.source ?? ""),
+    );
   }
 
-  /** Every section of a report showing the first `kept` rows. */
+  /** A report showing only `shown` of the `total` rows. */
   private renderKept(
     counts: readonly string[],
-    rows: readonly ComparisonRow[],
-    kept: number,
+    shown: readonly ComparisonRow[],
+    total: number,
   ): string {
-    const shown = rows.slice(0, kept);
-    const note = this.renderNote(rows.length - kept);
+    const note = this.renderNote(total - shown.length);
     const sections = [...new Set(shown.map(({ section }) => section))].map(
       (title) =>
         this.renderSection(
@@ -347,7 +343,7 @@ export class ComparisonReportService {
     return [
       HEADING,
       ...counts,
-      ...(kept === 0 ? [] : [LEGEND]),
+      ...(shown.length === 0 ? [] : [LEGEND]),
       ...sections,
       ...note,
     ].join("\n\n");
@@ -367,6 +363,30 @@ export class ComparisonReportService {
     return rows.length > UNFOLDED_ROWS
       ? `<details><summary>${title} (${String(rows.length)})</summary>\n\n${list}\n\n</details>`
       : `### ${title}\n\n${list}`;
+  }
+
+  /** The most of a report a limit holds, skipping each row too long to add. */
+  private renderWithin(
+    counts: readonly string[],
+    rows: readonly ComparisonRow[],
+    maximum: number,
+  ): string {
+    const shown: ComparisonRow[] = [];
+    let markdown = this.renderKept(counts, shown, rows.length);
+
+    for (const row of rows) {
+      // Adding a row adds its line, less at most a character of the note.
+      if (markdown.length + row.line.length > maximum) continue;
+
+      const candidate = this.renderKept(counts, [...shown, row], rows.length);
+
+      if (candidate.length <= maximum) {
+        shown.push(row);
+        markdown = candidate;
+      }
+    }
+
+    return markdown;
   }
 
   /** One row for each of the projects that has file imports. */
@@ -409,12 +429,9 @@ export class ComparisonReportService {
 
     if (whole.length <= maximum) return whole;
 
-    const kept = this.countFitting(counts, rows, maximum);
-
     // A limit too small for even the counts gets less, never more.
     return [
-      this.renderKept(counts, rows, kept),
-      this.renderKept(counts, rows, 0),
+      this.renderWithin(counts, rows, maximum),
       this.renderNote(rows.length).join(""),
     ].find((markdown) => markdown.length <= maximum);
   }

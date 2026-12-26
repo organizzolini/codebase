@@ -70,6 +70,33 @@ export class ModuleImportsService {
     );
   }
 
+  /** The edges touching a covered project, saying which an end of no project dropped. */
+  private keepCovered(
+    project: NestjsProject,
+    edges: MeasuredEdges,
+    covered: ReadonlySet<string>,
+  ): MeasuredEdges {
+    const touches = ({ source, target }: MeasuredEdges[number]): boolean =>
+      covered.has(source.project ?? "") || covered.has(target.project ?? "");
+    const imports = edges
+      .filter((edge) => !touches(edge))
+      .filter(
+        ({ source, target }) =>
+          source.project === undefined || target.project === undefined,
+      )
+      .map(({ source, target }) => `${source.name} → ${target.name}`);
+
+    if (imports.length > 0) {
+      this.logger.warn(
+        "⚠️ Omitted NestJS imports not listed anywhere: no module file of the project or its dependencies exports an end, and no compared project holds the other",
+        undefined,
+        { imports, project: project.name },
+      );
+    }
+
+    return edges.filter((edge) => touches(edge));
+  }
+
   /** Every module class a project or its dependencies declare, as a node. */
   private async listModules(
     context: MeasurementContext,
@@ -117,7 +144,7 @@ export class ModuleImportsService {
       name: string,
       moduleClass: Type<unknown> | undefined,
     ): MeasuredNode => (moduleClass && modules.get(moduleClass)) ?? { name };
-    const edges = tree.flatMap((module) =>
+    return tree.flatMap((module) =>
       module.imports.flatMap((imported, index) =>
         ambient.has(
           this.moduleGraphService.identifyImport(module, index, imported),
@@ -131,27 +158,6 @@ export class ModuleImportsService {
             ],
       ),
     );
-    this.reportOmitted(project, edges);
-
-    return edges;
-  }
-
-  /** Says which imports have no project at either end, so none lists them. */
-  private reportOmitted(project: NestjsProject, edges: MeasuredEdges): void {
-    const imports = edges
-      .filter(
-        ({ source, target }) =>
-          source.project === undefined && target.project === undefined,
-      )
-      .map(({ source, target }) => `${source.name} → ${target.name}`);
-
-    if (imports.length === 0) return;
-
-    this.logger.warn(
-      "⚠️ Omitted NestJS imports not listed anywhere: no module file of the project or its dependencies exports either end",
-      undefined,
-      { imports, project: project.name },
-    );
   }
 
   // 🌎 Public Methods
@@ -164,7 +170,8 @@ export class ModuleImportsService {
     // One container at a time: modules sharing a file must not race to load it.
     for (const project of this.describeProjects(context, context.covered)) {
       try {
-        edges.push(...(await this.measureProject(context, project)));
+        const found = await this.measureProject(context, project);
+        edges.push(...this.keepCovered(project, found, covered));
       } catch (error) {
         throw new Error(
           `❌ the NestJS module graph of ${project.name} could not be built: ${describeError(error)}`,
@@ -173,9 +180,6 @@ export class ModuleImportsService {
       }
     }
 
-    return edges.filter(
-      ({ source, target }) =>
-        covered.has(source.project ?? "") || covered.has(target.project ?? ""),
-    );
+    return edges;
   }
 }

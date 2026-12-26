@@ -59,6 +59,29 @@ async function changed(
   return repository.compare({ head: "HEAD" });
 }
 
+/** A configuration on several lines, so git can follow it through an edit. */
+function configurationOf(
+  configurationPath: string,
+  rootModule?: string,
+  file?: string,
+): string {
+  return JSON.stringify(
+    {
+      projectConfigurationPath: configurationPath,
+      projectTsconfigPath: "tsconfig.json",
+      ...(rootModule === undefined
+        ? {}
+        : {
+            nestjsModules: {
+              rootModules: { app: { export: rootModule, file } },
+            },
+          }),
+    },
+    undefined,
+    2,
+  );
+}
+
 /** Every dependency and cycle a comparison lists, of any graph. */
 function countChanges({ graphs }: CodependixComparison): number {
   return Object.values(graphs).reduce(
@@ -217,32 +240,42 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(countChanges(comparison)).toBe(0);
   });
 
-  it.each([
-    ["the branch adds", "added.json", () => undefined],
-    [
-      "the branch moved",
-      "moved.json",
-      (repository: ComparedRepository) => {
-        repository.git("mv", "codependix.config.json", "moved.json");
+  it("compares under a configuration the branch adds", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.write({ "added.json": configurationOf("added.json") });
+
+    const comparison = await repository.compare({
+      configurationPath: "added.json",
+    });
+
+    expect(countChanges(comparison)).toBe(0);
+  });
+
+  it("reads the before side under the configuration the branch moved", async () => {
+    // No module file by the usual name, so only a configuration finds the root.
+    const booting = (file: string): string =>
+      configurationOf("codependix.config.json", "AppModule", file);
+    const repository = await comparedRepository(
+      {
+        app: {
+          ...APP,
+          files: { "src/old.ts": APP.files["src/app.module.ts"] ?? "" },
+        },
+        lib: LIBRARY,
       },
-    ],
-  ])(
-    "compares under a configuration %s",
-    async (_case, configurationPath, change) => {
-      const repository = await comparedRepository(PROJECTS);
-      change(repository);
-      repository.write({
-        [configurationPath]: JSON.stringify({
-          projectConfigurationPath: configurationPath,
-          projectTsconfigPath: "tsconfig.json",
-        }),
-      });
+      { files: { "codependix.config.json": booting("src/old.ts") } },
+    );
+    repository.git("mv", "codependix.config.json", "moved.json");
+    repository.git("mv", "packages/app/src/old.ts", "packages/app/src/new.ts");
+    repository.write({ "moved.json": booting("src/new.ts") });
 
-      const comparison = await repository.compare({ configurationPath });
+    const comparison = await repository.compare({
+      configurationPath: "moved.json",
+    });
 
-      expect(countChanges(comparison)).toBe(0);
-    },
-  );
+    // The before side lacks the new file, so it boots what its own file named.
+    expect(countChanges(comparison)).toBe(0);
+  });
 
   it("says which side failed, with its own error", async () => {
     const repository = await comparedRepository({

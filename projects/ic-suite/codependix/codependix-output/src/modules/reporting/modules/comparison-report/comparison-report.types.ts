@@ -9,6 +9,8 @@ export type ChangeWord = "added" | "removed";
 export interface ComparisonRow {
   readonly line: string;
   readonly section: string;
+  /** What orders it within its section; rows without one come last. */
+  readonly source?: string | undefined;
 }
 
 /** One edge as its line words it. */
