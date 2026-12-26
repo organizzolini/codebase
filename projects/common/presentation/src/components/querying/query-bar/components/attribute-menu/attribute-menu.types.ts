@@ -18,7 +18,7 @@ export interface Attribute {
     | Pick<QueryFilterRule, "operator" | "values">
     | undefined;
   /** The sizes it is grouped by, each slug a level of its own. */
-  groupingSteps?: null | readonly { name: string; slug: string }[] | undefined;
+  groupingSteps?: null | readonly AttributeStep[] | undefined;
   icon?: null | string | undefined;
   isDisabled: boolean;
   isFilterable?: boolean | null | undefined;
@@ -142,6 +142,14 @@ export interface AttributeRowModel {
   trail: string | undefined;
 }
 
+/** A size an attribute is grouped by. */
+export interface AttributeStep {
+  /** Its ready-made ranges, which Filter ticks. */
+  buckets?: null | readonly { name: string; slug: string }[] | undefined;
+  name: string;
+  slug: string;
+}
+
 /** A strip with an attribute menu. */
 export type AttributeStrip = "filter" | "group" | "sort";
 
@@ -170,6 +178,14 @@ export interface MenuAttribute extends Attribute {
   replaces?: readonly string[] | undefined;
   /** The standing default sort, which only reverses, and whether it can be reversed. */
   standing?: undefined | { canReverse: boolean };
+}
+
+/** Options ticked into one filter of a field, under their name. */
+export interface OptionGroup {
+  field: string;
+  name: string;
+  /** In the order they are written. */
+  options: readonly { name: string; slug: string }[];
 }
 
 /** Draws a typed attribute's comparison and inputs: numbers, text, days. */

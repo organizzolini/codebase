@@ -52,11 +52,13 @@ export function SheetLists(
   // 💪 Handlers
   // Goes to a filter's attribute, editing the "or" it is part of.
   const reveal = (next: string | undefined, field: string): void => {
-    const parent = index.attributes.get(field)?.parents?.[0]?.slug;
+    // A step's filter is picked on its attribute.
+    const slug = index.steps.get(field) ?? field;
+    const parent = index.attributes.get(slug)?.parents?.[0]?.slug;
 
     if (next !== either) onScope(next);
 
-    onGo(parent === undefined ? [field] : [parent, field]);
+    onGo(parent === undefined ? [slug] : [parent, slug]);
   };
 
   // ♻️ Lifecycle

@@ -945,4 +945,49 @@ describe("query-link utilities", () => {
       });
     });
   });
+
+  describe("a link's ready-made ranges", () => {
+    const catalog: AttributeCatalog = {
+      attributes: [
+        {
+          groupingSteps: [
+            {
+              buckets: [{ name: "0–9", slug: "0" }],
+              name: "By ten",
+              slug: "size-by-ten",
+            },
+            { name: "Plain", slug: "size-plain" },
+          ],
+          isDisabled: false,
+          isFilterable: true,
+          isFilteringRequired: false,
+          name: "Size",
+          note: "",
+          slug: "size",
+          valueType: "NUMBER",
+        },
+      ],
+      displays: [],
+      layouts: [],
+      views: [],
+    };
+    const find = (field: string): unknown =>
+      findUnknownSlug(catalog, {
+        display: [],
+        filtering: { rules: [{ field, operator: "IS", values: ["0"] }] },
+        layout: "table",
+      });
+
+    it("knows a step with buckets in Filter, and no other", () => {
+      expect(find("size-by-ten")).toBeUndefined();
+      expect(find("size-plain")).toStrictEqual({
+        kind: "group",
+        slug: "size-plain",
+      });
+      expect(find("size-by-two")).toStrictEqual({
+        kind: "group",
+        slug: "size-by-two",
+      });
+    });
+  });
 });

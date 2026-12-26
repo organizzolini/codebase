@@ -145,6 +145,15 @@ describe(RowActions, () => {
   });
 
   it.each([
+    [
+      "filter",
+      "weight",
+      {
+        filtering: {
+          rules: [{ field: "weight-by-ten", operator: "IS", values: ["10"] }],
+        },
+      },
+    ],
     ["group", "weight", { grouping: { levels: ["weight-by-ten"] } }],
     [
       "sort",

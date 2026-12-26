@@ -84,6 +84,24 @@ describe(toFacetName, () => {
   });
 
   it.each([
+    [false, ["10"], "is any of", "10–19"],
+    [true, ["0", "other"], "is none of", "0–9, Other"],
+    [false, ["0", "10", "other"], "is any of", "3 values"],
+  ])(
+    "names a step's ranges by the step, negated %s",
+    (negated, values, words, shown) => {
+      expect(
+        nameRule({
+          field: "weight-by-ten",
+          negated,
+          operator: "IS",
+          values,
+        }),
+      ).toStrictEqual({ name: "By ten", operator: words, values: shown });
+    },
+  );
+
+  it.each([
     ["IS", false, ["red"], "is any of", "red"],
     ["IS", true, ["red", "blue"], "is none of", "red, blue"],
     ["ALL_OF", false, ["red", "blue", "gold"], "is all of", "3 values"],

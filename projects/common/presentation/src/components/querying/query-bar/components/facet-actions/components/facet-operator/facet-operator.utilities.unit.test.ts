@@ -42,6 +42,20 @@ const RED: QueryFilterRule = {
 };
 
 describe(listChoices, () => {
+  it("offers is any of and is none of over a step's ranges", () => {
+    const rule: QueryFilterRule = {
+      field: "weight-by-ten",
+      operator: "IS",
+      values: ["10"],
+    };
+
+    expect(labels(rule)).toStrictEqual(["is any of", "is none of"]);
+    expect(choose(rule, "is none of")).toStrictEqual({
+      ...rule,
+      negated: true,
+    });
+  });
+
   it("offers what a category's operators list", () => {
     expect(labels(RED)).toStrictEqual([
       "is any of",

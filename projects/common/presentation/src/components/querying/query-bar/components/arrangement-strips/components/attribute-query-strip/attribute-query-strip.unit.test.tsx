@@ -503,6 +503,44 @@ describe(AttributeQueryStrip, () => {
     expect(onCollapseAll).toHaveBeenCalledExactlyOnceWith(4);
   });
 
+  it("opens a range filter's values on its number, and joins with Or", async () => {
+    cleanup();
+    emitted.length = 0;
+    render(
+      <Harness
+        initial={{
+          filtering: {
+            rules: [
+              { field: "weight-by-hundred", operator: "IS", values: ["0"] },
+            ],
+          },
+        }}
+        strip="filter"
+      />,
+    );
+    await open("0–99", "dialog");
+
+    expect(
+      screen
+        .getByRole("treeitem", { name: "0–99" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+
+    await escape();
+    await open("By hundred", "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Or…" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: "Other" }));
+
+    expect(emitted.at(-1)?.filtering?.rules).toStrictEqual([
+      {
+        either: "or-1",
+        field: "weight-by-hundred",
+        operator: "IS",
+        values: ["0", "other"],
+      },
+    ]);
+  });
+
   it("changes a level's step", async () => {
     render(
       <Harness

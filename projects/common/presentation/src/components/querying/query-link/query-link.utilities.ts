@@ -1,9 +1,7 @@
 import {
-  ALTERNATIVE_SCORED_OPERATORS,
   PICKING_OPERATORS,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
-  SCORED_OPERATORS,
   VALUE_OPTIONAL_OPERATORS,
 } from "../query-bar/query-bar.constants";
 import { findOption } from "../query-bar/query-bar.utilities";
@@ -12,6 +10,7 @@ import {
   OPEN_COUNTED_PAGE,
   OPEN_MAXIMUM_LENGTH,
   PATH_SEPARATOR,
+  SCORING_OPERATORS,
   searchSchema,
 } from "./query-link.constants";
 
@@ -34,11 +33,6 @@ import type {
 
 /** Whether an attribute takes an operator that scores, so relevance sorts. */
 export function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
-  const scored = new Set<string>([
-    ...SCORED_OPERATORS,
-    ...ALTERNATIVE_SCORED_OPERATORS,
-  ]);
-
   for (const attribute of attributes) {
     let operators: readonly string[] = [];
 
@@ -49,7 +43,7 @@ export function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
     }
 
     for (const operator of operators) {
-      if (scored.has(operator)) return true;
+      if (SCORING_OPERATORS.has(operator)) return true;
     }
   }
 
@@ -328,14 +322,11 @@ function addShared(
   }
 
   for (const attribute of shared.values()) {
-    const { isFilterable, isFilteringRequired, isGroupable } = attribute;
-    const isGrouped =
-      isGroupable === true || attribute.isGroupingRequired === true;
-    const strips = [
-      ["filter", isFilterable === true || isFilteringRequired],
-      ["group", isGrouped],
-      ["sort", attribute.isSortable === true],
-    ] as const;
+    const offers = {
+      filter: attribute.isFilterable || attribute.isFilteringRequired,
+      group: attribute.isGroupable || attribute.isGroupingRequired,
+      sort: attribute.isSortable,
+    };
     // A root is offered wherever anything of its is.
     const named: QueryCatalogOption[] = [attribute];
 
@@ -346,14 +337,21 @@ function addShared(
     }
 
     // A value is under no root and is no field: no strip names it as one.
-    const isValue = named.length === 1 && Boolean(attribute.parents?.length);
-
-    for (const [strip, isOffered] of strips) {
-      if (isOffered && !isValue) offered[strip].push(...named);
+    for (const strip of ["filter", "group", "sort"] as const) {
+      if (offers[strip] && (named.length > 1 || !attribute.parents?.length)) {
+        offered[strip].push(...named);
+      }
     }
 
-    if (attribute.isSelectable === true) offered.select.push(attribute);
-    if (isGrouped) offered.group.push(...(attribute.groupingSteps ?? []));
+    offered.select.push(...(attribute.isSelectable ? [attribute] : []));
+
+    // Grouped by its steps, and filtered by those with ready-made ranges.
+    for (const step of attribute.groupingSteps ?? []) {
+      offered.group.push(...(offers.group ? [step] : []));
+      offered.filter.push(
+        ...(offers.filter && step.buckets?.length ? [step] : []),
+      );
+    }
   }
 }
 

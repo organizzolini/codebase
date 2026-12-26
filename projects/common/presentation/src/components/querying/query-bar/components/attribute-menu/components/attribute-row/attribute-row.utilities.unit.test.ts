@@ -27,6 +27,36 @@ const EMPTY: QueryState = { display: [], layout: "table" };
 const GROUPED: QueryState = { ...EMPTY, grouping: { levels: ["place"] } };
 
 describe(toRows, () => {
+  it("counts ticked ranges on their number and its root", () => {
+    const typed = { field: "weight", operator: "AT_LEAST", values: ["3"] };
+    const ranges = {
+      field: "weight-by-ten",
+      operator: "IS",
+      values: ["0", "10"],
+    } as const;
+    const beneath = (
+      rules: NonNullable<QueryState["filtering"]>["rules"],
+    ): (string | undefined)[] =>
+      toRows(
+        {
+          ...VIEW,
+          picked: new Set(),
+          query: { ...EMPTY, filtering: { rules } },
+        },
+        [{ path: ["look"] }, { path: ["look", "weight"] }],
+        [],
+      ).map((row) => row.beneath);
+
+    expect(beneath([ranges])).toStrictEqual(["2 picked", "2 picked"]);
+    expect(beneath([{ ...typed, operator: "AT_LEAST" }, ranges])).toStrictEqual(
+      ["3 picked", "3 picked"],
+    );
+    expect(beneath([{ ...typed, operator: "AT_LEAST" }])).toStrictEqual([
+      "1 picked",
+      "Set",
+    ]);
+  });
+
   it("draws what is picked beneath and what values are waiting on", () => {
     const rows = toRows(
       { ...VIEW, failed: new Set(["shape"]) },

@@ -51,8 +51,23 @@ export const SAMPLE_ATTRIBUTES: readonly Attribute[] = [
   toSample("finish", [["look", 3]]),
   toSample("weight", [["look", 4]], {
     groupingSteps: [
-      { name: "By ten", slug: "weight-by-ten" },
-      { name: "By hundred", slug: "weight-by-hundred" },
+      {
+        buckets: [
+          { name: "0–9", slug: "0" },
+          { name: "10–19", slug: "10" },
+          { name: "Other", slug: "other" },
+        ],
+        name: "By ten",
+        slug: "weight-by-ten",
+      },
+      {
+        buckets: [
+          { name: "0–99", slug: "0" },
+          { name: "Other", slug: "other" },
+        ],
+        name: "By hundred",
+        slug: "weight-by-hundred",
+      },
     ],
     valueType: "NUMBER",
   }),

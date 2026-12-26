@@ -68,6 +68,53 @@ describe(SheetLists, () => {
     expect(screen.getByTestId("sheet-lists").className).toBe("sheet-lists");
   });
 
+  it("goes to the number whose ranges are picked", () => {
+    const onGo = vi.fn<(path: readonly string[]) => void>();
+    const index = indexAttributes(SAMPLE_ATTRIBUTES);
+    const query: QueryState = {
+      display: [],
+      filtering: {
+        rules: [{ field: "weight-by-ten", operator: "IS", values: ["10"] }],
+      },
+      layout: "table",
+    };
+    render(
+      <SheetLists
+        actions={{
+          onBack: vi.fn<() => void>(),
+          onLost: vi.fn<() => void>(),
+          onOpen: vi.fn<() => void>(),
+          onTick: vi.fn<() => void>(),
+        }}
+        either={undefined}
+        index={index}
+        onChange={vi.fn<() => void>()}
+        onGo={onGo}
+        onScope={vi.fn<() => void>()}
+        onToggle={vi.fn<() => void>()}
+        opened={new Set()}
+        query={query}
+        renderValuePanel={renderSampleValuePanel}
+        strip="filter"
+        view={{
+          either: undefined,
+          failed: new Set(),
+          index,
+          limits: undefined,
+          loading: new Set(),
+          picked: new Set(),
+          places: new Map(),
+          query,
+          strip: "filter",
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "By ten: 10–19" }));
+
+    expect(onGo).toHaveBeenCalledExactlyOnceWith(["look", "weight"]);
+  });
+
   it("goes to a root's own filter, with nothing above it", () => {
     const onGo = vi.fn<(path: readonly string[]) => void>();
     const onScope = vi.fn<(either?: string) => void>();

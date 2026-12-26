@@ -52,6 +52,11 @@ function open(
   return () => onChange.mock.lastCall?.[0].filtering?.rules;
 }
 
+const heading = (name: RegExp): HTMLElement =>
+  screen.getByRole("button", { name });
+const tick = (name: string): void => {
+  fireEvent.click(screen.getByRole("treeitem", { name }));
+};
 const choose = (value: string): void => {
   fireEvent.change(screen.getByRole("combobox", { name: "Comparison" }), {
     target: { value },
@@ -577,5 +582,168 @@ describe(ValuePanel, () => {
     expect(screen.getByText("Filter limit reached: 1 parts.")).toBeDefined();
     expect(screen.queryByTestId("date-picker")).toBeNull();
     expect(rules()).toBeUndefined();
+  });
+
+  describe("a number's ready-made ranges", () => {
+    const STEPPED: Partial<Attribute> = {
+      groupingSteps: [
+        {
+          buckets: [
+            { name: "0–9", slug: "0" },
+            { name: "10–19", slug: "10" },
+          ],
+          name: "By ten",
+          slug: "size-by-ten",
+        },
+        { name: "Plain", slug: "size-plain" },
+        {
+          buckets: [{ name: "0–99", slug: "0" }],
+          name: "By hundred",
+          slug: "size-by-hundred",
+        },
+      ],
+    };
+    it("lists each step that has buckets under the inputs, the first open", () => {
+      open(STEPPED);
+
+      expect(heading(/^By ten/u).getAttribute("aria-expanded")).toBe("true");
+      expect(heading(/^By hundred/u).getAttribute("aria-expanded")).toBe(
+        "false",
+      );
+      expect(screen.queryByRole("button", { name: /Plain/u })).toBeNull();
+      expect(screen.getAllByRole("treeitem")).toHaveLength(2);
+
+      fireEvent.click(heading(/^By hundred/u));
+
+      expect(screen.getAllByRole("treeitem")).toHaveLength(3);
+
+      fireEvent.click(heading(/^By ten/u));
+
+      expect(screen.getAllByRole("treeitem")).toHaveLength(1);
+    });
+
+    it("writes one rule in the set's order, gone with its last tick", () => {
+      const rules = open(STEPPED);
+
+      tick("10–19");
+      tick("0–9");
+
+      expect(rules()).toStrictEqual([
+        { field: "size-by-ten", operator: "IS", values: ["0", "10"] },
+      ]);
+      expect(heading(/^By ten/u).textContent).toContain("2 picked");
+
+      tick("0–9");
+      tick("10–19");
+
+      expect(rules()).toStrictEqual([]);
+    });
+
+    it("keeps a typed filter beside the ranges, and writes to its own or", () => {
+      const rules = open(STEPPED, {
+        either: "or-1",
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [
+              {
+                either: "or-1",
+                field: "size",
+                operator: "AT_LEAST",
+                values: ["3"],
+              },
+            ],
+          },
+        },
+      });
+
+      tick("10–19");
+
+      expect(rules()).toStrictEqual([
+        { either: "or-1", field: "size", operator: "AT_LEAST", values: ["3"] },
+        {
+          either: "or-1",
+          field: "size-by-ten",
+          operator: "IS",
+          values: ["10"],
+        },
+      ]);
+    });
+
+    it("opens a set with picks, and keeps its filter's negation", () => {
+      const rules = open(STEPPED, {
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [
+              {
+                field: "size-by-hundred",
+                negated: true,
+                operator: "IS",
+                values: ["0"],
+              },
+              { field: "size-by-ten", operator: "IS", values: [] },
+            ],
+          },
+        },
+      });
+
+      expect(heading(/^By hundred/u).getAttribute("aria-expanded")).toBe(
+        "true",
+      );
+      expect(heading(/^By ten/u).getAttribute("aria-expanded")).toBe("false");
+      expect(
+        screen
+          .getByRole("treeitem", { name: "0–99" })
+          .getAttribute("aria-checked"),
+      ).toBe("true");
+
+      fireEvent.click(heading(/^By ten/u));
+      tick("0–9");
+
+      expect(rules()).toStrictEqual([
+        {
+          field: "size-by-hundred",
+          negated: true,
+          operator: "IS",
+          values: ["0"],
+        },
+        { field: "size-by-ten", operator: "IS", values: ["0"] },
+      ]);
+    });
+
+    it("blocks a tick the filter has no room for, saying why", () => {
+      const rules = open(STEPPED, {
+        limits: { filterNodes: 1 },
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [{ field: "size", operator: "AT_LEAST", values: ["3"] }],
+          },
+        },
+      });
+      const row = screen.getByRole("treeitem", { name: "0–9" });
+
+      fireEvent.click(row);
+
+      expect(row.getAttribute("aria-disabled")).toBe("true");
+      expect(row.textContent).toContain("Filter limit reached");
+      expect(rules()).toBeUndefined();
+    });
+
+    it("needs no button to open the only set", () => {
+      open({
+        groupingSteps: [
+          {
+            buckets: [{ name: "0–9", slug: "0" }],
+            name: "By ten",
+            slug: "size-by-ten",
+          },
+        ],
+      });
+
+      expect(screen.queryByRole("button", { name: /By ten/u })).toBeNull();
+      expect(screen.getByRole("tree", { name: "By ten" })).toBeDefined();
+    });
   });
 });

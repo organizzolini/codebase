@@ -9,6 +9,9 @@ import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/
 import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
 
+import { ComparisonSelect } from "./components/comparison-select/comparison-select";
+import { OptionGroups } from "./components/option-groups/option-groups";
+import { toOptionGroups } from "./components/option-groups/option-groups.utilities";
 import {
   listComparisons,
   toEnds,
@@ -39,7 +42,7 @@ type Write = (
 // 🧩 Component
 
 /**
- * Renders a comparison and the inputs for a number, duration, text or date.
+ * Renders a comparison and the inputs for a number, duration, text or date, over any ready-made ranges.
  */
 export function ValuePanel(
   properties: Readonly<ValuePanelProperties>,
@@ -125,23 +128,11 @@ export function ValuePanel(
       className={className}
       data-testid="value-panel"
     >
-      <select
-        aria-label="Comparison"
-        className="border-input bg-background m-2 mb-0 min-h-9 rounded-md border px-2 text-sm"
-        onChange={(event) => {
-          setChosen(event.target.value);
-        }}
+      <ComparisonSelect
+        comparisons={offered}
+        onPick={setChosen}
         value={picked.value}
-      >
-        {offered.map(({ label, value }) => (
-          <option
-            key={value}
-            value={value}
-          >
-            {label}
-          </option>
-        ))}
-      </select>
+      />
       {/* Kept while the panel writes, so that the focus stays put. */}
       <ValueInputs
         key={`${picked.value} ${revision.count}`}
@@ -166,6 +157,13 @@ export function ValuePanel(
           {notice}
         </p>
       )}
+      <OptionGroups
+        either={either}
+        groups={toOptionGroups(attribute)}
+        limits={limits}
+        onChange={onChange}
+        query={query}
+      />
     </div>
   );
 }

@@ -276,6 +276,12 @@ ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
+**Ready-made ranges.** A `groupingSteps` item may carry `buckets`, which Filter
+ticks under the attribute's inputs (`ValuePanel`, so the sheet too). A step's
+ticks are one `IS` rule whose `field` is the step's slug, apart from any typed
+rule of the attribute. Bucket slugs repeat across steps, so find one through its
+step, never in the index.
+
 **The shared attributes.** A page moves to them by giving `QueryBar` an
 `AttributeCatalog`: a `QueryCatalog` whose `attributes` are the roots, attributes
 and values as the API returns them (`Attribute`). `isAttributeCatalog` tells the

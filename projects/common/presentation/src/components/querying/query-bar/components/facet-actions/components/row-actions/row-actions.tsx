@@ -47,8 +47,9 @@ export function RowActions(
   for (const step of attribute.groupingSteps ?? []) steps.add(step.slug);
 
   const places = {
+    // A step's slug filters by its ready-made ranges.
     filter: query.filtering?.rules.map(
-      (rule) => rule.field === slug && rule.either === either,
+      (rule) => steps.has(rule.field) && rule.either === either,
     ),
     group: query.grouping?.levels?.map((level) => steps.has(level)),
     sort: query.sorting?.levels.map(({ field }) => field === slug),
