@@ -18,9 +18,9 @@ const FIELDS = createEventGroupFields([
   facet({
     id: "body",
     name: "Body",
-    values: [facetValue({ count: 1, id: "body_sun", name: "Sun" })],
+    values: [facetValue({ count: 1, id: "body-sun", name: "Sun" })],
   }),
-  facet({ id: "end_day", isDerived: true, name: "End · Day" }),
+  facet({ id: "end-day", isDerived: true, name: "End · Day" }),
 ]);
 
 function describeLevel(): ReturnType<typeof toDescribeLevel> {
@@ -35,7 +35,7 @@ function describeLevel(): ReturnType<typeof toDescribeLevel> {
 describe("the group catalog", () => {
   describe(toDescribeLevel, () => {
     it("joins the values and the period of a mixed level", () => {
-      expect(describeLevel()(["body/body_sun", "end_day"])).toMatchObject({
+      expect(describeLevel()(["body/body-sun", "end-day"])).toMatchObject({
         name: "1 Body, End · Day",
         title: "Body / Sun, End · Day",
       });
@@ -52,7 +52,7 @@ describe("the group catalog", () => {
       {
         children: [
           {
-            children: [{ name: "Sun", slug: "body_sun" }],
+            children: [{ name: "Sun", slug: "body-sun" }],
             name: "Body",
             slug: "body",
           },
@@ -65,7 +65,7 @@ describe("the group catalog", () => {
       {
         children: [
           {
-            children: [{ name: "Day", slug: "end_day" }],
+            children: [{ name: "Day", slug: "end-day" }],
             name: "End",
             slug: "end",
           },
@@ -87,11 +87,11 @@ describe("the group catalog", () => {
         ["station", undefined, ["group"]],
         ["date", undefined, []],
         ["end", ["date"], []],
-        ["end_day", ["end"], ["group"]],
+        ["end-day", ["end"], ["group"]],
       ]);
       expect(attributes[0]).toMatchObject({ defaultOpen: true });
       expect(attributes[1]?.discrete?.options).toMatchObject([
-        { slug: "body_sun" },
+        { slug: "body-sun" },
       ]);
       expect(attributes[2]).not.toHaveProperty("discrete");
     });
@@ -107,7 +107,7 @@ describe("the group catalog", () => {
   });
 
   describe(toFilterAttributes, () => {
-    const sun = { name: "Sun", note: "1 event", slug: "body_sun" };
+    const sun = { name: "Sun", note: "1 event", slug: "body-sun" };
     const attributes = toFilterAttributes(
       [
         {
@@ -167,7 +167,7 @@ describe("the group catalog", () => {
       });
       expect(
         (attributes[1]?.discrete?.options ?? []).map(({ slug }) => slug),
-      ).toStrictEqual(["body_sun"]);
+      ).toStrictEqual(["body-sun"]);
     });
 
     it("adds Weekday, Hour, Duration and Text, leaving the dates to the date range", () => {

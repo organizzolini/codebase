@@ -18,9 +18,9 @@ const [BODY] = createEventGroupFields([
     id: "body",
     name: "Body",
     values: [
-      facetValue({ count: 1, id: "body_sun", name: "Sun" }),
-      facetValue({ count: 1, id: "body_mars", name: "Mars" }),
-      facetValue({ count: 1, id: "body_venus", name: "Venus" }),
+      facetValue({ count: 1, id: "body-sun", name: "Sun" }),
+      facetValue({ count: 1, id: "body-mars", name: "Mars" }),
+      facetValue({ count: 1, id: "body-venus", name: "Venus" }),
     ],
   }),
 ]);
@@ -49,8 +49,8 @@ describe(useEventGroupAttributes, () => {
 
   describe(summarizeAttributes, () => {
     it("names one value by itself, with its name listed", () => {
-      expect(summarizeAttributes(BODY, ["body_mars"])).toMatchObject({
-        icon: { props: { id: "body_mars", label: "Body / Mars" } },
+      expect(summarizeAttributes(BODY, ["body-mars"])).toMatchObject({
+        icon: { props: { id: "body-mars", label: "Body / Mars" } },
         label: "Mars",
         names: ["Mars"],
       });
@@ -58,7 +58,7 @@ describe(useEventGroupAttributes, () => {
 
     it("counts several values out of the field's, under its icon, in rank order", () => {
       expect(
-        summarizeAttributes(BODY, ["body_venus", "body_sun"]),
+        summarizeAttributes(BODY, ["body-venus", "body-sun"]),
       ).toStrictEqual({
         icon: BODY.icon,
         label: "2 of 3 Bodies",
@@ -67,7 +67,7 @@ describe(useEventGroupAttributes, () => {
     });
 
     it("says nothing when the facet has none of the values", () => {
-      expect(summarizeAttributes(BODY, ["body_pluto"])).toBeUndefined();
+      expect(summarizeAttributes(BODY, ["body-pluto"])).toBeUndefined();
       expect(summarizeAttributes(BODY, [])).toBeUndefined();
     });
   });

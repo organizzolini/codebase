@@ -36,7 +36,7 @@ describe(useAllDayColumns, () => {
       wrapper: ({ children }: Readonly<{ children: ReactNode }>) =>
         createElement(CalendarGroupsHarness, {
           children,
-          grouping: [["attributes"]],
+          grouping: { levels: ["attributes"] },
           groups: [createLoadedGroup("Aspect", { spanCounts: [1] })],
           spans: [{ first: "2026-03-02", last: "2026-03-31" }],
         }),

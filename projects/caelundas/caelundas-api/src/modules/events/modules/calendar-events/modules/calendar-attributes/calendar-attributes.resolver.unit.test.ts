@@ -31,9 +31,9 @@ describe(CalendarAttributesResolver, () => {
     const { instance } = await buildTestingModule(CalendarAttributesResolver, {
       providers: [{ provide: CalendarAttributesService, useValue: { read } }],
     });
-    const input = { pagination: { page: 1, size: 10 } };
+    const filtering = { root: { and: [] } };
 
-    await expect(instance.attributes(input)).resolves.toBe(answer);
-    expect(read).toHaveBeenCalledExactlyOnceWith(input);
+    await expect(instance.attributes(filtering)).resolves.toBe(answer);
+    expect(read).toHaveBeenCalledExactlyOnceWith(filtering);
   });
 });

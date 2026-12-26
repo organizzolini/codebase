@@ -36,9 +36,11 @@ describe(CalendarEventsResolver, () => {
     const { instance } = await buildTestingModule(CalendarEventsResolver, {
       providers: [{ provide: CalendarEventsReadService, useValue: { read } }],
     });
-    const input = { pagination: { page: 1, size: 10 } };
+    const query = { pagination: { page: 1, size: 10 } };
 
-    await expect(instance.calendarEvents(input)).resolves.toBe(answer);
-    expect(read).toHaveBeenCalledWith(input);
+    await expect(instance.calendarEvents(query)).resolves.toBe(answer);
+    expect(read).toHaveBeenLastCalledWith({ query });
+    await instance.calendarEvents(query, ["events"]);
+    expect(read).toHaveBeenLastCalledWith({ metrics: ["events"], query });
   });
 });

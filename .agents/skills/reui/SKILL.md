@@ -6,7 +6,7 @@ metadata:
   user-invocable: "false"
 ---
 
-> **ReUI skill version `68f0e6fa91`.** If the ReUI MCP's `get_agent_skill` reports a newer `version`, re-run the ReUI installer in the mode it was installed with to update this skill: `get_agent_skill` -> `install.recommended` from the project root, with `REUI_GLOBAL=1` before `node` when this file is `~/.claude/skills/reui/SKILL.md` or `~/.agents/skills/reui/SKILL.md` (a global install). Cloud/tools-only agents have no local file and always read the latest - they can ignore this.
+> **ReUI skill version `187f67b76d`.** If the ReUI MCP's `get_agent_skill` reports a newer `version`, re-run the ReUI installer in the mode it was installed with to update this skill: `get_agent_skill` -> `install.recommended` from the project root, with `REUI_GLOBAL=1` before `node` when this file is `~/.claude/skills/reui/SKILL.md` or `~/.agents/skills/reui/SKILL.md` (a global install). Cloud/tools-only agents have no local file and always read the latest - they can ignore this.
 
 # ReUI
 
@@ -36,7 +36,7 @@ Then build exactly that plan; if you deviate, say where.
 
 1. **Find**: `compose_page` for a full page, else `search` with `type` and `component` hints.
 2. **Install**: `npx shadcn@latest add @reui/<name> --yes`, with `<name>` exactly as a tool returned it (shadcn/ui parts install by bare name: `npx shadcn@latest add button --yes`).
-3. **Read the API on your base**: `components.json` style `base-nova` is Base UI, `radix-nova` is Radix. Call `get_component([...componentsUsed])` once, then install 1 `get_examples` example and read its files.
+3. **Read the API on your base** (the `components.json` style prefix; `ui-sdk-*`: read `registry` first). Call `get_component([...componentsUsed])` once, then install 1 `get_examples` example and read its files.
 4. **Adapt**: change data, copy and props; keep the structure and classes.
 5. **Check**, after every UI edit, follow-ups included: `validate_usage` on any name you did not read, the self-checks C1 to C4 in [quality.md](./rules/quality.md), [anti-patterns.md](./rules/anti-patterns.md), `get_audit_checklist`, typecheck, lint. Hand back in the 5 lines quality.md gives.
 
@@ -74,7 +74,7 @@ Installed skill: open the file. MCP only: call `get_agent_skill` with the topic,
 | `icons`         | [rules/icons.md](./rules/icons.md)                 | icon imports, Motion Icons                    |
 | `quality`       | [rules/quality.md](./rules/quality.md)             | the done gate: self-checks, a11y, hand-back   |
 | `anti-patterns` | [rules/anti-patterns.md](./rules/anti-patterns.md) | the Check step: drift pairs, stale habits     |
-| `registry`      | [rules/registry.md](./rules/registry.md)           | free vs Pro vs Ultimate, base vs radix        |
+| `registry`      | [rules/registry.md](./rules/registry.md)           | plans, which base, UI SDK deltas              |
 | `cli`           | [rules/cli.md](./rules/cli.md)                     | `components.json`, license key, install flags |
 | `tools`         | [tools.md](./tools.md)                             | MCP result shapes, errors, quota, commands    |
 

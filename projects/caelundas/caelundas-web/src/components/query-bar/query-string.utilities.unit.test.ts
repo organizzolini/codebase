@@ -95,8 +95,8 @@ describe("query string", () => {
       expect(
         toCalendarQuery(
           {
-            fold: ["sort" as const],
-            sort: [{ field: "name", order: "ASCENDING" }],
+            folded: ["sort" as const],
+            sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
           },
           { ...CONTEXT, layout: "timeline" },
         ),
@@ -120,54 +120,60 @@ describe("query string", () => {
   describe(toQueryString, () => {
     it.each([
       [{}],
-      [{ sort: [{ field: "count", order: "DESCENDING" as const }] }],
+      [{ sorting: { levels: [{ field: "count", order: "DESCENDING" }] } }],
       [
         {
-          fold: ["select" as const, "sort" as const],
-          sort: [
-            { field: "group", order: "ASCENDING" as const },
-            { field: "name", order: "ASCENDING" as const },
-          ],
+          folded: ["select", "sort"],
+          sorting: {
+            levels: [
+              { field: "group", order: "ASCENDING" },
+              { field: "name", order: "ASCENDING" },
+            ],
+          },
         },
       ],
-    ])("writes %j back as it was read", (search) => {
-      const query = read(search, "table");
+    ] satisfies [CalendarSearch][])(
+      "writes %j back as it was read",
+      (search) => {
+        const query = read(search, "table");
 
-      expect(
-        toQueryString(query, {
-          ...CONTEXT,
-          layout: "table",
-          previous: search,
-        }),
-      ).toStrictEqual({
-        display: undefined,
-        filter: undefined,
-        fold: undefined,
-        group: undefined,
-        page: undefined,
-        sort: undefined,
-        ...search,
-      });
-    });
+        expect(
+          toQueryString(query, {
+            ...CONTEXT,
+            layout: "table",
+            previous: search,
+          }),
+        ).toStrictEqual({
+          display: undefined,
+          filtering: undefined,
+          folded: undefined,
+          grouping: undefined,
+          pagination: undefined,
+          sorting: undefined,
+          ...search,
+        });
+      },
+    );
 
     it("leaves out the default sort, keeping the page", () => {
       const state = {
         ...read({}, "table"),
         sorting: { levels: defaultSort() },
       };
+      const pagination = { page: 2, size: 100 as const };
       const context = {
         ...CONTEXT,
         layout: "table" as const,
-        previous: { page: 2 },
+        previous: { pagination },
       };
 
       expect(toQueryString(state, context)).toStrictEqual({
         display: undefined,
-        filter: undefined,
-        fold: undefined,
-        group: undefined,
-        page: 2,
-        sort: undefined,
+        filtering: undefined,
+        folded: undefined,
+        grouping: undefined,
+        pagination,
+        sorting: undefined,
       });
     });
 
@@ -181,17 +187,17 @@ describe("query string", () => {
       const context = {
         ...CONTEXT,
         layout: "table" as const,
-        previous: { page: 2 },
+        previous: { pagination: { page: 2, size: 100 as const } },
       };
 
-      expect(toQueryString(state, context).page).toBeUndefined();
+      expect(toQueryString(state, context).pagination).toBeUndefined();
     });
   });
 
   describe("a link naming this month", () => {
-    const sun = filterRule("body", "IS_ANY_OF", ["body_sun"]);
+    const sun = filterRule("body", "IS", ["body_sun"]);
     const previous: CalendarSearch = {
-      filter: [periodRule("this-month")],
+      filtering: { rules: [periodRule("this-month")] },
       layout: "calendar-month",
     };
     const context = { ...CONTEXT, layout: "calendar-month", previous } as const;
@@ -205,19 +211,18 @@ describe("query string", () => {
     });
 
     it("keeps the word as a strip or a view filters", () => {
-      expect(toQueryString(state, context).filter).toStrictEqual([
+      expect(toQueryString(state, context).filtering?.rules).toStrictEqual([
         sun,
         periodRule("this-month"),
       ]);
     });
 
     it("keeps the word as the event menu hands back the days it stands for", () => {
-      const { dates } = toFilterEdit(previous.filter ?? []);
+      const { dates } = toFilterEdit(previous.filtering?.rules ?? []);
 
-      expect(toQueryString(state, { ...context, dates }).filter).toStrictEqual([
-        sun,
-        periodRule("this-month"),
-      ]);
+      expect(
+        toQueryString(state, { ...context, dates }).filtering?.rules,
+      ).toStrictEqual([sun, periodRule("this-month")]);
     });
 
     it("keeps the word as a day inside the month shown is picked", () => {
@@ -228,13 +233,13 @@ describe("query string", () => {
         toQueryString(state, {
           ...context,
           dates: ["2026-12-10", "2026-12-10"],
-        }).filter,
+        }).filtering?.rules,
       ).toStrictEqual([sun, periodRule("this-month")]);
       expect(
         toQueryString(state, {
           ...context,
           dates: ["2027-01-10", "2027-01-10"],
-        }).filter,
+        }).filtering?.rules,
       ).toStrictEqual([sun, dateRule("2026-12-27", "2027-02-06")]);
     });
 
@@ -243,10 +248,10 @@ describe("query string", () => {
         toQueryString(state, {
           ...context,
           dates: ["2030-03-12", "2030-03-12"],
-        }).filter,
+        }).filtering?.rules,
       ).toStrictEqual([sun, dateRule("2030-02-24", "2030-04-06")]);
       expect(
-        toQueryString(state, { ...context, dates: null }).filter,
+        toQueryString(state, { ...context, dates: null }).filtering?.rules,
       ).toStrictEqual([sun]);
     });
   });
@@ -281,41 +286,40 @@ describe("query string", () => {
       layout: "table" as const,
       metricCatalog: CATALOG,
     };
-    const lists = (
-      group: NonNullable<CalendarSearch["group"]>,
-    ): QueryState["grouping"] => toCalendarQuery({ group }, context).grouping;
-
-    it("reads a value's key under its field, and the rest as written", () => {
-      expect(
-        lists([["planet", "body"], ["during_month"], ["nothing"]]),
-      ).toStrictEqual({
-        lists: [["body/planet", "body"], ["during_month"], ["nothing"]],
-      });
-    });
-
-    it("writes each reference back as its key, once in a level", () => {
-      const state = {
-        display: ["colors"],
-        grouping: {
-          lists: [["body/planet", "body/planet"], ["sign/aries"]],
-        },
-        layout: "table",
+    it("reads the levels and the chosen headings as the link holds them", () => {
+      const grouping = {
+        filters: ["body/planet"],
+        levels: ["body", "during_month", "nothing"],
       };
 
-      expect(
-        toQueryString(state, { ...context, previous: {} }).group,
-      ).toStrictEqual([["planet"], ["aries"]]);
+      expect(toCalendarQuery({ grouping }, context).grouping).toStrictEqual(
+        grouping,
+      );
     });
 
-    it("writes a link back as it was read", () => {
-      const group = [["sign", "planet"], ["during_month"]];
-      const next = toQueryString(toCalendarQuery({ group }, context), {
+    it("writes a link back as it was read, keeping the page", () => {
+      const grouping = {
+        filters: ["sign/aries"],
+        levels: ["sign", "body", "during_month"],
+      };
+      const pagination = { page: 2, size: 100 as const };
+      const next = toQueryString(toCalendarQuery({ grouping }, context), {
         ...context,
-        previous: { group, page: 2 },
+        previous: { grouping, pagination },
       });
 
-      expect(next.group).toStrictEqual(group);
-      expect(next.page).toBe(2);
+      expect(next.grouping).toStrictEqual(grouping);
+      expect(next.pagination).toStrictEqual(pagination);
+    });
+
+    it("writes no grouping for no level, or for the default", () => {
+      for (const grouping of [{ levels: [] }, defaultGroup(groups)]) {
+        const state = { display: ["colors"], grouping, layout: "table" };
+
+        expect(
+          toQueryString(state, { ...context, previous: {} }).grouping,
+        ).toBeUndefined();
+      }
     });
   });
 
@@ -393,7 +397,7 @@ describe("query string", () => {
     it("ticks no comparison while grouped by dates, the link keeping it", () => {
       const previous: CalendarSearch = {
         display: ["colors", "compare"],
-        group: [["month"]],
+        grouping: { levels: ["month"] },
       };
 
       expect(read(previous, "charts").display).toStrictEqual(["colors"]);
@@ -423,47 +427,49 @@ describe("query string", () => {
   });
 
   describe("selection", () => {
-    const BOTH = ["sign", "name", "events", "total-duration"];
+    const BOTH = {
+      attributes: ["sign", "name"],
+      metrics: ["events", "total-duration"],
+    };
 
-    it("is read by kind from one list, the table's and the Charts' own", () => {
-      expect(
-        read({ select: BOTH }, "table").selecting?.attributes,
-      ).toStrictEqual(["sign", "name"]);
-      expect(
-        read({ select: BOTH }, "charts").selecting?.attributes,
-      ).toStrictEqual(["events", "duration"]);
-      expect(
-        read({ select: BOTH }, "calendar-month").selecting,
-      ).toBeUndefined();
-    });
+    /** A link's selection of metrics alone. */
+    function metricsOf(...metrics: string[]): CalendarSearch {
+      return { selecting: { attributes: [], metrics } };
+    }
 
-    it("reads a hyphenated attribute as a column, not a metric", () => {
-      const names = ["event-subtype", "first-start"];
+    it("is read by kind, the table's columns and the Charts' metrics", () => {
+      const search = { selecting: BOTH };
 
-      expect(readSelectedColumns(names, CATALOG)).toStrictEqual([
-        "event-subtype",
+      expect(read(search, "table").selecting?.attributes).toStrictEqual([
+        "sign",
+        "name",
       ]);
-      expect(readSelectedMetrics(names, CATALOG)).toStrictEqual([
-        "first-start",
-      ]);
-    });
-
-    it("splits the duration column from the duration metric", () => {
-      expect(readSelectedColumns(["duration"], CATALOG)).toStrictEqual([
+      expect(read(search, "charts").selecting?.attributes).toStrictEqual([
+        "events",
         "duration",
       ]);
-      expect(readSelectedMetrics(["duration"], CATALOG)).toBeUndefined();
-      expect(readSelectedMetrics(["total-duration"], CATALOG)).toStrictEqual([
-        "duration",
-      ]);
+      expect(read(search, "calendar-month").selecting).toBeUndefined();
     });
 
-    it("stands for a layout's defaults where the list names none of its kind", () => {
+    it("keeps the duration column apart from the duration metric", () => {
+      const columns = { attributes: ["duration"] };
+
+      expect(readSelectedColumns(columns)).toStrictEqual(["duration"]);
+      expect(readSelectedMetrics(columns)).toBeUndefined();
+
+      const { selecting } = metricsOf("total-duration");
+
+      expect(readSelectedColumns(selecting)).toBeUndefined();
+      expect(readSelectedMetrics(selecting)).toStrictEqual(["duration"]);
+    });
+
+    it("stands for a layout's defaults where the link names none of its kind", () => {
       expect(
-        read({ select: ["events"] }, "table").selecting?.attributes,
+        read(metricsOf("events"), "table").selecting?.attributes,
       ).toStrictEqual(["name", "start", "end"]);
       expect(
-        read({ select: ["sign"] }, "charts").selecting?.attributes,
+        read({ selecting: { attributes: ["sign"] } }, "charts").selecting
+          ?.attributes,
       ).toStrictEqual(CATALOG.defaults.charts);
       expect(defaultSelect("table", CATALOG)).toStrictEqual([
         "name",
@@ -476,29 +482,23 @@ describe("query string", () => {
     });
 
     it("keeps the metrics through a column change, and the columns through a metric one", () => {
-      const columns = select({ select: BOTH }, "table", [
+      const columns = select({ selecting: BOTH }, "table", [
         "sign",
         "name",
         "end",
       ]);
 
-      expect(columns.select).toStrictEqual([
-        "sign",
-        "name",
-        "end",
-        "events",
-        "total-duration",
-      ]);
+      expect(columns.selecting).toStrictEqual({
+        attributes: ["sign", "name", "end"],
+        metrics: ["events", "total-duration"],
+      });
 
       const metrics = select(columns, "charts", ["duration", "unique-names"]);
 
-      expect(metrics.select).toStrictEqual([
-        "sign",
-        "name",
-        "end",
-        "total-duration",
-        "unique-names",
-      ]);
+      expect(metrics.selecting).toStrictEqual({
+        attributes: ["sign", "name", "end"],
+        metrics: ["total-duration", "unique-names"],
+      });
     });
 
     it("keeps the order a table head gave through a strip's tick", () => {
@@ -510,7 +510,7 @@ describe("query string", () => {
         "duration",
       ]);
 
-      expect(ticked.select).toStrictEqual([
+      expect(ticked.selecting?.attributes).toStrictEqual([
         "end",
         "planet",
         "name",
@@ -519,40 +519,52 @@ describe("query string", () => {
     });
 
     it("writes the columns and attributes in the strip's one order", () => {
-      const previous = { select: ["name", "planet", "end"] };
+      const previous = {
+        selecting: { attributes: ["name", "planet", "end"] },
+      };
 
       expect(
-        select(previous, "table", ["planet", "end", "name"]).select,
+        select(previous, "table", ["planet", "end", "name"]).selecting
+          ?.attributes,
       ).toStrictEqual(["planet", "end", "name"]);
       expect(
-        select(previous, "table", ["name", "start", "end"]).select,
+        select(previous, "table", ["name", "start", "end"]).selecting,
       ).toBeUndefined();
     });
 
     it("names none of a kind that is back at its default, or emptied", () => {
       expect(
-        select({ select: ["name", "events"] }, "table", []).select,
-      ).toStrictEqual(["events"]);
+        select(
+          { selecting: { attributes: ["name"], metrics: ["events"] } },
+          "table",
+          [],
+        ).selecting,
+      ).toStrictEqual({ attributes: [], metrics: ["events"] });
       expect(
-        select({ select: ["events"] }, "charts", []).select,
+        select(metricsOf("events"), "charts", []).selecting,
       ).toBeUndefined();
     });
 
     it("drops a hidden column's sort and returns to the first page", () => {
-      const sort: NonNullable<CalendarSearch["sort"]> = [
+      const levels: NonNullable<CalendarSearch["sorting"]>["levels"] = [
         { field: "name", order: "ASCENDING" },
         { field: "duration", order: "DESCENDING" },
       ];
-      const next = select({ page: 3, sort }, "table", ["name", "start"]);
+      const previous = {
+        pagination: { page: 3, size: 100 as const },
+        sorting: { levels },
+      };
+      const next = select(previous, "table", ["name", "start"]);
 
-      expect(next.page).toBeUndefined();
-      expect(next.sort).toStrictEqual(sort.slice(0, 1));
+      expect(next.pagination).toBeUndefined();
+      expect(next.sorting?.levels).toStrictEqual(levels.slice(0, 1));
     });
 
     it("keeps the page through a metric change", () => {
-      const next = select({ page: 2 }, "charts", ["events"]);
+      const pagination = { page: 2, size: 100 as const };
+      const next = select({ pagination }, "charts", ["events"]);
 
-      expect(next.page).toBe(2);
+      expect(next.pagination).toStrictEqual(pagination);
     });
   });
 
@@ -568,7 +580,9 @@ describe("query string", () => {
 
     describe(defaultGroup, () => {
       it("opens on Event Subtype alone", () => {
-        expect(defaultGroup(fields)).toStrictEqual([["event-subtype"]]);
+        expect(defaultGroup(fields)).toStrictEqual({
+          levels: ["event-subtype"],
+        });
       });
 
       it("leaves out a default field the Group menu does not offer", () => {
@@ -578,8 +592,8 @@ describe("query string", () => {
               facet({ id: "hidden", isGroupable: false, name: "Hidden" }),
             ]),
           ),
-        ).toStrictEqual([]);
-        expect(defaultGroup([])).toStrictEqual([]);
+        ).toStrictEqual({ levels: [] });
+        expect(defaultGroup([])).toStrictEqual({ levels: [] });
       });
     });
 
@@ -588,8 +602,10 @@ describe("query string", () => {
         const grouping = defaultGroup(fields);
 
         expect(isDefaultGroup(grouping, defaultGroup(fields))).toBe(true);
-        expect(isDefaultGroup([], grouping)).toBe(false);
-        expect(isDefaultGroup([...grouping, ["body"]], grouping)).toBe(false);
+        expect(isDefaultGroup({ levels: [] }, grouping)).toBe(false);
+        expect(
+          isDefaultGroup({ levels: [...grouping.levels, "body"] }, grouping),
+        ).toBe(false);
       });
     });
   });

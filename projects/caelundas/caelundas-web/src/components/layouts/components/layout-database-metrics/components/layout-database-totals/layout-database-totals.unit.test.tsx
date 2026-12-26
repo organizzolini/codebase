@@ -36,7 +36,7 @@ function createProperties(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: [["year"], ["month"]],
+    grouping: { levels: ["year", "month"] },
     loadedMetrics: createLoadedMetrics({
       data: {
         timezone: "America/New_York",
@@ -146,7 +146,7 @@ describe(LayoutDatabaseTotals, () => {
     renderWithCatalog(
       <LayoutDatabaseTotals
         {...await createLoadedProperties({
-          groupColors: new Map([["year_2026", "rgb(1, 2, 3)"]]),
+          groupColors: new Map([["year-2026", "rgb(1, 2, 3)"]]),
         })}
       />,
     );

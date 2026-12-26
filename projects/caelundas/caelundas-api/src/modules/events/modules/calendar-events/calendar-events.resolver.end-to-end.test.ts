@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Attribute, CalendarEvent } from "@codebase/caelundas-db";
 
 import { attributeRepository } from "../../../../../testing/attributes/attribute-repository";
+import { on, toVariables } from "../../../../../testing/comparison/query";
 import {
   attributeCalendarEvent,
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -13,7 +14,11 @@ import {
   startEventsApplication,
 } from "../../../../../testing/events-application";
 
-import type { EventsApplication } from "../../../../../testing/events-application";
+import type { Asked, Node } from "../../../../../testing/comparison/query";
+import type {
+  EventsApplication,
+  GraphqlResponse,
+} from "../../../../../testing/events-application";
 
 /** Full calendarEvents GraphQL answer. */
 interface CalendarEventsResponse {
@@ -84,30 +89,14 @@ const CALENDAR_EVENTS_FIELDS = `
 `;
 
 const CALENDAR_EVENTS_QUERY = `
-  query CalendarEvents(
-    $filtering: [FilterItemInput!]
-    $grouping: [[String!]!]
-    $sorting: [SortLevelInput!]
-    $selection: [String!]
-    $pagination: PaginationInput
-  ) {
-    calendarEvents(
-      filtering: $filtering
-      grouping: $grouping
-      sorting: $sorting
-      selection: $selection
-      pagination: $pagination
-    ) {
+  query CalendarEvents($query: QueryInput!, $metrics: [String!]) {
+    calendarEvents(query: $query, metrics: $metrics) {
       ${CALENDAR_EVENTS_FIELDS}
     }
   }
 `;
 
-const MARCH_RULE = {
-  field: "date",
-  operator: "BETWEEN",
-  values: ["2026-03-01", "2026-03-31"],
-};
+const MARCH_RULE = on("date", "BETWEEN", "2026-03-01", "2026-03-31");
 
 /**
  * End-to-end GraphQL HTTP tests for calendarEvents against a migrated Postgres.
@@ -126,11 +115,14 @@ describe(
     let unselectableAttribute: Attribute;
     let unsortableAttribute: Attribute;
 
+    /** Sends one calendarEvents read. */
+    async function ask(asked: Asked): Promise<GraphqlResponse> {
+      return application.query(CALENDAR_EVENTS_QUERY, toVariables(asked));
+    }
+
     /** Executes calendarEvents and fails if any GraphQL error occurs. */
-    async function read(
-      variables: Record<string, unknown>,
-    ): Promise<CalendarEventsResponse> {
-      const body = await application.query(CALENDAR_EVENTS_QUERY, variables);
+    async function read(asked: Asked = {}): Promise<CalendarEventsResponse> {
+      const body = await ask(asked);
 
       expect(body.errors).toBeUndefined();
 
@@ -235,9 +227,9 @@ describe(
       const [whole, unified] = await Promise.all([
         read({
           filtering: [MARCH_RULE],
-          selection: ["events", "total-duration", "first-start", "last-start"],
+          metrics: ["events", "total-duration", "first-start", "last-start"],
         }),
-        read({ filtering: [MARCH_RULE], pagination: { page: 1, size: 3 } }),
+        read({ filtering: [MARCH_RULE], size: 3 }),
       ]);
 
       expect(whole.eventPage).toBeNull();
@@ -272,8 +264,8 @@ describe(
 
       const answer = await read({
         filtering: [MARCH_RULE],
-        grouping: [["body"]],
-        selection: ["events"],
+        levels: ["body"],
+        metrics: ["events"],
         sorting: [
           { field: "events", order: "DESCENDING" },
           { field: "name", order: "ASCENDING" },
@@ -284,7 +276,7 @@ describe(
       expect(answer.groupPage?.totalCount).toBe(4);
       expect(answer.groupPage?.nodes).toStrictEqual([
         {
-          levels: [{ key: "body_mars", label: "Mars" }],
+          levels: [{ key: "body-mars", label: "Mars" }],
           values: [{ field: "events", value: 2 }],
         },
         {
@@ -292,11 +284,11 @@ describe(
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: "body_venus", label: "Venus" }],
+          levels: [{ key: "body-venus", label: "Venus" }],
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: "body_moon", label: "Moon" }],
+          levels: [{ key: "body-moon", label: "Moon" }],
           values: [{ field: "events", value: 1 }],
         },
       ]);
@@ -306,14 +298,8 @@ describe(
       expect.hasAssertions();
 
       const answer = await read({
-        filtering: [
-          {
-            field: "date",
-            operator: "BETWEEN",
-            values: ["1801-01-01", "1801-01-31"],
-          },
-        ],
-        selection: ["events", "median-duration", "covered-percent"],
+        filtering: [on("date", "BETWEEN", "1801-01-01", "1801-01-31")],
+        metrics: ["events", "median-duration", "covered-percent"],
       });
 
       expect(answer.groupPage).toStrictEqual({
@@ -336,15 +322,13 @@ describe(
       expect.hasAssertions();
 
       const [mixed, unknown] = await Promise.all([
-        application.query(CALENDAR_EVENTS_QUERY, {
-          selection: ["name", "events"],
-        }),
-        application.query(CALENDAR_EVENTS_QUERY, { selection: ["day:2026"] }),
+        ask({ attributes: ["name"], metrics: ["events"] }),
+        ask({ attributes: ["day-2099"] }),
       ]);
 
       expect(mixed.errors?.[0]?.message).toMatch(/not both/u);
       expect(unknown.errors?.[0]?.message).toMatch(
-        /Unknown selection "day:2026"/u,
+        /Unknown selection "day-2099"/u,
       );
     });
 
@@ -362,55 +346,30 @@ describe(
         otherWhole,
       ] = await Promise.all([
         read({
-          filtering: [
-            MARCH_RULE,
-            { operator: "IS_ANY_OF", values: ["body_mars"] },
-          ],
+          filtering: [MARCH_RULE, on("body", "IS", "body-mars")],
         }),
         read({
-          filtering: [
-            MARCH_RULE,
-            { operator: "IS_ANY_OF", values: ["orbit_inner"] },
-          ],
+          filtering: [MARCH_RULE, on("orbit", "IS", "orbit-inner")],
         }),
         read({
-          filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
+          filtering: [on("month", "IS", "month-2026-03")],
         }),
         read({
-          filtering: [
-            { operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] },
-          ],
+          filtering: [on("end-day", "IS", "end-day-2026-04-02")],
         }),
         read({
-          filtering: [{ operator: "IS_ANY_OF", values: ["end_month_2026_04"] }],
+          filtering: [on("end-month", "IS", "end-month-2026-04")],
         }),
         read({
-          filtering: [
-            MARCH_RULE,
-            {
-              negated: true,
-              operator: "IS_ANY_OF",
-              values: ["body"],
-            },
-          ],
+          filtering: [MARCH_RULE, { not: on("body", "IS", "body") }],
         }),
         read({
-          filtering: [
-            MARCH_RULE,
-            { operator: "IS_ANY_OF", values: ["body_mars"] },
-          ],
-          selection: ["events"],
+          filtering: [MARCH_RULE, on("body", "IS", "body-mars")],
+          metrics: ["events"],
         }),
         read({
-          filtering: [
-            MARCH_RULE,
-            {
-              negated: true,
-              operator: "IS_ANY_OF",
-              values: ["body"],
-            },
-          ],
-          selection: ["events"],
+          filtering: [MARCH_RULE, { not: on("body", "IS", "body") }],
+          metrics: ["events"],
         }),
       ]);
 
@@ -450,17 +409,12 @@ describe(
 
       const [union, intersection] = await Promise.all([
         read({
-          filtering: [
-            {
-              operator: "IS_ANY_OF",
-              values: ["sign_taurus", "sign_aries"],
-            },
-          ],
+          filtering: [on("sign", "IS", "sign-taurus", "sign-aries")],
         }),
         read({
           filtering: [
-            { operator: "IS_ANY_OF", values: ["sign-portion_whole"] },
-            { operator: "IS_ANY_OF", values: ["sign_aries"] },
+            on("sign-portion", "IS", "sign-portion-whole"),
+            on("sign", "IS", "sign-aries"),
           ],
         }),
       ]);
@@ -478,9 +432,9 @@ describe(
     it("rejects the removed HAS_ANY_OF operator as an invalid enum value", async () => {
       expect.hasAssertions();
 
-      const body = await application.query(CALENDAR_EVENTS_QUERY, {
-        filtering: [{ operator: "HAS_ANY_OF", values: ["body_mars"] }],
-        selection: ["events"],
+      const body = await ask({
+        filtering: [on("body", "HAS_ANY_OF", "body-mars")],
+        metrics: ["events"],
       });
 
       expect(body.errors?.[0]?.message).toContain("HAS_ANY_OF");
@@ -489,20 +443,19 @@ describe(
     it("answers three aliased calendarEvents fields in one HTTP request identically to separate requests", async () => {
       expect.hasAssertions();
 
+      const dates = `{ condition: { field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] } }`;
       const batched = await application.query(
         `query Aliased {
         c0: calendarEvents(
-          filtering: [{ field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] }]
-          pagination: { page: 1, size: 2 }
+          query: { filtering: { root: ${dates} }, pagination: { page: 1, size: 2 } }
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c1: calendarEvents(
-          filtering: [{ field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] }]
-          grouping: [["body"]]
-          selection: ["events"]
+          query: { filtering: { root: ${dates} }, grouping: { levels: ["body"] }, pagination: { page: 1, size: 100 } }
+          metrics: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c2: calendarEvents(
-          filtering: [{ operator: IS_ANY_OF, values: ["body_venus"] }]
-          selection: ["events"]
+          query: { filtering: { root: { condition: { field: "body", operator: IS, values: ["body-venus"] } } }, pagination: { page: 1, size: 100 } }
+          metrics: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
       }`,
       );
@@ -512,16 +465,16 @@ describe(
       const [s0, s1, s2] = await Promise.all([
         read({
           filtering: [MARCH_RULE],
-          pagination: { page: 1, size: 2 },
+          size: 2,
         }),
         read({
           filtering: [MARCH_RULE],
-          grouping: [["body"]],
-          selection: ["events"],
+          levels: ["body"],
+          metrics: ["events"],
         }),
         read({
-          filtering: [{ operator: "IS_ANY_OF", values: ["body_venus"] }],
-          selection: ["events"],
+          filtering: [on("body", "IS", "body-venus")],
+          metrics: ["events"],
         }),
       ]);
 
@@ -541,7 +494,7 @@ describe(
 
       const [answer, whole] = await Promise.all([
         read({}),
-        read({ selection: ["events", "first-start", "last-start"] }),
+        read({ metrics: ["events", "first-start", "last-start"] }),
       ]);
 
       expect(answer.timezone).toBe("America/New_York");
@@ -566,9 +519,7 @@ describe(
       const answer = await read({
         filtering: [
           {
-            negated: true,
-            operator: "IS_ANY_OF",
-            values: [blockedAttribute.slug],
+            not: on(blockedAttribute.slug, "IS", blockedAttribute.slug),
           },
         ],
       });
@@ -581,19 +532,16 @@ describe(
 
       const [badGroupSecond, badSort, badSelect, withCounts] =
         await Promise.all([
-          application.query(CALENDAR_EVENTS_QUERY, {
-            grouping: [["body"], [blockedAttribute.slug]],
-          }),
-          application.query(CALENDAR_EVENTS_QUERY, {
+          ask({ levels: ["body", blockedAttribute.slug] }),
+          ask({
             sorting: [{ field: unsortableAttribute.slug, order: "ASCENDING" }],
           }),
-          application.query(CALENDAR_EVENTS_QUERY, {
-            selection: [unselectableAttribute.slug],
-          }),
+          ask({ attributes: [unselectableAttribute.slug] }),
           read({
+            attributes: ["name", "duration", "body"],
             filtering: [MARCH_RULE],
-            grouping: [["body"]],
-            selection: ["events", "name", "duration", "body"],
+            levels: ["body"],
+            metrics: ["events"],
           }),
         ]);
 
@@ -602,7 +550,7 @@ describe(
       expect(badSelect.errors?.[0]?.message).toMatch(/isSelectable/u);
 
       const mars = withCounts.groupPage?.nodes.find(
-        ({ levels }) => levels[0]?.key === "body_mars",
+        ({ levels }) => levels[0]?.key === "body-mars",
       );
 
       expect(mars?.values).toStrictEqual([
@@ -616,11 +564,7 @@ describe(
     it("counts a multi-attribute event in both groups and resolves Other for a multi-entry grouping level", async () => {
       expect.hasAssertions();
 
-      const dateRule = {
-        field: "date",
-        operator: "BETWEEN",
-        values: ["2026-05-01", "2026-05-31"],
-      };
+      const dateRule = on("date", "BETWEEN", "2026-05-01", "2026-05-31");
       const conjunctEvent = await insertCalendarEvent(application.database, {
         attributes: [bodyMars, bodyVenus],
         end: "2026-05-10T11:00:00.000Z",
@@ -650,49 +594,36 @@ describe(
         ] = await Promise.all([
           read({
             filtering: [dateRule],
-            grouping: [["body"]],
-            selection: ["events"],
+            levels: ["body"],
+            metrics: ["events"],
             sorting: [{ field: "name", order: "ASCENDING" }],
           }),
           read({
-            filtering: [
-              dateRule,
-              { operator: "IS_ANY_OF", values: ["body_mars"] },
-            ],
+            filtering: [dateRule, on("body", "IS", "body-mars")],
           }),
           read({
-            filtering: [
-              dateRule,
-              { operator: "IS_ANY_OF", values: ["body_venus"] },
-            ],
+            filtering: [dateRule, on("body", "IS", "body-venus")],
           }),
           read({
             filtering: [dateRule],
-            grouping: [["body_mars", "body_venus"]],
-            selection: ["events"],
+            filters: ["body/body-mars", "body/body-venus"],
+            levels: ["body"],
+            metrics: ["events"],
             sorting: [{ field: "name", order: "ASCENDING" }],
           }),
           read({
             filtering: [
               dateRule,
-              {
-                negated: true,
-                operator: "IS_ANY_OF",
-                values: ["body_mars", "body_venus"],
-              },
+              { not: on("body", "IS", "body-mars", "body-venus") },
             ],
           }),
-          read({ filtering: [dateRule], selection: ["events"] }),
+          read({ filtering: [dateRule], metrics: ["events"] }),
           read({
             filtering: [
               dateRule,
-              {
-                negated: true,
-                operator: "IS_ANY_OF",
-                values: ["body_mars", "body_venus"],
-              },
+              { not: on("body", "IS", "body-mars", "body-venus") },
             ],
-            selection: ["events"],
+            metrics: ["events"],
           }),
         ]);
 
@@ -701,15 +632,15 @@ describe(
         ]);
         expect(byBody.groupPage?.nodes).toStrictEqual([
           {
-            levels: [{ key: "body_jupiter", label: "Jupiter" }],
+            levels: [{ key: "body-jupiter", label: "Jupiter" }],
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body_mars", label: "Mars" }],
+            levels: [{ key: "body-mars", label: "Mars" }],
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body_venus", label: "Venus" }],
+            levels: [{ key: "body-venus", label: "Venus" }],
             values: [{ field: "events", value: 1 }],
           },
         ]);
@@ -722,7 +653,7 @@ describe(
 
         expect(multiEntry.groupPage?.nodes).toStrictEqual([
           {
-            levels: [{ key: "body_mars", label: "Mars" }],
+            levels: [{ key: "body-mars", label: "Mars" }],
             values: [{ field: "events", value: 1 }],
           },
           {
@@ -730,7 +661,7 @@ describe(
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body_venus", label: "Venus" }],
+            levels: [{ key: "body-venus", label: "Venus" }],
             values: [{ field: "events", value: 1 }],
           },
         ]);
@@ -749,11 +680,7 @@ describe(
     });
 
     describe("an open span", () => {
-      const DATES = {
-        field: "date",
-        operator: "BETWEEN",
-        values: ["2026-07-01", "2026-07-02"],
-      };
+      const DATES = on("date", "BETWEEN", "2026-07-01", "2026-07-02");
       let bounded: CalendarEvent;
       let open: CalendarEvent;
 
@@ -782,8 +709,8 @@ describe(
 
       /** The names of the events a filter keeps on those dates, in the sort's order. */
       async function names(
-        filtering: Record<string, unknown>[],
-        sorting: Record<string, unknown>[] = [],
+        filtering: Node[],
+        sorting: Asked["sorting"] = [],
       ): Promise<(null | string | undefined)[]> {
         const { eventPage } = await read({
           filtering: [DATES, ...filtering],
@@ -794,10 +721,8 @@ describe(
       }
 
       /** Each group's key and first value, on those dates. */
-      async function groups(
-        variables: Record<string, unknown>,
-      ): Promise<unknown[]> {
-        const { groupPage } = await read({ filtering: [DATES], ...variables });
+      async function groups(asked: Asked): Promise<unknown[]> {
+        const { groupPage } = await read({ filtering: [DATES], ...asked });
 
         return (groupPage?.nodes ?? []).map(({ levels, values }) => [
           levels[0]?.key,
@@ -823,11 +748,6 @@ describe(
       it("is kept by a negated filter its positive leaves out, and is the longest", async () => {
         expect.hasAssertions();
 
-        const rule = (
-          field: string,
-          operator: string,
-          ...values: string[]
-        ): Record<string, unknown> => ({ field, operator, values });
         const [both, onlyBounded, onlyOpen] = [
           ["Pluto Trine Neptune", "Moon Trine Venus"],
           ["Moon Trine Venus"],
@@ -836,16 +756,16 @@ describe(
 
         // Both events: the first day is a Wednesday, and 16:00 UTC is noon there.
         await expect(
-          names([rule("hour", "BETWEEN", "0", "23")]),
+          names([on("hour", "BETWEEN", "0", "23")]),
         ).resolves.toStrictEqual(onlyBounded);
         await expect(
-          names([rule("hour", "NOT_BETWEEN", "0", "11")]),
+          names([{ not: on("hour", "BETWEEN", "0", "11") }]),
         ).resolves.toStrictEqual(both);
+        await expect(names([on("weekday", "IS", "3")])).resolves.toStrictEqual(
+          onlyBounded,
+        );
         await expect(
-          names([rule("weekday", "IS_ANY_OF", "3")]),
-        ).resolves.toStrictEqual(onlyBounded);
-        await expect(
-          names([rule("weekday", "IS_NONE_OF", "3")]),
+          names([{ not: on("weekday", "IS", "3") }]),
         ).resolves.toStrictEqual(onlyOpen);
         await expect(
           names([], [{ field: "duration", order: "ASCENDING" }]),
@@ -856,46 +776,46 @@ describe(
         expect.hasAssertions();
 
         await expect(
-          groups({ grouping: [["hour"]], selection: ["events"] }),
+          groups({ levels: ["hour"], metrics: ["events"] }),
         ).resolves.toStrictEqual([
-          ["hour_12", 1],
+          ["hour-12", 1],
           [null, 1],
         ]);
         await expect(
           groups({
-            grouping: [["end_day"]],
-            selection: ["events"],
+            levels: ["end-day"],
+            metrics: ["events"],
           }),
         ).resolves.toStrictEqual([
-          ["end_day_2026_07_01", 1],
+          ["end-day-2026-07-01", 1],
           [null, 1],
         ]);
         await expect(
           groups({
-            grouping: [["hour"]],
-            selection: ["total-duration"],
+            levels: ["hour"],
+            metrics: ["total-duration"],
           }),
         ).resolves.toStrictEqual([
-          ["hour_12", 60],
+          ["hour-12", 60],
           [null, 0],
         ]);
         await expect(
           groups({
-            grouping: [["hour"]],
-            selection: ["events"],
+            levels: ["hour"],
+            metrics: ["events"],
             sorting: [{ field: "start", order: "ASCENDING" }],
           }),
         ).resolves.toStrictEqual([
           [null, 1],
-          ["hour_12", 1],
+          ["hour-12", 1],
         ]);
         await expect(
           groups({
-            grouping: [["hour"]],
-            selection: ["start", "end", "duration"],
+            attributes: ["start", "end", "duration"],
+            levels: ["hour"],
           }),
         ).resolves.toStrictEqual([
-          ["hour_12", 1],
+          ["hour-12", 1],
           [null, 1],
         ]);
       });
@@ -904,7 +824,7 @@ describe(
         expect.hasAssertions();
 
         const summary = await read({
-          selection: ["first-start", "last-start"],
+          metrics: ["first-start", "last-start"],
         });
 
         expect(
@@ -919,21 +839,18 @@ describe(
     it("reads only the events that start or end in the days asked for, leaving out events running through them", async () => {
       expect.hasAssertions();
 
-      const weekRule = {
-        field: "date",
-        operator: "BETWEEN",
-        values: ["2026-12-07", "2026-12-13"],
-      };
+      const weekRule = on("date", "BETWEEN", "2026-12-07", "2026-12-13");
       // An event ending at local midnight on 14 Dec ends on 13 Dec, so the
       // following day's end key is also asked for; it reads the 14 Dec end.
-      const startsOrEndsRule = {
-        operator: "IS_ANY_OF",
-        values: [
-          ...[7, 8, 9, 10, 11, 12, 13].map(
-            (day) => `day_2026_12_${String(day).padStart(2, "0")}`,
-          ),
-          ...[7, 8, 9, 10, 11, 12, 13, 14].map(
-            (day) => `end_day_2026_12_${String(day).padStart(2, "0")}`,
+      const toKeys = (step: string, days: number[]): string[] =>
+        days.map((day) => `${step}-2026-12-${String(day).padStart(2, "0")}`);
+      const startsOrEndsRule: Node = {
+        or: [
+          on("day", "IS", ...toKeys("day", [7, 8, 9, 10, 11, 12, 13])),
+          on(
+            "end-day",
+            "IS",
+            ...toKeys("end-day", [7, 8, 9, 10, 11, 12, 13, 14]),
           ),
         ],
       };
@@ -1045,22 +962,16 @@ describe(
         await refreshAttributeViews(application.database);
 
         const answer = await read({
-          filtering: [
-            {
-              field: "date",
-              operator: "BETWEEN",
-              values: ["2026-12-15", "2026-12-15"],
-            },
-          ],
-          grouping: [["day"]],
-          selection: ["events"],
+          filtering: [on("date", "BETWEEN", "2026-12-15", "2026-12-15")],
+          levels: ["day"],
+          metrics: ["events"],
         });
 
         expect(answer.groupPage?.nodes).toStrictEqual([
           {
             levels: [
               {
-                key: "day_2026_12_15",
+                key: "day-2026-12-15",
                 label: "Tuesday, December 15, 2026",
               },
             ],
@@ -1081,18 +992,10 @@ describe(
       expect.hasAssertions();
 
       const inserted: CalendarEvent[] = [];
-      const dateRule = {
-        field: "date",
-        operator: "BETWEEN",
-        values: ["2026-12-06", "2026-12-12"],
-      };
-      const through = (first: string, last: string): unknown[] => [
+      const dateRule = on("date", "BETWEEN", "2026-12-06", "2026-12-12");
+      const through = (first: string, last: string): Node[] => [
         dateRule,
-        ...[first, last].map((day) => ({
-          field: "date",
-          operator: "BETWEEN",
-          values: [day, day],
-        })),
+        ...[first, last].map((day) => on("date", "BETWEEN", day, day)),
       ];
       const week = through("2026-12-06", "2026-12-12");
       const within = through("2026-12-08", "2026-12-10");
@@ -1129,13 +1032,13 @@ describe(
         const [weekly, inner] = await Promise.all([
           read({
             filtering: week,
-            grouping: [["body"]],
-            selection: ["events"],
+            levels: ["body"],
+            metrics: ["events"],
           }),
           read({
             filtering: within,
-            grouping: [["body"]],
-            selection: ["events"],
+            levels: ["body"],
+            metrics: ["events"],
           }),
         ]);
         const counts = (answer: CalendarEventsResponse): unknown[] =>
@@ -1144,8 +1047,8 @@ describe(
             values[0]?.value,
           ]);
 
-        expect(counts(weekly)).toStrictEqual([["body_mars", 1]]);
-        expect(counts(inner)).toStrictEqual([["body_mars", 3]]);
+        expect(counts(weekly)).toStrictEqual([["body-mars", 1]]);
+        expect(counts(inner)).toStrictEqual([["body-mars", 3]]);
       } finally {
         if (inserted.length > 0) {
           await application.database
@@ -1160,16 +1063,12 @@ describe(
       expect.hasAssertions();
 
       const inserted: CalendarEvent[] = [];
-      const dates = {
-        field: "date",
-        operator: "BETWEEN",
-        values: ["1999-12-31", "2000-01-01"],
-      };
+      const dates = on("date", "BETWEEN", "1999-12-31", "2000-01-01");
       const keys = async (level: string): Promise<unknown[]> => {
         const { groupPage } = await read({
           filtering: [dates],
-          grouping: [[level]],
-          selection: ["events"],
+          levels: [level],
+          metrics: ["events"],
           sorting: [{ field: "name", order: "ASCENDING" }],
         });
 
@@ -1199,34 +1098,28 @@ describe(
         await refreshAttributeViews(application.database);
 
         await expect(keys("decade")).resolves.toStrictEqual([
-          ["decade_1990", "1990s", 2],
-          ["decade_2000", "2000s", 1],
+          ["decade-1990", "1990s", 2],
+          ["decade-2000", "2000s", 1],
         ]);
-        await expect(keys("end_decade")).resolves.toStrictEqual([
-          ["end_decade_1990", "1990s", 1],
-          ["end_decade_2000", "2000s", 2],
+        await expect(keys("end-decade")).resolves.toStrictEqual([
+          ["end-decade-1990", "1990s", 1],
+          ["end-decade-2000", "2000s", 2],
         ]);
         await expect(keys("century")).resolves.toStrictEqual([
-          ["century_1900", "1900s", 2],
-          ["century_2000", "2000s", 1],
+          ["century-1900", "1900s", 2],
+          ["century-2000", "2000s", 1],
         ]);
-        await expect(keys("end_century")).resolves.toStrictEqual([
-          ["end_century_1900", "1900s", 1],
-          ["end_century_2000", "2000s", 2],
+        await expect(keys("end-century")).resolves.toStrictEqual([
+          ["end-century-1900", "1900s", 1],
+          ["end-century-2000", "2000s", 2],
         ]);
 
         const [opened, ended] = await Promise.all([
           read({
-            filtering: [
-              { operator: "IS_ANY_OF", values: ["century_1900"] },
-              dates,
-            ],
+            filtering: [on("century", "IS", "century-1900"), dates],
           }),
           read({
-            filtering: [
-              { operator: "IS_ANY_OF", values: ["end_decade_2000"] },
-              dates,
-            ],
+            filtering: [on("end-decade", "IS", "end-decade-2000"), dates],
           }),
         ]);
 
@@ -1246,21 +1139,202 @@ describe(
       }
     });
 
+    describe("sorts, pages, headings and periods", () => {
+      const DATES = on("date", "BETWEEN", "2027-08-01", "2027-08-31");
+      const inserted: CalendarEvent[] = [];
+      const venus = { field: "body", key: "body/body-venus" };
+
+      beforeAll(async () => {
+        for (const [name, start, end, attributes] of [
+          [
+            "Alpha",
+            "2027-08-01T14:00:00Z",
+            "2027-08-03T16:00:00Z",
+            [bodyVenus],
+          ],
+          [
+            "Bravo",
+            "2027-08-02T14:00:00Z",
+            "2027-08-02T15:00:00Z",
+            [bodyJupiter],
+          ],
+          ["Charlie", "2027-08-31T16:00:00Z", "2027-09-02T16:00:00Z", []],
+          ["Delta", "2027-08-05T14:00:00Z", "infinity", []],
+        ] as const) {
+          inserted.push(
+            await insertCalendarEvent(application.database, {
+              attributes: [...attributes],
+              end,
+              name,
+              start,
+              timezone: "America/New_York",
+            }),
+          );
+        }
+        await refreshAttributeViews(application.database);
+      }, DATABASE_TIMEOUT_MILLISECONDS);
+
+      afterAll(async () => {
+        await application.database
+          .repository(CalendarEvent)
+          .delete(inserted.map((event) => event.id));
+        await refreshAttributeViews(application.database);
+      });
+
+      /** The names of a page of events, in order. */
+      async function names(asked: Asked): Promise<(null | string)[]> {
+        const { eventPage } = await read({ filtering: [DATES], ...asked });
+
+        return (eventPage?.nodes ?? []).map(({ name }) => name);
+      }
+
+      /** Each group's keys and count of events. */
+      async function counted(asked: Asked): Promise<unknown[]> {
+        const { groupPage } = await read({
+          filtering: [DATES],
+          metrics: ["events"],
+          ...asked,
+        });
+
+        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
+          ...levels.map(({ key }) => key),
+          values[0]?.value,
+        ]);
+      }
+
+      it.each([
+        ["start", "ASCENDING", ["Alpha", "Bravo", "Delta", "Charlie"]],
+        ["start", "DESCENDING", ["Charlie", "Delta", "Bravo", "Alpha"]],
+        ["name", "ASCENDING", ["Alpha", "Bravo", "Charlie", "Delta"]],
+        ["name", "DESCENDING", ["Delta", "Charlie", "Bravo", "Alpha"]],
+        ["end", "ASCENDING", ["Bravo", "Alpha", "Charlie", "Delta"]],
+        ["end", "DESCENDING", ["Delta", "Charlie", "Alpha", "Bravo"]],
+        ["duration", "ASCENDING", ["Bravo", "Charlie", "Alpha", "Delta"]],
+        ["duration", "DESCENDING", ["Delta", "Alpha", "Charlie", "Bravo"]],
+        ["body", "ASCENDING", ["Bravo", "Alpha", "Delta", "Charlie"]],
+        ["body", "DESCENDING", ["Delta", "Charlie", "Alpha", "Bravo"]],
+      ])("sorts events by %s, %s", async (field, order, expected) => {
+        expect.hasAssertions();
+
+        await expect(
+          names({ sorting: [{ field, order }] }),
+        ).resolves.toStrictEqual(expected);
+      });
+
+      it("reads a page past the end as the last, and no events as one empty page", async () => {
+        expect.hasAssertions();
+
+        const [past, none] = await Promise.all([
+          read({ filtering: [DATES], page: 9, size: 3 }),
+          read({
+            filtering: [DATES, on("text", "CONTAINS", "zulu")],
+            page: 9,
+            size: 3,
+          }),
+        ]);
+
+        expect(past.eventPage?.pageInfo).toStrictEqual({
+          count: 2,
+          page: 2,
+          size: 3,
+        });
+        expect(past.eventPage?.nodes.map(({ name }) => name)).toStrictEqual([
+          "Charlie",
+        ]);
+        expect(none.eventPage).toStrictEqual({
+          nodes: [],
+          pageInfo: { count: 1, page: 1, size: 3 },
+          totalCount: 0,
+        });
+      });
+
+      it("groups two levels, the values not kept as headings under Other", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          counted({ filters: [venus.key], levels: [venus.field, "month"] }),
+        ).resolves.toStrictEqual([
+          ["body-venus", "month-2027-08", 1],
+          [null, "month-2027-08", 3],
+        ]);
+      });
+
+      it("lists the events of a path to a leaf", async () => {
+        expect.hasAssertions();
+
+        const grouping = { filters: [venus.key], levels: ["body", "month"] };
+
+        await expect(
+          names({ ...grouping, path: [venus.key, "month/month-2027-08"] }),
+        ).resolves.toStrictEqual(["Alpha"]);
+        await expect(
+          names({ ...grouping, path: ["body/other", "month/month-2027-08"] }),
+        ).resolves.toStrictEqual(["Bravo", "Delta", "Charlie"]);
+      });
+
+      it.each([
+        [
+          "day",
+          [
+            ["day-2027-08-01", 1],
+            ["day-2027-08-02", 1],
+            ["day-2027-08-05", 1],
+            ["day-2027-08-31", 1],
+          ],
+        ],
+        [
+          "end-day",
+          [
+            ["end-day-2027-08-02", 1],
+            ["end-day-2027-08-03", 1],
+            ["end-day-2027-09-02", 1],
+            [null, 1],
+          ],
+        ],
+        ["month", [["month-2027-08", 4]]],
+        [
+          "end-month",
+          [
+            ["end-month-2027-08", 2],
+            ["end-month-2027-09", 1],
+            [null, 1],
+          ],
+        ],
+      ])("counts by %s as the last level", async (level, expected) => {
+        expect.hasAssertions();
+
+        const groups = await counted({
+          filters: [venus.key],
+          levels: ["body", level],
+        });
+        const totals = new Map<null | string, number>();
+
+        for (const group of groups) {
+          const [, period, count] = group as [unknown, null | string, number];
+          totals.set(period, (totals.get(period) ?? 0) + count);
+        }
+
+        expect(
+          [...totals].toSorted(([left], [right]) =>
+            (left ?? "zzz").localeCompare(right ?? "zzz"),
+          ),
+        ).toStrictEqual(expected);
+      });
+    });
+
     it.each([
       ["start", "day, week, month, year, decade, century, weekday, hour"],
       [
         "end",
-        "end_day, end_week, end_month, end_year, end_decade, end_century, end_weekday, end_hour",
+        "end-day, end-week, end-month, end-year, end-decade, end-century, end-weekday, end-hour",
       ],
     ])(
       "refuses grouping by a bare %s, naming its steps",
       async (edge, steps) => {
         expect.hasAssertions();
 
-        for (const grouping of [[[edge]], [[edge, "body"]]]) {
-          const body = await application.query(CALENDAR_EVENTS_QUERY, {
-            grouping,
-          });
+        for (const levels of [[edge], ["body", edge]]) {
+          const body = await ask({ levels });
 
           expect(body.errors?.[0]?.message).toBe(
             `"${edge}" groups by one of its steps: ${steps}.`,

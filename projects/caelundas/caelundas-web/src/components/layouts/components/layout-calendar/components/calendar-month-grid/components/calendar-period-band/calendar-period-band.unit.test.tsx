@@ -8,11 +8,14 @@ import {
 
 import { CalendarPeriodBand } from "./calendar-period-band";
 
-import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  LevelsGrouping,
+  LoadedGroup,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { CalendarPeriodBandProperties } from "./calendar-period-band";
 import type { ReactNode } from "react";
 
-const GROUPING = [["id-Aspect", "id-Sign"]];
+const GROUPING = { filters: ["id/id-Aspect", "id/id-Sign"], levels: ["id"] };
 const MONTH = { first: "2026-03-01", last: "2026-03-31" };
 const GROUPS = [createLoadedGroup("Aspect", { events: [], spanCounts: [2] })];
 
@@ -20,7 +23,7 @@ const GROUPS = [createLoadedGroup("Aspect", { events: [], spanCounts: [2] })];
 function Band(
   properties: Readonly<
     CalendarPeriodBandProperties & {
-      grouping?: typeof GROUPING;
+      grouping?: LevelsGrouping;
       groups?: null | readonly LoadedGroup[];
     }
   >,
@@ -144,7 +147,7 @@ describe(CalendarPeriodBand, () => {
     render(
       <Band
         {...createProperties()}
-        grouping={[]}
+        grouping={{ levels: [] }}
         groups={null}
       />,
     );

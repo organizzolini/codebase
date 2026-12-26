@@ -14,23 +14,35 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 
 - `cors/` — works out the CORS options the browser's preflight is answered with (`CorsService`).
 - `events/` — reads the calendar's events, attribute counts and dataset summary from `caelundas_analytical` (`EventsService`): `query` runs a statement through `queryAnalytical`, `countAttributes` counts through `EventsQueryService.compileAttributeCounts`, and `findRecords` loads one page's full records from Postgres. `events.entities.ts` holds `CalendarEvent` and `CalendarEventAttribute`. `events/modules/` holds:
-  - `events-query/` — `EventsQueryService` compiles a `calendarEvents` read (`compile`) to one statement and the attribute counts (`compileAttributeCounts`), with `events-span/` (`EventsSpanService`: the zone and the span each event is measured over).
-  - `calendar-events/` — serves `calendarEvents` (`CalendarEventsResolver`) and imports `calendar-events-read/` (`CalendarEventsReadService`) and `calendar-attributes/` (`CalendarAttributesResolver`) for `attributes`: composes `events`, `filtering`, `grouping`, `sorting`, `selection`, `pagination`, `measures`, and `attributes`, `calendar-events/modules/calendar-events-input/` (`CalendarEventsInputService`, with `calendar-events-filter/` / `CalendarEventsFilterService`) validates and translates the five `calendarEvents` and `attributes` inputs (`filtering`, `grouping`, `sorting`, `selection`, `pagination`) and rejects `attribute:`-prefixed keys and a bare `start` or `end` grouping; `calendar-events/modules/calendar-events-read/` (`CalendarEventsReadModule`, `CalendarEventsReadService`) runs the query: one page of events or of groups; `calendar-events/modules/calendar-attributes/` (`CalendarAttributesModule`, `CalendarAttributesResolver`, `CalendarAttributesService`) serves the `attributes` query.
+  - `events-query/` — `EventsQueryService` compiles a `calendarEvents` read (`compile`) to one statement and the attribute counts (`compileAttributeCounts`), with `event-page/` (`EventPageService`: a page of events through `compilePage`), `events-span/` (`EventsSpanService`: the zone and the span each event is measured over), and `group-order/` (`GroupOrderService`: the order of the groups).
+  - `calendar-events/` — serves `calendarEvents` (`CalendarEventsResolver`) and imports `calendar-events-read/` (`CalendarEventsReadService`) and `calendar-attributes/` (`CalendarAttributesResolver`) for `attributes`: composes `events`, `filtering`, `grouping`, `sorting`, `selection`, `pagination`, `measures`, and `attributes`, `calendar-events/modules/calendar-events-input/` (`CalendarEventsInputService`) validates the shared `query` (with `metrics`) and the `attributes` `filtering`, adds the opened `path`'s conditions to the filter tree, reads the grouping and the sorting, and refuses a bare `start` or `end` grouping, a value used as a level or sort, and a field filtered by; `calendar-events/modules/calendar-events-read/` (`CalendarEventsReadModule`, `CalendarEventsReadService`) runs the query: one page of events or of groups; `calendar-events/modules/calendar-attributes/` (`CalendarAttributesModule`, `CalendarAttributesResolver`, `CalendarAttributesService`) serves the `attributes` query.
   - `grouping/` — validates grouping levels, enforces `isGroupable`, and names each group key (`GroupingService`), with `grouping-sql/` (`GroupingSqlService`: compiles each level to an `event_id`, `group_key` relation over the analytical tables).
-  - `pagination/` (`PaginationService`: validates `PaginationInput` and slices top-level rows into `groupPage` when grouped or `eventPage` otherwise), `selection/` (`SelectionService`: enforces `isSelectable`, validates columns `name`, `start`, `end`, `duration`, and filters returned event columns and attributes), and `sorting/` (`SortingService`: resolves each sort level, enforces `isSortable`, places a field's values in rank order, and orders events in SQL).
-- `filtering/` — parses a filter (`FilteringService`: `read`, `parse`, `readDateRange`, `readBoundingDateRange`), and splits calendar fields (`event-filter-calendar-fields/`, with `event-filter-time-keys/` / `EventFilterTimeKeysService` for time-key parsing and date bounds), numbers (`event-filter-numbers/`), values (`event-filter-values/`), and the SQL compiler (`event-filter-sql/` / `EventFilterSqlService`). One `is any of` or `is none of` rule is a flat union of its values, its attributes read by one scan of the attribute links (bounded to the queried dates), and a group joins its rules under its combinator. An attribute's `isFilterable` flag only shapes the Filter menu: no filter is rejected for it.
+  - `pagination/` (`PaginationService`: validates `PaginationInput` and slices top-level rows into `groupPage` when grouped or `eventPage` otherwise), `selection/` (`SelectionService`: enforces `isSelectable`, validates columns `name`, `start`, `end`, `duration`, and filters returned event columns and attributes), and `sorting/` (`SortingService`: resolves each sort level, enforces `isSortable`, and places a field's values in rank order).
+- `filtering/` — compiles the filter tree through `compileFilter` of [`@codebase/persistence`](../../common/persistence/README.md) and reads the days that bound it (`FilteringService`: `compile`, `readDates`). `event-filter-map/` / `EventFilterMapService` says how each field is stored, `event-filter-time-keys/` parses time keys and `event-filter-values/` reads values. An attribute's `isFilterable` flag only shapes the Filter menu: no filter is rejected for it.
 - `health/` — serves `health` (`HealthResolver`, `HealthService`).
 - `metrics/` — serves `metrics`, the metric and measure catalog query (`MetricsResolver`). `metrics/modules/` holds `measures/` (`MeasuresService`, with `catalog-builder/` / `CatalogBuilderService`) for loading `measures`, `metrics`, and `metric_expressions` and compiling expressions to SQL, with `measure-sql/` (`MeasureSqlService`: writes the select of one `measures` CTE, computing the 18 measures in `MEASURE_REGISTRY`).
 - `skyfield/` — serves `skyfield`, the real sky for a place and moment as equatorial data (right ascension and declination, every curve sampled at most a degree apart); how it is drawn is the reader's own choice, so no input describes a color, a size, or a view. `SkyfieldCatalogService` reads the stars, constellations, and borders from Postgres once at startup and computes everything no query changes; `SkyfieldSkyService` answers each query from that catalog, adding the parts of the ecliptic, the wheel, and the bodies the input asks for.
-- `attributes/` — owns `AttributesService`, `attribute-rows/` (`AttributeRowsService`: the rows of the `attributes` answer, with `start` and `end` added from one constant), and `natural-order/` (`NaturalOrderService`): reads every root, field and value once into an `AttributeIndex` (a root heads its fields and is their `section`), and maps between external `attributes.key` values (`idByKey` / `keyById`) and internal UUIDs. An attribute's `path` is its slugs joined by `_` (`PATH_SEPARATOR`), which everything compares; its `names` are only for display.
+- `attributes/` — owns `AttributesService`, `attribute-rows/` (`AttributeRowsService`: the rows of the `attributes` answer, with `start` and `end` added from one constant), and `natural-order/` (`NaturalOrderService`): reads every root, field and value once into an `AttributeIndex` (a root heads its fields and is their `section`), and maps between external keys (`idByKey` / `keyById`) and internal UUIDs. A stored `attributes.key` joins words with `_`; the API, filters and site write it hyphenated (`body-mars`), and `attributes.utilities.ts` alone converts it (`toExternalKey`, `toExternalKeySql`). An attribute's `path` is its slugs joined by `_` (`PATH_SEPARATOR`), which everything compares; its `names` are only for display.
 
-Modules nest under the one that drives them: `calendar-events` (with `calendar-events-input`/`calendar-events-filter`, `calendar-events-read`, and `calendar-attributes`), `events-query` (with `events-span`), `grouping` (with `grouping-sql`), `pagination`, `selection`, and `sorting` under `events`; `event-filter-calendar-fields` (and `event-filter-time-keys`), `event-filter-numbers`, `event-filter-sql`, and `event-filter-values` under `filtering`; `measures` (with `catalog-builder` and `measure-sql`) under `metrics`; `skyfield-bodies`, `skyfield-catalog` (with `skyfield-colors` and `skyfield-lines`), `skyfield-input`, `skyfield-sidereal-time`, and `skyfield-sky` (with `skyfield-ecliptic` and `skyfield-wheel`) under `skyfield`; `attribute-rows` and `natural-order` under `attributes`.
+Modules nest under the one that drives them: `calendar-events` (with `calendar-events-input`, `calendar-events-read`, and `calendar-attributes`), `events-query` (with `event-page`, `events-span`, and `group-order`), `grouping` (with `grouping-sql`), `pagination`, `selection`, and `sorting` under `events`; `event-filter-map`, `event-filter-time-keys`, and `event-filter-values` under `filtering`; `measures` (with `catalog-builder` and `measure-sql`) under `metrics`; `skyfield-bodies`, `skyfield-catalog` (with `skyfield-colors` and `skyfield-lines`), `skyfield-input`, `skyfield-sidereal-time`, and `skyfield-sky` (with `skyfield-ecliptic` and `skyfield-wheel`) under `skyfield`; `attribute-rows` and `natural-order` under `attributes`.
 
 Module edges run one way: `calendar-events` reads `events`, `filtering`, `pagination`, `selection`, `sorting`, `grouping`, `measures`, and `attributes`; `events` reads `events-query` and `attributes`; `events-query` reads `filtering`, `grouping`, `sorting`, `measures`, and `measure-sql`; `grouping` reads `attributes`; `selection` reads `attributes`; `sorting` reads `attributes` and `measures`; `metrics` owns `measures` without importing `events` or `attributes`.
 
+## Filtering
+
+Every field is a `custom` storage in the shared builder's map, attributes included. Its `link` storage compiles to a correlated `exists` in a `coalesce`, which DuckDB runs slower than `e.id in (select …)` over the attribute links. On the development data (28,537 events, 382,206 links), best of eight alternating reads against the joins before it:
+
+| Attributes compiled as | Change in read time |
+| --- | --- |
+| `link` | up to +19% (`or` of attributes over a year) |
+| `link`, without the builder's `coalesce` | up to +20%, on a date-bounded `or` only |
+| `custom`, `in (select …)` | -10% to +6% |
+
+Keep the dates of a `date` rule, or of top-level time keys, as a plain condition ahead of the filter: the builder wraps each condition in `coalesce`, so only the plain one lets DuckLake skip files.
+
 ## Analytical SQL
 
-An `attributes` read is one statement over `caelundas_analytical`: the counts. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `queryAnalytical` from `@codebase/persistence`. An events page then reads its records from Postgres. The statement is a CTE an input, leaving out any whose input asks nothing:
+An `attributes` read is one statement over `caelundas_analytical`: the counts. A `calendarEvents` read is one too, always in New York's zone (`TIMEZONE`), where every ingestion observes from, compiled by `EventsQueryService`, run through `queryAnalytical` from `@codebase/persistence`. An events page then reads its records from Postgres. A page of events is the shared builder's; every other `calendarEvents` statement is a CTE an input, leaving out any whose input asks nothing:
 
 ```sql
 with filtering as materialized (select … from calendar_events e where …),
@@ -40,7 +52,36 @@ metrics as (…), sorting as (…), pagination as (… limit … offset …)
 select * from pagination
 ```
 
-Events skip from `filtering` to `sorting`, with `order by … limit` and no window over every event; the whole set stops at `metrics`. Never keep a second form of a statement or an in-memory filter, group, measure or order: change the compilers.
+The whole set stops at `metrics`. Never keep a second form of a statement or an in-memory filter, group, measure or order: change the compilers.
+
+### What the shared builder compiles
+
+| Read | Compiled by | Why |
+| --- | --- | --- |
+| The filter | `compileFilter` | [Filtering](#filtering) |
+| A page of events | `compilePage`, sorting included (`EventPageService`) | Same speed |
+| Groups | Our statement | `compileLevel` cannot say them, or says them slower |
+
+`compilePage` takes the filter's map with a `sortKey` a sort field. The days stay a plain condition inside `from`, ahead of the filter, and the map's `paging` reads a page past the last as the last. Best of three alternating runs over the ten built-in views and the development data, against the statement before it:
+
+| Events pages | Before | `compilePage` |
+| --- | --- | --- |
+| A month, 10 views | 1157 ms | 1133 ms |
+| A year, 10 views | 1145 ms | 1101 ms |
+| A year sorted by `body` | 161 ms | 152 ms |
+| A year sorted by `duration` | 65 ms | 65 ms |
+
+`compileLevel` answers one level and measures with `max`, `min` and `sum`. Every grouped read of the built-in views and of the calendar's counts by period has two levels, or a median, a distinct count or covered time, so it can say none of them. One level counting events and minutes it can say. There, on one statement, best of four, with the same answers:
+
+| One level over a year | Our statement | `compileLevel` |
+| --- | --- | --- |
+| `sign` | 67 ms | 83 ms |
+| `body` | 104 ms | 123 ms |
+| `event-type` | 75 ms | 100 ms |
+| `month` | 37 ms | 27 ms |
+| `day` | 36 ms | 29 ms |
+
+Its gain on a time step is about 10 ms, only unfiltered (under an attribute filter the two are within 6 ms), on the first page in the default order, with no chosen headings: it cannot keep the other values under Other, read a page past the end as the last in one statement, or sort by anything but the count. So groups keep one form.
 
 The SQL must parse in both Postgres and DuckDB. Compare ids with `=` joined by `or` (pg_duckdb loses the parameter types of an `in (...)` list), type a selected parameter with a cast from text to another type, and inline, not bind, text a function takes, such as the zone: one parameter DuckDB cannot type leaves every output column untyped, which pg_duckdb refuses. Compare days as dates, so DuckLake skips files.
 
@@ -52,28 +93,29 @@ The analytical tables are filled by ingest, so a write shows up only after its n
 
 ## Vocabulary
 
-The queries are `calendarEvents`, `attributes`, `metrics`, `skyfield` and `health`. `calendarEvents` and `attributes` share five inputs, and a bad one is a `BadRequestException`:
+The queries are `calendarEvents`, `attributes`, `metrics`, `skyfield` and `health`. `calendarEvents` takes the shared `query: QueryInput!` and `metrics: [String!]`, and `attributes` takes `filtering: FilteringInput`. `queryInputSchema` from `@codebase/interface` checks them, built once in `calendar-events.constants.ts` with this API's limits (16 levels, 256 headings, a page of 1000, 128 metrics), and a bad one is a `BadRequestException`:
 
-- **`filtering` (`[FilterItemInput!]`)**: AND-ed rules (`field`, `operator`, `values`, `negated`) or nested `AND`/`OR` groups (`combinator`, `items`). A date rule (`date BETWEEN [first, last]`) keeps the events overlapping those local days, so two one-day rules keep the events running through both. A rule the compiler cannot read is refused with its reason, never left out.
-- **`grouping` (`[[String!]!]`)**: up to 16 levels of 256 entries, all evaluated together. One entry is a field (a group per value), a value, or a time period; several make a group each.
-- **`sorting` (`[SortLevelInput!]`)**: `field` and `order`. A field is, first match wins, `group`, `name`, `count`, `duration`, `start`, `end`, a sortable attribute key, or, for groups and the whole set, a metric slug. Events ignore `group` and `count`.
-- **`selection` (`[String!]`)**: names, each, first match wins, an event column (`name`, `start`, `end`, `duration`), an attribute key, or a metric slug or alias (`total-duration` for the metric behind the column `duration`).
-- **`pagination` (`PaginationInput`)**: `page` from 1 and `size` (1 to 1000, default 100). A page past the end reads as the last.
+- **`filtering`**: one tree of `and`, `or`, `not` and `condition` nodes, at most 8 deep and 64 nodes (a value counts as a node, a `BETWEEN`'s two do not); `not` is the only negative. A field is an attribute (`IS` its values, or the field itself for any of them; `ALL_OF` each of them; `ANY` a value of it but none of those named; numbered values such as Harmonic also compare as numbers), `date` (`BETWEEN` two local days, either open, the events overlapping them, so two one-day rules keep the events running through both), `hour` and `duration` (number operators; `duration` also `IS` its unit values), `weekday`, `text` (`CONTAINS`), or a grouping step (`day`, `end-week` and the rest, `IS` their keys). A rule the compiler cannot read is refused with its reason, never left out.
+- **`grouping`**: `levels`, one slug each (a field or a time step), answered together, a group per combination of keys. `filters` (`sign/sign-aries`) keep those values as headings and leave the rest of a level under Other.
+- **`path`**: the opened headings, outermost first (`sign/sign-aries`, or `sign/other` for Other), at most one a level. The levels below them are grouped; with none left, the events are listed.
+- **`sorting`**: `levels` of `field` and `order`. A field is, first match wins, `group`, `name`, `count`, `duration`, `start`, `end`, a sortable attribute, or, for groups and the whole set, a metric slug. Events ignore `group` and `count`.
+- **`selecting.attributes`**: event columns (`name`, `start`, `end`, `duration`) and attribute keys. **`metrics`**: metric slugs or aliases (`total-duration` for the metric behind the column `duration`).
+- **`pagination`**: `page` from 1 and `size` (1 to 1000), both required. A page past the end reads as the last.
 
-What is grouped or selected decides the read:
+What is grouped or asked decides the read:
 
-| Grouping | Selection                          | Answer                                       |
-| -------- | ---------------------------------- | -------------------------------------------- |
-| none     | nothing, columns or attributes     | `eventPage`, those event fields              |
-| none     | only metrics                       | `groupPage` of one group, `levels: []`       |
-| none     | metrics with columns or attributes | `BadRequestException`                        |
-| levels   | anything                           | `groupPage`, a group per combination of keys |
+| Levels left | Asked                              | Answer                                       |
+| ----------- | ---------------------------------- | -------------------------------------------- |
+| none        | nothing, columns or attributes     | `eventPage`, those event fields              |
+| none        | only metrics                       | `groupPage` of one group, `levels: []`       |
+| none        | metrics with columns or attributes | `BadRequestException`                        |
+| some        | anything                           | `groupPage`, a group per combination of keys |
 
-A group is `{ levels: [{ key, label }], values: [{ field, value }] }`, a level per grouping level and a value per selected name, in order: a metric's value, or a column's or attribute's distinct count.
+A group is `{ levels: [{ key, label }], values: [{ field, value }] }`, a level per grouping level left and a value per asked name, attributes then metrics: a metric's value, or a column's or attribute's distinct count.
 
-- **Time keys**: `day`, `week` (Sunday first), `month`, `year`, `decade`, `century` (1900 is 1900–1999), `weekday` (Sunday = 0) and `hour` read as attributes: `<period>_<value>` the start, `end_…` the end. `start` and `end` are attributes whose grouping steps these are, so neither groups by itself. `temporality` and `duration` are stored fields; the event column `duration` only selects and sorts.
-- **The `Other` group**: events fitting no key of a level have `key: null`, ranked last, and open with `{ operator: IS_ANY_OF, values: levelEntries, negated: true }`.
-- **Keys**: attributes are named by bare `key` (a field's `sign`, a value's `sign_aries`), never `attribute:`-prefixed.
+- **Time keys**: `day`, `week` (Sunday first), `month`, `year`, `decade`, `century` (1900 is 1900–1999), `weekday` (Sunday = 0) and `hour` read as attributes: `<period>-<value>` the start, `end-…` the end. `start` and `end` are attributes whose grouping steps these are, so neither groups by itself. `temporality` and `duration` are stored fields; the event column `duration` only selects and sorts.
+- **The `Other` group**: events fitting no key of a level have `key: null`, ranked last, and open with the path slug `<level>/other`.
+- **Keys**: attributes are named by bare slug (a field's `sign`, a value's `sign-aries`), never prefixed. Only a field or a step is a level or a sort and only a value is filtered by, so `attributes` answers `isGroupable` false for every value.
 - **Flags**: `isGroupable`, `isSortable` and `isSelectable` reject an attribute they keep out. `isFilterable` only shapes the Filter menu.
 
 A TypeScript `enum` is banned by lint: use an `as const` object with a union type of the same name, and `registerEnumType` for GraphQL.
@@ -82,14 +124,14 @@ A TypeScript `enum` is banned by lint: use an `as const` object with a union typ
 
 `metrics` (no arguments) returns the `MetricCatalog` of measures and metrics. `calendarEvents` evaluates selected catalog metrics over the filtered events as a whole or per group in SQL. Event reads are analytical SQL; the catalog, attributes and page records come through TypeORM repositories.
 
-- **The catalog is data, the computation is code.** `measures`, `metrics`, and `metric_expressions` (a closure-table tree, loaded with `findTrees()`) are seeded by the caelundas-db migration. `MeasuresService` loads them once, builds each tree, and fails the load on a measure with no registry entry or another unit, a malformed tree, an unknown operator, or a metric that reads itself. `calendarEvents` takes metric **slugs** (plus `METRIC_ALIASES` such as `total-duration` → `duration`); an unknown one throws `BadRequestException` listing the known slugs.
-- **The measure registry** (`MEASURE_REGISTRY` in `metrics/modules/measures`) says how each of the 18 measures is computed: its `aggregate` kind, how it reads an event, a percentile `argument`, whether it is `progressiveOnly`, and its unit. `progressiveOnly` keeps the events that carry the attribute `temporality_progressive`. `MeasureSqlService` writes a kind as SQL over the matched events, `MeasuresService.compileExpression` writes an expression over them, and `deriveAdditive` derives what the catalog reports.
+- **The catalog is data, the computation is code.** `measures`, `metrics`, and `metric_expressions` (a closure-table tree, loaded with `findTrees()`) are seeded by the caelundas-db migration. `MeasuresService` loads them once, builds each tree, and fails the load on a measure with no registry entry or another unit, a malformed tree, an unknown operator, or a metric that reads itself. `calendarEvents` takes metric **slugs** in `metrics` (plus `METRIC_ALIASES` such as `total-duration` → `duration`); an unknown one throws `BadRequestException` listing the known slugs.
+- **The measure registry** (`MEASURE_REGISTRY` in `metrics/modules/measures`) says how each of the 18 measures is computed: its `aggregate` kind, how it reads an event, a percentile `argument`, whether it is `progressiveOnly`, and its unit. `progressiveOnly` keeps the events that carry the attribute `temporality-progressive`. `MeasureSqlService` writes a kind as SQL over the matched events, `MeasuresService.compileExpression` writes an expression over them, and `deriveAdditive` derives what the catalog reports.
 - **Percent of time**: the four percents divide the minutes of each event's interval clipped to the queried span by its length; covered is the union of the intervals (0 to 100), total is their sum (it may pass 100); a span of no length reads `null`.
-- **Comparing**: the client requests a previous period by batching another aliased `calendarEvents` call with the date filter shifted earlier and merging the values client-side.
+- **Comparing**: the client requests a previous period by batching another aliased `calendarEvents` call with the date condition shifted earlier and merging the values client-side.
 - **Groups**: a group measures its own distinct events; an event in two groups of a level counts in both.
-- **Each facet is an OR, facets are ANDed**: a filter rule picking several values of one attribute with `IS_ANY_OF` is the flat union (the event carries at least one picked value; picking the field itself means any of its values), with no branch split, and `IS_NONE_OF` is its opposite. An intersection is a second rule; opening a group or mirroring a Group level uses `IS_ANY_OF` because a level's picks are alternatives.
+- **Each facet is an OR, facets are ANDed**: an `IS` condition picking several values of one attribute is the flat union (the event carries at least one picked value; picking the field itself means any of its values), with no branch split, and `not` around it is its opposite. An intersection is a second condition.
 - **Open edges**: the statement compares an [open edge](../caelundas-db/AGENTS.md#open-edges) as the infinity the tables store. Its epoch and minutes read as null, so the measures skip it, and `toDurationSql` makes them infinite where events are filtered, sorted or grouped by length. `EventsService.toRecord` is the one place that turns it into the null the schema answers. A filter and its negation split the events between them, so `none of` keeps an open event that `any of` leaves out.
-- **Event and attribute fields**: a `CalendarEvent` has `name` and `note`, no `color`, `location`, or server-attached `groups`. The `attributes` answer is flat: every root, then every attribute, then every value, one row a `slug`, each naming its `parents`; `section` is for display only, and a value's `name` is prefixed with its attribute's name when another value shares it. The GraphQL schema names attributes by bare `key` (`sign_aries`, `sign`) across every input and output boundary and keeps their UUIDs inside.
+- **Event and attribute fields**: a `CalendarEvent` has `name` and `note`, no `color`, `location`, or server-attached `groups`. The `attributes` answer is flat: every root, then every attribute, then every value, one row a `slug`, each naming its `parents`; `section` is for display only, and a value's `name` is prefixed with its attribute's name when another value shares it. The GraphQL schema names attributes by bare `key` (`sign-aries`, `sign`) across every input and output boundary and keeps their UUIDs inside.
 - **Tests** seed events through the helpers in `testing/events-application.ts` (`insertCalendarEvent`, `attributeCalendarEvent`, `refreshAttributeViews`), which use repositories, never the CLI.
 
 ## Infrastructure

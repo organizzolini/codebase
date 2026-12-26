@@ -1,5 +1,6 @@
 import { isMetricName } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_COLUMN_IDS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { toFirstPage } from "../../hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { SORT_LOOKS, SORT_OPTIONS } from "../../query-string.constants";
 
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
@@ -63,21 +64,19 @@ export function toColumnsSearch(
   const isDefault =
     columns.length === 0 ||
     JSON.stringify(columns) === JSON.stringify(DEFAULT_COLUMN_IDS);
-  const select = [
-    ...(isDefault ? [] : columns),
-    ...(previous.select ?? []).filter((name) => isMetricName(catalog, name)),
-  ];
+  const attributes = isDefault ? [] : columns;
+  const metrics = previous.selecting?.metrics;
   const sort = dropHiddenSorts(
-    previous.sort,
+    previous.sorting?.levels,
     columns.length === 0 ? DEFAULT_COLUMN_IDS : columns,
     catalog,
   );
 
   return {
     ...previous,
-    page: undefined,
-    select: select.length === 0 ? undefined : select,
-    sort: sort.length === 0 ? undefined : sort,
+    pagination: toFirstPage(previous.pagination),
+    selecting: toSelecting(attributes, metrics),
+    sorting: sort.length === 0 ? undefined : { levels: sort },
   };
 }
 
@@ -104,4 +103,17 @@ function dropHiddenSorts(
   }
 
   return shown;
+}
+
+/** The link's selection; none when it names no column, attribute or metric. */
+function toSelecting(
+  attributes: readonly string[],
+  metrics: readonly string[] | undefined,
+): CalendarSearch["selecting"] {
+  if (attributes.length === 0 && metrics === undefined) return undefined;
+
+  return {
+    attributes: [...attributes],
+    ...(metrics && { metrics: [...metrics] }),
+  };
 }

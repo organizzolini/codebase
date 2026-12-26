@@ -33,10 +33,10 @@ const LEO = [
 export const SKY_EVENTS: readonly FixtureEvent[] = [
   {
     attributeIds: [
-      "event-subtype_simple-aspect",
-      "simple-aspect_trine",
-      "body_mars",
-      "body_venus",
+      "event-subtype-simple-aspect",
+      "simple-aspect-trine",
+      "body-mars",
+      "body-venus",
     ],
     end: "2026-03-04T06:00:00.000Z",
     id: "event-mars-trine-venus",
@@ -47,10 +47,10 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
   },
   {
     attributeIds: [
-      "event-subtype_eclipse",
-      "eclipse_lunar-eclipse",
-      "eclipse-type_total",
-      "body_moon",
+      "event-subtype-eclipse",
+      "eclipse-lunar-eclipse",
+      "eclipse-type-total",
+      "body-moon",
     ],
     end: "2026-03-04T06:00:00.000Z",
     id: "event-lunar-eclipse",
@@ -65,22 +65,22 @@ export const SKY_EVENTS: readonly FixtureEvent[] = [
 export const SKY_ATTRIBUTES: readonly FixtureAttribute[] = [
   ...FIXTURE_ATTRIBUTES,
   {
-    id: "simple-aspect_trine",
+    id: "simple-aspect-trine",
     name: "Trine",
     parentId: "simple-aspect",
     section: "Major",
   },
-  { id: "body_moon", name: "Moon", parentId: "body", section: "Luminaries" },
-  { id: "event-subtype_eclipse", name: "Eclipse", parentId: "event-subtype" },
+  { id: "body-moon", name: "Moon", parentId: "body", section: "Luminaries" },
+  { id: "event-subtype-eclipse", name: "Eclipse", parentId: "event-subtype" },
   { id: "eclipse", name: "Eclipse", parentId: null, section: "Eclipse" },
-  { id: "eclipse_lunar-eclipse", name: "Lunar Eclipse", parentId: "eclipse" },
+  { id: "eclipse-lunar-eclipse", name: "Lunar Eclipse", parentId: "eclipse" },
   {
     id: "eclipse-type",
     name: "Eclipse Type",
     parentId: null,
     section: "Eclipse",
   },
-  { id: "eclipse-type_total", name: "Total", parentId: "eclipse-type" },
+  { id: "eclipse-type-total", name: "Total", parentId: "eclipse-type" },
 ];
 
 /** A sky with nothing on it, at a sidereal angle. */

@@ -3,7 +3,6 @@ import {
   DERIVED_FILTERS,
   PERIOD_FILTERS,
 } from "../../../../query-string.constants";
-import { toLinkLevel } from "../../../../query-string.utilities";
 import { HEADING_PREFIX } from "../../../use-facet-tree/use-facet-tree.constants";
 import { isFieldSlug } from "../../../use-group-query/event-group-layouts.utilities";
 
@@ -41,11 +40,17 @@ export function listFieldRows(
   return fields;
 }
 
-/** Names a level: each field it groups by, with its values. */
+/** Names a level, given its attribute or its chosen `attribute/value` headings. */
 export function toDescribeLevel(
   sources: Readonly<DescribeLevelSources>,
 ): (slugs: readonly string[]) => LevelLook {
-  return (entries) => joinParts(listParts(toLinkLevel(entries), sources));
+  return (entries) =>
+    joinParts(
+      listParts(
+        entries.map((entry) => entry.slice(entry.indexOf("/") + 1)),
+        sources,
+      ),
+    );
 }
 
 /**

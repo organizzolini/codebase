@@ -1,23 +1,20 @@
 import { Module } from "@nestjs/common";
 
 import { FilteringService } from "./filtering.service";
-import { EventFilterCalendarFieldsModule } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.module";
-import { EventFilterNumbersModule } from "./modules/event-filter-numbers/event-filter-numbers.module";
-import { EventFilterSqlModule } from "./modules/event-filter-sql/event-filter-sql.module";
+import { EventFilterMapModule } from "./modules/event-filter-map/event-filter-map.module";
+import { EventFilterTimeKeysModule } from "./modules/event-filter-time-keys/event-filter-time-keys.module";
 import { EventFilterValuesModule } from "./modules/event-filter-values/event-filter-values.module";
 
 /**
- * Filtering module: validates the filter a query was given, turns it into an
- * SQL condition.
+ * Filtering module: turns the filter a query was given into an SQL condition.
  */
 @Module({
   controllers: [],
-  exports: [EventFilterSqlModule, FilteringService],
+  exports: [EventFilterTimeKeysModule, FilteringService],
   imports: [
+    EventFilterMapModule,
+    EventFilterTimeKeysModule,
     EventFilterValuesModule,
-    EventFilterNumbersModule,
-    EventFilterCalendarFieldsModule,
-    EventFilterSqlModule,
   ],
   providers: [FilteringService],
 })

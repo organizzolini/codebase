@@ -2,9 +2,9 @@
 
 ## Point of view
 
-Pick an emotional register before you compose - calm, operational, premium, editorial, dense, energetic - and let layout, spacing, surface treatment, and icon behavior all reinforce it. One or two memorable decisions and restraint everywhere else beats ten generic ones. UI with no point of view reads as generated.
+Pick 1 register before you compose (calm, operational, premium, editorial, dense or energetic) and let layout, spacing, surfaces and icons reinforce it: 1 or 2 memorable decisions, restraint everywhere else. UI with no point of view reads as generated.
 
-**The bar:** before you finish, ask: would a product team keep this instead of replacing it? Does it still feel strong after swapping in real content? If not, reuse the shipped ReUI design harder - don't restyle it into something new - then run the [quality.md](./quality.md) gates.
+**The bar:** would a product team keep this instead of replacing it, with real content swapped in? If not, reuse the shipped ReUI design harder (never restyle it into something new), then run the [quality.md](./quality.md) gates.
 
 ## House defaults
 
@@ -30,6 +30,8 @@ Pick an emotional register before you compose - calm, operational, premium, edit
 ## Hierarchy
 
 - 1 focal point per card or panel: the dominant metric or task, then its label, then detail. Borders, separators and surfaces make 2 to 3 bands, never equal weight everywhere.
+- Proportion: at most 2 column ratios; sibling panels and KPI tiles share 1 height.
+- 1 face per value: a status looks the same on every surface.
 - Overloaded? Remove, in order: decorative summaries, duplicate context, extra badges, long descriptions, secondary actions, mismatched icon treatments.
 
 ## Spacing and copy
@@ -41,6 +43,7 @@ Pick an emotional register before you compose - calm, operational, premium, edit
 
 - `Frame` for data and operational surfaces (tables, lists, tool panels); `Card` for bounded sections and marketing.
 - Prefer 1 container family per screen. With a KPI row and a table, use FramePanels for both, or Cards for the KPIs and a Frame for the table; never a Card inside a Frame or a Frame inside a Card.
+- On a muted band (`FrameHeader`, `FrameFooter`, `bg-muted`) a button is `variant="outline"` or primary, never `ghost`.
 - A `data-grid` inside a Frame is the one place for `<FramePanel className="p-0">`; elsewhere no padding on slots. This is the 1 exception to the Slot padding row above.
 - 1 archetype per screen (operational ones and the marketing spine): [compose.md](./compose.md) lists each with its regions.
 
@@ -48,9 +51,10 @@ Pick an emotional register before you compose - calm, operational, premium, edit
 
 - A KPI value is `text-2xl font-semibold tracking-tight tabular-nums`.
 - `size="sm"` on dense surfaces, `variant="outline"` for secondary actions, `ghost` for row actions; 1 primary per region, 1 variant per toolbar.
+- 1 control height per toolbar; an icon sits on its label's centre line.
 - A toolbar separator is `<Separator orientation="vertical" className="my-auto h-4" />`; at a 390px viewport a toolbar stays on 1 row.
 
 ## States and responsive
 
-- Empty: a short message plus the primary action. Loading: a `Skeleton` in the real layout, never a centered spinner. Error: inline with a retry.
+- Empty: a message plus the primary action; loading: a `Skeleton` in the real layout, never a centered spinner; error: inline with a retry.
 - No horizontal page scroll at 390px: reflow to 1 column instead of shrinking; `min-w-0` on the shrinking parent and `truncate` on single-line labels.

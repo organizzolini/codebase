@@ -1,13 +1,14 @@
-import {
-  NAME_SEPARATOR,
-  PATH_SEPARATOR,
-} from "../../../../../../../../../calendar-frame/events-api.constants";
+import { NAME_SEPARATOR } from "../../../../../../../../../calendar-frame/events-api.constants";
 import {
   FILE_BY_ATTRIBUTE_NAME,
   GLYPH_BY_ATTRIBUTE_NAME,
 } from "../../../../attribute-lead-icons.constants";
 
-import { ROOT_PREFIX } from "./use-attribute-glyph.constants";
+import {
+  FILE_BY_ATTRIBUTE_KEY,
+  GLYPH_BY_ATTRIBUTE_KEY,
+  ROOT_PREFIX,
+} from "./use-attribute-glyph.constants";
 
 import type { UseAttributeGlyphResult } from "./use-attribute-glyph.types";
 
@@ -23,13 +24,7 @@ export function useAttributeGlyph(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const idNames =
-    id === undefined
-      ? []
-      : id
-          .replace(ROOT_PREFIX, "")
-          .split(PATH_SEPARATOR)
-          .map((part) => toName(part));
+  const key = id?.replace(ROOT_PREFIX, "") ?? "";
   const labelNames = label.split(NAME_SEPARATOR);
 
   // 💪 Handlers
@@ -39,10 +34,10 @@ export function useAttributeGlyph(
   // 🎁 Result
   return {
     file:
-      findByNames(FILE_BY_ATTRIBUTE_NAME, idNames) ??
+      FILE_BY_ATTRIBUTE_KEY[key] ??
       findByNames(FILE_BY_ATTRIBUTE_NAME, labelNames),
     glyph:
-      findByNames(GLYPH_BY_ATTRIBUTE_NAME, idNames) ??
+      GLYPH_BY_ATTRIBUTE_KEY[key] ??
       findByNames(GLYPH_BY_ATTRIBUTE_NAME, labelNames),
   };
 }
@@ -63,14 +58,4 @@ function findByNames(
     values[name] ??
     values[name.replace(/ Focal$/u, "")]
   );
-}
-
-/**
- * The name one part of an id stands for, such as First Quarter for "first-quarter".
- */
-function toName(part: string): string {
-  return part
-    .split("-")
-    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
-    .join(" ");
 }
