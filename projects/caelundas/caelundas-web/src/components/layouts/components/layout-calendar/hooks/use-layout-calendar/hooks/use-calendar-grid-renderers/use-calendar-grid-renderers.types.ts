@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  EventGrouping,
+  LevelsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { AllDayMode } from "../../../../components/calendar-all-day/calendar-all-day.types";
@@ -20,7 +20,7 @@ export interface UseCalendarGridRenderersProperties {
   events: readonly CalendarEventRecord[];
   fields: readonly EventGroupField[];
   groupColors: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   onAllDayModeChange: ((mode: AllDayMode) => void) | undefined;
   onOpenDay: DayOpener | undefined;
   timeZone: string;

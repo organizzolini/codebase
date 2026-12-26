@@ -80,4 +80,7 @@ export interface ViewLink {
 }
 
 /** What a view writes: its filter, grouping and sort. */
-export type ViewSearch = Pick<CalendarSearch, "filter" | "group" | "sort">;
+export type ViewSearch = Pick<
+  CalendarSearch,
+  "filtering" | "grouping" | "sorting"
+>;

@@ -41,7 +41,7 @@ describe(useLayoutTimelineRows, () => {
         events: EVENTS,
         expanded: new Set<string>(),
         failed: new Set<string>(),
-        grouping: [],
+        grouping: { levels: [] },
         groups: null,
       }),
     );
@@ -59,7 +59,7 @@ describe(useLayoutTimelineRows, () => {
         events: EVENTS,
         expanded: new Set<string>(),
         failed: new Set<string>(),
-        grouping: [],
+        grouping: { levels: [] },
         groups: null,
       }),
     );
@@ -75,7 +75,7 @@ describe(useLayoutTimelineRows, () => {
     const options = {
       events: [],
       expanded: new Set(["moon"]),
-      grouping: [["sign"]],
+      grouping: { levels: ["sign"] },
       groups: [UNREAD_PARENT],
     };
     const loading = renderHook(() =>
@@ -98,7 +98,7 @@ describe(useLayoutTimelineRows, () => {
       events: EVENTS,
       expanded: new Set<string>(),
       failed: new Set<string>(),
-      grouping: [],
+      grouping: { levels: [] },
       groups: null,
     };
     const { rerender, result } = renderHook(() =>

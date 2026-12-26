@@ -6,6 +6,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { toMockCall } from "../../../../../../../testing/calendar/calendar-api/calendar-request";
 import { CalendarEventsDocument } from "../../../../../../graphql/generated/operations";
 
 import { readGroupTree } from "./calendar-group-reads.utilities";
@@ -42,7 +43,7 @@ function toQuery(
   return toGroupLevelsQuery({
     days: ["2026-03-01", "2026-05-31"],
     extras: undefined,
-    grouping: fields.map((field) => [field]),
+    grouping: { levels: fields },
     page: options.page,
     pageSize: options.pageSize ?? 100,
     select: undefined,
@@ -63,8 +64,8 @@ const SEVERAL_MONTHS = [
   onDay("2026-04-10", "april"),
   onDay("2026-05-10", "spring"),
 ];
-const MARCH_2026 = "/0:month_2026_03";
-const FIFTH = "/0:month_2026_03/1:day_2026_03_05";
+const MARCH_2026 = "/0:month-2026-03";
+const FIFTH = "/0:month-2026-03/1:day-2026-03-05";
 
 const client = createTestQueryClient();
 
@@ -122,9 +123,9 @@ describe(readGroupTree, () => {
     const reading = readGroupTree(client, toQuery(["year", "month", "day"]), {
       isEveryPage: false,
       open: [
-        "/0:year_2026",
-        "/0:year_2026/1:month_2026_03",
-        "/0:year_2026/1:month_2026_03/2:day_2026_03_05",
+        "/0:year-2026",
+        "/0:year-2026/1:month-2026-03",
+        "/0:year-2026/1:month-2026-03/2:day-2026-03-05",
       ],
     });
 
@@ -212,8 +213,7 @@ describe(readGroupTree, () => {
   it("leaves an open id the answers hold nothing for with an empty level or no events, and reads nothing twice", async () => {
     serveGraphqlApi(
       caelundasApi.query(CalendarEventsDocument, ({ variables }) => {
-        const isGrouped =
-          Array.isArray(variables.grouping) && variables.grouping.length > 0;
+        const isGrouped = toMockCall(variables).grouping !== undefined;
 
         return HttpResponse.json({
           data: {
@@ -241,7 +241,7 @@ describe(readGroupTree, () => {
       }),
     );
 
-    const open = [MARCH_2026, "/0:month_2026_03/1:day_2026_03_09"];
+    const open = [MARCH_2026, "/0:month-2026-03/1:day-2026-03-09"];
     const tree = await readGroupTree(client, toQuery(["month", "day"]), {
       isEveryPage: true,
       open,
@@ -250,7 +250,7 @@ describe(readGroupTree, () => {
     expect(tree.store.levels.get(MARCH_2026)?.nodes).toStrictEqual([]);
     expect(tree.store.levels.get("")?.page.total).toBe(0);
     expect(
-      tree.store.events.get("/0:month_2026_03/1:day_2026_03_09")?.events,
+      tree.store.events.get("/0:month-2026-03/1:day-2026-03-09")?.events,
     ).toStrictEqual([]);
     expect(findMissing(tree.store, open, 2)).toStrictEqual({
       events: [],
@@ -260,7 +260,7 @@ describe(readGroupTree, () => {
 
   it("asks for an open id the mock API's answers lack once", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
-    const open = ["/0:month_2026_03/1:day_2026_03_09", "/0:month_2026_09"];
+    const open = ["/0:month-2026-03/1:day-2026-03-09", "/0:month-2026-09"];
     const tree = await readGroupTree(client, toQuery(["month", "day"]), {
       isEveryPage: false,
       open,
@@ -278,7 +278,7 @@ describe(readGroupTree, () => {
 
     serveGraphqlApi(
       caelundasApi.query(CalendarEventsDocument, ({ variables }) => {
-        pagesAsked.push(variables.pagination?.page ?? 1);
+        pagesAsked.push(variables.query.pagination.page);
         return HttpResponse.json({
           data: {
             calendarEvents: {
@@ -403,7 +403,7 @@ describe(readGroupTree, () => {
       client,
       {
         days: ["2026-03-01", "2026-05-31"],
-        grouping: [["month"], ["day"]],
+        grouping: { levels: ["month", "day"] },
       },
       { isEveryPage: false, open },
     );

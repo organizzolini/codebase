@@ -75,7 +75,7 @@ export function useTimingPicks(): UseTimingPicksResult {
         pick: {
           fieldId: "weekday",
           multi: true,
-          operator: "IS_ANY_OF",
+          operator: "IS",
           values: [String(weekday)],
         },
       },

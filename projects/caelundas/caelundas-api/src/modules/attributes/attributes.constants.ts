@@ -22,4 +22,4 @@ export const FACET_FLAGS = {
 } as const;
 
 /** Key of the attribute whose events last. */
-export const PROGRESSIVE_ATTRIBUTE_KEY = "temporality_progressive";
+export const PROGRESSIVE_ATTRIBUTE_KEY = "temporality-progressive";

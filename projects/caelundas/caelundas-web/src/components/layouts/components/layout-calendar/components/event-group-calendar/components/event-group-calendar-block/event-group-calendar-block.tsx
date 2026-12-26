@@ -2,7 +2,10 @@ import { use } from "react";
 
 import { toBlockPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
-import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import {
+  CalendarGroupsContext,
+  NO_GROUPING,
+} from "../../../../layout-calendar.constants";
 import { GROUP_BLOCK_CLASS_NAME } from "../../event-group-calendar.constants";
 import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group-calendar-card";
 
@@ -10,7 +13,7 @@ import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-b
 
 import type {
   CalendarEventRecord,
-  EventGrouping,
+  LevelsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
@@ -36,7 +39,7 @@ export interface EventGroupCalendarBlockProperties {
   fields: readonly EventGroupField[];
   group: CalendarGroupReference;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: LevelsGrouping | undefined;
   members: readonly CalendarEventRecord[];
   timeZone: string;
 }
@@ -68,7 +71,7 @@ export function EventGroupCalendarBlock(
         colorOf: undefined,
         colors: groupColors,
         fields,
-        grouping: grouping ?? [],
+        grouping: grouping ?? NO_GROUPING,
       })
     : [];
   let nested: readonly EventGroupNode[] = [];

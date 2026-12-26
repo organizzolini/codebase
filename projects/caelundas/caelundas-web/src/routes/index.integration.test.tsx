@@ -16,7 +16,7 @@ import {
   findToolbar,
   queryMonthEvent,
 } from "../../testing/calendar/calendar-page";
-import { dateParameter } from "../../testing/event-filters";
+import { dateParameter, selectingParameter } from "../../testing/event-filters";
 import {
   readLinkSearch,
   renderCalendarRoute,
@@ -227,13 +227,13 @@ describe("index", () => {
 
   it("refuses a column there is none of with colors on", async () => {
     await renderCalendarRoute(
-      `/?layout=table&${dateParameter("2026-03-01")}&select=${encodeURIComponent('["name","shade"]')}`,
+      `/?layout=table&${dateParameter("2026-03-01")}&${selectingParameter(["name", "shade"])}`,
     );
 
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
     expect(error.textContent).toContain(
-      'select: No column, attribute or metric is named "shade".',
+      'selecting: No column, attribute or metric is named "shade".',
     );
   });
 
@@ -256,13 +256,15 @@ describe("index", () => {
     await renderCalendarRoute("/", {
       api: {
         attributes: FIXTURE_ATTRIBUTES.filter(
-          ({ id }) => id !== "body_mars" && id !== "simple-aspect",
+          ({ id }) => id !== "body-mars" && id !== "simple-aspect",
         ),
       },
     });
     await findToolbar();
 
-    expect(readLinkSearch()["group"]).toStrictEqual([["sign"], ["body"]]);
+    expect(readLinkSearch()["grouping"]).toStrictEqual({
+      levels: ["sign", "body"],
+    });
   });
 
   it("explains a first load whose attributes cannot be read, and retries by reloading", async () => {

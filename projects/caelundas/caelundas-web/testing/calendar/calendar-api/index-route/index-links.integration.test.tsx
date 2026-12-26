@@ -5,9 +5,13 @@ import { setViewportWidth } from "../../../browser/viewport";
 import {
   dateParameter,
   dateRule,
+  excludingRule,
+  filteringParameter,
   filterLink,
   filterRule,
   monthParameter,
+  selectingParameter,
+  sortingParameter,
 } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
 import { FIXTURE_ATTRIBUTES } from "../../calendar-fixture";
@@ -63,7 +67,7 @@ describe("index", () => {
   it("restores the filters a link holds", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS", ["body-venus"]),
         dateRule("2026-03-01"),
       ]),
     );
@@ -81,7 +85,7 @@ describe("index", () => {
   it("filters by a value of another field the events carry", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body-polarity", "IS_ANY_OF", ["body-polarity_benefic"]),
+        filterRule("body-polarity", "IS", ["body-polarity-benefic"]),
         dateRule("2026-03-01"),
       ]),
     );
@@ -103,7 +107,7 @@ describe("index", () => {
     async (_when, api) => {
       await renderCalendarRoute(
         filterLink([
-          filterRule("body", "IS_ANY_OF", ["body_mercury"]),
+          filterRule("body", "IS", ["body-mercury"]),
           dateRule("2026-03-01"),
         ]),
         { api },
@@ -125,7 +129,7 @@ describe("index", () => {
   it("does not blame the filters for a month with no events at all", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS", ["body-venus"]),
         dateRule("2026-05-01"),
       ]),
     );
@@ -139,9 +143,9 @@ describe("index", () => {
   it("restores rules and a negated one from a link", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_sun", "body_venus"]),
+        filterRule("body", "IS", ["body-sun", "body-venus"]),
         {
-          ...filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect"]),
+          ...filterRule("simple-aspect", "IS", ["simple-aspect"]),
           negated: true,
         },
         dateRule("2026-03-01"),
@@ -156,7 +160,7 @@ describe("index", () => {
 
   it("shows the error screen for a filter in the old tree shape", async () => {
     await renderCalendarRoute(
-      `/?filter=${encodeURIComponent(JSON.stringify({ rules: [], type: "group" }))}`,
+      `/?filtering=${encodeURIComponent(JSON.stringify({ rules: [], type: "group" }))}`,
     );
 
     await expect(screen.findByRole("alert")).resolves.toBeDefined();
@@ -164,7 +168,7 @@ describe("index", () => {
 
   it("ignores the rules that are not finished", async () => {
     await renderCalendarRoute(
-      filterLink([filterRule("body", "IS_ANY_OF", []), dateRule("2026-03-01")]),
+      filterLink([filterRule("body", "IS", []), dateRule("2026-03-01")]),
     );
 
     await expect(findMonthEvent(/^Sun Ingress Aries/u)).resolves.toBeDefined();
@@ -234,9 +238,9 @@ describe("index", () => {
     async () => {
       await renderCalendarRoute(
         filterLink([
-          filterRule("body", "IS_ANY_OF", ["body_venus"]),
-          filterRule("sign", "IS_ANY_OF", ["sign_aries"]),
-          filterRule("simple-aspect", "IS_ANY_OF", []),
+          filterRule("body", "IS", ["body-venus"]),
+          filterRule("sign", "IS", ["sign-aries"]),
+          filterRule("simple-aspect", "IS", []),
           dateRule("2026-03-01"),
         ]),
       );
@@ -279,7 +283,7 @@ describe("index", () => {
     setViewportWidth(375);
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS", ["body-venus"]),
         dateRule("2026-03-01"),
       ]),
     );
@@ -366,7 +370,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        group: [["sign"]],
+        grouping: { levels: ["sign"] },
       }),
       to: "/",
     });
@@ -383,11 +387,11 @@ describe("index", () => {
 
   it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
     const group = encodeURIComponent(
-      JSON.stringify([["month"], ["end_month"]]),
+      JSON.stringify({ levels: ["month", "end-month"] }),
     );
 
     await renderCalendarRoute(
-      `/?${monthParameter("2026-03-04")}&layout=table&group=${group}`,
+      `/?${monthParameter("2026-03-04")}&layout=table&grouping=${group}`,
     );
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
@@ -424,7 +428,7 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         display: ["emojis", "colors"],
-        filter: [dateRule("2026-03-08", "2026-03-14")],
+        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
         layout: "calendar-week",
       });
     });
@@ -436,7 +440,7 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         display: ["emojis", "colors"],
-        filter: [dateRule("2026-03-12")],
+        filtering: { rules: [dateRule("2026-03-12")] },
         layout: "calendar-day",
       });
     });
@@ -458,7 +462,7 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         display: ["emojis", "colors"],
-        filter: [dateRule("2026-03-12")],
+        filtering: { rules: [dateRule("2026-03-12")] },
         layout: "calendar-day",
       });
     });
@@ -477,7 +481,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        filter: [dateRule("2026-03-01", "2026-04-04")],
+        filtering: { rules: [dateRule("2026-03-01", "2026-04-04")] },
         layout: "calendar-month",
       });
     });
@@ -496,9 +500,9 @@ describe("index", () => {
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Mars/u }));
 
     await waitFor(() => {
-      expect(JSON.stringify(router.state.location.search.filter)).toContain(
-        "body_mars",
-      );
+      expect(
+        JSON.stringify(router.state.location.search.filtering?.rules),
+      ).toContain("body-mars");
     });
     // The filtered reads are new queries, so they reach the API only once the reload runs.
     await waitFor(() => {
@@ -524,7 +528,7 @@ describe("index", () => {
     );
 
     await waitFor(() => {
-      expect(router.state.location.search.sort).toStrictEqual([
+      expect(router.state.location.search.sorting?.levels).toStrictEqual([
         { field: "group", order: "ASCENDING" },
         { field: "duration", order: "ASCENDING" },
       ]);
@@ -538,14 +542,14 @@ describe("index", () => {
   });
 
   it("shows the API's refusal of an attribute sort, keeping the link", async () => {
-    const sort = [{ field: "simple-aspect_square", order: "ASCENDING" }];
+    const sort = [{ field: "simple-aspect-square", order: "ASCENDING" }];
 
     await renderCalendarRoute(
-      `/?${dateParameter("2026-03-01")}&sort=${encodeURIComponent(JSON.stringify(sort))}`,
+      `/?${dateParameter("2026-03-01")}&${sortingParameter(sort)}`,
       {
         api: {
           attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-            attribute.id === "simple-aspect_square"
+            attribute.id === "simple-aspect-square"
               ? { ...attribute, hiddenFrom: ["sort"] }
               : attribute,
           ),
@@ -556,14 +560,16 @@ describe("index", () => {
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
     expect(error.textContent).toContain("isSortable");
-    expect(router.state.location.search).toHaveProperty("sort", sort);
+    expect(router.state.location.search).toHaveProperty("sorting", {
+      levels: sort,
+    });
   });
 
   it("shows the API's refusal of an attribute column, keeping the link", async () => {
-    const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
+    const columns = selectingParameter(["name", "body"]);
 
     await renderCalendarRoute(
-      `/?layout=table&display=%5B%5D&${monthParameter("2026-03-01")}&select=${columns}`,
+      `/?layout=table&display=%5B%5D&${monthParameter("2026-03-01")}&${columns}`,
       {
         api: {
           attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
@@ -578,51 +584,83 @@ describe("index", () => {
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
     expect(error.textContent).toContain("isSelectable");
-    expect(router.state.location.search.select).toStrictEqual(["name", "body"]);
+    expect(router.state.location.search.selecting).toStrictEqual({
+      attributes: ["name", "body"],
+    });
   });
 
   it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
-      JSON.stringify([
-        ["sign_aries", "sign_taurus"],
-        ["body_sun", "body_south-lunar-node"],
-      ]),
+      JSON.stringify({
+        filters: [
+          "sign/sign-aries",
+          "sign/sign-taurus",
+          "body/body_south-lunar-node",
+        ],
+        levels: ["sign", "body"],
+      }),
     );
-    const staleSort = encodeURIComponent(
-      JSON.stringify([
-        { field: "sign", order: "ASCENDING" },
-        { field: "removed_root", order: "ASCENDING" },
-      ]),
-    );
+    const staleSort = sortingParameter([
+      { field: "sign", order: "ASCENDING" },
+      { field: "removed_root", order: "ASCENDING" },
+    ]);
     const staleFilter = filterLink([
-      filterRule("sign", "IS_ANY_OF", ["sign-portion_whole"]),
-      filterRule("temporality", "IS_NONE_OF", ["temporality_boundary"]),
+      filterRule("sign", "IS", ["sign-portion-whole"]),
+      excludingRule("temporality", "IS", ["temporality-boundary"]),
       dateRule("2026-03-01"),
     ]);
-    const staleColumns = encodeURIComponent(
-      JSON.stringify(["name", "body", "removed_root"]),
-    );
+    const staleColumns = selectingParameter(["name", "body", "removed_root"]);
 
     await renderCalendarRoute(
-      `${staleFilter}&layout=table&display=%5B%5D&group=${staleGroup}&sort=${staleSort}&select=${staleColumns}`,
+      `${staleFilter}&layout=table&display=%5B%5D&grouping=${staleGroup}&${staleSort}&${staleColumns}`,
     );
 
     const error = await screen.findByTestId("layout-error", {}, BUILDER_WAIT);
 
     expect(error.textContent).toContain(
-      'select: No column, attribute or metric is named "removed_root".',
+      'selecting: No column, attribute or metric is named "removed_root".',
+    );
+  });
+
+  it.each([
+    [
+      "a filter past the API's cap",
+      filteringParameter([
+        {
+          field: "body",
+          operator: "IS",
+          values: Array.from({ length: 60 }, (_, index) => `body-${index}`),
+        },
+      ]),
+      "filtering: A filter holds at most 45 rules and values.",
+    ],
+    [
+      "an attribute grouped at two levels",
+      `grouping=${encodeURIComponent(JSON.stringify({ levels: ["body", "body-mars"] }))}`,
+      "grouping: Each group level names one attribute of its own.",
+    ],
+  ])("refuses %s, telling the reader", async (_name, parameter, message) => {
+    expect.hasAssertions();
+
+    await renderCalendarRoute(`/?${parameter}`);
+
+    await expect(screen.findByText(message)).resolves.toHaveProperty(
+      "textContent",
+      message,
     );
   });
 
   it("renders LayoutError when a link names a flag-blocked attribute in group", async () => {
-    const blockedGroup = encodeURIComponent(JSON.stringify([["body_mars"]]));
+    const blockedGroup = encodeURIComponent(
+      JSON.stringify({ levels: ["body-mars"] }),
+    );
 
     await renderCalendarRoute(
-      `/?layout=table&${monthParameter("2026-03-01")}&group=${blockedGroup}`,
+      `/?layout=table&${monthParameter("2026-03-01")}&grouping=${blockedGroup}`,
       {
         api: {
           attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-            attribute.id === "body_mars"
+            attribute.id === "body"
               ? { ...attribute, hiddenFrom: ["group"] }
               : attribute,
           ),
@@ -642,14 +680,14 @@ describe("index", () => {
 
   it("keeps a link filtering by an attribute the Filter menu leaves out", async () => {
     const hiddenFilter = filterLink([
-      filterRule("body", "IS_ANY_OF", ["body_venus"]),
+      filterRule("body", "IS", ["body-venus"]),
       dateRule("2026-03-01"),
     ]);
 
     await renderCalendarRoute(hiddenFilter, {
       api: {
         attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-          attribute.id === "body_venus"
+          attribute.id === "body-venus"
             ? { ...attribute, hiddenFrom: ["filter", "group"] }
             : attribute,
         ),
@@ -662,8 +700,10 @@ describe("index", () => {
 
     expect(screen.queryByTestId("layout-error")).toBeNull();
     expect(
-      JSON.stringify(getRenderedRouter().state.location.search.filter),
-    ).toContain("body_venus");
+      JSON.stringify(
+        getRenderedRouter().state.location.search.filtering?.rules,
+      ),
+    ).toContain("body-venus");
   });
 
   it("keeps the all-day state in the link, and never loads again for it", async () => {

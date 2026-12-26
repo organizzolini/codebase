@@ -3,12 +3,12 @@ import type {
   SortOrder,
 } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
   FacetValueFieldsFragment,
-  FilterRule,
+  LevelsGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -67,7 +67,7 @@ export interface EventQueryPick {
    * Whether the rule holds many values, one added or removed at a time.
    */
   multi: boolean;
-  operator: FilterRule["operator"];
+  operator: QueryFilterRule["operator"];
   values: readonly string[];
 }
 
@@ -82,8 +82,8 @@ export interface EventQuerySections {
 /** The link's query as the menu reads it, and where it writes. */
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
-  filter: readonly FilterRule[];
-  grouping: EventGrouping;
+  filter: readonly QueryFilterRule[];
+  grouping: LevelsGrouping;
   /**
    * Whether the link names no grouping, which means the default grouping.
    */
@@ -92,8 +92,8 @@ export interface EventQueryValue {
    * The layout shown, whose date groups the menu lists.
    */
   layout: LayoutName;
-  onFilterChange: (filter: FilterRule[]) => void;
-  onGroupingChange: (grouping: EventGrouping) => void;
+  onFilterChange: (filter: QueryFilterRule[]) => void;
+  onGroupingChange: (grouping: LevelsGrouping) => void;
   onSortChange: (sort: SortLevelInput[] | undefined) => void;
   sort: readonly SortLevelInput[] | undefined;
 }

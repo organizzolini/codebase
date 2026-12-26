@@ -1,48 +1,36 @@
 import { describe, expect, it } from "vitest";
 
 import { filterRule } from "../../../../../testing/event-filters";
+import { calendarSearchSchema } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
-import {
-  listKnownViews,
-  toLinkRules,
-  toQueryRules,
-} from "./use-calendar-query.utilities";
+import { findViewSlug, listKnownViews } from "./use-calendar-query.utilities";
 
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 
-const LINK = [
-  filterRule("body", "IS_ANY_OF", ["body_sun"]),
-  filterRule("sign", "IS_NONE_OF", ["sign_aries"]),
-  filterRule("text", "NOT_CONTAINS", ["ingress"]),
-  filterRule("hour", "NOT_BETWEEN", [2, 4]),
-];
-
 describe("calendar query rules", () => {
-  describe(toQueryRules, () => {
-    it("holds a 'none of' and a 'does not contain' as negated", () => {
-      expect(toQueryRules(LINK)).toStrictEqual([
-        { field: "body", operator: "IS", values: ["body_sun"] },
-        {
-          field: "sign",
-          negated: true,
-          operator: "IS",
-          values: ["sign_aries"],
-        },
-        {
-          field: "text",
-          negated: true,
-          operator: "CONTAINS",
-          values: ["ingress"],
-        },
-        { field: "hour", operator: "NOT_BETWEEN", values: ["2", "4"] },
-      ]);
-    });
-  });
+  describe(findViewSlug, () => {
+    it.each(VIEWS)("reads the $id view back from its own link", (view) => {
+      const read = calendarSearchSchema.parse(
+        structuredClone({ ...view.search }),
+      );
 
-  describe(toLinkRules, () => {
-    it("writes the shared rules back as the link spells them", () => {
-      expect(toLinkRules(toQueryRules(LINK))).toStrictEqual(LINK);
+      expect(findViewSlug({ ...read, views: VIEWS })).toBe(view.id);
+    });
+
+    it("takes an alternative for no view's rules", () => {
+      const [signs] = VIEWS;
+      const rules = signs?.search.filtering?.rules ?? [];
+
+      expect(
+        findViewSlug({
+          ...signs?.search,
+          filtering: {
+            rules: rules.map((rule) => ({ ...rule, either: "or-1" })),
+          },
+          views: VIEWS,
+        }),
+      ).toBeUndefined();
     });
   });
 
@@ -65,26 +53,28 @@ describe("calendar query rules", () => {
           [
             "body",
             "event-subtype",
-            "event-subtype_sign-transit",
+            "event-subtype-sign-transit",
             "sign",
             "sign-portion",
-            "sign-portion_whole",
+            "sign-portion-whole",
           ],
           "signs",
         ),
       ).toStrictEqual({
         // No moment carries Boundary, so none needs omitting.
-        filter: [
-          filterRule("event-subtype", "IS_ANY_OF", [
-            "event-subtype_sign-transit",
-          ]),
-          filterRule("sign-portion", "IS_ANY_OF", ["sign-portion_whole"]),
-        ],
-        group: [["sign"], ["body"]],
-        sort: [
-          { field: "sign", order: "ASCENDING" },
-          { field: "body", order: "ASCENDING" },
-        ],
+        filtering: {
+          rules: [
+            filterRule("event-subtype", "IS", ["event-subtype-sign-transit"]),
+            filterRule("sign-portion", "IS", ["sign-portion-whole"]),
+          ],
+        },
+        grouping: { levels: ["sign", "body"] },
+        sorting: {
+          levels: [
+            { field: "sign", order: "ASCENDING" },
+            { field: "body", order: "ASCENDING" },
+          ],
+        },
       });
     });
 
@@ -96,31 +86,18 @@ describe("calendar query rules", () => {
     it("changes nothing when the database has every attribute", () => {
       const known = new Set(
         VIEWS.flatMap(({ search }) => [
-          ...(search.filter ?? []).flatMap(({ field, values }) => [
+          ...(search.filtering?.rules ?? []).flatMap(({ field, values }) => [
             field,
             ...values.map(String),
           ]),
-          ...(search.group ?? []).flat(),
-          ...(search.sort ?? []).map(({ field }) => field),
+          ...(search.grouping?.levels ?? []),
+          ...(search.sorting?.levels ?? []).map(({ field }) => field),
         ]),
       );
 
       expect(
         listKnownViews(known).map(({ id, search }) => [id, search]),
       ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
-    });
-  });
-
-  describe("the spelling of a rule", () => {
-    it.each([
-      [true, "NOT_CONTAINS"],
-      [false, "CONTAINS"],
-    ])("writes a text rule negated %s as %s", (negated, operator) => {
-      expect(
-        toLinkRules([
-          { field: "text", negated, operator: "CONTAINS", values: ["a"] },
-        ]),
-      ).toStrictEqual([filterRule("text", operator as never, ["a"])]);
     });
   });
 });

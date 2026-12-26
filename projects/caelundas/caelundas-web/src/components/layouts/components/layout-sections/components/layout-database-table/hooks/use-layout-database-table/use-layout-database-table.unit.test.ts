@@ -108,7 +108,7 @@ function renderTable(
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
-      grouping: [],
+      grouping: { levels: [] },
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: null,
@@ -123,7 +123,7 @@ describe(useLayoutDatabaseTable, () => {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
-      grouping: [],
+      grouping: { levels: [] },
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: null,
@@ -144,7 +144,7 @@ describe(useLayoutDatabaseTable, () => {
   it("keeps its colors and toolbar navigation across a rerender", () => {
     const onNavigationChange = vi.fn();
     const groupColors = new Map([["a", "#ff0000"]]);
-    const grouping = [["type"]];
+    const grouping = { levels: ["type"] };
     const anchor = new Date("2026-03-01T12:00:00.000Z");
     const { rerender, result } = renderHook(() =>
       useTable({
@@ -187,7 +187,7 @@ describe(useLayoutDatabaseTable, () => {
     try {
       const { result } = renderTable({
         groupColors: new Map([["Aspect", "#ff0000"]]),
-        grouping: [["type"], ["body"]],
+        grouping: { levels: ["type", "body"] },
       });
 
       expect(result.current.nodeColors?.get("Aspect")).toBe("#ff0000");
@@ -208,7 +208,7 @@ describe(useLayoutDatabaseTable, () => {
 
   it("leads a grouped table with the group column", () => {
     const { result } = renderTable({
-      grouping: [["type"]],
+      grouping: { levels: ["type"] },
     });
 
     expect(result.current.columns[0]?.kind).toBe("group");

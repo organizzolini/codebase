@@ -20,9 +20,8 @@ import {
 import type { SortLevelInput } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGrouping,
   FacetFieldsFragment,
-  FilterRule,
+  LevelsGrouping,
 } from "../calendar-frame/events-api.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
@@ -32,7 +31,11 @@ import type {
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
 import type { LoadedMetrics } from "./components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
-import type { DateRangeValue, FilterDateRange } from "@codebase/presentation";
+import type {
+  DateRangeValue,
+  FilterDateRange,
+  QueryFilterRule,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -67,7 +70,7 @@ export interface LayoutsProperties {
   /**
    * The filter the metric layouts measure under, and the groups of the table, timeline and calendar are read under; none when absent.
    */
-  eventFilter?: readonly FilterRule[] | undefined;
+  eventFilter?: readonly QueryFilterRule[] | undefined;
   events: readonly CalendarEventRecord[];
   /**
    * The attribute fields the data has, which name the groups.
@@ -84,7 +87,7 @@ export interface LayoutsProperties {
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -229,7 +232,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             {...shared}
             {...groups}
             {...range}
-            compare={isComparing(properties.compare, grouping)}
+            compare={isComparing(properties.compare, grouping.levels)}
             layout={layout}
             loadedMetrics={properties.loadedMetrics}
             onSortChange={properties.onSortChange}

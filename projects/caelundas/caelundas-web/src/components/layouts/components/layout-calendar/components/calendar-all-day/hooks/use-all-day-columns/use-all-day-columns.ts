@@ -46,7 +46,7 @@ export function useAllDayColumns(
       built.push({
         day: formatted,
         groups:
-          grouping.length > 0 && !isRead
+          grouping.levels.length > 0 && !isRead
             ? null
             : toPlacedGroups(
                 groups ?? [],

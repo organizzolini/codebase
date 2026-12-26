@@ -10,17 +10,13 @@ import { OPENING_VIEW_ID, VIEWS } from "./calendar-views.constants";
 import { useCalendarCatalog } from "./use-calendar-catalog";
 
 const WITHOUT_MOON_OR_MINOR = [
-  ["body-type", "IS_NONE_OF", ["body-type_asteroid", "body-type_point"]],
-  ["body", "IS_NONE_OF", ["body_moon"]],
+  ["body-type", "not IS", ["body-type-asteroid", "body-type-point"]],
+  ["body", "not IS", ["body-moon"]],
 ];
 
 /** The rule keeping events of some kinds. */
 function kinds(...names: string[]): unknown[] {
-  return [
-    "event-subtype",
-    "IS_ANY_OF",
-    names.map((name) => `event-subtype_${name}`),
-  ];
+  return ["event-subtype", "IS", names.map((name) => `event-subtype-${name}`)];
 }
 
 /** What each view but All Events holds: its rules, groups and sorts. */
@@ -42,13 +38,13 @@ const LINKS = [
     id: OPENING_VIEW_ID,
     rules: [
       kinds("sign-transit"),
-      ["sign-portion", "IS_ANY_OF", ["sign-portion_whole"]],
+      ["sign-portion", "IS", ["sign-portion-whole"]],
     ],
   },
   {
     fields: ["direction"],
     id: "retrogrades",
-    rules: [["direction", "IS_ANY_OF", ["direction"]]],
+    rules: [["direction", "IS", ["direction"]]],
   },
   {
     fields: ["event-subtype", "year-division"],
@@ -73,7 +69,7 @@ const LINKS = [
   {
     fields: ["eclipse"],
     id: "eclipses",
-    rules: [["eclipse", "IS_ANY_OF", ["eclipse"]]],
+    rules: [["eclipse", "IS", ["eclipse"]]],
   },
 ];
 
@@ -124,17 +120,17 @@ describe(useCalendarCatalog, () => {
         const search = VIEWS.find((view) => view.id === id)?.search;
 
         expect(
-          search?.filter?.map((rule) => [
+          search?.filtering?.rules.map((rule) => [
             rule.field,
-            rule.operator,
+            rule.negated === true ? `not ${rule.operator}` : rule.operator,
             rule.values,
           ]),
         ).toStrictEqual([
           ...rules,
-          ["temporality", "IS_NONE_OF", ["temporality_boundary"]],
+          ["temporality", "not IS", ["temporality-boundary"]],
         ]);
-        expect(search?.group).toStrictEqual(fields.map((field) => [field]));
-        expect(search?.sort).toStrictEqual(
+        expect(search?.grouping?.levels).toStrictEqual(fields);
+        expect(search?.sorting?.levels).toStrictEqual(
           sort.map((field) => ({ field, order: "ASCENDING" })),
         );
       },
@@ -163,15 +159,21 @@ describe(useCalendarCatalog, () => {
       const slugs = new Set(attributes.map(({ name }) => slug(name)));
       const keys = new Set(
         attributes.flatMap(({ name, values }) =>
-          values.map((value) => `${slug(name)}_${slug(value)}`),
+          values.map((value) => `${slug(name)}-${slug(value)}`),
         ),
       );
-      const unknown = written(/["'`]([a-z][\da-z-]*_[\da-z-]+)["'`]/gu).filter(
-        (key) => slugs.has(key.slice(0, key.indexOf("_"))) && !keys.has(key),
+      // A key opens with its field's slug; a field's own slug is no value of another.
+      const unknown = written(
+        /["'`]([a-z][\da-z]*(?:-[\da-z]+)+)["'`]/gu,
+      ).filter(
+        (key) =>
+          [...slugs].some((field) => key.startsWith(`${field}-`)) &&
+          !slugs.has(key) &&
+          !keys.has(key),
       );
 
       expect(keys.size).toBeGreaterThan(0);
-      expect(written(/["'`](event-subtype_[a-z-]+)["'`]/gu)).not.toStrictEqual(
+      expect(written(/["'`](event-subtype-[a-z-]+)["'`]/gu)).not.toStrictEqual(
         [],
       );
       expect(unknown).toStrictEqual([]);

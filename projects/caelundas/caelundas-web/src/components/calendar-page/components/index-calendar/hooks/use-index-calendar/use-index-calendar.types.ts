@@ -1,8 +1,7 @@
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
   FacetFieldsFragment,
-  FilterRule,
+  LevelsGrouping,
   PageData,
 } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -10,6 +9,7 @@ import type { UseCalendarQueryResult } from "../../../../../query-bar/hooks/use-
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -34,10 +34,10 @@ export interface UseIndexCalendarResult {
   compare: boolean;
   fields: readonly EventGroupField[];
   firstPosition: number | undefined;
-  handleFilterChange: (rules: FilterRule[]) => void;
+  handleFilterChange: (rules: QueryFilterRule[]) => void;
   /** Removes every rule but the days. */
   handleFilterClear: () => void;
-  handleGroupingChange: (grouping: EventGrouping) => void;
+  handleGroupingChange: (grouping: LevelsGrouping) => void;
   handleSortChange: (next: readonly SortLevelInput[] | undefined) => void;
   sort: readonly SortLevelInput[] | undefined;
   symbols: CalendarSymbols;

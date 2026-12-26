@@ -26,16 +26,11 @@ describe(EventFilterValuesService, () => {
     expect(values.readDay("soon")).toBeNull();
   });
 
-  it("reads a range of days in order, or none", () => {
+  it("says whether a calendar has every day", () => {
     expect.hasAssertions();
 
-    expect(values.readDateRange(["2026-03-01", "2026-03-02"])).toStrictEqual([
-      "2026-03-01",
-      "2026-03-02",
-    ]);
-    expect(values.readDateRange(["2026-03-02", "2026-03-01"])).toBeNull();
-    expect(values.readDateRange(["2026-03-01"])).toBeNull();
-    expect(values.readDateRange(["2026-03-01", "soon"])).toBeNull();
+    expect(values.areCalendarDays(["2026-03-01", "9999-12-31"])).toBe(true);
+    expect(values.areCalendarDays(["2026-03-01", "soon"])).toBe(false);
   });
 
   it("reads a range of whole numbers in bounds and in order, or none", () => {
@@ -56,25 +51,5 @@ describe(EventFilterValuesService, () => {
     ]);
     expect(values.readIntegers(["1", "x"], BOUNDS)).toBeNull();
     expect(values.readIntegers(["1", "99"], BOUNDS)).toBeNull();
-  });
-
-  it("reads a range of numbers, or none", () => {
-    expect.hasAssertions();
-
-    expect(values.readNumberRange(["1.5", "2e1"])).toStrictEqual([1.5, 20]);
-    expect(values.readNumberRange(["3", "1"])).toBeNull();
-    expect(values.readNumberRange(["1"])).toBeNull();
-    expect(values.readNumberRange(["x", "1"])).toBeNull();
-    expect(values.readNumberRange(["1", "x"])).toBeNull();
-  });
-
-  it("reads one number, or none, and the distinct texts", () => {
-    expect.hasAssertions();
-
-    expect(values.readSingleNumber(["4"])).toStrictEqual([4]);
-    expect(values.readSingleNumber([])).toBeNull();
-    expect(values.readSingleNumber(["4", "5"])).toBeNull();
-    expect(values.readSingleNumber(["four"])).toBeNull();
-    expect(values.readTexts(["a", "", "a", "b"])).toStrictEqual(["a", "b"]);
   });
 });

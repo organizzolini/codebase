@@ -101,7 +101,11 @@ describe(useGroupCapabilities, () => {
         "timeline",
         scale === undefined
           ? {}
-          : { filter: [dateRule(SPANS[scale][0], SPANS[scale][1])] },
+          : {
+              filtering: {
+                rules: [dateRule(SPANS[scale][0], SPANS[scale][1])],
+              },
+            },
       );
 
       expect(labelsOf(facets)).toStrictEqual({ after, before: [] });

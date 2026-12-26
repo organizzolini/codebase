@@ -16,14 +16,14 @@ import { renderCalendarRoute } from "../../../../../../../../../testing/render-r
 import type { FixtureEvent } from "../../../../../../../../../testing/calendar/calendar-fixture";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
-const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&group=${BODY_GROUPING}`;
+const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
-    attributeIds: ["body_mars"],
+    attributeIds: ["body-mars"],
     end,
     id: `event-${name}`,
     name,
@@ -155,7 +155,7 @@ describe("the year draws the groups the API counted", () => {
   });
 
   it("reads the events of a month's group the link holds open with the page", async () => {
-    const open = encodeURIComponent(JSON.stringify(["2026-02/0:body_mars"]));
+    const open = encodeURIComponent(JSON.stringify(["2026-02/0:body-mars"]));
 
     await renderCalendarRoute(`${YEAR}&open=${open}`, {
       api: { events: EVENTS },
@@ -172,7 +172,7 @@ describe("the year draws the groups the API counted", () => {
 
   it("is picked beside the month, opens a month from its name, and steps whole years", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-05-08")}&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`,
       { api: { events: EVENTS } },
     );
     await pickCalendarLayout("Year");

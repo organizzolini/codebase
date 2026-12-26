@@ -1,5 +1,6 @@
 import { ArrowUpDown } from "lucide-react";
 
+import { canScore } from "../../../../../query-link/query-link.utilities";
 import {
   toAttributeTree,
   toReplaceMenu,
@@ -201,13 +202,17 @@ export function SortStrip(
 /** Splits the levels into those chosen and the default sort that still stands. */
 function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
   const { attributes, exclusiveSorts = [], sorts = [] } = catalog;
-  const isScored = hasScoredRule(value);
+  const isScored = canScore(attributes) && hasScoredRule(value);
   // Relevance orders by default while scored, and is not offered otherwise.
   const defaultSort = isScored ? RELEVANCE_DEFAULT : catalog.defaultSort;
   const levels = listSortLevels(value.sorting?.levels ?? [], isScored);
-  const fields = levels.map((level) => level.field);
+  const fields: string[] = [];
   const rows = toSortRows(sorts, attributes);
   const maximum = catalog.limits?.sortingLevels;
+
+  // A loop rather than a callback keeps this function's calls few.
+  for (const { field } of levels) fields.push(field);
+
   const all = {
     chosen: levels,
     isFull: false,

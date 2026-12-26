@@ -1,8 +1,5 @@
 import type { AttributeIndex } from "../../../attributes/attributes.types";
-import type {
-  DateRange,
-  EventFilterGroup,
-} from "../../../filtering/filtering.types";
+import type { DateRange } from "../../../filtering/filtering.types";
 import type {
   CatalogMetric,
   MetricCatalog,
@@ -10,7 +7,7 @@ import type {
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel } from "../sorting/sorting.types";
-import type { AnalyticalSort } from "@codebase/persistence";
+import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
 
 // 🏷️ Types
 
@@ -21,6 +18,8 @@ export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
 export interface EventsMatch {
   /** Whether a date or a filter narrows it from every event. */
   narrowed: boolean;
+  /** The values the SQL's placeholders name. */
+  parameters: unknown[];
   sql: string;
 }
 
@@ -32,7 +31,7 @@ export interface EventsQuery {
   /** Columns each group counts the distinct values of. */
   columns: readonly string[];
   dates: DateRange | null;
-  filter: EventFilterGroup | null;
+  filter: null | QuerySqlNode;
   /** The levels grouped by; with none, the events or their whole set. */
   grouping: readonly EventGroupLevel[];
   index: AttributeIndex;

@@ -1,7 +1,7 @@
 import type {
   CalendarEventRecord,
-  EventGrouping,
   FacetFieldsFragment,
+  LevelsGrouping,
 } from "../../../../../calendar-frame/events-api.types";
 import type { UseLayoutOpenResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open.types";
 import type {
@@ -48,7 +48,7 @@ export interface KeyedGroupsView {
   /**
    * The levels the groups nest by.
    */
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
 }
 
 /**

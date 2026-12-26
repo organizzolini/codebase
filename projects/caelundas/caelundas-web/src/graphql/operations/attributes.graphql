@@ -1,17 +1,5 @@
-query Attributes(
-  $filtering: [FilterItemInput!]
-  $grouping: [[String!]!]
-  $sorting: [SortLevelInput!]
-  $selection: [String!]
-  $pagination: PaginationInput
-) {
-  attributes(
-    filtering: $filtering
-    grouping: $grouping
-    sorting: $sorting
-    selection: $selection
-    pagination: $pagination
-  ) {
+query Attributes($filtering: FilteringInput) {
+  attributes(filtering: $filtering) {
     attributes {
       ...AttributeFields
     }

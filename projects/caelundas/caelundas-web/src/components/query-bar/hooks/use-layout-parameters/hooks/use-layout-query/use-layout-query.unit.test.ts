@@ -48,38 +48,37 @@ describe(useLayoutQuery, () => {
   it("reads the layout's keys, leaving the query's out", async () => {
     const { result } = await setup({
       display: ["compare"],
-      filter: [dateRule("2026-03-12")],
+      filtering: { rules: [dateRule("2026-03-12")] },
       layout: "timeline",
-      page: 2,
+      pagination: { page: 2, size: 100 },
     });
 
     expect(result.current.value).toStrictEqual({
       display: ["compare"],
-      filter: [dateRule("2026-03-12")],
+      filtering: { rules: [dateRule("2026-03-12")] },
       layout: "timeline",
     });
   });
 
   it("writes a change over the link as a new history entry, the rest staying", async () => {
     const { getHistoryLength, getSearch, result } = await setup({
-      fold: ["sort"],
-      page: 3,
+      folded: ["sort"],
+      pagination: { page: 3, size: 250 },
     });
     const before = getHistoryLength();
 
     await act(async () => {
       result.current.onChange({
         layout: "calendar-week",
-        page: undefined,
       });
       await Promise.resolve();
     });
 
     expect(getSearch()).toMatchObject({
-      fold: ["sort"],
+      folded: ["sort"],
       layout: "calendar-week",
     });
-    expect(getSearch().page).toBeUndefined();
+    expect(getSearch().pagination).toStrictEqual({ page: 1, size: 250 });
     expect(getHistoryLength()).toBe(before + 1);
   });
 
@@ -128,7 +127,7 @@ describe(useLayoutQuery, () => {
 
   it("drops the date groups a layout cannot draw as the layout changes", async () => {
     const { getSearch, result } = await setup({
-      group: [["end_day"], ["body", "end_month"]],
+      grouping: { levels: ["end-day", "body", "end-month"] },
       layout: "table",
     });
 
@@ -137,16 +136,18 @@ describe(useLayoutQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().group).toStrictEqual([["body"]]);
+    expect(getSearch().grouping?.levels).toStrictEqual(["body"]);
   });
 
   it("drops a metric's sort where metrics are not drawn, and keeps an attribute's", async () => {
     const { getSearch, result } = await setup({
       layout: "charts",
-      sort: [
-        { field: "unique-names", order: "ASCENDING" },
-        { field: "event-subtype", order: "ASCENDING" },
-      ],
+      sorting: {
+        levels: [
+          { field: "unique-names", order: "ASCENDING" },
+          { field: "event-subtype", order: "ASCENDING" },
+        ],
+      },
     });
 
     await act(async () => {
@@ -154,7 +155,7 @@ describe(useLayoutQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().sort).toStrictEqual([
+    expect(getSearch().sorting?.levels).toStrictEqual([
       { field: "event-subtype", order: "ASCENDING" },
     ]);
   });
@@ -163,7 +164,7 @@ describe(useLayoutQuery, () => {
     "caps a longer range at 366 days from its first as the layout changes to %s",
     async (layout) => {
       const { getSearch, result } = await setup({
-        filter: [dateRule("2026-03-04", "2028-03-03")],
+        filtering: { rules: [dateRule("2026-03-04", "2028-03-03")] },
         layout: "timeline",
       });
 
@@ -172,7 +173,7 @@ describe(useLayoutQuery, () => {
         await Promise.resolve();
       });
 
-      expect(getSearch().filter).toStrictEqual([
+      expect(getSearch().filtering?.rules).toStrictEqual([
         dateRule("2026-03-04", "2027-03-04"),
       ]);
     },
@@ -186,7 +187,7 @@ describe(useLayoutQuery, () => {
     "keeps the word from %s to %s, which draws %s",
     async (from, layout, word) => {
       const { getSearch, result } = await setup({
-        filter: [periodRule(word)],
+        filtering: { rules: [periodRule(word)] },
         layout: from,
       });
 
@@ -196,13 +197,13 @@ describe(useLayoutQuery, () => {
       });
 
       expect(getSearch().layout).toBe(layout);
-      expect(getSearch().filter).toStrictEqual([periodRule(word)]);
+      expect(getSearch().filtering?.rules).toStrictEqual([periodRule(word)]);
     },
   );
 
   it("writes fixed dates on changing to a layout that draws less of the word", async () => {
     const { getSearch, result } = await setup({
-      filter: [periodRule("this-year")],
+      filtering: { rules: [periodRule("this-year")] },
       layout: "table",
     });
 
@@ -213,6 +214,8 @@ describe(useLayoutQuery, () => {
 
     const year = String(new Date().getFullYear());
 
-    expect(getSearch().filter).toStrictEqual([dateRule(`${year}-01-01`)]);
+    expect(getSearch().filtering?.rules).toStrictEqual([
+      dateRule(`${year}-01-01`),
+    ]);
   });
 });

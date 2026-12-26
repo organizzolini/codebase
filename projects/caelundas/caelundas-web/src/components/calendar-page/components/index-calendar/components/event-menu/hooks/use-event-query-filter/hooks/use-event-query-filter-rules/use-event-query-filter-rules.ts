@@ -1,6 +1,6 @@
-import type { FilterRule } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventQueryPick } from "../../../../event-menu.types";
 import type { UseEventQueryFilterRulesResult } from "./use-event-query-filter-rules.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -23,16 +23,17 @@ export function useEventQueryFilterRules(): UseEventQueryFilterRulesResult {
 // 🔏 Private Functions
 
 /**
- * The rule the pick joins: the field's of its operator, or any of the field's for a pick holding one value.
+ * The rule the pick joins: the field's of its operator, or any for a one-value pick. Alternatives and exclusions stay as they are.
  */
 function findTarget(
-  filter: readonly FilterRule[],
+  filter: readonly QueryFilterRule[],
   pick: Readonly<EventQueryPick>,
-): FilterRule | undefined {
+): QueryFilterRule | undefined {
   for (const rule of filter) {
     if (
       rule.field === pick.fieldId &&
-      (!pick.multi || rule.operator === pick.operator)
+      rule.either === undefined &&
+      (!pick.multi || (rule.operator === pick.operator && !rule.negated))
     ) {
       return rule;
     }
@@ -45,7 +46,7 @@ function findTarget(
  * Whether the filter already holds the pick: the value in the field's rule.
  */
 function isPickOn(
-  filter: readonly FilterRule[],
+  filter: readonly QueryFilterRule[],
   pick: Readonly<EventQueryPick>,
 ): boolean {
   const rule = findTarget(filter, pick);
@@ -63,7 +64,7 @@ function isPickOn(
  * The values after the pick: the pick's own, or for a many-valued one the rule's with it added or taken out.
  */
 function nextValues(
-  target: FilterRule | undefined,
+  target: QueryFilterRule | undefined,
   pick: Readonly<EventQueryPick>,
   on: boolean,
 ): string[] {
@@ -85,12 +86,12 @@ function nextValues(
  * The filter with a pick added, or removed when on: values join the field's rule.
  */
 function togglePick(
-  filter: readonly FilterRule[],
+  filter: readonly QueryFilterRule[],
   pick: Readonly<EventQueryPick>,
-): FilterRule[] {
+): QueryFilterRule[] {
   const target = findTarget(filter, pick);
   const values = nextValues(target, pick, isPickOn(filter, pick));
-  const next: FilterRule[] =
+  const next: QueryFilterRule[] =
     values.length === 0
       ? []
       : [{ field: pick.fieldId, operator: pick.operator, values }];

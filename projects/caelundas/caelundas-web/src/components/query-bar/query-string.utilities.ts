@@ -1,9 +1,6 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
 import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import {
-  isMetricName,
-  resolveMetrics,
-} from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
@@ -12,9 +9,6 @@ import {
   findViewSlug,
   listAttributeKeys,
   listKnownViews,
-  toGroupLists,
-  toLinkRules,
-  toQueryRules,
 } from "./hooks/use-calendar-query/use-calendar-query.utilities";
 import { isComparable } from "./hooks/use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "./hooks/use-group-query/event-groups.constants";
@@ -23,17 +17,19 @@ import {
   readLinkDays,
   readRules,
   toDateRule,
+  toFirstPage,
 } from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
   FOLDABLE_STRIPS,
+  NAMING_OPERATORS,
   OFFERED_DISPLAYS,
 } from "./query-string.constants";
 
 import type { SortLevelInput } from "../../graphql/generated/operations";
-import type { EventGrouping } from "../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { MetricCatalog } from "../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -55,15 +51,17 @@ export function defaultDisplay(): DisplaySlug[] {
 }
 
 /** The grouping a link naming none stands for: each default field, a level of its own. */
-export function defaultGroup(fields: readonly EventGroupField[]): string[][] {
-  const levels: string[][] = [];
+export function defaultGroup(
+  fields: readonly EventGroupField[],
+): LevelsGrouping {
+  const levels: string[] = [];
 
   // A loop rather than filter callbacks keeps the call stacks shallow.
   for (const { id, isDefault, menus } of fields) {
-    if (isDefault === true && menus.isGroupable) levels.push([id]);
+    if (isDefault === true && menus.isGroupable) levels.push(id);
   }
 
-  return levels;
+  return { levels };
 }
 
 /** The table's page and size a link naming neither stands for. */
@@ -86,12 +84,33 @@ export function defaultSort(): SortLevelInput[] {
   return [{ field: "group", order: "ASCENDING" }];
 }
 
-/** Whether a grouping is the default's levels. */
+/** Whether a grouping is the default's levels, with every heading. */
 export function isDefaultGroup(
-  grouping: EventGrouping,
-  standard: EventGrouping,
+  { filters = [], levels }: LevelsGrouping,
+  standard: LevelsGrouping,
 ): boolean {
-  return JSON.stringify(grouping) === JSON.stringify(standard);
+  return filters.length === 0 && isSame(levels, standard.levels);
+}
+
+/** The "or" names narrowing nothing: two fields, or a rule naming nothing the events have. */
+export function listWideAlternatives(
+  filter: readonly QueryFilterRule[] = [],
+): ReadonlySet<string> {
+  const fields = new Map<string, string>();
+  const wide = new Set<string>();
+
+  for (const { either, field, negated, operator } of filter) {
+    if (either === undefined) continue;
+
+    const held = fields.get(either) ?? field;
+    fields.set(either, held);
+
+    if (held !== field || negated === true || !NAMING_OPERATORS.has(operator)) {
+      wide.add(either);
+    }
+  }
+
+  return wide;
 }
 
 /** How the link says the page looks. */
@@ -117,36 +136,42 @@ export function readDisplay(
   };
 }
 
-/** The link's columns and attributes, in order; none for the defaults. */
-export function readSelectedColumns(
-  select: readonly string[] | undefined,
-  metricCatalog: Readonly<MetricCatalog>,
-): readonly string[] | undefined {
-  const names: string[] = [];
+/** The values a filter names, and those it rules out; a comparison names none. */
+export function readFilterHints(
+  filter: readonly QueryFilterRule[] = [],
+  wide: ReadonlySet<string>,
+): { excluded: string[]; included: string[] } {
+  const excluded: string[] = [];
+  const included: string[] = [];
 
-  // A loop rather than a filter callback keeps the call stacks shallow.
-  for (const name of select ?? []) {
-    if (!isMetricName(metricCatalog, name)) names.push(name);
+  for (const { either, negated, operator, values } of filter) {
+    if (either !== undefined && wide.has(either)) continue;
+
+    if (negated === true) {
+      if (operator === "IS") excluded.push(...values);
+    } else if (NAMING_OPERATORS.has(operator)) {
+      included.push(...values);
+    }
   }
 
-  return names.length === 0 ? undefined : names;
+  return { excluded, included };
+}
+
+/** The link's columns and attributes, in order; none for the defaults. */
+export function readSelectedColumns(
+  selecting: CalendarSearch["selecting"],
+): readonly string[] | undefined {
+  return selecting?.attributes.length ? selecting.attributes : undefined;
 }
 
 /** The link's metrics by slug, in order; none for the defaults. */
 export function readSelectedMetrics(
-  select: readonly string[] | undefined,
-  metricCatalog: Readonly<MetricCatalog>,
+  selecting: CalendarSearch["selecting"],
 ): readonly string[] | undefined {
-  const slugs: string[] = [];
-
   // The API reads `duration` as the column, so the link names the metric in full.
-  for (const name of select ?? []) {
-    if (isMetricName(metricCatalog, name)) {
-      slugs.push(name === TOTAL_DURATION_NAME ? "duration" : name);
-    }
-  }
-
-  return slugs.length === 0 ? undefined : slugs;
+  return selecting?.metrics?.map((name) =>
+    name === TOTAL_DURATION_NAME ? "duration" : name,
+  );
 }
 
 /** The link's `display` with the all-day row in a state; the groups' one is none. */
@@ -174,40 +199,28 @@ export function toCalendarQuery(
     metricCatalog: Readonly<MetricCatalog>;
   }>,
 ): QueryState {
-  const rules = toQueryRules(readRules(search.filter));
-  const selecting = toSelecting(search.select, layout, metricCatalog);
-  const levels = search.group ?? [];
+  const rules = readRules(search.filtering?.rules);
+  const selecting = toSelecting(search.selecting, layout, metricCatalog);
+  const { folded, grouping, sorting } = search;
   const view = findViewSlug({
-    group: levels,
-    rules,
-    sort: search.sort,
+    filtering: { rules },
+    grouping,
+    sorting,
     views: listKnownViews(listAttributeKeys(fields)),
   });
 
   return {
     display: toShownDisplay(search, layout),
     layout,
-    ...(search.fold === undefined ? {} : { folded: search.fold }),
+    ...(folded === undefined ? {} : { folded }),
     ...(rules.length === 0 ? {} : { filtering: { rules } }),
     ...(selecting === undefined
       ? {}
       : { selecting: { attributes: selecting } }),
-    ...(levels.length === 0
-      ? {}
-      : { grouping: { lists: toGroupLists(levels, fields) } }),
-    ...(search.sort === undefined ? {} : { sorting: { levels: search.sort } }),
+    ...(grouping === undefined ? {} : { grouping }),
+    ...(sorting === undefined ? {} : { sorting }),
     ...(view === undefined ? {} : { viewing: { view } }),
   };
-}
-
-/** A group level's references as the link's bare keys, each once. */
-export function toLinkLevel(level: readonly string[]): string[] {
-  const keys = new Set<string>();
-
-  // A `field/key` reference names its key after the slash; a bare one is whole.
-  for (const entry of level) keys.add(entry.slice(entry.indexOf("/") + 1));
-
-  return [...keys];
 }
 
 /** The link of a state over the previous one; a new grouping, sort or column returns to the first page. */
@@ -228,22 +241,24 @@ export function toQueryString(
     previous: CalendarSearch;
   }>,
 ): CalendarSearch {
-  const sort = toSortSearch(state.sorting?.levels);
-  const group = toGroupSearch(state.grouping?.lists, fields);
-  const filter = toStripFilter(previous, state.filtering?.rules, {
+  const sorting = toSortSearch(state.sorting?.levels);
+  const grouping = toGroupSearch(state.grouping, fields);
+  const filtering = toStripFilter(previous, state.filtering?.rules, {
     dates,
     layout,
   });
   const search: CalendarSearch = {
     ...previous,
     display: toDisplaySearch(previous, state.display, layout),
-    filter,
-    fold: toFold(state.folded),
-    group,
+    filtering,
+    folded: toFold(state.folded),
+    grouping,
     // Only a layout the link names draws date groups.
-    ...(previous.layout === undefined && hasDateGroup(group) ? { layout } : {}),
-    page: toKeptPage(previous, { filter, group, sort }),
-    sort,
+    ...(previous.layout === undefined && hasDateGroup(grouping)
+      ? { layout }
+      : {}),
+    pagination: toKeptPage(previous, { filtering, grouping, sorting }),
+    sorting,
   };
 
   return toSelectSearch(search, state.selecting?.attributes, {
@@ -255,11 +270,10 @@ export function toQueryString(
 // 🔏 Private Functions
 
 /** Whether any level groups by a date. */
-function hasDateGroup(group: EventGrouping | undefined): boolean {
+function hasDateGroup(grouping: LevelsGrouping | undefined): boolean {
   return (
-    group?.some((level) =>
-      level.some((slug) => PERIODS_BY_SLUG.get(slug) !== undefined),
-    ) === true
+    grouping?.levels.some((slug) => PERIODS_BY_SLUG.get(slug) !== undefined) ===
+    true
   );
 }
 
@@ -316,7 +330,7 @@ function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
 /** The folded strips as the link lists them, in the strips' order; none for none. */
 function toFold(
   folded: readonly QueryFoldableStrip[] | undefined,
-): CalendarSearch["fold"] {
+): CalendarSearch["folded"] {
   const strips = FOLDABLE_STRIPS.filter((strip) => folded?.includes(strip));
 
   return strips.length === 0 ? undefined : strips;
@@ -324,74 +338,76 @@ function toFold(
 
 /** The link's grouping: none for no level, or for the default. */
 function toGroupSearch(
-  lists: readonly (readonly string[])[] | undefined,
+  grouping: QueryState["grouping"],
   fields: readonly EventGroupField[],
-): EventGrouping | undefined {
-  if (lists === undefined || lists.length === 0) return undefined;
+): LevelsGrouping | undefined {
+  const { filters = [], levels = [] } = grouping ?? {};
 
-  const levels = lists.map((level) => toLinkLevel(level));
+  if (levels.length === 0) return undefined;
 
-  return isDefaultGroup(levels, defaultGroup(fields)) ? undefined : levels;
+  const next = {
+    ...(filters.length === 0 ? {} : { filters }),
+    levels,
+  };
+
+  return isDefaultGroup(next, defaultGroup(fields)) ? undefined : next;
 }
 
 /** The link's page, kept while its rules, grouping and sort are. */
 function toKeptPage(
   previous: CalendarSearch,
-  next: Pick<CalendarSearch, "filter" | "group" | "sort">,
-): CalendarSearch["page"] {
+  next: Pick<CalendarSearch, "filtering" | "grouping" | "sorting">,
+): CalendarSearch["pagination"] {
   const isChanged =
-    next.filter !== previous.filter ||
-    JSON.stringify(next.sort) !== JSON.stringify(toSortSearch(previous.sort)) ||
-    JSON.stringify(next.group) !== JSON.stringify(previous.group);
+    next.filtering !== previous.filtering ||
+    JSON.stringify(next.sorting) !==
+      JSON.stringify(toSortSearch(previous.sorting?.levels)) ||
+    JSON.stringify(next.grouping) !== JSON.stringify(previous.grouping);
 
-  return isChanged ? undefined : previous.page;
+  return isChanged ? toFirstPage(previous.pagination) : previous.pagination;
 }
 
 /**
  * The link's selection with these metrics, none for the layout's defaults, its columns kept.
  */
 function toMetricsSelect(
-  previous: readonly string[] | undefined,
+  previous: CalendarSearch["selecting"],
   selected: readonly string[],
-  {
-    defaults,
-    metricCatalog,
-  }: Readonly<{
-    defaults: readonly string[];
-    metricCatalog: Readonly<MetricCatalog>;
-  }>,
-): string[] | undefined {
-  const select = [...(readSelectedColumns(previous, metricCatalog) ?? [])];
-  const metrics = isSame(selected, defaults) ? [] : selected;
+  defaults: readonly string[],
+): CalendarSearch["selecting"] {
+  const attributes = readSelectedColumns(previous) ?? [];
+  const metrics = isSame(selected, defaults)
+    ? []
+    : selected.map((slug) =>
+        slug === "duration" ? TOTAL_DURATION_NAME : slug,
+      );
 
-  for (const slug of metrics) {
-    select.push(slug === "duration" ? TOTAL_DURATION_NAME : slug);
-  }
+  if (metrics.length > 0) return { attributes, metrics };
 
-  return select.length === 0 ? undefined : select;
+  return attributes.length === 0 ? undefined : { attributes };
 }
 
 /** What the link selects on a layout, in order; none on the calendars. */
 function toSelecting(
-  select: readonly string[] | undefined,
+  selecting: CalendarSearch["selecting"],
   layout: LayoutName,
   metricCatalog: Readonly<MetricCatalog>,
 ): readonly string[] | undefined {
   if (isMetricLayout(layout)) {
-    const linked = readSelectedMetrics(select, metricCatalog);
+    const linked = readSelectedMetrics(selecting);
 
     return resolveMetrics(metricCatalog, layout, linked);
   }
 
   if (layout !== "table") return undefined;
 
-  return readSelectedColumns(select, metricCatalog) ?? DEFAULT_COLUMN_IDS;
+  return readSelectedColumns(selecting) ?? DEFAULT_COLUMN_IDS;
 }
 
 /** The link with the strips' selection; an untouched one keeps its spelling and order. */
 function toSelectSearch(
   search: CalendarSearch,
-  selecting: readonly string[] | undefined,
+  selected: readonly string[] | undefined,
   {
     layout,
     metricCatalog,
@@ -400,20 +416,21 @@ function toSelectSearch(
     metricCatalog: Readonly<MetricCatalog>;
   }>,
 ): CalendarSearch {
-  const before = toSelecting(search.select, layout, metricCatalog);
+  const before = toSelecting(search.selecting, layout, metricCatalog);
 
-  if (JSON.stringify(selecting) === JSON.stringify(before)) return search;
+  if (JSON.stringify(selected) === JSON.stringify(before)) return search;
 
   if (isMetricLayout(layout)) {
-    const select = toMetricsSelect(search.select, selecting ?? [], {
-      defaults: defaultSelect(layout, metricCatalog),
-      metricCatalog,
-    });
+    const selecting = toMetricsSelect(
+      search.selecting,
+      selected ?? [],
+      defaultSelect(layout, metricCatalog),
+    );
 
-    return { ...search, select };
+    return { ...search, selecting };
   }
 
-  return toColumnsSearch(search, selecting ?? [], metricCatalog);
+  return toColumnsSearch(search, selected ?? [], metricCatalog);
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */
@@ -422,7 +439,7 @@ function toShownDisplay(
   layout: LayoutName,
 ): DisplaySlug[] {
   const offered = OFFERED_DISPLAYS[layout];
-  const comparable = isComparable(search.group ?? []);
+  const comparable = isComparable(search.grouping?.levels ?? []);
 
   return (search.display ?? defaultDisplay()).filter(
     (slug) => offered.includes(slug) && (slug !== "compare" || comparable),
@@ -432,13 +449,13 @@ function toShownDisplay(
 /** The link's sort: none for no level, or for the default alone. */
 function toSortSearch(
   levels: readonly SortLevelInput[] | undefined,
-): SortLevelInput[] | undefined {
+): CalendarSearch["sorting"] {
   if (levels === undefined || levels.length === 0) return undefined;
 
-  return isDefaultSort(levels) ? undefined : [...levels];
+  return isDefaultSort(levels) ? undefined : { levels };
 }
 
-/** The link's filter after a change, its days kept unless given new ones, which the layout snaps. */
+/** The link's filter after a change, its days kept unless given new ones. */
 function toStripFilter(
   previous: Readonly<CalendarSearch>,
   rules: readonly QueryFilterRule[] = [],
@@ -449,10 +466,11 @@ function toStripFilter(
     dates: null | readonly [string, string] | undefined;
     layout: LayoutName;
   }>,
-): CalendarSearch["filter"] {
-  const held = readLinkDays(previous.filter);
-  const before = readDates(previous.filter);
-  const drawn = toQueryRules(readRules(previous.filter));
+): CalendarSearch["filtering"] {
+  const link = previous.filtering?.rules;
+  const held = readLinkDays(link);
+  const before = readDates(link);
+  const drawn = readRules(link);
   let next = held;
 
   if (dates === null) next = undefined;
@@ -466,12 +484,24 @@ function toStripFilter(
   }
 
   if (JSON.stringify([next, rules]) === JSON.stringify([held, drawn])) {
-    return previous.filter;
+    return previous.filtering;
   }
 
-  const written = toLinkRules(rules);
+  return { rules: toWrittenRules(rules, next) };
+}
 
-  if (next !== undefined) written.push(toDateRule(next));
+/** The rules as the link writes them, `negated: false` omitted, then the days' rule. */
+function toWrittenRules(
+  rules: readonly QueryFilterRule[],
+  days: ReturnType<typeof readLinkDays>,
+): QueryFilterRule[] {
+  const written: QueryFilterRule[] = [];
+
+  for (const { negated, ...rule } of rules) {
+    written.push(negated === true ? { ...rule, negated } : rule);
+  }
+
+  if (days !== undefined) written.push(toDateRule(days));
 
   return written;
 }

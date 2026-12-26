@@ -174,7 +174,7 @@ function renderTable(
       anchor={new Date("2026-03-01T12:00:00.000Z")}
       events={EVENTS}
       facets={FACETS}
-      grouping={[]}
+      grouping={{ levels: [] }}
       onNavigationChange={() => {}}
       timeZone="UTC"
       tree={LOADED_TREE}
@@ -198,7 +198,7 @@ describe(LayoutDatabaseTable, () => {
         className="layout-database-table"
         events={[]}
         facets={[]}
-        grouping={[]}
+        grouping={{ levels: [] }}
         onNavigationChange={() => {}}
         timeZone="UTC"
         tree={null}
@@ -212,7 +212,7 @@ describe(LayoutDatabaseTable, () => {
 
   it("shows the loading state while a grouped table has no tree from the load", () => {
     useGroupLevels.mockReturnValue({ ...levels([]), groups: null });
-    renderTable({ grouping: [["type"]], tree: null });
+    renderTable({ grouping: { levels: ["type"] }, tree: null });
 
     expect(
       screen.getByTestId("layout-database-table").getAttribute("aria-busy"),
@@ -263,7 +263,7 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("opens no group at first, and shows just the headers", () => {
-    renderTable({ grouping: [["type"]] });
+    renderTable({ grouping: { levels: ["type"] } });
 
     expect(groupRows()).toHaveLength(2);
     expect(eventRows()).toHaveLength(0);
@@ -287,7 +287,7 @@ describe(LayoutDatabaseTable, () => {
   });
 
   it("opens and closes a group when its header is pressed", () => {
-    renderTable({ grouping: [["type"]] });
+    renderTable({ grouping: { levels: ["type"] } });
 
     fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
@@ -307,7 +307,7 @@ describe(LayoutDatabaseTable, () => {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
       events: EVENTS,
       facets: FACETS,
-      grouping: [["type"]],
+      grouping: { levels: ["type"] },
       onNavigationChange: () => {},
       timeZone: "UTC",
       tree: LOADED_TREE,
@@ -376,7 +376,7 @@ describe(LayoutDatabaseTable, () => {
             anchor={new Date("2026-03-01T12:00:00.000Z")}
             events={events}
             facets={FACETS}
-            grouping={[]}
+            grouping={{ levels: [] }}
             onNavigationChange={() => {}}
             timeZone="UTC"
             tree={LOADED_TREE}
@@ -417,7 +417,7 @@ describe(LayoutDatabaseTable, () => {
           loadMoreEvents,
         ),
       );
-      render(tree(many, { grouping: [["type"]] }));
+      render(tree(many, { grouping: { levels: ["type"] } }));
       fireEvent.click(screen.getByRole("button", { name: /Aspect/u }));
 
       expect(eventRows()).toHaveLength(100);
@@ -432,7 +432,7 @@ describe(LayoutDatabaseTable, () => {
     });
 
     it("draws from the tree the load read, whatever the link's own columns and days say", () => {
-      const grouping = [["type"]];
+      const grouping = { levels: ["type"] };
       const { rerender } = render(tree(many, { grouping }));
 
       rerender(
@@ -446,7 +446,7 @@ describe(LayoutDatabaseTable, () => {
 
     it("lists only the groups the API read", () => {
       useGroupLevels.mockReturnValue(levels([leaf("/0:aspect", [FIRST])]));
-      render(tree([], { grouping: [["type"]] }));
+      render(tree([], { grouping: { levels: ["type"] } }));
 
       expect(
         screen.getAllByRole("button", { name: /Aspect|Ingress/u }),

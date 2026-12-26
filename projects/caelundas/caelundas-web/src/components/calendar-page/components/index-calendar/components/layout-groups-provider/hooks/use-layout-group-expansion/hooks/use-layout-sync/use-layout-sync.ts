@@ -25,7 +25,7 @@ export function useLayoutSync(
   useExpandAllAnswer({
     expandAll: levels.expandAll,
     expansion: open.state.expansion,
-    levelCount: query?.grouping?.length ?? 0,
+    levelCount: query?.grouping?.levels.length ?? 0,
     open: open.open,
   });
 

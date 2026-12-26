@@ -1023,4 +1023,68 @@ describe("group strip", () => {
       },
     );
   });
+
+  describe("levels the catalog stands in and names", () => {
+    const STANDING: QueryCatalog = {
+      ...LOADED,
+      defaultGroup: [["parity"], ["primes"]],
+    };
+
+    it("draws the default levels as one while none are set, any pick replacing them", async () => {
+      const onExpandAll = vi.fn<(level: number) => void>();
+
+      render(
+        <GroupStrip
+          catalog={STANDING}
+          onChange={(next) => {
+            emitted.push(next);
+          }}
+          onExpandAll={onExpandAll}
+          value={EMPTY_QUERY}
+        />,
+      );
+      emitted.length = 0;
+
+      fireEvent.click(button("Parity, Primes options"));
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: "Expand all" }),
+      );
+
+      expect(onExpandAll.mock.calls).toStrictEqual([[0], [1]]);
+
+      fireEvent.click(button("Parity, Primes"));
+      const tree = await screen.findByRole("tree");
+
+      fireEvent.click(row(tree, /^Primes/));
+      fireEvent.click(row(tree, /^Two/));
+
+      expect(grouping()).toStrictEqual({
+        filters: ["primes/two"],
+        levels: ["primes"],
+      });
+    });
+
+    it("names a level as the catalog describes it", () => {
+      const describeLevel = vi.fn<NonNullable<QueryCatalog["describeLevel"]>>(
+        (entries) => ({
+          name: entries.join(" "),
+          title: `Path ${entries.join(" ")}`,
+        }),
+      );
+
+      render(
+        <GroupStrip
+          catalog={{ ...LOADED, describeLevel }}
+          onChange={() => {}}
+          value={{
+            ...EMPTY_QUERY,
+            grouping: { filters: ["primes/two"], levels: ["parity", "primes"] },
+          }}
+        />,
+      );
+
+      expect(button("Path parity").textContent).toBe("parity");
+      expect(button("Path primes/two").textContent).toBe("primes/two");
+    });
+  });
 });

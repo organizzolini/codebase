@@ -31,6 +31,27 @@ import type {
 
 // 🌎 Public Functions
 
+/** Whether an attribute takes an operator that scores, so relevance sorts. */
+export function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
+  const scored: ReadonlySet<string> = SCORED_OPERATORS;
+
+  for (const attribute of attributes) {
+    let operators: readonly string[] = [];
+
+    if (!("strips" in attribute)) {
+      operators = attribute.operators ?? [];
+    } else if (attribute.continuous?.kind === "text") {
+      operators = attribute.continuous.operators;
+    }
+
+    for (const operator of operators) {
+      if (scored.has(operator)) return true;
+    }
+  }
+
+  return false;
+}
+
 /** The rules meeting a required filter, and those that alone meet theirs. */
 export function findRequired(
   rules: readonly QueryFilterRule[],
@@ -330,27 +351,6 @@ function addShared(
     if (attribute.isSelectable === true) offered.select.push(attribute);
     if (isGrouped) offered.group.push(...(attribute.groupingSteps ?? []));
   }
-}
-
-/** Whether an attribute takes an operator that scores, so relevance sorts. */
-function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
-  const scored: ReadonlySet<string> = SCORED_OPERATORS;
-
-  for (const attribute of attributes) {
-    let operators: readonly string[] = [];
-
-    if (!("strips" in attribute)) {
-      operators = attribute.operators ?? [];
-    } else if (attribute.continuous?.kind === "text") {
-      operators = attribute.continuous.operators;
-    }
-
-    for (const operator of operators) {
-      if (scored.has(operator)) return true;
-    }
-  }
-
-  return false;
 }
 
 /** The sort levels that apply: the latest of each field and of each exclusive set. */

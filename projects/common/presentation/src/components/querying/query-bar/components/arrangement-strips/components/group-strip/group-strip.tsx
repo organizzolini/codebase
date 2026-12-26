@@ -22,7 +22,10 @@ import {
   toToggleOrder,
 } from "./group-strip.utilities";
 
-import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QueryMenuModel,
+} from "../../../../../query-strip/query-strip.types";
 import type {
   QueryAttributeRow,
   QueryPickChanges,
@@ -63,6 +66,9 @@ export function GroupStrip(
   // 🏗 Setup
   const levels = value.grouping?.levels ?? [];
   const filters = value.grouping?.filters ?? [];
+  const defaults = value.grouping ? [] : (catalog.defaultGroup ?? []);
+  // The levels standing in for none draw as one, any pick replacing them.
+  const standing = [...new Set(defaults.flat())];
   const { items, limit, picked } = toGroupOpener(
     { filters, levels },
     toAttributeTree<QueryAttributeRow>(
@@ -85,14 +91,38 @@ export function GroupStrip(
       onChange(setSlice(value, "grouping", toGrouping(picks)));
     }
   };
+  const menu: QueryMenuModel = {
+    items,
+    limit,
+    multiple: true,
+    onExpand: onLoadOptions,
+    onValueChange: (next) => {
+      handleChanges(toChanges(picked, next));
+    },
+    // Bulk picks count a narrowed level as picked, so keep its filters.
+    relations: {
+      onValueChange: (next) => {
+        handleChanges(toBulkChanges({ filters, levels }, next));
+      },
+      value: [...levels, ...filters],
+    },
+    value: picked,
+    verb: "Group",
+  };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, level] of levels.entries()) {
-    const options = {
-      ...toListOptions(levels, index, handleLevels),
-      ...toLevelHandlers([index], properties),
-    };
+  for (const [index, level] of (standing.length > 0
+    ? standing.slice(0, 1)
+    : levels
+  ).entries()) {
+    const options =
+      standing.length > 0
+        ? toLevelHandlers([...defaults.keys()], properties)
+        : {
+            ...toListOptions(levels, index, handleLevels),
+            ...toLevelHandlers([index], properties),
+          };
 
     facets.push(
       toLevelFacet({
@@ -104,6 +134,7 @@ export function GroupStrip(
         onChanges: handleChanges,
         onLoadOptions,
         options,
+        standing: standing.length > 0 ? { levels: standing, menu } : undefined,
       }),
     );
   }
@@ -126,24 +157,7 @@ export function GroupStrip(
         facets,
         hint,
         icon,
-        menu: {
-          items,
-          limit,
-          multiple: true,
-          onExpand: onLoadOptions,
-          onValueChange: (next) => {
-            handleChanges(toChanges(picked, next));
-          },
-          // Bulk picks count a narrowed level as picked, so keep its filters.
-          relations: {
-            onValueChange: (next) => {
-              handleChanges(toBulkChanges({ filters, levels }, next));
-            },
-            value: [...levels, ...filters],
-          },
-          value: picked,
-          verb: "Group",
-        },
+        menu,
         title: "Group",
       }}
     />

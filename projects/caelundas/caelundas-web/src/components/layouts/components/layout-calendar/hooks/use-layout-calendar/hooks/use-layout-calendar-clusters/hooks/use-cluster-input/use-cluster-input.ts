@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 
+import { listLevelKeys } from "../../../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { EMPTY_ATTRIBUTE_INDEX } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { readGroupKeys } from "../../../../../../../../event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../use-layout-calendar-groups/event-group-time.utilities";
@@ -36,7 +37,7 @@ export function useClusterInput(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const level = grouping[0];
+  const level = useMemo(() => listLevelKeys(grouping)[0], [grouping]);
   const edges = useMemo(
     () =>
       enabled

@@ -5,12 +5,67 @@
 
 import { z } from "zod";
 
+import { toExternalKey } from "../../src/modules/attributes/attributes.utilities";
+
+import { toFiltering, toGrouping } from "./query";
+
 import type { GraphqlResponse } from "../events-application";
 
 /** Sends one calendarEvents query. */
 export type Ask = (
   variables: Record<string, unknown>,
 ) => Promise<GraphqlResponse>;
+
+/** A time key as the API writes it now. */
+const TIME_KEY =
+  /^(end-)?(day|week|month|year|decade|century|weekday|hour)-\d[\d-]*$/u;
+
+/** An answer as JSON holds it. */
+const jsonSchema = z.json();
+
+/**
+ * An answer with every key written as it was recorded, by `keys` of the stored
+ * form by the one asked.
+ */
+export function toRecordedKeys(
+  answer: unknown,
+  keys: ReadonlyMap<string, string>,
+): unknown {
+  const toStored = (key: string): string =>
+    TIME_KEY.test(key) ? key.replaceAll("-", "_") : (keys.get(key) ?? key);
+  const walk = (value: z.infer<typeof jsonSchema>): unknown => {
+    if (Array.isArray(value)) return value.map((item) => walk(item));
+    if (typeof value !== "object" || value === null) return value;
+
+    const isRow = "count" in value;
+
+    return Object.fromEntries(
+      Object.entries(value).map(([name, held]) => {
+        if (typeof held !== "string") return [name, walk(held)];
+        if (name === "metric") {
+          return [name, held.replace(/(?<=^attribute:).+/u, toStored)];
+        }
+
+        const isKey = name === "key" || name === "id";
+
+        return [
+          name,
+          isKey || (isRow && name === "slug") ? toStored(held) : held,
+        ];
+      }),
+    );
+  };
+
+  const written = JSON.stringify(answer);
+
+  return walk(jsonSchema.parse(JSON.parse(written)));
+}
+
+/** A recorded page, whose missing parts the API defaulted. */
+const paginationSchema = z.object({
+  page: z.number().default(1),
+  size: z.number().default(100),
+});
 
 /** A request as recorded: what was asked, in the inputs of then. */
 const recordedSchema = z.object({
@@ -69,6 +124,16 @@ type Answer = z.infer<typeof answerSchema>["calendarEvents"];
 /** One group of an answer. */
 type Group = z.infer<typeof groupSchema>;
 
+/** One read, in the recorded inputs. */
+interface Read {
+  attributes?: string[];
+  filtering?: undefined | unknown[];
+  grouping?: string[][] | undefined;
+  metrics: string[];
+  pagination?: unknown;
+  sorting?: undefined | { field: string; order: string }[];
+}
+
 /** One recorded request. */
 type Recorded = z.infer<typeof recordedSchema>;
 
@@ -107,18 +172,15 @@ export async function answerAsRecorded(
   const { attributes, columns, metrics } = split(recorded);
   const { filtering, grouping, pagination } = recorded;
   const [page, whole] = await Promise.all([
-    ask({
+    askRead(ask, {
+      attributes: [...columns, ...attributes],
       filtering,
       grouping,
+      metrics: grouping === undefined ? [] : metrics,
       pagination,
-      selection: [
-        ...(grouping === undefined ? [] : metrics),
-        ...columns,
-        ...attributes,
-      ],
       sorting: toSorting(recorded),
     }),
-    metrics.length === 0 ? null : ask({ filtering, selection: metrics }),
+    metrics.length === 0 ? null : askRead(ask, { filtering, metrics }),
   ]);
   const errors = page.errors ?? whole?.errors;
 
@@ -147,6 +209,29 @@ export async function answerAsRecorded(
   return { calendarEvents: answered };
 }
 
+/** Sends one read, written as the shared query says it. */
+async function askRead(
+  ask: Ask,
+  { attributes = [], filtering, grouping, metrics, pagination, sorting }: Read,
+): Promise<GraphqlResponse> {
+  const asked = paginationSchema.parse(pagination ?? {});
+
+  return ask({
+    metrics,
+    query: {
+      ...(filtering && { filtering: toFiltering(filtering) }),
+      ...(grouping && { grouping: toGrouping(grouping) }),
+      pagination: asked,
+      ...(attributes.length > 0 && {
+        selecting: {
+          attributes: attributes.map((name) => toExternalKey(name)),
+        },
+      }),
+      ...(sorting && { sorting: { levels: sorting } }),
+    },
+  });
+}
+
 /** The first and last day of the date rule the read counts days within. */
 const windowSchema = z
   .array(
@@ -166,7 +251,7 @@ async function askDays(
   const [first, last] = windowSchema.parse(recorded.filtering);
   const [starts, ends] = await Promise.all([
     askEdge(ask, recorded, "day"),
-    askEdge(ask, recorded, "end_day"),
+    askEdge(ask, recorded, "end-day"),
   ]);
   const days = new Map<null | string, RecordedValue[]>();
   const total = (
@@ -202,12 +287,12 @@ async function askDays(
 async function askEdge(
   ask: Ask,
   { filtering, grouping = [] }: Recorded,
-  level: "day" | "end_day",
+  level: "day" | "end-day",
 ): Promise<Map<null | string, [string, number][]>> {
   const pairs = await askGroups(ask, {
     filtering,
     grouping: [...grouping, [level]],
-    selection: ["events"],
+    metrics: ["events"],
   });
   const edges = new Map<null | string, [string, number][]>();
 
@@ -215,7 +300,7 @@ async function askEdge(
     const key = levels[0]?.key ?? null;
     // An open edge is before every day as a start, after every day as an end.
     const day =
-      levels[1]?.key?.slice(level.length + 1).replaceAll("_", "-") ??
+      levels[1]?.key?.slice(level.length + 1) ??
       (level === "day" ? "" : "9999-99-99");
 
     edges.set(key, [...(edges.get(key) ?? []), [day, values[0]?.value ?? 0]]);
@@ -225,15 +310,12 @@ async function askEdge(
 }
 
 /** Every group of a grouped read, a page at a time. */
-async function askGroups(
-  ask: Ask,
-  variables: Record<string, unknown>,
-): Promise<Group[]> {
+async function askGroups(ask: Ask, read: Read): Promise<Group[]> {
   const groups: Group[] = [];
 
   for (let page = 1; ; page += 1) {
-    const body = await ask({
-      ...variables,
+    const body = await askRead(ask, {
+      ...read,
       pagination: { page, size: PAGE_SIZE },
     });
     const { groupPage } = answerSchema.parse(body.data).calendarEvents;
@@ -262,7 +344,7 @@ async function askSpans(
       const groups = await askGroups(ask, {
         filtering: [...filtering, ...through],
         grouping,
-        selection: ["events"],
+        metrics: ["events"],
       });
 
       return {
@@ -354,9 +436,9 @@ async function toGroupPage(
 }
 
 /** The recorded sort in the fields and orders the API reads now. */
-function toSorting({ sorting }: Recorded): unknown {
+function toSorting({ sorting }: Recorded): Read["sorting"] {
   return sorting?.map(({ attribute, metric, sortDirection }) => ({
-    field: metric ?? attribute ?? "group",
+    field: metric ?? toExternalKey(attribute ?? "group"),
     order: sortDirection === "DESC" ? "DESCENDING" : "ASCENDING",
   }));
 }

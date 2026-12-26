@@ -45,7 +45,9 @@ describe(useOpenQuery, () => {
   });
 
   it("writes the open groups in place, dropping a child of a closed parent", async () => {
-    const { getSearch, wrapper } = await createSearchWrapper({ page: 2 });
+    const { getSearch, wrapper } = await createSearchWrapper({
+      pagination: { page: 2, size: 100 },
+    });
     const { result } = renderHook(() => useOpenQuery(), { wrapper });
 
     await act(async () => {
@@ -53,7 +55,10 @@ describe(useOpenQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch()).toMatchObject({ open: ["/0:Type"], page: 2 });
+    expect(getSearch()).toMatchObject({
+      open: ["/0:Type"],
+      pagination: { page: 2, size: 100 },
+    });
   });
 
   it("leaves the key out when no group is open", async () => {

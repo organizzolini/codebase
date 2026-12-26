@@ -1,23 +1,40 @@
+import { z } from "zod";
+
+import { queryInputSchema } from "@codebase/interface";
+
+import {
+  MAXIMUM_GROUP_ATTRIBUTES,
+  MAXIMUM_GROUP_LEVELS,
+} from "../grouping/grouping.constants";
+import { MAXIMUM_PAGE_SIZE } from "../pagination/pagination.constants";
+
 // 🔐 Private Constants
+
+/** The most metrics one query asks for: the calendar asks for many at once. */
+const MAXIMUM_METRICS = 128;
 
 // 🔑 Public Constants
 
-/** GraphQL description for the filtering argument. */
-export const CALENDAR_EVENTS_FILTERING_DESCRIPTION =
-  "Top-level filter rules and nested groups, joined with AND.";
+/** GraphQL description for the query argument. */
+export const CALENDAR_EVENTS_QUERY_DESCRIPTION =
+  "Filtering, grouping, the opened path, columns and attributes, sorting and the page, as the shared query input.";
 
-/** GraphQL description for the grouping argument. */
-export const CALENDAR_EVENTS_GROUPING_DESCRIPTION =
-  "Grouping levels of attribute or time keys, all evaluated together.";
+/** GraphQL description for the metrics argument. */
+export const CALENDAR_EVENTS_METRICS_DESCRIPTION =
+  "Metric slugs to measure: each group's, or the whole set's when ungrouped.";
 
-/** GraphQL description for the sorting argument. */
-export const CALENDAR_EVENTS_SORTING_DESCRIPTION =
-  "Sort levels for events or groups. A field is group, name, count, duration, start, end, an attribute key or, for groups, a metric slug.";
+/** GraphQL description for the filtering argument of attributes. */
+export const ATTRIBUTES_FILTERING_DESCRIPTION = "The events each value counts.";
 
-/** GraphQL description for the selection argument. */
-export const CALENDAR_EVENTS_SELECTION_DESCRIPTION =
-  "Names of event columns, attribute keys and metric slugs to answer.";
+/** The query the API answers, within its limits. */
+export const CALENDAR_QUERY_SCHEMA = queryInputSchema({
+  groupingFilters: MAXIMUM_GROUP_ATTRIBUTES,
+  groupingLevels: MAXIMUM_GROUP_LEVELS,
+  pageSize: MAXIMUM_PAGE_SIZE,
+  pathLength: MAXIMUM_GROUP_LEVELS,
+});
 
-/** GraphQL description for the pagination argument. */
-export const CALENDAR_EVENTS_PAGINATION_DESCRIPTION =
-  "One-based page number and page size for groups or events.";
+/** The metric slugs a query asks for. */
+export const CALENDAR_METRICS_SCHEMA = z
+  .array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/))
+  .max(MAXIMUM_METRICS);

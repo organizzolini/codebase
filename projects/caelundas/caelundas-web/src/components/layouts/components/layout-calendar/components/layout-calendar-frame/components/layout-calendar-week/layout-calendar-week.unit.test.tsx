@@ -5,7 +5,7 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 
 import { LayoutCalendarWeek } from "./layout-calendar-week";
 
-import type { EventGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -16,7 +16,7 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const GROUPING: EventGrouping = [];
+const GROUPING: LevelsGrouping = { levels: [] };
 
 function Harness(properties: Readonly<{ scale: "day" | "week" }>): ReactNode {
   return (

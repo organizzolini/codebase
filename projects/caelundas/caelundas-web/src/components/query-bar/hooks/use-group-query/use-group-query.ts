@@ -13,7 +13,7 @@ export function useGroupQuery(): UseGroupQueryResult {
   // 🪝 Hooks
   const group = useSearch({
     from: "/",
-    select: (search) => search.group,
+    select: (search) => search.grouping,
     structuralSharing: true,
   });
 

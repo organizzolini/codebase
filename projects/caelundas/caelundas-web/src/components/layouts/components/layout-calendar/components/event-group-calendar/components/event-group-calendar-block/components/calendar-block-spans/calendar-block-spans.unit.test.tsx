@@ -68,7 +68,7 @@ describe(CalendarBlockSpans, () => {
           failed: new Set(),
           fields: [],
           groupColors: undefined,
-          grouping: [],
+          grouping: { levels: [] },
           groups: null,
           setPlaces: () => {},
           spans: undefined,

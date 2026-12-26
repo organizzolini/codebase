@@ -14,7 +14,13 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Eclipse",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [["event-subtype_direction", "event-subtype_eclipse"]];
+const GROUPING = {
+  filters: [
+    "event-subtype/event-subtype-direction",
+    "event-subtype/event-subtype-eclipse",
+  ],
+  levels: ["event-subtype"],
+};
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -53,14 +59,14 @@ describe(useClusterInput, () => {
     const { result } = renderHook(() => useClusterInput(OPTIONS));
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
-      id: "/0:event-subtype_direction",
-      key: "event-subtype_direction",
+      id: "/0:event-subtype-direction",
+      key: "event-subtype-direction",
       label: "Direction",
     });
   });
 
   it("takes the group the tree has first, whatever the event's own order", () => {
-    const groups = ["event-subtype_eclipse", "event-subtype_direction"].map(
+    const groups = ["event-subtype-eclipse", "event-subtype-direction"].map(
       (key) => ({
         children: null,
         count: 1,
@@ -76,7 +82,7 @@ describe(useClusterInput, () => {
       useClusterInput({ ...OPTIONS, groups }),
     );
 
-    expect(result.current.groupOf(BOTH).key).toBe("event-subtype_eclipse");
+    expect(result.current.groupOf(BOTH).key).toBe("event-subtype-eclipse");
   });
 
   it("names a derived time group by its formatted heading", () => {
@@ -84,13 +90,13 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [BOTH],
-        grouping: [["month"]],
+        grouping: { levels: ["month"] },
       }),
     );
 
     expect(result.current.groupOf(BOTH)).toStrictEqual({
-      id: "/0:month_2026_03",
-      key: "month_2026_03",
+      id: "/0:month-2026-03",
+      key: "month-2026-03",
       label: "March 2026",
     });
   });
@@ -151,13 +157,13 @@ describe(useClusterInput, () => {
         ...OPTIONS,
         attributes,
         events: [square],
-        grouping: [["event-subtype"]],
+        grouping: { levels: ["event-subtype"] },
       }),
     );
 
     expect(result.current.groupOf(square)).toStrictEqual({
-      id: "/0:event-subtype_simple-aspect",
-      key: "event-subtype_simple-aspect",
+      id: "/0:event-subtype-simple-aspect",
+      key: "event-subtype-simple-aspect",
       label: "Simple Aspect",
     });
   });

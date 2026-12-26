@@ -16,14 +16,14 @@ import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
-const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&group=${BODY_GROUPING}`;
+const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&grouping=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight in December. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
-    attributeIds: ["body_mars"],
+    attributeIds: ["body-mars"],
     end,
     id: `event-${name}`,
     name,
@@ -134,7 +134,7 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(reads.map((call) => call.grouping)).toStrictEqual([
       ...Array.from({ length: 7 }, () => [["body"]]),
       [["body"], ["day"]],
-      [["body"], ["end_day"]],
+      [["body"], ["end-day"]],
     ]);
   });
 
@@ -197,7 +197,7 @@ describe("the month's bars draw the groups the API counted", () => {
 
   it("shows three placeholder pills in each bar while the month's groups first load, and drops an empty bar", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-week&${dateParameter("2026-12-08")}&group=${BODY_GROUPING}`,
+      `/?layout=calendar-week&${dateParameter("2026-12-08")}&grouping=${BODY_GROUPING}`,
       {
         api: { events: EVENTS },
       },

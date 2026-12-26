@@ -79,21 +79,21 @@ describe(useFacetTree, () => {
       "body-polarity",
     ]);
     expect(outline(body?.children?.[0]?.children ?? [])).toStrictEqual([
-      ["section:body:Luminaries*", "Luminaries", [["body_sun", "Sun", []]]],
+      ["section:body:Luminaries*", "Luminaries", [["body-sun", "Sun", []]]],
       [
         "section:body:Planets*",
         "Planets",
         [
-          ["body_mercury", "Mercury", []],
-          ["body_venus", "Venus", []],
-          ["body_mars", "Mars", []],
-          ["body_saturn", "Saturn", []],
+          ["body-mercury", "Mercury", []],
+          ["body-venus", "Venus", []],
+          ["body-mars", "Mars", []],
+          ["body-saturn", "Saturn", []],
         ],
       ],
     ]);
     expect(outline(body?.children?.[1]?.children ?? [])).toStrictEqual([
-      ["body-type_luminary", "Luminary", []],
-      ["body-type_planet", "Planet", []],
+      ["body-type-luminary", "Luminary", []],
+      ["body-type-planet", "Planet", []],
     ]);
   });
 
@@ -148,8 +148,8 @@ describe(useFacetTree, () => {
         id: "body",
         name: "Body",
         values: [
-          facetValue({ count: 3, id: "body_mars", name: "Mars", note: "War" }),
-          facetValue({ count: 1, id: "body_moon", name: "Moon" }),
+          facetValue({ count: 3, id: "body-mars", name: "Mars", note: "War" }),
+          facetValue({ count: 1, id: "body-moon", name: "Moon" }),
         ],
       }),
     ]);
@@ -168,16 +168,16 @@ describe(useFacetTree, () => {
         values: [
           facetValue({
             count: 1,
-            id: "body_mars",
+            id: "body-mars",
             isGroupable: false,
             name: "Mars",
           }),
-          facetValue({ count: 1, id: "body_moon", name: "Moon" }),
+          facetValue({ count: 1, id: "body-moon", name: "Moon" }),
         ],
       }),
     ]);
 
-    expect(valuesOf(bodies?.children ?? [])).toStrictEqual(["body_moon"]);
+    expect(valuesOf(bodies?.children ?? [])).toStrictEqual(["body-moon"]);
   });
 
   it("keeps a field its flag hides as a folder while a value is offered, and drops it with none", () => {
@@ -187,12 +187,12 @@ describe(useFacetTree, () => {
         id: "body",
         isGroupable: false,
         name: "Body",
-        values: [facetValue({ count: 1, id: "body_mars", name: "Mars" })],
+        values: [facetValue({ count: 1, id: "body-mars", name: "Mars" })],
       }),
     ];
 
     expect(outline(build("group", facets))).toStrictEqual([
-      ["body*", "Body", [["body_mars", "Mars", []]]],
+      ["body*", "Body", [["body-mars", "Mars", []]]],
     ]);
     expect(outline(build("sort", facets))).toStrictEqual([
       ["hidden", "Hidden", []],
@@ -239,14 +239,14 @@ describe(useFacetTree, () => {
 
     expect(end?.slug).toBe("edge:end");
     expect(end?.children?.map((row) => row.slug)).toStrictEqual([
-      "end_century",
-      "end_decade",
-      "end_year",
-      "end_month",
-      "end_week",
-      "end_day",
-      "end_weekday",
-      "end_hour",
+      "end-century",
+      "end-decade",
+      "end-year",
+      "end-month",
+      "end-week",
+      "end-day",
+      "end-weekday",
+      "end-hour",
     ]);
   });
 
@@ -319,7 +319,7 @@ describe(useFacetTree, () => {
         ]),
       ).toStrictEqual([
         ["Start", ["weekday", "hour"]],
-        ["End", ["end_weekday", "end_hour"]],
+        ["End", ["end-weekday", "end-hour"]],
       ]);
     });
 

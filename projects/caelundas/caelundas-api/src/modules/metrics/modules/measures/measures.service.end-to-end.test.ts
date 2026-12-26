@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { attributeRepository } from "../../../../../testing/attributes/attribute-repository";
+import { on, toVariables } from "../../../../../testing/comparison/query";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   insertCalendarEvent,
@@ -8,6 +9,7 @@ import {
   startEventsApplication,
 } from "../../../../../testing/events-application";
 
+import type { Asked } from "../../../../../testing/comparison/query";
 import type {
   EventsApplication,
   InsertedEvent,
@@ -43,16 +45,8 @@ const PERCENTS = [
 const DAYS: [string, string] = ["2026-05-01", "2026-05-10"];
 
 const QUERY = `
-  query CalendarEvents(
-    $filtering: [FilterItemInput!]
-    $grouping: [[String!]!]
-    $selection: [String!]
-  ) {
-    calendarEvents(
-      filtering: $filtering
-      grouping: $grouping
-      selection: $selection
-    ) {
+  query CalendarEvents($query: QueryInput!, $metrics: [String!]) {
+    calendarEvents(query: $query, metrics: $metrics) {
       groupPage {
         nodes { levels { label } values { field value } }
       }
@@ -81,13 +75,11 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   }
 
   /** The groups of one percents read, failing on any error. */
-  async function readGroups(
-    variables: Record<string, unknown>,
-  ): Promise<MeasuredGroup[]> {
-    const body = await application.query(QUERY, {
-      ...variables,
-      selection: PERCENTS,
-    });
+  async function readGroups(asked: Asked): Promise<MeasuredGroup[]> {
+    const body = await application.query(
+      QUERY,
+      toVariables({ ...asked, metrics: PERCENTS }),
+    );
 
     expect(body.errors).toBeUndefined();
 
@@ -100,9 +92,9 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
 
   /** Reads the percents of each kind and of the whole set. */
   async function measure(days: [string, string]): Promise<MetricsResponse> {
-    const filtering = [{ field: "date", operator: "BETWEEN", values: days }];
+    const filtering = [on("date", "BETWEEN", ...days)];
     const [groups, [whole]] = await Promise.all([
-      readGroups({ filtering, grouping: [[kind.key]] }),
+      readGroups({ filtering, levels: [kind.key] }),
       readGroups({ filtering }),
     ]);
 

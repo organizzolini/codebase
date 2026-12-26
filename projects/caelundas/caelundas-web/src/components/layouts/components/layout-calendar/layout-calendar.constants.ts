@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
 import type {
-  EventGrouping,
   FacetFieldsFragment,
+  LevelsGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type {
   CalendarGroupsValue,
@@ -64,7 +64,7 @@ export const NO_FACETS: readonly FacetFieldsFragment[] = [];
 /**
  * No grouping levels, one array for every render.
  */
-export const NO_GROUPING: EventGrouping = [];
+export const NO_GROUPING: LevelsGrouping = { levels: [] };
 
 /**
  * What the cells draw groups from; nothing until the layout provides it.
@@ -75,7 +75,7 @@ export const CalendarGroupsContext = createContext<CalendarGroupsValue>({
   failed: new Set(),
   fields: [],
   groupColors: undefined,
-  grouping: [],
+  grouping: NO_GROUPING,
   groups: null,
   setPlaces: () => {},
   spans: undefined,

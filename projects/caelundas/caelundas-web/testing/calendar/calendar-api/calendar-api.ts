@@ -33,11 +33,11 @@ import {
   listEventAttributes,
   toFlags,
 } from "./calendar-events-api";
+import { toMockCall, toMockRules } from "./calendar-request";
 import { createBareSky } from "./calendar-sky";
 
 import type {
   AttributesQuery,
-  AttributesQueryVariables,
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
   SkyfieldInput,
@@ -45,6 +45,7 @@ import type {
 } from "../../../src/graphql/generated/operations";
 import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
 import type { CalendarApiAttributes } from "./calendar-events-api";
+import type { MockCall, MockRule } from "./calendar-request";
 
 /**
  * A test's mock API, its requests, and a failure switch.
@@ -75,8 +76,8 @@ export interface CalendarApi {
   };
   recover: () => void;
   requests: {
-    attributes: AttributesQueryVariables[];
-    calendarEvents: CalendarEventsQueryVariables[];
+    attributes: { filtering?: MockRule[] }[];
+    calendarEvents: MockCall[];
     catalog: number;
     skyfield: SkyfieldInput[];
   };
@@ -154,22 +155,18 @@ let served: CalendarApi | undefined;
 /**
  * Whether a `calendarEvents` call counts a level's groups by day or through a span, beside its page's read.
  */
-export function isCalendarEventsCountCall(
-  variables: CalendarEventsQueryVariables,
-): boolean {
+export function isCalendarEventsCountCall(variables: MockCall): boolean {
   return variables.pagination?.size === COUNT_PAGE_SIZE;
 }
 
 /**
  * Whether a `calendarEvents` call is a dataset span/count probe (no filtering, no grouping, and `events`/`first-start`/`last-start`).
  */
-export function isCalendarEventsDatasetCall(
-  variables: CalendarEventsQueryVariables,
-): boolean {
+export function isCalendarEventsDatasetCall(variables: MockCall): boolean {
   const metrics = readCalendarEventsMetrics(variables.selection);
 
   return (
-    (variables.filtering === undefined || variables.filtering === null) &&
+    variables.filtering === undefined &&
     (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
     metrics.includes("events") &&
     metrics.includes("first-start") &&
@@ -180,9 +177,7 @@ export function isCalendarEventsDatasetCall(
 /**
  * Whether a `calendarEvents` call is a flat ungrouped event-page request (no grouping and no metrics).
  */
-export function isCalendarEventsEventPageCall(
-  variables: CalendarEventsQueryVariables,
-): boolean {
+export function isCalendarEventsEventPageCall(variables: MockCall): boolean {
   return (
     (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
     readCalendarEventsMetrics(variables.selection).length === 0
@@ -192,9 +187,7 @@ export function isCalendarEventsEventPageCall(
 /**
  * Whether a `calendarEvents` call is a grouped request.
  */
-export function isCalendarEventsGroupCall(
-  variables: CalendarEventsQueryVariables,
-): boolean {
+export function isCalendarEventsGroupCall(variables: MockCall): boolean {
   return (
     !isCalendarEventsCountCall(variables) &&
     Array.isArray(variables.grouping) &&
@@ -205,9 +198,7 @@ export function isCalendarEventsGroupCall(
 /**
  * Whether a `calendarEvents` call is an ungrouped metric-totals request.
  */
-export function isCalendarEventsTotalsCall(
-  variables: CalendarEventsQueryVariables,
-): boolean {
+export function isCalendarEventsTotalsCall(variables: MockCall): boolean {
   return (
     !isCalendarEventsDatasetCall(variables) &&
     (!Array.isArray(variables.grouping) || variables.grouping.length === 0) &&
@@ -219,25 +210,21 @@ export function isCalendarEventsTotalsCall(
  * The first and last day a `calendarEvents` call asked for: the values of its top-level date rule.
  */
 export function readCalendarEventsDays(
-  filtering: CalendarEventsQueryVariables["filtering"],
+  filtering: MockCall["filtering"],
 ): string[] | undefined {
-  const items = Array.isArray(filtering)
-    ? filtering
-    : filtering === undefined || filtering === null
-      ? []
-      : [filtering];
+  const items = filtering ?? [];
   const rule = items.find(
     (item) => item.field === "date" && item.operator === "BETWEEN",
   );
 
-  return rule?.values ?? undefined;
+  return rule?.values;
 }
 
 /**
  * Metric slugs requested in a `calendarEvents` call's `selection`, `total-duration` by its web name.
  */
 export function readCalendarEventsMetrics(
-  selection: CalendarEventsQueryVariables["selection"],
+  selection: MockCall["selection"],
 ): string[] {
   return (
     [selection ?? []]
@@ -252,20 +239,14 @@ export function readCalendarEventsMetrics(
  * The open-group filter keys (`IS_ANY_OF` without a field) a `calendarEvents` call carries.
  */
 export function readCalendarEventsOpenKeys(
-  filtering: CalendarEventsQueryVariables["filtering"],
+  filtering: MockCall["filtering"],
 ): string[] {
-  const items = Array.isArray(filtering)
-    ? filtering
-    : filtering === undefined || filtering === null
-      ? []
-      : [filtering];
+  const items = filtering ?? [];
 
   return items
     .filter(
       (item) =>
-        (item.field === undefined ||
-          item.field === null ||
-          item.field === "") &&
+        (item.field === undefined || item.field === "") &&
         item.operator === "IS_ANY_OF" &&
         item.negated !== true,
     )
@@ -346,8 +327,10 @@ export function serveCalendarApi(
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
   const handleCalendarEvents = async (
-    variables: CalendarEventsQueryVariables,
+    sent: CalendarEventsQueryVariables,
   ): Promise<Response> => {
+    const variables = toMockCall(sent);
+
     api.requests.calendarEvents.push(variables);
 
     const hasGrouped = isCalendarEventsGroupCall(variables);
@@ -459,7 +442,9 @@ export function serveCalendarApi(
       return answer(() => ({ metrics: METRIC_CATALOG_FIXTURE }));
     }),
     caelundasApi.query(AttributesDocument, async ({ variables }) => {
-      api.requests.attributes.push(variables);
+      const filtering = toMockRules(variables.filtering?.root);
+
+      api.requests.attributes.push(filtering.length > 0 ? { filtering } : {});
 
       return answer(() => ({
         attributes: {
@@ -467,7 +452,7 @@ export function serveCalendarApi(
             filterCalendarFixtureEvents(
               events,
               attributes,
-              variables.filtering,
+              toMockRules(variables.filtering?.root),
             ),
             attributes,
           ),
@@ -504,14 +489,10 @@ export function toReadResponse(read: unknown): Response {
  * Answers one grouped or totals `calendarEvents` call over the synthetic metrics tree.
  */
 function answerMetricCalendarEvents(
-  variables: CalendarEventsQueryVariables,
+  variables: MockCall,
   options: CalendarApiOptions,
 ): CalendarEventsResultFieldsFragment {
-  const filtering = Array.isArray(variables.filtering)
-    ? variables.filtering
-    : variables.filtering === undefined || variables.filtering === null
-      ? []
-      : [variables.filtering];
+  const filtering = variables.filtering ?? [];
   const metrics = readCalendarEventsMetrics(variables.selection);
   const dateRule = filtering.find(
     (item) => item.field === "date" && item.operator === "BETWEEN",
@@ -544,9 +525,7 @@ function answerMetricCalendarEvents(
   const openKeys = filtering
     .filter(
       (item) =>
-        (item.field === undefined ||
-          item.field === null ||
-          item.field === "") &&
+        (item.field === undefined || item.field === "") &&
         item.operator === "IS_ANY_OF" &&
         item.negated !== true,
     )

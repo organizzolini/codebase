@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated/operations";
+import type { QueryOperator } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
@@ -100,15 +101,37 @@ export const DAY_MILLISECONDS = 86_400_000;
 
 /** The levels counting days or months: by start, then by end. */
 export const PERIOD_READ_LEVELS = {
-  day: ["day", "end_day"],
-  month: ["month", "end_month"],
+  day: ["day", "end-day"],
+  month: ["month", "end-month"],
 } as const;
 
 /** What precedes the date in the key of any of those levels. */
-export const PERIOD_KEY_PREFIX = /^(?:end_)?(?:day|month)_/u;
+export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";
 
 /** The most groups one day or span count read asks for. */
 export const COUNT_PAGE_SIZE = 1000;
+
+/** The API's name of each field the link spells otherwise. */
+export const SENT_FIELDS: ReadonlyMap<string, string> = new Map([
+  ["duration-minutes", "duration"],
+]);
+
+/** Each worded comparison as the API's, and whether negated. */
+export const SENT_OPERATORS: ReadonlyMap<
+  QueryOperator,
+  readonly [QueryOperator, boolean]
+> = new Map([
+  ["EQ", ["IS", false]],
+  ["GT", ["GREATER_THAN", false]],
+  ["GTE", ["AT_LEAST", false]],
+  ["LT", ["LESS_THAN", false]],
+  ["LTE", ["AT_MOST", false]],
+  ["NEQ", ["IS", true]],
+  ["NOT_BETWEEN", ["BETWEEN", true]],
+]);
+
+/** The path key of a level's Other group. */
+export const OTHER_PATH_KEY = "other";

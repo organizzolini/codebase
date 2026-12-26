@@ -1,8 +1,8 @@
 import type {
   CalendarEventRecord,
-  EventGrouping,
   EventSpan,
   FacetFieldsFragment,
+  LevelsGrouping,
   LoadedGroup,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -76,7 +76,7 @@ export interface CalendarGroupsValue {
   /**
    * The levels the groups nest by.
    */
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * The top level with the levels loaded beneath it; none before the first read, or without a grouping.
    */
@@ -125,7 +125,7 @@ export interface CalendarLayoutProperties {
   /**
    * The levels the groups nest by, whose first colors the hour grid's blocks.
    */
-  grouping?: EventGrouping;
+  grouping?: LevelsGrouping;
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;

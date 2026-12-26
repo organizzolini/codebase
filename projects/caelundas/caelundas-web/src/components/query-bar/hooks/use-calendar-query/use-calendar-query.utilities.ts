@@ -1,15 +1,9 @@
 import { Shapes, Smile } from "lucide-react";
 import { createElement } from "react";
 
-import { numberOperatorSchema } from "../../query-string.constants";
-
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
 
-import type {
-  EventGrouping,
-  FilterRule,
-} from "../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../use-group-query/event-groups.types";
+import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 import type {
   ViewLink,
   ViewSearch,
@@ -21,27 +15,16 @@ import type { QueryFacetModel, QueryFilterRule } from "@codebase/presentation";
 
 /** The first view filtering, grouping and sorting as the link does. */
 export function findViewSlug({
-  group,
-  rules,
-  sort,
+  filtering,
+  grouping,
+  sorting,
   views,
-}: Readonly<
-  Pick<ViewSearch, "group" | "sort"> & {
-    rules: readonly QueryFilterRule[];
-    views: readonly ViewLink[];
-  }
->): string | undefined {
-  const key = JSON.stringify([rules, group ?? [], sort ?? []]);
+}: Readonly<ViewSearch & { views: readonly ViewLink[] }>): string | undefined {
+  const key = toViewKey({ filtering, grouping, sorting });
 
   // A loop rather than a finding callback keeps the call stacks shallow.
   for (const { id, search } of views) {
-    const viewed = [
-      toQueryRules(search.filter ?? []),
-      search.group ?? [],
-      search.sort ?? [],
-    ];
-
-    if (JSON.stringify(viewed) === key) return id;
+    if (toViewKey(search) === key) return id;
   }
 
   return undefined;
@@ -84,82 +67,6 @@ export function listKnownViews(known: ReadonlySet<string>): ViewLink[] {
   return views;
 }
 
-/**
- * The link's levels as the group strip's references: a value's key under its field.
- */
-export function toGroupLists(
-  levels: EventGrouping,
-  fields: readonly EventGroupField[],
-): string[][] {
-  const references = new Map<string, string>();
-
-  for (const field of fields) {
-    for (const { id } of field.values) references.set(id, `${field.id}/${id}`);
-  }
-
-  // A loop rather than a nested mapping keeps the call stacks shallow.
-  const lists: string[][] = [];
-
-  for (const level of levels) {
-    lists.push(level.map((key) => references.get(key) ?? key));
-  }
-
-  return lists;
-}
-
-/** The shared strip's rules as the link spells them. */
-export function toLinkRules(rules: readonly QueryFilterRule[]): FilterRule[] {
-  const written: FilterRule[] = [];
-
-  for (const { field, negated, operator, values } of rules) {
-    let spelled: FilterRule["operator"];
-
-    if (operator === "IS") {
-      spelled = negated === true ? "IS_NONE_OF" : "IS_ANY_OF";
-    } else if (operator === "CONTAINS") {
-      spelled = negated === true ? "NOT_CONTAINS" : "CONTAINS";
-    } else {
-      spelled = numberOperatorSchema.parse(operator);
-    }
-
-    written.push({ field, operator: spelled, values: [...values] });
-  }
-
-  return written;
-}
-
-/** The link's rules as the shared strip holds them: `negated` for "none of". */
-export function toQueryRules(rules: readonly FilterRule[]): QueryFilterRule[] {
-  const drawn: QueryFilterRule[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { field, operator, values } of rules) {
-    if (operator === "IS_ANY_OF" || operator === "IS_NONE_OF") {
-      drawn.push({
-        field,
-        ...(operator === "IS_NONE_OF" ? { negated: true } : {}),
-        operator: "IS",
-        values,
-      });
-    } else if (operator === "CONTAINS" || operator === "NOT_CONTAINS") {
-      drawn.push({
-        field,
-        ...(operator === "NOT_CONTAINS" ? { negated: true } : {}),
-        operator: "CONTAINS",
-        values,
-      });
-    } else {
-      drawn.push({
-        field,
-        operator: numberOperatorSchema.parse(operator),
-        values,
-      });
-    }
-  }
-
-  return drawn;
-}
-
 /** The Display strip's one facet: which symbols are drawn, a press switching them. */
 export function toSymbolsFacet({
   onChange,
@@ -188,34 +95,29 @@ export function toSymbolsFacet({
 // 🔏 Private Functions
 
 /** A grouping's levels naming only known attributes; none when none is left. */
-function toKnownLevels(
-  group: EventGrouping,
+function toKnownGrouping(
+  grouping: LevelsGrouping | undefined,
   known: ReadonlySet<string>,
-): EventGrouping | undefined {
-  const levels: string[][] = [];
+): LevelsGrouping | undefined {
+  const levels: string[] = [];
 
-  for (const level of group) {
-    const kept: string[] = [];
-
-    for (const key of level) {
-      if (known.has(key)) kept.push(key);
-    }
-
-    if (kept.length > 0) levels.push(kept);
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const level of grouping?.levels ?? []) {
+    if (known.has(level)) levels.push(level);
   }
 
-  return levels.length === 0 ? undefined : levels;
+  return levels.length === 0 ? undefined : { levels };
 }
 
 /** A view's rules naming only known attributes; none when nothing could meet them. */
 function toKnownRules(
-  rules: readonly FilterRule[],
+  rules: readonly QueryFilterRule[],
   known: ReadonlySet<string>,
-): FilterRule[] | undefined {
-  const kept: FilterRule[] = [];
+): QueryFilterRule[] | undefined {
+  const kept: QueryFilterRule[] = [];
 
   for (const rule of rules) {
-    const values: typeof rule.values = [];
+    const values: string[] = [];
 
     for (const value of rule.values) {
       if (known.has(value)) values.push(value);
@@ -223,7 +125,7 @@ function toKnownRules(
 
     if (known.has(rule.field) && values.length > 0) {
       kept.push({ ...rule, values });
-    } else if (rule.operator !== "IS_NONE_OF") {
+    } else if (rule.negated !== true) {
       return undefined;
     }
   }
@@ -233,18 +135,43 @@ function toKnownRules(
 
 /** A view's link naming only known attributes; none when it would show nothing. */
 function toKnownSearch(
-  { filter = [], group = [], sort = [] }: Readonly<ViewSearch>,
+  { filtering, grouping, sorting }: Readonly<ViewSearch>,
   known: ReadonlySet<string>,
 ): undefined | ViewSearch {
-  const rules = toKnownRules(filter, known);
+  const rules = toKnownRules(filtering?.rules ?? [], known);
 
   if (rules === undefined) return undefined;
 
-  const sorts = sort.filter(({ field }) => known.has(field));
+  const sorts = sorting?.levels.filter(({ field }) => known.has(field)) ?? [];
 
   return {
-    filter: rules,
-    group: toKnownLevels(group, known),
-    sort: sorts.length === 0 ? undefined : sorts,
+    filtering: { rules },
+    grouping: toKnownGrouping(grouping, known),
+    sorting: sorts.length === 0 ? undefined : { levels: sorts },
   };
+}
+
+/** Each rule's parts in one order, `negated: false` reading as none. */
+function toRuleKeys(rules: readonly QueryFilterRule[] = []): unknown[] {
+  const keys: unknown[] = [];
+
+  for (const { either, field, negated, operator, values } of rules) {
+    keys.push([either, field, negated === true, operator, values]);
+  }
+
+  return keys;
+}
+
+/** What a view is matched by, however its parts are spelled: absent reads as empty. */
+function toViewKey({
+  filtering,
+  grouping,
+  sorting,
+}: Readonly<ViewSearch>): string {
+  return JSON.stringify([
+    toRuleKeys(filtering?.rules),
+    grouping?.levels ?? [],
+    grouping?.filters ?? [],
+    sorting?.levels.map(({ field, order }) => [field, order]) ?? [],
+  ]);
 }

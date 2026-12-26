@@ -23,7 +23,7 @@ function createProperties(
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "metric-layout",
-    grouping: [["body"]],
+    grouping: { levels: ["body"] },
     layout,
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
@@ -86,7 +86,7 @@ describe(LayoutDatabaseMetrics, () => {
         compare: false,
         days: loadedMetrics.days,
         filter: null,
-        grouping: [["body"]],
+        grouping: { levels: ["body"] },
         readMetrics: loadedMetrics.readMetrics,
         sort: undefined,
       }),

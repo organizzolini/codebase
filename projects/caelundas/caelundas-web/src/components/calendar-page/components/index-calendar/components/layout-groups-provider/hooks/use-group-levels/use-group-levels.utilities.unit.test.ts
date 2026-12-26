@@ -233,7 +233,7 @@ describe("use-group-levels utilities", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { compareToPrevious: true, metrics: ["events"] },
-          grouping: [["body"]],
+          grouping: { levels: ["body"] },
         },
       );
 
@@ -261,7 +261,7 @@ describe("use-group-levels utilities", () => {
                   values: [{ metric: "events", previous: null, value: 2 }],
                 },
                 {
-                  key: "body_mars",
+                  key: "body-mars",
                   label: "Mars",
                   values: [{ metric: "events", previous: null, value: 1 }],
                 },
@@ -280,7 +280,7 @@ describe("use-group-levels utilities", () => {
         [{ currentIndex: 0, parent: "" }],
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["aspect"], ["body"]],
+          grouping: { levels: ["aspect", "body"] },
         },
       );
 
@@ -288,7 +288,7 @@ describe("use-group-levels utilities", () => {
         pages[0]?.nodes.map((item) => [item.key, item.hasChildren]),
       ).toStrictEqual([
         ["aspect", true],
-        ["body_mars", true],
+        ["body-mars", true],
         [null, true],
       ]);
     });
@@ -353,7 +353,7 @@ describe("use-group-levels utilities", () => {
             ],
             zeroIfEmpty: ["events", "duration", "unique-names"],
           },
-          grouping: [["body"]],
+          grouping: { levels: ["body"] },
         },
       );
 

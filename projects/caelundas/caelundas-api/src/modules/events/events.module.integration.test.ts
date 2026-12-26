@@ -15,6 +15,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../testing/events-application";
+import { toExternalKey } from "../attributes/attributes.utilities";
 
 import type { RecordedRequest } from "../../../testing/comparison/month-view";
 import type {
@@ -178,17 +179,18 @@ describe("the recorded Aspects month view", () => {
       });
 
       const aliases = z.record(z.string(), resultSchema).parse(dayCounts.data);
-      // Every page of the groups by day, after the groups themselves.
+      // Each attribute's groups by day, after the groups themselves.
       const pages = view
-        .slice(1, 3)
+        .slice(3, 6)
         .map(
           ({ data }) => z.object({ c0: resultSchema }).parse(data).c0.groupPage,
         );
       const pairs = pages.flatMap(({ nodes }) => nodes);
 
       expect(pages.map(({ pageInfo }) => pageInfo)).toStrictEqual([
-        { count: 2, page: 1 },
-        { count: 2, page: 2 },
+        { count: 1, page: 1 },
+        { count: 1, page: 1 },
+        { count: 1, page: 1 },
       ]);
 
       for (const [index, attribute] of DAY_ATTRIBUTES.entries()) {
@@ -200,7 +202,7 @@ describe("the recorded Aspects month view", () => {
         expect(expected?.length).toBeGreaterThan(0);
         expect(
           pairs
-            .filter(({ levels }) => levels[0]?.key === attribute)
+            .filter(({ levels }) => levels[0]?.key === toExternalKey(attribute))
             .map(({ levels, values }) => [levels[1]?.key, values[0]?.value])
             .toSorted(([left], [right]) =>
               String(left).localeCompare(String(right)),

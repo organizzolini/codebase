@@ -8,18 +8,64 @@ import {
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
+  excludingRule,
+  filterRule,
+} from "../../../../../../../../../testing/event-filters";
+import {
   OPEN_END,
   OPEN_START,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
+import { toSpanningFilter } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { FILTER_NODE_LIMIT } from "../../../../../../../query-bar/query-string.constants";
 
-import { toCalendarEventsInput } from "./calendar-events-api.utilities";
+import {
+  countSentNodes,
+  toCalendarEventsInput,
+  toEventFilterInput,
+} from "./calendar-events-api.utilities";
 
 import type { CalendarEventsResultFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { CalendarEventsCall } from "../../../../../../../calendar-frame/events-api.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 const PAGE_INFO = { count: 1, page: 1, size: 10 };
 
 const client = createTestQueryClient();
+
+/** The API's cap on a filter tree's nodes and values. */
+const API_FILTER_NODES = 64;
+
+/** One condition node. */
+function condition(
+  field: string,
+  operator:
+    | "AT_LEAST"
+    | "AT_MOST"
+    | "BETWEEN"
+    | "CONTAINS"
+    | "GREATER_THAN"
+    | "IS"
+    | "LESS_THAN",
+  values: string[],
+): QueryFilterNode {
+  return { condition: { field, operator, values } };
+}
+
+/** A call for a page of events. */
+function flat(size: number): CalendarEventsCall {
+  return { query: { pagination: { page: 1, size } } };
+}
+
+/** A call for a page of one level's groups. */
+function grouped(level: string, size: number): CalendarEventsCall {
+  return {
+    query: {
+      grouping: { levels: [level] },
+      pagination: { page: 1, size },
+    },
+  };
+}
 
 /** The reads the client holds an answer for. */
 function listKeptReads(): unknown[] {
@@ -39,319 +85,210 @@ describe("calendar events api", () => {
   });
 
   describe(toCalendarEventsInput, () => {
-    it("maps filtering from days and nested filter rules, stripping attribute prefixes and keeping text as typed", () => {
+    const page = { page: 1, size: 100 };
+
+    it("writes the days first, then the filter's conditions, as one and tree", () => {
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
-          filter: {
-            combinator: "AND",
-            groups: [
-              {
-                combinator: "OR",
-                rules: [
-                  {
-                    filterOperator: "IS_ANY_OF",
-                    negated: true,
-                    path: ["body"],
-                    values: ["body_mars"],
-                  },
-                  {
-                    filterOperator: "IS_ANY_OF",
-                    path: ["end_month"],
-                    values: ["end_month_2026_03"],
-                  },
-                ],
-              },
-            ],
-            rules: [
-              {
-                filterOperator: "BETWEEN",
-                path: ["date"],
-                values: ["2026-01-01", "2026-01-31"],
-              },
-              {
-                filterOperator: "GT",
-                path: ["duration-minutes"],
-                values: ["60"],
-              },
-              {
-                filterOperator: "CONTAINS",
-                path: ["text"],
-                values: ["ingress"],
-              },
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["end_day"],
-                values: ["end_day_2026_03_20"],
-              },
-            ],
-          },
+          filter: toEventFilterInput([
+            excludingRule("body", "IS", ["body-mars"]),
+            filterRule("duration-minutes", "GT", [60]),
+          ]),
         }),
       ).toStrictEqual({
-        filtering: [
-          {
-            field: "date",
-            operator: "BETWEEN",
-            values: ["2026-03-01", "2026-03-31"],
+        query: {
+          filtering: {
+            root: {
+              and: [
+                condition("date", "BETWEEN", ["2026-03-01", "2026-03-31"]),
+                { not: condition("body", "IS", ["body-mars"]) },
+                condition("duration", "GREATER_THAN", ["60"]),
+              ],
+            },
           },
-          {
-            field: "duration-minutes",
-            operator: "GT",
-            values: ["60"],
-          },
-          {
-            field: "text",
-            operator: "CONTAINS",
-            values: ["ingress"],
-          },
-          {
-            field: "end_day",
-            operator: "IS_ANY_OF",
-            values: ["end_day_2026_03_20"],
-          },
-          {
-            combinator: "OR",
-            items: [
-              {
-                field: "body",
-                negated: true,
-                operator: "IS_ANY_OF",
-                values: ["body_mars"],
-              },
-              {
-                field: "end_month",
-                operator: "IS_ANY_OF",
-                values: ["end_month_2026_03"],
-              },
-            ],
-          },
-        ],
+          pagination: page,
+        },
       });
-
-      expect(
-        toCalendarEventsInput({
-          filter: {
-            combinator: "OR",
-            rules: [
-              {
-                filterOperator: "CONTAINS",
-                path: ["text"],
-                values: ["mars", "end-month"],
-              },
-              {
-                filterOperator: "GT",
-                path: ["duration-minutes"],
-                values: ["60"],
-              },
-            ],
-          },
-        }),
-      ).toStrictEqual({
-        filtering: [
-          {
-            combinator: "OR",
-            items: [
-              {
-                field: "text",
-                operator: "CONTAINS",
-                values: ["mars", "end-month"],
-              },
-              {
-                field: "duration-minutes",
-                operator: "GT",
-                values: ["60"],
-              },
-            ],
-          },
-        ],
-      });
-
-      expect(toCalendarEventsInput({})).toStrictEqual({});
-    });
-
-    it("preserves identical bounds on BETWEEN / NOT_BETWEEN rules and uses rule.path[0] for multi-segment paths", () => {
-      expect(
-        toCalendarEventsInput({
-          filter: {
-            combinator: "AND",
-            rules: [
-              {
-                filterOperator: "BETWEEN",
-                path: ["hour"],
-                values: ["12", "12"],
-              },
-              {
-                filterOperator: "NOT_BETWEEN",
-                path: ["duration-minutes"],
-                values: ["0", "0"],
-              },
-              {
-                filterOperator: "BETWEEN",
-                path: ["date"],
-                values: ["2026-03-04", "2026-03-04"],
-              },
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["body", "nested", "segment"],
-                values: ["body_mars"],
-              },
-            ],
-          },
-        }),
-      ).toStrictEqual({
-        filtering: [
-          {
-            field: "hour",
-            operator: "BETWEEN",
-            values: ["12", "12"],
-          },
-          {
-            field: "duration-minutes",
-            operator: "NOT_BETWEEN",
-            values: ["0", "0"],
-          },
-          {
-            field: "date",
-            operator: "BETWEEN",
-            values: ["2026-03-04", "2026-03-04"],
-          },
-          {
-            field: "body",
-            operator: "IS_ANY_OF",
-            values: ["body_mars"],
-          },
-        ],
+      expect(toCalendarEventsInput({})).toStrictEqual({
+        query: { pagination: page },
       });
     });
 
-    it("maps grouping levels into string arrays with stripped prefixes and normalized period ids", () => {
+    it("keeps a filter of one condition or group as a child of the and", () => {
+      const either = {
+        or: [condition("body", "IS", ["body-mars"])],
+      };
+
       expect(
-        toCalendarEventsInput({
-          days: ["2026-03-01", "2026-03-31"],
-          grouping: [
-            ["body"],
-            ["simple-aspect"],
-            ["body_mars", "body_sun"],
-            ["end_month"],
-            ["end_day"],
-          ],
-        }).grouping,
-      ).toStrictEqual([
-        ["body"],
-        ["simple-aspect"],
-        ["body_mars", "body_sun"],
-        ["end_month"],
-        ["end_day"],
-      ]);
+        toCalendarEventsInput({ filter: either }).query.filtering,
+      ).toStrictEqual({ root: { and: [either] } });
     });
 
-    it("maps sorting levels, stripping attribute prefixes and mapping reserved metric slugs without leaking stale fields", () => {
+    it("writes each level once, with the values it keeps as headings", () => {
       expect(
         toCalendarEventsInput({
-          days: ["2026-03-01", "2026-03-31"],
+          grouping: {
+            filters: ["body/body-mars", "body/body-sun"],
+            levels: ["body", "end-month"],
+          },
+        }).query.grouping,
+      ).toStrictEqual({
+        filters: ["body/body-mars", "body/body-sun"],
+        levels: ["body", "end-month"],
+      });
+    });
+
+    it("writes the sort as the API's levels", () => {
+      expect(
+        toCalendarEventsInput({
           sort: [
             { field: "group", order: "ASCENDING" },
             { field: "body", order: "DESCENDING" },
-            { field: "count", order: "DESCENDING" },
-            { field: "duration", order: "ASCENDING" },
-            { field: "name", order: "ASCENDING" },
           ],
-        }).sorting,
-      ).toStrictEqual([
-        { field: "group", order: "ASCENDING" },
-        { field: "body", order: "DESCENDING" },
-        { field: "count", order: "DESCENDING" },
-        { field: "duration", order: "ASCENDING" },
-        { field: "name", order: "ASCENDING" },
-      ]);
-
-      expect(
-        toCalendarEventsInput({
-          filter: {
-            combinator: "AND",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["attributes"],
-                values: null,
-              },
-            ],
-          },
-          sort: [{ field: "group", order: "ASCENDING" }],
-        }),
+        }).query.sorting,
       ).toStrictEqual({
-        filtering: [{ operator: "IS_ANY_OF" }],
-        sorting: [{ field: "group", order: "ASCENDING" }],
+        levels: [
+          { field: "group", order: "ASCENDING" },
+          { field: "body", order: "DESCENDING" },
+        ],
       });
     });
 
-    it("maps selection columns, stripped attributes, and metric slugs", () => {
-      expect(
-        toCalendarEventsInput({
-          days: ["2026-03-01", "2026-03-31"],
-          metrics: ["events", "duration"],
-          select: {
-            attributes: ["body", "simple-aspect"],
-            columns: ["name", "start", "group", "duration"],
-          },
-        }).selection,
-      ).toStrictEqual([
-        "name",
-        "start",
-        "duration",
-        "body",
-        "simple-aspect",
-        "events",
-        "total-duration",
-      ]);
+    it("selects columns and attributes, and asks the metrics apart", () => {
+      const sent = toCalendarEventsInput({
+        metrics: ["events", "duration"],
+        select: {
+          attributes: ["body", "simple-aspect"],
+          columns: ["name", "start", "group", "duration"],
+        },
+      });
 
+      expect(sent.query.selecting).toStrictEqual({
+        attributes: ["name", "start", "duration", "body", "simple-aspect"],
+      });
+      expect(sent.metrics).toStrictEqual(["events", "total-duration"]);
+    });
+
+    it("reads the extras' columns once each, attributes among them", () => {
       expect(
         toCalendarEventsInput({
           extras: {
             columns: ["name", "group", "number", "body", "sign", "body"],
             metrics: ["events"],
           },
-          select: {
-            attributes: ["body", "simple-aspect"],
-          },
-        }).selection,
-      ).toStrictEqual(["name", "body", "simple-aspect", "sign", "events"]);
-
-      expect(
-        toCalendarEventsInput({
-          extras: {
-            columns: ["name", "start", "group", "body"],
-            metrics: ["events"],
-          },
-          select: {
-            attributes: ["simple-aspect"],
-            columns: [],
-          },
-        }).selection,
-      ).toStrictEqual(["name", "start", "simple-aspect", "body", "events"]);
+          select: { attributes: ["body", "simple-aspect"] },
+        }).query.selecting,
+      ).toStrictEqual({
+        attributes: ["name", "body", "simple-aspect", "sign"],
+      });
     });
 
     it("maps pagination from pagination, page object, or page/pageSize fields", () => {
       expect(
-        toCalendarEventsInput({
-          pagination: { page: 4, size: 15 },
-        }).pagination,
+        toCalendarEventsInput({ pagination: { page: 4, size: 15 } }).query
+          .pagination,
       ).toStrictEqual({ page: 4, size: 15 });
-
       expect(
-        toCalendarEventsInput({
-          days: ["2026-03-01", "2026-03-31"],
-          page: { page: 2, size: 25 },
-        }).pagination,
+        toCalendarEventsInput({ page: { page: 2, size: 25 } }).query.pagination,
       ).toStrictEqual({ page: 2, size: 25 });
-
       expect(
-        toCalendarEventsInput({
-          days: ["2026-03-01", "2026-03-31"],
-          page: 3,
-          pageSize: 50,
-        }).pagination,
+        toCalendarEventsInput({ page: 3, pageSize: 50 }).query.pagination,
       ).toStrictEqual({ page: 3, size: 50 });
+    });
+  });
+
+  describe(toEventFilterInput, () => {
+    it("sends the strips' worded comparisons as the API's", () => {
+      expect(
+        toEventFilterInput([
+          filterRule("hour", "EQ", [1]),
+          filterRule("hour", "NEQ", [2]),
+          filterRule("hour", "GT", [3]),
+          filterRule("hour", "GTE", [4]),
+          filterRule("hour", "LT", [5]),
+          filterRule("hour", "LTE", [6]),
+          filterRule("hour", "BETWEEN", [7, 8]),
+          filterRule("hour", "NOT_BETWEEN", [22, 23]),
+          excludingRule("text", "CONTAINS", ["ingress"]),
+        ]),
+      ).toStrictEqual({
+        and: [
+          condition("hour", "IS", ["1"]),
+          { not: condition("hour", "IS", ["2"]) },
+          condition("hour", "GREATER_THAN", ["3"]),
+          condition("hour", "AT_LEAST", ["4"]),
+          condition("hour", "LESS_THAN", ["5"]),
+          condition("hour", "AT_MOST", ["6"]),
+          condition("hour", "BETWEEN", ["7", "8"]),
+          { not: condition("hour", "BETWEEN", ["22", "23"]) },
+          { not: condition("text", "CONTAINS", ["ingress"]) },
+        ],
+      });
+    });
+
+    it("leaves out the date rule and the unfinished rules", () => {
+      expect(
+        toEventFilterInput([
+          filterRule("date", "BETWEEN", ["2026-03-04", "2026-03-04"]),
+          filterRule("body", "IS", []),
+          filterRule("hour", "EQ", [0]),
+        ]),
+      ).toStrictEqual({ and: [condition("hour", "IS", ["0"])] });
+    });
+
+    it("writes nothing for no rules to send", () => {
+      expect(toEventFilterInput(undefined)).toBeNull();
+      expect(toEventFilterInput([])).toBeNull();
+    });
+  });
+
+  describe(countSentNodes, () => {
+    it("counts each node and each value but a range's", () => {
+      expect(
+        countSentNodes({
+          and: [
+            condition("body", "IS", ["body-mars", "body-sun"]),
+            { not: condition("hour", "BETWEEN", ["1", "2"]) },
+          ],
+        }),
+      ).toBe(6);
+    });
+
+    it("leaves room, under the API's cap, for the most the site adds", () => {
+      const widest = {
+        and: Array.from({ length: FILTER_NODE_LIMIT - 1 }, () =>
+          condition("text", "CONTAINS", []),
+        ),
+      };
+      const week = toSpanningFilter(null, [["2026-03-01", "2026-03-07"]]);
+      // A week's edges are its seven starts and eight ends.
+      const edges = {
+        or: [
+          condition(
+            "day",
+            "IS",
+            Array.from({ length: 7 }, () => "day"),
+          ),
+          condition(
+            "end-day",
+            "IS",
+            Array.from({ length: 8 }, () => "day"),
+          ),
+        ],
+      };
+
+      expect(countSentNodes(widest)).toBe(FILTER_NODE_LIMIT);
+      expect(countSentNodes(week)).toBeLessThan(countSentNodes(edges));
+
+      const { filtering } = toCalendarEventsInput({
+        days: ["2026-03-01", "2026-03-07"],
+        filter: { and: [edges, ...widest.and] },
+      }).query;
+
+      expect(countSentNodes(filtering?.root ?? widest)).toBeLessThanOrEqual(
+        API_FILTER_NODES,
+      );
     });
   });
 
@@ -413,9 +350,9 @@ describe("calendar events api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const calls = [
-        { grouping: [["body"]], pagination: { page: 1, size: 10 } },
-        { grouping: [["simple-aspect"]], pagination: { page: 1, size: 10 } },
-        { pagination: { page: 1, size: 10 } },
+        grouped("body", 10),
+        grouped("simple-aspect", 10),
+        flat(10),
       ];
       const firstRead = await readCalendarEvents(client, calls);
 
@@ -474,7 +411,7 @@ describe("calendar events api", () => {
 
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const duplicate = { pagination: { page: 1, size: 1 } };
+      const duplicate = flat(1);
       const results = await readCalendarEvents(client, [duplicate, duplicate]);
 
       expect(stub).toHaveBeenCalledTimes(1);
@@ -488,7 +425,7 @@ describe("calendar events api", () => {
       stubFetch(Response.json({ errors: [{ message: "boom" }] }));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const call = { pagination: { page: 1, size: 5 } };
+      const call = flat(5);
 
       await expect(readCalendarEvents(client, [call])).rejects.toThrow("boom");
       expect(listKeptReads()).toStrictEqual([]);
@@ -500,7 +437,7 @@ describe("calendar events api", () => {
       stubFetch(toReadResponse(null));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const call = { pagination: { page: 1, size: 5 } };
+      const call = flat(5);
       let caught: unknown;
 
       try {
@@ -514,18 +451,8 @@ describe("calendar events api", () => {
       expect(listKeptReads()).toStrictEqual([]);
     });
 
-    it("supports bare no-argument calls, prunes empty nested filter groups, and rejects a missing result", async () => {
+    it("supports bare no-argument calls, and rejects a missing result", async () => {
       expect.hasAssertions();
-
-      expect(
-        toCalendarEventsInput({
-          filter: {
-            combinator: "AND",
-            groups: [{ combinator: "OR", rules: [] }],
-            rules: [],
-          },
-        }),
-      ).toStrictEqual({});
 
       stubFetch(
         toReadResponse({
@@ -568,7 +495,7 @@ describe("calendar events api", () => {
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const [bare] = await readCalendarEvents(client, [{}]);
+      const [bare] = await readCalendarEvents(client, [flat(100)]);
 
       expect(bare?.eventPage?.events[0]).toMatchObject({
         durationMinutes: 0,
@@ -591,9 +518,9 @@ describe("calendar events api", () => {
       client.clear();
       stubFetch(Response.json({ data: {} }));
 
-      await expect(
-        readCalendarEvents(client, [{ pagination: { page: 1, size: 1 } }]),
-      ).rejects.toThrow("calendarEvents");
+      await expect(readCalendarEvents(client, [flat(1)])).rejects.toThrow(
+        "calendarEvents",
+      );
     });
 
     it("rejects every read and keeps none when GraphQL returns errors", async () => {
@@ -604,48 +531,34 @@ describe("calendar events api", () => {
       stubFetch(Response.json(failure), Response.json(failure));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const first = readCalendarEvents(client, [
-        { pagination: { page: 1, size: 1 } },
-      ]);
-      const second = readCalendarEvents(client, [
-        { grouping: [["body"]], pagination: { page: 1, size: 1 } },
-      ]);
+      const first = readCalendarEvents(client, [flat(1)]);
+      const second = readCalendarEvents(client, [grouped("body", 1)]);
 
       await expect(first).rejects.toThrow("c1 failed");
       await expect(second).rejects.toThrow("c1 failed");
       expect(listKeptReads()).toStrictEqual([]);
     });
 
-    it("answers a read with no arguments, and concurrent reads each by its own request", async () => {
+    it("answers a plain read, and concurrent reads each by its own request", async () => {
       const api = serveCalendarApi();
-      const [plain] = await readCalendarEvents(client, [{}]);
+      const [plain] = await readCalendarEvents(client, [flat(100)]);
 
       expect(plain?.eventPage?.events.length).toBeGreaterThan(0);
 
+      const march = {
+        root: condition("date", "BETWEEN", ["2026-03-01", "2026-03-31"]),
+      };
       const [first, second] = await Promise.all([
         readCalendarEvents(client, [
           {
-            filtering: [
-              {
-                field: "date",
-                operator: "BETWEEN",
-                values: ["2026-03-01", "2026-03-31"],
-              },
-            ],
-            selection: ["events"],
+            metrics: ["events"],
+            query: { filtering: march, pagination: { page: 1, size: 100 } },
           },
         ]),
         readCalendarEvents(client, [
           {
-            filtering: [
-              {
-                field: "date",
-                operator: "BETWEEN",
-                values: ["2026-03-01", "2026-03-31"],
-              },
-            ],
-            grouping: [["body"]],
-            selection: ["events"],
+            metrics: ["events"],
+            query: { ...grouped("body", 100).query, filtering: march },
           },
         ]),
       ]);
