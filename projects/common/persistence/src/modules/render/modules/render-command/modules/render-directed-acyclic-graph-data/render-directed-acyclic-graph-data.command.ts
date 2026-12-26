@@ -3,6 +3,10 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { RenderService } from "../../../../render.service";
+import { RenderEdgesService } from "../../../render-edges/render-edges.service";
+import { RenderEntitiesService } from "../../../render-entities/render-entities.service";
+import { RenderNodesService } from "../../../render-nodes/render-nodes.service";
 import {
   RENDER_DRY_RUN_OPTION,
   RENDER_ENTITIES_OPTION,
@@ -17,6 +21,7 @@ import {
   RENDER_TRUNCATE_BREADTH_OPTION,
   RENDER_TRUNCATE_DEPTH_OPTION,
 } from "../../../render-options/render-options.constants";
+import { RenderOptionsService } from "../../../render-options/render-options.service";
 import { RENDER_COMMAND_HELP_CONFIGURATION } from "../../render-command.constants";
 import { RenderCommandService } from "../../render-command.service";
 
@@ -28,7 +33,7 @@ import {
 import type { GraphCommandOptions } from "../../../render-options/render-options.types";
 import type {
   RenderCommandCommander,
-  RenderCommandDrawing,
+  RenderCommandEntity,
 } from "../../render-command.types";
 
 /**
@@ -47,7 +52,12 @@ export class RenderDirectedAcyclicGraphDataCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
+    private readonly reader: RenderEdgesService,
     private readonly renderCommand: RenderCommandService,
+    private readonly renderEntities: RenderEntitiesService,
+    private readonly renderNodes: RenderNodesService,
+    private readonly renderOptions: RenderOptionsService,
+    private readonly renderService: RenderService,
   ) {
     super();
     this.logger.setContext(RenderDirectedAcyclicGraphDataCommand.name);
@@ -55,10 +65,12 @@ export class RenderDirectedAcyclicGraphDataCommand extends CommandRunner {
 
   // 🔐 Private Fields
 
-  private readonly drawing: RenderCommandDrawing = {
+  private readonly decorator = "@DirectedAcyclicGraph";
+
+  private readonly direction = RENDER_DIRECTED_ACYCLIC_GRAPH_DATA_DIRECTION;
+
+  private readonly entity: RenderCommandEntity = {
     command: "render-directed-acyclic-graph-data",
-    decorator: "@DirectedAcyclicGraph",
-    direction: RENDER_DIRECTED_ACYCLIC_GRAPH_DATA_DIRECTION,
     kinds: ["directed-acyclic-graph"],
   };
 
@@ -165,8 +177,39 @@ export class RenderDirectedAcyclicGraphDataCommand extends CommandRunner {
     _passedParameters: string[],
     options: GraphCommandOptions,
   ): Promise<void> {
-    const lines = await this.renderCommand.drawEdges(options, this.drawing);
-    for (const line of lines) {
+    const plan = this.renderOptions.plan(options);
+    if (options.dryRun === true) {
+      for (const line of this.renderCommand.dryRun(plan, this.decorator)) {
+        this.logger.log(line);
+      }
+      return;
+    }
+    const { dataSource, picked } = await this.renderEntities.prepareEdge(
+      plan,
+      this.entity,
+    );
+    const edge = this.renderEntities.describeEdge(picked);
+    const written = await this.renderService.render(plan, {
+      dataSource,
+      direction: this.direction,
+      read: async (paging) => {
+        const graph = await this.reader.load(
+          dataSource,
+          dataSource.getMetadata(picked),
+          {
+            edge,
+            fields: plan.fields,
+            filters: plan.filters,
+            paging,
+            sorts: plan.sorts,
+            truncateBreadth: plan.truncateBreadth,
+            truncateDepth: plan.truncateDepth,
+          },
+        );
+        return this.renderNodes.relabel(dataSource, graph, { edge, picked });
+      },
+    });
+    for (const line of written) {
       this.logger.log(line);
     }
   }
