@@ -49,8 +49,8 @@ export class ComparisonReportService {
   }
 
   /**
-   * The most items that fit, by bisection: keeping one more all but never
-   * shortens a report until the last, which also takes the note away.
+   * The most items that fit, by bisection: more items rarely shorten a report,
+   * until all drop the note.
    */
   private countFitting(
     comparison: CallidescopeComparison,

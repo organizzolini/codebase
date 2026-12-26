@@ -38,7 +38,7 @@ export type ComparisonItem = (
   | { readonly kind: "updated"; readonly update: CallStackUpdate }
 ) & { readonly projectName: string };
 
-/** A chain of calls as found, before those that are tails are folded away. */
+/** A found chain of calls, before tails are folded away. */
 export interface FoundStack {
   readonly frames: readonly string[];
   readonly marked: readonly string[];

@@ -21,7 +21,7 @@ import { SideMeasurementService } from "./side-measurement.service";
 import type { CallidescopeMeasurement } from "../../../callidescope/callidescope.types";
 import type { SideOutcome } from "./side-measurement.types";
 
-/** Call stacks of a project whose paths the ignore files and request name. */
+/** Call stacks of a project the ignore files and request name. */
 const CALL_STACKS = {
   callables: [],
   entryPoints: [],

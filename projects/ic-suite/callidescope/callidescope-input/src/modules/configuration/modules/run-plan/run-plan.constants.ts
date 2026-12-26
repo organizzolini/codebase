@@ -4,7 +4,7 @@ import { CHECK_NAMES, CHECK_REPORTS } from "@callidescope/interface";
 
 // 🔑 Public Constants
 
-/** What a bare run fails on: every limit check, never a stale report. */
+/** A bare run's checks: every limit, never a stale report. */
 export const DEFAULT_CHECK_NAMES: readonly string[] = CHECK_NAMES.filter(
   (name) => name !== CHECK_REPORTS,
 );

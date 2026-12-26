@@ -11,7 +11,7 @@ export const UNFOLDED_ENTRY_POINTS = 2;
 /** The longest table shown unfolded. */
 export const UNFOLDED_ROWS = 10;
 
-/** What a callable still there did not do on the side without its stack. */
+/** What a remaining callable lacked where its stack was missing. */
 export const REMAINS_NOTES = {
   created: "existed, made no call before",
   deleted: "still there, makes no call now",
@@ -24,7 +24,7 @@ export const HEADING = "## 🔬 Callidescope";
 export const LEGEND =
   '_An entry point is a function a stack starts at. Depth counts the functions on its longest chain, itself included, "at least" when a call could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._';
 
-/** The heading of each way a declared entry point fails to resolve, in order. */
+/** Headings, in order, for each way an entry point fails. */
 export const UNRESOLVED_TITLES = [
   ["not-found", "Entry points not found"],
   ["ambiguous", "Ambiguous"],

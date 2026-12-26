@@ -29,7 +29,7 @@ export interface AnalyzeOutcome {
   readonly unresolvedAddresses: readonly UnresolvedEntryPointAddress[];
 }
 
-/** What one run measured, which the gate, the reports and a comparison read. */
+/** One run's measurement, for the gate, reports and a comparison. */
 export interface CallidescopeMeasurement extends AnalyzeOutcome {
   /** Each callable's depth, breadth and deepest path, as a comparison reads them. */
   readonly callStacks: MeasuredCallStacks;

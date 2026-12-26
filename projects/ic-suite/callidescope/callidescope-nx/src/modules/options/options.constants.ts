@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** A list Nx handed over unvalidated; anything else reads as not a list. */
+/** An unvalidated list from Nx; anything else is none. */
 export const listSchema = z.array(z.unknown());
 
 /** The options object of a registration, empty when there is none. */
@@ -47,7 +47,7 @@ export const EXECUTOR_CONFIGURATION_SURFACE =
 /** Workspace-root project, skipped: it owns every other project's files. */
 export const WORKSPACE_PROJECT_ROOT = ".";
 
-/** Each option a former target's name was set by, and the one that replaced it. */
+/** Each former target-name option, and its replacement. */
 export const RENAMED_OPTIONS = {
   gateTargetName: "measureTargetName",
   traceTargetName: "measureTargetName",

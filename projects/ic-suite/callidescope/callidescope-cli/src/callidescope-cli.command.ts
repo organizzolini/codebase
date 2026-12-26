@@ -41,8 +41,8 @@ export class CallidescopeCliCommand extends CommandRunner {
   }
 
   /**
-   * Prints the help, to standard error, after a refused flag too. Having its own
-   * action takes commander's `help` command away, so it is asked for.
+   * Prints the help to standard error. An own action removes commander's `help`
+   * command, so it is added back.
    */
   public override setCommand(
     command: Parameters<CommandRunner["setCommand"]>[0],

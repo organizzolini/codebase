@@ -2,7 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Makes a snapshot a repository of its own, which ignore files are matched through. */
+/** Makes a snapshot its own repository, for matching ignore files. */
 export const INDEX_COMMANDS: readonly (readonly string[])[] = [
   ["init", "--quiet"],
   // Records the paths alone, hashing nothing.

@@ -39,7 +39,7 @@ const LIBRARY_PROJECT = projectFiles("lib", LIBRARY);
 /** Two projects, the first calling the second. */
 const FILES = { ...projectFiles("app", APP), ...LIBRARY_PROJECT };
 
-/** For a test that starts a process for each side, which loads its TypeScript from source. */
+/** For tests that start a process per side, loading TypeScript. */
 const PROCESSES = { timeout: 30_000 };
 
 describe("branchComparisonService (integration)", () => {

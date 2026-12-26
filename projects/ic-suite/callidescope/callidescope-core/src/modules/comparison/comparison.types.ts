@@ -21,10 +21,7 @@ export interface ComparedSide {
   readonly unresolved: readonly Omit<UnresolvedComparedAddress, "side">[];
 }
 
-/**
- * One side's call stacks, keyed so the two sides pair up: by address, and by
- * source order among the callables sharing one.
- */
+/** One side's call stacks, keyed by address and source order. */
 export interface ComparisonSide {
   readonly callables: ReadonlyMap<string, MeasuredCallable>;
   /** Each entry point's deepest path, as keys of `callables`, itself first. */

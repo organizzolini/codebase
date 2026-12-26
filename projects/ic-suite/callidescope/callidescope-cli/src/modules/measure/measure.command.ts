@@ -397,13 +397,7 @@ export class MeasureCommand extends CommandRunner {
     return value ?? true;
   }
 
-  /**
-   * Traces the workspace, reports, and sets the exit code. An argument is
-   * refused rather than ignored.
-   *
-   * The run is four calls around the host's own logging, so the lines read in the
-   * order the run happened. A refusal anywhere in it is logged under its headline.
-   */
+  /** Traces, reports, and sets the exit code; a refusal is logged under its headline. */
   public async run(
     passedParameters: string[],
     options: CallidescopeCommandOptions,

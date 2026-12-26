@@ -2,11 +2,7 @@
 
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
-/**
- * The arguments Nx calls a batch implementation with.
- *
- * Declared here because Nx types only the single-task signature.
- */
+/** A batch implementation's arguments, untyped by Nx. */
 export type MeasureBatchExecutorArguments = [
   taskGraph: TaskGraph,
   options: Record<string, MeasureExecutorOptions>,
@@ -14,7 +10,7 @@ export type MeasureBatchExecutorArguments = [
   context: ExecutorContext,
 ];
 
-/** One task's result, as Nx's batch protocol expects it keyed by task id. */
+/** One task's result, keyed by task id in Nx's batches. */
 export interface MeasureBatchTaskResult {
   readonly success: boolean;
   readonly terminalOutput: string;

@@ -299,8 +299,8 @@ export class PluginService {
   }
 
   /**
-   * Infers this plugin's targets onto every project holding a tsconfig at `projectTsconfigPath`, and onto the
-   * one holding the workspace configuration, which measures and compares the whole workspace.
+   * Infers targets onto every project holding a `projectTsconfigPath`, and onto
+   * the workspace configuration's project.
    */
   public async inferTargets(
     args: InferTargetsArguments,

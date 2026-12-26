@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-/** Options the compare executor accepts; Nx makes a number of a digit-only value. */
+/** The compare executor's options; Nx numbers digit-only values. */
 export interface CompareExecutorOptions {
   readonly base?: number | string | undefined;
   readonly configuration: string;

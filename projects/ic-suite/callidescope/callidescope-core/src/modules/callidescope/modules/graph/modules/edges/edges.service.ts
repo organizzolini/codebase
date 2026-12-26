@@ -127,8 +127,8 @@ export class EdgesService {
   }
 
   /**
-   * Whether a call may be followed into its callee's project. One no run can
-   * reach is refused in every run, or a wider run would measure deeper.
+   * Whether a call may be followed into its callee's project. Unreachable ones
+   * are refused, or wider runs measure deeper.
    */
   private canTrace(args: {
     callablesById: ReadonlyMap<CallableId, DiscoveredCallable>;

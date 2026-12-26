@@ -43,7 +43,7 @@ export const WORKSPACE_CONFIGURATION = `export default {
 };
 `;
 
-/** A repository on a branch off `main`, with the real comparison over it. */
+/** A repository branched off `main`, with a real comparison. */
 export interface ComparedRepository {
   compare: (
     overrides?: Partial<CompareReferencesArguments>,
