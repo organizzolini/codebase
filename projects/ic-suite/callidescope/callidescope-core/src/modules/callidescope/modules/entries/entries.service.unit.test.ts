@@ -12,7 +12,7 @@ import {
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../../../testing/programs";
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 import { CallableBreadthService } from "../../../graph/modules/callable-breadth/callable-breadth.service";
 import { CallableGraphService } from "../../../graph/modules/callable-graph/callable-graph.service";
 import { GraphDepthService } from "../../../graph/modules/graph-depth/graph-depth.service";
@@ -69,7 +69,7 @@ function resolveDescribedEntries(args: {
     | undefined;
 }): EntryPointCollection {
   return new EntriesService(
-    new AddressService(),
+    new CallableAddressService(),
     createMock<LoggerService>(),
   ).resolve({
     callablesById: new Map(
@@ -128,7 +128,7 @@ function resolveEntries(
 
   return {
     collection: new EntriesService(
-      new AddressService(),
+      new CallableAddressService(),
       createMock<LoggerService>(),
     ).resolve({
       callablesById,
@@ -189,7 +189,7 @@ describe(EntriesService, () => {
       }),
     );
 
-    new EntriesService(new AddressService(), logger).resolve({
+    new EntriesService(new CallableAddressService(), logger).resolve({
       callablesById: collection.byId,
       entryPoints: buildRules({ decorators: [] }),
       entryPointsByProject: new Map(),
@@ -207,7 +207,7 @@ describe(EntriesService, () => {
   it("logs how many entry points it resolved, orphans excluded", () => {
     const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
 
-    new EntriesService(new AddressService(), logger).resolve({
+    new EntriesService(new CallableAddressService(), logger).resolve({
       callablesById: new Map(),
       entryPoints: buildRules({
         decorators: [],

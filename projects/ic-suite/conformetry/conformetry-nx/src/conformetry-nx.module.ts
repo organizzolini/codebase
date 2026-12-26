@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { GeneratorModule } from "./modules/generator/generator.module";
+import { BootstrapModule } from "./modules/generator/modules/bootstrap/bootstrap.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
 /**
@@ -14,8 +15,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [GeneratorModule, PluginModule],
-  imports: [GeneratorModule, LoggerModule, PluginModule],
+  exports: [BootstrapModule, GeneratorModule, PluginModule],
+  imports: [BootstrapModule, GeneratorModule, LoggerModule, PluginModule],
   providers: [],
 })
 export class MainModule {}

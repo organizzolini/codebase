@@ -1,6 +1,6 @@
 // 🛠️ Utilities
 
-import { runAddressExecutor } from "../../modules/address/address.utilities";
+import { resolveAddressService } from "../../plugin-context.utilities";
 
 import type { AddressExecutorOptions } from "../../modules/address/address.types";
 import type { ExecutorContext } from "@nx/devkit";
@@ -12,5 +12,11 @@ export default async function breadthExecutor(
   options: AddressExecutorOptions,
   context: ExecutorContext,
 ): Promise<{ success: boolean }> {
-  return await runAddressExecutor({ context, kind: "breadth", options });
+  const addressService = await resolveAddressService();
+
+  return await addressService.runExecutor({
+    context,
+    kind: "breadth",
+    options,
+  });
 }
