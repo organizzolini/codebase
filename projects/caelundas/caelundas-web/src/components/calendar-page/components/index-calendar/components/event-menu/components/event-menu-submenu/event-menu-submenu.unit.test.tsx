@@ -268,7 +268,16 @@ async function openTags(tags: EventQueryItem[]): Promise<void> {
     { wrapper: OpenMenu },
   );
 
-  fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
+  const trigger = screen.getByRole("menuitem", { name: "Filter by" });
+
+  // The menu moves the focus into itself a frame after it opens, which would take it from the search box.
+  await waitFor(() => {
+    expect(screen.getByRole("menu").contains(document.activeElement)).toBe(
+      true,
+    );
+  });
+
+  fireEvent.click(trigger);
   await screen.findByRole("tree");
 }
 

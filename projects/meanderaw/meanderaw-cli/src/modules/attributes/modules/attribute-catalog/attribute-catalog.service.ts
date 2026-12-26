@@ -4,6 +4,7 @@ import _ from "lodash";
 import { Attribute, AttributeExpression } from "@codebase/meanderaw-db";
 
 import {
+  ATTRIBUTE_LEVELS,
   ATTRIBUTE_WRITE_CHUNK_SIZE,
   UnknownAttributeError,
 } from "./attribute-catalog.constants";
@@ -79,8 +80,8 @@ export class AttributeCatalogService {
   ): AttributeFields {
     const {
       expression: _expression,
-      isNumber: _isNumber,
       key: _key,
+      level: _level,
       parentSlug,
       ...own
     } = definition;
@@ -91,19 +92,16 @@ export class AttributeCatalogService {
     };
   }
 
-  /** Inserts new attributes, fields before their values, and records their ids. */
+  /** Inserts new attributes, level by level, and records their ids. */
   private async insert(
     manager: EntityManager,
     ids: AttributeIds,
     definitions: readonly AttributeDefinition[],
   ): Promise<void> {
-    const [fields, values] = _.partition(
-      definitions,
-      ({ parentSlug }) => parentSlug === null,
-    );
+    const byLevel = _.groupBy(definitions, ({ level }) => level);
 
-    for (const group of [fields, values]) {
-      for (const chunk of _.chunk(group, ATTRIBUTE_WRITE_CHUNK_SIZE)) {
+    for (const level of ATTRIBUTE_LEVELS) {
+      for (const chunk of _.chunk(byLevel[level], ATTRIBUTE_WRITE_CHUNK_SIZE)) {
         const { identifiers } = await manager.insert(
           Attribute,
           chunk.map((definition) => this.fields(definition, ids)),

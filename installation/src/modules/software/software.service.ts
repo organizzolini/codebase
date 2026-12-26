@@ -39,11 +39,9 @@ export class SoftwareService {
 
   /** Installs what this operating system gets, then makes SSH signatures verifiable. */
   public async installSoftware(): Promise<void> {
-    if (this.locator.platform() === "darwin") {
-      await this.softwareMacService.installWithHomebrew();
-    } else {
-      this.softwareLinuxService.installLinuxTools();
-    }
+    await (this.locator.platform() === "darwin"
+      ? this.softwareMacService.installWithHomebrew()
+      : this.softwareLinuxService.installLinuxTools());
 
     this.sshSigningService.configureSshSigning();
   }

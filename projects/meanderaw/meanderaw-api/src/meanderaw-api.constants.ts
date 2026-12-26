@@ -1,6 +1,7 @@
 import { GraphQLError, Kind } from "graphql";
 import { z } from "zod";
 
+import { ConditionOperator } from "@codebase/interface";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
 import type {
@@ -37,6 +38,36 @@ const collectRootFields = (
 };
 
 // 🔑 Public Constants
+
+/** An `attributes` row's level, from its own columns alone. */
+export const ATTRIBUTE_LEVEL_SQL = `case when parent_id is null then 'root' when value_type is not null then 'attribute' else 'value' end`;
+
+/** What a filter on a category's values may compare with. */
+export const CATEGORY_OPERATORS: readonly ConditionOperator[] = [
+  ConditionOperator.IS,
+  ConditionOperator.ALL_OF,
+  ConditionOperator.ANY,
+];
+
+/** What a filter on a number may compare with. */
+export const NUMBER_OPERATORS: readonly ConditionOperator[] = [
+  ConditionOperator.IS,
+  ConditionOperator.BETWEEN,
+  ConditionOperator.AT_LEAST,
+  ConditionOperator.AT_MOST,
+  ConditionOperator.GREATER_THAN,
+  ConditionOperator.LESS_THAN,
+  ConditionOperator.ANY,
+];
+
+/** More than every attribute, so a root always fits once written out. */
+export const EXPANDED_MAXIMUM_LEVELS = 256;
+
+/** The longest slug the database holds. */
+export const SLUG_MAXIMUM_LENGTH = 128;
+
+/** Every root alone fits; more spill until the statement times out. */
+export const SORTING_MAXIMUM_ATTRIBUTES = 12;
 
 /** The DuckLake threads of every statement on the copies. */
 export const ANALYTICAL_QUERY_THREADS = 2;

@@ -11,4 +11,5 @@ export const CLICK_TARGETS: Partial<Record<TimeLabelLevel, TimeLabelLevel>> = {
   day: "week",
   month: "week",
   week: "day",
+  year: "month",
 };

@@ -4,6 +4,7 @@ import { readGroupBatch } from "./group-pages-api.utilities";
 import {
   applyEvents,
   applyPages,
+  dropEmptyPlaces,
   emptyStore,
   findMissing,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -12,6 +13,7 @@ import { OPEN_GROUP_KEY } from "./hooks/use-group-levels/hooks/use-open-group-re
 
 import type {
   BatchTarget,
+  EventSpan,
   GroupBatchRead,
   GroupPagesOptions,
 } from "../../../../../calendar-frame/events-api.types";
@@ -66,9 +68,7 @@ export async function readGroupTree(
   const key = JSON.stringify(query);
   let store = emptyStore(key);
 
-  const scope = {
-    levelCount,
-  };
+  const scope = { levelCount, spans: query.extras?.spans };
 
   for (
     let missing = listMissing(store, open, scope);
@@ -205,9 +205,12 @@ function listMissing(
   open: readonly string[],
   scope: Readonly<{
     levelCount: number;
+    spans: readonly EventSpan[] | undefined;
   }>,
 ): { events: string[]; isAny: boolean; parents: string[]; top: boolean } {
-  const { events, parents } = findMissing(store, open, scope);
+  const missing = findMissing(store, open, scope.levelCount);
+  const { parents } = missing;
+  const events = dropEmptyPlaces(store, missing.events, scope.spans);
   const top = !store.levels.has(TOP_LEVEL);
 
   return {

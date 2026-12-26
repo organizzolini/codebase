@@ -78,9 +78,9 @@ export function CalendarMonthCell(
           colors: groupColors,
           expanded,
           failed,
+          leftOut: week,
           spans,
           timeZone,
-          week,
         }),
       ),
     [
