@@ -243,7 +243,7 @@ describe(ExecutionService, () => {
 
       // The process has already gone when the cap is passed, so nothing stops it.
       vi.spyOn(ChildProcess.prototype, "kill").mockReturnValue(false);
-      const results = [];
+      const results: ExecutionResult[] = [];
 
       for (let attempt = 0; attempt < 20; attempt += 1) {
         results.push(await run(["echo", "x".repeat(5000)], { maxBuffer: 100 }));
