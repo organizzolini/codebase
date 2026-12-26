@@ -6,11 +6,11 @@ import {
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
   EventSpan,
   GroupBatchRead,
   GroupNodeRead,
   GroupPageRead,
+  LevelsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
   GroupLevelsQuery,
@@ -216,7 +216,7 @@ export function toGroupLevelsQuery(
     extras: GroupLevelsQuery["extras"];
     /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
     filter?: null | QueryFilterNode | undefined;
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     /** The top level's page, from 1; the first when absent. */
     page?: number | undefined;
     pageSize: number;

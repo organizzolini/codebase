@@ -63,13 +63,35 @@ async function renderStrip(
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(createElement(QueryBar, { facets: FACETS, layout }), {
     ...search,
-    sort,
+    ...(sort === undefined ? {} : { sorting: { levels: sort } }),
   });
 }
 
 function strip(): HTMLElement {
   return screen.getByTestId("sort-strip");
 }
+
+/** The link's selection of these names: its columns and attributes apart from its metrics. */
+function toSelecting(
+  names?: readonly string[],
+): undefined | { attributes: string[]; metrics?: string[] } {
+  if (names === undefined) return undefined;
+
+  const metrics = names.filter((name) => METRIC_NAMES.has(name));
+
+  return {
+    attributes: names.filter((name) => !METRIC_NAMES.has(name)),
+    ...(metrics.length === 0 ? {} : { metrics }),
+  };
+}
+
+const METRIC_NAMES = new Set([
+  "events",
+  "progressive-events",
+  "total-duration",
+  "unique-attributes",
+  "unique-names",
+]);
 
 describe("query strips", () => {
   describe("sort strip", () => {
@@ -113,7 +135,7 @@ describe("query strips", () => {
       fireEvent.keyDown(box, { key: "Enter" });
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([NAME]);
+        expect(getSearch().sorting?.levels).toStrictEqual([NAME]);
       });
     });
 
@@ -134,7 +156,7 @@ describe("query strips", () => {
       );
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([
+        expect(getSearch().sorting?.levels).toStrictEqual([
           { field: "group", order: "DESCENDING" },
         ]);
       });
@@ -145,7 +167,7 @@ describe("query strips", () => {
 
       fireEvent.click(within(strip()).getByText("Count"));
 
-      expect(getSearch().sort).toStrictEqual([NAME, COUNT]);
+      expect(getSearch().sorting?.levels).toStrictEqual([NAME, COUNT]);
 
       fireEvent.keyDown(document.activeElement ?? document.body, {
         key: "Escape",
@@ -153,7 +175,7 @@ describe("query strips", () => {
       await choose("Count", "Only");
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([COUNT]);
+        expect(getSearch().sorting?.levels).toStrictEqual([COUNT]);
       });
     });
 
@@ -170,7 +192,7 @@ describe("query strips", () => {
       const { getSearch } = await renderStrip([NAME, COUNT]);
       const expectSort = async (sort: unknown): Promise<void> => {
         await waitFor(() => {
-          expect(getSearch().sort).toStrictEqual(sort);
+          expect(getSearch().sorting?.levels).toStrictEqual(sort);
         });
       };
 
@@ -186,7 +208,7 @@ describe("query strips", () => {
       await expectSort([COUNT]);
       await choose("Count", "Remove");
       await waitFor(() => {
-        expect(getSearch().sort).toBeUndefined();
+        expect(getSearch().sorting?.levels).toBeUndefined();
       });
 
       expect(expect.getState().assertionCalls).toBeGreaterThan(5);
@@ -202,7 +224,7 @@ describe("query strips", () => {
       fireEvent.click(await screen.findByRole("treeitem", { name: /Count/u }));
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([
+        expect(getSearch().sorting?.levels).toStrictEqual([
           type,
           { field: "count", order: "ASCENDING" },
         ]);
@@ -216,7 +238,7 @@ describe("query strips", () => {
       fireEvent.click(await screen.findByRole("treeitem", { name: /Name/u }));
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([NAME]);
+        expect(getSearch().sorting?.levels).toStrictEqual([NAME]);
       });
     });
 
@@ -224,7 +246,10 @@ describe("query strips", () => {
       const events: SortLevelInput = { field: "events", order: "ASCENDING" };
       const { getSearch } = await renderStrip(
         [events],
-        { layout: "charts", select: ["events", "progressive-events"] },
+        {
+          layout: "charts",
+          selecting: toSelecting(["events", "progressive-events"]),
+        },
         "charts",
       );
 
@@ -244,7 +269,7 @@ describe("query strips", () => {
       await choose("Events", "Descending");
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([
+        expect(getSearch().sorting?.levels).toStrictEqual([
           { field: "events", order: "DESCENDING" },
         ]);
       });
@@ -266,7 +291,7 @@ describe("query strips", () => {
       fireEvent.click(screen.getByRole("treeitem", { name: /^Body/u }));
 
       await waitFor(() => {
-        expect(getSearch().sort).toStrictEqual([
+        expect(getSearch().sorting?.levels).toStrictEqual([
           COUNT,
           { field: "body", order: "ASCENDING" },
         ]);
@@ -331,7 +356,7 @@ describe("query strips", () => {
       const remove = screen.queryByRole("menuitem", { name: "Remove" });
 
       expect(remove?.getAttribute("aria-disabled") ?? "true").toBe("true");
-      expect(getSearch().group).toBeUndefined();
+      expect(getSearch().grouping?.levels).toBeUndefined();
     });
 
     it("replaces the default grouping when a field is picked", async () => {
@@ -347,7 +372,7 @@ describe("query strips", () => {
       );
 
       await waitFor(() => {
-        expect(getSearch().group).toStrictEqual([["body"]]);
+        expect(getSearch().grouping?.levels).toStrictEqual(["body"]);
       });
     });
   });
@@ -368,7 +393,10 @@ describe("query strips", () => {
     ): ReturnType<typeof renderWithSearch> {
       return renderWithSearch(
         createElement(QueryBar, { facets: FACETS, layout }),
-        { ...search, select },
+        {
+          ...search,
+          selecting: toSelecting(select),
+        },
       );
     }
 
@@ -427,11 +455,13 @@ describe("query strips", () => {
 
     it("moves, keeps only and removes a column, dropping the sort it takes away", async () => {
       const { getSearch } = await renderSelect(["name", "start"], "table", {
-        sort: [{ field: "start", order: "ASCENDING" }],
+        sorting: { levels: [{ field: "start", order: "ASCENDING" }] },
       });
-      const expectSelect = async (select: unknown): Promise<void> => {
+      const expectSelect = async (
+        select?: readonly string[],
+      ): Promise<void> => {
         await waitFor(() => {
-          expect(getSearch().select).toStrictEqual(select);
+          expect(getSearch().selecting).toStrictEqual(toSelecting(select));
         });
       };
 
@@ -442,7 +472,7 @@ describe("query strips", () => {
       await act("Name", "Only");
       await expectSelect(["name"]);
 
-      expect(getSearch().sort).toBeUndefined();
+      expect(getSearch().sorting?.levels).toBeUndefined();
 
       await act("Name", "Remove");
       await expectSelect(undefined);
@@ -458,7 +488,9 @@ describe("query strips", () => {
       fireEvent.click(screen.getByRole("treeitem", { name: /Duration/u }));
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["name", "duration"]);
+        expect(getSearch().selecting).toStrictEqual(
+          toSelecting(["name", "duration"]),
+        );
       });
     });
 
@@ -477,7 +509,9 @@ describe("query strips", () => {
       );
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["events", "total-duration"]);
+        expect(getSearch().selecting).toStrictEqual(
+          toSelecting(["events", "total-duration"]),
+        );
       });
 
       expect(facetNames()).toStrictEqual(["Events", "Duration"]);
@@ -501,11 +535,11 @@ describe("query strips", () => {
         expect(getRow(/^Counts/u).getAttribute("aria-checked")).toBe("true");
       });
 
-      expect(getSearch().select?.slice(0, 2)).toStrictEqual([
+      expect(getSearch().selecting?.metrics?.slice(0, 2)).toStrictEqual([
         "events",
         "total-duration",
       ]);
-      expect(getSearch().select).toStrictEqual(
+      expect(getSearch().selecting?.metrics).toStrictEqual(
         expect.arrayContaining(["unique-names", "unique-attributes"]),
       );
 
@@ -514,7 +548,9 @@ describe("query strips", () => {
       );
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["total-duration"]);
+        expect(getSearch().selecting).toStrictEqual(
+          toSelecting(["total-duration"]),
+        );
       });
 
       // The only metric left stays, whatever clears its unit.
@@ -526,9 +562,11 @@ describe("query strips", () => {
         ["events", "progressive-events"],
         "totals",
       );
-      const expectSelect = async (select: unknown): Promise<void> => {
+      const expectSelect = async (
+        select?: readonly string[],
+      ): Promise<void> => {
         await waitFor(() => {
-          expect(getSearch().select).toStrictEqual(select);
+          expect(getSearch().selecting).toStrictEqual(toSelecting(select));
         });
       };
 
@@ -566,7 +604,9 @@ describe("query strips", () => {
       await act("Name", "Move right");
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["body", "name", "end"]);
+        expect(getSearch().selecting).toStrictEqual(
+          toSelecting(["body", "name", "end"]),
+        );
       });
 
       expect(facetNames()).toStrictEqual(["Body", "Name", "End"]);
@@ -584,7 +624,9 @@ describe("query strips", () => {
       fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual(["start", "body"]);
+        expect(getSearch().selecting).toStrictEqual(
+          toSelecting(["start", "body"]),
+        );
       });
     });
 
@@ -597,10 +639,9 @@ describe("query strips", () => {
       await act("Events", "Remove");
 
       await waitFor(() => {
-        expect(getSearch().select).toStrictEqual([
-          "name",
-          "progressive-events",
-        ]);
+        expect(getSearch().selecting).toStrictEqual(
+          toSelecting(["name", "progressive-events"]),
+        );
       });
     });
 

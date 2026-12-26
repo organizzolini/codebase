@@ -1,12 +1,13 @@
 import { useCallback } from "react";
 
+import { listLevelKeys } from "../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { EVENT_COLOR_RULES } from "../../calendar-colors.constants";
 import { useEventColors } from "../use-event-colors/use-event-colors";
 
 import { usePaintAttributes } from "./hooks/use-paint-attributes/use-paint-attributes";
 import { usePaintValues } from "./hooks/use-paint-values/use-paint-values";
 
-import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   ColorScheme,
@@ -33,13 +34,15 @@ export function useColorSchemes(): UseColorSchemesResult {
   // 💪 Handlers
   const createColorScheme = useCallback(
     (
-      grouping: EventGrouping,
+      grouping: LevelsGrouping,
       fields: readonly EventGroupField[],
     ): ColorScheme => {
       const painters: LevelPainter[] = [];
       let used = 0;
 
-      for (const { fields: painted, level } of listPaints(grouping, fields)) {
+      const paints = listPaints(listLevelKeys(grouping), fields);
+
+      for (const { fields: painted, level } of paints) {
         const [field] = painted;
         const painter =
           field?.isDerived === true
@@ -114,7 +117,7 @@ function listNamedFields(
  * The levels that paint, each with the fields it names; a field an earlier level painted alone paints once.
  */
 function listPaints(
-  levels: EventGrouping,
+  levels: readonly (readonly string[])[],
   fields: readonly EventGroupField[],
 ): LevelPaint[] {
   const paints: LevelPaint[] = [];

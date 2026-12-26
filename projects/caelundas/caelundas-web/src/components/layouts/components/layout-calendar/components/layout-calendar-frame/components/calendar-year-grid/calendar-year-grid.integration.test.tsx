@@ -16,9 +16,9 @@ import { renderCalendarRoute } from "../../../../../../../../../testing/render-r
 import type { FixtureEvent } from "../../../../../../../../../testing/calendar/calendar-fixture";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
-const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&group=${BODY_GROUPING}`;
+const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's. */
 function mars(name: string, start: string, end: string): FixtureEvent {
@@ -172,7 +172,7 @@ describe("the year draws the groups the API counted", () => {
 
   it("is picked beside the month, opens a month from its name, and steps whole years", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-05-08")}&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&${dateParameter("2026-05-08")}&grouping=${BODY_GROUPING}`,
       { api: { events: EVENTS } },
     );
     await pickCalendarLayout("Year");

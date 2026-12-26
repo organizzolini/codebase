@@ -20,7 +20,7 @@ describe(Layouts, () => {
         className="layouts"
         events={[]}
         facets={[]}
-        grouping={[]}
+        grouping={{ levels: [] }}
         loadedMetrics={null}
         onDateChange={() => {}}
         timeZone="America/New_York"
@@ -38,7 +38,7 @@ describe(Layouts, () => {
       events: [],
       facets: [],
       filters: () => <button type="button">Filters</button>,
-      grouping: [],
+      grouping: { levels: [] },
       loadedMetrics: null,
       onDateChange: () => {},
       timeZone: "America/New_York",
@@ -83,7 +83,7 @@ describe(Layouts, () => {
     async (layout, testId) => {
       serveCalendarApi();
 
-      const grouping = [["body"]];
+      const grouping = { levels: ["body"] };
       const loadedMetrics = createLoadedMetrics();
       const tree = await readMetricTree({
         compare: true,
@@ -154,7 +154,7 @@ describe(Layouts, () => {
               </button>
             </>
           )}
-          grouping={[]}
+          grouping={{ levels: [] }}
           layout={layout}
           loadedMetrics={null}
           onDateChange={onDateChange}
@@ -201,7 +201,7 @@ describe(Layouts, () => {
           colors={colors}
           events={[INGRESS]}
           facets={[]}
-          grouping={[]}
+          grouping={{ levels: [] }}
           layout="calendar-week"
           loadedMetrics={null}
           onDateChange={() => {}}

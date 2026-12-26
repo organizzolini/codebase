@@ -144,6 +144,36 @@ export function readWindowDays(
 
 // 🔏 Private Functions
 
+/** The first selected column or attribute there is none of. */
+function findUnknownColumn(
+  selecting: CalendarSearch["selecting"],
+  facets: readonly FacetFieldsFragment[],
+): string | undefined {
+  const known = new Set(listAttributeKeys(facets));
+
+  for (const { id } of BASE_COLUMNS) known.add(id);
+
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const name of selecting?.attributes ?? []) {
+    if (!known.has(name)) return name;
+  }
+
+  return undefined;
+}
+
+/** The first selected metric there is none of. */
+function findUnknownMetric(
+  selecting: CalendarSearch["selecting"],
+  catalog: Readonly<MetricCatalog>,
+): string | undefined {
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const name of selecting?.metrics ?? []) {
+    if (!isMetricName(catalog, name)) return name;
+  }
+
+  return undefined;
+}
+
 /**
  * Resolves the link's days, then reads the facets, dataset and metric catalog, and refuses a link whose names they cannot answer.
  */
@@ -172,8 +202,8 @@ async function readBasics(
 
   const chosen = chooseMetrics(catalog, {
     layout: search.layout,
-    linked: readSelectedMetrics(search.select, catalog),
-    sort: search.sort ?? [],
+    linked: readSelectedMetrics(search.selecting),
+    sort: search.sorting?.levels ?? [],
   });
 
   return { anchor, catalog, chosen, dataset, facets, read, search, visible };
@@ -199,18 +229,15 @@ function refuseBrokenLink(
   facets: readonly FacetFieldsFragment[],
   catalog: Readonly<MetricCatalog>,
 ): void {
-  const { layout, select = [], sort = [] } = search;
-  const known = new Set(listAttributeKeys(facets));
-
-  for (const { id } of BASE_COLUMNS) known.add(id);
-
-  const unknown = select.find(
-    (name) => !known.has(name) && !isMetricName(catalog, name),
-  );
+  const { layout, selecting } = search;
+  const sort = search.sorting?.levels ?? [];
+  const unknown =
+    findUnknownColumn(selecting, facets) ??
+    findUnknownMetric(selecting, catalog);
 
   if (unknown !== undefined) {
     refuseLink(
-      "select",
+      "selecting",
       `No column, attribute or metric is named "${unknown}".`,
     );
   }
@@ -219,7 +246,7 @@ function refuseBrokenLink(
     !isMetricLayout(layout) &&
     dropMetricSorts(catalog, sort).length < sort.length
   ) {
-    refuseLink("sort", "This layout cannot sort by a metric.");
+    refuseLink("sorting", "This layout cannot sort by a metric.");
   }
 }
 
@@ -237,7 +264,7 @@ function resolveWindow(linkSearch: CalendarSearch): {
     ...linkSearch,
     layout: readOpeningLayout(linkSearch.layout),
   };
-  const view = readDateView(readDates(search.filter), search.layout);
+  const view = readDateView(readDates(search.filtering?.rules), search.layout);
   const anchor = parseCalendarDate(view.day, new Date());
 
   return {

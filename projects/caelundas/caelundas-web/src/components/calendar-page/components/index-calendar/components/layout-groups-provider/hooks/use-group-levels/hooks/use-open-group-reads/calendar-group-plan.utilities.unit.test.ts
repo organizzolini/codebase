@@ -26,13 +26,13 @@ import {
 
 import type {
   CalendarEventsRead,
-  EventGrouping,
   GroupNodeRead,
+  LevelsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
-const GROUPING = [["year"], ["month"]];
+const GROUPING = { levels: ["year", "month"] };
 const MARCH = { filter: [dateRule("2026-03-15")] } as const;
 const METRICS = ["unique-names", "duration"];
 // The link names the duration metric in full; `duration` is the column.
@@ -43,13 +43,13 @@ function plan(
   search: CalendarSearch,
   context: Readonly<{
     filter?: ReturnType<typeof toEventFilterInput>;
-    grouping?: EventGrouping;
+    grouping?: LevelsGrouping;
   }> = {},
 ): ReturnType<typeof planGroupTree> {
   const chosen = chooseMetrics(CATALOG, {
     layout: search.layout,
-    linked: readSelectedMetrics(search.select, CATALOG),
-    sort: search.sort ?? [],
+    linked: readSelectedMetrics(search.selecting),
+    sort: search.sorting?.levels ?? [],
   });
   const inputs = resolveTreeInputs(search, {
     anchor: ANCHOR,
@@ -102,7 +102,7 @@ describe(planGroupTree, () => {
   it("reads the timeline's tree by the timeline's query, over its scale, to the last page", () => {
     const planned = plan({
       ...MARCH,
-      filter: [dateRule("2026-03-15", "2026-03-21")],
+      filtering: { rules: [dateRule("2026-03-15", "2026-03-21")] },
       layout: "timeline",
     });
 
@@ -118,7 +118,7 @@ describe(planGroupTree, () => {
     expect(planned?.options.isEveryPage).toBe(true);
 
     const monthly = plan({
-      filter: [monthRule("2026-03-15")],
+      filtering: { rules: [monthRule("2026-03-15")] },
       layout: "timeline",
     });
 
@@ -136,9 +136,8 @@ describe(planGroupTree, () => {
   it("reads the table's tree by the table's query, with its columns, page and rows, to the first page", () => {
     const planned = plan({
       layout: "table",
-      page: 2,
-      select: ["name", "duration"],
-      size: 25,
+      pagination: { page: 2, size: 25 },
+      selecting: { attributes: ["name", "duration"] },
     });
 
     expect(planned?.query).toStrictEqual({
@@ -175,9 +174,9 @@ describe(planGroupTree, () => {
     (layout) => {
       const planned = plan({
         ...MARCH,
-        filter: [dateRule("2026-03-15", "2026-03-20")],
+        filtering: { rules: [dateRule("2026-03-15", "2026-03-20")] },
         layout,
-        select: SELECT,
+        selecting: { attributes: [], metrics: SELECT },
       });
 
       expect(planned?.query).toStrictEqual(
@@ -204,11 +203,11 @@ describe(planGroupTree, () => {
       ...MARCH,
       display: ["colors", "compare"] as ("colors" | "compare")[],
       layout: "totals",
-      select: SELECT,
+      selecting: { attributes: [], metrics: SELECT },
     } as const;
 
     const comparable = plan(compared, {
-      grouping: [["weekday"]],
+      grouping: { levels: ["weekday"] },
     });
     const ruledOut = plan(compared);
 
@@ -223,10 +222,12 @@ describe(planGroupTree, () => {
     const search: CalendarSearch = {
       ...MARCH,
       layout: "calendar-month",
-      sort: [
-        { field: "name", order: "ASCENDING" },
-        { field: "events", order: "DESCENDING" },
-      ],
+      sorting: {
+        levels: [
+          { field: "name", order: "ASCENDING" },
+          { field: "events", order: "DESCENDING" },
+        ],
+      },
     };
     const planned = plan(search, { filter });
 
@@ -260,7 +261,7 @@ describe(planGroupTree, () => {
     "charts",
     "totals",
   ] as const)("reads no tree for the %s without a grouping", (layout) => {
-    expect(plan({ ...MARCH, layout }, { grouping: [] })).toBeNull();
+    expect(plan({ ...MARCH, layout }, { grouping: { levels: [] } })).toBeNull();
   });
 
   describe("the open groups", () => {

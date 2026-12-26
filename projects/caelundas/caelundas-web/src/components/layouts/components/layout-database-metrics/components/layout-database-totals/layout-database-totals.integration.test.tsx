@@ -152,7 +152,7 @@ describe("totals layout", () => {
       const loaded = {
         anchor: new Date("2026-03-01T12:00:00.000Z"),
         compare: false,
-        grouping: [["year"], ["month"]],
+        grouping: { levels: ["year", "month"] },
         loadedMetrics: createLoadedMetrics(),
         onNavigationChange: vi.fn<() => void>(),
         sort: undefined,
@@ -196,7 +196,7 @@ describe("totals layout", () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          group: [["weekday"]],
+          grouping: { levels: ["weekday"] },
           metrics: ["events"],
         }),
       );

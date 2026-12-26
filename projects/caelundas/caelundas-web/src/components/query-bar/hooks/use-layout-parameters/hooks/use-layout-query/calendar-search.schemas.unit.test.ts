@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   dateRule,
+  excludingRule,
   filterRule,
 } from "../../../../../../../testing/event-filters";
 import { VIEWS } from "../../../use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
@@ -54,13 +55,14 @@ describe("calendar search schemas", () => {
     it("reads again what it read, so a written link round trips", () => {
       const search = {
         display: ["compare", "emojis", "all-day-expanded"],
-        fold: ["group"],
-        group: [["type"]],
+        filtering: { rules: [dateRule("2026-03-01", "2026-04-30")] },
+        folded: ["group"],
+        grouping: { levels: ["type"] },
         layout: "table",
-        select: ["name", "events"],
-        sort: [{ field: "name", order: "ASCENDING" }],
+        pagination: { page: 2, size: 250 },
+        selecting: { attributes: ["name"], metrics: ["events"] },
+        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
         ...SKY,
-        filter: [dateRule("2026-03-01", "2026-04-30")],
       };
       const first = read(search);
 
@@ -70,6 +72,14 @@ describe("calendar search schemas", () => {
 
     it.each([
       "shade",
+      "filter",
+      "group",
+      "sort",
+      "select",
+      "page",
+      "size",
+      "fold",
+      "viewing",
       "clusters",
       "color",
       "hideEmpty",
@@ -86,21 +96,20 @@ describe("calendar search schemas", () => {
 
   describe("the query strips' keys", () => {
     it("reads a page from 1, and a size the pager offers", () => {
-      expect(read({ page: 3, size: 250 })).toStrictEqual({
-        page: 3,
-        size: 250,
-      });
+      const pagination = { page: 3, size: 250 };
+
+      expect(read({ pagination })).toStrictEqual({ pagination });
     });
 
     it.each([0, -1, 1.5, "3", "x", null, [2]])(
       "refuses the page %j",
       (page) => {
-        expect(isRead({ page })).toBe(false);
+        expect(isRead({ pagination: { page, size: 100 } })).toBe(false);
       },
     );
 
     it.each([0, 30, 101, "250", null])("refuses the size %j", (size) => {
-      expect(isRead({ size })).toBe(false);
+      expect(isRead({ pagination: { page: 1, size } })).toBe(false);
     });
 
     it.each(VIEWS)("reads the $name view on every layout", ({ search }) => {
@@ -120,13 +129,13 @@ describe("calendar search schemas", () => {
     });
 
     it("reads the sorts spelled as the API takes them, and refuses any other", () => {
-      const sort = [{ field: "name", order: "ASCENDING" }];
+      const sorting = { levels: [{ field: "name", order: "ASCENDING" }] };
 
-      expect(read({ sort })["sort"]).toStrictEqual(sort);
-      expect(() => read({ sort: [{ direction: "asc", key: "name" }] })).toThrow(
-        "field",
-      );
-      expect(() => read({ sort: "name" })).toThrow("array");
+      expect(read({ sorting })["sorting"]).toStrictEqual(sorting);
+      expect(() =>
+        read({ sorting: { levels: [{ direction: "asc", key: "name" }] } }),
+      ).toThrow("field");
+      expect(() => read({ sorting: { levels: "name" } })).toThrow("array");
     });
 
     it("reads the open groups as a list of at most 256 ids, and refuses any other", () => {
@@ -139,57 +148,98 @@ describe("calendar search schemas", () => {
       }
     });
 
-    it("reads the selection as a list of names, and refuses any other", () => {
-      const select = ["name", "sign", "total-duration"];
+    it("reads the selection, its columns and attributes apart from its metrics", () => {
+      const selecting = {
+        attributes: ["name", "sign"],
+        metrics: ["total-duration"],
+      };
 
-      expect(read({ select })["select"]).toStrictEqual(select);
+      expect(read({ selecting })["selecting"]).toStrictEqual(selecting);
 
-      for (const bad of ["name", [], [1], [""]]) {
-        expect(() => read({ select: bad })).toThrow("select");
+      for (const bad of [
+        ["name"],
+        { attributes: [] },
+        { attributes: [1] },
+        { attributes: [""] },
+        { attributes: [], metrics: [] },
+      ]) {
+        expect(() => read({ selecting: bad })).toThrow("selecting");
       }
     });
 
     it.each([
-      { group: [] },
-      { group: [[]] },
-      { group: [1] },
-      { group: "type" },
-      { group: [["a", 2]] },
-      { group: [{ field: "type" }] },
-      { group: Array.from({ length: 17 }, () => ["a"]) },
-      { group: [Array.from({ length: 257 }, () => "a")] },
-    ])("refuses the grouping $group", (search) => {
+      { grouping: [["type"]] },
+      { grouping: { levels: [] } },
+      { grouping: { levels: [1] } },
+      { grouping: { levels: "type" } },
+      { grouping: { levels: ["type"], lists: [] } },
+      { grouping: { filters: ["type"], levels: ["type"] } },
+      { grouping: { filters: [], levels: ["type"] } },
+      {
+        grouping: {
+          levels: Array.from({ length: 17 }, (_, index) => String(index)),
+        },
+      },
+      {
+        grouping: {
+          filters: Array.from({ length: 257 }, (_, index) => `a/${index}`),
+          levels: ["a"],
+        },
+      },
+    ])("refuses the grouping $grouping", (search) => {
       expect(calendarSearchSchema.safeParse(search).success).toBe(false);
     });
 
-    it("reads each level's slugs, at any depth, as the link names them", () => {
-      const group = [["sign-aries"], ["sign-taurus"], ["a", "b"]];
+    it("reads one slug a level, and the headings chosen of them", () => {
+      const grouping = {
+        filters: ["sign/sign-aries", "sign/sign-taurus"],
+        levels: ["sign", "body"],
+      };
 
-      expect(read({ group })["group"]).toStrictEqual(group);
+      expect(read({ grouping })["grouping"]).toStrictEqual(grouping);
       expect(
-        read({ group: Array.from({ length: 16 }, () => ["a"]) })["group"],
-      ).toHaveLength(16);
+        isRead({
+          grouping: {
+            levels: Array.from({ length: 16 }, (_, index) => String(index)),
+          },
+        }),
+      ).toBe(true);
+    });
+
+    it.each([
+      {
+        grouping: { filters: ["sign/sign-aries"], levels: ["body"] },
+        message: "A grouping's filters must belong to its levels.",
+      },
+      {
+        grouping: { levels: ["body", "body"] },
+        message: "Each group level names one attribute of its own.",
+      },
+    ])("refuses a grouping: $message", ({ grouping, message }) => {
+      expect(() => read({ grouping })).toThrow(message);
     });
 
     it("refuses a period its layout does not offer", () => {
-      const group = [["end-day"]];
+      const grouping = { levels: ["end-day"] };
 
       expect(
-        calendarSearchSchema.safeParse({ group, layout: "calendar-month" })
+        calendarSearchSchema.safeParse({ grouping, layout: "calendar-month" })
           .success,
       ).toBe(false);
-      expect(read({ group, layout: "table" })["group"]).toStrictEqual(group);
+      expect(read({ grouping, layout: "table" })["grouping"]).toStrictEqual(
+        grouping,
+      );
       // Only a layout the link names draws date groups.
-      expect(isRead({ group })).toBe(false);
+      expect(isRead({ grouping })).toBe(false);
     });
 
     it("reads the folded strips as a list, and refuses any other", () => {
-      const fold = ["select", "sort"];
+      const folded = ["select", "sort"];
 
-      expect(read({ fold })["fold"]).toStrictEqual(fold);
+      expect(read({ folded })["folded"]).toStrictEqual(folded);
 
       for (const bad of ["select,sort", ["nope"], 3]) {
-        expect(isRead({ fold: bad })).toBe(false);
+        expect(isRead({ folded: bad })).toBe(false);
       }
     });
   });
@@ -252,44 +302,59 @@ describe("calendar search schemas", () => {
   });
 
   describe("the filter", () => {
+    function readRules(rules: readonly unknown[]): unknown {
+      return calendarSearchSchema.parse({ filtering: { rules } }).filtering
+        ?.rules;
+    }
+
     it("reads each rule as written, so a written link round trips", () => {
-      const filter = [
+      const rules = [
         dateRule("2026-03-01", "2026-04-30"),
-        filterRule("body", "IS_NONE_OF", ["body-mars"]),
-        filterRule("weekday", "IS_ANY_OF", ["0", "6"]),
+        excludingRule("body", "IS", ["body-mars"]),
+        filterRule("weekday", "IS", ["0", "6"]),
         filterRule("hour", "NOT_BETWEEN", ["0", "23"]),
         filterRule("duration-minutes", "LT", ["1.5"]),
-        filterRule("text", "NOT_CONTAINS", ["moon"]),
-        filterRule("sign", "IS_ANY_OF", []),
+        excludingRule("text", "CONTAINS", ["moon"]),
+        filterRule("sign", "IS", []),
       ];
 
-      expect(read({ filter })["filter"]).toStrictEqual(filter);
-      expect(read({ filter: [] })["filter"]).toStrictEqual([]);
+      expect(readRules(rules)).toStrictEqual(rules);
+      expect(readRules([])).toStrictEqual([]);
+    });
+
+    it("keeps rules that share an either, and a plain one outside them", () => {
+      const rules = [
+        { ...filterRule("body", "IS", ["body-mars"]), either: "or-1" },
+        { ...filterRule("body", "IS", ["body-venus"]), either: "or-1" },
+        filterRule("text", "CONTAINS", ["ingress"]),
+      ];
+
+      expect(readRules(rules)).toStrictEqual(rules);
+    });
+
+    it("refuses an either on the date rule, naming it", () => {
+      const rules = [{ ...dateRule("2026-03-01"), either: "or-1" }];
+
+      expect(() => readRules(rules)).toThrow("date is never an alternative.");
+    });
+
+    it("leaves unsaid that a rule is not negated", () => {
+      const rule = filterRule("body", "IS", ["a"]);
+
+      expect(readRules([{ ...rule, negated: false }])).toStrictEqual([rule]);
     });
 
     it.each(["EQ", "NEQ", "GT", "LT", "GTE", "LTE"] as const)(
       "takes %s on the hour and the duration",
       (operator) => {
-        const filter = [
+        const rules = [
           filterRule("hour", operator, ["5"]),
           filterRule("duration-minutes", operator, ["5"]),
         ];
 
-        expect(read({ filter })["filter"]).toStrictEqual(filter);
+        expect(readRules(rules)).toStrictEqual(rules);
       },
     );
-
-    it("flips a negated any-of into none-of, and back", () => {
-      const filter = [
-        { ...filterRule("body", "IS_ANY_OF", ["a"]), negated: true },
-        { ...filterRule("sign", "IS_NONE_OF", ["b"]), negated: true },
-      ];
-
-      expect(read({ filter })["filter"]).toStrictEqual([
-        filterRule("body", "IS_NONE_OF", ["a"]),
-        filterRule("sign", "IS_ANY_OF", ["b"]),
-      ]);
-    });
 
     it.each([
       { filter: { combinator: "and", type: "group" }, name: "the old tree" },
@@ -340,7 +405,7 @@ describe("calendar search schemas", () => {
         filter: [
           filterRule(
             "body",
-            "IS_ANY_OF",
+            "IS",
             Array.from({ length: 257 }, (_, index) => String(index)),
           ),
         ],
@@ -348,7 +413,7 @@ describe("calendar search schemas", () => {
       },
       {
         filter: Array.from({ length: 257 }, (_, index) =>
-          filterRule(`attribute${String(index)}`, "IS_ANY_OF", ["a"]),
+          filterRule(`attribute${String(index)}`, "IS", ["a"]),
         ),
         name: "257 rules",
       },
@@ -357,7 +422,7 @@ describe("calendar search schemas", () => {
         name: "a negative duration",
       },
       {
-        filter: [filterRule("weekday", "IS_ANY_OF", [7])],
+        filter: [filterRule("weekday", "IS", [7])],
         name: "a weekday 7",
       },
       {
@@ -369,18 +434,20 @@ describe("calendar search schemas", () => {
         name: "a range with one end",
       },
       {
-        filter: [{ ...filterRule("body", "IS_ANY_OF", []), path: ["body"] }],
+        filter: [{ ...filterRule("body", "IS", []), path: ["body"] }],
         name: "an unknown key",
       },
     ])("refuses $name", ({ filter }) => {
-      expect(calendarSearchSchema.safeParse({ filter }).success).toBe(false);
+      const filtering = Array.isArray(filter) ? { rules: filter } : filter;
+
+      expect(calendarSearchSchema.safeParse({ filtering }).success).toBe(false);
     });
 
     it.each(["this-week", "this-month", "this-year"])(
       "reads %s alone as a date rule",
       (period) => {
         const search = {
-          filter: [filterRule("date", "BETWEEN", [period])],
+          filtering: { rules: [filterRule("date", "BETWEEN", [period])] },
           layout: "table",
         };
 
@@ -400,50 +467,59 @@ describe("calendar search schemas", () => {
     ])("refuses %j as the days", (values) => {
       expect(
         calendarSearchSchema.safeParse({
-          filter: [filterRule("date", "BETWEEN", values)],
+          filtering: { rules: [filterRule("date", "BETWEEN", values)] },
         }).success,
       ).toBe(false);
     });
 
     it("refuses more than 366 days in a layout that draws them all", () => {
-      const filter = [dateRule("2026-01-01", "2027-01-02")];
+      const filtering = { rules: [dateRule("2026-01-01", "2027-01-02")] };
 
       for (const layout of ["table", "charts", "totals"]) {
-        expect(calendarSearchSchema.safeParse({ filter, layout }).success).toBe(
-          false,
-        );
+        expect(
+          calendarSearchSchema.safeParse({ filtering, layout }).success,
+        ).toBe(false);
       }
 
       expect(
         calendarSearchSchema.safeParse({
-          filter: [dateRule("2028-01-01", "2028-12-31")],
+          filtering: { rules: [dateRule("2028-01-01", "2028-12-31")] },
           layout: "table",
         }).success,
       ).toBe(true);
       expect(
-        calendarSearchSchema.safeParse({ filter, layout: "timeline" }).success,
+        calendarSearchSchema.safeParse({ filtering, layout: "timeline" })
+          .success,
       ).toBe(true);
     });
   });
 
   describe("a negated rule, and text", () => {
-    const read = (rule: Record<string, unknown>): unknown =>
-      calendarSearchSchema.safeParse({ filter: [rule] }).data?.filter;
-
-    it("reads a negated rule as its opposite", () => {
+    it.each([
+      ["body", "IS_ANY_OF", ["a"]],
+      ["body", "IS_NONE_OF", ["a"]],
+      ["body", "CONTAINS", ["a"]],
+      ["text", "NOT_CONTAINS", ["a"]],
+      ["text", "IS", ["a"]],
+    ])("refuses %s spelled %s, naming the rule", (field, operator, values) => {
       expect(
-        read({
-          field: "body",
-          negated: true,
-          operator: "IS_ANY_OF",
-          values: ["a"],
-        }),
-      ).toStrictEqual([filterRule("body", "IS_NONE_OF", ["a"])]);
+        isRead({ filtering: { rules: [{ field, operator, values }] } }),
+      ).toBe(false);
+    });
+
+    it("refuses a negated count", () => {
+      expect(() =>
+        read({ filtering: { rules: [excludingRule("hour", "EQ", ["5"])] } }),
+      ).toThrow("hour is never negated.");
     });
 
     it("refuses a second value of text", () => {
       expect(
-        isRead({ filter: [filterRule("text", "CONTAINS", ["a", "b"])] }),
+        isRead({
+          filtering: {
+            rules: [filterRule("text", "CONTAINS", ["a", "b"])],
+          },
+        }),
       ).toBe(false);
     });
   });

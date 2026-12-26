@@ -19,7 +19,7 @@ const getLevelIcons = (): (string | undefined)[] => [];
 describe(useRowLabels, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
     );
 
     expect(result.current).toStrictEqual({ renderLabel: expect.any(Function) });
@@ -28,7 +28,7 @@ describe(useRowLabels, () => {
   it("returns the same renderer across a rerender", () => {
     const controls = { getLevelIcons, onToggle: vi.fn() };
     const { rerender, result } = renderHook(() =>
-      useRowLabels(ROWS, [], controls),
+      useRowLabels(ROWS, { levels: [] }, controls),
     );
     const first = result.current;
 
@@ -39,7 +39,7 @@ describe(useRowLabels, () => {
 
   it("draws a row's name as an element", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
     );
 
     expect(
@@ -55,7 +55,7 @@ describe(useRowLabels, () => {
 
   it("draws a placeholder row's label as a placeholder, never as a group's name", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
     );
     const label = result.current.renderLabel({
       collapsed: false,
@@ -71,7 +71,7 @@ describe(useRowLabels, () => {
 
   it("stretches a placeholder row's label across its cell, which is a flex row", () => {
     const { result } = renderHook(() =>
-      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, { levels: [] }, { getLevelIcons, onToggle: vi.fn() }),
     );
     const label = result.current.renderLabel({
       collapsed: false,

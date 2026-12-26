@@ -23,14 +23,14 @@ describe(useEventQueryFilterRules, () => {
     ({ held, picked, written }) => {
       const { togglePick } = renderHook(() => useEventQueryFilterRules()).result
         .current;
-      const next = togglePick([filterRule("body", "IS_ANY_OF", held)], {
+      const next = togglePick([filterRule("body", "IS", held)], {
         fieldId: "body",
         multi: true,
-        operator: "IS_ANY_OF",
+        operator: "IS",
         values: [picked],
       });
 
-      expect(next).toStrictEqual([filterRule("body", "IS_ANY_OF", written)]);
+      expect(next).toStrictEqual([filterRule("body", "IS", written)]);
     },
   );
 });

@@ -7,10 +7,15 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const GROUPING = [
-  ["event-subtype-direction", "event-subtype-eclipse"],
-  ["Fire", "Earth"],
-];
+const GROUPING = {
+  filters: [
+    "event-subtype/event-subtype-direction",
+    "event-subtype/event-subtype-eclipse",
+    "element/Fire",
+    "element/Earth",
+  ],
+  levels: ["event-subtype", "element"],
+};
 
 function nested(id: string, sub: string): CalendarEventRecord {
   const base = createRecord(

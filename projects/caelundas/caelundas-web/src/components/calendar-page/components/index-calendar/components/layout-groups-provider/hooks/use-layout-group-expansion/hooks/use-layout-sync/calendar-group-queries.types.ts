@@ -1,5 +1,5 @@
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
-import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TableInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 
@@ -15,6 +15,6 @@ export type ToTableQueryOptions = Partial<TableInputs> &
      * The filter as the API reads it.
      */
     filter?: null | QueryFilterNode | undefined;
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     sort?: readonly SortLevelInput[] | undefined;
   };

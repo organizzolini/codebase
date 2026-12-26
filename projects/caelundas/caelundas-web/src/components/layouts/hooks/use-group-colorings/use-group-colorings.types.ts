@@ -1,7 +1,7 @@
 import type {
   CalendarEventRecord,
-  EventGrouping,
   FacetFieldsFragment,
+  LevelsGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type { ColorScheme } from "./calendar-color-schemes.types";
 
@@ -20,7 +20,7 @@ export interface UseGroupColoringsProperties {
    * The attribute fields the data has, which name the groups.
    */
   facets: readonly FacetFieldsFragment[];
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
 }
 
 /**

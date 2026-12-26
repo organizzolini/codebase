@@ -1,6 +1,6 @@
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
+  LevelsGrouping,
   MetricsData,
 } from "../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -62,7 +62,7 @@ export interface ReadLayoutMetricsOptions {
   compare: boolean | undefined;
   days: readonly [string, string];
   filter: null | QueryFilterNode;
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /** Aborts the read with its load. */
   signal?: AbortSignal | undefined;
 }

@@ -1,3 +1,4 @@
+import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { AttributeIndex, DerivedPeriodId } from "./event-groups.types";
 
@@ -128,4 +129,4 @@ export const TIME_KEY_VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
 export const ALL_ATTRIBUTES_FIELD = "attributes";
 
 /** The grouping of a link naming none, always the same list. */
-export const NO_LEVELS: readonly (readonly string[])[] = [];
+export const NO_LEVELS: LevelsGrouping = { levels: [] };

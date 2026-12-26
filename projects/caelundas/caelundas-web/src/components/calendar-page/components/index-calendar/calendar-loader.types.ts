@@ -1,17 +1,16 @@
 import type {
   CalendarEventRecord,
   DateSpan,
-  EventGrouping,
   EventsDataset,
   FacetFieldsFragment,
-  FilterRule,
+  LevelsGrouping,
   PageData,
 } from "../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { QueryFilterNode } from "@codebase/presentation";
+import type { QueryFilterNode, QueryFilterRule } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -37,11 +36,11 @@ export interface CalendarData {
   /**
    * The filter the events were read through: the link's, or undefined when none is set.
    */
-  filter: readonly FilterRule[] | undefined;
+  filter: readonly QueryFilterRule[] | undefined;
   /**
    * The levels each event's `groups` were read for; the first colors events.
    */
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   /**
    * The open groups of a grouped month, timeline, table, charts or totals, read as the layout reads them; null on every other layout.
    */

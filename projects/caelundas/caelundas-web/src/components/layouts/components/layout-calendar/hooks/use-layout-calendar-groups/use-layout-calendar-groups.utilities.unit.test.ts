@@ -16,7 +16,13 @@ describe("event group tree utilities", () => {
       colorOf: undefined,
       colors: undefined,
       fields: [],
-      grouping: [["event-subtype-direction", "event-subtype-eclipse"]],
+      grouping: {
+        filters: [
+          "event-subtype/event-subtype-direction",
+          "event-subtype/event-subtype-eclipse",
+        ],
+        levels: ["event-subtype"],
+      },
     };
 
     it("puts an event in the group of each key it has, sorted by rank", () => {
@@ -79,10 +85,13 @@ describe("event group tree utilities", () => {
       };
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        grouping: [
-          ["event-subtype-direction", "event-subtype-eclipse"],
-          ["fire"],
-        ],
+        grouping: {
+          filters: [
+            "event-subtype/event-subtype-direction",
+            "event-subtype/event-subtype-eclipse",
+          ],
+          levels: ["event-subtype", "fire"],
+        },
       });
 
       expect(
@@ -122,10 +131,13 @@ describe("event group tree utilities", () => {
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         colors: new Map([["event-subtype-direction", "blue"]]),
-        grouping: [
-          ["event-subtype-direction", "event-subtype-eclipse"],
-          ["fire"],
-        ],
+        grouping: {
+          filters: [
+            "event-subtype/event-subtype-direction",
+            "event-subtype/event-subtype-eclipse",
+          ],
+          levels: ["event-subtype", "fire"],
+        },
       });
 
       expect(direction?.children).toMatchObject([{ color: "blue" }]);
@@ -164,7 +176,7 @@ describe("event group tree utilities", () => {
           colorOf: undefined,
           colors: undefined,
           fields: createEventGroupFields(await findFixtureFacets()),
-          grouping: [["body"]],
+          grouping: { levels: ["body"] },
         },
       );
 
@@ -189,7 +201,7 @@ describe("event group tree utilities", () => {
           colorOf: undefined,
           colors: undefined,
           fields,
-          grouping: [...defaultGroup(fields), ["body"]],
+          grouping: { levels: [...defaultGroup(fields).levels, "body"] },
         },
       );
 

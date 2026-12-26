@@ -107,7 +107,7 @@ export const PAGE_TWO_OF_TWO = { count: 2, page: 2, size: 1, total: 2 };
 export const OTHER: GroupLevelsQuery = { days: ["2026-04-01", "2026-04-30"] };
 export const GROUPED: GroupLevelsQuery = {
   ...QUERY,
-  grouping: [["month"]],
+  grouping: { levels: ["month"] },
 };
 
 /**

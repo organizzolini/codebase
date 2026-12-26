@@ -17,8 +17,8 @@ import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-le
 
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
-  EventGrouping,
   EventSpan,
+  LevelsGrouping,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -39,7 +39,7 @@ export function toCalendarInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: null | QueryFilterNode | undefined;
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     layout: GridLayoutName;
     sort?: readonly SortLevelInput[] | undefined;
   }>,
@@ -168,7 +168,7 @@ export function toTimelineInputQuery(
   options: Readonly<{
     anchor: Date;
     filter?: null | QueryFilterNode | undefined;
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     scale: TimelineScale;
     sort?: readonly SortLevelInput[] | undefined;
   }>,

@@ -7,7 +7,10 @@ import {
   serveCalendarApi,
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { filterRule } from "../../../../../../../../../testing/event-filters";
+import {
+  excludingRule,
+  filterRule,
+} from "../../../../../../../../../testing/event-filters";
 import {
   OPEN_END,
   OPEN_START,
@@ -89,7 +92,7 @@ describe("calendar events api", () => {
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           filter: toEventFilterInput([
-            filterRule("body", "IS_NONE_OF", ["body-mars"]),
+            excludingRule("body", "IS", ["body-mars"]),
             filterRule("duration-minutes", "GT", [60]),
           ]),
         }),
@@ -125,7 +128,10 @@ describe("calendar events api", () => {
     it("writes each level once, with the values it keeps as headings", () => {
       expect(
         toCalendarEventsInput({
-          grouping: [["body/body-mars", "body/body-sun"], ["end-month"]],
+          grouping: {
+            filters: ["body/body-mars", "body/body-sun"],
+            levels: ["body", "end-month"],
+          },
         }).query.grouping,
       ).toStrictEqual({
         filters: ["body/body-mars", "body/body-sun"],
@@ -204,7 +210,7 @@ describe("calendar events api", () => {
           filterRule("hour", "LTE", [6]),
           filterRule("hour", "BETWEEN", [7, 8]),
           filterRule("hour", "NOT_BETWEEN", [22, 23]),
-          filterRule("text", "NOT_CONTAINS", ["ingress"]),
+          excludingRule("text", "CONTAINS", ["ingress"]),
         ]),
       ).toStrictEqual({
         and: [
@@ -225,7 +231,7 @@ describe("calendar events api", () => {
       expect(
         toEventFilterInput([
           filterRule("date", "BETWEEN", ["2026-03-04", "2026-03-04"]),
-          filterRule("body", "IS_ANY_OF", []),
+          filterRule("body", "IS", []),
           filterRule("hour", "EQ", [0]),
         ]),
       ).toStrictEqual({ and: [condition("hour", "IS", ["0"])] });

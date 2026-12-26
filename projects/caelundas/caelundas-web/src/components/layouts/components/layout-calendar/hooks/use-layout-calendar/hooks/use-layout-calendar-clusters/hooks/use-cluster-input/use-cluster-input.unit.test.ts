@@ -14,7 +14,13 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Eclipse",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [["event-subtype-direction", "event-subtype-eclipse"]];
+const GROUPING = {
+  filters: [
+    "event-subtype/event-subtype-direction",
+    "event-subtype/event-subtype-eclipse",
+  ],
+  levels: ["event-subtype"],
+};
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -84,7 +90,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [BOTH],
-        grouping: [["month"]],
+        grouping: { levels: ["month"] },
       }),
     );
 
@@ -151,7 +157,7 @@ describe(useClusterInput, () => {
         ...OPTIONS,
         attributes,
         events: [square],
-        grouping: [["event-subtype"]],
+        grouping: { levels: ["event-subtype"] },
       }),
     );
 

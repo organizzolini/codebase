@@ -15,7 +15,6 @@ import {
   toDays,
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { toGroupLists } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
@@ -49,9 +48,9 @@ import { GROUP_COLUMN } from "./components/layout-database-table/layout-database
 import type {
   CalendarEventRecord,
   DateSpan,
-  EventGrouping,
   EventsReadQuery,
   FacetFieldsFragment,
+  LevelsGrouping,
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
@@ -76,7 +75,7 @@ export async function readEvents(
   client: QueryClient,
   search: CalendarSearch,
   context: Readonly<{
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     selected: EventsReadQuery;
     signal?: AbortSignal | undefined;
     visible: DateSpan;
@@ -155,7 +154,7 @@ export function resolveQueries(
     read: DateSpan;
   }>,
 ): LoadQueries {
-  const effectiveFilter = readRules(search.filter);
+  const effectiveFilter = readRules(search.filtering?.rules);
   const filter = toEventFilterInput(effectiveFilter);
   const { grouping, isDefaultGrouping } = resolveGrouping(
     search,
@@ -163,7 +162,7 @@ export function resolveQueries(
   );
 
   refuseWideFilter(filter);
-  refuseMixedGroup(search.group ?? [], context.facets);
+  refuseRepeatedGroup(search.grouping?.levels ?? [], context.facets);
 
   return {
     effectiveFilter,
@@ -192,7 +191,7 @@ export function resolveTreeInputs(
     chosen: ChosenMetrics | null;
     facets: readonly FacetFieldsFragment[];
     filter: null | QueryFilterNode;
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
   }>,
 ): TreeInputs {
   const { anchor, catalog, chosen, facets, filter, grouping } = context;
@@ -200,11 +199,10 @@ export function resolveTreeInputs(
   return {
     anchor,
     chosen,
-    compare: isLinkComparing(search.display, grouping),
+    compare: isLinkComparing(search.display, grouping.levels),
     ...toDayInputs(search, anchor),
     filter,
-    // The API takes a value as its attribute's level, keeping that heading.
-    grouping: toGroupLists(grouping, createEventGroupFields(facets)),
+    grouping,
     open: [
       ...listReadGroups(
         new Set(keepOpenGroups(search.open ?? [])),
@@ -212,8 +210,8 @@ export function resolveTreeInputs(
       ),
     ],
     // The client orders the groups of a metric layout by its metric sorts.
-    sort: dropMetricSorts(catalog, search.sort ?? []),
-    table: resolveTableInputs(search, facets, catalog),
+    sort: dropMetricSorts(catalog, search.sorting?.levels ?? []),
+    table: resolveTableInputs(search, facets),
   };
 }
 
@@ -222,7 +220,7 @@ export function resolveTreeInputs(
 /** Whether the layout draws a tree of groups the loader read: table, timeline, month, year, charts, totals. */
 function isGroupedLayout(
   search: CalendarSearch,
-  grouping: EventGrouping,
+  grouping: LevelsGrouping,
 ): boolean {
   return (
     (search.layout === undefined ||
@@ -231,13 +229,13 @@ function isGroupedLayout(
       search.layout === "calendar-month" ||
       search.layout === "calendar-year" ||
       isMetricLayout(search.layout)) &&
-    grouping.length > 0
+    grouping.levels.length > 0
   );
 }
 
-/** Refuses a group level naming several attributes, or one an earlier level names. */
-function refuseMixedGroup(
-  group: EventGrouping,
+/** Refuses a level naming an earlier level's attribute, as one of its values does. */
+function refuseRepeatedGroup(
+  levels: readonly string[],
   facets: readonly FacetFieldsFragment[],
 ): void {
   const fieldByValue = new Map<string, string>();
@@ -248,23 +246,25 @@ function refuseMixedGroup(
 
   const named = new Set<string>();
 
-  for (const level of group) {
-    const fields = new Set(level.map((key) => fieldByValue.get(key) ?? key));
-    const [field = ""] = fields;
+  for (const level of levels) {
+    const field = fieldByValue.get(level) ?? level;
 
-    if (fields.size > 1 || named.has(field)) {
-      refuseLink("group", "Each group level names one attribute of its own.");
+    if (named.has(field)) {
+      refuseLink(
+        "grouping",
+        "Each group level names one attribute of its own.",
+      );
     }
 
     named.add(field);
   }
 }
 
-/** Refuses a filter whose requests would pass the API's node cap. */
+/** Refuses a group level naming several attributes, or one an earlier level names. */
 function refuseWideFilter(filter: null | QueryFilterNode): void {
   if (countSentNodes({ and: listClauses(filter) }) > FILTER_NODE_LIMIT) {
     refuseLink(
-      "filter",
+      "filtering",
       `A filter holds at most ${FILTER_NODE_LIMIT} rules and values.`,
     );
   }
@@ -275,11 +275,11 @@ function resolveGrouping(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
 ): {
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   isDefaultGrouping: boolean;
 } {
   const standard = defaultGroup(createEventGroupFields(facets));
-  const grouping = search.group?.length ? search.group : standard;
+  const grouping = search.grouping?.levels.length ? search.grouping : standard;
 
   return { grouping, isDefaultGrouping: isDefaultGroup(grouping, standard) };
 }
@@ -288,14 +288,14 @@ function resolveGrouping(
 function resolveTableInputs(
   search: CalendarSearch,
   facets: readonly FacetFieldsFragment[],
-  catalog: Readonly<MetricCatalog>,
 ): TableInputs {
-  const columnIds = readSelectedColumns(search.select, catalog);
+  const columnIds = readSelectedColumns(search.selecting);
 
   return {
     columnIds,
     hasColors: readDisplay(search.display).colors,
-    lastDay: readDateView(readDates(search.filter), search.layout).lastDay,
+    lastDay: readDateView(readDates(search.filtering?.rules), search.layout)
+      .lastDay,
     pageQuery: toPageQuery(search),
     shown: [
       GROUP_COLUMN,
@@ -309,7 +309,7 @@ function toDayInputs(
   search: Readonly<CalendarSearch>,
   anchor: Date,
 ): Pick<TreeInputs, "days" | "scale"> {
-  const view = readDateView(readDates(search.filter), search.layout);
+  const view = readDateView(readDates(search.filtering?.rules), search.layout);
   const { first, last } = toRangeDates(anchor, view.lastDay);
 
   return { days: [first, last], scale: view.scale ?? DEFAULT_TIMELINE_SCALE };
@@ -317,26 +317,23 @@ function toDayInputs(
 
 /** The page of a list the link asks for: the rows a page holds, and which. */
 function toPageQuery(search: CalendarSearch): PageQuery {
-  return {
-    page: search.page ?? defaultPage().page,
-    size: search.size ?? defaultPage().size,
-  };
+  return search.pagination ?? defaultPage();
 }
 
 /** The grouping the API reads: the default's first field alone on the month, week and day, which only color by it. */
 function toQueriedGrouping(
   context: Readonly<{
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     isDefaultGrouping: boolean;
     layout: LayoutName | undefined;
   }>,
-): EventGrouping {
+): LevelsGrouping {
   const { grouping, isDefaultGrouping, layout } = context;
   const isSectioned =
     layout === "timeline" || layout === "table" || isMetricLayout(layout);
 
   return isDefaultGrouping && layout !== undefined && !isSectioned
-    ? grouping.slice(0, 1)
+    ? { levels: grouping.levels.slice(0, 1) }
     : grouping;
 }
 
@@ -347,14 +344,14 @@ function toQueries(
     catalog: Readonly<MetricCatalog>;
     facets: readonly FacetFieldsFragment[];
     filter: EventsReadQuery["filter"];
-    grouping: EventGrouping;
+    grouping: LevelsGrouping;
     isDefaultGrouping: boolean;
     layout: LayoutName | undefined;
     read: DateSpan;
   }>,
 ): EventsReadQuery {
   // The metric layouts order a metric sort; the API rejects it on events and ungrouped reads.
-  const sort = dropMetricSorts(context.catalog, search.sort ?? []);
+  const sort = dropMetricSorts(context.catalog, search.sorting?.levels ?? []);
 
   return {
     days: toDays(context.read),
@@ -364,7 +361,7 @@ function toQueries(
     select:
       search.layout === "table"
         ? toEventSelectInput(
-            readSelectedColumns(search.select, context.catalog),
+            readSelectedColumns(search.selecting),
             readDisplay(search.display).colors,
           )
         : undefined,

@@ -179,9 +179,6 @@ export const COMPARISONS = [
   "NOT_BETWEEN",
 ] as const;
 
-/** The comparisons a number takes, as the API names them. */
-export const numberOperatorSchema = z.enum(COMPARISONS);
-
 /** The filter's field of the days shown. */
 export const DATE_FIELD = "date";
 
@@ -200,11 +197,27 @@ export const DURATION_OPERATORS = [
 /** The API's most entries in a level, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
 
-/** The link's `group`: each level the slugs it groups by, outermost first. */
-export const groupSchema = z
-  .array(z.array(z.string().min(1)).min(1).max(MAXIMUM_ENTRIES))
-  .min(1)
-  .max(16);
+/** The link's `grouping`: slugs, outermost first, and chosen headings. */
+export const groupingSchema = z
+  .strictObject({
+    filters: z
+      .array(z.string().regex(/^[^/]+\/[^/]+$/u))
+      .min(1)
+      .max(MAXIMUM_ENTRIES)
+      .exactOptional(),
+    levels: z.array(z.string().min(1)).min(1).max(16),
+  })
+  .refine(
+    ({ filters = [], levels }) =>
+      filters.every((filter) =>
+        levels.includes(filter.slice(0, filter.indexOf("/"))),
+      ),
+    "A grouping's filters must belong to its levels.",
+  )
+  .refine(
+    ({ levels }) => new Set(levels).size === levels.length,
+    "Each group level names one attribute of its own.",
+  );
 
 /** The link's `sort` levels, spelled as the API takes them. */
 export const sortSchema = z.array(
@@ -343,3 +356,9 @@ export const DERIVED_FILTERS: readonly QueryAttribute[] = [
     strips: ["filter"],
   },
 ];
+
+/** The operators whose values name what the events have. */
+export const NAMING_OPERATORS: ReadonlySet<string> = new Set([
+  "CONTAINS",
+  "IS",
+]);

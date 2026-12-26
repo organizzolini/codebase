@@ -39,12 +39,20 @@ const KEY_PARAMETERS: readonly {
     reads: ["table"],
   },
   {
-    change: { select: ["start"] },
+    change: { selecting: { attributes: ["start"] } },
     name: "select",
     reads: ["table", ...METRIC_LAYOUTS],
   },
-  { change: { page: 2 }, name: "page", reads: ["table"] },
-  { change: { size: 250 }, name: "size", reads: ["table"] },
+  {
+    change: { pagination: { page: 2, size: 100 } },
+    name: "page",
+    reads: ["table"],
+  },
+  {
+    change: { pagination: { page: 1, size: 250 } },
+    name: "size",
+    reads: ["table"],
+  },
   {
     change: { display: ["colors", "compare"] },
     name: "compare",
@@ -62,19 +70,19 @@ describe("calendar search", () => {
   describe(validateCalendarSearch, () => {
     it("composes the query, layout and skyfield readers", () => {
       const search = validateCalendarSearch({
-        filter: [dateRule("2026-03-01")],
+        filtering: { rules: [dateRule("2026-03-01")] },
         layout: "table",
-        select: ["name"],
+        selecting: { attributes: ["name"] },
         "skyfield.lat": 10,
-        sort: [{ field: "name", order: "ASCENDING" }],
+        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
 
       expect(search).toMatchObject({
-        filter: [dateRule("2026-03-01")],
+        filtering: { rules: [dateRule("2026-03-01")] },
         layout: "table",
-        select: ["name"],
+        selecting: { attributes: ["name"] },
         "skyfield.lat": 10,
-        sort: [{ field: "name", order: "ASCENDING" }],
+        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
     });
 
@@ -98,30 +106,38 @@ describe("calendar search", () => {
     it("keeps the sky keys out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
-          filter: [dateRule("2026-03-01")],
+          filtering: { rules: [dateRule("2026-03-01")] },
           "skyfield.lat": 10,
         }),
       ).toBe(
         getCalendarReloadKey({
-          filter: [dateRule("2026-03-01")],
+          filtering: { rules: [dateRule("2026-03-01")] },
           "skyfield.lat": 20,
         }),
       );
       expect(
-        getCalendarReloadKey({ filter: [dateRule("2026-03-01")] }),
-      ).not.toBe(getCalendarReloadKey({ filter: [dateRule("2026-04-01")] }));
+        getCalendarReloadKey({
+          filtering: { rules: [dateRule("2026-03-01")] },
+        }),
+      ).not.toBe(
+        getCalendarReloadKey({
+          filtering: { rules: [dateRule("2026-04-01")] },
+        }),
+      );
     });
 
     it("keys a link with no layout on the one its width opens on, and a link with a layout on its own", () => {
       setViewportWidth(1280);
       const desktop = getCalendarReloadKey({
-        filter: [dateRule("2026-03-01")],
+        filtering: { rules: [dateRule("2026-03-01")] },
       });
 
       setViewportWidth(375);
 
       expect(
-        getCalendarReloadKey({ filter: [dateRule("2026-03-01")] }),
+        getCalendarReloadKey({
+          filtering: { rules: [dateRule("2026-03-01")] },
+        }),
       ).not.toBe(desktop);
 
       const phone = getCalendarReloadKey({ layout: "calendar-week" });
@@ -135,7 +151,7 @@ describe("calendar search", () => {
       expect(
         getCalendarReloadKey({
           display: ["colors", "all-day-contracted"],
-          fold: ["select"],
+          folded: ["select"],
           open: ["/0:Body"],
         }),
       ).toBe(getCalendarReloadKey({}));

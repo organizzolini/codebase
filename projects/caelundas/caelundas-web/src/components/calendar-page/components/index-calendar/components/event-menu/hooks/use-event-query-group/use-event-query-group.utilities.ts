@@ -1,30 +1,39 @@
-import type { EventGrouping } from "../../../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 
 // 🌎 Public Functions
 
 /**
- * The grouping with a pick made the innermost level: a value takes its field's other values along, and replaces the field itself.
+ * The grouping with a pick made the innermost level: a value takes its field's other headings along, and a field replaces them.
  */
 export function moveToEnd(
-  grouping: EventGrouping,
+  { filters = [], levels }: LevelsGrouping,
   id: string,
   fields: readonly EventGroupField[],
-): EventGrouping {
+): LevelsGrouping {
   const field = fields.find(
     ({ id: fieldId, values }) =>
       fieldId === id || values.some((value) => value.id === id),
   );
-  const values = new Set(field?.values.map((value) => value.id));
-  const taken = new Set([field?.id, id, ...values]);
-  const kept = grouping
-    .map((level) => level.filter((slug) => !taken.has(slug)))
-    .filter((level) => level.length > 0);
-  const picks = values.has(id)
-    ? grouping.flat().filter((slug) => slug !== id && values.has(slug))
-    : [];
+  const level = field?.id ?? id;
+  const prefix = `${level}/`;
+  const others = filters.filter((filter) => !filter.startsWith(prefix));
+  const picks =
+    level === id
+      ? []
+      : [
+          ...filters.filter(
+            (filter) =>
+              filter.startsWith(prefix) && filter !== `${prefix}${id}`,
+          ),
+          `${prefix}${id}`,
+        ];
+  const headings = [...others, ...picks];
 
-  return [...kept, [...new Set(picks), id]];
+  return {
+    ...(headings.length === 0 ? {} : { filters: headings }),
+    levels: [...levels.filter((held) => held !== level), level],
+  };
 }
 
 // 🔏 Private Functions

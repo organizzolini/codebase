@@ -36,7 +36,7 @@ function createProperties(
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     className: "charts",
     compare: false,
-    grouping: [["year"], ["month"]],
+    grouping: { levels: ["year", "month"] },
     loadedMetrics: createLoadedMetrics({
       data: {
         timezone: "America/New_York",
@@ -278,7 +278,9 @@ describe(LayoutDatabaseCharts, () => {
   it("says there is nothing to chart without a group", () => {
     serveCalendarApi();
     renderWithCatalog(
-      <LayoutDatabaseCharts {...createProperties({ grouping: [] })} />,
+      <LayoutDatabaseCharts
+        {...createProperties({ grouping: { levels: [] } })}
+      />,
     );
 
     expect(screen.getByText("Nothing to chart")).toBeDefined();

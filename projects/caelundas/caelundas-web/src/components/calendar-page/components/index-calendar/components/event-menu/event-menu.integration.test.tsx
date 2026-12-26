@@ -156,9 +156,9 @@ describe("the event menu on every surface", () => {
   });
 
   it.each([
-    ["Group by", "group"],
-    ["Sort by", "sort"],
-    ["Filter by", "filter"],
+    ["Group by", "grouping"],
+    ["Sort by", "sorting"],
+    ["Filter by", "filtering"],
   ])(
     "changes the link's %s levels by a field ticked in the menu",
     async (section, parameter) => {

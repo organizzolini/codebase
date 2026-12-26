@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { filterSchema } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
+import { filteringSchema } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import {
   readDates,
   readRules,
@@ -319,7 +319,7 @@ function toSkyfieldOptions(
 
   // In the Skyfield layout the camera alone reads pan, zoom and longitude, so moving it changes no option.
   if (parseLayoutName(search["layout"]) === "skyfield") {
-    const rules = filterSchema.safeParse(search["filter"]).data;
+    const rules = filteringSchema.safeParse(search["filtering"]).data?.rules;
     const skyDate = readDates(rules)?.[0];
     const filter = readRules(rules);
 

@@ -88,7 +88,7 @@ const CATALOG_SLUGS = new Set(
 );
 
 const VIEW_GROUP_KEYS: ReadonlySet<string> = new Set(
-  VIEWS.flatMap(({ search }) => search.group?.flat() ?? []),
+  VIEWS.flatMap(({ search }) => search.grouping?.levels ?? []),
 );
 const COLUMN_NAMES: ReadonlySet<string> = new Set([
   "duration",

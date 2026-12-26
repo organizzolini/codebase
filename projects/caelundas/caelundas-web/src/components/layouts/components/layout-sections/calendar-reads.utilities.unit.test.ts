@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { facetValue } from "../../../../../testing/calendar/calendar-builders";
-import { dateRule, filterRule } from "../../../../../testing/event-filters";
+import {
+  dateRule,
+  excludingRule,
+  filterRule,
+} from "../../../../../testing/event-filters";
 import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
@@ -20,7 +24,7 @@ const READ = {
   end: new Date("2026-04-01T00:00:00.000Z"),
   start: new Date("2026-03-01T00:00:00.000Z"),
 };
-const GROUPING = [["attributes"]];
+const GROUPING = { levels: ["attributes"] };
 const CONTEXT = { grouping: GROUPING, visible: READ };
 
 const client = createTestQueryClient();
@@ -33,7 +37,7 @@ describe("calendar reads", () => {
   describe(resolveQueries, () => {
     it("reads the filter in both forms, the grouping, and the events' days", () => {
       const queries = resolveQueries(
-        { filter: [dateRule("2026-03-15")], layout: "table" },
+        { filtering: { rules: [dateRule("2026-03-15")] }, layout: "table" },
         { catalog: CATALOG, facets: [], read: READ },
       );
 
@@ -88,22 +92,34 @@ describe("calendar reads", () => {
       ];
       const search: CalendarSearch = {
         display: [],
-        filter: [
-          filterRule("sign", "IS_ANY_OF", ["sign-portion-whole"]),
-          filterRule("temporality", "IS_NONE_OF", ["temporality-boundary"]),
-          filterRule("temporality", "GT", [1]),
-          dateRule("2026-03-15"),
-        ],
-        group: [["sign"]],
+        filtering: {
+          rules: [
+            filterRule("sign", "IS", ["sign-portion-whole"]),
+            excludingRule("temporality", "IS", ["temporality-boundary"]),
+            filterRule("temporality", "GT", [1]),
+            dateRule("2026-03-15"),
+          ],
+        },
+        grouping: { levels: ["sign"] },
         layout: "table",
-        select: ["name", "sign", "hidden_select", "unknown", "event-subtype"],
-        sort: [
-          { field: "sign", order: "ASCENDING" },
-          { field: "sign-portion-whole", order: "ASCENDING" },
-          { field: "unknown", order: "ASCENDING" },
-          { field: "count", order: "DESCENDING" },
-          { field: "event-subtype", order: "ASCENDING" },
-        ],
+        selecting: {
+          attributes: [
+            "name",
+            "sign",
+            "hidden_select",
+            "unknown",
+            "event-subtype",
+          ],
+        },
+        sorting: {
+          levels: [
+            { field: "sign", order: "ASCENDING" },
+            { field: "sign-portion-whole", order: "ASCENDING" },
+            { field: "unknown", order: "ASCENDING" },
+            { field: "count", order: "DESCENDING" },
+            { field: "event-subtype", order: "ASCENDING" },
+          ],
+        },
       };
 
       const queries = resolveQueries(search, {
@@ -147,28 +163,30 @@ describe("calendar reads", () => {
           },
         ],
       });
-      expect(queries.selected.sort).toStrictEqual(search.sort);
+      expect(queries.selected.sort).toStrictEqual(search.sorting?.levels);
       expect(queries.selected.select).toStrictEqual({
         attributes: ["sign", "hidden_select", "unknown", "event-subtype"],
         columns: ["name"],
       });
-      expect(inputs.sort).toStrictEqual(search.sort);
-      expect(inputs.table.columnIds).toStrictEqual(search.select);
-      expect(queries.grouping).toStrictEqual(search.group);
+      expect(inputs.sort).toStrictEqual(search.sorting?.levels);
+      expect(inputs.table.columnIds).toStrictEqual(
+        search.selecting?.attributes,
+      );
+      expect(queries.grouping).toStrictEqual(search.grouping);
     });
 
     it("leaves a metric sort out of the events and groups read, which the client orders by", () => {
-      const sort: CalendarSearch["sort"] = [
+      const sort: NonNullable<CalendarSearch["sorting"]>["levels"] = [
         { field: "events", order: "DESCENDING" },
         { field: "unknown_attribute", order: "ASCENDING" },
       ];
 
       const queries = resolveQueries(
-        { layout: "totals", sort },
+        { layout: "totals", sorting: { levels: sort } },
         { catalog: CATALOG, facets: [], read: READ },
       );
       const inputs = resolveTreeInputs(
-        { layout: "totals", sort },
+        { layout: "totals", sorting: { levels: sort } },
         {
           anchor: ANCHOR,
           catalog: CATALOG,
@@ -208,7 +226,10 @@ describe("calendar reads", () => {
 
     it("reads the days from the anchor through the last day the link names", () => {
       const inputs = resolveTreeInputs(
-        { filter: [dateRule("2026-03-15", "2026-03-20")], layout: "totals" },
+        {
+          filtering: { rules: [dateRule("2026-03-15", "2026-03-20")] },
+          layout: "totals",
+        },
         {
           anchor: ANCHOR,
           catalog: CATALOG,
@@ -259,7 +280,7 @@ describe("calendar reads", () => {
         { layout: "totals" },
         {
           ...CONTEXT,
-          grouping: [],
+          grouping: { levels: [] },
           selected: SELECTED,
         },
       );
@@ -271,10 +292,10 @@ describe("calendar reads", () => {
       const api = serveCalendarApi();
       const read = await readEvents(
         client,
-        { layout: "table", size: 2 },
+        { layout: "table", pagination: { page: 1, size: 2 } },
         {
           ...CONTEXT,
-          grouping: [],
+          grouping: { levels: [] },
           selected: SELECTED,
         },
       );
@@ -288,19 +309,19 @@ describe("calendar reads", () => {
       const tableQueries = resolveQueries(
         {
           display: [],
-          filter: [dateRule("2026-03-15")],
+          filtering: { rules: [dateRule("2026-03-15")] },
           layout: "table",
-          select: ["name", "body"],
+          selecting: { attributes: ["name", "body"] },
         },
         { catalog: CATALOG, facets: [], read: READ },
       );
       const read = await readEvents(
         client,
-        { layout: "table", size: 10 },
+        { layout: "table", pagination: { page: 1, size: 10 } },
         {
           selected: tableQueries.selected,
           ...CONTEXT,
-          grouping: [],
+          grouping: { levels: [] },
         },
       );
 

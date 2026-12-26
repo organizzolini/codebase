@@ -12,14 +12,16 @@ describe("select strip utilities", () => {
     ): string[] | undefined =>
       toColumnsSearch(
         {
-          sort: fields.map((field) => ({
-            field,
-            order: "ASCENDING" as const,
-          })),
+          sorting: {
+            levels: fields.map((field) => ({
+              field,
+              order: "ASCENDING" as const,
+            })),
+          },
         },
         columns,
         CATALOG,
-      ).sort?.map((level) => level.field);
+      ).sorting?.levels.map((level) => level.field);
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
       const sorts = ["name", "duration", "start"];

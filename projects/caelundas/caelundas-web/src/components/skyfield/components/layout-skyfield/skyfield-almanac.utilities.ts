@@ -1,6 +1,10 @@
+import {
+  listWideAlternatives,
+  readFilterHints,
+} from "../../../query-bar/query-string.utilities";
+
 import { isEventActiveAt } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
-  HINT_OPERATORS,
   SKYFIELD_ASPECT_STYLES,
   SKYFIELD_BODY_CLASS_SLUGS,
   SKYFIELD_BODY_EVENT_PREFIXES,
@@ -14,16 +18,14 @@ import {
   ZODIAC_SIGN_SLUGS,
 } from "./layout-skyfield.constants";
 
-import type {
-  CalendarEventRecord,
-  FilterRule,
-} from "../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 import type {
   SkyfieldAlmanacScanOptions,
   SkyfieldAlmanacScanState,
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyEventDetail,
 } from "../../hooks/use-skyfield/skyfield.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -106,25 +108,6 @@ function attachBodyEvent(
 
   state.bodyEvents.set(bodySlug, [...existing, detail]);
   state.bodySlugs.add(bodySlug);
-}
-
-/** Separates a filter's named and excluded (`IS_NONE_OF`) values; a comparison names no attribute. */
-function collectFilterHints(filter: readonly FilterRule[] = []): {
-  excluded: string[];
-  included: string[];
-} {
-  const excluded: string[] = [];
-  const included: string[] = [];
-
-  for (const { operator, values } of filter) {
-    if (operator === "IS_NONE_OF") {
-      excluded.push(...values);
-    } else if (HINT_OPERATORS.has(operator)) {
-      included.push(...values);
-    }
-  }
-
-  return { excluded, included };
 }
 
 /** Expands a body, or body type, class or polarity, attribute key into concrete skyfield body slugs. */
@@ -211,9 +194,10 @@ function getAllowedAspectPair(
 
 /** Collects filter hints, creates the mutable scan state, and seeds reference layers. */
 function initializeScanState(
-  filter?: readonly FilterRule[],
+  filter?: readonly QueryFilterRule[],
 ): SkyfieldAlmanacScanState {
-  const { excluded, included } = collectFilterHints(filter);
+  const wide = listWideAlternatives(filter);
+  const { excluded, included } = readFilterHints(filter, wide);
   const excludedBodySlugs = new Set<string>();
   const joinedIncluded = included.join(" ");
   const isAlmanac = filter === undefined || included.length === 0;

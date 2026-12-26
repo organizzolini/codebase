@@ -57,12 +57,12 @@ const MARCH_DAYS = {
 
 const MARCH_ASPECTS: OpenGroupCallQuery = {
   days: ["2026-03-01", "2026-03-31"],
-  grouping: [["simple-aspect"]],
+  grouping: { levels: ["simple-aspect"] },
 };
 
 const YEAR_ASPECTS: EventsReadQuery = {
   days: ["2026-01-01", "2026-12-31"],
-  grouping: [["simple-aspect"]],
+  grouping: { levels: ["simple-aspect"] },
 };
 
 /** One group of an answer, by its events, on a day when counted by day. */
@@ -135,7 +135,7 @@ describe("group pages api", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["simple-aspect"], ["body"]],
+          grouping: { levels: ["simple-aspect", "body"] },
         },
         [{ key: "simple-aspect-conjunct" }],
       );
@@ -162,7 +162,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: [["month"], ["end-day"], ["end-decade"], ["body"]],
+            grouping: { levels: ["month", "end-day", "end-decade", "body"] },
           },
           [
             { key: "month-2026-03" },
@@ -191,7 +191,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: [["simple-aspect"], ["body"]],
+            grouping: { levels: ["simple-aspect", "body"] },
           },
           [{ key: null }],
         ).filtering,
@@ -212,7 +212,10 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: [["body/body-mars", "body/body-sun"], ["sign"]],
+            grouping: {
+              filters: ["body/body-mars", "body/body-sun"],
+              levels: ["body", "sign"],
+            },
           },
           [{ key: null }],
         ).filtering,
@@ -235,7 +238,7 @@ describe("group pages api", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { columns: ["group", "name", "sign"] },
-          grouping: [["simple-aspect"], ["body"]],
+          grouping: { levels: ["simple-aspect", "body"] },
           select: { columns: ["name", "start"] },
         },
         [{ key: "simple-aspect-conjunct" }, { key: "body-mars" }],
@@ -280,7 +283,7 @@ describe("group pages api", () => {
               { first: "2026-03-02", last: "2026-03-08" },
             ],
           },
-          grouping: [["planet"], ["sign"]],
+          grouping: { levels: ["planet", "sign"] },
         },
         {
           events: [],
@@ -396,7 +399,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["simple-aspect"], ["body"]],
+          grouping: { levels: ["simple-aspect", "body"] },
         },
         { depth: 3, page: { page: 1, size: 100 }, parents: [] },
       );
@@ -458,7 +461,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["body"]],
+          grouping: { levels: ["body"] },
         },
         {
           depth: 1,
@@ -664,7 +667,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["simple-aspect"], ["body"]],
+          grouping: { levels: ["simple-aspect", "body"] },
         },
         { depth: 1, page: { page: 1, size: 100 }, parents: [] },
       );
@@ -795,7 +798,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["simple-aspect"]],
+          grouping: { levels: ["simple-aspect"] },
         },
         {
           depth: 1,
@@ -859,7 +862,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["body"]],
+          grouping: { levels: ["body"] },
           sort: [{ field: "name", order: "ASCENDING" }],
         },
         { depth: 4, page: { page: 1, size: 100 }, parents: [] },
@@ -885,7 +888,7 @@ describe("group pages api", () => {
         client,
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: [["simple-aspect"], ["body"]],
+          grouping: { levels: ["simple-aspect", "body"] },
         },
         {
           depth: 1,
@@ -929,7 +932,7 @@ describe("group pages api", () => {
           client,
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: [["body"]],
+            grouping: { levels: ["body"] },
           },
           { events: [{ page: 1, parent: "/0:body-mars" }], levels: [] },
         ),

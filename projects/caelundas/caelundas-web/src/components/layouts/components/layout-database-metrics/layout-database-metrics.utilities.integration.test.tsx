@@ -24,9 +24,11 @@ import {
   readCalendarLayout,
 } from "../../../../../testing/calendar/calendar-page";
 import {
+  filteringParameter,
   filterRule,
   monthParameter,
   monthRule,
+  selectingParameter,
 } from "../../../../../testing/event-filters";
 import { CATALOG } from "../../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
@@ -122,16 +124,16 @@ describe("metric layouts", () => {
   });
 
   it("shows the link's refusal of a metric there is none of", async () => {
-    const metrics = encodeURIComponent('["unknown-slug","events"]');
+    const metrics = selectingParameter(["unknown-slug", "events"]);
 
     await renderCalendarRoute(
-      `/?layout=totals&${monthParameter("2026-03-04")}&select=${metrics}`,
+      `/?layout=totals&${monthParameter("2026-03-04")}&${metrics}`,
     );
 
     const error = await screen.findByTestId("layout-error");
 
     expect(error.textContent).toContain(
-      'select: No column, attribute or metric is named "unknown-slug".',
+      'selecting: No column, attribute or metric is named "unknown-slug".',
     );
   });
 
@@ -175,10 +177,10 @@ describe("metric layouts", () => {
   it.each(["charts", "totals"] as const)(
     "asks for the %s metrics under the Filter strip's rules",
     async (view) => {
-      const filter = [filterRule("body", "IS_ANY_OF", ["body-mars"])];
+      const filter = [filterRule("body", "IS", ["body-mars"])];
 
       await renderCalendarRoute(
-        `/?layout=${view}&filter=${encodeURIComponent(JSON.stringify([...filter, monthRule("2026-03-04")]))}`,
+        `/?layout=${view}&${filteringParameter([...filter, monthRule("2026-03-04")])}`,
       );
       await screen.findByTestId(`layout-database-${view}`);
 
@@ -352,10 +354,10 @@ describe("metric layouts", () => {
   );
 
   it("shows the Totals' skeleton, with none of the Charts' numbers, until the Totals' own load lands", async () => {
-    const metrics = encodeURIComponent('["events","first-start"]');
+    const metrics = selectingParameter(["events", "first-start"]);
 
     await renderCalendarRoute(
-      `/?layout=charts&${monthParameter("2026-03-04")}&select=${metrics}`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&${metrics}`,
     );
     await screen.findAllByTestId("metric-chart");
 

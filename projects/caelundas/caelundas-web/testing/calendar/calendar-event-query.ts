@@ -75,7 +75,7 @@ export function createQueryValue(
   return {
     fields: createEventGroupFields([...QUERY_FACETS, ...DERIVED_FACETS]),
     filter: [],
-    grouping: [],
+    grouping: { levels: [] },
     isDefaultGrouping: true,
     layout: "table",
     onFilterChange: vi.fn<EventQueryValue["onFilterChange"]>(),

@@ -282,10 +282,3 @@ export const SKYFIELD_YEARLY_HINT_PATTERNS = [
   [/(?:sixteenths|event-(?:pre|post)-)/u, "intervals"],
   [/solar-apsis/u, "helios"],
 ] as const;
-
-/** The operators whose values may name attributes the sky draws. */
-export const HINT_OPERATORS: ReadonlySet<string> = new Set([
-  "CONTAINS",
-  "IS_ANY_OF",
-  "NOT_CONTAINS",
-]);

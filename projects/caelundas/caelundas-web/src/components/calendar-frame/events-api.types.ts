@@ -2,7 +2,11 @@ import type {
   EventAttributeFieldsFragment,
   SortLevelInput,
 } from "../../graphql/generated/operations";
-import type { QueryFilterNode, QueryInputShape } from "@codebase/presentation";
+import type {
+  QueryFilterNode,
+  QueryInputShape,
+  QueryState,
+} from "@codebase/presentation";
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
@@ -144,11 +148,6 @@ export interface EventFieldFragment {
 }
 
 /**
- * Each level's slugs, as the link and the API's grouping take them.
- */
-export type EventGrouping = readonly (readonly string[])[];
-
-/**
  * One page answered: events and place.
  */
 export interface EventPageRead {
@@ -190,7 +189,7 @@ export interface EventsReadQuery {
   /** Only the events starting or ending on one of `days`. */
   edgesOnly?: boolean | undefined;
   filter?: null | QueryFilterNode | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: LevelsGrouping | undefined;
   select?: EventSelectionInput | null | undefined;
   sort?: null | SortLevelInput[] | undefined;
 }
@@ -237,32 +236,6 @@ export interface FacetValueFieldsFragment {
   name: string;
   note: null | string;
   section: null | string;
-}
-
-/**
- * How a link's filter rule compares.
- */
-export type FilterOperator =
-  | "BETWEEN"
-  | "CONTAINS"
-  | "EQ"
-  | "GT"
-  | "GTE"
-  | "IS_ANY_OF"
-  | "IS_NONE_OF"
-  | "LT"
-  | "LTE"
-  | "NEQ"
-  | "NOT_BETWEEN"
-  | "NOT_CONTAINS";
-
-/**
- * One filter rule as the link spells it.
- */
-export interface FilterRule {
-  field: string;
-  operator: FilterOperator;
-  values: string[];
 }
 
 /**
@@ -339,6 +312,14 @@ export interface GroupPagesOptions {
   /** Once aborted, the read rejects and sends no more requests. */
   signal?: AbortSignal | undefined;
 }
+
+/**
+ * A grouping of one attribute a level, and its chosen headings.
+ */
+export type LevelsGrouping = Extract<
+  NonNullable<QueryState["grouping"]>,
+  { levels: readonly string[] }
+>;
 
 /**
  * A tree group: `children` is null until loaded.
@@ -425,7 +406,7 @@ export interface OpenGroupCallContext {
   base: CalendarEventsVariables;
   /** What the level's count reads count. */
   extras?: GroupExtras | undefined;
-  grouping?: EventGrouping | undefined;
+  grouping?: LevelsGrouping | undefined;
   isLeaf?: boolean | undefined;
   pagination?: PageQuery | undefined;
 }

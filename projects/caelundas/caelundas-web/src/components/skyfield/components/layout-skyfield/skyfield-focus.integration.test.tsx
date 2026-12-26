@@ -23,7 +23,8 @@ import { pickCalendarLayout } from "../../../../../testing/calendar/calendar-pag
 import {
   dateParameter,
   dateRule,
-  filterRule,
+  excludingRule,
+  filteringParameter,
 } from "../../../../../testing/event-filters";
 import {
   navigateCalendarRoute,
@@ -235,19 +236,17 @@ describe("skyfield focus", () => {
 
   it("keeps the focus and holds the view while the filter hides it, then centers it again", async () => {
     const link = `${SKY_LINK}&skyfield.focus=body:mars`;
-    const filter = encodeURIComponent(
-      JSON.stringify([
-        filterRule("body", "IS_NONE_OF", ["body-mars"]),
-        dateRule("2026-03-14", "2026-03-20"),
-      ]),
-    );
+    const filtering = filteringParameter([
+      excludingRule("body", "IS", ["body-mars"]),
+      dateRule("2026-03-14", "2026-03-20"),
+    ]);
     const later = SKY_LINK.replace(
       dateParameter("2026-03-04", "2026-03-10"),
       dateParameter("2026-03-14", "2026-03-20"),
     );
     const hidden = SKY_LINK.replace(
       dateParameter("2026-03-04", "2026-03-10"),
-      `filter=${filter}`,
+      filtering,
     );
 
     await renderSky(link);

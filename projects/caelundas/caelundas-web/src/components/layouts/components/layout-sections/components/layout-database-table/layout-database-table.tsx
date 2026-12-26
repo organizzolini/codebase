@@ -58,7 +58,7 @@ export function LayoutDatabaseTable(
 
   // 🏁 Early Returns
   // A grouped table is loading until the load's tree lands.
-  if (grouping.length > 0 && tree === null) {
+  if (grouping.levels.length > 0 && tree === null) {
     return (
       <div
         aria-busy="true"

@@ -110,7 +110,7 @@ function toAttributePick(
   return {
     fieldId: attribute.field.id,
     multi: true,
-    operator: "IS_ANY_OF",
+    operator: "IS",
     values: [attribute.id],
   };
 }

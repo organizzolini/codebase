@@ -18,9 +18,9 @@ import { dateParameter } from "../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
+const BODY_GROUPING = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
-const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}`;
+const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight this week. */
 function mars(name: string, start: string, end: string): FixtureEvent {
@@ -198,7 +198,7 @@ describe("the week draws the groups and events the API read", () => {
 
   it("shows three placeholder pills in each column while the week's groups first load", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&grouping=${BODY_GROUPING}`,
     );
     await screen.findAllByTestId(
       "calendar-group-pill",

@@ -249,10 +249,12 @@ describe(useSkyfield, () => {
     const api = serveCalendarApi();
 
     await renderSky({
-      filter: [
-        filterRule("sign-portion", "IS_ANY_OF", ["sign-portion-whole"]),
-        dateRule("2026-12-18"),
-      ],
+      filtering: {
+        rules: [
+          filterRule("sign-portion", "IS", ["sign-portion-whole"]),
+          dateRule("2026-12-18"),
+        ],
+      },
       layout: "skyfield",
       "skyfield.signPie": true,
       "skyfield.stars": false,
@@ -331,13 +333,15 @@ describe(useSkyfield, () => {
     });
 
     router.search = {
-      filter: [
-        {
-          field: "date",
-          operator: "BETWEEN",
-          values: ["2026-12-01", "2026-12-01"],
-        },
-      ],
+      filtering: {
+        rules: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["2026-12-01", "2026-12-01"],
+          },
+        ],
+      },
       layout: "skyfield",
     };
     rerender();
@@ -408,11 +412,11 @@ describe(useSkyfield, () => {
 
   it("asks again for a focus only when it adds a plotted body", async () => {
     const api = serveCalendarApi();
-    const filter = [
-      filterRule("aspect", "IS_ANY_OF", ["simple-aspect-square"]),
-    ];
+    const filtering = {
+      rules: [filterRule("aspect", "IS", ["simple-aspect-square"])],
+    };
 
-    router.search = { filter, layout: "skyfield" };
+    router.search = { filtering, layout: "skyfield" };
     router.previous = undefined;
 
     const { rerender, result } = renderHook(() => useSkyfield());
@@ -422,13 +426,13 @@ describe(useSkyfield, () => {
     });
 
     router.search = {
-      filter,
+      filtering,
       layout: "skyfield",
       "skyfield.focus": "sky:whole",
     };
     rerender();
     router.search = {
-      filter,
+      filtering,
       layout: "skyfield",
       "skyfield.focus": "body:mars",
     };
@@ -445,10 +449,12 @@ describe(useSkyfield, () => {
     const api = serveCalendarApi();
 
     await renderSky({
-      filter: [
-        filterRule("aspect", "IS_ANY_OF", ["simple-aspect-square"]),
-        dateRule("2026-12-18"),
-      ],
+      filtering: {
+        rules: [
+          filterRule("aspect", "IS", ["simple-aspect-square"]),
+          dateRule("2026-12-18"),
+        ],
+      },
       layout: "skyfield",
       "skyfield.focus": "aspect:trine:mars:venus",
     });

@@ -12,7 +12,6 @@ import {
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
-import { toQueryRules } from "../../../../../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
@@ -26,7 +25,6 @@ import type {
   CalendarEventsRead,
   CalendarEventsVariables,
   CalendarGroupRead,
-  FilterRule,
   GroupExtras,
   GroupNodeRead,
   MetricValue,
@@ -154,7 +152,7 @@ export function toCalendarEventsInput(
 
 /** Writes the link's rules as the reads' filter, leaving out its days and unfinished rules; none answers `null`. */
 export function toEventFilterInput(
-  filter: readonly FilterRule[] | undefined,
+  filter: readonly QueryFilterRule[] | undefined,
 ): null | QueryFilterNode {
   const rules = toSentRules(filter ?? []);
   const sent = toQueryInput({
@@ -170,11 +168,13 @@ export function toEventFilterInput(
  * The link's rules but its days, as the API compares: the strips' worded
  * comparisons are this application's to send.
  */
-export function toSentRules(rules: readonly FilterRule[]): QueryFilterRule[] {
+export function toSentRules(
+  rules: readonly QueryFilterRule[],
+): QueryFilterRule[] {
   const sent: QueryFilterRule[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const rule of toQueryRules(rules)) {
+  for (const { negated, ...rule } of rules) {
     if (rule.field === DATE_FIELD) continue;
 
     const [operator, isOpposite] = SENT_OPERATORS.get(rule.operator) ?? [
@@ -183,10 +183,10 @@ export function toSentRules(rules: readonly FilterRule[]): QueryFilterRule[] {
     ];
 
     sent.push({
+      ...rule,
       field: SENT_FIELDS.get(rule.field) ?? rule.field,
-      ...((rule.negated === true) === isOpposite ? {} : { negated: true }),
+      ...((negated === true) === isOpposite ? {} : { negated: true }),
       operator,
-      values: rule.values,
     });
   }
 
@@ -323,27 +323,19 @@ function toDayClauses(
   return [{ condition: { field: DATE_FIELD, operator: "BETWEEN", values } }];
 }
 
-/** The grouping as levels, and the values each keeps as headings, written `attribute/value`. */
+/** The grouping as the API takes it; none for no level. */
 function toGroupingPart(
   grouping: CalendarEventsInputQuery["grouping"],
 ): Pick<CalendarEventsVariables["query"], "grouping"> {
-  const levels: string[] = [];
-  const filters: string[] = [];
+  if (!grouping?.levels.length) return {};
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const level of grouping ?? []) {
-    for (const [at, entry] of level.entries()) {
-      const field = entry.split("/", 1).join("");
-
-      if (at === 0) levels.push(field);
-      if (entry !== field) filters.push(entry);
-    }
-  }
-
-  if (levels.length === 0) return {};
+  const { filters, levels } = grouping;
 
   return {
-    grouping: { ...(filters.length > 0 ? { filters } : {}), levels },
+    grouping: {
+      ...(filters?.length ? { filters: [...filters] } : {}),
+      levels: [...levels],
+    },
   };
 }
 

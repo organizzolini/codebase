@@ -203,7 +203,7 @@ describe("calendar group store utilities", () => {
     const base = {
       days: ["2026-03-01", "2026-03-31"] as const,
       extras: { columns: ["group"] },
-      grouping: [["year"]],
+      grouping: { levels: ["year"] },
       pageSize: 50,
       select: { columns: ["name"] },
       sort: undefined,
@@ -214,7 +214,7 @@ describe("calendar group store utilities", () => {
         days: ["2026-03-01", "2026-03-31"],
         extras: { columns: ["group"] },
         filter: toEventFilterInput(undefined),
-        grouping: [["year"]],
+        grouping: { levels: ["year"] },
         page: 1,
         pageSize: 50,
         select: { columns: ["name"] },

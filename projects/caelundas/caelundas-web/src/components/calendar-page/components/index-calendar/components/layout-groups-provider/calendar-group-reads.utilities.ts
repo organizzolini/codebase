@@ -64,7 +64,7 @@ export async function readGroupTree(
 ): Promise<GroupTree> {
   const { isEveryPage, open, signal } = options;
   const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
-  const levelCount = query.grouping?.length ?? 0;
+  const levelCount = query.grouping?.levels.length ?? 0;
   const key = JSON.stringify(query);
   let store = emptyStore(key);
 

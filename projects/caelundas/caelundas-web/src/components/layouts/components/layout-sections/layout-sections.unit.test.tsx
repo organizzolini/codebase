@@ -13,7 +13,7 @@ describe(LayoutSections, () => {
         className="layout-sections"
         events={[]}
         facets={[]}
-        grouping={[]}
+        grouping={{ levels: [] }}
         layout="table"
         onDateChange={() => {}}
         onNavigationChange={() => {}}
@@ -35,7 +35,7 @@ describe(LayoutSections, () => {
         anchor={new Date("2026-03-04T12:00:00.000Z")}
         events={[]}
         facets={[]}
-        grouping={[]}
+        grouping={{ levels: [] }}
         layout="timeline"
         onDateChange={() => {}}
         onNavigationChange={() => {}}

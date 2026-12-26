@@ -191,7 +191,7 @@ describe("events api", () => {
     } = await findEventPage(client, {
       days: DAYS,
       filter: null,
-      grouping: [["month"]],
+      grouping: { levels: ["month"] },
       page: PAGE,
     });
 
@@ -244,7 +244,7 @@ describe("events api", () => {
 
     await findEventPage(client, {
       days: DAYS,
-      grouping: [["month"]],
+      grouping: { levels: ["month"] },
       page: PAGE,
       sort: [{ field: "name" as const, order: "DESCENDING" as const }],
     });

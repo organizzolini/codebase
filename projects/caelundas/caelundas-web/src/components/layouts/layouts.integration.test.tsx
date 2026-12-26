@@ -56,7 +56,7 @@ function withBusyEvents(
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
 }
 
-const DAY = encodeURIComponent(JSON.stringify([["end-day"]]));
+const DAY = encodeURIComponent(JSON.stringify({ levels: ["end-day"] }));
 
 /**
  * The grouping the link holds, as the last rendered router holds it.
@@ -345,7 +345,7 @@ describe("calendar views", () => {
   // A date group picked in the table stays in the link for every layout; the ones that divide by date leave it unused.
   it("drops a date group on a visit to the month, which cannot draw it", async () => {
     await renderCalendarRoute(
-      `/?layout=table&${monthParameter("2026-03-04")}&group=${DAY}`,
+      `/?layout=table&${monthParameter("2026-03-04")}&grouping=${DAY}`,
     );
 
     await waitFor(async () => {

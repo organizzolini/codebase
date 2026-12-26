@@ -35,7 +35,7 @@ export function calendarPageOptions(
 ): ReadOptions<CalendarData> & { retry: false; retryOnMount: false } {
   // A link naming no layout opens on the one its width gives.
   const view = readDateView(
-    readDates(search.filter),
+    readDates(search.filtering?.rules),
     readOpeningLayout(search.layout),
   );
   const day = parseCalendarDate(view.day, new Date());

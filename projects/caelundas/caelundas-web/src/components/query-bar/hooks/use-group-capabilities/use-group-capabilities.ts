@@ -32,7 +32,7 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
-  const scale = readTimelineScale(linked.filter);
+  const scale = readTimelineScale(linked.filtering?.rules);
 
   // 🏗 Setup
   // A calendar's periods go before the user's groups, the timeline's after; none reaches the link.

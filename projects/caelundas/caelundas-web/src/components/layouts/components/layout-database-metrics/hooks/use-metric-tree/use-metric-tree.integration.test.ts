@@ -2,14 +2,17 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUILDER_WAIT } from "../../../../../../../testing/calendar/calendar-page";
-import { monthParameter } from "../../../../../../../testing/event-filters";
+import {
+  monthParameter,
+  selectingParameter,
+} from "../../../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../../../testing/render-route";
 
 // Each test renders the whole route, which a loaded continuous integration
 // runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify([["body"]]));
+const GROUP = encodeURIComponent(JSON.stringify({ levels: ["body"] }));
 
 /**
  * Whether any element of the screen, or of one in it, reads exactly this text.
@@ -40,7 +43,7 @@ describe("empty groups", () => {
 
   it("draws a bar for every group, empty ones too", async () => {
     await renderCalendarRoute(
-      `/?layout=charts&${monthParameter("2026-03-04")}&group=${GROUP}&select=%5B%22events%22%5D`,
+      `/?layout=charts&${monthParameter("2026-03-04")}&grouping=${GROUP}&${selectingParameter(["events"])}`,
       { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 
@@ -58,8 +61,10 @@ describe("empty groups", () => {
 
   it("shows every subtotal card on the totals, empty ones too", async () => {
     await renderCalendarRoute(
-      `/?layout=totals&${monthParameter("2026-03-04")}&group=${GROUP}`,
-      { api: { emptyGroups: true, groupsLikeMetrics: true } },
+      `/?layout=totals&${monthParameter("2026-03-04")}&grouping=${GROUP}`,
+      {
+        api: { emptyGroups: true, groupsLikeMetrics: true },
+      },
     );
 
     const events = await screen.findByRole(
