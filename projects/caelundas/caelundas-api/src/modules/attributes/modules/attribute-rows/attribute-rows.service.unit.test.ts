@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { expandRoots } from "@codebase/interface";
+import { QueryRootsService } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -72,6 +72,13 @@ async function readRows(
 }
 
 describe(AttributeRowsService, () => {
+  let queryRootsService: QueryRootsService;
+
+  beforeAll(async () => {
+    ({ instance: queryRootsService } =
+      await buildTestingModule(QueryRootsService));
+  });
+
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
@@ -110,11 +117,11 @@ describe(AttributeRowsService, () => {
 
     const { bySlug, rows } = await readRows();
 
-    expect(expandRoots(["root-body"], rows)).toStrictEqual([
+    expect(queryRootsService.expandRoots(["root-body"], rows)).toStrictEqual([
       "body",
       "body-type",
     ]);
-    expect(expandRoots(["root-event"], rows)).toStrictEqual([
+    expect(queryRootsService.expandRoots(["root-event"], rows)).toStrictEqual([
       "event-type",
       "temporality",
       "start",

@@ -17,6 +17,7 @@ import {
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
+  QueryRootsService,
   QueryStrip,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -51,6 +52,7 @@ const PROVIDERS = [
   QuerySqlFilterService,
   QuerySqlLevelService,
   QuerySqlPageService,
+  QueryRootsService,
 ];
 
 const statement = vi.fn<(sql: string) => unknown>();
@@ -157,7 +159,9 @@ describe(AttributesService, () => {
   let numbersQueryService: NumbersQueryService;
 
   beforeAll(async () => {
-    ({ instance: requestsService } = await buildTestingModule(RequestsService));
+    ({ instance: requestsService } = await buildTestingModule(RequestsService, {
+      providers: [QueryRootsService],
+    }));
     ({ instance: numbersService } = await buildTestingModule(NumbersService, {
       providers: [
         { provide: getDataSourceToken(), useValue: {} },
@@ -425,6 +429,7 @@ describe(AttributesService, () => {
         QuerySqlFilterService,
         QuerySqlLevelService,
         QuerySqlPageService,
+        QueryRootsService,
       ],
     });
 

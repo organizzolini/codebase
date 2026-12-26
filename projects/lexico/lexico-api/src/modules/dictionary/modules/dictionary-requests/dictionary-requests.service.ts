@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import { expandRoots, queryInputSchema } from "@codebase/interface";
+import { queryInputSchema, QueryRootsService } from "@codebase/interface";
 
 import { AttributesService } from "../attributes/attributes.service";
 import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
@@ -31,6 +31,7 @@ export class DictionaryRequestsService {
     private readonly attributesService: AttributesService,
     @Inject(DictionaryErrorsService)
     private readonly dictionaryErrorsService: DictionaryErrorsService,
+    private readonly queryRootsService: QueryRootsService,
   ) {}
 
   // 🔐 Private Fields
@@ -50,7 +51,10 @@ export class DictionaryRequestsService {
           ...input,
           grouping: {
             ...grouping,
-            levels: expandRoots(grouping.levels, ROOT_ROWS),
+            levels: this.queryRootsService.expandRoots(
+              grouping.levels,
+              ROOT_ROWS,
+            ),
           },
         }
       : input;

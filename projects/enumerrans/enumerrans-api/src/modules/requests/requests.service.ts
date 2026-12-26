@@ -10,7 +10,7 @@ import {
   ROOTS,
   TAGS,
 } from "@codebase/enumerrans-core";
-import { expandRoots } from "@codebase/interface";
+import { QueryRootsService } from "@codebase/interface";
 
 import { QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
 
@@ -34,7 +34,7 @@ import type {
 export class RequestsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly queryRootsService: QueryRootsService) {}
 
   // 🔐 Private Fields
 
@@ -62,9 +62,9 @@ export class RequestsService {
                     ),
                   }
                 : {}),
-              levels: expandRoots(grouping.levels, ROOT_ROWS).map((level) =>
-                this.levelOf(level),
-              ),
+              levels: this.queryRootsService
+                .expandRoots(grouping.levels, ROOT_ROWS)
+                .map((level) => this.levelOf(level)),
             },
           }
         : {}),

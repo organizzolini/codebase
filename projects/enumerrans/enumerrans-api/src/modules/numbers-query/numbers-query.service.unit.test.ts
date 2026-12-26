@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, QueryRootsService } from "@codebase/interface";
 import {
   QuerySqlFilterService,
   QuerySqlLevelService,
@@ -29,6 +29,7 @@ const PROVIDERS = [
   QuerySqlFilterService,
   QuerySqlLevelService,
   QuerySqlPageService,
+  QueryRootsService,
 ];
 
 const page = { limit: 10, offset: 20 };

@@ -4,14 +4,14 @@
 
 ### Project
 
-![Lines of Code](https://img.shields.io/badge/Lines_of_Code-22765-22c55e?style=flat-square)
+![Lines of Code](https://img.shields.io/badge/Lines_of_Code-22780-22c55e?style=flat-square)
 ![Repository Size](https://img.shields.io/badge/Repository_Size-1.07_MB-6b7280?style=flat-square)
 ![Folders](https://img.shields.io/badge/Folders-58-4a4a4a?style=flat-square)
 ![Source Files](https://img.shields.io/badge/Source_Files-213-3178c6?style=flat-square)
 
 ### Measured Targets
 
-![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-44.50_MB-6b7280?style=flat-square)
+![Application Bundle Size](https://img.shields.io/badge/Application_Bundle_Size-44.51_MB-6b7280?style=flat-square)
 
 ### TypeScript
 
@@ -29,12 +29,12 @@
 ![Test Files](https://img.shields.io/badge/Test_Files-57-10b981?style=flat-square)
 ![External Packages](https://img.shields.io/badge/External_Packages-30-8b5cf6?style=flat-square)
 ![Classes](https://img.shields.io/badge/Classes-104-7c3aed?style=flat-square)
-![Functions](https://img.shields.io/badge/Functions-1070-16a34a?style=flat-square)
+![Functions](https://img.shields.io/badge/Functions-1071-16a34a?style=flat-square)
 ![Methods](https://img.shields.io/badge/Methods-556-15803d?style=flat-square)
 ![Sync Functions](https://img.shields.io/badge/Sync_Functions-1254-4ade80?style=flat-square)
-![Async Functions](https://img.shields.io/badge/Async_Functions-372-059669?style=flat-square)
+![Async Functions](https://img.shields.io/badge/Async_Functions-373-059669?style=flat-square)
 ![Constants](https://img.shields.io/badge/Constants-1558-dc2626?style=flat-square)
-![Imports](https://img.shields.io/badge/Imports-1045-0284c7?style=flat-square)
+![Imports](https://img.shields.io/badge/Imports-1046-0284c7?style=flat-square)
 ![Exported Symbols](https://img.shields.io/badge/Exported_Symbols-354-ea580c?style=flat-square)
 ![Comments](https://img.shields.io/badge/Comments-969-64748b?style=flat-square)
 ![Comment Lines](https://img.shields.io/badge/Comment_Lines-1234-475569?style=flat-square)

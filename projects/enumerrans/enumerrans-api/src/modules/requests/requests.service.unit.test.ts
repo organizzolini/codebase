@@ -2,11 +2,14 @@ import { GraphQLError } from "graphql";
 import { beforeAll, describe, expect, it } from "vitest";
 import { ZodError } from "zod";
 
+import { QueryRootsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { RequestsService } from "./requests.service";
 
 import type { GraphQLData, QueryInput } from "@codebase/interface";
+
+const PROVIDERS = [QueryRootsService];
 
 const PAGE = { page: 3, size: 10 };
 
@@ -34,11 +37,15 @@ describe(RequestsService, () => {
   let service: RequestsService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(RequestsService));
+    ({ instance: service } = await buildTestingModule(RequestsService, {
+      providers: PROVIDERS,
+    }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(RequestsService);
+    const { instance } = await buildTestingModule(RequestsService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(RequestsService);
   });

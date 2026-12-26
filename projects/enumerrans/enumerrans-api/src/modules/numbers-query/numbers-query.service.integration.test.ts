@@ -9,7 +9,7 @@ import {
   childrenOf,
   FIELDS,
 } from "@codebase/enumerrans-core";
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -119,6 +119,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
           RequestsService,
           BucketsService,
           FractionService,
+          QueryRootsService,
         ],
       },
     ));

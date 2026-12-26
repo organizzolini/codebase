@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   ConditionOperator,
-  expandRoots,
   queryInputSchema,
+  QueryRootsService,
   QueryStrip,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
@@ -73,6 +73,13 @@ const SHOWN = [
 ];
 
 describe(AttributesService, () => {
+  let queryRootsService: QueryRootsService;
+
+  beforeAll(async () => {
+    ({ instance: queryRootsService } =
+      await buildTestingModule(QueryRootsService));
+  });
+
   const service = new AttributesService(
     new ConfigService({}),
     new DictionaryErrorsService(),
@@ -302,7 +309,9 @@ describe(AttributesService, () => {
   });
 
   it("stands each root for its attributes as a grouping level", () => {
-    expect(expandRoots(["usage"], attributes)).toStrictEqual(ROOTS.usage);
+    expect(queryRootsService.expandRoots(["usage"], attributes)).toStrictEqual(
+      ROOTS.usage,
+    );
   });
 
   it("has no metrics, and the query limits", () => {

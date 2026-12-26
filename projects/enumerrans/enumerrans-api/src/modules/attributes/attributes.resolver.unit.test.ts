@@ -12,6 +12,7 @@ import {
 } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
+import { QueryRootsService } from "@codebase/interface";
 import {
   AnalyticalIngestService,
   QuerySqlFilterService,
@@ -77,6 +78,7 @@ describe(AttributesResolver, () => {
         QuerySqlFilterService,
         QuerySqlLevelService,
         QuerySqlPageService,
+        QueryRootsService,
       ],
     });
     application = module.createNestApplication<INestApplication<Server>>();
