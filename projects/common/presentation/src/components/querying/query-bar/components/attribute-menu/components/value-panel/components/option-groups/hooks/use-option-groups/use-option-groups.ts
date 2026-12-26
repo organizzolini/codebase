@@ -17,32 +17,29 @@ import type {
   UseOptionGroupsResult,
 } from "./use-option-groups.types";
 
+// 🔐 Private Constants
+
+/** What heads an attribute's own values. */
+const VALUES_HEADING = "Values";
+
 // 🧩 Hook
 
 /**
- * Gives an attribute's ready-made ranges as groups to tick, one for each step that has any.
+ * Gives the groups to tick under an attribute's inputs: its own values, then one for each step that has ready-made ranges.
  */
 export function useOptionGroups(
   properties: Readonly<UseOptionGroupsProperties>,
 ): UseOptionGroupsResult {
-  const { attribute, either, onChange, query } = properties;
+  const { attribute, either, onChange, query, values } = properties;
+  const own = toValuesGroup(attribute, values);
   const steps = toSteps(attribute);
-  const held = new Map<string, QueryFilterRule>();
-
-  for (const { slug } of steps) {
-    const rule = findPicks(query, { either, field: slug });
-
-    if (rule !== undefined && rule.values.length > 0) held.set(slug, rule);
-  }
+  const initial = toOpened(query, { either, own, steps });
 
   // 🪝 Hooks
-  // Those with picks start open, else the first.
-  const [opened, setOpened] = useState<ReadonlySet<string>>(
-    () => new Set(held.size > 0 ? held.keys() : [steps[0]?.slug ?? ""]),
-  );
+  const [opened, setOpened] = useState<ReadonlySet<string>>(initial);
 
   // 🏗 Setup
-  const isLone = steps.length === 1;
+  const isLone = steps.length + (own === undefined ? 0 : 1) === 1;
 
   // 💪 Handlers
   const toggle = (field: string): void => {
@@ -52,7 +49,21 @@ export function useOptionGroups(
 
     setOpened(next);
   };
+  const toToggle = (field: string): (() => void) | undefined =>
+    isLone
+      ? undefined
+      : () => {
+          toggle(field);
+        };
   const groups: OptionGroupBinding[] = [];
+
+  if (own !== undefined) {
+    groups.push({
+      ...own,
+      isOpen: isLone || opened.has(own.field),
+      onToggle: toToggle(own.field),
+    });
+  }
 
   // Loops rather than callbacks keep these call stacks shallow.
   for (const step of steps) {
@@ -66,11 +77,7 @@ export function useOptionGroups(
       onTick: (slug) => {
         onChange(toggleOption(query, { either, rule, slug, step }));
       },
-      onToggle: isLone
-        ? undefined
-        : () => {
-            toggle(field);
-          },
+      onToggle: toToggle(field),
       picked: rule?.values.length ?? 0,
       rows: toOptionRows(step, new Set(rule?.values)),
       rulesWithOneMore: toRulesWithOneMore(query, { either, field, rule }),
@@ -148,6 +155,38 @@ function toggleOption(
   return { ...query, filtering: { rules: next } };
 }
 
+/** The groups open at first: those with picks, else the first. */
+function toOpened(
+  query: QueryState,
+  {
+    either,
+    own,
+    steps,
+  }: {
+    either: string | undefined;
+    own: OptionGroupBinding | undefined;
+    steps: readonly OptionStep[];
+  },
+): Set<string> {
+  const picked = new Set(
+    own !== undefined && own.picked > 0 ? [own.field] : [],
+  );
+
+  for (const rule of query.filtering?.rules ?? []) {
+    const isPick = rule.either === either && rule.operator === "IS";
+
+    for (const { slug } of steps) {
+      if (isPick && rule.field === slug && rule.values.length > 0) {
+        picked.add(slug);
+      }
+    }
+  }
+
+  return picked.size > 0
+    ? picked
+    : new Set([own?.field ?? steps[0]?.slug ?? ""]);
+}
+
 /** A row for each range, ticked where picked. */
 function toOptionRows(
   { buckets }: OptionStep,
@@ -209,4 +248,27 @@ function toSteps({ groupingSteps }: Attribute): OptionStep[] {
   }
 
   return steps;
+}
+
+/** The group of the attribute's own values, where it lists any. */
+function toValuesGroup(
+  { slug }: Attribute,
+  values: UseOptionGroupsProperties["values"],
+): OptionGroupBinding | undefined {
+  if (values.rows.length === 0) return undefined;
+
+  let picked = 0;
+
+  for (const { box } of values.rows) picked += box === "on" ? 1 : 0;
+
+  return {
+    ...values,
+    field: slug,
+    isOpen: false,
+    name: VALUES_HEADING,
+    onToggle: undefined,
+    picked,
+    // Each row's own tick is tried against the most, as the tree's are.
+    rulesWithOneMore: [],
+  };
 }

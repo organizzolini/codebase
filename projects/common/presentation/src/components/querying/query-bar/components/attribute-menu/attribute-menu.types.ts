@@ -196,7 +196,11 @@ export interface ValuePanelBinding {
   className?: string | undefined;
   /** The filter edited; none edits those that must all match. */
   either?: string | undefined;
+  /** Where the values the attribute lists of its own are looked up. */
+  index: AttributeIndex;
   limits?: QueryCatalogLimits | undefined;
   onChange: (query: QueryState) => void;
   query: QueryState;
+  /** The icon a value's slug stands for. */
+  toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }

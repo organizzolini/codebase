@@ -68,6 +68,15 @@ export const DERIVED_ATTRIBUTE_ROWS: AttributeFieldsFragment[] = [
     parents: [{ order: 3, slug: ROOT_SLUG }],
     valueType: "DURATION",
   },
+  // The duration's units, which Filter ticks beside its minutes.
+  ...[
+    ["duration-hour", "Hours"],
+    ["duration-day", "Days"],
+  ].map(([slug = "", name = ""], at) => ({
+    ...toFilterRow(slug, name, null, []),
+    count: at + 3,
+    parents: [{ order: at + 1, slug: "duration" }],
+  })),
   toFilterRow("hour", "Hour", "NUMBER", [...NUMBER_OPERATORS]),
   toFilterRow("weekday", "Weekday", "CATEGORY", ["IS", "ANY"]),
   toFilterRow("text", "Text", "TEXT", ["CONTAINS"]),

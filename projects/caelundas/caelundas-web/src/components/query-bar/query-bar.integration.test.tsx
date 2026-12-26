@@ -49,6 +49,13 @@ async function findStrip(testId: string): Promise<HTMLElement> {
 }
 
 /**
+ * The link's filter as the link carries it: no key without a value.
+ */
+function readCarriedFilter(): string {
+  return JSON.stringify(readLink()["filtering"]);
+}
+
+/**
  * The link's search, as the router holds it.
  */
 function readLink(): Record<string, unknown> {
@@ -230,6 +237,94 @@ describe("the query bar", () => {
             },
             { field: "text", operator: "CONTAINS", values: ["ingress"] },
           ]),
+        );
+      }, BUILDER_WAIT);
+    });
+  });
+
+  describe("a duration's units", () => {
+    afterEach(() => {
+      cleanup();
+      forgetCachedReads();
+    });
+
+    it("reads both of a link's duration filters back, and asks the API for both", async () => {
+      const rules = [
+        { field: "duration", operator: "IS", values: ["duration-hour"] },
+        { field: "duration", operator: "AT_LEAST", values: ["60"] },
+      ];
+      const days = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-03-01", "2026-03-30"],
+      };
+
+      await renderCalendarRoute(
+        `/?layout=table&filtering=${encodeURIComponent(JSON.stringify({ rules: [...rules, days] }))}`,
+      );
+      const api = readServedApi();
+      const strip = await findStrip("filter-strip");
+
+      await expect(
+        within(strip).findByRole("button", { name: "Hours" }, BUILDER_WAIT),
+      ).resolves.toBeDefined();
+      expect(within(strip).getByRole("button", { name: "60" })).toBeDefined();
+      expect(readLink()["filtering"]).toStrictEqual({
+        rules: [...rules, days],
+      });
+
+      await waitFor(() => {
+        const sent = api.requests.calendarEvents.find((call) => call.filtering);
+
+        expect(sent?.filtering).toStrictEqual(
+          expect.arrayContaining([
+            {
+              field: "duration",
+              operator: "IS_ANY_OF",
+              values: ["duration-hour"],
+            },
+            {
+              field: "duration-minutes",
+              operator: "GTE",
+              values: ["60"],
+            },
+          ]),
+        );
+      }, BUILDER_WAIT);
+
+      // The facet's values open Duration on its units, the ticked one ticked.
+      fireEvent.click(within(strip).getByRole("button", { name: "Hours" }));
+      const hours = await screen.findByRole("treeitem", { name: /^Hours/u });
+
+      expect(hours.getAttribute("aria-checked")).toBe("true");
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Days/u }));
+      await waitFor(() => {
+        expect(readCarriedFilter()).toBe(
+          JSON.stringify({
+            rules: [
+              { ...rules[0], values: ["duration-hour", "duration-day"] },
+              rules[1],
+              days,
+            ],
+          }),
+        );
+      }, BUILDER_WAIT);
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Days/u }));
+      await waitFor(() => {
+        expect(readCarriedFilter()).toBe(
+          JSON.stringify({
+            rules: [...rules, days],
+          }),
+        );
+      }, BUILDER_WAIT);
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Hours/u }));
+
+      await waitFor(() => {
+        expect(readCarriedFilter()).toBe(
+          JSON.stringify({
+            rules: [rules[1], days],
+          }),
         );
       }, BUILDER_WAIT);
     });

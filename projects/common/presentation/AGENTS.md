@@ -258,9 +258,15 @@ ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
 
-**Ready-made ranges.** A `groupingSteps` item may carry `buckets`, which Filter
-ticks under the attribute's inputs (`ValuePanel`, so the sheet too). A step's
-ticks are one `IS` rule whose `field` is the step's slug, apart from any typed
+**Values and ranges under the inputs.** A typed attribute that lists values of
+its own (its children in the index) has them ticked under its inputs, headed
+Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`
+rule on the attribute, never read as `ANY` when all are ticked. A typed filter of
+the same attribute stands beside it (`isPickedRule` tells them apart): the inputs
+never show or edit the one, nor the ticks the other, and any value is the
+inputs'. A catalog that wants no such list leaves the values out. A
+`groupingSteps` item may carry `buckets`, which are ticked after the values. A
+step's ticks are one `IS` rule whose `field` is the step's slug, apart from any
 rule of the attribute. Bucket slugs repeat across steps, so find one through its
 step, never in the index.
 

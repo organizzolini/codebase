@@ -156,14 +156,15 @@ export function toPlaces(
 
 // 🔏 Private Functions
 
-/** What each rule ticks, and the rules that must stay. */
+/** What each rule of picked values ticks, and the rules that must stay. */
 function readRules(
-  { attributes, covered }: AttributeIndex,
+  index: AttributeIndex,
   rules: readonly QueryFilterRule[],
 ): {
   required: ReadonlySet<QueryFilterRule>;
   ticks: ReadonlyMap<QueryFilterRule, readonly string[]>;
 } {
+  const { attributes, covered, inputs } = index;
   const required = new Set<QueryFilterRule>();
   const ticks = new Map<QueryFilterRule, readonly string[]>();
 
@@ -181,6 +182,16 @@ function readRules(
     for (const slug of covered.filter.get(field) ?? []) {
       if (named.has(slug) !== (operator === "ANY")) held.push(slug);
     }
+
+    // Any value holds those it names not.
+    const found =
+      operator === "ANY"
+        ? (covered.filter.get(field)?.length ?? 0) - held.length
+        : held.length;
+
+    // A typed attribute's filter picks only where all it names are its values:
+    // else it ticks nothing, so no tick edits it.
+    if (inputs.has(field) && (found === 0 || found < named.size)) continue;
 
     ticks.set(rule, held);
   }
@@ -281,7 +292,7 @@ function toJoin(
 
   for (const [position, rule] of rules.entries()) {
     const { field, operator } = rule;
-    const isOwn = rule.either === either;
+    const isOwn = rule.either === either && ticks.has(rule);
 
     for (const slug of isOwn ? (ticks.get(rule) ?? []) : []) {
       missing.delete(slug);
@@ -299,9 +310,12 @@ function toJoin(
     : { at: at ?? rules.length, either, field: attribute, targets };
 }
 
-/** The values join a filter. Listing every value reads as any value. */
+/**
+ * The values join a filter. Listing every value reads as any value, but of a
+ * typed attribute, whose any value is its inputs'.
+ */
 function toJoinedRules(
-  { covered }: AttributeIndex,
+  { covered, inputs }: AttributeIndex,
   rules: readonly QueryFilterRule[],
   { at, either, field, targets }: AttributeJoin,
 ): QueryFilterRule[] {
@@ -313,7 +327,7 @@ function toJoinedRules(
   };
   // All of them, so a whole attribute reads whole where values are shared.
   const values = [...new Set([...target.values, ...targets])];
-  let isEvery = target.operator === "IS";
+  let isEvery = target.operator === "IS" && !inputs.has(target.field);
 
   for (const slug of covered.filter.get(target.field) ?? []) {
     isEvery &&= values.includes(slug);
@@ -463,16 +477,14 @@ function toRemovable(
 function toTickedRules(
   { attributes }: AttributeIndex,
   rules: readonly QueryFilterRule[],
-  { absorbed, either, targets }: AttributeChange,
+  { absorbed, either, targets, ticks }: AttributeChange,
 ): QueryFilterRule[] {
   const next: QueryFilterRule[] = [];
 
   for (const rule of rules) {
     const { field, negated, operator, values } = rule;
-    const isAbsorbed =
-      rule.either === either &&
-      absorbed.has(field) &&
-      (operator === "ALL_OF" || operator === "ANY" || operator === "IS");
+    const isOwn = rule.either === either && ticks.has(rule);
+    const isAbsorbed = isOwn && absorbed.has(field);
     // A required filter cannot go, so it widens to what the root ticks.
     const isRequired =
       either === undefined &&
@@ -482,7 +494,7 @@ function toTickedRules(
 
     if (isAbsorbed && operator === "IS" && negated !== true) {
       next.push({ ...rule, operator: "ANY", values: [] });
-    } else if (rule.either === either && operator === "ANY") {
+    } else if (isOwn && operator === "ANY") {
       const excluded: string[] = [];
 
       for (const slug of values) {

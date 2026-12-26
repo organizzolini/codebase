@@ -1,4 +1,5 @@
 import { PICKING_OPERATORS } from "../../../../query-bar.constants";
+import { isPickedRule } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { NEGATED_PREFIX } from "../../../attribute-menu/components/value-panel/value-panel.constants";
 import { listComparisons } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
 import { DAY, PICKING_WORDS } from "../../facet-actions.constants";
@@ -11,30 +12,6 @@ import type {
 import type { FacetName, FacetPlace } from "../../facet-actions.types";
 
 // 🌎 Public Functions
-
-/**
- * Whether a filter's values are picked: any typed attribute's are typed, unless
- * they are all values it holds.
- */
-export function isPickedRule(
-  { attributes, inputs }: AttributeIndex,
-  { field, values }: QueryFilterRule,
-): boolean {
-  if (!inputs.has(field)) return true;
-
-  // A loop rather than callbacks keeps the call stacks shallow.
-  for (const value of values) {
-    let isHeld = false;
-
-    for (const parent of attributes.get(value)?.parents ?? []) {
-      isHeld ||= parent.slug === field;
-    }
-
-    if (!isHeld) return false;
-  }
-
-  return values.length > 0;
-}
 
 /** A facet in words for strips, menus and sheets; what is not loaded keeps its slug. */
 export function toFacetName(

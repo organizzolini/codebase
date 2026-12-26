@@ -1,10 +1,10 @@
+import { isPickedRule } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import {
   NEGATED_PREFIX,
   UPPER_BOUNDS,
 } from "../../../attribute-menu/components/value-panel/value-panel.constants";
 import { listComparisons } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
 import { PICKING_WORDS } from "../../facet-actions.constants";
-import { isPickedRule } from "../facet-name/facet-name.utilities";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../query-bar.constants";
+
 import { SAMPLE_ATTRIBUTES } from "./attribute-menu.fixtures";
 import {
   pickedSlugs,
@@ -509,6 +511,50 @@ describe("attribute menu", () => {
       expect(tick(query, "look/color/red").filtering?.rules).toStrictEqual([
         rule("color", "ANY", ["blue"]),
       ]);
+    });
+  });
+
+  describe("a typed attribute that holds values", () => {
+    const index = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      ...["light", "heavy"].map((slug, order) => ({
+        ...BARE_ATTRIBUTE,
+        isFilterable: true,
+        name: slug,
+        parents: [{ order, slug: "weight" }],
+        slug,
+      })),
+    ]);
+    const typed = rule("weight", "IS", ["90"]);
+    const toggle = (query: QueryState, path: string): QueryState =>
+      toggleFilter(index, query, { path: path.split("/") });
+
+    it("joins a tick to no typed filter, and never reads all as any value", () => {
+      const one = toggle(filtered(typed), "look/weight/light");
+
+      expect(rulesOf(one)).toStrictEqual([
+        typed,
+        rule("weight", "IS", ["light"]),
+      ]);
+      expect(rulesOf(toggle(one, "look/weight/heavy"))).toStrictEqual([
+        typed,
+        rule("weight", "IS", ["light", "heavy"]),
+      ]);
+    });
+
+    it("leaves a typed any value alone, ticking nothing by it", () => {
+      const any = rule("weight", "ANY");
+
+      expect([
+        ...pickedSlugs(index, filtered(any), { strip: "filter" }),
+      ]).toStrictEqual([]);
+      expect(rulesOf(toggle(filtered(any), "look/weight/light"))).toStrictEqual(
+        [any, rule("weight", "IS", ["light"])],
+      );
+    });
+
+    it("keeps a typed filter as its root is ticked", () => {
+      expect(rulesOf(toggle(filtered(typed), "look"))[0]).toStrictEqual(typed);
     });
   });
 });

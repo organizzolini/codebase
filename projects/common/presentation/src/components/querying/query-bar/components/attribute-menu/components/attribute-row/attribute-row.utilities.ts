@@ -216,7 +216,7 @@ export function toRows(
 
 // 🔏 Private Functions
 
-/** How many are picked beneath, ranges too, or that an input has a value. */
+/** How many are picked beneath, ranges and typed filters too, or that an input has one. */
 function toBeneath(
   { either, index, picked, query, strip }: AttributeView,
   slug: string,
@@ -227,7 +227,7 @@ function toBeneath(
     count += picked.has(held) ? 1 : 0;
   }
 
-  let ranges = 0;
+  let typed = 0;
 
   if (strip === "filter") {
     const inputs = new Set<string>(index.inputs.has(slug) ? [slug] : []);
@@ -239,19 +239,21 @@ function toBeneath(
     for (const rule of query.filtering?.rules ?? []) {
       if (rule.either !== either) continue;
 
-      count += inputs.has(rule.field) ? 1 : 0;
+      // One naming a picked value is counted by its values above.
+      const [first = ""] = rule.values;
+      typed += inputs.has(rule.field) && !picked.has(first) ? 1 : 0;
 
       if (inputs.has(index.ranged.get(rule.field) ?? "")) {
-        ranges += rule.values.length;
+        count += rule.values.length;
       }
     }
   }
 
-  count += ranges;
+  if (count + typed === 0) return undefined;
 
-  if (count === 0) return undefined;
-
-  return index.inputs.has(slug) && ranges === 0 ? "Set" : `${count} picked`;
+  return index.inputs.has(slug) && count === 0
+    ? "Set"
+    : `${count + typed} picked`;
 }
 
 /** A node's box, dimmed where it is disabled or its values are not here. */

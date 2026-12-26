@@ -58,6 +58,42 @@ describe(toRows, () => {
     ]);
   });
 
+  it("counts a typed number's ticked values once, beside its typed filter", () => {
+    const index = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      {
+        ...BARE_ATTRIBUTE,
+        isFilterable: true,
+        name: "Light",
+        parents: [{ order: 1, slug: "weight" }],
+        slug: "light",
+      },
+    ]);
+    const picked = {
+      field: "weight",
+      operator: "IS",
+      values: ["light"],
+    } as const;
+    const typed = { field: "weight", operator: "IS", values: ["90"] } as const;
+    const beneath = (
+      rules: NonNullable<QueryState["filtering"]>["rules"],
+    ): (string | undefined)[] =>
+      toRows(
+        {
+          ...VIEW,
+          index,
+          picked: new Set(rules.includes(picked) ? ["light"] : []),
+          query: { ...EMPTY, filtering: { rules } },
+        },
+        [{ path: ["look"] }, { path: ["look", "weight"] }],
+        [],
+      ).map((row) => row.beneath);
+
+    expect(beneath([picked])).toStrictEqual(["1 picked", "1 picked"]);
+    expect(beneath([picked, typed])).toStrictEqual(["2 picked", "2 picked"]);
+    expect(beneath([typed])).toStrictEqual(["1 picked", "Set"]);
+  });
+
   it("draws what is picked beneath and what values are waiting on", () => {
     const rows = toRows(
       { ...VIEW, failed: new Set(["shape"]) },

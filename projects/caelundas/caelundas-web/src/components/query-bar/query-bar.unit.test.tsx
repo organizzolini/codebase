@@ -85,6 +85,11 @@ function row(name: RegExp): HTMLElement {
   return screen.getByRole("treeitem", { name });
 }
 
+/** The one rule of a duration's ticked units. */
+function units(...values: string[]): unknown {
+  return { field: "duration", operator: "IS", values };
+}
+
 describe(QueryBar, () => {
   it("applies its class name", async () => {
     const { wrapper } = await createSearchWrapper();
@@ -239,6 +244,51 @@ describe(QueryBar, () => {
     ).resolves.toBeDefined();
     expect(screen.getByRole("treeitem", { name: /^Event/u })).toBeDefined();
     expect(screen.queryByRole("treeitem", { name: /^Count/u })).toBeNull();
+  });
+
+  it("ticks a duration's units into one rule, beside its typed minutes", async () => {
+    const typed = { field: "duration", operator: "AT_LEAST", values: ["60"] };
+    const { getSearch } = await renderBar(
+      { layout: "table" },
+      { filtering: { rules: [typed] } },
+    );
+
+    fireEvent.click(
+      within(screen.getByTestId("filter-strip")).getByRole("button", {
+        name: "Filter",
+      }),
+    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Event/u }));
+    fireEvent.click(screen.getByRole("treeitem", { name: /^Duration/u }));
+    fireEvent.click(row(/^Hours/u));
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        typed,
+        units("duration-hour"),
+      ]);
+    });
+    fireEvent.click(row(/^Days/u));
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        typed,
+        units("duration-hour", "duration-day"),
+      ]);
+    });
+
+    expect(screen.getByLabelText<HTMLInputElement>("Value").value).toBe("60");
+
+    fireEvent.click(row(/^Hours/u));
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        typed,
+        units("duration-day"),
+      ]);
+    });
+    fireEvent.click(row(/^Days/u));
+
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([typed]);
+    });
   });
 
   describe("display", () => {

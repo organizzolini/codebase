@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
 import { countFilterNodes } from "../../../../../../query-bar.utilities";
+import { indexAttributes } from "../../../attribute-index/attribute-index.utilities";
 
 import { OptionGroups } from "./option-groups";
 
@@ -26,6 +27,7 @@ describe(OptionGroups, () => {
           slug: "color",
         }}
         className="option-groups"
+        index={indexAttributes([])}
         onChange={onChange}
         query={{ display: [], layout: "table" }}
       />,
@@ -68,6 +70,7 @@ describe(OptionGroups, () => {
             name: "Color",
             slug: "color",
           }}
+          index={indexAttributes([])}
           limits={{ filterNodes }}
           onChange={vi.fn<(query: QueryState) => void>()}
           query={query}

@@ -614,7 +614,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   and kept per range of days), not of the whole dataset.
 - Each facet is an OR within itself, and facets are ANDed, save those joined by "or" (rules sharing an
   `either`). A picking rule is any of (`IS`), all of (`ALL_OF`) or any value except (`ANY`); a number
-  (Hour, and Duration in minutes) is compared, and Text contains.
+  (Hour, and Duration in minutes) is compared, and Text contains. Duration's units are ticked under its
+  minutes, as values of it in the index; both may filter at once, each a rule of its own.
 - Date, weekday, and hour are read in each event's own zone by the API, from
   the read model's `start_local_day` and `start_local_hour`.
 - An [open edge](../caelundas-db/AGENTS.md#open-edges) reaches the web as null, and

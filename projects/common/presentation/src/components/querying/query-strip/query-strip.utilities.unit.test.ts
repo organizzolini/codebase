@@ -125,9 +125,14 @@ describe(observeStripLines, () => {
         results[key] = next;
       });
 
-      for (const [name, handler] of Object.entries(options)) {
+      for (const name of [
+        "onMoveLeft",
+        "onMoveRight",
+        "onOnly",
+        "onRemove",
+      ] as const) {
         key = name;
-        handler?.();
+        options[name]?.();
       }
 
       return results;
