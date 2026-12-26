@@ -16,6 +16,15 @@ export { HelmModule } from "./modules/helm/helm.module";
 export { HelmService } from "./modules/helm/helm.service";
 export { LocatorModule } from "./modules/locator/locator.module";
 export { LocatorService } from "./modules/locator/locator.service";
+export { NxExecutorModule } from "./modules/nx-executor/nx-executor.module";
+export { NxExecutorService } from "./modules/nx-executor/nx-executor.service";
+export type {
+  NxBatchParameters,
+  NxBatchResults,
+  NxExecutorContext,
+  NxExecutorRun,
+  NxTool,
+} from "./modules/nx-executor/nx-executor.types";
 export { NxModule } from "./modules/nx/nx.module";
 export { NxService } from "./modules/nx/nx.service";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";

@@ -3,11 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import dependencyCruiserBatchExecutor from "./batch-executor";
 import dependencyCruiserExecutor from "./executor";
 
+import type { DependencyCruiserExecutorOptions } from "./dependency-cruiser.types";
 import type {
-  DependencyCruiserBatchExecutorArguments,
-  DependencyCruiserExecutorContext,
-} from "./dependency-cruiser.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** What a test has a process print. */
 type Printed = Pick<
@@ -17,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -36,8 +39,8 @@ const CONFIGURATION = "configuration/dependencies/dependency-cruiser.cjs";
 /** Builds batch executor arguments for the named projects. */
 function buildArguments(
   names: string[],
-  context: DependencyCruiserExecutorContext = buildContext(names),
-): DependencyCruiserBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<DependencyCruiserExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -59,7 +62,7 @@ function buildArguments(
 }
 
 /** Builds a project graph context rooted at `projects/<name>`. */
-function buildContext(names: string[]): DependencyCruiserExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
