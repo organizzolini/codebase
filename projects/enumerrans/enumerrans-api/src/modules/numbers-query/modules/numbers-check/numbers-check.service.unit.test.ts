@@ -48,9 +48,13 @@ const { ALL_OF, ANY, BETWEEN, CONTAINS, GREATER_THAN, IS } = ConditionOperator;
 
 describe(NumbersCheckService, () => {
   let requestsService: RequestsService;
+  let service: NumbersCheckService;
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService));
+    ({ instance: service } = await buildTestingModule(NumbersCheckService, {
+      providers: PROVIDERS,
+    }));
   });
 
   /** The code and message a filter or path is refused with, or `accepted`. */
@@ -273,5 +277,38 @@ describe(NumbersCheckService, () => {
     expect.hasAssertions();
 
     await expect(refusal(undefined)).resolves.toBe("accepted");
+  });
+
+  describe("checkFilter", () => {
+    it("refuses the first fault of a tree, in the order written", () => {
+      expect(() => {
+        service.checkFilter({
+          and: [
+            leaf("abundance", IS, "deficient"),
+            { not: leaf("abundant-type", IS, "even") },
+            leaf("weight", IS, "light"),
+          ],
+        });
+      }).toThrow("No filter is named abundant-type/even.");
+    });
+  });
+
+  describe("checkHeading", () => {
+    it("reads a heading's group and slug", () => {
+      expect(() => {
+        service.checkHeading("abundant-type/weird");
+      }).not.toThrow();
+      expect(() => {
+        service.checkHeading("number-tens/1-9");
+      }).toThrow("No group is named number-tens.");
+    });
+  });
+
+  describe("checkLevel", () => {
+    it.each(["primality", "divisor-count-by-10"])("groups by %s", (level) => {
+      expect(() => {
+        service.checkLevel(level);
+      }).not.toThrow();
+    });
   });
 });

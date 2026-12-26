@@ -125,9 +125,13 @@ export class NumbersIngestService {
       }));
   }
 
-  /** Builds what every number up to `maximum` is computed from. */
-  compute(maximum: number): NumberSource {
-    return this.numberSource(maximum);
+  /** What chunks up to `maximum` read. Throws a RangeError past the published fates. */
+  public compute(maximum: number): NumberSource {
+    return {
+      fates: this.sequencesService.sequenceFates(maximum),
+      maximum,
+      range: this.classifyService.createRangeContext(maximum),
+    };
   }
 
   /** One edge from n / p to n for each distinct prime p dividing n. */
@@ -211,15 +215,6 @@ export class NumbersIngestService {
     }
 
     return { aliquotEdges, divisorEdges, numbers };
-  }
-
-  /** What chunks up to `maximum` read. Throws a RangeError past the published fates. */
-  public numberSource(maximum: number): NumberSource {
-    return {
-      fates: this.sequencesService.sequenceFates(maximum),
-      maximum,
-      range: this.classifyService.createRangeContext(maximum),
-    };
   }
 
   /** One `number_tags` row per tag each number carries, by the catalog's tag ids. */

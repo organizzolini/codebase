@@ -94,7 +94,7 @@ export class NumbersCheckService {
     throw this.refusalOf(field, operator);
   }
 
-  /** Refuses a pick the attribute does not list. @throws likewise. */
+  /** Refuses a pick the attribute does not list, NOT_FOUND when unknown. */
   private checkListed(
     attribute: string,
     values: readonly string[],
@@ -119,7 +119,7 @@ export class NumbersCheckService {
     }
   }
 
-  /** Refuses a sort by anything but a number or a scale. @throws likewise. */
+  /** Refuses a sort by anything but a number or a scale, NOT_FOUND when unknown. */
   private checkSort(field: string): void {
     if (field === VALUE_SORT || SCALES.has(field)) return;
     if (FIELDS.some(({ slug }) => slug === field)) return;
@@ -223,7 +223,7 @@ export class NumbersCheckService {
     }
   }
 
-  /** Refuses a `group/filter` heading a path could not open. @throws likewise. */
+  /** Refuses a `group/filter` heading no path opens, NOT_FOUND when unknown. */
   public checkHeading(heading: string): void {
     const [group = "", value = ""] = heading.split("/");
 
@@ -239,7 +239,7 @@ export class NumbersCheckService {
     this.checkListed(group, [value], [...values, QUERY_SQL_OTHER]);
   }
 
-  /** Refuses a level nothing groups by. @throws likewise. */
+  /** Refuses a level nothing groups by, NOT_FOUND when unknown. */
   public checkLevel(level: string): void {
     const isBucket = BUCKETS.some(({ slug }) => slug === level);
     if (!isBucket && this.valuesOf(level) === undefined)

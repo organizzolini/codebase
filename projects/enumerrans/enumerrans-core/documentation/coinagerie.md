@@ -26,7 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **euler**: In `EULER_GAMMA`, the Euler-Mascheroni constant that Robin's inequality uses.
 - **excess**: sigma(n) - 2n. A number is semi-perfect when some of its proper divisors sum to it, the ones the semi-perfect sieve looks for.
 - **exponent**: How many times a prime divides n; each divisor variant keeps only certain exponents, chosen by `allowedExponents`.
-- **factorize**: To split n into its primes and their exponents by trial division, in `factorize` of `divisors.utilities.ts`.
+- **factorize**: To split n into its primes and their exponents by trial division, in `DivisorsService` of `divisors.service.ts`.
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag.
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.

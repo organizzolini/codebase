@@ -79,7 +79,7 @@ export class ClassifyService {
 
   /** Colossally abundant numbers up to max, from the Alaoglu-Erdos critical exponents. */
   private colossallyAbundantUpTo(maximum: number): Set<number> {
-    const primes = this.primesUpTo(2 * maximum);
+    const primes = [...this.sievesService.primesUpTo(2 * maximum)];
     const boundaries = [
       ...new Set(this.criticalEpsilons(primes, maximum)),
     ].toSorted((a, b) => b - a);
@@ -214,25 +214,6 @@ export class ClassifyService {
     }
 
     return tags;
-  }
-
-  /** Primes up to limit, by a sieve of Eratosthenes. */
-  private primesUpTo(limit: number): number[] {
-    const composite = new Uint8Array(limit + 1);
-    const primes: number[] = [];
-    for (let candidate = 2; candidate <= limit; candidate++) {
-      if (composite[candidate] === 1) continue;
-      primes.push(candidate);
-      for (
-        let multiple = candidate * candidate;
-        multiple <= limit;
-        multiple += candidate
-      ) {
-        composite[multiple] = 1;
-      }
-    }
-
-    return primes;
   }
 
   /** Prime tags: unit for 1, composite otherwise, and prime with Mersenne when value + 1 is a power of two. */

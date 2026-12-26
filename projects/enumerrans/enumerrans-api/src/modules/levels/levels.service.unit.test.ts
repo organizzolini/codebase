@@ -9,6 +9,8 @@ import { RequestsService } from "../requests/requests.service";
 
 import { LevelsService } from "./levels.service";
 
+import type { LevelRow } from "../numbers-query/numbers-query.types";
+
 const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
 
 /** Every other statement the session runs. */
@@ -53,11 +55,21 @@ const build = async (): Promise<LevelsService> => {
 
 const PAGE = { pagination: { page: 2, size: 5 } };
 
+const row = (slug: null | string, extra: Partial<LevelRow> = {}): LevelRow => ({
+  count: 4,
+  items: 9,
+  slug,
+  total: 9,
+  ...extra,
+});
+
 describe(LevelsService, () => {
   let requestsService: RequestsService;
+  let service: LevelsService;
 
   beforeAll(async () => {
     ({ instance: requestsService } = await buildTestingModule(RequestsService));
+    service = await build();
   });
 
   beforeEach(() => {
@@ -94,7 +106,6 @@ describe(LevelsService, () => {
         total: 9,
       },
     ]);
-    const service = await build();
 
     await expect(
       service.page(
@@ -139,13 +150,66 @@ describe(LevelsService, () => {
 
   it("answers no headings, no numbers and a total of zero for no rows", async () => {
     statement.mockReturnValue([]);
-    const service = await build();
 
     await expect(
       service.page(requestsService.toQueryRequest(PAGE)),
     ).resolves.toStrictEqual({
       groups: { headings: [], pageInfo: { page: 2, size: 5, total: 0 } },
       items: 0,
+    });
+  });
+
+  describe("headingsOf", () => {
+    it("names a branch's child from its tag, with its note, and Other", () => {
+      const headings = service.headingsOf(
+        [row("prime"), row("other")],
+        "primality",
+        [],
+      );
+
+      expect(headings.map(({ filter, name }) => [filter, name])).toStrictEqual([
+        ["primality/prime", "Prime"],
+        ["primality/other", "Other"],
+      ]);
+      expect(headings[0]?.note).toContain("greater than 1");
+      expect(headings[1]?.note).toBeNull();
+    });
+
+    it("names a bucket by its bounds, and the numbers in none Other", () => {
+      const headings = service.headingsOf(
+        [row("1-5"), row("other")],
+        "abundancy-by-0-5",
+        [],
+      );
+
+      expect(headings.map(({ name, note }) => [name, note])).toStrictEqual([
+        ["1.5–2", null],
+        ["Other", null],
+      ]);
+    });
+
+    it("carries each metric asked from its column, in order", () => {
+      const [first] = service.headingsOf(
+        [
+          row("prime", {
+            "mean-aliquot-sum": null,
+            "mean-divisor-sum": 2.5,
+          }),
+        ],
+        "primality",
+        requestsService.metricsOf(["mean-divisor-sum", "mean-aliquot-sum"]),
+      );
+
+      expect(first?.metrics).toStrictEqual([
+        { slug: "mean-divisor-sum", value: 2.5 },
+        { slug: "mean-aliquot-sum", value: null },
+      ]);
+    });
+
+    it("holds no heading for the one row of an empty page", () => {
+      expect(
+        service.headingsOf([row(null, { count: null })], "primality", []),
+      ).toStrictEqual([]);
     });
   });
 });

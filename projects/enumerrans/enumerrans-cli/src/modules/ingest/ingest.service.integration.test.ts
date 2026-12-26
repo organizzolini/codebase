@@ -218,7 +218,7 @@ describe(IngestService, () => {
     );
     // Friendliness depends on the range, so 6 is computed in the range ingested.
     const carried = numbersIngestService.numberRows(
-      numbersIngestService.numberSource(100),
+      numbersIngestService.compute(100),
       6,
       6,
     ).numbers[0]?.tags;
@@ -384,7 +384,7 @@ describe(IngestService, () => {
       "select * from numbers where value = any($1) order by value",
       [values],
     );
-    const source = numbersIngestService.numberSource(840);
+    const source = numbersIngestService.compute(840);
 
     expect(
       rows.map((row) =>

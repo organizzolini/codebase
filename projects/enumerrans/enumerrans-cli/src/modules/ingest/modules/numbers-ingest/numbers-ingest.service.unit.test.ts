@@ -191,9 +191,9 @@ describe(NumbersIngestService, () => {
   }
 
   describe("ingestedNumber", () => {
-    let source: ReturnType<NumbersIngestService["numberSource"]>;
+    let source: ReturnType<NumbersIngestService["compute"]>;
     beforeAll(() => {
-      source = service.numberSource(1000);
+      source = service.compute(1000);
     });
 
     it("writes the arithmetic of 12 onto its row", () => {
@@ -232,7 +232,7 @@ describe(NumbersIngestService, () => {
 
   describe("numberRows", () => {
     it("builds one number per value of the chunk, with its edges", () => {
-      const rows = service.numberRows(service.numberSource(12), 11, 12);
+      const rows = service.numberRows(service.compute(12), 11, 12);
 
       expect(rows.numbers.map(({ row }) => row.value)).toStrictEqual([
         "11",
@@ -247,7 +247,7 @@ describe(NumbersIngestService, () => {
     });
 
     it("gives 1 to 10,000 the same rows, tags and edges in any chunks", () => {
-      const source = service.numberSource(10_000);
+      const source = service.compute(10_000);
 
       expect(
         digestOf([
@@ -262,7 +262,7 @@ describe(NumbersIngestService, () => {
     let last: readonly IngestedNumber[];
 
     beforeAll(() => {
-      last = service.numberRows(service.numberSource(6), 6, 6).numbers;
+      last = service.numberRows(service.compute(6), 6, 6).numbers;
     });
 
     it("writes one row per tag a number carries", () => {
@@ -285,7 +285,7 @@ describe(NumbersIngestService, () => {
     let range: RangeContext;
 
     beforeAll(() => {
-      ({ range } = service.numberSource(12));
+      ({ range } = service.compute(12));
     });
 
     it("writes one edge from n / p to n for each distinct prime p", () => {
@@ -304,7 +304,7 @@ describe(NumbersIngestService, () => {
     let range: RangeContext;
 
     beforeAll(() => {
-      ({ range } = service.numberSource(12));
+      ({ range } = service.compute(12));
     });
 
     it("writes both kinds for a composite", () => {
