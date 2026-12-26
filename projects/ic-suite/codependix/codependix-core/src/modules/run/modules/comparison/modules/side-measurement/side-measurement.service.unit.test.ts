@@ -9,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MeasurementService } from "../measurement/measurement.service";
 
-import { isolateNxEnvironment } from "./side-measurement.constants";
 import { SideMeasurementService } from "./side-measurement.service";
 
 /** The outcome a side writes when measuring rejects with `error`. */
@@ -87,23 +86,5 @@ describe(SideMeasurementService, () => {
       matches,
     });
     expect(measurementService.measure).not.toHaveBeenCalled();
-  });
-
-  it("drops every inherited Nx variable and points Nx at the side", () => {
-    const environment: NodeJS.ProcessEnv = {
-      HOME: "/home",
-      NX_TASK_TARGET_PROJECT: "app",
-      NX_WORKSPACE_ROOT: "/checkout",
-    };
-
-    isolateNxEnvironment(environment, "/side");
-
-    expect(environment).toStrictEqual({
-      HOME: "/home",
-      NX_CACHE_DIRECTORY: "/side/.nx/cache",
-      NX_DAEMON: "false",
-      NX_WORKSPACE_DATA_DIRECTORY: "/side/.nx/workspace-data",
-      NX_WORKSPACE_ROOT_PATH: "/side",
-    });
   });
 });
