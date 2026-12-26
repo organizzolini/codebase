@@ -16,7 +16,6 @@ import {
   serveDictionaryApi,
   toLemma,
 } from "../../../testing/dictionary-api";
-import { ConditionOperator } from "../../graphql/generated/operations";
 
 import {
   describeFailure,
@@ -85,13 +84,11 @@ describe("dictionary-page utilities", () => {
     expect(findSearch({})).toBe("");
   });
 
-  it("leaves to the strips every sort but the count of headings", () => {
+  it("passes the attributes on as the API lists them", () => {
     const catalog = toQueryCatalog(DICTIONARY_ATTRIBUTES);
 
+    expect(catalog.attributes).toStrictEqual(DICTIONARY_ATTRIBUTES.attributes);
     expect(catalog.sorts?.map(({ slug }) => slug)).toStrictEqual(["count"]);
-    expect(
-      catalog.attributes.find(({ slug }) => slug === "lemma")?.strips,
-    ).toStrictEqual(["filter", "sort"]);
     expect(catalog.limits).toStrictEqual(DICTIONARY_ATTRIBUTES.limits);
   });
 
@@ -141,86 +138,6 @@ describe("dictionary-page utilities", () => {
       toShownQuery(catalog, { ...query, selecting: { attributes: [] } })
         .selecting,
     ).toStrictEqual({ attributes: [] });
-  });
-
-  it("lists each attribute under its root, and no root or value alone", () => {
-    const { attributes } = toQueryCatalog(DICTIONARY_ATTRIBUTES);
-
-    expect(
-      Object.fromEntries(
-        attributes.map(({ category, slug }) => [slug, category]),
-      ),
-    ).toStrictEqual({
-      etymology: "Text",
-      "first-letter": "Word",
-      forms: "Text",
-      frequency: "Word",
-      gender: "Inflection",
-      "inflected-forms": "Inflection",
-      inflection: "Inflection",
-      lemma: "Text",
-      "part-of-speech": "Word",
-      "principal-parts": "Inflection",
-      pronunciation: "Text",
-      text: "Text",
-      translation: "Text",
-      translations: "Text",
-    });
-  });
-
-  it("orders an attribute's options as its values say", () => {
-    const rows = [...DICTIONARY_ATTRIBUTES.attributes];
-    // Values first and backwards, so only their parents' order can sort them.
-    rows.reverse();
-    const { attributes } = toQueryCatalog({
-      ...DICTIONARY_ATTRIBUTES,
-      attributes: rows,
-    });
-
-    expect(
-      attributes
-        .find(({ slug }) => slug === "part-of-speech")
-        ?.discrete?.options?.map(({ slug }) => slug),
-    ).toStrictEqual(["noun", "verb", "other"]);
-  });
-
-  it("lists each attribute's options inside it, or its operators", () => {
-    const { attributes } = toQueryCatalog(DICTIONARY_ATTRIBUTES);
-
-    expect(
-      attributes.find(({ slug }) => slug === "gender")?.discrete?.options,
-    ).toStrictEqual([
-      { name: "Feminine", note: undefined, slug: "feminine" },
-      {
-        name: "Other",
-        note: "Has none of these values.",
-        slug: "other",
-        solo: true,
-      },
-    ]);
-    expect(
-      attributes.find(({ slug }) => slug === "text")?.continuous,
-    ).toStrictEqual({
-      kind: "text",
-      operators: ["MATCHES", "IS", "STARTS_WITH", "CONTAINS", "SIMILAR_TO"],
-    });
-  });
-
-  it.each([
-    [[ConditionOperator.Any, ConditionOperator.Is], ["IS"]],
-    [[ConditionOperator.Any], undefined],
-  ])("draws only the operators the query bar has of %j", (operators, drawn) => {
-    const { attributes } = toQueryCatalog({
-      ...DICTIONARY_ATTRIBUTES,
-      attributes: DICTIONARY_ATTRIBUTES.attributes.map((attribute) => ({
-        ...attribute,
-        operators,
-      })),
-    });
-
-    expect(
-      attributes.find(({ slug }) => slug === "text")?.continuous?.operators,
-    ).toStrictEqual(drawn);
   });
 
   it("maps a lemma's match as a search result's", () => {

@@ -46,6 +46,7 @@ describe(DictionaryLevelsService, () => {
     const requestsService = createMock<DictionaryRequestsService>({
       read: () => ({
         chosen: [],
+        filtering: undefined,
         levels: [],
         pagination: { page: 3, size: 5 },
         path: [],
@@ -97,6 +98,7 @@ describe(DictionaryLevelsService, () => {
           useValue: createMock<DictionaryRequestsService>({
             read: () => ({
               chosen,
+              filtering: undefined,
               levels: ["gender"],
               pagination: { page: 1, size: 5 },
               path: [],

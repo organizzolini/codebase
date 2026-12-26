@@ -578,7 +578,7 @@ describe("dictionary levels integration suite", () => {
         "BAD_USER_INPUT",
       ],
     ),
-    ...["gender", "word", "noun"].map(
+    ...["gender", "inflections", "noun"].map(
       (field): [string, object, string, string] => [
         `sorting by ${field}`,
         { sorting: { levels: [{ field, order: "ascending" }] } },

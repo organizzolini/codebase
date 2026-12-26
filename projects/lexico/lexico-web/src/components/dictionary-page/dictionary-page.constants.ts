@@ -1,10 +1,10 @@
 import {
+  AttributeValueType,
   ConditionOperator,
-  QueryStrip,
 } from "../../graphql/generated/operations";
 
 import type {
-  QueryAttribute,
+  AttributeCatalog,
   QueryCatalogOption,
   QueryOperator,
 } from "@codebase/presentation";
@@ -19,14 +19,6 @@ export const CATALOG_TIME_LIMIT = 10_000;
 /** What the page lists, which its reads' keys start with. */
 export const NOUN = "lemmas";
 
-/** A discrete attribute's last option: lemmas with none of its values. */
-export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
-  name: "Other",
-  note: "Has none of these values.",
-  slug: "other",
-  solo: true,
-};
-
 /** The layout of a link that names none, which the link leaves out. */
 export const DEFAULT_LAYOUT = "table";
 
@@ -36,7 +28,7 @@ export const LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "List", slug: "list" },
 ];
 
-/** The API's operators the query bar draws, as it names them. */
+/** The API's operators a search looks by, as the query bar names them. */
 export const OPERATORS: Readonly<
   Partial<Record<ConditionOperator, QueryOperator>>
 > = {
@@ -54,12 +46,17 @@ export const SORTS: readonly QueryCatalogOption[] = [
   { name: "Count", note: "Headings by how many lemmas", slug: "count" },
 ];
 
-/** The API's strips, as the query bar names them. */
-export const STRIPS: Readonly<
-  Record<QueryStrip, QueryAttribute["strips"][number]>
+/** The API's kinds of value, as the query bar names them. */
+export const VALUE_TYPES: Readonly<
+  Record<
+    AttributeValueType,
+    NonNullable<AttributeCatalog["attributes"][number]["valueType"]>
+  >
 > = {
-  [QueryStrip.Filter]: "filter",
-  [QueryStrip.Group]: "group",
-  [QueryStrip.Select]: "select",
-  [QueryStrip.Sort]: "sort",
+  [AttributeValueType.Category]: "CATEGORY",
+  [AttributeValueType.Date]: "DATE",
+  [AttributeValueType.Duration]: "DURATION",
+  [AttributeValueType.Number]: "NUMBER",
+  [AttributeValueType.Period]: "PERIOD",
+  [AttributeValueType.Text]: "TEXT",
 };

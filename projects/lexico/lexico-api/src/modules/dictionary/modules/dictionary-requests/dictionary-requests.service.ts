@@ -1,8 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
-import { expandRoots, queryInputSchema } from "@codebase/interface";
+import {
+  expandRootFilters,
+  expandRoots,
+  queryInputSchema,
+} from "@codebase/interface";
 
+import { ATTRIBUTE_ROWS } from "../attributes/attributes.constants";
 import { AttributesService } from "../attributes/attributes.service";
 import {
   badInput,
@@ -11,7 +16,11 @@ import {
   refusalOf,
 } from "../dictionary-filtering/dictionary-filtering.utilities";
 
-import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
+import {
+  ADDED_SORTS,
+  ROOT_ROWS,
+  SORT_ROOT_ROWS,
+} from "./dictionary-requests.constants";
 
 import type {
   DictionaryRequest,
@@ -122,10 +131,16 @@ export class DictionaryRequestsService {
     return path;
   }
 
-  /** The sort levels, each sortable or added, at most one of them by count. */
+  /** The sort levels, a root as its attributes: sortable or added, one count. */
   private sortsOf(query: QueryInputValue): DictionarySort[] {
     const { attributes } = this.attributesService.findAll();
-    const sorts = query.sorting?.levels ?? [];
+    // Expanded once parsed: the limits count the levels as sent.
+    const sorts = (query.sorting?.levels ?? []).flatMap(({ field, order }) =>
+      expandRoots([field], SORT_ROOT_ROWS).map((member) => ({
+        field: member,
+        order,
+      })),
+    );
 
     for (const { field } of sorts) {
       const isSortable = attributes.some(
@@ -150,7 +165,7 @@ export class DictionaryRequestsService {
   // 🌎 Public Methods
 
   /**
-   * The query's page, grouping, path and sorts.
+   * The query's page, filter, grouping, path and sorts.
    * @throws a GraphQL error: NOT_FOUND for an unknown slug, BAD_USER_INPUT for an invalid query.
    */
   public read(input: GraphQLData<QueryInput>): DictionaryRequest {
@@ -167,6 +182,18 @@ export class DictionaryRequestsService {
     const path = this.pathOf(query.path ?? [], levels);
     const sorts = this.sortsOf(query);
 
-    return { chosen, levels, pagination: query.pagination, path, sorts };
+    const { filtering, pagination } = query;
+
+    return {
+      chosen,
+      // Expanded once parsed: the limits count the tree as sent.
+      filtering: filtering
+        ? { root: expandRootFilters(filtering.root, ATTRIBUTE_ROWS) }
+        : undefined,
+      levels,
+      pagination,
+      path,
+      sorts,
+    };
   }
 }

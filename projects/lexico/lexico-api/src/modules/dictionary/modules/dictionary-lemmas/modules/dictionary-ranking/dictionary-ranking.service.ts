@@ -13,7 +13,6 @@ import { sortingOf } from "./dictionary-ranking.utilities";
 
 import type { DictionaryRequest } from "../../../dictionary-requests/dictionary-requests.types";
 import type { DictionaryPageRow } from "./dictionary-ranking.types";
-import type { FilteringInput } from "@codebase/interface";
 
 /**
  * Ranks the lemmas a query matches, in one DuckDB statement over the copies.
@@ -38,10 +37,12 @@ export class DictionaryRankingService {
   // 🌎 Public Methods
 
   /** The page's ids, scores and total, even past the end. */
-  public async rank(
-    filtering: FilteringInput | undefined,
-    { pagination, path, sorts }: DictionaryRequest,
-  ): Promise<DictionaryPageRow[]> {
+  public async rank({
+    filtering,
+    pagination,
+    path,
+    sorts,
+  }: DictionaryRequest): Promise<DictionaryPageRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, latinScore, map, score } =
       await this.filteringService.prepare(

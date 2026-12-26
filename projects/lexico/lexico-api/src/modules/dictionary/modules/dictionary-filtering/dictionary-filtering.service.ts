@@ -26,10 +26,10 @@ import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text
 import type {
   DictionaryCondition,
   DictionaryFilter,
+  DictionaryFiltering,
   DictionaryReading,
 } from "./dictionary-filtering.types";
 import type { DictionaryRelation } from "./modules/dictionary-map/dictionary-map.types";
-import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
 
 /**
  * Readies a dictionary filter for the shared query builder: checks it, drops its blanks, and matches its text in Postgres.
@@ -110,7 +110,7 @@ export class DictionaryFilteringService {
 
   /** The tree without its blanks, or nothing when only blanks are left. */
   private readNode(
-    { and, condition, not, or }: FilterNodeInput,
+    { and, condition, not, or }: DictionaryFiltering["root"],
     reading: DictionaryReading,
     isAlternative: boolean,
   ): QuerySqlNode | undefined {
@@ -168,7 +168,9 @@ export class DictionaryFilteringService {
   }
 
   /** A tree read as far as it goes without a database, refusing a bad one. */
-  private readTree(filtering: FilteringInput | undefined): DictionaryReading {
+  private readTree(
+    filtering: DictionaryFiltering | undefined,
+  ): DictionaryReading {
     const reading: DictionaryReading = {
       fields: new Set(),
       filter: undefined,
@@ -257,7 +259,7 @@ export class DictionaryFilteringService {
   // 🌎 Public Methods
 
   /** Refuses a bad tree, asking no database. */
-  public check(filtering: FilteringInput | undefined): void {
+  public check(filtering: DictionaryFiltering | undefined): void {
     this.readTree(filtering);
   }
 
@@ -266,7 +268,7 @@ export class DictionaryFilteringService {
    * @throws NOT_FOUND for an unknown slug, or BAD_USER_INPUT.
    */
   public async prepare(
-    filtering: FilteringInput | undefined,
+    filtering: DictionaryFiltering | undefined,
     binder: QuerySqlBinder,
     fields: readonly string[] = [],
   ): Promise<DictionaryFilter> {

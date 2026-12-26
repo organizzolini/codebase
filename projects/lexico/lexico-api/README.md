@@ -58,7 +58,10 @@ counted. `grouping.filters` hides headings, never lemmas. `selecting` names the
 parts `dictionaryLemmas` returns; without it, all of them.
 
 `sorting` takes `lemma`, the default without a ranked filter and alphabetical,
-`frequency`, `relevance` and, for headings, `count`. Sorting or grouping by a
+`frequency`, `relevance` and, for headings, `count`. A root there stands for
+its attributes that sort, each in the root's order, and `any` on a root in
+`filtering` for `any` on each of its attributes with values, joined by `or`; the
+limits count the query as sent. Sorting or grouping by a
 slug that cannot be, selecting one that cannot be selected, comparing one with
 an operator it does not take, or naming it as a value of an attribute that does
 not list it, is `BAD_USER_INPUT`; only an unknown slug is `NOT_FOUND`.

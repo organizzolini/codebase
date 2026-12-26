@@ -1,6 +1,7 @@
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ConditionOperator } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -44,6 +45,7 @@ describe(DictionaryRequestsService, () => {
       }),
     ).toStrictEqual({
       chosen: [{ field: "gender", value: "neuter" }],
+      filtering: undefined,
       levels: ["part-of-speech", "gender"],
       pagination: { page: 2, size: 5 },
       path: [
@@ -80,4 +82,66 @@ describe(DictionaryRequestsService, () => {
       ).toStrictEqual(levels);
     },
   );
+
+  it("reads a sorted root as its sortable attributes, in the root's order", () => {
+    expect(
+      service.read({
+        pagination: { page: 1, size: 5 },
+        sorting: {
+          levels: [
+            { field: "word", order: "descending" },
+            { field: "texts", order: "ascending" },
+          ],
+        },
+      }).sorts,
+    ).toStrictEqual([
+      { field: "frequency", order: "descending" },
+      { field: "lemma", order: "ascending" },
+    ]);
+  });
+
+  it("still takes at most one count level beside a root", () => {
+    const levels = ["word", "count", "count"].map((field) => ({
+      field,
+      order: "ascending" as const,
+    }));
+
+    expect(() =>
+      service.read({ pagination: { page: 1, size: 5 }, sorting: { levels } }),
+    ).toThrow("A sorting takes at most one count level.");
+  });
+
+  it("limits a sorting's levels as sent", () => {
+    const levels = Array.from({ length: 9 }, () => ({
+      field: "word",
+      order: "ascending" as const,
+    }));
+
+    expect(() =>
+      service.read({ pagination: { page: 1, size: 5 }, sorting: { levels } }),
+    ).toThrow("<=8");
+  });
+
+  it("reads a root's `any` in a filter as its attributes'", () => {
+    const { filtering } = service.read({
+      filtering: {
+        root: {
+          condition: {
+            field: "usage",
+            operator: ConditionOperator.ANY,
+            values: [],
+          },
+        },
+      },
+      pagination: { page: 1, size: 5 },
+    });
+
+    expect(filtering).toStrictEqual({
+      root: {
+        or: ["adverb-type", "preposition-case"].map((field) => ({
+          condition: { field, operator: ConditionOperator.ANY, values: [] },
+        })),
+      },
+    });
+  });
 });

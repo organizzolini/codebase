@@ -1,16 +1,12 @@
 import { useEffect } from "react";
 
-import {
-  nameOf,
-  toChosen,
-  useOpenPaths,
-  useResults,
-} from "@codebase/presentation";
+import { toChosen, useOpenPaths, useResults } from "@codebase/presentation";
 
 import { useLookupHistory } from "../../../reader/hooks/use-lookup-history/use-lookup-history";
 import { NOUN } from "../../dictionary-page.constants";
 import {
   findSearch,
+  toResultsShape,
   toShownQuery,
   toUnknownError,
 } from "../../dictionary-page.utilities";
@@ -48,13 +44,7 @@ export function useDictionaryQuery(
   // 🏗 Setup
   const search = findSearch(value);
   const columns = shown.selecting.attributes;
-  const headers = [
-    { name: "Lemma", slug: "lemma" },
-    ...columns.map((slug) => ({
-      name: nameOf(catalog.attributes, slug),
-      slug,
-    })),
-  ];
+  const { depth, headers } = toResultsShape(catalog, shown);
   const unknownError = toUnknownError(catalog, value);
 
   // 💪 Handlers
@@ -79,6 +69,7 @@ export function useDictionaryQuery(
   return {
     collapseAll,
     columns,
+    depth,
     expandAll,
     handleChange,
     headers,
