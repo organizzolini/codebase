@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { LoggerService } from "@codebase/observability";
+
 import { CorpusService } from "../../../../../corpus/corpus.service";
 import { HistoricalCorpusService } from "../../../../../corpus/modules/historical-corpus/historical-corpus.service";
 import { EnumerationService } from "../../../../../enumeration/enumeration.service";
@@ -27,7 +29,10 @@ export class DrawEnumerationService {
     private readonly enumerationService: EnumerationService,
     @Inject(HistoricalCorpusService)
     private readonly historicalCorpusService: HistoricalCorpusService,
-  ) {}
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(DrawEnumerationService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -102,6 +107,10 @@ export class DrawEnumerationService {
   async *batches(): AsyncGenerator<readonly MeanderRecord[]> {
     try {
       for (const { historical, isEnumerated, shape } of this.shapes()) {
+        // The hundreds of historical shapes hold a few meanders each.
+        if (isEnumerated) {
+          this.logger.log("📐 Drawing a shape", undefined, { ...shape });
+        }
         const items = await this.items(shape, isEnumerated, historical);
 
         yield* this.drawPoolService.records(shape, items);
@@ -109,5 +118,19 @@ export class DrawEnumerationService {
     } finally {
       await this.drawPoolService.close();
     }
+  }
+
+  /**
+   * About how many meanders a draw writes, known before it starts. Slightly
+   * over, since a historical Code that is also enumerated counts twice.
+   */
+  estimate(): number {
+    return this.shapes().reduce(
+      (sum, { historical, isEnumerated, shape }) =>
+        sum +
+        historical.length +
+        (isEnumerated ? this.enumerationService.count(shape) : 0),
+      0,
+    );
   }
 }

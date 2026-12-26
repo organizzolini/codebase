@@ -69,16 +69,19 @@ A draw writes only to Postgres; it commits nothing and writes no file.
 renderer draws a meander from its `code`, `rows`, and `columns`, so a row holds the Code
 and what was measured off it.
 
-A full draw is one transaction on one connection:
+A full draw commits as it goes, while any other writer waits for it to end:
 
-1. Delete every meander and attribute link.
-2. Bring `attributes` and their trees up to date, then write the meanders and their links a
-   batch at a time.
+1. Empty the meanders and their links, and bring `attributes` and their trees up to date.
+2. Write the meanders and their links, committing each batch of up to 1,024.
 3. Drop the number values nothing holds.
-4. After the commit, `VACUUM ANALYZE` the written tables.
+4. `VACUUM ANALYZE` the written tables.
 
-Until the commit everyone else reads the old rows, and any failure leaves them as they
-were. Worker threads (`DRAW_WORKERS`) only spell and measure, at most two batches each
+It logs each shape it starts, and every ten seconds how many meanders it has written, out of
+about how many. A draw that fails keeps the batches before it, and the next one starts over.
+The site reads the analytical copies, which refresh once, after the draw, so it shows the old
+meanders until then. Sync a database only after its draw has finished.
+
+Worker threads (`DRAW_WORKERS`) only spell and measure, at most two batches each
 ahead of the writer, so memory does not grow with the corpus. `DRAW_EDGE_BUDGET` chooses
 fewer than the default 24 edges.
 
@@ -90,15 +93,15 @@ each meander to the ones it holds. A letter is a field, such as `a-latin`, and e
 a value, such as `a-southeast-quarter-latin`: a meander links to each way it draws the letter, not
 how many times.
 
-| Column         | Type    | Holds                                                                                        |
-| -------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `id`           | uuid    | A uuidv7 the database assigns on insert, so ids sort by when their rows were written         |
-| `code`         | text    | The formatted Code, such as `02x02y4488` — unique across the table                           |
-| `rows`         | integer | The band's row count                                                                         |
-| `columns`      | integer | The repeat's column count                                                                    |
-| `lattice`      | text    | The Code's bare hexadecimal digits                                                           |
-| `repeats`      | integer | How many times the filed Code repeats its unit                                               |
-| `is_hardcoded` | boolean | True for a historical-corpus row or a `--code` drawing, false for an enumerated one          |
+| Column         | Type    | Holds                                                                                |
+| -------------- | ------- | ------------------------------------------------------------------------------------ |
+| `id`           | uuid    | A uuidv7 the database assigns on insert, so ids sort by when their rows were written |
+| `code`         | text    | The formatted Code, such as `02x02y4488` — unique across the table                   |
+| `rows`         | integer | The band's row count                                                                 |
+| `columns`      | integer | The repeat's column count                                                            |
+| `lattice`      | text    | The Code's bare hexadecimal digits                                                   |
+| `repeats`      | integer | How many times the filed Code repeats its unit                                       |
+| `is_hardcoded` | boolean | True for a historical-corpus row or a `--code` drawing, false for an enumerated one  |
 
 Columns are snake case, so raw SQL never quotes one.
 

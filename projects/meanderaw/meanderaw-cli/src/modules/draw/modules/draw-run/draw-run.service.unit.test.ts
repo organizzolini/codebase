@@ -24,10 +24,26 @@ import type {
   BuiltTestingModule,
   TestingModuleOptions,
 } from "@codebase/testing/nestjs";
-import type { EntityManager } from "typeorm";
+import type { DataSource, EntityManager } from "typeorm";
 
-/** The one connection the transaction hands the draw. */
-const manager = createMock<EntityManager>();
+let steps: string[] = [];
+
+/** Runs a batch's own transaction, noting its commit. */
+async function transaction<Result>(
+  work: (entities: EntityManager) => Promise<Result>,
+): Promise<Result> {
+  const result = await work(createMock<EntityManager>());
+  steps.push("commit");
+
+  return result;
+}
+
+/** The connection that holds the writers' lock for the whole draw. */
+const manager = createMock<EntityManager>({
+  dataSource: createMock<DataSource>({
+    transaction: transaction as DataSource["transaction"],
+  }),
+});
 
 /** A batch of records, as `[code, isHardcoded]` pairs. */
 function batch(...records: [string, boolean][]): MeanderRecord[] {
@@ -37,7 +53,6 @@ function batch(...records: [string, boolean][]): MeanderRecord[] {
 }
 
 describe(DrawRunService, () => {
-  let steps: string[];
   let logger: BuiltTestingModule<DrawRunService>["logger"];
   let service: DrawRunService;
   let insert: Mock<DrawWriteService["insert"]>;
@@ -53,12 +68,13 @@ describe(DrawRunService, () => {
       {
         provide: MeanderawDatabaseService,
         useValue: createMock<MeanderawDatabaseService>({
+          clear: step("clear"),
           inWriteTransaction: async (
             work: (entities: EntityManager) => Promise<unknown>,
           ) => {
-            steps.push("begin");
+            steps.push("lock");
             const result = await work(manager);
-            steps.push("commit");
+            steps.push("unlock");
 
             return result;
           },
@@ -71,14 +87,16 @@ describe(DrawRunService, () => {
             yield await Promise.resolve(batch(["a", true], ["b", false]));
             yield batch(["c", false]);
           },
+          estimate: () => 4,
         }),
       },
       {
         provide: DrawWriteService,
         useValue: createMock<DrawWriteService>({
-          clear: step("clear"),
+          dropChangeMarks: step("unmark"),
           dropUnusedValues: step("drop"),
           insert,
+          lockIngest: step("lock ingest"),
           vacuum: step("vacuum"),
         }),
       },
@@ -109,6 +127,7 @@ describe(DrawRunService, () => {
 
   beforeEach(() => {
     steps = [];
+    logger.log.mockClear();
     insert.mockReset().mockImplementation(step("insert"));
   });
 
@@ -125,19 +144,26 @@ describe(DrawRunService, () => {
     await expectLoggerContext(DrawRunService, moduleOptions());
   });
 
-  it("writes everything in one transaction, then vacuums", async () => {
+  it("commits each batch under the writers' lock, leaving only the last change marked", async () => {
     await service.run();
 
     expect(steps).toStrictEqual([
-      "begin",
+      "lock",
+      "lock ingest",
       "clear",
       "attributes",
-      "values",
-      "insert",
-      "values",
-      "insert",
-      "drop",
+      "unmark",
       "commit",
+      "values",
+      "insert",
+      "unmark",
+      "commit",
+      "values",
+      "insert",
+      "unmark",
+      "commit",
+      "drop",
+      "unlock",
       "vacuum",
     ]);
     expect(
@@ -150,12 +176,46 @@ describe(DrawRunService, () => {
     );
   });
 
-  it("neither commits nor vacuums when a batch fails", async () => {
-    insert.mockRejectedValueOnce(new Error("💥 midway"));
+  it("says that it started and that it is vacuuming", async () => {
+    await service.run();
+
+    expect(logger.log.mock.calls.map(([message]) => message)).toStrictEqual([
+      "🏁 Started a draw",
+      "🧽 Vacuuming the finished draw",
+      "✨ Generated every meander",
+    ]);
+  });
+
+  it("logs its progress once an interval has passed, not every batch", async () => {
+    vi.useFakeTimers();
+    insert.mockImplementationOnce(async () => {
+      await Promise.resolve();
+      vi.advanceTimersByTime(90_000);
+    });
+
+    await service.run();
+    vi.useRealTimers();
+
+    expect(
+      logger.log.mock.calls.filter(([message]) => message.startsWith("⏳")),
+    ).toStrictEqual([
+      [
+        "⏳ Drawing meanders",
+        undefined,
+        { estimate: 4, minutes: 1.5, percent: 50, written: 2 },
+      ],
+    ]);
+  });
+
+  it("stops at a batch that fails, without marking a change or vacuuming", async () => {
+    insert
+      .mockImplementationOnce(step("insert"))
+      .mockRejectedValueOnce(new Error("💥 midway"));
 
     await expect(service.run()).rejects.toThrow("💥 midway");
 
-    expect(steps).not.toContain("commit");
+    expect(steps.filter((name) => name === "commit")).toHaveLength(2);
+    expect(steps).not.toContain("drop");
     expect(steps).not.toContain("vacuum");
   });
 });

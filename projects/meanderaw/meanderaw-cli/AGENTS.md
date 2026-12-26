@@ -48,10 +48,18 @@ pins; `draw-pool.service.integration.test.ts` and
 `draw-enumeration.service.integration.test.ts` drive real threads. The order must be the same
 on every run and for any number of workers.
 
-**A draw is one transaction on one connection.** `DrawRunService` deletes, writes through
-`DrawWriteService`, and drops the number values nothing holds last. Delete, never `TRUNCATE`: it
-takes an exclusive lock, so readers would not keep the old rows until the commit. Only
-`VACUUM ANALYZE` comes after it. A draw writes no file.
+**A draw commits a batch at a time, while one outer transaction holds the writers' lock.**
+`DrawRunService` empties the tables, commits each batch through `DrawWriteService` on another
+connection, then drops the number values nothing holds, and runs `VACUUM ANALYZE`. A draw writes no
+file. Every step but the last drops the waiting analytical change marks (`dropChangeMarks`) before
+it commits. Without that, the pg_cron job would copy the whole table again every minute of a draw.
+The first step also takes the ingest's own lock (`lockIngest`): `TRUNCATE` ignores snapshots, so an
+ingest already running would copy empty tables. The site reads only the DuckLake copies, so it keeps
+the old meanders until the draw ends. After a failed draw it keeps them until the next change.
+
+**A draw logs a progress line at most every ten seconds**, out of
+`DrawEnumerationService.estimate`, which counts each shape by symmetry. It runs slightly over: a
+historical Code that is also enumerated counts twice.
 
 **There are no families: a meander is filtered by its Attributes.** No row stores a
 label. An Attribute is either _measured_ from the drawing by its own evaluator service, or
@@ -189,8 +197,8 @@ There is no other command or flag — see "One Command" and "Output" in
 
 **Start a run**: Actions, then **meanderaw-cli**, then **Run workflow**. The `environment` input picks the database, `staging` by default or `production`. The `edges` input is the draw's edge budget, 16 by default; 24 is the whole corpus. The workflow installs one release per environment, `meanderaw-cli-<environment>`, into the `meanderaw` namespace. It refuses while that release's Job is running, and otherwise removes the finished release first, with its Job and logs. A green run means the Job was created, not that it finished: follow it with the commands in the run summary. The CLI applies pending migrations as it starts, and writes through `postgres-rw`.
 
-**Failure**: a draw is one transaction, so a failed one leaves the old meanders, and the pod retries once (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The draw sits idle in its transaction for minutes while it spells a shape, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
+**Failure**: a failed draw leaves the batches it committed, and the pod retries once, starting over (`backoffLimit: 1`). `activeDeadlineSeconds` stops the Job after 12 hours. The transaction holding the writers' lock sits idle for the whole draw, so never set `idle_in_transaction_session_timeout` on the `meanderaw_username` role or its databases.
 
 **Duration**: measured beside a 2-CPU, 3 GB Postgres on a fast core, 16 edges draws in about 80 seconds, and 20 edges (147,060 meanders, 5.3 million links) in under 7 minutes, the same over a full database. 24 edges is extrapolated, not measured, from 20: 10.1 times the meanders (1,484,759) is about 65 minutes there, and longer on the shared node.
 
-**Disk**: at 20 edges the database is 0.7 GB, and 1.4 GB while a redraw holds old and new rows. Each link takes about 136 bytes of it. 24 edges is extrapolated to 62 million links (30.6 a meander at 16 edges, 36.2 at 20, so 1.4 more an edge): 8.5 GB a copy, 17 GB during a redraw, and about 20 GB with 1 GB of WAL (`max_wal_size`) and two DuckLake copies of about 1.1 GB each (97 MB at 20 edges, the old one still there beside the new). Postgres reuses that space for later draws but mostly does not return it to the volume, and every database in the cluster shares one 40 GiB volume.
+**Disk**: at 20 edges the database is 0.7 GB. A redraw empties the tables first, so it needs no second copy. Each link takes about 136 bytes of it. 24 edges is extrapolated to 62 million links (30.6 a meander at 16 edges, 36.2 at 20, so 1.4 more an edge): 8.5 GB, and about 12 GB with 1 GB of WAL (`max_wal_size`) and two DuckLake copies of about 1.1 GB each (97 MB at 20 edges, the old one still there beside the new). Every database in the cluster shares one 40 GiB volume.

@@ -87,6 +87,25 @@ export class TileEnumerationService {
     );
   }
 
+  /** How many cycles a permutation splits its positions into. */
+  private cycles(permutation: readonly number[]): number {
+    const seen = new Set<number>();
+    let cycles = 0;
+
+    for (const start of permutation) {
+      if (!seen.has(start)) cycles += 1;
+
+      let at: number | undefined = start;
+
+      while (at !== undefined && !seen.has(at)) {
+        seen.add(at);
+        at = permutation[at];
+      }
+    }
+
+    return cycles;
+  }
+
   /** Where `mask` lands under the permutation `tables` were built from. */
   private image(tables: readonly Uint32Array[], mask: number): number {
     let image = 0;
@@ -106,6 +125,18 @@ export class TileEnumerationService {
   }
 
   // 🌎 Public Methods
+
+  /** How many symmetry classes a shape holds, by Burnside's lemma. */
+  count(shape: TileShape): number {
+    const group = this.symmetryService.edgePermutations(shape);
+    // A permutation fixes 2 ** (its cycle count) assignments.
+    const fixed = group.reduce(
+      (sum, permutation) => sum + 2 ** this.cycles(permutation),
+      0,
+    );
+
+    return fixed / group.length;
+  }
 
   /**
    * How many edges a tile of this shape holds: the binary decisions one tile

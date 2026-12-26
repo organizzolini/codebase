@@ -44,6 +44,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **medieval**: Era value for the Medieval period of Latin, one of the author era enum values.
 - **ne**: The `-ne` enclitic, one of the suffixes `decompose` in `benchmark.sh` splits off a search term.
 - **neo**: First word of the Neo-Latin era value, one of the author era enum values.
+- **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: Tense enum value for perfect verb forms, also one of the three non-finite tenses.
 - **perseus**: Collection value for the Perseus Digital Library texts, one of the text collection enum values.
 - **pgoption**: Part of `PGOPTIONS`, the libpq variable that makes the benchmark's source connection read only.

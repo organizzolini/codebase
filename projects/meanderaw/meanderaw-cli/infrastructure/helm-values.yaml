@@ -9,7 +9,7 @@ image:
 
 priorityClassName: batch-low
 
-# A failed draw rolls back, so one retry is safe and covers an evicted pod; a failure that repeats stops after it.
+# A failed draw keeps the batches it committed and a retry starts over, so one retry is safe and covers an evicted pod; a failure that repeats stops after it.
 backoffLimit: 1
 
 # 12 hours, over both attempts: a 24-edge draw is about an hour on a fast core, and the shared node is several times slower.
