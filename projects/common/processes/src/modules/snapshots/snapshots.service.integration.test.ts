@@ -502,6 +502,34 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     expect(paths).toStrictEqual(["a.txt"]);
   });
 
+  it("makes a side a repository of its own, clear of a hook's variables", async () => {
+    expect.hasAssertions();
+
+    const root = createRepository({ ".gitignore": "*.log\n", "a.txt": "a\n" });
+    git(root, "add", "--force", ".gitignore");
+    const service = await build();
+    const branch = service.open({
+      base: "main",
+      prefix: PREFIX,
+      workingDirectory: root,
+    });
+    writeFileSync(path.join(branch.after.directory, "kept.log"), "log\n");
+    const index = readFileSync(path.join(root, ".git/index"));
+    overrideEnvironment({
+      GIT_DIR: path.join(root, ".git"),
+      GIT_INDEX_FILE: path.join(root, ".git/index"),
+      GIT_WORK_TREE: root,
+    });
+
+    service.initialize(branch.after.directory);
+    const listed = git(branch.after.directory, "ls-files");
+
+    expect(listed).toBe(".gitignore\na.txt\nkept.log\n");
+    expect(readFileSync(path.join(root, ".git/index"))).toStrictEqual(index);
+
+    service.remove(branch);
+  });
+
   it("removes both folders when their reader throws", async () => {
     expect.hasAssertions();
 

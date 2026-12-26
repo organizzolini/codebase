@@ -23,6 +23,7 @@ import {
   DIFF_ARGUMENTS,
   GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
+  INDEX_COMMANDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
   NotARepositoryError,
@@ -304,6 +305,23 @@ export class SnapshotsService {
   }
 
   // 🌎 Public Methods
+
+  /** Makes a side a repository, as a checkout is, for tools that ask git. Precedes linking. */
+  initialize(directory: string): void {
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
+    );
+
+    for (const command of INDEX_COMMANDS) {
+      this.execution.requireSuccess(
+        this.execution.execute(["git", "-C", directory, ...command], {
+          env: environment,
+          replaceEnvironment: true,
+        }),
+        `git ${command.join(" ")}`,
+      );
+    }
+  }
 
   /**
    * The ref compared with, and the files deleted since the branch left it, a renamed file among them. Writes neither side out.

@@ -5,6 +5,13 @@ const STORED_LINE_ENDINGS = ["-c", "core.autocrlf=false", "-c", "core.eol=lf"];
 
 // 🔑 Public Constants
 
+/** Makes a snapshot its own repository, listing every file it holds. */
+export const INDEX_COMMANDS: readonly (readonly string[])[] = [
+  ["init", "--quiet"],
+  // Records the paths alone, hashing nothing.
+  ["add", "--all", "--force", "--intent-to-add"],
+];
+
 /** Arguments of `checkout-index`, ahead of its `--prefix`. */
 export const CHECKOUT_ARGUMENTS = [
   ...STORED_LINE_ENDINGS,
