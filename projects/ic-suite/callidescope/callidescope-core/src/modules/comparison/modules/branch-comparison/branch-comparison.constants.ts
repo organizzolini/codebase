@@ -8,13 +8,6 @@
  */
 export const SIDE_NODE_FLAGS: readonly string[] = ["--max-old-space-size=7168"];
 
-/** Makes a snapshot its own repository, for matching ignore files. */
-export const INDEX_COMMANDS: readonly (readonly string[])[] = [
-  ["init", "--quiet"],
-  // Records the paths alone, hashing nothing.
-  ["add", "--all", "--force", "--intent-to-add"],
-];
-
 /** Names the temporary folders that hold both sides and their files. */
 export const SIDE_PREFIX = "callidescope-compare-";
 

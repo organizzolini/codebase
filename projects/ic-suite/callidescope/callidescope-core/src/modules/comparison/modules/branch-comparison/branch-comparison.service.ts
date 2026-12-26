@@ -5,8 +5,6 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
-  ExecutionService,
-  GIT_LOCATION_VARIABLES,
   LinksService,
   SIDE_NAMES,
   SidesService,
@@ -17,7 +15,6 @@ import { ComparisonService } from "../../comparison.service";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
 import {
-  INDEX_COMMANDS,
   MissingComparedProjectError,
   SIDE_NODE_FLAGS,
   SIDE_PREFIX,
@@ -44,7 +41,6 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
-    private readonly executionService: ExecutionService,
     private readonly linksService: LinksService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
@@ -86,26 +82,6 @@ export class BranchComparisonService {
       // Resolved by the package's own name, so source and build both find it.
       script: createRequire(import.meta.url).resolve(SIDE_SCRIPT),
     });
-  }
-
-  /** Makes a side ready to be traced, as the checkout is. */
-  private prepare(directory: string, root: string): void {
-    const environment = this.executionService.readEnvironmentWithout(
-      GIT_LOCATION_VARIABLES,
-    );
-
-    // Before the links, which are no part of the side.
-    for (const command of INDEX_COMMANDS) {
-      this.executionService.requireSuccess(
-        this.executionService.execute(["git", "-C", directory, ...command], {
-          env: environment,
-          replaceEnvironment: true,
-        }),
-        `git ${command.join(" ")}`,
-      );
-    }
-
-    this.linksService.link({ directory, root });
   }
 
   /** Both sides as measured, or one error naming what could not be read. */
@@ -163,8 +139,11 @@ export class BranchComparisonService {
 
     // Everything is read inside, since both sides are gone once removed.
     try {
-      this.prepare(branch.before.directory, branch.root);
-      this.prepare(branch.after.directory, branch.root);
+      // Made a repository before the links, which are no part of a side.
+      for (const { directory } of [branch.before, branch.after]) {
+        this.snapshotsService.initialize(directory);
+        this.linksService.link({ directory, root: branch.root });
+      }
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);
