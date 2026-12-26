@@ -17,6 +17,7 @@ import {
 } from "./modules/plugin/plugin.constants";
 import { PluginService } from "./modules/plugin/plugin.service";
 import { ProjectsService } from "./modules/projects/projects.service";
+import { ScopeService } from "./modules/scope/scope.service";
 
 import type { PluginContextGlobal } from "./modules/plugin/plugin.types";
 import type { INestApplicationContext } from "@nestjs/common";
@@ -84,6 +85,13 @@ export async function resolvePublishService(): Promise<PublishService> {
   const context = await resolvePluginContext();
 
   return context.get(PublishService);
+}
+
+/** Resolves the service that decides which projects an executor covers. */
+export async function resolveScopeService(): Promise<ScopeService> {
+  const context = await resolvePluginContext();
+
+  return context.get(ScopeService);
 }
 
 // 🔏 Private Functions

@@ -8,6 +8,7 @@ import {
   EMPTY_SCOPE_REPORT,
   NOT_COVERED_REPORT,
 } from "../../modules/plugin/plugin.constants";
+import { ScopeService } from "../../modules/scope/scope.service";
 
 import measureExecutor from "./executor";
 
@@ -24,20 +25,21 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 const pluginService = createMock<PluginService>();
 const publishService = createMock<PublishService>();
 
+const optionsService = new OptionsService(
+  createMock<ConfigurationService>({
+    requireConfigurationPath: (path: string | undefined): string => path ?? "",
+  }),
+);
+
 vi.mock("../../plugin-context.utilities", () => ({
   resolveOptionsService: async (): Promise<OptionsService> =>
-    await Promise.resolve(
-      new OptionsService(
-        createMock<ConfigurationService>({
-          requireConfigurationPath: (path: string | undefined): string =>
-            path ?? "",
-        }),
-      ),
-    ),
+    await Promise.resolve(optionsService),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
   resolvePublishService: async (): Promise<PublishService> =>
     await Promise.resolve(publishService),
+  resolveScopeService: async (): Promise<ScopeService> =>
+    await Promise.resolve(new ScopeService(optionsService, pluginService)),
 }));
 
 /**

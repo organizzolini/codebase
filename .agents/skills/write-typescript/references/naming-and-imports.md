@@ -23,15 +23,15 @@ Exceptions: `args` (reserved word collision with `arguments`) and `str` (collisi
 
 - **Kebab-case**: All file names must be lowercase with hyphens separating words (e.g., `my-file-name.ts`).
 - **Always** prefer service files `*.service.ts` over `*.ts` or `*.utilities.ts` for NestJS service classes.
-- Only use utilities files `*.utilities.ts` in cases where a top level function is needed, and only use them to invoke service class methods or to compose multiple service class methods together. Never use utilities files to implement business logic directly.
+- Never put logic in a `*.utilities.ts` file that a NestJS service method or a React hook can hold. One is only for a caller that can use neither, such as code run at module load, a route loader, or an Nx plugin: see [write-nestjs](../../write-nestjs/SKILL.md) and [write-react](../../write-react/SKILL.md#logic-goes-in-a-hook-not-a-utilities-file).
 
 ## Naming Conventions
 
-| Pattern | Used for |
-| ------- | -------- |
+| Pattern    | Used for                                            |
+| ---------- | --------------------------------------------------- |
 | PascalCase | Types, interfaces, classes, React components, enums |
-| camelCase | Variables, functions, properties, parameters |
-| UPPER_CASE | True module-level constants and enum member values |
+| camelCase  | Variables, functions, properties, parameters        |
+| UPPER_CASE | True module-level constants and enum member values  |
 
 ```typescript
 // ❌ WRONG

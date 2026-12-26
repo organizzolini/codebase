@@ -10,6 +10,7 @@ import { LoggerModule } from "@codebase/observability";
 import { AddressModule } from "./modules/address/address.module";
 import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
+import { ScopeModule } from "./modules/scope/scope.module";
 
 /**
  * Root module of the plugin's application context.
@@ -27,6 +28,7 @@ import { PluginModule } from "./modules/plugin/plugin.module";
     ComparisonDeliveryModule,
     ComparisonReportModule,
     PluginModule,
+    ScopeModule,
   ],
   imports: [
     AddressModule,
@@ -36,6 +38,7 @@ import { PluginModule } from "./modules/plugin/plugin.module";
     ComparisonReportModule,
     LoggerModule,
     PluginModule,
+    ScopeModule,
   ],
   providers: [],
 })

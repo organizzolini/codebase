@@ -3,8 +3,8 @@
 import {
   resolveOptionsService,
   resolvePublishService,
+  resolveScopeService,
 } from "../../plugin-context.utilities";
-import { resolveExecutorScope } from "../../plugin.utilities";
 
 import type { RunTraceResult } from "../../modules/plugin/plugin.types";
 import type { MeasureExecutorOptions } from "./executor.types";
@@ -34,9 +34,10 @@ export async function publishReports(args: {
   const { context, options } = args;
   const isWorkspace =
     options.workspace === true && (await namesNoProject(options));
+  const scopeService = await resolveScopeService();
   const scope = isWorkspace
     ? undefined
-    : await resolveExecutorScope({ context, label: "measure", options });
+    : await scopeService.resolveScope({ context, label: "measure", options });
 
   // No directory would read as every directory.
   if (scope?.directories.length === 0) {

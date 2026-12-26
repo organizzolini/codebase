@@ -7,8 +7,8 @@ import {
 import {
   resolveOptionsService,
   resolvePluginService,
+  resolveScopeService,
 } from "../../plugin-context.utilities";
-import { resolveExecutorScope } from "../../plugin.utilities";
 
 import { namesNoProject, publishReports } from "./measure.utilities";
 
@@ -150,7 +150,8 @@ async function resolveTask(args: {
     }
 
     const optionsService = await resolveOptionsService();
-    const scope = await resolveExecutorScope({
+    const scopeService = await resolveScopeService();
+    const scope = await scopeService.resolveScope({
       context: { ...args.context, projectName: args.projectName },
       label: "measure",
       options: args.options,

@@ -5,6 +5,7 @@ import { GitModule } from "./modules/git/git.module";
 import { GithubModule } from "./modules/github/github.module";
 import { HelmModule } from "./modules/helm/helm.module";
 import { LocatorModule } from "./modules/locator/locator.module";
+import { NxExecutorModule } from "./modules/nx/modules/nx-executor/nx-executor.module";
 import { NxModule } from "./modules/nx/nx.module";
 import { LinksModule } from "./modules/snapshots/modules/links/links.module";
 import { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
@@ -13,7 +14,7 @@ import { SnapshotsModule } from "./modules/snapshots/snapshots.module";
 import { SupervisorModule } from "./modules/supervisor/supervisor.module";
 
 /**
- * Provides everything a project needs to run child processes: execution, supervision, location, Nx, and the Git, GitHub and Helm commands they share, and branch snapshots with their links and two-sided runs.
+ * Provides everything a project needs to run child processes: execution, supervision, location, Nx, Nx executors, the Git, GitHub and Helm commands they share, and branch snapshots with their links and two-sided runs.
  * Exports every module, so an importer gets their services.
  */
 @Module({
@@ -22,6 +23,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     SupervisorModule,
     LocatorModule,
     NxModule,
+    NxExecutorModule,
     GitModule,
     GithubModule,
     HelmModule,
@@ -35,6 +37,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     SupervisorModule,
     LocatorModule,
     NxModule,
+    NxExecutorModule,
     GitModule,
     GithubModule,
     HelmModule,
