@@ -84,6 +84,15 @@ export class BranchComparisonService {
     });
   }
 
+  /** Makes each side ready to be traced, as the checkout is. */
+  private prepareSides({ after, before, root }: Branch): void {
+    // Made a repository before the links, which are no part of a side.
+    for (const { directory } of [before, after]) {
+      this.snapshotsService.initialize(directory);
+      this.linksService.link({ directory, root });
+    }
+  }
+
   /** Both sides as measured, or one error naming what could not be read. */
   private readStacks(
     outcomes: ExchangeResults<SideOutcome>,
@@ -139,11 +148,7 @@ export class BranchComparisonService {
 
     // Everything is read inside, since both sides are gone once removed.
     try {
-      // Made a repository before the links, which are no part of a side.
-      for (const { directory } of [branch.before, branch.after]) {
-        this.snapshotsService.initialize(directory);
-        this.linksService.link({ directory, root: branch.root });
-      }
+      this.prepareSides(branch);
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);
