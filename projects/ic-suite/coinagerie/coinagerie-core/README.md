@@ -66,6 +66,8 @@ result as markdown.
 - A moved project folder or a renamed project is followed through git's
   renames of its `project.json` or `package.json`, and reports nothing.
 - Definitions are compared with their white space collapsed.
+- A created word's "also in" names every project that had it on both sides,
+  and every project not compared whose committed glossary lists it.
 - **Both sides use the packages installed now**: a dependency the branch
   upgraded is read at its new version on both sides.
 

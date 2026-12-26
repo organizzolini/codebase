@@ -46,6 +46,8 @@ export interface CoinagerieMarkdownOutput {
 
 /** The words each project uses, with their definitions. */
 export interface CoinagerieMeasurement {
+  /** Committed glossaries of the projects left unmeasured. */
+  readonly glossaries?: readonly ListedGlossary[] | undefined;
   readonly projects: readonly MeasuredProject[];
 }
 
@@ -104,6 +106,12 @@ export interface GlossaryDifference {
   /** Words the destination lists that the code no longer uses. */
   stale: string[];
   type: GlossaryFormat;
+}
+
+/** The words a project's committed glossary lists. */
+export interface ListedGlossary {
+  readonly name: string;
+  readonly words: readonly string[];
 }
 
 /** Where a glossary fault was found, and what it was. */

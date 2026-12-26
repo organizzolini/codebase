@@ -47,9 +47,8 @@ one kept outside the project is a cache input of the measure too.
 `--maximumCharacters`, as `coinagerie compare` does. In the project holding
 `configurationPath`, it covers every project `nx affected` names, and every one
 that lost its configuration; no affected project says so and passes. A head
-other than the one checked out is refused there. Words are listed as also
-elsewhere only for the projects compared. List that configuration in `inputs`,
-so that a change to it affects every project.
+other than the one checked out is refused there. List that configuration in
+`inputs`, so that a change to it affects every project.
 
 | Option                     | Default              | Meaning                                                    |
 | -------------------------- | -------------------- | ---------------------------------------------------------- |

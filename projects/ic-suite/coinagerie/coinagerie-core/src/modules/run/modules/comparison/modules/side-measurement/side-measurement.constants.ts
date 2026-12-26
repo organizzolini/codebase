@@ -24,6 +24,9 @@ export const sideArgumentsSchema = z.tuple([z.string(), z.string()]);
 export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
   z.object({
     measurement: z.object({
+      glossaries: z
+        .array(z.object({ name: z.string(), words: z.array(z.string()) }))
+        .optional(),
       projects: z.array(
         z.object({ name: z.string(), root: z.string(), words: wordsSchema }),
       ),
@@ -36,6 +39,7 @@ export const sideOutcomeSchema: z.ZodType<SideOutcome> = z.union([
 export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
   directories: z.array(z.string()),
   projectConfigurationPath: z.string(),
+  shouldListOthers: z.boolean().optional(),
   workspaceRoot: z.string(),
 });
 
@@ -43,10 +47,11 @@ export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
 export const writeOutcome = (outcome: SideOutcome): string => {
   if ("failure" in outcome) return JSON.stringify(outcome);
 
-  const projects = outcome.measurement.projects.map((project) => ({
+  const { measurement } = outcome;
+  const projects = measurement.projects.map((project) => ({
     ...project,
     words: [...project.words],
   }));
 
-  return JSON.stringify({ measurement: { projects } });
+  return JSON.stringify({ measurement: { ...measurement, projects } });
 };

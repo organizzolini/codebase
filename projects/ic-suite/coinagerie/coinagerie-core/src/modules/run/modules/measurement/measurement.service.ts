@@ -17,6 +17,7 @@ import type { MeasureArguments, ReadProject } from "./measurement.types";
 import type { LoadConfigurationArguments } from "@coinagerie/input";
 import type {
   CoinagerieMeasurement,
+  ListedGlossary,
   MeasuredProject,
 } from "@coinagerie/interface";
 
@@ -42,11 +43,31 @@ export class MeasurementService {
 
   // 🔏 Private Methods
 
+  /** The words one project's committed glossary lists, its code unread. */
+  private async listGlossary(
+    args: MeasureArguments,
+    directory: string,
+  ): Promise<ListedGlossary> {
+    const root = path.resolve(args.workingDirectory, directory);
+
+    try {
+      const { outputs } = await this.configurationService.loadConfiguration({
+        configurationPath: args.projectConfigurationPath,
+        rootDirectory: root,
+        workingDirectory: root,
+      });
+
+      return {
+        name: nameProject(args.workingDirectory, directory),
+        words: [...this.deliveryService.readDefinitions(outputs).keys()],
+      };
+    } catch (error: unknown) {
+      throw new UnmeasuredProjectError(directory, error);
+    }
+  }
+
   /** The folders under the root that hold a configuration, sorted. */
   private listProjects(args: MeasureArguments): string[] {
-    const wanted = new Set(
-      args.directories?.map((directory) => path.posix.join(directory, ".")),
-    );
     const files = this.discoveryService.discover({
       directory: path.resolve(args.workingDirectory),
       exclude: [],
@@ -56,10 +77,8 @@ export class MeasurementService {
 
     return files.flatMap((file) => {
       const directory = projectOf(file, args.projectConfigurationPath);
-      const kept =
-        directory !== undefined && (wanted.size === 0 || wanted.has(directory));
 
-      return kept ? [directory] : [];
+      return directory === undefined ? [] : [directory];
     });
   }
 
@@ -94,16 +113,24 @@ export class MeasurementService {
 
   // 🌎 Public Methods
 
-  /** The words and definitions of every project holding a configuration. */
+  /** The words and definitions of each project asked for, or of every one. */
   async measure(args: MeasureArguments): Promise<CoinagerieMeasurement> {
+    const wanted = new Set(
+      args.directories?.map((directory) => path.posix.join(directory, ".")),
+    );
+    const glossaries: ListedGlossary[] = [];
     const projects: MeasuredProject[] = [];
 
     // One project at a time, so its files are not all open beside another's.
     for (const directory of this.listProjects(args)) {
-      projects.push(await this.measureProject(args, directory));
+      if (wanted.size === 0 || wanted.has(directory)) {
+        projects.push(await this.measureProject(args, directory));
+      } else if (args.shouldListOthers) {
+        glossaries.push(await this.listGlossary(args, directory));
+      }
     }
 
-    return { projects };
+    return { glossaries, projects };
   }
 
   /** One project's configuration, loaded, and the words collected under it. */

@@ -120,6 +120,28 @@ describe(BranchComparisonService, () => {
     expect(names(comparison.deleted)).toStrictEqual(["stale"]);
   });
 
+  it("also names unmeasured projects whose committed glossary lists a word", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("home", {
+        code: "const nest = 1;\nconst zebra = 2;\n",
+        glossary: { nest: "A home." },
+      }),
+    });
+    repository.write({
+      "app/source.ts": "const gather = 1;\nconst nest = 2;\nconst zebra = 3;\n",
+    });
+
+    const comparison = await repository.compare({ directories: ["app"] });
+
+    expect(
+      comparison.created.map(({ alsoIn, word }) => [word, alsoIn]),
+    ).toStrictEqual([
+      ["nest", ["home"]],
+      ["zebra", []],
+    ]);
+  });
+
   it("covers a folder a project left, which may hold none", async () => {
     const repository = await comparedRepository({
       ...APP,

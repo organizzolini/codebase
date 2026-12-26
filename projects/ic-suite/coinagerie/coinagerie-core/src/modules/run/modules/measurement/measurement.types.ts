@@ -8,6 +8,8 @@ export interface MeasureArguments {
   readonly directories?: readonly string[] | undefined;
   /** Where each project holds its configuration, from its folder. */
   readonly projectConfigurationPath: string;
+  /** Whether to list the glossaries of the projects not measured. */
+  readonly shouldListOthers?: boolean | undefined;
   /** The workspace root. */
   readonly workingDirectory: string;
 }

@@ -138,6 +138,34 @@ describe(MeasurementService, () => {
     ]);
   });
 
+  it("lists, when asked, what the glossaries of the projects it leaves unmeasured list", async () => {
+    const measurement = await service.measure({
+      directories: ["bare"],
+      projectConfigurationPath: "configuration/coinagerie.config.ts",
+      shouldListOthers: true,
+      workingDirectory: workspace(),
+    });
+
+    expect(measurement.projects.map(({ name }) => name)).toStrictEqual([
+      "bare",
+    ]);
+    // `main` and `value` are in its code and not its glossary, so no scan.
+    expect(measurement.glossaries).toStrictEqual([
+      { name: "@fixture/named", words: ["answer", "stale"] },
+    ]);
+  });
+
+  it("names an unmeasured project whose glossary cannot be read", async () => {
+    await expect(
+      service.measure({
+        directories: ["bare"],
+        projectConfigurationPath: "configuration/coinagerie.config.ts",
+        shouldListOthers: true,
+        workingDirectory: workspace({ "libraries/named/words.json": "[]" }),
+      }),
+    ).rejects.toThrow("Could not measure libraries/named");
+  });
+
   it.each([
     [
       "a malformed glossary",

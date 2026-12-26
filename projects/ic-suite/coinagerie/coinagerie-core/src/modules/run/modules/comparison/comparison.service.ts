@@ -15,6 +15,7 @@ import type {
 } from "./comparison.types";
 import type {
   CoinagerieComparison,
+  CoinagerieMeasurement,
   CreatedWord,
   DeletedWord,
   MeasuredProject,
@@ -42,6 +43,7 @@ export class ComparisonService {
   /** Sorts each word's changes into the four lists. */
   private classify(
     words: ReadonlyMap<string, WordChanges>,
+    { glossaries = [] }: CoinagerieMeasurement,
   ): CoinagerieComparison {
     const created: CreatedWord[] = [];
     const deleted: DeletedWord[] = [];
@@ -58,7 +60,14 @@ export class ComparisonService {
       if (before.length > 0 && after.length > 0) {
         moved.push({ after, before, word });
       } else if (after.length > 0) {
-        created.push({ alsoIn: changes.kept, listings: after, word });
+        const listed = glossaries.filter((other) => other.words.includes(word));
+        const alsoIn = [...changes.kept, ...listed.map(({ name }) => name)];
+
+        created.push({
+          alsoIn: alsoIn.toSorted(compareKeys),
+          listings: after,
+          word,
+        });
       } else if (before.length > 0) {
         deleted.push({ listings: before, word });
       }
@@ -192,6 +201,8 @@ export class ComparisonService {
 
   /** What the after side's words differ from the before's in. */
   compare(args: CompareArguments): CoinagerieComparison {
-    return this.classify(this.gatherWords(this.matchProjects(args)));
+    const words = this.gatherWords(this.matchProjects(args));
+
+    return this.classify(words, args.after);
   }
 }

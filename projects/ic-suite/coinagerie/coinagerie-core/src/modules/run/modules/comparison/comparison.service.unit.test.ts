@@ -120,6 +120,22 @@ describe(ComparisonService, () => {
     ]);
   });
 
+  it("names unmeasured projects whose glossaries list a created word", () => {
+    const before = measurement({ lib: { token: "A piece." } });
+    const after = {
+      ...measurement({ app: { token: "" }, lib: { token: "A piece." } }),
+      glossaries: [
+        { name: "zoo", words: ["token"] },
+        { name: "api", words: ["token"] },
+        { name: "cli", words: ["other"] },
+      ],
+    };
+
+    expect(
+      service.compare({ after, before }).created.map(({ alsoIn }) => alsoIn),
+    ).toStrictEqual([["api", "lib", "zoo"]]);
+  });
+
   it("lists the words of a project on one side only as created or deleted", () => {
     const before = measurement({ old: { gone: "" } });
     const after = measurement({ fresh: { fresh: "" } });

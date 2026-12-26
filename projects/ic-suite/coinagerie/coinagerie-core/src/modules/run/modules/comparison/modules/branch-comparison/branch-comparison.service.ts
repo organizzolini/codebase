@@ -72,6 +72,8 @@ export class BranchComparisonService {
       requestFor: ({ directory }, side): SideRequest => ({
         directories: directories[side],
         projectConfigurationPath: args.projectConfigurationPath,
+        // "Also in" names head's projects, compared or not.
+        shouldListOthers: side === "after",
         workspaceRoot: path.join(directory, folder),
       }),
       // Resolved by the package's own name, so source and build both find it.

@@ -24,6 +24,7 @@ async function writtenBy(
     JSON.stringify({
       directories: [],
       projectConfigurationPath: "c.ts",
+      shouldListOthers: true,
       workspaceRoot: root,
     }),
   );
@@ -58,6 +59,24 @@ describe(SideMeasurementService, () => {
 
     expect(sideOutcomeSchema.parse(written)).toStrictEqual({
       measurement: { projects: [{ name: "a", root: "a", words }] },
+    });
+  });
+
+  it("asks for, and writes, the glossaries of the projects not measured", async () => {
+    const glossaries = [{ name: "b", words: ["__proto__"] }];
+    let measure: MeasurementService["measure"] | undefined;
+
+    const written = await writtenBy((measurement) => {
+      measure = vi
+        .mocked(measurement.measure)
+        .mockResolvedValue({ glossaries, projects: [] });
+    });
+
+    expect(measure).toHaveBeenCalledWith(
+      expect.objectContaining({ shouldListOthers: true }),
+    );
+    expect(sideOutcomeSchema.parse(written)).toStrictEqual({
+      measurement: { glossaries, projects: [] },
     });
   });
 

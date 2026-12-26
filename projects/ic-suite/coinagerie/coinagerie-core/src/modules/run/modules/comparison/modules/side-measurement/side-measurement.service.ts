@@ -63,6 +63,7 @@ export class SideMeasurementService {
         measurement: await this.measurementService.measure({
           directories: request.directories,
           projectConfigurationPath: request.projectConfigurationPath,
+          shouldListOthers: request.shouldListOthers,
           workingDirectory: realpathSync(request.workspaceRoot),
         }),
       };

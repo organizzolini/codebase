@@ -36,6 +36,7 @@ export type {
   FoldWord,
   Glossary,
   GlossaryDifference,
+  ListedGlossary,
   MalformedGlossaryLocation,
   MeasuredProject,
   MovedWord,
