@@ -7,7 +7,7 @@ import { toFilterLimit } from "../arrangement-strips/components/filter-strip/fil
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 
 import type {
-  QueryBarStripProperties,
+  AnyCatalogStripProperties,
   QueryFilterRule,
   QuerySearchWay,
 } from "../../query-bar.types";
@@ -16,7 +16,7 @@ import type { ReactNode, SubmitEvent } from "react";
 // 🔖 Type
 
 /** The query, and every way the box searches. */
-export interface SearchBoxProperties extends QueryBarStripProperties {
+export interface SearchBoxProperties extends AnyCatalogStripProperties {
   ways: readonly QuerySearchWay[];
 }
 

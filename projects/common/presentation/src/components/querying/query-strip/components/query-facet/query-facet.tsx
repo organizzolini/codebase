@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { ButtonGroup } from "../../../../ui/button-group";
+import { FacetOperator } from "../../../query-bar/components/facet-actions/components/facet-operator/facet-operator";
 import { FacetActions } from "../../../query-bar/components/facet-actions/facet-actions";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../query-strip.constants";
 import { QueryFacetOptionsMenu } from "../query-facet-options-menu/query-facet-options-menu";
@@ -53,7 +54,7 @@ export function QueryFacet(
     segment: QueryFacetSegmentModel,
     arrow?: ReactNode,
   ): ReactElement => {
-    const { menu, onPress, panel } = segment;
+    const { menu, onPress, operator, panel } = segment;
     const opens = menu !== undefined || panel !== undefined;
     const isIdle =
       segment.disabled === true ||
@@ -93,11 +94,18 @@ export function QueryFacet(
               : actions)}
             trigger={trigger}
           />
+        ) : operator ? (
+          <FacetOperator
+            {...operator}
+            trigger={trigger}
+          />
         ) : opens ? (
           <QueryMenuPopover
             closeOnPick={segment.closeOnPick ?? menu?.multiple !== true}
+            isOpen={segment.isOpen}
             menu={menu && { ...menus, ...menu }}
             onOpen={segment.onOpen}
+            onOpenChange={segment.onOpenChange}
             panel={panel}
             title={segment.title ?? segment.label}
             trigger={trigger}

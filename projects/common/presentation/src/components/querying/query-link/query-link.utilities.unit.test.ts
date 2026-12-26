@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { SAMPLE_ATTRIBUTES } from "../query-bar/components/attribute-menu/attribute-menu.fixtures";
 import {
   CATALOG,
   EMPTY_QUERY,
@@ -28,6 +29,7 @@ import {
 } from "./query-link.utilities";
 
 import type {
+  AttributeCatalog,
   QueryCatalog,
   QueryFilterNode,
   QueryFilterRule,
@@ -172,7 +174,9 @@ describe("query-link utilities", () => {
 
         expect(
           readQuery(writeQuery({ filtering: { rules } }), OPTIONS).filtering,
-        ).toStrictEqual({ rules });
+        ).toStrictEqual({
+          rules,
+        });
       },
     );
 
@@ -389,7 +393,9 @@ describe("query-link utilities", () => {
 
           expect(
             readQuery({ filtering: { rules } }, OPTIONS).filtering,
-          ).toStrictEqual({ rules: [kept] });
+          ).toStrictEqual({
+            rules: [kept],
+          });
         }
       },
     );
@@ -549,7 +555,10 @@ describe("query-link utilities", () => {
 
         expect(
           findUnknownSlug(catalog, { ...query, filtering: { rules } }),
-        ).toStrictEqual({ kind: "group", slug: "gone" });
+        ).toStrictEqual({
+          kind: "group",
+          slug: "gone",
+        });
       },
     );
 
@@ -822,6 +831,74 @@ describe("query-link utilities", () => {
 
       expect(read({ filtering: { rules: [rule] } }).filtering).toStrictEqual({
         rules: [ROWS],
+      });
+    });
+  });
+
+  describe("a catalog of attributes", () => {
+    const catalog: AttributeCatalog = {
+      attributes: SAMPLE_ATTRIBUTES.map((attribute) =>
+        attribute.slug === "status"
+          ? {
+              ...attribute,
+              defaultFilter: { operator: "IS" as const, values: ["open"] },
+            }
+          : attribute,
+      ),
+      displays: [],
+      layouts: [],
+      sorts: [{ name: "Count", slug: "count" }],
+      views: [],
+    };
+    const empty: QueryState = { display: [], layout: "table" };
+    const open = { field: "status", operator: "IS", values: ["open"] } as const;
+
+    it("adds each required filter from its default, and keeps it", () => {
+      const filled = withRequiredFilters(empty, catalog);
+      const rule = filled.filtering?.rules[0] ?? open;
+
+      expect(filled.filtering?.rules).toStrictEqual([open]);
+      expect(isRequiredRule(rule, catalog)).toBe(true);
+      expect(findRequired([rule], catalog).only).toContain(rule);
+      expect(withRequiredFilters(filled, catalog)).toBe(filled);
+    });
+
+    it("knows roots, attributes and grouping steps where each strip offers them", () => {
+      expect(
+        findUnknownSlug(catalog, {
+          ...empty,
+          filtering: {
+            rules: [
+              { field: "look", operator: "IS", values: ["red"] },
+              { field: "color", operator: "IS", values: ["red"] },
+              { field: "weight", operator: "BETWEEN", values: ["1", "2"] },
+            ],
+          },
+          grouping: { levels: ["look", "weight-by-ten", "color"] },
+          sorting: {
+            levels: [
+              { field: "look", order: "ASCENDING" },
+              { field: "count", order: "ASCENDING" },
+            ],
+          },
+        }),
+      ).toBeUndefined();
+    });
+
+    it.each([
+      ["group", { grouping: { levels: ["label"] } }, "label"],
+      [
+        "field",
+        {
+          sorting: { levels: [{ field: "kind", order: "ASCENDING" as const }] },
+        },
+        "kind",
+      ],
+      ["field", { selecting: { attributes: ["color"] } }, "color"],
+    ])("names a %s the strip does not offer", (kind, query, slug) => {
+      expect(findUnknownSlug(catalog, { ...empty, ...query })).toStrictEqual({
+        kind,
+        slug,
       });
     });
   });

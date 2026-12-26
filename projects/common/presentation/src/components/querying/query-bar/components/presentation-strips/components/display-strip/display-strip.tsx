@@ -3,7 +3,10 @@ import { SlidersHorizontal } from "lucide-react";
 import { toNodes } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 
-import type { QueryBarPickStripProperties } from "../../../../query-bar.types";
+import type {
+  AnyCatalogStripProperties,
+  QueryBarPickStripProperties,
+} from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -12,7 +15,10 @@ import type { ReactNode } from "react";
  * Renders the display strip: how the results are presented, ticked in its menu alone, or nothing when the catalog offers no way.
  */
 export function DisplayStrip(
-  properties: Readonly<QueryBarPickStripProperties>,
+  properties: Readonly<
+    AnyCatalogStripProperties &
+      Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked">
+  >,
 ): ReactNode {
   const {
     catalog,
@@ -65,6 +71,7 @@ export function DisplayStrip(
         },
         title: "Display",
       }}
+      renderInPlace={properties.renderInPlace}
     />
   );
 }

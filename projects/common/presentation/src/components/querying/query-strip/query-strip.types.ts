@@ -1,3 +1,4 @@
+import type { FacetOperatorProperties } from "../query-bar/components/facet-actions/components/facet-operator/facet-operator";
 import type { FacetSource } from "../query-bar/components/facet-actions/facet-actions.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
@@ -66,6 +67,8 @@ export interface QueryFacetSegmentModel {
    * Draws the icon alone, the label naming the button.
    */
   iconOnly?: boolean | undefined;
+  /** Whether the panel is open, for a caller that opens it itself. */
+  isOpen?: boolean | undefined;
   key: string;
   label: string;
   /**
@@ -76,10 +79,14 @@ export interface QueryFacetSegmentModel {
    * Called as the menu or panel opens, such as to load it.
    */
   onOpen?: (() => void) | undefined;
+  /** Told as a panel given `isOpen` should open or close. */
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   /**
    * What a press does, for a button that opens nothing.
    */
   onPress?: (() => void) | undefined;
+  /** Opens a filter's operators, or a group level's steps, from the button. */
+  operator?: Omit<FacetOperatorProperties, "trigger"> | undefined;
   /**
    * What the button opens in place of a menu; it may close itself.
    */
@@ -141,3 +148,9 @@ export interface QueryStripModel {
   panel?: ((close: () => void) => ReactNode) | undefined;
   title: string;
 }
+
+/** Draws a strip's menu in place of the strip. */
+export type RenderStripInPlace = (content: {
+  menu: QueryMenuModel | undefined;
+  title: string;
+}) => ReactNode;

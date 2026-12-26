@@ -4,6 +4,7 @@ import type {
   AttributeRowActions,
   AttributeStrip,
   AttributeView,
+  RenderValuePanel,
 } from "../attribute-menu/attribute-menu.types";
 import type { FilterDateRange } from "../date-facet/date-facet.types";
 import type { ReactNode } from "react";
@@ -29,8 +30,8 @@ export interface QuerySheetBinding {
   onOpen?: ((slug: string) => void) | undefined;
   /** With its view's own filters filled in. */
   query: QueryState;
-  /** What days are picked in; the reader's own without it. */
-  timeZone?: string | undefined;
+  /** Draws a typed attribute's inputs in Filter. */
+  renderValuePanel: RenderValuePanel;
   /** The icon an attribute's slug stands for. */
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
@@ -50,7 +51,7 @@ export type QuerySheetView =
 /** What every part of the attribute list reads and tells. */
 export interface SheetListing extends Pick<
   QuerySheetBinding,
-  "onChange" | "onOpen" | "timeZone" | "toIcon"
+  "onChange" | "onOpen" | "renderValuePanel" | "toIcon"
 > {
   actions: AttributeRowActions;
   /** Opens or shuts an attribute. */

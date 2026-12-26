@@ -14,9 +14,10 @@ import {
   searchSchema,
 } from "./query-link.constants";
 
+import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
+  AnyQueryCatalog,
   QueryAttribute,
-  QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
   QueryState,
@@ -33,7 +34,7 @@ import type {
 /** The rules meeting a required filter, and those that alone meet theirs. */
 export function findRequired(
   rules: readonly QueryFilterRule[],
-  catalog: QueryCatalog,
+  catalog: AnyQueryCatalog,
 ): { only: Set<QueryFilterRule>; required: Set<QueryFilterRule> } {
   const required = new Set<QueryFilterRule>();
   const only = new Map<string, QueryFilterRule | undefined>();
@@ -53,7 +54,7 @@ export function findRequired(
 
 /** The first slug the query names that the catalog lacks, so that no read is made for it. */
 export function findUnknownSlug(
-  catalog: QueryCatalog,
+  catalog: AnyQueryCatalog,
   value: QueryState,
 ): QueryUnknownSlug | undefined {
   const filtered = listFilterSlugs(value);
@@ -98,7 +99,7 @@ export function fitOpen(value: QueryState): QueryState {
  */
 export function isRequiredRule(
   rule: QueryFilterRule,
-  { attributes }: QueryCatalog,
+  { attributes }: AnyQueryCatalog,
 ): boolean {
   const { either, field, operator, values } = rule;
   const isUnfinished =
@@ -107,8 +108,13 @@ export function isRequiredRule(
   if (either !== undefined || isUnfinished) return false;
 
   // Loops rather than callbacks keep these call stacks shallow.
-  for (const { required, slug } of attributes) {
-    if (slug === field && required !== undefined) return true;
+  for (const attribute of attributes) {
+    const isKept =
+      "strips" in attribute
+        ? attribute.required !== undefined
+        : attribute.isFilteringRequired;
+
+    if (attribute.slug === field && isKept) return true;
   }
 
   return false;
@@ -251,7 +257,7 @@ export function withOpenPaths(
  */
 export function withRequiredFilters(
   state: QueryState,
-  catalog: QueryCatalog,
+  catalog: AnyQueryCatalog,
 ): QueryState {
   const {
     filtering = findOption(catalog.views, state.viewing?.view ?? "")?.query
@@ -265,8 +271,17 @@ export function withRequiredFilters(
     if (isRequiredRule(rule, catalog)) met.add(rule.field);
   }
 
-  for (const { required, slug } of catalog.attributes) {
-    if (required !== undefined && !met.has(slug)) missing.push(required.rule);
+  for (const attribute of catalog.attributes) {
+    const { slug } = attribute;
+    let rule: QueryFilterRule | undefined;
+
+    if ("strips" in attribute) {
+      rule = attribute.required?.rule;
+    } else if (attribute.isFilteringRequired && attribute.defaultFilter) {
+      rule = { field: slug, ...attribute.defaultFilter };
+    }
+
+    if (rule !== undefined && !met.has(slug)) missing.push(rule);
   }
 
   return missing.length === 0
@@ -276,13 +291,59 @@ export function withRequiredFilters(
 
 // 🔏 Private Functions
 
-/** Whether an attribute takes an operator that scores, so relevance sorts. */
-function canScore(attributes: readonly QueryAttribute[]): boolean {
-  for (const { continuous } of attributes) {
-    if (continuous?.kind !== "text") continue;
+/** Adds what each strip offers of the shared attribute shape. */
+function addShared(
+  offered: ReturnType<typeof toOffered>,
+  attributes: AnyQueryCatalog["attributes"],
+): void {
+  const shared = new Map<string, Attribute>();
 
-    for (const operator of continuous.operators) {
-      if (SCORED_OPERATORS.has(operator)) return true;
+  for (const attribute of attributes) {
+    if (!("strips" in attribute)) shared.set(attribute.slug, attribute);
+  }
+
+  for (const attribute of shared.values()) {
+    const { isFilterable, isFilteringRequired, isGroupable } = attribute;
+    const isGrouped =
+      isGroupable === true || attribute.isGroupingRequired === true;
+    const strips = [
+      ["filter", isFilterable === true || isFilteringRequired],
+      ["group", isGrouped],
+      ["sort", attribute.isSortable === true],
+    ] as const;
+    // A root is offered wherever anything of its is.
+    const named: QueryCatalogOption[] = [attribute];
+
+    for (const { slug } of attribute.parents ?? []) {
+      const parent = shared.get(slug);
+
+      if (parent && !parent.parents?.length) named.push(parent);
+    }
+
+    for (const [strip, isOffered] of strips) {
+      if (isOffered) offered[strip].push(...named);
+    }
+
+    if (attribute.isSelectable === true) offered.select.push(attribute);
+    if (isGrouped) offered.group.push(...(attribute.groupingSteps ?? []));
+  }
+}
+
+/** Whether an attribute takes an operator that scores, so relevance sorts. */
+function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
+  const scored: ReadonlySet<string> = SCORED_OPERATORS;
+
+  for (const attribute of attributes) {
+    let operators: readonly string[] = [];
+
+    if (!("strips" in attribute)) {
+      operators = attribute.operators ?? [];
+    } else if (attribute.continuous?.kind === "text") {
+      operators = attribute.continuous.operators;
+    }
+
+    for (const operator of operators) {
+      if (scored.has(operator)) return true;
     }
   }
 
@@ -349,7 +410,7 @@ function listGroupingSlugs({
 
 /** Every slug the query names, by the kind of catalog option it must be. */
 function listNamedSlugs(
-  catalog: QueryCatalog,
+  catalog: AnyQueryCatalog,
   value: QueryState,
   { grouped, picked, ranged }: ReturnType<typeof listFilterSlugs>,
 ): {
@@ -362,6 +423,7 @@ function listNamedSlugs(
   };
   const sorted: string[] = [];
   const offered = toOffered(catalog);
+  addShared(offered, catalog.attributes);
 
   // Relevance is the strips' own sort, which no catalog need list.
   if (canScore(catalog.attributes)) offered.sort.push(RELEVANCE_OPTION);
@@ -414,16 +476,23 @@ function toEncodedLength(text: string): number {
 function toOffered({
   attributes,
   sorts = [],
-}: QueryCatalog): Record<
+}: AnyQueryCatalog): Record<
   QueryAttribute["strips"][number],
   QueryCatalogOption[]
 > {
   const offered: Record<
     QueryAttribute["strips"][number],
     QueryCatalogOption[]
-  > = { filter: [], group: [], select: [], sort: [...sorts] };
+  > = {
+    filter: [],
+    group: [],
+    select: [],
+    sort: [...sorts],
+  };
 
   for (const attribute of attributes) {
+    if (!("strips" in attribute)) continue;
+
     for (const strip of attribute.strips) offered[strip].push(attribute);
 
     // An attribute no strip offers is there to name a pick.

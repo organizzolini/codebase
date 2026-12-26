@@ -1,0 +1,56 @@
+import { renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { CATALOG } from "../../../../../../query-bar.fixtures";
+import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+
+import { useSheetCatalog } from "./use-sheet-catalog";
+
+import type {
+  AnyQueryCatalog,
+  QueryState,
+} from "../../../../../../query-bar.types";
+import type { UseSheetCatalogResult } from "./use-sheet-catalog.types";
+
+const SHARED = {
+  attributes: SAMPLE_ATTRIBUTES,
+  displays: [],
+  layouts: [],
+  views: [],
+};
+
+/** What the hook gives a catalog, at a screen's width. */
+function at(
+  width: number,
+  catalog: AnyQueryCatalog,
+  display: readonly string[] = [],
+): UseSheetCatalogResult {
+  vi.stubGlobal("innerWidth", width);
+  const value: QueryState = { display, layout: "table" };
+
+  return renderHook(() => useSheetCatalog({ catalog, value })).result.current;
+}
+
+describe(useSheetCatalog, () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("offers Compact on a desktop, and draws the side sheet once picked", () => {
+    expect(at(1200, SHARED).sheet).toBeUndefined();
+    expect(at(1200, SHARED).offered?.displays).toHaveLength(1);
+    expect(at(1200, SHARED, ["compact"]).sheet?.variant).toBe("side");
+  });
+
+  it("draws a phone's bar, where Compact is not offered", () => {
+    expect(at(390, SHARED).sheet?.variant).toBe("bottom");
+    expect(at(390, SHARED).offered?.displays).toStrictEqual([]);
+  });
+
+  it("leaves an old catalog alone", () => {
+    expect(at(390, CATALOG, ["compact"])).toStrictEqual({
+      offered: undefined,
+      sheet: undefined,
+    });
+  });
+});

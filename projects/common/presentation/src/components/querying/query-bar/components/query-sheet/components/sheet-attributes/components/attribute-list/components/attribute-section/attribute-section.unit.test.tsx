@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../../../../../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../../../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { AttributeSection } from "./attribute-section";
@@ -25,6 +28,7 @@ describe(AttributeSection, () => {
         onChange={vi.fn<() => void>()}
         onToggle={vi.fn<() => void>()}
         opened={new Set()}
+        renderValuePanel={renderSampleValuePanel}
         root={{
           attribute: {
             isDisabled: false,

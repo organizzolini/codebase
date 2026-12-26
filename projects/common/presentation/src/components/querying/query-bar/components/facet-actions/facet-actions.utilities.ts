@@ -12,6 +12,25 @@ import type { FacetPlace } from "./facet-actions.types";
 
 // 🌎 Public Functions
 
+/** The query less a standing default sort, which only reverses, else itself. */
+export function dropStanding(
+  { attributes }: AttributeIndex,
+  query: QueryState,
+): QueryState {
+  const levels = query.sorting?.levels ?? [];
+  const own: QuerySortLevel[] = [];
+
+  for (const level of levels) {
+    if (!attributes.get(level.field)?.standing) own.push(level);
+  }
+
+  if (own.length === levels.length) return query;
+
+  const { sorting: _sorting, ...rest } = query;
+
+  return own.length === 0 ? rest : { ...rest, sorting: { levels: own } };
+}
+
 /** Gives a filter an unused "or" name, or keeps the one it has. */
 export function joinWithOr(
   query: QueryState,

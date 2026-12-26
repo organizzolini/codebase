@@ -20,6 +20,7 @@ import {
 } from "../../../../query-bar.utilities";
 
 import {
+  toChosenBeside,
   toPickedLevels,
   toReplaced,
   toSortLimit,
@@ -196,34 +197,6 @@ export function SortStrip(
 }
 
 // 🔏 Private Functions
-
-/** The levels chosen beside a default that stands, or none once it is replaced. */
-function toChosenBeside(
-  levels: readonly QuerySortLevel[],
-  { field, order }: QuerySortLevel,
-  sets: readonly (readonly string[])[],
-): QuerySortLevel[] | undefined {
-  const chosen: QuerySortLevel[] = [];
-  let exclusive: readonly string[] | undefined;
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const set of sets) if (set.includes(field)) exclusive ??= set;
-
-  for (const [index, level] of levels.entries()) {
-    if (level.field === field && level.order === order) {
-      // Written last it still stands; ahead of others it was chosen.
-      if (index === levels.length - 1) continue;
-
-      return undefined;
-    }
-
-    if (!exclusive || exclusive.includes(level.field)) return undefined;
-
-    chosen.push(level);
-  }
-
-  return chosen;
-}
 
 /** Splits the levels into those chosen and the default sort that still stands. */
 function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {

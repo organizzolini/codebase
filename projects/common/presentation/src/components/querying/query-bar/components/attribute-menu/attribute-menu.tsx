@@ -17,6 +17,7 @@ import type {
   Attribute,
   AttributeRowActions,
   AttributeStrip,
+  RenderValuePanel,
 } from "./attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -45,9 +46,9 @@ export interface AttributeMenuProperties {
   renderRowEnd?:
     | ((attribute: Attribute, tabIndex: number) => ReactNode)
     | undefined;
+  /** Draws a typed attribute's inputs in Filter. */
+  renderValuePanel: RenderValuePanel;
   strip: AttributeStrip;
-  /** What days are picked in; the reader's own without it. */
-  timeZone?: string | undefined;
   /** The icon an attribute's slug stands for. */
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
@@ -158,7 +159,7 @@ export function AttributeMenu(
                 onOpen={onOpen}
                 open={open}
                 renderRowEnd={renderRowEnd}
-                timeZone={properties.timeZone}
+                renderValuePanel={properties.renderValuePanel}
                 toIcon={toIcon}
                 view={view}
               />

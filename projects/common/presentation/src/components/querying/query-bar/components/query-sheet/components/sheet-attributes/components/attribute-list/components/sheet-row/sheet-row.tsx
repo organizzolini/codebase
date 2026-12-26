@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
+import { toReferences } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 import { RowFacts } from "../../../../../../../attribute-menu/components/attribute-row/components/row-facts/row-facts";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
@@ -34,7 +35,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
   const { className, icon, isOpen = false, kind, row } = properties;
   const { onOpen, onTick } = properties;
   const { attribute, blocked, box, isDisabled } = row;
-  const { link, name } = attribute;
+  const { name } = attribute;
   const isOff = isDisabled || blocked !== undefined;
   const Chevron = isOpen ? ChevronUp : ChevronDown;
 
@@ -146,27 +147,32 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
           )}
         </>
       )}
-      {link ? toLink(link, name) : null}
+      {toReferences(attribute).map((reference): ReactNode => toLink(reference))}
     </div>
   );
 }
 
 // 🔏 Private Functions
 
-/** The link to learn more about the attribute. */
-function toLink(link: string, name: string): ReactNode {
+/** One of the attribute's references. */
+function toLink({
+  href,
+  label,
+  spoken,
+}: ReturnType<typeof toReferences>[number]): ReactNode {
   return (
     <a
-      aria-label={`Learn more about ${name}`}
+      key={href}
+      aria-label={spoken}
       className={cn(
         FOCUS_RING,
         "text-primary flex min-h-11 shrink-0 items-center px-2 text-xs underline-offset-4 hover:underline",
       )}
-      href={link}
+      href={href}
       rel="noreferrer"
       target="_blank"
     >
-      Learn more
+      {label}
     </a>
   );
 }

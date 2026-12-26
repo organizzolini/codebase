@@ -3,11 +3,31 @@ import type {
   QueryMenuOptions,
   QuerySortOrder,
   QueryStripAdditions,
+  RenderStripInPlace,
 } from "../query-strip/query-strip.types";
+import type { Attribute } from "./components/attribute-menu/attribute-menu.types";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
+
+/** What a strip that reads either catalog takes. */
+export interface AnyCatalogStripProperties extends Omit<
+  QueryBarStripProperties,
+  "catalog"
+> {
+  catalog: AnyQueryCatalog;
+  /** Draws the strip's menu in place, for the sheet. */
+  renderInPlace?: RenderStripInPlace | undefined;
+}
+
+/** A catalog of either shape, while sites move to the shared one. */
+export type AnyQueryCatalog = AttributeCatalog | QueryCatalog;
+
+/** A catalog whose attributes are shaped as every API returns them. */
+export interface AttributeCatalog extends Omit<QueryCatalog, "attributes"> {
+  attributes: readonly Attribute[];
+}
 
 /** One thing a query can name, and the strips that offer it. */
 export interface QueryAttribute extends QueryCatalogOption {
@@ -154,6 +174,8 @@ export interface QueryCatalogLimits {
   groupingLevels?: number | undefined;
   /** Attributes a selection returns, its metrics not counted. */
   selectingAttributes?: number | undefined;
+  /** Attributes a sorting reaches, once its roots are expanded. */
+  sortingAttributes?: null | number | undefined;
   /** Levels in a sorting. */
   sortingLevels?: number | undefined;
 }

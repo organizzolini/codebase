@@ -3,15 +3,16 @@ import { Rows3 } from "lucide-react";
 import { QueryPagerMenu } from "../../../query-pager/components/query-pager-menu/query-pager-menu";
 import { QueryPager } from "../../../query-pager/query-pager";
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { setSlice, toDefaultPageSize } from "../../query-bar.utilities";
 
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import { toPager } from "./page-strip.utilities";
+
+import type { AnyCatalogStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The strip's properties, and how many rows it pages. */
-export interface PageStripProperties extends QueryBarStripProperties {
+export interface PageStripProperties extends AnyCatalogStripProperties {
   total?: number | undefined;
 }
 
@@ -23,27 +24,12 @@ export interface PageStripProperties extends QueryBarStripProperties {
 export function PageStrip(
   properties: Readonly<PageStripProperties>,
 ): ReactNode {
-  const { className, icon = Rows3, onChange, total, value } = properties;
+  const { className, icon = Rows3 } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const pagination = value.pagination ?? {
-    page: 1,
-    size: toDefaultPageSize(properties.catalog.pageSizes),
-  };
-  const { page, size } = pagination;
-  const shared = {
-    onChange: (next: { page: number; size: number }): void => {
-      // Named, so a move from the default size is told from a resize.
-      onChange(setSlice({ ...value, pagination }, "pagination", next));
-    },
-    page,
-    size,
-    sizes: properties.catalog.pageSizes,
-    title: "Page",
-    total,
-  };
+  const shared = toPager(properties);
 
   // 💪 Handlers
 

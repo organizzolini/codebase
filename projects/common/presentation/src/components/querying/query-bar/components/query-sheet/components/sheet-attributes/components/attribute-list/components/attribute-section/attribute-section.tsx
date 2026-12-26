@@ -1,6 +1,6 @@
+import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
 import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
-import { LimitedRow } from "../../../../../../../attribute-menu/components/limited-row/limited-row";
 import { AttributeEntry } from "../attribute-entry/attribute-entry";
 import { SheetRow } from "../sheet-row/sheet-row";
 
@@ -46,7 +46,7 @@ export function AttributeSection(
       data-testid="attribute-section"
     >
       <div className="text-muted-foreground mt-2 flex min-h-11 items-center text-sm font-medium">
-        <LimitedRow
+        <AttributeRow
           row={root}
           view={view}
         >
@@ -60,7 +60,7 @@ export function AttributeSection(
               row={row}
             />
           )}
-        </LimitedRow>
+        </AttributeRow>
       </div>
       {attributes.map((row) => (
         <AttributeEntry

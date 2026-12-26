@@ -2,11 +2,14 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import * as shared from "../../../index";
 
-import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
+import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fixtures";
+import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
   hasScoredRule,
+  isAttributeCatalog,
   listNamedAttributes,
+  listUnloaded,
   nameOf,
   setSlice,
   toChanges,
@@ -47,6 +50,18 @@ interface InterfaceQueryInput {
 }
 
 describe("query-bar utilities", () => {
+  describe(isAttributeCatalog, () => {
+    it("tells the shared attribute shape from the old one", () => {
+      const empty = { displays: [], layouts: [], views: [] };
+
+      expect(
+        isAttributeCatalog({ ...empty, attributes: SAMPLE_ATTRIBUTES }),
+      ).toBe(true);
+      expect(isAttributeCatalog(CATALOG)).toBe(false);
+      expect(isAttributeCatalog({ ...empty, attributes: [] })).toBe(false);
+    });
+  });
+
   describe(nameOf, () => {
     it("names the option, else falls back to the slug", () => {
       const options = [{ name: "Table", slug: "table" }];
@@ -332,6 +347,45 @@ describe("query-bar utilities", () => {
         listNamedAttributes({ ...EMPTY_QUERY, filtering: { rules } }),
       ).toStrictEqual([]);
     });
+
+    it("leaves out the ones it is told to skip", () => {
+      expect(
+        listNamedAttributes(
+          { ...EMPTY_QUERY, grouping: { lists: [["color/red", "size/4"]] } },
+          ["color"],
+        ),
+      ).toStrictEqual(["size"]);
+    });
+  });
+
+  describe(listUnloaded, () => {
+    it("lists the shared categories with nothing beneath them", () => {
+      const unloaded = listUnloaded({
+        ...CATALOG,
+        attributes: SAMPLE_ATTRIBUTES,
+      });
+
+      expect(unloaded.has("red")).toBe(true);
+      expect(unloaded.has("color")).toBe(false);
+      expect(unloaded.has("label")).toBe(false);
+    });
+
+    it("lists the old options still to be read", () => {
+      const unloaded = listUnloaded({
+        ...CATALOG,
+        attributes: [
+          { discrete: {}, name: "Tag", slug: "tag", strips: ["filter"] },
+          {
+            discrete: { options: [] },
+            name: "Kind",
+            slug: "kind",
+            strips: ["filter"],
+          },
+        ],
+      });
+
+      expect([...unloaded]).toStrictEqual(["tag"]);
+    });
   });
 
   describe(toChanges, () => {
@@ -551,7 +605,11 @@ describe("query-bar utilities", () => {
     const rule = (
       values: readonly string[],
       operator: QueryOperator = "IS",
-    ): QueryFilterRule => ({ field: "a", operator, values });
+    ): QueryFilterRule => ({
+      field: "a",
+      operator,
+      values,
+    });
 
     // Each value counts, so no condition is sent more values than the cap.
     it.each<[string, QueryFilterRule[], number]>([

@@ -3,6 +3,7 @@ import type {
   AttributeIndex,
   AttributeStrip,
   BoxState,
+  MenuAttribute,
 } from "../../attribute-menu.types";
 
 // 🌎 Public Functions
@@ -21,11 +22,51 @@ export function boxState(
   return count === covered?.length ? "on" : "partial";
 }
 
+/**
+ * A grouping's levels as the results nest them: a root as its groupable
+ * attributes, each once.
+ */
+export function expandLevels(
+  attributes: readonly Attribute[],
+  levels: readonly string[],
+): string[] {
+  const expanded = new Set<string>();
+
+  // Loops rather than callbacks keep these call stacks shallow.
+  for (const level of levels) {
+    const found: { order: number; slug: string }[] = [];
+    const isRoot = !attributes.some(
+      ({ parents, slug }) => slug === level && parents?.length,
+    );
+
+    for (const attribute of isRoot ? attributes : []) {
+      const { isDisabled, isGroupable, isGroupingRequired } = attribute;
+      const link = attribute.parents?.find((parent) => parent.slug === level);
+
+      if (link && !isDisabled && (isGroupable || isGroupingRequired)) {
+        // A stepped attribute is grouped by its first step.
+        const slug = attribute.groupingSteps?.[0]?.slug ?? attribute.slug;
+        let at = found.length;
+
+        while (at > 0 && (found[at - 1]?.order ?? 0) > link.order) at--;
+
+        found.splice(at, 0, { order: link.order, slug });
+      }
+    }
+
+    for (const { slug } of found) expanded.add(slug);
+
+    if (found.length === 0) expanded.add(level);
+  }
+
+  return [...expanded];
+}
+
 /** Looks the attributes up once, for every row and tick that follows. */
 export function indexAttributes(
-  attributes: readonly Attribute[],
+  attributes: readonly MenuAttribute[],
 ): AttributeIndex {
-  const bySlug = new Map<string, Attribute>();
+  const bySlug = new Map<string, MenuAttribute>();
   const inputs = new Set<string>();
   const roots: Attribute[] = [];
   const steps = new Map<string, string>();
@@ -62,10 +103,8 @@ export function indexAttributes(
   };
 }
 
-// 🔏 Private Functions
-
 /** Each parent's children, in the order of their link to it. */
-function toChildren(
+export function toChildren(
   attributes: readonly Attribute[],
 ): Map<string, Attribute[]> {
   const children = new Map<string, Attribute[]>();
@@ -89,6 +128,8 @@ function toChildren(
 
   return children;
 }
+
+// 🔏 Private Functions
 
 /** What each box of a strip stands for, leaving out any with none. */
 function toCovered(

@@ -1,4 +1,8 @@
-import type { Attribute } from "./attribute-menu.types";
+import { createElement } from "react";
+
+import { ValuePanel } from "./components/value-panel/value-panel";
+
+import type { Attribute, RenderValuePanel } from "./attribute-menu.types";
 
 // 🔐 Private Functions
 
@@ -32,6 +36,10 @@ const value = (
   });
 
 // 🔑 Public Constants
+
+/** A typed attribute's inputs, as the bar draws them. */
+export const renderSampleValuePanel: RenderValuePanel = (binding) =>
+  createElement(ValuePanel, binding);
 
 /** `look` has four attributes, `origin` one, `record` the special cases. */
 export const SAMPLE_ATTRIBUTES: readonly Attribute[] = [

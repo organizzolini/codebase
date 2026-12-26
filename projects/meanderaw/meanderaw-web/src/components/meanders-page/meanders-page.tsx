@@ -70,49 +70,51 @@ export function MeandersPage(
         total={query.total}
         value={query.shown}
       />
-      <OpenNoticeRegion notice={query.notice} />
-      {unknownError ? (
-        <QueryFailure
-          className="mt-4"
-          error={unknownError}
-          {...describeFailure(unknownError)}
-        />
-      ) : (
-        <QueryResults
-          cardMinimumWidth="24rem"
-          catalog={query.catalog}
-          className="mt-4"
-          columns={query.headers}
-          depth={query.depth}
-          describeFailure={describeFailure}
-          noun="meanders"
-          onChange={query.handleChange}
-          onTotal={query.onTotal}
-          readLevel={readLevel}
-          readRows={readRows}
-          renderCard={(meander) => (
-            <MeanderEntry
-              attributes={query.catalog.attributes}
-              layout="list"
-              meander={meander}
-              repeats={query.repeats}
-              selected={query.selected}
-            />
-          )}
-          renderCells={(meander) => (
-            <MeanderEntry
-              attributes={query.catalog.attributes}
-              layout="table"
-              meander={meander}
-              repeats={query.repeats}
-              selected={query.selected}
-            />
-          )}
-          results={query.results}
-          rowKey={(meander) => meander.id}
-          value={query.shown}
-        />
-      )}
+      <div data-testid="meanders-results">
+        <OpenNoticeRegion notice={query.notice} />
+        {unknownError ? (
+          <QueryFailure
+            className="mt-4"
+            error={unknownError}
+            {...describeFailure(unknownError)}
+          />
+        ) : (
+          <QueryResults
+            cardMinimumWidth="24rem"
+            catalog={query.catalog}
+            className="mt-4"
+            columns={query.headers}
+            depth={query.depth}
+            describeFailure={describeFailure}
+            noun="meanders"
+            onChange={query.handleChange}
+            onTotal={query.onTotal}
+            readLevel={readLevel}
+            readRows={readRows}
+            renderCard={(meander) => (
+              <MeanderEntry
+                attributes={query.catalog.attributes}
+                layout="list"
+                meander={meander}
+                repeats={query.repeats}
+                selected={query.selected}
+              />
+            )}
+            renderCells={(meander) => (
+              <MeanderEntry
+                attributes={query.catalog.attributes}
+                layout="table"
+                meander={meander}
+                repeats={query.repeats}
+                selected={query.selected}
+              />
+            )}
+            results={query.results}
+            rowKey={(meander) => meander.id}
+            value={query.shown}
+          />
+        )}
+      </div>
     </div>
   );
 }

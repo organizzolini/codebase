@@ -10,6 +10,8 @@ import {
 
 import type { QueryStripFold } from "../query-strip/query-strip.types";
 import type {
+  AnyQueryCatalog,
+  AttributeCatalog,
   QueryAttribute,
   QueryBarStripProperties,
   QueryCatalogOption,
@@ -136,6 +138,18 @@ export function hasScoredRule(value: QueryState): boolean {
   return false;
 }
 
+/** Whether a catalog's attributes are of the shared shape. */
+export function isAttributeCatalog(
+  catalog: AnyQueryCatalog,
+): catalog is AttributeCatalog {
+  // Only an old attribute names its strips.
+  for (const attribute of catalog.attributes) {
+    if (!("strips" in attribute)) return true;
+  }
+
+  return false;
+}
+
 /** Whether an operator compares numbers. */
 export function isNumberOperator(
   operator: QueryOperator,
@@ -144,7 +158,10 @@ export function isNumberOperator(
 }
 
 /** The attributes a query names options of, whose names need loading. */
-export function listNamedAttributes(value: QueryState): string[] {
+export function listNamedAttributes(
+  value: QueryState,
+  skipped: readonly string[] = [],
+): string[] {
   const named = new Set<string>();
 
   const { filters = [], lists = [] } = value.grouping ?? {};
@@ -160,6 +177,8 @@ export function listNamedAttributes(value: QueryState): string[] {
       named.add(rule.field);
     }
   }
+
+  for (const slug of skipped) named.delete(slug);
 
   return [...named];
 }
@@ -190,6 +209,33 @@ export function listSortLevels(
   }
 
   return listed;
+}
+
+/**
+ * The attributes whose values are still to be read: listed options without
+ * any, or a category of the shared shape with nothing beneath it.
+ */
+export function listUnloaded(catalog: AnyQueryCatalog): ReadonlySet<string> {
+  const unloaded = new Set<string>();
+
+  if (isAttributeCatalog(catalog)) {
+    for (const { slug, valueType } of catalog.attributes) {
+      // Typed values are written, not read.
+      if ((valueType ?? "CATEGORY") === "CATEGORY") unloaded.add(slug);
+    }
+
+    for (const { parents } of catalog.attributes) {
+      for (const parent of parents ?? []) unloaded.delete(parent.slug);
+    }
+  } else {
+    for (const { discrete, slug } of catalog.attributes) {
+      if (discrete !== undefined && discrete.options === undefined) {
+        unloaded.add(slug);
+      }
+    }
+  }
+
+  return unloaded;
 }
 
 /** The name of the option with a slug, else the slug itself. */

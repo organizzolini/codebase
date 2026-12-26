@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.constants";
 
 import { AttributeMenu } from "./attribute-menu";
-import { SAMPLE_ATTRIBUTES } from "./attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "./attribute-menu.fixtures";
 
 import type { QueryState } from "../../query-bar.types";
 import type { AttributeMenuProperties } from "./attribute-menu";
@@ -46,6 +49,7 @@ function open(options: Options = {}): {
 
     return createElement(AttributeMenu, {
       attributes: ATTRIBUTES,
+      renderValuePanel: renderSampleValuePanel,
       strip: "filter",
       ...rest,
       onChange: (next: QueryState) => {

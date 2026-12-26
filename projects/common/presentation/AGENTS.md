@@ -248,12 +248,14 @@ Give `renderRowEnd` a `RowActions` for the "⋮" of a picked row, which Tab reac
 from the active row. A date filter is `BETWEEN` two `YYYY-MM-DD` days, which the
 link keeps as it does two numbers, never one of each. Its columns are `tree`s
 with one tab stop each. `ValuePanel` and `AttributeResults` assume no columns,
-for a sheet to draw.
+for a sheet to draw. A typed attribute's inputs are not drawn inside: the caller's
+`renderValuePanel` draws a `ValuePanel`, with the time zone, so `QueryBar` and
+whoever else holds the menu stay within a page's component-depth limit.
 
 Callable depth is 3, so a function that calls helpers, such as `toggleFilter`,
 `toggleLevel`, `pickedSlugs`, `toPlaces` or `indexAttributes`, is called by a
 component directly, and its helpers are leaves that loop rather than take
-callbacks, as a row's are. `LimitedRow` tries each tick itself to say why a limit
+callbacks, as a row's are. `AttributeRow` tries each tick itself to say why a limit
 refuses it. Whoever draws `FacetActions`, `FacetOperator` or `RowActions` calls
 `indexAttributes` once and passes the index.
 
@@ -272,6 +274,28 @@ innermost thing first, and leaving an "or" runs `tidyFilters`. Editing an "or"
 ends once no rule carries it, and a drawer keeps the Escapes of its page.
 `AttributeState` works out what `AttributeMenu` and the sheet draw from, and
 writes their ticks.
+
+**The shared attributes.** A page moves to them by giving `QueryBar` an
+`AttributeCatalog`: a `QueryCatalog` whose `attributes` are the roots, attributes
+and values as the API returns them (`Attribute`). `isAttributeCatalog` tells the
+two shapes apart, and everything that takes a catalog takes either; the old one
+is to go.
+
+- Give the page's results as `QueryBar`'s `children`. A phone, or the display
+  `compact` (which the bar lists under Display and `toQueryInput` never sends),
+  draws `QuerySheet` in the strips' place; only the search box stays. Compact's
+  buttons are where the strips were, and a phone's bar follows the results.
+  Turning Compact on or off moves the focus to what took the control's place.
+- Pass `timeZone` for date inputs and `total` for the last page and the sheet's
+  closing button. `onLoadOptions` is asked for a category with nothing beneath it.
+- A `required` rule becomes `isFilteringRequired` with `defaultFilter`, a
+  `select.heading` the root's name over `isSelectable` attributes, and `parents`
+  `{ order, slug }` pairs. `sorts` stay, listed under "Results".
+- Count a grouping's depth by `expandLevels(attributes, levels)`, since a root in
+  Group stands for its groupable attributes.
+- `menus`, `icons` and `failedAttributes` mean what they did wherever a menu or
+  opener is drawn. No strip folds, and `QueryCatalog`'s `describeLevel` and
+  `defaultGroup` are not drawn.
 
 ### Query Client
 
