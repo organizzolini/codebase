@@ -4,7 +4,7 @@ import {
   DISCRETE_OPERATORS,
   NUMBER_OPERATORS,
   TEXT_OPERATORS,
-} from "../../event-filter-rule.entities";
+} from "../../filtering.constants";
 import {
   ATTRIBUTE_FIELD_PREFIX,
   CALENDAR_FIELD_IDS,

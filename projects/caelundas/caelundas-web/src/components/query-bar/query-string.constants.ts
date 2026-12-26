@@ -185,6 +185,9 @@ export const numberOperatorSchema = z.enum(COMPARISONS);
 /** The filter's field of the days shown. */
 export const DATE_FIELD = "date";
 
+/** A link filter's nodes: 64, less the site's 19. */
+export const FILTER_NODE_LIMIT = 45;
+
 /** The most days the table, Charts and Totals show at once. */
 export const MAXIMUM_DAYS = 366;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { toEventFilterInput } from "../../calendar-events-api.utilities";
 
 import {
   applyEvents,

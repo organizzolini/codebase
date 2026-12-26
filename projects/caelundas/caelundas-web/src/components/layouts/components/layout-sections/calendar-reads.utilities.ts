@@ -1,14 +1,21 @@
+import { ZodError } from "zod";
+
 import {
   findEventPage,
-  toEventFilterInput,
   toEventSelectInput,
 } from "../../../calendar-frame/events-api.utilities";
 import { keepOpenGroups } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
 import { listReadGroups } from "../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import {
+  countSentNodes,
+  listClauses,
+  toEventFilterInput,
+} from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import {
   toDays,
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { toGroupLists } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
@@ -21,6 +28,7 @@ import {
   isEdgesLayout,
   isMetricLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { FILTER_NODE_LIMIT } from "../../../query-bar/query-string.constants";
 import {
   defaultGroup,
   defaultPage,
@@ -41,7 +49,6 @@ import { GROUP_COLUMN } from "./components/layout-database-table/layout-database
 import type {
   CalendarEventRecord,
   DateSpan,
-  EventFilterGroupInput,
   EventGrouping,
   EventsReadQuery,
   FacetFieldsFragment,
@@ -57,6 +64,7 @@ import type {
   TableInputs,
   TreeInputs,
 } from "./calendar-reads.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
@@ -128,6 +136,15 @@ export async function readEvents(
 }
 
 /**
+ * Refuses the link as a broken one, its fault under the parameter it is in.
+ */
+export function refuseLink(parameter: string, message: string): never {
+  throw new Error(message, {
+    cause: new ZodError([{ code: "custom", message, path: [parameter] }]),
+  });
+}
+
+/**
  * The filter in both forms, the grouping, and the events' query: what a load asks of the events.
  */
 export function resolveQueries(
@@ -144,6 +161,9 @@ export function resolveQueries(
     search,
     context.facets,
   );
+
+  refuseWideFilter(filter);
+  refuseMixedGroup(search.group ?? [], context.facets);
 
   return {
     effectiveFilter,
@@ -171,7 +191,7 @@ export function resolveTreeInputs(
     catalog: Readonly<MetricCatalog>;
     chosen: ChosenMetrics | null;
     facets: readonly FacetFieldsFragment[];
-    filter: EventFilterGroupInput | null;
+    filter: null | QueryFilterNode;
     grouping: EventGrouping;
   }>,
 ): TreeInputs {
@@ -183,7 +203,8 @@ export function resolveTreeInputs(
     compare: isLinkComparing(search.display, grouping),
     ...toDayInputs(search, anchor),
     filter,
-    grouping,
+    // The API takes a value as its attribute's level, keeping that heading.
+    grouping: toGroupLists(grouping, createEventGroupFields(facets)),
     open: [
       ...listReadGroups(
         new Set(keepOpenGroups(search.open ?? [])),
@@ -212,6 +233,41 @@ function isGroupedLayout(
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );
+}
+
+/** Refuses a group level naming several attributes, or one an earlier level names. */
+function refuseMixedGroup(
+  group: EventGrouping,
+  facets: readonly FacetFieldsFragment[],
+): void {
+  const fieldByValue = new Map<string, string>();
+
+  for (const field of createEventGroupFields(facets)) {
+    for (const { id } of field.values) fieldByValue.set(id, field.id);
+  }
+
+  const named = new Set<string>();
+
+  for (const level of group) {
+    const fields = new Set(level.map((key) => fieldByValue.get(key) ?? key));
+    const [field = ""] = fields;
+
+    if (fields.size > 1 || named.has(field)) {
+      refuseLink("group", "Each group level names one attribute of its own.");
+    }
+
+    named.add(field);
+  }
+}
+
+/** Refuses a filter whose requests would pass the API's node cap. */
+function refuseWideFilter(filter: null | QueryFilterNode): void {
+  if (countSentNodes({ and: listClauses(filter) }) > FILTER_NODE_LIMIT) {
+    refuseLink(
+      "filter",
+      `A filter holds at most ${FILTER_NODE_LIMIT} rules and values.`,
+    );
+  }
 }
 
 /** The grouping for any view: the link's as written, else the default. */

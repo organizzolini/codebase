@@ -36,6 +36,9 @@ import type {
 } from "../../../events-query/events-query.types";
 import type { Provider } from "@nestjs/common";
 
+/** The page the reads ask for. */
+const PAGE = { page: 1, size: 100 };
+
 /** The service under test, its statements faked: each compiled query names its rows. */
 async function create(
   answer: (query: EventsQuery) => EventsRow[] = () => [],
@@ -115,7 +118,9 @@ describe(CalendarEventsReadService, () => {
 
     const { compile, events, service } = await create();
 
-    await expect(service.read({})).resolves.toStrictEqual({
+    await expect(
+      service.read({ query: { pagination: PAGE } }),
+    ).resolves.toStrictEqual({
       eventPage: {
         nodes: [],
         pageInfo: { count: 1, page: 1, size: 100 },
@@ -140,8 +145,10 @@ describe(CalendarEventsReadService, () => {
       { id: "b", total: 12 },
     ]);
     const answer = await service.read({
-      pagination: { page: 2, size: 5 },
-      sorting: [{ field: "name", order: SortOrder.ASCENDING }],
+      query: {
+        pagination: { page: 2, size: 5 },
+        sorting: { levels: [{ field: "name", order: SortOrder.ASCENDING }] },
+      },
     });
 
     expect(answer.eventPage?.pageInfo).toStrictEqual({
@@ -162,7 +169,8 @@ describe(CalendarEventsReadService, () => {
       { duration: 90, events: 3, "first-start": null },
     ]);
     const answer = await service.read({
-      selection: ["events", "first-start", "total-duration"],
+      metrics: ["events", "first-start", "total-duration"],
+      query: { pagination: PAGE },
     });
 
     expect(answer.eventPage).toBeNull();
@@ -193,9 +201,12 @@ describe(CalendarEventsReadService, () => {
       { distinct_start: 4, k0: "month-2026-03", total: 7 },
     ]);
     const answer = await service.read({
-      grouping: [["month"]],
-      selection: ["start"],
-      sorting: [{ field: "name", order: SortOrder.ASCENDING }],
+      query: {
+        grouping: { levels: ["month"] },
+        pagination: PAGE,
+        selecting: { attributes: ["start"] },
+        sorting: { levels: [{ field: "name", order: SortOrder.ASCENDING }] },
+      },
     });
 
     expect(answer.eventPage).toBeNull();
@@ -218,7 +229,9 @@ describe(CalendarEventsReadService, () => {
     const { service } = await create(() => [
       { k0: "month-2026-03", k1: "", total: 1 },
     ]);
-    const answer = await service.read({ grouping: [["month"], ["year"]] });
+    const answer = await service.read({
+      query: { grouping: { levels: ["month", "year"] }, pagination: PAGE },
+    });
 
     expect(answer.groupPage?.nodes[0]?.levels).toStrictEqual([
       { key: "month-2026-03", label: "March 2026" },

@@ -1,7 +1,6 @@
 import type {
   CalendarEventRecord,
   DateSpan,
-  EventFilterGroupInput,
   EventGrouping,
   EventsDataset,
   FacetFieldsFragment,
@@ -12,6 +11,7 @@ import type { LoadedMetrics } from "../../../layouts/components/layout-database-
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -85,7 +85,7 @@ export interface EmptinessContext {
   /**
    * The filter as the API reads it; null when none.
    */
-  filter: EventFilterGroupInput | null;
+  filter: null | QueryFilterNode;
   filtered: boolean;
   /** Aborts the probe with its load. */
   signal?: AbortSignal | undefined;

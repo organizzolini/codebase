@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { NUMBER_OPERATORS } from "./event-filter-rule.entities";
-import { eventFilterGroupSchema } from "./filtering.constants";
+import {
+  eventFilterGroupSchema,
+  NUMBER_OPERATORS,
+} from "./filtering.constants";
 import { CALENDAR_FIELD_IDS } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";

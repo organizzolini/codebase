@@ -12,6 +12,7 @@ import {
   COLUMN_LOOKS,
   COMPARE_UNAVAILABLE_NOTE,
   DISPLAY_OPTIONS,
+  FILTER_NODE_LIMIT,
   NAME_COLUMN,
   OFFERED_DISPLAYS,
   PAGE_SIZES,
@@ -58,7 +59,7 @@ export function toCalendarCatalog(
   return {
     defaultSort: defaultSort()[0],
     layouts: [],
-    limits: { groupingLevels: 16 },
+    limits: { filterNodes: FILTER_NODE_LIMIT, groupingLevels: 16 },
     pageSizes: [...PAGE_SIZES],
     ...picks,
     attributes: [...picks.attributes, ...values],

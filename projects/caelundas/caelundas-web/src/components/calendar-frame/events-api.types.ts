@@ -1,12 +1,8 @@
 import type {
-  CalendarEventsQueryVariables,
   EventAttributeFieldsFragment,
-  EventFilterCombinator,
-  FilterItemInput,
-  FilterOperator,
-  PaginationInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
+import type { QueryFilterNode, QueryInputShape } from "@codebase/presentation";
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
@@ -60,7 +56,7 @@ export interface CalendarEventRecord {
 /**
  * One `calendarEvents` call's GraphQL variables.
  */
-export type CalendarEventsCall = CalendarEventsQueryVariables;
+export type CalendarEventsCall = CalendarEventsVariables;
 
 /**
  * Input query accepted when building `calendarEvents` variables.
@@ -90,29 +86,8 @@ export interface CalendarEventsRead {
  * Narrowed GraphQL variables produced for `calendarEvents`.
  */
 export interface CalendarEventsVariables {
-  filtering?: FilterItemInput[];
-  grouping?: string[][];
-  pagination?: PaginationInput;
-  selection?: string[];
-  sorting?: SortLevelInput[];
-}
-
-/**
- * Iterative traversal state while flattening nested filter groups.
- */
-export interface CalendarFilterState {
-  created: {
-    entry: FilterItemInput;
-    nested: FilterItemInput[];
-    parent: FilterItemInput[];
-  }[];
-  items: FilterItemInput[];
-  stack: {
-    groups: readonly EventFilterGroupInput[];
-    into: FilterItemInput[];
-    rules: readonly EventFilterRuleInput[];
-    skippedField: string | undefined;
-  }[];
+  metrics?: string[];
+  query: QueryInputShape & { path?: string[] };
 }
 
 /**
@@ -169,25 +144,6 @@ export interface EventFieldFragment {
 }
 
 /**
- * Nested AND/OR filter group carried through client state before translation to `FilterItemInput`.
- */
-export interface EventFilterGroupInput {
-  combinator: EventFilterCombinator;
-  groups?: EventFilterGroupInput[] | null | undefined;
-  rules?: EventFilterRuleInput[] | null | undefined;
-}
-
-/**
- * One filter condition carried through client state before translation to `FilterItemInput`.
- */
-export interface EventFilterRuleInput {
-  filterOperator: FilterOperator;
-  negated?: boolean | null | undefined;
-  path: string[];
-  values?: null | string[] | undefined;
-}
-
-/**
  * Each level's slugs, as the link and the API's grouping take them.
  */
 export type EventGrouping = readonly (readonly string[])[];
@@ -233,7 +189,7 @@ export interface EventsReadQuery {
   days: readonly [string, string];
   /** Only the events starting or ending on one of `days`. */
   edgesOnly?: boolean | undefined;
-  filter?: EventFilterGroupInput | null | undefined;
+  filter?: null | QueryFilterNode | undefined;
   grouping?: EventGrouping | undefined;
   select?: EventSelectionInput | null | undefined;
   sort?: null | SortLevelInput[] | undefined;
@@ -284,7 +240,24 @@ export interface FacetValueFieldsFragment {
 }
 
 /**
- * One filter rule as the link and the API spell it.
+ * How a link's filter rule compares.
+ */
+export type FilterOperator =
+  | "BETWEEN"
+  | "CONTAINS"
+  | "EQ"
+  | "GT"
+  | "GTE"
+  | "IS_ANY_OF"
+  | "IS_NONE_OF"
+  | "LT"
+  | "LTE"
+  | "NEQ"
+  | "NOT_BETWEEN"
+  | "NOT_CONTAINS";
+
+/**
+ * One filter rule as the link spells it.
  */
 export interface FilterRule {
   field: string;
@@ -299,6 +272,13 @@ export interface GroupBatchRead {
   events: { parent: string; read: EventPageRead }[];
   levels: GroupPageRead[];
 }
+
+/**
+ * A count read's query, which groups.
+ */
+export type GroupedCallQuery = CalendarEventsCall["query"] & {
+  grouping: NonNullable<CalendarEventsCall["query"]["grouping"]>;
+};
 
 /**
  * Extra counts and metrics for a group read.
@@ -447,7 +427,7 @@ export interface OpenGroupCallContext {
   extras?: GroupExtras | undefined;
   grouping?: EventGrouping | undefined;
   isLeaf?: boolean | undefined;
-  pagination?: PaginationInput | undefined;
+  pagination?: PageQuery | undefined;
 }
 
 /**

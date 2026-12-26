@@ -5,7 +5,6 @@ import {
   monthRule,
 } from "../../../../../../../../../../../testing/event-filters";
 import { CATALOG } from "../../../../../../../../../../../testing/metrics/metric-catalog";
-import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { chooseMetrics } from "../../../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { readSelectedMetrics } from "../../../../../../../../../query-bar/query-string.utilities";
@@ -15,6 +14,7 @@ import {
   toMetricInputQuery,
   toTimelineInputQuery,
 } from "../../../use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
+import { toEventFilterInput } from "../../calendar-events-api.utilities";
 
 import {
   appendCountCalls,
@@ -398,16 +398,19 @@ describe(planGroupTree, () => {
       const calls: Parameters<typeof appendCountCalls>[2] = [];
 
       appendCountCalls(
-        { filtering: [], grouping: [["body"]] },
         {
-          periods: { by: "day", first: "2026-03-01", last: "2026-03-31" },
+          query: {
+            grouping: { levels: ["body"] },
+            pagination: { page: 1, size: 100 },
+          },
         },
+        { periods: { by: "day", first: "2026-03-01", last: "2026-03-31" } },
         calls,
       );
 
-      expect(calls.map((call) => call.grouping)).toStrictEqual([
-        [["body"], ["day"]],
-        [["body"], ["end-day"]],
+      expect(calls.map((call) => call.query.grouping?.levels)).toStrictEqual([
+        ["body", "day"],
+        ["body", "end-day"],
       ]);
     });
   });

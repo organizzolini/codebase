@@ -7,9 +7,8 @@ import { CalendarEventsInputService } from "../calendar-events-input/calendar-ev
 
 import { CALENDAR_LIMITS } from "./calendar-attributes.constants";
 
-import type { CalendarEventsInput } from "../../calendar-events.types";
 import type { CaelundasAttributesEntity } from "./calendar-attributes.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type { FilteringInput, GraphQLData } from "@codebase/interface";
 
 /**
  * Reads everything a calendar query can name, each value counting the events
@@ -34,18 +33,21 @@ export class CalendarAttributesService {
 
   // 🌎 Public Methods
 
-  /** Validates the inputs, then answers the rows, limits and metrics. */
+  /** Validates the filter, then answers the rows, limits and metrics. */
   public async read(
-    input: CalendarEventsInput,
+    filtering?: GraphQLData<FilteringInput> | null,
   ): Promise<GraphQLData<CaelundasAttributesEntity>> {
     const [index, catalog] = await Promise.all([
       this.attributesService.index(),
       this.measuresService.getCatalog(),
     ]);
-    const parsed = this.calendarEventsInputService.parse(input, index, catalog);
+    const { dates, filter } = this.calendarEventsInputService.readFiltering(
+      filtering,
+      index,
+    );
     const counts = await this.eventsService.countAttributes(
-      parsed.dates,
-      parsed.filter,
+      dates,
+      filter,
       index,
     );
 

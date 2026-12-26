@@ -614,6 +614,41 @@ describe("index", () => {
     );
   });
 
+  it.each([
+    [
+      "a filter past the API's cap",
+      `filter=${encodeURIComponent(
+        JSON.stringify([
+          {
+            field: "body",
+            operator: "IS_ANY_OF",
+            values: Array.from({ length: 60 }, (_, index) => `body-${index}`),
+          },
+        ]),
+      )}`,
+      "filter: A filter holds at most 45 rules and values.",
+    ],
+    [
+      "a group level mixing attributes",
+      `group=${encodeURIComponent(JSON.stringify([["sign", "body"]]))}`,
+      "group: Each group level names one attribute of its own.",
+    ],
+    [
+      "an attribute grouped at two levels",
+      `group=${encodeURIComponent(JSON.stringify([["body"], ["body-mars"]]))}`,
+      "group: Each group level names one attribute of its own.",
+    ],
+  ])("refuses %s, telling the reader", async (_name, parameter, message) => {
+    expect.hasAssertions();
+
+    await renderCalendarRoute(`/?${parameter}`);
+
+    await expect(screen.findByText(message)).resolves.toHaveProperty(
+      "textContent",
+      message,
+    );
+  });
+
   it("renders LayoutError when a link names a flag-blocked attribute in group", async () => {
     const blockedGroup = encodeURIComponent(JSON.stringify([["body-mars"]]));
 
@@ -622,7 +657,7 @@ describe("index", () => {
       {
         api: {
           attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-            attribute.id === "body-mars"
+            attribute.id === "body"
               ? { ...attribute, hiddenFrom: ["group"] }
               : attribute,
           ),

@@ -1,6 +1,8 @@
 import type { AttributeIndex } from "../attributes/attributes.types";
-import type { EventFilterCombinator } from "./event-filter-combinator.entities";
-import type { FilterOperator } from "./event-filter-rule.entities";
+import type {
+  EVENT_FILTER_COMBINATORS,
+  FILTER_OPERATORS,
+} from "./filtering.constants";
 import type { DATE_PERIODS } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 // 🏷️ Types
@@ -10,6 +12,10 @@ export type DatePeriod = (typeof DATE_PERIODS)[number];
 
 /** The local days a date filter spans, first and last, as YYYY-MM-DD. */
 export type DateRange = readonly [string, string];
+
+/** One of the ways a group joins its conditions. */
+export type EventFilterCombinator =
+  (typeof EVENT_FILTER_COMBINATORS)[keyof typeof EVENT_FILTER_COMBINATORS];
 
 /**
  * Conditions and nested groups joined under one combinator, validated.
@@ -44,6 +50,10 @@ export interface EventFilterRuleInput {
   path: string[];
   values?: null | string[];
 }
+
+/** The operator a filter rule compares with. */
+export type FilterOperator =
+  (typeof FILTER_OPERATORS)[keyof typeof FILTER_OPERATORS];
 
 /** What attribute rules compile against. */
 export interface FilterScope {

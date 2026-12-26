@@ -11,12 +11,10 @@ import {
   READ_PLACES,
 } from "./use-open-query.constants";
 
-import type {
-  EventFilterGroupInput,
-  EventSpan,
-} from "../../../../../../../calendar-frame/events-api.types";
+import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DrawnPlaces, OpenEntry, PlaceKind } from "./use-open-query.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -261,7 +259,7 @@ export function toPlace(kind: PlaceKind, name: string): string {
  */
 export function toPlacedRead(
   place: string,
-  filter: EventFilterGroupInput | null | undefined,
+  filter: null | QueryFilterNode | undefined,
 ): Partial<Pick<GroupLevelsQuery, "days" | "filter">> {
   if (place === "") {
     return {};

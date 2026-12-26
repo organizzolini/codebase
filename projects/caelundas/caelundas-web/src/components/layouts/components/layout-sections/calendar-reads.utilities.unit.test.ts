@@ -94,7 +94,7 @@ describe("calendar reads", () => {
           filterRule("temporality", "GT", [1]),
           dateRule("2026-03-15"),
         ],
-        group: [["sign", "nope"]],
+        group: [["sign"]],
         layout: "table",
         select: ["name", "sign", "hidden_select", "unknown", "event-subtype"],
         sort: [
@@ -121,19 +121,30 @@ describe("calendar reads", () => {
       });
 
       expect(queries.filter).toStrictEqual({
-        combinator: "AND",
-        rules: [
+        and: [
           {
-            filterOperator: "IS_ANY_OF",
-            path: ["sign"],
-            values: ["sign-portion-whole"],
+            condition: {
+              field: "sign",
+              operator: "IS",
+              values: ["sign-portion-whole"],
+            },
           },
           {
-            filterOperator: "IS_NONE_OF",
-            path: ["temporality"],
-            values: ["temporality-boundary"],
+            not: {
+              condition: {
+                field: "temporality",
+                operator: "IS",
+                values: ["temporality-boundary"],
+              },
+            },
           },
-          { filterOperator: "GT", path: ["temporality"], values: ["1"] },
+          {
+            condition: {
+              field: "temporality",
+              operator: "GREATER_THAN",
+              values: ["1"],
+            },
+          },
         ],
       });
       expect(queries.selected.sort).toStrictEqual(search.sort);

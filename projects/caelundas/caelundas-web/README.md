@@ -84,8 +84,7 @@ reads no events. Old links are not translated. An attribute is
 named by its key: a field (`sign`) or one of its values (`sign-aries`). An attribute, column or metric the API
 does not know shows its refusal.
 
-`filter` is a flat list of rules in the API's shape, all of which events must
-match: `{"field","operator","values"}`. The fields are an attribute field
+`filter` is a flat list of rules, all of which events must match: `{"field","operator","values"}`. The fields are an attribute field
 (`IS_ANY_OF`, `IS_NONE_OF`), `weekday` (the same, `0` to `6`), `text`
 (`CONTAINS`, `NOT_CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NE`, `GT`,
 `LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
@@ -95,7 +94,8 @@ or `this-year`, which always means the current one by your own clock and time
 zone (weeks start on Sunday). The date picker's This week, This month and This year
 write the word where the layout draws that whole period, else two days, as an arrow
 or any other pick does. A rule with empty `values` is unfinished and not sent. A link
-with a value that fails these shows the error screen.
+with a value that fails these shows the error screen, as does a filter of more than
+45 rules and values, or a `group` level naming more than one attribute.
 
 ## Skyfield link parameters
 

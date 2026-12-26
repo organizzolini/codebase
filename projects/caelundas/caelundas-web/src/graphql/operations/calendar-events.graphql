@@ -1,17 +1,5 @@
-query CalendarEvents(
-  $filtering: [FilterItemInput!]
-  $grouping: [[String!]!]
-  $sorting: [SortLevelInput!]
-  $selection: [String!]
-  $pagination: PaginationInput
-) {
-  calendarEvents(
-    filtering: $filtering
-    grouping: $grouping
-    sorting: $sorting
-    selection: $selection
-    pagination: $pagination
-  ) {
+query CalendarEvents($query: QueryInput!, $metrics: [String!]) {
+  calendarEvents(query: $query, metrics: $metrics) {
     ...CalendarEventsResultFields
   }
 }

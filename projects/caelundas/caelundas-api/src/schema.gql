@@ -301,12 +301,6 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
-"""How a filter group joins the conditions and groups in it."""
-enum EventFilterCombinator {
-  AND
-  OR
-}
-
 """
 One page of events, with the total count and page metadata of the whole list.
 """
@@ -321,45 +315,48 @@ type EventPage {
   totalCount: Int!
 }
 
-"""
-Either a filter rule (operator, optional field, values, negated) or a group (combinator, items, negated).
-"""
-input FilterItemInput {
-  """Group combinator joining items with AND or OR."""
-  combinator: EventFilterCombinator
+input FilterConditionInput {
+  """The field's slug."""
+  field: String!
+
+  """How to compare."""
+  operator: ConditionOperator!
 
   """
-  Optional rule field: a calendar field, time period, or attribute key without prefix.
+  Each at most 256 characters. BETWEEN includes both ends, either empty when open. IS takes text or option slugs. ANY takes exceptions, possibly none.
   """
-  field: String
-
-  """Child rules and groups when this item is a group."""
-  items: [FilterItemInput!]
-
-  """Negates this rule or group when true."""
-  negated: Boolean
-
-  """Comparison operator when this item is a rule."""
-  operator: FilterOperator
-
-  """Rule operands such as attribute keys, time keys, dates, or text."""
-  values: [String!]
+  values: [String!]!
 }
 
-"""The operator a filter rule compares with."""
-enum FilterOperator {
-  BETWEEN
-  CONTAINS
-  EQ
-  GT
-  GTE
-  IS_ANY_OF
-  IS_NONE_OF
-  LT
-  LTE
-  NEQ
-  NOT_BETWEEN
-  NOT_CONTAINS
+input FilterNodeInput {
+  """Every child must hold."""
+  and: [FilterNodeInput!]
+
+  """A comparison of a field."""
+  condition: FilterConditionInput
+
+  """The child must not hold."""
+  not: FilterNodeInput
+
+  """At least one child must hold."""
+  or: [FilterNodeInput!]
+}
+
+input FilteringInput {
+  """
+  The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none).
+  """
+  root: FilterNodeInput!
+}
+
+input GroupingInput {
+  """
+  Filter slugs to keep as headings, as group/filter; a level naming none keeps all.
+  """
+  filters: [String!]
+
+  """Group slugs, outermost first; at most 8."""
+  levels: [String!]!
 }
 
 type Heading {
@@ -471,13 +468,12 @@ type NumberedPageInfo {
   size: Int!
 }
 
-"""One-based page number and page size from 1 to 1000 (default 100)."""
 input PaginationInput {
-  """The page's place among the pages, from 1; the first when absent."""
-  page: Int
+  """The page's place, from 1."""
+  page: Int!
 
-  """The most rows a page holds; the API's default when absent."""
-  size: Int
+  """Rows per page, from 1 to 100."""
+  size: Int!
 }
 
 type Query {
@@ -485,44 +481,23 @@ type Query {
   Every root, then every attribute, then every value a query can name, each value counting the events that meet filtering, with the query's limits and metrics.
   """
   attributes(
-    """Top-level filter rules and nested groups, joined with AND."""
-    filtering: [FilterItemInput!]
-
-    """Grouping levels of attribute or time keys, all evaluated together."""
-    grouping: [[String!]!]
-
-    """One-based page number and page size for groups or events."""
-    pagination: PaginationInput
-
-    """Names of event columns, attribute keys and metric slugs to answer."""
-    selection: [String!]
-
-    """
-    Sort levels for events or groups. A field is group, name, count, duration, start, end, an attribute key or, for groups, a metric slug.
-    """
-    sorting: [SortLevelInput!]
+    """The events each value counts."""
+    filtering: FilteringInput
   ): CaelundasAttributes!
 
   """
   Filters, groups, sorts, selects and pages calendar events, returning their time zone and either a groupPage or an eventPage.
   """
   calendarEvents(
-    """Top-level filter rules and nested groups, joined with AND."""
-    filtering: [FilterItemInput!]
-
-    """Grouping levels of attribute or time keys, all evaluated together."""
-    grouping: [[String!]!]
-
-    """One-based page number and page size for groups or events."""
-    pagination: PaginationInput
-
-    """Names of event columns, attribute keys and metric slugs to answer."""
-    selection: [String!]
+    """
+    Metric slugs to measure: each group's, or the whole set's when ungrouped.
+    """
+    metrics: [String!]
 
     """
-    Sort levels for events or groups. A field is group, name, count, duration, start, end, an attribute key or, for groups, a metric slug.
+    Filtering, grouping, the opened path, columns and attributes, sorting and the page, as the shared query input.
     """
-    sorting: [SortLevelInput!]
+    query: QueryInput!
   ): CalendarEventsResult!
 
   """Returns true if the GraphQL API service is running and healthy."""
@@ -537,12 +512,31 @@ type Query {
   skyfield(input: SkyfieldInput!): Skyfield!
 }
 
+input QueryInput {
+  filtering: FilteringInput
+  grouping: GroupingInput
+  pagination: PaginationInput!
+
+  """
+  Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels.
+  """
+  path: [String!]
+  selecting: SelectingInput
+  sorting: SortingInput
+  viewing: ViewingInput
+}
+
 """A strip of the query bar that offers an attribute."""
 enum QueryStrip {
   FILTER
   GROUP
   SELECT
   SORT
+}
+
+input SelectingInput {
+  """Attribute slugs to return; at most 128."""
+  attributes: [String!]!
 }
 
 type Skyfield {
@@ -827,4 +821,14 @@ input SortLevelInput {
 enum SortOrder {
   ASCENDING
   DESCENDING
+}
+
+input SortingInput {
+  """Sort levels, most significant first; at most 8."""
+  levels: [SortLevelInput!]!
+}
+
+input ViewingInput {
+  """The view's slug."""
+  view: String!
 }

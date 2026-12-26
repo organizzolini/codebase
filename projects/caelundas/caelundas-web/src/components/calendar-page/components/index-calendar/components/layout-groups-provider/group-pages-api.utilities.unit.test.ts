@@ -4,6 +4,7 @@ import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { toReadResponse } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { toMockCall } from "../../../../../../../testing/calendar/calendar-api/calendar-request";
 
 import {
   findGroupPages,
@@ -13,12 +14,12 @@ import {
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { parseGroupPath } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-extras.utilities";
 
-import type { PaginationInput } from "../../../../../../graphql/generated/operations";
+import type { MockCall } from "../../../../../../../testing/calendar/calendar-api/calendar-request";
 import type {
-  CalendarEventsCall,
   EventsReadQuery,
   OpenGroupCallQuery,
   OpenGroupStep,
+  PageQuery,
 } from "../../../../../calendar-frame/events-api.types";
 
 const API_PAGE_INFO = { count: 1, page: 1, size: 100 };
@@ -26,19 +27,26 @@ const API_PAGE_INFO = { count: 1, page: 1, size: 100 };
 function openCall(
   query: OpenGroupCallQuery,
   path: readonly OpenGroupStep[],
-  pagination?: PaginationInput,
+  pagination?: PageQuery,
   isLeaf?: boolean,
-): CalendarEventsCall {
-  return toOpenGroupCall(
-    {
-      base: toCalendarEventsInput(
-        isLeaf ? { ...query, extras: undefined } : query,
-      ),
-      isLeaf,
-      pagination,
-    },
-    path,
+): Omit<MockCall, "pagination"> & { pagination?: PageQuery } {
+  const { pagination: asked, ...call } = toMockCall(
+    toOpenGroupCall(
+      {
+        base: toCalendarEventsInput(
+          isLeaf ? { ...query, extras: undefined } : query,
+        ),
+        isLeaf,
+        pagination,
+      },
+      path,
+    ),
   );
+
+  // The first page of the default size goes unnamed below.
+  return asked === undefined || (asked.page === 1 && asked.size === 100)
+    ? call
+    : { ...call, pagination: asked };
 }
 
 const MARCH_DAYS = {
@@ -204,7 +212,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: [["body-mars", "body-sun"], ["sign"]],
+            grouping: [["body/body-mars", "body/body-sun"], ["sign"]],
           },
           [{ key: null }],
         ).filtering,
@@ -309,7 +317,7 @@ describe("group pages api", () => {
       const body = readBody(stub);
 
       expect(body).toContain('"values":["2026-02-01","2026-02-28"]');
-      expect(body).toContain('"values":["simple-aspect-conjunct"]');
+      expect(body).toContain('/simple-aspect-conjunct"]');
       expect(body).not.toContain("2026-12-31");
     });
 
@@ -502,8 +510,8 @@ describe("group pages api", () => {
         parents: [],
       });
 
-      expect(readBody(stub, 1)).toContain('["month"]');
-      expect(readBody(stub, 2)).toContain('["end-month"]');
+      expect(readBody(stub, 1)).toContain('"month"]');
+      expect(readBody(stub, 2)).toContain('"end-month"]');
       expect(pages[0]?.nodes[0]?.periodCounts).toStrictEqual([
         { count: 3, period: "2026-03" },
         { count: 3, period: "2026-04" },
@@ -547,8 +555,8 @@ describe("group pages api", () => {
       });
 
       expect(stub).toHaveBeenCalledTimes(3);
-      expect(readBody(stub, 1)).toContain('["day"]');
-      expect(readBody(stub, 2)).toContain('["end-day"]');
+      expect(readBody(stub, 1)).toContain('"day"]');
+      expect(readBody(stub, 2)).toContain('"end-day"]');
       expect(pages[0]?.nodes.map((node) => node.periodCounts)).toStrictEqual([
         [
           { count: 1, period: "2026-03-04" },
@@ -661,7 +669,9 @@ describe("group pages api", () => {
         { depth: 1, page: { page: 1, size: 100 }, parents: [] },
       );
 
-      expect(readBody(stub)).toContain('"grouping":[["simple-aspect"]]');
+      expect(readBody(stub)).toContain(
+        '"grouping":{"levels":["simple-aspect"]}',
+      );
     });
 
     it("leaves compare-only groups no days, and asks none of the previous period", async () => {

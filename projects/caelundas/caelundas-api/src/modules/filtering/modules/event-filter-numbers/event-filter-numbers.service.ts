@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
+import { NUMBER_OPERATORS } from "../../filtering.constants";
 import {
   CALENDAR_FIELD_IDS,
   COMPARISONS,
@@ -82,7 +82,7 @@ export class EventFilterNumbersService {
    * Whether the rule compares the hour or the duration in minutes with a number.
    */
   public isCalendarNumberRule(fieldId: string, operator: string): boolean {
-    if (fieldId === CALENDAR_FIELD_IDS.durationMinutes) {
+    if (fieldId === CALENDAR_FIELD_IDS.duration) {
       return this.isNumberOperator(operator);
     }
 

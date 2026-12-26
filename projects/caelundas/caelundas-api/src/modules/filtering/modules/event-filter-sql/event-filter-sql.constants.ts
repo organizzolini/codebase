@@ -1,4 +1,4 @@
-import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
+import { NUMBER_OPERATORS } from "../../filtering.constants";
 
 // 🔐 Private Constants
 

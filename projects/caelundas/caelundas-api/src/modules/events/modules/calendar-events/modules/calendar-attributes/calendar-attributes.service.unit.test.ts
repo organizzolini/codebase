@@ -37,13 +37,13 @@ describe(CalendarAttributesService, () => {
     ]);
     const catalog = createSeedCatalog();
     const parsedFilter = { combinator: "and", groups: [], rules: [] };
-    const parsed = {
+    const read = {
       dates: ["2026-03-01", "2026-03-31"] as [string, string],
       filter: parsedFilter,
     };
-    const parse = vi
+    const readFiltering = vi
       .fn<(...args: unknown[]) => unknown>()
-      .mockReturnValue(parsed);
+      .mockReturnValue(read);
     const counts = new Map([["mars", 1]]);
     const countAttributes = vi
       .fn<EventsService["countAttributes"]>()
@@ -64,7 +64,7 @@ describe(CalendarAttributesService, () => {
       });
     const { instance } = await buildTestingModule(CalendarAttributesService, {
       providers: [
-        { provide: CalendarEventsInputService, useValue: { parse } },
+        { provide: CalendarEventsInputService, useValue: { readFiltering } },
         {
           provide: EventsService,
           useValue: { countAttributes },
@@ -87,10 +87,10 @@ describe(CalendarAttributesService, () => {
         },
       ],
     });
-    const input = { pagination: { page: 1, size: 10 } };
-    const result = await instance.read(input);
+    const filtering = { root: { and: [] } };
+    const result = await instance.read(filtering);
 
-    expect(parse).toHaveBeenCalledWith(input, index, catalog);
+    expect(readFiltering).toHaveBeenCalledWith(filtering, index);
     expect(countAttributes).toHaveBeenCalledWith(
       ["2026-03-01", "2026-03-31"],
       parsedFilter,
@@ -111,7 +111,7 @@ describe(CalendarAttributesService, () => {
 
     const index = await createAttributeIndex([]);
     const catalog = createSeedCatalog();
-    const parse = vi
+    const readFiltering = vi
       .fn<(...args: unknown[]) => unknown>()
       .mockImplementation(() => {
         throw new BadRequestException("blocked attribute");
@@ -119,7 +119,7 @@ describe(CalendarAttributesService, () => {
     const countAttributes = vi.fn<EventsService["countAttributes"]>();
     const { instance } = await buildTestingModule(CalendarAttributesService, {
       providers: [
-        { provide: CalendarEventsInputService, useValue: { parse } },
+        { provide: CalendarEventsInputService, useValue: { readFiltering } },
         { provide: EventsService, useValue: { countAttributes } },
         {
           provide: MeasuresService,
@@ -138,7 +138,7 @@ describe(CalendarAttributesService, () => {
       ],
     });
 
-    await expect(instance.read({})).rejects.toThrow(BadRequestException);
+    await expect(instance.read()).rejects.toThrow(BadRequestException);
     expect(countAttributes).not.toHaveBeenCalled();
   });
 });

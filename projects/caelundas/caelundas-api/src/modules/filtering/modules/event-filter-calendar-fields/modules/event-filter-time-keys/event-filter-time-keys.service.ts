@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { DISCRETE_OPERATORS } from "../../../../event-filter-rule.entities";
+import { DISCRETE_OPERATORS } from "../../../../filtering.constants";
 import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
 import {
   ATTRIBUTE_FIELD_PREFIX,

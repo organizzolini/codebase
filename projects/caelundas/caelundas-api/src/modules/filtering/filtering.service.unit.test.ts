@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EventFilterCombinator } from "./event-filter-combinator.entities";
-import { FilterOperator } from "./event-filter-rule.entities";
+import {
+  EVENT_FILTER_COMBINATORS,
+  FILTER_OPERATORS,
+} from "./filtering.constants";
 import { FilteringService } from "./filtering.service";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "./modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
@@ -298,20 +300,20 @@ describe(FilteringService, () => {
       expect.hasAssertions();
 
       const explicit = service.read({
-        combinator: EventFilterCombinator.AND,
+        combinator: EVENT_FILTER_COMBINATORS.AND,
         rules: [
           {
-            filterOperator: FilterOperator.BETWEEN,
+            filterOperator: FILTER_OPERATORS.BETWEEN,
             path: ["date"],
             values: ["2026-03-01", "2026-03-02"],
           },
         ],
       });
       const startOnly = service.read({
-        combinator: EventFilterCombinator.AND,
+        combinator: EVENT_FILTER_COMBINATORS.AND,
         rules: [
           {
-            filterOperator: FilterOperator.IS_ANY_OF,
+            filterOperator: FILTER_OPERATORS.IS_ANY_OF,
             path: [],
             values: ["month-2026-03"],
           },

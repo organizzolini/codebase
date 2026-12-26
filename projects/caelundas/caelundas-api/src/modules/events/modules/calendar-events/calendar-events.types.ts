@@ -7,11 +7,8 @@ import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
 import type { SortLevel } from "../sorting/sorting.types";
-import type {
-  CalendarEventsArguments,
-  CalendarEventsResultEntity,
-} from "./calendar-events.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type { CalendarEventsResultEntity } from "./calendar-events.entities";
+import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -19,7 +16,10 @@ import type { GraphQLData } from "@codebase/interface";
 export type CalendarEventsAnswer = GraphQLData<CalendarEventsResultEntity>;
 
 /** Input accepted by CalendarEventsService.read. */
-export type CalendarEventsInput = GraphQLData<CalendarEventsArguments>;
+export interface CalendarEventsInput {
+  metrics?: null | readonly string[];
+  query: GraphQLData<QueryInput>;
+}
 
 /** All validated calendarEvents inputs ready for execution. */
 export interface ParsedCalendarEventsInput {

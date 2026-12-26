@@ -1,4 +1,4 @@
-import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
+import { NUMBER_OPERATORS } from "../../filtering.constants";
 
 // 🔐 Private Constants
 
@@ -10,7 +10,7 @@ export const ATTRIBUTE_FIELD_PREFIX = "attribute:";
 /** Ids of fields derived from an event's columns, not attributes. */
 export const CALENDAR_FIELD_IDS = {
   date: "date",
-  durationMinutes: "duration-minutes",
+  duration: "duration",
   hour: "hour",
   text: "text",
   weekday: "weekday",

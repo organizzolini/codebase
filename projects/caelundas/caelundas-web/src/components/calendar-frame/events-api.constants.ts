@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated/operations";
+import type { QueryOperator } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
@@ -112,3 +113,25 @@ export const TOTAL_DURATION_NAME = "total-duration";
 
 /** The most groups one day or span count read asks for. */
 export const COUNT_PAGE_SIZE = 1000;
+
+/** The API's name of each field the link spells otherwise. */
+export const SENT_FIELDS: ReadonlyMap<string, string> = new Map([
+  ["duration-minutes", "duration"],
+]);
+
+/** Each worded comparison as the API's, and whether negated. */
+export const SENT_OPERATORS: ReadonlyMap<
+  QueryOperator,
+  readonly [QueryOperator, boolean]
+> = new Map([
+  ["EQ", ["IS", false]],
+  ["GT", ["GREATER_THAN", false]],
+  ["GTE", ["AT_LEAST", false]],
+  ["LT", ["LESS_THAN", false]],
+  ["LTE", ["AT_MOST", false]],
+  ["NEQ", ["IS", true]],
+  ["NOT_BETWEEN", ["BETWEEN", true]],
+]);
+
+/** The path key of a level's Other group. */
+export const OTHER_PATH_KEY = "other";

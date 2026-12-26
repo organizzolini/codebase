@@ -42,14 +42,6 @@ const GROUPINGS = [
   "temporality",
 ].map((entry) => [entry]);
 
-/** A grouping level of several entries. */
-const MIXED_GROUPINGS = [
-  ["sign_aries", "body", "weekday_4", "month"],
-  ["end_month_2026_03", "sign"],
-  ["end_day", "year_2026"],
-  ["hour_12", "harmonic"],
-];
-
 /** One rule's values across facets: attributes and time keys, one flat union. */
 const FACETS = ["sign_aries", "body_moon", "weekday_5"];
 
@@ -119,12 +111,10 @@ export function listCalendarEventsRequests(
     ],
   ]);
   const year = WINDOWS[1]?.[1] ?? [];
-  const groupings = [...GROUPINGS, ...MIXED_GROUPINGS].map(
-    (level): ComparisonRequest => [
-      `year by ${level.join("+")}`,
-      { filtering: year, grouping: [level], pagination, selection },
-    ],
-  );
+  const groupings = GROUPINGS.map((level): ComparisonRequest => [
+    `year by ${level.join("+")}`,
+    { filtering: year, grouping: [level], pagination, selection },
+  ]);
   const groupSorts = [
     { metric: "name", sortKey: "METRIC" },
     { metric: "name", sortDirection: "DESC", sortKey: "METRIC" },
@@ -160,7 +150,6 @@ export function listCalendarEventsRequests(
     [{ metric: "duration", sortDirection: "DESC", sortKey: "METRIC" }],
     [{ metric: "count", sortKey: "METRIC" }],
     [{ attribute: "body", sortKey: "ATTRIBUTE" }],
-    [{ attribute: "body_moon", sortDirection: "DESC", sortKey: "ATTRIBUTE" }],
     [
       { attribute: "sign", sortDirection: "DESC", sortKey: "ATTRIBUTE" },
       { metric: "name", sortKey: "METRIC" },

@@ -1,15 +1,16 @@
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
+import { QueryInput } from "@codebase/interface";
+
 import {
-  CalendarEventsArguments,
-  CalendarEventsResultEntity,
-} from "./calendar-events.entities";
+  CALENDAR_EVENTS_METRICS_DESCRIPTION,
+  CALENDAR_EVENTS_QUERY_DESCRIPTION,
+} from "./calendar-events.constants";
+import { CalendarEventsResultEntity } from "./calendar-events.entities";
 import { CalendarEventsReadService } from "./modules/calendar-events-read/calendar-events-read.service";
 
-import type {
-  CalendarEventsAnswer,
-  CalendarEventsInput,
-} from "./calendar-events.types";
+import type { CalendarEventsAnswer } from "./calendar-events.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves the calendarEvents query over the Caelundas database.
@@ -33,10 +34,22 @@ export class CalendarEventsResolver {
     name: "calendarEvents",
   })
   public async calendarEvents(
-    @Arguments({ type: () => CalendarEventsArguments })
-    input: CalendarEventsInput,
+    @Arguments("query", {
+      description: CALENDAR_EVENTS_QUERY_DESCRIPTION,
+      type: () => QueryInput,
+    })
+    query: GraphQLData<QueryInput>,
+    @Arguments("metrics", {
+      description: CALENDAR_EVENTS_METRICS_DESCRIPTION,
+      nullable: true,
+      type: () => [String],
+    })
+    metrics?: null | string[],
   ): Promise<CalendarEventsAnswer> {
-    return this.calendarEventsReadService.read(input);
+    return this.calendarEventsReadService.read({
+      ...(metrics === undefined ? {} : { metrics }),
+      query,
+    });
   }
 
   // 🖋️ Mutations

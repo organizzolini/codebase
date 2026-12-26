@@ -20,11 +20,63 @@ import {
   readCalendarEvents,
 } from "./events-api.utilities";
 
+import type {
+  MockCall,
+  MockRule,
+} from "../../../testing/calendar/calendar-api/calendar-request";
+import type { FilterNodeInput } from "../../graphql/generated/operations";
+import type { CalendarEventsCall } from "./events-api.types";
+
 const PAGE = { flat: true, page: 1, size: 10 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 
 const client = createTestQueryClient();
+
+/** A call's variables, from the mock's flat shape. */
+function asks({
+  filtering,
+  grouping,
+  pagination = { page: 1, size: 100 },
+  selection,
+  sorting,
+}: Partial<MockCall>): CalendarEventsCall {
+  const query: CalendarEventsCall["query"] = { pagination };
+
+  if (filtering) {
+    query.filtering = {
+      root: { and: filtering.map((rule) => toNode(rule)) },
+    } as NonNullable<CalendarEventsCall["query"]["filtering"]>;
+  }
+
+  if (grouping) {
+    query.grouping = { levels: grouping.map(([level = ""]) => level) };
+  }
+
+  if (selection) query.selecting = { attributes: selection };
+  if (sorting) query.sorting = { levels: sorting };
+
+  return { query };
+}
+
+/** One flat rule as a node of the tree. */
+function toNode({
+  combinator,
+  field,
+  items = [],
+  operator,
+  values = [],
+}: MockRule): FilterNodeInput {
+  if (combinator === "OR") return { or: items.map((item) => toNode(item)) };
+
+  const condition = {
+    field: field ?? values[0] ?? "",
+    operator: operator === "CONTAINS" || field === "date" ? operator : "IS",
+    values,
+  } as NonNullable<FilterNodeInput["condition"]>;
+
+  return operator === "IS_NONE_OF" ? { not: { condition } } : { condition };
+}
 
 describe("events api", () => {
   beforeEach(() => {
@@ -42,7 +94,15 @@ describe("events api", () => {
 
     await expect(
       queryApi(AttributesDocument, {
-        filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
+        filtering: {
+          root: {
+            condition: {
+              field: "date",
+              operator: "BETWEEN",
+              values: [...DAYS],
+            },
+          },
+        },
       }),
     ).resolves.toStrictEqual({
       attributes: { attributes: [] },
@@ -130,7 +190,7 @@ describe("events api", () => {
       events: [event],
     } = await findEventPage(client, {
       days: DAYS,
-      filter: { combinator: "AND", rules: [] },
+      filter: null,
       grouping: [["month"]],
       page: PAGE,
     });
@@ -219,7 +279,15 @@ describe("events api", () => {
     );
     expect(received.map((entry) => entry.variables)).toStrictEqual([
       {
-        filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
+        filtering: {
+          root: {
+            condition: {
+              field: "date",
+              operator: "BETWEEN",
+              values: [...DAYS],
+            },
+          },
+        },
       },
       {},
     ]);
@@ -246,7 +314,7 @@ describe("events api", () => {
       ],
     });
     const results = await readCalendarEvents(client, [
-      {
+      asks({
         filtering: [
           {
             field: "date",
@@ -257,8 +325,8 @@ describe("events api", () => {
         grouping: [["body"]],
         selection: ["name", "sign", "events"],
         sorting: [{ field: "events", order: "DESCENDING" }],
-      },
-      {
+      }),
+      asks({
         filtering: [
           {
             field: "date",
@@ -268,8 +336,8 @@ describe("events api", () => {
         ],
         grouping: [["simple-aspect-conjunct"]],
         selection: ["events"],
-      },
-      {
+      }),
+      asks({
         filtering: [
           {
             field: "date",
@@ -284,7 +352,7 @@ describe("events api", () => {
         ],
         pagination: { page: 1, size: 2 },
         selection: ["start", "body"],
-      },
+      }),
     ]);
 
     expect(api.requests.calendarEvents).toHaveLength(3);
@@ -306,7 +374,7 @@ describe("events api", () => {
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "hidden_attribute",
@@ -314,13 +382,13 @@ describe("events api", () => {
               values: ["hidden_attribute"],
             },
           ],
-        },
+        }),
       ]),
     ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "date",
@@ -333,7 +401,7 @@ describe("events api", () => {
               values: ["hidden_attribute"],
             },
           ],
-        },
+        }),
       ]),
     ).resolves.toHaveLength(1);
   });
@@ -369,7 +437,7 @@ describe("events api", () => {
     // Finding 1: non-filterable field and value are accepted; attribute: prefix and unknown attribute still fail on empty events
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "date",
@@ -382,26 +450,26 @@ describe("events api", () => {
               values: ["hidden_filter_attribute"],
             },
           ],
-        },
+        }),
       ]),
     ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               operator: "IS_ANY_OF",
               values: ["hidden_filter_attribute"],
             },
           ],
-        },
+        }),
       ]),
     ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "attribute:body",
@@ -409,13 +477,13 @@ describe("events api", () => {
               values: ["body-mars"],
             },
           ],
-        },
+        }),
       ]),
     ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "body",
@@ -423,13 +491,13 @@ describe("events api", () => {
               values: ["attribute:body-mars"],
             },
           ],
-        },
+        }),
       ]),
     ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               combinator: "OR",
@@ -442,13 +510,13 @@ describe("events api", () => {
               ],
             },
           ],
-        },
+        }),
       ]),
     ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "text",
@@ -456,13 +524,13 @@ describe("events api", () => {
               values: ["attribute:mars"],
             },
           ],
-        },
+        }),
       ]),
     ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "unknown_attribute",
@@ -470,30 +538,26 @@ describe("events api", () => {
               values: ["unknown_attribute"],
             },
           ],
-        },
+        }),
       ]),
     ).rejects.toThrow('Unknown attribute "unknown_attribute"');
 
     // Finding 2: grouping validates every level (empty level, attribute: prefix, unknown attribute, isGroupable)
     await expect(
-      readCalendarEvents(client, [{ grouping: [["body"], []] }]),
-    ).rejects.toThrow("at least one");
-
-    await expect(
       readCalendarEvents(client, [
-        { grouping: [["body"], ["attribute:sign"]] },
+        asks({ grouping: [["body"], ["attribute:sign"]] }),
       ]),
     ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
-        { grouping: [["body"], ["unknown_group_attribute"]] },
+        asks({ grouping: [["body"], ["unknown_group_attribute"]] }),
       ]),
     ).rejects.toThrow('Unknown grouping entry "unknown_group_attribute"');
 
     await expect(
       readCalendarEvents(client, [
-        { grouping: [["body"], ["no_group_attribute"]] },
+        asks({ grouping: [["body"], ["no_group_attribute"]] }),
       ]),
     ).rejects.toThrow(
       "The attribute no_group_attribute cannot be grouped by: its isGroupable flag is off.",
@@ -501,37 +565,43 @@ describe("events api", () => {
 
     // Finding 2: selection validates attribute: prefix, unknown attribute, and isSelectable
     await expect(
-      readCalendarEvents(client, [{ selection: ["attribute:body"] }]),
+      readCalendarEvents(client, [asks({ selection: ["attribute:body"] })]),
     ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
-      readCalendarEvents(client, [{ selection: ["unknown_select_attribute"] }]),
+      readCalendarEvents(client, [
+        asks({ selection: ["unknown_select_attribute"] }),
+      ]),
     ).rejects.toThrow('Unknown selection "unknown_select_attribute"');
 
     await expect(
-      readCalendarEvents(client, [{ selection: ["no_select_attribute"] }]),
+      readCalendarEvents(client, [
+        asks({ selection: ["no_select_attribute"] }),
+      ]),
     ).rejects.toThrow(
       "The attribute no_select_attribute cannot be selected: its isSelectable flag is off.",
     );
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           sorting: [{ field: "attribute:body", order: "ASCENDING" }],
-        },
+        }),
       ]),
     ).rejects.toThrow('Attribute keys must not use the "attribute:" prefix');
 
     await expect(
       readCalendarEvents(client, [
-        {
+        asks({
           sorting: [{ field: "unknown_sort_attribute", order: "ASCENDING" }],
-        },
+        }),
       ]),
     ).rejects.toThrow('Unknown attribute "unknown_sort_attribute"');
 
     await expect(
-      readCalendarEvents(client, [{ grouping: [["body_south-lunar-node"]] }]),
+      readCalendarEvents(client, [
+        asks({ grouping: [["body_south-lunar-node"]] }),
+      ]),
     ).rejects.toThrow('Unknown grouping entry "body_south-lunar-node"');
   });
 
@@ -543,7 +613,7 @@ describe("events api", () => {
     // Finding 3: week grouping emits Sunday-anchored keys and filtering matches the same weeks
     const [weekGroups, weekFiltered, metricThenAttribute, attributeThenMetric] =
       await readCalendarEvents(client, [
-        {
+        asks({
           filtering: [
             {
               field: "date",
@@ -553,8 +623,8 @@ describe("events api", () => {
           ],
           grouping: [["week"]],
           selection: ["events"],
-        },
-        {
+        }),
+        asks({
           filtering: [
             {
               field: "week",
@@ -562,9 +632,9 @@ describe("events api", () => {
               values: ["week-2026-03-01"],
             },
           ],
-        },
+        }),
         // Finding 7: METRIC precedes ATTRIBUTE -> Mercury Retrograde (long duration) sorts before instant events
-        {
+        asks({
           filtering: [
             {
               field: "date",
@@ -576,9 +646,9 @@ describe("events api", () => {
             { field: "duration", order: "DESCENDING" },
             { field: "body", order: "ASCENDING" },
           ],
-        },
+        }),
         // ATTRIBUTE precedes METRIC -> body ASC sorts by rank: Sun, Mercury, Venus
-        {
+        asks({
           filtering: [
             {
               field: "date",
@@ -590,7 +660,7 @@ describe("events api", () => {
             { field: "body", order: "ASCENDING" },
             { field: "duration", order: "DESCENDING" },
           ],
-        },
+        }),
       ]);
 
     expect(weekGroups?.groupPage?.nodes.map((node) => node.key)).toStrictEqual([

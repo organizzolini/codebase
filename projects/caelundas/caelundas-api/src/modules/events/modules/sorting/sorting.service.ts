@@ -89,7 +89,13 @@ export class SortingService {
       return [{ direction, kind: reserved }];
     }
 
-    if (reserved === undefined && index.idByKey.has(field)) {
+    // An attribute sorts; a value of one does not.
+    const id = index.idByKey.get(field);
+
+    if (
+      reserved === undefined &&
+      index.paths.get(id ?? "")?.parentId === null
+    ) {
       return [{ attribute: field, direction, kind: "attribute" }];
     }
 

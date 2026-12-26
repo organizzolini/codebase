@@ -180,15 +180,39 @@ export const GROUP_ATTRIBUTES = [
   "compound-size_12-bodies",
 ];
 
-/** The view's filter, its keys as the API takes them. */
-const ASKED_FILTER = VIEW_FILTER.map((item) =>
-  "values" in item
-    ? { ...item, values: item.values.map((value) => toExternalKey(value)) }
-    : item,
-);
+/** The attributes the view's groups are of, a level holding one. */
+const GROUP_FIELDS = ["simple-aspect", "compound-aspect", "compound-size"];
 
-/** The level the view groups by. */
-const GROUP_LEVEL = GROUP_ATTRIBUTES.map((key) => toExternalKey(key));
+/** A condition node. */
+function on(field: string, operator: string, values: string[]): unknown {
+  return { condition: { field, operator, values } };
+}
+
+/** The view's filter in the shared query, with any further conditions. */
+function toViewFiltering(...further: unknown[]): unknown {
+  const asked = VIEW_FILTER.map((item) => {
+    const isDate = item.field === "date";
+    const node = on(
+      item.field,
+      isDate ? "BETWEEN" : "IS",
+      isDate ? item.values : item.values.map((value) => toExternalKey(value)),
+    );
+
+    return item.operator === "IS_NONE_OF" ? { not: node } : node;
+  });
+
+  return { root: { and: [...asked, ...further] } };
+}
+
+/** A grouping by one of the view's attributes, over the values it picks. */
+function toViewGrouping(field: string, ...levels: string[]): unknown {
+  return {
+    filters: GROUP_ATTRIBUTES.map((key) => toExternalKey(key))
+      .filter((key) => key.startsWith(`${field}-`))
+      .map((key) => `${field}/${key}`),
+    levels: [field, ...levels],
+  };
+}
 
 /** The first and last day of each week the view lists events of. */
 const WEEKS = [
@@ -225,56 +249,63 @@ export interface RecordedRequest {
 /** The old web build's request: one day count for each attribute, twenty aliases. */
 export function dayCountsRequest(): RecordedRequest {
   return toRequest(
-    DAY_ATTRIBUTES.map((attribute) => ({
-      filtering: [
-        ...ASKED_FILTER,
-        { operator: "IS_ANY_OF", values: [toExternalKey(attribute)] },
-      ],
-      grouping: [["day"]],
-      pagination: { page: 1, size: 100 },
-      selection: ["events"],
-    })),
+    DAY_ATTRIBUTES.map((attribute) => {
+      const [field = ""] = attribute.split("_");
+      const further = on(toExternalKey(field), "IS", [
+        toExternalKey(attribute),
+      ]);
+
+      return {
+        metrics: ["events"],
+        query: {
+          filtering: toViewFiltering(further),
+          grouping: { levels: ["day"] },
+          pagination: { page: 1, size: 100 },
+        },
+      };
+    }),
   );
 }
 
 /**
- * The view's reads: its groups, the pages of its groups by day, then each
- * week bar's events, those running through both of its days.
+ * The view's reads: its groups, then its groups by day, a request for each
+ * attribute, then each week bar's events, those running through both its days.
  */
 export function monthViewRequests(): RecordedRequest[] {
-  const sorting = ["simple-aspect", "body"].map((field) => ({
-    field,
-    order: "ASCENDING",
-  }));
-  const pagination = { page: 1, size: 500 };
-  const groups = {
-    filtering: ASKED_FILTER,
-    pagination,
-    selection: ["events"],
-    sorting,
+  const sorting = {
+    levels: ["simple-aspect", "body"].map((field) => ({
+      field,
+      order: "ASCENDING",
+    })),
   };
-  // Each of the view's groups on each of its days overflows one page.
-  const days = [1, 2].map((page) => ({
-    ...groups,
-    grouping: [GROUP_LEVEL, ["day"]],
-    pagination: { page, size: 1000 },
-  }));
+  const toGroups = (
+    pagination: { page: number; size: number },
+    ...levels: string[]
+  ): Record<string, unknown>[] =>
+    GROUP_FIELDS.map((field) => ({
+      metrics: ["events"],
+      query: {
+        filtering: toViewFiltering(),
+        grouping: toViewGrouping(field, ...levels),
+        pagination,
+        sorting,
+      },
+    }));
   const bars = WEEKS.map((week) => ({
-    filtering: [
-      ...ASKED_FILTER,
-      ...week.map((day) => ({
-        field: "date",
-        operator: "BETWEEN",
-        values: [day, day],
-      })),
-    ],
-    pagination,
-    sorting,
+    query: {
+      filtering: toViewFiltering(
+        ...week.map((day) => on("date", "BETWEEN", [day, day])),
+      ),
+      pagination: { page: 1, size: 500 },
+      sorting,
+    },
   }));
 
-  return [{ ...groups, grouping: [GROUP_LEVEL] }, ...days, ...bars].map(
-    (call) => toRequest([call]),
-  );
+  return [
+    ...toGroups({ page: 1, size: 500 }),
+    ...toGroups({ page: 1, size: 1000 }, "day"),
+    ...bars,
+  ].map((call) => toRequest([call]));
 }
 
 /**
@@ -371,19 +402,15 @@ async function saveAttributes(
 /** One `calendarEvents` alias for each set of arguments, as the web app writes it. */
 function toRequest(calls: readonly Record<string, unknown>[]): RecordedRequest {
   const types: Record<string, string> = {
-    filtering: "[FilterItemInput!]",
-    grouping: "[[String!]!]",
-    pagination: "PaginationInput",
-    selection: "[String!]",
-    sorting: "[SortLevelInput!]",
+    metrics: "[String!]",
+    query: "QueryInput!",
   };
-  const order = ["filtering", "grouping", "sorting", "selection", "pagination"];
   const declarations: string[] = [];
   const aliases: string[] = [];
   const variables: Record<string, unknown> = {};
 
   for (const [index, call] of calls.entries()) {
-    const names = order.filter((name) => name in call);
+    const names = Object.keys(types).filter((name) => name in call);
 
     for (const name of names) {
       declarations.push(`$${name}${index}: ${types[name]}`);

@@ -9,12 +9,14 @@ import {
   toTableQuery,
   toTimelineInputQuery,
 } from "../../../use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
+import { listClauses } from "../../calendar-events-api.utilities";
 
 import type {
   CalendarEventsCall,
   CalendarEventsRead,
   CalendarGroupRead,
   CountSlot,
+  GroupedCallQuery,
   GroupExtras,
   GroupNodeRead,
   PeriodCount,
@@ -27,46 +29,27 @@ import type {
   LayoutName,
 } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
 /** Adds to `into` a level's count reads: through each span a bar draws, then by start and end day or month when asked. */
 export function appendCountCalls(
-  { filtering, grouping }: CalendarEventsCall,
-  { periods, spans = [] }: GroupExtras,
+  { query }: CalendarEventsCall,
+  extras: GroupExtras | undefined,
   into: CalendarEventsCall[],
 ): void {
-  if (!Array.isArray(grouping) || grouping.length === 0) {
-    return;
-  }
+  const { periods, spans = [] } = { ...extras };
+  const read = toCountRead(query);
 
-  const rules = [filtering ?? []].flat();
-  const pagination = { page: 1, size: COUNT_PAGE_SIZE };
-  const selection = ["events"];
+  if (read === null) return;
 
-  for (const { first, last } of spans) {
-    const field = DATE_FIELD;
+  // Listed here, not beneath, to keep the call stack within its limit.
+  const clauses = listClauses(read.filtering?.root);
 
-    into.push({
-      filtering: [
-        ...rules,
-        { field, operator: "BETWEEN", values: [first, first] },
-        { field, operator: "BETWEEN", values: [last, last] },
-      ],
-      grouping,
-      pagination,
-      selection,
-    });
-  }
+  for (const span of spans) into.push(toSpanCountCall(read, clauses, span));
 
-  for (const level of periods ? PERIOD_READ_LEVELS[periods.by] : []) {
-    into.push({
-      filtering: rules,
-      grouping: [...grouping, [level]],
-      pagination,
-      selection,
-    });
-  }
+  if (periods) into.push(...toPeriodCountCalls(read, periods.by));
 }
 
 /** Sets each group's events through every span, leaving 0 where a span's read lacks it. */
@@ -139,7 +122,10 @@ export function planCountReads(
   for (const slot of first.slots) {
     const from = slot.parent === parent ? slot.countFrom : slot.countTo;
 
-    for (let at = from; at < slot.countTo; at += 1) {
+    for (const [offset, call] of first.calls
+      .slice(from, slot.countTo)
+      .entries()) {
+      const at = from + offset;
       const count = first.answers[at]?.groupPage?.page.count ?? 1;
       const pages = [at];
 
@@ -147,7 +133,7 @@ export function planCountReads(
         const pagination = { page, size: COUNT_PAGE_SIZE };
 
         pages.push(first.answers.length + calls.length);
-        calls.push({ ...first.calls[at], pagination });
+        calls.push({ ...call, query: { ...call.query, pagination } });
       }
 
       reads.push(pages);
@@ -312,4 +298,79 @@ function readGridLayout(
     layout === "calendar-year"
     ? layout
     : undefined;
+}
+
+/** What a level's count reads ask of its call: its groups, in one page; none for a leaf or nothing grouped. */
+function toCountRead({
+  filtering,
+  grouping,
+  path,
+}: CalendarEventsCall["query"]): GroupedCallQuery | null {
+  if (grouping === undefined || grouping.levels.length <= (path?.length ?? 0)) {
+    return null;
+  }
+
+  return {
+    ...(filtering ? { filtering } : {}),
+    grouping,
+    pagination: { page: 1, size: COUNT_PAGE_SIZE },
+    ...(path ? { path } : {}),
+  };
+}
+
+/** The counts of a level's groups by each event's start day or month, then by its end's. */
+function toPeriodCountCalls(
+  read: GroupedCallQuery,
+  by: PeriodWindow["by"],
+): CalendarEventsCall[] {
+  const calls: CalendarEventsCall[] = [];
+
+  for (const level of PERIOD_READ_LEVELS[by]) {
+    calls.push({
+      metrics: ["events"],
+      query: {
+        ...read,
+        grouping: {
+          ...read.grouping,
+          levels: [...read.grouping.levels, level],
+        },
+      },
+    });
+  }
+
+  return calls;
+}
+
+/** The count of a level's groups through one span: those holding events that run on both its ends. */
+function toSpanCountCall(
+  read: CalendarEventsCall["query"],
+  clauses: readonly QueryFilterNode[],
+  { first, last }: Readonly<{ first: string; last: string }>,
+): CalendarEventsCall {
+  const through: QueryFilterNode[] = [
+    {
+      condition: {
+        field: DATE_FIELD,
+        operator: "BETWEEN",
+        values: [first, first],
+      },
+    },
+    {
+      condition: {
+        field: DATE_FIELD,
+        operator: "BETWEEN",
+        values: [last, last],
+      },
+    },
+  ];
+
+  return {
+    metrics: ["events"],
+    query: {
+      ...read,
+      filtering: {
+        root: { and: [...clauses, ...through] },
+      },
+    },
+  };
 }

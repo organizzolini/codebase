@@ -1,5 +1,3 @@
-import { ZodError } from "zod";
-
 import {
   describeDataset,
   findFacets,
@@ -17,6 +15,7 @@ import {
 } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import {
   readEvents,
+  refuseLink,
   resolveQueries,
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
@@ -193,13 +192,14 @@ async function readMetricCatalog(
 }
 
 /**
- * Refuses a link selecting a name that no column, attribute or metric has, or sorting by a metric on a layout that measures none.
+ * Refuses a link the site cannot read: an unknown selection, a metric sort on a layout that measures none.
  */
 function refuseBrokenLink(
-  { layout, select = [], sort = [] }: Readonly<CalendarSearch>,
+  search: Readonly<CalendarSearch>,
   facets: readonly FacetFieldsFragment[],
   catalog: Readonly<MetricCatalog>,
 ): void {
+  const { layout, select = [], sort = [] } = search;
   const known = new Set(listAttributeKeys(facets));
 
   for (const { id } of BASE_COLUMNS) known.add(id);
@@ -221,15 +221,6 @@ function refuseBrokenLink(
   ) {
     refuseLink("sort", "This layout cannot sort by a metric.");
   }
-}
-
-/**
- * Refuses the link as a broken one, its fault under the parameter it is in.
- */
-function refuseLink(parameter: string, message: string): never {
-  throw new Error(message, {
-    cause: new ZodError([{ code: "custom", message, path: [parameter] }]),
-  });
 }
 
 /**

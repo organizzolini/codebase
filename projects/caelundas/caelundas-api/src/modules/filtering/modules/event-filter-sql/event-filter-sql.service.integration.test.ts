@@ -19,8 +19,10 @@ import { EventFilterSqlService } from "./event-filter-sql.service";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
 import type { AttributeIndex } from "../../../attributes/attributes.types";
-import type { FilterOperator } from "../../event-filter-rule.entities";
-import type { EventFilterGroupInput } from "../../filtering.types";
+import type {
+  EventFilterGroupInput,
+  FilterOperator,
+} from "../../filtering.types";
 
 /** A group of rules as a query sends it. */
 function group(
@@ -189,8 +191,8 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       ["hour", "between", ["4", "16"]],
       ["hour", "gt", ["5"]],
       ["hour", "neq", ["5"]],
-      ["duration-minutes", "gte", ["90"]],
-      ["duration-minutes", "not_between", ["1", "200"]],
+      ["duration", "gte", ["90"]],
+      ["duration", "not_between", ["1", "200"]],
       ["date", "not_between", ["2026-03-10", "2026-03-20"]],
       ["text", "contains", ["MARS"]],
       ["text", "not_contains", ["watch"]],
@@ -247,10 +249,10 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
         "not hour gt 5: Sun Enters Aries",
         "hour neq 5: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars",
         "not hour neq 5: Sun Enters Aries",
-        "duration-minutes gte 90: Equinox Watch, Long Watch, Mars Retrograde",
-        "not duration-minutes gte 90: Moon Conjunct Mars, Sun Enters Aries",
-        "duration-minutes not_between 1,200: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
-        "not duration-minutes not_between 1,200: Equinox Watch, Mars Retrograde",
+        "duration gte 90: Equinox Watch, Long Watch, Mars Retrograde",
+        "not duration gte 90: Moon Conjunct Mars, Sun Enters Aries",
+        "duration not_between 1,200: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not duration not_between 1,200: Equinox Watch, Mars Retrograde",
         "date not_between 2026-03-10,2026-03-20: Long Watch, Mars Retrograde",
         "not date not_between 2026-03-10,2026-03-20: Equinox Watch, Moon Conjunct Mars, Sun Enters Aries",
         "text contains MARS: Mars Retrograde, Moon Conjunct Mars",

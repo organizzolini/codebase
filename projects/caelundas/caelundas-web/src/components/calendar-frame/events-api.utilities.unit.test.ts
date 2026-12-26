@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
-import { dateRule, filterRule } from "../../../testing/event-filters";
 import { AttributesDocument } from "../../graphql/generated/operations";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
@@ -13,7 +12,6 @@ import {
   findFacets,
   getSelectedColumnIds,
   queryApi,
-  toEventFilterInput,
   toEventSelectInput,
   toFacets,
 } from "./events-api.utilities";
@@ -474,62 +472,6 @@ describe("events api", () => {
         isSelectable: false,
         isSortable: false,
       });
-    });
-  });
-
-  describe(toEventFilterInput, () => {
-    it("writes the rules as one and group, with their values as given", () => {
-      expect(
-        toEventFilterInput([
-          filterRule("body", "IS_NONE_OF", ["body-moon"]),
-          filterRule("hour", "NOT_BETWEEN", [22, 23]),
-          filterRule("duration-minutes", "GT", [1.5]),
-          filterRule("text", "NOT_CONTAINS", ["ingress"]),
-        ]),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_NONE_OF",
-            path: ["body"],
-            values: ["body-moon"],
-          },
-          {
-            filterOperator: "NOT_BETWEEN",
-            path: ["hour"],
-            values: ["22", "23"],
-          },
-          {
-            filterOperator: "GT",
-            path: ["duration-minutes"],
-            values: ["1.5"],
-          },
-          {
-            filterOperator: "NOT_CONTAINS",
-            path: ["text"],
-            values: ["ingress"],
-          },
-        ],
-      });
-    });
-
-    it("leaves out the date rule and the unfinished rules", () => {
-      expect(
-        toEventFilterInput([
-          dateRule("2026-03-04"),
-          filterRule("body", "IS_ANY_OF", []),
-          filterRule("hour", "EQ", [0]),
-        ]),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [{ filterOperator: "EQ", path: ["hour"], values: ["0"] }],
-      });
-    });
-
-    it("writes nothing for no rules to send", () => {
-      expect(toEventFilterInput(undefined)).toBeNull();
-      expect(toEventFilterInput([])).toBeNull();
-      expect(toEventFilterInput([dateRule("2026-03-04")])).toBeNull();
     });
   });
 

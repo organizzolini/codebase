@@ -150,14 +150,7 @@ describe("calendar metrics", () => {
         client,
         createOptions({
           filter: {
-            combinator: "AND",
-            rules: [
-              {
-                filterOperator: "IS_ANY_OF",
-                path: ["body"],
-                values: ["body-sun"],
-              },
-            ],
+            condition: { field: "body", operator: "IS", values: ["body-sun"] },
           },
         }),
       );

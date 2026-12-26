@@ -1,24 +1,34 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { EventFilterCombinator } from "../../../../../../../filtering/event-filter-combinator.entities";
-import { DISCRETE_OPERATORS } from "../../../../../../../filtering/event-filter-rule.entities";
+import { ConditionOperator } from "@codebase/interface";
+
+import {
+  EVENT_FILTER_COMBINATORS,
+  FILTER_OPERATORS,
+} from "../../../../../../../filtering/filtering.constants";
 import {
   ATTRIBUTE_FIELD_PREFIX,
   CALENDAR_FIELD_IDS,
   TIME_PERIOD_IDS,
 } from "../../../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
+import { NUMBER, SHARED_COMPARISONS } from "./calendar-events-filter.constants";
+
 import type { AttributeIndex } from "../../../../../../../attributes/attributes.types";
 import type {
+  EventFilterCombinator,
   EventFilterGroupInput,
   EventFilterRuleInput,
+  FilterOperator,
 } from "../../../../../../../filtering/filtering.types";
-import type { FilterItemInputEntity } from "../../../../calendar-events.entities";
-import type { GraphQLData } from "@codebase/interface";
+import type {
+  FilterConditionValue,
+  FilterItem,
+  FilterNodeValue,
+} from "./calendar-events-filter.types";
 
 /**
- * Validates and translates calendarEvents FilterItemInput trees into
- * internal EventFilterGroupInput structures.
+ * Turns the shared filter tree into the event filter group the compiler reads.
  */
 @Injectable()
 export class CalendarEventsFilterService {
@@ -28,199 +38,260 @@ export class CalendarEventsFilterService {
 
   // 🔐 Private Fields
 
-  private readonly attributeOperators = new Set<string>(
-    Object.values(DISCRETE_OPERATORS),
-  );
-
-  private readonly calendarFields = new Set<string>(
-    Object.values(CALENDAR_FIELD_IDS),
-  );
-
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  /**
-   * Appends one FilterItemInput as a rule or nested group, pushing negation down via De Morgan.
-   */
-  private appendFilterItem(
-    target: {
-      groups: EventFilterGroupInput[];
-      rules: EventFilterRuleInput[];
-    },
-    item: GraphQLData<FilterItemInputEntity>,
-    context: Readonly<{
-      index: AttributeIndex;
-      inheritedNegate: boolean;
-    }>,
-  ): void {
-    const kind = this.classifyFilterItem(item);
-    const negate = context.inheritedNegate !== (item.negated === true);
-
-    if (kind === "rule") {
-      target.rules.push(this.toFilterRule(item, negate, context.index));
-
-      return;
-    }
-
-    target.groups.push(this.toNestedGroup(item, negate, context.index));
-  }
-
-  /**
-   * Rejects attribute:-prefixed values in attribute-operator rules.
-   */
-  private assertBareAttributeValues(values: readonly string[]): void {
-    for (const value of values) {
-      if (value.startsWith(ATTRIBUTE_FIELD_PREFIX)) {
-        throw new BadRequestException(
-          `Attribute keys must not use the "${ATTRIBUTE_FIELD_PREFIX}" prefix: "${value}".`,
-        );
-      }
-    }
-  }
-
-  /**
-   * Classifies one FilterItemInput as rule or group, rejecting mixed or empty items.
-   */
-  private classifyFilterItem(
-    item: GraphQLData<FilterItemInputEntity>,
-  ): "group" | "rule" {
-    const hasRule = [item.field, item.operator, item.values].some(
-      (value) => value !== undefined && value !== null,
-    );
-    const hasGroup = [item.combinator, item.items].some(
-      (value) => value !== undefined && value !== null,
-    );
-
-    if (hasRule && hasGroup) {
-      throw new BadRequestException(
-        "A filter item must be either a rule or a group, not both.",
-      );
-    }
-
-    if (!hasRule && !hasGroup) {
-      throw new BadRequestException(
-        "A filter item must provide an operator for a rule or a combinator for a group.",
-      );
-    }
-
-    return hasRule ? "rule" : "group";
-  }
-
-  /**
-   * Converts an optional rule field into a FilteringService path array, rejecting attribute: prefixes and unknown attributes.
-   */
-  private toFilterPath(
-    field: null | string | undefined,
+  /** Any value of an attribute but those excepted. */
+  private toAnyItem(
+    { field, values }: FilterConditionValue,
+    negated: boolean,
     index: AttributeIndex,
-  ): string[] {
-    if (field === null || field === undefined || field === "") {
-      return [];
-    }
+  ): FilterItem {
+    const id = index.idByKey.get(field) ?? "";
+    const excepted = new Set(values);
+    const kept = (index.children.get(id) ?? [])
+      .flatMap((child) => index.keyById.get(child) ?? [])
+      .filter((key) => !excepted.has(key));
+    const any = (keys: string[], isOpposite = false): EventFilterRuleInput => ({
+      filterOperator: FILTER_OPERATORS.IS_ANY_OF,
+      negated: negated !== isOpposite,
+      path: [`${ATTRIBUTE_FIELD_PREFIX}${field}`],
+      values: keys,
+    });
 
-    if (field.startsWith(ATTRIBUTE_FIELD_PREFIX)) {
-      throw new BadRequestException(
-        `Attribute keys must not use the "${ATTRIBUTE_FIELD_PREFIX}" prefix: "${field}".`,
-      );
-    }
+    if (values.length === 0) return any([field]);
+    if (kept.length > 0) return any(kept);
 
-    if (this.calendarFields.has(field) || this.timePeriods.has(field)) {
-      return [field];
-    }
+    // Every value excepted: nothing carries one.
+    return this.toJoined(
+      [any([field]), any([field], true)],
+      EVENT_FILTER_COMBINATORS.AND,
+      negated,
+    );
+  }
 
+  /** A condition on an attribute's values or numbers. */
+  private toAttributeItem(
+    { field, operator, values }: FilterConditionValue,
+    negated: boolean,
+    index: AttributeIndex,
+  ): FilterItem {
     if (!index.idByKey.has(field)) {
       throw new BadRequestException(`Unknown attribute "${field}".`);
     }
 
-    return [`${ATTRIBUTE_FIELD_PREFIX}${field}`];
+    const path = [`${ATTRIBUTE_FIELD_PREFIX}${field}`];
+    const any = (keys: string[]): EventFilterRuleInput => ({
+      filterOperator: FILTER_OPERATORS.IS_ANY_OF,
+      negated,
+      path,
+      values: keys,
+    });
+
+    if (operator === ConditionOperator.ALL_OF) {
+      return this.toJoined(
+        values.map((value) => any([value])),
+        EVENT_FILTER_COMBINATORS.AND,
+        negated,
+      );
+    }
+
+    if (operator === ConditionOperator.ANY) {
+      return this.toAnyItem({ field, operator, values }, negated, index);
+    }
+
+    const isKeys =
+      operator === ConditionOperator.IS &&
+      !values.every((value) => NUMBER.test(value));
+
+    return isKeys
+      ? any(values)
+      : this.toNumberItem({ field, operator, values }, path, negated);
   }
 
-  /**
-   * Converts one rule FilterItemInput into an EventFilterRuleInput.
-   */
-  private toFilterRule(
-    item: GraphQLData<FilterItemInputEntity>,
+  /** A condition by its field: an event's own, a time step, or an attribute. */
+  private toConditionItem(
+    condition: FilterConditionValue,
     negated: boolean,
     index: AttributeIndex,
-  ): EventFilterRuleInput {
-    if (item.operator === null || item.operator === undefined) {
-      throw new BadRequestException("A filter rule requires an operator.");
+  ): FilterItem {
+    const { field, operator } = condition;
+    const own = this.toEventItem(condition, negated);
+
+    if (own !== null) return own;
+    if (index.idByKey.has(field)) {
+      return this.toAttributeItem(condition, negated, index);
     }
 
-    const values = item.values ?? [];
-    const isCalendarField =
-      typeof item.field === "string" && this.calendarFields.has(item.field);
-
-    if (!isCalendarField && this.attributeOperators.has(item.operator)) {
-      this.assertBareAttributeValues(values);
+    if (
+      this.timePeriods.has(field) ||
+      Object.values<string>(CALENDAR_FIELD_IDS).includes(field)
+    ) {
+      throw new BadRequestException(
+        `A filter on "${field}" does not take "${operator}".`,
+      );
     }
 
-    return {
-      filterOperator: item.operator,
-      ...(negated ? { negated: true } : {}),
-      path: this.toFilterPath(item.field, index),
-      values,
-    };
+    throw new BadRequestException(`Unknown attribute "${field}".`);
   }
 
-  /**
-   * Converts one nested group FilterItemInput into an EventFilterGroupInput.
-   */
-  private toNestedGroup(
-    item: GraphQLData<FilterItemInputEntity>,
+  /** A condition on an event's own field or a time step; null for neither. */
+  private toEventItem(
+    condition: FilterConditionValue,
+    negated: boolean,
+  ): FilterItem | null {
+    const { field, operator, values } = condition;
+    const rule = (
+      filterOperator: FilterOperator,
+      ruleValues: string[],
+    ): EventFilterRuleInput => ({
+      filterOperator,
+      negated,
+      path: [field],
+      values: ruleValues,
+    });
+    // A range's open end is empty.
+    const isNumbers = values.every((value) => !value || NUMBER.test(value));
+    const isStep = this.timePeriods.has(field);
+
+    switch (`${field} ${operator}`) {
+      case `${CALENDAR_FIELD_IDS.date} ${ConditionOperator.BETWEEN}`: {
+        const [first, last] = values;
+
+        // An open end reaches as far as the calendar does.
+        return rule(FILTER_OPERATORS.BETWEEN, [
+          first || "0001-01-01",
+          last || "9999-12-31",
+        ]);
+      }
+      case `${CALENDAR_FIELD_IDS.text} ${ConditionOperator.CONTAINS}`: {
+        return rule(FILTER_OPERATORS.CONTAINS, values);
+      }
+      default: {
+        const isHour =
+          field === CALENDAR_FIELD_IDS.hour && (!isStep || isNumbers);
+        const isDuration =
+          field === CALENDAR_FIELD_IDS.duration &&
+          (operator !== ConditionOperator.IS || isNumbers);
+
+        if (isHour || isDuration) {
+          return this.toNumberItem(condition, [field], negated);
+        }
+
+        return isStep && operator === ConditionOperator.IS
+          ? rule(FILTER_OPERATORS.IS_ANY_OF, values)
+          : null;
+      }
+    }
+  }
+
+  /** A node as an item, `not` flipping the combinators and rules below it. */
+  private toItem(
+    node: FilterNodeValue,
     negated: boolean,
     index: AttributeIndex,
-  ): EventFilterGroupInput {
-    if (item.combinator === null || item.combinator === undefined) {
-      throw new BadRequestException("A filter group requires a combinator.");
+  ): FilterItem {
+    if (node.not) return this.toItem(node.not, !negated, index);
+
+    if (node.condition) {
+      return this.toConditionItem(node.condition, negated, index);
     }
 
-    const combinator = negated
-      ? item.combinator === EventFilterCombinator.AND
-        ? EventFilterCombinator.OR
-        : EventFilterCombinator.AND
-      : item.combinator;
-    const child = {
-      combinator,
+    const group = {
+      combinator:
+        Boolean(node.and) === negated
+          ? EVENT_FILTER_COMBINATORS.OR
+          : EVENT_FILTER_COMBINATORS.AND,
       groups: [] as EventFilterGroupInput[],
       rules: [] as EventFilterRuleInput[],
     };
 
-    for (const nested of item.items ?? []) {
-      this.appendFilterItem(child, nested, {
-        index,
-        inheritedNegate: negated,
-      });
+    for (const child of node.and ?? node.or ?? []) {
+      const item = this.toItem(child, negated, index);
+
+      if ("combinator" in item) group.groups.push(item);
+      else group.rules.push(item);
     }
 
-    return child;
+    return group;
+  }
+
+  /** Rules made under `combinator`, its opposite when negated; one stands alone. */
+  private toJoined(
+    rules: EventFilterRuleInput[],
+    combinator: EventFilterCombinator,
+    negated: boolean,
+  ): FilterItem {
+    const [first] = rules;
+    const opposite =
+      combinator === EVENT_FILTER_COMBINATORS.AND
+        ? EVENT_FILTER_COMBINATORS.OR
+        : EVENT_FILTER_COMBINATORS.AND;
+
+    return rules.length === 1 && first !== undefined
+      ? first
+      : { combinator: negated ? opposite : combinator, groups: [], rules };
+  }
+
+  /** A comparison with numbers, on an hour, a duration or a numbered attribute. */
+  private toNumberItem(
+    { field, operator, values }: FilterConditionValue,
+    path: string[],
+    negated: boolean,
+  ): FilterItem {
+    const rule = (
+      filterOperator: FilterOperator,
+      ruleValues: string[],
+    ): EventFilterRuleInput => ({
+      filterOperator,
+      negated,
+      path,
+      values: ruleValues,
+    });
+    const [first = "", last = ""] = values;
+
+    if (operator === ConditionOperator.BETWEEN) {
+      if (first === "") return rule(FILTER_OPERATORS.LTE, [last]);
+      if (last === "") return rule(FILTER_OPERATORS.GTE, [first]);
+
+      return rule(FILTER_OPERATORS.BETWEEN, values);
+    }
+
+    if (operator === ConditionOperator.IS) {
+      return this.toJoined(
+        values.map((value) => rule(FILTER_OPERATORS.EQ, [value])),
+        EVENT_FILTER_COMBINATORS.OR,
+        negated,
+      );
+    }
+
+    const compared = SHARED_COMPARISONS[operator];
+
+    if (compared === undefined) {
+      throw new BadRequestException(
+        `A filter on "${field}" does not take "${operator}".`,
+      );
+    }
+
+    return rule(compared, values);
   }
 
   // 🌎 Public Methods
 
-  /**
-   * Converts top-level FilterItemInput entries into an AND-ed EventFilterGroupInput.
-   */
+  /** The filter tree as one group; null for none. */
   public toFilterGroup(
-    items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
+    root: FilterNodeValue | null | undefined,
     index: AttributeIndex,
   ): EventFilterGroupInput | null {
-    if (items === null || items === undefined || items.length === 0) {
-      return null;
-    }
+    if (!root) return null;
 
-    const root = {
-      combinator: EventFilterCombinator.AND,
-      groups: [] as EventFilterGroupInput[],
-      rules: [] as EventFilterRuleInput[],
-    };
+    const item = this.toItem(root, false, index);
 
-    for (const item of items) {
-      this.appendFilterItem(root, item, { index, inheritedNegate: false });
-    }
-
-    return root;
+    return "combinator" in item
+      ? item
+      : { combinator: EVENT_FILTER_COMBINATORS.AND, groups: [], rules: [item] };
   }
 }

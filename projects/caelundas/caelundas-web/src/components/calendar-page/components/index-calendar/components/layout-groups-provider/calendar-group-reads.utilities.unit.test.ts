@@ -6,6 +6,7 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { toMockCall } from "../../../../../../../testing/calendar/calendar-api/calendar-request";
 import { CalendarEventsDocument } from "../../../../../../graphql/generated/operations";
 
 import { readGroupTree } from "./calendar-group-reads.utilities";
@@ -212,8 +213,7 @@ describe(readGroupTree, () => {
   it("leaves an open id the answers hold nothing for with an empty level or no events, and reads nothing twice", async () => {
     serveGraphqlApi(
       caelundasApi.query(CalendarEventsDocument, ({ variables }) => {
-        const isGrouped =
-          Array.isArray(variables.grouping) && variables.grouping.length > 0;
+        const isGrouped = toMockCall(variables).grouping !== undefined;
 
         return HttpResponse.json({
           data: {
@@ -278,7 +278,7 @@ describe(readGroupTree, () => {
 
     serveGraphqlApi(
       caelundasApi.query(CalendarEventsDocument, ({ variables }) => {
-        pagesAsked.push(variables.pagination?.page ?? 1);
+        pagesAsked.push(variables.query.pagination.page);
         return HttpResponse.json({
           data: {
             calendarEvents: {

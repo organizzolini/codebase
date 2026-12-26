@@ -1,6 +1,5 @@
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type {
-  EventFilterGroupInput,
   EventGrouping,
   EventsReadQuery,
   FilterRule,
@@ -9,6 +8,7 @@ import type {
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ChosenMetrics } from "../layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { TableColumn } from "./components/layout-database-table/layout-database-table.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -23,7 +23,7 @@ export interface LoadQueries {
   /**
    * The filter as the API reads it; null when none.
    */
-  filter: EventFilterGroupInput | null;
+  filter: null | QueryFilterNode;
   grouping: EventGrouping;
   selected: EventsReadQuery;
 }
@@ -53,7 +53,7 @@ export interface TreeInputs {
    */
   compare: boolean;
   days: readonly [string, string];
-  filter: EventFilterGroupInput | null;
+  filter: null | QueryFilterNode;
   grouping: EventGrouping;
   /**
    * The open groups the layout reads.

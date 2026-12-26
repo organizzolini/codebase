@@ -39,11 +39,11 @@ flows one way:
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
 2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `attributes` (every attribute and value a query can name, as flat rows), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `calendar-views.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+3. The browser sends `attributes`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by path and reading metric totals) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `@codebase/interface/testing` serves handlers on it; importing that registers the shared server for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. A test gets its own query client from `testing/api/query-client.tsx` (retrying at once), and each rendered route its own. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
+from `@codebase/interface/testing` serves handlers on it; importing that registers the shared server for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. A test gets its own query client from `testing/api/query-client.tsx` (retrying at once), and each rendered route its own. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`, whose `calendar-request.ts` reads each query back into the flat rules the mock answers and tests assert.
 
 ## GraphQL Code Generation
 
@@ -259,8 +259,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - **Group and Filter are unlinked.** Grouping writes `group` alone and
   filtering writes `filter` alone; an event in none of the picked groups shows
   under Other. A view names in its own filter what it narrows to.
-- **Values in the Group strip.** The strip holds a value as `field/key`, the
-  link and the API as the bare key. `query-string.utilities.ts` converts both ways.
+- **Values in the Group strip.** The strip holds a value as `field/key`, the link as the bare key, and the query's `grouping.filters` as `field/key` again. `query-string.utilities.ts` converts both ways. A level names one attribute, whole or some of its values, once: `refuseBrokenLink` refuses any other link.
 - **The strips are presentation's.** The query bar keeps no strip, facet or
   menu tree of its own: it composes the exported strips of
   [`@codebase/presentation`](../../common/presentation/AGENTS.md) over the
@@ -302,8 +301,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   A strip with no facet to fold stays plain. Unselecting a table column also
   drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes
   the page back to the first.
-- **Deviations from the query spec (#2755).** The `selection` argument is sent only
-  for the table layout (`toQueries`), since month, week and timeline need
+- **Deviations from the query spec (#2755).** `selecting` and `metrics` are sent only for the table layout (`toQueries`), since month, week and timeline need
   names, times and attributes whatever the Select strip says. A metric sort is applied
   only on the metric layouts: `dropMetricSorts` leaves metric sorts out of the
   events read (`toQueries`) and the group reads (`resolveTreeInputs`), so `toMetricSort` can sort by them client-side. The Sort strip offers a metric sort only on the metric layouts
@@ -471,7 +469,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   four are in `src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts`. The
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
-  `open` names, and the events of each open leaf by sending each wave's `calendarEvents` calls together (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, sending only the next level, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
+  `open` names, and the events of each open leaf by sending each wave's `calendarEvents` calls together (`readGroupBatch`), opening each group by path (`toOpenGroupCall` / `toPathSlugs` send `path`, a `level/key` or `level/other` per opened heading, with only the next level after it); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
   events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The tree's
   `store` shape, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
@@ -531,8 +529,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   be a date group (see Date groups below). The menu lists them as Start and End
   folders in a Date row at the top of the menu. They are computed
   by the API, never attributes; how long an event lasts is the Duration field.
-  `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
-  into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
+  `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping into the shared query's `grouping` (`levels`, a slug each, and the ticked values as `filters`), and the client computes each event's group keys
   locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loaded tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. Events
@@ -686,7 +683,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
   strip, holds the picker and the arrows: presentation's `toDateFacet`. `calendarEvents` and `attributes` receive the visible
-  window, a day wider either side, as a `date` rule first in `filtering`.
+  window, a day wider either side, as a `date` condition first in `filtering`.
   The date rule's `values` may instead be one word (`this-week`, `this-month`,
   `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the
   reader's local day (never the dataset's zone), so layouts, the loader, query keys and
@@ -694,12 +691,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   alone keeps the word (`readLinkDays`, `snapLinkDays`): strips, the event menu, views,
   and a layout that draws the same period. A calendar layout that does not draw the word
   (week draws `this-week`, month `this-month`, year `this-year`, day none) writes fixed days.
-- The `filter` search parameter is a flat list of rules in the API's shape, validated
+- The `filter` search parameter is a flat list of rules, validated
   by `filterSchema` in `query-string.constants.ts`: a value that fails shows the error
   screen, and nothing is dropped or translated. `toQueryRules` and `toLinkRules` turn it
-  into the shared strip's rules and back, and `toEventFilterInput` in
-  `events-api.utilities.ts` into the query's filter input, leaving out the date rule and
-  unfinished rules. A month the filters empty says so apart from one with no events at all.
+  into the shared strip's rules and back, and `toEventFilterInput` in `calendar-events-api.utilities.ts` into the shared filter tree with `toQueryInput`, leaving out the date rule and unfinished rules. `toSentRules` first gives the number comparisons their shared names (`GTE` is `AT_LEAST`, `NEQ` a negated `IS`, `NOT_BETWEEN` a negated `BETWEEN`) and `duration-minutes` the name `duration`. The API takes 64 filter nodes, so `refuseBrokenLink` refuses a filter of more than `FILTER_NODE_LIMIT` (45), leaving room for the days, and the Filter strip stops there. A month the filters empty says so apart from one with no events at all.
 
 ### Link keys
 
@@ -778,6 +773,6 @@ tests, and in a file that resets, do not call
 
 - [src/components/calendar-frame/events-api.types.ts](src/components/calendar-frame/events-api.types.ts): The event, facet, dataset and `calendarEvents` types the views share
 - [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `createQueryClient`, the query options, `queryApi`, `readShared`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
-- [src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts](src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts): `toCalendarEventsInput` and `shiftPreviousDays`
+- [src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts](src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts): `toCalendarEventsInput`, `toEventFilterInput` and `shiftPreviousDays`
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

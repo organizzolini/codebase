@@ -7,12 +7,11 @@ import { PERIODS_BY_SLUG } from "../../../src/components/query-bar/hooks/use-gro
 import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 
 import type {
-  CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
-  FilterItemInput,
   SortLevelInput,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
+import type { MockCall, MockRule } from "./calendar-request";
 
 // 🏷️ Types
 
@@ -117,7 +116,7 @@ const TIMESTAMP_FORMATS = new Map<string, Intl.DateTimeFormat>();
 export function answerCalendarEvents(
   events: readonly FixtureEvent[],
   attributes: CalendarApiAttributes,
-  variables: CalendarEventsQueryVariables,
+  variables: MockCall,
 ): CalendarEventsResultFieldsFragment {
   const filtering = toList(variables.filtering);
   const grouping = toGroupingMatrix(variables.grouping);
@@ -136,8 +135,8 @@ export function answerCalendarEvents(
         left.name.localeCompare(right.name),
     );
   const timezone = events[0]?.timezone ?? "UTC";
-  const page = variables.pagination ?? {};
-  const size = page.size ?? 100;
+  const page = variables.pagination ?? { page: 1, size: 100 };
+  const { size } = page;
 
   if (grouping.length === 0 && selection.metrics.length > 0) {
     const values = selection.metrics.map((metric) =>
@@ -164,7 +163,7 @@ export function answerCalendarEvents(
       timezone,
     });
     const count = Math.max(1, Math.ceil(nodes.length / size));
-    const current = Math.min(page.page ?? 1, count);
+    const current = Math.min(page.page, count);
     const from = (current - 1) * size;
 
     return {
@@ -180,7 +179,7 @@ export function answerCalendarEvents(
 
   const orderedEvents = orderUngroupedEvents(filtered, sorting, attributes);
   const count = Math.max(1, Math.ceil(orderedEvents.length / size));
-  const current = Math.min(page.page ?? 1, count);
+  const current = Math.min(page.page, count);
   const from = (current - 1) * size;
 
   return {
@@ -204,7 +203,7 @@ export function answerCalendarEvents(
 export function filterCalendarFixtureEvents(
   events: readonly FixtureEvent[],
   attributes: CalendarApiAttributes,
-  rawFiltering: CalendarEventsQueryVariables["filtering"],
+  rawFiltering: MockCall["filtering"],
 ): FixtureEvent[] {
   const filtering = toList(rawFiltering);
 
@@ -255,7 +254,7 @@ export function toFlags(attribute: FixtureAttribute): {
     isDefaultGroup:
       attribute.id === "event-subtype" && !hidden.includes("default"),
     isFilterable: !hidden.includes("filter"),
-    isGroupable: !hidden.includes("group"),
+    isGroupable: isField && !hidden.includes("group"),
     isSelectable: isField && !hidden.includes("select"),
     isSortable: isField && !hidden.includes("sort"),
   };
@@ -626,12 +625,12 @@ function isTimeKey(value: string): boolean {
 }
 
 /**
- * Evaluates all top-level AND-ed `FilterItemInput` entries.
+ * Evaluates all top-level AND-ed `MockRule` entries.
  */
 function matchesAll(
   event: FixtureEvent,
   attributes: CalendarApiAttributes,
-  items: readonly FilterItemInput[],
+  items: readonly MockRule[],
 ): boolean {
   for (const item of items) {
     if (!matchesFilterItem(event, attributes, item)) {
@@ -643,14 +642,14 @@ function matchesAll(
 }
 
 /**
- * Evaluates one `FilterItemInput` (rule or nested group).
+ * Evaluates one `MockRule` (rule or nested group).
  */
 function matchesFilterItem(
   event: FixtureEvent,
   attributes: CalendarApiAttributes,
-  item: FilterItemInput,
+  item: MockRule,
 ): boolean {
-  if (item.combinator !== undefined && item.combinator !== null) {
+  if (item.combinator !== undefined) {
     const children = item.items ?? [];
     let held = item.combinator === "AND";
 
@@ -1305,10 +1304,8 @@ function sortGroupBuckets(
 /**
  * Normalizes nullable GraphQL grouping input into a list of string arrays.
  */
-function toGroupingMatrix(
-  value: CalendarEventsQueryVariables["grouping"],
-): string[][] {
-  if (value === null || value === undefined) {
+function toGroupingMatrix(value: MockCall["grouping"]): string[][] {
+  if (value === undefined) {
     return [];
   }
 
@@ -1347,7 +1344,7 @@ function toList<TItem extends object>(
  * Validates every item in a `filtering` attributes up front before iterating events.
  */
 function validateFiltering(
-  items: readonly FilterItemInput[],
+  items: readonly MockRule[],
   attributes: CalendarApiAttributes,
 ): void {
   for (const item of items) {
@@ -1356,13 +1353,13 @@ function validateFiltering(
 }
 
 /**
- * Validates one `FilterItemInput` rule or nested group against attribute flags and prefixes.
+ * Validates one `MockRule` rule or nested group against attribute flags and prefixes.
  */
 function validateFilterItem(
-  item: FilterItemInput,
+  item: MockRule,
   attributes: CalendarApiAttributes,
 ): void {
-  if (item.combinator !== undefined && item.combinator !== null) {
+  if (item.combinator !== undefined) {
     validateFiltering(item.items ?? [], attributes);
 
     return;
@@ -1438,7 +1435,10 @@ function validateGrouping(
         throw new Error(`Unknown grouping entry "${entry}".`);
       }
 
-      if (!toFlags(attribute).isGroupable) {
+      // A value is kept by its field's level, which its flag decides.
+      const field = attributes.byId.get(attribute.parentId ?? entry);
+
+      if (!toFlags(field ?? attribute).isGroupable) {
         throw new Error(
           `The attribute ${entry} cannot be grouped by: its isGroupable flag is off.`,
         );

@@ -48,9 +48,7 @@ describe(EventFilterNumbersService, () => {
   it("knows which operators and fields compare numbers", () => {
     expect.hasAssertions();
 
-    expect(numbers.isCalendarNumberRule("duration-minutes", "between")).toBe(
-      true,
-    );
+    expect(numbers.isCalendarNumberRule("duration", "between")).toBe(true);
     expect(numbers.isCalendarNumberRule("hour", "gt")).toBe(true);
     expect(numbers.isCalendarNumberRule("hour", "between")).toBe(false);
     expect(numbers.isCalendarNumberRule("date", "gt")).toBe(false);

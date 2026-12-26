@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { filterRule } from "../../../../../../../../../../../testing/event-filters";
-import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { GROUP_COLUMN } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { toEventFilterInput } from "../../../use-group-levels/calendar-events-api.utilities";
 
 import {
   toCalendarInputQuery,

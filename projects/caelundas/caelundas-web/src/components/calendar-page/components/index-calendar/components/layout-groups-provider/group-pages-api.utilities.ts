@@ -7,8 +7,8 @@ import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/
 import {
   applyExtraAnswers,
   buildExtraCalls,
-  buildPathFiltering,
   parseGroupPath,
+  toPathSlugs,
 } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-extras.utilities";
 import { appendCountCalls } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
 import { toGroupPages } from "./hooks/use-group-levels/use-group-levels.utilities";
@@ -77,7 +77,7 @@ export async function findGroupPages(
       };
 
       plan.calls.push(
-        toOpenGroupCall(
+        toCountedGroupCall(
           {
             ...wave.query,
             base: bases.current,
@@ -89,7 +89,7 @@ export async function findGroupPages(
         ),
         ...(bases.previous
           ? [
-              toOpenGroupCall(
+              toCountedGroupCall(
                 {
                   ...wave.query,
                   base: bases.previous,
@@ -112,7 +112,7 @@ export async function findGroupPages(
       plan.eventSlots.push({
         index:
           plan.calls.push(
-            toOpenGroupCall(
+            toCountedGroupCall(
               {
                 ...wave.query,
                 base: bases.leaf,
@@ -196,17 +196,20 @@ export async function readGroupBatch(
       currentIndex: plan.calls.length,
     };
 
+    const current = toOpenGroupCall(
+      {
+        ...query,
+        base: bases.current,
+        extras: query.extras,
+        pagination: { page: target.page, size },
+      },
+      target.parent,
+    );
+
+    // Counted here, not beneath, to keep the call stack within its limit.
+    appendCountCalls(current, query.extras, plan.counts);
     plan.calls.push(
-      toOpenGroupCall(
-        {
-          ...query,
-          base: bases.current,
-          extras: query.extras,
-          pagination: { page: target.page, size },
-        },
-        target.parent,
-        plan.counts,
-      ),
+      current,
       ...(bases.previous
         ? [
             toOpenGroupCall(
@@ -277,25 +280,27 @@ export async function readGroupBatch(
   return { events: collectEventPages(answers, plan.eventSlots), levels };
 }
 
-/** Builds one `calendarEvents` call for an opened path, adding to `counts` the reads that count its groups. */
+/** Builds one `calendarEvents` call for an opened path. */
 export function toOpenGroupCall(
   context: Readonly<OpenGroupCallContext>,
   path: readonly OpenGroupStep[] | string,
-  counts: CalendarEventsCall[] = [],
 ): CalendarEventsCall {
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
-  const remaining = context.isLeaf
-    ? []
-    : (context.base.grouping ?? []).slice(steps.length, steps.length + 1);
-
+  const { grouping } = context.base.query;
+  const depth = steps.length + (context.isLeaf === true ? 0 : 1);
+  const levels = (grouping?.levels ?? []).slice(0, depth);
+  const opened = toPathSlugs(levels, steps.slice(0, levels.length));
+  // Called here, not beneath, to keep the call stack within its limit.
   const call = assembleOpenCall(context.base, {
-    filtering: buildPathFiltering(context.base, steps),
-    pagination: context.pagination ?? context.base.pagination,
-    remaining,
-    selection: selectOpenItems(context.base.selection, remaining.length > 0),
+    // Every group is counted, though the strips ask other metrics or none.
+    counted: toCountedMetrics(
+      context.base.metrics,
+      levels.length > opened.length,
+    ),
+    grouping: toKeptGrouping(levels, grouping?.filters),
+    pagination: context.pagination,
+    path: opened,
   });
-
-  appendCountCalls(call, context.extras ?? {}, counts);
 
   return call;
 }
@@ -360,24 +365,32 @@ function advanceExpandWave(
   };
 }
 
-/** Assembles one open-group `calendarEvents` call from prebuilt parts. */
+/**
+ * The call for one opened path: the levels down to the next, or, at a leaf, to
+ * the path alone, which answers its events.
+ */
 function assembleOpenCall(
   base: OpenGroupCallContext["base"],
   parts: Readonly<{
-    filtering: CalendarEventsCall["filtering"];
+    counted: string[];
+    grouping: Partial<Pick<CalendarEventsCall["query"], "grouping">>;
     pagination: OpenGroupCallContext["pagination"];
-    remaining: string[][];
-    selection: string[];
+    path: string[];
   }>,
 ): CalendarEventsCall {
+  const { counted, grouping, path } = parts;
+  const query = { ...base.query };
+
+  delete query.grouping;
+
   return {
-    ...(Array.isArray(parts.filtering) && parts.filtering.length > 0
-      ? { filtering: parts.filtering }
-      : {}),
-    ...(parts.remaining.length > 0 ? { grouping: parts.remaining } : {}),
-    ...(parts.pagination ? { pagination: parts.pagination } : {}),
-    ...(parts.selection.length > 0 ? { selection: parts.selection } : {}),
-    ...(base.sorting ? { sorting: base.sorting } : {}),
+    ...(counted.length > 0 ? { metrics: counted } : {}),
+    query: {
+      ...query,
+      ...grouping,
+      pagination: { ...base.query.pagination, ...parts.pagination },
+      ...(path.length > 0 ? { path } : {}),
+    },
   };
 }
 
@@ -434,12 +447,45 @@ function initExpandWave(
   };
 }
 
-/** Ensures `events` is selected on grouped calls. */
-function selectOpenItems(
-  selection: readonly string[] | undefined,
+/** An opened path's call, adding to any `counts` the reads that count its groups. */
+function toCountedGroupCall(
+  context: Readonly<OpenGroupCallContext>,
+  path: string,
+  counts?: CalendarEventsCall[],
+): CalendarEventsCall {
+  const call = toOpenGroupCall(context, path);
+
+  if (counts) appendCountCalls(call, context.extras, counts);
+
+  return call;
+}
+
+/** The metrics a call asks, with `events` among them when it answers groups. */
+function toCountedMetrics(
+  metrics: readonly string[] | undefined,
   isGrouped: boolean,
 ): string[] {
-  const names = [...(selection ?? [])];
+  const names = [...(metrics ?? [])];
 
   return !isGrouped || names.includes("events") ? names : [...names, "events"];
+}
+
+/** The grouping down to the levels a call reads, keeping their headings. */
+function toKeptGrouping(
+  levels: string[],
+  headings: null | readonly string[] | undefined,
+): Partial<Pick<CalendarEventsCall["query"], "grouping">> {
+  if (levels.length === 0) return {};
+
+  const kept = new Set(levels);
+  const filters: string[] = [];
+
+  // A loop, not a callback, keeps the call stack within its limit.
+  for (const filter of headings ?? []) {
+    if (kept.has(filter.slice(0, filter.indexOf("/")))) filters.push(filter);
+  }
+
+  return {
+    grouping: { ...(filters.length > 0 ? { filters } : {}), levels },
+  };
 }

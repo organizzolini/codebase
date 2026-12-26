@@ -269,7 +269,7 @@ describe(EventFilterSqlService, () => {
       filterOf([
         ruleOf("text", "contains", ["Mars"]),
         ruleOf("hour", "between", ["1", "3"]),
-        ruleOf("duration-minutes", "not_between", ["1", "2"]),
+        ruleOf("duration", "not_between", ["1", "2"]),
       ]),
     );
 
@@ -289,8 +289,8 @@ describe(EventFilterSqlService, () => {
     ["month", "has_all_of", ["month-2026-03"]],
     ["month", "is_any_of", ["soon"]],
     ["month", "is_any_of", ["month-2026-03", "soon"]],
-    ["duration-minutes", "is_any_of", ["1"]],
-    ["duration-minutes", "gt", ["0x10"]],
+    ["duration", "is_any_of", ["1"]],
+    ["duration", "gt", ["0x10"]],
     ["hour", "between", ["1"]],
     ["hour", "between", ["18", "24"]],
     ["hour", "between", ["1e1", "20"]],
