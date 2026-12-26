@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { DatabaseModule } from "@codebase/affirmancy-db";
+import { DatabaseModule, SubjectModule } from "@codebase/affirmancy-db";
 import { CheckpointerModule } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 
@@ -24,6 +24,7 @@ import { ResearchGraphService } from "./research-graph.service";
     LoggerModule,
     PromptModule,
     ResearchModule,
+    SubjectModule,
   ],
   providers: [ResearchGraphService],
 })

@@ -1,5 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -20,7 +26,10 @@ import {
 } from "../../../../../../../testing/measured-workspace";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
-import { SIDE_SCRIPT } from "./branch-comparison.constants";
+import {
+  isolateNxEnvironment,
+  SIDE_SCRIPT,
+} from "./branch-comparison.constants";
 
 import type { FixtureProject } from "../../../../../../../testing/measured-workspace";
 import type { SideOutcome } from "../side-measurement/side-measurement.types";
@@ -110,12 +119,18 @@ async function measureFolder(root: string): Promise<SideOutcome> {
       workspaceRoot: root,
     }),
   );
-  const result = await new ExecutionService().executeAsync([
-    process.execPath,
-    createRequire(import.meta.url).resolve(SIDE_SCRIPT),
-    request,
-    output,
-  ]);
+  const result = await new ExecutionService().executeAsync(
+    [
+      process.execPath,
+      createRequire(import.meta.url).resolve(SIDE_SCRIPT),
+      request,
+      output,
+    ],
+    {
+      env: isolateNxEnvironment(process.env, realpathSync(root)),
+      replaceEnvironment: true,
+    },
+  );
   expect(result).toMatchObject({ status: 0 });
 
   return sideOutcomeSchema.parse(JSON.parse(readFileSync(output, "utf8")));

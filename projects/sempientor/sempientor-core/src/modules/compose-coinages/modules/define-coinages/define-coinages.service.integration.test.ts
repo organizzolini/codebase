@@ -27,6 +27,7 @@ import { DeterministicModelService } from "../../../model/modules/deterministic-
 import { FAILURE_REASONS } from "./define-coinages.constants";
 import { DefineCoinagesModule } from "./define-coinages.module";
 import { DefineCoinagesService } from "./define-coinages.service";
+import { DescribePartsService } from "./modules/describe-parts/describe-parts.service";
 
 import type { ModelResult } from "../../../model/model.types";
 import type { InferenceTier } from "@codebase/inference";
@@ -157,6 +158,7 @@ describe(DefineCoinagesService, () => {
         database.dataSource,
         database.module.get(GraphRunsService),
         model,
+        new DescribePartsService(),
       ),
     };
   }

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
+import { AnalyticalIngestModule } from "@codebase/persistence";
 
 import { AttributesModule } from "../attributes/attributes.module";
 
@@ -20,6 +21,7 @@ import { EventsQueryModule } from "./modules/events-query/events-query.module";
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventAttribute]),
     EventsQueryModule,
     AttributesModule,
+    AnalyticalIngestModule,
   ],
   providers: [EventsService],
 })

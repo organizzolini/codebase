@@ -1,6 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorProbePointsModule } from "@codebase/sempientor-core";
+import {
+  SempientorProbeExpressionsModule,
+  SempientorProbePointsModule,
+} from "@codebase/sempientor-core";
 
 import { ProbeCommand } from "./probe.command";
 
@@ -11,7 +14,7 @@ import { ProbeCommand } from "./probe.command";
 @Module({
   controllers: [],
   exports: [ProbeCommand],
-  imports: [SempientorProbePointsModule],
+  imports: [SempientorProbePointsModule, SempientorProbeExpressionsModule],
   providers: [ProbeCommand],
 })
 export class ProbeModule {}

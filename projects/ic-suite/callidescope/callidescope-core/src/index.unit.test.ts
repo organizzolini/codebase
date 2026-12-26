@@ -13,8 +13,6 @@ describe("callidescope-core index", () => {
         "BranchComparisonService",
         "CallidescopeModule",
         "CallidescopeService",
-        "ComparisonDeliveryModule",
-        "ComparisonDeliveryService",
         "FileFilterService",
         "LimitsModule",
         "LimitsService",

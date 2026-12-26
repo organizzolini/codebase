@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { DatabaseSeedingModule } from "../database/modules/database-seeding/database-seeding.module";
+import { SubjectModule } from "../subject/subject.module";
 
 import { GrammarService } from "./grammar.service";
 
@@ -8,7 +9,7 @@ import { GrammarService } from "./grammar.service";
 @Module({
   controllers: [],
   exports: [GrammarService],
-  imports: [DatabaseSeedingModule],
+  imports: [DatabaseSeedingModule, SubjectModule],
   providers: [GrammarService],
 })
 export class GrammarModule {}

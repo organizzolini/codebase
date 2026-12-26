@@ -4,14 +4,18 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { CalendarEvent } from "@codebase/caelundas-db";
+import { Attribute, CalendarEvent } from "@codebase/caelundas-db";
 
 import {
   seedComparison,
   seedDays,
 } from "../../../../../../../testing/comparison/fixture";
 import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
-import { answerAsRecorded } from "../../../../../../../testing/comparison/reads";
+import { toFiltering } from "../../../../../../../testing/comparison/query";
+import {
+  answerAsRecorded,
+  toRecordedKeys,
+} from "../../../../../../../testing/comparison/reads";
 import {
   listAttributesRequests,
   listCalendarEventsRequests,
@@ -20,6 +24,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
+import { toExternalKey } from "../../../../../attributes/attributes.utilities";
 import { EventsService } from "../../../../events.service";
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
@@ -49,8 +54,8 @@ const RECORDED = new URL(
 );
 
 const CALENDAR_EVENTS = `
-  query ($filtering: [FilterItemInput!], $grouping: [[String!]!], $sorting: [SortLevelInput!], $selection: [String!], $pagination: PaginationInput) {
-    calendarEvents(filtering: $filtering, grouping: $grouping, sorting: $sorting, selection: $selection, pagination: $pagination) {
+  query ($query: QueryInput!, $metrics: [String!]) {
+    calendarEvents(query: $query, metrics: $metrics) {
       timezone
       groupPage { totalCount pageInfo { count limit: size page } nodes { levels { key label } values { field value } } }
       eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone attributes { id name path depth slug } } }
@@ -59,7 +64,7 @@ const CALENDAR_EVENTS = `
 `;
 
 const ATTRIBUTES = `
-  query ($filtering: [FilterItemInput!]) {
+  query ($filtering: FilteringInput) {
     attributes(filtering: $filtering) { attributes { slug count } }
   }
 `;
@@ -90,6 +95,16 @@ type GroupAnswer = z.infer<
   typeof groupsSchema
 >["calendarEvents"]["groupPage"]["nodes"][number];
 
+/** A condition node. */
+function on(field: string, operator: string, ...values: string[]): unknown {
+  return { condition: { field, operator, values } };
+}
+
+/** A query of one page holding everything. */
+function query(parts: Record<string, unknown>): Record<string, unknown> {
+  return { pagination: { page: 1, size: 1000 }, ...parts };
+}
+
 /** Rounds every number, so floating sums compare equal. */
 function round(_key: string, value: unknown): unknown {
   // Nudged off the halves, which float sums fall on either side of.
@@ -109,11 +124,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   let seeded: Promise<unknown> | undefined;
 
   /** March of the year only {@link seedDays} writes in. */
-  const window = {
-    field: "date",
-    operator: "BETWEEN",
-    values: ["2102-03-01", "2102-03-31"],
-  };
+  const window = on("date", "BETWEEN", "2102-03-01", "2102-03-31");
 
   /** Sends one read, noting its answer. */
   async function sendRead(
@@ -157,14 +168,12 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     expect.hasAssertions();
 
     const body = await application.query(CALENDAR_EVENTS, {
-      filtering: [
-        {
-          field: "date",
-          operator: "BETWEEN",
-          values: ["2100-01-01", "2100-01-01"],
+      metrics: ["covered-duration"],
+      query: query({
+        filtering: {
+          root: on("date", "BETWEEN", "2100-01-01", "2100-01-01"),
         },
-      ],
-      selection: ["covered-duration"],
+      }),
     });
 
     expect(body.data?.["calendarEvents"]).toMatchObject({
@@ -172,21 +181,19 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     });
   });
 
-  it("orders an impossible day among real days, as text", async () => {
+  it("refuses a day the calendar has none of", async () => {
     expect.hasAssertions();
 
-    const outside = async (values: string[]): Promise<unknown> => {
-      const body = await application.query(CALENDAR_EVENTS, {
-        filtering: [{ field: "date", operator: "NOT_BETWEEN", values }],
-        selection: ["events"],
-      });
+    const body = await application.query(CALENDAR_EVENTS, {
+      metrics: ["events"],
+      query: query({
+        filtering: { root: on("date", "BETWEEN", "2026-02-30", "2026-13-01") },
+      }),
+    });
 
-      return body.errors ?? body.data?.["calendarEvents"];
-    };
-
-    await expect(outside(["2026-02-30", "2026-13-01"])).resolves.toStrictEqual(
-      await outside(["2026-03-01", "2026-12-31"]),
-    );
+    expect(body.errors).toStrictEqual([
+      { message: "BETWEEN's values must be all numbers or all calendar days." },
+    ]);
   });
 
   it("answers every request as the in-memory code did, one statement a read and no names", async () => {
@@ -204,6 +211,14 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const counts: [name: string, sent: number, expected: number][] = [];
     const digests: Record<string, number> = {};
     const answers: Record<string, unknown> = {};
+    const stored = await application.database.repository(Attribute).find();
+    // The start and end rows are no stored attribute, nor is their heading.
+    const keys = new Map(
+      ["root_event", ...stored.map(({ key }) => key)].map((key) => [
+        toExternalKey(key),
+        key,
+      ]),
+    );
 
     for (const [name, variables] of requests) {
       statements.mockClear();
@@ -211,7 +226,11 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       let answered: unknown;
 
       if (name.startsWith("attributes ")) {
-        const body = await application.query(ATTRIBUTES, variables);
+        const body = await application.query(ATTRIBUTES, {
+          filtering: toFiltering(
+            (variables as { filtering?: unknown }).filtering,
+          ),
+        });
         answered = body.errors ?? body.data;
       } else {
         answered = await answerAsRecorded(variables, async (read) =>
@@ -219,7 +238,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         );
       }
 
-      const answer = JSON.stringify(answered, round);
+      const answer = JSON.stringify(toRecordedKeys(answered, keys), round);
       answers[name] = JSON.parse(answer);
       // A number, which the spell check passes over.
       digests[name] = createHash("sha256")
@@ -254,8 +273,9 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const events = application.database.repository(CalendarEvent);
     const read = async (): Promise<string[]> => {
       const body = await application.query(CALENDAR_EVENTS, {
-        pagination: { size: 1000 },
-        sorting: [{ field: "name", order: "ASCENDING" }],
+        query: query({
+          sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
+        }),
       });
 
       return eventsSchema
@@ -275,12 +295,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   });
 
   // Its events sit in their own year, so no answer above reads them.
-  it.each([
-    [["body"]],
-    [["body", "simple-aspect"]],
-    [["month"]],
-    [["end_month"]],
-  ])(
+  it.each(["body", "simple-aspect", "month", "end-month"])(
     "counts the days of each %s group by grouping by day too, as opening it does",
     async (level) => {
       expect.hasAssertions();
@@ -288,34 +303,30 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       seeded ??= seedDays(application.database, attributes);
       await seeded;
 
-      const groups = await readGroups({
-        filtering: [window],
-        grouping: [level],
-        selection: ["events"],
-      });
-      const pairs = await readGroups({
-        filtering: [window],
-        grouping: [level, ["day"]],
-        pagination: { size: 1000 },
-        selection: ["events"],
-      });
+      const read = async (
+        grouping: string[],
+        path: string[] = [],
+      ): Promise<GroupAnswer[]> =>
+        readGroups({
+          metrics: ["events"],
+          query: query({
+            filtering: { root: window },
+            grouping: { levels: grouping },
+            path,
+          }),
+        });
+
+      const groups = await read([level]);
+      const pairs = await read([level, "day"]);
 
       expect(groups.length).toBeGreaterThan(0);
 
-      for (const { levels } of groups) {
-        const key = levels[0]?.key ?? null;
-        const opened = await readGroups({
-          filtering: [
-            window,
-            {
-              negated: key === null,
-              operator: "IS_ANY_OF",
-              values: key === null ? level : [key],
-            },
-          ],
-          grouping: [["day"]],
-          selection: ["events"],
-        });
+      for (const { levels: heading } of groups) {
+        const key = heading[0]?.key ?? null;
+        const opened = await read(
+          [level, "day"],
+          [`${level}/${key ?? "other"}`],
+        );
 
         expect(
           pairs

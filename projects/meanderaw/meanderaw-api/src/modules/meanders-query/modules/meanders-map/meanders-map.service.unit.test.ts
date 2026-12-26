@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { AttributeValueType } from "@codebase/interface/attributes";
 import {
-  compileFilter,
-  compileLevel,
   QuerySqlBinder,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
 } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -16,6 +16,8 @@ import type {
 } from "../query-lookup/query-lookup.types";
 import type { MeandersRead } from "./meanders-map.types";
 import type { QuerySqlCondition, QuerySqlMap } from "@codebase/persistence";
+
+const PROVIDERS = [QuerySqlFilterService];
 
 const attribute = (
   slug: string,
@@ -61,7 +63,9 @@ const CATALOG: AttributeCatalog = {
 };
 
 const build = async (): Promise<MeandersMapService> => {
-  const { instance } = await buildTestingModule(MeandersMapService);
+  const { instance } = await buildTestingModule(MeandersMapService, {
+    providers: PROVIDERS,
+  });
 
   return instance;
 };
@@ -95,8 +99,25 @@ const termOf = async (
 };
 
 describe(MeandersMapService, () => {
+  let querySqlLevelService: QuerySqlLevelService;
+  let querySqlFilterService: QuerySqlFilterService;
+
+  beforeAll(async () => {
+    ({ instance: querySqlLevelService } = await buildTestingModule(
+      QuerySqlLevelService,
+      {
+        providers: PROVIDERS,
+      },
+    ));
+    ({ instance: querySqlFilterService } = await buildTestingModule(
+      QuerySqlFilterService,
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MeandersMapService);
+    const { instance } = await buildTestingModule(MeandersMapService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(MeandersMapService);
   });
@@ -183,7 +204,7 @@ describe(MeandersMapService, () => {
     const map = await mapping({ read: ["dot-count"] }, binder);
     const storage = map.read("dot-count");
     const custom = storage?.kind === "custom" ? storage : undefined;
-    const { sql } = await compileLevel(
+    const { sql } = await querySqlLevelService.compileLevel(
       { field: "dot-count", page: { limit: 1, offset: 0 } },
       map,
       binder,
@@ -249,7 +270,7 @@ describe(MeandersMapService, () => {
     expect(columnOf("glyph-69")).toBe(`(held."bits_1" & 128) <> 0`);
     expect(() => columnOf("nope")).toThrow(RangeError);
     await expect(
-      compileFilter(
+      querySqlFilterService.compileFilter(
         {
           condition: { field: "glyph", operator: "is", values: ["glyph-62"] },
         },

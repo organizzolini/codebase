@@ -8,7 +8,6 @@ import {
   rewrittenAffirmationSchema,
 } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
-import { describeGrammar } from "../../../prompt/prompt.utilities";
 import { NO_TOKEN_USAGE } from "../../../research-graph/research-graph.constants";
 import {
   AFFIRMATION_MAXIMUM_ATTEMPTS,
@@ -76,7 +75,7 @@ export class GrammarBranchService {
       return [];
     }
 
-    const name = describeGrammar(grammar).name;
+    const name = this.prompts.describeGrammar(grammar).name;
 
     return [
       written === 0

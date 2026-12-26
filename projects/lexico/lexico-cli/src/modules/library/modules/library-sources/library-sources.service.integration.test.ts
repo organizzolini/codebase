@@ -1,3 +1,4 @@
+import "reflect-metadata";
 import { ConfigModule } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import {
@@ -9,7 +10,6 @@ import {
   it,
   vi,
 } from "vitest";
-import "reflect-metadata";
 
 import {
   DataSource,
@@ -19,8 +19,9 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerModule } from "@codebase/observability";
 import { startPostgresContainer } from "@codebase/persistence/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { selectRange } from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 
 import { LibrarySourcesModule } from "./library-sources.module";
 import { LibrarySourcesService } from "./library-sources.service";
@@ -35,11 +36,16 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 const PATHS = ["a/b.xml", "a-b.xml", "B.xml", "a.xml", "ä.xml"];
 
 describe(LibrarySourcesService, { timeout: 60_000 }, () => {
+  let ingestionRunService: IngestionRunService;
+
   let container: StartedPostgresContainer;
   let application: TestingModule;
   let service: LibrarySourcesService;
 
   beforeAll(async () => {
+    ({ instance: ingestionRunService } =
+      await buildTestingModule(IngestionRunService));
+
     container = await startPostgresContainer({
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
@@ -83,7 +89,9 @@ describe(LibrarySourcesService, { timeout: 60_000 }, () => {
       "a/b.xml",
       "ä.xml",
     ]);
-    expect(selectRange(PATHS, (path) => path, {})).toStrictEqual(listed);
+    expect(
+      ingestionRunService.selectRange(PATHS, (path) => path, {}),
+    ).toStrictEqual(listed);
   });
 
   it("finds a stored file, or nothing", async () => {

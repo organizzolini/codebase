@@ -15,6 +15,7 @@ import { ComparisonService } from "../../comparison.service";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
 import {
+  isolateNxEnvironment,
   refuseEmptySelection,
   SIDE_NODE_FLAGS,
   SIDE_PREFIX,
@@ -73,6 +74,12 @@ export class BranchComparisonService {
 
     return this.sidesService.exchange({
       branch,
+      // `@nx/devkit` fixes its root when first loaded, so each side starts with it.
+      environmentFor: ({ directory }, environment) =>
+        isolateNxEnvironment(
+          environment,
+          path.join(realpathSync(directory), folder),
+        ),
       nodeFlags: SIDE_NODE_FLAGS,
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,

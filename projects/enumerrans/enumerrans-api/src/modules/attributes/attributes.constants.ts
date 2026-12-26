@@ -10,15 +10,10 @@ import { QueryStrip } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 
 import {
-  bucketRankSql,
-  bucketSlugSql,
-  tagColumnOf,
-} from "../numbers-query/modules/numbers-map/numbers-map.utilities";
-import {
   CATEGORY_ATTRIBUTE_OPERATORS,
   NUMBER_ATTRIBUTE_OPERATORS,
+  SCALES,
 } from "../requests/requests.constants";
-import { isScale } from "../requests/requests.utilities";
 
 import type { AttributeDefinition } from "./attributes.types";
 
@@ -85,7 +80,7 @@ const ATTRIBUTE_ROWS = ATTRIBUTES.map((attribute) => {
       ...shared,
       isGroupable: true,
       isMultivalued: attribute.isExclusive !== true,
-      isSortable: isScale(attribute.slug),
+      isSortable: SCALES.has(attribute.slug),
       operators: [...CATEGORY_ATTRIBUTE_OPERATORS],
       valueType: AttributeValueType.CATEGORY,
     });
@@ -148,26 +143,8 @@ export const ATTRIBUTE_DEFINITIONS: readonly AttributeDefinition[] = [
   }),
 ];
 
-/** One row counting the numbers under each value. */
-export const TAG_COUNTS_SQL = `select (count(*))::integer as "total", ${[
-  ...VALUE_SLUGS,
-]
-  .map(
-    (slug) =>
-      `(count(*) filter (where n."${tagColumnOf(slug)}"))::integer as "${slug}"`,
-  )
-  .join(", ")}
-from enumerrans_analytical.numbers as n`;
-
 /** The one row needs no more. */
 export const TAG_COUNTS_SORT = [`"total"`] as const;
-
-/** Each bucket set's headings over every number, as its level has them. */
-export const BUCKETS_SQL = `select * from (${BUCKETS.map(
-  (bucket) =>
-    `select '${bucket.slug}' as "set", ${bucketSlugSql(bucket)} as "slug", g."rank", g."count"
-from (select ${bucketRankSql(bucket)} as "rank", (count(*))::integer as "count" from enumerrans_analytical.numbers as n group by 1) as g`,
-).join("\nunion all\n")}) as b`;
 
 /** `other` has no rank, so it ends its set. */
 export const BUCKETS_SORT = [`"set"`, `"rank" is null`, `"rank"`] as const;

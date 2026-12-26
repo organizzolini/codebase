@@ -13,8 +13,6 @@ describe("codependix-core index", () => {
       "BoundarySelectorService",
       "BranchComparisonModule",
       "BranchComparisonService",
-      "ComparisonDeliveryModule",
-      "ComparisonDeliveryService",
       "ComparisonModule",
       "ComparisonService",
       "FileImportsWorkspaceGraphService",

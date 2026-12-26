@@ -12,6 +12,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
@@ -20,7 +21,7 @@ import {
 } from "../../../../../testing/line-files";
 import { IngestionModule } from "../../../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../../../core/modules/ingestion/ingestion.service";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../cluster-affix-senses/cluster-affix-senses.service";
 
@@ -105,6 +106,8 @@ function vectorOf(direction: Direction, variation: number): number[] {
 }
 
 describe(DiffAffixSensesService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let service: DiffAffixSensesService;
   let wordLines: string[];
@@ -128,6 +131,8 @@ describe(DiffAffixSensesService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     const words = await readFile(WORDS_FIXTURE, "utf8");
     const affixes = await readFile(AFFIX_FIXTURE, "utf8");
 
@@ -178,7 +183,9 @@ describe(DiffAffixSensesService, () => {
       [
         senses.map(({ id }) => id),
         senses.map(({ lemma, position }) =>
-          vectorLiteral(vectorOf(directionOf(lemma, position), position)),
+          vectorsService.vectorLiteral(
+            vectorOf(directionOf(lemma, position), position),
+          ),
         ),
         MODEL,
       ],

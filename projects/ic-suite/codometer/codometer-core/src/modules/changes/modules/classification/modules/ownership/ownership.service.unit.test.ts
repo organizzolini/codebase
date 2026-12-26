@@ -73,4 +73,13 @@ describe(OwnershipService, () => {
   ])("says %s", (_, holder, filePath, expected) => {
     expect(service.sitsInside(holder, filePath, all)).toBe(expected);
   });
+
+  describe("pathPrefixOf", () => {
+    it.each([
+      [".", ""],
+      ["src/a", "src/a/"],
+    ])("starts the paths inside %s with %o", (folder, prefix) => {
+      expect(service.pathPrefixOf(folder)).toBe(prefix);
+    });
+  });
 });

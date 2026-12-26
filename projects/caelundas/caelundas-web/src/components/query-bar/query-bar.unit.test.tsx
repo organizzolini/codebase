@@ -63,7 +63,10 @@ async function renderBar(
 async function renderFolded(
   fold: string[],
 ): ReturnType<typeof renderWithSearch> {
-  return renderBar({ layout: "table" }, { filter: [], fold });
+  return renderBar(
+    { layout: "table" },
+    { filtering: { rules: [] }, folded: fold },
+  );
 }
 
 function row(name: RegExp): HTMLElement {
@@ -132,7 +135,15 @@ describe(QueryBar, () => {
   it.each(["charts", "totals"] as const)(
     "draws Select, Group, Sort and Filter, but no Page, in the %s",
     async (layout) => {
-      await renderBar({ layout }, { select: ["events", "progressive-events"] });
+      await renderBar(
+        { layout },
+        {
+          selecting: {
+            attributes: [],
+            metrics: ["events", "progressive-events"],
+          },
+        },
+      );
 
       expect(listGroups()).toStrictEqual([
         "Layout",
@@ -150,14 +161,22 @@ describe(QueryBar, () => {
   it("writes a change of the metrics to the link", async () => {
     const { getSearch } = await renderBar(
       { layout: "charts" },
-      { select: ["events", "progressive-events"] },
+      {
+        selecting: {
+          attributes: [],
+          metrics: ["events", "progressive-events"],
+        },
+      },
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Progressive events" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
-      expect(getSearch().select).toStrictEqual(["events"]);
+      expect(getSearch().selecting).toStrictEqual({
+        attributes: [],
+        metrics: ["events"],
+      });
     });
   });
 
@@ -305,7 +324,7 @@ describe(QueryBar, () => {
     it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
       await renderBar(
         { layout: "charts" },
-        { group: [["month"]], layout: "charts" },
+        { grouping: { levels: ["month"] }, layout: "charts" },
       );
       await openDisplay();
 
@@ -320,7 +339,7 @@ describe(QueryBar, () => {
     it("offers the comparison while grouped by weekday and hour", async () => {
       await renderBar(
         { layout: "charts" },
-        { group: [["weekday"], ["hour"]], layout: "charts" },
+        { grouping: { levels: ["weekday", "hour"] }, layout: "charts" },
       );
       await openDisplay();
 
@@ -360,7 +379,7 @@ describe(QueryBar, () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 
       await waitFor(() => {
-        expect(getSearch().fold).toStrictEqual(["select", "sort"]);
+        expect(getSearch().folded).toStrictEqual(["select", "sort"]);
       });
     });
 
@@ -370,7 +389,7 @@ describe(QueryBar, () => {
       fireEvent.click(screen.getByRole("button", { name: /3 facets,/u }));
 
       await waitFor(() => {
-        expect(getSearch().fold).toBeUndefined();
+        expect(getSearch().folded).toBeUndefined();
       });
     });
   });

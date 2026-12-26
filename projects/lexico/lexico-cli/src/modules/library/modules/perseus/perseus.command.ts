@@ -3,11 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  assertAnyStored,
-  describeError,
-  selectRange,
-} from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -29,6 +25,7 @@ export class PerseusCommand extends CommandRunner {
 
   constructor(
     private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -110,9 +107,13 @@ export class PerseusCommand extends CommandRunner {
         status: response.status,
       });
     } catch (error: unknown) {
-      this.logger.error("📥 Failed downloading", describeError(error), {
-        xmlPath,
-      });
+      this.logger.error(
+        "📥 Failed downloading",
+        this.ingestionRunService.describeError(error),
+        {
+          xmlPath,
+        },
+      );
     }
     return null;
   }
@@ -144,7 +145,7 @@ export class PerseusCommand extends CommandRunner {
     _arguments: string[] = [],
     options: LibrarySourceRange = {},
   ): Promise<void> {
-    const xmlPaths = selectRange(
+    const xmlPaths = this.ingestionRunService.selectRange(
       await this.fetchSourceXmlPaths(),
       (path) => path,
       options,
@@ -161,7 +162,7 @@ export class PerseusCommand extends CommandRunner {
       });
       outcomes.push(await this.downloadSourceXmlFile(xmlPath));
     }
-    assertAnyStored(LIBRARY_SOURCES.perseus, outcomes);
+    this.ingestionRunService.assertAnyStored(LIBRARY_SOURCES.perseus, outcomes);
 
     this.logger.info("📥 Downloaded Perseus source files");
   }

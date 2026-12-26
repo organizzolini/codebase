@@ -1,6 +1,3 @@
-// Read by `src/side.ts` before Nx loads, so nothing here may reach `@nx/devkit`.
-import path from "node:path";
-
 import { z } from "zod";
 
 import type { SideOutcome, SideRequest } from "./side-measurement.types";
@@ -65,24 +62,3 @@ export const sideRequestSchema: z.ZodType<SideRequest> = z.object({
     .optional(),
   workspaceRoot: z.string(),
 });
-
-/** Points Nx at one side alone, dropping every inherited `NX_` variable. */
-export const isolateNxEnvironment = (
-  environment: NodeJS.ProcessEnv,
-  workspaceRoot: string,
-): void => {
-  for (const name of Object.keys(environment)) {
-    // A surrounding Nx task sets several that name the checkout.
-    if (name.startsWith("NX_")) Reflect.deleteProperty(environment, name);
-  }
-
-  // Unset, Nx shares a cache between checkouts of one repository.
-  const cache = path.join(workspaceRoot, ".nx");
-
-  Object.assign(environment, {
-    NX_CACHE_DIRECTORY: path.join(cache, "cache"),
-    NX_DAEMON: "false",
-    NX_WORKSPACE_DATA_DIRECTORY: path.join(cache, "workspace-data"),
-    NX_WORKSPACE_ROOT_PATH: workspaceRoot,
-  });
-};

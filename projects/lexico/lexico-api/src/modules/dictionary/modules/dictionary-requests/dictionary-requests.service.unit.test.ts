@@ -1,15 +1,19 @@
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { QueryRootsService } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
 const PROVIDERS = [
   AttributesService,
+  DictionaryErrorsService,
   { provide: ConfigService, useValue: new ConfigService({}) },
+  QueryRootsService,
 ];
 
 describe(DictionaryRequestsService, () => {

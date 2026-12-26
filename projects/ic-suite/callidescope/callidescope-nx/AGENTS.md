@@ -18,7 +18,7 @@ would forward `write` to it.
 
 This is the only package in the callidescope toolchain that depends on `@nx/devkit`:
 `@callidescope/cli` and `@callidescope/core` are deliberately Nx-free and take
-plain `--directories`. This plugin runs the trace in-process over `@callidescope/core`, never importing `@callidescope/cli`, and writes the same `Tracing a workspace` and `Finished an analysis` log lines the command does.
+plain `--directories`. This plugin runs the trace in-process over `@callidescope/core`, never importing `@callidescope/cli`, and writes the same `Tracing a workspace` and `Finished an analysis` log lines the command does. `ComparisonDeliveryService` of the private `@codebase/processes`, bundled into the build, checks a comparison's report destination and writes or prints it.
 
 It deliberately ships **no CLI of its own**. Selecting projects is the task
 runner's job — `nx affected`, `nx run-many --projects=tag:…` — so a second

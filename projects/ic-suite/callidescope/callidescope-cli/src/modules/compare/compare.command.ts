@@ -1,14 +1,11 @@
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-  NOTHING_CHANGED,
-} from "@callidescope/core";
+import { BranchComparisonService, NOTHING_CHANGED } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { ComparisonReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
+import { ComparisonDeliveryService } from "@codebase/processes";
 
 import { NO_DIRECTORIES } from "../measure/measure.constants";
 

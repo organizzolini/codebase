@@ -2,23 +2,17 @@ import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
 import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
-import {
-  assertDistinct,
-  differsFrom,
-} from "../subject/modules/subject/subject.utilities";
+import { SubjectService } from "../subject/subject.service";
 
-import { GRAMMATICAL_AXES } from "./grammar.constants";
+import { GRAMMAR_NAME_ORDER, GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarExample } from "./modules/grammar/grammar-example.entities";
 import { GRAMMAR_SEEDS } from "./modules/grammar/grammar.constants";
 import { Grammar } from "./modules/grammar/grammar.entities";
-import {
-  describeGrammarName,
-  describeGrammarSlug,
-} from "./modules/grammar/grammar.utilities";
 
 import type { SeedingService } from "../database/database.types";
 import type {
   GrammarSeed,
+  GrammarValueNames,
   GrammaticalAxisChoice,
   GrammaticalAxisDefinition,
   GrammaticalAxisKey,
@@ -36,6 +30,7 @@ export class GrammarService implements SeedingService {
 
   constructor(
     private readonly databaseSeedingService: DatabaseSeedingService,
+    private readonly subjectService: SubjectService,
   ) {}
 
   // 🔐 Private Fields
@@ -63,6 +58,26 @@ export class GrammarService implements SeedingService {
     }
 
     return row;
+  }
+
+  /**
+   * Builds a grammar's Title Case name from its axis value names; a Finite form
+   * is left out when a mood is chosen.
+   */
+  private describeGrammarName(values: GrammarValueNames): string {
+    return GRAMMAR_NAME_ORDER.flatMap((axis) => {
+      const valueName = values[axis];
+
+      if (valueName === null) {
+        return [];
+      }
+
+      if (axis === "form" && valueName === "Finite" && values.mood !== null) {
+        return [];
+      }
+
+      return [axis === "person" ? `${valueName} Person` : valueName];
+    }).join(" ");
   }
 
   /** Matches a row by id, or the absence of one. */
@@ -96,7 +111,10 @@ export class GrammarService implements SeedingService {
     entityManager: EntityManager,
     definition: GrammaticalAxisDefinition,
   ): Promise<ReadonlyMap<string, GrammaticalAxis>> {
-    assertDistinct(definition.axisEntity.name, definition.seeds);
+    this.subjectService.assertDistinct(
+      definition.axisEntity.name,
+      definition.seeds,
+    );
 
     const repository = entityManager.getRepository(definition.axisEntity);
     const exampleRepository = entityManager.getRepository(
@@ -116,7 +134,7 @@ export class GrammarService implements SeedingService {
 
       const values = { name: seed.name, note: seed.note };
 
-      if (differsFrom(row, values)) {
+      if (this.subjectService.differsFrom(row, values)) {
         Object.assign(row, values);
         await repository.save(row);
       }
@@ -190,12 +208,12 @@ export class GrammarService implements SeedingService {
       voice: this.matchAxisRow(chosenRows.voice),
     });
     const row = existingRow ?? repository.create(chosenRows);
-    const name = describeGrammarName(seed);
-    const slug = describeGrammarSlug(name);
+    const name = this.describeGrammarName(seed);
+    const slug = this.databaseSeedingService.slugify(name);
 
     const values = { emoji: seed.emoji, name, note: seed.note, slug };
 
-    if (differsFrom(row, values)) {
+    if (this.subjectService.differsFrom(row, values)) {
       Object.assign(row, values);
       await repository.save(row);
     }
@@ -214,12 +232,12 @@ export class GrammarService implements SeedingService {
     entityManager: EntityManager,
     links: { readonly axisRows: GrammaticalAxisRows },
   ): Promise<ReadonlyMap<string, Grammar>> {
-    assertDistinct(
+    this.subjectService.assertDistinct(
       Grammar.name,
       GRAMMAR_SEEDS.map((seed) => {
-        const name = describeGrammarName(seed);
+        const name = this.describeGrammarName(seed);
 
-        return { name, slug: describeGrammarSlug(name) };
+        return { name, slug: this.databaseSeedingService.slugify(name) };
       }),
     );
 

@@ -3,24 +3,19 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { SortOrder } from "@codebase/interface";
 
 import { AttributesService } from "../../../attributes/attributes.service";
-import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { METRIC_ALIASES } from "../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 
-import {
-  EVENT_SORT_KINDS,
-  NO_PLACE,
-  RESERVED_SORT_FIELDS,
-} from "./sorting.constants";
+import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
-import type { OrderKey, SortDirection, SortLevel } from "./sorting.types";
+import type { SortDirection, SortLevel, SortPlaces } from "./sorting.types";
 import type { GraphQLData, SortLevelInput } from "@codebase/interface";
 
 /**
  * Resolves what each sort level orders by, rejecting an attribute whose isSortable
- * flag is off, and compiles the order of events to SQL.
+ * flag is off, and places the values of an attribute sort.
  */
 @Injectable()
 export class SortingService {
@@ -37,29 +32,14 @@ export class SortingService {
 
   // 🔏 Private Methods
 
-  /** The order of one level over `matched m`, none when it orders nothing. */
-  private compileLevel(
-    level: SortLevel,
-    places: ReadonlyMap<string, string>,
-  ): null | string {
-    if (level.kind === "attribute") {
-      const column = places.get(level.attribute);
+  /** The place of each value of a sort's field, in rank order; none for a value. */
+  private listPlaces(
+    attribute: string,
+    index: AttributeIndex,
+  ): [string, number][] {
+    const values = index.children.get(index.idByKey.get(attribute) ?? "") ?? [];
 
-      return column === undefined
-        ? null
-        : `coalesce(p.${column}, ${String(NO_PLACE)})`;
-    }
-
-    if (level.kind === "duration") {
-      return toDurationSql("m");
-    }
-
-    // By code point, as the analytical engine orders text.
-    if (level.kind === "name") {
-      return "m.name";
-    }
-
-    return level.kind === "end" ? `m."end"` : "m.start";
+    return values.map((id, place) => [id, place]);
   }
 
   /** Why an ungrouped read cannot sort by a field. */
@@ -89,7 +69,13 @@ export class SortingService {
       return [{ direction, kind: reserved }];
     }
 
-    if (reserved === undefined && index.idByKey.has(field)) {
+    // An attribute sorts; a value of one does not.
+    const id = index.idByKey.get(field);
+
+    if (
+      reserved === undefined &&
+      index.paths.get(id ?? "")?.parentId === null
+    ) {
       return [{ attribute: field, direction, kind: "attribute" }];
     }
 
@@ -105,34 +91,36 @@ export class SortingService {
   // 🌎 Public Methods
 
   /**
-   * The keys that order `matched m` by the levels that order events, later
-   * keys breaking ties; `places` names each sort attribute's column in `p`.
+   * Each attribute a sort reads, its column of an event's least place under it,
+   * and the select items that make those columns from links `l`.
    */
-  public compileOrder(
+  public compilePlaces(
     levels: readonly SortLevel[],
-    places: ReadonlyMap<string, string>,
-  ): OrderKey[] {
-    return levels
-      .filter(({ kind }) => EVENT_SORT_KINDS.has(kind))
-      .flatMap((level) => {
-        const expression = this.compileLevel(level, places);
-
-        return expression === null
-          ? []
-          : [{ direction: level.direction, expression }];
-      });
-  }
-
-  /**
-   * The place of each value of a sort's field, in rank order; none for a value.
-   */
-  public listPlaces(
-    attribute: string,
     index: AttributeIndex,
-  ): [string, number][] {
-    const values = index.children.get(index.idByKey.get(attribute) ?? "") ?? [];
+  ): SortPlaces {
+    const places = new Map<string, string>();
+    const selected: string[] = [];
 
-    return values.map((id, place) => [id, place]);
+    for (const level of levels) {
+      if (level.kind !== "attribute" || places.has(level.attribute)) {
+        continue;
+      }
+
+      const pairs = this.listPlaces(level.attribute, index);
+
+      if (pairs.length > 0) {
+        const column = `place${String(places.size)}`;
+        const whens = pairs.map(
+          ([id, place]) =>
+            `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
+        );
+
+        places.set(level.attribute, column);
+        selected.push(`min(case ${whens.join(" ")} end) as ${column}`);
+      }
+    }
+
+    return { places, selected };
   }
 
   /**

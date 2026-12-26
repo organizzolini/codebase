@@ -1,6 +1,6 @@
 # codependix-cli
 
-Command-line tool for exporting and validating Nx, NestJS, and file-level dependency graphs and boundaries.
+Command-line tool for exporting and validating Nx, NestJS, and file-level dependency graphs and boundaries. `ComparisonDeliveryService` of the private `@codebase/processes`, bundled into the build, checks a comparison's report destination and writes or prints it.
 
 ## Commands
 

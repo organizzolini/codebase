@@ -15,12 +15,19 @@ export const NO_ATTRIBUTE_PLACE = 1_000_000_000;
 export const OTHER_PLACE = 2_000_000_000;
 
 /** A group's key without its which-days prefix. */
-export const toBodySql = (key: string): string =>
-  `case when substr(${key}, 1, 4) = 'end_' then substr(${key}, 5) else ${key} end`;
+const toEdgelessSql = (key: string): string =>
+  `case when substr(${key}, 1, 4) = 'end-' then substr(${key}, 5) else ${key} end`;
+
+/** A time key's body, empty for an attribute's key: only a time's value starts with a digit. */
+export const toBodySql = (key: string): string => {
+  const body = toEdgelessSql(key);
+
+  return `case when substr(split_part(${body}, '-', 2), 1, 1) between '0' and '9' then ${body} else '' end`;
+};
 
 /** The part of a key's body at a place, from 1. */
 export const toPartSql = (body: string, at: number): string =>
-  `split_part(${body}, '_', ${String(at)})`;
+  `split_part(${body}, '-', ${String(at)})`;
 
 /** The number a part of a key's body holds. */
 export const toNumberSql = (body: string, at: number): string =>

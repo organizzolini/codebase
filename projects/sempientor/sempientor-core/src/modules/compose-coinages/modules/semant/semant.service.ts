@@ -5,7 +5,7 @@ import {
   GraphRunsService,
 } from "@codebase/inference";
 
-import { isConfigurationFailure } from "../../../model/model.utilities";
+import { ModelFailuresService } from "../../../model/modules/model-failures/model-failures.service";
 
 import { MorphemizeWordService } from "./modules/morphemize-word/morphemize-word.service";
 import { SelectReadingsService } from "./modules/select-readings/select-readings.service";
@@ -43,6 +43,7 @@ export class SemantService {
     private readonly readings: SelectReadingsService,
     private readonly synthesizer: SynthesizeDefinitionsService,
     private readonly graphRuns: GraphRunsService,
+    private readonly modelFailuresService: ModelFailuresService,
   ) {}
 
   // 🔐 Private Fields
@@ -183,7 +184,7 @@ export class SemantService {
         };
       }
 
-      throw isConfigurationFailure(error.cause)
+      throw this.modelFailuresService.isConfigurationFailure(error.cause)
         ? new SemantConfigurationError(error.cause)
         : new SemantModelError(error.cause);
     }

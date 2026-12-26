@@ -7,21 +7,20 @@ import { MODEL } from "../../../../../../../model/model.constants";
 import { SenseNotEmbeddedError } from "../../../../../../similar-senses.constants";
 import { SimilarSensesService } from "../../../../../../similar-senses.service";
 
+import { ProbeExpressionsService } from "./modules/probe-expressions/probe-expressions.service";
 import {
   AmbiguousSenseError,
+  CANCELLATION_RATIO,
+  GLOSS_START_LENGTH,
   MATCH_DETAILS_SQL,
   OPERAND_VECTORS_SQL,
   operandsSchema,
   probePointsInputSchema,
   REFERENCE_SENSES_SQL,
   UnknownSenseError,
+  ZERO_LENGTH,
   ZeroPointError,
 } from "./probe-points.constants";
-import {
-  combineOperands,
-  describeCandidate,
-  parseSenseReference,
-} from "./probe-points.utilities";
 
 import type { Model } from "../../../../../../../model/model.types";
 import type {
@@ -43,6 +42,7 @@ export class ProbePointsService {
     private readonly dataSource: DataSource,
     @Inject(MODEL) private readonly model: Model,
     private readonly similarSenses: SimilarSensesService,
+    private readonly probeExpressionsService: ProbeExpressionsService,
   ) {}
 
   // 🔐 Private Fields
@@ -50,6 +50,17 @@ export class ProbePointsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The vector scaled to unit length, or null when it has none. */
+  private normalize(vector: readonly number[]): null | number[] {
+    const length = Math.hypot(...vector);
+
+    if (length < ZERO_LENGTH) {
+      return null;
+    }
+
+    return vector.map((value) => value / length);
+  }
 
   /** The point the operands name; throws when a sense has no embedding or they cancel. */
   private async pointOf(
@@ -63,7 +74,7 @@ export class ProbePointsService {
     const vectors = new Map(
       rows.map(({ id, vector }) => [id, JSON.parse(vector) as number[]]),
     );
-    const point = combineOperands(
+    const point = this.combineOperands(
       operands.map(({ senseId, weight }) => {
         const vector = vectors.get(senseId);
 
@@ -84,7 +95,7 @@ export class ProbePointsService {
 
   /** The id of the sense a reference names; ambiguity and absence are errors. */
   private async resolve(reference: string): Promise<string> {
-    const parsed = parseSenseReference(reference);
+    const parsed = this.probeExpressionsService.parseSenseReference(reference);
 
     if ("id" in parsed) {
       return parsed.id;
@@ -103,7 +114,7 @@ export class ProbePointsService {
     if (rows.length > 1) {
       throw new AmbiguousSenseError(
         reference,
-        rows.map((row) => describeCandidate(row)),
+        rows.map((row) => this.describeCandidate(row)),
       );
     }
 
@@ -123,6 +134,42 @@ export class ProbePointsService {
   }
 
   // 🌎 Public Methods
+
+  /** The weighted sum of the operands' unit vectors, scaled to unit length. */
+  public combineOperands(
+    terms: readonly { vector: readonly number[]; weight: number }[],
+  ): null | number[] {
+    const sum: number[] = [];
+    let total = 0;
+
+    for (const { vector, weight } of terms) {
+      const unit = this.normalize(vector);
+
+      if (unit === null) {
+        return null;
+      }
+
+      total += Math.abs(weight);
+
+      for (const [dimension, value] of unit.entries()) {
+        sum[dimension] = (sum[dimension] ?? 0) + weight * value;
+      }
+    }
+
+    return Math.hypot(...sum) < CANCELLATION_RATIO * total
+      ? null
+      : this.normalize(sum);
+  }
+
+  /** A candidate sense as `lemma#pos#position`, its etymology, gloss start and id. */
+  public describeCandidate(candidate: ReferenceCandidate): string {
+    const etymology =
+      candidate.etymologyNumber > 0
+        ? ` (etymology ${candidate.etymologyNumber})`
+        : "";
+
+    return `  ${candidate.lemma}#${candidate.partOfSpeech}#${candidate.position}${etymology}: ${candidate.gloss.slice(0, GLOSS_START_LENGTH)} [${candidate.id}]`;
+  }
 
   /** The unit point the operands name, with the checks `probe` makes of them. */
   async pointOfOperands(operands: readonly ProbeOperand[]): Promise<number[]> {

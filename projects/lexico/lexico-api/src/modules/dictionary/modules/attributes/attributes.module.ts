@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { DictionaryErrorsModule } from "../dictionary-errors/dictionary-errors.module";
+
 import { AttributesResolver } from "./attributes.resolver";
 import { AttributesService } from "./attributes.service";
 
@@ -9,7 +11,7 @@ import { AttributesService } from "./attributes.service";
 @Module({
   controllers: [],
   exports: [AttributesService],
-  imports: [],
+  imports: [DictionaryErrorsModule],
   providers: [AttributesResolver, AttributesService],
 })
 export class AttributesModule {}

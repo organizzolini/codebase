@@ -69,12 +69,3 @@ export type {
   FileFilter,
   WorkspaceProject,
 } from "./modules/workspace/workspace.types";
-export {
-  ComparisonDeliveryModule,
-  ComparisonDeliveryService,
-} from "@codebase/processes";
-export type {
-  ComparisonDestination,
-  DeliverReportArguments,
-  ReadDestinationArguments,
-} from "@codebase/processes";

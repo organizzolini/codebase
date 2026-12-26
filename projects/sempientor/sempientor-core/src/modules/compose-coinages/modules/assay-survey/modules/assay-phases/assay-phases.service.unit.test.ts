@@ -1,11 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MODEL } from "../../../../../model/model.constants";
+import { VectorsService } from "../../../../../embed-senses/modules/vectors/vectors.service";
+import { MODEL, NO_USAGE } from "../../../../../model/model.constants";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
+import { MeaningEmbeddingCountError } from "../../../../compose-coinages.constants";
 
 import { READING_JUDGE_INSTRUCTIONS } from "./assay-phases.constants";
 import { AssayPhasesService } from "./assay-phases.service";
@@ -19,6 +21,7 @@ const service = new AssayPhasesService(
   createMock<SimilarSensesService>(),
   createMock<Model>(),
   createMock<ScoreCoinagesService>(),
+  new VectorsService(),
 );
 
 /** Two pending readings, the second with no gloss and no nearest word. */
@@ -43,7 +46,10 @@ describe(AssayPhasesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AssayPhasesService, {
       mocks: [DataSource, ScoreCoinagesService, SimilarSensesService],
-      providers: [{ provide: MODEL, useValue: createMock<Model>() }],
+      providers: [
+        { provide: MODEL, useValue: createMock<Model>() },
+        VectorsService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(AssayPhasesService);
@@ -95,6 +101,34 @@ describe(AssayPhasesService, () => {
           '<reading n="2">\nwraper\nMeaning: wraper\nNearest existing word: none found\n</reading>',
         );
       });
+    });
+  });
+
+  describe("embedGlosses", () => {
+    it("embeds the form of a reading with no gloss, and refuses a reply short of a vector", async () => {
+      const embed = vi.fn<Model["embed"]>().mockResolvedValue({
+        output: { model: "model", vectors: [[1]] },
+        usage: NO_USAGE,
+      });
+      const { instance, mock } = await buildTestingModule(AssayPhasesService, {
+        mocks: [DataSource, ScoreCoinagesService, SimilarSensesService],
+        providers: [
+          {
+            provide: MODEL,
+            useValue: { embed, embeddingModel: "model" },
+          },
+          VectorsService,
+        ],
+      });
+      mock(DataSource).query.mockResolvedValueOnce(GROUP);
+
+      await expect(instance.embedGlosses(["a", "b"], 2)).rejects.toThrow(
+        MeaningEmbeddingCountError,
+      );
+      expect(embed.mock.calls[0]?.[0]).toStrictEqual([
+        "un-: not + fair: just",
+        "wraper",
+      ]);
     });
   });
 });

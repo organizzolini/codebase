@@ -13,7 +13,7 @@ import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
  * A draw's bulk writes over the rows it replaces and writes, all but `vacuum`
- * in the caller's transaction. Deleting keeps the old rows readable until it commits.
+ * in the caller's transaction.
  */
 @Injectable()
 export class DrawWriteService {
@@ -29,6 +29,11 @@ export class DrawWriteService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The schema of the DuckLake copies. */
+  private analyticalSchema(): string {
+    return `${String(this.meanderRepository.metadata.schema)}_analytical`;
+  }
 
   /** Links each meander to its attributes. */
   private async insertLinks(
@@ -100,10 +105,14 @@ export class DrawWriteService {
 
   // 🌎 Public Methods
 
-  /** Deletes the meanders and their links. */
-  async clear(manager: EntityManager): Promise<void> {
-    await manager.query(`DELETE FROM ${this.linkTable()}`);
-    await manager.getRepository(Meander).deleteAll();
+  /**
+   * Drops every waiting change mark, so the analytical copies refresh once,
+   * after the draw, and not every minute during it.
+   */
+  async dropChangeMarks(manager: EntityManager): Promise<void> {
+    await manager.query(
+      `DELETE FROM ${this.analyticalSchema()}.ingest_changes`,
+    );
   }
 
   /** Drops the number values nothing links to. */
@@ -132,7 +141,17 @@ export class DrawWriteService {
     );
   }
 
-  /** Reclaims the replaced rows and refreshes statistics, after the commit. */
+  /**
+   * Holds the analytical ingest's lock until the transaction ends. An ingest
+   * already reading would otherwise copy the tables a draw has just emptied.
+   */
+  async lockIngest(manager: EntityManager): Promise<void> {
+    await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+      this.analyticalSchema(),
+    ]);
+  }
+
+  /** Reclaims dead rows and refreshes statistics, after the draw. */
   async vacuum(): Promise<void> {
     const { metadata } =
       this.meanderRepository.manager.getRepository(AttributeExpression);

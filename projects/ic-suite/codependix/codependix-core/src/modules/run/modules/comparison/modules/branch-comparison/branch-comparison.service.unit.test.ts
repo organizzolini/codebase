@@ -1,4 +1,10 @@
-import { existsSync, mkdtempSync, utimesSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  realpathSync,
+  symlinkSync,
+  utimesSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -140,6 +146,35 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(exchange.mock.lastCall?.[0].nodeFlags).toStrictEqual([
       "--max-old-space-size=4096",
     ]);
+  });
+
+  it("starts each side with Nx pointed at its real folder alone", async () => {
+    const exchange = vi.spyOn(SidesService.prototype, "exchange");
+    const repository = await comparedRepository(PROJECTS);
+    await repository.compare({ base: "HEAD", head: "HEAD" });
+    const linked = path.join(
+      mkdtempSync(path.join(tmpdir(), "codependix-link-")),
+      "side",
+    );
+    symlinkSync(repository.root, linked);
+    const root = realpathSync(repository.root);
+
+    const environment = exchange.mock.lastCall?.[0].environmentFor?.(
+      { directory: linked, paths: [] },
+      {
+        HOME: "/home",
+        NX_TASK_TARGET_PROJECT: "app",
+        NX_WORKSPACE_ROOT: "/checkout",
+      },
+    );
+
+    expect(environment).toStrictEqual({
+      HOME: "/home",
+      NX_CACHE_DIRECTORY: path.join(root, ".nx/cache"),
+      NX_DAEMON: "false",
+      NX_WORKSPACE_DATA_DIRECTORY: path.join(root, ".nx/workspace-data"),
+      NX_WORKSPACE_ROOT_PATH: root,
+    });
   });
 
   it("reports the edges and cycle the working tree adds", async () => {

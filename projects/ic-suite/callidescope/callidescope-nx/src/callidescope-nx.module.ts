@@ -1,11 +1,9 @@
-import {
-  BranchComparisonModule,
-  ComparisonDeliveryModule,
-} from "@callidescope/core";
+import { BranchComparisonModule } from "@callidescope/core";
 import { ComparisonReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ComparisonDeliveryModule } from "@codebase/processes";
 
 import { AddressModule } from "./modules/address/address.module";
 import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";

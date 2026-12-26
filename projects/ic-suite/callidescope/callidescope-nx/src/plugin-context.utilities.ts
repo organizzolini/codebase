@@ -1,10 +1,9 @@
+import { BranchComparisonService } from "@callidescope/core";
 import "reflect-metadata";
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-} from "@callidescope/core";
 import { ComparisonReportService } from "@callidescope/output";
 import { NestFactory } from "@nestjs/core";
+
+import { ComparisonDeliveryService } from "@codebase/processes";
 
 import { MainModule } from "./callidescope-nx.module";
 import { AddressService } from "./modules/address/address.service";

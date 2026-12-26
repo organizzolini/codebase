@@ -44,12 +44,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **medieval**: Era value for the Medieval period of Latin, one of the author era enum values.
 - **ne**: The `-ne` enclitic, one of the suffixes `decompose` in `benchmark.sh` splits off a search term.
 - **neo**: First word of the Neo-Latin era value, one of the author era enum values.
+- **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: Tense enum value for perfect verb forms, also one of the three non-finite tenses.
 - **perseus**: Collection value for the Perseus Digital Library texts, one of the text collection enum values.
 - **pgoption**: Part of `PGOPTIONS`, the libpq variable that makes the benchmark's source connection read only.
 - **plainto**: Part of `plainto_tsquery`, the Postgres function that turns plain text into a full-text query.
 - **plpgsql**: The Postgres procedural language of the benchmark's helper functions.
-- **prologue**: The statements `queryAnalytical` runs before its query, repeated by `prologue` in `benchmark.sh`.
+- **prologue**: The statements `AnalyticalIngestService.query` runs before its query, repeated by `prologue` in `benchmark.sh`.
 - **pronunciation**: Entity holding a lexeme's classical, ecclesiastical, or vulgar sound variants and transcriptions, one row per variant.
 - **psql**: The Postgres command-line client the benchmark loads and times through.
 - **puellamque**: _puellam_ with the enclitic _-que_, one of the four terms the dictionary search benchmark times.

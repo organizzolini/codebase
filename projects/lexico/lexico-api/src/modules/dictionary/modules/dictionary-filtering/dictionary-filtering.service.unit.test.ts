@@ -6,17 +6,19 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ConditionOperator, FilteringInput } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { MacronsService } from "../macrons/macrons.service";
-import { MeaningService } from "../meaning/meaning.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
+import { DictionaryTiersService } from "./modules/dictionary-text/modules/dictionary-tiers/dictionary-tiers.service";
+import { MeaningService } from "./modules/meaning/meaning.service";
 
 /** A filter prepared on a new binder, as a statement would read it. */
 async function compiled(
@@ -25,7 +27,11 @@ async function compiled(
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
   const binder = new QuerySqlBinder();
   const { filter, map } = await service.prepare(filtering(root), binder);
-  const condition = await compileFilter(filter, map, binder);
+  const condition = await new QuerySqlFilterService().compileFilter(
+    filter,
+    map,
+    binder,
+  );
 
   return {
     parameters: binder.parameters,
@@ -79,8 +85,11 @@ async function serviceWith(
 
 const PROVIDERS = [
   AttributesService,
+  DictionaryErrorsService,
   DictionaryMapService,
   DictionaryTextService,
+  DictionaryTiersService,
+  QuerySqlFilterService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: MeaningService,

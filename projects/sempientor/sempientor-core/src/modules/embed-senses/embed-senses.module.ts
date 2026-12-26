@@ -5,6 +5,7 @@ import { GraphRunsModule } from "@codebase/inference";
 import { ModelModule } from "../model/model.module";
 
 import { EmbedSensesService } from "./embed-senses.service";
+import { VectorsModule } from "./modules/vectors/vectors.module";
 
 /**
  * Registers the embed senses service over the model contract and the graph
@@ -14,7 +15,7 @@ import { EmbedSensesService } from "./embed-senses.service";
 @Module({
   controllers: [],
   exports: [EmbedSensesService],
-  imports: [GraphRunsModule, ModelModule],
+  imports: [GraphRunsModule, ModelModule, VectorsModule],
   providers: [EmbedSensesService],
 })
 export class EmbedSensesModule {}

@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   AffirmationGraphService,
+  PromptService,
   ThreadFailedError,
 } from "@codebase/affirmancy-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -21,6 +22,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const moduleOptions = {
   mocks: [AffirmationGraphService, InputService, PreflightService],
+  providers: [PromptService],
 };
 
 /** A finished thread over two grammars that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
@@ -380,5 +382,73 @@ describe(GenerateAffirmationsCommand, () => {
     expect.hasAssertions();
 
     await expectLoggerContext(GenerateAffirmationsCommand, moduleOptions);
+  });
+
+  describe("describeFailedSubject", () => {
+    it("names the subject as type and slug", () => {
+      const subject = {
+        name: "Queen of Cups",
+        slug: "queen-of-cups",
+        subjectType: "tarot-card",
+      } as unknown as SelectedSubject;
+
+      expect(
+        command.describeFailedSubject(subject, new Error("boom")),
+      ).toStrictEqual({
+        subject: "tarot-card/queen-of-cups",
+      });
+    });
+  });
+
+  describe("describeResultCounts", () => {
+    const none = {
+      exhaustedGrammars: 0,
+      keptAffirmations: 3,
+      knownRepeatCount: 0,
+      rewrittenCount: 0,
+    };
+
+    it("says one known repeat in the singular and several in the plural", () => {
+      expect(
+        command.describeResultCounts({ ...none, knownRepeatCount: 1 }),
+      ).toBe(", 1 known repeat");
+      expect(
+        command.describeResultCounts({ ...none, knownRepeatCount: 2 }),
+      ).toBe(", 2 known repeats");
+    });
+  });
+
+  describe("summarizeResult", () => {
+    it("counts rewritten affirmations and known repeats", () => {
+      const result = {
+        distinctness: {
+          knownRepeats: [
+            { texts: ["I am steady", "I am steady"] },
+            { texts: ["I begin anew", "I begin anew", "I begin anew"] },
+          ],
+          rewrittenCount: 3,
+          rounds: 4,
+        },
+        outcomes: [
+          {
+            attempts: 1,
+            exhausted: false,
+            grammarId: "grammar-1",
+            keptCount: 3,
+            rejectedCount: 0,
+          },
+        ],
+        threadId: "thread-1",
+        tokenUsage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+        validationFailures: [],
+      } satisfies AffirmationGraphRun;
+
+      expect(command.summarizeResult(result)).toStrictEqual({
+        exhaustedGrammars: 0,
+        keptAffirmations: 3,
+        knownRepeatCount: 2,
+        rewrittenCount: 3,
+      });
+    });
   });
 });

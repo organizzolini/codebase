@@ -1,21 +1,17 @@
 // 🛠️ Utilities
 
-import {
-  BranchComparisonService,
-  ComparisonDeliveryService,
-  NOTHING_CHANGED,
-} from "@codependix/core";
+import { BranchComparisonService, NOTHING_CHANGED } from "@codependix/core";
 import { ComparisonReportService } from "@codependix/output";
+
+import { ComparisonDeliveryService } from "@codebase/processes";
 
 import { NO_AFFECTED_PROJECTS } from "../../modules/affected-projects/affected-projects.constants";
 import { AffectedProjectsService } from "../../modules/affected-projects/affected-projects.service";
 import { PluginService } from "../../modules/plugin/plugin.service";
 
 import type { CompareExecutorOptions } from "./executor.types";
-import type {
-  CompareReferencesArguments,
-  ComparisonDestination,
-} from "@codependix/core";
+import type { ComparisonDestination } from "@codebase/processes";
+import type { CompareReferencesArguments } from "@codependix/core";
 import type { INestApplicationContext } from "@nestjs/common";
 import type { ExecutorContext } from "@nx/devkit";
 

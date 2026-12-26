@@ -64,12 +64,3 @@ export type {
   TypescriptProjectProgram,
 } from "./modules/typescript/typescript.types";
 export { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph.service";
-export {
-  ComparisonDeliveryModule,
-  ComparisonDeliveryService,
-} from "@codebase/processes";
-export type {
-  ComparisonDestination,
-  DeliverReportArguments,
-  ReadDestinationArguments,
-} from "@codebase/processes";

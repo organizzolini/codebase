@@ -2,12 +2,10 @@ import { useGroupQuery } from "../../../../../../../query-bar/hooks/use-group-qu
 import { EventQueryContext } from "../../../event-menu/event-menu.constants";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
-import type {
-  EventGrouping,
-  FilterRule,
-} from "../../../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -19,10 +17,10 @@ export interface EventQueryProviderProperties {
   children?: ReactNode;
   className?: string;
   fields?: readonly EventGroupField[] | undefined;
-  filter?: readonly FilterRule[] | undefined;
+  filter?: readonly QueryFilterRule[] | undefined;
   layout?: LayoutName | undefined;
-  onFilterChange?: ((filter: FilterRule[]) => void) | undefined;
-  onGroupingChange?: ((grouping: EventGrouping) => void) | undefined;
+  onFilterChange?: ((filter: QueryFilterRule[]) => void) | undefined;
+  onGroupingChange?: ((grouping: LevelsGrouping) => void) | undefined;
   onSortChange?:
     | ((sort: readonly SortLevelInput[] | undefined) => void)
     | undefined;

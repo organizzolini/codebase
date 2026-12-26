@@ -16,6 +16,7 @@ export default [
           // "types", which the rule misreads as production use.
           ignoredDependencies: [
             "@codebase/observability",
+            "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "pino",

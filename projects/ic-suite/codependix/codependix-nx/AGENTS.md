@@ -47,7 +47,7 @@ replayed on its own.
 
 The compare executor is a thin wrapper over what `codependix compare` calls:
 `BranchComparisonService`, `ComparisonReportService` and
-`ComparisonDeliveryService`. Without `projectDirectory`, the workspace
+`ComparisonDeliveryService` of `@codebase/processes`. Without `projectDirectory`, the workspace
 project's case, `AffectedProjectsService` lists what to cover: **affected**
 projects, since a dependent's NestJS graph can move when a dependency's file
 does, plus the folders a `project.json` was deleted from. `@codebase/processes`

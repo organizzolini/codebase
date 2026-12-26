@@ -1,6 +1,8 @@
 import { DataSource } from "typeorm";
 
-import { queryAnalytical } from "../../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
+import { LoggerService } from "@codebase/observability";
+
+import { AnalyticalIngestService } from "../../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
 import { postgresDataSourceOptions } from "../../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { startPostgresContainer } from "../../../postgres-container/postgres-container.utilities";
 
@@ -14,7 +16,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /** A running database holding both copies of the fixture. */
 export interface QuerySqlFixture {
-  /** Runs a statement and its parameters through `queryAnalytical`. */
+  /** Runs a statement and its parameters through `AnalyticalIngestService.query`. */
   readonly select: <Row extends object>(
     sql: string,
     sort: readonly [...string[], string],
@@ -191,7 +193,11 @@ export async function startQuerySqlFixture(): Promise<QuerySqlFixture> {
       sort: readonly [...string[], string],
       parameters: readonly unknown[],
     ): Promise<Row[]> =>
-      queryAnalytical<Row>(dataSource, { sort, sql }, parameters),
+      new AnalyticalIngestService(new LoggerService()).query<Row>(
+        dataSource,
+        { sort, sql },
+        parameters,
+      ),
     stop: async (): Promise<void> => {
       await dataSource.destroy();
       await container.stop();

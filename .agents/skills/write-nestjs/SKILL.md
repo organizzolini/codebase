@@ -87,6 +87,8 @@ export class LexemeService {
 
 `LoggerService` and `LoggerModule` come from `@codebase/observability`, a pino-backed logger that prints JSON when `NODE_ENV=production` and readable lines otherwise. A project never defines its own: list `"@codebase/observability": "workspace:*"` in its `dependencies`. `LoggerService` is transient, so each class gets its own instance, which is why `setContext` belongs in the constructor. Log with `this.logger.error(message, trace, context)` and `info`, not `console`, except in a script with no container.
 
+**A command that can run for more than a minute reports and saves as it goes.** Log the start with the total, then a line at most every ten seconds with the count, percentage, and minutes elapsed. Commit in batches, so another connection can see it working; write in one transaction only when a reader must never see part of the result, and say so in the project's `AGENTS.md`. Time it against `main` on the same machine, alternating the two, because one machine's timings do not carry to another.
+
 ## Environment
 
 Declare every environment variable once, as a Zod schema in the root module's constants file, and read it through `ConfigService`, never `process.env`. Add the variable to the project's `configuration/.env.default` too, or startup validation fails for the next person. A missing variable fails at boot with the schema's message, not at first use.
