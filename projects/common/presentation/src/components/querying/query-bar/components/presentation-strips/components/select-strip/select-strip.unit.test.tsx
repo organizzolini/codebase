@@ -198,6 +198,19 @@ describe("select strip", () => {
     ).toBeNull();
   });
 
+  it("drops a heading left empty from a facet's menu", async () => {
+    const tree = await openMenu("Square", [
+      "square",
+      "parity",
+      "even",
+      "round",
+    ]);
+
+    expect(
+      within(tree).queryByRole("treeitem", { name: /^Fields/ }),
+    ).toBeNull();
+  });
+
   describe("a facet's actions", () => {
     const draw = (): void => {
       render(

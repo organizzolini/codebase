@@ -14,9 +14,9 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "./components/attribute-menu/attribute-menu.fixtures";
-import { PageStrip } from "./components/page-strip/page-strip";
 import { DisplayStrip } from "./components/presentation-strips/components/display-strip/display-strip";
 import { LayoutStrip } from "./components/presentation-strips/components/layout-strip/layout-strip";
+import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
 import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
 import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";

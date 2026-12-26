@@ -121,25 +121,6 @@ export function SearchBox(
 
 // 🔏 Private Functions
 
-/**
- * A rule's values with its first one edited: blank ones are skipped, the rest
- * kept, and a blank edit removes only the first.
- */
-export function toEditedValues(
-  values: readonly string[],
-  typed: string,
-): string[] {
-  const written: string[] = [];
-
-  for (const value of values) {
-    if (value.trim() !== "") written.push(value);
-  }
-
-  const [, ...others] = written;
-
-  return typed.trim() === "" ? others : [typed, ...others];
-}
-
 /** What the box shows: the first text of the rules it writes. */
 function findSearchText(written: ReadonlySet<QueryFilterRule>): string {
   for (const { values } of written) {
@@ -163,6 +144,22 @@ function listWritten(
       ({ either, field }) => either === SEARCH_EITHER && fields.has(field),
     ),
   );
+}
+
+/**
+ * A rule's values with its first one edited: blank ones are skipped, the rest
+ * kept, and a blank edit removes only the first.
+ */
+function toEditedValues(values: readonly string[], typed: string): string[] {
+  const written: string[] = [];
+
+  for (const value of values) {
+    if (value.trim() !== "") written.push(value);
+  }
+
+  const [, ...others] = written;
+
+  return typed.trim() === "" ? others : [typed, ...others];
 }
 
 /** The rules after a search, or the same ones when it changes nothing. */

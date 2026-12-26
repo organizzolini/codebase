@@ -86,10 +86,13 @@ does not know shows its refusal.
 
 `filtering` is `{"rules":[…]}`, each rule `{"field","operator","values"}`, and
 `"negated":true` where it excludes. Events must match every rule, save that rules
-sharing an `"either"` name need only one of them. The fields are an attribute field
-(`IS`), `weekday` (the same, `0` to `6`), `text`
-(`CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NEQ`, `GT`,
-`LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one
+sharing an `"either"` name need only one of them. The fields are an attribute or
+its root (`ALL_OF`, `ANY`, `IS`), `weekday` (`ANY` or `IS`, `weekday-0` to
+`weekday-6`), `text` (`CONTAINS`, one value), `hour` (`ANY`, `IS` or a comparison),
+`duration` (`ALL_OF`, `ANY` or `IS` of its units, or a comparison of minutes) and
+`date` (`BETWEEN`). The comparisons are `AT_LEAST`, `AT_MOST`, `BETWEEN`,
+`GREATER_THAN` and `LESS_THAN`; `BETWEEN` takes two values, one end of a number's
+left `""` where open, and each other one value. At most one
 rule is the date rule, never an alternative, and it alone names the days shown; with none, the layout
 opens on today. Its `values` are two days, or one word, `this-week`, `this-month`
 or `this-year`, which always means the current one by your own clock and time

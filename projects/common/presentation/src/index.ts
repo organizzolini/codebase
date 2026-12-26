@@ -1,8 +1,7 @@
 // Querying
-export * from "./components/querying/query-bar/components/arrangement-strips/components/arrangement-sheet/arrangement-sheet";
-export * from "./components/querying/query-bar/components/arrangement-strips/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
-export * from "./components/querying/query-bar/components/arrangement-strips/components/attribute-query-strip/attribute-query-strip";
-export * from "./components/querying/query-bar/components/arrangement-strips/hooks/use-compact-focus/use-compact-focus";
+export * from "./components/querying/query-bar/components/arrangement-sheet/arrangement-sheet";
+export * from "./components/querying/query-bar/components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
+export * from "./components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 export type {
   Attribute,
   RenderValuePanel,
@@ -13,6 +12,7 @@ export {
   splitLevels,
 } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
+export * from "./components/querying/query-bar/components/attribute-query-strip/attribute-query-strip";
 export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
 export type {
   DatePickerBinding,
@@ -29,9 +29,9 @@ export type {
   FilterDateRange,
 } from "./components/querying/query-bar/components/date-facet/date-facet.types";
 export { toDateFacet } from "./components/querying/query-bar/components/date-facet/date-facet.utilities";
-export * from "./components/querying/query-bar/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/select-strip/select-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip";
 export type { QuerySheetEntry } from "./components/querying/query-bar/components/query-sheet/query-sheet.types";

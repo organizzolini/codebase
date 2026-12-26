@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 
-import { ArrangementSheet } from "./components/arrangement-strips/components/arrangement-sheet/arrangement-sheet";
-import { useSheetCatalog } from "./components/arrangement-strips/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
-import { AttributeQueryStrip } from "./components/arrangement-strips/components/attribute-query-strip/attribute-query-strip";
-import { useCompactFocus } from "./components/arrangement-strips/hooks/use-compact-focus/use-compact-focus";
-import { useOptionRequests } from "./components/arrangement-strips/hooks/use-option-requests/use-option-requests";
+import { ArrangementSheet } from "./components/arrangement-sheet/arrangement-sheet";
+import { useCompactFocus } from "./components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
+import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
-import { PageStrip } from "./components/page-strip/page-strip";
+import { AttributeQueryStrip } from "./components/attribute-query-strip/attribute-query-strip";
+import { useOptionRequests } from "./components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
+import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
 import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";

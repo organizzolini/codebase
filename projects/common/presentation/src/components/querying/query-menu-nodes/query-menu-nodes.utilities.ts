@@ -183,8 +183,8 @@ function toFree(
     const isEmpty = children?.length === 0;
     const { checkable: box, ...rest } = node;
 
-    // Only its rows could be picked, so with none free it goes.
-    if (isEmpty && box === "leaves") continue;
+    // A heading, and a branch only its rows pick, goes once none is free.
+    if (isEmpty && (box === "leaves" || node.nests !== true)) continue;
 
     if (others.has(node.value)) {
       if (node.nests === true && !isEmpty) {
