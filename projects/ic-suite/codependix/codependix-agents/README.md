@@ -4,7 +4,7 @@ Agent skills for the [codependix](../codependix-cli) toolchain.
 
 Codependix reads what each project in an Nx workspace depends on and exports it
 as JSON and Mermaid diagrams. This package documents that for coding agents, so
-an agent asked to map a dependency graph reaches for the configuration
+an agent asked to measure a dependency graph reaches for the configuration
 rather than for a flag that does not exist — and an agent scoping a refactor
 reads a graph the repository already committed instead of re-deriving it.
 

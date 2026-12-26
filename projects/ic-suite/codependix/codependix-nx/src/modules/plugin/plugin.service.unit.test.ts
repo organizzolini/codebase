@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { ConfigurationModule } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { logger as devkitLogger } from "@nx/devkit";
@@ -14,6 +16,10 @@ import { TsconfigInputsService } from "./modules/tsconfig-inputs/tsconfig-inputs
 import { PluginService } from "./plugin.service";
 
 import type { InferenceLogger, InferredTargets } from "./plugin.types";
+
+vi.mock("node:fs", () => ({
+  readFileSync: vi.fn<() => string>(() => "{}"),
+}));
 
 /** The two targets of one project, hashing `cacheInputs` last. */
 function targetsOf(
@@ -90,6 +96,83 @@ describe(PluginService, () => {
     });
 
     expect(instance).toBeInstanceOf(PluginService);
+  });
+
+  describe("resolveConfigurationPath", () => {
+    it("uses a path the target was given without reading nx.json", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.resolveConfigurationPath({
+          configuration: "elsewhere.ts",
+          workspaceRoot: "/workspace",
+        }),
+      ).toBe("elsewhere.ts");
+      expect(readFileSync).not.toHaveBeenCalled();
+    });
+
+    it.each(["", "   "])(
+      "refuses a blank configuration option %j, naming the executor option",
+      (configuration) => {
+        expect.hasAssertions();
+
+        expect(() =>
+          service.resolveConfigurationPath({
+            configuration,
+            workspaceRoot: "/workspace",
+          }),
+        ).toThrow("`configuration` executor option");
+        expect(readFileSync).not.toHaveBeenCalled();
+      },
+    );
+
+    it("re-reads the path this plugin was registered with from nx.json", () => {
+      expect.hasAssertions();
+
+      vi.mocked(readFileSync).mockReturnValue(
+        JSON.stringify({
+          plugins: [
+            {
+              options: {
+                configurationPath: "registered.config.ts",
+                projectConfigurationPath: "codependix.config.ts",
+                projectTsconfigPath: "tsconfig.json",
+              },
+              plugin: "@codependix/nx",
+            },
+          ],
+        }),
+      );
+
+      expect(
+        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
+      ).toBe("registered.config.ts");
+      expect(readFileSync).toHaveBeenCalledWith("/workspace/nx.json", "utf8");
+    });
+
+    it("refuses a gate given no path when nx.json cannot be read", () => {
+      expect.hasAssertions();
+
+      vi.mocked(readFileSync).mockImplementation(() => {
+        throw new Error("ENOENT");
+      });
+
+      expect(() =>
+        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
+      ).toThrow("`configurationPath` option on the @codependix/nx plugin");
+    });
+
+    it("refuses a gate given no path when the registration names none", () => {
+      expect.hasAssertions();
+
+      vi.mocked(readFileSync).mockReturnValue(
+        JSON.stringify({ plugins: [{ plugin: "@codependix/nx" }] }),
+      );
+
+      expect(() =>
+        service.resolveConfigurationPath({ workspaceRoot: "/workspace" }),
+      ).toThrow("`configurationPath` option on the @codependix/nx plugin");
+    });
   });
 
   describe("inferTargets", () => {

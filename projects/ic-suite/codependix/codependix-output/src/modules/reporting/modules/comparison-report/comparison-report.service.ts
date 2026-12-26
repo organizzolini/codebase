@@ -209,20 +209,20 @@ export class ComparisonReportService {
       projectFiles: comparison.projectFiles,
       repeated: findRepeated(graphs.nestjsModules),
     };
-    const list = (members: readonly MeasuredNode[]): string[] =>
+    const formatMembers = (members: readonly MeasuredNode[]): string[] =>
       members.map((member) => this.formatNode(member, naming));
     const row = (
       head: string,
       ...groups: ComparisonRow["groups"]
     ): ComparisonRow => ({ groups, head, section: "Cycles" });
-    const whole = (
+    const listNewOrGoneCycles = (
       kind: "created" | "deleted",
       word: string,
     ): ComparisonRow[] =>
       GRAPH_TITLES.flatMap(([graph, noun]) =>
         graphs[graph].cycles[kind].map((members) =>
           row(`- **${word}** among ${noun}:`, {
-            items: list(members),
+            items: formatMembers(members),
             label: "",
           }),
         ),
@@ -231,17 +231,17 @@ export class ComparisonReportService {
       graphs[graph].cycles.changed.map(({ joined, left, members }) =>
         row(
           `- **Changed** among ${noun},`,
-          { items: list(members), label: "now" },
-          { items: list(joined), label: "joined:" },
-          { items: list(left), label: "left:" },
+          { items: formatMembers(members), label: "now" },
+          { items: formatMembers(joined), label: "joined:" },
+          { items: formatMembers(left), label: "left:" },
         ),
       ),
     );
 
     return [
-      ...whole("created", "New"),
+      ...listNewOrGoneCycles("created", "New"),
       ...changed,
-      ...whole("deleted", "Gone"),
+      ...listNewOrGoneCycles("deleted", "Gone"),
     ];
   }
 
@@ -293,7 +293,7 @@ export class ComparisonReportService {
    * Every project's rows under its heading, its test imports counted last;
    * projects where nothing else changed share one row at the end.
    */
-  private listProjects(comparison: CodependixComparison): ComparisonRow[] {
+  private listProjectRows(comparison: CodependixComparison): ComparisonRow[] {
     const rows = [
       ...this.listModules(comparison),
       ...this.listFileImports(comparison),
@@ -324,7 +324,7 @@ export class ComparisonReportService {
         ...row,
         section: "Nx project dependencies",
       })),
-      ...this.listProjects(comparison),
+      ...this.listProjectRows(comparison),
     ];
   }
 

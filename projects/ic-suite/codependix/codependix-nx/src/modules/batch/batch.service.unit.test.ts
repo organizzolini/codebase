@@ -14,7 +14,7 @@ import { BatchService } from "./batch.service";
 
 import type { GateOptions } from "../gate/gate.types";
 import type { PlannedRun, RunGateBatchTask } from "./batch.types";
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 
 /** The testing module a batch service is built in. */
 const MODULE = {
@@ -26,7 +26,7 @@ const MODULE = {
 function buildRun(
   projects: string[],
   violations: ReturnType<typeof violation>[] = [],
-): MapRun {
+): MeasureRun {
   return {
     ...cleanRun(projects),
     boundaryOutcome: { failures: [], violations },

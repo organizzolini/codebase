@@ -19,7 +19,7 @@ import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-gra
 import type { GraphRunContext } from "../run-context/run-context.types";
 import type {
   GraphTypePassOutcome,
-  MapRunResult,
+  MeasureRunResult,
   WorkspaceGraphRunOutcome,
 } from "./graph-run.types";
 import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
@@ -119,7 +119,7 @@ export class GraphRunService {
   /**
    * Runs every configured graph export. Every pass is attempted, since the graph types are independent.
    */
-  async exportGraphs(context: GraphRunContext): Promise<MapRunResult> {
+  async exportGraphs(context: GraphRunContext): Promise<MeasureRunResult> {
     const { enabledGraphTypes } = context;
     const nxOutcome = enabledGraphTypes.has(NX_PROJECTS_GRAPH_TYPE)
       ? this.exportNxGraphs(context)

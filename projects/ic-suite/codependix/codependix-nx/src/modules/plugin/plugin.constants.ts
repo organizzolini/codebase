@@ -50,6 +50,15 @@ export const PROJECT_PATH_OPTION_SURFACE =
 export const PROJECT_TSCONFIG_OPTION_SURFACE =
   "`projectTsconfigPath` option on the @codependix/nx plugin's entry in nx.json";
 
+/** Registration file for `configurationPath`; plugin options reach only `createNodes`. */
+export const NX_CONFIGURATION_FILENAME = "nx.json";
+
+/**
+ * What the configuration refusal names when the executor's `configuration`
+ * option is blank.
+ */
+export const EXECUTOR_OPTION_SURFACE = "`configuration` executor option";
+
 /** Workspace root project, skipped: its closure is the whole workspace. */
 export const WORKSPACE_PROJECT_ROOT = ".";
 

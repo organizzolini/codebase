@@ -22,7 +22,7 @@ import {
 } from "./run.constants";
 
 import type { GraphRunContext } from "./modules/run-context/run-context.types";
-import type { MapRun, PathRun } from "./run.types";
+import type { MeasureRun, PathRun } from "./run.types";
 import type {
   CodependixRunMode,
   MeasureCommandOptions,
@@ -65,7 +65,7 @@ export class RunService {
    * What a boundary pass found, added only when `--format` or an output path was given.
    */
   private buildBoundaryReport(
-    run: MapRun,
+    run: MeasureRun,
     options: MeasureCommandOptions,
   ): BoundaryReportArguments | undefined {
     const asked =
@@ -102,48 +102,6 @@ export class RunService {
     }
   }
 
-  /**
-   * Runs a resolved mode's passes into `run`, then writes the combined output: every active
-   * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
-   * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
-   * not in a helper, to keep the call stack within the callidescope depth limit.
-   */
-  private async mapMode(args: {
-    context: GraphRunContext;
-    format: CombinedOutputFormat;
-    mode: RunMode;
-    options: MeasureCommandOptions;
-    run: MapRun;
-  }): Promise<void> {
-    const { context, format, mode, options, run } = args;
-
-    run.selectedProjects = context.selectedProjects;
-    run.unmatched = this.runContextService.findUnmatchedSelection(context);
-
-    if (this.configurationService.touchesFiles(mode)) {
-      run.exportRun = await this.graphRunService.exportGraphs(context);
-    }
-
-    if (mode.checksBoundaries) {
-      run.boundaryOutcome =
-        await this.boundaryCheckService.judgeBoundaries(context);
-    }
-
-    const boundaries = this.buildBoundaryReport(run, options);
-    const combinedGraphs = run.exportRun?.combinedGraphs;
-
-    if (combinedGraphs === undefined && boundaries === undefined) return;
-
-    this.combinedOutputService.writeCombined({
-      boundaries,
-      format,
-      graphs: combinedGraphs ?? {},
-      jsonOutputPath: options.jsonOutput,
-      markdownOutputPath: options.markdownOutput,
-      workingDirectory: context.workingDirectory,
-    });
-  }
-
   /** Reads a thrown refusal as a rejection, or nothing for a tool fault. */
   private readRejection(error: unknown): RunRejection | undefined {
     if (error instanceof InputError) {
@@ -175,6 +133,48 @@ export class RunService {
       ),
       options,
       workingDirectory: path.resolve(workingDirectory, options.directory ?? ""),
+    });
+  }
+
+  /**
+   * Runs a resolved mode's passes into `run`, then writes the combined output: every active
+   * graph's data, plus the boundary findings when `buildBoundaryReport` carries them. Each pass
+   * lands in `run` as it finishes, so a later throw loses nothing; the output is written here,
+   * not in a helper, to keep the call stack within the callidescope depth limit.
+   */
+  private async runPasses(args: {
+    context: GraphRunContext;
+    format: CombinedOutputFormat;
+    mode: RunMode;
+    options: MeasureCommandOptions;
+    run: MeasureRun;
+  }): Promise<void> {
+    const { context, format, mode, options, run } = args;
+
+    run.selectedProjects = context.selectedProjects;
+    run.unmatched = this.runContextService.findUnmatchedSelection(context);
+
+    if (this.configurationService.touchesFiles(mode)) {
+      run.exportRun = await this.graphRunService.exportGraphs(context);
+    }
+
+    if (mode.checksBoundaries) {
+      run.boundaryOutcome =
+        await this.boundaryCheckService.judgeBoundaries(context);
+    }
+
+    const boundaries = this.buildBoundaryReport(run, options);
+    const combinedGraphs = run.exportRun?.combinedGraphs;
+
+    if (combinedGraphs === undefined && boundaries === undefined) return;
+
+    this.combinedOutputService.writeCombined({
+      boundaries,
+      format,
+      graphs: combinedGraphs ?? {},
+      jsonOutputPath: options.jsonOutput,
+      markdownOutputPath: options.markdownOutput,
+      workingDirectory: context.workingDirectory,
     });
   }
 
@@ -224,11 +224,11 @@ export class RunService {
   }
 
   /** Runs what the command line asked for. A refusal is the `rejection`; a fault is the `failure`. */
-  async mapWorkspace(
+  async measureWorkspace(
     options: MeasureCommandOptions,
     workingDirectory: string,
-  ): Promise<MapRun> {
-    const run: MapRun = {
+  ): Promise<MeasureRun> {
+    const run: MeasureRun = {
       boundaryOutcome: undefined,
       exportRun: undefined,
       failure: undefined,
@@ -272,7 +272,7 @@ export class RunService {
       } else if ("reasons" in value) {
         run.rejection = { kind: "command-line", reasons: value.reasons };
       } else {
-        await this.mapMode({ ...value, options, run });
+        await this.runPasses({ ...value, options, run });
       }
     } catch (error) {
       run.failure = { error };

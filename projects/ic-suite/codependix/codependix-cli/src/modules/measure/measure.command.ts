@@ -11,7 +11,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 import type { MeasureCommandOptions } from "@codependix/interface";
 
 /**
@@ -23,7 +23,7 @@ import type { MeasureCommandOptions } from "@codependix/interface";
  */
 @Command({
   description:
-    "Map the dependency graphs, checking the boundaries unless --write",
+    "Measure the dependency graphs, checking the boundaries unless --write",
   name: "measure",
 })
 @Injectable()
@@ -50,7 +50,7 @@ export class MeasureCommand extends CommandRunner {
    * Logs what a run found, in the order it found it, and fails the run when a pass did. Both
    * passes are weighed independently, so one failure never hides the other's.
    */
-  private report(run: MapRun, options: MeasureCommandOptions): void {
+  private report(run: MeasureRun, options: MeasureCommandOptions): void {
     if (run.rejection !== undefined) {
       this.reportingService.reportRejection(run.rejection);
       return;
@@ -319,7 +319,7 @@ export class MeasureCommand extends CommandRunner {
     }
 
     this.report(
-      await this.runService.mapWorkspace(options, process.cwd()),
+      await this.runService.measureWorkspace(options, process.cwd()),
       options,
     );
   }

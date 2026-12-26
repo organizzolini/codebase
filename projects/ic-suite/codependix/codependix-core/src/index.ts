@@ -47,7 +47,7 @@ export type { MeasureArguments } from "./modules/run/modules/comparison/modules/
 export { FileImportsWorkspaceGraphService } from "./modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 export { GraphReaderService } from "./modules/run/modules/graph-reader/graph-reader.service";
 export type { BuiltGraphs } from "./modules/run/modules/graph-reader/graph-reader.types";
-export type { MapRunResult } from "./modules/run/modules/graph-run/graph-run.types";
+export type { MeasureRunResult } from "./modules/run/modules/graph-run/graph-run.types";
 export { NestjsModulesWorkspaceGraphService } from "./modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 export { PathQueryService } from "./modules/run/modules/path-query/path-query.service";
 export type { PathQueryArguments } from "./modules/run/modules/path-query/path-query.types";
@@ -55,7 +55,7 @@ export { RunContextService } from "./modules/run/modules/run-context/run-context
 export type { GraphRunContext } from "./modules/run/modules/run-context/run-context.types";
 export { RunModule } from "./modules/run/run.module";
 export { RunService } from "./modules/run/run.service";
-export type { MapRun, PathRun } from "./modules/run/run.types";
+export type { MeasureRun, PathRun } from "./modules/run/run.types";
 export { TypescriptImportGraphService } from "./modules/typescript/modules/typescript-import-graph/typescript-import-graph.service";
 export { TypescriptProjectService } from "./modules/typescript/modules/typescript-project/typescript-project.service";
 export { TypescriptService } from "./modules/typescript/typescript.service";

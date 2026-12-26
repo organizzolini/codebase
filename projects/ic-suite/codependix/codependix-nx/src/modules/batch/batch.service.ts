@@ -14,7 +14,7 @@ import type {
   RunGateBatchTask,
   SettleRunArguments,
 } from "./batch.types";
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 import type { BoundaryCheckOutcome } from "@codependix/output";
 
 /**
@@ -148,7 +148,7 @@ export class BatchService {
    */
   private settleShared(args: {
     outcome: BoundaryCheckOutcome;
-    run: MapRun;
+    run: MeasureRun;
     tasks: readonly RunGateBatchTask[];
   }): Record<string, GateVerdict> {
     const results = Object.fromEntries(

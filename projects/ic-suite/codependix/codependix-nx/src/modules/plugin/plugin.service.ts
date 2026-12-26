@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
@@ -11,6 +12,8 @@ import {
   CODEPENDIX_NX_PLUGIN_NAME,
   DEFAULT_COMPARE_TARGET_NAME,
   DEFAULT_MEASURE_TARGET_NAME,
+  EXECUTOR_OPTION_SURFACE,
+  NX_CONFIGURATION_FILENAME,
   OptionRenamedError,
   PLUGIN_OPTION_SURFACE,
   PROJECT_CONFIGURATION_FILENAME,
@@ -62,6 +65,23 @@ export class PluginService {
   /** Narrows an untrusted value to an array without widening it to `any`. */
   private isUnknownArray(value: unknown): value is unknown[] {
     return Array.isArray(value);
+  }
+
+  /**
+   * Reads the workspace's `nx.json`, or nothing when it cannot be read. The caller falls back
+   * to the conventional paths.
+   */
+  private readNxConfiguration(workspaceRoot: string): unknown {
+    try {
+      return JSON.parse(
+        readFileSync(
+          path.join(workspaceRoot, NX_CONFIGURATION_FILENAME),
+          "utf8",
+        ),
+      ) as unknown;
+    } catch {
+      return undefined;
+    }
   }
 
   /** Reads a non-empty string field from an untrusted record. */
@@ -182,6 +202,28 @@ export class PluginService {
     const { options } = registration ?? {};
 
     return options;
+  }
+
+  /**
+   * Resolves the configuration path one run uses: the `configuration` option, else the path
+   * read back from `nx.json`.
+   */
+  public resolveConfigurationPath(args: {
+    configuration?: string | undefined;
+    workspaceRoot: string;
+  }): string {
+    if (args.configuration !== undefined) {
+      return this.configurationService.requireConfigurationPath(
+        args.configuration,
+        EXECUTOR_OPTION_SURFACE,
+      );
+    }
+
+    return this.resolvePluginOptions({
+      options: this.readRegisteredOptions(
+        this.readNxConfiguration(args.workspaceRoot),
+      ),
+    }).configurationPath;
   }
 
   /**

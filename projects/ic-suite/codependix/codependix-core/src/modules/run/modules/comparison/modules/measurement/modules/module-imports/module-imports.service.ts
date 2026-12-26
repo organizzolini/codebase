@@ -60,7 +60,7 @@ export class ModuleImportsService {
   }
 
   /** The NestJS projects of a list, each rooted where its side says. */
-  private describeProjects(
+  private discoverNestjsProjects(
     context: MeasurementContext,
     projects: readonly NxProject[],
   ): NestjsProject[] {
@@ -112,7 +112,7 @@ export class ModuleImportsService {
     );
     const modules = new Map<Type<unknown>, MeasuredNode>();
 
-    for (const owner of this.describeProjects(context, declaring)) {
+    for (const owner of this.discoverNestjsProjects(context, declaring)) {
       const classes = await this.nestjsProjectService.listModuleClasses(owner);
 
       for (const [moduleClass, file] of classes) {
@@ -168,7 +168,10 @@ export class ModuleImportsService {
     const covered = new Set(context.covered.map(({ name }) => name));
 
     // One container at a time: modules sharing a file must not race to load it.
-    for (const project of this.describeProjects(context, context.covered)) {
+    for (const project of this.discoverNestjsProjects(
+      context,
+      context.covered,
+    )) {
       try {
         const found = await this.measureProject(context, project);
         edges.push(...this.keepCovered(project, found, covered));

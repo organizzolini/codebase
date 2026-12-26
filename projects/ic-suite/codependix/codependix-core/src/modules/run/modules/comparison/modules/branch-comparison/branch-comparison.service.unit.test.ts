@@ -351,7 +351,7 @@ describe(BranchComparisonService, REPOSITORY, () => {
     repository.remove("packages/app");
 
     const comparison = await repository.compare({
-      formerProjects: ["packages/app", "templates/{{name}}"],
+      formerDirectories: ["packages/app", "templates/{{name}}"],
     });
 
     expect(comparison.projects).toStrictEqual({
@@ -365,7 +365,7 @@ describe(BranchComparisonService, REPOSITORY, () => {
     repository.remove("packages/app");
 
     const comparison = await repository.compare({
-      formerProjects: ["templates/{{name}}"],
+      formerDirectories: ["templates/{{name}}"],
     });
 
     expect(countChanges(comparison)).toBe(0);

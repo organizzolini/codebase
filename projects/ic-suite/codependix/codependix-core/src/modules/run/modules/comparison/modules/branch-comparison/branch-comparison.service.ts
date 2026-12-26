@@ -194,10 +194,10 @@ export class BranchComparisonService {
     branch: Branch,
     args: CompareReferencesArguments,
   ): Promise<string[]> {
-    const { formerProjects = [], tags } = args;
+    const { formerDirectories = [], tags } = args;
     const projects = [
       ...(args.projects === undefined ? [] : [args.projects]),
-      ...formerProjects,
+      ...formerDirectories,
     ];
 
     if (projects.length === 0 && tags === undefined) return [];
@@ -215,7 +215,7 @@ export class BranchComparisonService {
         branch.renames,
         path.relative(branch.root, args.workingDirectory),
       ),
-      formerProjects,
+      formerDirectories,
     );
   }
 

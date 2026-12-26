@@ -77,7 +77,7 @@ describe(measureExecutor, () => {
 
     await measureExecutor(OPTIONS, buildContext("alpha"));
 
-    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+    expect(run.measureWorkspace).toHaveBeenCalledExactlyOnceWith(
       {
         check: "boundaries",
         config: path.resolve("/workspace", "codependix.config.ts"),
@@ -104,7 +104,7 @@ describe(measureExecutor, () => {
       buildContext("alpha"),
     );
 
-    expect(run.mapWorkspace).toHaveBeenCalledWith(
+    expect(run.measureWorkspace).toHaveBeenCalledWith(
       expect.objectContaining({
         dependencies: false,
         projects: "beta,gamma",
@@ -159,7 +159,7 @@ describe(measureExecutor, () => {
         buildContext("alpha", true),
       ),
     ).rejects.toThrow("cache: false");
-    expect(run.mapWorkspace).not.toHaveBeenCalled();
+    expect(run.measureWorkspace).not.toHaveBeenCalled();
     expect(run.closed()).toBe(run.opened());
   });
 
@@ -171,7 +171,7 @@ describe(measureExecutor, () => {
       buildContext(),
     );
 
-    expect(run.mapWorkspace).toHaveBeenCalledWith(
+    expect(run.measureWorkspace).toHaveBeenCalledWith(
       expect.objectContaining({ projects: undefined, tags: "type:package" }),
       "/workspace",
     );
@@ -183,7 +183,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor({ ...OPTIONS, write: true }, buildContext("alpha", true)),
     ).resolves.toStrictEqual({ success: true });
-    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+    expect(run.measureWorkspace).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ projects: "alpha", write: true }),
       "/workspace",
     );

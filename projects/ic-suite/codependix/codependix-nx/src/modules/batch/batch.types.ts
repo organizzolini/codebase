@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { GateOptions, GateVerdict } from "../gate/gate.types";
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 import type { MeasureCommandOptions } from "@codependix/interface";
 
 /** Tasks of a batch that one boundary check can judge together. */
@@ -50,5 +50,5 @@ export interface RunGateBatchTask {
 /** Arguments for settling a planned run's tasks. */
 export interface SettleRunArguments {
   readonly planned: PlannedRun;
-  readonly run: MapRun;
+  readonly run: MeasureRun;
 }

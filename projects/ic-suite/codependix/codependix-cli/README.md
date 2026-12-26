@@ -23,7 +23,7 @@ codependix measure --config configuration/ic-suite/codependix.config.ts
 
 ## Usage
 
-Three commands, and no per-graph-type subcommand: `measure` maps and judges the
+Three commands, and no per-graph-type subcommand: `measure` measures and judges the
 graphs, [`compare`](#compare-two-refs) reports what a branch changed in them,
 and [`path`](#find-a-path) traces between two nodes. Naming none, or one there
 is none of, prints the help to standard error and fails. Which graphs run for a

@@ -9,7 +9,7 @@ import { ComparisonReportService } from "@codependix/output";
 
 import { NO_AFFECTED_PROJECTS } from "../../modules/affected-projects/affected-projects.constants";
 import { AffectedProjectsService } from "../../modules/affected-projects/affected-projects.service";
-import { GateService } from "../../modules/gate/gate.service";
+import { PluginService } from "../../modules/plugin/plugin.service";
 
 import type { CompareExecutorOptions } from "./executor.types";
 import type {
@@ -37,13 +37,13 @@ export async function publishComparison(args: {
 
   await (selection === undefined
     ? deliverNothing(delivery, destination)
-    : deliverComparison({ destination, runContext, selection }));
+    : compareAndDeliver({ destination, runContext, selection }));
 }
 
 // 🔐 Private Functions
 
 /** Compares the selection and delivers its report. */
-async function deliverComparison(args: {
+async function compareAndDeliver(args: {
   destination: ComparisonDestination;
   runContext: INestApplicationContext;
   selection: CompareReferencesArguments;
@@ -84,7 +84,7 @@ function selectComparison(args: {
   const base = options.base === undefined ? undefined : String(options.base);
   const head = options.head === undefined ? undefined : String(options.head);
   const compared = {
-    configurationPath: runContext.get(GateService).resolveConfigurationPath({
+    configurationPath: runContext.get(PluginService).resolveConfigurationPath({
       configuration: options.configuration,
       workspaceRoot: context.root,
     }),
@@ -111,7 +111,7 @@ function selectComparison(args: {
     : {
         ...compared,
         base: affected.base,
-        formerProjects: formerDirectories,
+        formerDirectories,
         projects: directories.length === 0 ? undefined : directories.join(","),
       };
 }

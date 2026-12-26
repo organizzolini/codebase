@@ -106,7 +106,7 @@ describe(compareExecutor, () => {
     expect(compare).toHaveBeenCalledExactlyOnceWith({
       base: "origin/main",
       configurationPath: "codependix.config.ts",
-      formerProjects: ["packages/gone"],
+      formerDirectories: ["packages/gone"],
       head: "HEAD",
       projects: "packages/app",
       workingDirectory: "/workspace",
@@ -120,7 +120,7 @@ describe(compareExecutor, () => {
 
     expect(compare).toHaveBeenCalledWith(
       expect.objectContaining({
-        formerProjects: ["packages/gone"],
+        formerDirectories: ["packages/gone"],
         projects: undefined,
       }),
     );

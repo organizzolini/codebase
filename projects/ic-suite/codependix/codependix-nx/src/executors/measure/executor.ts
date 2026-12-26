@@ -30,7 +30,7 @@ export default async function measureExecutor(
     const gateService = runContext.get(GateService);
 
     verdict = gateService.judgeRun(
-      await runContext.get(RunService).mapWorkspace(
+      await runContext.get(RunService).measureWorkspace(
         gateService.prepareRun({
           cached: targetConfiguration?.cache === true,
           options,

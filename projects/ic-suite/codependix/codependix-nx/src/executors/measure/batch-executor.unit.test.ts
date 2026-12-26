@@ -98,7 +98,7 @@ describe(measureBatchExecutor, () => {
       buildContext([]),
     );
 
-    expect(run.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+    expect(run.measureWorkspace).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         check: "boundaries",
         config: path.resolve("/workspace", "codependix.config.ts"),
@@ -120,7 +120,9 @@ describe(measureBatchExecutor, () => {
     );
 
     expect(
-      run.mapWorkspace.mock.calls.map(([options]) => options.config).toSorted(),
+      run.measureWorkspace.mock.calls
+        .map(([options]) => options.config)
+        .toSorted(),
     ).toStrictEqual(
       [
         path.resolve("/workspace", "alpha.config.ts"),
@@ -161,7 +163,7 @@ describe(measureBatchExecutor, () => {
   it("closes its context once when a run fails to the end", async () => {
     expect.hasAssertions();
 
-    run.mapWorkspace.mockRejectedValue(new Error("the run itself broke"));
+    run.measureWorkspace.mockRejectedValue(new Error("the run itself broke"));
 
     await expect(
       measureBatchExecutor(
@@ -184,7 +186,7 @@ describe(measureBatchExecutor, () => {
       buildContext([]),
     );
 
-    expect(run.mapWorkspace).not.toHaveBeenCalled();
+    expect(run.measureWorkspace).not.toHaveBeenCalled();
     expect(run.closed()).toBe(1);
   });
 

@@ -91,7 +91,7 @@ describe(GraphRunService, () => {
   });
 
   beforeEach(() => {
-    projectRoot = createTemporaryDirectory("map-service");
+    projectRoot = createTemporaryDirectory("graph-run-service");
 
     vi.mocked(neighborhoodService.buildNeighborhoods).mockReturnValue(
       new Map<string, Neighborhood>(),

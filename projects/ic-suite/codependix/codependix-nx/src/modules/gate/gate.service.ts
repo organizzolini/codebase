@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/input";
 import {
   BoundaryOutcomeReportService,
   BoundaryReportService,
@@ -12,8 +10,6 @@ import { PluginService } from "../plugin/plugin.service";
 
 import {
   BOUNDARIES_CHECK,
-  EXECUTOR_OPTION_SURFACE,
-  NX_CONFIGURATION_FILENAME,
   UNCACHEABLE_SELECTION_MESSAGE,
 } from "./gate.constants";
 
@@ -26,7 +22,7 @@ import type {
   RunGateArguments,
   RunReview,
 } from "./gate.types";
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 import type { MeasureCommandOptions } from "@codependix/interface";
 
 /**
@@ -40,7 +36,6 @@ export class GateService {
   constructor(
     private readonly boundaryOutcomeReportService: BoundaryOutcomeReportService,
     private readonly boundaryReportService: BoundaryReportService,
-    private readonly configurationService: ConfigurationService,
     private readonly pluginService: PluginService,
   ) {}
 
@@ -51,7 +46,7 @@ export class GateService {
   // 🔏 Private Methods
 
   /** Why a run was refused or stopped, or nothing when it finished. */
-  private describeProblem(run: MapRun): string | undefined {
+  private describeProblem(run: MeasureRun): string | undefined {
     if (run.rejection !== undefined) {
       const { kind, reasons } = run.rejection;
 
@@ -70,7 +65,7 @@ export class GateService {
   }
 
   /** A `write` fails when it wrote no export, or one could not be written. */
-  private judgeWrite(run: MapRun): GateVerdict {
+  private judgeWrite(run: MeasureRun): GateVerdict {
     const problem = this.describeProblem(run);
 
     if (problem !== undefined || run.exportRun === undefined) {
@@ -91,7 +86,7 @@ export class GateService {
   }
 
   /** Says which selection entries matched no project. */
-  private noteUnmatched(run: MapRun, verdict: GateVerdict): GateVerdict {
+  private noteUnmatched(run: MeasureRun, verdict: GateVerdict): GateVerdict {
     const unmatched = [
       ...(run.unmatched?.projects ?? []),
       ...(run.unmatched?.tags ?? []),
@@ -115,23 +110,6 @@ export class GateService {
       .flatMap((entry) => entry.split(","))
       .map((entry) => entry.trim())
       .filter((entry) => entry !== "");
-  }
-
-  /**
-   * Reads the workspace's `nx.json`, or nothing when it cannot be read. The caller falls back
-   * to the conventional paths.
-   */
-  private readNxConfiguration(workspaceRoot: string): unknown {
-    try {
-      return JSON.parse(
-        readFileSync(
-          path.join(workspaceRoot, NX_CONFIGURATION_FILENAME),
-          "utf8",
-        ),
-      ) as unknown;
-    } catch {
-      return undefined;
-    }
   }
 
   // 🌎 Public Methods
@@ -182,7 +160,7 @@ export class GateService {
    * Judges a finished run's findings, or a `write`'s exports. A refused or stopped run, or one with no pass, fails.
    */
   public judgeRun(
-    run: MapRun,
+    run: MeasureRun,
     options: Pick<GateOptions, "write"> = {},
   ): GateVerdict {
     if (options.write === true) return this.judgeWrite(run);
@@ -225,7 +203,7 @@ export class GateService {
 
     return this.buildRunOptions({
       ...selection,
-      configurationPath: this.resolveConfigurationPath({
+      configurationPath: this.pluginService.resolveConfigurationPath({
         configuration: args.options.configuration,
         workspaceRoot: args.workspaceRoot,
       }),
@@ -233,28 +211,6 @@ export class GateService {
       workspaceRoot: args.workspaceRoot,
       write: args.options.write === true,
     });
-  }
-
-  /**
-   * Resolves the configuration path one gate runs with: the `configuration` option, else the path
-   * read back from `nx.json`.
-   */
-  public resolveConfigurationPath(args: {
-    configuration?: string | undefined;
-    workspaceRoot: string;
-  }): string {
-    if (args.configuration !== undefined) {
-      return this.configurationService.requireConfigurationPath(
-        args.configuration,
-        EXECUTOR_OPTION_SURFACE,
-      );
-    }
-
-    return this.pluginService.resolvePluginOptions({
-      options: this.pluginService.readRegisteredOptions(
-        this.readNxConfiguration(args.workspaceRoot),
-      ),
-    }).configurationPath;
   }
 
   /**
@@ -287,7 +243,7 @@ export class GateService {
    * Reads a run's boundary findings, or why it gave none. A refusal is the rejection and a
    * tool fault the failure.
    */
-  public reviewRun(run: MapRun): RunReview {
+  public reviewRun(run: MeasureRun): RunReview {
     const problem = this.describeProblem(run);
 
     if (problem !== undefined) {

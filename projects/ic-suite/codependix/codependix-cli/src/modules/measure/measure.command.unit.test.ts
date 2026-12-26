@@ -15,7 +15,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MeasureCommand } from "./measure.command";
 
 import type { LoggerService } from "@codebase/observability";
-import type { MapRun } from "@codependix/core";
+import type { MeasureRun } from "@codependix/core";
 import type {
   GraphRunOutcome,
   MeasureCommandOptions,
@@ -26,8 +26,8 @@ import type {
   JudgedBoundaryFinding,
 } from "@codependix/output";
 
-/** Builds what `RunService.mapWorkspace` resolves: a run that found nothing, unless a test names it. */
-function buildRun(overrides: Partial<MapRun> = {}): MapRun {
+/** Builds what `RunService.measureWorkspace` resolves: a run that found nothing, unless a test names it. */
+function buildRun(overrides: Partial<MeasureRun> = {}): MeasureRun {
   return {
     boundaryOutcome: undefined,
     exportRun: undefined,
@@ -40,7 +40,7 @@ function buildRun(overrides: Partial<MapRun> = {}): MapRun {
 }
 
 /** Wraps an outcome as the export pass's result. */
-function exportRunOf(outcome: GraphRunOutcome): MapRun["exportRun"] {
+function exportRunOf(outcome: GraphRunOutcome): MeasureRun["exportRun"] {
   return { combinedGraphs: {}, outcome };
 }
 
@@ -101,8 +101,10 @@ describe(MeasureCommand, () => {
   }
 
   /** Hands the command the run the service resolves. */
-  function resolveRun(overrides: Partial<MapRun> = {}): void {
-    vi.mocked(runService.mapWorkspace).mockResolvedValue(buildRun(overrides));
+  function resolveRun(overrides: Partial<MeasureRun> = {}): void {
+    vi.mocked(runService.measureWorkspace).mockResolvedValue(
+      buildRun(overrides),
+    );
   }
 
   beforeEach(() => {
@@ -141,7 +143,7 @@ describe(MeasureCommand, () => {
         ],
       },
     );
-    expect(runService.mapWorkspace).not.toHaveBeenCalled();
+    expect(runService.measureWorkspace).not.toHaveBeenCalled();
   });
 
   it("resolves with its dependencies", async () => {
@@ -161,7 +163,7 @@ describe(MeasureCommand, () => {
   it("runs the service for the process's working directory", async () => {
     await run({ write: true });
 
-    expect(runService.mapWorkspace).toHaveBeenCalledExactlyOnceWith(
+    expect(runService.measureWorkspace).toHaveBeenCalledExactlyOnceWith(
       { write: true },
       process.cwd(),
     );

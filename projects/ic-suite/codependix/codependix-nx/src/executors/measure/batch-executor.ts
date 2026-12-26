@@ -6,6 +6,7 @@ import { BatchService } from "../../modules/batch/batch.service";
 import { describeError } from "../../modules/batch/batch.utilities";
 import { GateService } from "../../modules/gate/gate.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
+import { PluginService } from "../../modules/plugin/plugin.service";
 
 import type {
   PlannedBatch,
@@ -41,6 +42,7 @@ export default async function measureBatchExecutor(
       arguments: args,
       batchService,
       gateService: runContext.get(GateService),
+      pluginService: runContext.get(PluginService),
     });
 
     Object.assign(results, settled);
@@ -54,7 +56,7 @@ export default async function measureBatchExecutor(
           planned,
           run: await runContext
             .get(RunService)
-            .mapWorkspace(planned.options, args[3].root),
+            .measureWorkspace(planned.options, args[3].root),
         }),
       );
     }
@@ -75,6 +77,7 @@ function planBatch(args: {
   arguments: GateBatchExecutorArguments;
   batchService: BatchService;
   gateService: GateService;
+  pluginService: PluginService;
 }): PlannedBatch {
   const [taskGraph, options, overrides, context] = args.arguments;
   const failures: Record<string, GateVerdict> = {};
@@ -86,9 +89,9 @@ function planBatch(args: {
         context.projectGraph.nodes[task.target.project]?.data.targets?.[
           task.target.target
         ]?.cache === true,
-      gateService: args.gateService,
       id,
       options: options[id] ?? overrides,
+      pluginService: args.pluginService,
       project: task.target.project,
       workspaceRoot: context.root,
     });
@@ -124,9 +127,9 @@ function printFailures(results: Record<string, GateVerdict>): void {
  */
 function resolveTask(args: {
   cached: boolean;
-  gateService: GateService;
   id: string;
   options: GateOptions;
+  pluginService: PluginService;
   project: string;
   workspaceRoot: string;
 }): ResolvedTask {
@@ -134,7 +137,7 @@ function resolveTask(args: {
     return {
       task: {
         cached: args.cached,
-        configurationPath: args.gateService.resolveConfigurationPath({
+        configurationPath: args.pluginService.resolveConfigurationPath({
           configuration: args.options.configuration,
           workspaceRoot: args.workspaceRoot,
         }),

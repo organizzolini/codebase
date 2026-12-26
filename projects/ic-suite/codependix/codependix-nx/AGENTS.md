@@ -8,10 +8,10 @@ NestJS application context
 codependix-measure` checks codependix boundaries per project and fails the task
 named after the project whose boundary broke.
 
-The measure executor runs `@codependix/core`'s `RunService.mapWorkspace` **in the Nx
+The measure executor runs `@codependix/core`'s `RunService.measureWorkspace` **in the Nx
 process**, over a NestJS application context it opens for the run and closes
 in `finally`, a failed run included. Nothing spawns: findings come back as a
-`MapRun` value, judged by `GateService`. The run imports each NestJS project's
+`MeasureRun` value, judged by `GateService`. The run imports each NestJS project's
 TypeScript, and constructor injection there needs decorator metadata, which
 Nx's own transpiler hook no longer provides once the plugin is loaded. So
 `openRunContext` (`plugin-context.utilities.ts`) registers the
@@ -36,7 +36,7 @@ hands Nx's whole batch to `BatchService` in one process, with one context for
 the batch, closed once even when a project fails. Configuration groups run
 sequentially in that one context. `planRuns` groups the tasks
 that judge only their own project by configuration and dependencies, so each
-group is one `mapWorkspace` run; a task judging other projects or tags runs on
+group is one `measureWorkspace` run; a task judging other projects or tags runs on
 its own, as every `write` task does. A task fails only when a finding is charged to its own project — one
 charged to another project of the batch is that project's, and one in a
 dependency is a note. Nx never prints a batch task's output, so the batch
@@ -70,12 +70,12 @@ src/index.ts — createNodes → PluginService.inferTargets
   ├─ ToolInputsService.resolveToolInputs         ← the run's cache inputs
   └─ TsconfigInputsService.resolveTsconfigInputs ← the hooks' tsconfig chain
 
-src/executors/measure/executor.ts → RunService.mapWorkspace → GateService.judgeRun
+src/executors/measure/executor.ts → RunService.measureWorkspace → GateService.judgeRun
 
 src/executors/compare/executor.ts → BranchComparisonService.compareReferences
 
 src/executors/measure/batch-executor.ts → BatchService.planRuns
-  └─ RunService.mapWorkspace once per planned run → BatchService.settleRun
+  └─ RunService.measureWorkspace once per planned run → BatchService.settleRun
 ```
 
 ```text
@@ -87,7 +87,7 @@ src/
     schema.json
   executors/measure/
     batch-executor.ts               # Nx batch executor → BatchService.planRuns, settleRun
-    executor.ts                     # Nx executor → RunService.mapWorkspace, GateService.judgeRun
+    executor.ts                     # Nx executor → RunService.measureWorkspace, GateService.judgeRun
     schema.json                     # Executor options; shipped as-is in the tarball
   modules/
     affected-projects/              # AffectedProjectsService: the workspace comparison's projects

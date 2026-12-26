@@ -11,7 +11,7 @@ export interface CompareReferencesArguments extends ProjectSelection {
   /**
    * Folders to cover on both sides which, unlike `projects`, may hold no project: a host saw a project file deleted from each.
    */
-  readonly formerProjects?: readonly string[] | undefined;
+  readonly formerDirectories?: readonly string[] | undefined;
   /** The ref compared, the working tree by default. */
   readonly head?: string | undefined;
   readonly workingDirectory: string;
