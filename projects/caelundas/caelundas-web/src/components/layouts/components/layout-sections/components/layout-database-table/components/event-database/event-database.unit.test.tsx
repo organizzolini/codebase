@@ -15,6 +15,7 @@ const ROW: Extract<TableRowModel, { kind: "event" }> = {
   kind: "event",
   position: 3,
   record: {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: AT,
@@ -22,7 +23,6 @@ const ROW: Extract<TableRowModel, { kind: "event" }> = {
     name: "Mars Conjunct Venus",
     note: "",
     start: AT,
-    tags: [],
     timezone: "UTC",
   },
 };
@@ -74,15 +74,20 @@ describe(EventDatabase, () => {
     expect(pill.textContent).toBe("Mar 4, 2026, 10:00 AM");
   });
 
-  it("draws a tag column's tags as pills", () => {
+  it("draws an attribute column's attributes as pills", () => {
     render(
       <EventDatabase
-        column={{ id: "body", kind: "tag", label: "Body", prefix: "body" }}
+        column={{
+          id: "body",
+          kind: "attribute",
+          label: "Body",
+          prefix: "body",
+        }}
         row={{
           ...ROW,
           record: {
             ...ROW.record,
-            tags: [
+            attributes: [
               {
                 depth: 1,
                 id: "sun",
@@ -97,7 +102,7 @@ describe(EventDatabase, () => {
       />,
     );
 
-    expect(screen.getByTestId("table-tag-pill").textContent).toBe("Sun");
+    expect(screen.getByTestId("table-attribute-pill").textContent).toBe("Sun");
   });
 
   it("says the event's place in its list in the leading group or number column", () => {

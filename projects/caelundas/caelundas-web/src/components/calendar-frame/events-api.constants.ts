@@ -6,7 +6,7 @@ import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated
 
 // 🔑 Public Constants
 
-/** Joins a tag key's field and value slugs. */
+/** Joins an attribute key's field and value slugs. */
 export const PATH_SEPARATOR = "_";
 
 /** Separates a field's name from its value's where a person reads them. */
@@ -87,9 +87,9 @@ export const CALENDAR_EVENT_COLUMNS = new Set([
 ]);
 
 /**
- * Columns excluded when mapping `extras.columns` entries to tag selection.
+ * Columns excluded when mapping `extras.columns` entries to attribute selection.
  */
-export const CALENDAR_NON_TAG_COLUMNS = new Set([
+export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
   ...CALENDAR_EVENT_COLUMNS,
   "group",
   "number",
@@ -98,8 +98,14 @@ export const CALENDAR_NON_TAG_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** What comes before the date in a `during_day` or `during_month` key. */
-export const COUNT_KEY_PREFIX = /^during_(?:day|month)_/u;
+/** The levels counting days or months: by start, then by end. */
+export const PERIOD_READ_LEVELS = {
+  day: ["day", "end_day"],
+  month: ["month", "end_month"],
+} as const;
+
+/** What precedes the date in the key of any of those levels. */
+export const PERIOD_KEY_PREFIX = /^(?:end_)?(?:day|month)_/u;
 
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";

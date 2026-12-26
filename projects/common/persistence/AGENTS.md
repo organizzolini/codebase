@@ -305,6 +305,8 @@ the README's [Moving data between databases](README.md#moving-data-between-datab
 `-up.sql` and `-down.sql` files beside it. Its `check` mode (the default) reports
 drift, comparing normalized SQL because the committed files are lint-fixed and
 formatted, and `write` rewrites the files. It imports nothing from `integration`, so it adds no
-edge to the CI plumbing.
+edge to the CI plumbing. Normalizing does not undo sqlfluff's reordering of a join
+condition, so write a migration's joins with the earlier table first
+(`on earlier.id = later.earlier_id`), or `check` reports drift once the SQL is formatted.
 
 A project with a `migration` target and no migration files fails this sweep, so scaffold a database project without the `migration` target and add it, with `squawk` and `sqlfluff`, in the commit that adds its first migration.

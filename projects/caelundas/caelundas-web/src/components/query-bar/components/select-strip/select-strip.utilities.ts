@@ -1,26 +1,55 @@
 import { isMetricName } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_COLUMN_IDS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { SORT_KEYS, SORT_OPTIONS } from "../../query-string.constants";
+import { SORT_LOOKS, SORT_OPTIONS } from "../../query-string.constants";
 
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { EventGroupField } from "../../hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { EventFieldLook, EventFieldOption } from "./select-strip.types";
 
 // 🌎 Public Functions
 
-/** The sort keys the columns allow: Tag order, Count, and each column's own. */
+/**
+ * The event fields a menu offers, by the answer's names: only those the site draws and so can read.
+ */
+export function listEventFieldOptions(
+  fields: readonly EventGroupField[],
+  looks: readonly EventFieldLook[],
+  flag: "isSelectable" | "isSortable",
+): EventFieldOption[] {
+  const names = new Map<string, string>();
+
+  for (const { eventField } of fields) {
+    if (eventField?.[flag]) names.set(eventField.slug, eventField.name);
+  }
+
+  const options: EventFieldOption[] = [];
+
+  for (const [slug, look] of looks) {
+    const name = names.get(slug);
+
+    if (name !== undefined) options.push({ ...look, name, slug });
+  }
+
+  return options;
+}
+
+/** What groups can be ordered by: the order of the answer, name and count, then each event field. */
+export function listSortOptions(
+  fields: readonly EventGroupField[],
+): EventFieldOption[] {
+  return [
+    ...SORT_OPTIONS,
+    ...listEventFieldOptions(fields, SORT_LOOKS, "isSortable"),
+  ];
+}
+
+/** The sorts the columns allow: Attribute order, Count, and each column's own. */
 export function restrictSortKeys(
   columns: readonly string[],
 ): readonly string[] {
-  const keys: string[] = [];
-
-  for (const { slug } of SORT_OPTIONS) {
-    if (slug === "group" || slug === "count" || columns.includes(slug)) {
-      keys.push(slug);
-    }
-  }
-
-  return keys;
+  return ["group", "count", ...columns];
 }
 
 /**
@@ -68,10 +97,8 @@ function dropHiddenSorts(
 
   // A loop rather than a filter callback keeps the call stacks shallow.
   for (const sort of sorts ?? []) {
-    const shownBy = SORT_KEYS.has(sort.field) ? keys : columns;
-
     // `duration`, also a column, is read as the column.
-    if (isMetricName(catalog, sort.field) || shownBy.includes(sort.field)) {
+    if (isMetricName(catalog, sort.field) || keys.includes(sort.field)) {
       shown.push(sort);
     }
   }

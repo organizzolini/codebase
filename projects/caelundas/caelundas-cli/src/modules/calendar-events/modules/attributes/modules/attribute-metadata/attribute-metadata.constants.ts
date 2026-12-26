@@ -14,9 +14,13 @@ import {
   MODALITY_BY_SIGN,
 } from "../../../attribute-paths/attribute-values.constants";
 
-import { CYCLE_FIELDS } from "./attribute-metadata-cycles.constants";
+import {
+  CYCLE_FIELDS,
+  EVENT_TIME_FIELDS,
+} from "./attribute-metadata-cycles.constants";
 import {
   ASPECT_NOTES,
+  EVENT_TYPES,
   HARMONIC_NOTES,
   PATTERN_NOTES,
   SIGN_FIGURES,
@@ -43,7 +47,7 @@ const ZODIAC: readonly Sign[] = [
   "pisces",
 ];
 
-const EVENT_TYPES = rows([
+const EVENT_SUBTYPES = rows([
   [
     "Sign Transit",
     "route",
@@ -252,6 +256,16 @@ export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
     ["Event Type", "tags", "What kind of event it is."],
     EVENT_TYPES,
   ),
+  field(
+    "Event",
+    [
+      "Event Subtype",
+      "tag",
+      "The finer kind of an event, such as a sign transit or a lunar phase.",
+    ],
+    EVENT_SUBTYPES,
+  ),
+  ...EVENT_TIME_FIELDS,
   field("Body", ["Body", "globe", "The bodies an event involves."], []),
   field(
     "Body",
@@ -437,6 +451,23 @@ export const ATTRIBUTE_TAXONOMY: readonly AttributeFieldDefinition[] = [
         "compass",
         "The planet holds no dignity or debility in the sign.",
       ],
+    ]),
+  ),
+  field(
+    "Sign",
+    [
+      "Sign Division",
+      "columns-3",
+      "How a sign is divided: not at all, into decans or into halves.",
+    ],
+    rows([
+      [
+        "Whole Sign",
+        "log-in",
+        "A body entering a whole sign or staying in it.",
+      ],
+      ["Decans", "layers", "The thirds of a sign, ten degrees each."],
+      ["Halves", "split", "The halves of a sign, fifteen degrees each."],
     ]),
   ),
   field(

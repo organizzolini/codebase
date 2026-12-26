@@ -4,25 +4,24 @@ import { SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributeIndex,
+} from "../../../../../../../testing/attributes/attribute-index";
+import {
   createMeasuresService,
   createSeedCatalog,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import {
-  createTagIndex,
-  TAGS_PROVIDERS,
-} from "../../../../../../../testing/tags/tag-index";
+import { AttributesService } from "../../../../../attributes/attributes.service";
+import { NaturalOrderService } from "../../../../../attributes/modules/natural-order/natural-order.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
-import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
@@ -46,7 +45,7 @@ async function create(
   providers: Provider[];
   service: CalendarEventsReadService;
 }> {
-  const index = await createTagIndex([]);
+  const index = await createAttributeIndex([]);
   const measures = createMeasuresService();
 
   vi.spyOn(measures, "getCatalog").mockResolvedValue(createSeedCatalog());
@@ -62,14 +61,13 @@ async function create(
         return await Promise.resolve(rows);
       },
     ),
-    rankFacets: vi.fn<() => unknown>().mockReturnValue([]),
   };
   const compile = vi.fn<(query: EventsQuery) => unknown>((query) => ({
     parameters: [],
     sql: String(compiled.push(query) - 1),
   }));
   const providers: Provider[] = [
-    ...TAGS_PROVIDERS,
+    ...ATTRIBUTES_PROVIDERS,
     CalendarEventsFilterService,
     CalendarEventsInputService,
     EventFilterCalendarFieldsService,
@@ -77,7 +75,6 @@ async function create(
     EventFilterTimeKeysService,
     EventFilterValuesService,
     FilteringService,
-    GroupingPeriodsService,
     GroupingService,
     NaturalOrderService,
     PaginationService,
@@ -87,7 +84,7 @@ async function create(
     { provide: EventsService, useValue: events },
     { provide: MeasuresService, useValue: measures },
     {
-      provide: TagsService,
+      provide: AttributesService,
       useValue: {
         findBlocked: () => new Set(),
         index: vi.fn<() => unknown>().mockResolvedValue(index),

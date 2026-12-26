@@ -1,57 +1,61 @@
-import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
+  AttributeMenuFlag,
   CalendarEventRecord,
+  EventFieldFragment,
+  FacetValueFieldsFragment,
   PendingContents,
-  TagMenuFlag,
 } from "../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
 
 /**
- * A period a During group covers, the only periods a span has.
+ * Client attribute index: fields over values, with each value's field and labels.
  */
-export type CoveredPeriod = "day" | "month" | "week" | "year";
+export interface AttributeIndex {
+  fieldByValue: ReadonlyMap<string, string>;
+  nodes: ReadonlyMap<string, AttributeIndexNode>;
+}
 
 /**
- * An event time a derived field reads: start, end or covered span.
+ * One attribute node: label, rank, and children.
  */
-export type DerivedEdge = "during" | "end" | "start";
-
-/**
- * A derived field: a period of an event's start, end or span.
- */
-export interface DerivedGroupDefinition {
-  description: string;
-  edge: DerivedEdge;
-  icon: string;
-  /**
-   * The period's id, prefixed `during-` or `end-`; bare for the start.
-   */
-  id: string;
-  /**
-   * The edge and period, as a facet names it.
-   */
+export interface AttributeIndexNode {
+  children: readonly string[];
+  key: string;
   label: string;
-  period: DerivedPeriodId;
+  rank: string;
+}
+
+/**
+ * What a facet says of the attributes a level picks.
+ */
+export interface AttributeSummary {
   /**
-   * The period alone, as the menu names it beneath its edge.
+   * The symbol of the attribute, or of the nearest attribute above all of them.
    */
-  periodLabel: string;
+  icon?: ReactNode;
+  label: string;
+  /**
+   * The picked attributes' names, in tree order.
+   */
+  names: readonly string[];
 }
 
 /**
  * A time period a derived field reads.
  */
 export type DerivedPeriodId =
+  | "century"
   | "day"
+  | "decade"
   | "hour"
   | "month"
   | "week"
   | "weekday"
   | "year";
 
-/** A tag as a menu option. */
+/** An attribute as a menu option. */
 export interface EventFilterOption {
   data?: unknown;
   description?: string;
@@ -63,7 +67,7 @@ export interface EventFilterOption {
 }
 
 /**
- * A dimension events group by: a tag field or derived time.
+ * A dimension events group by: an attribute field or derived time.
  */
 export interface EventGroupField {
   /**
@@ -72,15 +76,15 @@ export interface EventGroupField {
    */
   description: string;
   /**
-   * For a derived field, the event time it reads, which the menu nests it under.
+   * The event field it is, or whose date group it is, which the menu nests it under.
    */
-  edge?: DerivedEdge;
+  eventField?: EventFieldFragment | undefined;
   /**
    * The field's lucide icon, drawn beside its name, when it has one.
    */
   icon?: ReactNode;
   /**
-   * The tag root's key, or a derived field's id.
+   * The attribute root's key, or a derived field's id.
    */
   id: string;
   /**
@@ -88,28 +92,32 @@ export interface EventGroupField {
    */
   isDefault?: boolean;
   /**
-   * Whether it reads an event's time or length, not tags.
+   * Whether it reads an event's time or length, not attributes.
    */
   isDerived: boolean;
   label: string;
   /**
    * For a derived field, its name beneath its edge's row in the menu.
    */
-  menuLabel?: string;
+  menuLabel?: string | undefined;
   /**
-   * Whether each menu offers the field: a tag field's flags, all on for a derived field.
+   * Whether each menu offers the field: an attribute field's flags, all on for a derived field.
    */
-  menus: Readonly<Record<TagMenuFlag, boolean>>;
+  menus: Readonly<Record<AttributeMenuFlag, boolean>>;
   /**
-   * For a tag field, its values as filter options; empty for a derived field.
+   * For an attribute field, its values as filter options; empty for a derived field.
    */
   options: readonly EventFilterOption[];
   /**
-   * For a tag field, the menu heading it sits beneath.
+   * For a date group, its period, such as `decade`.
+   */
+  period?: string | undefined;
+  /**
+   * For an attribute field, the menu heading it sits beneath.
    */
   section?: null | string;
   /**
-   * For a tag field, its values in rank order; empty for a derived field.
+   * For an attribute field, its values in rank order; empty for a derived field.
    */
   values: readonly FacetValueFieldsFragment[];
 }
@@ -120,7 +128,7 @@ export interface EventGroupField {
 export interface EventGroupNode {
   children: EventGroupNode[];
   /**
-   * Its tag's color, else the one most of its events share.
+   * Its attribute's color, else the one most of its events share.
    */
   color?: string | undefined;
   /**
@@ -148,40 +156,7 @@ export interface EventGroupNode {
    */
   pending?: PendingContents;
   /**
-   * What sorts the group among its siblings: its tag's place in the tree, or its derived value.
+   * What sorts the group among its siblings: its attribute's place in the tree, or its derived value.
    */
   rank?: string;
-}
-
-/**
- * Client tag index: fields over values, with each value's field and labels.
- */
-export interface TagIndex {
-  fieldByValue: ReadonlyMap<string, string>;
-  nodes: ReadonlyMap<string, TagIndexNode>;
-}
-
-/**
- * One tag node: label, rank, and children.
- */
-export interface TagIndexNode {
-  children: readonly string[];
-  key: string;
-  label: string;
-  rank: string;
-}
-
-/**
- * What a facet says of the tags a level picks.
- */
-export interface TagSummary {
-  /**
-   * The symbol of the tag, or of the nearest tag above all of them.
-   */
-  icon?: ReactNode;
-  label: string;
-  /**
-   * The picked tags' names, in tree order.
-   */
-  names: readonly string[];
 }

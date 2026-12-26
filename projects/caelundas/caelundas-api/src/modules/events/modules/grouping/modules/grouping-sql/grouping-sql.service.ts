@@ -2,21 +2,14 @@ import { Injectable } from "@nestjs/common";
 
 import { END_HOUR_SQL } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import {
-  ALL_TAGS_FIELD,
+  ATTRIBUTE_PREFIX,
   CALENDAR_GROUP_IDS,
-  DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
-  TAG_PREFIX,
 } from "../../grouping.constants";
-import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.service";
 
-import {
-  DAY_PERIODS,
-  NO_PERIOD_SQL,
-  toTaggedSql,
-} from "./grouping-sql.constants";
+import { DAY_PERIODS, toAttributedSql } from "./grouping-sql.constants";
 
-import type { CoveredPeriod, EventGroupLevel } from "../../grouping.types";
+import type { EventGroupLevel } from "../../grouping.types";
 import type { GroupingSource, LevelContext } from "./grouping-sql.types";
 
 /**
@@ -27,7 +20,7 @@ import type { GroupingSource, LevelContext } from "./grouping-sql.types";
 export class GroupingSqlService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly periodsService: GroupingPeriodsService) {}
+  constructor() {}
 
   // 🔐 Private Fields
 
@@ -44,13 +37,15 @@ export class GroupingSqlService {
 
   /** The key of the period a day expression falls in. */
   private keyOf(
-    period: "weekday" | CoveredPeriod,
+    period: (typeof DAY_PERIODS)[number],
     day: string,
     prefix: string,
   ): string {
     const text = `cast(${day} as text)`;
     const value: Readonly<Record<typeof period, string>> = {
+      century: `substr(${text}, 1, 2) || '00'`,
       day: `replace(${text}, '-', '_')`,
+      decade: `substr(${text}, 1, 3) || '0'`,
       month: `replace(substr(${text}, 1, 7), '-', '_')`,
       week: `replace(cast(${day} - cast(extract(dow from ${day}) as integer) as text), '-', '_')`,
       weekday: `cast(cast(extract(dow from ${day}) as integer) as text)`,
@@ -60,40 +55,26 @@ export class GroupingSqlService {
     return `'${prefix}${period}_' || ${value[period]}`;
   }
 
-  /** One row for every period an event's days touch, within the read's days. */
-  private toCovered(period: CoveredPeriod, source: GroupingSource): string {
-    // Still infinite only when every event is open at both edges: no period.
-    const first =
-      "nullif(greatest(e.start_local_day, d.first_day), '-infinity'::date)";
-    const last = "least(e.end_local_day, d.last_day)";
-    const weekStart = `${first} - cast(extract(dow from ${first}) as integer)`;
-    const starts: Readonly<Record<CoveredPeriod, string>> = {
-      day: `cast(${first} as timestamp)`,
-      month: `date_trunc('month', cast(${first} as timestamp))`,
-      week: `cast(${weekStart} as timestamp)`,
-      year: `date_trunc('year', cast(${first} as timestamp))`,
-    };
-    const step = period === "week" ? "7 days" : `1 ${period}`;
+  /** The events carrying each of the attributes, or one beneath it. */
+  private toAttributed(
+    attributes: readonly string[],
+    { parameters, source }: LevelContext,
+  ): string {
+    // Not `in (...)`: Postgres reads that as an array, which loses the types.
+    const anyOf = attributes
+      .map((id) => `t.ancestor_id = ${this.bind(parameters, id, "uuid")}`)
+      .join(" or ");
 
-    return `select e.id as event_id, ${this.keyOf(period, "cast(p.period as date)", DURING_FIELD_PREFIX)} as group_key, p.period as from_day, p.period + interval '${step}' as next_day from ${source.events} e cross join ${source.days} d, lateral generate_series(${starts[period]}, cast(${last} as timestamp), interval '${step}') as p(period) where ${first} <= ${last}`;
+    return `${toAttributedSql(source.links)} where (${anyOf}) group by l.calendar_event_id, g.id, g.key`;
   }
 
-  /** The keys of a derived field: one time key, or one per covered period. */
+  /** The keys of a derived field: the one time key it gives each event. */
   private toDerived(field: string, source: GroupingSource): string {
-    const normalized = this.periodsService.normalizeField(field);
-    const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === normalized);
+    const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === field);
 
-    if (id === undefined) {
-      return this.toEmpty(source);
-    }
-
-    const during = this.periodsService.periodOf(id);
-
-    if (during !== null) {
-      return this.toCovered(during, source);
-    }
-
-    return this.toTimeKey(id, source.events);
+    return id === undefined
+      ? this.toEmpty(source)
+      : this.toTimeKey(id, source.events);
   }
 
   /** A level no event falls in any group of. */
@@ -104,45 +85,21 @@ export class GroupingSqlService {
   /** The keys of the entries picked on a level, a part each. */
   private toEntries(level: EventGroupLevel, context: LevelContext): string {
     const { index, source } = context;
-    const named = level.field.startsWith(TAG_PREFIX)
-      ? level.tags.filter((id) => index.paths.has(id))
+    const named = level.field.startsWith(ATTRIBUTE_PREFIX)
+      ? level.attributes.filter((id) => index.paths.has(id))
       : [];
     const parts = [
-      ...(named.length > 0 ? [this.toTagged(named, context)] : []),
-      ...level.tags.flatMap((entry) => this.toTimeEntry(entry, context)),
+      ...(named.length > 0 ? [this.toAttributed(named, context)] : []),
+      ...level.attributes.flatMap((entry) => this.toTimeEntry(entry, context)),
     ];
-    // Beside During periods, the other parts give no period of their own.
-    const columns = this.isSpanned(level)
-      ? parts.map((part) =>
-          part.includes(" as from_day")
-            ? part
-            : `select q.*, ${NO_PERIOD_SQL} from (${part}) as q`,
-        )
-      : parts;
-
-    return columns.length === 0
-      ? this.toEmpty(source)
-      : columns.join(" union ");
+    return parts.length === 0 ? this.toEmpty(source) : parts.join(" union ");
   }
 
   /** The keys of one level: its picks, else its derived field's. */
   private toLevel(level: EventGroupLevel, context: LevelContext): string {
-    return level.tags.length > 0
+    return level.attributes.length > 0
       ? this.toEntries(level, context)
       : this.toDerived(level.field, context.source);
-  }
-
-  /** The events carrying each of the tags, or one beneath it. */
-  private toTagged(
-    tags: readonly string[],
-    { parameters, source }: LevelContext,
-  ): string {
-    // Not `in (...)`: Postgres reads that as an array, which loses the types.
-    const anyOf = tags
-      .map((id) => `t.ancestor_id = ${this.bind(parameters, id, "uuid")}`)
-      .join(" or ");
-
-    return `${toTaggedSql(source.links)} where (${anyOf}) group by l.calendar_event_id, g.id, g.key`;
   }
 
   /** The rows of one time period or time key picked on a level. */
@@ -150,10 +107,8 @@ export class GroupingSqlService {
     entry: string,
     { parameters, source }: LevelContext,
   ): string[] {
-    const normalized = this.periodsService.normalizeField(entry);
-
-    if (this.calendarGroupIds.has(normalized)) {
-      return [this.toDerived(normalized, source)];
+    if (this.calendarGroupIds.has(entry)) {
+      return [this.toDerived(entry, source)];
     }
 
     // The longest id prefixing the key owns it: `end_day` over `day`.
@@ -193,25 +148,12 @@ export class GroupingSqlService {
 
   /**
    * One relation a level, pushing its values onto `parameters`. Left join each
-   * to the events: an event with no row is in the level's Other group. A During
-   * level also gives each period's `from_day` and `next_day`.
+   * to the events: an event with no row is in the level's Other group.
    */
   public compile(
     grouping: readonly EventGroupLevel[],
     context: LevelContext,
   ): string[] {
     return grouping.map((level) => this.toLevel(level, context));
-  }
-
-  /** Whether a level gives During keys, whose groups span their own periods. */
-  public isSpanned(level: EventGroupLevel): boolean {
-    const during = (entry: string): boolean =>
-      this.periodsService.normalizeField(entry).startsWith(DURING_FIELD_PREFIX);
-
-    return (
-      this.periodsService.periodOf(level.field) !== null ||
-      ((level.field === "" || level.field === ALL_TAGS_FIELD) &&
-        level.tags.some((entry) => during(entry)))
-    );
   }
 }

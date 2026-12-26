@@ -7,7 +7,7 @@ import { caelundasApi } from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { dateRule } from "../../../testing/event-filters";
-import { TagsDocument } from "../../graphql/generated/operations";
+import { AttributesDocument } from "../../graphql/generated/operations";
 
 import { calendarPageOptions } from "./calendar-page-query.utilities";
 
@@ -20,7 +20,7 @@ describe(calendarPageOptions, () => {
     serveCalendarApi();
     let sent = 0;
     serveGraphqlApi(
-      caelundasApi.query(TagsDocument, () => {
+      caelundasApi.query(AttributesDocument, () => {
         sent += 1;
 
         return HttpResponse.json({}, { status: 500 });

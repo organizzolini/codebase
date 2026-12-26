@@ -61,6 +61,7 @@ function record(index: number): CalendarEventRecord {
   const at = new Date(Date.UTC(2026, 2, 4, 0, index));
 
   return {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: at,
@@ -68,7 +69,6 @@ function record(index: number): CalendarEventRecord {
     name: `Event ${String(index)}`,
     note: "",
     start: at,
-    tags: [],
     timezone: "UTC",
   };
 }

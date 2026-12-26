@@ -5,8 +5,8 @@
 
 import { DataSource } from "typeorm";
 
-import { refreshTagViews } from "../events-application";
-import { attributeRepository } from "../tags/attribute-repository";
+import { attributeRepository } from "../attributes/attribute-repository";
+import { refreshAttributeViews } from "../events-application";
 
 import type { Attribute } from "@codebase/caelundas-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -33,7 +33,7 @@ fragment CalendarGroupFields on CalendarGroup {
   }
 }
 
-fragment EventTagFields on CalendarEventTag {
+fragment EventAttributeFields on CalendarEventAttribute {
   depth
   id
   name
@@ -50,8 +50,8 @@ fragment CalendarEventFields on CalendarEvent {
   startLocalHour
   name
   timezone
-  tags {
-    ...EventTagFields
+  attributes {
+    ...EventAttributeFields
   }
 }
 
@@ -85,9 +85,9 @@ const VIEW_FILTER = [
     values: ["2026-11-23", "2027-01-15"],
   },
   {
-    field: "event-type",
+    field: "event-subtype",
     operator: "IS_ANY_OF",
-    values: ["event-type_simple-aspect", "event-type_compound-aspect"],
+    values: ["event-subtype_simple-aspect", "event-subtype_compound-aspect"],
   },
   {
     field: "body",
@@ -111,8 +111,8 @@ const VIEW_FILTER = [
   },
 ];
 
-/** The tags of the view's day-count requests, one alias each. */
-export const DAY_TAGS = [
+/** The attributes of the view's day-count requests, one alias each. */
+export const DAY_ATTRIBUTES = [
   "compound-aspect_t-square",
   "compound-aspect_yod",
   "simple-aspect_square",
@@ -135,8 +135,8 @@ export const DAY_TAGS = [
   "simple-aspect_septile",
 ];
 
-/** The tags the view groups by. */
-export const GROUP_TAGS = [
+/** The attributes the view groups by. */
+export const GROUP_ATTRIBUTES = [
   "simple-aspect_conjunct",
   "simple-aspect_sextile",
   "simple-aspect_square",
@@ -211,12 +211,15 @@ export interface RecordedRequest {
   readonly variables: Record<string, unknown>;
 }
 
-/** The old web build's request: one day count for each tag, twenty aliases. */
+/** The old web build's request: one day count for each attribute, twenty aliases. */
 export function dayCountsRequest(): RecordedRequest {
   return toRequest(
-    DAY_TAGS.map((tag) => ({
-      filtering: [...VIEW_FILTER, { operator: "IS_ANY_OF", values: [tag] }],
-      grouping: [["during_day"]],
+    DAY_ATTRIBUTES.map((attribute) => ({
+      filtering: [
+        ...VIEW_FILTER,
+        { operator: "IS_ANY_OF", values: [attribute] },
+      ],
+      grouping: [["day"]],
       pagination: { page: 1, size: 100 },
       selection: ["events"],
     })),
@@ -242,7 +245,7 @@ export function monthViewRequests(): RecordedRequest[] {
   // Each of the view's groups on each of its days overflows one page.
   const days = [1, 2].map((page) => ({
     ...groups,
-    grouping: [GROUP_TAGS, ["during_day"]],
+    grouping: [GROUP_ATTRIBUTES, ["day"]],
     pagination: { page, size: 1000 },
   }));
   const bars = WEEKS.map((week) => ({
@@ -258,13 +261,13 @@ export function monthViewRequests(): RecordedRequest[] {
     sorting,
   }));
 
-  return [{ ...groups, grouping: [GROUP_TAGS] }, ...days, ...bars].map((call) =>
-    toRequest([call]),
+  return [{ ...groups, grouping: [GROUP_ATTRIBUTES] }, ...days, ...bars].map(
+    (call) => toRequest([call]),
   );
 }
 
 /**
- * Seeds the view's tags, then `count` events across thirty years, each linked to
+ * Seeds the view's attributes, then `count` events across thirty years, each linked to
  * an aspect, two planets and a temporality, some to what the filter leaves out.
  */
 export async function seedMonthView(
@@ -275,14 +278,14 @@ export async function seedMonthView(
   const seeder = await new DataSource(database.dataSource.options).initialize();
 
   try {
-    const ids = await saveTags(seeder);
+    const ids = await saveAttributes(seeder);
     const id = (key: string): string => ids.get(key)?.id ?? "";
-    const leaves = DAY_TAGS.map((key) => id(key));
-    const parents = DAY_TAGS.map((key) =>
+    const leaves = DAY_ATTRIBUTES.map((key) => id(key));
+    const parents = DAY_ATTRIBUTES.map((key) =>
       id(
         key.startsWith("compound")
-          ? "event-type_compound-aspect"
-          : "event-type_simple-aspect",
+          ? "event-subtype_compound-aspect"
+          : "event-subtype_simple-aspect",
       ),
     );
     const event = `cast('00000000-0000-7000-8000-' || lpad(cast(i as text), 12, '0') as uuid)`;
@@ -296,7 +299,7 @@ export async function seedMonthView(
     );
     await seeder.query(
       `insert into calendar_event_attributes (calendar_event_id, attribute_id)
-       select ${event}, tag
+       select ${event}, attribute
        from generate_series(1, $1::int) as i, lateral unnest(array[
          ($2::uuid[])[1 + i % 20],
          ($3::uuid[])[1 + i % 20],
@@ -304,8 +307,8 @@ export async function seedMonthView(
          ($4::uuid[])[1 + (i + 3) % 8],
          case when i % 11 = 1 then $5::uuid else $6::uuid end,
          case when i % 9 = 0 then $7::uuid end
-       ]) as tag
-       where tag is not null`,
+       ]) as attribute
+       where attribute is not null`,
       [
         count,
         leaves,
@@ -316,7 +319,7 @@ export async function seedMonthView(
         id("body_moon"),
       ],
     );
-    await refreshTagViews({ ...database, dataSource: seeder });
+    await refreshAttributeViews({ ...database, dataSource: seeder });
     await seeder.query(
       "vacuum analyze calendar_events, calendar_event_attributes",
     );
@@ -326,16 +329,16 @@ export async function seedMonthView(
 }
 
 /** Saves every value the requests name, with its field, by key. */
-async function saveTags(
+async function saveAttributes(
   dataSource: DataSource,
 ): Promise<Map<string, Attribute>> {
-  const tags = attributeRepository(dataSource);
+  const attributes = attributeRepository(dataSource);
   const saved = new Map<string, Attribute>();
   const keys = [
-    "event-type_simple-aspect",
-    "event-type_compound-aspect",
+    "event-subtype_simple-aspect",
+    "event-subtype_compound-aspect",
     "temporality_progressive",
-    ...GROUP_TAGS,
+    ...GROUP_ATTRIBUTES,
     ...LEFT_OUT,
     ...PLANETS,
   ];
@@ -343,11 +346,11 @@ async function saveTags(
   for (const key of keys) {
     const [field = "", slug = ""] = key.split("_");
     const parent =
-      saved.get(field) ?? (await tags.save({ name: field, slug: field }));
+      saved.get(field) ?? (await attributes.save({ name: field, slug: field }));
     saved.set(field, parent);
 
     if (!saved.has(key)) {
-      saved.set(key, await tags.save({ name: slug, parent, slug }));
+      saved.set(key, await attributes.save({ name: slug, parent, slug }));
     }
   }
 

@@ -4,7 +4,6 @@ import { FilteringModule } from "../../../../../filtering/filtering.module";
 import { EventFilterCalendarFieldsModule } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.module";
 import { MeasuresModule } from "../../../../../metrics/modules/measures/measures.module";
 import { GroupingModule } from "../../../grouping/grouping.module";
-import { GroupingPeriodsModule } from "../../../grouping/modules/grouping-periods/grouping-periods.module";
 import { PaginationModule } from "../../../pagination/pagination.module";
 import { SelectionModule } from "../../../selection/selection.module";
 import { SortingModule } from "../../../sorting/sorting.module";
@@ -23,7 +22,6 @@ import { CalendarEventsFilterModule } from "./modules/calendar-events-filter/cal
     EventFilterCalendarFieldsModule,
     FilteringModule,
     GroupingModule,
-    GroupingPeriodsModule,
     MeasuresModule,
     PaginationModule,
     SelectionModule,

@@ -1,11 +1,24 @@
 // 🔐 Private Constants
 
+import { rows } from "./attribute-metadata.utilities";
+
 import type {
   OrbitalPointKind,
   Sign,
 } from "../../../../../ephemeris/ephemeris.types";
 
 // 🔑 Public Constants
+
+/** The values of Event Type. */
+export const EVENT_TYPES = rows([
+  ["Sign", "stars", "Transits of bodies through the signs."],
+  ["Aspect", "triangle", "Simple aspects and compound aspect patterns."],
+  ["Solar", "sun", "The Sun's year and the Earth's distance from the Sun."],
+  ["Lunar", "moon", "The Moon's phases and its distance from the Earth."],
+  ["Terrestrial", "sunrise", "The days of the Sun and the Moon, and twilight."],
+  ["Planetary", "orbit", "Planets' directions and their phases with the Sun."],
+  ["Eclipse", "eclipse", "Solar and lunar eclipses."],
+]);
 
 /** The animal or figure each sign is drawn as, by sign. */
 export const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
@@ -206,3 +219,20 @@ export const STAGE_NOTES: Readonly<Record<string, string>> = {
   Widening:
     "The span the planet widens from the Sun, from rise to greatest elongation or opposition.",
 };
+
+/** The roots every field sits under, in rank order, as name, icon and note. */
+export const ROOT_ATTRIBUTES: readonly (readonly [string, string, string])[] = [
+  [
+    "Event",
+    "calendar",
+    "The event itself: its kind, how it unfolds and how long it lasts.",
+  ],
+  ["Body", "globe", "The bodies an event involves and their kinds."],
+  ["Sign", "stars", "The signs of the zodiac and their qualities."],
+  ["Aspect", "triangle", "Angles between bodies and the patterns they make."],
+  ["Solar", "sun", "The Sun's year."],
+  ["Lunar", "moon", "The Moon's month."],
+  ["Terrestrial", "sunrise", "The days of the Sun and the Moon, and twilight."],
+  ["Planetary", "orbit", "The planets' motions and their cycles with the Sun."],
+  ["Eclipse", "eclipse", "Eclipses of the Sun and the Moon."],
+];

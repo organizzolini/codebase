@@ -8,6 +8,7 @@ import { EventPill } from "./event-pill";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const EVENT: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-03T10:00:00.000Z"),
@@ -15,7 +16,6 @@ const EVENT: CalendarEventRecord = {
   name: "♂ □ ♄ Mars perfective square Saturn",
   note: "Mars perfective square Saturn",
   start: new Date("2026-03-03T10:00:00.000Z"),
-  tags: [],
   timezone: "America/New_York",
 };
 

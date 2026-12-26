@@ -6,29 +6,17 @@ import type { EventGroupLevel } from "./grouping.types";
 
 // 🔑 Public Constants
 
-/** Prefix of a tag root's field id. */
-export const TAG_PREFIX = "tag:";
+/** Prefix of an attribute root's field id. */
+export const ATTRIBUTE_PREFIX = "attribute:";
 
-/** The field that groups by tags of several fields, or by time keys. */
-export const ALL_TAGS_FIELD = "tag:*";
+/** The field that groups by attributes of several fields, or by time keys. */
+export const ALL_ATTRIBUTES_FIELD = "attribute:*";
 
 /** The group of events matching no group at a level. */
 export const OTHER_GROUP_LABEL = "Other";
 
 /** The prefix that makes a derived field read an event's end, not its start. */
 export const END_FIELD_PREFIX = "end_";
-
-/** The prefix of the fields that group by every period covered. */
-export const DURING_FIELD_PREFIX = "during_";
-
-/** Legacy hyphenated end prefix accepted alongside `end_`. */
-export const LEGACY_END_FIELD_PREFIX = "end-";
-
-/** Legacy hyphenated during prefix accepted alongside `during_`. */
-export const LEGACY_DURING_FIELD_PREFIX = "during-";
-
-/** The periods a During field groups by, one key each. */
-export const COVERED_PERIODS = ["day", "month", "week", "year"] as const;
 
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
@@ -50,40 +38,53 @@ export const NO_GROUP_RANK = "￿";
 /** Most levels a grouping nests. */
 export const MAXIMUM_GROUP_LEVELS = 16;
 
-/** Most tags one level may pick; keeps queries bounded. */
-export const MAXIMUM_GROUP_TAGS = 256;
+/** Most attributes one level may pick; keeps queries bounded. */
+export const MAXIMUM_GROUP_ATTRIBUTES = 256;
 
-/** Longest allowed field id, after its tag prefix. */
+/** Longest allowed field id, after its attribute prefix. */
 export const MAXIMUM_GROUP_FIELD_LENGTH = 64;
 
-/** Ids of start, end and during fields; a bare period is the start's. */
+/** Ids of start and end fields; a bare period is the start's. */
 export const CALENDAR_GROUP_IDS = [
-  "year",
-  "month",
-  "week",
   "day",
+  "week",
+  "month",
+  "year",
+  "decade",
+  "century",
   "weekday",
   "hour",
-  "end_year",
-  "end_month",
-  "end_week",
   "end_day",
+  "end_week",
+  "end_month",
+  "end_year",
+  "end_decade",
+  "end_century",
   "end_weekday",
   "end_hour",
-  "during_year",
-  "during_month",
-  "during_week",
-  "during_day",
 ] as const;
+
+/** The steps a bare `start` or `end` names, which neither groups by itself. */
+export const EDGE_STEPS: ReadonlyMap<string, string> = new Map(
+  [
+    ["start", ""],
+    ["end", END_FIELD_PREFIX],
+  ].map(([edge = "", prefix = ""]) => [
+    edge,
+    CALENDAR_GROUP_IDS.filter(
+      (id) => id.startsWith(END_FIELD_PREFIX) === (prefix !== ""),
+    ).join(", "),
+  ]),
+);
 
 /** Validates one grouping level from GraphQL, with optional nulls. */
 export const eventGroupLevelSchema: z.ZodType<EventGroupLevel> = z.object({
-  field: z.string().max(MAXIMUM_GROUP_FIELD_LENGTH),
-  tags: z
+  attributes: z
     .array(z.string())
-    .max(MAXIMUM_GROUP_TAGS)
+    .max(MAXIMUM_GROUP_ATTRIBUTES)
     .nullish()
-    .transform((tags) => tags ?? []),
+    .transform((attributes) => attributes ?? []),
+  field: z.string().max(MAXIMUM_GROUP_FIELD_LENGTH),
 });
 
 /** Validates a grouping from GraphQL, with at most the maximum levels. */

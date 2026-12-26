@@ -1,7 +1,7 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
+  AttributeIndex,
   EventGroupField,
-  TagIndex,
 } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   CalendarLayoutProperties,
@@ -56,17 +56,17 @@ export type UseLayoutCalendarProperties = Pick<
   | "timeZone"
 > & {
   /**
-   * The tag fields and derived fields the grouping names.
+   * Prebuilt attribute hierarchy for client group key derivation.
+   */
+  attributes?: AttributeIndex;
+  /**
+   * The attribute fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   /**
    * The open groups the calendar shares, and what toggles one in a place.
    */
   opening: UseLayoutCalendarClustersProperties["opening"];
-  /**
-   * Prebuilt tag hierarchy for client group key derivation.
-   */
-  tags?: TagIndex;
 };
 
 /**

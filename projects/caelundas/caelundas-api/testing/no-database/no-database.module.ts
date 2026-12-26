@@ -8,7 +8,7 @@ import { NO_DATABASE_DATA_SOURCE } from "./no-database.constants";
  * root module without a reachable Postgres. It provides the data source the
  * repositories are made from, answering a read of stars and of figure lines
  * from a few fixtures and any other read with no rows. A graph repository
- * needs the entity metadata, so a test overrides the tag repository itself.
+ * needs the entity metadata, so a test overrides the attribute repository itself.
  */
 @Global()
 @Module({

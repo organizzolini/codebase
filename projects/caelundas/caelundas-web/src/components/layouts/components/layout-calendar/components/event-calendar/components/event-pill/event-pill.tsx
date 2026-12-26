@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 export interface EventPillProperties {
   className?: string;
   /**
-   * The event's tags and duration, spelled out for a screen reader.
+   * The event's attributes and duration, spelled out for a screen reader.
    */
   description?: string | undefined;
   event: CalendarEventRecord;

@@ -18,14 +18,14 @@ export function useEventColors(): UseEventColorsResult {
 
   // 💪 Handlers
   /**
-   * An event's kind: the last rule its tags match, else none.
+   * An event's kind: the last rule its attributes match, else none.
    */
   const getEventKind = useCallback(
     (event: CalendarEventRecord): EventColorRule | null => {
       const ids = new Set<string>();
 
-      for (const tag of event.tags) {
-        ids.add(tag.id);
+      for (const attribute of event.attributes) {
+        ids.add(attribute.id);
       }
 
       let kind: EventColorRule | null = null;

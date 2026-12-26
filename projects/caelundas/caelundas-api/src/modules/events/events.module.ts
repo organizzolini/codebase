@@ -3,13 +3,13 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
 
-import { TagsModule } from "../tags/tags.module";
+import { AttributesModule } from "../attributes/attributes.module";
 
 import { EventsService } from "./events.service";
 import { EventsQueryModule } from "./modules/events-query/events-query.module";
 
 /**
- * Events module: reads the calendar's events and tag facets from the
+ * Events module: reads the calendar's events and attribute facets from the
  * Caelundas Postgres, through the connection that
  * `CaelundasDatabaseModule` opens.
  */
@@ -19,7 +19,7 @@ import { EventsQueryModule } from "./modules/events-query/events-query.module";
   imports: [
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventAttribute]),
     EventsQueryModule,
-    TagsModule,
+    AttributesModule,
   ],
   providers: [EventsService],
 })

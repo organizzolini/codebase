@@ -81,12 +81,10 @@ describe(DatabaseService, () => {
       [database.container.connection.schema],
     );
 
-    // The tag names are views the previous release still reads.
     expect(relations.map(({ name }) => name)).toStrictEqual([
       "attribute_edges",
       "attributes",
       "calendar_event_attributes",
-      "calendar_event_tags",
       "calendar_events",
       "constellation_boundaries",
       "constellation_edges",
@@ -97,9 +95,6 @@ describe(DatabaseService, () => {
       "metrics",
       "migrations",
       "stars",
-      "tag_edges",
-      "tag_trees",
-      "tags",
       "typeorm_metadata",
     ]);
   });

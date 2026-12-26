@@ -54,15 +54,15 @@ export function useEventFormat(): UseEventFormatResult {
   }, []);
 
   /**
-   * Spells out an event's tag paths and duration, for screen readers.
+   * Spells out an event's attribute paths and duration, for screen readers.
    */
   const describeEvent = useCallback(
     (event: CalendarEventRecord): string => {
-      const tagPaths = event.tags
-        .map((tag) => tag.names.join(NAME_SEPARATOR))
+      const attributePaths = event.attributes
+        .map((attribute) => attribute.names.join(NAME_SEPARATOR))
         .join("; ");
 
-      return `${tagPaths}. ${formatDuration(event.durationMinutes)}`;
+      return `${attributePaths}. ${formatDuration(event.durationMinutes)}`;
     },
     [formatDuration],
   );

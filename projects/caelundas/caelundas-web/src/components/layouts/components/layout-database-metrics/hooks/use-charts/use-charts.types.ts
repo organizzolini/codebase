@@ -17,7 +17,7 @@ export interface UseChartsResult
    */
   buildChartBars: UseChartBarsResult["buildChartBars"];
   /**
-   * Colors every group by its id: a tag's own color.
+   * Colors every group by its id: an attribute's own color.
    */
   colorMetricGroups: UseChartColorsResult["colorMetricGroups"];
 }

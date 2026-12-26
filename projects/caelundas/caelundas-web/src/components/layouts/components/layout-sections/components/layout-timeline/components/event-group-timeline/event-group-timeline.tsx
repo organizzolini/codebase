@@ -1,4 +1,4 @@
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 
 import { useEventGroupTimeline } from "./hooks/use-event-group-timeline/use-event-group-timeline";
 
@@ -7,9 +7,13 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * A timeline row's name, with its group's tag, icon, and color.
+ * A timeline row's name, with its group's attribute, icon, and color.
  */
 export interface EventGroupTimelineProperties {
+  /**
+   * The group's attribute id, which finds its icon.
+   */
+  attributeId?: string | undefined;
   className?: string;
   /**
    * Whether the group is closed; read only when it has a toggle.
@@ -24,17 +28,13 @@ export interface EventGroupTimelineProperties {
    */
   fallback?: boolean | undefined;
   /**
-   * A lucide slug for when the tag has no icon of its own, such as a derived field's.
+   * A lucide slug for when the attribute has no icon of its own, such as a derived field's.
    */
   icon?: string | undefined;
   /**
    * Toggles the group; a row with it draws as a button led by a caret.
    */
   onToggle?: (() => void) | undefined;
-  /**
-   * The group's tag id, which finds its icon.
-   */
-  tagId?: string | undefined;
   title: string;
 }
 
@@ -47,13 +47,13 @@ export function EventGroupTimeline(
   properties: Readonly<EventGroupTimelineProperties>,
 ): ReactNode {
   const {
+    attributeId,
     className = "flex min-w-0 items-center gap-1",
     collapsed = false,
     color,
     fallback = false,
     icon,
     onToggle,
-    tagId,
     title,
   } = properties;
 
@@ -81,10 +81,10 @@ export function EventGroupTimeline(
   const lead = (
     <>
       {onToggle === undefined ? null : createRowCaret(collapsed)}
-      <TagLead
+      <AttributeLead
         className="mr-1 inline-flex shrink-0 items-center align-middle leading-none"
         icon={icon}
-        id={tagId}
+        id={attributeId}
         label={title}
       />
       {title}

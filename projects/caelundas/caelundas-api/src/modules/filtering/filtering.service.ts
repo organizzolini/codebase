@@ -55,19 +55,19 @@ export class FilteringService {
   }
 
   /**
-   * Parses and reads the bounding and overlap date ranges of a filter.
+   * Parses a filter and reads its bounding days and those of its date rule.
    */
   public read(rawFilter: EventFilterGroupInput | null | undefined): {
     dates: DateRange | null;
     filter: EventFilterGroup | null;
-    overlapDates: DateRange | null;
+    spanDates: DateRange | null;
   } {
     const filter = this.parse(rawFilter);
 
     return {
       dates: this.readBoundingDateRange(filter),
       filter,
-      overlapDates: this.readOverlapDateRange(filter),
+      spanDates: this.readDateRange(filter),
     };
   }
 
@@ -116,33 +116,6 @@ export class FilteringService {
         if (range !== null) {
           return this.assertCalendarDays(range);
         }
-      }
-    }
-
-    return null;
-  }
-
-  /**
-   * The overlap window for clipping `during_*` groups: the explicit `between`
-   * rule or a positive top-level `during_*` time-key rule; never start/end edges.
-   */
-  public readOverlapDateRange(
-    filter: EventFilterGroup | null,
-  ): DateRange | null {
-    const explicit = this.readDateRange(filter);
-
-    if (explicit !== null || filter?.combinator !== "and") {
-      return explicit;
-    }
-
-    for (const rule of filter.rules) {
-      const range = this.eventFilterCalendarFieldsService.readTimeKeyDateRange(
-        rule,
-        true,
-      );
-
-      if (range !== null) {
-        return range;
       }
     }
 

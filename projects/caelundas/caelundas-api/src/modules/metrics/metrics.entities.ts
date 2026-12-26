@@ -8,7 +8,7 @@ import { Field, Float, ObjectType } from "@nestjs/graphql";
 @ObjectType("MetricValue")
 export class MetricValueEntity {
   @Field(() => String, {
-    description: "The selected name: a metric slug, column or tag key.",
+    description: "The selected name: a metric slug, column or attribute key.",
   })
   field!: string;
 

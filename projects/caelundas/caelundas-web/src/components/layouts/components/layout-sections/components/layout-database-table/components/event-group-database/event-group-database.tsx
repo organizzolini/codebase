@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { useTableGroupRow } from "../../hooks/use-table-group-row/use-table-group-row";
 import { PILL_CLASS_NAME } from "../../layout-database-table.constants";
 
@@ -79,7 +79,7 @@ export function EventGroupDatabase(
           type="button"
         >
           <Chevron aria-hidden="true" />
-          <TagLead
+          <AttributeLead
             icon={levelIcons[row.node.level]}
             id={row.node.key ?? undefined}
             label={row.node.label}

@@ -6,6 +6,7 @@ import { EventTooltip } from "./event-tooltip";
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 
 const EVENT: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-03T10:00:00.000Z"),
@@ -13,7 +14,6 @@ const EVENT: CalendarEventRecord = {
   name: "♂ □ ♄ Mars perfective square Saturn",
   note: "Mars and Saturn stand ninety degrees apart",
   start: new Date("2026-03-03T10:00:00.000Z"),
-  tags: [],
   timezone: "America/New_York",
 };
 
@@ -76,12 +76,12 @@ describe(EventTooltip, () => {
     expect(screen.queryByText("Mars perfective square Saturn")).toBeNull();
   });
 
-  it("shows the event's tags as pills on hover", async () => {
+  it("shows the event's attributes as pills on hover", async () => {
     render(
       <EventTooltip
         event={{
           ...EVENT,
-          tags: [
+          attributes: [
             {
               depth: 1,
               id: "square",

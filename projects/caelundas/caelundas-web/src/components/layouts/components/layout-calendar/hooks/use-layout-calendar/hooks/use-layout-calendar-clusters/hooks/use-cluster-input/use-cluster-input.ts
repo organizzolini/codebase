@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 
-import { EMPTY_TAG_INDEX } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { EMPTY_ATTRIBUTE_INDEX } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { readGroupKeys } from "../../../../../../../../event-group-keys.utilities";
 import { formatTimeKey } from "../../../../../use-layout-calendar-groups/event-group-time.utilities";
 import { NO_GROUP } from "../../calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { TagIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { AttributeIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   UseClusterInputOptions,
@@ -23,13 +23,13 @@ export function useClusterInput(
 ): UseClusterInputResult {
   const {
     addEdgeBlocks,
+    attributes = EMPTY_ATTRIBUTE_INDEX,
     enabled,
     events,
     firstDay,
     grouping,
     groups,
     lastDay,
-    tags = EMPTY_TAG_INDEX,
     timeZone,
   } = options;
 
@@ -66,8 +66,8 @@ export function useClusterInput(
       (event: CalendarEventRecord): CalendarGroupReference =>
         level === undefined
           ? NO_GROUP
-          : readFirstGroup(event, { level, ranks, tags }),
-    [level, ranks, tags],
+          : readFirstGroup(event, { attributes, level, ranks }),
+    [level, ranks, attributes],
   );
 
   // 💪 Handlers
@@ -108,19 +108,19 @@ function pickFirstKey(
 function readFirstGroup(
   event: CalendarEventRecord,
   context: Readonly<{
+    attributes: AttributeIndex;
     level: readonly string[];
     ranks: ReadonlyMap<null | string, number>;
-    tags: TagIndex;
   }>,
 ): CalendarGroupReference {
-  const { level, ranks, tags } = context;
-  const tagNames = new Map<string, string>();
+  const { attributes, level, ranks } = context;
+  const attributeNames = new Map<string, string>();
 
-  for (const tag of event.tags) {
-    tagNames.set(tag.id, tag.name);
+  for (const attribute of event.attributes) {
+    attributeNames.set(attribute.id, attribute.name);
   }
 
-  const first = pickFirstKey(readGroupKeys(event, level, tags), ranks);
+  const first = pickFirstKey(readGroupKeys(event, level, attributes), ranks);
 
   return first === undefined
     ? { id: "/0:", key: null, label: NO_GROUP.label }
@@ -128,8 +128,8 @@ function readFirstGroup(
         id: `/0:${first}`,
         key: first,
         label:
-          tags.nodes.get(first)?.label ??
-          tagNames.get(first) ??
+          attributes.nodes.get(first)?.label ??
+          attributeNames.get(first) ??
           formatTimeKey(first),
       };
 }

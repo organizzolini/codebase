@@ -223,7 +223,7 @@ export class ProgressiveService {
   /**
    * The perfective moments a span starts or ends on, and the stations, each as
    * a copy tagged {@link BOUNDARY_TAG}. Nothing is dropped: the caller stores
-   * these copies again, and the built-in views leave the tag out.
+   * these copies again, and the built-in views leave that attribute out.
    */
   tagSpanBoundaries(
     perfectiveEvents: readonly DetectedCalendarEvent[],

@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributeIndex,
+} from "../../../../../testing/attributes/attribute-index";
+import {
   createMeasuresService,
   createSeedCatalog,
   seedMetrics,
 } from "../../../../../testing/metrics/metric-catalog";
-import {
-  createTagIndex,
-  TAGS_PROVIDERS,
-} from "../../../../../testing/tags/tag-index";
 import { FilteringService } from "../../../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
@@ -20,7 +20,6 @@ import { EventFilterValuesService } from "../../../filtering/modules/event-filte
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
 import { GroupingService } from "../grouping/grouping.service";
-import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sql.service";
 import { SortingService } from "../sorting/sorting.service";
 
@@ -28,18 +27,17 @@ import { EventsQueryService } from "./events-query.service";
 import { EventsSpanService } from "./modules/events-span/events-span.service";
 import { GroupOrderService } from "./modules/group-order/group-order.service";
 
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventsQuery } from "./events-query.types";
 
 const PROVIDERS = [
-  ...TAGS_PROVIDERS,
+  ...ATTRIBUTES_PROVIDERS,
   EventFilterCalendarFieldsService,
   EventFilterNumbersService,
   EventFilterTimeKeysService,
   EventFilterValuesService,
   EventsSpanService,
   FilteringService,
-  GroupingPeriodsService,
   GroupingSqlService,
   MeasureSqlService,
   SortingService,
@@ -55,7 +53,7 @@ const PROVIDERS = [
   },
 ];
 
-const BY_MONTH = [{ field: "month", tags: [] }];
+const BY_MONTH = [{ attributes: [], field: "month" }];
 
 /** How often `part` is in `sql`. */
 function count(sql: string, part: string): number {
@@ -71,9 +69,9 @@ async function create(): Promise<EventsQueryService> {
   return instance;
 }
 
-/** The graph the tag clauses read. */
-async function createIndex(): Promise<TagIndex> {
-  return createTagIndex([
+/** The graph the attribute clauses read. */
+async function createIndex(): Promise<AttributeIndex> {
+  return createAttributeIndex([
     {
       children: [{ id: "mars", key: "body_mars", name: "Mars" }],
       id: "body",
@@ -86,6 +84,7 @@ async function createIndex(): Promise<TagIndex> {
 /** A read of the first page of every event, but for `fields`. */
 async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
   return {
+    attributes: [],
     catalog: createSeedCatalog(),
     columns: [],
     dates: null,
@@ -96,7 +95,6 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     page: { page: 1, size: 10 },
     sort: [],
     spanDates: null,
-    tags: [],
     zone: "UTC",
     ...fields,
   };
@@ -143,7 +141,7 @@ describe(EventsQueryService, () => {
   });
 
   describe("compile", () => {
-    it("reads the filter once, and no links while no clause reads tags", async () => {
+    it("reads the filter once, and no links while no clause reads attributes", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -177,7 +175,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          sort: [{ direction: "desc", kind: "tag", tag: "body" }],
+          sort: [{ attribute: "body", direction: "desc", kind: "attribute" }],
         }),
       );
 
@@ -220,41 +218,40 @@ describe(EventsQueryService, () => {
       expect(sql).not.toContain("metrics as");
     });
 
-    it("evaluates every level, its tags and places in the same statement", async () => {
+    it("evaluates every level, its attributes and places in the same statement", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const metrics = [...createSeedCatalog().metrics.values()];
       const { sql } = service.compile(
         await query({
+          attributes: ["body"],
           columns: ["name", "start"],
           grouping: [
-            { field: "during_month", tags: [] },
-            { field: "during_day", tags: [] },
+            { attributes: [], field: "month" },
+            { attributes: [], field: "end_day" },
           ],
           metrics,
-          sort: [{ direction: "asc", kind: "tag", tag: "body" }],
+          sort: [{ attribute: "body", direction: "asc", kind: "attribute" }],
           spanDates: ["2026-03-01", "2026-03-31"],
-          tags: ["body"],
         }),
       );
 
       expect(sql).toContain("group by k0, k1");
-      expect(sql).toContain("greatest(g0.from_day, g1.from_day)");
-      expect(sql).toContain("least(g0.next_day, g1.next_day)");
+      expect(sql).toContain("s.span_start as ss, s.span_end as se");
       expect(sql).toContain('as "place0"');
-      expect(sql).toContain('as "distinct_tag0"');
+      expect(sql).toContain('as "distinct_attribute0"');
       expect(count(sql, "filtering as materialized")).toBe(1);
     });
 
-    it("reads a level over tags from the filtered events' links", async () => {
+    it("reads a level over attributes from the filtered events' links", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          grouping: [{ field: "tag:*", tags: ["body"] }],
+          grouping: [{ attributes: ["body"], field: "attribute:*" }],
         }),
       );
 
@@ -323,12 +320,16 @@ describe(EventsQueryService, () => {
     },
   );
 
-  describe("compileFacets", () => {
-    it("sorts the counts by their tag, one row each", async () => {
+  describe("compileAttributeCounts", () => {
+    it("sorts the counts by their attribute, one row each", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const statement = service.compileFacets(null, null, await createIndex());
+      const statement = service.compileAttributeCounts(
+        null,
+        null,
+        await createIndex(),
+      );
 
       expect(statement.sort).toStrictEqual(["attribute_id"]);
     });
@@ -338,12 +339,12 @@ describe(EventsQueryService, () => {
 
       const service = await create();
       const index = await createIndex();
-      const narrowed = service.compileFacets(
+      const narrowed = service.compileAttributeCounts(
         ["2026-03-01", "2026-03-31"],
         null,
         index,
       );
-      const all = service.compileFacets(null, null, index);
+      const all = service.compileAttributeCounts(null, null, index);
 
       expect(narrowed.sql).toContain("in (select id from filtering)");
       expect(narrowed.sql).toContain("cast('2026-03-01' as date)");

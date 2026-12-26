@@ -12,18 +12,18 @@ export interface OrderKey {
 /** Which way SQL orders. */
 export type SortDirection = "asc" | "desc";
 
-/** A resolved sort level: reserved field, tag or metric. */
+/** A resolved sort level: reserved field, attribute or metric. */
 export type SortLevel =
+  | {
+      /** An attribute root's or an attribute's key. */
+      attribute: string;
+      direction: SortDirection;
+      kind: "attribute";
+    }
   | {
       direction: SortDirection;
       kind: "metric";
       metric: CatalogMetric;
-    }
-  | {
-      direction: SortDirection;
-      kind: "tag";
-      /** A tag root's or a tag's key. */
-      tag: string;
     }
   | {
       direction: SortDirection;

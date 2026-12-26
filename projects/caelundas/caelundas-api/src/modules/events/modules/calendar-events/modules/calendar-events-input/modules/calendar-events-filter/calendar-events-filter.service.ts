@@ -3,17 +3,16 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { EventFilterCombinator } from "../../../../../../../filtering/event-filter-combinator.entities";
 import { DISCRETE_OPERATORS } from "../../../../../../../filtering/event-filter-rule.entities";
 import {
+  ATTRIBUTE_FIELD_PREFIX,
   CALENDAR_FIELD_IDS,
-  TAG_FIELD_PREFIX,
   TIME_PERIOD_IDS,
 } from "../../../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { GroupingPeriodsService } from "../../../../../grouping/modules/grouping-periods/grouping-periods.service";
 
+import type { AttributeIndex } from "../../../../../../../attributes/attributes.types";
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
 } from "../../../../../../../filtering/filtering.types";
-import type { TagIndex } from "../../../../../../../tags/tags.types";
 import type { FilterItemInputEntity } from "../../../../calendar-events.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -25,18 +24,16 @@ import type { GraphQLData } from "@codebase/interface";
 export class CalendarEventsFilterService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly groupingPeriodsService: GroupingPeriodsService,
-  ) {}
+  constructor() {}
 
   // 🔐 Private Fields
 
-  private readonly calendarFields = new Set<string>(
-    Object.values(CALENDAR_FIELD_IDS),
+  private readonly attributeOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
   );
 
-  private readonly tagOperators = new Set<string>(
-    Object.values(DISCRETE_OPERATORS),
+  private readonly calendarFields = new Set<string>(
+    Object.values(CALENDAR_FIELD_IDS),
   );
 
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
@@ -55,7 +52,7 @@ export class CalendarEventsFilterService {
     },
     item: GraphQLData<FilterItemInputEntity>,
     context: Readonly<{
-      index: TagIndex;
+      index: AttributeIndex;
       inheritedNegate: boolean;
     }>,
   ): void {
@@ -72,13 +69,13 @@ export class CalendarEventsFilterService {
   }
 
   /**
-   * Rejects tag:-prefixed values in tag-operator rules.
+   * Rejects attribute:-prefixed values in attribute-operator rules.
    */
-  private assertBareTagValues(values: readonly string[]): void {
+  private assertBareAttributeValues(values: readonly string[]): void {
     for (const value of values) {
-      if (value.startsWith(TAG_FIELD_PREFIX)) {
+      if (value.startsWith(ATTRIBUTE_FIELD_PREFIX)) {
         throw new BadRequestException(
-          `Tag keys must not use the "${TAG_FIELD_PREFIX}" prefix: "${value}".`,
+          `Attribute keys must not use the "${ATTRIBUTE_FIELD_PREFIX}" prefix: "${value}".`,
         );
       }
     }
@@ -113,34 +110,31 @@ export class CalendarEventsFilterService {
   }
 
   /**
-   * Converts an optional rule field into a FilteringService path array, rejecting tag: prefixes and unknown tags.
+   * Converts an optional rule field into a FilteringService path array, rejecting attribute: prefixes and unknown attributes.
    */
   private toFilterPath(
     field: null | string | undefined,
-    index: TagIndex,
+    index: AttributeIndex,
   ): string[] {
     if (field === null || field === undefined || field === "") {
       return [];
     }
 
-    if (field.startsWith(TAG_FIELD_PREFIX)) {
+    if (field.startsWith(ATTRIBUTE_FIELD_PREFIX)) {
       throw new BadRequestException(
-        `Tag keys must not use the "${TAG_FIELD_PREFIX}" prefix: "${field}".`,
+        `Attribute keys must not use the "${ATTRIBUTE_FIELD_PREFIX}" prefix: "${field}".`,
       );
     }
 
-    if (
-      this.calendarFields.has(field) ||
-      this.timePeriods.has(this.groupingPeriodsService.normalizeField(field))
-    ) {
+    if (this.calendarFields.has(field) || this.timePeriods.has(field)) {
       return [field];
     }
 
     if (!index.idByKey.has(field)) {
-      throw new BadRequestException(`Unknown tag "${field}".`);
+      throw new BadRequestException(`Unknown attribute "${field}".`);
     }
 
-    return [`${TAG_FIELD_PREFIX}${field}`];
+    return [`${ATTRIBUTE_FIELD_PREFIX}${field}`];
   }
 
   /**
@@ -149,7 +143,7 @@ export class CalendarEventsFilterService {
   private toFilterRule(
     item: GraphQLData<FilterItemInputEntity>,
     negated: boolean,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventFilterRuleInput {
     if (item.operator === null || item.operator === undefined) {
       throw new BadRequestException("A filter rule requires an operator.");
@@ -159,8 +153,8 @@ export class CalendarEventsFilterService {
     const isCalendarField =
       typeof item.field === "string" && this.calendarFields.has(item.field);
 
-    if (!isCalendarField && this.tagOperators.has(item.operator)) {
-      this.assertBareTagValues(values);
+    if (!isCalendarField && this.attributeOperators.has(item.operator)) {
+      this.assertBareAttributeValues(values);
     }
 
     return {
@@ -177,7 +171,7 @@ export class CalendarEventsFilterService {
   private toNestedGroup(
     item: GraphQLData<FilterItemInputEntity>,
     negated: boolean,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventFilterGroupInput {
     if (item.combinator === null || item.combinator === undefined) {
       throw new BadRequestException("A filter group requires a combinator.");
@@ -211,7 +205,7 @@ export class CalendarEventsFilterService {
    */
   public toFilterGroup(
     items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventFilterGroupInput | null {
     if (items === null || items === undefined || items.length === 0) {
       return null;

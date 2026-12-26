@@ -149,7 +149,7 @@ describe(LayoutDatabaseCharts, () => {
     await screen.findAllByRole("button", { name: "2026: 4" });
 
     for (const heading of screen.getAllByRole("heading", { level: 3 })) {
-      expect(within(heading).getByTestId("tag-icon")).toBeDefined();
+      expect(within(heading).getByTestId("attribute-icon")).toBeDefined();
     }
   });
 

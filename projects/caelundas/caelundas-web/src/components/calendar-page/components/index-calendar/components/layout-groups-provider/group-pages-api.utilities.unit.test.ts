@@ -41,6 +41,12 @@ function openCall(
   );
 }
 
+const MARCH_DAYS = {
+  by: "day",
+  first: "2026-03-01",
+  last: "2026-03-31",
+} as const;
+
 const MARCH_ASPECTS: OpenGroupCallQuery = {
   days: ["2026-03-01", "2026-03-31"],
   grouping: [["simple-aspect"]],
@@ -58,7 +64,7 @@ function group(key: null | string, events: number, day?: string): object {
   return {
     levels: [
       { key, label },
-      ...(day ? [{ key: `during_day_${day}`, label: day }] : []),
+      ...(day ? [{ key: `day_${day}`, label: day }] : []),
     ],
     values: [{ field: "events", value: events }],
   };
@@ -117,7 +123,7 @@ describe("group pages api", () => {
   });
 
   describe(toOpenGroupCall, () => {
-    it("removes one level per opened tag step, adds IS_ANY_OF filters, and ensures events metric", () => {
+    it("removes one level per opened attribute step, adds IS_ANY_OF filters, and ensures events metric", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
@@ -143,17 +149,17 @@ describe("group pages api", () => {
       });
     });
 
-    it("adds time-key filters for start, end_, and during_ edges", () => {
+    it("adds time-key filters for start and end_ edges", () => {
       expect(
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            grouping: [["month"], ["end_day"], ["during_month"], ["body"]],
+            grouping: [["month"], ["end_day"], ["end_decade"], ["body"]],
           },
           [
             { key: "month_2026_03" },
             { key: "end_day_2026_03_04" },
-            { key: "during_month_2026_03" },
+            { key: "end_decade_2020" },
           ],
         ),
       ).toStrictEqual({
@@ -165,7 +171,7 @@ describe("group pages api", () => {
           },
           { operator: "IS_ANY_OF", values: ["month_2026_03"] },
           { operator: "IS_ANY_OF", values: ["end_day_2026_03_04"] },
-          { operator: "IS_ANY_OF", values: ["during_month_2026_03"] },
+          { operator: "IS_ANY_OF", values: ["end_decade_2020"] },
         ],
         grouping: [["body"]],
         selection: ["events"],
@@ -260,7 +266,7 @@ describe("group pages api", () => {
         {
           days: ["2026-02-23", "2026-04-05"],
           extras: {
-            countBy: "during_day",
+            periods: { by: "day", first: "2026-02-23", last: "2026-04-05" },
             spans: [
               { first: "2026-02-23", last: "2026-04-05" },
               { first: "2026-03-02", last: "2026-03-08" },
@@ -479,34 +485,33 @@ describe("group pages api", () => {
       expect.hasAssertions();
 
       const aspect = { key: "simple-aspect_conjunct", label: "Conjunct" };
-      const month = { key: "during_month_2026_03", label: "March 2026" };
+      const started = { key: "month_2026_03", label: "March 2026" };
+      const ended = { key: "end_month_2026_05", label: "May 2026" };
+      const values = [{ field: "events", value: 3 }];
       const stub = stubFetch(
         toReadResponse(groups([group(aspect.key, 4)])),
-        toReadResponse(
-          groups([
-            {
-              levels: [aspect, month],
-              values: [{ field: "events", value: 3 }],
-            },
-          ]),
-        ),
+        toReadResponse(groups([{ levels: [aspect, started], values }])),
+        toReadResponse(groups([{ levels: [aspect, ended], values }])),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(client, YEAR_ASPECTS, {
         depth: 1,
-        extras: { countBy: "during_month" },
+        extras: { periods: { by: "month", first: "2026-01", last: "2026-12" } },
         page: { page: 1, size: 100 },
         parents: [],
       });
 
-      expect(readBody(stub, 1)).toContain('["during_month"]');
+      expect(readBody(stub, 1)).toContain('["month"]');
+      expect(readBody(stub, 2)).toContain('["end_month"]');
       expect(pages[0]?.nodes[0]?.periodCounts).toStrictEqual([
         { count: 3, period: "2026-03" },
+        { count: 3, period: "2026-04" },
+        { count: 3, period: "2026-05" },
       ]);
     });
 
-    it("reads periodCounts for keyed, Other and empty-day groups in one read beside the page", async () => {
+    it("reads periodCounts for keyed, Other and empty-day groups in two reads beside the page", async () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
@@ -524,18 +529,26 @@ describe("group pages api", () => {
             group(null, 2, "2026_03_05"),
           ]),
         ),
+        toReadResponse(
+          groups([
+            group("simple-aspect_conjunct", 1, "2026_03_04"),
+            group("simple-aspect_conjunct", 1, "2026_03_06"),
+            group(null, 2, "2026_03_05"),
+          ]),
+        ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
-        extras: { countBy: "during_day" },
+        extras: { periods: MARCH_DAYS },
         page: { page: 1, size: 100 },
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(2);
-      expect(readBody(stub, 1)).toContain('["during_day"]');
+      expect(stub).toHaveBeenCalledTimes(3);
+      expect(readBody(stub, 1)).toContain('["day"]');
+      expect(readBody(stub, 2)).toContain('["end_day"]');
       expect(pages[0]?.nodes.map((node) => node.periodCounts)).toStrictEqual([
         [
           { count: 1, period: "2026-03-04" },
@@ -563,6 +576,15 @@ describe("group pages api", () => {
         )
         .mockResolvedValueOnce(
           toReadResponse(
+            groups([
+              group("simple-aspect_conjunct", 1, "2026_03_04"),
+              group("simple-aspect_conjunct", 1, "2026_03_05"),
+              group("simple-aspect_conjunct", 1, "2026_03_06"),
+            ]),
+          ),
+        )
+        .mockResolvedValueOnce(
+          toReadResponse(
             groups([group("simple-aspect_conjunct", 1, "2026_03_05")], 3),
           ),
         )
@@ -576,14 +598,14 @@ describe("group pages api", () => {
 
       const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
-        extras: { countBy: "during_day" },
+        extras: { periods: MARCH_DAYS },
         page: { page: 1, size: 100 },
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(4);
-      expect(readBody(stub, 2)).toContain('"page":2');
-      expect(readBody(stub, 3)).toContain('"page":3');
+      expect(stub).toHaveBeenCalledTimes(5);
+      expect(readBody(stub, 3)).toContain('"page":2');
+      expect(readBody(stub, 4)).toContain('"page":3');
       expect(
         pages[0]?.nodes[0]?.periodCounts?.map(({ period }) => period),
       ).toStrictEqual(["2026-03-04", "2026-03-05", "2026-03-06"]);
@@ -651,6 +673,9 @@ describe("group pages api", () => {
         toReadResponse(
           groups([group("simple-aspect_conjunct", 1, "2026_03_04")]),
         ),
+        toReadResponse(
+          groups([group("simple-aspect_conjunct", 1, "2026_03_04")]),
+        ),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
@@ -658,19 +683,17 @@ describe("group pages api", () => {
         depth: 1,
         extras: {
           compareToPrevious: true,
-          countBy: "during_day",
           metrics: ["events"],
+          periods: MARCH_DAYS,
         },
         page: { page: 1, size: 100 },
         parents: [],
       });
 
-      expect(stub).toHaveBeenCalledTimes(3);
+      expect(stub).toHaveBeenCalledTimes(4);
       expect(
-        stub.mock.calls.filter((_, at) =>
-          readBody(stub, at).includes('["during_day"]'),
-        ),
-      ).toHaveLength(1);
+        stub.mock.calls.filter((_, at) => readBody(stub, at).includes('day"]')),
+      ).toHaveLength(2);
       expect(
         pages[0]?.nodes.map((node) => [
           node.key,
@@ -696,7 +719,7 @@ describe("group pages api", () => {
         openCall(
           {
             days: ["2026-03-01", "2026-03-31"],
-            extras: { countBy: "during_day" },
+            extras: { periods: MARCH_DAYS },
           },
           [],
         ),

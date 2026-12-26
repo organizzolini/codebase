@@ -6,6 +6,7 @@ import { EventCalendarGrid } from "./event-calendar-grid";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const RECORD: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 600,
   end: new Date("2026-03-03T20:00:00.000Z"),
@@ -13,7 +14,6 @@ const RECORD: CalendarEventRecord = {
   name: "Moon in Sagittarius",
   note: "",
   start: new Date("2026-03-03T10:00:00.000Z"),
-  tags: [],
   timezone: "America/New_York",
 };
 

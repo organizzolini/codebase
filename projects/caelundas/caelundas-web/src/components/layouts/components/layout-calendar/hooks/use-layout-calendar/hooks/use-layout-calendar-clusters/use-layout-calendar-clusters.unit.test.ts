@@ -20,6 +20,7 @@ function event(
   end: Date = start,
 ): CalendarEventRecord {
   return {
+    attributes: [],
     color: null,
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
     end,
@@ -27,7 +28,6 @@ function event(
     name: id,
     note: id,
     start,
-    tags: [],
     timezone: "UTC",
   };
 }
@@ -44,7 +44,7 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = [["event-type_direction", "event-type_eclipse"]];
+const EVENT_TYPES = [["event-subtype_direction", "event-subtype_eclipse"]];
 
 /** Events of 4 March from one hour to another, of the event types given. */
 function between(
@@ -316,7 +316,7 @@ describe(useLayoutCalendarClusters, () => {
         draw(
           "calendar-week",
           [...both, ...signs],
-          ["event-type_eclipse", "event-type_direction"],
+          ["event-subtype_eclipse", "event-subtype_direction"],
         ),
       ).toStrictEqual({
         alone: [],
@@ -359,7 +359,7 @@ describe(useLayoutCalendarClusters, () => {
     });
   });
 
-  it("merges the events of each Event Type into a block of its own", () => {
+  it("merges the events of each Event Subtype into a block of its own", () => {
     const aspects = crowd(3, "a", ["Direction"]);
     const signs = crowd(2, "s", ["Eclipse"]);
 

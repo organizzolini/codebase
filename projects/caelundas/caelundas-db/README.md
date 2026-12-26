@@ -29,10 +29,9 @@ rollout's first new pod migrates, so every migration must stay expand-only
 (add, never drop or rename what the previous release reads). `1798400000000` is
 the exception: it replaces the tags and their links, so stop the CLI's runs of
 the previous release, which would write the old tags again. `1798700000000`
-renames the tag tables to attributes and keeps each old name as a view until
-[#3992](https://github.com/Organizzolini/codebase/issues/3992), so old pods
-carry on, but do not run the previous release's CLI after it: it refreshes
-`tag_trees` by name, which a plain view refuses. And the
+renames the tag tables to attributes and `1798800000000` drops the old names
+and rewrites keys, so old pods and the previous release's CLI do not work
+after them. And the
 earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with
@@ -67,7 +66,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
-- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the tag trees and the analytical copies
+- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the attribute trees and the analytical copies
 - [documentation/catalog-tables.md](documentation/catalog-tables.md): The 18 measures the migrations seed
 
 ## 🔭 Caelundas Database
@@ -113,17 +112,17 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity                   | Table                                              | Holds                                                                                      |
-| ------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `CalendarEvent`          | `calendar_events`                                  | One detected event for one observer location                                               |
-| `Attribute`              | `attributes`, `attribute_edges`, `attribute_trees` | The attribute graph: fields and their values; the generated `@Graph` edges and a tree view |
-| `CalendarEventAttribute` | `calendar_event_attributes`                        | An event carrying an attribute                                                             |
-| `Star`                   | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any    |
-| `Constellation`          | `constellations`                                   | One of the 88 IAU constellations                                                           |
-| `ConstellationEdge`      | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)   |
-| `Measure`                | `measures`                                         | Seeded catalog: a thing measured about a group of events                                   |
-| `Metric`                 | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                        |
-| `MetricExpression`       | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                        |
+| Entity                   | Table                                              | Holds                                                                                                 |
+| ------------------------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `CalendarEvent`          | `calendar_events`                                  | One detected event for one observer location                                                          |
+| `Attribute`              | `attributes`, `attribute_edges`, `attribute_trees` | The attribute graph: roots, attributes and their values; the generated `@Graph` edges and a tree view |
+| `CalendarEventAttribute` | `calendar_event_attributes`                        | An event carrying an attribute                                                                        |
+| `Star`                   | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any               |
+| `Constellation`          | `constellations`                                   | One of the 88 IAU constellations                                                                      |
+| `ConstellationEdge`      | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)              |
+| `Measure`                | `measures`                                         | Seeded catalog: a thing measured about a group of events                                              |
+| `Metric`                 | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                                   |
+| `MetricExpression`       | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                                   |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -149,7 +148,7 @@ plural and the columns snake case, so no entity names a table or a schema.
 
 - **`location` and `color` are not columns.** Every one of the 50,113 development events had
   both null: no detector sets them, the CLI only copied `event.location ?? null` and
-  `event.color ?? null` through, the web falls back on its tag and type colors when an event
+  `event.color ?? null` through, the web falls back on its attribute and type colors when an event
   has none, and a location is already its `latitude` and `longitude`. The iCalendar writer
   emitted `LOCATION` and `COLOR` only when set.
 - **The local time is stored.** `start` and `end` stay absolute `timestamptz`, and the zone is
@@ -236,11 +235,16 @@ needs fails it, running it again adds nothing, and its `down` removes those even
 `1798700000000` renames `tags`, `tag_edges`, `tag_trees` and `calendar_event_tags` (its `tag_id`) to
 `attributes`, `attribute_edges`, `attribute_trees` and `calendar_event_attributes` (`attribute_id`) in both
 schemas, with their indexes, constraints, triggers and guard functions, copying no row, and reschedules the
-ingest job under the same name. The old names stay as updatable views until
-[#3992](https://github.com/Organizzolini/codebase/issues/3992). It waits for a running ingest; a run the job
+ingest job under the same name. It leaves the old names as updatable views. It waits for a running ingest; a run the job
 starts before it commits waits, then fails whole, and the next one copies.
 The job changes at once, so if the migration then rolls back, the job fails each minute, copying nothing,
 until the migration is run again.
+`1798800000000` puts the attributes on two levels below nine roots, renames Event Type to `event-subtype`,
+adds the new `event-type` and `sign-division` with their links, renames the `unique-tags` measure and metric
+to `unique-attributes`, and drops the eight old-name views. It fails, counting them, on events without exactly
+one subtype, and, naming them, on attributes other than the roots left without a parent. It locks `attributes`, `attribute_edges` and
+`calendar_event_attributes` against writes, not reads, until it commits: on 2 million events and 25 million
+links it took 54 seconds, writing 3 GB of WAL, and its `down` 3 seconds. The views go last, so no reader waits.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
