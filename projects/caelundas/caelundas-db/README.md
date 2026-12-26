@@ -259,7 +259,7 @@ DuckLake. It sets the database's own `ducklake.default_table_path` before the
 first DuckLake table, and creates the tables, their `_source` views (`start` on
 the attribute links, and the attribute tree walked live, since a refresh of `attribute_trees` marks
 no change), the change triggers, the procedure, and the job. It freezes a copy of
-the SQL of persistence's `installAnalyticalIngest` rather than importing it,
+the SQL of persistence's `AnalyticalIngestService.install` rather than importing it,
 because TypeORM loads a migration natively and a later change to the helper must
 not change what ran. Its job is scheduled from the `cron` database through a
 second connection, so it is not in the extracted `.sql` pair. A column added to

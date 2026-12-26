@@ -10,7 +10,7 @@ import {
   FIELDS,
 } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -99,12 +99,18 @@ function sigma(value: number): number {
 }
 
 describe(NumbersQueryService, { timeout: 120_000 }, () => {
+  let analyticalIngestService: AnalyticalIngestService;
+
   let numbersMapService: NumbersMapService;
 
   let database: DatabaseTestingModule;
   let service: NumbersQueryService;
 
   beforeAll(async () => {
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     ({ instance: numbersMapService } = await buildTestingModule(
       NumbersMapService,
       {
@@ -131,12 +137,12 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
   ): Promise<Row[]> {
     const source = await compile("enumerrans_analytical.numbers_source");
     const analyticalStatement = await compile("enumerrans_analytical.numbers");
-    // Postgres appends the sort itself, as `queryAnalytical` does.
+    // Postgres appends the sort itself, as `AnalyticalIngestService.query` does.
     const transactional = await database.dataSource.query<Row[]>(
       `${source.sql}\norder by ${source.sort.join(", ")}`,
       source.parameters,
     );
-    const analytical = await queryAnalytical<Row>(
+    const analytical = await analyticalIngestService.query<Row>(
       database.dataSource,
       analyticalStatement,
       analyticalStatement.parameters,

@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
 import {
   QUERY_SQL_ENGINES,
   QUERY_SQL_IDS,
@@ -9,7 +11,7 @@ import {
 import { QUERY_SQL_OTHER } from "../../query-sql.constants";
 import { QuerySqlBinder } from "../../query-sql.entities";
 
-import { compileFilter, compileHeading } from "./query-sql-filter.utilities";
+import { QuerySqlFilterService } from "./query-sql-filter.service";
 
 import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
 import type {
@@ -135,75 +137,93 @@ const CASES: readonly [string, QuerySqlNode, readonly number[]][] = [
   ],
 ];
 
-// 🧪 Tests
-
-describe(compileFilter, () => {
-  let fixture: QuerySqlFixture;
+describe(QuerySqlFilterService, () => {
+  let service: QuerySqlFilterService;
 
   beforeAll(async () => {
-    fixture = await startQuerySqlFixture();
+    ({ instance: service } = await buildTestingModule(QuerySqlFilterService));
   });
 
-  afterAll(async () => {
-    await fixture.stop();
-  });
+  // 🧪 Tests
 
-  /** The ids the condition keeps. */
-  async function kept(
-    map: QuerySqlMap,
-    condition: Promise<string>,
-    binder: QuerySqlBinder,
-  ): Promise<number[]> {
-    const rows = await fixture.select<{ id: string }>(
-      `select n."id" as "id" from ${map.items.from} where ${await condition}`,
-      [`"id"`],
-      binder.parameters,
-    );
+  describe("compileFilter", () => {
+    let fixture: QuerySqlFixture;
 
-    return rows.map(({ id }) => Number(id));
-  }
-
-  describe.each(QUERY_SQL_ENGINES)("on %s", (engine) => {
-    const map = querySqlFixtureMap(engine);
-
-    it.each(CASES)("keeps what %s", async (_name, node, ids) => {
-      expect.hasAssertions();
-
-      const plain = new QuerySqlBinder();
-      const reversed = new QuerySqlBinder();
-
-      await expect(
-        kept(map, compileFilter(node, map, plain), plain),
-      ).resolves.toStrictEqual(ids);
-      await expect(
-        kept(map, compileFilter({ not: node }, map, reversed), reversed),
-      ).resolves.toStrictEqual(QUERY_SQL_IDS.filter((id) => !ids.includes(id)));
+    beforeAll(async () => {
+      fixture = await startQuerySqlFixture();
     });
 
-    it("keeps everything without a filter", async () => {
-      expect.hasAssertions();
-
-      const binder = new QuerySqlBinder();
-
-      await expect(
-        kept(map, compileFilter(null, map, binder), binder),
-      ).resolves.toStrictEqual(QUERY_SQL_IDS);
+    afterAll(async () => {
+      await fixture.stop();
     });
 
-    it.each([
-      ["name", "other", [9]],
-      ["rank", "other", [9, 11]],
-      ["rank", "2", [2, 8]],
-      ["color", "other", [6, 7, 8, 9, 12]],
-      ["material", "oak", [2, 3, 5]],
-    ])("opens the heading %s/%s", async (field, value, ids) => {
-      expect.hasAssertions();
+    /** The ids the condition keeps. */
+    async function kept(
+      map: QuerySqlMap,
+      condition: Promise<string>,
+      binder: QuerySqlBinder,
+    ): Promise<number[]> {
+      const rows = await fixture.select<{ id: string }>(
+        `select n."id" as "id" from ${map.items.from} where ${await condition}`,
+        [`"id"`],
+        binder.parameters,
+      );
 
-      const binder = new QuerySqlBinder();
+      return rows.map(({ id }) => Number(id));
+    }
 
-      await expect(
-        kept(map, compileHeading({ field, value }, map, binder), binder),
-      ).resolves.toStrictEqual(ids);
+    describe.each(QUERY_SQL_ENGINES)("on %s", (engine) => {
+      const map = querySqlFixtureMap(engine);
+
+      it.each(CASES)("keeps what %s", async (_name, node, ids) => {
+        expect.hasAssertions();
+
+        const plain = new QuerySqlBinder();
+        const reversed = new QuerySqlBinder();
+
+        await expect(
+          kept(map, service.compileFilter(node, map, plain), plain),
+        ).resolves.toStrictEqual(ids);
+        await expect(
+          kept(
+            map,
+            service.compileFilter({ not: node }, map, reversed),
+            reversed,
+          ),
+        ).resolves.toStrictEqual(
+          QUERY_SQL_IDS.filter((id) => !ids.includes(id)),
+        );
+      });
+
+      it("keeps everything without a filter", async () => {
+        expect.hasAssertions();
+
+        const binder = new QuerySqlBinder();
+
+        await expect(
+          kept(map, service.compileFilter(null, map, binder), binder),
+        ).resolves.toStrictEqual(QUERY_SQL_IDS);
+      });
+
+      it.each([
+        ["name", "other", [9]],
+        ["rank", "other", [9, 11]],
+        ["rank", "2", [2, 8]],
+        ["color", "other", [6, 7, 8, 9, 12]],
+        ["material", "oak", [2, 3, 5]],
+      ])("opens the heading %s/%s", async (field, value, ids) => {
+        expect.hasAssertions();
+
+        const binder = new QuerySqlBinder();
+
+        await expect(
+          kept(
+            map,
+            service.compileHeading({ field, value }, map, binder),
+            binder,
+          ),
+        ).resolves.toStrictEqual(ids);
+      });
     });
   });
 });

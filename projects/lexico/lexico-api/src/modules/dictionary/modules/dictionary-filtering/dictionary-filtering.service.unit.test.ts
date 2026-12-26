@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ConditionOperator, FilteringInput } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../attributes/attributes.service";
@@ -27,7 +27,11 @@ async function compiled(
 ): Promise<{ parameters: readonly unknown[]; sql: string }> {
   const binder = new QuerySqlBinder();
   const { filter, map } = await service.prepare(filtering(root), binder);
-  const condition = await compileFilter(filter, map, binder);
+  const condition = await new QuerySqlFilterService().compileFilter(
+    filter,
+    map,
+    binder,
+  );
 
   return {
     parameters: binder.parameters,
@@ -85,6 +89,7 @@ const PROVIDERS = [
   DictionaryMapService,
   DictionaryTextService,
   DictionaryTiersService,
+  QuerySqlFilterService,
   { provide: ConfigService, useValue: new ConfigService({}) },
   {
     provide: MeaningService,

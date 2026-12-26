@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -12,6 +13,7 @@ import {
 import { PostgresqlConnectionService } from "./postgresql-connection.service";
 
 import type { PostgresConnection } from "../../postgresql.types";
+import type { EntityManager } from "typeorm";
 
 const CONNECTION: PostgresConnection = {
   database: "fixture_development",
@@ -98,5 +100,33 @@ describe(PostgresqlConnectionService, () => {
 
     expect(options.entities).toBe(entities);
     expect(options.migrations).toStrictEqual(["migrations/*.ts"]);
+  });
+
+  describe("refreshMaterializedViews", () => {
+    it("refreshes each view concurrently, by its escaped table path, in order", async () => {
+      expect.hasAssertions();
+
+      const query = vi
+        .fn<(sql: string) => Promise<unknown[]>>()
+        .mockResolvedValue([]);
+      const manager = createMock<EntityManager>({
+        dataSource: {
+          driver: { escape: (part: string) => `"${part}"` },
+          getMetadata: (view: string) => ({ tablePath: `sample.${view}` }),
+        },
+        query,
+      });
+
+      const { instance } = await buildTestingModule(
+        PostgresqlConnectionService,
+      );
+
+      await instance.refreshMaterializedViews(manager, ["one", "two"]);
+
+      expect(query.mock.calls).toStrictEqual([
+        ['refresh materialized view concurrently "sample"."one"'],
+        ['refresh materialized view concurrently "sample"."two"'],
+      ]);
+    });
   });
 });

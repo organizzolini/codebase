@@ -1,3 +1,4 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -8,18 +9,14 @@ import {
 import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
 
 import { SET_DUCKLAKE_MEMORY_LIMIT_SQL } from "./analytical-ingest.constants";
-import {
-  installAnalyticalIngest,
-  queryAnalytical,
-  readAnalyticalSnapshot,
-  uninstallAnalyticalIngest,
-} from "./analytical-ingest.utilities";
+import { AnalyticalIngestService } from "./analytical-ingest.service";
 
 import type { StartedPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.types";
 import type {
   AnalyticalStatement,
   PostgresConnection,
 } from "../../postgresql.types";
+import type { LoggerService } from "@codebase/observability";
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 // 🔐 Private Constants
@@ -36,12 +33,17 @@ const CRON_RUN_TIMEOUT_MS = 30_000;
 /** The job's name: its database, then its schema. */
 const JOB = "ingest_analytical_data/fixture_testing/fixture";
 
+/** The service the fixture's migrations install through. */
+const ANALYTICAL_INGEST = new AnalyticalIngestService(
+  createMock<LoggerService>(),
+);
+
 // 🧩 Helpers
 
 /** A project migration as caelundas-db's will be: source tables, the ingest, then the lake. */
 class FixtureAnalyticalMigration1700000000000 implements MigrationInterface {
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await uninstallAnalyticalIngest(queryRunner, "fixture");
+    await ANALYTICAL_INGEST.uninstall(queryRunner, "fixture");
   }
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -52,7 +54,7 @@ class FixtureAnalyticalMigration1700000000000 implements MigrationInterface {
        INSERT INTO fixture.event_tag SELECT n, 'tag ' || (n % 3) FROM generate_series(1, ${EVENTS}) n;
        CREATE MATERIALIZED VIEW fixture.event_head AS SELECT id FROM fixture.event WHERE id <= 10`,
     );
-    await installAnalyticalIngest(queryRunner, "fixture", TABLES);
+    await ANALYTICAL_INGEST.install(queryRunner, "fixture", TABLES);
     await queryRunner.query(
       `CREATE TABLE fixture_analytical.event (id integer, name text NOT NULL, "start" timestamptz) USING ducklake;
        CREATE TABLE fixture_analytical.event_tag (event_id integer, tag text, "start" timestamptz) USING ducklake;
@@ -185,22 +187,22 @@ describe("analytical ingest", () => {
   });
 
   it("skips a schema nobody has written to", async () => {
-    const before = await readAnalyticalSnapshot(owner);
+    const before = await ANALYTICAL_INGEST.readSnapshot(owner);
 
     await runJob();
 
-    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await expect(ANALYTICAL_INGEST.readSnapshot(owner)).resolves.toBe(before);
   });
 
   it("reads a new snapshot once a refresh has copied a change", async () => {
-    const before = await readAnalyticalSnapshot(owner);
+    const before = await ANALYTICAL_INGEST.readSnapshot(owner);
 
-    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await expect(ANALYTICAL_INGEST.readSnapshot(owner)).resolves.toBe(before);
     await owner.query("UPDATE fixture.event SET name = name WHERE id = 1");
-    await expect(readAnalyticalSnapshot(owner)).resolves.toBe(before);
+    await expect(ANALYTICAL_INGEST.readSnapshot(owner)).resolves.toBe(before);
     await runJob();
 
-    expect(Number(await readAnalyticalSnapshot(owner))).toBeGreaterThan(
+    expect(Number(await ANALYTICAL_INGEST.readSnapshot(owner))).toBeGreaterThan(
       Number(before),
     );
   });
@@ -264,12 +266,12 @@ describe("analytical ingest", () => {
   });
 
   it("rewrites on a direct call with nothing changed, and rebuilds on request", async () => {
-    const before = Number(await readAnalyticalSnapshot(owner));
+    const before = Number(await ANALYTICAL_INGEST.readSnapshot(owner));
 
     await owner.query(
       "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'])",
     );
-    const rewritten = Number(await readAnalyticalSnapshot(owner));
+    const rewritten = Number(await ANALYTICAL_INGEST.readSnapshot(owner));
     await owner.query(
       "CALL fixture_analytical.ingest_analytical_data('fixture', ARRAY['event', 'event_tag'], rebuild => true)",
     );
@@ -422,14 +424,14 @@ describe("analytical ingest", () => {
       );
 
       await expect(
-        installAnalyticalIngest(queryRunner, "fixture", ["event"]),
+        ANALYTICAL_INGEST.install(queryRunner, "fixture", ["event"]),
       ).rejects.toThrow("before the first DuckLake table");
 
       await queryRunner.query("DROP TABLE fixture_analytical.early");
     });
 
     it("writes under its own path, sharing no file with the first database", async () => {
-      await installAnalyticalIngest(queryRunner, "fixture", ["event"]);
+      await ANALYTICAL_INGEST.install(queryRunner, "fixture", ["event"]);
       // This database's job, so its own minute does not run beside the call below.
       await pauseCronJob(
         container.admin,
@@ -448,8 +450,8 @@ describe("analytical ingest", () => {
       const files = await eventFiles(session);
       await session.destroy();
       // Installing again keeps the path, though DuckLake tables now exist.
-      await installAnalyticalIngest(queryRunner, "fixture", ["event"]);
-      await uninstallAnalyticalIngest(queryRunner, "fixture");
+      await ANALYTICAL_INGEST.install(queryRunner, "fixture", ["event"]);
+      await ANALYTICAL_INGEST.uninstall(queryRunner, "fixture");
 
       expect(files.length).toBeGreaterThan(0);
       expect(
@@ -514,10 +516,10 @@ describe("analytical ingest", () => {
         "SELECT r['threads']::int AS threads FROM ducklake.query('SELECT current_setting(''threads'') AS threads') AS r";
 
       await expect(
-        queryAnalytical(session, { ...sorted(sql), threads: 2 }),
+        ANALYTICAL_INGEST.query(session, { ...sorted(sql), threads: 2 }),
       ).resolves.toStrictEqual([{ threads: 2 }]);
       await expect(
-        queryAnalytical(session, sorted(sql)),
+        ANALYTICAL_INGEST.query(session, sorted(sql)),
       ).resolves.toStrictEqual([{ threads: 1 }]);
 
       await session.destroy();
@@ -525,7 +527,7 @@ describe("analytical ingest", () => {
 
     it("runs a grouped query over the schema's DuckLake table and returns its rows", async () => {
       await expect(
-        queryAnalytical(lake, {
+        ANALYTICAL_INGEST.query(lake, {
           sort: ["region"],
           sql: "SELECT region, count(*)::int AS n, sum(amount)::int AS total FROM event GROUP BY region",
         }),
@@ -548,10 +550,13 @@ describe("analytical ingest", () => {
       await session.initialize();
 
       await expect(
-        queryAnalytical(session, sorted("SELECT region::integer FROM event")),
+        ANALYTICAL_INGEST.query(
+          session,
+          sorted("SELECT region::integer FROM event"),
+        ),
       ).rejects.toThrow("Could not convert string");
       await expect(
-        queryAnalytical(
+        ANALYTICAL_INGEST.query(
           session,
           sorted("SELECT count(*)::int AS n FROM event"),
         ),
@@ -578,7 +583,7 @@ describe("analytical ingest", () => {
 
       const results = await Promise.allSettled(
         [slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
-          queryAnalytical(session, sorted(sql)),
+          ANALYTICAL_INGEST.query(session, sorted(sql)),
         ),
       );
 
@@ -602,10 +607,13 @@ describe("analytical ingest", () => {
       });
 
       await expect(
-        queryAnalytical(session, sorted("SELECT region::integer FROM event")),
+        ANALYTICAL_INGEST.query(
+          session,
+          sorted("SELECT region::integer FROM event"),
+        ),
       ).rejects.toThrow("Could not convert string");
       await expect(
-        queryAnalytical(
+        ANALYTICAL_INGEST.query(
           session,
           sorted("SELECT count(*)::int AS n FROM event"),
         ),
@@ -618,7 +626,7 @@ describe("analytical ingest", () => {
       const session = await openSmall(1);
       const count = "SELECT count(*)::int AS n FROM event";
 
-      await queryAnalytical(session, sorted(count));
+      await ANALYTICAL_INGEST.query(session, sorted(count));
 
       // 16MB, which DuckDB reports in binary units.
       await expect(
@@ -627,7 +635,7 @@ describe("analytical ingest", () => {
         ),
       ).resolves.toStrictEqual([{ memory: "15.2 MiB" }]);
       await expect(
-        queryAnalytical(session, sorted(count)),
+        ANALYTICAL_INGEST.query(session, sorted(count)),
       ).resolves.toStrictEqual([{ n: 300 }]);
 
       await session.destroy();
@@ -635,7 +643,7 @@ describe("analytical ingest", () => {
 
     it("runs the query at the configured memory cap, on the session it runs in", async () => {
       await expect(
-        queryAnalytical<{ memory: string }>(
+        ANALYTICAL_INGEST.query<{ memory: string }>(
           lake,
           sorted(
             "SELECT r['memory']::text AS memory FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory') AS r",

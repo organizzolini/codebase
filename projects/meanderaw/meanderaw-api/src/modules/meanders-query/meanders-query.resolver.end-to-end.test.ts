@@ -3,7 +3,8 @@ import { z } from "zod";
 
 import { ConditionOperator, SortOrder } from "@codebase/interface";
 import { Meander } from "@codebase/meanderaw-db";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { linkMeander, saveAttributes } from "../../../testing/attribute-seed";
 import {
@@ -206,6 +207,7 @@ const SHAPES_ROOT = { isFilterable: false, slug: "seed-shapes" };
 
 /** A root and its fields, in order; `trait` cannot be sorted by. */
 const COUNTS_ROOT = { isFilterable: false, slug: "counts-root" };
+
 const COUNTS = ["turn-count", "dot-count", "trait"];
 
 /** The fields whose values stand for numbers. */
@@ -409,6 +411,7 @@ const filteringOf = (
   ) as NonNullable<GraphQLData<QueryInput>["filtering"]>;
 
 const pagination = { page: 1, size: 100 };
+
 const where = (root: Node): Record<string, unknown> => ({
   filtering: { root },
   pagination,
@@ -416,6 +419,8 @@ const where = (root: Node): Record<string, unknown> => ({
 
 /** Serves the `meanders` query over HTTP from a migrated Postgres and its copies. */
 describe("meanders query end-to-end suite", () => {
+  let analyticalIngestService: AnalyticalIngestService;
+
   let application: MeanderawApplication;
 
   const read = async (
@@ -489,7 +494,7 @@ describe("meanders query end-to-end suite", () => {
 
   const fromCopies = async (statement: SqlStatement): Promise<unknown> =>
     plain(
-      await queryAnalytical(
+      await analyticalIngestService.query(
         application.database.dataSource,
         statement,
         statement.parameters,
@@ -500,6 +505,10 @@ describe("meanders query end-to-end suite", () => {
     application.database.module.get(token, { strict: false });
 
   beforeAll(async () => {
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     application = await startMeanderawApplication([MeandersQueryModule]);
     const { database } = application;
     const ingest = await takeOverIngest(database);

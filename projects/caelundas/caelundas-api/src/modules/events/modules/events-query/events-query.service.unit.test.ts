@@ -315,7 +315,7 @@ describe(EventsQueryService, () => {
       const statement = service.compile(await query(fields));
 
       expect(statement.sort).toStrictEqual(sort);
-      // The sort is left to `queryAnalytical` to append.
+      // The sort is left to `AnalyticalIngestService.query` to append.
       expect(statement.sql).not.toMatch(/order by [^()]*$/u);
     },
   );

@@ -21,6 +21,12 @@ import {
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { LevelsService } from "../levels/levels.service";
@@ -42,11 +48,14 @@ const PROVIDERS = [
   NumbersPagingService,
   NumbersQueryService,
   RequestsService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 ];
 
 const statement = vi.fn<(sql: string) => unknown>();
 
-/** The analytical session `queryAnalytical` opens, its statement answered. */
+/** The analytical session `AnalyticalIngestService.query` opens, its statement answered. */
 const runner = {
   commitTransaction: vi.fn<() => void>(),
   query: (sql: string): unknown => {
@@ -78,6 +87,7 @@ const build = async (): Promise<AttributesService> => {
       },
       LevelsService,
       ...PROVIDERS,
+      AnalyticalIngestService,
     ],
   });
 
@@ -153,15 +163,20 @@ describe(AttributesService, () => {
         { provide: getDataSourceToken(), useValue: {} },
         LevelsService,
         ...PROVIDERS,
+        AnalyticalIngestService,
       ],
     }));
     ({ instance: numbersCheckService } = await buildTestingModule(
       NumbersCheckService,
-      { providers: PROVIDERS },
+      {
+        providers: PROVIDERS,
+      },
     ));
     ({ instance: numbersQueryService } = await buildTestingModule(
       NumbersQueryService,
-      { providers: PROVIDERS },
+      {
+        providers: PROVIDERS,
+      },
     ));
   });
 
@@ -406,6 +421,10 @@ describe(AttributesService, () => {
         NumbersQueryService,
         NumbersCheckService,
         NumbersPagingService,
+        AnalyticalIngestService,
+        QuerySqlFilterService,
+        QuerySqlLevelService,
+        QuerySqlPageService,
       ],
     });
 

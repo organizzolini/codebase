@@ -12,7 +12,7 @@ import {
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
-import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
   ANALYTICAL_QUERY_THREADS,
@@ -38,7 +38,10 @@ import type {
 export class AttributesService {
   // 🏗 Dependency Injection
 
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -100,11 +103,14 @@ export class AttributesService {
 
   /** Every attribute as the copies hold it now. */
   private async build(): Promise<GraphQLData<Attributes>> {
-    const rows = await queryAnalytical<AttributeRow>(this.dataSource, {
-      sort: ATTRIBUTES_SORT,
-      sql: ATTRIBUTES_SQL,
-      threads: ANALYTICAL_QUERY_THREADS,
-    });
+    const rows = await this.analyticalIngestService.query<AttributeRow>(
+      this.dataSource,
+      {
+        sort: ATTRIBUTES_SORT,
+        sql: ATTRIBUTES_SQL,
+        threads: ANALYTICAL_QUERY_THREADS,
+      },
+    );
     // A value's stored rank only orders it: its place is its own in the answer.
     const places = new Map<string, number>();
     const valuesOf = new Map<null | string, AttributeRow[]>();
@@ -186,7 +192,9 @@ export class AttributesService {
   /** Every attribute and limit, rebuilt once the copies change. */
   public async findAll(): Promise<GraphQLData<Attributes>> {
     // Read before the rows: a refresh in between only costs another build.
-    const snapshot = await readAnalyticalSnapshot(this.dataSource);
+    const snapshot = await this.analyticalIngestService.readSnapshot(
+      this.dataSource,
+    );
 
     // Nothing awaits between these lines, so requests arriving together share a build.
     if (this.latest?.snapshot !== snapshot) {

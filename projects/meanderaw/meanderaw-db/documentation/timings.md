@@ -1,7 +1,7 @@
 # API timings at the full draw's size
 
 Measured on 2026-12-25: `meanderaw-api` requests over HTTP, one at a time, each statement
-through `queryAnalytical` at 2 DuckDB threads. Times are the median and the slowest of 5 runs,
+through `AnalyticalIngestService.query` at 2 DuckDB threads. Times are the median and the slowest of 5 runs,
 and of 3 for `attributes`.
 
 ## Data and limits

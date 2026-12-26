@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -28,10 +29,16 @@ const SOURCE: GroupingSource = {
 };
 
 describe(GroupingSqlService, { timeout: 60_000 }, () => {
+  let analyticalIngestService: AnalyticalIngestService;
+
   let application: EventsApplication;
   let index: AttributeIndex;
 
   beforeAll(async () => {
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     application = await startEventsApplication();
     const { database } = application;
     await seedEvents(database);
@@ -70,7 +77,10 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         parameters: own,
         source: SOURCE,
       });
-      const rows = await queryAnalytical<{ group_key: string; name: string }>(
+      const rows = await analyticalIngestService.query<{
+        group_key: string;
+        name: string;
+      }>(
         dataSource,
         {
           sort: ["e.name", "g.group_key"],
@@ -194,7 +204,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
       .compile(levels, { index, parameters, source: SOURCE });
-    const rows = await queryAnalytical<{
+    const rows = await analyticalIngestService.query<{
       count: string;
       month: string;
       sign: string;
