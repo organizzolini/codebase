@@ -14,7 +14,6 @@
     "@nestjs/graphql": "catalog:",
     "@nestjs/platform-express": "catalog:",
     "@nestjs/typeorm": "catalog:",
-    "dataloader": "catalog:",
     "graphql": "catalog:",
     "lightship": "catalog:",
     "reflect-metadata": "catalog:",
@@ -46,5 +45,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.1"
+  "version": "0.0.3"
 }

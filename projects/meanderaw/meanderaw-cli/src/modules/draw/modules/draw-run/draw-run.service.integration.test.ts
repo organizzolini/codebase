@@ -14,6 +14,31 @@ import { DrawWriteService } from "../draw-write/draw-write.service";
 const TYPED = `09x02y${"0".repeat(18)}`;
 
 /**
+ * How many meanders each pattern holds in this suite's draw, so a changed
+ * definition shows its effect.
+ */
+const PATTERN_COUNTS = {
+  arcade: 68,
+  bars: 16,
+  boxes: 24,
+  chain: 15,
+  clasps: 19,
+  comb: 26,
+  cross: 9,
+  dots: 10,
+  "double-chain": 9,
+  fork: 21,
+  lines: 12,
+  mesh: 17,
+  parallel: 719,
+  "pure-tree": 0,
+  snake: 19,
+  swirl: 18,
+  waterfalls: 66,
+  whirl: 18,
+};
+
+/**
  * Draws into a throwaway Postgres at a small budget: what a draw leaves,
  * repeats, and hides until it commits.
  */
@@ -50,6 +75,23 @@ describe("drawRunService draw run", () => {
     await expect(count("meanderaw.meanders WHERE is_hardcoded")).resolves.toBe(
       963,
     );
+  });
+
+  it("holds each pattern on as many meanders as recorded", async () => {
+    const rows = await query<{ meanders: string; slug: string }>(
+      `SELECT value.slug, count(link.meander_id) AS meanders
+       FROM meanderaw.attributes AS value
+       INNER JOIN meanderaw.attributes AS field
+         ON field.id = value.parent_id AND field.slug = 'pattern'
+       LEFT JOIN meanderaw.meander_attributes AS link ON link.attribute_id = value.id
+       GROUP BY value.slug ORDER BY value.slug`,
+    );
+
+    expect(
+      Object.fromEntries(
+        rows.map(({ meanders, slug }) => [slug, Number(meanders)]),
+      ),
+    ).toStrictEqual(PATTERN_COUNTS);
   });
 
   /** The slugs a stored meander links to. */
@@ -126,18 +168,10 @@ describe("drawRunService draw run", () => {
     ).resolves.toBe(0);
   });
 
-  it("fills no attribute table and leaves no aggregate marker", async () => {
-    await expect(count("meanderaw.meander_characteristics")).resolves.toBe(0);
-    await expect(count("meanderaw.aggregate_markers")).resolves.toBe(0);
-  });
-
   it(
     "lets another connection read the old rows until the commit, then writes the same ones again",
     async () => {
       // A meander and a value only the old set holds.
-      await drawRun.service.syncCharacteristics(
-        drawRun.evaluators.characteristicRows(),
-      );
       await drawRun.command.run([], { code: TYPED });
       const before = await snapshot(drawRun.dataSource);
 

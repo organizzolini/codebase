@@ -1,0 +1,37 @@
+query Attributes {
+  attributes {
+    attributes {
+      count
+      defaultFilter {
+        operator
+        values
+      }
+      isDisabled
+      isFilterable
+      isFilteringRequired
+      isGroupable
+      isGroupingDefault
+      isSelectable
+      isSelectingDefault
+      isSortable
+      isSortingDefault
+      link
+      name
+      note
+      parents {
+        order
+        slug
+      }
+      slug
+      value
+      valueType
+    }
+    limits {
+      filterNodes
+      groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
+    }
+  }
+}

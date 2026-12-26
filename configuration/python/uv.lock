@@ -164,8 +164,8 @@ dev = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "shellcheck-py", specifier = ">=0.10" },
-    { name = "sqlfluff", specifier = ">=4.6.0" },
+    { name = "shellcheck-py", specifier = ">=0.12.0.1" },
+    { name = "sqlfluff", specifier = ">=4.6.1" },
     { name = "vulture", specifier = ">=2.14" },
     { name = "yamllint", specifier = ">=1.35" },
     { name = "zizmor", specifier = "==1.33.1" },

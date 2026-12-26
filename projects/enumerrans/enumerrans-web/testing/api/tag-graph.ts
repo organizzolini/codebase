@@ -1,80 +1,114 @@
 import type { AttributesQuery } from "../../src/graphql/generated/operations";
 
-/** Slug, name, parents and flags: D, F, G, S and O. */
-const TAGS: readonly (readonly [string, string, string, string])[] = [
-  ["primality", "Primality", "", "GS"],
-  ["prime", "Prime", "primality", "F"],
-  ["mersenne-prime", "Mersenne prime", "prime", "F"],
-  ["composite", "Composite", "primality", "F"],
-  ["perfection", "Perfection", "", "FGS"],
-  ["exact-ratio", "Exact ratio", "perfection", "FGS"],
-  ["multi-perfect", "Multi-perfect", "exact-ratio", "FGS"],
-  ["perfect", "Perfect", "abundance in-a-loop multi-perfect", "F"],
-  ["near-misses", "Near misses", "perfection", "FGS"],
-  ["quasi-perfect", "Quasi perfect", "near-misses quasi-abundance", "DF"],
-  ["aliquot", "Aliquot", "", ""],
-  ["abundance", "Abundance", "aliquot", "GSO"],
-  ["deficient", "Deficient", "abundance", "F"],
-  ["abundant", "Abundant", "abundance", "FGS"],
-  ["primitive-abundant", "Primitive abundant", "abundant", "F"],
-  ["weird", "Weird", "abundant", "F"],
-  ["aliquot-fate", "Fate", "aliquot", "GS"],
-  ["in-a-loop", "In a loop", "aliquot-fate", "FGS"],
-  ["sociable", "Sociable", "in-a-loop", "F"],
-  ["quasi-aliquot", "Quasi aliquot", "", ""],
-  ["quasi-abundance", "Quasi abundance", "quasi-aliquot", "GSO"],
-  ["quasi-abundant", "Quasi abundant", "quasi-abundance", "F"],
+/** A fixture row, as both queries read it. */
+export type FixtureAttribute =
+  AttributesQuery["attributes"]["attributes"][number] & { isNumeric: boolean };
+
+/** Root slug and name. */
+const ROOTS: readonly (readonly [string, string])[] = [
+  ["number", "Number"],
+  ["perfection", "Perfection"],
+  ["aliquot", "Aliquot"],
+  ["quasi-aliquot", "Quasi aliquot"],
 ];
 
-/** Whether a tag, or any below it, can be picked in a filter. */
-function canPick(slug: string): boolean {
-  return TAGS.some((tag) => {
-    const [child, , parents, flags] = tag;
+/** Slug, name, root, "O" when sortable, and values. */
+const ATTRIBUTES: readonly (readonly [
+  string,
+  string,
+  string,
+  string,
+  string,
+])[] = [
+  ["primality", "Primality", "number", "", "prime composite"],
+  ["prime-type", "Prime type", "number", "", "mersenne-prime"],
+  [
+    "perfection-type",
+    "Perfection type",
+    "perfection",
+    "",
+    "exact-ratio near-misses",
+  ],
+  ["exact-ratio-type", "Exact ratio kind", "perfection", "", "perfect"],
+  ["abundance", "Abundance", "aliquot", "O", "deficient perfect abundant"],
+  ["abundant-type", "Abundant type", "aliquot", "", "primitive-abundant weird"],
+  ["loop-type", "Loop type", "aliquot", "", "perfect sociable"],
+  [
+    "quasi-abundance",
+    "Quasi abundance",
+    "quasi-aliquot",
+    "O",
+    "quasi-perfect quasi-abundant",
+  ],
+];
 
-    return (
-      (child === slug && flags.includes("F")) ||
-      (parents.split(" ").includes(slug) && canPick(child))
-    );
-  });
-}
+/** Each value's slug and name, in the API's tag rank order. */
+const VALUES: readonly (readonly [string, string])[] = [
+  ["prime", "Prime"],
+  ["mersenne-prime", "Mersenne prime"],
+  ["composite", "Composite"],
+  ["exact-ratio", "Exact ratio"],
+  ["near-misses", "Near misses"],
+  ["deficient", "Deficient"],
+  ["perfect", "Perfect"],
+  ["abundant", "Abundant"],
+  ["primitive-abundant", "Primitive abundant"],
+  ["weird", "Weird"],
+  ["sociable", "Sociable"],
+  ["quasi-perfect", "Quasi perfect"],
+  ["quasi-abundant", "Quasi abundant"],
+];
 
-/** A tag's attribute, its strips read from its flags as the API reads them. */
-function toAttribute([
-  slug,
-  name,
-  parents,
-  flags,
-]: (typeof TAGS)[number]): AttributesQuery["attributes"]["attributes"][number] {
-  const isBranch = TAGS.some((tag) => tag[2].split(" ").includes(slug));
-  const [parent = null, ...furtherParents] =
-    parents === "" ? [] : parents.split(" ");
-  const strips: AttributesQuery["attributes"]["attributes"][number]["strips"] =
-    [];
-  const isDisabled = flags.includes("D");
-
-  if (isBranch && canPick(slug)) strips.push("FILTER");
-  if (flags.includes("G")) strips.push("GROUP");
-  if (flags.includes("S")) strips.push("SELECT");
-  if (flags.includes("O")) strips.push("SORT");
-
+/** A row offering nothing yet. */
+export function toRow(
+  slug: string,
+  name: string,
+  facts: Partial<FixtureAttribute> = {},
+): FixtureAttribute {
   return {
-    buckets: null,
-    count: isDisabled ? 0 : 1234,
-    furtherParents,
-    isDisabled,
-    isDiscrete: isBranch,
-    isFilterable: flags.includes("F"),
+    count: null,
+    groupingSteps: null,
+    isDisabled: false,
+    isGroupable: false,
     isNumeric: false,
-    isTag: true,
+    isSelectingDefault: false,
+    isSortable: false,
     name,
-    note: isDisabled ? "No number is known to be one." : "",
-    oeis: slug === "weird" ? ["A006037"] : [],
-    parent,
+    note: "",
+    oeis: [],
+    parents: [],
     slug,
-    strips,
+    valueType: null,
+    ...facts,
   };
 }
 
-/** The fixture's tags, as the attributes the API holds for them. */
-export const TAG_ATTRIBUTES: AttributesQuery["attributes"]["attributes"] =
-  TAGS.map((tag) => toAttribute(tag));
+/** The fixture's roots, attributes and values, in the order the API answers. */
+export const TAG_ATTRIBUTES: readonly FixtureAttribute[] = [
+  ...ROOTS.map(([slug, name]) => toRow(slug, name)),
+  ...ATTRIBUTES.map(([slug, name, root, flags], order) =>
+    toRow(slug, name, {
+      isGroupable: true,
+      isSortable: flags.includes("O"),
+      parents: [{ order, slug: root }],
+      valueType: "CATEGORY",
+    }),
+  ),
+  ...VALUES.map(([slug, name]) => {
+    const isDisabled = slug === "quasi-perfect";
+
+    return toRow(slug, name, {
+      count: isDisabled ? 0 : 1234,
+      isDisabled,
+      note: isDisabled ? "No number is known to be one." : "",
+      oeis: slug === "weird" ? ["A006037"] : [],
+      parents: ATTRIBUTES.flatMap((row) => {
+        const attribute = row[0];
+        const values = row[4];
+        const order = values.split(" ").indexOf(slug);
+
+        return order === -1 ? [] : [{ order: order + 1, slug: attribute }];
+      }),
+    });
+  }),
+];

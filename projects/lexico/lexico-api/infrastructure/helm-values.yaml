@@ -4,7 +4,7 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/lexico-api
-  tag: 6.18.1
+  tag: 0.0.5
 
 # Lightship serves probes on 9000, separate from the application port
 probes:
@@ -27,6 +27,9 @@ resources:
 env:
   - name: LEXICO_API_PORT
     value: "8080"
+  # The web app is served from the same public host, so the browser origin is the one the tunnel names.
+  - name: LEXICO_API_CORS_ORIGINS
+    value: https://lexico.organizzolini.net
   - name: LEXICO_POSTGRES_HOST
     value: postgres-pooler-rw.organizzolini.svc.cluster.local
   - name: LEXICO_POSTGRES_DATABASE

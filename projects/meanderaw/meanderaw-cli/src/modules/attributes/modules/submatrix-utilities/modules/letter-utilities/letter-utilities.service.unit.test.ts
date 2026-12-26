@@ -47,6 +47,7 @@ const L_LETTER: LetterDefinition = {
   },
   glyph: "L",
   key: (name) => `l${name}LatinCount`,
+  prefix: "l",
   script: "Latin",
   shape: "a two-unit stem with a unit foot reaching east from its bottom",
   template: L,
@@ -362,28 +363,36 @@ describe(LetterUtilitiesService, () => {
     });
 
     it("names each evaluator after its key, word by word", () => {
-      expect(evaluator("Southeast")?.metadata.name).toBe(
-        "L Southeast Latin Count",
-      );
+      expect(evaluator("Southeast")?.metadata.name).toBe("Southeast");
       expect(evaluator("NorthwestThreeQuarter")?.metadata.name).toBe(
-        "L Northwest Three Quarter Latin Count",
+        "Northwest Three Quarter",
       );
     });
 
-    it("describes the glyph, its upright shape, and how each orientation draws it", () => {
+    it("says which letter form each evaluator counts, and which way it is turned", () => {
+      expect(evaluator("SoutheastQuarter")?.metadata.letter).toStrictEqual({
+        name: "L Latin",
+        note: "L: a two-unit stem with a unit foot reaching east from its bottom.",
+        script: "Latin",
+        slug: "l-latin",
+        turning: "SoutheastQuarter",
+      });
+    });
+
+    it("describes how each orientation draws the glyph, and its aliases", () => {
       expect(evaluator("Southeast")?.metadata.description).toBe(
-        "The number of minimal isolated L glyphs — a two-unit stem with a unit foot reaching east from its bottom — drawn upright. Also reads as the hangul ㄴ (nieun).",
+        "Drawn upright. Also reads as the hangul ㄴ (nieun).",
       );
       expect(evaluator("SouthwestQuarter")?.metadata.description).toBe(
-        "The number of minimal isolated L glyphs — a two-unit stem with a unit foot reaching east from its bottom — mirrored east to west, then turned a quarter clockwise.",
+        "Mirrored east to west, then turned a quarter clockwise.",
       );
       expect(evaluator("NortheastHalf")?.metadata.description).toBe(
-        "The number of minimal isolated L glyphs — a two-unit stem with a unit foot reaching east from its bottom — mirrored north to south, then turned a half turn.",
+        "Mirrored north to south, then turned a half turn.",
       );
       expect(
         evaluator("NorthwestThreeQuarter")?.metadata.description,
       ).toContain(
-        "mirrored east to west and north to south, then turned three quarters clockwise.",
+        "Mirrored east to west and north to south, then turned three quarters clockwise.",
       );
     });
 
@@ -428,6 +437,7 @@ describe(LetterUtilitiesService, () => {
       const square = service.evaluators({
         glyph: "O",
         key: (name) => `o${name}LatinCount`,
+        prefix: "o",
         script: "Latin",
         shape: "a closed unit square",
         template: ["65", "a9"],
@@ -435,6 +445,7 @@ describe(LetterUtilitiesService, () => {
       const row = service.evaluators({
         glyph: "L",
         key: (name) => `l${name}LatinCount`,
+        prefix: "l",
         script: "Latin",
         shape: "the square's digits in one row",
         template: ["65a9"],
@@ -457,6 +468,7 @@ describe(LetterUtilitiesService, () => {
         ...(alias === undefined ? {} : { aliases: { Southwest: alias } }),
         glyph: "ٮ (Arabic dotless beh)",
         key,
+        prefix: "behFinal",
         script: "Arabic",
         shape: "a test shape",
         template,

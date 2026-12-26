@@ -1,6 +1,6 @@
 import {
   CalendarEvent,
-  CalendarEventTag,
+  CalendarEventAttribute,
   createMomentTransformer,
 } from "@codebase/caelundas-db";
 
@@ -44,9 +44,12 @@ export function createCalendarEventRow(
 /** A link of an event to a tag. */
 export function createCalendarEventTagRow(
   calendarEventId: string,
-  tagId: string,
-): CalendarEventTag {
-  return Object.assign(new CalendarEventTag(), { calendarEventId, tagId });
+  attributeId: string,
+): CalendarEventAttribute {
+  return Object.assign(new CalendarEventAttribute(), {
+    attributeId,
+    calendarEventId,
+  });
 }
 
 /** An instant written as text, as the entities carry it. */

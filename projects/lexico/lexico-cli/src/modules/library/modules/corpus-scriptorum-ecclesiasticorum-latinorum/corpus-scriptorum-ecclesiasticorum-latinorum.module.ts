@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { LibrarySourcesModule } from "../library-sources/library-sources.module";
+
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "./corpus-scriptorum-ecclesiasticorum-latinorum.command";
 
 /**
@@ -8,7 +10,7 @@ import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "./corpus-scrip
 @Module({
   controllers: [],
   exports: [CorpusScriptorumEcclesiasticorumLatinorumCommand],
-  imports: [],
+  imports: [LibrarySourcesModule],
   providers: [CorpusScriptorumEcclesiasticorumLatinorumCommand],
 })
 export class CorpusScriptorumEcclesiasticorumLatinorumModule {}

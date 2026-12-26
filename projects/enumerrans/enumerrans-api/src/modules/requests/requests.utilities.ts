@@ -1,8 +1,17 @@
 import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { FIELDS, METRICS } from "@codebase/enumerrans-core";
-import { queryInputSchema } from "@codebase/interface";
+import {
+  ATTRIBUTES,
+  BUCKETS,
+  FIELDS,
+  METRICS,
+  ROOTS,
+  TAGS,
+} from "@codebase/enumerrans-core";
+import { expandRoots } from "@codebase/interface";
+
+import { QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
 
 import type {
   FieldDefinition,
@@ -52,13 +61,27 @@ export async function guarded<Result>(
   }
 }
 
+/** Whether the catalog names a slug at all. */
+export function isKnown(slug: string): boolean {
+  return [ATTRIBUTES, BUCKETS, ROOTS, TAGS].some((catalog) =>
+    catalog.some((entry) => entry.slug === slug),
+  );
+}
+
+/** Whether an attribute's values form a scale, so records sort by them. */
+export function isScale(slug: string): boolean {
+  return TAGS.some((tag) => tag.slug === slug && tag.isSortable);
+}
+
 /** The metrics named, in order. @throws a NOT_FOUND error for an unknown slug. */
 export function metricsOf(slugs: readonly string[]): MetricDefinition[] {
   return slugs.map((slug) => {
     const metric = METRICS.find((candidate) => candidate.slug === slug);
 
     if (metric === undefined) {
-      throw notFound(slug, "metric");
+      throw isKnown(slug)
+        ? new RangeError(`${slug} is not a metric.`)
+        : notFound(slug, "metric");
     }
 
     return metric;
@@ -86,7 +109,7 @@ export function toQueryRequest(
     );
   }
 
-  const query = queryInputSchema.parse(input);
+  const query = QUERY_SCHEMA.parse(asLevels(input));
 
   return {
     pagination: query.pagination,
@@ -96,6 +119,54 @@ export function toQueryRequest(
 }
 
 // 🔏 Private Functions
+
+/**
+ * The query with each root as its groupable attributes, and each number
+ * attribute it groups or opens by as its first step.
+ */
+function asLevels(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
+  const { grouping, path } = input;
+
+  return {
+    ...input,
+    ...(present(grouping)
+      ? {
+          grouping: {
+            ...grouping,
+            ...(present(grouping.filters)
+              ? {
+                  filters: grouping.filters.map((heading) =>
+                    headingAt(heading),
+                  ),
+                }
+              : {}),
+            levels: expandRoots(grouping.levels, ROOT_ROWS).map((level) =>
+              levelOf(level),
+            ),
+          },
+        }
+      : {}),
+    ...(present(path)
+      ? { path: path.map((heading) => headingAt(heading)) }
+      : {}),
+  };
+}
+
+/** A `group/filter` heading under the level its group stands for. */
+function headingAt(heading: string): string {
+  const [group = "", ...rest] = heading.split("/");
+
+  return [levelOf(group), ...rest].join("/");
+}
+
+/** The level a slug groups by: a number attribute's first step, else itself. */
+function levelOf(slug: string): string {
+  const attribute = ATTRIBUTES.find((candidate) => candidate.slug === slug);
+
+  return attribute !== undefined && "groupingSteps" in attribute
+    ? (attribute.groupingSteps[0] ?? slug)
+    : slug;
+}
 
 /** Whether a validated optional value was given. */
 function present<Value>(value: null | undefined | Value): value is Value {

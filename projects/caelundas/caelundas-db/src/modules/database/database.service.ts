@@ -4,7 +4,7 @@ import { DataSource } from "typeorm";
 
 import { refreshMaterializedViews } from "@codebase/persistence";
 
-import { TagTree } from "./modules/facets/facets.entities";
+import { AttributeTree } from "./modules/facets/facets.entities";
 
 import type { EntityManager } from "typeorm";
 
@@ -36,9 +36,9 @@ export class DatabaseService {
   }
 
   /**
-   * Refreshes the tag trees through `manager`, without locking readers out; in the caller's transaction when it has one.
+   * Refreshes the attribute trees through `manager`, without locking readers out; in the caller's transaction when it has one.
    */
   async refreshViews(manager: EntityManager): Promise<void> {
-    await refreshMaterializedViews(manager, [TagTree]);
+    await refreshMaterializedViews(manager, [AttributeTree]);
   }
 }

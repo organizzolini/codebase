@@ -92,7 +92,6 @@ export class Lexeme extends PostgresqlDeletableEntity {
   @OneToMany(() => Pronunciation, "lexeme", {
     cascade: true,
     onDelete: "CASCADE",
-    orphanedRowAction: "delete",
   })
   pronunciations?: null | Pronunciation[];
 

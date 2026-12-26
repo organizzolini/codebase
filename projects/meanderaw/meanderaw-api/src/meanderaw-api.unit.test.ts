@@ -86,7 +86,7 @@ describe("meanderaw api bootstrap suite", () => {
       expect.anything(),
       expect.objectContaining({ bufferLogs: true }),
     );
-    expect(createLightshipMock).toHaveBeenCalledWith({ port: 9002 });
+    expect(createLightshipMock).toHaveBeenCalledWith({ port: 9000 });
     expect(loggerConstructorMock).toHaveBeenCalledTimes(1);
     expect(setContextMock).toHaveBeenCalledWith("NestApplication");
     expect(enableCorsMock).toHaveBeenCalledWith({ origin: "*" });

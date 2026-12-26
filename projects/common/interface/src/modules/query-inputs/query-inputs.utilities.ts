@@ -19,14 +19,9 @@ export function findBetweenProblem(
 ): string | undefined {
   if (values.length !== 2) return "BETWEEN takes a start and an end.";
 
-  // A plain decimal, or the exponent form `String(number)` writes.
   const bounds = values
     .filter((value) => value !== "")
-    .map((value) =>
-      /^-?\d+(?:\.\d+)?(?:e[+-]\d+)?$/u.test(value)
-        ? Number(value)
-        : Number.NaN,
-    );
+    .map((value) => readNumber(value));
 
   if (bounds.length === 0) return "BETWEEN needs a start, an end, or both.";
   if (!bounds.every((bound) => Number.isFinite(bound))) {
@@ -36,6 +31,29 @@ export function findBetweenProblem(
   const [start = 0, end = start] = bounds;
 
   return start > end ? "BETWEEN's start must not be after its end." : undefined;
+}
+
+/** Why a number comparison's values are refused. */
+export function findNumberProblem(
+  values: readonly string[],
+): string | undefined {
+  const [value = ""] = values;
+
+  return values.length === 1 && Number.isFinite(readNumber(value))
+    ? undefined
+    : "A number comparison takes one number.";
+}
+
+/** Why values are refused: blank ones, or none unless optional. */
+export function findTextProblem(
+  values: readonly string[],
+  { isOptional }: { isOptional: boolean },
+): string | undefined {
+  if (!isOptional && values.length === 0) return "A condition needs a value.";
+
+  return values.some((value) => value.trim() === "")
+    ? "A condition's values must not be blank."
+    : undefined;
 }
 
 /** Whether a value is present, neither null nor undefined. */
@@ -105,4 +123,11 @@ function isList(value: unknown): value is unknown[] {
 /** Whether a value is a non-null object, read as a raw filter node. */
 function isRecord(value: unknown): value is RawFilterNode {
   return typeof value === "object" && value !== null;
+}
+
+/** A plain decimal, or the exponent form `String(number)` writes, else NaN. */
+function readNumber(value: string): number {
+  return /^-?\d+(?:\.\d+)?(?:e[+-]\d+)?$/u.test(value)
+    ? Number(value)
+    : Number.NaN;
 }

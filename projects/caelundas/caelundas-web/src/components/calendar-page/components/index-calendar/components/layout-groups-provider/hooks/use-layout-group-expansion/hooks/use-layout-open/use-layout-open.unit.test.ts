@@ -101,4 +101,30 @@ describe(useLayoutOpen, () => {
 
     expect([...result.current.read]).toStrictEqual(["/0:a", "/0:b"]);
   });
+
+  it("reads a year's group in each month it is open in, and drops it in all once its level lacks it", () => {
+    const { result } = renderHook(() => useLayoutOpen("year"));
+
+    for (const [place, id] of [
+      ["2026-03", "/0:a"],
+      ["2026-04", "/0:a"],
+      ["2026-04", "/0:b"],
+    ] as const) {
+      act(() => {
+        result.current.dispatch({ id, place, type: "toggle" });
+      });
+    }
+
+    expect([...result.current.read]).toStrictEqual([
+      "2026-03/0:a",
+      "2026-04/0:a",
+      "2026-04/0:b",
+    ]);
+
+    act(() => {
+      result.current.prune(["2026-04/0:b"]);
+    });
+
+    expect([...result.current.state.expanded]).toStrictEqual(["2026-04/0:b"]);
+  });
 });

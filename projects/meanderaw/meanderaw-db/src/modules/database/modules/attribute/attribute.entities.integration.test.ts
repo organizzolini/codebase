@@ -122,10 +122,10 @@ describe(Attribute, () => {
     await pauseCronJob(database.container.admin, INGEST_JOB);
 
     const service = database.module.get(DatabaseService);
-    await service.saveAll([
+    await service.save(
       meanderRecord({ code: "01x02y0", symmetricalCodes: ["a", "b"] }),
-      meanderRecord({ code: "01x02y1", isHardcoded: false }),
-    ]);
+    );
+    await service.save(meanderRecord({ code: "01x02y1", isHardcoded: false }));
     const attributes = database.repository(Attribute);
     const field = await attributes.save({
       isFilterRequired: true,
@@ -315,7 +315,7 @@ describe(Attribute, () => {
     const service = database.module.get(DatabaseService);
 
     await service.clear();
-    await service.saveAll([meanderRecord({ code: "01x02y0" })]);
+    await service.save(meanderRecord({ code: "01x02y0" }));
 
     await expect(links()).resolves.toStrictEqual({ "01x02y0": [] });
   });
@@ -329,6 +329,10 @@ describe(Attribute, () => {
     }).initialize();
     try {
       await pauseCronJob(database.container.admin, INGEST_JOB);
+      // The letters, the roots, the later table drop, then the attributes.
+      await dataSource.undoLastMigration();
+      await dataSource.undoLastMigration();
+      await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 
       await expect(
@@ -340,6 +344,9 @@ describe(Attribute, () => {
 
       await expect(dataSource.runMigrations()).resolves.toMatchObject([
         { name: ATTRIBUTES_MIGRATION },
+        { name: "Migration1798163924360" },
+        { name: "Migration1798219404736" },
+        { name: "Migration1798222631561" },
       ]);
     } finally {
       await dataSource.destroy();

@@ -10,6 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
 - **atque**: Latin for "and also", a test lemma ending in -que that is no enclitic.
 - **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.
+- **binder**: A `QuerySqlBinder`, which numbers one statement's bound values and names its common table expressions.
 - **book**: Division of a literary work used as a text locator, such as book one of Vergil's Aeneid in literature fixtures.
 - **cano**: Latin verb "to sing" seeded as the one-candidate word in the word-card fixture, whose first-person singular form the card describes.
 - **corpus**: Fixture collection of literary texts and lines seeded into the database, used by literature search and lookup tests.
@@ -26,6 +27,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **exhaust**: To spend all the embedding requests a day allows, after which a search by new words is unavailable.
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.
 - **filler**: A test lemma seeded only to fill the closest 200 matches of a search by meaning.
+- **filterable**: Whether a filter may name an attribute or value, as `isFilterable` on its row in `attributes.constants.ts`.
+- **groupable**: Whether headings can group lemmas by an attribute, as `isGroupable`; a root stands for its groupable attributes.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
@@ -37,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mapper**:
 - **material**: Inscription attribute naming what the stone is made of, such as marble, searched by the library.
 - **medieval**: Era label for authors of the Middle Ages, the period after the late antique era.
+- **multivalued**: Whether one lemma may hold several values of an attribute, as `isMultivalued`; no dictionary category does.
 - **neo**: Part of the Neo-Latin era label, for Latin written after the Middle Ages.
 - **perseus**: Collection label for editions ingested from the Perseus Digital Library.
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
@@ -52,6 +56,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: Part of speech whose finite forms, such as indicative or subjunctive, are modeled and tested across the search and forms code.
 - **vergil**: Latin poet whose Aeneid, Eclogues, and Georgics seed most literature search and integration test fixtures.
 - **window**: Slice of ordered row ids bounded by the before and after cursors, which cursor pagination cuts to the first or last count and loads one page at a time.
-- **writer**: What a compiling dictionary filter writes its statement with: the table names, and a binder giving each reader value a placeholder.
+- **writer**: What Postgres text matching writes a statement with: the table names, and a binder giving each reader value a placeholder.
 
 <!-- coinagerie:end -->

@@ -178,6 +178,7 @@ export const DATED_LAYOUTS: ReadonlySet<LayoutName> = new Set([
   "calendar-day",
   "calendar-month",
   "calendar-week",
+  "calendar-year",
 ]);
 
 /**

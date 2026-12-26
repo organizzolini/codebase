@@ -1,3 +1,31 @@
+## 0.0.89 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.28
+
+## 0.0.88 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.27
+
+## 0.0.87 (2026-12-25)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.26
+
+## 0.0.86 (2026-12-25)
+
+### 💅 Refactors
+
+- **caelundas,persistence:** ♻️ rename tags to attributes in the database ([#4085](https://github.com/organizzolini/codebase/pull/4085), [#3991](https://github.com/organizzolini/codebase/issues/3991))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.25
+
 ## 0.0.85 (2026-12-25)
 
 ### 🚀 Features

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   emptyStore,
+  mergeEvents,
   mergePages,
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import {
@@ -87,13 +88,31 @@ describe("use-group-levels utilities", () => {
       expect(toLoadedGroups(store, "/0:none")).toBeNull();
     });
 
+    it("holds the events read for one place apart from those read for everywhere", () => {
+      const read = {
+        events: [],
+        page: { count: 1, page: 1, size: 100, total: 0 },
+      };
+      const store = mergeEvents(
+        mergePages(emptyStore("k"), [
+          level("", [node("/0:a", false), node("/0:b", false)]),
+        ]),
+        { parent: "2026-03/0:a", read },
+      );
+      const [first, second] = toLoadedGroups(store, "") ?? [];
+
+      expect(first?.events).toBeNull();
+      expect(first?.placeEvents).toStrictEqual(new Map([["2026-03", read]]));
+      expect(second).not.toHaveProperty("placeEvents");
+    });
+
     it("carries the counts and values a group arrived with", () => {
       const store = mergePages(emptyStore("k"), [
         level("", [
           {
             ...node("/0:a", false),
             columnCounts: [2],
-            dayCounts: [{ count: 1, day: "2026-03-01" }],
+            periodCounts: [{ count: 1, period: "2026-03-01" }],
             spanCounts: [3, 0],
             values: [{ metric: "count", previous: null, value: 1 }],
           },
@@ -102,7 +121,7 @@ describe("use-group-levels utilities", () => {
 
       expect(toLoadedGroups(store, "")?.[0]).toMatchObject({
         columnCounts: [2],
-        dayCounts: [{ count: 1, day: "2026-03-01" }],
+        periodCounts: [{ count: 1, period: "2026-03-01" }],
         spanCounts: [3, 0],
         values: [{ metric: "count", previous: null, value: 1 }],
       });

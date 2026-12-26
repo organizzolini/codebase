@@ -16,6 +16,9 @@ export default mergeConfig(
         },
       },
       setupFiles: ["./testing/setup.ts"],
+      // Fifteen seconds per test, as in the other websites, where Vitest's default
+      // is five: page tests driving jsdom took 8.4 on a loaded CI runner.
+      testTimeout: 15_000,
     },
   }),
 );

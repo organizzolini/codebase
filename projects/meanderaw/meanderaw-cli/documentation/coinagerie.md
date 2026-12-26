@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**: One arm of a letter's ink, a stroke end the letter utilities count and sum through LetterUtilitiesService.reduce.
 - **border**: An edge of the unit's grid, which the top and bottom border touch-count attributes check for ink touching it.
 - **br**: Bottom-right corner digit of the 2x2 window that EmbeddedUCountAttributeService reads when counting embedded U shapes.
-- **characteristic**: The older name of an attribute, kept by the catalog and bridge tables that `--code` still writes.
 - **comb**: A pattern attribute named for a comb-shaped ink layout, defined by an expression tree.
 - **corpus**: The historical set of meander Codes ingested from the retired file tree, split by CorpusService into preserved and enumerated halves.
 - **db**:
@@ -44,9 +43,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **swirl**: A pattern attribute for a unit whose strands wind one way, defined by an expression tree.
 - **tian**: Romanized name of a Hanzi glyph whose orientations get a letter attribute service class with sixteen evaluators.
 - **tile**: A square cell of the lattice with its four direction bits, handled by TileService and TileCrossingComponentDeltaCountAttributeModule.
+- **trait**: The field whose values are the yes-or-no attributes that are neither patterns nor comparisons, such as `reducible` (`FLAG_FIELDS`).
 - **tu**: Romanized name of a Hanzi glyph whose orientations get a letter attribute service class with sixteen evaluators.
 - **under**: Beneath a field, as every pattern is a value of `pattern` and every comparison of `comparison`.
-- **unplaced**: An attribute whose metadata names no field and no section, which is refused.
+- **unplaced**: A flag with no field, or an attribute no root lists, which is refused (`UnplacedAttributeError`).
 - **vacuum**: Postgres's VACUUM ANALYZE, which reclaims the replaced rows after a draw commits.
 - **waterfall**: A pattern attribute named for a waterfall of stacked strands, defined by an expression tree.
 - **way**: A turning direction: a one-way turn is a run of quarter turns all of the same hand.

@@ -56,7 +56,7 @@ describe("calendar group queries utilities", () => {
         }),
       ).toStrictEqual({
         days: ["2026-02-21", "2026-04-15"],
-        extras: { days: true, spans: MARCH_SPANS },
+        extras: { countBy: "during_day", spans: MARCH_SPANS },
         filter: null,
         grouping: GROUPING,
         page: 1,
@@ -80,6 +80,29 @@ describe("calendar group queries utilities", () => {
       // A day around them holds nothing their all-day columns count.
       expect(days("calendar-week")).toStrictEqual(["2026-03-01", "2026-03-07"]);
       expect(days("calendar-day")).toStrictEqual(["2026-03-04", "2026-03-04"]);
+    });
+
+    it("counts the year's events in each month, and through the year, its halves and its quarters", () => {
+      const query = toCalendarInputQuery({
+        anchor: ANCHOR,
+        grouping: GROUPING,
+        layout: "calendar-year",
+      });
+
+      expect(query.days).toStrictEqual(["2026-01-01", "2026-12-31"]);
+      expect(query.extras).toStrictEqual({
+        countBy: "during_month",
+        spans: [
+          { first: "2026-01-01", last: "2026-12-31" },
+          { first: "2026-01-01", last: "2026-06-30" },
+          { first: "2026-01-01", last: "2026-03-31" },
+          { first: "2026-04-01", last: "2026-06-30" },
+          { first: "2026-07-01", last: "2026-12-31" },
+          { first: "2026-07-01", last: "2026-09-30" },
+          { first: "2026-10-01", last: "2026-12-31" },
+        ],
+      });
+      expect(query.leaf).toBeUndefined();
     });
 
     it("counts the week's events running through each day, from the day before to the day after, and no day's events", () => {
@@ -127,7 +150,10 @@ describe("calendar group queries utilities", () => {
         layout: "calendar-month",
       });
 
-      expect(query.extras).toStrictEqual({ days: true, spans: MARCH_SPANS });
+      expect(query.extras).toStrictEqual({
+        countBy: "during_day",
+        spans: MARCH_SPANS,
+      });
       // Its open groups read the events of the days, which its cells list.
       expect(query.leaf).toBeUndefined();
       expect(query.select).toBeUndefined();

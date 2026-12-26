@@ -9,7 +9,6 @@ import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
   CARRIED_BRANCHES,
   childrenOf,
-  isBelow,
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
   TAG_ANCESTORS,
@@ -140,16 +139,12 @@ describe("catalog", () => {
       );
     });
 
-    it("answers children in rank order, and what is anywhere below", () => {
+    it("answers children in rank order", () => {
       expect(childrenOf("abundant")).toStrictEqual([
         "primitive-abundant",
         "weird",
       ]);
       expect(childrenOf("weird")).toStrictEqual([]);
-      expect(isBelow("weird", "abundance")).toBe(true);
-      expect(isBelow("abundance", "weird")).toBe(false);
-      expect(isBelow("abundance", "abundance")).toBe(false);
-      expect(isBelow("no-such-tag", "abundance")).toBe(false);
     });
 
     it("carries only branches with children", () => {

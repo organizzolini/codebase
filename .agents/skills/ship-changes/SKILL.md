@@ -66,6 +66,8 @@ Check `mergeable` after every push and whenever `main` moves. On `CONFLICTING`:
 4. Merges that apply cleanly can still contradict: search `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, and the skills for statements about the rule the pull request changes, and align them in the same pull request.
 5. Run `typecheck` and the tests of each project you resolved, then `git add` every file you edited while resolving, including edits made after the conflicts. The pre-commit hook checks the staged index and stashes unstaged changes, so a working-tree typecheck that passes does not prove the merge commit will; `git status --short` must show no `M` in its second column. Commit, push, return to step 1.
 
+**A Dependabot branch** is rebased by Dependabot itself only when it conflicts, so one that is red for a reason since fixed on `main` stays red. A Claude Code session cannot ask it to rebase, because a filter defuses bot commands in what a session posts. With the user's go-ahead, merge `main` in with `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/update-branch -f expected_head_sha=<head sha>`. The push dismisses any approval, so [wait](#watching) for a new one before enqueueing.
+
 Preview a merge without touching the worktree with `git merge-tree --write-tree --name-only HEAD origin/main`: it prints the result tree, then any conflicted paths, and exits non-zero on a conflict. GitHub can keep reporting `mergeable_state` `dirty` after that preview comes back clean, typically when `main` moved or deleted files the branch edits; treat it as a conflict, merge `origin/main`, and push.
 
 ## 3. Merge queue

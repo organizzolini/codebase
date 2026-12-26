@@ -5,6 +5,8 @@ import { LayoutSkeleton } from "../layout-skeleton/layout-skeleton";
 import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timeline-skeleton";
 import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
 
+import { LayoutCalendarYearSkeleton } from "./components/layout-calendar-year-skeleton/layout-calendar-year-skeleton";
+
 import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
@@ -44,6 +46,7 @@ export function SkeletonBody(
   } else {
     const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
       "calendar-month": () => <LayoutCalendarSkeleton />,
+      "calendar-year": () => <LayoutCalendarYearSkeleton />,
       table: () => <LayoutDatabaseTableSkeleton />,
       timeline: () => <LayoutTimelineSkeleton />,
     };

@@ -23,6 +23,7 @@ describe(useTimeLabelLevels, () => {
       ["day", "Open day", false],
       ["week", "Open week", false],
       ["month", "Open month (current)", true],
+      ["year", "Open year", false],
     ]);
   });
 

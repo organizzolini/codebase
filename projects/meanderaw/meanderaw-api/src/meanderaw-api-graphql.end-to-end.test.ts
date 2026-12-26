@@ -5,7 +5,7 @@ import {
   startMeanderawApplication,
 } from "../testing/meanderaw-application";
 
-import { CharacteristicsModule } from "./modules/characteristics/characteristics.module";
+import { AttributesModule } from "./modules/attributes/attributes.module";
 
 import type { MeanderawApplication } from "../testing/meanderaw-application";
 
@@ -16,7 +16,7 @@ describe("meanderaw api cors end-to-end suite", () => {
 
   beforeAll(async () => {
     application = await startMeanderawApplication(
-      [CharacteristicsModule],
+      [AttributesModule],
       [webOrigin],
     );
   }, DATABASE_TIMEOUT_MILLISECONDS);
@@ -49,7 +49,7 @@ describe("meanderaw api cors end-to-end suite", () => {
     expect.hasAssertions();
 
     const response = await fetch(application.endpoint, {
-      body: JSON.stringify({ query: "{ characteristics { key } }" }),
+      body: JSON.stringify({ query: "{ attributes { attributes { slug } } }" }),
       headers: { "content-type": "application/json", origin: webOrigin },
       method: "POST",
     });

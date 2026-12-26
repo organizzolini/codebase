@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { toSearchQuery } from "../components/dictionary-page/dictionary-page.utilities";
+import { validateDictionarySearch } from "../components/dictionary-page/dictionary-page.utilities";
 
 import type { ReactNode } from "react";
 
@@ -11,7 +11,11 @@ import type { ReactNode } from "react";
  */
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    redirect({ search: toSearchQuery(""), throw: true, to: "/dictionary" });
+    redirect({
+      search: validateDictionarySearch({}),
+      throw: true,
+      to: "/dictionary",
+    });
   },
   component: IndexPage,
 });

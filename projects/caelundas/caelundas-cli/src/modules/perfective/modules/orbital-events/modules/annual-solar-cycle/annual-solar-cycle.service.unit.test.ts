@@ -3,11 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { bodiesOf } from "../../../../../../../testing/support/attribute-paths";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import { MARGIN_MINUTES } from "../../../../perfective.constants";
 
 import { AnnualSolarCycleEventsService } from "./annual-solar-cycle-events.service";
+import {
+  SOLAR_ADVANCING_DESCRIPTION,
+  SOLAR_RETREATING_DESCRIPTION,
+} from "./annual-solar-cycle.constants";
 import { AnnualSolarCycleService } from "./annual-solar-cycle.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
@@ -302,7 +307,14 @@ describe(AnnualSolarCycleService, () => {
       end: moment.utc(iso),
       start: moment.utc(iso),
       summary: `* ${name}`,
-      tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", name],
+      tags: [
+        "Astronomy",
+        "Astrology",
+        "Annual Solar Cycle",
+        "Solar",
+        "Sun",
+        name,
+      ],
     });
     const summaries = (events: DetectedCalendarEvent[]): string[] =>
       service
@@ -349,6 +361,7 @@ describe(AnnualSolarCycleService, () => {
         "Astrology",
         "Annual Solar Cycle",
         "Solar",
+        "Sun",
         "Beltane to Litha",
         "Spring",
       ]);
@@ -368,7 +381,14 @@ describe(AnnualSolarCycleService, () => {
       expect(spans).toStrictEqual([
         expect.objectContaining({
           summary: `${symbol} ${word} Half of the Year`,
-          tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", word],
+          tags: [
+            "Astronomy",
+            "Astrology",
+            "Annual Solar Cycle",
+            "Solar",
+            "Sun",
+            word,
+          ],
         }),
       ]);
     });
@@ -403,6 +423,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Aphelion",
         ],
       };
@@ -416,6 +437,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Perihelion",
         ],
       };
@@ -440,6 +462,7 @@ describe(AnnualSolarCycleService, () => {
             "Astrology",
             "Annual Solar Cycle",
             "Solar",
+            "Sun",
             "Advancing",
           ],
         }),
@@ -457,6 +480,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Perihelion",
         ],
       };
@@ -470,6 +494,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Aphelion",
         ],
       };
@@ -494,6 +519,7 @@ describe(AnnualSolarCycleService, () => {
             "Astrology",
             "Annual Solar Cycle",
             "Solar",
+            "Sun",
             "Retreating",
           ],
         }),
@@ -506,13 +532,20 @@ describe(AnnualSolarCycleService, () => {
         end: moment.utc(at),
         start: moment.utc(at),
         summary: name,
-        tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", name],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Annual Solar Cycle",
+          "Solar",
+          "Sun",
+          name,
+        ],
       });
       const seasons = (events: DetectedCalendarEvent[]): string[][] =>
         service
           .detectProgressive(events)
           .filter(
-            (event) => event.tags.length === 5 && event.description.length < 7,
+            (event) => event.tags.length === 6 && event.description.length < 7,
           )
           .map((event) => [
             event.description,
@@ -551,6 +584,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Spring",
         ]);
       });
@@ -587,7 +621,14 @@ describe(AnnualSolarCycleService, () => {
           kind === "Perihelion"
             ? "☀️🔥 Solar Perihelion"
             : "☀️❄️ Solar Aphelion",
-        tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", kind],
+        tags: [
+          "Astronomy",
+          "Astrology",
+          "Annual Solar Cycle",
+          "Solar",
+          "Sun",
+          kind,
+        ],
       });
       // The old duplicate-perihelion pattern, then a correct year.
       const events: DetectedCalendarEvent[] = [
@@ -624,6 +665,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Perihelion",
         ],
       };
@@ -637,6 +679,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Aphelion",
         ],
       };
@@ -650,6 +693,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Perihelion",
         ],
       };
@@ -699,7 +743,14 @@ describe(AnnualSolarCycleService, () => {
       end: moment.utc(iso),
       start: moment.utc(iso),
       summary: `${symbol} ${name}`,
-      tags: ["Astronomy", "Astrology", "Annual Solar Cycle", "Solar", name],
+      tags: [
+        "Astronomy",
+        "Astrology",
+        "Annual Solar Cycle",
+        "Solar",
+        "Sun",
+        name,
+      ],
     });
     const spanNames = (events: DetectedCalendarEvent[]): string[] =>
       service
@@ -738,6 +789,7 @@ describe(AnnualSolarCycleService, () => {
           "Astrology",
           "Annual Solar Cycle",
           "Solar",
+          "Sun",
           "Post-Imbolc",
           "Winter",
         ],
@@ -762,6 +814,39 @@ describe(AnnualSolarCycleService, () => {
           point("Beltane", "2026-05-05T00:00:00Z", "🌼"),
         ]),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("bodies", () => {
+    it("puts the Sun, and only the Sun, on the solar year, its seasons and its apsides", async () => {
+      const { instance: events } = await buildTestingModule(
+        AnnualSolarCycleEventsService,
+        testingModuleOptions,
+      );
+      const at = (month: number): Moment => moment.utc({ month, year: 2026 });
+      const instants = [
+        events.buildPerihelionEvent(at(0)),
+        events.buildImbolcEvent(at(1)),
+        events.buildVernalEquinoxEvent(at(2)),
+        events.buildSummerSolsticeEvent(at(5)),
+        events.buildAphelionEvent(at(6)),
+        events.buildPerihelionEvent(at(12)),
+      ];
+      const spans = service.detectProgressive(instants);
+
+      expect(spans.map((span) => span.description)).toStrictEqual(
+        expect.arrayContaining([
+          "Spring",
+          SOLAR_ADVANCING_DESCRIPTION,
+          SOLAR_RETREATING_DESCRIPTION,
+        ]),
+      );
+
+      const all = [...instants, ...spans];
+
+      expect(all.map((event) => bodiesOf(event))).toStrictEqual(
+        all.map(() => ["Sun"]),
+      );
     });
   });
 });

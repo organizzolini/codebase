@@ -1,26 +1,15 @@
-import { createMock } from "@golevelup/ts-vitest";
 import { ConfigService } from "@nestjs/config";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CatalogService } from "../catalog/catalog.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { AttributesService } from "../attributes/attributes.service";
 
 import { DictionaryRequestsService } from "./dictionary-requests.service";
 
 const PROVIDERS = [
-  CatalogService,
+  AttributesService,
   { provide: ConfigService, useValue: new ConfigService({}) },
-  {
-    provide: DictionaryFilterSqlService,
-    useValue: createMock<DictionaryFilterSqlService>({
-      compile: vi
-        .fn<DictionaryFilterSqlService["compile"]>()
-        .mockResolvedValue({ parameters: ["first"], sql: "compiled" }),
-      expressionOf: (slug: string) => ({ joins: ["joined"], value: slug }),
-    }),
-  },
 ];
 
 describe(DictionaryRequestsService, () => {
@@ -29,7 +18,9 @@ describe(DictionaryRequestsService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       DictionaryRequestsService,
-      { providers: PROVIDERS },
+      {
+        providers: PROVIDERS,
+      },
     ));
   });
 
@@ -41,7 +32,7 @@ describe(DictionaryRequestsService, () => {
     expect(instance).toBeInstanceOf(DictionaryRequestsService);
   });
 
-  it("reads a path's options as their stored values", () => {
+  it("reads a path's options as headings of their slugs", () => {
     expect(
       service.read({
         grouping: {
@@ -49,33 +40,44 @@ describe(DictionaryRequestsService, () => {
           levels: ["part-of-speech", "gender"],
         },
         pagination: { page: 2, size: 5 },
-        path: ["part-of-speech/proper-noun", "gender/none"],
+        path: ["part-of-speech/proper-noun", "gender/other"],
       }),
     ).toStrictEqual({
-      chosen: [{ attribute: "gender", value: "neuter" }],
+      chosen: [{ field: "gender", value: "neuter" }],
       levels: ["part-of-speech", "gender"],
       pagination: { page: 2, size: 5 },
       path: [
-        { attribute: "part-of-speech", value: "properNoun" },
-        { attribute: "gender", value: "" },
+        { field: "part-of-speech", value: "proper-noun" },
+        { field: "gender", value: "other" },
       ],
       sorts: [],
     });
   });
 
-  it("selects the lemmas under a path, each join once, binding after the filter's values", async () => {
-    const found = await service.matched(
-      undefined,
-      [
-        { attribute: "gender", value: "neuter" },
-        { attribute: "declension", value: "" },
-      ],
-      { columns: "lexemes.id", joins: ["joined"] },
-    );
-
-    expect(found).toStrictEqual({
-      parameters: ["first", "neuter", ""],
-      sql: "with filtered as (compiled), matched as (select lexemes.id from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id joined where gender = $2::text and declension = $3::text)",
-    });
+  it("reads a root as the attributes it groups by", () => {
+    expect(
+      service.read({
+        grouping: {
+          filters: ["preposition-case/ablative"],
+          levels: ["usage", "gender"],
+        },
+        pagination: { page: 1, size: 5 },
+        path: ["adverb-type/other"],
+      }).levels,
+    ).toStrictEqual(["adverb-type", "preposition-case", "gender"]);
   });
+
+  it.each(["lemma", "frequency", "relevance", "count"])(
+    "takes a sort by %s",
+    (field) => {
+      const levels = [{ field, order: "ascending" as const }];
+
+      expect(
+        service.read({
+          pagination: { page: 1, size: 5 },
+          sorting: { levels },
+        }).sorts,
+      ).toStrictEqual(levels);
+    },
+  );
 });

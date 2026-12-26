@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
 
+import { ATTRIBUTE_DEFINITIONS } from "../attributes/attributes.constants";
+
 import {
   fieldsOf,
   fieldValuesOf,
@@ -65,21 +67,44 @@ describe("enumerrans-api numbers", () => {
 
     it("sorts attributes into fields and tags", () => {
       expect(
-        selectionOf({ attributes: ["divisor-sum", "abundance", "prime"] }),
+        selectionOf({ attributes: ["divisor-sum", "deficient", "prime"] }),
       ).toStrictEqual({
         fields: ["divisor-sum"],
-        tags: ["abundance", "prime"],
+        tags: ["deficient", "prime"],
       });
     });
 
-    it.each([
-      "no-such-attribute",
-      "number-tens",
-      "divisor-count-by-10",
-      "perfection-family",
-    ])("names %s, which selects nothing, NOT_FOUND", (slug) => {
-      expect(() => selectionOf({ attributes: [slug] })).toThrow(slug);
-    });
+    it.each(ATTRIBUTE_DEFINITIONS.filter((row) => row.isSelectable))(
+      "selects $slug, as its row says",
+      ({ slug }) => {
+        expect(() => selectionOf({ attributes: [slug] })).not.toThrow();
+      },
+    );
+
+    it.each(ATTRIBUTE_DEFINITIONS.filter((row) => !row.isSelectable))(
+      "refuses to select $slug, as its row says",
+      ({ slug }) => {
+        expect(() => selectionOf({ attributes: [slug] })).toThrow(
+          new RangeError(`${slug} cannot be selected.`),
+        );
+      },
+    );
+
+    it.each(["divisor-count-by-10", "loop-type", "abundance", "perfection"])(
+      "refuses %s, which it knows, as a bad query",
+      (slug) => {
+        expect(() => selectionOf({ attributes: [slug] })).toThrow(RangeError);
+      },
+    );
+
+    it.each(["no-such-attribute", "number-tens", "perfection-family"])(
+      "names %s, which nothing is, NOT_FOUND",
+      (slug) => {
+        expect(() => selectionOf({ attributes: [slug] })).toThrow(
+          `No selectable attribute is named ${slug}.`,
+        );
+      },
+    );
   });
 
   describe(fieldValuesOf, () => {

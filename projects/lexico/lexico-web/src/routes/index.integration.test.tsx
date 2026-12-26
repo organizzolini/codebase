@@ -44,6 +44,7 @@ describe("index", () => {
     await screen.findByRole("heading", { level: 1, name: "Dictionary" });
 
     expect(router.state.location.pathname).toBe("/dictionary");
+    expect({ ...router.state.location.search }).toStrictEqual({});
     await settleGraphqlMockServer();
   });
 

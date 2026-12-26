@@ -16,6 +16,14 @@ submitting, so a clean run that skipped pages is run again as well: each retry
 resumes the skipped pages, and the job fails only when none was refreshed. Every
 attempt, with its page count, skipped pages, and reset time, is listed in the
 run's job summary, with the refreshed and total pages, which the pull request
-repeats. `OPENWIKI_DEBUG` is set so a skipped page's cause is in the log. The
-pull request step is skipped when only `.last-update.json` and
-`.page-manifest.json` changed.
+repeats. `OPENWIKI_DEBUG` prints the provider's error only when it ends the whole
+run, so a skipped page leaves no cause in the log: check the health of the
+preset's models on OpenRouter. The pull request step is skipped when only
+`.last-update.json` and `.page-manifest.json` changed.
+
+When refreshes stop for weeks, the list of files changed since each page's
+baseline outgrows OpenWiki. The run then fails on the model's context length, or
+with "Cannot advance page coverage". Delete
+`documentation/openwiki/.page-manifest.json` and run the refresh again: with no
+baseline, OpenWiki reviews every page from the current source and writes the file
+anew.

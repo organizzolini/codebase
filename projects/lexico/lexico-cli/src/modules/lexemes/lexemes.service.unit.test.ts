@@ -9,6 +9,7 @@ import {
   type PrincipalPart,
   type Pronunciation,
   Translation,
+  type WiktionaryPage,
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -24,7 +25,6 @@ import { PronunciationService } from "./modules/pronunciation/pronunciation.serv
 import { TranslationsService } from "./modules/translations/translations.service";
 import { WordsService } from "./modules/words/words.service";
 
-import type { WiktionaryPage } from "../lexico-ingestion/lexico-ingestion.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
 import type { AnyNode } from "domhandler";
@@ -244,19 +244,13 @@ describe(LexemesService, () => {
   });
 
   it("should return empty parse result when html is missing", async () => {
-    const result = await service.parseLexemes({
-      category: "lemma",
-      href: "x",
-      word: "amo",
-    });
+    const result = await service.parseLexemes({ html: "", word: "amo" });
 
     expect(result).toStrictEqual([]);
   });
 
   it("should return empty parse result when no lemmas are present", async () => {
-    const page: WiktionaryPage = {
-      category: "lemma",
-      href: "x",
+    const page: Pick<WiktionaryPage, "html" | "word"> = {
       html: "<div><p>no lemma</p></div>",
       word: "amo",
     };
@@ -267,14 +261,14 @@ describe(LexemesService, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "🔤 Missing lemmas for word",
       undefined,
-      { word: "amo" },
+      {
+        word: "amo",
+      },
     );
   });
 
   it("should parse lexemes from lemma elements", async () => {
-    const page: WiktionaryPage = {
-      category: "lemma",
-      href: "x",
+    const page: Pick<WiktionaryPage, "html" | "word"> = {
       html: "<p><strong class='Latn headword'>amo</strong></p>",
       word: "amo",
     };
@@ -301,9 +295,7 @@ describe(LexemesService, () => {
   });
 
   it("should hand over the headword as a direct child when Wiktionary wraps it in a headword line", async () => {
-    const page: WiktionaryPage = {
-      category: "lemma",
-      href: "x",
+    const page: Pick<WiktionaryPage, "html" | "word"> = {
       html: '<p><span class="headword-line"><strong class="Latn headword">malaria</strong> (<i>genitive</i> <b class="Latn">malariae</b>)</span></p>',
       word: "malaria",
     };
@@ -330,9 +322,7 @@ describe(LexemesService, () => {
   });
 
   it("should number the lexemes of a page from the given offset", async () => {
-    const page: WiktionaryPage = {
-      category: "lemma",
-      href: "x",
+    const page: Pick<WiktionaryPage, "html" | "word"> = {
       html: "<p><strong class='Latn headword'>amo</strong></p>",
       word: "amo",
     };
@@ -353,9 +343,7 @@ describe(LexemesService, () => {
   });
 
   it("should skip null lexemes from parseLexemeFromElement", async () => {
-    const page: WiktionaryPage = {
-      category: "lemma",
-      href: "x",
+    const page: Pick<WiktionaryPage, "html" | "word"> = {
       html: "<p><strong class='Latn headword'>amo</strong></p>",
       word: "amo",
     };
@@ -433,7 +421,11 @@ describe(LexemesService, () => {
     const result = await service.saveParsedLexeme(lexeme);
 
     expect(result).toBe(savedLexeme);
-    expect(saveLexemeRelationsSpy).toHaveBeenCalledWith(lexeme, savedLexeme);
+    expect(saveLexemeRelationsSpy).toHaveBeenCalledWith(
+      lexeme,
+      savedLexeme,
+      undefined,
+    );
     expect(logger.debug).toHaveBeenCalledWith("🔑 Upserted lexeme", undefined, {
       disambiguator: 0,
       lemma: "amo",
@@ -473,7 +465,10 @@ describe(LexemesService, () => {
     expect(logger.debug).toHaveBeenCalledWith(
       "🏷️ Skipping unsupported part of speech",
       undefined,
-      { partOfSpeech: "invalid-pos", word: "amo" },
+      {
+        partOfSpeech: "invalid-pos",
+        word: "amo",
+      },
     );
   });
 
@@ -779,12 +774,16 @@ describe(LexemesService, () => {
 
     expect(
       principalPartsService.ingestLexemePrincipalParts,
-    ).toHaveBeenCalledWith(savedLexeme, lexeme.principalParts);
+    ).toHaveBeenCalledWith(savedLexeme, lexeme.principalParts, undefined);
     expect(formsService.ingestLexemeForms).toHaveBeenCalledWith(
       lexeme.forms,
       savedLexeme,
+      undefined,
     );
-    expect(wordsService.ingestLexemeWords).toHaveBeenCalledWith(savedLexeme);
+    expect(wordsService.ingestLexemeWords).toHaveBeenCalledWith(
+      savedLexeme,
+      undefined,
+    );
   });
 
   it("should ingest pronunciations and skip forms ingestion when no forms exist", async () => {
@@ -810,7 +809,7 @@ describe(LexemesService, () => {
 
     expect(
       pronunciationService.ingestLexemePronunciations,
-    ).toHaveBeenCalledWith(savedLexeme, []);
+    ).toHaveBeenCalledWith(savedLexeme, [], undefined);
     expect(formsService.ingestLexemeForms).not.toHaveBeenCalled();
   });
 

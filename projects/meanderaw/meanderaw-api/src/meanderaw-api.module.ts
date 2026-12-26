@@ -9,9 +9,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema, singleScanRule } from "./meanderaw-api.constants";
 import { AttributesModule } from "./modules/attributes/attributes.module";
-import { CharacteristicsModule } from "./modules/characteristics/characteristics.module";
 import { CorsModule } from "./modules/cors/cors.module";
-import { MeanderGroupsModule } from "./modules/meander-groups/meander-groups.module";
 import { MeandersQueryModule } from "./modules/meanders-query/meanders-query.module";
 import { MeandersModule } from "./modules/meanders/meanders.module";
 
@@ -37,11 +35,9 @@ import { MeandersModule } from "./modules/meanders/meanders.module";
     MeanderawDatabaseModule,
     LoggerModule,
     AttributesModule,
-    CharacteristicsModule,
     CorsModule,
     MeandersModule,
     MeandersQueryModule,
-    MeanderGroupsModule,
   ],
 })
 export class MeanderawApiModule {}

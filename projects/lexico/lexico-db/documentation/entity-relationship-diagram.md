@@ -354,6 +354,27 @@ erDiagram
 ```mermaid
 erDiagram
   direction LR
+  library_sources {
+    string id PK "not nullable"
+    string content "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string path "not nullable"
+    string source "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  library_texts {
+    string id PK "not nullable"
+    string author "not nullable"
+    string content "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string path "not nullable"
+    string source "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   query_embeddings {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -363,6 +384,17 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
     string words "not nullable"
+  }
+  wiktionary_pages {
+    string id PK "not nullable"
+    string category "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string href "not nullable"
+    string html "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    string word "not nullable"
   }
 ```
 

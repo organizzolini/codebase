@@ -23,6 +23,14 @@ describe(SkeletonBody, () => {
     );
   });
 
+  it("draws four rows of three months for the year", () => {
+    render(<SkeletonBody layout="calendar-year" />);
+
+    expect(
+      screen.getAllByTestId("layout-calendar-year-skeleton-month"),
+    ).toHaveLength(12);
+  });
+
   it.each([
     ["table", "layout-database-table-skeleton"],
     ["timeline", "layout-timeline-skeleton"],

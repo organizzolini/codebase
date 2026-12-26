@@ -2,6 +2,7 @@ import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 import {
   Attribute,
+  AttributeGroupingStep,
   AttributeMetric,
   Attributes,
 } from "@codebase/interface/attributes";
@@ -18,28 +19,26 @@ export class EnumerransBucketEntity {
   slug!: string;
 }
 
-/** An attribute, with its place in the tag graph and what it cites. */
+/** A bucket set a number attribute groups by. */
+@ObjectType("EnumerransGroupingStep")
+export class EnumerransGroupingStepEntity extends AttributeGroupingStep {
+  @Field(() => [EnumerransBucketEntity], {
+    description: "Its values that hold numbers, in order.",
+  })
+  buckets!: EnumerransBucketEntity[];
+
+  @Field(() => String, { description: "What it means." })
+  note!: string;
+}
+
+/** A root, an attribute or a value, with what it cites. */
 @ObjectType("EnumerransAttribute")
 export class EnumerransAttributeEntity extends Attribute {
-  @Field(() => [EnumerransBucketEntity], {
-    description:
-      "A bucket set's values that hold numbers, in order; null for a tag or a field.",
+  @Field(() => [EnumerransGroupingStepEntity], {
+    description: "The bucket sets a number attribute groups by.",
     nullable: true,
   })
-  buckets?: EnumerransBucketEntity[] | null;
-
-  @Field(() => [String], {
-    description: "The slugs of the other tags it is under, beside `parent`.",
-  })
-  furtherParents!: string[];
-
-  @Field(() => Boolean, { description: "Whether a filter may pick the tag." })
-  isFilterable!: boolean;
-
-  @Field(() => Boolean, {
-    description: "Whether it is a tag, not a bucket set or a field.",
-  })
-  isTag!: boolean;
+  override groupingSteps?: EnumerransGroupingStepEntity[] | null = null;
 
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];
@@ -77,7 +76,7 @@ export class EnumerransMetricEntity extends AttributeMetric {
   unit!: string;
 }
 
-/** An OEIS sequence a tag, bucket set or field cites. */
+/** An OEIS sequence an attribute or value cites. */
 @ObjectType("EnumerransOeis")
 export class EnumerransOeisEntity {
   @Field(() => String, { description: "Its A-number." })
@@ -97,7 +96,7 @@ export class EnumerransOeisEntity {
 @ObjectType("EnumerransAttributes")
 export class EnumerransAttributesEntity extends Attributes {
   @Field(() => [EnumerransAttributeEntity], {
-    description: "Every tag by rank, then the bucket sets and the fields.",
+    description: "Every root, then every attribute, then every value.",
   })
   override attributes: EnumerransAttributeEntity[] = [];
 

@@ -3,11 +3,17 @@ import { z } from "zod";
 import {
   countSetKeys,
   findBetweenProblem,
+  findNumberProblem,
+  findTextProblem,
   isWithinFilterTreeLimits,
   readRoot,
 } from "./query-inputs.utilities";
 
-import type { FilterNodeValue } from "./query-inputs.types";
+import type {
+  FilterNodeValue,
+  QueryInputValue,
+  QueryLimits,
+} from "./query-inputs.types";
 
 // 🔐 Private Constants
 
@@ -21,9 +27,15 @@ const FILTER_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** How a filter condition compares its field with its values. */
 export const CONDITION_OPERATORS = {
+  ALL_OF: "all-of",
+  ANY: "any",
+  AT_LEAST: "at-least",
+  AT_MOST: "at-most",
   BETWEEN: "between",
   CONTAINS: "contains",
+  GREATER_THAN: "greater-than",
   IS: "is",
+  LESS_THAN: "less-than",
   MATCHES: "matches",
   MEANS: "means",
   SIMILAR_TO: "similar-to",
@@ -60,6 +72,14 @@ export const PATH_MAXIMUM_LENGTH = 8;
 /** The most rows a page may hold. */
 export const PAGE_MAXIMUM_SIZE = 100;
 
+/** The operators comparing with one number. */
+const NUMBER_OPERATORS: ReadonlySet<string> = new Set([
+  CONDITION_OPERATORS.AT_LEAST,
+  CONDITION_OPERATORS.AT_MOST,
+  CONDITION_OPERATORS.GREATER_THAN,
+  CONDITION_OPERATORS.LESS_THAN,
+]);
+
 const kebabSlugSchema = z.string().regex(KEBAB_SLUG);
 
 const filterSlugSchema = z.string().regex(FILTER_SLUG);
@@ -68,19 +88,23 @@ const conditionSchema = z
   .object({
     field: kebabSlugSchema,
     operator: z.enum(CONDITION_OPERATORS),
-    values: z.array(z.string().max(CONDITION_MAXIMUM_LENGTH)).min(1),
+    values: z.array(z.string().max(CONDITION_MAXIMUM_LENGTH)),
   })
   .superRefine(({ operator, values }, context) => {
+    let message: string | undefined;
+
     if (operator === CONDITION_OPERATORS.BETWEEN) {
-      const message = findBetweenProblem(values);
-      if (message !== undefined) {
-        context.addIssue({ code: "custom", message });
-      }
-    } else if (values.some((value) => value.trim() === "")) {
-      context.addIssue({
-        code: "custom",
-        message: "A condition's values must not be blank.",
+      message = findBetweenProblem(values);
+    } else if (NUMBER_OPERATORS.has(operator)) {
+      message = findNumberProblem(values);
+    } else {
+      message = findTextProblem(values, {
+        isOptional: operator === CONDITION_OPERATORS.ANY,
       });
+    }
+
+    if (message !== undefined) {
+      context.addIssue({ code: "custom", message });
     }
   });
 
@@ -118,34 +142,6 @@ const filteringSchema = z
   })
   .pipe(z.object({ root: filterNodeSchema }));
 
-const groupingSchema = z
-  .object({
-    filters: z.array(filterSlugSchema).max(GROUPING_MAXIMUM_FILTERS).nullish(),
-    levels: z.array(kebabSlugSchema).max(GROUPING_MAXIMUM_LEVELS),
-  })
-  .refine(
-    ({ filters, levels }) =>
-      (filters ?? []).every((filter) =>
-        levels.includes(filter.slice(0, filter.indexOf("/"))),
-      ),
-    { error: "A grouping's filters must belong to its levels." },
-  );
-
-const sortingSchema = z.object({
-  levels: z
-    .array(
-      z.object({
-        field: kebabSlugSchema,
-        order: z.enum(["ascending", "descending"]),
-      }),
-    )
-    .max(SORTING_MAXIMUM_LEVELS),
-});
-
-const selectingSchema = z.object({
-  attributes: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_ATTRIBUTES),
-});
-
 /** The metric slugs a level query asks for. */
 export const metricsSchema = z
   .array(kebabSlugSchema)
@@ -153,29 +149,61 @@ export const metricsSchema = z
 
 const viewingSchema = z.object({ view: kebabSlugSchema });
 
-const paginationSchema = z.object({
-  page: z.number().int().min(1),
-  size: z.number().int().min(1).max(PAGE_MAXIMUM_SIZE),
-});
-
-/**
- * The standard query an API answers; a path fits its grouping.
- */
-export const queryInputSchema = z
-  .object({
-    filtering: filteringSchema.nullish(),
-    grouping: groupingSchema.nullish(),
-    pagination: paginationSchema,
-    path: z.array(filterSlugSchema).max(PATH_MAXIMUM_LENGTH).nullish(),
-    selecting: selectingSchema.nullish(),
-    sorting: sortingSchema.nullish(),
-    viewing: viewingSchema.nullish(),
-  })
-  .superRefine((query, context) => {
-    if ((query.path?.length ?? 0) > (query.grouping?.levels.length ?? 0)) {
-      context.addIssue({
-        code: "custom",
-        message: "A path cannot be deeper than the grouping levels.",
-      });
-    }
+/** The standard query an API answers, within its limits; build it once. */
+export const queryInputSchema = ({
+  groupingFilters = GROUPING_MAXIMUM_FILTERS,
+  groupingLevels = GROUPING_MAXIMUM_LEVELS,
+  pageSize = PAGE_MAXIMUM_SIZE,
+  pathLength = Math.max(PATH_MAXIMUM_LENGTH, groupingLevels),
+  selectingAttributes = SELECTING_MAXIMUM_ATTRIBUTES,
+  sortingLevels = SORTING_MAXIMUM_LEVELS,
+}: Partial<QueryLimits> = {}): z.ZodType<QueryInputValue> => {
+  const grouping = z
+    .object({
+      filters: z.array(filterSlugSchema).max(groupingFilters).nullish(),
+      levels: z.array(kebabSlugSchema).max(groupingLevels),
+    })
+    .refine(
+      ({ filters, levels }) =>
+        (filters ?? []).every((filter) =>
+          levels.includes(filter.slice(0, filter.indexOf("/"))),
+        ),
+      { error: "A grouping's filters must belong to its levels." },
+    );
+  const sorting = z.object({
+    levels: z
+      .array(
+        z.object({
+          field: kebabSlugSchema,
+          order: z.enum(["ascending", "descending"]),
+        }),
+      )
+      .max(sortingLevels),
   });
+
+  return z
+    .object({
+      filtering: filteringSchema.nullish(),
+      grouping: grouping.nullish(),
+      pagination: z.object({
+        page: z.number().int().min(1),
+        size: z.number().int().min(1).max(pageSize),
+      }),
+      path: z.array(filterSlugSchema).max(pathLength).nullish(),
+      selecting: z
+        .object({
+          attributes: z.array(kebabSlugSchema).max(selectingAttributes),
+        })
+        .nullish(),
+      sorting: sorting.nullish(),
+      viewing: viewingSchema.nullish(),
+    })
+    .superRefine((query, context) => {
+      if ((query.path?.length ?? 0) > (query.grouping?.levels.length ?? 0)) {
+        context.addIssue({
+          code: "custom",
+          message: "A path cannot be deeper than the grouping levels.",
+        });
+      }
+    });
+};

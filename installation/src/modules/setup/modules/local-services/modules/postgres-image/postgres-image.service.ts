@@ -15,7 +15,6 @@ import {
   LOGIN_TIMEOUT,
   POSTGRES_IMAGE,
   POSTGRES_IMAGE_BUILD_TARGET,
-  POSTGRES_IMAGE_CI_TARGET,
   POSTGRES_IMAGE_PULL_TARGET,
   PULL_TIMEOUT,
   REGISTRY,
@@ -26,7 +25,7 @@ import {
 import type { z } from "zod";
 
 /**
- * Gets the Postgres image: the published one first, a build when that fails.
+ * Gets the Postgres image: the published one, or a build where that does not run.
  *
  * `GITHUB_PACKAGES_TOKEN` signs in through a Docker configuration that is deleted afterwards,
  * or by the next run, and never appears in a command line.
@@ -46,35 +45,32 @@ export class PostgresImageService {
 
   // 🔏 Private Methods
 
-  /** Builds the image into the log file, from the registry's cache when signed in. */
-  private build(token: string | undefined): boolean {
+  /** Builds the image into the log file. */
+  private build(): boolean {
     const logPath = path.join(os.homedir(), IMAGE_BUILD_LOG_PATH);
-    const target = token
-      ? POSTGRES_IMAGE_CI_TARGET
-      : POSTGRES_IMAGE_BUILD_TARGET;
-    const run = (environment: NodeJS.ProcessEnv = {}): number =>
-      this.execution.execute(
-        [
-          "sh",
-          "-c",
-          'exec "$@" > "$0" 2>&1',
-          logPath,
-          "pnpm",
-          "exec",
-          "nx",
-          "run",
-          target,
-          STREAMED_OUTPUT,
-        ],
-        { env: environment, timeout: BUILD_TIMEOUT },
-      ).status;
 
     console.info(
       `🐳 Building the Postgres image, which can take up to an hour. Log: ${logPath}`,
     );
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
 
-    if ((token ? this.signedIn(token, run) : run()) === 0) {
+    const result = this.execution.execute(
+      [
+        "sh",
+        "-c",
+        'exec "$@" > "$0" 2>&1',
+        logPath,
+        "pnpm",
+        "exec",
+        "nx",
+        "run",
+        POSTGRES_IMAGE_BUILD_TARGET,
+        STREAMED_OUTPUT,
+      ],
+      { timeout: BUILD_TIMEOUT },
+    );
+
+    if (result.status === 0) {
       return true;
     }
 
@@ -85,7 +81,7 @@ export class PostgresImageService {
     return false;
   }
 
-  /** Gives a temporary configuration what a build needs from the real one. */
+  /** Gives a temporary configuration what Docker needs from the real one. */
   private configureDocker(folder: string): void {
     const real = path.join(os.homedir(), ".docker");
 
@@ -119,22 +115,8 @@ export class PostgresImageService {
     return path.join(os.homedir(), LOGIN_FOLDER_PATH);
   }
 
-  /** The real Docker configuration, empty when there is none to read. */
-  private readConfig(file: string): z.infer<typeof DOCKER_CONFIG_SCHEMA> {
-    try {
-      return DOCKER_CONFIG_SCHEMA.parse(
-        JSON.parse(fs.readFileSync(file, "utf8")),
-      );
-    } catch {
-      return {};
-    }
-  }
-
-  /** Runs a task with a temporary Docker configuration signed in to the registry. */
-  private signedIn<Result>(
-    token: string,
-    task: (environment: NodeJS.ProcessEnv, isSignedIn: boolean) => Result,
-  ): Result {
+  /** Pulls the published image, signed in through a temporary Docker configuration. */
+  private pull(token: string): void {
     const folder = this.loginFolder();
     this.clearLogin();
     fs.mkdirSync(folder, { mode: 0o700, recursive: true });
@@ -159,11 +141,28 @@ export class PostgresImageService {
         console.info(
           `⚠️  Could not sign in to ${REGISTRY}: ${this.execution.stderrOf(login).trim()}`,
         );
+
+        return;
       }
 
-      return task(environment, login.status === 0);
+      this.nx.run(["run", POSTGRES_IMAGE_PULL_TARGET, STREAMED_OUTPUT], {
+        env: environment,
+        output: "inherit",
+        timeout: PULL_TIMEOUT,
+      });
     } finally {
       this.clearLogin();
+    }
+  }
+
+  /** The real Docker configuration, empty when there is none to read. */
+  private readConfig(file: string): z.infer<typeof DOCKER_CONFIG_SCHEMA> {
+    try {
+      return DOCKER_CONFIG_SCHEMA.parse(
+        JSON.parse(fs.readFileSync(file, "utf8")),
+      );
+    } catch {
+      return {};
     }
   }
 
@@ -174,35 +173,41 @@ export class PostgresImageService {
     fs.rmSync(this.loginFolder(), { force: true, recursive: true });
   }
 
-  /** Makes sure the image is here, saying why when it cannot be. */
+  /**
+   * Pulls a missing image, or builds it where the published one does not run.
+   *
+   * @throws Error - When the pull fails.
+   */
   public ensureImage(): boolean {
     if (this.exists()) {
       return true;
     }
 
-    const token = process.env["GITHUB_PACKAGES_TOKEN"];
-
     // Docker pulls a single-platform image on any host, to run it emulated.
-    if (token && process.arch !== "x64") {
+    if (process.arch !== "x64") {
       console.info(
         "🐳 The published Postgres image is amd64 only, so this machine builds its own.",
       );
-    } else if (token) {
-      this.signedIn(token, (environment, isSignedIn) => {
-        if (isSignedIn) {
-          this.nx.run(["run", POSTGRES_IMAGE_PULL_TARGET, STREAMED_OUTPUT], {
-            env: environment,
-            output: "inherit",
-            timeout: PULL_TIMEOUT,
-          });
-        }
-      });
+
+      return this.build();
+    }
+
+    const token = process.env["GITHUB_PACKAGES_TOKEN"];
+
+    if (token) {
+      this.pull(token);
 
       if (this.exists()) {
         return true;
       }
     }
 
-    return this.build(token);
+    const reason = token
+      ? "The published Postgres image could not be pulled; the lines above say why."
+      : "GITHUB_PACKAGES_TOKEN is not set, so the published Postgres image could not be pulled.";
+
+    throw new Error(
+      `${reason} To build it instead, which can take up to an hour, run: pnpm exec nx run ${POSTGRES_IMAGE_BUILD_TARGET}`,
+    );
   }
 }

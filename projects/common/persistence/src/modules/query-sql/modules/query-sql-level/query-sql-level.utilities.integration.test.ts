@@ -1,0 +1,580 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  QUERY_SQL_ENGINES,
+  querySqlFixtureMap,
+  startQuerySqlFixture,
+} from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
+import { QuerySqlBinder } from "../../query-sql.entities";
+import {
+  compileFilter,
+  compileHeading,
+} from "../query-sql-filter/query-sql-filter.utilities";
+
+import { compileLevel } from "./query-sql-level.utilities";
+
+import type { QuerySqlFixture } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
+import type {
+  QuerySqlLevelQuery,
+  QuerySqlMap,
+  QuerySqlMetric,
+} from "../../query-sql.types";
+
+// 🏷️ Types
+
+/** A level and the headings it lists, with their counts. */
+type Case = readonly [
+  string,
+  Partial<QuerySqlLevelQuery> & Pick<QuerySqlLevelQuery, "field">,
+  readonly (readonly [string, number])[],
+  number,
+];
+
+/** One row of a level. */
+interface Row {
+  readonly count: null | number;
+  readonly items: number;
+  readonly [metric: string]: null | number | string;
+  readonly slug: null | string;
+  readonly total: number;
+}
+
+// 🧩 Helpers
+
+/** A project's filter keeping every record. */
+const keepAll = async (): Promise<string> => {
+  const condition = await Promise.resolve("true");
+
+  return condition;
+};
+
+const PAGE = { limit: 100, offset: 0 };
+
+const RANK = { aggregate: "sum", name: "rank_sum", sql: `n."rank"` } as const;
+const LOW = { aggregate: "min", name: "low", sql: `n."rank"` } as const;
+const HIGH = { aggregate: "max", name: "high", sql: `n."rank"` } as const;
+
+const METRICS: readonly QuerySqlMetric[] = [
+  { measures: [RANK], slug: "mean", sql: `"rank_sum" / "count"` },
+  {
+    measures: [RANK, LOW, HIGH],
+    slug: "per-spread",
+    sql: `"rank_sum" / nullif("high" - "low", 0)`,
+  },
+];
+
+/** A filter keeping some records. */
+const LOW_RANKS = {
+  condition: { field: "rank", operator: "at-most", values: ["6"] },
+} as const;
+
+/** A filter keeping no record. */
+const NOTHING = {
+  condition: { field: "rank", operator: "is", values: ["99"] },
+} as const;
+
+/** Each column's and project's own headings, in their keys' order. */
+const KEYED: readonly Case[] = [
+  [
+    "a number's values",
+    { field: "rank" },
+    [
+      ["1", 1],
+      ["2", 2],
+      ["3", 1],
+      ["4", 1],
+      ["5", 1],
+      ["6", 1],
+      ["7", 1],
+      ["10", 1],
+      ["12", 1],
+      ["other", 2],
+    ],
+    12,
+  ],
+  [
+    "a double's values, a whole one without its fraction",
+    { field: "score" },
+    [
+      ["1.5", 1],
+      ["2.5", 2],
+      ["3.5", 1],
+      ["4.5", 1],
+      ["5.5", 1],
+      ["6.5", 1],
+      ["7.5", 1],
+      ["10.5", 1],
+      ["12", 1],
+      ["other", 2],
+    ],
+    12,
+  ],
+  [
+    "a chosen whole double",
+    { field: "score", headings: ["12", "12.0"] },
+    [["12", 1]],
+    12,
+  ],
+  [
+    "a boolean's values",
+    { field: "active" },
+    [
+      ["false", 6],
+      ["true", 4],
+      ["other", 2],
+    ],
+    12,
+  ],
+  [
+    "a text's values, a literal `other` among them",
+    { field: "name" },
+    [
+      ["100% sure", 1],
+      ["Alphabet", 1],
+      ["Delta", 1],
+      ["O'Neil", 1],
+      ["a.b", 1],
+      ["alpha", 1],
+      ["axb", 1],
+      ["beta", 1],
+      ["gamma", 1],
+      ["other", 1],
+      ["under_score", 1],
+      ["other", 1],
+    ],
+    12,
+  ],
+  [
+    "a project's own keys",
+    { field: "initial" },
+    [
+      ["1", 1],
+      ["a", 4],
+      ["b", 1],
+      ["d", 1],
+      ["g", 1],
+      ["o", 2],
+      ["u", 1],
+      ["other", 1],
+    ],
+    12,
+  ],
+  [
+    "keys by count, `other` last",
+    { field: "rank", order: "descending" },
+    [
+      ["2", 2],
+      ["1", 1],
+      ["3", 1],
+      ["4", 1],
+      ["5", 1],
+      ["6", 1],
+      ["7", 1],
+      ["10", 1],
+      ["12", 1],
+      ["other", 2],
+    ],
+    12,
+  ],
+  [
+    "chosen keys, in the order chosen",
+    { field: "rank", headings: ["10", "99", "2", "10"] },
+    [
+      ["10", 1],
+      ["2", 2],
+    ],
+    12,
+  ],
+  [
+    "chosen odd slugs",
+    { field: "name", headings: ["O'Neil", "' or '1'='1", "100% sure"] },
+    [
+      ["O'Neil", 1],
+      ["100% sure", 1],
+    ],
+    12,
+  ],
+  [
+    "chosen keys and `other`",
+    { field: "initial", headings: ["other", "o", "a"] },
+    [
+      ["o", 2],
+      ["a", 4],
+      ["other", 1],
+    ],
+    12,
+  ],
+];
+
+/** Flags' and links' headings, in menu order. */
+const LISTED: readonly Case[] = [
+  [
+    "flags",
+    { field: "color" },
+    [
+      ["blue", 2],
+      ["green", 4],
+      ["red", 4],
+      ["other", 5],
+    ],
+    12,
+  ],
+  [
+    "links, once a record however many ids link it",
+    { field: "material" },
+    [
+      ["wood", 5],
+      ["oak", 3],
+      ["metal", 3],
+      ["other", 6],
+    ],
+    12,
+  ],
+  [
+    "flags, fewest first and `other` last",
+    { field: "color", order: "ascending" },
+    [
+      ["blue", 2],
+      ["green", 4],
+      ["red", 4],
+      ["other", 5],
+    ],
+    12,
+  ],
+  [
+    "flags, most first and `other` last",
+    { field: "color", order: "descending" },
+    [
+      ["green", 4],
+      ["red", 4],
+      ["blue", 2],
+      ["other", 5],
+    ],
+    12,
+  ],
+  [
+    "links, fewest first",
+    { field: "material", order: "ascending" },
+    [
+      ["oak", 3],
+      ["metal", 3],
+      ["wood", 5],
+      ["other", 6],
+    ],
+    12,
+  ],
+  [
+    "chosen flags",
+    { field: "color", headings: ["other", "blue", "red", "blue"] },
+    [
+      ["blue", 2],
+      ["red", 4],
+      ["other", 5],
+    ],
+    12,
+  ],
+  [
+    "chosen links, one with no id",
+    { field: "material", headings: ["cloth", "metal"] },
+    [["metal", 3]],
+    12,
+  ],
+  [
+    "no link with an id chosen",
+    { field: "material", headings: ["cloth"] },
+    [],
+    12,
+  ],
+  [
+    "links under `other` alone",
+    { field: "material", headings: ["other"] },
+    [["other", 6]],
+    12,
+  ],
+  [
+    "what an opened path keeps",
+    { field: "material", path: [{ field: "color", value: "red" }] },
+    [
+      ["wood", 4],
+      ["oak", 2],
+      ["metal", 2],
+    ],
+    4,
+  ],
+  [
+    "what a path of two keeps",
+    {
+      field: "color",
+      path: [
+        { field: "rank", value: "other" },
+        { field: "material", value: "other" },
+      ],
+    },
+    [
+      ["green", 1],
+      ["other", 1],
+    ],
+    2,
+  ],
+  [
+    "what a filter and a path keep",
+    {
+      field: "color",
+      filter: {
+        condition: { field: "rank", operator: "at-most", values: ["2"] },
+      },
+      path: [{ field: "initial", value: "a" }],
+    },
+    [
+      ["green", 1],
+      ["red", 2],
+      ["other", 1],
+    ],
+    3,
+  ],
+];
+
+/** Every attribute a level can group by. */
+const FIELDS = [
+  "active",
+  "born",
+  "color",
+  "initial",
+  "key",
+  "material",
+  "name",
+  "rank",
+  "score",
+  "seen",
+];
+
+// 🧪 Tests
+
+describe(compileLevel, () => {
+  let fixture: QuerySqlFixture;
+
+  beforeAll(async () => {
+    fixture = await startQuerySqlFixture();
+  });
+
+  afterAll(async () => {
+    await fixture.stop();
+  });
+
+  /** A level's rows. */
+  async function level(
+    map: QuerySqlMap,
+    query: Case[1] & Pick<Partial<QuerySqlLevelQuery>, "page">,
+  ): Promise<Row[]> {
+    const binder = new QuerySqlBinder();
+    const { sort, sql } = await compileLevel(
+      { page: PAGE, ...query },
+      map,
+      binder,
+    );
+
+    return fixture.select<Row>(sql, sort, binder.parameters);
+  }
+
+  describe.each(QUERY_SQL_ENGINES)("on %s", (engine) => {
+    const map = querySqlFixtureMap(engine);
+
+    it.each([...LISTED, ...KEYED])(
+      "lists %s",
+      async (_name, query, headings, items) => {
+        expect.hasAssertions();
+
+        const total = headings.length;
+
+        await expect(level(map, query)).resolves.toStrictEqual(
+          total === 0
+            ? [{ count: null, items, slug: null, total }]
+            : headings.map(([slug, count]) => ({ count, items, slug, total })),
+        );
+      },
+    );
+
+    it.each(
+      FIELDS.flatMap((field) => [
+        [field, "under a filter", LOW_RANKS] as const,
+        [field, "unfiltered", undefined] as const,
+      ]),
+    )(
+      "counts under each %s heading %s what opening it keeps",
+      async (field, _filtered, filter) => {
+        expect.hasAssertions();
+
+        const rows = await level(map, { field, filter });
+
+        for (const { count, slug } of rows) {
+          const binder = new QuerySqlBinder();
+          const conditions = [
+            await compileFilter(filter, map, binder),
+            await compileHeading({ field, value: slug ?? "" }, map, binder),
+          ];
+          const kept = await fixture.select(
+            `select n."id" as "id" from ${map.items.from} where ${conditions.join(" and ")}`,
+            [`"id"`],
+            binder.parameters,
+          );
+
+          expect({ count: kept.length, slug }).toStrictEqual({ count, slug });
+        }
+
+        expect(rows.length).toBeGreaterThan(0);
+      },
+    );
+
+    it.each([...FIELDS])(
+      "gives %s one row of no heading when nothing is kept",
+      async (field) => {
+        expect.hasAssertions();
+
+        await expect(
+          level(map, { field, filter: NOTHING, metrics: METRICS }),
+        ).resolves.toStrictEqual([
+          {
+            count: null,
+            items: 0,
+            mean: null,
+            "per-spread": null,
+            slug: null,
+            total: 0,
+          },
+        ]);
+      },
+    );
+
+    it.each([
+      ["color", ["green", "red"]],
+      ["material", ["oak", "metal"]],
+      ["rank", ["2", "3"]],
+    ])("pages %s headings", async (field, slugs) => {
+      expect.hasAssertions();
+
+      const second = await level(map, {
+        field,
+        page: { limit: 2, offset: 1 },
+      });
+      const past = await level(map, { field, page: { limit: 2, offset: 50 } });
+
+      expect(second.map(({ slug }) => slug)).toStrictEqual(slugs);
+      expect(past).toStrictEqual([
+        { count: null, items: 12, slug: null, total: second[0]?.total },
+      ]);
+    });
+
+    it.each([
+      [
+        "color",
+        [
+          ["blue", 4, 4],
+          ["green", 2.25, 4.5],
+          ["red", 4, 16 / 9],
+          ["other", 5.4, 2.7],
+        ],
+      ],
+      [
+        "material",
+        [
+          ["wood", 4.2, 21 / 9],
+          ["oak", 10 / 3, 10 / 3],
+          ["metal", 17 / 3, 17 / 7],
+          ["other", 4.5, 2.7],
+        ],
+      ],
+      [
+        "active",
+        [
+          ["false", 6, 3.6],
+          ["true", 4, 16 / 6],
+          ["other", null, null],
+        ],
+      ],
+    ])("measures each %s heading", async (field, expected) => {
+      expect.hasAssertions();
+
+      const rows = await level(map, { field, metrics: METRICS });
+
+      expect(
+        rows.map((row) => [row.slug, row["mean"], row["per-spread"]]),
+      ).toStrictEqual(expected);
+    });
+
+    it("gives null for a division by zero", async () => {
+      expect.hasAssertions();
+
+      const [first] = await level(map, { field: "rank", metrics: METRICS });
+
+      expect(first).toStrictEqual({
+        count: 1,
+        items: 12,
+        mean: 1,
+        "per-spread": null,
+        slug: "1",
+        total: 10,
+      });
+    });
+
+    it("groups flags whose terms read several columns", async () => {
+      expect.hasAssertions();
+
+      const own: QuerySqlMap = {
+        ...map,
+        read: () => ({
+          columnOf: (slug) =>
+            slug === "warm"
+              ? `(n."is_red" or n."is_green")`
+              : `(n."is_blue" and not n."is_red")`,
+          kind: "flags",
+          values: ["warm", "cool"],
+        }),
+      };
+
+      await expect(level(own, { field: "mood" })).resolves.toStrictEqual([
+        { count: 6, items: 12, slug: "warm", total: 3 },
+        { count: 1, items: 12, slug: "cool", total: 3 },
+        { count: 5, items: 12, slug: "other", total: 3 },
+      ]);
+    });
+
+    it("writes a project's keys as its own slugs", async () => {
+      expect.hasAssertions();
+
+      const own: QuerySqlMap = {
+        ...map,
+        read: () => ({
+          filter: keepAll,
+          headings: () => `n."rank"`,
+          kind: "custom",
+          slug: (key) => `'r' || ${key}::text`,
+        }),
+      };
+
+      await expect(
+        level(own, { field: "any", headings: ["r2", "2", "other"] }),
+      ).resolves.toStrictEqual([
+        { count: 2, items: 12, slug: "r2", total: 2 },
+        { count: 2, items: 12, slug: "other", total: 2 },
+      ]);
+    });
+
+    it("puts a map's common table expressions first", async () => {
+      expect.hasAssertions();
+
+      const own: QuerySqlMap = {
+        ...map,
+        read: () => ({
+          filter: keepAll,
+          headings: (binder) =>
+            `(select "word" from ${binder.with(`select ${binder.bind("all", "text")}::varchar as "word"`)})`,
+          kind: "custom",
+        }),
+      };
+
+      await expect(level(own, { field: "any" })).resolves.toStrictEqual([
+        { count: 12, items: 12, slug: "all", total: 1 },
+      ]);
+    });
+  });
+});

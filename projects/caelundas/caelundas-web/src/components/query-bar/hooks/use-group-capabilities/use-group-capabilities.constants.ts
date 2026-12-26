@@ -17,6 +17,7 @@ export const LOCKED_CALENDAR_GROUPS: Readonly<
   "calendar-day": ["day"],
   "calendar-month": ["month", "week", "day"],
   "calendar-week": ["week", "day"],
+  "calendar-year": ["year", "month"],
 };
 
 /**

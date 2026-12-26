@@ -3,6 +3,7 @@
   "projectType": "application",
   "sourceRoot": "projects/meanderaw/meanderaw-web/src",
   "tags": [
+    "container:image",
     "domain:meanderaw",
     "framework:react",
     "framework:tanstack-start",
@@ -51,6 +52,7 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},

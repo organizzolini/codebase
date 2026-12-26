@@ -29,11 +29,9 @@ export class HebrewKatakanaLetterAttributesService {
   public hebrewEvaluators(
     facts: LetterFacts<"Hebrew">,
   ): readonly AttributeEvaluator<number>[] {
-    const { prefix, ...definition } = facts;
-
     return this.letterUtilitiesService.evaluators({
-      ...definition,
-      key: (name) => `${prefix}${name}HebrewCount`,
+      ...facts,
+      key: (name) => `${facts.prefix}${name}HebrewCount`,
       script: "Hebrew",
     });
   }
@@ -42,11 +40,9 @@ export class HebrewKatakanaLetterAttributesService {
   public katakanaEvaluators(
     facts: LetterFacts<"Katakana">,
   ): readonly AttributeEvaluator<number>[] {
-    const { prefix, ...definition } = facts;
-
     return this.letterUtilitiesService.evaluators({
-      ...definition,
-      key: (name) => `${prefix}${name}KatakanaCount`,
+      ...facts,
+      key: (name) => `${facts.prefix}${name}KatakanaCount`,
       script: "Katakana",
     });
   }

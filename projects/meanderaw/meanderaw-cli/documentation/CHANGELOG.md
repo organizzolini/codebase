@@ -1,3 +1,35 @@
+## 0.0.8 (2026-12-26)
+
+### 🚀 Features
+
+- **meanderaw:** ✨ describe meanders in three levels ([#4109](https://github.com/organizzolini/codebase/pull/4109), [#3995](https://github.com/organizzolini/codebase/issues/3995))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.28
+
+## 0.0.7 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.27
+
+## 0.0.6 (2026-12-25)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.26
+
+## 0.0.5 (2026-12-25)
+
+### 🚀 Features
+
+- **meanderaw,presentation:** ✨ browse meanders with the shared query strips ([#3977](https://github.com/organizzolini/codebase/pull/3977), [#3853](https://github.com/organizzolini/codebase/issues/3853))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.25
+
 ## 0.0.4 (2026-12-25)
 
 ### 🧱 Updated Dependencies

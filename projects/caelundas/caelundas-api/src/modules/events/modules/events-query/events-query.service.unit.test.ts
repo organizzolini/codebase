@@ -150,7 +150,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(await query({ dates: null }));
 
       expect(count(sql, "filtering as materialized")).toBe(1);
-      expect(sql).not.toContain("calendar_event_tags");
+      expect(sql).not.toContain("calendar_event_attributes");
       expect(sql).not.toContain("grouping as");
       expect(sql).not.toContain("measures as");
     });
@@ -259,7 +259,7 @@ describe(EventsQueryService, () => {
       );
 
       expect(sql).toContain(
-        "l.calendar_event_id in (select id from filtering)) l join tag_trees t",
+        "l.calendar_event_id in (select id from filtering)) l join attribute_trees t",
       );
     });
 
@@ -330,7 +330,7 @@ describe(EventsQueryService, () => {
       const service = await create();
       const statement = service.compileFacets(null, null, await createIndex());
 
-      expect(statement.sort).toStrictEqual(["tag_id"]);
+      expect(statement.sort).toStrictEqual(["attribute_id"]);
     });
 
     it("narrows the links to the matched events only when narrowed", async () => {

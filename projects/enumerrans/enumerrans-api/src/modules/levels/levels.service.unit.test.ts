@@ -49,7 +49,7 @@ describe(LevelsService, () => {
     statement.mockReset();
     setting.mockReset();
     compileLevel.mockReset();
-    compileLevel.mockReturnValue({
+    compileLevel.mockResolvedValue({
       parameters: [1],
       sort: ["position"],
       sql: "statement",

@@ -58,16 +58,6 @@ Because `pino-pretty` is named as a string transport target rather than
 imported, no static analysis can see the reference. It is a real dependency of
 this package so it resolves wherever `pino` does.
 
-## File logging helpers
-
-Commands that stream failures to a log file share two helpers rather than
-re-deriving timestamps and output paths:
-
-| Method                                       | Returns                                                         |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| `buildErrorLogEntry(context, error)`         | `{ errorMessage, logLine }` — normalizes `unknown` errors       |
-| `createTimestampedOutputLogFilePath(prefix)` | `<cwd>/output/<prefix>-<ISO timestamp>.log`, creating `output/` |
-
 ## Development
 
 ```bash

@@ -413,7 +413,7 @@ export class EventFilterSqlService {
           ];
     conditions.push(join(picked, "or"));
 
-    return `e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where ${conditions.join(" and ")})`;
+    return `e.id in (select l.calendar_event_id from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id where ${conditions.join(" and ")})`;
   }
 
   /** A time key as a condition; a bare period id keeps every event. */

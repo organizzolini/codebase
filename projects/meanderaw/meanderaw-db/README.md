@@ -55,7 +55,7 @@ This project was generated from the [nestjs-database-project](../../../configura
 
 **The meander's shape.** The Postgres schema for
 [meanderaw-cli](../meanderaw-cli/README.md) and the apps that read the meanders: the TypeORM
-entities for a meander row, the catalog of characteristics, the attributes and their
+entities for a meander row, the attributes and their
 expression trees, and the links from a meander to each, with the migrations that build
 their tables.
 

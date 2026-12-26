@@ -10,7 +10,7 @@ describe("stored events utilities", () => {
     it("queries with the location and the range as text", async () => {
       expect.hasAssertions();
 
-      const rows = [{ summary: "Full Moon", tags: ["moon"] }];
+      const rows = [{ attributes: ["moon"], summary: "Full Moon" }];
       const query = vi.fn<DataSource["query"]>().mockResolvedValue(rows);
       const dataSource = { query } as unknown as DataSource;
 

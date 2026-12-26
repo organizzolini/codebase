@@ -6,6 +6,7 @@ import {
   ChartGantt,
   Database,
   Galaxy,
+  Grid3x3,
   Sigma,
   Square,
   Table,
@@ -24,6 +25,7 @@ import type { LucideIcon } from "lucide-react";
  * Every layout the calendar offers, in the order the toolbar lists them.
  */
 export const LAYOUT_NAMES = [
+  "calendar-year",
   "calendar-month",
   "calendar-week",
   "calendar-day",
@@ -43,6 +45,7 @@ export const LAYOUT_LABELS: Readonly<
   "calendar-day": "Day",
   "calendar-month": "Month",
   "calendar-week": "Week",
+  "calendar-year": "Year",
   charts: "Charts",
   skyfield: "Skyfield",
   table: "Table",
@@ -60,6 +63,8 @@ export const LAYOUT_NOTES: Readonly<
   "calendar-month":
     "Every day of the month in a grid, with its events as pills.",
   "calendar-week": "Seven days by the hour.",
+  "calendar-year":
+    "Every month of the year in a grid, with its events as pills.",
   charts: "Bar charts of metrics over the groups, stacked by subgroup.",
   skyfield: "Explore the skyfield directly, with controls to pan and zoom.",
   table: "Events as rows nested under their groups, with the columns you pick.",
@@ -76,6 +81,7 @@ export const LAYOUT_ICONS: Readonly<
   "calendar-day": Square,
   "calendar-month": CalendarDays,
   "calendar-week": CalendarRange,
+  "calendar-year": Grid3x3,
   charts: ChartColumn,
   skyfield: Galaxy,
   table: Table,
@@ -89,7 +95,12 @@ export const LAYOUT_ICONS: Readonly<
 export const LAYOUT_MENU = [
   {
     icon: Calendar,
-    layouts: ["calendar-month", "calendar-week", "calendar-day"],
+    layouts: [
+      "calendar-year",
+      "calendar-month",
+      "calendar-week",
+      "calendar-day",
+    ],
     name: "Calendar",
     note: "Days in a grid or by the hour.",
     slug: "calendar",
@@ -147,6 +158,7 @@ export const LAYOUT_PERIODS: Readonly<
   "calendar-day": "this day",
   "calendar-month": "this month",
   "calendar-week": "this week",
+  "calendar-year": "this year",
   charts: "in these days",
   skyfield: "in these days",
   table: "in these days",

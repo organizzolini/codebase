@@ -54,7 +54,7 @@ export class FilterConditionInput {
   operator!: ConditionOperator;
 
   @Field(() => [String], {
-    description: `Each at most ${CONDITION_MAXIMUM_LENGTH} characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.`,
+    description: `Each at most ${CONDITION_MAXIMUM_LENGTH} characters. BETWEEN includes both ends, either empty when open. IS takes text or option slugs. ANY takes exceptions, possibly none.`,
   })
   values!: string[];
 }
