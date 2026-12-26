@@ -113,6 +113,36 @@ describe(GroupOrderService, () => {
     expect(order).not.toContain("join");
   });
 
+  it("gives equal labels one place, and none to an attribute the tree lacks", async () => {
+    expect.hasAssertions();
+
+    const index = await createAttributeIndex([
+      {
+        children: [
+          { id: "first", key: "body-first", name: "Same", rank: 1 },
+          { id: "second", key: "body-second", name: "Same", rank: 2 },
+        ],
+        id: "body",
+        key: "body",
+        name: "Body",
+      },
+    ]);
+    const order = written(
+      await compile({
+        grouping: [
+          { attributes: ["first", "second", "gone"], field: "attribute:body" },
+        ],
+        index,
+        sort: [{ direction: "asc", kind: "name" }],
+      }),
+    );
+
+    expect(order).toMatch(
+      /when 'body-first' then (\d+) when 'body-second' then \1 else/u,
+    );
+    expect(order).not.toContain("gone");
+  });
+
   it("reads a measured column for a reserved key, and an attribute's place last", async () => {
     expect.hasAssertions();
 

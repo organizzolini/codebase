@@ -35,6 +35,7 @@ const ATTRIBUTES = [
     key: "harmonic",
     name: "Harmonic",
   },
+  { id: "id-lonely", key: "lonely", name: "Lonely" },
   {
     children: [{ id: "id-hours", key: "duration-hours", name: "Hours" }],
     id: "id-duration",
@@ -75,11 +76,13 @@ describe(EventFilterMapService, () => {
     ["body", "is", ["body-mars"], ["id-mars"]],
     ["body", "all-of", ["body-mars", "body"], ["id-mars", "id-body"]],
     ["body", "any", [], ["id-body", "id-mars"]],
+    ["body-mars", "is", ["body-mars"], ["id-mars"]],
     ["harmonic", "is", ["6"], ["id-6"]],
     ["harmonic", "at-least", ["3"], ["id-6"]],
     ["harmonic", "between", ["", "6"], ["id-2", "id-6"]],
     ["harmonic", "is", ["harmonic-2"], ["id-2"]],
     ["duration", "is", ["duration-hours"], ["id-hours"]],
+    ["lonely", "is", ["lonely"], ["id-lonely"]],
   ])(
     "finds %s %s %j by its links",
     async (field, operator, operands, bound) => {
@@ -101,6 +104,17 @@ describe(EventFilterMapService, () => {
     await expect(compile("harmonic", "is", "7")).resolves.toMatchObject({
       sql: "coalesce(false, false)",
     });
+  });
+
+  it("compares no numbers for an attribute whose values have none", async () => {
+    expect.hasAssertions();
+
+    await expect(compile("body", "is", "6")).resolves.toMatchObject({
+      sql: "coalesce(false, false)",
+    });
+    await expect(compile("body", "at-least", "6")).rejects.toThrow(
+      'A filter on "body" does not take "at-least".',
+    );
   });
 
   it("asks `any` for a value but none of those named", async () => {

@@ -250,6 +250,27 @@ describe(CalendarEventsInputService, () => {
       ).toThrow(/not a heading of level 1/u);
     });
 
+    it("filters by the path alone when the query has no filter", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const parsed = service.parse(
+        {
+          query: {
+            grouping: { levels: ["body", "month"] },
+            pagination: PAGE,
+            path: ["body/body-mars"],
+          },
+        },
+        await createAttributeIndex(ATTRIBUTES),
+        createSeedCatalog(),
+      );
+
+      expect(parsed.filter).toStrictEqual({
+        and: [on("body", "is", "body-mars")],
+      });
+    });
+
     it("reads a filtering alone, as attributes takes it", async () => {
       expect.hasAssertions();
 
@@ -331,6 +352,10 @@ describe(CalendarEventsInputService, () => {
       ).toStrictEqual([
         { attributes: ["mars", "venus"], field: "attribute:body" },
         { attributes: [], field: "month" },
+      ]);
+      // One with no values is a group of its own.
+      expect(service.toGrouping([["no-sort", []]], index)).toStrictEqual([
+        { attributes: ["no-sort"], field: "attribute:no-sort" },
       ]);
       expect(
         service.toGrouping([["body", ["body-mars"]]], index),

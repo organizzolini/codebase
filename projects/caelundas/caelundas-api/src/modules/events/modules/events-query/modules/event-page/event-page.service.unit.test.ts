@@ -140,6 +140,20 @@ describe(EventPageService, () => {
     expect(sql).toContain("where l.start >= (select min(b.start)");
   });
 
+  it("reads every event's links for an attribute sort over no days", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const { sql } = await service.compile(
+      await query({
+        sort: [{ attribute: "body", direction: "asc", kind: "attribute" }],
+      }),
+    );
+
+    expect(sql).toContain("place0");
+    expect(sql).not.toContain("min(b.start)");
+  });
+
   it("leaves out a sort by a value, which places no event", async () => {
     expect.hasAssertions();
 

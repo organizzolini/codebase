@@ -59,6 +59,8 @@ describe(EventFilterTimeKeysService, () => {
     expect(service.parseTimeKey("day-2026-02-30")).toBeNull();
     expect(service.parseTimeKey("month_bad")).toBeNull();
     expect(service.parseTimeKey("month-2026-13")).toBeNull();
+    expect(service.parseTimeKey("month-2026")).toBeNull();
+    expect(service.parseTimeKey("day-2026-3-1")).toBeNull();
     expect(service.parseTimeKey("week-2026-03-30")).toBeNull();
     expect(service.parseTimeKey("during_week-2026-03-29")).toBeNull();
     expect(service.parseTimeKey("end_month-2026-02")).toBeNull();

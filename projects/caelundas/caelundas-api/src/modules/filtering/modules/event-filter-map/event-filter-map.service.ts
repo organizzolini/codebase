@@ -15,7 +15,10 @@ import {
 import { EventFilterTimeKeysService } from "../event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import type { AttributeIndex } from "../../../attributes/attributes.types";
+import type {
+  AttributeIndex,
+  AttributeNode,
+} from "../../../attributes/attributes.types";
 import type { AttributeSource } from "./event-filter-map.types";
 import type {
   QuerySqlBinder,
@@ -60,13 +63,10 @@ export class EventFilterMapService {
       throw new BadRequestException(`Unknown attribute "${condition.field}".`);
     }
 
-    const keys = [
-      condition.field,
-      ...(index.children.get(id) ?? []).flatMap(
-        (child) => index.keyById.get(child) ?? [],
-      ),
-    ];
-    const { operator, values } = this.toNumbered(condition, keys, index);
+    const nodes = [id, ...(index.children.get(id) ?? [])].flatMap(
+      (nodeId) => index.nodes.get(nodeId) ?? [],
+    );
+    const { operator, values } = this.toNumbered(condition, nodes);
 
     if (operator === "is") {
       return this.compileCarried(values, attributes, binder);
@@ -82,6 +82,7 @@ export class EventFilterMapService {
 
     if (operator !== "any") throw this.refuseOperator(condition);
 
+    const keys = nodes.map(({ key }) => key);
     const held = this.compileCarried(keys, attributes, binder);
 
     return values.length === 0
@@ -379,8 +380,7 @@ export class EventFilterMapService {
    */
   private toNumbered(
     condition: QuerySqlCondition,
-    keys: readonly string[],
-    index: AttributeIndex,
+    nodes: readonly AttributeNode[],
   ): QuerySqlCondition {
     const { operator, values } = condition;
     const isEquality =
@@ -390,8 +390,7 @@ export class EventFilterMapService {
       return condition;
     }
 
-    const numbers = keys.flatMap((key) => {
-      const name = index.nodes.get(index.idByKey.get(key) ?? "")?.name ?? "";
+    const numbers = nodes.flatMap(({ key, name }) => {
       const digits = /\d+$/u.exec(name)?.[0];
 
       return digits === undefined ? [] : [[key, Number(digits)] as const];
