@@ -17,6 +17,9 @@ export const REMAINS_NOTES = {
   deleted: "still there, makes no call now",
 } as const;
 
+/** Names the tool that wrote the report. */
+export const HEADING = "## 🔬 Callidescope";
+
 /** Says what the report's words mean, to a reader new to them. */
 export const LEGEND =
   '_An entry point is a function a stack starts at. Depth counts the functions on its longest chain, itself included, "at least" when a call could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._';

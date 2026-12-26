@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  HEADING,
   LEGEND,
   LISTED_ENTRY_POINTS,
   REMAINS_NOTES,
@@ -159,6 +160,11 @@ export class ComparisonReportService {
     );
   }
 
+  /** A name, in bold when its row changed. */
+  private markName(name: string, isMarked: boolean): string {
+    return isMarked ? `<b>${name}</b>` : name;
+  }
+
   /** The table of stacks created and deleted. */
   private renderChangeTable(
     changes: readonly {
@@ -263,13 +269,14 @@ export class ComparisonReportService {
     kept: number,
   ): string {
     const shown = items.slice(0, kept);
-
-    return [
+    const sections = [
       ...this.renderHeading(comparison, items, shown),
       ...this.renderProjects(shown),
       ...this.renderEntryOnly(shown),
       ...this.renderNote(items.length - kept),
-    ].join("\n\n");
+    ];
+
+    return sections.length === 0 ? "" : [HEADING, ...sections].join("\n\n");
   }
 
   /** The line saying how much was left out, when anything was. */
@@ -293,7 +300,10 @@ export class ComparisonReportService {
       ...this.renderDetails(
         "Stacks, entry point first, unnamed callbacks left out",
         stacks.length,
-        stacks.map((stack) => this.renderStack(stack)).join("\n"),
+        this.comparisonItemsService
+          .groupStacks(stacks)
+          .map((group) => this.renderStack(group))
+          .join("\n"),
       ),
     ];
   }
@@ -309,23 +319,28 @@ export class ComparisonReportService {
     return projects.flatMap((name) => this.renderProject(name, shown));
   }
 
-  /** One chain of calls, the callables whose rows run down it in bold. */
-  private renderStack({
-    frames,
-    marked,
-    startsIn,
-  }: ComparisonItem & { kind: "stack" }): string {
-    const names = frames.map((address) => {
-      const name = this.formatName(
-        this.comparisonItemsService.shortenAddress(address),
-      );
+  /** Chains equal but for their entry point, as one line. */
+  private renderStack(
+    group: readonly (ComparisonItem & { kind: "stack" })[],
+  ): string {
+    const entries = group.map(({ frames }) => String(frames[0]));
+    const label = this.labelNames(entries);
+    const heads = group.map(({ frames, marked, startsIn }) => {
+      const entry = String(frames[0]);
+      const where =
+        startsIn === undefined ? "" : `in ${this.formatName(startsIn)}: `;
 
-      return marked.includes(address) ? `<b>${name}</b>` : name;
+      return `${where}${this.markName(label(entry), marked.includes(entry))}`;
     });
-    const where =
-      startsIn === undefined ? "" : `in ${this.formatName(startsIn)}: `;
+    const marked = new Set(group.flatMap((stack) => stack.marked));
+    const shared = (group[0]?.frames.slice(1) ?? []).map((address) =>
+      this.markName(
+        this.formatName(this.comparisonItemsService.shortenAddress(address)),
+        marked.has(address),
+      ),
+    );
 
-    return `- ${where}${names.join(" → ")}`;
+    return `- ${[heads.join(", "), ...shared].join(" → ")}`;
   }
 
   /** A titled table, folded when long, or nothing when it has no rows. */
@@ -416,7 +431,9 @@ export class ComparisonReportService {
    * changed, and `undefined` when a limit leaves no room for what did.
    */
   public render(args: RenderComparisonArguments): string | undefined {
-    const { comparison } = args;
+    const comparison = this.comparisonItemsService.nameProjects(
+      args.comparison,
+    );
     const items = this.comparisonItemsService.listItems(comparison);
     const maximum = args.maximumCharacters ?? Number.POSITIVE_INFINITY;
     const whole = this.renderKept(comparison, items, items.length);
@@ -431,7 +448,7 @@ export class ComparisonReportService {
     // A limit too small for even the counts gets less, never more.
     return [
       this.renderKept(comparison, items, kept),
-      [this.countChanges(comparison, items), note].join("\n\n"),
+      [HEADING, this.countChanges(comparison, items), note].join("\n\n"),
       note,
     ].find((markdown) => markdown !== "" && markdown.length <= maximum);
   }

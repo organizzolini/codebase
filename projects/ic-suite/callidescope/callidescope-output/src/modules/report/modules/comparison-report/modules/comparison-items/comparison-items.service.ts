@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { Injectable } from "@nestjs/common";
 
 import type { ComparisonItem, FoundStack } from "./comparison-items.types";
@@ -172,6 +174,20 @@ export class ComparisonItemsService {
     return remains === "not-an-entry-point";
   }
 
+  /** What stacks equal but for their entry point have in common. */
+  private keyShared({
+    frames,
+    projectName,
+  }: {
+    readonly frames: readonly string[];
+    readonly projectName: string;
+  }): string {
+    // A chain of one frame has no tail to share.
+    const shared = frames.length > 1 ? frames.slice(1) : frames;
+
+    return [projectName, ...shared].join("\n");
+  }
+
   /** What was created or deleted: table rows, and entry points alone. */
   private listChanges({ created, deleted }: CallidescopeComparison): {
     entries: ComparisonItem[];
@@ -231,7 +247,14 @@ export class ComparisonItemsService {
     const stacks = this.foldTails(this.findStacks(comparison));
     const projects = this.listProjectsByName(comparison, stacks);
 
-    return stacks.map(({ frames, marked, projectName, startProjectName }) => ({
+    const sorted = stacks.toSorted(
+      (first, second) =>
+        second.frames.length - first.frames.length ||
+        this.keyShared(first).localeCompare(this.keyShared(second)) ||
+        String(first.frames[0]).localeCompare(String(second.frames[0])),
+    );
+
+    return sorted.map(({ frames, marked, projectName, startProjectName }) => ({
       frames,
       kind: "stack" as const,
       marked,
@@ -278,6 +301,25 @@ export class ComparisonItemsService {
 
   // 🌎 Public Methods
 
+  /** The stacks that read as one line, in the order they were listed. */
+  public groupStacks(
+    items: readonly ComparisonItem[],
+  ): (ComparisonItem & { kind: "stack" })[][] {
+    const groups = new Map<string, (ComparisonItem & { kind: "stack" })[]>();
+
+    for (const item of items) {
+      if (item.kind === "stack") {
+        const key = this.keyShared(item);
+        const group = groups.get(key) ?? [];
+
+        group.push(item);
+        groups.set(key, group);
+      }
+    }
+
+    return [...groups.values()];
+  }
+
   /** Each count worth saying, in words and in order. */
   public listCounts(
     { updated }: CallidescopeComparison,
@@ -311,6 +353,59 @@ export class ComparisonItemsService {
       ...this.listStacks(comparison),
       ...entries,
     ];
+  }
+
+  /**
+   * The comparison with each project named by its folder, or by its path where
+   * another project's folder has the same name.
+   */
+  public nameProjects(
+    comparison: CallidescopeComparison,
+  ): CallidescopeComparison {
+    const { created, deleted, unresolved, updated } = comparison;
+    const rows = [...created, ...deleted, ...updated];
+    const paths = new Set(
+      [
+        ...rows,
+        ...unresolved,
+        ...updated.map(({ framesProjectName }) => ({
+          projectName: framesProjectName,
+        })),
+      ].flatMap(({ projectName }) => projectName ?? []),
+    );
+    const folders = new Map<string, number>();
+
+    for (const each of paths) {
+      const folder = path.posix.basename(each);
+
+      folders.set(folder, (folders.get(folder) ?? 0) + 1);
+    }
+
+    const name = (projectName: string): string => {
+      const folder = path.posix.basename(projectName);
+
+      return folders.get(folder) === 1 ? folder : projectName;
+    };
+    const rename = <Row extends { projectName: string }>(row: Row): Row => ({
+      ...row,
+      projectName: name(row.projectName),
+    });
+
+    return {
+      created: created.map((row) => rename(row)),
+      deleted: deleted.map((row) => rename(row)),
+      unresolved: unresolved.map((row) =>
+        row.projectName === undefined
+          ? row
+          : { ...row, projectName: name(row.projectName) },
+      ),
+      updated: updated.map((row) => ({
+        ...rename(row),
+        ...(row.framesProjectName === undefined
+          ? {}
+          : { framesProjectName: name(row.framesProjectName) }),
+      })),
+    };
   }
 
   /** The `Type.member` of an address. */

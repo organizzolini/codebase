@@ -109,7 +109,9 @@ describe(ComparisonReportService, () => {
     });
 
     expect(markdown).toMatchInlineSnapshot(`
-      "**Call stacks:** 2 created · 1 deleted · 1 deeper · 1 shallower · 1 wider · 1 narrower · 1 now an entry point · 1 no longer an entry point
+      "## 🔬 Callidescope
+
+      **Call stacks:** 2 created · 1 deleted · 1 deeper · 1 shallower · 1 wider · 1 narrower · 1 now an entry point · 1 no longer an entry point
 
       _An entry point is a function a stack starts at. Depth counts the functions on its longest chain, itself included, "at least" when a call could not be followed. Breadth is how many functions one calls directly. Bold marks the ones that changed._
 
@@ -248,7 +250,7 @@ describe(ComparisonReportService, () => {
         },
       }),
     ).toBe(
-      "**Entry points not found:** <code>a.ts#lost</code> (before only), <code>a.ts#gone</code> (before and after) · **Ambiguous:** <code>a.ts#two</code> (after only) · **Invalid:** <code>a.ts#bad</code> (after only)",
+      "## 🔬 Callidescope\n\n**Entry points not found:** <code>a.ts#lost</code> (before only), <code>a.ts#gone</code> (before and after) · **Ambiguous:** <code>a.ts#two</code> (after only) · **Invalid:** <code>a.ts#bad</code> (after only)",
     );
   });
 
@@ -266,8 +268,101 @@ describe(ComparisonReportService, () => {
         },
       }),
     ).toBe(
-      "**Entry points not found:** <code>a.ts#gone</code> in <code>x</code> (before only), <code>a.ts#gone</code> in <code>y</code> (after only)",
+      "## 🔬 Callidescope\n\n**Entry points not found:** <code>a.ts#gone</code> in <code>x</code> (before only), <code>a.ts#gone</code> in <code>y</code> (after only)",
     );
+  });
+
+  it("starts by naming the tool", () => {
+    expect(
+      service.render({
+        comparison: { ...EMPTY, created: [change("a.ts#made")] },
+      }),
+    ).toMatch(/^## 🔬 Callidescope\n\n\*\*Call stacks:/);
+  });
+
+  it("prints stacks that differ only in their start once, deepest first", () => {
+    const parsed = (name: string): CallStackChange =>
+      change(`a.ts#${name}`, {
+        frames: [`a.ts#${name}`, "b.ts#parse", "b.ts#read"],
+      });
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        created: [
+          parsed("Command.parseTwo"),
+          change("a.ts#Command.run", {
+            frames: ["a.ts#Command.run", "c.ts#a", "c.ts#b", "c.ts#c"],
+          }),
+          parsed("Command.parseOne"),
+          change("a.ts#Command.stop", {
+            frames: ["a.ts#Command.stop", "c.ts#end"],
+          }),
+        ],
+        updated: [
+          update("a.ts#Command.parseTwo", {
+            frames: ["a.ts#Command.parseTwo", "b.ts#parse", "b.ts#read"],
+          }),
+          update("b.ts#read", {
+            frames: ["a.ts#Command.parseOne", "b.ts#parse", "b.ts#read"],
+          }),
+        ],
+      },
+    });
+
+    expect(markdown).toContain(
+      [
+        "<summary>Stacks, entry point first, unnamed callbacks left out (4)</summary>",
+        "",
+        "- <code>Command.run</code> → <code>a</code> → <code>b</code> → <code>c</code>",
+        "- <code>Command.parseOne</code>, <b><code>Command.parseTwo</code></b> → <code>parse</code> → <b><code>read</code></b>",
+        "- <code>Command.stop</code> → <code>end</code>",
+      ].join("\n"),
+    );
+  });
+
+  it("takes entry points off a shared line before the line goes", () => {
+    // Long, so dropping one saves more than the note about it costs.
+    const names = ["one", "six", "two"].map((name) => name.repeat(12));
+    const [first = "", second = "", third = ""] = names;
+    const comparison: CallidescopeComparison = {
+      ...EMPTY,
+      created: names.map((name) =>
+        change(`a.ts#${name}`, { frames: [`a.ts#${name}`, "a.ts#leaf"] }),
+      ),
+    };
+    const whole = service.render({ comparison }) ?? "";
+
+    expect(whole).toContain(
+      `- <code>${first}</code>, <code>${second}</code>, <code>${third}</code> → <code>leaf</code>`,
+    );
+    expect(
+      service.render({ comparison, maximumCharacters: whole.length - 1 }),
+    ).toContain(
+      `- <code>${first}</code>, <code>${second}</code> → <code>leaf</code>`,
+    );
+  });
+
+  it("names projects by their folder, and by path where two folders match", () => {
+    const markdown = service.render({
+      comparison: {
+        ...EMPTY,
+        created: [
+          "configuration",
+          "projects/ic/tool-cli",
+          "projects/a/core",
+          "projects/b/core",
+        ].map((projectName, index) =>
+          change(`a.ts#made${String(index)}`, { projectName }),
+        ),
+      },
+    });
+
+    expect(markdown?.match(/^### .*$/gm)).toStrictEqual([
+      "### <code>configuration</code>",
+      "### <code>projects/a/core</code>",
+      "### <code>projects/b/core</code>",
+      "### <code>tool-cli</code>",
+    ]);
   });
 
   it("says how many entry points the deeper and shallower rows affected", () => {
@@ -403,6 +498,7 @@ describe(ComparisonReportService, () => {
     const comparison: CallidescopeComparison = {
       created: [
         change("a.ts#made", { frames: ["a.ts#made", "a.ts#leaf"] }),
+        change("a.ts#also", { frames: ["a.ts#also", "a.ts#leaf"] }),
         change("a.ts#shown", { remains: "not-an-entry-point" }),
       ],
       deleted: [],
@@ -535,7 +631,7 @@ describe(ComparisonReportService, () => {
     }
 
     expect(service.render({ comparison, maximumCharacters: 100 })).toBe(
-      "**Call stacks:** 1 created · 1 now an entry point\n\n_5 items left out to fit._",
+      "## 🔬 Callidescope\n\n**Call stacks:** 1 created · 1 now an entry point\n\n_5 items left out to fit._",
     );
     expect(service.render({ comparison, maximumCharacters: 30 })).toBe(
       "_5 items left out to fit._",
