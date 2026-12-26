@@ -225,6 +225,22 @@ describe("branchComparisonService (integration)", () => {
     ).rejects.toThrow("neither side holds a project at packages/gone");
   });
 
+  it("refuses a configured directory that holds a project on neither side", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository({
+      ...FILES,
+      "callidescope.config.js": WORKSPACE_CONFIGURATION.replace(
+        "export default {",
+        'export default { directories: ["packages/gone"],',
+      ),
+    });
+
+    await expect(repository.compare()).rejects.toThrow(
+      "neither side holds a project at packages/gone",
+    );
+  });
+
   it("measures a side as the checkout is measured", async () => {
     expect.hasAssertions();
 

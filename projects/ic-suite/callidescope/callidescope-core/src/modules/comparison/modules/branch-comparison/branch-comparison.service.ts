@@ -111,7 +111,6 @@ export class BranchComparisonService {
   /** Both sides as measured, or one error naming what could not be read. */
   private readStacks(
     outcomes: ExchangeResults<SideOutcome>,
-    directories: readonly string[],
   ): Record<Side, ComparedSide> {
     const failures: string[] = [];
     const absent: (readonly string[])[] = [];
@@ -137,9 +136,9 @@ export class BranchComparisonService {
       throw new UnmeasuredSideError(failures);
     }
 
-    const missing = directories.filter((directory) =>
-      absent.every((each) => each.includes(directory)),
-    );
+    // Named or configured: each side lists those it holds no project at.
+    const [first = [], second = []] = absent;
+    const missing = first.filter((directory) => second.includes(directory));
 
     if (missing.length > 0) {
       throw new MissingComparedProjectError(missing);
@@ -186,7 +185,7 @@ export class BranchComparisonService {
         directories: args.directories,
         folder,
       });
-      const { after, before } = this.readStacks(outcomes, args.directories);
+      const { after, before } = this.readStacks(outcomes);
 
       return this.comparisonService.compare({
         after,
