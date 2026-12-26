@@ -3,7 +3,10 @@ import { createElement } from "react";
 
 import { DateFacet } from "./date-facet";
 
-import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QueryFacetSegmentModel,
+} from "../../../query-strip/query-strip.types";
 import type { FilterDateRange } from "./date-facet.types";
 
 // 🌎 Public Functions
@@ -11,7 +14,12 @@ import type { FilterDateRange } from "./date-facet.types";
 /**
  * The facet of the days shown: back, the range button, forward, and Today while the days shown leave it out.
  */
-export function toDateFacet(date: Readonly<FilterDateRange>): QueryFacetModel {
+export function toDateFacet(
+  date: Readonly<FilterDateRange>,
+): QueryFacetModel & {
+  /** The range button first, which is always there. */
+  segments: readonly [QueryFacetSegmentModel, ...QueryFacetSegmentModel[]];
+} {
   const { navigation, picker } = date;
 
   return {

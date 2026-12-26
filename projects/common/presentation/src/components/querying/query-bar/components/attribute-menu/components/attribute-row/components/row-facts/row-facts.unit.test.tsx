@@ -1,0 +1,47 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { RowFacts } from "./row-facts";
+
+import type { AttributeRowModel } from "../../../../attribute-menu.types";
+
+const ROW: AttributeRowModel = {
+  attribute: {
+    count: 7,
+    isDisabled: false,
+    isFilteringRequired: false,
+    name: "Color",
+    note: "",
+    slug: "color",
+  },
+  beneath: "1/3",
+  blocked: undefined,
+  box: undefined,
+  isDisabled: false,
+  isExpanded: undefined,
+  path: ["color"],
+  place: 2,
+  trail: undefined,
+};
+
+describe(RowFacts, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
+  it("applies its class name and id", () => {
+    render(
+      <RowFacts
+        className="row-facts"
+        id="facts"
+        row={ROW}
+      />,
+    );
+
+    const facts = screen.getByTestId("row-facts");
+
+    expect(facts.className).toContain("row-facts");
+    expect(facts.id).toBe("facts");
+    expect(facts.textContent).toBe("71/3Place 2");
+  });
+});

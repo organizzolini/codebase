@@ -3,6 +3,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { useState } from "react";
@@ -62,6 +63,19 @@ function open(tree: HTMLElement, ...names: readonly RegExp[]): HTMLElement {
   return scope;
 }
 
+/** The actions of one facet, opened from its name by keyboard. */
+async function openActions(name: string): Promise<string[]> {
+  const button = within(
+    screen.getByRole("group", { name: "Select" }),
+  ).getByRole("button", { name });
+
+  button.focus();
+  fireEvent.keyDown(button, { key: "ArrowDown" });
+  await screen.findByRole("menu");
+
+  return screen.getAllByRole("menuitem").map((item) => item.textContent);
+}
+
 /** Opens the menu of the strip's opener, or of one of its facets. */
 async function openMenu(
   name: string,
@@ -79,6 +93,11 @@ async function openMenu(
       name,
     }),
   );
+
+  // A facet's tree is under Replace; the opener's opens at once.
+  if (name !== "Select") {
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Replace…" }));
+  }
 
   return screen.findByRole("tree");
 }
@@ -161,6 +180,73 @@ describe("select strip", () => {
     expect(row(tree, /^Fields/)).toBeDefined();
   });
 
+  describe("a facet's actions", () => {
+    const draw = (): void => {
+      render(
+        <Harness
+          catalog={HEADED}
+          initial={{
+            ...EMPTY_QUERY,
+            selecting: { attributes: ["square", "parity"] },
+          }}
+        />,
+      );
+    };
+
+    it("open from its name, with no ellipsis", async () => {
+      draw();
+
+      expect(screen.queryByRole("button", { name: /options$/u })).toBeNull();
+      await expect(openActions("Square")).resolves.toStrictEqual([
+        "Replace…",
+        "Move left",
+        "Move right",
+        "Only",
+        "Fold",
+        "Remove",
+      ]);
+    });
+
+    it("return the focus to the name, or to the next facet", async () => {
+      draw();
+      await openActions("Square");
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+
+      await waitFor(() => {
+        expect(document.activeElement?.textContent).toBe("Square");
+      });
+
+      await openActions("Square");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
+
+      await waitFor(() => {
+        expect(document.activeElement?.textContent).toBe("Parity");
+      });
+    });
+
+    it("replace the facet, returning the focus to its name", async () => {
+      draw();
+      await openActions("Parity");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Replace…" }));
+      // Listed by heading, as any selection is.
+      const tree = await screen.findByRole("tree");
+      const parity = open(tree, /^Fields/, /^Size/, /^Parity/);
+
+      fireEvent.click(row(parity, /^Even/));
+
+      expect(emitted.at(-1)?.selecting?.attributes).toStrictEqual([
+        "even",
+        "square",
+      ]);
+      await waitFor(() => {
+        expect(screen.queryByRole("tree")).toBeNull();
+      });
+      await waitFor(() => {
+        expect(document.activeElement?.textContent).toBe("Even");
+      });
+    });
+  });
+
   describe("over one ordered selection", () => {
     it("draws a pick only another strip offers as its slug", () => {
       render(
@@ -211,7 +297,7 @@ describe("select strip", () => {
           initial={{ ...EMPTY_QUERY, selecting: { attributes: ["name"] } }}
         />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "Name options" }));
+      fireEvent.click(screen.getByRole("button", { name: "Name" }));
 
       const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
