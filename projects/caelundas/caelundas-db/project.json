@@ -91,6 +91,7 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "recreate": {},
     "render-attribute-graph": {
       "cache": false,
       "description": "Draw the caelundas attribute graph, one arrow from each attribute to each attribute beneath it, as a Mermaid flowchart from the local database with the render-graph-data command; an attribute under two parents has two arrows into it; pass --args=\"--limit 8 --output-markdown attributes.md\" for the filter, sort, paging and output options",
@@ -118,7 +119,6 @@
         "cwd": "{workspaceRoot}"
       }
     },
-    "recreate": {},
     "seed": {
       "options": {
         "args": "--filter \"calendar_events=start_local_day <= date {end} and end_local_day >= date {start} and exists (select from caelundas.calendar_events where start_local_day between date {start} and date {end})\" --table calendar_event_attributes --table calendar_events --table constellation_boundaries --table constellation_edges --table constellations --table stars --table attribute_edges --table attributes --ingest",
