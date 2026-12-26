@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { ThreadNotFoundError, ThreadService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { describeGrammar } from "../prompt/prompt.utilities";
+import { PromptService } from "../prompt/prompt.service";
 
 import { ThreadsService } from "./threads.service";
 
 import type { ThreadDetails, ThreadSummary } from "@codebase/inference";
 import type { DeepMocked } from "@golevelup/ts-vitest";
+
+const PROVIDERS = [PromptService];
 
 const METADATA = {
   application: "affirmancy",
@@ -17,6 +19,7 @@ const METADATA = {
   subjectSlug: "head",
   subjectType: "color",
 };
+
 const CALL = {
   answer: "text",
   messages: [{ content: "write", role: "user" }],
@@ -31,6 +34,7 @@ async function build(): Promise<{
 }> {
   const { instance, mock } = await buildTestingModule(ThreadsService, {
     mocks: [ThreadService],
+    providers: PROVIDERS,
   });
 
   return { service: instance, threads: mock(ThreadService) };
@@ -58,6 +62,7 @@ const AFFIRMATIONS_METADATA = {
   subjectSlug: "fehu",
   subjectType: "rune",
 };
+
 const GRAMMAR = {
   emoji: "⭐",
   examples: [],
@@ -66,7 +71,9 @@ const GRAMMAR = {
   name: "Present Indicative",
   note: "Asserts a present state",
 };
-const GRAMMAR_NAME = describeGrammar(GRAMMAR).name;
+
+const GRAMMAR_NAME = new PromptService().describeGrammar(GRAMMAR).name;
+
 const REVIEW = {
   attempt: 1,
   grammar: { reason: null, valid: true },
@@ -75,6 +82,7 @@ const REVIEW = {
   subject: { reason: null, valid: true },
   text: "I am steady",
 };
+
 const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 
 /** The thread written as markdown, with its model messages when it has steps. */
@@ -112,6 +120,7 @@ describe(ThreadsService, () => {
 
     const { instance } = await buildTestingModule(ThreadsService, {
       mocks: [ThreadService],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(ThreadsService);

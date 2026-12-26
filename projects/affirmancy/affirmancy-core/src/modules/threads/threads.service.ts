@@ -6,7 +6,7 @@ import {
   ThreadService,
 } from "@codebase/inference";
 
-import { describeGrammar } from "../prompt/prompt.utilities";
+import { PromptService } from "../prompt/prompt.service";
 import {
   NO_TOKEN_USAGE,
   THREAD_APPLICATION,
@@ -49,7 +49,10 @@ import type {
 export class ThreadsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly threads: ThreadService) {}
+  constructor(
+    private readonly threads: ThreadService,
+    private readonly promptService: PromptService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -241,7 +244,7 @@ export class ThreadsService {
       if (outcome !== undefined || reviews.length > 0) {
         grammars.push({
           grammarId: grammar.id,
-          name: describeGrammar(grammar).name,
+          name: this.promptService.describeGrammar(grammar).name,
           ...(outcome === undefined ? {} : { outcome }),
           reviews,
         });
