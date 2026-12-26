@@ -35,12 +35,15 @@ export function toSheetEntries(
   {
     catalog,
     choices,
+    hidden = [],
     value,
     view,
   }: Readonly<{
     catalog: AttributeCatalog;
     /** What the Select strip offers, by `toSharedChoices`. */
     choices: SelectChoices | undefined;
+    /** The strips the page does not draw. */
+    hidden?: readonly string[] | undefined;
     value: QueryState;
     view: string;
   }>,
@@ -70,7 +73,7 @@ export function toSheetEntries(
   const entries: QuerySheetEntry[] = [];
 
   for (const [label, key, setting] of settings) {
-    if (setting !== false) {
+    if (setting !== false && !hidden.includes(key)) {
       entries.push({
         label,
         render: (): ReactNode => render(key),

@@ -170,6 +170,7 @@ export function toSharedChoices(
 
         nested.push({
           disabled: value.isDisabled,
+          icon: catalog.toIcon?.(value),
           links: toReferences(value),
           name: value.name,
           note: value.note,
@@ -183,6 +184,7 @@ export function toSharedChoices(
         nested,
         row: {
           disabled: attribute.isDisabled,
+          icon: catalog.toIcon?.(attribute),
           links: toReferences(attribute),
           name: attribute.name,
           note: attribute.note,

@@ -4,10 +4,14 @@ import { AttributeIconsProvider } from "./components/attribute-icons-provider/at
 import { EventQueryProvider } from "./components/event-query-provider/event-query-provider";
 import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type {
+  AttributeFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type {
   FacetFieldsFragment,
-  LevelsGrouping,
+  GroupingWrite,
+  SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -20,6 +24,7 @@ import type { ReactNode } from "react";
  * Context values and query state provided to the calendar tree.
  */
 export interface CalendarProvidersProperties {
+  attributes?: readonly AttributeFieldsFragment[];
   children?: ReactNode;
   className?: string;
   facets?: readonly FacetFieldsFragment[];
@@ -27,8 +32,8 @@ export interface CalendarProvidersProperties {
   filter?: readonly QueryFilterRule[] | undefined;
   layout?: LayoutName;
   onFilterChange?: (filter: QueryFilterRule[]) => void;
-  onGroupingChange?: (grouping: LevelsGrouping) => void;
-  onSortChange?: (sort: readonly SortLevelInput[] | undefined) => void;
+  onGroupingChange?: GroupingWrite;
+  onSortChange?: SortWrite;
   sort?: readonly SortLevelInput[] | undefined;
 }
 
@@ -41,6 +46,7 @@ export function CalendarProviders(
   properties: Readonly<CalendarProvidersProperties>,
 ): ReactNode {
   const {
+    attributes,
     children,
     className,
     facets = [],
@@ -80,6 +86,7 @@ export function CalendarProviders(
           open={opening.value}
         >
           <EventQueryProvider
+            attributes={attributes}
             className="contents"
             fields={fields}
             filter={filter}

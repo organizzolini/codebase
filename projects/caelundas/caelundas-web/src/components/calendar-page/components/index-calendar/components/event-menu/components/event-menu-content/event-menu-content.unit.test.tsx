@@ -5,6 +5,7 @@ import { ContextMenu } from "@codebase/presentation";
 
 import {
   createQueryValue,
+  lastWritten,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
 import { filterRule } from "../../../../../../../../../testing/event-filters";
@@ -71,8 +72,9 @@ describe(EventMenuContent, () => {
       ),
     );
 
-    expect(query.onSortChange).toHaveBeenCalledWith([
-      { field: "body", order: "DESCENDING" },
+    expect(lastWritten(query.onSortChange, query.sort ?? [])).toStrictEqual([
+      "body",
+      [{ field: "body", order: "DESCENDING" }],
     ]);
   });
 

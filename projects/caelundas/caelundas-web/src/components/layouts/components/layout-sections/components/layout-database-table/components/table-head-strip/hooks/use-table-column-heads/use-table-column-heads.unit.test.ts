@@ -170,9 +170,16 @@ describe(useTableColumnHeads, () => {
       actions.onSort?.("DESCENDING");
       actions.onClearSort?.();
 
-      expect(onSortChange.mock.calls).toStrictEqual([
-        [[{ field: "name", order: "DESCENDING" }]],
-        [undefined],
+      const held = [{ field: "name", order: "ASCENDING" }];
+
+      expect(
+        onSortChange.mock.calls.map(([field, write]) => [
+          field,
+          (write as (levels: typeof held) => unknown)(held),
+        ]),
+      ).toStrictEqual([
+        ["name", [{ field: "name", order: "DESCENDING" }]],
+        ["name", undefined],
       ]);
     });
 

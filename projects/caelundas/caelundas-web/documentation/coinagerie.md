@@ -194,6 +194,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
 - **midpoint**: Center ecliptic longitude (`midpointLongitude`) of each zodiac sign in `ZODIAC_SIGNS` used when focusing a sign.
+- **multivalued**: In `isMultivalued` on the API's `Attribute`, one an event may hold several values of.
 - **modality**: How a sign acts, one of cardinal, fixed or mutable, and the value and icon that group the three.
 - **monochrome**:
 - **moon**: Attribute value naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
@@ -358,6 +359,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**: Calendar day of the week as a grouping and color field, such as Monday through Sunday.
 - **window**: The browser's global object, read for the viewport's width and its media queries.
 - **winter**: Names the December solstice in the Yearly cycle values, the Sun's southernmost point.
+- **writer**: What changes the link: the event menu, a column header or a chart's sort button.
 - **yod**: Compound aspect pattern, the Yod, a Compound Aspect variant in the color path tests.
 - **york**: Second word of the `America/New_York` time zone that tests render the calendar in.
 - **yule**: Seasonal festival event at the winter solstice, mapped to its own SVG icon in the glyph set.

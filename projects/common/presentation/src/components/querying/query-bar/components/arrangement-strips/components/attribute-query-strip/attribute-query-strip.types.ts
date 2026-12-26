@@ -1,6 +1,5 @@
 import type {
   AttributeCatalog,
-  QueryCatalogLimits,
   QuerySortLevel,
   QueryState,
 } from "../../../../query-bar.types";
@@ -15,6 +14,8 @@ import type { ReactElement } from "react";
 
 /** What closes and opens a level's headings. */
 export interface CollapseHandlers {
+  canCollapse?: ((level: number) => boolean) | undefined;
+  canExpand?: ((level: number) => boolean) | undefined;
   onCollapseAll?: ((level: number) => void) | undefined;
   onExpandAll?: ((level: number) => void) | undefined;
 }
@@ -29,10 +30,10 @@ export interface EditedFilter {
 
 /** What the facets are drawn from. */
 export interface FacetsContext {
+  /** Whose limits choices may not pass, and whose icons are drawn. */
+  catalog: Pick<AttributeCatalog, "limits" | "toIcon">;
   /** The place of the filter whose values are open. */
   editedAt: number;
-  /** What a choice of operator may not pass. */
-  limits: QueryCatalogLimits | undefined;
   /** Each facet's words, by its place in the query. */
   names: readonly FacetName[];
   /** Told a filter's values should open, or close. */
@@ -50,9 +51,11 @@ export interface QueryDrawing {
   catalog: AttributeCatalog;
   /** The sorts chosen beside the standing default. */
   chosen: readonly QuerySortLevel[];
+  /** The default levels, while they stand for a grouping of none. */
+  grouped: readonly string[] | undefined;
   /** Whether something is scored, so relevance sorts. */
   isScored: boolean;
-  /** The query, with the standing default sort written last. */
+  /** The query, with the standing defaults written in. */
   query: QueryState;
   /** The default sort while it orders the results. */
   standing: QuerySortLevel | undefined;

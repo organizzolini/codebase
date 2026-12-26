@@ -34,6 +34,9 @@ export interface AttributeQueryStripProperties extends Omit<
   AnyCatalogStripProperties,
   "catalog" | "menus"
 > {
+  /** Whether a level has headings to close; offered without it. */
+  canCollapse?: ((level: number) => boolean) | undefined;
+  canExpand?: ((level: number) => boolean) | undefined;
   catalog: AttributeCatalog;
   /** The attributes whose values could not be read. */
   failedAttributes?: readonly string[] | undefined;
@@ -57,13 +60,8 @@ export interface AttributeQueryStripProperties extends Omit<
 export function AttributeQueryStrip(
   properties: Readonly<AttributeQueryStripProperties>,
 ): ReactNode {
-  const {
-    catalog,
-    className = "contents",
-    onChange,
-    strip,
-    value,
-  } = properties;
+  const { catalog, onChange, strip, value } = properties;
+  const { className = "contents" } = properties;
 
   // 🏗 Setup
   const drawing = toDrawing(catalog, value);
@@ -121,6 +119,7 @@ export function AttributeQueryStrip(
       )}
       renderValuePanel={properties.renderValuePanel}
       strip={strip}
+      toIcon={catalog.toIcon}
     />
   );
   const names: ReturnType<typeof toFacetName>[] = [];
@@ -136,8 +135,8 @@ export function AttributeQueryStrip(
   }
 
   const facets = toFacets({
+    catalog,
     editedAt: filter.editedAt,
-    limits: catalog.limits,
     names,
     onValues: (edited, isOpen) => {
       filter.setEdited(isOpen ? edited : undefined);

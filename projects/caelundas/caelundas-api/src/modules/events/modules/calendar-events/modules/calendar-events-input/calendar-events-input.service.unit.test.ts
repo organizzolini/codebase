@@ -1,7 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
-import { SortOrder } from "@codebase/interface";
+import { QueryRootsService, SortOrder } from "@codebase/interface";
 import { QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -24,6 +24,7 @@ import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
+import { CalendarEventsRootsService } from "./modules/calendar-events-roots/calendar-events-roots.service";
 
 import type { AttributeSpec } from "../../../../../../../testing/attributes/attribute-index";
 import type { Provider } from "@nestjs/common";
@@ -113,6 +114,8 @@ function on(field: string, operator: string, ...values: string[]): never {
 function providers(): Provider[] {
   return [
     ...ATTRIBUTES_PROVIDERS,
+    CalendarEventsRootsService,
+    QueryRootsService,
     EventFilterValuesService,
     EventFilterMapService,
     EventFilterTimeKeysService,
@@ -277,12 +280,14 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const read = service.readFiltering({
-        root: on("date", "between", "2026-03-01", "2026-03-31"),
-      });
+      const index = await createAttributeIndex(ATTRIBUTES);
+      const read = service.readFiltering(
+        { root: on("date", "between", "2026-03-01", "2026-03-31") },
+        index,
+      );
 
       expect(read.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(service.readFiltering(null).filter).toBeNull();
+      expect(service.readFiltering(null, index).filter).toBeNull();
     });
 
     it("refuses an ungrouped read of both events and metrics, sorting the whole set by any metric", async () => {

@@ -139,7 +139,8 @@ export function removeFacet(
 
   if (
     level === undefined ||
-    (strip === "group" && isRequiredLevel(index, level))
+    (strip === "group" &&
+      (isRequiredLevel(index, level) || isLoneDefault(index, level)))
   ) {
     return query;
   }
@@ -192,6 +193,14 @@ export function tidyFilters(query: QueryState): QueryState {
 }
 
 // 🔏 Private Functions
+
+/** Whether a level is the default grouping's one, standing for no grouping. */
+function isLoneDefault(
+  { attributes, steps }: AttributeIndex,
+  { field }: QuerySortLevel,
+): boolean {
+  return attributes.get(steps.get(field) ?? field)?.isLoneDefault === true;
+}
 
 /** Whether a level stands for an attribute always grouped by. */
 function isRequiredLevel(

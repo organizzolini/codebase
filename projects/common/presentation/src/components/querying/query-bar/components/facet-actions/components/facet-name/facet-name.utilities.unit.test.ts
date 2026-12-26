@@ -116,7 +116,11 @@ describe(toFacetName, () => {
     (operator, negated, values, words, shown) => {
       expect(
         nameRule({ field: "color", negated, operator, values }),
-      ).toStrictEqual({ name: "color", operator: words, values: shown });
+      ).toStrictEqual({
+        name: "color",
+        operator: words,
+        values: shown,
+      });
     },
   );
 
@@ -151,10 +155,18 @@ describe(toFacetName, () => {
   it("names what is not loaded by its slug", () => {
     expect(
       nameRule({ field: "tone", operator: "IS", values: ["warm"] }),
-    ).toStrictEqual({ name: "tone", operator: "is any of", values: "warm" });
+    ).toStrictEqual({
+      name: "tone",
+      operator: "is any of",
+      values: "warm",
+    });
     expect(
       nameRule({ field: "size", operator: "BETWEEN", values: ["1", ""] }),
-    ).toStrictEqual({ name: "size", operator: "is between", values: "from 1" });
+    ).toStrictEqual({
+      name: "size",
+      operator: "is between",
+      values: "from 1",
+    });
     expect(
       toFacetName(
         index,
@@ -216,5 +228,63 @@ describe(toFacetName, () => {
       operator: "is any of",
       values: "early",
     });
+  });
+
+  it("names a filter by its attribute where a step shares the slug", () => {
+    const shared = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      { ...DAY, name: "tenfold", slug: "weight-by-ten", valueType: "NUMBER" },
+    ]);
+    const rules: QueryFilterRule[] = [
+      { field: "weight-by-ten", operator: "IS", values: ["3"] },
+    ];
+    const query: QueryState = {
+      ...EMPTY,
+      filtering: { rules },
+      grouping: { levels: ["weight-by-ten"] },
+    };
+
+    expect(toFacetName(shared, query, { at: 0, strip: "filter" }).name).toBe(
+      "tenfold",
+    );
+    expect(toFacetName(shared, query, { at: 0, strip: "group" }).name).toBe(
+      "weight",
+    );
+  });
+
+  it("names the values a typed attribute is filtered by", () => {
+    const valued = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      {
+        ...DAY,
+        name: "Heavy one",
+        parents: [{ order: 1, slug: "weight" }],
+        slug: "heavy",
+        valueType: null,
+      },
+    ]);
+    const rules: QueryFilterRule[] = [
+      { field: "weight", operator: "IS", values: ["heavy"] },
+    ];
+    const query = { ...EMPTY, filtering: { rules } };
+
+    expect(
+      toFacetName(valued, query, { at: 0, strip: "filter" }),
+    ).toStrictEqual({
+      name: "weight",
+      operator: "is any of",
+      values: "Heavy one",
+    });
+  });
+
+  it("names the headings a group level is narrowed to", () => {
+    const query: QueryState = {
+      ...EMPTY,
+      grouping: { filters: ["color/red", "color/blue"], levels: ["color"] },
+    };
+
+    expect(toFacetName(index, query, { at: 0, strip: "group" }).name).toBe(
+      "color: red, blue",
+    );
   });
 });

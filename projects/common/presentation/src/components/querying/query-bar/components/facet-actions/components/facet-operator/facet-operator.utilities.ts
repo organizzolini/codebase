@@ -4,6 +4,7 @@ import {
 } from "../../../attribute-menu/components/value-panel/value-panel.constants";
 import { listComparisons } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
 import { PICKING_WORDS } from "../../facet-actions.constants";
+import { isPickedRule } from "../facet-name/facet-name.utilities";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type {
@@ -37,7 +38,7 @@ export function listChoices(
 
   if (strip !== "filter" || !rule || !attribute) return choices;
 
-  const isPicked = rule.operator === "ANY" || !index.inputs.has(field);
+  const isPicked = rule.operator === "ANY" || isPickedRule(index, rule);
   const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
   const comparisons = isPicked
     ? toPickingComparisons(attribute, rule)

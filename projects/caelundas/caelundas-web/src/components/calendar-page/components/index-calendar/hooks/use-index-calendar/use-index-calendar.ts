@@ -1,5 +1,11 @@
 import { useMemo } from "react";
 
+import {
+  expandSort,
+  splitGrouping,
+  splitSort,
+  toLayoutAttributes,
+} from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
   readDates,
@@ -7,11 +13,16 @@ import {
   toFilterEdit,
 } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { readDisplay } from "../../../../../query-bar/query-string.utilities";
+import {
+  defaultGroup,
+  readDisplay,
+} from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type {
+  GroupingWrite,
+  SortWrite,
+} from "../../../../../calendar-frame/events-api.types";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
@@ -26,7 +37,7 @@ import type { QueryFilterRule } from "@codebase/presentation";
 export function useIndexCalendar(
   options: Readonly<UseIndexCalendarOptions>,
 ): UseIndexCalendarResult {
-  const { facets = [], page, query, search = {} } = options;
+  const { attributes = [], facets = [], page, query, search = {} } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
   const { day } = readDateView(readDates(search.filtering?.rules), opening);
@@ -36,14 +47,15 @@ export function useIndexCalendar(
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const firstPosition =
-    page === null || page === undefined
-      ? undefined
-      : (page.page - 1) * page.size + 1;
-  const sort = value.sorting?.levels;
+  const firstPosition = page ? (page.page - 1) * page.size + 1 : undefined;
+  // As the reads take it: each root written out.
+  const sort = expandSort(value.sorting, attributes, {
+    columns: value.selecting?.attributes,
+    layout: opening,
+  });
 
   // 💪 Handlers
-  // The event menu writes through the strips' writer, so the link has one.
+  // The event menu and headers write through the strips' writer, from the link's own levels.
   const handlers = useMemo(
     () => ({
       handleFilterChange: (rules: QueryFilterRule[]): void => {
@@ -55,15 +67,32 @@ export function useIndexCalendar(
         // The days shown stay; only the rules narrowing them go.
         onChange({ ...value, filtering: { rules: [] } });
       },
-      handleGroupingChange: (grouping: LevelsGrouping): void => {
+      handleGroupingChange: ((field, write): void => {
+        const offered = toLayoutAttributes(attributes, {
+          columns: value.selecting?.attributes,
+          layout: opening,
+        });
+        const held =
+          value.grouping?.levels === undefined
+            ? defaultGroup(fields)
+            : value.grouping;
+        const grouping = write(splitGrouping(held, field, offered));
+
         onChange({ ...value, grouping });
-      },
+      }) satisfies GroupingWrite,
       // The table's headers and the Charts layout still hand over no sorts as `undefined`.
-      handleSortChange: (next: readonly SortLevelInput[] | undefined): void => {
+      handleSortChange: ((field, write): void => {
+        const offered = toLayoutAttributes(attributes, {
+          columns: value.selecting?.attributes,
+          layout: opening,
+        });
+        const held = value.sorting?.levels ?? [];
+        const next = write(splitSort(held, field, offered));
+
         onChange({ ...value, sorting: next && { levels: next } });
-      },
+      }) satisfies SortWrite,
     }),
-    [onChange, value],
+    [attributes, fields, onChange, opening, value],
   );
 
   // ♻️ Lifecycle

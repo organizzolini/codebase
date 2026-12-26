@@ -1,14 +1,11 @@
-import { ListTree } from "lucide-react";
-
 import {
   DisplayStrip,
-  type FilterDateRange,
-  FilterStrip,
-  GroupStrip,
-  SortStrip,
-  toDateFacet,
+  useCompactFocus,
+  useSheetCatalog,
 } from "@codebase/presentation";
 
+import { ArrangementStrips } from "./components/arrangement-strips/arrangement-strips";
+import { CompactBar } from "./components/compact-bar/compact-bar";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
@@ -18,26 +15,24 @@ import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calenda
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { toSymbolsFacet } from "./hooks/use-calendar-query/use-calendar-query.utilities";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
-import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
-import {
-  DISPLAY_MENUS,
-  FILTER_MENUS,
-  GROUP_MENUS,
-  SORT_MENUS,
-} from "./query-string.constants";
+import { DISPLAY_MENUS } from "./query-string.constants";
 
+import type { AttributeFieldsFragment } from "../../graphql/generated/operations";
 import type {
   FacetFieldsFragment,
   PageData,
 } from "../calendar-frame/events-api.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
+import type { FilterDateRange, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The data and layout the strips ask about. */
 export interface QueryBarProperties {
+  /** The attributes query's rows. */
+  attributes: readonly AttributeFieldsFragment[];
   className?: string;
   /** The days the layout shows, drawn as the Filter strip's date range. */
   date?: FilterDateRange | undefined;
@@ -49,40 +44,36 @@ export interface QueryBarProperties {
 
 // 🧩 Component
 
-/** Renders what asks the calendar a question, in a row: layout, look, view, paging, selecting, grouping, sorting, then filter. */
+/** Renders the calendar's query strips, or a sheet on phones and in Compact. */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
-  const { className, date, facets, layout, page } = properties;
+  const { attributes, className, date, facets, layout, page } = properties;
 
   // 🪝 Hooks
-  const query = useCalendarQuery({ facets, layout });
-  const { catalog, filterCatalog } = useCalendarCatalog({
+  const query = useCalendarQuery({ attributes, facets, layout });
+  const { catalog } = useCalendarCatalog({
+    attributes,
     facets,
+    grouping: query.value.grouping,
     layout,
     selecting: query.value.selecting,
     sorting: query.value.sorting?.levels,
   });
   const sky = useSkyRows({ layout });
   const grouping = useGroupCapabilities(layout, facets);
+  const { offered = catalog, sheet } = useSheetCatalog({
+    catalog,
+    value: query.value,
+  });
+  const { bar, follow } = useCompactFocus(query.value);
 
   // 🏗 Setup
-  const dates = date === undefined ? [] : [toDateFacet(date)];
-  const filterStrip = (
-    <div
-      className="contents"
-      data-testid="filter-strip"
-    >
-      <FilterStrip
-        catalog={filterCatalog}
-        className="contents"
-        facets={{ after: [], before: dates }}
-        menus={FILTER_MENUS}
-        onChange={query.onChange}
-        value={query.value}
-      />
-    </div>
-  );
 
   // 💪 Handlers
+  // The bar's own change, so that turning Compact on or off keeps the focus.
+  const handleChange = (next: QueryState): void => {
+    follow(next);
+    query.onChange(next);
+  };
 
   // ♻️ Lifecycle
 
@@ -91,82 +82,73 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // 🎨 Markup
   return (
     <div
+      ref={bar}
       className={className}
       data-testid="query-bar"
     >
-      <LayoutStrip
-        catalog={catalog}
-        value={query.value}
-      />
-      <div
-        className="contents"
-        data-testid="display-strip"
-      >
-        <DisplayStrip
-          catalog={catalog}
+      {sheet ? (
+        <CompactBar
+          catalog={offered}
           className="contents"
-          facets={{ after: [toSymbolsFacet(query)] }}
-          items={sky.items}
-          menus={DISPLAY_MENUS}
-          onChange={query.onChange}
-          onPick={sky.onPick}
-          picked={sky.picked}
-          value={query.value}
-        />
-      </div>
-      <ViewStrip
-        catalog={catalog}
-        query={query}
-      />
-      {layout === "table" && page ? (
-        <PageStrip
-          catalog={catalog}
+          date={date}
+          grouping={grouping}
+          layout={layout}
+          onFollow={follow}
           page={page}
           query={query}
+          sky={sky}
+          variant={sheet.variant}
         />
-      ) : null}
-      {layout === "skyfield" ? (
-        <>
-          {filterStrip}
-          <SkyfieldStrips className="contents" />
-        </>
       ) : (
         <>
-          {layout === "table" || isMetricLayout(layout) ? (
-            <SelectStrip
-              catalog={catalog}
-              layout={layout}
-              onChange={query.onChange}
+          <LayoutStrip
+            catalog={offered}
+            value={query.value}
+          />
+          <div
+            className="contents"
+            data-testid="display-strip"
+          >
+            <DisplayStrip
+              catalog={offered}
+              className="contents"
+              facets={{ after: [toSymbolsFacet(query)] }}
+              items={sky.items}
+              menus={DISPLAY_MENUS}
+              onChange={handleChange}
+              onPick={sky.onPick}
+              picked={sky.picked}
               value={query.value}
+            />
+          </div>
+          <ViewStrip
+            catalog={offered}
+            query={query}
+          />
+          {layout === "table" && page ? (
+            <PageStrip
+              catalog={offered}
+              page={page}
+              query={query}
             />
           ) : null}
-          <div
-            className="contents"
-            data-testid="group-strip"
-          >
-            <GroupStrip
-              {...grouping}
-              catalog={catalog}
-              className="contents"
-              icon={ListTree}
-              menus={GROUP_MENUS}
-              onChange={query.onChange}
-              value={query.value}
-            />
-          </div>
-          <div
-            className="contents"
-            data-testid="sort-strip"
-          >
-            <SortStrip
-              catalog={catalog}
-              className="contents"
-              menus={SORT_MENUS}
-              onChange={query.onChange}
-              value={query.value}
-            />
-          </div>
-          {filterStrip}
+          <SelectStrip
+            catalog={offered}
+            layout={layout}
+            onChange={query.onChange}
+            value={query.value}
+          />
+          <ArrangementStrips
+            catalog={offered}
+            date={date}
+            grouping={grouping}
+            layout={layout}
+            onChange={query.onChange}
+            value={query.value}
+          />
+          {layout === "skyfield" ? (
+            <SkyfieldStrips className="contents" />
+          ) : null}
         </>
       )}
     </div>

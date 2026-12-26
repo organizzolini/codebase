@@ -177,6 +177,8 @@ export type BoxState = "off" | "on" | "partial";
 
 /** An attribute with what the bar works out about sorting by it. */
 export interface MenuAttribute extends Attribute {
+  /** The default grouping's one level while it stands, which has no Remove. */
+  isLoneDefault?: boolean | undefined;
   /** A root Sort gives no box: its attributes are picked one at a time. */
   isSortHeading?: boolean | undefined;
   /** The sorts that picking it takes the place of. */

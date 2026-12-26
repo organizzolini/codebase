@@ -10,10 +10,7 @@ import {
 import { dateRule } from "../../../../../../../testing/event-filters";
 import { findFacets } from "../../../../../calendar-frame/events-api.utilities";
 import { BASE_COLUMNS } from "../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import {
-  DATE_FIELD,
-  DERIVED_FILTERS,
-} from "../../../../query-string.constants";
+import { DATE_FIELD } from "../../../../query-string.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";
 
@@ -275,7 +272,10 @@ describe("calendar search", () => {
           ALL_ATTRIBUTES_FIELD,
           ...BASE_COLUMNS.map(({ id }) => id),
           DATE_FIELD,
-          ...DERIVED_FILTERS.map(({ slug }) => slug),
+          // The filters read off an event's columns.
+          "hour",
+          "text",
+          "weekday",
           ...fields.filter((field) => field.isDerived).map(({ id }) => id),
         ]);
         // A field of the event itself, such as the duration, is its own column.

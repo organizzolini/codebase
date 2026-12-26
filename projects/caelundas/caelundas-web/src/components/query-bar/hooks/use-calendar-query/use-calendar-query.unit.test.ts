@@ -8,7 +8,7 @@ import { useCalendarQuery } from "./use-calendar-query";
 import type { RenderedSearch } from "../../../../../testing/render-with-search";
 import type { QueryState } from "@codebase/presentation";
 
-const PROPERTIES = { facets: [], layout: "table" } as const;
+const PROPERTIES = { attributes: [], facets: [], layout: "table" } as const;
 
 /** The hook over a link, settled. */
 async function renderCalendarQuery(search: Record<string, unknown>): Promise<{
@@ -94,7 +94,7 @@ describe(useCalendarQuery, () => {
       layout: "charts",
     });
     const { result } = renderHook(
-      () => useCalendarQuery({ facets: [], layout: "charts" }),
+      () => useCalendarQuery({ attributes: [], facets: [], layout: "charts" }),
       { wrapper },
     );
     const write = async (change: Partial<QueryState>): Promise<void> => {

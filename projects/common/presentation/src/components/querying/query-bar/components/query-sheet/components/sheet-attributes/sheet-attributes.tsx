@@ -118,10 +118,14 @@ export function SheetAttributes(
               {search === "" ? (
                 <SheetLists
                   actions={actions}
+                  canCollapse={properties.canCollapse}
+                  canExpand={properties.canExpand}
                   date={properties.date}
                   either={either}
+                  hint={properties.hint}
                   index={index}
                   limits={limits}
+                  locked={properties.locked}
                   onChange={onChange}
                   onCollapseAll={properties.onCollapseAll}
                   onExpandAll={properties.onExpandAll}

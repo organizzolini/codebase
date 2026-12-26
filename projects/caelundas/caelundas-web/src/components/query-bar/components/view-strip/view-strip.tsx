@@ -5,14 +5,14 @@ import { ViewStrip as SharedViewStrip } from "@codebase/presentation";
 import { VIEW_PLACEHOLDER } from "../../hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-views.constants";
 
 import type { UseCalendarQueryResult } from "../../hooks/use-calendar-query/use-calendar-query.types";
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type { AnyQueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The views offered, and the query a pick writes. */
 export interface ViewStripProperties {
-  catalog: QueryCatalog;
+  catalog: AnyQueryCatalog;
   className?: string;
   query: Pick<UseCalendarQueryResult, "onChange" | "toSearch" | "value">;
 }

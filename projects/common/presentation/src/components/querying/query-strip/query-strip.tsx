@@ -80,7 +80,7 @@ export function QueryStrip(
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
   const { keys } = useFacetKeys(given.map((facet) => facet.key));
-  const { facets, ref: facetsRef } = useRemovalFocus(given);
+  const { facets, ref: facetsReference } = useRemovalFocus(given);
 
   // 🏗 Setup
   const counted = facets.filter((facet) => facet.pinned !== true);
@@ -123,7 +123,7 @@ export function QueryStrip(
     >
       <StripMenuContext value={{ openId, setOpenId }}>
         <div
-          ref={facetsRef}
+          ref={facetsReference}
           className={QUERY_STRIP_CLASS_NAME}
           data-attached={isAttached ? "" : undefined}
         >

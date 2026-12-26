@@ -16,10 +16,15 @@ import type { ReactNode } from "react";
 /** The strip's picks and attributes, and how to reach one. */
 export interface SheetListsProperties
   extends
-    Pick<QuerySheetBinding, "date" | "limits" | "query">,
+    Pick<QuerySheetBinding, "date" | "hint" | "limits" | "locked" | "query">,
     Pick<
       QuerySheetBinding,
-      "onChange" | "onCollapseAll" | "onExpandAll" | "onOpen"
+      | "canCollapse"
+      | "canExpand"
+      | "onChange"
+      | "onCollapseAll"
+      | "onExpandAll"
+      | "onOpen"
     >,
     Pick<
       SheetListing,
@@ -72,10 +77,14 @@ export function SheetLists(
       data-testid="sheet-lists"
     >
       <PickedList
+        canCollapse={properties.canCollapse}
+        canExpand={properties.canExpand}
         date={properties.date}
         either={either}
+        hint={properties.hint}
         index={index}
         limits={properties.limits}
+        locked={properties.locked}
         onChange={onChange}
         onCollapseAll={properties.onCollapseAll}
         onExpandAll={properties.onExpandAll}
@@ -83,6 +92,7 @@ export function SheetLists(
         onValues={reveal}
         query={query}
         strip={strip}
+        toIcon={properties.toIcon}
       />
       <AttributeList
         actions={actions}

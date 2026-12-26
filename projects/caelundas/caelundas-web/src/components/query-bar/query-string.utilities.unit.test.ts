@@ -53,7 +53,11 @@ const FIELDS = createEventGroupFields([
   }),
   facet({ id: "zodiac", name: "Zodiac" }),
 ]);
-const CONTEXT = { fields: FIELDS, metricCatalog: CATALOG };
+const CONTEXT = {
+  attributes: [],
+  fields: FIELDS,
+  metricCatalog: CATALOG,
+};
 
 function read(search: CalendarSearch, layout: LayoutName): QueryState {
   return toCalendarQuery(search, { ...CONTEXT, layout });
@@ -63,10 +67,15 @@ function read(search: CalendarSearch, layout: LayoutName): QueryState {
 function select(
   previous: CalendarSearch,
   layout: LayoutName,
-  attributes: readonly string[],
+  picked: readonly string[],
 ): CalendarSearch {
+  const selecting =
+    layout === "charts" || layout === "totals"
+      ? { attributes: [], metrics: picked }
+      : { attributes: picked };
+
   return toQueryString(
-    { ...read(previous, layout), selecting: { attributes } },
+    { ...read(previous, layout), selecting },
     { ...CONTEXT, layout, previous },
   );
 }
@@ -282,6 +291,7 @@ describe("query string", () => {
       }),
     ]);
     const context = {
+      attributes: [],
       fields: groups,
       layout: "table" as const,
       metricCatalog: CATALOG,
@@ -444,7 +454,7 @@ describe("query string", () => {
         "sign",
         "name",
       ]);
-      expect(read(search, "charts").selecting?.attributes).toStrictEqual([
+      expect(read(search, "charts").selecting?.metrics).toStrictEqual([
         "events",
         "duration",
       ]);
@@ -469,7 +479,7 @@ describe("query string", () => {
       ).toStrictEqual(["name", "start", "end"]);
       expect(
         read({ selecting: { attributes: ["sign"] } }, "charts").selecting
-          ?.attributes,
+          ?.metrics,
       ).toStrictEqual(CATALOG.defaults.charts);
       expect(defaultSelect("table", CATALOG)).toStrictEqual([
         "name",

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { WEEKDAY_NAMES } from "../../../attributes/attributes.constants";
 import { AttributesService } from "../../../attributes/attributes.service";
 
 import {
@@ -11,7 +12,6 @@ import {
   HOURS_PER_HALF_DAY,
   NO_GROUP_RANK,
   OTHER_GROUP_LABEL,
-  WEEKDAY_NAMES,
 } from "./grouping.constants";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";

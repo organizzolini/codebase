@@ -90,6 +90,11 @@ export function toMockRules(root: FilterNodeInput | undefined): MockRule[] {
 
 // 🔏 Private Functions
 
+/** Whether a value is a duration's unit rather than minutes. */
+function isUnit(value: string): boolean {
+  return value.startsWith("duration-");
+}
+
 /** One condition, negated or not. */
 function toConditionRule(
   { field, operator, values }: NonNullable<FilterNodeInput["condition"]>,
@@ -103,7 +108,12 @@ function toConditionRule(
     return { field, operator: negated ? "NOT_CONTAINS" : "CONTAINS", values };
   }
 
-  if (NUMBER_FIELDS.has(field)) {
+  if (operator === "ALL_OF" || operator === "ANY") {
+    return { field, ...(negated && { negated }), operator, values };
+  }
+
+  // A duration's units are picked values; anything else of it is minutes.
+  if (NUMBER_FIELDS.has(field) && !values.some((value) => isUnit(value))) {
     const [held, opposite] = COMPARISONS[operator] ?? [operator, operator];
 
     return {

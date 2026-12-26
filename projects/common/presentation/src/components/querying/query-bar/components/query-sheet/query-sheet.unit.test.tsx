@@ -927,4 +927,51 @@ describe(QuerySheet, () => {
       await closed();
     });
   });
+
+  describe("what a page hides or adds", () => {
+    it("draws the buttons of the strips offered alone", () => {
+      show({ strips: ["filter"] });
+
+      expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Sort/u })).toBeNull();
+      expect(button(/^Filter/u)).toBeDefined();
+    });
+
+    it("lists the levels a page sets itself, locked, around the picks", async () => {
+      show({
+        locked: {
+          after: [{ key: "b", label: "Later", lockedReason: "Set below" }],
+          before: [{ key: "a", label: "First", lockedReason: "Set above" }],
+        },
+        query: PICKED,
+      });
+      await openTab("Group");
+      const listed = screen.getByRole("list", { name: "Picked" });
+
+      expect(
+        within(listed)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent),
+      ).toStrictEqual([
+        "FirstSet above",
+        expect.stringContaining("color"),
+        expect.stringContaining("shape"),
+        "LaterSet below",
+      ]);
+    });
+
+    it("draws the icon of a picked attribute", async () => {
+      show({
+        query: PICKED,
+        toIcon: ({ slug }) => createElement("i", { "data-testid": slug }),
+      });
+      await openTab("Group");
+
+      expect(
+        within(screen.getByRole("list", { name: "Picked" })).getByTestId(
+          "color",
+        ),
+      ).toBeDefined();
+    });
+  });
 });

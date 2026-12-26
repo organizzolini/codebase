@@ -9,7 +9,7 @@ import { defaultGroup } from "../../../../../../../query-bar/query-string.utilit
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
-import { moveToEnd } from "./use-event-query-group.utilities";
+import { moveToEnd, toPickLevel } from "./use-event-query-group.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -50,7 +50,9 @@ export function useEventQueryGroup(): UseEventQueryGroupResult {
         timings: [],
       };
       const select = (id: string) => (): void => {
-        onGroupingChange(moveToEnd(grouping, id, fields));
+        onGroupingChange(toPickLevel(id, fields), (held) =>
+          moveToEnd(held, id, fields),
+        );
       };
       sections.attributes = buildAttributeItems(
         listEventAttributes(event, fields),

@@ -6,7 +6,6 @@ import {
 
 import type { LevelsGrouping } from "../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
-import type { EventGroupField } from "./event-groups.types";
 
 // 🌎 Public Functions
 
@@ -51,14 +50,6 @@ export function isComparing(
   levels: readonly string[],
 ): boolean {
   return compare === true && isComparable(levels);
-}
-
-/** Whether a slug names a field or one of its attributes. */
-export function isFieldSlug(
-  field: Readonly<EventGroupField>,
-  slug: string,
-): boolean {
-  return field.id === slug || field.values.some((value) => value.id === slug);
 }
 
 /** Whether a link's `display` compares, as `isComparing` allows. */

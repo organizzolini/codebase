@@ -57,6 +57,7 @@ async function escape(): Promise<void> {
 /** A strip holding its own query, as a page does. */
 function Harness(
   properties: Readonly<{
+    canCollapse?: (level: number) => boolean;
     catalog?: Partial<AttributeCatalog>;
     initial?: Partial<QueryState>;
     /** Takes a change later, as a router does. */
@@ -72,6 +73,7 @@ function Harness(
 
   return (
     <AttributeQueryStrip
+      canCollapse={properties.canCollapse}
       catalog={{ ...CATALOG, ...properties.catalog }}
       onChange={(next) => {
         emitted.push(next);
@@ -780,5 +782,114 @@ describe(AttributeQueryStrip, () => {
         within(screen.getByTestId("attribute-menu")).queryByText("Results"),
       ).toBeNull();
     });
+  });
+
+  it("draws the catalog's icons in facets and menu rows", async () => {
+    render(
+      <Harness
+        catalog={{ toIcon: ({ slug }) => <i data-testid={`icon-${slug}`} /> }}
+        initial={{ grouping: { levels: ["color"] } }}
+        strip="group"
+      />,
+    );
+
+    expect(
+      within(screen.getByRole("button", { name: /^color/u })).getByTestId(
+        "icon-color",
+      ),
+    ).toBeDefined();
+
+    await open("Group");
+
+    expect(within(row("look")).getByTestId("icon-look")).toBeDefined();
+  });
+
+  it("never sorts by relevance where the catalog ranks nothing", () => {
+    const attributes = SAMPLE_ATTRIBUTES.map((attribute) =>
+      attribute.slug === "label"
+        ? { ...attribute, operators: ["MATCHES"] }
+        : attribute,
+    );
+    render(
+      <Harness
+        catalog={{ attributes, isRanked: false }}
+        initial={{
+          filtering: {
+            rules: [{ field: "label", operator: "MATCHES", values: ["a"] }],
+          },
+        }}
+        strip="sort"
+      />,
+    );
+
+    expect(buttons()).toStrictEqual(["Sort"]);
+  });
+
+  it("draws the default grouping while there is none, a pick taking its place", async () => {
+    render(
+      <Harness
+        catalog={{ defaultGroup: [["color"]] }}
+        strip="group"
+      />,
+    );
+
+    expect(buttons()).toStrictEqual(["Group", "color"]);
+
+    await open("Group");
+    fireEvent.click(row("look"));
+    tick("shape");
+
+    expect(emitted.at(-1)?.grouping).toStrictEqual({ levels: ["shape"] });
+  });
+
+  it("writes no grouping for the default alone", async () => {
+    render(
+      <Harness
+        catalog={{ defaultGroup: [["color"], ["shape"]] }}
+        strip="group"
+      />,
+    );
+
+    await open(/^shape/u, "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
+
+    expect(emitted.at(-1)?.grouping).toStrictEqual({ levels: ["color"] });
+
+    await open(/^color/u, "menu");
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
+
+    expect(emitted.at(-1)?.grouping).toBeUndefined();
+    expect(buttons()).toStrictEqual(["Group", "color", "shape"]);
+  });
+
+  it("offers no Remove on a default level standing alone", async () => {
+    render(
+      <Harness
+        catalog={{ defaultGroup: [["color"]] }}
+        strip="group"
+      />,
+    );
+
+    await open(/^color/u, "menu");
+
+    expect(screen.getByRole("menuitem", { name: "Only" })).toBeDefined();
+    expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
+  });
+
+  it("offers no Collapse all where a level has nothing open", async () => {
+    const canCollapse = vi.fn<(level: number) => boolean>(() => false);
+    render(
+      <Harness
+        canCollapse={canCollapse}
+        initial={{ grouping: { levels: ["look", "place"] } }}
+        onCollapseAll={vi.fn<(level: number) => void>()}
+        strip="group"
+      />,
+    );
+    await open(/^place/u, "menu");
+
+    expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
+    // A root counts its attributes, each a level of the results.
+    expect(canCollapse).toHaveBeenLastCalledWith(4);
   });
 });

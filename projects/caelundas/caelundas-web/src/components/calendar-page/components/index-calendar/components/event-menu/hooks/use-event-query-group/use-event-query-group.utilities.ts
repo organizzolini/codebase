@@ -11,11 +11,7 @@ export function moveToEnd(
   id: string,
   fields: readonly EventGroupField[],
 ): LevelsGrouping {
-  const field = fields.find(
-    ({ id: fieldId, values }) =>
-      fieldId === id || values.some((value) => value.id === id),
-  );
-  const level = field?.id ?? id;
+  const level = toPickLevel(id, fields);
   const prefix = `${level}/`;
   const others = filters.filter((filter) => !filter.startsWith(prefix));
   const picks =
@@ -34,6 +30,19 @@ export function moveToEnd(
     ...(headings.length === 0 ? {} : { filters: headings }),
     levels: [...levels.filter((held) => held !== level), level],
   };
+}
+
+/** The level a pick belongs to: a value's field, else itself. */
+export function toPickLevel(
+  id: string,
+  fields: readonly EventGroupField[],
+): string {
+  const field = fields.find(
+    ({ id: fieldId, values }) =>
+      fieldId === id || values.some((value) => value.id === id),
+  );
+
+  return field?.id ?? id;
 }
 
 // 🔏 Private Functions

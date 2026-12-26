@@ -1,15 +1,9 @@
-import { createElement } from "react";
 import { z } from "zod";
-
-import { AttributeIcon } from "../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 
 import type { EventFieldLook } from "./components/select-strip/select-strip.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
-import type {
-  QueryAttribute,
-  QueryFoldableStrip,
-} from "@codebase/presentation";
+import type { QueryFoldableStrip } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
@@ -34,13 +28,6 @@ export const NAME_COLUMN = {
   slug: "name",
 } as const;
 
-/** How the Select menu draws each event field's column, in menu order. */
-export const COLUMN_LOOKS: readonly EventFieldLook[] = [
-  ["start", { icon: "calendar-arrow-down", note: "When the event starts." }],
-  ["end", { icon: "calendar-arrow-up", note: "When the event ends." }],
-  ["duration", { icon: "timer", note: "How long the event lasts." }],
-];
-
 /** What the link's `display` can name. */
 export const DISPLAY_SLUGS = [
   "colors",
@@ -48,6 +35,7 @@ export const DISPLAY_SLUGS = [
   "emojis",
   "all-day-contracted",
   "all-day-expanded",
+  "compact",
 ] as const;
 
 /** The all-day names, of which a link holds one at most. */
@@ -62,6 +50,7 @@ const CALENDAR_DISPLAYS: readonly DisplaySlug[] = [
   "colors",
   "all-day-contracted",
   "all-day-expanded",
+  "compact",
 ];
 
 /** The link's `display`: each name once, and one all-day state at most. */
@@ -82,11 +71,11 @@ export const OFFERED_DISPLAYS: Readonly<
   "calendar-month": CALENDAR_DISPLAYS,
   "calendar-week": CALENDAR_DISPLAYS,
   "calendar-year": CALENDAR_DISPLAYS,
-  charts: ["emojis", "colors", "compare"],
-  skyfield: ["emojis"],
-  table: ["emojis", "colors"],
-  timeline: ["emojis", "colors"],
-  totals: ["emojis", "colors", "compare"],
+  charts: ["emojis", "colors", "compare", "compact"],
+  skyfield: ["emojis", "compact"],
+  table: ["emojis", "colors", "compact"],
+  timeline: ["emojis", "colors", "compact"],
+  totals: ["emojis", "colors", "compare", "compact"],
 };
 
 /** The Display menu's rows, in order, with what each does. */
@@ -145,54 +134,24 @@ export const PICKER_MENUS = {
   revealPicks: true,
 } as const;
 
-/** How the Filter menus search and open. */
-export const FILTER_MENUS = {
-  ...PICKER_MENUS,
-  placeholder: "Filter by...",
-} as const;
-
-/** How the Group menu searches. */
-export const GROUP_MENUS = {
-  ...PICKER_MENUS,
-  placeholder: "Group by...",
-} as const;
-
-/** How the Sort menu searches. */
-export const SORT_MENUS = {
-  ...PICKER_MENUS,
-  placeholder: "Sort by...",
-} as const;
-
 /** Why the comparison cannot be ticked while grouped by dates. */
 export const COMPARE_UNAVAILABLE_NOTE =
   "Not available while grouped by dates: the period before has different ones.";
 
-/** The comparisons a number takes, in the order offered. */
-export const COMPARISONS = [
-  "EQ",
-  "NEQ",
-  "GT",
-  "GTE",
-  "LT",
-  "LTE",
-  "BETWEEN",
-  "NOT_BETWEEN",
-] as const;
-
 /** The filter's field of the days shown. */
 export const DATE_FIELD = "date";
+
+/** What every root of the attributes starts its slug with. */
+export const ROOT_PREFIX = "root-";
+
+/** Most attributes a sort may name, roots written out. */
+export const MAXIMUM_SORTED_ATTRIBUTES = 8;
 
 /** A link filter's nodes: 64, less the site's 19. */
 export const FILTER_NODE_LIMIT = 45;
 
 /** The most days the table, Charts and Totals show at once. */
 export const MAXIMUM_DAYS = 366;
-
-/** The duration operators, "is at least" first. */
-export const DURATION_OPERATORS = [
-  "GTE",
-  ...COMPARISONS.filter((operator) => operator !== "GTE"),
-] as const;
 
 /** The API's most entries in a level, filter or rule's values. */
 export const MAXIMUM_ENTRIES = 256;
@@ -303,62 +262,9 @@ export const EVENT_COUNT_NOUNS: Readonly<Record<Intl.LDMLPluralRule, string>> =
     zero: "events",
   };
 
-/** How the Filter menu filters each period it can. */
-export const PERIOD_FILTERS: Readonly<
-  Partial<Record<string, Omit<QueryAttribute, "name" | "slug">>>
-> = {
-  hour: {
-    continuous: {
-      kind: "number",
-      maximum: 23,
-      minimum: 0,
-      operators: COMPARISONS,
-      step: 1,
-    },
-    icon: createElement(AttributeIcon, { name: "clock" }),
-    note: "The hour an event starts, from 0 to 23; a range includes both ends",
-    strips: ["filter"],
-  },
-  weekday: {
-    discrete: {
-      options: WEEKDAYS.map(([name, note], index) => ({
-        name,
-        note,
-        slug: String(index),
-      })),
-    },
-    icon: createElement(AttributeIcon, { name: "calendar-check" }),
-    note: "The day of the week an event starts, in its own time zone",
-    strips: ["filter"],
-  },
-};
-
-/** The filters no attribute is behind, as the Filter menu lists them. */
-export const DERIVED_FILTERS: readonly QueryAttribute[] = [
-  {
-    continuous: {
-      kind: "number",
-      minimum: 0,
-      operators: DURATION_OPERATORS,
-    },
-    icon: createElement(AttributeIcon, { name: "hourglass" }),
-    name: "Duration (minutes)",
-    note: "Whole minutes from start to end, 0 for an instant; a range includes both ends",
-    slug: "duration-minutes",
-    strips: ["filter"],
-  },
-  {
-    continuous: { kind: "text", operators: ["CONTAINS"] },
-    icon: createElement(AttributeIcon, { name: "text-search" }),
-    name: "Text",
-    note: "The summary and description",
-    slug: "text",
-    strips: ["filter"],
-  },
-];
-
 /** The operators whose values name what the events have. */
 export const NAMING_OPERATORS: ReadonlySet<string> = new Set([
+  "ALL_OF",
   "CONTAINS",
   "IS",
 ]);

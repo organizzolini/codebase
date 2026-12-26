@@ -3,9 +3,9 @@
 // 🔑 Public Constants
 
 /**
- * A phone's layout fills the viewport less one strip.
+ * A phone's layout fills the viewport less the query bar's room.
  */
-export const PHONE_LAYOUT_CLASS_NAME = "min-h-[calc(100dvh-3rem)] flex-1";
+export const PHONE_LAYOUT_CLASS_NAME = "min-h-[calc(100dvh-6rem)] flex-1";
 
 /**
  * Vendored calendar surfaces, set through class hooks.

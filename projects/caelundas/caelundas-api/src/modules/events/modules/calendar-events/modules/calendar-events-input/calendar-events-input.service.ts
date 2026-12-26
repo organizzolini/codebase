@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
@@ -20,6 +21,7 @@ import {
 } from "../../calendar-events.constants";
 
 import { OTHER_PATH_KEY } from "./calendar-events-input.constants";
+import { CalendarEventsRootsService } from "./modules/calendar-events-roots/calendar-events-roots.service";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
@@ -48,6 +50,8 @@ export class CalendarEventsInputService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly attributesService: AttributesService,
+    private readonly calendarEventsRootsService: CalendarEventsRootsService,
     private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
@@ -70,6 +74,16 @@ export class CalendarEventsInputService {
     return (
       key.startsWith(`${step}-`) &&
       this.eventFilterTimeKeysService.parseTimeKey(key) !== null
+    );
+  }
+
+  /** The query within its limits, its roots then written out. */
+  private readQuery(query: unknown, index: AttributeIndex): QueryInputValue {
+    const rows = this.attributesService.toRows({ index });
+
+    return this.calendarEventsRootsService.expandQuery(
+      this.validate(query),
+      rows,
     );
   }
 
@@ -261,7 +275,7 @@ export class CalendarEventsInputService {
     index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
-    const query = this.validate(input.query);
+    const query = this.readQuery(input.query, index);
     const filter = this.toFilter(query);
     const { dates, spanDates } = this.filteringService.readDates(filter);
     const grouping = this.toOpenGrouping(query, index);
@@ -295,11 +309,12 @@ export class CalendarEventsInputService {
   /** Validates a filtering input alone, as the attributes query takes it. */
   public readFiltering(
     filtering: GraphQLData<FilteringInput> | null | undefined,
+    index: AttributeIndex,
   ): Pick<ParsedCalendarEventsInput, "dates" | "filter"> {
-    const query = this.validate({
-      filtering,
-      pagination: { page: 1, size: 1 },
-    });
+    const query = this.readQuery(
+      { filtering, pagination: { page: 1, size: 1 } },
+      index,
+    );
     const filter = this.toFilter(query);
 
     return { dates: this.filteringService.readDates(filter).dates, filter };

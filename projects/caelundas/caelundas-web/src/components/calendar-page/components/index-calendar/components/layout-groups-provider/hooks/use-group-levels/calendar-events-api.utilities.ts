@@ -7,12 +7,11 @@ import {
   OPEN_END,
   OPEN_START,
   PERIOD_KEY_PREFIX,
-  SENT_FIELDS,
-  SENT_OPERATORS,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { readRules } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
 
 import type {
@@ -154,7 +153,7 @@ export function toCalendarEventsInput(
 export function toEventFilterInput(
   filter: readonly QueryFilterRule[] | undefined,
 ): null | QueryFilterNode {
-  const rules = toSentRules(filter ?? []);
+  const rules = readRules(filter);
   const sent = toQueryInput({
     display: [],
     filtering: { rules },
@@ -162,35 +161,6 @@ export function toEventFilterInput(
   });
 
   return sent.filtering?.root ?? null;
-}
-
-/**
- * The link's rules but its days, as the API compares: the strips' worded
- * comparisons are this application's to send.
- */
-export function toSentRules(
-  rules: readonly QueryFilterRule[],
-): QueryFilterRule[] {
-  const sent: QueryFilterRule[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { negated, ...rule } of rules) {
-    if (rule.field === DATE_FIELD) continue;
-
-    const [operator, isOpposite] = SENT_OPERATORS.get(rule.operator) ?? [
-      rule.operator,
-      false,
-    ];
-
-    sent.push({
-      ...rule,
-      field: SENT_FIELDS.get(rule.field) ?? rule.field,
-      ...((negated === true) === isOpposite ? {} : { negated: true }),
-      operator,
-    });
-  }
-
-  return sent;
 }
 
 // 🔏 Private Functions

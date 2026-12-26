@@ -27,6 +27,10 @@ export type AnyQueryCatalog = AttributeCatalog | QueryCatalog;
 /** A catalog whose attributes are shaped as every API returns them. */
 export interface AttributeCatalog extends Omit<QueryCatalog, "attributes"> {
   attributes: readonly Attribute[];
+  /** False where nothing is ranked, so relevance is never a sort. */
+  isRanked?: boolean | undefined;
+  /** The icon an attribute stands for, drawn in menus and facets. */
+  toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
 
 /** One thing a query can name, and the strips that offer it. */

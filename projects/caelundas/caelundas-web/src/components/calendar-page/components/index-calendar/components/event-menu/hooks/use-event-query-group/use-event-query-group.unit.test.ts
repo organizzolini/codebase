@@ -7,6 +7,7 @@ import {
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
+  lastWritten,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -88,9 +89,14 @@ describe(useEventQueryGroup, () => {
 
     month?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      levels: ["body", "end-month"],
-    });
+    expect(
+      lastWritten(query.onGroupingChange, { levels: ["body"] }),
+    ).toStrictEqual([
+      "end-month",
+      {
+        levels: ["body", "end-month"],
+      },
+    ]);
   });
 
   it("moves a period already grouped to the end", () => {
@@ -106,9 +112,14 @@ describe(useEventQueryGroup, () => {
 
     month?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      levels: ["body", "month"],
-    });
+    expect(
+      lastWritten(query.onGroupingChange, { levels: ["month", "body"] }),
+    ).toStrictEqual([
+      "month",
+      {
+        levels: ["body", "month"],
+      },
+    ]);
   });
 
   it("groups by one value of a field alone", () => {
@@ -122,10 +133,15 @@ describe(useEventQueryGroup, () => {
 
     mars?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      filters: ["body/body-mars"],
-      levels: ["end-day", "body"],
-    });
+    expect(
+      lastWritten(query.onGroupingChange, { levels: ["end-day"] }),
+    ).toStrictEqual([
+      "body",
+      {
+        filters: ["body/body-mars"],
+        levels: ["end-day", "body"],
+      },
+    ]);
   });
 
   it("groups by a whole field from its row", () => {
@@ -139,9 +155,14 @@ describe(useEventQueryGroup, () => {
 
     body?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      levels: ["end-day", "body"],
-    });
+    expect(
+      lastWritten(query.onGroupingChange, { levels: ["end-day"] }),
+    ).toStrictEqual([
+      "body",
+      {
+        levels: ["end-day", "body"],
+      },
+    ]);
   });
 
   it("counts a field's values and gives no value a count", () => {

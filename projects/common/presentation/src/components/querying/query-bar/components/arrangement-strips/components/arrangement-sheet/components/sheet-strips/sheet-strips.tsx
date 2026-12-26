@@ -18,7 +18,10 @@ export interface SheetStripsProperties
   extends
     Pick<
       AttributeQueryStripProperties,
+      | "canCollapse"
+      | "canExpand"
       | "failedAttributes"
+      | "hint"
       | "onChange"
       | "onCollapseAll"
       | "onExpandAll"
@@ -28,7 +31,13 @@ export interface SheetStripsProperties
     >,
     Pick<
       QuerySheetProperties,
-      "className" | "closeLabel" | "entries" | "variant"
+      | "className"
+      | "closeLabel"
+      | "date"
+      | "entries"
+      | "locked"
+      | "strips"
+      | "variant"
     > {
   catalog: AttributeCatalog;
 }
@@ -66,9 +75,12 @@ export function SheetStrips(
       attributes={attributes}
       className={className}
       closeLabel={closeLabel}
+      date={properties.date}
       entries={entries}
       failedAttributes={properties.failedAttributes}
+      hint={properties.hint}
       limits={catalog.limits}
+      locked={properties.locked}
       onChange={(next) => {
         const written = toWritten(value, drawing, next);
 
@@ -77,6 +89,8 @@ export function SheetStrips(
       onOpen={properties.onLoadOptions}
       query={drawing.query}
       renderValuePanel={properties.renderValuePanel}
+      strips={properties.strips}
+      toIcon={catalog.toIcon}
       variant={variant}
     />
   );

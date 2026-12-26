@@ -31,6 +31,10 @@ import type {
   MenuAttribute,
 } from "../../../attribute-menu/attribute-menu.types";
 import type {
+  FacetName,
+  FacetPlace,
+} from "../../../facet-actions/facet-actions.types";
+import type {
   CollapseHandlers,
   EditedFilter,
   FacetsContext,
@@ -59,15 +63,17 @@ export function toCollapseHandlers(
   if (strip !== "group") return {};
 
   const toHandler =
-    (handle: (level: number) => void) =>
-    (at: number): void => {
+    <Result>(handle: (level: number) => Result) =>
+    (at: number): Result => {
       const before = query.grouping?.levels?.slice(0, at) ?? [];
 
-      handle(expandLevels(attributes, before).length);
+      return handle(expandLevels(attributes, before).length);
     };
-  const { onCollapseAll, onExpandAll } = handlers;
+  const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
 
   return {
+    canCollapse: canCollapse && toHandler(canCollapse),
+    canExpand: canExpand && toHandler(canExpand),
     onCollapseAll: onCollapseAll && toHandler(onCollapseAll),
     onExpandAll: onExpandAll && toHandler(onExpandAll),
   };
@@ -79,7 +85,10 @@ export function toDrawing(
   value: QueryState,
 ): QueryDrawing {
   const { defaultSort, exclusiveSorts = [] } = catalog;
-  const isScored = canScore(catalog.attributes) && hasScoredRule(value);
+  const isScored =
+    catalog.isRanked !== false &&
+    canScore(catalog.attributes) &&
+    hasScoredRule(value);
   const written = value.sorting?.levels ?? [];
   const levels = listSortLevels(written, isScored);
   // Relevance orders by default while scored, whatever set holds what.
@@ -90,9 +99,14 @@ export function toDrawing(
   const standing = chosen && fallback;
   const drawn = standing ? [...chosen, standing] : levels;
   const isAsWritten = !standing && drawn.length === written.length;
-  const query = isAsWritten ? value : { ...value, sorting: { levels: drawn } };
+  const sorted = isAsWritten ? value : { ...value, sorting: { levels: drawn } };
+  const standard = catalog.defaultGroup?.flat() ?? [];
+  const grouped =
+    value.grouping === undefined && standard.length > 0 ? standard : undefined;
+  const query = grouped ? { ...sorted, grouping: { levels: grouped } } : sorted;
+  const chosenSorts = chosen ?? levels;
 
-  return { catalog, chosen: chosen ?? levels, isScored, query, standing };
+  return { catalog, chosen: chosenSorts, grouped, isScored, query, standing };
 }
 
 /** The index of the filter whose values are open, or -1 once none is. */
@@ -164,40 +178,20 @@ export function toFacets({
     const level = strip === "sort" ? query.sorting?.levels[at] : undefined;
     const field =
       rule?.field ?? level?.field ?? query.grouping?.levels?.[at] ?? "";
-    const { name = field, operator, values } = names[at] ?? {};
-    const segments: QueryFacetSegmentModel[] = [];
+    const { name = field } = names[at] ?? {};
+    const segments = toSegments(
+      { at, rule, words: names[at] },
+      { ...context, query, source, strip },
+    );
 
-    if (operator !== undefined) {
-      segments.push({
-        key: "operator",
-        label: operator,
-        operator: {
-          at,
-          index: source.index,
-          limits: context.limits,
-          onChange: source.onChange,
-          query,
-          strip,
-        },
-      });
-    }
-
-    if (rule !== undefined) {
-      const edited = { at, either: rule.either, field };
-
-      segments.push({
-        isOpen: at === context.editedAt,
-        key: "values",
-        label: values ?? "Values",
-        onOpenChange: (isOpen) => {
-          context.onValues(edited, isOpen);
-        },
-        panel: (close): ReactElement => context.renderValues(close, edited),
-      });
-    }
+    // A group level may be a step of its attribute.
+    const slug =
+      strip === "group" ? (source.index.steps.get(field) ?? field) : field;
+    const attribute = source.index.attributes.get(slug);
 
     facets.push({
       actions: { ...source, at },
+      icon: attribute && context.catalog.toIcon?.(attribute),
       key: field,
       label:
         rule?.either !== undefined &&
@@ -218,7 +212,7 @@ export function toFacets({
  */
 export function toMenuAttributes(
   catalog: AttributeCatalog,
-  { isScored, query, standing }: Readonly<QueryDrawing>,
+  { grouped, isScored, query, standing }: Readonly<QueryDrawing>,
 ): readonly MenuAttribute[] {
   const listed = toWithResults(catalog, isScored);
   const sets = catalog.exclusiveSorts ?? [];
@@ -250,6 +244,8 @@ export function toMenuAttributes(
     }
   }
 
+  const lone = toLoneDefault(listed, grouped);
+
   return listed.map((attribute) => {
     const { isSortHeading, slug } = attribute;
 
@@ -258,6 +254,8 @@ export function toMenuAttributes(
       isSortHeading: isSortHeading === true || headings.has(slug),
       replaces: replaces.get(slug),
       standing: standing?.field === slug ? { canReverse } : undefined,
+      // Removed, it would only stand there again.
+      isLoneDefault: slug === lone,
     };
   });
 }
@@ -268,7 +266,7 @@ export function toMenuAttributes(
  */
 export function toWritten(
   value: QueryState,
-  { catalog, isScored, query, standing }: Readonly<QueryDrawing>,
+  { catalog, grouped, isScored, query, standing }: Readonly<QueryDrawing>,
   next: QueryState,
 ): QueryState {
   let written = value;
@@ -278,7 +276,13 @@ export function toWritten(
   }
 
   if (next.grouping !== query.grouping) {
-    written = setSlice(written, "grouping", next.grouping);
+    const grouping = grouped
+      ? toOwnGrouping(next.grouping, grouped)
+      : next.grouping;
+
+    if (grouping !== value.grouping) {
+      written = setSlice(written, "grouping", grouping);
+    }
   }
 
   if (next.sorting === query.sorting) return written;
@@ -299,6 +303,24 @@ export function toWritten(
 }
 
 // 🔏 Private Functions
+
+/** The attribute the default grouping's one level is, or is a step of. */
+function toLoneDefault(
+  attributes: readonly Attribute[],
+  grouped: QueryDrawing["grouped"],
+): string | undefined {
+  if (grouped?.length !== 1) return undefined;
+
+  const [level] = grouped;
+
+  for (const attribute of attributes) {
+    for (const step of attribute.groupingSteps ?? []) {
+      if (step.slug === level) return attribute.slug;
+    }
+  }
+
+  return level;
+}
 
 /** A change's sort levels, less the standing default; a new ranking's, best first. */
 function toNextLevels(
@@ -325,6 +347,30 @@ function toNextLevels(
   return own;
 }
 
+/**
+ * A change over the standing default grouping: what it adds takes the default's
+ * place, and the default alone is no grouping.
+ */
+function toOwnGrouping(
+  grouping: QueryState["grouping"],
+  standard: readonly string[],
+): QueryState["grouping"] {
+  const added: string[] = [];
+
+  // A loop rather than a filter callback keeps the call stacks shallow.
+  for (const level of grouping?.levels ?? []) {
+    if (!standard.includes(level)) added.push(level);
+  }
+
+  if (added.length > 0) return { levels: added };
+
+  const isStandard =
+    !grouping?.filters?.length &&
+    JSON.stringify(grouping?.levels) === JSON.stringify(standard);
+
+  return isStandard ? undefined : grouping;
+}
+
 /** A query's sort levels, less the standing default as it stands. */
 function toOwnLevels(
   { sorting }: QueryState,
@@ -339,6 +385,56 @@ function toOwnLevels(
   }
 
   return own;
+}
+
+/** A facet's operator, and a filter's values, each of which opens its own. */
+function toSegments(
+  {
+    at,
+    rule,
+    words,
+  }: Readonly<
+    Pick<FacetPlace, "at"> & {
+      rule: QueryFilterRule | undefined;
+      words: FacetName | undefined;
+    }
+  >,
+  context: Readonly<Omit<FacetsContext, "names">>,
+): QueryFacetSegmentModel[] {
+  const { query, source, strip } = context;
+  const { operator, values } = words ?? {};
+  const segments: QueryFacetSegmentModel[] = [];
+
+  if (operator !== undefined) {
+    segments.push({
+      key: "operator",
+      label: operator,
+      operator: {
+        at,
+        index: source.index,
+        limits: context.catalog.limits,
+        onChange: source.onChange,
+        query,
+        strip,
+      },
+    });
+  }
+
+  if (rule !== undefined) {
+    const edited = { at, either: rule.either, field: rule.field };
+
+    segments.push({
+      isOpen: at === context.editedAt,
+      key: "values",
+      label: values ?? "Values",
+      onOpenChange: (isOpen) => {
+        context.onValues(edited, isOpen);
+      },
+      panel: (close): ReactElement => context.renderValues(close, edited),
+    });
+  }
+
+  return segments;
 }
 
 /** The attributes, then the sorts that are none of them, under Results. */

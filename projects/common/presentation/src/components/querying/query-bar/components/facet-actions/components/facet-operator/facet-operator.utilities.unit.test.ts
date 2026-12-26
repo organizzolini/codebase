@@ -140,7 +140,10 @@ describe(listChoices, () => {
     });
     expect(
       choose({ ...rule, operator: "AT_LEAST", values: ["5"] }, "is between"),
-    ).toStrictEqual({ ...rule, values: ["5", ""] });
+    ).toStrictEqual({
+      ...rule,
+      values: ["5", ""],
+    });
   });
 
   it("offers any value and no value to a typed attribute that lists them", () => {
@@ -239,7 +242,10 @@ describe(listChoices, () => {
     const [between] = listChoices(
       typed,
       filtered({ ...rule, operator: "AT_MOST" }),
-      { at: 0, strip: "filter" },
+      {
+        at: 0,
+        strip: "filter",
+      },
     );
 
     expect(between?.next.filtering?.rules[0]?.values).toStrictEqual(["", "5"]);
@@ -309,5 +315,30 @@ describe(listChoices, () => {
       "any value",
       "no value",
     ]);
+  });
+
+  it("offers a typed attribute filtered by its values what picks them", () => {
+    const valued = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      {
+        isDisabled: false,
+        isFilteringRequired: false,
+        name: "heavy",
+        note: "",
+        parents: [{ order: 1, slug: "weight" }],
+        slug: "heavy",
+      },
+    ]);
+    const query = filtered({
+      field: "weight",
+      operator: "IS",
+      values: ["heavy"],
+    });
+
+    expect(
+      listChoices(valued, query, { at: 0, strip: "filter" }).map(
+        ({ label }) => label,
+      ),
+    ).toStrictEqual(["is any of", "is none of"]);
   });
 });

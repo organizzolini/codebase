@@ -15,6 +15,7 @@ import {
 import {
   BUILDER_WAIT,
   findDayCell,
+  findLevelName,
 } from "../../../../../testing/calendar/calendar-page";
 import { dateParameter } from "../../../../../testing/event-filters";
 import {
@@ -47,9 +48,7 @@ function openGroups(...ids: string[]): string {
  * Picks an action of the Body facet's menu in the Group strip.
  */
 async function pickBodyAction(name: string): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Body options" }, BUILDER_WAIT),
-  );
+  fireEvent.click(await findLevelName("Body"));
   fireEvent.click(await screen.findByRole("menuitem", { name }, BUILDER_WAIT));
 }
 

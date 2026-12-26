@@ -6,6 +6,7 @@ import { ViewStrip } from "./components/view-strip/view-strip";
 import type {
   AnyCatalogStripProperties,
   QueryBarIcons,
+  QueryBarPickStripProperties,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -16,6 +17,10 @@ export interface PresentationStripsProperties extends Omit<
   AnyCatalogStripProperties,
   "className" | "facets" | "icon"
 > {
+  /** A page's own rows of Display. */
+  displayRows?:
+    | Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked">
+    | undefined;
   icons?: QueryBarIcons | undefined;
   /** Draws this strip alone. */
   only?: "display" | "layout" | "select" | "view" | undefined;
@@ -29,7 +34,7 @@ export interface PresentationStripsProperties extends Omit<
 export function PresentationStrips(
   properties: Readonly<PresentationStripsProperties>,
 ): ReactNode {
-  const { icons, only, ...strip } = properties;
+  const { displayRows, icons, only, ...strip } = properties;
 
   // 🪝 Hooks
 
@@ -55,6 +60,7 @@ export function PresentationStrips(
       {isDrawn("display") && (
         <DisplayStrip
           {...strip}
+          {...displayRows}
           icon={icons?.display}
         />
       )}

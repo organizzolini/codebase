@@ -3,20 +3,21 @@ import type {
   LevelsGrouping,
   MetricsData,
 } from "../../../../../calendar-frame/events-api.types";
+import type { CalendarSearch } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
 /**
- * What metrics are chosen from: layout, link metrics, sorts.
+ * What metrics are chosen from: layout, link selection, sorts.
  */
 export interface ChooseMetricsOptions {
   layout: LayoutName | undefined;
   /**
-   * The metric slugs the link names; the layout's defaults when absent.
+   * The link's selection, naming metrics; the layout's defaults when none.
    */
-  linked: readonly string[] | undefined;
+  selecting: CalendarSearch["selecting"];
   sort: readonly SortLevelInput[];
 }
 

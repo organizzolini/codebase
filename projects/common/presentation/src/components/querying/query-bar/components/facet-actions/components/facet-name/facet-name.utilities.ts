@@ -4,10 +4,37 @@ import { listComparisons } from "../../../attribute-menu/components/value-panel/
 import { DAY, PICKING_WORDS } from "../../facet-actions.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
-import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
+import type {
+  Attribute,
+  AttributeIndex,
+} from "../../../attribute-menu/attribute-menu.types";
 import type { FacetName, FacetPlace } from "../../facet-actions.types";
 
 // 🌎 Public Functions
+
+/**
+ * Whether a filter's values are picked: any typed attribute's are typed, unless
+ * they are all values it holds.
+ */
+export function isPickedRule(
+  { attributes, inputs }: AttributeIndex,
+  { field, values }: QueryFilterRule,
+): boolean {
+  if (!inputs.has(field)) return true;
+
+  // A loop rather than callbacks keeps the call stacks shallow.
+  for (const value of values) {
+    let isHeld = false;
+
+    for (const parent of attributes.get(value)?.parents ?? []) {
+      isHeld ||= parent.slug === field;
+    }
+
+    if (!isHeld) return false;
+  }
+
+  return values.length > 0;
+}
 
 /** A facet in words for strips, menus and sheets; what is not loaded keeps its slug. */
 export function toFacetName(
@@ -28,12 +55,13 @@ export function toFacetName(
       : (index.steps.get(field) ?? field);
   const attribute = index.attributes.get(slug);
   let operator: string | undefined, values: string | undefined;
+  let headings = "";
 
   if (rule !== undefined) {
     const isPicked =
       attribute === undefined
         ? PICKING_OPERATORS.has(rule.operator)
-        : !index.inputs.has(field);
+        : isPickedRule(index, rule);
 
     if (rule.operator === "ANY" || isPicked) {
       ({ operator, values } = toPicked(index, rule));
@@ -47,18 +75,45 @@ export function toFacetName(
       values = toTyped(rule.values, attribute?.valueType);
     }
   } else if (strip === "group") {
-    const steps = attribute?.groupingSteps ?? [];
-
-    operator =
-      steps.length > 1
-        ? steps.find((step) => step.slug === field)?.name
-        : undefined;
+    ({ headings, operator } = toGroupWords(index, query, { attribute, field }));
   }
 
-  return { name: toName(index, { field, slug, strip }), operator, values };
+  return {
+    name: `${toName(index, { field, slug, strip })}${headings}`,
+    operator,
+    values,
+  };
 }
 
 // 🔏 Private Functions
+
+/** A level's step, where it has several, and the headings a link or a page narrows it to. */
+function toGroupWords(
+  { attributes }: AttributeIndex,
+  query: QueryState,
+  { attribute, field }: { attribute: Attribute | undefined; field: string },
+): { headings: string; operator: string | undefined } {
+  const steps = attribute?.groupingSteps ?? [];
+  const headings: string[] = [];
+  let operator: string | undefined;
+
+  for (const step of steps) {
+    if (steps.length > 1 && step.slug === field) operator = step.name;
+  }
+
+  for (const filter of query.grouping?.filters ?? []) {
+    const heading = filter.slice(field.length + 1);
+
+    if (filter.startsWith(`${field}/`)) {
+      headings.push(attributes.get(heading)?.name ?? heading);
+    }
+  }
+
+  return {
+    headings: headings.length === 0 ? "" : `: ${headings.join(", ")}`,
+    operator,
+  };
+}
 
 /** An attribute's name, or in Filter its step's; a root's says how many it stands for. */
 function toName(

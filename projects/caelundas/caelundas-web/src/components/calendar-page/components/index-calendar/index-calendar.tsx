@@ -54,8 +54,13 @@ export function IndexCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const query = useCalendarQuery({ facets: loaded.facets, layout });
+  const query = useCalendarQuery({
+    attributes: loaded.attributes,
+    facets: loaded.facets,
+    layout,
+  });
   const derived = useIndexCalendar({
+    attributes: loaded.attributes,
     facets: loaded.facets,
     page: loaded.page,
     query,
@@ -80,6 +85,7 @@ export function IndexCalendar(
     >
       <CalendarSymbolsContext value={derived.symbols}>
         <CalendarProviders
+          attributes={loaded.attributes}
           className="contents"
           facets={loaded.facets}
           fields={derived.fields}
@@ -103,6 +109,7 @@ export function IndexCalendar(
             facets={loaded.facets}
             filters={(date) => (
               <QueryBar
+                attributes={loaded.attributes}
                 className="contents"
                 date={date}
                 facets={loaded.facets}

@@ -300,10 +300,19 @@ is to go.
   `{ order, slug }` pairs. `sorts` stay, listed under "Results".
 - Count a grouping's depth by `expandLevels(attributes, levels)`, since a root in
   Group stands for its groupable attributes.
+- A page that changes one attribute itself writes out the root holding it first,
+  with `splitLevels`.
 - `QueryResults` takes either catalog.
 - `menus`, `icons` and `failedAttributes` mean what they did wherever a menu or
-  opener is drawn. No strip folds, and `QueryCatalog`'s `describeLevel` and
-  `defaultGroup` are not drawn.
+  opener is drawn. No strip folds, and `QueryCatalog`'s `describeLevel` is not
+  drawn.
+- `defaultGroup`'s levels are drawn while the query has no grouping: a level
+  added takes their place, and they alone are never written.
+- `toIcon` draws an attribute's icon in menus, facets and Select. `isRanked:
+  false` keeps relevance from ever being a sort.
+- A filter's field names an attribute before a grouping step of the same slug,
+  and a typed attribute filtered by values it holds is picked from, not typed.
+  A level narrowed by `filters` names those headings.
 
 ### Query Client
 

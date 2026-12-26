@@ -108,6 +108,41 @@ export function indexAttributes(
   };
 }
 
+/**
+ * The levels, writing out any root that holds an attribute or its step, so that
+ * a change to it leaves the root's others.
+ */
+export function splitLevels(
+  attributes: readonly Attribute[],
+  levels: readonly string[],
+  { field, strip = "group" }: { field: string; strip?: "group" | "sort" },
+): string[] {
+  const steps = new Map<string, string>();
+
+  for (const attribute of attributes) {
+    for (const step of attribute.groupingSteps ?? []) {
+      steps.set(step.slug, attribute.slug);
+    }
+  }
+
+  const split = steps.get(field) ?? field;
+  const next = new Set<string>();
+
+  for (const level of levels) {
+    const members = expandLevels(attributes, [level], strip);
+    let isHolding = false;
+
+    for (const member of members) {
+      isHolding ||= (steps.get(member) ?? member) === split;
+    }
+
+    // Anything but a root stands for itself.
+    for (const slug of isHolding ? members : [level]) next.add(slug);
+  }
+
+  return [...next];
+}
+
 /** Each parent's children, in the order of their link to it. */
 export function toChildren(
   attributes: readonly Attribute[],

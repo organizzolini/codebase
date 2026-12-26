@@ -21,17 +21,6 @@ export const END_FIELD_PREFIX = "end-";
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 
-/** The weekdays from Sunday, the numbering of the weekday keys. */
-export const WEEKDAY_NAMES: readonly string[] = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
-
 /** Where events with no value at a level sort: last. */
 export const NO_GROUP_RANK = "￿";
 

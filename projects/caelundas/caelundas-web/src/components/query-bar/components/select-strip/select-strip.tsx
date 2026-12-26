@@ -2,17 +2,18 @@ import { MousePointer2 } from "lucide-react";
 
 import { SelectStrip as SharedSelectStrip } from "@codebase/presentation";
 
+import { isMetricLayout } from "../../hooks/use-layout-parameters/layout-names.utilities";
 import { PICKER_MENUS } from "../../query-string.constants";
 
 import type { LayoutName } from "../../hooks/use-layout-parameters/layout-names.types";
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type { AnyQueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** What can be selected, what is, and the layout that shows it. */
 export interface SelectStripProperties {
-  catalog: QueryCatalog;
+  catalog: AnyQueryCatalog;
   className?: string;
   layout: LayoutName;
   onChange: (next: QueryState) => void;
@@ -43,6 +44,8 @@ export function SelectStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  // Only the table's columns and a metric layout's metrics are selected.
+  if (layout !== "table" && !isMetricLayout(layout)) return null;
 
   // 🎨 Markup
   return (

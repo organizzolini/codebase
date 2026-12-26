@@ -4,14 +4,14 @@ import { PageStrip as SharedPageStrip } from "@codebase/presentation";
 
 import type { PageData } from "../../../calendar-frame/events-api.types";
 import type { UseCalendarQueryResult } from "../../hooks/use-calendar-query/use-calendar-query.types";
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type { AnyQueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The sizes, the query and where the page sits. */
 export interface PageStripProperties {
-  catalog: QueryCatalog;
+  catalog: AnyQueryCatalog;
   className?: string;
   page: PageData;
   query: Pick<UseCalendarQueryResult, "onPageChange" | "pagination" | "value">;
