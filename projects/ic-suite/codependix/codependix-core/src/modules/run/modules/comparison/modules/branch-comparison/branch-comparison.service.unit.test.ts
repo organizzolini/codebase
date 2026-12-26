@@ -314,6 +314,38 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(affected.graphs.nestjsModules.created).toHaveLength(1);
   });
 
+  // The folders a host names for a project the branch added or renamed.
+  it.each([
+    [
+      "added",
+      "packages/tool",
+      { "packages/tool/project.json": JSON.stringify({ name: "tool" }) },
+      { created: ["tool"], deleted: [] },
+    ],
+    [
+      "renamed",
+      "packages/app",
+      {
+        "packages/app/project.json": JSON.stringify({
+          implicitDependencies: ["lib"],
+          name: "application",
+          tags: ["framework:nestjs"],
+        }),
+      },
+      { created: [], deleted: [] },
+    ],
+  ])(
+    "compares a project the branch %s, selected by its folder",
+    async (_change, projects, files, expected) => {
+      const repository = await comparedRepository(PROJECTS);
+      repository.write(files);
+
+      const comparison = await repository.compare({ projects });
+
+      expect(comparison.projects).toStrictEqual(expected);
+    },
+  );
+
   it("covers a deleted project's former folder, tolerating one that held none", async () => {
     const repository = await comparedRepository(PROJECTS);
     repository.remove("packages/app");
