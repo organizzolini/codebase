@@ -1,55 +1,31 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-} from "node:fs";
-import path from "node:path";
-
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Lexeme, Translation } from "@codebase/lexico-db";
+import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { promptsMock } from "@codebase/testing";
-import {
-  buildTestingModule,
-  mockErrorLogEntries,
-} from "@codebase/testing/nestjs";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   resetCommandTestHarness,
   runCommandLine,
 } from "../../../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../../../testing/mocks";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
 import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
+import { WORD_BATCH_SIZE } from "../wiktionary-pages/wiktionary-pages.constants";
+import { WiktionaryPagesService } from "../wiktionary-pages/wiktionary-pages.service";
 
 import { DictionaryCommand } from "./dictionary.command";
 
-import type { WiktionaryPage } from "../../lexico-ingestion.types";
-import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
-
-const appendFileSyncMock = vi.mocked(appendFileSync);
-const existsSyncMock = vi.mocked(existsSync);
-const mkdirSyncMock = vi.mocked(mkdirSync);
-const readdirSyncMock = vi.mocked<(path: string) => string[]>(readdirSync);
-const readFileSyncMock = vi.mocked(readFileSync);
-
-vi.mock("node:fs", async () => {
-  const { mockFileSystem } = await vi.importActual<typeof FileSystemHelpers>(
-    "@codebase/testing/file-system",
-  );
-
-  return mockFileSystem();
-});
+import type { EntityManager } from "typeorm";
 
 describe(DictionaryCommand, () => {
   let command: DictionaryCommand;
@@ -61,7 +37,9 @@ describe(DictionaryCommand, () => {
     parseLexemes:
       vi.fn<(page: WiktionaryPage, offset?: number) => Promise<Lexeme[]>>(),
     saveParsedLexeme: vi.fn<(lexeme: Lexeme) => Promise<Lexeme | null>>(),
+    transaction: vi.fn<LexemesService["transaction"]>(),
   };
+  const manager = createMock<EntityManager>();
 
   const translationsService = {
     extractTranslationReferences: vi.fn<(data: unknown) => string[]>(),
@@ -75,9 +53,18 @@ describe(DictionaryCommand, () => {
   const lexemeFrequencyService = {
     refresh: vi.fn<() => Promise<void>>(),
   };
+  const pagesService = {
+    countWords: vi.fn<WiktionaryPagesService["countWords"]>(),
+    findPage: vi.fn<WiktionaryPagesService["findPage"]>(),
+    findWords: vi.fn<WiktionaryPagesService["findWords"]>(),
+    hasPage: vi.fn<WiktionaryPagesService["hasPage"]>(),
+  };
+  const pageOf = (word: string, html = "<p></p>"): WiktionaryPage =>
+    Object.assign(new WiktionaryPage(), { html, word });
   let logger: BuiltTestingModule<DictionaryCommand>["logger"];
 
   const createProviders = (): Provider[] => [
+    IngestionRunService,
     {
       provide: LexemesService,
       useValue: lexemesService,
@@ -91,6 +78,7 @@ describe(DictionaryCommand, () => {
       useValue: manualService,
     },
     { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
+    { provide: WiktionaryPagesService, useValue: pagesService },
   ];
 
   beforeAll(async () => {
@@ -105,22 +93,12 @@ describe(DictionaryCommand, () => {
   beforeEach(() => {
     resetCommandTestHarness({ unstubGlobals: false });
 
-    (
-      command as unknown as {
-        fileIndex: Map<string, string> | null;
-      }
-    ).fileIndex = null;
-
-    existsSyncMock.mockReturnValue(true);
-    readdirSyncMock.mockReturnValue([]);
-    readFileSyncMock.mockReturnValue(
-      JSON.stringify({
-        category: "Latin",
-        href: "/wiki/amo",
-        html: "<html>amo</html>",
-        word: "amo",
-      }),
+    pagesService.countWords.mockResolvedValue(1);
+    pagesService.findWords.mockResolvedValue([]);
+    pagesService.findPage.mockImplementation(
+      async (word) => await Promise.resolve(pageOf(word)),
     );
+    pagesService.hasPage.mockResolvedValue(false);
 
     promptsMock.mockResolvedValue({ startLemma: null });
 
@@ -128,14 +106,15 @@ describe(DictionaryCommand, () => {
     lexemesService.findLexemesByLemmaWithTranslations.mockResolvedValue([]);
     lexemesService.parseLexemes.mockResolvedValue([]);
     lexemesService.saveParsedLexeme.mockResolvedValue(null);
+    lexemesService.transaction.mockImplementation(async (work) => {
+      await work(manager);
+    });
 
     translationsService.extractTranslationReferences.mockReturnValue([]);
     translationsService.findTranslationsWithReferences.mockResolvedValue([]);
     translationsService.saveTranslations.mockResolvedValue(undefined);
 
     manualService.ingestManual.mockResolvedValue(undefined);
-
-    mockErrorLogEntries(logger);
   });
 
   it("resolves with its dependencies", async () => {
@@ -152,578 +131,97 @@ describe(DictionaryCommand, () => {
     });
   });
 
-  it("should create output directory when it does not exist", async () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (typeof inputPath === "string" && inputPath.endsWith("/output")) {
-        return false;
-      }
-      return true;
-    });
-
-    await buildTestingModule(DictionaryCommand, {
-      providers: [
-        IngestionOptionsService,
-        {
-          provide: LexemesService,
-          useValue: lexemesService,
-        },
-        {
-          provide: TranslationsService,
-          useValue: translationsService,
-        },
-        {
-          provide: ManualService,
-          useValue: manualService,
-        },
-        { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
-      ],
-    });
-
-    expect(mkdirSyncMock).toHaveBeenCalledWith(
-      expect.stringContaining("output"),
-      { recursive: true },
-    );
-  });
-
-  it("should return empty lemma choices when data directory does not exist", () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (
-        typeof inputPath === "string" &&
-        inputPath.endsWith("data/wiktionary")
-      ) {
-        return false;
-      }
-      return true;
-    });
-
-    const choices = (
-      command as unknown as {
-        getLemmaChoices: () => { title: string; value: string }[];
-      }
-    ).getLemmaChoices();
-
-    expect(choices).toStrictEqual([]);
-  });
-
-  it("should build lemma choices from json files only", () => {
-    readdirSyncMock.mockReturnValue(["amo.json", "bellum.txt", "cano.json"]);
-
-    const choices = (
-      command as unknown as {
-        getLemmaChoices: () => { title: string; value: string }[];
-      }
-    ).getLemmaChoices();
-
-    expect(choices).toStrictEqual([
-      { title: "amo", value: "amo" },
-      { title: "cano", value: "cano" },
-    ]);
-  });
-
-  it("should clamp lemma range when start or end lemma are missing", () => {
-    const files = ["amo.json", "bellum.json", "cano.json"];
-
-    const selected = (
-      command as unknown as {
-        getLemmaFileRange: (
-          values: string[],
-          startLemma?: string,
-          endLemma?: string,
-        ) => string[];
-      }
-    ).getLemmaFileRange(files, "missing", "missing");
-
-    expect(selected).toStrictEqual(files);
-  });
-
-  it("should resolve lemma range when only start lemma is provided", () => {
-    const files = ["amo.json", "bellum.json", "cano.json"];
-
-    const selected = (
-      command as unknown as {
-        getLemmaFileRange: (
-          values: string[],
-          startLemma?: string,
-          endLemma?: string,
-        ) => string[];
-      }
-    ).getLemmaFileRange(files, "bellum");
-
-    expect(selected).toStrictEqual(["bellum.json", "cano.json"]);
-  });
-
-  it("should resolve lemma range when only end lemma is provided", () => {
-    const files = ["amo.json", "bellum.json", "cano.json"];
-
-    const selected = (
-      command as unknown as {
-        getLemmaFileRange: (
-          values: string[],
-          startLemma?: string,
-          endLemma?: string,
-        ) => string[];
-      }
-    ).getLemmaFileRange(files, undefined, "bellum");
-
-    expect(selected).toStrictEqual(["amo.json", "bellum.json"]);
-  });
-
-  it("should resolve wiktionary file path using case-insensitive fallback index", () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (typeof inputPath !== "string") {
-        return false;
-      }
-
-      if (inputPath.endsWith("_Amo.json")) {
-        return false;
-      }
-
-      if (inputPath.endsWith("data/wiktionary")) {
-        return true;
-      }
-
-      return true;
-    });
-    readdirSyncMock.mockReturnValue(["_amo.json", "notes.txt"]);
-
-    const filePath = (
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      }
-    ).getWiktionaryFilePathForWord("Amo");
-
-    expect(filePath).toStrictEqual(expect.stringContaining("_amo.json"));
-  });
-
-  it("should build the fallback index once, skipping non-json files", () => {
-    existsSyncMock.mockImplementation(
-      (inputPath?: unknown) =>
-        typeof inputPath === "string" && !/\/_\w+\.json$/.test(inputPath),
-    );
-    readdirSyncMock.mockReturnValue(["notes.txt", "amo.json", "bellum.json"]);
-
-    const getWiktionaryFilePathForWord = (
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      }
-    ).getWiktionaryFilePathForWord.bind(command);
-
-    expect(getWiktionaryFilePathForWord("Amo")).toStrictEqual(
-      expect.stringMatching(/\/amo\.json$/),
-    );
-    expect(getWiktionaryFilePathForWord("Bellum")).toStrictEqual(
-      expect.stringMatching(/\/bellum\.json$/),
-    );
-    expect(getWiktionaryFilePathForWord("Notes")).toBeNull();
-    expect(readdirSyncMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("should return null wiktionary file path when index cannot be built", () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (typeof inputPath !== "string") {
-        return false;
-      }
-
-      if (inputPath.endsWith("data/wiktionary")) {
-        return false;
-      }
-
-      return false;
-    });
-
-    const filePath = (
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      }
-    ).getWiktionaryFilePathForWord("Amo");
-
-    expect(filePath).toBeNull();
-  });
-
-  it("should ingest all files in configured lemma range", async () => {
-    readdirSyncMock.mockReturnValue([
-      "amo.json",
-      "bellum.json",
-      "cano.json",
-      "ignore.txt",
-    ]);
-
-    const processFileSpy = vi
+  it("should page through the words of the range, a batch at a time", async () => {
+    const batch = Array.from<string>({ length: WORD_BATCH_SIZE }).fill("amo");
+    pagesService.countWords.mockResolvedValue(WORD_BATCH_SIZE + 1);
+    pagesService.findWords
+      .mockResolvedValueOnce(batch)
+      .mockResolvedValueOnce(["bellum"]);
+    const processWordSpy = vi
       .spyOn(
-        command as unknown as {
-          processFile: (
-            file: string,
-            current: number,
-            total: number,
-          ) => Promise<void>;
-        },
-        "processFile",
+        command as unknown as { processWord: () => Promise<void> },
+        "processWord",
       )
       .mockResolvedValue(undefined);
 
-    await command.ingestAll("bellum", "cano");
+    await command.ingestAll("am", "c");
 
-    expect(processFileSpy).toHaveBeenCalledTimes(2);
-    expect(processFileSpy).toHaveBeenNthCalledWith(1, "bellum.json", 1, 2);
-    expect(processFileSpy).toHaveBeenNthCalledWith(2, "cano.json", 2, 2);
+    expect(processWordSpy).toHaveBeenCalledTimes(WORD_BATCH_SIZE + 1);
+    expect(pagesService.findWords.mock.calls).toStrictEqual([
+      [{ after: undefined, end: "c", limit: WORD_BATCH_SIZE, start: "am" }],
+      [{ after: "amo", end: "c", limit: WORD_BATCH_SIZE, start: "am" }],
+    ]);
   });
 
-  it("should warn when data directory is missing in ingestAll", async () => {
-    existsSyncMock.mockReturnValue(false);
+  it("should warn when no page is stored in the range", async () => {
+    pagesService.countWords.mockResolvedValue(0);
 
     await command.ingestAll();
 
-    expect(logger.warn).toHaveBeenCalledTimes(1);
-  });
-
-  it("should process file and append error log on read failure", async () => {
-    const readWiktionaryPageFromFileSpy = vi
-      .spyOn(
-        command as unknown as {
-          readWiktionaryPageFromFile: (filePath: string) => null | {
-            category: string;
-            href: string;
-            html: string;
-            word: string;
-          };
-        },
-        "readWiktionaryPageFromFile",
-      )
-      .mockReturnValueOnce(null);
-
-    await (
-      command as unknown as {
-        processFile: (
-          file: string,
-          current: number,
-          total: number,
-        ) => Promise<void>;
-      }
-    ).processFile("amo.json", 1, 1);
-
-    expect(readWiktionaryPageFromFileSpy).toHaveBeenCalledTimes(1);
-    expect(logger.error).toHaveBeenCalledTimes(1);
-    expect(appendFileSyncMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("should process file and ingest page on success", async () => {
-    const ingestLexemeSpy = vi
-      .spyOn(command, "ingestLexeme")
-      .mockResolvedValue(undefined);
-
-    await (
-      command as unknown as {
-        processFile: (
-          file: string,
-          current: number,
-          total: number,
-        ) => Promise<void>;
-      }
-    ).processFile("amo.json", 1, 2);
-
-    expect(ingestLexemeSpy).toHaveBeenCalledWith(
-      "amo",
-      expect.objectContaining({ word: "amo" }),
-      { current: 1, total: 2 },
-    );
-  });
-
-  it("should resolve wiktionary file path by exact and indexed fallback", () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (typeof inputPath === "string" && inputPath.endsWith("_amo.json")) {
-        return false;
-      }
-      if (
-        typeof inputPath === "string" &&
-        inputPath.includes("data/wiktionary")
-      ) {
-        return true;
-      }
-      return false;
-    });
-
-    readdirSyncMock.mockReturnValueOnce(["_a_m_o.json"]);
-
-    const filePath = (
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      }
-    ).getWiktionaryFilePathForWord("Amo");
-
-    expect(filePath).toContain("_a_m_o.json");
-  });
-
-  it("should return null wiktionary file path when no index match exists", () => {
-    existsSyncMock.mockImplementation((inputPath?: unknown) => {
-      if (typeof inputPath === "string" && inputPath.endsWith("_amo.json")) {
-        return false;
-      }
-      if (
-        typeof inputPath === "string" &&
-        inputPath.includes("data/wiktionary")
-      ) {
-        return true;
-      }
-      return false;
-    });
-    readdirSyncMock.mockReturnValueOnce(["_b_e_l_l_u_m.json"]);
-
-    const filePath = (
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      }
-    ).getWiktionaryFilePathForWord("Amo");
-
-    expect(filePath).toBeNull();
-  });
-
-  it("should use provided wiktionary page without loading from disk", () => {
-    const loadSpy = vi.spyOn(
-      command as unknown as {
-        loadWiktionaryPageForWord: (word: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      },
-      "loadWiktionaryPageForWord",
-    );
-
-    const providedPage = {
-      category: "Latin",
-      href: "/wiki/amo",
-      html: "<html>amo</html>",
-      word: "amo",
-    };
-
-    const page = (
-      command as unknown as {
-        getPageForLexeme: (
-          word: string,
-          wiktionaryPage?: {
-            category: string;
-            href: string;
-            html: string;
-            word: string;
-          },
-        ) => {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      }
-    ).getPageForLexeme("amo", providedPage);
-
-    expect(page).toStrictEqual(providedPage);
-    expect(loadSpy).not.toHaveBeenCalled();
-  });
-
-  it("should return null when wiktionary file does not exist", () => {
-    existsSyncMock.mockReturnValue(false);
-
-    const page = (
-      command as unknown as {
-        readWiktionaryPageFromFile: (filePath: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      }
-    ).readWiktionaryPageFromFile("/tmp/missing.json");
-
-    expect(page).toBeNull();
-  });
-
-  it("should return null and warn when wiktionary page data cannot be loaded", () => {
-    const getWiktionaryFilePathForWordSpy = vi
-      .spyOn(
-        command as unknown as {
-          getWiktionaryFilePathForWord: (word: string) => null | string;
-        },
-        "getWiktionaryFilePathForWord",
-      )
-      .mockReturnValueOnce(null);
-
-    const loadWiktionaryPageForWord = (
-      command as unknown as {
-        loadWiktionaryPageForWord: (word: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      }
-    ).loadWiktionaryPageForWord.bind(command);
-
-    const page = loadWiktionaryPageForWord("missing");
-
-    expect(getWiktionaryFilePathForWordSpy).toHaveBeenCalledWith("missing");
-    expect(page).toBeNull();
     expect(logger.warn).toHaveBeenCalledWith(
-      "📄 Missing data file for word",
+      "📄 Missing wiktionary pages",
       undefined,
-      { word: "missing" },
+      expect.objectContaining({ hint: "Run the wiktionary command first" }),
     );
+    expect(pagesService.findWords).not.toHaveBeenCalled();
   });
 
-  it("should return null and warn when wiktionary file exists but page read fails", () => {
-    vi.spyOn(
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      },
-      "getWiktionaryFilePathForWord",
-    ).mockReturnValueOnce("/tmp/amo.json");
+  it("should log the position, then the page that fails, once", async () => {
+    pagesService.findWords.mockResolvedValue(["amo"]);
+    pagesService.findPage.mockResolvedValue(null);
 
-    vi.spyOn(
-      command as unknown as {
-        readWiktionaryPageFromFile: (filePath: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      },
-      "readWiktionaryPageFromFile",
-    ).mockReturnValueOnce(null);
+    await command.ingestAll();
 
-    const page = (
-      command as unknown as {
-        loadWiktionaryPageForWord: (word: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      }
-    ).loadWiktionaryPageForWord("amo");
-
-    expect(page).toBeNull();
-    expect(logger.warn).toHaveBeenCalledWith(
-      "📄 Missing data file for word",
-      undefined,
+    expect(logger.info).toHaveBeenCalledWith("📍 Reached position", undefined, {
+      position: "amo",
+    });
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "📄 Failed processing page",
+      expect.stringContaining(
+        "Error: Missing wiktionary page for word: amo\n    at ",
+      ) as string,
       { word: "amo" },
     );
   });
 
-  it("should load and return wiktionary page data when file path and read succeed", () => {
-    vi.spyOn(
-      command as unknown as {
-        getWiktionaryFilePathForWord: (word: string) => null | string;
-      },
-      "getWiktionaryFilePathForWord",
-    ).mockReturnValueOnce("/tmp/amo.json");
+  it("should look a word up as written, then without its macrons", async () => {
+    pagesService.findPage.mockResolvedValueOnce(null);
 
-    const expectedPage = {
-      category: "Latin",
-      href: "/wiki/amo",
-      html: "<html>amo</html>",
-      word: "amo",
-    };
+    await command.ingestLexeme("amō");
 
-    vi.spyOn(
-      command as unknown as {
-        readWiktionaryPageFromFile: (filePath: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      },
-      "readWiktionaryPageFromFile",
-    ).mockReturnValueOnce(expectedPage);
-
-    const page = (
-      command as unknown as {
-        loadWiktionaryPageForWord: (word: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      }
-    ).loadWiktionaryPageForWord("amo");
-
-    expect(page).toStrictEqual(expectedPage);
+    expect(pagesService.findPage.mock.calls).toStrictEqual([["amō"], ["amo"]]);
   });
 
-  it("should load and return page in getPageForLexeme when no page is provided", () => {
-    const expectedPage = {
-      category: "Latin",
-      href: "/wiki/amo",
-      html: "<html>amo</html>",
-      word: "amo",
-    };
+  it.each([
+    ["Amor", true, 10],
+    ["Amor", false, 0],
+    ["amor", true, 0],
+  ])(
+    "should number %s from %s when its lowercase twin is stored: %s",
+    async (word, hasTwin, offset) => {
+      pagesService.hasPage.mockResolvedValue(hasTwin);
 
-    vi.spyOn(
-      command as unknown as {
-        loadWiktionaryPageForWord: (word: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      },
-      "loadWiktionaryPageForWord",
-    ).mockReturnValueOnce(expectedPage);
+      await command.ingestLexeme(word);
 
-    const page = (
-      command as unknown as {
-        getPageForLexeme: (
-          word: string,
-          wiktionaryPage?: {
-            category: string;
-            href: string;
-            html: string;
-            word: string;
-          },
-        ) => {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      }
-    ).getPageForLexeme("amo");
+      expect(lexemesService.parseLexemes).toHaveBeenCalledWith(
+        expect.anything(),
+        offset,
+      );
+    },
+  );
 
-    expect(page).toStrictEqual(expectedPage);
+  it("should use a provided wiktionary page without loading it", async () => {
+    await command.ingestLexeme("amo", pageOf("amo"));
+
+    expect(pagesService.findPage).not.toHaveBeenCalled();
   });
 
-  it("should throw when page lookup fails during getPageForLexeme", () => {
-    vi.spyOn(
-      command as unknown as {
-        loadWiktionaryPageForWord: (word: string) => null | {
-          category: string;
-          href: string;
-          html: string;
-          word: string;
-        };
-      },
-      "loadWiktionaryPageForWord",
-    ).mockReturnValueOnce(null);
+  it("should throw when the referenced word has no page", async () => {
+    pagesService.findPage.mockResolvedValue(null);
 
-    expect(() =>
-      (
-        command as unknown as {
-          getPageForLexeme: (
-            word: string,
-            wiktionaryPage?: {
-              category: string;
-              href: string;
-              html: string;
-              word: string;
-            },
-          ) => {
-            category: string;
-            href: string;
-            html: string;
-            word: string;
-          };
-        }
-      ).getPageForLexeme("missing"),
-    ).toThrow("File missing or unreadable for word: missing");
+    await expect(command.ingestLexeme("amo")).rejects.toThrow(
+      "Missing wiktionary page for word: amo",
+    );
   });
 
   it("should process translation matches and map translations", async () => {
@@ -819,33 +317,36 @@ describe(DictionaryCommand, () => {
     expect(logger.warn).toHaveBeenCalledWith(
       "🔑 Missing lexeme for reference",
       undefined,
-      { reference: "unknown" },
+      {
+        reference: "unknown",
+      },
     );
   });
 
-  it("should process translation references by ingesting missing lexemes", async () => {
-    const savedLexeme = new Lexeme();
-    savedLexeme.id = "saved";
-    savedLexeme.lemma = "amo";
-    savedLexeme.partOfSpeech = "verb";
-    savedLexeme.disambiguator = 0;
-    savedLexeme.principalParts = [];
-    savedLexeme.pronunciations = [];
-    savedLexeme.forms = [];
-    savedLexeme.translations = [];
-    savedLexeme.inflection = null;
-
-    translationsService.extractTranslationReferences.mockReturnValueOnce([
-      "ref-word",
-    ]);
+  it("should ingest a named word that is not stored", async () => {
     lexemesService.existsByLemma.mockResolvedValueOnce(false);
-    translationsService.findTranslationsWithReferences.mockResolvedValueOnce([
-      new Translation("{*amare*}", savedLexeme),
-    ]);
-
     const ingestLexemeSpy = vi
       .spyOn(command, "ingestLexeme")
       .mockResolvedValue(undefined);
+
+    await (
+      command as unknown as {
+        ingestReferencedWord: (word: string) => Promise<void>;
+      }
+    ).ingestReferencedWord("ref-word");
+
+    expect(ingestLexemeSpy).toHaveBeenCalledWith(
+      "ref-word",
+      pageOf("ref-word"),
+    );
+  });
+
+  it("should expand every translation that carries a marker", async () => {
+    const savedLexeme = new Lexeme();
+    savedLexeme.id = "saved";
+    translationsService.findTranslationsWithReferences.mockResolvedValueOnce([
+      new Translation("{*amare*}", savedLexeme),
+    ]);
     const ingestTranslationReferenceSpy = vi
       .spyOn(
         command as unknown as {
@@ -863,7 +364,6 @@ describe(DictionaryCommand, () => {
       }
     ).processTranslationReferences(savedLexeme);
 
-    expect(ingestLexemeSpy).toHaveBeenCalledWith("ref-word");
     expect(ingestTranslationReferenceSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -891,48 +391,18 @@ describe(DictionaryCommand, () => {
       )
       .mockResolvedValue(undefined);
 
-    await command.ingestLexeme(
-      "amo",
-      {
-        category: "Latin",
-        href: "/wiki/amo",
-        html: "<html>amo</html>",
-        word: "amo",
-      },
-      { current: 1, total: 2 },
-    );
+    await command.ingestLexeme("amo", pageOf("amo"), { current: 1, total: 2 });
 
     expect(lexemesService.parseLexemes).toHaveBeenCalledTimes(1);
-    expect(lexemesService.saveParsedLexeme).toHaveBeenCalledWith(savedLexeme);
-    expect(processTranslationReferencesSpy).toHaveBeenCalledWith(savedLexeme);
+    expect(lexemesService.saveParsedLexeme).toHaveBeenCalledWith(
+      savedLexeme,
+      manager,
+    );
+    expect(processTranslationReferencesSpy).toHaveBeenCalledWith(
+      savedLexeme,
+      manager,
+    );
   });
-
-  it.each([
-    [
-      "a capitalized title whose lowercase twin is cached",
-      "Ambrosius",
-      true,
-      10,
-    ],
-    ["a capitalized title with no lowercase twin", "Ambrosius", false, 0],
-    ["a lowercase title", "ambrosius", true, 0],
-  ])(
-    "should number the lexemes of %s from %i",
-    async (_, word, hasTwin, offset) => {
-      existsSyncMock.mockReturnValue(hasTwin);
-      lexemesService.parseLexemes.mockResolvedValueOnce([]);
-      const page = {
-        category: "Latin",
-        href: "/wiki/x",
-        html: "<html>x</html>",
-        word,
-      };
-
-      await command.ingestLexeme(word, page);
-
-      expect(lexemesService.parseLexemes).toHaveBeenCalledWith(page, offset);
-    },
-  );
 
   it("should skip translation-reference processing when parsed lexeme is not saved", async () => {
     const parsedLexeme = new Lexeme();
@@ -955,25 +425,15 @@ describe(DictionaryCommand, () => {
       "processTranslationReferences",
     );
 
-    await command.ingestLexeme("amo", {
-      category: "Latin",
-      href: "/wiki/amo",
-      html: "<html>amo</html>",
-      word: "amo",
-    });
+    await command.ingestLexeme("amo", pageOf("amo"));
 
     expect(processTranslationReferencesSpy).not.toHaveBeenCalled();
   });
 
   it("should throw for lexeme ingestion when html is missing", async () => {
     await expect(
-      command.ingestLexeme("amo", {
-        category: "Latin",
-        href: "/wiki/amo",
-        html: "",
-        word: "amo",
-      }),
-    ).rejects.toThrow("Missing HTML data in file for word: amo");
+      command.ingestLexeme("amo", pageOf("amo", "")),
+    ).rejects.toThrow("Missing HTML in the page for word: amo");
   });
 
   describe("command line", () => {
@@ -981,21 +441,20 @@ describe(DictionaryCommand, () => {
 
     beforeEach(() => {
       promptsMock.mockReset();
-      readdirSyncMock.mockReturnValue([
-        "amo.json",
-        "aqua.json",
-        "bellum.json",
-        "cano.json",
-        "terra.json",
-      ]);
-      readFileSyncMock.mockImplementation((filePath) =>
-        JSON.stringify({
-          category: "Latin",
-          href: "/wiki/lemma",
-          html: "<p></p>",
-          word: path.basename(String(filePath), ".json"),
-        }),
+      const words = ["amo", "aqua", "bellum", "cano", "terra"];
+      // A stand-in for the query: the words between the bounds, after the last batch.
+      pagesService.findWords.mockImplementation(
+        async ({ after, end, start }) =>
+          await Promise.resolve(
+            words.filter(
+              (word) =>
+                (!start || word >= start) &&
+                (!end || word <= end) &&
+                (!after || word > after),
+            ),
+          ),
       );
+      pagesService.countWords.mockResolvedValue(words.length);
       setStandardInputTerminal(false);
     });
 
@@ -1005,12 +464,14 @@ describe(DictionaryCommand, () => {
         argv: ["dictionary", ...flags],
         providers: [
           IngestionOptionsService,
+          IngestionRunService,
           DictionaryCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LexemesService, useValue: lexemesService },
           { provide: TranslationsService, useValue: translationsService },
           { provide: ManualService, useValue: manualService },
           { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
+          { provide: WiktionaryPagesService, useValue: pagesService },
         ],
       });
     }
@@ -1020,30 +481,23 @@ describe(DictionaryCommand, () => {
       return lexemesService.parseLexemes.mock.calls.map(([page]) => page.word);
     }
 
-    it("ingests only the lemmas between --startLemma and --endLemma without prompting", async () => {
-      await runDictionary("--startLemma=aqua", "--endLemma=cano");
+    it.each([
+      ["--start=aqua", "--end=cano"],
+      ["-s=aqua", "-e=cano"],
+      ["--start=ap", "--end=cz"],
+    ])(
+      "ingests only the words between %s and %s without prompting",
+      async (start, end) => {
+        await runDictionary(
+          start.replace("-s=", "-s"),
+          end.replace("-e=", "-e"),
+        );
 
-      expect(ingestedWords()).toStrictEqual(["aqua", "bellum", "cano"]);
-      expect(promptsMock).not.toHaveBeenCalled();
-      expect(manualService.ingestManual).toHaveBeenCalledTimes(1);
-    });
-
-    it("rejects a --startLemma missing from the dataset before ingesting anything", async () => {
-      await expect(runDictionary("--startLemma=nope")).rejects.toThrow(
-        'Start lemma "nope" not found in the dataset.',
-      );
-
-      expect(ingestedWords()).toStrictEqual([]);
-      expect(manualService.ingestManual).not.toHaveBeenCalled();
-    });
-
-    it("rejects an --endLemma that falls before --startLemma", async () => {
-      await expect(
-        runDictionary("--startLemma=cano", "--endLemma=aqua"),
-      ).rejects.toThrow('End lemma "aqua" not found in the dataset.');
-
-      expect(ingestedWords()).toStrictEqual([]);
-    });
+        expect(ingestedWords()).toStrictEqual(["aqua", "bellum", "cano"]);
+        expect(promptsMock).not.toHaveBeenCalled();
+        expect(manualService.ingestManual).toHaveBeenCalledTimes(1);
+      },
+    );
 
     it("ingests every page without prompting when no bound is given, even on a terminal", async () => {
       setStandardInputTerminal(true);
@@ -1054,29 +508,29 @@ describe(DictionaryCommand, () => {
       expect(promptsMock).not.toHaveBeenCalled();
     });
 
-    it("takes no bound for a bare --startLemma when standard input is not a terminal", async () => {
-      await runDictionary("--startLemma");
+    it("takes no bound for a bare --start when standard input is not a terminal", async () => {
+      await runDictionary("--start");
 
       expect(ingestedWords()).toHaveLength(5);
       expect(promptsMock).not.toHaveBeenCalled();
     });
 
-    it("prompts for a bare --startLemma when standard input is a terminal", async () => {
+    it("prompts for a bare --start when standard input is a terminal", async () => {
       setStandardInputTerminal(true);
       promptsMock.mockResolvedValueOnce({ choice: "cano" });
 
-      await runDictionary("--startLemma");
+      await runDictionary("--start");
 
       expect(promptsMock).toHaveBeenCalledTimes(1);
       expect(ingestedWords()).toStrictEqual(["cano", "terra"]);
     });
 
-    it("fails instead of ingesting when the lemma prompt is cancelled", async () => {
+    it("fails instead of ingesting when the word prompt is cancelled", async () => {
       setStandardInputTerminal(true);
       promptsMock.mockResolvedValueOnce({});
 
-      await expect(runDictionary("--endLemma")).rejects.toThrow(
-        "Prompt cancelled: Select the ending lemma",
+      await expect(runDictionary("--end")).rejects.toThrow(
+        "Prompt cancelled: Select the ending word",
       );
 
       expect(ingestedWords()).toStrictEqual([]);
@@ -1088,7 +542,7 @@ describe(DictionaryCommand, () => {
       );
 
       await expect(
-        runDictionary("--startLemma=terra", "--endLemma=terra"),
+        runDictionary("--start=terra", "--end=terra"),
       ).rejects.toThrow('null value in column "lexeme_id"');
       expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
     });
@@ -1112,54 +566,21 @@ describe(DictionaryCommand, () => {
   });
 
   describe("error handling and branch guard behavior", () => {
-    describe("processFile", () => {
-      it("should append stringified non-Error failures to the error log", async () => {
-        vi.spyOn(command, "ingestLexeme").mockRejectedValueOnce(
-          "string-failure",
-        );
+    describe("processWord", () => {
+      it.each([
+        ["a string", "boom"],
+        ["an Error without a stack", new Error("boom")],
+      ])("should log %s", async (_name, failure) => {
+        if (failure instanceof Error) failure.stack = "";
+        lexemesService.parseLexemes.mockRejectedValueOnce(failure);
+        pagesService.findWords.mockResolvedValue(["amo"]);
 
-        await (
-          command as unknown as {
-            processFile: (
-              file: string,
-              current: number,
-              total: number,
-            ) => Promise<void>;
-          }
-        ).processFile("amo.json", 1, 1);
+        await command.ingestAll();
 
-        expect(logger.error).toHaveBeenCalledWith(
-          "📄 Failed processing file",
-          undefined,
-          { file: "amo.json" },
-        );
-        expect(appendFileSyncMock).toHaveBeenCalledWith(
-          expect.any(String),
-          expect.stringContaining("amo.json: string-failure\n"),
-        );
-      });
-
-      it("should fall back to error.message when an Error has no stack", async () => {
-        const errorWithoutStack = new Error("message-only");
-        errorWithoutStack.stack = "";
-
-        vi.spyOn(command, "ingestLexeme").mockRejectedValueOnce(
-          errorWithoutStack,
-        );
-
-        await (
-          command as unknown as {
-            processFile: (
-              file: string,
-              current: number,
-              total: number,
-            ) => Promise<void>;
-          }
-        ).processFile("amo.json", 1, 1);
-
-        expect(appendFileSyncMock).toHaveBeenCalledWith(
-          expect.any(String),
-          expect.stringContaining("amo.json: message-only\n"),
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+          "📄 Failed processing page",
+          "boom",
+          { word: "amo" },
         );
       });
     });
@@ -1209,10 +630,11 @@ describe(DictionaryCommand, () => {
 
         expect(
           lexemesService.findLexemesByLemmaWithTranslations,
-        ).toHaveBeenCalledWith("amare");
+        ).toHaveBeenCalledWith("amare", undefined);
         expect(translationsService.saveTranslations).toHaveBeenNthCalledWith(
           1,
           [expect.objectContaining({ data: "to love" })],
+          undefined,
         );
       });
 
@@ -1258,9 +680,10 @@ describe(DictionaryCommand, () => {
         ).ingestTranslationReference(targetTranslation);
 
         expect(translationsService.saveTranslations).toHaveBeenCalledTimes(1);
-        expect(translationsService.saveTranslations).toHaveBeenCalledWith([
-          targetTranslation,
-        ]);
+        expect(translationsService.saveTranslations).toHaveBeenCalledWith(
+          [targetTranslation],
+          undefined,
+        );
       });
 
       it("should handle missing regex capture groups by treating the reference as empty", async () => {
@@ -1276,7 +699,6 @@ describe(DictionaryCommand, () => {
         parentLexeme.inflection = null;
 
         const targetTranslation = new Translation("{*amare*}", parentLexeme);
-        const newTranslations: Translation[] = [];
 
         lexemesService.findLexemesByLemmaWithTranslations.mockResolvedValueOnce(
           [],
@@ -1287,102 +709,69 @@ describe(DictionaryCommand, () => {
             processTranslationMatch: (
               match: RegExpMatchArray,
               translation: Translation,
-              mappedTranslations: Translation[],
-            ) => Promise<void>;
+            ) => Promise<Translation[] | undefined>;
           }
         ).processTranslationMatch(
           ["{*amare*}"] as unknown as RegExpMatchArray,
           targetTranslation,
-          newTranslations,
         );
 
         expect(
           lexemesService.findLexemesByLemmaWithTranslations,
-        ).toHaveBeenCalledWith("");
+        ).toHaveBeenCalledWith("", undefined);
         expect(logger.warn).toHaveBeenCalledWith(
           "🔑 Missing lexeme for reference",
           undefined,
-          { reference: "" },
+          {
+            reference: "",
+          },
         );
       });
     });
   });
 
   describe("processTranslationReferences", () => {
-    it("should skip recursive ingestion for in-progress and existing reference words", async () => {
-      const savedLexeme = new Lexeme();
-      savedLexeme.id = "saved";
-      savedLexeme.lemma = "amo";
-      savedLexeme.partOfSpeech = "verb";
-      savedLexeme.disambiguator = 0;
-      savedLexeme.principalParts = [];
-      savedLexeme.pronunciations = [];
-      savedLexeme.forms = [];
-      savedLexeme.translations = [];
-      savedLexeme.inflection = null;
-
-      (
-        command as unknown as {
-          inProgressWords: Set<string>;
-        }
-      ).inProgressWords.add("in-progress");
-
-      translationsService.extractTranslationReferences.mockReturnValueOnce([
-        "in-progress",
-        "existing-word",
-      ]);
-      lexemesService.existsByLemma.mockResolvedValueOnce(true);
-      translationsService.findTranslationsWithReferences.mockResolvedValueOnce(
-        [],
+    it("should not ingest a word that is stored, in progress, or has failed", async () => {
+      const state = command as unknown as {
+        failedWords: Set<string>;
+        ingestReferencedWord: (word: string) => Promise<void>;
+        inProgressWords: Set<string>;
+      };
+      state.failedWords.add("failed");
+      state.inProgressWords.add("in-progress");
+      lexemesService.existsByLemma.mockImplementation(
+        async (word) => await Promise.resolve(word === "stored"),
       );
-
       const ingestLexemeSpy = vi
         .spyOn(command, "ingestLexeme")
         .mockResolvedValue(undefined);
 
-      await (
-        command as unknown as {
-          processTranslationReferences: (saved: Lexeme) => Promise<void>;
-        }
-      ).processTranslationReferences(savedLexeme);
+      for (const word of ["failed", "in-progress", "stored"]) {
+        await state.ingestReferencedWord(word);
+      }
 
-      expect(lexemesService.existsByLemma).toHaveBeenCalledTimes(1);
-      expect(lexemesService.existsByLemma).toHaveBeenCalledWith(
-        "existing-word",
-      );
       expect(ingestLexemeSpy).not.toHaveBeenCalled();
+      state.failedWords.clear();
+      state.inProgressWords.clear();
     });
 
-    it("should extract references from an empty list when saved translations are null", async () => {
-      const savedLexeme = new Lexeme();
-      savedLexeme.id = "saved";
-      savedLexeme.lemma = "amo";
-      savedLexeme.partOfSpeech = "verb";
-      savedLexeme.disambiguator = 0;
-      savedLexeme.principalParts = [];
-      savedLexeme.pronunciations = [];
-      savedLexeme.forms = [];
-      (
-        savedLexeme as unknown as {
-          translations?: null | Translation[];
-        }
-      ).translations = null;
-      savedLexeme.inflection = null;
+    it("should log a named word that fails, without failing", async () => {
+      const state = command as unknown as {
+        failedWords: Set<string>;
+        ingestReferencedWord: (word: string) => Promise<void>;
+      };
+      lexemesService.existsByLemma.mockResolvedValueOnce(false);
+      pagesService.findPage.mockResolvedValue(null);
 
-      translationsService.extractTranslationReferences.mockReturnValueOnce([]);
-      translationsService.findTranslationsWithReferences.mockResolvedValueOnce(
-        [],
+      await state.ingestReferencedWord("absent");
+
+      expect(state.failedWords).toContain("absent");
+      expect(logger.error).toHaveBeenCalledWith(
+        "📄 Failed processing page",
+        expect.stringContaining("word: absent\n    at ") as string,
+        { word: "absent" },
       );
-
-      await (
-        command as unknown as {
-          processTranslationReferences: (saved: Lexeme) => Promise<void>;
-        }
-      ).processTranslationReferences(savedLexeme);
-
-      expect(
-        translationsService.extractTranslationReferences,
-      ).toHaveBeenCalledWith([]);
+      state.failedWords.clear();
     });
   });
 });

@@ -17,15 +17,6 @@ export interface LogData {
 
 /** Public logger shape, for test doubles without the service. */
 export interface LoggerServiceContract extends ConsoleLogger {
-  /** Normalizes unknown errors into a stable message and timestamped log line. */
-  buildErrorLogEntry(
-    context: string,
-    error: unknown,
-  ): { errorMessage: string; logLine: string };
-
-  /** Builds a timestamped output log file path and ensures the output directory exists. */
-  createTimestampedOutputLogFilePath(filePrefix: string): string;
-
   /** Logs an informational message at the `info` level. */
   info(message: unknown, context?: string, data?: LogData): void;
 }

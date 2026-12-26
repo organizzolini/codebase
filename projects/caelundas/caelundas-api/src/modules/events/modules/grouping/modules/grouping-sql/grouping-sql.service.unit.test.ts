@@ -16,7 +16,7 @@ const service = new GroupingSqlService(new GroupingPeriodsService());
 const SOURCE: GroupingSource = {
   days: "span_days",
   events: "calendar_events",
-  links: "calendar_event_tags",
+  links: "calendar_event_attributes",
 };
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000001";
@@ -68,7 +68,7 @@ describe(GroupingSqlService, () => {
     ]);
 
     expect(relations).toStrictEqual([
-      "select l.calendar_event_id as event_id, g.key as group_key from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id join tags g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid or t.ancestor_id = $2::uuid) group by l.calendar_event_id, g.id, g.key",
+      "select l.calendar_event_id as event_id, g.key as group_key from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id join attributes g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid or t.ancestor_id = $2::uuid) group by l.calendar_event_id, g.id, g.key",
     ]);
     expect(parameters).toStrictEqual([MARS, MOON]);
   });
@@ -165,6 +165,6 @@ describe(GroupingSqlService, () => {
     );
 
     expect(derived).toContain("from filtering e cross join days d");
-    expect(tagged).toContain("from links l join tag_trees");
+    expect(tagged).toContain("from links l join attribute_trees");
   });
 });

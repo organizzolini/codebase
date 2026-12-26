@@ -4,9 +4,9 @@ import {
   seedEvents,
   seedFilterTags,
 } from "../events-application";
-import { tagRepository } from "../tags/tag-repository";
+import { attributeRepository } from "../tags/attribute-repository";
 
-import type { Tag } from "@codebase/caelundas-db";
+import type { Attribute } from "@codebase/caelundas-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** How many generated events the fixture adds. */
@@ -45,13 +45,13 @@ const LENGTHS = [
  */
 export async function seedComparison(
   database: DatabaseTestingModule,
-): Promise<Record<string, Tag>> {
+): Promise<Record<string, Attribute>> {
   const base = await seedEvents(database);
   const filters = await seedFilterTags(database);
-  const tags = tagRepository(database.dataSource);
+  const tags = attributeRepository(database.dataSource);
   // Neither menu offers it; a filter on it is answered all the same.
   await database.dataSource.query(
-    `update tags set is_filterable = false, is_groupable = false where id = $1`,
+    `update attributes set is_filterable = false, is_groupable = false where id = $1`,
     [base["direction"]?.id],
   );
   const temporality = await tags.save(
@@ -64,19 +64,19 @@ export async function seedComparison(
       slug: "progressive",
     }),
   );
-  const pool: Tag[] = [
-    ...Object.values<Tag>({ ...filters }),
+  const pool: Attribute[] = [
+    ...Object.values<Attribute>({ ...filters }),
     base["retrograde"],
     base["conjunct"],
     base["forming"],
     progressive,
-  ].filter((tag): tag is Tag => tag !== undefined);
+  ].filter((tag): tag is Attribute => tag !== undefined);
   const random = createRandom();
 
   for (let order = 0; order < GENERATED_EVENTS; order += 1) {
     const start = startOf(random, order);
     const length = LENGTHS[random(LENGTHS.length)] ?? 0;
-    const carried = new Set<Tag>();
+    const carried = new Set<Attribute>();
 
     for (let count = random(5); count > 0; count -= 1) {
       const tag = pool[random(pool.length)];
@@ -137,7 +137,7 @@ const SPREAD_YEARS = [1950, 1969, 1999, 2030, 2049];
  */
 export async function seedDays(
   database: DatabaseTestingModule,
-  tags: Readonly<Record<string, Tag>>,
+  tags: Readonly<Record<string, Attribute>>,
 ): Promise<void> {
   const events: [string, string, string[]][] = [
     ["2102-03-02", "2102-03-05", ["retrograde"]],

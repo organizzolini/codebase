@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { DictionaryTextService } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 import { SearchMatchingService } from "../search-matching/search-matching.service";
 
@@ -16,8 +16,8 @@ describe(DictionaryLemmasService, () => {
     const { instance } = await buildTestingModule(DictionaryLemmasService, {
       providers: [
         {
-          provide: DictionaryFilterSqlService,
-          useValue: createMock<DictionaryFilterSqlService>(),
+          provide: DictionaryTextService,
+          useValue: createMock<DictionaryTextService>(),
         },
         {
           provide: DictionaryRequestsService,

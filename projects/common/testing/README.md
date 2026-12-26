@@ -212,15 +212,15 @@ which builds the class the same way and asserts its logger context, comes from
 
 ### Recipes by test kind
 
-| Kind            | Reach for                                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Command         | `buildTestingModule`, `mockErrorLogEntries`, `setErrorLogFilePath`, `answerPrompts`, `captureOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
-| Module          | `bootModule`                                                                                                                                                                         |
-| Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`, `mockDates`                                                  |
-| End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output                                                           |
-| Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                                                                             |
-| Child process   | `mockChildProcess`, `mockExecFile`, `processFailure`                                                                                                                                 |
-| Example folders | `listExampleNames`, `stageExample` with `removeStagedExample`, `findGuideGaps` (all from `/end-to-end`)                                                                              |
+| Kind            | Reach for                                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Command         | `buildTestingModule`, `answerPrompts`, `captureOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
+| Module          | `bootModule`                                                                                                                           |
+| Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`, `mockDates`    |
+| End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output             |
+| Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                               |
+| Child process   | `mockChildProcess`, `mockExecFile`, `processFailure`                                                                                   |
+| Example folders | `listExampleNames`, `stageExample` with `removeStagedExample`, `findGuideGaps` (all from `/end-to-end`)                                |
 
 ### Postgres
 

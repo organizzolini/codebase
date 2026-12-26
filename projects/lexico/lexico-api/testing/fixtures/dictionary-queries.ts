@@ -12,8 +12,10 @@ import {
 import { QueryEmbedding, type Repository } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { CatalogService } from "../../src/modules/dictionary/modules/catalog/catalog.service";
-import { DictionaryFilterSqlService } from "../../src/modules/dictionary/modules/dictionary-filter-sql/dictionary-filter-sql.service";
+import { AttributesService } from "../../src/modules/dictionary/modules/attributes/attributes.service";
+import { DictionaryFilteringService } from "../../src/modules/dictionary/modules/dictionary-filtering/dictionary-filtering.service";
+import { DictionaryMapService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-map/dictionary-map.service";
+import { DictionaryTextService } from "../../src/modules/dictionary/modules/dictionary-filtering/modules/dictionary-text/dictionary-text.service";
 import { DictionaryRankingService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "../../src/modules/dictionary/modules/dictionary-lemmas/modules/dictionary-selection/dictionary-selection.service";
 import { DictionaryRequestsService } from "../../src/modules/dictionary/modules/dictionary-requests/dictionary-requests.service";
@@ -30,11 +32,13 @@ import type { Provider } from "@nestjs/common";
 
 /** What the lemma and level services are built from, besides the repository. */
 export const DICTIONARY_PROVIDERS: Provider[] = [
-  CatalogService,
-  DictionaryFilterSqlService,
+  AttributesService,
+  DictionaryFilteringService,
+  DictionaryMapService,
   DictionaryRankingService,
   DictionaryRequestsService,
   DictionarySelectionService,
+  DictionaryTextService,
   FormsService,
   GraphqlServerService,
   InflectionsService,

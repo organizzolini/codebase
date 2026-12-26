@@ -123,6 +123,12 @@ describe("enumerrans-api query mapping", () => {
     it("names an unknown metric NOT_FOUND", () => {
       expect(() => metricsOf(["no-such-metric"])).toThrow(/no-such-metric/);
     });
+
+    it("refuses a slug it knows that is no metric as a bad query", () => {
+      expect(() => metricsOf(["prime"])).toThrow(
+        new RangeError("prime is not a metric."),
+      );
+    });
   });
 
   describe(guarded, () => {

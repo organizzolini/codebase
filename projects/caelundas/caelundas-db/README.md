@@ -28,7 +28,11 @@ Two consequences. Migrating at startup means the old pods keep running while a
 rollout's first new pod migrates, so every migration must stay expand-only
 (add, never drop or rename what the previous release reads). `1798400000000` is
 the exception: it replaces the tags and their links, so stop the CLI's runs of
-the previous release, which would write the old tags again. And the
+the previous release, which would write the old tags again. `1798700000000`
+renames the tag tables to attributes and keeps each old name as a view until
+[#3992](https://github.com/Organizzolini/codebase/issues/3992), so old pods
+carry on, but do not run the previous release's CLI after it: it refreshes
+`tag_trees` by name, which a plain view refuses. And the
 earlier migrations were squashed into one with a new timestamp, so a local
 database that applied them holds their rows in `caelundas.migrations` and
 would try to create its tables again: reset it with
@@ -40,7 +44,7 @@ would try to create its tables again: reset it with
 Run `nx run caelundas-db:seed`; see the
 [persistence README](../../common/persistence/README.md#seeding-a-local-database).
 
-It loads this UTC month's calendar events and their tags, or those of
+It loads this UTC month's calendar events and their attributes, or those of
 `-- --limit start=<date> --limit end=<date>`, and every row of the other listed
 tables.
 
@@ -109,30 +113,30 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity              | Table                                              | Holds                                                                                    |
-| ------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `CalendarEvent`     | `calendar_events`                                  | One detected event for one observer location                                             |
-| `Tag`               | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: fields and their values; the generated `@Graph` edges and a tree view     |
-| `CalendarEventTag`  | `calendar_event_tags`                              | An event carrying a tag                                                                  |
-| `Star`              | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any  |
-| `Constellation`     | `constellations`                                   | One of the 88 IAU constellations                                                         |
-| `ConstellationEdge` | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`) |
-| `Measure`           | `measures`                                         | Seeded catalog: a thing measured about a group of events                                 |
-| `Metric`            | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                      |
-| `MetricExpression`  | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                      |
+| Entity                   | Table                                              | Holds                                                                                      |
+| ------------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `CalendarEvent`          | `calendar_events`                                  | One detected event for one observer location                                               |
+| `Attribute`              | `attributes`, `attribute_edges`, `attribute_trees` | The attribute graph: fields and their values; the generated `@Graph` edges and a tree view |
+| `CalendarEventAttribute` | `calendar_event_attributes`                        | An event carrying an attribute                                                             |
+| `Star`                   | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any    |
+| `Constellation`          | `constellations`                                   | One of the 88 IAU constellations                                                           |
+| `ConstellationEdge`      | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)   |
+| `Measure`                | `measures`                                         | Seeded catalog: a thing measured about a group of events                                   |
+| `Metric`                 | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                        |
+| `MetricExpression`       | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                        |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
 
 - **Ids are `uuidv7`s the database assigns,** through
   `@codebase/persistence`'s `PostgresqlUpdatableEntity`, for `calendar_events`,
-  `tags` and the catalog tables. The expression closure table, the join table, the
+  `attributes` and the catalog tables. The expression closure table, the join table, the
   star and constellation catalogs, and the edge tables keep their natural
   keys.
 - **`calendar_events` upserts on its natural key,** `(name, start, end,
   latitude, longitude)`, so a re-run updates the row it wrote and a second
   place adds rows of its own. It also holds a `note` and the `timezone`.
-- **`tags.slug` is the machine-readable name:** `name` lowercased, each run of
+- **`attributes.slug` is the machine-readable name:** `name` lowercased, each run of
   characters outside a-z and 0-9 replaced by one `-`, leading and trailing `-`
   trimmed. It is unique among siblings, by two partial unique indexes beside the
   name's two.
@@ -157,14 +161,14 @@ plural and the columns snake case, so no entity names a table or a schema.
 
 ## The read model
 
-There are no derived tag tables: a tag's parents are the rows of `tag_edges`, its
-ancestors and descendants the materialized view `tag_trees` (every path of the
-graph walked once, refreshed first by `refreshViews`), and an event's tags are
-`calendar_event_tags`. A field has no parent and a value has one, its field.
+There are no derived attribute tables: an attribute's parents are the rows of `attribute_edges`, its
+ancestors and descendants the materialized view `attribute_trees` (every path of the
+graph walked once, refreshed first by `refreshViews`), and an event's attributes are
+`calendar_event_attributes`. A field has no parent and a value has one, its field.
 
 ### What the reads query
 
-The API reads events, their tags and the `tag_trees` view, and the analytical copies
+The API reads events, their attributes and the `attribute_trees` view, and the analytical copies
 hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
 sets view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
 [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
@@ -172,8 +176,8 @@ sets view were dropped in `1798200000000`. The functions `window_events`, `expan
 ## The analytical tables
 
 `caelundas_analytical` holds DuckLake copies of `calendar_events`,
-`calendar_event_tags`, `tags`, `tag_edges` and `tag_trees`, under the same names
-and columns, except that `calendar_event_tags` also carries its event's `start`.
+`calendar_event_attributes`, `attributes`, `attribute_edges` and `attribute_trees`, under the same names
+and columns, except that `calendar_event_attributes` also carries its event's `start`.
 The two tables with `start` are partitioned by `year("start")` and sorted by it.
 They are not entities, so the entity relationship diagram leaves them out.
 
@@ -209,7 +213,7 @@ checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` a
 `rank` to dimensions, groups, measures and metrics, the source index of `dimension_edges`,
 and flips each dimension edge so the coarser dimension is the parent; `1796300000000` removes the
 quarter dimension and group, with the facts filtered by it, and links a year over its months; `1796400000000` names each natural key `<table>_natural_key`,
-renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
+renaming the unique indexes and adding one over the id of `attributes` and `metric_expressions`;
 `1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (by `_` from `1797400000000`, as in `sign_zodiac_aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
 `1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
 `1798000000000` adds the nullable `stars.name`.
@@ -222,10 +226,21 @@ meaning its old tags and their ancestors had. Readers carry on and writers wait,
 500,000 events. An unmapped key fails it, a database with no tags is left alone, and its `down` refuses
 once an event has a flat tag.
 `1798500000000` adds the nullable `tags.section`, the menu heading of a field or the section of a value,
-to `tags` and its analytical copy, and fills it for the known fields and values; the next ingest copies
-them. It runs last, so tag reads wait only moments: it first waits for a running ingest, then up to 45
-seconds for a read to finish. All pending migrations share one transaction, so a later one must not
+to `attributes` and its analytical copy, and fills it for the known fields and values; the next ingest copies
+them. Only about a second of inserts follows it, so tag reads wait only moments: it first waits for a
+running ingest, then up to 45 seconds for a read to finish. All pending migrations share one transaction, so a later one must not
 take a lock that stops a reader before slow work.
+`1798600000000` links stored solar, twilight, lunar and eclipse events to their Sun or Moon and Luminary
+from their event type, inserting only, in about 1 second on 500,000 events. A missing body tag such an event
+needs fails it, running it again adds nothing, and its `down` removes those events' body links.
+`1798700000000` renames `tags`, `tag_edges`, `tag_trees` and `calendar_event_tags` (its `tag_id`) to
+`attributes`, `attribute_edges`, `attribute_trees` and `calendar_event_attributes` (`attribute_id`) in both
+schemas, with their indexes, constraints, triggers and guard functions, copying no row, and reschedules the
+ingest job under the same name. The old names stay as updatable views until
+[#3992](https://github.com/Organizzolini/codebase/issues/3992). It waits for a running ingest; a run the job
+starts before it commits waits, then fails whole, and the next one copies.
+The job changes at once, so if the migration then rolls back, the job fails each minute, copying nothing,
+until the migration is run again.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
@@ -238,7 +253,7 @@ and the seed of the dimensions, their edges, the `groups` and the table comment 
 `1798100000000` is written entirely by hand, since `generate` knows nothing of
 DuckLake. It sets the database's own `ducklake.default_table_path` before the
 first DuckLake table, and creates the tables, their `_source` views (`start` on
-the tag links, and the tag tree walked live, since a refresh of `tag_trees` marks
+the attribute links, and the attribute tree walked live, since a refresh of `attribute_trees` marks
 no change), the change triggers, the procedure, and the job. It freezes a copy of
 the SQL of persistence's `installAnalyticalIngest` rather than importing it,
 because TypeORM loads a migration natively and a later change to the helper must
@@ -247,24 +262,24 @@ second connection, so it is not in the extracted `.sql` pair. A column added to
 one of the five tables needs the same column on its analytical copy, in the same
 migration.
 
-## Drawing the tag tree
+## Drawing the attribute tree
 
 ```bash
-nx run caelundas-db:render-tag-tree
-nx run caelundas-db:render-tag-tree --args="--truncate-depth 2 --output-markdown tags.md --overwrite"
+nx run caelundas-db:render-attribute-tree
+nx run caelundas-db:render-attribute-tree --args="--truncate-depth 2 --output-markdown attributes.md --overwrite"
 ```
 
-The `render-tag-tree` target runs the `persistence` `render-tree-data` command
-over `Tag` in `facets.entities.ts`, a `@Graph` entity whose generated `tag_edges` join its own
-rows, so a tag with two parents is drawn under each (one node and two edges in the
-flowchart, a listing under each parent in the file tree). `render-tag-graph` runs
+The `render-attribute-tree` target runs the `persistence` `render-tree-data` command
+over `Attribute` in `facets.entities.ts`, a `@Graph` entity whose generated `attribute_edges` join its own
+rows, so an attribute with two parents is drawn under each (one node and two edges in the
+flowchart, a listing under each parent in the file tree). `render-attribute-graph` runs
 `render-graph-data` over the same entity and draws the edges alone, arrow from parent
 to child. It prints a Mermaid flowchart, or with `--diagram filetree`
 Mermaid's beta file tree, which needs Mermaid 11.14 or later. Both
 are committed, and the flowchart is the default. `--args` takes the
-command's filter, sort, depth, breadth, paging, and output options. A tag's
+command's filter, sort, depth, breadth, paging, and output options. An attribute's
 `icon` and `note` are drawn with its name, and siblings come in their `rank`. The
-`--overwrite` flag lets a rerun replace `tags.md`, because an existing output
+`--overwrite` flag lets a rerun replace `attributes.md`, because an existing output
 file is otherwise refused, as `postgresql-export` refuses an existing `--file`.
 
 The target loads no `.env` file, so export the connection variables in your
@@ -307,7 +322,7 @@ this form. Callers save a `Constellation` with its `edges`, and read
 `constellation_id`, and on `Star.hipparcosNumber` labels each star's node through
 the relation of `source_node`. The `render-constellation-graph` target
 runs the `persistence` `render-graph-data` command over `ConstellationEdge`, with
-the same connection variables and `--args` as the tag tree above. Each
+the same connection variables and `--args` as the attribute tree above. Each
 connected group of stars is a neighborhood, drawn as its own Mermaid subgraph
 titled with its constellation's name, and its lines are drawn without the
 label. Constellations that share a star are one neighborhood and keep their
@@ -321,21 +336,21 @@ own, or add `--page 1`, repeating `--page` for several, to draw only those. Or p
 
 ## Committed diagrams
 
-[`tag-tree-flowchart-data.md`](documentation/diagrams/tag-tree-flowchart-data.md),
-[`tag-tree-filetree-data.md`](documentation/diagrams/tag-tree-filetree-data.md),
-[`tag-graph-data.md`](documentation/diagrams/tag-graph-data.md) and
+[`attribute-tree-flowchart-data.md`](documentation/diagrams/attribute-tree-flowchart-data.md),
+[`attribute-tree-filetree-data.md`](documentation/diagrams/attribute-tree-filetree-data.md),
+[`attribute-graph-data.md`](documentation/diagrams/attribute-graph-data.md) and
 [`constellation-graph-data.md`](documentation/diagrams/constellation-graph-data.md)
 hold the diagrams of a local database, named `{entity}-{tree|graph}-data.md`,
-with the tag tree's `--diagram` between them. Each opens with an index of links and
-holds one small diagram per root group (a tag shared by several parents is drawn
+with the attribute tree's `--diagram` between them. Each opens with an index of links and
+holds one small diagram per root group (an attribute shared by several parents is drawn
 once, in orange, with all its parent edges), so none is one tall stack; the file tree
-is a plain text tree, a tag under several parents listed once and marked `(also under …)`. Regenerate them with the
-connection variables set (`render-tag-graph --args="--output-markdown
-projects/caelundas/caelundas-db/documentation/diagrams/tag-graph-data.md --overwrite"` draws the edges):
+is a plain text tree, an attribute under several parents listed once and marked `(also under …)`. Regenerate them with the
+connection variables set (`render-attribute-graph --args="--output-markdown
+projects/caelundas/caelundas-db/documentation/diagrams/attribute-graph-data.md --overwrite"` draws the edges):
 
 ```bash
-nx run caelundas-db:render-tag-tree --args="--diagram flowchart --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/tag-tree-flowchart-data.md --overwrite"
-nx run caelundas-db:render-tag-tree --args="--diagram filetree --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/tag-tree-filetree-data.md --overwrite"
+nx run caelundas-db:render-attribute-tree --args="--diagram flowchart --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/attribute-tree-flowchart-data.md --overwrite"
+nx run caelundas-db:render-attribute-tree --args="--diagram filetree --output-markdown projects/caelundas/caelundas-db/documentation/diagrams/attribute-tree-filetree-data.md --overwrite"
 nx run caelundas-db:render-constellation-graph --args="--output-markdown projects/caelundas/caelundas-db/documentation/diagrams/constellation-graph-data.md --overwrite"
 ```
 
@@ -366,7 +381,7 @@ nx run caelundas-db:vitest:integration   # needs Docker
 ```
 
 The integration suites start a throwaway Postgres 18, run the real migrations,
-insert base rows, refresh, and assert the view's grains, hash, tag columns and
+insert base rows, refresh, and assert the view's grains, hash, attribute columns and
 event names, the seeded catalog and trees, and that every metrics rollup answers
 each metric as the raw events do.
 

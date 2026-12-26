@@ -1,0 +1,26 @@
+query Attributes {
+  attributes {
+    attributes {
+      isSelectingDefault
+      isSortingDefault
+      name
+      note
+      operators
+      parents {
+        order
+        slug
+      }
+      searchOperator
+      slug
+      strips
+      valueType
+    }
+    limits {
+      filterNodes
+      groupingFilters
+      groupingLevels
+      selectingAttributes
+      sortingLevels
+    }
+  }
+}

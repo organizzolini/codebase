@@ -1,18 +1,14 @@
 import { useState } from "react";
 
-import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
+import { QueryMenuReason } from "./components/query-menu-reason/query-menu-reason";
+import { QueryOption } from "./components/query-option/query-option";
 import { QuerySearch } from "./components/query-search/query-search";
 import { useQueryMenuFocus } from "./hooks/use-query-menu-focus/use-query-menu-focus";
 import { useQueryMenuHighlight } from "./hooks/use-query-menu-highlight/use-query-menu-highlight";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 import { QUERY_MENU_CUT_REASON } from "./query-menu-tree.constants";
-import {
-  hasBox,
-  listPickedBranches,
-  listRows,
-  readKey,
-} from "./query-menu-tree.utilities";
+import { hasBox, listRows, nestRows } from "./query-menu-tree.utilities";
 
 import type {
   QueryMenuLimit,
@@ -96,7 +92,7 @@ export function QueryMenuTree(
     onValueChange,
     placeholder,
     relations,
-    status,
+    status = "No results",
     value,
     verb,
   } = properties;
@@ -106,14 +102,14 @@ export function QueryMenuTree(
   const { open: openKeys, toggle } = useQueryMenuOpen(
     items,
     onExpand,
-    properties.revealPicks === true ? listPickedBranches(items, value) : [],
+    properties.revealPicks === true ? value : [],
   );
   const { isCut, rows } = listRows(items, {
     noteBranches: properties.noteBranches,
     open: openKeys,
     query,
   });
-  const { activeKey, moveTo, setActive, treeReference } =
+  const { activeKey, followKey, setActive, treeReference } =
     useQueryMenuFocus(rows);
 
   // 🏗 Setup
@@ -144,23 +140,23 @@ export function QueryMenuTree(
     onMove: setActive,
     onPress: handlePress,
   });
-  const handleKeyDown = (
-    event: KeyboardEvent<HTMLElement>,
-    row: QueryMenuRow,
-  ): void => {
-    const action = readKey(event.key, rows, rows.indexOf(row));
-
-    if (action === undefined) {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (action.kind === "move") {
-      moveTo(action.key);
-    } else {
-      handlePress(row, action.kind === "check");
-    }
+  const tree = {
+    active: activeKey,
+    ellipsis: picks.ellipsis,
+    highlighted: search.highlighted,
+    idPrefix: search.idPrefix,
+    isBlocked: picks.isBlocked,
+    isCapped: picks.isCapped,
+    multiple,
+    onCheck: (checked: QueryMenuRow) => {
+      handlePress(checked, true);
+    },
+    onFocus: search.onRowFocus,
+    onKeyDown: (event: KeyboardEvent<HTMLElement>, row: QueryMenuRow) => {
+      followKey(event, row, handlePress);
+    },
+    onPress: handlePress,
+    picked: value,
   };
 
   // 🏁 Early Returns
@@ -184,30 +180,30 @@ export function QueryMenuTree(
         placeholder={placeholder}
         query={query}
       />
-      <QueryMenuList
+      <QueryMenuReason
         reason={[picks.reason, isCut && QUERY_MENU_CUT_REASON]
           .filter(Boolean)
           .join(" ")}
-        rows={rows}
-        status={status}
-        tree={{
-          active: activeKey,
-          ellipsis: picks.ellipsis,
-          highlighted: search.highlighted,
-          idPrefix: search.idPrefix,
-          isBlocked: picks.isBlocked,
-          isCapped: picks.isCapped,
-          multiple,
-          onCheck: (checked) => {
-            handlePress(checked, true);
-          },
-          onFocus: search.onRowFocus,
-          onKeyDown: handleKeyDown,
-          onPress: handlePress,
-          picked: value,
-        }}
-        treeReference={treeReference}
       />
+      <div
+        ref={treeReference}
+        aria-multiselectable={multiple || undefined}
+        className="max-h-[min(40rem,75vh)] overflow-y-auto p-1"
+        id={tree.idPrefix}
+        role="tree"
+        tabIndex={-1}
+      >
+        {rows.length === 0 ? (
+          <p className="text-muted-foreground px-2 py-1.5 text-sm">{status}</p>
+        ) : null}
+        {nestRows(rows).map((nested) => (
+          <QueryOption
+            key={nested.row.key}
+            nested={nested}
+            tree={tree}
+          />
+        ))}
+      </div>
     </div>
   );
 }

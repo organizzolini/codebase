@@ -35,6 +35,7 @@ export class Pronunciation extends PostgresqlDeletableEntity {
   @ManyToOne("Lexeme", "pronunciations", {
     onDelete: "CASCADE",
     onUpdate: "CASCADE",
+    orphanedRowAction: "delete",
   })
   lexeme!: Lexeme;
 

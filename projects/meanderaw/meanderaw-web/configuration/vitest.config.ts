@@ -8,9 +8,8 @@ export default mergeConfig(
     test: {
       setupFiles: ["./testing/setup.ts"],
       /**
-       * Fifteen seconds per test, where Vitest's default is five: the gallery
-       * filter tests drive jsdom menus, and a CI runner under load has timed
-       * three of them out at five seconds.
+       * Fifteen seconds per test, where Vitest's default is five: the route
+       * tests drive jsdom menus, which a loaded CI runner slows past it.
        */
       testTimeout: 15_000,
     },

@@ -1,6 +1,9 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import { listDefaultOpen } from "../../query-menu-tree.utilities";
+import {
+  listDefaultOpen,
+  listPickedBranches,
+} from "../../query-menu-tree.utilities";
 
 import type { QueryMenuNode, QueryMenuRow } from "../../query-menu-tree.types";
 import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
@@ -13,6 +16,7 @@ import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
 export function useQueryMenuOpen(
   items: readonly QueryMenuNode[],
   onExpand: ((value: string) => void) | undefined,
+  /** Picks whose branches start open. */
   revealed: readonly string[] = [],
 ): UseQueryMenuOpenResult {
   // 🪝 Hooks
@@ -22,14 +26,16 @@ export function useQueryMenuOpen(
   );
   const loaded = useReference(new Set<string>());
   // As the menu mounts: a later pick is made where the reader already is.
-  const [leading] = useState(revealed);
+  // Walked once. A `useState` initializer would add a frame to the call stack.
+  const leading = useReference<null | string[]>(null);
+  leading.current ??= listPickedBranches(items, revealed);
 
   // 🏗 Setup
   const defaults = listDefaultOpen(items);
   const open = [
     ...new Set([
       ...defaults.map((branch) => branch.key),
-      ...leading,
+      ...leading.current,
       ...toggled.keys(),
     ]),
   ].filter((key) => toggled.get(key) !== false);

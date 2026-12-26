@@ -58,6 +58,16 @@ export class IngestionOptionsService {
   }
 
   /**
+   * Stops a run that would have to ask for what `flags` answer.
+   *
+   * @throws Without a terminal, naming the flags to pass.
+   */
+  public requireTerminal(flags: string[]): void {
+    if (flags.length === 0 || this.isInteractiveTerminal()) return;
+    throw new Error(`No terminal to ask on: pass ${flags.join(", ")}`);
+  }
+
+  /**
    * Asks the user to pick one of `choices`; `noSelectionTitle` means no filter. Returns `undefined` without a terminal.
    *
    * @throws When cancelled.

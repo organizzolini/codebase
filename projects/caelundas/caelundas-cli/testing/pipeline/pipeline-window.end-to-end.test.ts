@@ -363,11 +363,11 @@ describe(
         .filter(
           (event) =>
             event.tags.includes("Annual Solar Cycle") &&
-            /^(?:Pre|Post)-/u.test(event.tags.at(4) ?? ""),
+            /^(?:Pre|Post)-/u.test(event.tags.at(5) ?? ""),
         )
         .toSorted((first, second) => first.start.diff(second.start));
 
-      expect(intervals.map((interval) => interval.tags.at(4))).toContain(
+      expect(intervals.map((interval) => interval.tags.at(5))).toContain(
         "Post-Vernal Equinox",
       );
       expect(intervals.at(-1)?.end.isAfter(windowEnd)).toBe(true);

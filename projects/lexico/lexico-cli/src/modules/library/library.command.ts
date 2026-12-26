@@ -1,26 +1,26 @@
-import { Dirent, existsSync, mkdirSync } from "node:fs";
-import * as fs from "node:fs/promises";
-import path from "node:path";
-
 import { Inject, Injectable } from "@nestjs/common";
-import _ from "lodash";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
+import { describeError } from "../ingestion-run/ingestion-run.utilities";
 import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
+import { LibraryTextsService } from "./modules/library-texts/library-texts.service";
 
 import type { CommandOptionChoice } from "../lexico-ingestion/lexico-ingestion.types";
 import type {
   LibraryCommandOptions,
   LibrarySourceProvider,
+  LoadedLibrary,
 } from "./library.types";
+import type { LibrarySourceRange } from "./modules/library-sources/library-sources.types";
 
 /**
- * Runs configured library source providers and writes normalized markdown files
- * into the local `data/library` tree.
+ * Runs configured library source providers and stores their texts in
+ * `library_texts`.
  */
 @Command({
   description: "Run the library command",
@@ -36,22 +36,14 @@ export class LibraryCommand extends CommandRunner {
     private readonly providers: LibrarySourceProvider[],
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
+    private readonly libraryTextsService: LibraryTextsService,
+    private readonly ingestionRunService: IngestionRunService,
   ) {
     super();
     this.logger.setContext(LibraryCommand.name);
-
-    const outputDirectory = path.join(process.cwd(), "output");
-    if (!existsSync(outputDirectory))
-      mkdirSync(outputDirectory, { recursive: true });
-    this.logFilePath = path.join(
-      outputDirectory,
-      `library-${new Date().toISOString().replaceAll(/[:.]/g, "-")}.log`,
-    );
   }
 
   // 🔐 Private Fields
-
-  private readonly logFilePath: string;
 
   // 🔑 Public Fields
 
@@ -78,16 +70,13 @@ export class LibraryCommand extends CommandRunner {
   }
 
   /**
-   * Resolves derived values needed by library provider orchestration.
+   * The authors of the stored texts, of one source when given.
    */
   private async getAuthorChoices(
     provider?: string,
   ): Promise<CommandOptionChoice[]> {
-    const library = await this.scanLibrary();
-    const filtered = provider
-      ? library.filter((t) => t.provider === provider)
-      : library;
-    const authors = [...new Set(filtered.map((t) => t.authorSlug))].toSorted();
+    const keys = await this.libraryTextsService.listPaths(provider);
+    const authors = [...new Set(keys.map((key) => key.author))].toSorted();
     return authors.map((a) => ({ title: a, value: a }));
   }
 
@@ -100,36 +89,20 @@ export class LibraryCommand extends CommandRunner {
   }
 
   /**
-   * Resolves derived values needed by library provider orchestration.
+   * The stored texts as `<author>/<path>`, of one source and author when given.
    */
   private async getTextChoices(
     provider?: string,
     authorSlug?: string,
   ): Promise<CommandOptionChoice[]> {
-    const library = await this.scanLibrary();
-    let filtered = library;
-    if (provider) filtered = filtered.filter((t) => t.provider === provider);
-    if (authorSlug)
-      filtered = filtered.filter((t) => t.authorSlug === authorSlug);
-
-    const textSlugs = [
-      ...new Set(
-        filtered.map((t) =>
-          [t.authorSlug, ...t.pathParts, t.textSlug].join("/"),
-        ),
-      ),
+    const keys = await this.libraryTextsService.listPaths(provider);
+    const filtered = authorSlug
+      ? keys.filter((key) => key.author === authorSlug)
+      : keys;
+    const texts = [
+      ...new Set(filtered.map((key) => `${key.author}/${key.path}`)),
     ].toSorted();
-    return textSlugs.map((t) => ({ title: t, value: t }));
-  }
-
-  /**
-   * Returns whether an unknown error is Node's "file or directory not found" error.
-   */
-  private isMissingDirectoryError(error: unknown): boolean {
-    return (
-      error instanceof Error &&
-      (error as NodeJS.ErrnoException).code === "ENOENT"
-    );
+    return texts.map((t) => ({ title: t, value: t }));
   }
 
   /**
@@ -155,230 +128,125 @@ export class LibraryCommand extends CommandRunner {
         });
     const author =
       this.optionsService.getOptionText(options.author) ??
-      (await this.optionsService.selectChoice({
-        choices: await this.getAuthorChoices(providerName),
-        message: "Select the author",
-        noSelectionTitle: "All",
-      }));
+      (await this.selectStored("Select the author", async () =>
+        this.getAuthorChoices(providerName),
+      ));
     const text =
       this.optionsService.getOptionText(options.text) ??
-      (await this.optionsService.selectChoice({
-        choices: await this.getTextChoices(providerName, author),
-        message: "Select the text",
-        noSelectionTitle: "All",
-      }));
+      (await this.selectStored("Select the text", async () =>
+        this.getTextChoices(providerName, author),
+      ));
     return { author, providerName, text };
   }
 
   /**
-   * Processes one workflow step for library provider orchestration.
+   * Loads and stores one source, keeping its texts if loading fails.
+   *
+   * @returns Whether loading failed.
    */
   private async processProvider(args: {
     current: number;
     ingestOptions: { author?: string; text?: string };
     provider: LibrarySourceProvider;
+    range: LibrarySourceRange;
     total: number;
-  }): Promise<void> {
-    const { current, ingestOptions, provider, total } = args;
+  }): Promise<boolean> {
+    const { current, ingestOptions, provider, range, total } = args;
     const providerName = provider.name;
     this.logger.info("🏛️ Starting ingestion for provider", undefined, {
       providerName,
     });
+    const library: LoadedLibrary = {
+      kept: new Set(),
+      texts: new Map(),
+      unreadable: new Set(),
+    };
     try {
-      await provider.ingest(ingestOptions);
-
-      this.logger.info("🏛️ Completed ingestion for provider", undefined, {
-        current,
-        percent: Number(((current / total) * 100).toFixed(2)),
-        providerName,
-        total,
-      });
+      await provider.ingest(library, ingestOptions);
     } catch (error: unknown) {
-      const { logLine } = this.logger.buildErrorLogEntry(provider.name, error);
-      this.logger.error(
-        "🔌 Failed running provider",
-        error instanceof Error ? error.stack : undefined,
-        { providerName },
-      );
-      await fs.appendFile(this.logFilePath, logLine);
-    }
-  }
-
-  /**
-   * Handles an internal workflow step for library provider orchestration.
-   */
-  private pushTextEntry(args: {
-    authorSlug: string;
-    currentPathParts: string[];
-    directory: string;
-    entry: Dirent;
-    providerName: string;
-    texts: {
-      authorSlug: string;
-      fullPath: string;
-      pathParts: string[];
-      provider: string;
-      textSlug: string;
-      title: string;
-    }[];
-  }): void {
-    const {
-      authorSlug,
-      currentPathParts,
-      directory,
-      entry,
-      providerName,
-      texts,
-    } = args;
-    texts.push({
-      authorSlug,
-      fullPath: path.join(directory, entry.name),
-      pathParts: currentPathParts,
-      provider: providerName,
-      textSlug: path.basename(entry.name, ".md"),
-      title: _.startCase(path.basename(entry.name, ".md")),
-    });
-  }
-
-  /**
-   * Handles an internal workflow step for library provider orchestration.
-   */
-  private async scanLibrary(): Promise<
-    {
-      authorSlug: string;
-      fullPath: string;
-      pathParts: string[];
-      provider: string;
-      textSlug: string;
-      title: string;
-    }[]
-  > {
-    const dataDirectory = path.resolve("data", "library");
-    const texts: {
-      authorSlug: string;
-      fullPath: string;
-      pathParts: string[];
-      provider: string;
-      textSlug: string;
-      title: string;
-    }[] = [];
-
-    try {
-      const providers = await fs.readdir(dataDirectory, {
-        withFileTypes: true,
+      if (this.ingestionRunService.isDatabaseFailure(error)) throw error;
+      this.logger.error("🔌 Failed running provider", describeError(error), {
+        providerName,
       });
-      for (const provider of providers) {
-        if (!provider.isDirectory()) continue;
-        await this.scanLibraryProvider(dataDirectory, provider.name, texts);
-      }
-    } catch (error) {
-      if (!this.isMissingDirectoryError(error)) {
-        this.logger.warn("⚠️ Failed reading the library directory", undefined, {
-          dataDirectory,
-          reason: error instanceof Error ? error.message : String(error),
-        });
-      }
+      return true;
     }
-    return texts;
+    await this.libraryTextsService.replace({
+      ...library,
+      options: ingestOptions,
+      range,
+      source: providerName,
+    });
+
+    this.logger.info("🏛️ Completed ingestion for provider", undefined, {
+      current,
+      percent: Number(((current / total) * 100).toFixed(2)),
+      providerName,
+      total,
+    });
+    return false;
+  }
+
+  /**
+   * Asks for one of the stored choices, listing them only for a terminal.
+   */
+  private async selectStored(
+    message: string,
+    listChoices: () => Promise<CommandOptionChoice[]>,
+  ): Promise<string | undefined> {
+    if (!this.optionsService.isInteractiveTerminal()) return undefined;
+    return this.optionsService.selectChoice({
+      choices: await listChoices(),
+      message,
+      noSelectionTitle: "All",
+    });
   }
 
   // 🌎 Public Methods
 
   /**
-   * Handles an internal workflow step for library provider orchestration.
+   * Loads and stores each chosen source, going past one that fails to load.
+   *
+   * @returns The names of the sources that failed to load.
    */
-  private async scanLibraryAuthor(args: {
-    authorSlug: string;
-    dataDirectory: string;
-    providerName: string;
-    texts: {
-      authorSlug: string;
-      fullPath: string;
-      pathParts: string[];
-      provider: string;
-      textSlug: string;
-      title: string;
-    }[];
-  }): Promise<void> {
-    const { authorSlug, dataDirectory, providerName, texts } = args;
-    await this.walkLibraryDirectory({
-      authorSlug,
-      currentPathParts: [],
-      directory: path.join(dataDirectory, providerName, authorSlug),
+  public async loadSources(options: LibraryCommandOptions): Promise<string[]> {
+    this.logger.info("📚 Starting library ingestion");
+    this.logger.info("⚙️ Parsed command options", undefined, { options });
+    const startTime = performance.now();
+
+    const { author, providerName, text } =
+      await this.parseIngestOptions(options);
+
+    const { filteredProviders, ingestOptions } = this.buildIngestParameters(
+      author,
       providerName,
-      texts,
-    });
-  }
-
-  /**
-   * Handles an internal workflow step for library provider orchestration.
-   */
-  private async scanLibraryProvider(
-    dataDirectory: string,
-    providerName: string,
-    texts: {
-      authorSlug: string;
-      fullPath: string;
-      pathParts: string[];
-      provider: string;
-      textSlug: string;
-      title: string;
-    }[],
-  ): Promise<void> {
-    const authors = await fs.readdir(path.join(dataDirectory, providerName), {
-      withFileTypes: true,
-    });
-    for (const author of authors) {
-      if (!author.isDirectory()) continue;
-      await this.scanLibraryAuthor({
-        authorSlug: author.name,
-        dataDirectory,
-        providerName,
-        texts,
+      text,
+    );
+    const range: LibrarySourceRange = {
+      ...(options.end ? { end: options.end } : {}),
+      ...(options.start ? { start: options.start } : {}),
+    };
+    // In byte order of name, as positions are.
+    const sources = filteredProviders
+      .filter((p) => this.libraryTextsService.coversSource(p.name, range))
+      .toSorted((left, right) => (left.name < right.name ? -1 : 1));
+    const failed: string[] = [];
+    for (const [index, provider] of sources.entries()) {
+      const isFailed = await this.processProvider({
+        current: index + 1,
+        ingestOptions,
+        provider,
+        range,
+        total: sources.length,
       });
+      if (isFailed) failed.push(provider.name);
     }
-  }
 
-  /**
-   * Processes one workflow step for library provider orchestration.
-   */
-  private async walkLibraryDirectory(args: {
-    authorSlug: string;
-    currentPathParts: string[];
-    directory: string;
-    providerName: string;
-    texts: {
-      authorSlug: string;
-      fullPath: string;
-      pathParts: string[];
-      provider: string;
-      textSlug: string;
-      title: string;
-    }[];
-  }): Promise<void> {
-    const { authorSlug, currentPathParts, directory, providerName, texts } =
-      args;
-    const entries = await fs.readdir(directory, { withFileTypes: true });
-    for (const entry of entries) {
-      if (entry.isDirectory()) {
-        await this.walkLibraryDirectory({
-          authorSlug,
-          currentPathParts: [...currentPathParts, entry.name],
-          directory: path.join(directory, entry.name),
-          providerName,
-          texts,
-        });
-      } else if (entry.isFile() && entry.name.endsWith(".md")) {
-        this.pushTextEntry({
-          authorSlug,
-          currentPathParts,
-          directory,
-          entry,
-          providerName,
-          texts,
-        });
-      }
-    }
+    const endTime = performance.now();
+    const duration = ((endTime - startTime) / 1000).toFixed(2);
+    this.logger.info("📚 Ingested library", undefined, {
+      durationSeconds: duration,
+    });
+    return failed;
   }
 
   /**
@@ -393,6 +261,15 @@ export class LibraryCommand extends CommandRunner {
     return author;
   }
 
+  /** Bounds the load after this position, both ends included. */
+  @Option({
+    description: "The last <source>/<author>/<path> to store",
+    flags: "--end <path>",
+  })
+  parseEnd(end: string): string {
+    return end;
+  }
+
   /**
    * Passes the `--provider` text through to `run`, which validates it against
    * the configured providers.
@@ -403,6 +280,15 @@ export class LibraryCommand extends CommandRunner {
   })
   parseProvider(provider: string): string {
     return provider;
+  }
+
+  /** Bounds the load before this position, so a stopped run resumes. */
+  @Option({
+    description: "The first <source>/<author>/<path> to store",
+    flags: "--start <path>",
+  })
+  parseStart(start: string): string {
+    return start;
   }
 
   /**
@@ -419,44 +305,18 @@ export class LibraryCommand extends CommandRunner {
 
   /**
    * Orchestrates provider execution with optional author/text scoping and progress logging.
+   *
+   * @throws After every source, naming those that failed to load.
    */
   async run(
     _arguments: string[],
     options: LibraryCommandOptions,
   ): Promise<void> {
-    this.logger.info("📚 Starting library ingestion");
-    this.logger.info("⚙️ Parsed command options", undefined, { options });
-    const startTime = performance.now();
-
-    const dataPath = path.resolve("data", "library");
-    await fs.mkdir(dataPath, { recursive: true });
-
-    const { author, providerName, text } =
-      await this.parseIngestOptions(options);
-
-    const { filteredProviders, ingestOptions } = this.buildIngestParameters(
-      author,
-      providerName,
-      text,
-    );
-    const total = filteredProviders.length;
-
-    for (let current = 0; current < total; current++) {
-      const provider = filteredProviders[current];
-      if (provider) {
-        await this.processProvider({
-          current: current + 1,
-          ingestOptions,
-          provider,
-          total,
-        });
-      }
+    const failed = await this.loadSources(options);
+    if (failed.length > 0) {
+      throw new Error(
+        `Failed loading the library sources: ${failed.join(", ")}`,
+      );
     }
-
-    const endTime = performance.now();
-    const duration = ((endTime - startTime) / 1000).toFixed(2);
-    this.logger.info("📚 Ingested library", undefined, {
-      durationSeconds: duration,
-    });
   }
 }

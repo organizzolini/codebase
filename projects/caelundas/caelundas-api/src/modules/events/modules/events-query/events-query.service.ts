@@ -371,7 +371,7 @@ export class EventsQueryService {
         const column = `place${String(places.size)}`;
         const whens = pairs.map(
           ([id, place]) =>
-            `when l.tag_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
+            `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
         );
 
         places.set(level.tag, column);
@@ -432,8 +432,8 @@ export class EventsQueryService {
     return {
       parameters,
       // One row a tag.
-      sort: ["tag_id"],
-      sql: `with ${filtering}measures as (${toFacetCountsSql(links)}) select tag_id, count from measures`,
+      sort: ["attribute_id"],
+      sql: `with ${filtering}measures as (${toFacetCountsSql(links)}) select attribute_id, count from measures`,
     };
   }
 

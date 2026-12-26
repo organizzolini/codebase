@@ -1,14 +1,44 @@
 import { describe, expect, it } from "vitest";
 
-import { directionOf, totalOf } from "./numbers-query.utilities";
+import { chosenSlugsOf, headingOf, totalOf } from "./numbers-query.utilities";
 
 describe("numbers query utilities", () => {
-  describe(directionOf, () => {
-    it.each([
-      ["ascending", "asc"],
-      ["descending", "desc"],
-    ] as const)("writes %s as %s", (order, direction) => {
-      expect(directionOf({ order })).toBe(direction);
+  describe(chosenSlugsOf, () => {
+    it.each<[string, string, string[], string[] | undefined]>([
+      ["none of its own", "primality", ["abundance/weird"], []],
+      [
+        "values in the attribute's order, other last",
+        "abundance",
+        ["abundance/other", "abundance/abundant", "abundance/deficient"],
+        ["deficient", "abundant", "other"],
+      ],
+      [
+        "buckets in their order",
+        "divisor-count-by-10",
+        [
+          "divisor-count-by-10/other",
+          "divisor-count-by-10/20",
+          "divisor-count-by-10/10",
+        ],
+        ["10", "20", "other"],
+      ],
+      [
+        "only a disabled value",
+        "near-miss-type",
+        ["near-miss-type/quasi-perfect"],
+        undefined,
+      ],
+    ])("lists %s", (_what, level, chosen, slugs) => {
+      expect(chosenSlugsOf(level, chosen)).toStrictEqual(slugs);
+    });
+  });
+
+  describe(headingOf, () => {
+    it("parts a heading into its level and slug", () => {
+      expect(headingOf("primality/prime")).toStrictEqual({
+        field: "primality",
+        value: "prime",
+      });
     });
   });
 

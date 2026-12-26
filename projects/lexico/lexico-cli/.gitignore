@@ -1,4 +1,5 @@
 # 🙈 Ignore
+# What older versions left in a checkout: scraped text, partly copyrighted, and logs.
 data/wiktionary
 data/wikipedia
 data/*-source

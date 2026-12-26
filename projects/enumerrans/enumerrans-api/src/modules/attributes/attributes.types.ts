@@ -2,16 +2,17 @@ import type { LevelRow } from "../numbers-query/numbers-query.types";
 import type {
   EnumerransAttributeEntity,
   EnumerransAttributesEntity,
+  EnumerransGroupingStepEntity,
 } from "./attributes.entities";
 import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** An attribute as the constants alone define it. */
+/** A root, attribute or value as the constants alone define it. */
 export type AttributeDefinition = Omit<
   GraphQLData<EnumerransAttributeEntity>,
-  "buckets" | "count" | "isDisabled"
->;
+  "count" | "groupingSteps" | "isDisabled"
+> & { groupingSteps: null | StepDefinition[] };
 
 /** The whole answer before any count or bucket is asked. */
 export type AttributeDefinitions = Omit<
@@ -23,11 +24,11 @@ export type AttributeDefinitions = Omit<
 export type BucketRow = Pick<LevelRow, "count" | "slug"> &
   Readonly<{ set: string }>;
 
-/** What a tag, or none, adds to a catalog attribute. */
-export type TagAttribute = Pick<
-  AttributeDefinition,
-  "furtherParents" | "isFilterable" | "isTag" | "oeis" | "parent"
+/** A grouping step as the constants define it. */
+export type StepDefinition = Pick<
+  GraphQLData<EnumerransGroupingStepEntity>,
+  "name" | "note" | "slug"
 >;
 
-/** The one row of `TAG_COUNTS_SQL`: the numbers in all, and each tag's. */
+/** The one row of `TAG_COUNTS_SQL`: the numbers in all, and each value's. */
 export type TagCountsRow = Readonly<Record<string, number>>;

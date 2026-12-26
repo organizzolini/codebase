@@ -3,9 +3,9 @@ import { Module } from "@nestjs/common";
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 
 import { CalendarEventsService } from "./calendar-events.service";
-import { TagPathsModule } from "./modules/tag-paths/tag-paths.module";
-import { TagMetadataModule } from "./modules/tags/modules/tag-metadata/tag-metadata.module";
-import { TagsModule } from "./modules/tags/tags.module";
+import { AttributePathsModule } from "./modules/attribute-paths/attribute-paths.module";
+import { AttributesModule } from "./modules/attributes/attributes.module";
+import { AttributeMetadataModule } from "./modules/attributes/modules/attribute-metadata/attribute-metadata.module";
 
 /**
  * Stores the events a run detects and reads them back by range and
@@ -16,9 +16,9 @@ import { TagsModule } from "./modules/tags/tags.module";
   exports: [CalendarEventsService],
   imports: [
     CaelundasDatabaseModule,
-    TagMetadataModule,
-    TagPathsModule,
-    TagsModule,
+    AttributeMetadataModule,
+    AttributePathsModule,
+    AttributesModule,
   ],
   providers: [CalendarEventsService],
 })

@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+
+import { querySqlFixtureMap } from "../../../../../testing/database-testing/fixtures/query-sql/query-sql.fixtures";
+import { QuerySqlBinder } from "../../query-sql.entities";
+
+import { compileFilter } from "./query-sql-filter.utilities";
+
+import type { QuerySqlNode, QuerySqlOperator } from "../../query-sql.types";
+
+// 🧩 Helpers
+
+/** A filter of one condition. */
+function where(
+  field: string,
+  operator: QuerySqlOperator,
+  ...values: string[]
+): QuerySqlNode {
+  return { condition: { field, operator, values } };
+}
+
+// 🧪 Tests
+
+describe(compileFilter, () => {
+  it.each([
+    [where("nothing", "is", "a"), "Unknown field nothing."],
+    [where("name", "at-least", "1"), "at-least does not apply to name."],
+    [where("key", "between", "1", "2"), "between does not apply to key."],
+    [
+      where("active", "less-than", "true"),
+      "less-than does not apply to active.",
+    ],
+    [where("rank", "contains", "1"), "contains does not apply to rank."],
+    [where("name", "similar-to", "a"), "similar-to does not apply to name."],
+    [where("name", "means", "a"), "means does not apply to name."],
+    [where("color", "contains", "red"), "contains does not apply to color."],
+    [
+      where("material", "between", "1", "2"),
+      "between does not apply to material.",
+    ],
+    [where("color", "is", "pink"), "Unknown value pink."],
+    [where("rank", "is", "two"), "two is not a bigint value."],
+    [where("score", "at-least", ""), " is not a double precision value."],
+    [where("born", "is", "2020-02-30"), "2020-02-30 is not a date value."],
+    [where("seen", "is", "then"), "then is not a timestamptz value."],
+    [where("key", "is", "1"), "1 is not a uuid value."],
+    [where("active", "is", "yes"), "yes is not a boolean value."],
+    [where("name", "is", "a\0"), "a\0 is not a text value."],
+    [where("name", "matches", "a"), "matches does not apply to name."],
+    [where("score", "is", "0x10"), "0x10 is not a double precision value."],
+    [where("score", "at-least", "0b1"), "0b1 is not a double precision value."],
+    [where("rank", "is", "0x10"), "0x10 is not a bigint value."],
+    [where("born", "is", "0000-01-01"), "0000-01-01 is not a date value."],
+    [
+      where("seen", "at-least", "0000-01-01T00:00:00Z"),
+      "0000-01-01T00:00:00Z is not a timestamptz value.",
+    ],
+    [where("color", "is", "toString"), "Unknown value toString."],
+    [where("material", "is", "toString"), "Unknown value toString."],
+    [where("rank", "at-most"), " is not a bigint value."],
+    [{}, "A filter node sets none of and, or, not or condition."],
+  ])("refuses %j", async (node, message) => {
+    expect.hasAssertions();
+
+    await expect(
+      compileFilter(node, querySqlFixtureMap("postgres"), new QuerySqlBinder()),
+    ).rejects.toThrow(new RangeError(message));
+  });
+});

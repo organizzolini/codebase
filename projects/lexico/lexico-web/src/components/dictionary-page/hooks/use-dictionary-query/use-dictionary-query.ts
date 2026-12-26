@@ -8,7 +8,7 @@ import {
 } from "@codebase/presentation";
 
 import { useLookupHistory } from "../../../reader/hooks/use-lookup-history/use-lookup-history";
-import { DEFAULT_SELECTING, NOUN } from "../../dictionary-page.constants";
+import { NOUN } from "../../dictionary-page.constants";
 import {
   findSearch,
   toShownQuery,
@@ -35,7 +35,7 @@ export function useDictionaryQuery(
   const { catalog, onChange, value } = properties;
 
   // 🪝 Hooks
-  const shown = toShownQuery(value);
+  const shown = toShownQuery(catalog, value);
   const { onTotal, results, total } = useResults(NOUN, shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
@@ -64,7 +64,7 @@ export function useDictionaryQuery(
     options?: QueryNavigationOptions,
   ): void => {
     changeQuery(
-      toChosen(next, value, { selecting: DEFAULT_SELECTING }),
+      toChosen(next, value, { selecting: catalog.defaultSelecting }),
       options,
     );
   };

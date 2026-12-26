@@ -7,13 +7,13 @@ export {
 export { DATABASE_PROJECT as CAELUNDAS_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as CaelundasDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as CaelundasDatabaseService } from "./modules/database/database.service";
-export { CalendarEventTag } from "./modules/database/modules/calendar-events/calendar-events.entities";
+export { CalendarEventAttribute } from "./modules/database/modules/calendar-events/calendar-events.entities";
 export { CalendarEvent } from "./modules/database/modules/calendar-events/calendar-events.entities";
 export type { CalendarEdge } from "./modules/database/modules/calendar-events/calendar-events.types";
 export { createMomentTransformer } from "./modules/database/modules/calendar-events/calendar-events.utilities";
 export { FacetEntity } from "./modules/database/modules/facets/facets.entities";
-export { TagTree } from "./modules/database/modules/facets/facets.entities";
-export { Tag } from "./modules/database/modules/facets/facets.entities";
+export { AttributeTree } from "./modules/database/modules/facets/facets.entities";
+export { Attribute } from "./modules/database/modules/facets/facets.entities";
 export { Measure } from "./modules/database/modules/measures/measures.entities";
 export { MetricExpression } from "./modules/database/modules/metrics/metrics.entities";
 export { Metric } from "./modules/database/modules/metrics/metrics.entities";

@@ -117,6 +117,7 @@ describe("monthly-lunar-cycle.events integration", () => {
         "Astrology",
         "Monthly Lunar Cycle",
         "Lunar",
+        "Moon",
         tag,
       ]);
       expect(events[0]?.summary).toBe(summary);

@@ -1,8 +1,6 @@
 // 🏷️ Types
 
-import type { queryInputSchema } from "./query-inputs.constants";
 import type { ConditionOperator } from "./query-inputs.entities";
-import type { z } from "zod";
 
 /** One filter node as a query gives it, written by hand. */
 export interface FilterNodeValue {
@@ -28,7 +26,31 @@ export interface FilterTreeLimits {
 }
 
 /** A query as the resolver receives it after validation. */
-export type QueryInputValue = z.infer<typeof queryInputSchema>;
+export interface QueryInputValue {
+  filtering?: null | undefined | { root: FilterNodeValue };
+  grouping?:
+    | null
+    | undefined
+    | { filters?: null | string[] | undefined; levels: string[] };
+  pagination: { page: number; size: number };
+  path?: null | string[] | undefined;
+  selecting?: null | undefined | { attributes: string[] };
+  sorting?:
+    | null
+    | undefined
+    | { levels: { field: string; order: "ascending" | "descending" }[] };
+  viewing?: null | undefined | { view: string };
+}
+
+/** The most a query may ask of one API. */
+export interface QueryLimits {
+  groupingFilters: number;
+  groupingLevels: number;
+  pageSize: number;
+  pathLength: number;
+  selectingAttributes: number;
+  sortingLevels: number;
+}
 
 /** A raw filter node, or its condition, before validation. */
 export interface RawFilterNode {
