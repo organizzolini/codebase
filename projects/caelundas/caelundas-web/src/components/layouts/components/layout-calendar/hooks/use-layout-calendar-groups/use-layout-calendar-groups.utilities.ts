@@ -1,5 +1,5 @@
 import {
-  createTagIndex,
+  createAttributeIndex,
   readGroupKeys,
 } from "../../../../event-group-keys.utilities";
 
@@ -11,8 +11,8 @@ import {
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
+  AttributeIndex,
   EventGroupNode,
-  TagIndex,
 } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
@@ -31,7 +31,7 @@ export function toKeyedGroups(
   view: Readonly<KeyedGroupsView>,
 ): EventGroupNode[] {
   const roots: EventGroupNode[] = [];
-  const tags = createTagIndex(view.fields);
+  const attributes = createAttributeIndex(view.fields);
   let parents: KeyedParent[] = [{ children: roots, events, id: "", key: null }];
 
   // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
@@ -41,7 +41,11 @@ export function toKeyedGroups(
     for (const event of events) {
       metaByEvent.set(
         event,
-        describeKeys(readGroupKeys(event, current, tags), event, tags),
+        describeKeys(
+          readGroupKeys(event, current, attributes),
+          event,
+          attributes,
+        ),
       );
     }
 
@@ -123,17 +127,17 @@ function colorEvents(
 function describeKeys(
   keys: readonly string[],
   event: CalendarEventRecord,
-  tags: TagIndex,
+  attributes: AttributeIndex,
 ): KeyedGroupMeta[] {
   const names = new Map<string, string>();
   const resolved: KeyedGroupMeta[] = [];
 
-  for (const tag of event.tags) {
-    names.set(tag.id, tag.name);
+  for (const attribute of event.attributes) {
+    names.set(attribute.id, attribute.name);
   }
 
   for (const key of keys) {
-    const node = tags.nodes.get(key);
+    const node = attributes.nodes.get(key);
 
     resolved.push(
       node === undefined

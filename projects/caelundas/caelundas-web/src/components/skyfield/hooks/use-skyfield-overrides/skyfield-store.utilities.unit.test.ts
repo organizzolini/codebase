@@ -78,6 +78,7 @@ describe("skyfield-store.utilities", () => {
     };
     const nextEvents = [
       {
+        attributes: [],
         color: null,
         durationMinutes: 60,
         end: new Date("2026-01-01T01:00:00.000Z"),
@@ -85,7 +86,6 @@ describe("skyfield-store.utilities", () => {
         name: "Test",
         note: "Test",
         start: new Date("2026-01-01T00:00:00.000Z"),
-        tags: [],
         timezone: "UTC",
       },
     ];
@@ -140,7 +140,7 @@ describe("skyfield-store.utilities", () => {
       },
     });
 
-    expect(almanacBodyCard?.tags).toStrictEqual(["Perihelion"]);
+    expect(almanacBodyCard?.chips).toStrictEqual(["Perihelion"]);
 
     unsubscribeDetails();
     unsubscribeAlmanac();
@@ -177,7 +177,7 @@ describe("skyfield-store.utilities", () => {
     });
 
     expect(bodyCard?.title).toBe("Sun");
-    expect(bodyCard?.tags).toStrictEqual(["Solar Advancing"]);
+    expect(bodyCard?.chips).toStrictEqual(["Solar Advancing"]);
     expect(bodyCard?.footer).toBe("Click to focus");
     expect(bodyCard?.attributes).toStrictEqual([]);
 
@@ -195,7 +195,7 @@ describe("skyfield-store.utilities", () => {
 
     expect(vegaCard?.title).toBe("Vega");
     expect(vegaCard?.footer).toBe("Click to focus");
-    expect(vegaCard?.tags).toStrictEqual(["HIP 91262", "Lyra"]);
+    expect(vegaCard?.chips).toStrictEqual(["HIP 91262", "Lyra"]);
 
     const zodiacCard = formatSkyfieldHoverCard({
       constellation: {
@@ -217,7 +217,7 @@ describe("skyfield-store.utilities", () => {
       },
     });
 
-    expect(zodiacCard?.tags).toStrictEqual(["Ari", "Zodiac"]);
+    expect(zodiacCard?.chips).toStrictEqual(["Ari", "Zodiac"]);
     expect(zodiacCard?.footer).toBe("Click to focus");
     expect(zodiacCard?.stars[0]?.name).toBe("Hamal");
   });

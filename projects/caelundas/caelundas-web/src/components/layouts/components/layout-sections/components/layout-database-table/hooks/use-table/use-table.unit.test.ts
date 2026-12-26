@@ -73,14 +73,7 @@ function record(id: string, start: string): CalendarEventRecord {
   const at = new Date(start);
 
   return {
-    color: null,
-    durationMinutes: 0,
-    end: new Date(at.getTime() + 3_600_000),
-    id,
-    name: `Event ${id}`,
-    note: "",
-    start: at,
-    tags: [
+    attributes: [
       {
         depth: 1,
         id: "body_mars",
@@ -103,6 +96,13 @@ function record(id: string, start: string): CalendarEventRecord {
         path: "sign_aries",
       },
     ],
+    color: null,
+    durationMinutes: 0,
+    end: new Date(at.getTime() + 3_600_000),
+    id,
+    name: `Event ${id}`,
+    note: "",
+    start: at,
     timezone: "UTC",
   };
 }
@@ -118,9 +118,9 @@ const FIELDS: EventGroupField[] = [
     values: [],
   },
 ];
-const TAG_COLUMN: TableColumn = {
+const ATTRIBUTE_COLUMN: TableColumn = {
   id: "body",
-  kind: "tag",
+  kind: "attribute",
   label: "Body",
   prefix: "body",
 };
@@ -175,13 +175,13 @@ describe(useTable, () => {
       expect(eastern).toBe("Mar 4, 2026, 5:00 AM");
     });
 
-    it("names every value the event has of a tag column's field", () => {
-      expect(getCellText(event, TAG_COLUMN, "UTC")).toBe("Mars, Venus");
+    it("names every value the event has of an attribute column's field", () => {
+      expect(getCellText(event, ATTRIBUTE_COLUMN, "UTC")).toBe("Mars, Venus");
     });
 
-    it("shows nothing when the event has no tag there", () => {
+    it("shows nothing when the event has no attribute there", () => {
       expect(
-        getCellText(event, { ...TAG_COLUMN, prefix: "element" }, "UTC"),
+        getCellText(event, { ...ATTRIBUTE_COLUMN, prefix: "element" }, "UTC"),
       ).toBe("");
     });
   });
@@ -196,9 +196,35 @@ describe(useTable, () => {
       ).toStrictEqual(["name", "start", "end"]);
     });
 
-    it("keeps the order of the ids and names a tag field", () => {
-      expect(resolveColumns(["body", "end"], FIELDS)).toStrictEqual([
-        TAG_COLUMN,
+    it("keeps the order of the ids and names an attribute field", () => {
+      const end = {
+        icon: null,
+        isSelectable: true,
+        isSortable: true,
+        name: "End",
+        note: null,
+        slug: "end",
+      };
+
+      expect(
+        resolveColumns(
+          ["body", "end"],
+          [
+            ...FIELDS,
+            {
+              description: "",
+              eventField: end,
+              id: "end_day",
+              isDerived: true,
+              label: "End / Day",
+              menus: ALL_MENUS,
+              options: [],
+              values: [],
+            },
+          ],
+        ),
+      ).toStrictEqual([
+        ATTRIBUTE_COLUMN,
         {
           icon: "calendar-arrow-up",
           id: "end",
@@ -291,11 +317,11 @@ describe(useTable, () => {
     expect(result.current).toStrictEqual({
       formatCellTime: expect.any(Function),
       formatEventDuration: expect.any(Function),
+      getAttributeCellEntries: expect.any(Function),
       getCellText: expect.any(Function),
       getColumnWidth: expect.any(Function),
       getDayListing: expect.any(Function),
       getTableWidth: expect.any(Function),
-      getTagCellEntries: expect.any(Function),
       isPositionColumn: expect.any(Function),
       isTimeColumn: expect.any(Function),
       resolveColumns: expect.any(Function),

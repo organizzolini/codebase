@@ -1,12 +1,12 @@
 import { eclipticToEquatorial } from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { FIXTURE_TAGS } from "../calendar-fixture";
+import { FIXTURE_ATTRIBUTES } from "../calendar-fixture";
 
 import type {
   SkyfieldInput,
   SkyfieldQuery,
   SkyfieldSkyFieldsFragment,
 } from "../../../src/graphql/generated/operations";
-import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
+import type { FixtureAttribute, FixtureEvent } from "../calendar-fixture";
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -32,38 +32,38 @@ const LEO = [
 /** An aspect and an eclipse on 2026-03-04. */
 export const SKY_EVENTS: readonly FixtureEvent[] = [
   {
+    attributeIds: [
+      "event-subtype_simple-aspect",
+      "simple-aspect_trine",
+      "body_mars",
+      "body_venus",
+    ],
     end: "2026-03-04T06:00:00.000Z",
     id: "event-mars-trine-venus",
     name: "Mars Trine Venus",
     note: "",
     start: "2026-03-04T06:00:00.000Z",
-    tagIds: [
-      "event-type_simple-aspect",
-      "simple-aspect_trine",
-      "body_mars",
-      "body_venus",
-    ],
     timezone: "America/New_York",
   },
   {
+    attributeIds: [
+      "event-subtype_eclipse",
+      "eclipse_lunar-eclipse",
+      "eclipse-type_total",
+      "body_moon",
+    ],
     end: "2026-03-04T06:00:00.000Z",
     id: "event-lunar-eclipse",
     name: "Total Lunar Eclipse",
     note: "",
     start: "2026-03-04T06:00:00.000Z",
-    tagIds: [
-      "event-type_eclipse",
-      "eclipse_lunar-eclipse",
-      "eclipse-type_total",
-      "body_moon",
-    ],
     timezone: "America/New_York",
   },
 ];
 
-/** The fixture's tags with the ones the sky's events carry. */
-export const SKY_TAGS: readonly FixtureTag[] = [
-  ...FIXTURE_TAGS,
+/** The fixture's attributes with the ones the sky's events carry. */
+export const SKY_ATTRIBUTES: readonly FixtureAttribute[] = [
+  ...FIXTURE_ATTRIBUTES,
   {
     id: "simple-aspect_trine",
     name: "Trine",
@@ -71,7 +71,7 @@ export const SKY_TAGS: readonly FixtureTag[] = [
     section: "Major",
   },
   { id: "body_moon", name: "Moon", parentId: "body", section: "Luminaries" },
-  { id: "event-type_eclipse", name: "Eclipse", parentId: "event-type" },
+  { id: "event-subtype_eclipse", name: "Eclipse", parentId: "event-subtype" },
   { id: "eclipse", name: "Eclipse", parentId: null, section: "Eclipse" },
   { id: "eclipse_lunar-eclipse", name: "Lunar Eclipse", parentId: "eclipse" },
   {

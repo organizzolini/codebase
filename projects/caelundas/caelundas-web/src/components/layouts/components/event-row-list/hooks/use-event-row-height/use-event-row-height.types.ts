@@ -1,4 +1,4 @@
-import type { EventTagFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { EventAttributeFieldsFragment } from "../../../../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -7,10 +7,10 @@ import type { EventTagFieldsFragment } from "../../../../../../graphql/generated
  */
 export interface UseEventRowHeightResult {
   /**
-   * Height of a row `width` pixels wide holding these tags.
+   * Height of a row `width` pixels wide holding these attributes.
    */
   getEventRowHeight: (
-    tags: readonly EventTagFieldsFragment[],
+    attributes: readonly EventAttributeFieldsFragment[],
     width: number,
   ) => number;
 }

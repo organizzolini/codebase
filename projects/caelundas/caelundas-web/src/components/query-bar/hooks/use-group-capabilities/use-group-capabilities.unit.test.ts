@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { DERIVED_FACETS } from "../../../../../testing/calendar/calendar-builders";
 import { dateRule } from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
@@ -26,9 +27,12 @@ async function renderCapabilities(
   search: Readonly<Record<string, unknown>> = {},
 ): Promise<UseGroupCapabilitiesResult> {
   const { wrapper } = await createSearchWrapper(search);
-  const { result } = renderHook(() => useGroupCapabilities(layout), {
-    wrapper,
-  });
+  const { result } = renderHook(
+    () => useGroupCapabilities(layout, DERIVED_FACETS),
+    {
+      wrapper,
+    },
+  );
 
   await act(async () => {
     await Promise.resolve();
@@ -40,9 +44,12 @@ async function renderCapabilities(
 describe(useGroupCapabilities, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
-    const { result } = renderHook(() => useGroupCapabilities("table"), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useGroupCapabilities("table", DERIVED_FACETS),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await Promise.resolve();
@@ -130,18 +137,21 @@ describe(useGroupCapabilities, () => {
       expandAll: vi.fn(),
     };
     const { wrapper: Search } = await createSearchWrapper();
-    const { result } = renderHook(() => useGroupCapabilities("table"), {
-      wrapper: ({ children }) =>
-        createElement(
-          Search,
-          null,
+    const { result } = renderHook(
+      () => useGroupCapabilities("table", DERIVED_FACETS),
+      {
+        wrapper: ({ children }) =>
           createElement(
-            LayoutGroupsContext,
-            { value: groups as never },
-            children,
+            Search,
+            null,
+            createElement(
+              LayoutGroupsContext,
+              { value: groups as never },
+              children,
+            ),
           ),
-        ),
-    });
+      },
+    );
 
     await act(async () => {
       await Promise.resolve();

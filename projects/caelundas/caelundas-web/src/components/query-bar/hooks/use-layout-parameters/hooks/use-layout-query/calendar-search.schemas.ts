@@ -1,10 +1,11 @@
 import { z } from "zod";
 
+import { isRelativePeriod, RELATIVE_PERIODS } from "@codebase/presentation";
+
 import { MAXIMUM_OPEN_GROUPS } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/use-open-query.constants";
 import { addCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
-import { readDates } from "../../../../components/date-facet/date-facet.utilities";
 import {
   COMPARISONS,
   displaySchema,
@@ -15,12 +16,11 @@ import {
   PAGE_SIZES,
   sortSchema,
 } from "../../../../query-string.constants";
-import {
-  findDerivedGroup,
-  findUnofferedPeriod,
-} from "../../../use-group-query/event-group-layouts.utilities";
+import { findUnofferedPeriod } from "../../../use-group-query/event-group-layouts.utilities";
+import { PERIODS_BY_SLUG } from "../../../use-group-query/event-groups.constants";
 import { layoutNameSchema } from "../../layout-names.constants";
 import { isYearBounded } from "../../layout-names.utilities";
+import { readDates } from "../use-layout/date-rules.utilities";
 
 import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
@@ -61,9 +61,9 @@ const COUNTED: ReadonlySet<string> = new Set([
 
 const TWO_ENDED: ReadonlySet<string> = new Set(["BETWEEN", "NOT_BETWEEN"]);
 
-/** Each value a field takes; a tag root, any tag key. */
+/** Each value a field takes; an attribute root, any attribute key. */
 const VALUE_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
-  date: z.iso.date(),
+  date: z.union([z.iso.date(), z.enum(RELATIVE_PERIODS)]),
   "duration-minutes": z
     .string()
     .regex(NUMBER_PATTERN)
@@ -170,7 +170,7 @@ const pageShape = {
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
   open: z.array(z.string().min(1)).min(1).max(MAXIMUM_OPEN_GROUPS),
   page: positiveInteger,
-  // Column names, tag keys and metric slugs, first first.
+  // Column names, attribute keys and metric slugs, first first.
   select: z.array(z.string().min(1)).min(1),
   size: z.literal(PAGE_SIZES),
   sort: sortSchema,
@@ -213,6 +213,19 @@ function findCountFault({
     : `${operator} takes ${String(count)}.`;
 }
 
+/** Why a rule holds the wrong number of values: the days are one word or two dates. */
+function findDaysFault(
+  rule: z.infer<typeof filterRuleSchema>,
+): string | undefined {
+  const { field, values } = rule;
+  const isWord =
+    field === "date" && values.some((value) => isRelativePeriod(value));
+
+  if (!isWord) return findCountFault(rule);
+
+  return values.length === 1 ? undefined : "A period stands alone.";
+}
+
 /** What the link holds that its layout cannot draw. */
 function findLayoutFaults({
   filter,
@@ -225,7 +238,7 @@ function findLayoutFaults({
 }>): { message: string; path: string }[] {
   const faults: { message: string; path: string }[] = [];
   const isDated = group?.some((level) =>
-    level.some((slug) => findDerivedGroup(slug) !== undefined),
+    level.some((slug) => PERIODS_BY_SLUG.get(slug) !== undefined),
   );
   // A link naming no layout opens on the screen's, which may draw no date group.
   const isUnoffered =
@@ -283,7 +296,7 @@ function findRuleFault(
     return `Not a value of ${field}: ${values.join(", ")}.`;
   }
 
-  return findCountFault(rule) ?? findOrderFault(rule);
+  return findDaysFault(rule) ?? findOrderFault(rule);
 }
 
 /**

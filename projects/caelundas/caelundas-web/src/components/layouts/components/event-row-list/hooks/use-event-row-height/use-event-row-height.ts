@@ -10,13 +10,13 @@ import {
   PILL_LINE_HEIGHT,
 } from "../../components/event-row/event-row.constants";
 
-import type { EventTagFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { EventAttributeFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { UseEventRowHeightResult } from "./use-event-row-height.types";
 
 // 🧩 Hook
 
 /**
- * Gives the height of an event row, its name and duration plus a line per wrapped tag line.
+ * Gives the height of an event row, its name and duration plus a line per wrapped attribute line.
  */
 export function useEventRowHeight(): UseEventRowHeightResult {
   // 🪝 Hooks
@@ -25,21 +25,25 @@ export function useEventRowHeight(): UseEventRowHeightResult {
 
   // 💪 Handlers
   const getEventRowHeight = useCallback(
-    (tags: readonly EventTagFieldsFragment[], width: number): number => {
+    (
+      attributes: readonly EventAttributeFieldsFragment[],
+      width: number,
+    ): number => {
       const available = width - EVENT_ROW_CHROME_WIDTH;
       let lines = 0;
       let used = 0;
-      // A tag under two parents arrives once a path but is drawn once.
+      // An attribute under two parents arrives once a path but is drawn once.
       const drawn = new Set<string>();
 
-      for (const tag of tags) {
-        if (drawn.has(tag.id)) {
+      for (const attribute of attributes) {
+        if (drawn.has(attribute.id)) {
           continue;
         }
 
-        drawn.add(tag.id);
+        drawn.add(attribute.id);
 
-        const pill = tag.name.length * PILL_CHARACTER_WIDTH + PILL_CHROME_WIDTH;
+        const pill =
+          attribute.name.length * PILL_CHARACTER_WIDTH + PILL_CHROME_WIDTH;
 
         if (lines === 0 || used + PILL_GAP + pill > available) {
           lines += 1;

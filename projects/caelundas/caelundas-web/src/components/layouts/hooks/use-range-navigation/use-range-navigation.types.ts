@@ -1,5 +1,7 @@
-import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
-import type { ToolbarNavigation } from "../use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type {
+  DateRangeNavigation,
+  DateRangeValue,
+} from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -10,7 +12,7 @@ export interface UseRangeNavigationOptions {
   anchor: Date;
   lastDay?: string | undefined;
   maximumDays?: number | undefined;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   timeZone: string;
 }
@@ -22,5 +24,5 @@ export interface UseRangeNavigationResult {
   /**
    * What the toolbar calls: the days, stepped forward or back, and the range that holds today.
    */
-  navigation: ToolbarNavigation;
+  navigation: DateRangeNavigation;
 }

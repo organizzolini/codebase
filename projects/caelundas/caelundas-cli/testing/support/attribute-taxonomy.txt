@@ -1,4 +1,7 @@
-Event / Event Type: Sign Transit, Simple Aspect, Compound Aspect, Direction, Synodic Phase, Solar Year, Solar Apsis, Lunar Phase, Lunar Apsis, Solar Day, Lunar Day, Twilight, Eclipse
+Event / Event Type: Sign, Aspect, Solar, Lunar, Terrestrial, Planetary, Eclipse
+Event / Event Subtype: Sign Transit, Simple Aspect, Compound Aspect, Direction, Synodic Phase, Solar Year, Solar Apsis, Lunar Phase, Lunar Apsis, Solar Day, Lunar Day, Twilight, Eclipse
+Event / Temporality: Perfective, Boundary, Progressive
+Event / Duration: Minutes, Hours, Days, Weeks, Months, Years, Decades, Centuries
 Body / Body: Sun [Luminaries], Moon [Luminaries], Mercury [Planets], Venus [Planets], Mars [Planets], Jupiter [Planets], Saturn [Planets], Uranus [Planets], Neptune [Planets], Pluto [Planets], Ceres [Asteroids], Pallas [Asteroids], Juno [Asteroids], Vesta [Asteroids], Astraea [Asteroids], Hebe [Asteroids], Hygiea [Asteroids], Chiron [Asteroids], Pholus [Asteroids], Nessus [Asteroids], Typhon [Asteroids], Ixion [Asteroids], Quaoar [Asteroids], Sedna [Asteroids], Orcus [Asteroids], Haumea [Asteroids], Eris [Asteroids], Makemake [Asteroids], Gonggong [Asteroids], Earth Aphelion [Points], Earth Perihelion [Points], Interpolated Lunar Apogee [Points], Interpolated Lunar Perigee [Points], Lilith [Points], Lunar Apogee [Points], Mean Lunar Node [Points], North Lunar Node [Points], Mercury Aphelion [Points], Mercury Empty Focus [Points], Mercury North Node [Points], Mercury Perihelion [Points], Mercury South Node [Points], Venus Aphelion [Points], Venus Empty Focus [Points], Venus North Node [Points], Venus Perihelion [Points], Venus South Node [Points], Mars Aphelion [Points], Mars Empty Focus [Points], Mars North Node [Points], Mars Perihelion [Points], Mars South Node [Points], Jupiter Aphelion [Points], Jupiter Empty Focus [Points], Jupiter North Node [Points], Jupiter Perihelion [Points], Jupiter South Node [Points], Saturn Aphelion [Points], Saturn Empty Focus [Points], Saturn North Node [Points], Saturn Perihelion [Points], Saturn South Node [Points], Uranus Aphelion [Points], Uranus Empty Focus [Points], Uranus North Node [Points], Uranus Perihelion [Points], Uranus South Node [Points], Neptune Aphelion [Points], Neptune Empty Focus [Points], Neptune North Node [Points], Neptune Perihelion [Points], Neptune South Node [Points], Pluto Aphelion [Points], Pluto Empty Focus [Points], Pluto North Node [Points], Pluto Perihelion [Points], Pluto South Node [Points], Andromeda Galaxy [Points], Cmb Dipole Apex [Points], Crab Nebula [Points], Dipole Repeller [Points], Galactic Center [Points], Galactic North Pole [Points], Great Attractor [Points], Orion Nebula [Points], Pleiades [Points], Shapley Attractor [Points], Solar Apex [Points], Supergalactic Center [Points]
 Body / Body Type: Luminary, Planet, Asteroid, Point
 Body / Body Class: Personal [Planets], Social [Planets], Outer [Planets], Main Belt [Asteroids], Centaur [Asteroids], Trans-Neptunian [Asteroids], Lunar [Points], Earth Apsis [Points], Planetary Node [Points], Planetary Apsis [Points], Planetary Focus [Points], Deep Sky [Points]
@@ -8,6 +11,7 @@ Sign / Element: Fire, Earth, Air, Water
 Sign / Modality: Cardinal, Fixed, Mutable
 Sign / Sign Polarity: Positive, Negative
 Sign / Dignity: Domicile, Exaltation, Detriment, Fall, Peregrine
+Sign / Sign Division: Whole Sign, Decans, Halves
 Sign / Sign Portion: Whole, First Decan [Decans], Second Decan [Decans], Third Decan [Decans], First Half [Halves], Second Half [Halves]
 Aspect / Simple Aspect: Conjunct [Major], Sextile [Major], Square [Major], Trine [Major], Opposite [Major], Semisextile [Minor], Semisquare [Minor], Sesquiquadrate [Minor], Quincunx [Minor], Undecile [Specialty], Decile [Specialty], Novile [Specialty], Septile [Specialty], Quintile [Specialty], Tredecile [Specialty], Biquintile [Specialty], Parallel [Declination], Contraparallel [Declination]
 Aspect / Aspect Rank: Major, Minor, Specialty, Declination
@@ -35,5 +39,3 @@ Eclipse / Eclipse: Solar Eclipse, Lunar Eclipse
 Eclipse / Eclipse Type: Total, Annular, Hybrid, Partial, Penumbral
 Eclipse / Eclipse Frame: Geocentric, Topocentric
 Eclipse / Eclipse Stage: Beginning, Maximum, Ending
-Time / Temporality: Perfective, Boundary, Progressive
-Time / Duration: Minutes, Hours, Days, Weeks, Months, Years, Decades, Centuries

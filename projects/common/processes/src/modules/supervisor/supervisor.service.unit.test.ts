@@ -1,4 +1,12 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -131,6 +139,42 @@ describe(SupervisorService, () => {
         "--port",
         "1",
       ]);
+    });
+  });
+
+  describe("time", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "info").mockReturnValue(undefined);
+      vi.spyOn(performance, "now")
+        .mockReturnValueOnce(1000)
+        .mockReturnValueOnce(4249);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("prints how long a step took once it finishes", async () => {
+      expect.hasAssertions();
+
+      await service.time("helm", async () => {
+        await Promise.resolve();
+        expect(console.info).not.toHaveBeenCalled();
+      });
+
+      expect(console.info).toHaveBeenCalledExactlyOnceWith("⏱️  helm: 3.2s");
+    });
+
+    it("prints how long a failed step took, and lets it fail", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.time("helm", async () => {
+          await Promise.reject(new Error("offline"));
+        }),
+      ).rejects.toThrow("offline");
+
+      expect(console.info).toHaveBeenCalledExactlyOnceWith("⏱️  helm: 3.2s");
     });
   });
 

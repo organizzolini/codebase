@@ -51,7 +51,9 @@ describe(PostgresqlMergeRowsService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlMergeRowsService,
-      { providers: [PostgresqlMergeSqlService] },
+      {
+        providers: [PostgresqlMergeSqlService],
+      },
     ));
   });
 
@@ -90,6 +92,26 @@ describe(PostgresqlMergeRowsService, () => {
     await expect(service.mergeRows(work)).rejects.toThrow(
       /s\.child.*parent_id.*s\.p/u,
     );
+  });
+
+  it("writes each level of a self-referencing table as its own page", async () => {
+    expect.hasAssertions();
+
+    const work = {
+      ...workOf(tableOf([]), [{ inserted: true }]),
+      pageRows: 4,
+    };
+    vi.mocked(work.queries.source).mockResolvedValue([
+      { level: 0, row: '{"id":"1"}' },
+      { level: 1, row: '{"id":"2"}' },
+      { level: 1, row: '{"id":"3"}' },
+    ]);
+
+    await service.mergeRows(work);
+
+    expect(
+      vi.mocked(work.queries.target).mock.calls.map(([, values]) => values),
+    ).toStrictEqual([['[{"id":"1"}]'], ['[{"id":"2"},{"id":"3"}]']]);
   });
 
   it("adds the rows a deferred write changed, not those an earlier write touched", async () => {

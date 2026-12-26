@@ -1,10 +1,11 @@
 import { useMemo } from "react";
 
+import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import {
+  readDates,
   readDateView,
   toFilterEdit,
-} from "../../../../../query-bar/components/date-facet/date-facet.utilities";
-import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+} from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
@@ -30,7 +31,7 @@ export function useIndexCalendar(
   const { facets = [], page, query, search = {} } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
-  const { day } = readDateView(search.filter, opening);
+  const { day } = readDateView(readDates(search.filter), opening);
 
   // 🪝 Hooks
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);

@@ -42,7 +42,7 @@ export class SoftwareCommand extends CommandRunner {
   /** Installs the named software, or all of it when none is named. */
   public async run(names: readonly string[] = []): Promise<void> {
     if (names.length > 0) {
-      this.softwareNamedService.install(names);
+      await this.softwareNamedService.install(names);
 
       return;
     }

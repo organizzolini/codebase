@@ -1058,6 +1058,8 @@ target by its natural key, and a child that references a parent the target lacks
 is refused with an error naming the child, the foreign key, and the parent. A
 nullable self-reference outside the natural key is deferred: written after every table is merged,
 after every row exists, so a child may sit on an earlier page than its parent.
+Any other self-reference, including one a check constraint reads, is written
+with its row, and the table is read parents first.
 Two selected tables may also reference each other, as `metrics` and
 `metric_expressions` do: the nullable key outside the natural key that closes
 the cycle is written as NULL first and patched in the same deferred write, once
@@ -1089,7 +1091,10 @@ tools, and the tables the selection leaves out must not reference the ones it
 drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
 for it. It also fails for a table the target lacks, since every database has
-DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
+DuckLake; migrate the target first. The restore creates each table's triggers
+after its rows, so `replace` then deletes no row from each table, which fires
+them: that marks the change the [analytical copies](#ingesting-analytical-data)
+refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the source only to list tables when `--table`
 is not given, and, with `--refresh-views`, the target's catalog to name the
 views. It cannot see views or other objects that depend on the replaced
@@ -1099,12 +1104,11 @@ Some limits to know before a first real run:
 
 - **Materialized views are derived data and are not refreshed**, by either
   mode, without `--refresh-views`.
-- **A self-reference inside the natural key, or a NOT NULL one,** cannot wait
-  be deferred, so its parent row must have been written by an earlier
-  page, and pages follow the natural key's order. A parent on the same page, or a later one, is refused with an error
-  naming the child, the key, and the parent, and the merge rolls back; a table
-  whose rows all reference themselves is always refused. Make such a key
-  nullable and outside the natural key to merge it.
+- **A loop of self-references that cannot be deferred** (inside the natural
+  key, NOT NULL, or read by a check constraint) has no row to write first, and
+  neither does a row that is its own parent. Both are refused with an error naming the child, the key, and the
+  parent, and the merge rolls back. A table with two such keys is ordered by
+  the first alone.
 - **An interrupted run** (Ctrl-C or a termination signal) closes the forward
   and drops the connections, so a merge's transaction rolls back. A `replace`'s
   temporary dump directory, readable only by its owner, is not removed.

@@ -329,10 +329,10 @@ catalogs:
       version: 11.0.1
     '@semantic-release/github':
       specifier: ^13.0.0
-      version: 13.0.0
+      version: 13.0.2
     '@semantic-release/npm':
       specifier: ^14.0.0
-      version: 14.0.0
+      version: 14.0.1
     '@semantic-release/release-notes-generator':
       specifier: ^15.0.1
       version: 15.0.1
@@ -671,7 +671,7 @@ catalogs:
       version: 1.5.1
     semantic-release:
       specifier: ^26.0.1
-      version: 26.0.2
+      version: 26.0.3
     shiki:
       specifier: ^4.6.0
       version: 4.6.1
@@ -870,13 +870,13 @@ importers:
         version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/git':
         specifier: 'catalog:'
-        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/github':
         specifier: 'catalog:'
-        version: 13.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 13.0.2(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/npm':
         specifier: 'catalog:'
-        version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))
+        version: 14.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))
       '@semantic-release/release-notes-generator':
         specifier: 'catalog:'
         version: 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1171,7 +1171,7 @@ importers:
         version: 0.2.2
       semantic-release:
         specifier: 'catalog:'
-        version: 26.0.2(supports-color@8.1.1)
+        version: 26.0.3(supports-color@8.1.1)
       yaml:
         specifier: 'catalog:'
         version: 2.9.1
@@ -1190,7 +1190,7 @@ importers:
         version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(@nestjs/platform-express@12.7.3)
       '@semantic-release/git':
         specifier: 'catalog:'
-        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -8376,8 +8376,8 @@ packages:
   '@octokit/openapi-types@29.0.1':
     resolution: {integrity: sha512-9qWOMFNxxLokERcms42rU0PTLqQmVs7g5E41TI4mCOxmpFayD1rfC7XxOL55cG9MBZLFlC31BrR37myMKardwg==}
 
-  '@octokit/plugin-paginate-rest@15.0.0':
-    resolution: {integrity: sha512-lw9A9YL5s4VPj+VEx8uMxaxQm2YTgrPDkrLEuZuu18R8TK3oPcXF4K6t52nx6xn1RcogZC9i188sAr/4XYJaQQ==}
+  '@octokit/plugin-paginate-rest@16.0.0':
+    resolution: {integrity: sha512-7RtUeGZypAK4EA4LrjTCnsLALNOoUcYh5vOnCNXpdIQVTQCPh4OFu7324iPqAls3KGgVnZktKUnNKZCOKyHrlA==}
     engines: {node: '>= 20'}
     peerDependencies:
       '@octokit/core': '>=6'
@@ -9487,20 +9487,14 @@ packages:
     peerDependencies:
       semantic-release: '>=20.1.0'
 
-  '@semantic-release/github@12.0.11':
-    resolution: {integrity: sha512-/8JPlFOV8he+gs+kS8Gx0tNWBboCRBd1q3y7pQhYwtrBL0CzDe9yzguZZAfnjGM2duWYB3rEYn9BdYLu9x00cg==}
-    engines: {node: ^22.14.0 || >= 24.10.0}
-    peerDependencies:
-      semantic-release: '>=24.1.0'
-
-  '@semantic-release/github@13.0.0':
-    resolution: {integrity: sha512-omv2rHEa3ge3J6c4pCk1sg5uJEGmyG9J+JchhomP27RJvh1QaaBGX/9ayNTgsrwPMr0MrbDdHg+yCLSkR/yL2g==}
+  '@semantic-release/github@13.0.2':
+    resolution: {integrity: sha512-4njhEdkSz5hPhjf+Qw2iz2rO1nF1X3zgS5Cx1M8nwuORYBcd+EOpCAqYChzLP2GYJC1qJxq0qsauV5bdWepW3A==}
     engines: {node: '>=26.13'}
     peerDependencies:
       '@semantic-release/core': '>=1.0.0'
 
-  '@semantic-release/npm@14.0.0':
-    resolution: {integrity: sha512-VFi7nahYeeO+tIQAj5PqwTluCMTk3e7uYrv2FwSAEShKY2cNggcoGIxfCI236XKS4FTGf3tJTGP0HJNfXrJBXQ==}
+  '@semantic-release/npm@14.0.1':
+    resolution: {integrity: sha512-ZdBr6NfQ84GeQWYaVUIb209gQqpmhzxqs7niKV/Iy3exzFKT3cceZFKjh5rMTfnTfL4qclnPc/YWX3XZTwCibg==}
     engines: {node: '>=26.13'}
     peerDependencies:
       '@semantic-release/core': '>=1.0.0'
@@ -12647,10 +12641,6 @@ packages:
   execa@8.0.1:
     resolution: {integrity: sha512-VyhnebXciFV2DESc+p6B+y0LjSm0krU4OgJN44qFAhBY0TJ+1V61tYD2+wHusZ6F9n5K+vl8k0sTy7PEfV4qpg==}
     engines: {node: '>=16.17'}
-
-  execa@9.6.1:
-    resolution: {integrity: sha512-9Be3ZoN4LmYR90tUoVu2te2BsbzHfhJyfEiAVfz7N5/zv+jduIfLrV2xdQXOHbaD6KgpGdO9PRPM1Y4Q9QkPkA==}
-    engines: {node: ^18.19.0 || >=20.5.0}
 
   expand-template@2.0.3:
     resolution: {integrity: sha512-XYfuKMvj4O35f/pOXLObndIRvyQ+/+6AhODh+OKWj9S9498pHHn/IMszH+gt0fBCRWMNfk1ZSp5x3AifmnI2vg==}
@@ -15979,8 +15969,8 @@ packages:
   secure-json-parse@4.1.1:
     resolution: {integrity: sha512-lnd81MQEZKjhW/Gd2TQqdd4XP6QYNdDW/EP+I7nTrFHP9y2LmaGPIHk9xsnzcOiEr1c39c/e84xFgGviQKBTRw==}
 
-  semantic-release@26.0.2:
-    resolution: {integrity: sha512-bO+1TixcOQ9/iD1apIRYllvODLyJxAWibKdoSAj2lr5Y3FNvb221R5UQMcy2RrQXuoj+ETNn0/rsQqsU9t9DLw==}
+  semantic-release@26.0.3:
+    resolution: {integrity: sha512-OldOfhbtbrObJDHX4HS8GCTPa1icwfmod/gDJt1xyGI3OzS76tGZ9oZ8ar1MIB9dZH70VhlJT78Q8A6aC8PHdg==}
     engines: {node: '>=26.13'}
     hasBin: true
 
@@ -21323,10 +21313,10 @@ snapshots:
 
   '@octokit/openapi-types@29.0.1': {}
 
-  '@octokit/plugin-paginate-rest@15.0.0(@octokit/core@7.0.8)':
+  '@octokit/plugin-paginate-rest@16.0.0(@octokit/core@7.0.8)':
     dependencies:
       '@octokit/core': 7.0.8
-      '@octokit/types': 17.0.0
+      '@octokit/types': 18.0.0
 
   '@octokit/plugin-retry@8.1.1(@octokit/core@7.0.8)':
     dependencies:
@@ -22053,7 +22043,7 @@ snapshots:
 
   '@semantic-release/error@4.0.0': {}
 
-  '@semantic-release/git@11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@semantic-release/git@11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
@@ -22063,38 +22053,14 @@ snapshots:
       lodash-es: 4.18.1
       micromatch: 4.0.8
       p-reduce: 3.0.0
-      semantic-release: 26.0.2(supports-color@8.1.1)
+      semantic-release: 26.0.3(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
-  '@semantic-release/github@12.0.11(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@semantic-release/github@13.0.2(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@octokit/core': 7.0.8
-      '@octokit/plugin-paginate-rest': 15.0.0(@octokit/core@7.0.8)
-      '@octokit/plugin-retry': 8.1.1(@octokit/core@7.0.8)
-      '@octokit/plugin-throttling': 11.0.5(@octokit/core@7.0.8)
-      '@semantic-release/error': 4.0.0
-      aggregate-error: 5.1.0
-      debug: 4.4.3(supports-color@8.1.1)
-      dir-glob: 3.0.1
-      http-proxy-agent: 9.1.0(supports-color@8.1.1)
-      https-proxy-agent: 9.1.0(supports-color@8.1.1)
-      issue-parser: 7.0.2
-      lodash-es: 4.18.1
-      mime: 4.1.2
-      p-filter: 4.1.0
-      semantic-release: 26.0.2(supports-color@8.1.1)
-      tinyglobby: 0.2.17
-      undici: 7.30.2
-      url-join: 5.2.0
-    transitivePeerDependencies:
-      - kerberos
-      - supports-color
-
-  '@semantic-release/github@13.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)':
-    dependencies:
-      '@octokit/core': 7.0.8
-      '@octokit/plugin-paginate-rest': 15.0.0(@octokit/core@7.0.8)
+      '@octokit/plugin-paginate-rest': 16.0.0(@octokit/core@7.0.8)
       '@octokit/plugin-retry': 8.1.1(@octokit/core@7.0.8)
       '@octokit/plugin-throttling': 11.0.5(@octokit/core@7.0.8)
       '@semantic-release/core': 1.0.0(supports-color@8.1.1)
@@ -22109,20 +22075,20 @@ snapshots:
       mime: 4.1.2
       p-filter: 4.1.0
       tinyglobby: 0.2.17
-      undici: 7.30.2
+      undici: 8.14.1
       url-join: 5.2.0
     transitivePeerDependencies:
       - kerberos
       - supports-color
 
-  '@semantic-release/npm@14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))':
+  '@semantic-release/npm@14.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))':
     dependencies:
       '@actions/core': 3.0.1
       '@semantic-release/core': 1.0.0(supports-color@8.1.1)
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0
       env-ci: 11.2.0
-      execa: 9.6.1
+      execa: 10.2.1
       fs-extra: 11.4.1
       lodash-es: 4.18.1
       nerf-dart: 1.0.0
@@ -25782,21 +25748,6 @@ snapshots:
       onetime: 6.0.0
       signal-exit: 4.1.0
       strip-final-newline: 3.0.0
-
-  execa@9.6.1:
-    dependencies:
-      '@sindresorhus/merge-streams': 4.0.0
-      cross-spawn: 7.1.2
-      figures: 6.1.0
-      get-stream: 9.0.1
-      human-signals: 8.0.1
-      is-plain-obj: 4.1.0
-      is-stream: 4.0.1
-      npm-run-path: 6.0.0
-      pretty-ms: 9.3.1
-      signal-exit: 4.1.0
-      strip-final-newline: 4.0.0
-      yoctocolors: 2.2.0
 
   expand-template@2.0.3: {}
 
@@ -29628,12 +29579,12 @@ snapshots:
 
   secure-json-parse@4.1.1: {}
 
-  semantic-release@26.0.2(supports-color@8.1.1):
+  semantic-release@26.0.3(supports-color@8.1.1):
     dependencies:
       '@semantic-release/commit-analyzer': 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/core': 1.0.0(supports-color@8.1.1)
-      '@semantic-release/github': 12.0.11(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
-      '@semantic-release/npm': 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))
+      '@semantic-release/github': 13.0.2(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
+      '@semantic-release/npm': 14.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))
       '@semantic-release/release-notes-generator': 15.0.1(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       debug: 4.4.3(supports-color@8.1.1)
       execa: 10.2.1

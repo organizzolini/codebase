@@ -68,8 +68,8 @@ export class SoftwareNamedService {
   }
 
   /** Installs PostgreSQL 18's client and checks that it is the one found first. */
-  private installPostgresClient(): void {
-    this.softwareDatabaseService.installPostgres();
+  private async installPostgresClient(): Promise<void> {
+    await this.softwareDatabaseService.installPostgres();
 
     const version = this.execution.execute(["pg_dump", "--version"]).stdout;
 
@@ -79,7 +79,7 @@ export class SoftwareNamedService {
   }
 
   /** Installs the release archive tool or Go linter of this name; `validate` has made sure one exists. */
-  private installTool(name: string): void {
+  private async installTool(name: string): Promise<void> {
     if (name === "hadolint" && this.locator.platform() === "darwin") {
       this.softwareBrewService.installOrCheck(name);
 
@@ -89,7 +89,7 @@ export class SoftwareNamedService {
     for (const tool of RELEASE_ARCHIVE_TOOLS.filter(
       ({ name: known }) => known === name,
     )) {
-      this.releaseArchivesService.install(tool);
+      await this.releaseArchivesService.install(tool);
     }
 
     for (const tool of GO_TOOLS.filter(({ name: known }) => known === name)) {
@@ -126,7 +126,7 @@ export class SoftwareNamedService {
   /**
    * Installs the named software, a project group standing for its tools, in the order named, and puts it on `PATH` for later steps.
    */
-  public install(names: readonly string[]): void {
+  public async install(names: readonly string[]): Promise<void> {
     this.validate(names);
 
     const tools = this.expand(names);
@@ -137,11 +137,9 @@ export class SoftwareNamedService {
       `${binaryDirectory}${path.delimiter}${process.env["PATH"] ?? ""}`;
 
     for (const name of tools) {
-      if (name === POSTGRES_CLIENT_NAME) {
-        this.installPostgresClient();
-      } else {
-        this.installTool(name);
-      }
+      await (name === POSTGRES_CLIENT_NAME
+        ? this.installPostgresClient()
+        : this.installTool(name));
     }
 
     const pathFile = this.configService.get("GITHUB_PATH", { infer: true });

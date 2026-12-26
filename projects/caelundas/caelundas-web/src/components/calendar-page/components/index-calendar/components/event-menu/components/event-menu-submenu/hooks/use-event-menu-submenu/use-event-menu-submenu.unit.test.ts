@@ -9,8 +9,8 @@ describe(useEventMenuSubmenu, () => {
 
     expect(result.current).toStrictEqual({
       renderTimingItem: expect.any(Function),
-      toEventTagChanges: expect.any(Function),
-      toEventTagTree: expect.any(Function),
+      toEventAttributeChanges: expect.any(Function),
+      toEventAttributeTree: expect.any(Function),
     });
   });
 
@@ -36,7 +36,7 @@ describe(useEventMenuSubmenu, () => {
       },
       { checked: true, depth: 1, id: "aries", label: "Aries", onSelect },
     ];
-    const tree = result.current.toEventTagTree(items);
+    const tree = result.current.toEventAttributeTree(items);
 
     expect(tree).toHaveLength(1);
     expect(tree[0]?.children?.map((node) => node.label)).toStrictEqual([
@@ -44,7 +44,7 @@ describe(useEventMenuSubmenu, () => {
       "Aries",
     ]);
     expect(
-      result.current.toEventTagChanges(items, ["sign", "leo"]),
+      result.current.toEventAttributeChanges(items, ["sign", "leo"]),
     ).toStrictEqual([
       { checked: true, id: "leo" },
       { checked: false, id: "aries" },

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
+import { NaturalOrderService } from "../../../../../attributes/modules/natural-order/natural-order.service";
 import {
   OTHER_GROUP_LABEL,
   WEEKDAY_NAMES,
@@ -9,7 +9,7 @@ import { GroupingService } from "../../../grouping/grouping.service";
 import { NO_PLACE } from "../../../sorting/sorting.constants";
 
 import {
-  NO_TAG_PLACE,
+  NO_ATTRIBUTE_PLACE,
   NUMBER_WORD,
   OTHER_PLACE,
   toBodySql,
@@ -19,7 +19,7 @@ import {
   WEEK_WORDS,
 } from "./group-order.constants";
 
-import type { TagIndex } from "../../../../../tags/tags.types";
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type {
   EventGroupLevel,
   GroupHeading,
@@ -71,6 +71,8 @@ export class GroupOrderService {
     const weekdays = [...WEEKDAY_NAMES.entries()];
     const date = `cast(${toPartSql(body, 2)} || '-' || ${toPartSql(body, 3)} || '-' || ${toPartSql(body, 4)} as date)`;
     const first = toCaseSql(toPartSql(body, 1), [
+      ["'century'", place(NUMBER_WORD)],
+      ["'decade'", place(NUMBER_WORD)],
       ["'day'", names(`cast(extract(dow from ${date}) as integer)`, weekdays)],
       ["'hour'", place(NUMBER_WORD)],
       ["'month'", month],
@@ -88,7 +90,9 @@ export class GroupOrderService {
         ["'week'", month],
       ]),
       numbered([
+        ["'century'", toNumberSql(body, 2)],
         ["'day'", toNumberSql(body, 4)],
+        ["'decade'", toNumberSql(body, 2)],
         ["'hour'", `(${toNumberSql(body, 2)} + 11) % 12 + 1`],
         ["'month'", toNumberSql(body, 2)],
         ["'week'", toNumberSql(body, 4)],
@@ -102,7 +106,7 @@ export class GroupOrderService {
     ];
   }
 
-  /** The values one sort level orders by, none for a tag that places no event. */
+  /** The values one sort level orders by, none for an attribute that places no event. */
   private compileLevel(
     level: SortLevel,
     headings: readonly LevelHeadings[],
@@ -122,14 +126,14 @@ export class GroupOrderService {
         const own = this.toHeading(heading, key, "own");
 
         return [
-          `coalesce(${own}, case when ${key} = '' then ${String(OTHER_PLACE)} else ${String(NO_TAG_PLACE)} end)`,
+          `coalesce(${own}, case when ${key} = '' then ${String(OTHER_PLACE)} else ${String(NO_ATTRIBUTE_PLACE)} end)`,
           key,
         ];
       });
     }
 
-    if (level.kind === "tag") {
-      const column = places.get(level.tag);
+    if (level.kind === "attribute") {
+      const column = places.get(level.attribute);
 
       return column === undefined
         ? []
@@ -144,12 +148,12 @@ export class GroupOrderService {
     ];
   }
 
-  /** The level's heading of each tag it picks, by the tag's key. */
+  /** The level's heading of each attribute it picks, by the attribute's key. */
   private listHeadings(
     level: EventGroupLevel,
-    index: TagIndex,
+    index: AttributeIndex,
   ): (GroupHeading & { key: string })[] {
-    return level.tags.flatMap((id) => {
+    return level.attributes.flatMap((id) => {
       const key = index.keyById.get(id);
 
       return key === undefined
@@ -168,10 +172,10 @@ export class GroupOrderService {
     });
   }
 
-  /** The level's tag groups, placed, and every word a label can begin with. */
+  /** The level's attribute groups, placed, and every word a label can begin with. */
   private placeHeadings(
     level: EventGroupLevel,
-    index: TagIndex,
+    index: AttributeIndex,
   ): LevelHeadings {
     const headings = this.listHeadings(level, index);
     const ranks = this.toPlaces(headings.map(({ rank }) => rank));
@@ -184,33 +188,33 @@ export class GroupOrderService {
       OTHER_GROUP_LABEL,
       WEEK_WORDS,
     ]);
-    const tags = headings.map(({ key, label, rank }) => ({
+    const attributes = headings.map(({ key, label, rank }) => ({
       key,
-      own: ranks.get(rank) ?? NO_TAG_PLACE,
-      word: words.get(label) ?? NO_TAG_PLACE,
+      own: ranks.get(rank) ?? NO_ATTRIBUTE_PLACE,
+      word: words.get(label) ?? NO_ATTRIBUTE_PLACE,
     }));
 
-    return { months, tags, words };
+    return { attributes, months, words };
   }
 
   /**
-   * A tag group's place as a `case` of its key, null for a key naming no tag.
+   * An attribute group's place as a `case` of its key, null for a key naming no attribute.
    * A `case`, never a join: that costs memory.
    */
   private toHeading(
-    { tags }: LevelHeadings,
+    { attributes }: LevelHeadings,
     key: string,
     name: "own" | "word",
   ): string {
-    return tags.length === 0
+    return attributes.length === 0
       ? "cast(null as bigint)"
       : toCaseSql(
           key,
-          tags.map(
-            (tag) =>
+          attributes.map(
+            (attribute) =>
               [
-                `'${tag.key.replaceAll("'", "''")}'`,
-                String(tag[name]),
+                `'${attribute.key.replaceAll("'", "''")}'`,
+                String(attribute[name]),
               ] as const,
           ),
         );

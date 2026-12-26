@@ -1,4 +1,4 @@
-import type { TagIndex } from "../../../../../tags/tags.types";
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { CatalogMeasure } from "../../measures.types";
 
 // 🏷️ Types
@@ -8,24 +8,22 @@ export type Column = readonly [name: string, sql: string];
 
 /** What is measured over each group of events. */
 export interface MeasureSqlOptions {
+  /** The attributes whose distinct values each group counts. */
+  attributes: readonly string[];
   /** Columns of the distinct values each group counts. */
   columns: readonly string[];
-  index: TagIndex;
-  /** Whether During keys are measured over their own periods. */
-  isSpanned: boolean;
+  index: AttributeIndex;
   /** The columns of `grouping` holding the group keys. */
   keys: readonly string[];
-  /** The tag links, joined to `grouping e`. */
+  /** The attribute links, joined to `grouping e`. */
   links: string;
   measures: readonly CatalogMeasure[];
-  /** Each tag a sort reads, with its place's column in `grouping`. */
+  /** Each attribute a sort reads, with its place's column in `grouping`. */
   places: ReadonlyMap<string, string>;
   /** The group's start or end, when a sort reads it. */
   sorts: ReadonlySet<string>;
   /** The length of the read's span, for a group of no event. */
   spanLength: string;
-  /** The tags whose distinct values each group counts. */
-  tags: readonly string[];
   /** The read's zone, as SQL. */
   zone: string;
 }

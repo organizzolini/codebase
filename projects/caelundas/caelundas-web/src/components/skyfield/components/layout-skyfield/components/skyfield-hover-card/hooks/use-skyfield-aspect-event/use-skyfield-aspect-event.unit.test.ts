@@ -59,50 +59,7 @@ describe(useSkyfieldAspectEvent, () => {
 
   it("loads the matching database aspect event through calendarEvents and falls back when unmatched or failing", async () => {
     const api = serveCalendarApi({
-      events: [
-        {
-          end: "2026-12-01T02:00:00.000Z",
-          id: "ev-compound",
-          name: "✨ Neptune, Pluto, Uranus sextile",
-          note: "Neptune, Pluto, Uranus sextile",
-          start: "2026-11-30T00:00:00.000Z",
-          tagIds: [
-            "simple-aspect_sextile",
-            "body_neptune",
-            "body_pluto",
-            "body_uranus",
-          ],
-          timezone: "America/New_York",
-        },
-        {
-          end: "2033-07-15T03:33:00.000Z",
-          id: "ev-exact",
-          name: "♆⚹♇ Neptune sextile Pluto",
-          note: "Neptune sextile Pluto",
-          start: "2025-02-28T09:37:00.000Z",
-          tagIds: ["simple-aspect_sextile", "body_neptune", "body_pluto"],
-          timezone: "America/New_York",
-        },
-        {
-          end: "2026-12-01T18:00:00.000Z",
-          id: "ev-later",
-          name: "☉△☽ Sun trine Moon",
-          note: "Sun trine Moon",
-          start: "2026-12-01T16:00:00.000Z",
-          tagIds: ["simple-aspect_trine", "body_sun", "body_moon"],
-          timezone: "America/New_York",
-        },
-        {
-          end: "2026-12-01T12:00:00.000Z",
-          id: "ev-other",
-          name: "Moon enters Virgo",
-          note: "Moon enters Virgo",
-          start: "2026-12-01T12:00:00.000Z",
-          tagIds: ["sign_virgo"],
-          timezone: "America/New_York",
-        },
-      ],
-      tags: [
+      attributes: [
         { id: "simple-aspect", name: "Simple Aspect", parentId: null },
         {
           id: "simple-aspect_sextile",
@@ -118,6 +75,49 @@ describe(useSkyfieldAspectEvent, () => {
         { id: "body_uranus", name: "Uranus", parentId: "body" },
         { id: "sign", name: "Sign", parentId: null },
         { id: "sign_virgo", name: "Virgo", parentId: "sign" },
+      ],
+      events: [
+        {
+          attributeIds: [
+            "simple-aspect_sextile",
+            "body_neptune",
+            "body_pluto",
+            "body_uranus",
+          ],
+          end: "2026-12-01T02:00:00.000Z",
+          id: "ev-compound",
+          name: "✨ Neptune, Pluto, Uranus sextile",
+          note: "Neptune, Pluto, Uranus sextile",
+          start: "2026-11-30T00:00:00.000Z",
+          timezone: "America/New_York",
+        },
+        {
+          attributeIds: ["simple-aspect_sextile", "body_neptune", "body_pluto"],
+          end: "2033-07-15T03:33:00.000Z",
+          id: "ev-exact",
+          name: "♆⚹♇ Neptune sextile Pluto",
+          note: "Neptune sextile Pluto",
+          start: "2025-02-28T09:37:00.000Z",
+          timezone: "America/New_York",
+        },
+        {
+          attributeIds: ["simple-aspect_trine", "body_sun", "body_moon"],
+          end: "2026-12-01T18:00:00.000Z",
+          id: "ev-later",
+          name: "☉△☽ Sun trine Moon",
+          note: "Sun trine Moon",
+          start: "2026-12-01T16:00:00.000Z",
+          timezone: "America/New_York",
+        },
+        {
+          attributeIds: ["sign_virgo"],
+          end: "2026-12-01T12:00:00.000Z",
+          id: "ev-other",
+          name: "Moon enters Virgo",
+          note: "Moon enters Virgo",
+          start: "2026-12-01T12:00:00.000Z",
+          timezone: "America/New_York",
+        },
       ],
     });
 
@@ -145,7 +145,7 @@ describe(useSkyfieldAspectEvent, () => {
     });
 
     expect(concurrent.result.current.event?.id).toBe("ev-exact");
-    expect(result.current.event?.tags).toHaveLength(3);
+    expect(result.current.event?.attributes).toHaveLength(3);
 
     rerender({
       aspect: {
@@ -217,20 +217,13 @@ describe(useSkyfieldAspectEvent, () => {
     expect(client.isFetching()).toBe(1);
   });
 
-  it("matches published store events by exact eventId or eclipse tag and handles invalid timezone and a day already read", async () => {
+  it("matches published store events by exact eventId or eclipse attribute and handles invalid timezone and a day already read", async () => {
     const start = new Date("2026-08-12T17:00:00.000Z");
     const end = new Date("2026-08-12T19:00:00.000Z");
 
     publishSkyfieldEvents([
       {
-        color: null,
-        durationMinutes: 120,
-        end,
-        id: "eclipse-exact-1",
-        name: "Total Solar Eclipse",
-        note: "Total Solar Eclipse",
-        start,
-        tags: [
+        attributes: [
           {
             depth: 2,
             id: "eclipse_solar-eclipse",
@@ -239,6 +232,13 @@ describe(useSkyfieldAspectEvent, () => {
             path: "eclipse_solar-eclipse",
           },
         ],
+        color: null,
+        durationMinutes: 120,
+        end,
+        id: "eclipse-exact-1",
+        name: "Total Solar Eclipse",
+        note: "Total Solar Eclipse",
+        start,
         timezone: "UTC",
       },
     ]);
@@ -265,7 +265,7 @@ describe(useSkyfieldAspectEvent, () => {
 
     expect(result.current.event?.id).toBe("eclipse-exact-1");
 
-    // Also matches eclipse without eventId via Eclipse / tag path (both before and after the window)
+    // Also matches eclipse without eventId via Eclipse / attribute path (both before and after the window)
     rerender({
       aspect: {
         actualAngleDegrees: 0,
@@ -301,14 +301,7 @@ describe(useSkyfieldAspectEvent, () => {
       eventPage: {
         events: [
           {
-            color: null,
-            durationMinutes: 60,
-            end: new Date("2026-08-14T15:00:00.000Z"),
-            id: "ev-grand-trine",
-            name: "Grand Trine",
-            note: "Grand Trine",
-            start: new Date("2026-08-14T14:00:00.000Z"),
-            tags: [
+            attributes: [
               {
                 depth: 2,
                 id: "compound-aspect_grand-trine",
@@ -331,6 +324,13 @@ describe(useSkyfieldAspectEvent, () => {
                 path: "body_jupiter",
               },
             ],
+            color: null,
+            durationMinutes: 60,
+            end: new Date("2026-08-14T15:00:00.000Z"),
+            id: "ev-grand-trine",
+            name: "Grand Trine",
+            note: "Grand Trine",
+            start: new Date("2026-08-14T14:00:00.000Z"),
             timezone: "UTC",
           },
         ],
@@ -364,23 +364,23 @@ describe(useSkyfieldAspectEvent, () => {
     publishSkyfieldEvents([]);
 
     serveCalendarApi({
-      events: [
-        {
-          end: "2026-08-13T18:00:00.000Z",
-          id: "ev-ecl-api",
-          name: "Solar Eclipse",
-          note: "Solar Eclipse",
-          start: "2026-08-13T17:00:00.000Z",
-          tagIds: ["eclipse_solar-eclipse"],
-          timezone: "UTC",
-        },
-      ],
-      tags: [
+      attributes: [
         { id: "eclipse", name: "Eclipse", parentId: null },
         {
           id: "eclipse_solar-eclipse",
           name: "Solar Eclipse",
           parentId: "eclipse",
+        },
+      ],
+      events: [
+        {
+          attributeIds: ["eclipse_solar-eclipse"],
+          end: "2026-08-13T18:00:00.000Z",
+          id: "ev-ecl-api",
+          name: "Solar Eclipse",
+          note: "Solar Eclipse",
+          start: "2026-08-13T17:00:00.000Z",
+          timezone: "UTC",
         },
       ],
     });
@@ -402,17 +402,10 @@ describe(useSkyfieldAspectEvent, () => {
       expect(result.current.event?.id).toBe("ev-ecl-api");
     });
 
-    // Lunar eclipse without body tags also matches Eclipse / Lunar tag path
+    // Lunar eclipse without body attributes also matches Eclipse / Lunar attribute path
     publishSkyfieldEvents([
       {
-        color: null,
-        durationMinutes: 60,
-        end: new Date("2026-08-28T05:00:00.000Z"),
-        id: "ev-lunar-eclipse",
-        name: "Partial Lunar Eclipse",
-        note: "Partial Lunar Eclipse",
-        start: new Date("2026-08-28T04:00:00.000Z"),
-        tags: [
+        attributes: [
           {
             depth: 2,
             id: "eclipse_lunar-eclipse",
@@ -421,6 +414,13 @@ describe(useSkyfieldAspectEvent, () => {
             path: "eclipse_lunar-eclipse",
           },
         ],
+        color: null,
+        durationMinutes: 60,
+        end: new Date("2026-08-28T05:00:00.000Z"),
+        id: "ev-lunar-eclipse",
+        name: "Partial Lunar Eclipse",
+        note: "Partial Lunar Eclipse",
+        start: new Date("2026-08-28T04:00:00.000Z"),
         timezone: "UTC",
       },
     ]);

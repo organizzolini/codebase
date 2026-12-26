@@ -87,6 +87,7 @@ export function SelectStrip(
       );
 
       facets.push({
+        actions: { strip: "select" },
         icon: drawn,
         key: current,
         label: name,

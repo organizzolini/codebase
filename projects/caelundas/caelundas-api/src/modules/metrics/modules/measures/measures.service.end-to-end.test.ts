@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { attributeRepository } from "../../../../../testing/attributes/attribute-repository";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   insertCalendarEvent,
-  refreshTagViews,
+  refreshAttributeViews,
   startEventsApplication,
 } from "../../../../../testing/events-application";
-import { attributeRepository } from "../../../../../testing/tags/attribute-repository";
 
 import type {
   EventsApplication,
@@ -72,7 +72,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   let kind: Attribute;
   let progressive: Attribute;
 
-  /** Inserts an event with its tags. */
+  /** Inserts an event with its attributes. */
   async function insertEvent(seed: InsertedEvent): Promise<void> {
     await insertCalendarEvent(application.database, {
       ...seed,
@@ -157,48 +157,48 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     );
 
     await insertEvent({
+      attributes: [alpha, progressive],
       end: "2026-05-02T12:00:00.000-04:00",
       name: "Alpha One",
       start: "2026-05-02T00:00:00.000-04:00",
-      tags: [alpha, progressive],
     });
     await insertEvent({
+      attributes: [alpha, progressive],
       end: "2026-05-02T18:00:00.000-04:00",
       name: "Alpha Two",
       start: "2026-05-02T06:00:00.000-04:00",
-      tags: [alpha, progressive],
     });
     await insertEvent({
+      attributes: [alpha],
       end: "2026-05-03T06:00:00.000-04:00",
       name: "Alpha Plain",
       start: "2026-05-03T00:00:00.000-04:00",
-      tags: [alpha],
     });
     await insertEvent({
+      attributes: [alpha, progressive],
       end: "2026-05-04T00:00:00.000-04:00",
       name: "Alpha Instant",
       start: "2026-05-04T00:00:00.000-04:00",
-      tags: [alpha, progressive],
     });
     await insertEvent({
+      attributes: [beta, progressive],
       end: "2026-05-01T12:00:00.000-04:00",
       name: "Beta Entering",
       start: "2026-04-30T12:00:00.000-04:00",
-      tags: [beta, progressive],
     });
     await insertEvent({
+      attributes: [beta],
       end: "2026-05-11T12:00:00.000-04:00",
       name: "Beta Leaving",
       start: "2026-05-10T12:00:00.000-04:00",
-      tags: [beta],
     });
     await insertEvent({
+      attributes: [gamma, progressive],
       end: "2026-04-25T06:00:00.000-04:00",
       name: "Gamma Before",
       start: "2026-04-25T00:00:00.000-04:00",
-      tags: [gamma, progressive],
     });
-    await refreshTagViews(application.database);
+    await refreshAttributeViews(application.database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

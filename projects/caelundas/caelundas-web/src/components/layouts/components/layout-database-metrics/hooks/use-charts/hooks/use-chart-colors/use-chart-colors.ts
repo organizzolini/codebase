@@ -10,20 +10,20 @@ import type { UseChartColorsResult } from "./use-chart-colors.types";
 // 🧩 Hook
 
 /**
- * Colors every metric group by id: a tag's own color, else a shade near its parent's.
+ * Colors every metric group by id: an attribute's own color, else a shade near its parent's.
  */
 export function useChartColors(): UseChartColorsResult {
   // 🪝 Hooks
   const { deriveChildColor, readOklch } = useColorDerive();
 
   // 🏗 Setup
-  // Colors every group by its id: a tag's own color by its key, else a shade near its parent's; none when colors are off.
+  // Colors every group by its id: an attribute's own color by its key, else a shade near its parent's; none when colors are off.
   const colorMetricGroups = useCallback(
     (
       groups: readonly MetricGroup[],
-      tagColors: ReadonlyMap<string, string> | undefined,
+      attributeColors: ReadonlyMap<string, string> | undefined,
     ): ReadonlyMap<string, string> | undefined => {
-      if (tagColors === undefined) {
+      if (attributeColors === undefined) {
         return undefined;
       }
 
@@ -32,7 +32,8 @@ export function useChartColors(): UseChartColorsResult {
 
       for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
         const { count, depth, group, index, parent } = item;
-        const own = group.key === null ? undefined : tagColors.get(group.key);
+        const own =
+          group.key === null ? undefined : attributeColors.get(group.key);
         const color =
           own ??
           (parent === undefined

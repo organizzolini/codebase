@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**: The part of the cascader predicate that decides whether a node may be committed, one arm of its commit rule.
 - **aspect**: The aspect ratio component, a ui wrapper that keeps a child at a fixed width-to-height proportion.
 - **band**: A horizontal strip in the data grid, such as the footer band that holds pinned or summary cells.
+- **beneath**: What is picked under a row that opens in the attribute menu, which the row counts.
 - **border**: The border styling utility that frames cards, inputs, and cells, the most used class family in the presentation package.
 - **br**: The HTML line-break element, used in code-block output to render an empty line with no tokens.
 - **brightness**: The colour-picker brightness channel, one of the axes the picker exposes alongside hue and saturation.
@@ -18,15 +19,18 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **degree**: Angle unit in gantt arrow geometry, where a 45-degree bend shapes the pointer of a dependency bubble.
 - **dimension**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no measurement in this project.
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
+- **dismissal**: A sheet or menu closing from a press outside it, which the side drawer turns off with `disablePointerDismissal`.
 - **either**: The name filter rules share when a result needs to match only one of them, as every way of one search does.
 - **epoch**: Counter ref in cascader async loading that increments on each request, so stale responses can be detected and dropped.
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.
 - **family**: Pinning family in data-grid, the group of pinned columns whose ids carry a shared prefix above the leaf row.
+- **filterable**: Said of an attribute or value the Filter menu offers, as `isFilterable` in the attribute shape.
 - **fire**: Verb for triggering a request or callback, such as a paging fetch that fires once per cursor in cascader async.
 - **forget**: Drops the record of a touch press that ended without a click, so a later click is not read as a tap. `forgetPress` in `use-tap-tooltip.ts`.
 - **gap**: Tailwind gap utility spacing flex and grid children, used across layout examples and component class lists.
 - **gc**: Garbage collection, as in TanStack Query's `gcTime`: how long a read nothing uses is kept.
 - **grand**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no component in this project.
+- **groupable**: Said of an attribute items may be grouped by, as `isGroupable` in the attribute shape.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
 - **inert**: The HTML attribute that keeps an element from focus and presses, set on the input of a menu row that cannot be picked.
@@ -35,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **letter**: Single character typed for typeahead matching in the cascader, and a letter that a file extension must contain to count.
 - **magnitude**: Size of a relative date offset in the filters date editor, parsed from counted text and signed by past or future direction.
 - **modifier**: Composable transform in meanderaw's motif library that adjusts how a Greek meander motif is drawn.
+- **multivalued**: Said of an attribute one item may hold several values of, as `isMultivalued` in the attribute shape.
 - **observer**: Browser instance created to react when DOM children or subtrees change, used to re-measure layout after updates.
 - **pager**: The joined step back, rows shown and step on that move through pages, opening the page sizes and every page.
 - **parity**: Whether a count is odd or even, the filter group and grouping that the query bar's test fixtures stand in for.

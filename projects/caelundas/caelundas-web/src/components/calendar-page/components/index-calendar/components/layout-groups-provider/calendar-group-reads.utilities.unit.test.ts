@@ -22,12 +22,12 @@ import type { GroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-
  */
 function onDay(day: string, name: string): FixtureEvent {
   return {
+    attributeIds: [],
     end: `${day}T17:00:00.000Z`,
     id: `event-${name}`,
     name,
     note: "",
     start: `${day}T17:00:00.000Z`,
-    tagIds: [],
     timezone: "America/New_York",
   };
 }

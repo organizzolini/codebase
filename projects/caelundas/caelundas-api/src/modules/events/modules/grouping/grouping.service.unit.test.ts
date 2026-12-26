@@ -4,31 +4,29 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  createTagIndex,
-  createTags,
-} from "../../../../../testing/tags/tag-index";
-import { TagsService } from "../../../tags/tags.service";
+  createAttributeIndex,
+  createAttributes,
+} from "../../../../../testing/attributes/attribute-index";
+import { AttributesService } from "../../../attributes/attributes.service";
 
 import { MAXIMUM_GROUP_LEVELS, NO_GROUP_RANK } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
-import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
 
-import type { TagSpec } from "../../../../../testing/tags/tag-index";
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeSpec } from "../../../../../testing/attributes/attribute-index";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventGroupLevel } from "./grouping.types";
 
-const periods = new GroupingPeriodsService();
-const service = new GroupingService(periods, createMock<TagsService>());
+const service = new GroupingService(createMock<AttributesService>());
 
-/** Builds GroupingService over a real TagIndex for sanitize tests. */
-async function buildWithTags(
-  roots: readonly TagSpec[],
-): Promise<{ index: TagIndex; service: GroupingService }> {
-  const { index, service: tags } = await createTags(roots);
+/** Builds GroupingService over a real AttributeIndex for sanitize tests. */
+async function buildWithAttributes(
+  roots: readonly AttributeSpec[],
+): Promise<{ index: AttributeIndex; service: GroupingService }> {
+  const { index, service: attributes } = await createAttributes(roots);
 
   return {
     index,
-    service: new GroupingService(periods, tags),
+    service: new GroupingService(attributes),
   };
 }
 
@@ -36,8 +34,8 @@ const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const MARS_KEY = "body_mars";
 
-/** The graph the tag levels read: Body / Mars. */
-const INDEX = createTagIndex([
+/** The graph the attribute levels read: Body / Mars. */
+const INDEX = createAttributeIndex([
   {
     children: [{ id: MARS, key: MARS_KEY, name: "Mars" }],
     id: ROOT,
@@ -51,7 +49,7 @@ function level(
   field: string,
   rest: Partial<EventGroupLevel> = {},
 ): EventGroupLevel {
-  return { field, tags: [], ...rest };
+  return { attributes: [], field, ...rest };
 }
 
 describe(GroupingService, () => {
@@ -59,8 +57,7 @@ describe(GroupingService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(GroupingService, {
-      mocks: [TagsService],
-      providers: [GroupingPeriodsService],
+      mocks: [AttributesService],
     });
 
     expect(instance).toBeInstanceOf(GroupingService);
@@ -87,13 +84,19 @@ describe(GroupingService, () => {
         ["year_2026", "2026"],
         ["month_2026_03", "March 2026"],
         ["week_2026_03_29", "Week of March 29, 2026"],
-        ["during_day_2026_03_31", "Tuesday, March 31, 2026"],
+        ["day_2026_03_31", "Tuesday, March 31, 2026"],
+        ["decade_1990", "1990s"],
+        ["end_decade_2000", "2000s"],
+        ["century_1900", "1900s"],
+        ["end_century_2000", "2000s"],
+        ["decade_1995", "decade_1995"],
+        ["century_1950", "century_1950"],
         ["end_hour_00", "12 AM"],
         ["hour_15", "3 PM"],
         ["weekday_4", "Thursday"],
         ["hour_99", "hour_99"],
         ["hour_noon", "hour_noon"],
-        ["during_hour_09", "during_hour_09"],
+        ["during_day_2026_03_31", "during_day_2026_03_31"],
         ["plain", "plain"],
       ];
 
@@ -106,32 +109,42 @@ describe(GroupingService, () => {
       }
     });
 
-    it("names a tag with no node by its path's name", async () => {
+    it("names an attribute with no node by its path's name", async () => {
       expect.hasAssertions();
 
       const index = await INDEX;
 
       expect(
-        service.describe(level("tag:", { tags: [MARS] }), MARS_KEY, {
-          ...index,
-          nodes: new Map(),
-        }),
+        service.describe(
+          level("attribute:", { attributes: [MARS] }),
+          MARS_KEY,
+          {
+            ...index,
+            nodes: new Map(),
+          },
+        ),
       ).toMatchObject({ key: MARS_KEY, label: "Mars" });
     });
 
-    it("names a tag key and ranks it by its path", async () => {
+    it("names an attribute key and ranks it by its path", async () => {
       expect.hasAssertions();
 
       const index = await INDEX;
 
       expect(
-        service.describe(level("tag:*", { tags: [MARS] }), MARS_KEY, index),
+        service.describe(
+          level("attribute:*", { attributes: [MARS] }),
+          MARS_KEY,
+          index,
+        ),
       ).toStrictEqual({
         key: MARS_KEY,
         label: "Mars",
         rank: "00000:body_00000:mars",
       });
-      expect(service.describe(level("tag:*"), "nobody", index)).toStrictEqual({
+      expect(
+        service.describe(level("attribute:*"), "nobody", index),
+      ).toStrictEqual({
         key: "nobody",
         label: "nobody",
         rank: "nobody",
@@ -152,11 +165,14 @@ describe(GroupingService, () => {
 
       expect(
         service.parse({
-          levels: [{ field: "year" }, { field: `tag:${ROOT}`, tags: null }],
+          levels: [
+            { field: "year" },
+            { attributes: null, field: `attribute:${ROOT}` },
+          ],
         }),
       ).toStrictEqual([
-        { field: "year", tags: [] },
-        { field: `tag:${ROOT}`, tags: [] },
+        { attributes: [], field: "year" },
+        { attributes: [], field: `attribute:${ROOT}` },
       ]);
     });
 
@@ -182,7 +198,7 @@ describe(GroupingService, () => {
     it("reads no flag when there is nothing to clean", async () => {
       expect.hasAssertions();
 
-      const { index, service: grouped } = await buildWithTags([]);
+      const { index, service: grouped } = await buildWithAttributes([]);
 
       expect(grouped.sanitize(index, undefined)).toStrictEqual({
         levels: undefined,
@@ -190,13 +206,13 @@ describe(GroupingService, () => {
       expect(grouped.sanitize(index, null)).toStrictEqual({ levels: null });
     });
 
-    it("translates tag keys to ids, keeping calendar fields, unknown keys, and groupable picks", async () => {
+    it("translates attribute keys to ids, keeping calendar fields, unknown keys, and groupable picks", async () => {
       expect.hasAssertions();
 
       const rootId = "0199b1a0-0000-7000-8000-000000000010";
       const keptId = "0199b1a0-0000-7000-8000-000000000011";
       const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
-      const { index, service: grouped } = await buildWithTags([
+      const { index, service: grouped } = await buildWithAttributes([
         {
           flags: { isGroupable: false },
           id: hiddenId,
@@ -213,44 +229,42 @@ describe(GroupingService, () => {
 
       expect(
         grouped.sanitize(index, [
-          { field: "tag:*" },
+          { field: "attribute:*" },
           { field: "day" },
           {
-            field: "month",
-            tags: [
+            attributes: [
               "month_2026_03",
               "end_month_2026_04",
               "end-month",
               "during-day",
             ],
+            field: "month",
           },
-          { field: "tag:root", tags: ["root_kept", "sign_nowhere"] },
+          {
+            attributes: ["root_kept", "sign_nowhere"],
+            field: "attribute:root",
+          },
         ]),
       ).toStrictEqual({
         levels: [
-          { field: "tag:*" },
+          { field: "attribute:*" },
           { field: "day" },
           {
+            attributes: ["month_2026_03", "end_month_2026_04", "", ""],
             field: "month",
-            tags: [
-              "month_2026_03",
-              "end_month_2026_04",
-              "end-month",
-              "during-day",
-            ],
           },
-          { field: `tag:${rootId}`, tags: [keptId, ""] },
+          { attributes: [keptId, ""], field: `attribute:${rootId}` },
         ],
       });
     });
 
-    it("rejects a level naming a tag the isGroupable flag keeps out, naming its key", async () => {
+    it("rejects a level naming an attribute the isGroupable flag keeps out, naming its key", async () => {
       expect.hasAssertions();
 
       const rootId = "0199b1a0-0000-7000-8000-000000000010";
       const keptId = "0199b1a0-0000-7000-8000-000000000011";
       const hiddenId = "0199b1a0-0000-7000-8000-000000000012";
-      const { index, service: grouped } = await buildWithTags([
+      const { index, service: grouped } = await buildWithAttributes([
         {
           flags: { isGroupable: false },
           id: hiddenId,
@@ -267,27 +281,29 @@ describe(GroupingService, () => {
 
       expect(() =>
         grouped.sanitize(index, [
-          { field: "tag:no-group", tags: ["root_kept"] },
+          { attributes: ["root_kept"], field: "attribute:no-group" },
         ]),
       ).toThrow(/no-group.*isGroupable/u);
       expect(() =>
         grouped.sanitize(index, [
-          { field: "tag:*", tags: ["no-group", "root_kept"] },
+          { attributes: ["no-group", "root_kept"], field: "attribute:*" },
         ]),
       ).toThrow(/no-group.*isGroupable/u);
       // A field is picked by its own flag, not by its values'.
       expect(() =>
-        grouped.sanitize(index, [{ field: "tag:root", tags: ["no-group"] }]),
+        grouped.sanitize(index, [
+          { attributes: ["no-group"], field: "attribute:root" },
+        ]),
       ).not.toThrow();
     });
 
-    it("resolves stored tags starting with a time prefix before checking time entries", async () => {
+    it("resolves stored attributes starting with a time prefix before checking time entries", async () => {
       expect.hasAssertions();
 
       const blockedSolsticeId = "0199b1a0-0000-7000-8000-000000000020";
       const allowedSolsticeId = "0199b1a0-0000-7000-8000-000000000021";
       const { index: blockedIndex, service: blockedService } =
-        await buildWithTags([
+        await buildWithAttributes([
           {
             flags: { isGroupable: false },
             id: blockedSolsticeId,
@@ -296,7 +312,7 @@ describe(GroupingService, () => {
           },
         ]);
       const { index: allowedIndex, service: allowedService } =
-        await buildWithTags([
+        await buildWithAttributes([
           {
             flags: { isGroupable: true },
             id: allowedSolsticeId,
@@ -307,25 +323,27 @@ describe(GroupingService, () => {
 
       expect(() =>
         blockedService.sanitize(blockedIndex, [
-          { field: "tag:*", tags: ["day_solstice"] },
+          { attributes: ["day_solstice"], field: "attribute:*" },
         ]),
       ).toThrow(/day_solstice.*isGroupable/u);
       expect(
         allowedService.sanitize(allowedIndex, [
-          { field: "tag:*", tags: ["day_solstice"] },
+          { attributes: ["day_solstice"], field: "attribute:*" },
         ]).levels,
-      ).toStrictEqual([{ field: "tag:*", tags: [allowedSolsticeId] }]);
+      ).toStrictEqual([
+        { attributes: [allowedSolsticeId], field: "attribute:*" },
+      ]);
     });
 
     it("checks single levels and lists via keepLevel and sanitizeLevels", () => {
       expect.hasAssertions();
 
-      expect(() => service.keepLevel({ field: "tag:header" }, BLOCKED)).toThrow(
-        /header.*isGroupable/u,
-      );
+      expect(() =>
+        service.keepLevel({ field: "attribute:header" }, BLOCKED),
+      ).toThrow(/header.*isGroupable/u);
       expect(() =>
         service.keepLevel(
-          { field: "tag:*", tags: ["header", "leaf"] },
+          { attributes: ["header", "leaf"], field: "attribute:*" },
           BLOCKED,
         ),
       ).toThrow(/header.*isGroupable/u);
@@ -340,7 +358,7 @@ describe(GroupingService, () => {
       ).toStrictEqual([{ field: "day" }]);
       expect(() =>
         service.sanitizeLevels(
-          [{ field: "day" }, { field: "tag:header" }],
+          [{ field: "day" }, { field: "attribute:header" }],
           BLOCKED,
         ),
       ).toThrow(/header.*isGroupable/u);

@@ -2,8 +2,10 @@ import {
   DEFAULT_PAGE_SIZE,
   NUMBER_OPERATORS,
   PAGE_KEEPING_SLICES,
+  PICKING_OPERATORS,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
+  VALUE_OPTIONAL_OPERATORS,
 } from "./query-bar.constants";
 
 import type { QueryStripFold } from "../query-strip/query-strip.types";
@@ -33,9 +35,17 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   let count = 0;
 
   for (const rule of rules) {
-    const sent = toSentValues(rule).length;
+    const { operator, values } = rule;
 
-    if (sent === 0) continue;
+    // Unfinished: nothing is sent.
+    if (
+      !VALUE_OPTIONAL_OPERATORS.has(operator) &&
+      values.join("").trim() === ""
+    ) {
+      continue;
+    }
+
+    const sent = toSentValues(rule).length;
 
     if (rule.either !== undefined) {
       const alternatives = joined.get(rule.either) ?? 0;
@@ -104,15 +114,17 @@ export function findOption(
   return undefined;
 }
 
-/** Whether a rule with a value scores its matches, so relevance can sort. */
+/** Whether a finished rule scores its matches, so relevance can sort. */
 export function hasScoredRule(value: QueryState): boolean {
   const joined = new Set<string>();
 
   for (const rule of value.filtering?.rules ?? []) {
     const { either, negated, operator, values } = rule;
+    const isUnfinished =
+      !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
 
     // Excluded matches have no score.
-    if (negated === true || values.join("").trim() === "") continue;
+    if (negated === true || isUnfinished) continue;
     if (SCORED_OPERATORS.has(operator)) return true;
 
     // Alternatives are ranked against each other, whatever their operators.
@@ -144,7 +156,7 @@ export function listNamedAttributes(value: QueryState): string[] {
   }
 
   for (const rule of value.filtering?.rules ?? []) {
-    if (rule.operator === "IS" && rule.values.length > 0) {
+    if (PICKING_OPERATORS.has(rule.operator) && rule.values.length > 0) {
       named.add(rule.field);
     }
   }
@@ -295,6 +307,11 @@ export function toDefaultPageSize(sizes?: readonly number[]): number {
     : (sizes[0] ?? DEFAULT_PAGE_SIZE);
 }
 
+/** Why a change may not grow the filter past its cap. */
+export function toFilterLimitReason(maximum: number): string {
+  return `Filter limit reached: ${maximum} parts.`;
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
@@ -329,9 +346,16 @@ export function toQueryInput(
   // Its callees call nothing, so that a component's call stack has room for it.
   for (const rule of filtering?.rules ?? []) {
     const { either, field, operator } = rule;
-    const values = toSentValues(rule);
 
-    if (values.length === 0) continue;
+    // Unfinished: nothing is sent.
+    if (
+      !VALUE_OPTIONAL_OPERATORS.has(operator) &&
+      rule.values.join("").trim() === ""
+    ) {
+      continue;
+    }
+
+    const values = toSentValues(rule);
 
     if (operator !== "BETWEEN" && isNumberOperator(operator)) {
       // Leaving it out would show results it should have removed.
@@ -416,7 +440,7 @@ function joinAlternatives(
   return joined;
 }
 
-/** A rule with a value as the API's node, over the values it sends. */
+/** A finished rule as the API's node, over the values it sends. */
 function toClause(
   { field, negated }: QueryFilterRule,
   operator: QueryFilterCondition["operator"],
@@ -427,11 +451,9 @@ function toClause(
   return negated === true ? { not: node } : node;
 }
 
-/** A rule's values, less blank ones; a range with a bound keeps both places. */
+/** A finished rule's values, less blank ones; a range keeps both places. */
 function toSentValues({ operator, values }: QueryFilterRule): string[] {
   const sent: string[] = [];
-
-  if (values.join("").trim() === "") return sent;
 
   for (const value of values) {
     if (operator === "BETWEEN" || value.trim() !== "") sent.push(value);

@@ -1,18 +1,18 @@
 import { createElement, useCallback } from "react";
 
-import { SORT_OPTIONS } from "../../../../../../../query-bar/query-string.constants";
+import { listSortOptions } from "../../../../../../../query-bar/components/select-strip/select-strip.utilities";
 import { defaultSort } from "../../../../../../../query-bar/query-string.utilities";
 import { useEventFormat } from "../../../../hooks/use-event-format/use-event-format";
-import { TagIcon } from "../../../tag-icon/tag-icon";
+import { AttributeIcon } from "../../../attribute-icon/attribute-icon";
+import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
-import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
 import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
+  EventQueryAttribute,
   EventQueryItem,
   EventQuerySections,
-  EventQueryTag,
   EventQueryValue,
   SortChoice,
 } from "../../event-menu.types";
@@ -21,12 +21,12 @@ import type { UseEventQuerySortResult } from "./use-event-query-sort.types";
 // 🧩 Hook
 
 /**
- * Gives the Sort by choices of an event: its ordering tags, start, end and duration.
+ * Gives the Sort by choices of an event: its ordering attributes, start, end and duration.
  */
 export function useEventQuerySort(): UseEventQuerySortResult {
   // 🪝 Hooks
-  const { buildTagItems } = useEventQueryTags();
-  const { listEventTags } = useEventQueryMenu();
+  const { buildAttributeItems } = useEventQueryAttributes();
+  const { listEventAttributes } = useEventQueryMenu();
   const { formatDuration, formatEventStamp } = useEventFormat();
 
   // 🏗 Setup
@@ -57,16 +57,20 @@ export function useEventQuerySort(): UseEventQuerySortResult {
       };
 
       return {
-        tags: buildTagItems(listEventTags(event, query.fields), {
-          describe: (tag) => ({
-            checked: choice.tokens.includes(tag.id),
-            direction: choice.sorts[choice.tokens.indexOf(tag.id)]?.order,
-            id: tag.id,
-            onSelect: choice.select(tag.id),
-          }),
-          isEnabled: isTagSortable,
-        }),
-        timings: listTimingChoices(event, choice),
+        attributes: buildAttributeItems(
+          listEventAttributes(event, query.fields),
+          {
+            describe: (attribute) => ({
+              checked: choice.tokens.includes(attribute.id),
+              direction:
+                choice.sorts[choice.tokens.indexOf(attribute.id)]?.order,
+              id: attribute.id,
+              onSelect: choice.select(attribute.id),
+            }),
+            isEnabled: isAttributeSortable,
+          },
+        ),
+        timings: listTimingChoices(event, query.fields, choice),
       };
     },
     [],
@@ -98,11 +102,12 @@ export function useEventQuerySort(): UseEventQuerySortResult {
    */
   function listTimingChoices(
     event: Readonly<CalendarEventRecord>,
+    fields: EventQueryValue["fields"],
     choice: Readonly<SortChoice>,
   ): EventQueryItem[] {
     const items: EventQueryItem[] = [];
 
-    for (const { icon, name, slug } of SORT_OPTIONS) {
+    for (const { icon, name, slug } of listSortOptions(fields)) {
       const detail = describeTiming(event, slug);
 
       if (detail !== undefined) {
@@ -110,7 +115,7 @@ export function useEventQuerySort(): UseEventQuerySortResult {
           checked: choice.tokens.includes(slug),
           detail,
           direction: choice.sorts[choice.tokens.indexOf(slug)]?.order,
-          icon: createElement(TagIcon, { name: icon }),
+          icon: createElement(AttributeIcon, { name: icon }),
           id: slug,
           label: name,
           onSelect: choice.select(slug),
@@ -138,12 +143,14 @@ function flip(level: SortLevelInput | undefined): SortLevelInput {
 }
 
 /**
- * Whether a sort ranks by the tag: a field, never one of its values.
+ * Whether a sort ranks by the attribute: a field, never one of its values.
  */
-function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
-  return tag.value === undefined
-    ? tag.field.menus.isSortable
-    : tag.value.isSortable;
+function isAttributeSortable(
+  attribute: Readonly<EventQueryAttribute>,
+): boolean {
+  return attribute.value === undefined
+    ? attribute.field.menus.isSortable
+    : attribute.value.isSortable;
 }
 
 /** The sorts after a click: those still ticked keep their place and order, newly ticked ones follow, ascending. */

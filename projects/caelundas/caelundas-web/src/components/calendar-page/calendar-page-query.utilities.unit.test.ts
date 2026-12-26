@@ -6,8 +6,8 @@ import { serveGraphqlApi } from "@codebase/interface/testing";
 import { caelundasApi } from "../../../testing/api/caelundas-api";
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
-import { dateRule } from "../../../testing/event-filters";
-import { TagsDocument } from "../../graphql/generated/operations";
+import { dateRule, periodRule } from "../../../testing/event-filters";
+import { AttributesDocument } from "../../graphql/generated/operations";
 
 import { calendarPageOptions } from "./calendar-page-query.utilities";
 
@@ -20,7 +20,7 @@ describe(calendarPageOptions, () => {
     serveCalendarApi();
     let sent = 0;
     serveGraphqlApi(
-      caelundasApi.query(TagsDocument, () => {
+      caelundasApi.query(AttributesDocument, () => {
         sent += 1;
 
         return HttpResponse.json({}, { status: 500 });
@@ -51,4 +51,25 @@ describe(calendarPageOptions, () => {
       readKey("2026-03-02T12:00:00"),
     );
   });
+
+  it.each([
+    ["this-week", "table", "2026-03-07", "2026-03-08"],
+    ["this-month", "calendar-month", "2026-03-31", "2026-04-01"],
+    ["this-year", "totals", "2026-12-31", "2027-01-01"],
+  ] as const)(
+    "keys %s by its days, so a page left open loads the next anew",
+    (period, layout, last, next) => {
+      const client = createTestQueryClient();
+      const readKey = (day: string): unknown => {
+        vi.setSystemTime(new Date(`${day}T12:00:00`));
+
+        return calendarPageOptions(client, {
+          filter: [periodRule(period)],
+          layout,
+        }).queryKey;
+      };
+
+      expect(readKey(last)).not.toStrictEqual(readKey(next));
+    },
+  );
 });

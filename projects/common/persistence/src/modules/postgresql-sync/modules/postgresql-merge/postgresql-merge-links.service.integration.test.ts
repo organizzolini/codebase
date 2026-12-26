@@ -33,6 +33,7 @@ const SCHEMA = [
   "CREATE TABLE fixture.link_members (id uuid PRIMARY KEY, parent_id uuid REFERENCES fixture.link_parents (id), name text NOT NULL, deleted_at timestamptz, CONSTRAINT link_members_natural_key UNIQUE NULLS NOT DISTINCT (parent_id, name))",
   "CREATE TABLE fixture.link_memberships (parent_id uuid NOT NULL REFERENCES fixture.link_parents (id), tag_id uuid NOT NULL REFERENCES fixture.link_tags (id), PRIMARY KEY (parent_id, tag_id))",
   "CREATE TABLE fixture.link_categories (id uuid PRIMARY KEY, name text NOT NULL, parent_id uuid REFERENCES fixture.link_categories (id), CONSTRAINT link_categories_natural_key UNIQUE (name))",
+  "CREATE TABLE fixture.link_levels (id uuid PRIMARY KEY, name text NOT NULL, kind text, parent_id uuid REFERENCES fixture.link_levels (id), CONSTRAINT link_levels_kind CHECK (kind IS NULL OR parent_id IS NOT NULL), CONSTRAINT link_levels_natural_key UNIQUE (name))",
   "CREATE TABLE fixture.link_slugs (id uuid PRIMARY KEY, code text NOT NULL, CONSTRAINT link_slugs_natural_key UNIQUE (code))",
   "CREATE TABLE fixture.link_serials (id integer PRIMARY KEY, code text NOT NULL, CONSTRAINT link_serials_natural_key UNIQUE (code))",
   "CREATE TABLE fixture.link_owners (id uuid PRIMARY KEY, code text NOT NULL, UNIQUE (id, code))",
@@ -79,7 +80,7 @@ describe(`${PostgresqlMergeService.name} links`, () => {
   beforeEach(async () => {
     for (const database of [source, target]) {
       await database.query(
-        "DROP TABLE IF EXISTS fixture.link_formulas, fixture.link_terms, fixture.link_cycle_a, fixture.link_cycle_b, fixture.link_exprs, fixture.link_metrics, fixture.link_owner_notes, fixture.link_owners, fixture.link_pair_children, fixture.link_pairs, fixture.link_nodes, fixture.link_serials, fixture.link_memberships, fixture.link_members, fixture.link_categories, fixture.link_slugs, fixture.link_tags, fixture.link_parents",
+        "DROP TABLE IF EXISTS fixture.link_levels, fixture.link_formulas, fixture.link_terms, fixture.link_cycle_a, fixture.link_cycle_b, fixture.link_exprs, fixture.link_metrics, fixture.link_owner_notes, fixture.link_owners, fixture.link_pair_children, fixture.link_pairs, fixture.link_nodes, fixture.link_serials, fixture.link_memberships, fixture.link_members, fixture.link_categories, fixture.link_slugs, fixture.link_tags, fixture.link_parents",
       );
       for (const statement of SCHEMA) await database.query(statement);
     }
@@ -307,6 +308,59 @@ describe(`${PostgresqlMergeService.name} links`, () => {
         { name: "b", parent: "c" },
         { name: "c", parent: null },
       ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it.each([1, 2, 100])(
+    "writes a self-reference a check reads with its row, parents first, %i rows a page",
+    async (pageRows) => {
+      expect.hasAssertions();
+
+      // Read in name order, every child comes before its parent.
+      await source.query(
+        "INSERT INTO fixture.link_levels (id, name, kind, parent_id) VALUES ('019a0000-0000-7000-8000-0000000000c1', 'd', NULL, NULL), ('019a0000-0000-7000-8000-0000000000c2', 'c', 'number', '019a0000-0000-7000-8000-0000000000c1'), ('019a0000-0000-7000-8000-0000000000c3', 'b', 'number', '019a0000-0000-7000-8000-0000000000c2'), ('019a0000-0000-7000-8000-0000000000c4', 'a', 'number', '019a0000-0000-7000-8000-0000000000c2')",
+      );
+      await target.query(
+        "INSERT INTO fixture.link_levels (id, name) VALUES ('019a0000-0000-7000-8000-0000000000d1', 'd')",
+      );
+
+      const first = await merge(["fixture.link_levels"], { pageRows });
+      const second = await merge(["fixture.link_levels"], { pageRows });
+
+      expect([first, second]).toStrictEqual([
+        [{ inserted: 3, table: "fixture.link_levels", updated: 0 }],
+        [{ inserted: 0, table: "fixture.link_levels", updated: 0 }],
+      ]);
+      await expect(
+        target.query(
+          "SELECT child.name, parent.name AS parent FROM fixture.link_levels AS child LEFT JOIN fixture.link_levels AS parent ON parent.id = child.parent_id ORDER BY child.name",
+        ),
+      ).resolves.toStrictEqual([
+        { name: "a", parent: "c" },
+        { name: "b", parent: "c" },
+        { name: "c", parent: "d" },
+        { name: "d", parent: null },
+      ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses rows whose checked self-references form a loop, writing nothing",
+    async () => {
+      expect.hasAssertions();
+
+      await source.query(
+        "INSERT INTO fixture.link_levels (id, name, kind, parent_id) VALUES ('019a0000-0000-7000-8000-0000000000c1', 'a', 'number', '019a0000-0000-7000-8000-0000000000c2'), ('019a0000-0000-7000-8000-0000000000c2', 'b', 'number', '019a0000-0000-7000-8000-0000000000c1')",
+      );
+
+      await expect(merge(["fixture.link_levels"])).rejects.toThrow(
+        PostgresMergeError,
+      );
+      await expect(
+        target.query("SELECT id FROM fixture.link_levels"),
+      ).resolves.toStrictEqual([]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -587,7 +641,7 @@ describe(`${PostgresqlMergeService.name} links`, () => {
   );
 
   it(
-    "merges a self-reference inside the natural key when its parent an earlier page wrote, and refuses one on the same page",
+    "merges a self-reference inside the natural key whose parent is on the same page",
     async () => {
       expect.hasAssertions();
 
@@ -598,11 +652,7 @@ describe(`${PostgresqlMergeService.name} links`, () => {
         [root, leaf],
       );
 
-      await expect(
-        merge(["fixture.link_nodes"], { pageRows: 2 }),
-      ).rejects.toThrow(/fixture\.link_nodes.*parent_id/su);
-
-      const results = await merge(["fixture.link_nodes"], { pageRows: 1 });
+      const results = await merge(["fixture.link_nodes"], { pageRows: 2 });
 
       expect(results).toStrictEqual([
         { inserted: 2, table: "fixture.link_nodes", updated: 0 },

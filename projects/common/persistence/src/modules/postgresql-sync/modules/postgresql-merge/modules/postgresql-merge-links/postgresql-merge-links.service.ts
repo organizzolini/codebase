@@ -95,9 +95,11 @@ export class PostgresqlMergeLinksService {
       if (foreign.child !== table || map === undefined) continue;
       links.push({
         column: foreign.child_column,
-        // A self-reference or cycle key may point at a row no page has written yet, so it is deferred.
+        // It may point at a row no page has written yet. A checked self-reference
+        // is not deferred, since the check may refuse the NULL: its rows are read parents first.
         deferred:
-          (foreign.parent === table || cyclic.has(foreign)) &&
+          ((foreign.parent === table && !foreign.checked) ||
+            cyclic.has(foreign)) &&
           foreign.nullable &&
           columns.primary.length === 1 &&
           !columns.matchKey.includes(foreign.child_column),

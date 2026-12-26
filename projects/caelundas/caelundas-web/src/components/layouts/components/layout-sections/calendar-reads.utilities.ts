@@ -9,12 +9,13 @@ import {
   toDays,
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import {
-  readDateView,
-  readRules,
-} from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { isLinkComparing } from "../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { createEventGroupFields } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import {
+  readDates,
+  readDateView,
+  readRules,
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import {
   isEdgesLayout,
@@ -37,13 +38,13 @@ import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
   EventGrouping,
   EventsReadQuery,
+  FacetFieldsFragment,
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
@@ -238,7 +239,7 @@ function resolveTableInputs(
   return {
     columnIds,
     hasColors: readDisplay(search.display).colors,
-    lastDay: readDateView(search.filter, search.layout).lastDay,
+    lastDay: readDateView(readDates(search.filter), search.layout).lastDay,
     pageQuery: toPageQuery(search),
     shown: [
       GROUP_COLUMN,
@@ -252,7 +253,7 @@ function toDayInputs(
   search: Readonly<CalendarSearch>,
   anchor: Date,
 ): Pick<TreeInputs, "days" | "scale"> {
-  const view = readDateView(search.filter, search.layout);
+  const view = readDateView(readDates(search.filter), search.layout);
   const { first, last } = toRangeDates(anchor, view.lastDay);
 
   return { days: [first, last], scale: view.scale ?? DEFAULT_TIMELINE_SCALE };
@@ -303,7 +304,7 @@ function toQueries(
     days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(context),
-    // The table selects its columns and their values, and every tag when colors read them; other layouts select nothing.
+    // The table selects its columns and their values, and every attribute when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
         ? toEventSelectInput(

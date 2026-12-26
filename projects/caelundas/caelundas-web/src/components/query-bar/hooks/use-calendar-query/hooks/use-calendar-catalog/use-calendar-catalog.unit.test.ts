@@ -1,3 +1,6 @@
+import { globSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -13,7 +16,11 @@ const WITHOUT_MOON_OR_MINOR = [
 
 /** The rule keeping events of some kinds. */
 function kinds(...names: string[]): unknown[] {
-  return ["event-type", "IS_ANY_OF", names.map((name) => `event-type_${name}`)];
+  return [
+    "event-subtype",
+    "IS_ANY_OF",
+    names.map((name) => `event-subtype_${name}`),
+  ];
 }
 
 /** What each view but All Events holds: its rules, groups and sorts. */
@@ -44,17 +51,17 @@ const LINKS = [
     rules: [["direction", "IS_ANY_OF", ["direction"]]],
   },
   {
-    fields: ["event-type", "year-division"],
+    fields: ["event-subtype", "year-division"],
     id: "solar",
     rules: [kinds("solar-year", "solar-apsis")],
   },
   {
-    fields: ["event-type"],
+    fields: ["event-subtype"],
     id: "terrestrial",
     rules: [kinds("solar-day", "lunar-day", "twilight")],
   },
   {
-    fields: ["event-type"],
+    fields: ["event-subtype"],
     id: "lunar",
     rules: [kinds("lunar-phase", "lunar-apsis")],
   },
@@ -69,6 +76,24 @@ const LINKS = [
     rules: [["eclipse", "IS_ANY_OF", ["eclipse"]]],
   },
 ];
+
+/** The taxonomy `caelundas-cli` declares, one attribute a line. */
+const TAXONOMY = readFileSync(
+  path.resolve(
+    process.cwd(),
+    "../caelundas-cli/testing/support/attribute-taxonomy.txt",
+  ),
+  "utf8",
+);
+
+/** Every source but tests; the date facet writes no key. */
+const SOURCES = globSync("src/**/*.{ts,tsx}", {
+  cwd: process.cwd(),
+  exclude: ["**/*.test.{ts,tsx}", "**/date-facet/**"],
+}).map((file) => readFileSync(path.resolve(process.cwd(), file), "utf8"));
+
+const slug = (name: string): string =>
+  name.toLowerCase().replaceAll(/[^\da-z]+/gu, "-");
 
 describe(useCalendarCatalog, () => {
   it("returns its result", async () => {
@@ -114,5 +139,57 @@ describe(useCalendarCatalog, () => {
         );
       },
     );
+  });
+
+  describe("the attribute keys the site writes", () => {
+    const attributes = TAXONOMY.trim()
+      .split("\n")
+      .map((line) => {
+        const [, name = "", values = ""] = /\/ (.+?): (.+)$/u.exec(line) ?? [];
+
+        return {
+          name,
+          values: values
+            .split(", ")
+            .map((value) => value.replace(/ \[.*\]$/u, "")),
+        };
+      });
+    const written = (pattern: RegExp): string[] =>
+      SOURCES.flatMap((source) =>
+        [...source.matchAll(pattern)].map(([, found = ""]) => found),
+      );
+
+    it("are all keys the taxonomy holds", () => {
+      const slugs = new Set(attributes.map(({ name }) => slug(name)));
+      const keys = new Set(
+        attributes.flatMap(({ name, values }) =>
+          values.map((value) => `${slug(name)}_${slug(value)}`),
+        ),
+      );
+      const unknown = written(/["'`]([a-z][\da-z-]*_[\da-z-]+)["'`]/gu).filter(
+        (key) => slugs.has(key.slice(0, key.indexOf("_"))) && !keys.has(key),
+      );
+
+      expect(keys.size).toBeGreaterThan(0);
+      expect(written(/["'`](event-subtype_[a-z-]+)["'`]/gu)).not.toStrictEqual(
+        [],
+      );
+      expect(unknown).toStrictEqual([]);
+    });
+
+    it("name only values their attribute has", () => {
+      const names = new Set(
+        attributes.flatMap(({ name, values }) =>
+          values.map((value) => `${name} / ${value}`),
+        ),
+      );
+      const titles = new Set(attributes.map(({ name }) => name));
+      const unknown = written(/"([A-Z][\w ]+ \/ [^"]+)"/gu).filter(
+        (name) =>
+          titles.has(name.slice(0, name.indexOf(" / "))) && !names.has(name),
+      );
+
+      expect(unknown).toStrictEqual([]);
+    });
   });
 });

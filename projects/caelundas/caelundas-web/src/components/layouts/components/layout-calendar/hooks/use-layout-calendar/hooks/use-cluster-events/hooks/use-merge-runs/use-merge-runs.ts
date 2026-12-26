@@ -49,6 +49,7 @@ export function useMergeRuns(): UseMergeRunsResult {
       }
 
       return {
+        attributes: [],
         color: color ?? first.color,
         durationMinutes: Math.round(
           (endTime - startTime) / MINUTE_MILLISECONDS,
@@ -58,7 +59,6 @@ export function useMergeRuns(): UseMergeRunsResult {
         name: `${String(cluster.length)} ${group.label}`,
         note: `${String(cluster.length)} events run together here.`,
         start: first.start,
-        tags: [],
         timezone: first.timezone,
       };
     },

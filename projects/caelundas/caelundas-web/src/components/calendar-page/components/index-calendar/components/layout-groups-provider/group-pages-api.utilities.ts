@@ -295,7 +295,7 @@ export function toOpenGroupCall(
     selection: selectOpenItems(context.base.selection, remaining.length > 0),
   });
 
-  appendCountCalls(call, context.extras, counts);
+  appendCountCalls(call, context.extras ?? {}, counts);
 
   return call;
 }
