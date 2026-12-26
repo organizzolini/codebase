@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { ThreadModule } from "@codebase/inference";
 
+import { PromptModule } from "../prompt/prompt.module";
 import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 
 import { ThreadsService } from "./threads.service";
@@ -13,7 +14,10 @@ import { ThreadsService } from "./threads.service";
 @Module({
   controllers: [],
   exports: [ThreadsService],
-  imports: [ThreadModule.forRoot({ project: THREAD_APPLICATION })],
+  imports: [
+    ThreadModule.forRoot({ project: THREAD_APPLICATION }),
+    PromptModule,
+  ],
   providers: [ThreadsService],
 })
 export class ThreadsModule {}

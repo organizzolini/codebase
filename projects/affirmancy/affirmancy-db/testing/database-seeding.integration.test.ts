@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { slugify } from "../src/modules/database/modules/database-seeding/database-seeding.utilities";
+import { DatabaseSeedingService } from "../src/modules/database/modules/database-seeding/database-seeding.service";
 import { GrammarService } from "../src/modules/grammar/grammar.service";
 import { AstrologyService } from "../src/modules/subject/modules/subject/modules/astrology/astrology.service";
 import { BodyService } from "../src/modules/subject/modules/subject/modules/body/body.service";
@@ -224,6 +224,8 @@ const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
 };
 
 describe("seeding every module", () => {
+  let databaseSeedingService: DatabaseSeedingService;
+
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
       extraProviders: [
@@ -243,6 +245,7 @@ describe("seeding every module", () => {
         SolfeggioService,
       ],
     });
+    databaseSeedingService = database.module.get(DatabaseSeedingService);
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
@@ -487,7 +490,7 @@ describe("seeding every module", () => {
     async () => {
       const namesAndSlugs = await listNamesAndSlugs();
       const overridden = namesAndSlugs.filter(
-        ({ name, slug }) => slug !== slugify(name),
+        ({ name, slug }) => slug !== databaseSeedingService.slugify(name),
       );
 
       expect(overridden).toHaveLength(STATED_SLUG_COUNT);

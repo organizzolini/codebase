@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { DatabaseModule } from "@codebase/affirmancy-db";
+import { DatabaseModule, SubjectModule } from "@codebase/affirmancy-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { InputService } from "./input.service";
@@ -13,7 +13,7 @@ import { InputService } from "./input.service";
 @Module({
   controllers: [],
   exports: [InputService],
-  imports: [DatabaseModule, LoggerModule],
+  imports: [DatabaseModule, LoggerModule, SubjectModule],
   providers: [InputService],
 })
 export class InputModule {}

@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectService } from "../../../../subject.service";
-import { requireRow } from "../../subject.utilities";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entities";
 
 import { BODY_REGION_SEEDS } from "./body-region.constants";
@@ -43,7 +42,7 @@ export class BodyService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          sign: requireRow(signs, seed.sign),
+          sign: this.subjectService.requireRow(signs, seed.sign),
         }),
         entity: BodyRegion,
       },

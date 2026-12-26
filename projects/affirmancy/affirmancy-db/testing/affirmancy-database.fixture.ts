@@ -5,7 +5,6 @@ import {
   DATABASE_ENTITIES,
 } from "../src/modules/database/data-source.constants";
 import { DatabaseSeedingService } from "../src/modules/database/modules/database-seeding/database-seeding.service";
-import { subjectEntityOf } from "../src/modules/subject/modules/subject/subject.utilities";
 import { SubjectService } from "../src/modules/subject/subject.service";
 
 import type { SubjectType } from "../src/modules/subject/modules/subject/subject-type.types";
@@ -35,8 +34,10 @@ export async function findSubjectNamed(
   subjectType: SubjectType,
   name: string,
 ): Promise<Subject> {
+  const subjectService = database.module.get(SubjectService);
+
   return database.dataSource
-    .getRepository<Subject>(subjectEntityOf(subjectType))
+    .getRepository<Subject>(subjectService.subjectEntityOf(subjectType))
     .findOneByOrFail({ name });
 }
 

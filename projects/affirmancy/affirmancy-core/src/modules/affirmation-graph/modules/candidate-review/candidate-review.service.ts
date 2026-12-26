@@ -4,7 +4,6 @@ import { InferenceService } from "@codebase/inference";
 
 import { validationResultSchema } from "../../../prompt/prompt.constants";
 import { PromptService } from "../../../prompt/prompt.service";
-import { describeGrammar } from "../../../prompt/prompt.utilities";
 
 import type { PromptGrammar } from "../../../prompt/prompt.types";
 import type {
@@ -36,7 +35,7 @@ export class CandidateReviewService {
     text: string,
     reason: string,
   ): string {
-    return `[${describeGrammar(grammar).name}] '${text}': ${reason}`;
+    return `[${this.prompts.describeGrammar(grammar).name}] '${text}': ${reason}`;
   }
 
   /** Asks the validator tier whether one affirmation meets one criterion. */
