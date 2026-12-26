@@ -1,23 +1,54 @@
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
 import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../../../execution/execution.service";
+import { ScratchService } from "../scratch/scratch.service";
 
-import { SidesFailedError } from "./sides.constants";
+import {
+  DATA_URL_PAYLOAD,
+  NATIVE_STACK_MARKER,
+  NOTHING_RAN,
+  SideOutputError,
+  SideRequestError,
+  SidesFailedError,
+  STDERR_TAIL_CHARACTERS,
+  TYPESCRIPT_LOADER,
+  TYPESCRIPT_LOADER_NAME,
+  UNSAFE_FLAG,
+  VALUED_FLAGS,
+} from "./sides.constants";
 
-import type { ExecutionResult } from "../../../execution/execution.types";
-import type { Snapshot } from "../../snapshots.types";
-import type { RunArguments, SideResults } from "./sides.types";
+import type {
+  Command,
+  ExecutionResult,
+} from "../../../execution/execution.types";
+import type {
+  CommandArguments,
+  ExchangeArguments,
+  ExchangeResults,
+  OutputsArguments,
+  ReadArguments,
+  RequestArguments,
+  Side,
+  SideFailure,
+  SideResults,
+} from "./sides.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * Runs a command for each side of a branch at once, each in its own child process.
+ * Runs a script for each side of a branch at once.
  */
 @Injectable()
 /* v8 ignore stop */
 export class SidesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly executionService: ExecutionService) {}
+  constructor(
+    private readonly executionService: ExecutionService,
+    private readonly scratchService: ScratchService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -25,43 +56,230 @@ export class SidesService {
 
   // 🔏 Private Methods
 
-  /** Asks the callbacks for a side's command now, and returns what starts it. */
-  private prepare(
-    side: Snapshot,
-    { branch, command, environment }: RunArguments,
-  ): () => Promise<ExecutionResult> {
-    const line = command(side);
-    const variables = { ...environment?.(side) };
+  /** This process's safe flags, plus a loader when a TypeScript script has none. */
+  private childFlags(script: string): string[] {
+    const kept: string[] = [];
+    let isValue = false;
 
-    // The checkout, as a snapshot cannot resolve what `NODE_OPTIONS` names.
-    return async () =>
-      this.executionService.executeAsync(line, {
-        cwd: branch.root,
-        env: variables,
-      });
+    for (const flag of process.execArgv) {
+      if (isValue && !flag.startsWith("-")) {
+        isValue = false;
+        continue;
+      }
+
+      const [option = ""] = flag.split("=", 1);
+      const name = option.replaceAll("_", "-");
+
+      isValue = option === flag && VALUED_FLAGS.has(name);
+
+      if (!UNSAFE_FLAG.test(name)) {
+        kept.push(flag);
+      }
+    }
+
+    // A loader may be registered inside a `data:` URL, so those are read too.
+    const named = [...kept, process.env["NODE_OPTIONS"] ?? ""]
+      .join(" ")
+      .replaceAll(DATA_URL_PAYLOAD, (_match, payload: string) =>
+        Buffer.from(payload, "base64").toString(),
+      );
+
+    return script.endsWith(".ts") && !TYPESCRIPT_LOADER_NAME.test(named)
+      ? [...kept, ...TYPESCRIPT_LOADER]
+      : kept;
   }
 
-  // 🌎 Public Methods
-
-  /**
-   * Waits for both commands to end, so the snapshots are then safe to remove.
-   * @throws SidesFailedError when either does not exit 0.
-   */
-  async run(sides: RunArguments): Promise<SideResults> {
-    // Both prepared before either starts, so a throwing callback leaves no child.
-    const startBefore = this.prepare(sides.branch.before, sides);
-    const startAfter = this.prepare(sides.branch.after, sides);
-    const [before, after] = await Promise.all([startBefore(), startAfter()]);
-    const results: [string, ExecutionResult][] = [
-      ["before", before],
-      ["after", after],
+  /** How a side's script is started. */
+  private commandFor({ folder, script, side }: CommandArguments): Command {
+    return [
+      process.execPath,
+      ...this.childFlags(script),
+      script,
+      path.join(folder, `${side}.request.json`),
+      path.join(folder, `${side}.output.json`),
     ];
-    const failures = results.filter(([, { status }]) => status !== 0);
+  }
+
+  /** What a failed side printed that its error line leaves out. */
+  private leftOut({ failure, stderr, stdout }: ExecutionResult): string {
+    if (failure?.signal === undefined) {
+      // Standard output is the line's own when nothing else was printed.
+      return stderr.trim() === "" ? "" : stdout;
+    }
+
+    const [logged = ""] = stderr.split(NATIVE_STACK_MARKER);
+    const head = logged.trim().slice(0, -STDERR_TAIL_CHARACTERS);
+
+    return `${stdout}${head && `${head}\n`}`;
+  }
+
+  /** A side's output file, checked. */
+  private readOutput<Output>({
+    folder,
+    schema,
+    side,
+  }: ReadArguments<Output>): Output {
+    const file = path.join(folder, `${side}.output.json`);
+
+    return schema.parse(JSON.parse(readFileSync(file, "utf8")));
+  }
+
+  /** Each started side's output, or one error naming every side without. */
+  private readOutputs<Output>({
+    bodies,
+    branch,
+    folder,
+    outputSchema,
+    scrub,
+  }: OutputsArguments<Output>): ExchangeResults<Output> {
+    const unread: [side: Side, reason: string][] = [];
+    const read = (side: Side): Output | undefined => {
+      let value: Output | undefined;
+
+      try {
+        if (bodies[side] !== undefined) {
+          const schema =
+            typeof outputSchema === "function"
+              ? outputSchema(branch[side], side)
+              : outputSchema;
+          value = this.readOutput({ folder, schema, side });
+        }
+      } catch (error: unknown) {
+        unread.push([side, scrub(String(error))]);
+      }
+
+      return value;
+    };
+    const before = read("before");
+    const after = read("after");
+
+    if (unread.length > 0) {
+      throw new SideOutputError(unread);
+    }
+
+    return { after, before };
+  }
+
+  /** Throws once both have ended, if either did not exit 0. */
+  private requireSuccess(results: SideResults): SideResults {
+    const sides: SideFailure[] = [
+      ["before", results.before],
+      ["after", results.after],
+    ];
+    const failures = sides.filter(([, { status }]) => status !== 0);
 
     if (failures.length > 0) {
       throw new SidesFailedError(failures);
     }
 
+    return results;
+  }
+
+  /** Passes both sides' logs on, then throws if either failed. */
+  private settle(
+    results: SideResults,
+    scrub: (text: string) => string,
+  ): SideResults {
+    const clean = (result: ExecutionResult): ExecutionResult => ({
+      ...result,
+      stderr: scrub(result.stderr),
+      stdout: scrub(result.stdout),
+    });
+    const scrubbed = {
+      after: clean(results.after),
+      before: clean(results.before),
+    };
+
+    for (const result of [scrubbed.before, scrubbed.after]) {
+      // A failed side's line of the error holds the rest.
+      process.stderr.write(
+        result.status === 0
+          ? `${result.stdout}${result.stderr}`
+          : this.leftOut(result),
+      );
+    }
+
+    return this.requireSuccess(scrubbed);
+  }
+
+  /** Runs both commands at once, from this process's folder, and waits for both. */
+  private async spawn(
+    commands: Record<Side, Command | undefined>,
+  ): Promise<SideResults> {
+    const start = async (
+      command: Command | undefined,
+    ): Promise<ExecutionResult> =>
+      command === undefined
+        ? { ...NOTHING_RAN }
+        : this.executionService.executeAsync(command);
+    const [before, after] = await Promise.all([
+      start(commands.before),
+      start(commands.after),
+    ]);
+
     return { after, before };
+  }
+
+  /** Takes a folder's path out of a message. */
+  private withoutFolder(folder: string): (text: string) => string {
+    return (text) => text.replaceAll(`${folder}${path.sep}`, "");
+  }
+
+  /** Writes each side's request file. */
+  private writeRequests({ bodies, folder, scrub }: RequestArguments): void {
+    for (const side of ["before", "after"] as const) {
+      try {
+        if (bodies[side] !== undefined) {
+          const file = path.join(folder, `${side}.request.json`);
+          writeFileSync(file, JSON.stringify(bodies[side]));
+        }
+      } catch (error: unknown) {
+        throw new SideRequestError(side, scrub(String(error)));
+      }
+    }
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Runs a script for each side at once, exchanging JSON files with it.
+   * @throws SidesFailedError, SideRequestError or SideOutputError.
+   */
+  async exchange<Output>({
+    branch,
+    outputSchema,
+    prefix,
+    requestFor,
+    script,
+  }: ExchangeArguments<Output>): Promise<ExchangeResults<Output>> {
+    const bodies = {
+      after: requestFor(branch.after, "after"),
+      before: requestFor(branch.before, "before"),
+    };
+
+    if (bodies.after === undefined && bodies.before === undefined) {
+      return { after: undefined, before: undefined };
+    }
+
+    const folder = this.scratchService.create(prefix);
+    const scrub = this.withoutFolder(folder);
+    const commandOf = (side: Side): Command | undefined =>
+      bodies[side] === undefined
+        ? undefined
+        : this.commandFor({ folder, script, side });
+
+    try {
+      this.writeRequests({ bodies, folder, scrub });
+      // Where this process runs, so relative flags and variables still resolve.
+      const results = await this.spawn({
+        after: commandOf("after"),
+        before: commandOf("before"),
+      });
+      this.settle(results, scrub);
+
+      return this.readOutputs({ bodies, branch, folder, outputSchema, scrub });
+    } finally {
+      rmSync(folder, { force: true, recursive: true });
+    }
   }
 }

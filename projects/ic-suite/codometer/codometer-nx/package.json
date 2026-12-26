@@ -11,7 +11,7 @@
     "@nx/devkit": "catalog:",
     "reflect-metadata": "catalog:"
   },
-  "description": "Nx plugin that infers a codometer-limit and a codometer-weigh target for every project with a codometer configuration",
+  "description": "Nx plugin that infers codometer-measure, codometer-measure-build and codometer-compare targets",
   "devDependencies": {
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",

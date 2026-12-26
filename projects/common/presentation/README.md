@@ -371,7 +371,7 @@ nx run components:type-coverage
 ### Bundle Size Analysis
 
 ```bash
-nx run components:codometer
+nx run presentation:codometer-measure-build
 # Limit: 512 KB gzipped, warning at 384 KB
 ```
 

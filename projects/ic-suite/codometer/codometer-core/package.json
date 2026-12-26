@@ -8,6 +8,7 @@
     "@codometer/interface": "workspace:*",
     "@codometer/output": "workspace:*",
     "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/core": "catalog:ic-suite",
     "esquery": "catalog:",
     "ignore": "catalog:",
     "mdast": "catalog:",
@@ -39,7 +40,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./side": "./src/side.ts"
   },
   "files": [
     "dist",
@@ -70,7 +72,11 @@
         "types": "./dist/src/index.d.ts",
         "default": "./dist/src/index.js"
       },
-      "./package.json": "./package.json"
+      "./package.json": "./package.json",
+      "./side": {
+        "types": "./dist/src/side.d.ts",
+        "default": "./dist/src/side.js"
+      }
     },
     "main": "./dist/src/index.js",
     "registry": "https://registry.npmjs.org",

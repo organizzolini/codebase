@@ -7,6 +7,7 @@ import { HelmModule } from "./modules/helm/helm.module";
 import { LocatorModule } from "./modules/locator/locator.module";
 import { NxModule } from "./modules/nx/nx.module";
 import { LinksModule } from "./modules/snapshots/modules/links/links.module";
+import { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
 import { SidesModule } from "./modules/snapshots/modules/sides/sides.module";
 import { SnapshotsModule } from "./modules/snapshots/snapshots.module";
 import { SupervisorModule } from "./modules/supervisor/supervisor.module";
@@ -26,6 +27,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     HelmModule,
     SnapshotsModule,
     LinksModule,
+    ScratchModule,
     SidesModule,
   ],
   imports: [
@@ -38,6 +40,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     HelmModule,
     SnapshotsModule,
     LinksModule,
+    ScratchModule,
     SidesModule,
   ],
 })

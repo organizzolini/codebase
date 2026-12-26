@@ -644,9 +644,13 @@ It needs no build, and leaves your index and working tree alone. You declare
 what to list under
 [`changes`](../codometer-input/README.md#changes).
 
+The two sides are measured at once, each in its own process. Both use the
+packages installed in the checkout now, so a branch that changes dependencies
+has its base measured against the new versions.
+
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
-| `--base <ref>`             | **Required.** Compare with the point where the branch left this ref                          |
+| `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted                              |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit, instead of the working tree        |
 | `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
 | `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |
@@ -662,7 +666,9 @@ bundle reports are read from the checkout even with `--head`, so check out the
 commit it names. A project configured only in that commit is reported as a
 problem.
 
-With neither `--markdown` nor `--output`, the section is printed.
+With neither `--markdown` nor `--output`, the section is printed. When
+nothing changed, `--output` writes an empty file, while the printed or spliced
+section says so.
 
 `--markdown` replaces what stands between the two markers. Each needs a line of
 its own, with nothing but spaces or tabs beside it; otherwise the section is

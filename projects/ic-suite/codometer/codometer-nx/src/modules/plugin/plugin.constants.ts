@@ -19,17 +19,27 @@ export const PROJECT_JSON_FILENAME = "project.json";
 /** Manifest that marks a project; fixtures must not invent one. */
 export const PACKAGE_JSON_FILENAME = "package.json";
 
-/** The inputs a source-only limit run judges: every file of the project. */
-export const LIMIT_INPUT = "default";
+/** The inputs a source-only measure run judges: every file of the project. */
+export const MEASURE_INPUT = "default";
 
-/** Where a weigh run leaves the report the pull request's section reads. */
-export const WEIGH_REPORT_PATH = "codometer-report.json";
+/** Where a build measure run leaves the pull request's report. */
+export const MEASURE_BUILD_REPORT_PATH = "codometer-report.json";
 
-/** Where a weigh run writes the badge block, when asked to. */
-export const WEIGH_MARKDOWN_PATH = "documentation/codometer.md";
+/** Where a build measure run writes the badge block, when asked to. */
+export const MEASURE_BUILD_MARKDOWN_PATH = "documentation/codometer.md";
 
-/** The target a weigh run waits for, because it reads compiled output. */
+/** The target whose compiled output a build measure run reads. */
 export const BUILD_TARGET_NAME = "build";
 
 /** Global cache key; a module cache splits on plugin reloads. */
 export const PLUGIN_CONTEXT_GLOBAL_KEY = "__codometerPluginContext";
+
+/** Raised when `configurationPath` names no file, which would silently drop a target. */
+export class ConfigurationFileMissingError extends Error {
+  constructor(configurationPath: string) {
+    super(
+      `The @codometer/nx plugin option configurationPath names "${configurationPath}", which is not a file of the workspace.`,
+    );
+    this.name = "ConfigurationFileMissingError";
+  }
+}

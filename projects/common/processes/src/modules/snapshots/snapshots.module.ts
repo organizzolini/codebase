@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { ExecutionModule } from "../execution/execution.module";
 
+import { ScratchModule } from "./modules/scratch/scratch.module";
 import { SnapshotsService } from "./snapshots.service";
 
 /**
@@ -10,7 +11,7 @@ import { SnapshotsService } from "./snapshots.service";
 @Module({
   controllers: [],
   exports: [SnapshotsService],
-  imports: [ExecutionModule],
+  imports: [ExecutionModule, ScratchModule],
   providers: [SnapshotsService],
 })
 export class SnapshotsModule {}

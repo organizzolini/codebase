@@ -10,7 +10,7 @@ import type { TreeItem } from "../../../items/items.types";
 import type { CodeArguments } from "../contents/contents.types";
 import type { ItemPair } from "../pairing/pairing.types";
 import type { DecideArguments, Decision, Ownership } from "./decisions.types";
-import type { ChangedFile } from "@codebase/processes";
+import type { ChangedFile, Side } from "@codebase/processes";
 import type { CodometerChangeKind } from "@codometer/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -114,7 +114,7 @@ export class DecisionsService {
   /** Rule 4: the changed files each item of one side owns. */
   private giveFilesAnOwner(
     args: DecideArguments,
-    side: "after" | "before",
+    side: Side,
     changed: ChangedFile[],
   ): Ownership {
     const { readable, settings, unreadableFolders } = args;
@@ -256,7 +256,7 @@ export class DecisionsService {
   /** The code of some files on one side, in no particular order. */
   private sortedCode(
     { all, branch }: DecideArguments,
-    side: "after" | "before",
+    side: Side,
     files: ChangedFile[],
   ): string {
     const codes: (string | undefined)[] = [];

@@ -1,21 +1,16 @@
-import path from "node:path";
-
-import { ChangesService, RunService } from "@codometer/core";
+import { ChangesService, ComparisonService, RunService } from "@codometer/core";
 import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import type {
-  CompareRunOptions,
-  ReportChangesArguments,
-} from "@codometer/core";
+import type { CompareRunOptions } from "@codometer/core";
 
 /**
  * CLI entry point for the pull request change report.
  *
- * Lists what a branch changed since `--base`. Posting the section is the
+ * Lists what a branch changed since its base. Posting the section is the
  * caller's job, keeping this command forge-independent.
  */
 @Command({
@@ -29,6 +24,7 @@ export class CompareCommand extends CommandRunner {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly changesService: ChangesService,
+    private readonly comparisonService: ComparisonService,
     private readonly runService: RunService,
     private readonly logger: LoggerService,
   ) {
@@ -42,68 +38,12 @@ export class CompareCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** What to compare, refusing flags that cannot say it. */
-  private readComparison(options: CompareRunOptions): ReportChangesArguments {
-    const { base, head } = options;
-    const configurationPath = this.configurationService.parseOptionalOption(
-      options.config,
-    );
-
-    if (base === undefined) {
-      throw new Error("--base is required, naming the ref the branch left.");
-    }
-
-    if (typeof base !== "string" || base === "") {
-      throw new Error("--base needs a ref.");
-    }
-
-    if (head !== undefined && (typeof head !== "string" || head === "")) {
-      throw new Error("--head needs a ref.");
-    }
-
-    if (configurationPath === undefined) {
-      throw new Error(
-        "--config is required, naming the configuration that declares `changes`.",
-      );
-    }
-
-    this.refuseCharacterLimit(options.maximumCharacters);
-
-    return {
-      base,
-      baselineDirectory: this.configurationService.parseOptionalOption(
-        options.baseline,
-      ),
-      // Read from where the command runs, not from `--directory`.
-      configurationPath: path.resolve(configurationPath),
-      head,
-      workingDirectory: path.resolve(
-        this.configurationService.parseDirectoryOption(options.directory),
-      ),
-    };
-  }
-
-  /** Refuses a `--maximum-characters` that is not a positive whole number. */
-  private refuseCharacterLimit(value: unknown): void {
-    if (value === undefined) {
-      return;
-    }
-
-    const text = typeof value === "string" ? value : "";
-
-    if (!/^[1-9]\d*$/.test(text) || !Number.isSafeInteger(Number(text))) {
-      throw new Error(
-        `--maximum-characters takes a positive whole number, not "${text}".`,
-      );
-    }
-  }
-
   // 🌎 Public Methods
 
   /** Parse the ref the branch left; kept when empty, to be refused. */
   @Option({
     description:
-      "Compare with the point where the branch left this ref, required",
+      "Compare with the point where the branch left this ref: main, else origin/main, by default",
     flags: "--base <ref>",
   })
   public parseBase(value: string): string {
@@ -192,14 +132,14 @@ export class CompareCommand extends CommandRunner {
     return this.configurationService.parseOptionalOption(value);
   }
 
-  /** Lists what changed since `--base`. `report` is called here to limit call depth. */
+  /** Lists what changed since the base. `report` is called here to limit call depth. */
   async run(
     _passedParameters: string[],
     options: CompareRunOptions,
   ): Promise<void> {
     try {
       const { report, types } = await this.changesService.report(
-        this.readComparison(options),
+        this.comparisonService.readArguments(options),
       );
 
       this.logger.info("⏲️ Compared the branch with its base", undefined, {

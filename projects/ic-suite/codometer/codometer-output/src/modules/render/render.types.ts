@@ -15,3 +15,11 @@ export interface RenderChangesArguments {
   /** What each configured type is called, matched to an item by its label. */
   types: readonly ChangeTypeName[];
 }
+
+/** What rendering a branch's changes made. */
+export interface RenderedChanges {
+  /** The section's body, a sentence even when nothing changed. */
+  body: string;
+  /** Whether there is nothing to report. */
+  isUnchanged: boolean;
+}

@@ -165,7 +165,7 @@ const config = {
 
   // There is no aggregate `synchronize` target to name instead: each
   // synchronization is its own Nx target on the `integration` project, run
-  // directly the way `configuration:codometer` and `configuration:callidescope` are —
+  // directly the way `configuration:codometer-measure` and `configuration:callidescope` are —
   // named by whichever caller wants it rather than through a shared process
   // that loops over all of them.
 

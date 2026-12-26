@@ -14,8 +14,9 @@ import type {
 export { MainModule } from "./codometer-nx.module";
 export {
   CODOMETER_NX_PLUGIN_NAME,
-  DEFAULT_LIMIT_TARGET_NAME,
-  DEFAULT_WEIGH_TARGET_NAME,
+  DEFAULT_COMPARE_TARGET_NAME,
+  DEFAULT_MEASURE_BUILD_TARGET_NAME,
+  DEFAULT_MEASURE_TARGET_NAME,
 } from "./modules/options/options.constants";
 export { OptionsModule } from "./modules/options/options.module";
 export { OptionsService } from "./modules/options/options.service";
@@ -28,7 +29,7 @@ export type {
   InferredTargets,
 } from "./modules/plugin/plugin.types";
 
-/** Infers a limit and a weigh target where the configured configuration exists. */
+/** Infers the measure and compare targets where their configurations are. */
 const createNodes: CreateNodes = [
   PROJECT_MANIFEST_GLOB,
   async (

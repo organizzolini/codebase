@@ -66,6 +66,7 @@ describe(ExecutionService, () => {
 
       expect(result.failure).toStrictEqual({
         message: "terminated by signal SIGKILL",
+        signal: "SIGKILL",
       });
     });
 

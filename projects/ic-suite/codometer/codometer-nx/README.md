@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@codometer/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/nx)
 
-An Nx plugin that infers a source-only limit target and a packaged-size target for every project that holds a codometer configuration at a configured path.
+An Nx plugin that infers two measurement targets for every project that holds a codometer configuration at a configured path, and a change report target once a workspace configuration is named.
 
 ```bash
 npm install --save-dev @codometer/nx
@@ -10,10 +10,11 @@ npm install --save-dev @codometer/nx
 
 ## Usage
 
-An Nx plugin that gives every project holding a codometer configuration two
-targets, so `nx affected` measures only where something it reads has changed.
-The `codometer` command works without it, and the plugin does not
-need it: the measurement runs in-process.
+It gives every project holding a codometer configuration two measure targets, and
+with `configurationPath` set a compare target, so `nx affected` measures only
+where something it reads has changed. The
+`codometer` command works without it, and the plugin does not need it: the
+measurement runs in-process.
 
 Register it in `nx.json`:
 
@@ -23,6 +24,7 @@ Register it in `nx.json`:
     {
       "plugin": "@codometer/nx",
       "options": {
+        "configurationPath": "codometer.workspace.config.ts",
         "inputs": ["{workspaceRoot}/codometer.config.ts"],
         "projectConfigurationPath": "codometer.config.ts"
       }
@@ -36,39 +38,67 @@ and a file at `projectConfigurationPath`, relative to its root. Nothing else is
 searched for, and a registration without the option fails the graph with
 `projectConfigurationPath is required`.
 
-| Target            | Runs             | Needs   | Writes                                                  |
-| ----------------- | ---------------- | ------- | ------------------------------------------------------- |
-| `codometer-limit` | `--check limits` | nothing | nothing                                                 |
-| `codometer-weigh` | `--check weigh`  | `build` | `codometer-report.json`, and with `-c write` the badges |
+| Target                    | Runs             | Needs   | Writes                                                  |
+| ------------------------- | ---------------- | ------- | ------------------------------------------------------- |
+| `codometer-measure`       | `--check limits` | nothing | nothing                                                 |
+| `codometer-measure-build` | `--check weigh`  | `build` | `codometer-report.json`, and with `-c write` the badges |
+| `codometer-compare`       | `compare`        | nothing | what `--output` or `--markdown` name                    |
 
-`codometer-limit` gates the limits written against the source tree, such as
+`codometer-measure` gates the limits written against the source tree, such as
 comment budgets and folder ceilings. It measures only the built-in `codebase`
-input, so it runs first and fast, with no build behind it. `codometer-weigh`
-waits for the project's `build`, then gates the limits written against the other
-declared inputs, such as a build's compressed size, and leaves the report a pull
-request reads. Both read the project's one configuration.
+input, so it runs first and fast, with no build behind it.
+`codometer-measure-build` waits for the project's `build`, then gates the limits
+written against the other declared inputs, such as a build's compressed size,
+and leaves the report a pull request reads. Both read the project's one
+configuration.
 
-| Option                     | Default           | Meaning                                                   |
-| -------------------------- | ----------------- | --------------------------------------------------------- |
-| `projectConfigurationPath` | required          | Each project's configuration, relative to its root        |
-| `limitTargetName`          | `codometer-limit` | Name of the source-only target                            |
-| `weighTargetName`          | `codometer-weigh` | Name of the packaged-size target                          |
-| `inputs`                   | none              | Extra cache inputs added to every inferred target (below) |
+`codometer-measure` has only `check`, no `write`. A project has one markdown
+report, and it holds the build sizes: writing it from a source-only run would
+drop them. `codometer-measure-build:write` alone writes it.
 
-Every project file is a cache input of `codometer-limit`, and `production` plus
-its dependencies' of `codometer-weigh`. A file the project does not hold but its
+`codometer-compare` reports what the branch changed, as `codometer compare`
+does, and is never cached, since it reads git history. It takes the command
+line's `--base`, `--head`, `--output`, `--markdown`, `--baseline`,
+`--baselineUrl`, `--pullRequestUrl` and `--maximumCharacters`. On a project it
+reports only that project, with the files and declarations that moved into or out
+of it. The project holding `configurationPath`, the deepest if several do,
+reports the whole repository, deleted projects included, and needs no
+configuration of its own. Without `configurationPath`, there is no compare
+target.
+
+`--base` defaults to `main`, else `origin/main`; without `--head` the working
+tree is compared. The two sides are measured at once, each in its own process,
+and both use the packages installed in the checkout now, so a branch that changes
+dependencies has its base measured against the new versions. When nothing
+changed, `--output` writes an empty file.
+
+| Option                     | Default                   | Meaning                                                                       |
+| -------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
+| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root                            |
+| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root; it must exist |
+| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                                |
+| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                              |
+| `compareTargetName`        | `codometer-compare`       | Name of the change report target                                              |
+| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)                      |
+
+The `limitTargetName` and `weighTargetName` options were renamed to
+`measureTargetName` and `measureBuildTargetName`; setting an old one fails,
+naming the new one.
+
+Every project file is a cache input of `codometer-measure`, and `production`
+plus its dependencies' of `codometer-measure-build`. A file the project does not hold but its
 configuration reads, such as a shared configuration or an ignore file, goes in
 `inputs`: editing it re-runs the measurement, and a path under `{workspaceRoot}`
 also makes `nx affected` select every project that declares it.
 
-The targets run codometer in this process, as `codometer measure` does. The
+The measure targets run codometer in this process, as `codometer measure` does. The
 measurement also depends on the analysis itself: to re-run every measurement
 when it changes, declare it as an input, for example
 `{ "externalDependencies": ["@codometer/core"] }`. This workspace links
 `@codometer/core` rather than installing it, which Nx refuses as an external
 dependency, so its registration lists core's source files instead.
 
-The executor, `@codometer/nx:measure`, is batched: Nx hands it every project of a
+The measure executor, `@codometer/nx:measure`, is batched: Nx hands it every project of a
 run, and it measures them in one process and one context, judging each project
 by its own verdict and the failing lines it reports. A breach fails only its own
 project, and nothing is measured twice.

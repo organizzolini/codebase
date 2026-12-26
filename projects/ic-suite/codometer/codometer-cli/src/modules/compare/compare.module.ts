@@ -1,5 +1,6 @@
 import {
   ChangesModule as CodometerChangesModule,
+  ComparisonModule,
   RunModule,
 } from "@codometer/core";
 import { ConfigurationModule } from "@codometer/input";
@@ -15,6 +16,7 @@ import { CompareCommand } from "./compare.command";
   exports: [CompareCommand],
   imports: [
     CodometerChangesModule,
+    ComparisonModule,
     ConfigurationModule,
     LoggerModule,
     RunModule,

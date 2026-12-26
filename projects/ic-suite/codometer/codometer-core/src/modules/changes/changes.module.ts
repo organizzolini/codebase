@@ -3,9 +3,8 @@ import { Module } from "@nestjs/common";
 
 import { SnapshotsModule } from "@codebase/processes";
 
-import { MeasureModule } from "../measure/measure.module";
-
 import { ChangesService } from "./changes.service";
+import { BranchMeasurementModule } from "./modules/branch-measurement/branch-measurement.module";
 import { BundleSizesModule } from "./modules/bundle-sizes/bundle-sizes.module";
 import { ClassificationModule } from "./modules/classification/classification.module";
 import { ItemsModule } from "./modules/items/items.module";
@@ -19,11 +18,11 @@ import { ProjectsModule } from "./modules/projects/projects.module";
   controllers: [],
   exports: [ChangesService],
   imports: [
+    BranchMeasurementModule,
     BundleSizesModule,
     ClassificationModule,
     ConfigurationModule,
     ItemsModule,
-    MeasureModule,
     ProjectMetricsModule,
     ProjectsModule,
     SnapshotsModule,

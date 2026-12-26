@@ -98,7 +98,7 @@ vi.mock("../src/modules/cleanup-codebase/cleanup-codebase.module", () => ({
 }));
 
 vi.mock(
-  "../src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.module",
+  "../src/modules/comment-comparison/modules/collect-codometer-baseline/collect-codometer-baseline.module",
   () => ({
     CollectCodometerBaselineModule:
       function CollectCodometerBaselineModule() {},
@@ -112,12 +112,9 @@ vi.mock(
   }),
 );
 
-vi.mock(
-  "../src/modules/report-codometer-changes/report-codometer-changes.module",
-  () => ({
-    ReportCodometerChangesModule: function ReportCodometerChangesModule() {},
-  }),
-);
+vi.mock("../src/modules/comment-comparison/comment-comparison.module", () => ({
+  CommentComparisonModule: function CommentComparisonModule() {},
+}));
 
 vi.mock("../src/modules/setup-codebase/setup-codebase.module", () => ({
   SetupCodebaseModule: function SetupCodebaseModule() {},

@@ -8,7 +8,7 @@ import { OwnershipService } from "../ownership/ownership.service";
 import type { CodeArguments } from "../contents/contents.types";
 import type { Decision } from "../decisions/decisions.types";
 import type { UnlistedArguments } from "./unlisted.types";
-import type { ChangedFile } from "@codebase/processes";
+import type { ChangedFile, Side } from "@codebase/processes";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -34,10 +34,7 @@ export class UnlistedService {
    * The files git reads as deleted and created, a small one rewritten, whose code is the same imports aside.
    */
   private findRewritten(args: UnlistedArguments): Set<ChangedFile> {
-    const codeOf = (
-      side: "after" | "before",
-      file: ChangedFile,
-    ): string | undefined =>
+    const codeOf = (side: Side, file: ChangedFile): string | undefined =>
       this.contents.readCode({
         ...this.readingOf(args, side, file),
         imports: "names",
@@ -119,7 +116,7 @@ export class UnlistedService {
   /** What reads one side of a file, the declarations that have rows cut out. */
   private readingOf(
     { branch, emitted }: UnlistedArguments,
-    side: "after" | "before",
+    side: Side,
     file: ChangedFile,
   ): Omit<CodeArguments, "imports"> {
     const declarations = emitted.flatMap(({ pair }) => pair[side] ?? []);

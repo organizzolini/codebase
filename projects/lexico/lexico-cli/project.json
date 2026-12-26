@@ -28,7 +28,7 @@
       },
       "outputs": ["{workspaceRoot}/dist/lexico-cli"]
     },
-    "codometer-weigh": {
+    "codometer-measure-build": {
       "dependsOn": ["...", "bundle"]
     },
     "dependency-cruiser": {},

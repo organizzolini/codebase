@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codometer/input";
@@ -5,9 +6,8 @@ import { Injectable } from "@nestjs/common";
 
 import { SnapshotsService } from "@codebase/processes";
 
-import { MeasureService } from "../measure/measure.service";
-
 import { MissingChangesError, SNAPSHOT_PREFIX } from "./changes.constants";
+import { BranchMeasurementService } from "./modules/branch-measurement/branch-measurement.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
@@ -15,13 +15,12 @@ import { ProjectMetricsService } from "./modules/project-metrics/project-metrics
 import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
 import { ProjectsService } from "./modules/projects/projects.service";
 
-import type { MeasurementResult } from "../measure/measure.types";
 import type {
   AssembleReportArguments,
   BranchReport,
   ReportChangesArguments,
+  ReportScope,
 } from "./changes.types";
-import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
 import type { Branch } from "@codebase/processes";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
@@ -40,11 +39,11 @@ export class ChangesService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly branchMeasurement: BranchMeasurementService,
     private readonly bundleSizes: BundleSizesService,
     private readonly classification: ClassificationService,
     private readonly configurations: ConfigurationService,
     private readonly items: ItemsService,
-    private readonly measurement: MeasureService,
     private readonly metrics: ProjectMetricsService,
     private readonly projects: ProjectsService,
     private readonly snapshots: SnapshotsService,
@@ -62,6 +61,7 @@ export class ChangesService {
     branch,
     classified,
     outcomes,
+    project,
     settings,
   }: AssembleReportArguments): CodometerChangeReport {
     const { marker } = settings.projects;
@@ -70,6 +70,7 @@ export class ChangesService {
       baselineDirectory:
         args.baselineDirectory &&
         path.resolve(args.workingDirectory, args.baselineDirectory),
+      only: project,
       projects: this.projects.list(branch.after, marker),
       root: branch.root,
     });
@@ -150,6 +151,31 @@ export class ChangesService {
     return { branch, configurationPath, settings };
   }
 
+  /** What narrows the report to the one project asked for, if one was. */
+  private scope(
+    branch: Branch,
+    { project, workingDirectory }: ReportChangesArguments,
+    marker: string,
+  ): ReportScope {
+    if (project === undefined) {
+      return {
+        changedPaths: this.changedPathsOf(branch),
+        holds: undefined,
+        project,
+      };
+    }
+
+    const folder = path.resolve(realpathSync(workingDirectory), project);
+    const root =
+      path.relative(branch.root, folder).split(path.sep).join("/") || ".";
+
+    return {
+      changedPaths: this.changedPathsOf(branch),
+      holds: this.projects.buildHoldsFile({ branch, marker, root }),
+      project: root,
+    };
+  }
+
   /** Says each failure once, since both sides of a project can fail the same way. */
   private unique(failures: ChangeFailure[]): ChangeFailure[] {
     return [
@@ -163,43 +189,34 @@ export class ChangesService {
 
   /** Lists what the branch changed since it left `base`, and measures every touched project on both sides. */
   async report(args: ReportChangesArguments): Promise<BranchReport> {
-    const { branch, configurationPath, settings } = await this.openBranch(args);
+    const opened = await this.openBranch(args);
+    const { configurationPath, settings } = opened;
 
     // Everything is read inside, since both sides are gone once removed.
     try {
-      const search = {
-        changedPaths: this.changedPathsOf(branch),
-        settings,
-      };
+      const { branch } = opened;
+      const { changedPaths, holds, project } = this.scope(
+        branch,
+        args,
+        settings.projects.marker,
+      );
+      const search = { changedPaths, settings };
       const classified = this.classification.classify({
         after: this.items.find({ ...search, snapshot: branch.after }),
         before: this.items.find({ ...search, snapshot: branch.before }),
         branch,
+        holds,
         settings,
       });
-      const outcomes: ProjectOutcome[] = [];
-
-      for (const { sides, skipped, target } of await this.metrics.prepare({
+      const outcomes = await this.branchMeasurement.measure({
         branch,
-        configurationPath,
-        settings,
-      })) {
-        // Set once the after side is measured, so it outlives a later failure.
-        let after: MeasurementResult | undefined;
-
-        try {
-          if (sides instanceof Error) {
-            throw sides;
-          }
-
-          after = this.measurement.measure(sides.after);
-          const before = sides.before && this.measurement.measure(sides.before);
-
-          outcomes.push({ measured: { after, before }, skipped, target });
-        } catch (error: unknown) {
-          outcomes.push({ measured: { after, error }, skipped, target });
-        }
-      }
+        prepared: await this.metrics.prepare({
+          branch,
+          configurationPath,
+          project,
+          settings,
+        }),
+      });
 
       return {
         report: this.assemble({
@@ -207,12 +224,13 @@ export class ChangesService {
           branch,
           classified,
           outcomes,
+          project,
           settings,
         }),
         types: settings.types,
       };
     } finally {
-      this.snapshots.remove(branch);
+      this.snapshots.remove(opened.branch);
     }
   }
 }

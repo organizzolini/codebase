@@ -1,28 +1,17 @@
 import { ConfigurationService } from "@codometer/input";
-import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SourceScopeService } from "../../../measure/modules/source-scope/source-scope.service";
-import { DestinationsService } from "../../../run/modules/destinations/destinations.service";
-import { ReportService } from "../../../run/modules/report/report.service";
 import { ProjectsService } from "../projects/projects.service";
 
 import { ProjectMetricsService } from "./project-metrics.service";
 
-import type { MeasurementResult } from "../../../measure/measure.types";
-
 describe(ProjectMetricsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProjectMetricsService, {
-      mocks: [
-        ConfigurationService,
-        DestinationsService,
-        ProjectsService,
-        ReportService,
-        SourceScopeService,
-      ],
+      mocks: [ConfigurationService, ProjectsService, SourceScopeService],
     });
 
     expect(instance).toBeInstanceOf(ProjectMetricsService);
@@ -44,18 +33,8 @@ describe(ProjectMetricsService, () => {
   ])("takes the checkout out of a failure %s", async (_, root, text, clean) => {
     expect.hasAssertions();
 
-    const { instance, mock } = await buildTestingModule(ProjectMetricsService, {
-      mocks: [
-        ConfigurationService,
-        DestinationsService,
-        ProjectsService,
-        ReportService,
-        SourceScopeService,
-      ],
-    });
-    mock(ReportService).build.mockReturnValue({
-      failures: [{ kind: "input", reason: text, subject: text }],
-      targets: [],
+    const { instance } = await buildTestingModule(ProjectMetricsService, {
+      mocks: [ConfigurationService, ProjectsService, SourceScopeService],
     });
     const snapshot = { directory: "/scratch/side", paths: [] };
 
@@ -69,7 +48,12 @@ describe(ProjectMetricsService, () => {
       },
       [
         {
-          measured: { after: createMock<MeasurementResult>() },
+          measured: {
+            after: {
+              failures: [{ kind: "input", reason: text, subject: text }],
+              targets: [],
+            },
+          },
           skipped: [],
           target: {
             before: ".",

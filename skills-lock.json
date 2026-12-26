@@ -28,12 +28,12 @@
       "sourceType": "local"
     },
     "codometer-measure": {
-      "computedHash": "b3893829229b096e18ddd03c07105d859edfeaee2eba3a33664635c4eaf80b20",
+      "computedHash": "6b2de394b1dfd7ad26925e30ce994bbc8d68aa90e1b112275af5a2db26b0251a",
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-measure",
       "sourceType": "local"
     },
     "codometer-review": {
-      "computedHash": "e4df0a2c122985a351143eead33544444effe2c60541a0ff597e81ee55339d63",
+      "computedHash": "f41495c12a8e982aac9f718e5f3b2dd021b5bfca1a6d3ae22a665c8cf46f34d9",
       "source": "./projects/ic-suite/codometer/codometer-agents/skills/codometer-review",
       "sourceType": "local"
     },

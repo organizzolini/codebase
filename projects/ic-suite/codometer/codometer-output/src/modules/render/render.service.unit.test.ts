@@ -20,6 +20,7 @@ import { SectionFitService } from "./modules/section-fit/section-fit.service";
 import { RenderModule } from "./render.module";
 import { RenderService } from "./render.service";
 
+import type { RenderedChanges } from "./render.types";
 import type { CodometerChangeReport } from "@codometer/interface";
 
 describe(RenderService, () => {
@@ -44,6 +45,16 @@ describe(RenderService, () => {
       report: CodometerChangeReport,
       maximumCharacters?: number,
     ): Promise<string> {
+      const { body } = await renderChanges(report, maximumCharacters);
+
+      return body;
+    }
+
+    /** As `render`, with whether there is anything to report. */
+    async function renderChanges(
+      report: CodometerChangeReport,
+      maximumCharacters?: number,
+    ): Promise<RenderedChanges> {
       const module = await Test.createTestingModule({
         imports: [RenderModule],
       }).compile();
@@ -104,6 +115,33 @@ describe(RenderService, () => {
 *Updated automatically when you push new commits.*`);
     });
 
+    const NOTHING: CodometerChangeReport = {
+      failures: [],
+      items: [],
+      metrics: [],
+      sizes: [],
+      unlisted: [],
+      unreadTypes: [],
+    };
+
+    it.each([
+      ["nothing changed", {}, true],
+      ["a file no item accounts for", { unlisted: ["run.sh"] }, false],
+      ["an item", { items: buildReport().items }, false],
+      ["a failure to measure", { failures: buildReport().failures }, false],
+      ["a changed metric", { metrics: buildReport().metrics }, false],
+      ["a changed size", { sizes: buildReport().sizes }, false],
+    ] satisfies [string, Partial<CodometerChangeReport>, boolean][])(
+      "says whether there is nothing to report: %s",
+      async (_case, parts, isUnchanged) => {
+        expect.hasAssertions();
+
+        const rendered = await renderChanges({ ...NOTHING, ...parts });
+
+        expect(rendered.isUnchanged).toBe(isUnchanged);
+      },
+    );
+
     it("leaves out every part with nothing to say", async () => {
       expect.hasAssertions();
 
@@ -129,11 +167,10 @@ No structural changes.
       const document = await render(buildReport(), 1);
 
       expect(document).toContain(
-        "| 🟢 Created | 🧱 3 NestJS modules | _Not listed, because this description would be too long for GitHub._ | `api`<br>`data` |",
+        "| 🟢 Created | 🧱 3 NestJS modules | _Not listed, because this report would be too long._ | `api`<br>`data` |",
       );
       // Rows below the first keep their own count and projects too.
-      const cell =
-        "_Not listed, because this description would be too long for GitHub._";
+      const cell = "_Not listed, because this report would be too long._";
 
       expect(document).toContain(
         `| 🟡 Updated | 🤖 1 GitHub workflow | ${cell} | \`codebase\` |

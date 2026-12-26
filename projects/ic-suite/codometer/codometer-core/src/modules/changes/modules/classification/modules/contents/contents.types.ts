@@ -1,5 +1,5 @@
 import type { TreeItem } from "../../../items/items.types";
-import type { Branch, ChangedFile } from "@codebase/processes";
+import type { Branch, ChangedFile, Side } from "@codebase/processes";
 
 // 🏷️ Types
 
@@ -23,7 +23,7 @@ export interface SideOfArguments {
   /** The declarations to cut out of the file, if it holds them. */
   declarations: TreeItem[];
   file: ChangedFile;
-  side: "after" | "before";
+  side: Side;
 }
 
 /** A span of a source to leave out. */

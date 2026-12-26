@@ -52,9 +52,9 @@ runs a child process goes through `ExecutionService` from
 | `merge-task-cache`                     | `src/modules/task-database/modules/merge-task-cache`                              | nothing in CI: `import-pr-task-cache` merges through the same service; run it by hand with a directory                                                                                                                                                                                                                                                                                                                                               |
 | `run-affected`                         | `src/modules/run-affected`                                                        | the Continuous Integration matrix legs, for every check but Secure                                                                                                                                                                                                                                                                                                                                                                                   |
 | `verify-codeql`                        | `src/modules/verify-codeql`                                                       | the `💂 Guard` leg of Continuous Integration, on same-repository pull requests                                                                                                                                                                                                                                                                                                                                                                       |
-| `collect-codometer-baseline`           | `src/modules/report-codometer-changes/modules/collect-codometer-baseline`         | the `report-integration` composite action, on a green `main` build                                                                                                                                                                                                                                                                                                                                                                                   |
+| `collect-codometer-baseline`           | `src/modules/comment-comparison/modules/collect-codometer-baseline`               | the `report-integration` composite action, on a green `main` build                                                                                                                                                                                                                                                                                                                                                                                   |
 | `pull-request-screenshots`             | `src/modules/pull-request-screenshots`                                            | the 🧑‍⚖️ Comply job, on pull requests: `write` posts the screenshots a pull request adds at the top of its Testing section, before compliance reads it, and `check` fails when they are not posted, or when any `documentation/screenshots/` folder has a file out of place. Reads `PULL_REQUEST`. A fork's token cannot edit, so a maintainer runs `write` for it. Everything comes from the changed files; compliance matches the same block markers |
-| `report-codometer-changes`             | `src/modules/report-codometer-changes`                                            | the `report-integration` composite action, on a pull request's build                                                                                                                                                                                                                                                                                                                                                                                 |
+| `comment-comparison <tool>`            | `src/modules/comment-comparison`                                                  | the `integration:<tool>-comment` target, in the tool's Compare leg of continuous integration; `codometer` is the one tool today                                                                                                                                                                                                                                                                                                                      |
 | `conventional-config`                  | `src/modules/synchronization/modules/conventional-config`                         | the release workflow's `write` step; derives commit types and scopes, commitlint, release configuration. `check` by default, `write` rewrites; it sets `fixCommand` to its `:write` target                                                                                                                                                                                                                                                           |
 | `devcontainer-configuration`           | `src/modules/synchronization/modules/devcontainer-configuration`                  | the release workflow's `write` step and `test-devcontainer.sh`; derives the cloud devcontainer's shared fields. `check` by default, `write` rewrites; it sets `fixCommand` to its `:write` target                                                                                                                                                                                                                                                    |
 | `package-manifests`                    | `src/modules/synchronization/modules/package-manifests`                           | nothing in CI: run it by name; derives publishable package metadata. `check` by default, `write` rewrites; it sets `fixCommand` to its `:write` target                                                                                                                                                                                                                                                                                               |
@@ -68,15 +68,30 @@ runs a child process goes through `ExecutionService` from
 | `agent-instructions`                   | `src/modules/synchronization/modules/readme-projects/modules/agent-instructions`  | `guard-code` and the release workflow's `write` step; derives a `CLAUDE.md` symlink beside every project's `AGENTS.md`, because Claude Code loads `CLAUDE.md` and not `AGENTS.md`. `check` by default, `write` creates the links and never replaces a regular file; it sets `fixCommand` to its `:write` target                                                                                                                                      |
 | `synchronization` (the `start` target) | `src/modules/synchronization`                                                     | a human at a terminal: `nx run integration:start` runs the eleven checks and derivations above in one process, `check` by default, or `:write`. The CLI name is internal: the conformetry template fixes it, and `conformetry-validate` requires it                                                                                                                                                                                                  |
 
-`report-codometer-changes` writes the Codometer section of a pull request's
-description. Its job checks out GitHub's merge of the branch into its base, so
-it runs `codometer compare` with `--base=HEAD^1` and `--head=HEAD`: a stacked
-pull request shows only its own work, and files the job created stay out. It
-refuses a `HEAD` that is no merge. The stored `main` baseline gives only bundle
-sizes. It reads the description once to size the section (GitHub's 65,536, less
-everything else in it, less 1,000 held back) and again before writing, so an
-edit made while it measured survives. It runs the CLI with `node`, not `nx run`,
-which would put its arguments in a shell line.
+`comment-comparison <tool>` keeps one comment per tool on a pull request, found
+by its `<!-- <tool>-compare -->` line. Each tool is one entry of
+`COMPARISON_TOOLS`. Its job checks out GitHub's merge of the branch into its
+base, so it runs `nx run configuration:<tool>-compare` with `--base=HEAD^1` and
+`--head=HEAD`: a stacked pull request shows only its own work, and files the job
+created stay out. It refuses a `HEAD` that is no merge, and does nothing without
+`PULL_REQUEST`. An empty report means nothing changed: it updates an earlier
+comment to say so, and posts none otherwise. A read-only token (a fork or
+Dependabot) is a warning, with the report in the log. It also removes the section
+codometer once wrote into the description.
+
+A tool with a `baseline` entry (an artifact and a folder) compares bundle sizes
+with the one stored for `main`, which gives nothing else. When sizes were not
+compared, because there is no baseline, it could not be fetched, or the leg's
+build failed, one line under the report says so and why. With an empty report, an
+earlier comment then says that nothing else the tool measures changed, above that
+line, in place of the claim that nothing changes. It alone creates no comment. The build's outcome arrives as `COMPARISON_BUILD_OUTCOME`, the build
+step's `outcome`; unset means nothing was built or it succeeded.
+
+A tool's leg is one `continuous-integration` matrix entry with `comparison:
+true`, whose `target` is `<tool>-comment`. `comparison-build` names a target to
+run over the affected projects first; without it nothing is built. A failed
+build does not fail the leg; the comment says so instead. On `main` and in the merge queue the leg passes
+without building or comparing, so it can be a required check.
 
 `setup-codebase` and `cleanup-codebase` run the services of the commands above
 themselves, in a command of their own rather than a service: one more layer
@@ -177,7 +192,8 @@ fails every task. A failed task is run again by itself for cspell's own report,
 which the batch executor prints under the task id.
 
 Codometer's executor lives with its Nx plugin, `@codometer/nx`, the way
-coinagerie's does; `codometer-limit` and `codometer-weigh` are inferred from it.
+coinagerie's does; `codometer-measure`, `codometer-measure-build` and
+`codometer-compare` are inferred from it.
 
 An executor here is plain functions rather than a NestJS service, since Nx calls
 it directly, and it declares only the fields of Nx's context it reads, so this

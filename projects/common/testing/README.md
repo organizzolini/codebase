@@ -41,6 +41,7 @@ import {
   createTemporaryDirectory,
   mockDates,
   overrideEnvironment,
+  loadTypescriptInChildren,
 } from "@codebase/testing";
 
 describe("the command line", () => {
@@ -215,7 +216,7 @@ which builds the class the same way and asserts its logger context, comes from
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Command         | `buildTestingModule`, `answerPrompts`, `captureOutput`, `captureExitCode`, `mockProcessExit`, `expectProcessExitOne`, `mockFileSystem` |
 | Module          | `bootModule`                                                                                                                           |
-| Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `mockDates`                                |
+| Integration     | `createFileTree`, `createTemporaryDirectory`, `useWorkingDirectory`, `overrideEnvironment`, `loadTypescriptInChildren`, `mockDates`    |
 | End-to-end CLI  | `runSourceCommand` over a `createFileTree({ ... }, { git: true })` root, or `createTarballSandboxRunner` for packed output             |
 | Utilities       | `mockPartially`, `stubFetch`, `loadFixture`, `mockDates`                                                                               |
 | Child process   | `mockChildProcess`, `mockExecFile`, `processFailure`                                                                                   |

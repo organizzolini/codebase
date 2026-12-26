@@ -1,73 +1,151 @@
-import { existsSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
-import { createTemporaryDirectory } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  overrideEnvironment,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
 // The package's surface, which callers name these from.
-import { SidesFailedError } from "../../../../index";
+import {
+  InvalidPrefixError,
+  SideOutputError,
+  SidesFailedError,
+} from "../../../../index";
 import { ExecutionService } from "../../../execution/execution.service";
+import { ScratchService } from "../scratch/scratch.service";
 
+import { SIDE_NAMES } from "./sides.constants";
 import { SidesService } from "./sides.service";
 
-import type {
-  Command,
-  ExecutionResult,
-} from "../../../execution/execution.types";
-import type { Branch, Snapshot } from "../../snapshots.types";
+import type { ExecutionResult } from "../../../execution/execution.types";
+import type { Branch } from "../../snapshots.types";
+import type { ExchangeArguments, Side } from "./sides.types";
 
-/** A Node script run with the arguments. */
-const node = (script: string, ...args: string[]): Command => [
-  process.execPath,
-  "-e",
-  script,
-  ...args,
-];
+const PREFIX = "sides-exchange-test-";
 
-/** Waits, for ten seconds at most, until the file named `awaited` exists. */
-const AWAIT_FILE = `
-  const fs = require("node:fs");
-  const awaitFile = (file) => {
-    const end = Date.now() + 10_000;
-    while (!fs.existsSync(file)) {
-      if (Date.now() > end) process.exit(9);
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
-    }
-  };
+/** Echoes its request and folder, or does what the request says. */
+const SCRIPT = String.raw`
+const fs = require("node:fs");
+const [requestPath, outputPath] = process.argv.slice(-2);
+const request = JSON.parse(fs.readFileSync(requestPath, "utf8"));
+process.stdout.write(request.name + " printed\n");
+if (!request.quiet) process.stderr.write(request.name + " warned " + requestPath + "\n");
+if (request.touch) fs.writeFileSync(request.touch, "");
+if (request.awaits) {
+  const end = Date.now() + 10_000;
+  while (!fs.existsSync(request.awaits)) {
+    if (Date.now() > end) process.exit(9);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+  }
+}
+if (request.marker) process.stderr.write(request.marker);
+if (request.signal) process.kill(process.pid, request.signal);
+else if (request.status) process.exit(request.status);
+else if (request.written !== null)
+  fs.writeFileSync(outputPath, request.written ?? JSON.stringify({ name: request.name, cwd: process.cwd(), requestPath, inherited: process.env.SIDES_INHERITED }));
 `;
+
+const output = z.object({
+  cwd: z.string(),
+  inherited: z.string().optional(),
+  name: z.string(),
+  requestPath: z.string(),
+});
+
+type Output = z.infer<typeof output>;
 
 /** The service, with a real `ExecutionService`. */
 async function build(): Promise<{
   execution: ExecutionService;
-  instance: SidesService;
+  service: SidesService;
 }> {
   const { instance, module } = await buildTestingModule(SidesService, {
-    providers: [ExecutionService],
+    providers: [ExecutionService, ScratchService],
   });
+  const service: SidesService = instance;
 
-  return { execution: module.get(ExecutionService), instance };
+  return { execution: module.get(ExecutionService), service };
 }
 
-/** A branch whose checkout and snapshots are real folders. */
-function createBranch(): Branch {
-  const folder = (name: string): string =>
-    realpathSync(createTemporaryDirectory(name, TEMPORARY_ROOT));
+/** A branch and a script, in real folders. */
+function createScenario(): { branch: Branch; script: string } {
+  const root = realpathSync(
+    createTemporaryDirectory("sides-exchange", TEMPORARY_ROOT),
+  );
+  writeFileTree(root, {
+    "package.json": '{ "type": "commonjs" }',
+    "script.js": SCRIPT,
+  });
 
   return {
-    after: { directory: folder("sides-after"), paths: [] },
-    before: { directory: folder("sides-before"), paths: [] },
-    files: [],
-    renames: new Map(),
-    root: folder("sides-root"),
+    branch: {
+      after: { directory: path.join(root, "after"), paths: [] },
+      before: { directory: path.join(root, "before"), paths: [] },
+      files: [],
+      renames: new Map(),
+      root,
+    },
+    script: path.join(root, "script.js"),
   };
 }
 
+/** Exchanges with both sides, each request its side's name and `extra`. */
+const exchange = (
+  extra: (side: Side, branch: Branch) => object = () => ({}),
+): ExchangeArguments<Output> => {
+  const { branch, script } = createScenario();
+
+  return {
+    branch,
+    outputSchema: output,
+    prefix: PREFIX,
+    requestFor: (_, side) => ({ name: side, ...extra(side, branch) }),
+    script,
+  };
+};
+
+/** The temporary folders of this prefix still there. */
+const leftovers = (): string[] =>
+  readdirSync(tmpdir()).filter((name) => name.startsWith(PREFIX));
+
+/** What an exchange threw. */
+async function failureOf(run: Promise<unknown>): Promise<Error> {
+  try {
+    await run;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      return error;
+    }
+  }
+
+  throw new Error("no error was thrown");
+}
+
 describe(SidesService, () => {
+  const originalFlags = process.execArgv;
+
+  beforeEach(() => {
+    vi.spyOn(process.stderr, "write").mockReturnValue(true);
+  });
+
   afterEach(() => {
+    process.execArgv = originalFlags;
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
@@ -75,86 +153,324 @@ describe(SidesService, () => {
   it("runs both sides at once", async () => {
     expect.hasAssertions();
 
-    const { instance } = await build();
-    const branch = createBranch();
-    const marker = (side: Snapshot): string =>
-      path.join(branch.root, side === branch.before ? "before" : "after");
+    const { service } = await build();
+    const marker = (root: string, side: Side): string => path.join(root, side);
 
     // Each side ends only once the other has started.
     await expect(
-      instance.run({
-        branch,
-        command: (side) =>
-          node(
-            `${AWAIT_FILE}
-            fs.writeFileSync(process.argv[1], "");
-            awaitFile(process.argv[2]);`,
-            marker(side),
-            marker(side === branch.before ? branch.after : branch.before),
-          ),
-      }),
-    ).resolves.toMatchObject({ after: { status: 0 }, before: { status: 0 } });
-  });
-
-  it("returns each side's result, run in the checkout", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    const service: SidesService = instance;
-    const branch = createBranch();
-
-    const { after, before } = await service.run({
-      branch,
-      command: (side) =>
-        node(
-          "process.stdout.write(`${process.cwd()} ${process.argv[1]}`)",
-          side.directory,
-        ),
+      service.exchange(
+        exchange((side, { root }) => ({
+          awaits: marker(root, side === "before" ? "after" : "before"),
+          touch: marker(root, side),
+        })),
+      ),
+    ).resolves.toMatchObject({
+      after: { name: "after" },
+      before: { name: "before" },
     });
-
-    expect(before.stdout).toBe(`${branch.root} ${branch.before.directory}`);
-    expect(after.stdout).toBe(`${branch.root} ${branch.after.directory}`);
   });
 
-  it("adds each side's own variables to this process's environment", async () => {
+  it("starts each side with this process's environment", async () => {
     expect.hasAssertions();
 
-    const { instance } = await build();
-    const branch = createBranch();
+    const { service } = await build();
     vi.stubEnv("SIDES_INHERITED", "inherited");
 
-    const { after, before } = await instance.run({
-      branch,
-      command: () =>
-        node(
-          "process.stdout.write(`${process.env.SIDES_INHERITED} ${process.env.SIDES_OWN}`)",
-        ),
-      environment: (side) => ({ SIDES_OWN: side.directory }),
+    const { after, before } = await service.exchange(exchange());
+
+    expect([before?.inherited, after?.inherited]).toStrictEqual([
+      "inherited",
+      "inherited",
+    ]);
+  });
+
+  it("returns each side's output, from this process's folder, and removes its files", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    const { after, before } = await service.exchange(exchange());
+
+    expect(before).toMatchObject({ cwd: process.cwd(), name: "before" });
+    expect(after).toMatchObject({ cwd: process.cwd(), name: "after" });
+    expect(path.basename(path.dirname(after?.requestPath ?? ""))).toContain(
+      PREFIX,
+    );
+    expect(existsSync(after?.requestPath ?? "")).toBe(false);
+    expect(leftovers()).toStrictEqual([]);
+  });
+
+  it("hands each callback a side's snapshot and its name", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    const options = exchange();
+    const asked: [string, Side][] = [];
+
+    const results = await service.exchange({
+      ...options,
+      outputSchema: (snapshot, side) => {
+        asked.push([snapshot.directory, side]);
+
+        return z.object({ name: z.literal(side) });
+      },
+      requestFor: (snapshot, side) => {
+        asked.push([snapshot.directory, side]);
+
+        return { name: side };
+      },
     });
 
-    expect(before.stdout).toBe(`inherited ${branch.before.directory}`);
-    expect(after.stdout).toBe(`inherited ${branch.after.directory}`);
+    expect(results).toStrictEqual({
+      after: { name: "after" },
+      before: { name: "before" },
+    });
+    expect(asked).toHaveLength(4);
+
+    for (const [directory, side] of asked) {
+      expect(directory).toBe(options.branch[side].directory);
+    }
   });
+
+  it("starts nothing for a side with no request", async () => {
+    expect.hasAssertions();
+
+    const { execution, service } = await build();
+    const started = vi.spyOn(execution, "executeAsync");
+    const { after, before } = await service.exchange({
+      ...exchange(),
+      requestFor: (_, side) => (side === "before" ? undefined : { name: side }),
+    });
+
+    expect(before).toBeUndefined();
+    expect(after?.name).toBe("after");
+    expect(started).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing at all with no request for either side", async () => {
+    expect.hasAssertions();
+
+    const { execution, service } = await build();
+    const started = vi.spyOn(execution, "executeAsync");
+
+    await expect(
+      service.exchange({ ...exchange(), requestFor: () => {} }),
+    ).resolves.toStrictEqual({
+      after: undefined,
+      before: undefined,
+    });
+    expect(started).not.toHaveBeenCalled();
+  });
+
+  it("passes on what both sides logged to standard error, the before side first", async () => {
+    expect.hasAssertions();
+
+    const written = vi.mocked(process.stderr.write);
+    const { service } = await build();
+
+    await service.exchange(exchange());
+
+    expect(written.mock.calls.map(([text]) => String(text))).toStrictEqual([
+      expect.stringMatching(/^before printed\nbefore warned /) as string,
+      expect.stringMatching(/^after printed\nafter warned /) as string,
+    ]);
+  });
+
+  it("removes only the day-old folders an interrupted exchange left", async () => {
+    expect.hasAssertions();
+
+    const temporary = createTemporaryDirectory("temporary", TEMPORARY_ROOT);
+    const then = new Date(Date.now() - 2 * 86_400_000);
+
+    for (const name of [`${PREFIX}old123`, "another-tool-old123"]) {
+      const folder = path.join(temporary, name);
+      writeFileTree(folder, { "before.request.json": "{}" });
+      utimesSync(folder, then, then);
+    }
+
+    writeFileTree(path.join(temporary, `${PREFIX}fresh1`), { a: "" });
+    overrideEnvironment({ TMPDIR: temporary });
+    const { service } = await build();
+
+    await service.exchange(exchange());
+
+    expect(readdirSync(temporary).toSorted()).toStrictEqual([
+      "another-tool-old123",
+      `${PREFIX}fresh1`,
+    ]);
+  });
+
+  it.each(["", "a/b"])("refuses the prefix %o", async (prefix) => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+
+    await expect(service.exchange({ ...exchange(), prefix })).rejects.toThrow(
+      InvalidPrefixError,
+    );
+  });
+
+  it.each([
+    { what: "none", written: null },
+    { what: "no JSON", written: "nope" },
+    { what: "another shape", written: "{}" },
+  ])(
+    "refuses an output file holding $what, naming no temporary folder",
+    async ({ written }) => {
+      expect.hasAssertions();
+
+      const { service } = await build();
+      const error = await failureOf(
+        service.exchange(
+          exchange((side) => (side === "before" ? { written } : {})),
+        ),
+      );
+
+      expect(error).toBeInstanceOf(SideOutputError);
+      expect(error.message).toContain(
+        "the side before the branch wrote no output that can be read",
+      );
+      expect(error.stack).not.toContain(PREFIX);
+      expect(leftovers()).toStrictEqual([]);
+    },
+  );
+
+  it("names both sides when both write bad output", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    const error = await failureOf(
+      service.exchange(exchange(() => ({ written: "nope" }))),
+    );
+
+    expect(error).toBeInstanceOf(SideOutputError);
+    expect(error.message).toMatch(
+      /^❌ the side before the branch wrote no output .*\n❌ the side after wrote no output /,
+    );
+    expect(error.stack).not.toContain(PREFIX);
+  });
+
+  it("names no temporary folder when a request cannot be written", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    // Serialized once the folder exists, so this takes it away before the write.
+    const toJSON = (): object => {
+      for (const name of leftovers()) {
+        rmSync(path.join(tmpdir(), name), { force: true, recursive: true });
+      }
+
+      return {};
+    };
+    const error = await failureOf(
+      service.exchange({ ...exchange(), requestFor: () => ({ toJSON }) }),
+    );
+
+    expect(error.message).toContain(
+      "❌ the side before the branch could not be asked",
+    );
+    expect(error.stack).not.toContain(PREFIX);
+  });
+
+  it("relays what a failed exchange's error does not hold", async () => {
+    expect.hasAssertions();
+
+    const written = vi.mocked(process.stderr.write);
+    const { service } = await build();
+    const error = await failureOf(
+      service.exchange(
+        exchange((side) => (side === "before" ? { status: 3 } : {})),
+      ),
+    );
+    const relayed = written.mock.calls.map(([text]) => String(text));
+
+    expect(error.message).toContain("before warned");
+    expect(relayed).toStrictEqual([
+      "before printed\n",
+      "after printed\nafter warned after.request.json\n",
+    ]);
+  });
+
+  it("relays what a killed side logged ahead of the tail its error holds", async () => {
+    expect.hasAssertions();
+
+    const written = vi.mocked(process.stderr.write);
+    const { service } = await build();
+    const marker = `${"x".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead\n`;
+    const error = await failureOf(
+      service.exchange({
+        ...exchange((side) =>
+          side === "before" ? { marker, signal: "SIGABRT" } : {},
+        ),
+      }),
+    );
+    const relayed = String(written.mock.calls[0]?.[0]);
+
+    expect(relayed).toContain("before printed\nbefore warned");
+    expect(relayed).not.toContain("FATAL ERROR");
+    expect(relayed).not.toContain("0xdead");
+    expect(relayed.split("x").length + error.message.split("x").length).toBe(
+      5002,
+    );
+  });
+
+  it("reports a side that exits with a status, naming no temporary folder", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    const error = await failureOf(
+      service.exchange(
+        exchange((side) => (side === "after" ? { status: 3 } : {})),
+      ),
+    );
+
+    expect(error.message).toBe(
+      "❌ the side after exited 3\nafter warned after.request.json",
+    );
+    expect(error.stack).not.toContain(PREFIX);
+    expect(leftovers()).toStrictEqual([]);
+  });
+
+  it.each([
+    { memory: ": it probably ran out of memory", signal: "SIGKILL" },
+    { memory: ": it probably ran out of memory", signal: "SIGABRT" },
+    { memory: "", signal: "SIGTERM" },
+  ])(
+    "says a side was killed by $signal, without the native stack",
+    async ({ memory, signal }) => {
+      expect.hasAssertions();
+
+      const { service } = await build();
+      const marker = `${"x".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead node::Abort\n`;
+      const error = await failureOf(
+        service.exchange(
+          exchange((side) => (side === "before" ? { marker, signal } : {})),
+        ),
+      );
+
+      expect(error.message).toContain(
+        `❌ the side before the branch was killed by ${signal}${memory}\n`,
+      );
+      expect(error.message).toContain("FATAL ERROR: heap");
+      expect(error.message).not.toContain("0xdead");
+      expect(error.message.length).toBeLessThan(2200);
+      expect(error.stack).not.toContain(PREFIX);
+      expect(leftovers()).toStrictEqual([]);
+    },
+  );
 
   it.each(["before", "after"] as const)(
     "names the %s side when it fails, with its status and stderr",
     async (failing) => {
       expect.hasAssertions();
 
-      const { instance } = await build();
-      const branch = createBranch();
-
-      const run = instance.run({
-        branch,
-        command: (side) =>
-          side === branch[failing]
-            ? node("process.stderr.write('broken'); process.exit(3)")
-            : node(""),
-      });
+      const { service } = await build();
+      const run = service.exchange(
+        exchange((side) => (side === failing ? { status: 3 } : {})),
+      );
 
       await expect(run).rejects.toThrow(SidesFailedError);
       await expect(run).rejects.toMatchObject({
-        message: `❌ ${failing} exited 3\nbroken`,
+        message: `❌ ${SIDE_NAMES[failing]} exited 3\n${failing} warned ${failing}.request.json`,
         name: "SidesFailedError",
       });
     },
@@ -163,74 +479,52 @@ describe(SidesService, () => {
   it("reports a failed side's standard output when its standard error is empty", async () => {
     expect.hasAssertions();
 
-    const { instance } = await build();
-    const branch = createBranch();
+    const { service } = await build();
 
     await expect(
-      instance.run({
-        branch,
-        command: (side) =>
-          side === branch.before
-            ? node("process.stdout.write('logged'); process.exit(4)")
-            : node(""),
-      }),
-    ).rejects.toMatchObject({ message: "❌ before exited 4\nlogged" });
+      service.exchange(
+        exchange((side) =>
+          side === "before" ? { quiet: true, status: 4 } : {},
+        ),
+      ),
+    ).rejects.toMatchObject({
+      message: "❌ the side before the branch exited 4\nbefore printed",
+    });
   });
 
   it("reports both sides when both fail", async () => {
     expect.hasAssertions();
 
-    const { instance } = await build();
-    const branch = createBranch();
+    const { service } = await build();
 
     await expect(
-      instance.run({
-        branch,
-        command: (side) =>
-          node(
-            "process.stderr.write(process.argv[1]); process.exit(2)",
-            side === branch.before ? "first" : "second",
-          ),
-      }),
-    ).rejects.toThrow("❌ before exited 2\nfirst\n❌ after exited 2\nsecond");
+      service.exchange(exchange(() => ({ status: 2 }))),
+    ).rejects.toThrow(
+      "❌ the side before the branch exited 2\nbefore warned before.request.json\n❌ the side after exited 2\nafter warned after.request.json",
+    );
   });
 
-  it("reports a command that does not exist", async () => {
+  it("reports a command that never starts", async () => {
     expect.hasAssertions();
 
-    const { instance } = await build();
-    const branch = createBranch();
+    const { execution, service } = await build();
+    vi.spyOn(execution, "executeAsync").mockResolvedValue({
+      failure: { message: "spawn node ENOENT" },
+      status: 1,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    });
 
-    await expect(
-      instance.run({
-        branch,
-        command: (side) =>
-          side === branch.before ? ["no-such-command"] : node(""),
-      }),
-    ).rejects.toThrow("❌ before exited 1: spawn no-such-command ENOENT");
-  });
-
-  it("reports a side that is killed", async () => {
-    expect.hasAssertions();
-
-    const { instance } = await build();
-    const branch = createBranch();
-
-    await expect(
-      instance.run({
-        branch,
-        command: (side) =>
-          side === branch.after
-            ? node("process.kill(process.pid, 'SIGKILL')")
-            : node(""),
-      }),
-    ).rejects.toThrow("❌ after exited 1: terminated by signal SIGKILL");
+    await expect(service.exchange(exchange())).rejects.toThrow(
+      "❌ the side before the branch exited 1: spawn node ENOENT",
+    );
   });
 
   it("rejects only once the other side has ended", async () => {
     expect.hasAssertions();
 
-    const { execution, instance } = await build();
+    const { execution, service } = await build();
     const execute = execution.executeAsync.bind(execution);
     const started: Promise<ExecutionResult>[] = [];
     vi.spyOn(execution, "executeAsync").mockImplementation(async (...args) => {
@@ -239,24 +533,17 @@ describe(SidesService, () => {
 
       return result;
     });
-    const branch = createBranch();
-    const release = path.join(branch.root, "release");
-    const finished = path.join(branch.root, "finished");
+    const options = exchange((side, { root }) =>
+      side === "before"
+        ? { status: 1 }
+        : {
+            awaits: path.join(root, "release"),
+            touch: path.join(root, "started"),
+          },
+    );
     const settled = vi.fn<() => void>();
 
-    const run = instance.run({
-      branch,
-      command: (side) =>
-        side === branch.before
-          ? node("process.exit(1)")
-          : node(
-              `${AWAIT_FILE}
-              awaitFile(process.argv[1]);
-              fs.writeFileSync(process.argv[2], "");`,
-              release,
-              finished,
-            ),
-    });
+    const run = service.exchange(options);
     void run.catch(settled);
     await started[0];
     // Lets any rejection the failed side alone would cause arrive.
@@ -264,32 +551,145 @@ describe(SidesService, () => {
 
     expect(settled).not.toHaveBeenCalled();
 
-    writeFileSync(release, "");
+    writeFileSync(path.join(options.branch.root, "release"), "");
 
-    await expect(run).rejects.toThrow("❌ before exited 1");
-    expect(existsSync(finished)).toBe(true);
+    await expect(run).rejects.toThrow("❌ the side before the branch exited 1");
   });
 
   it("starts neither side when a callback throws", async () => {
     expect.hasAssertions();
 
-    const { execution, instance } = await build();
+    const { execution, service } = await build();
     const executed = vi.spyOn(execution, "executeAsync");
-    const branch = createBranch();
 
     await expect(
-      instance.run({
-        branch,
-        command: () => node(""),
-        environment: (side) => {
-          if (side === branch.after) {
-            throw new Error("no environment");
+      service.exchange({
+        ...exchange(),
+        requestFor: (_, side) => {
+          if (side === "before") {
+            throw new Error("no request");
           }
 
-          return {};
+          return { name: side };
         },
       }),
-    ).rejects.toThrow("no environment");
+    ).rejects.toThrow("no request");
     expect(executed).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["--inspect"],
+    ["--inspect=9230"],
+    ["--inspect-brk"],
+    ["--inspect-brk=0.0.0.0:9230"],
+    ["--inspect_brk"],
+    ["--inspect-wait"],
+    ["--inspect-port", "9230"],
+    ["--inspect_port", "9230"],
+    ["--inspect-publish-uid", "http"],
+    ["-e", "code()"],
+    ["--eval", "code()"],
+    ["--eval=code()"],
+    ["-p", "code()"],
+    ["--print", "code()"],
+    ["--print=code()"],
+    ["-pe", "code()"],
+    ["-p", "-e", "code()"],
+    ["--input-type", "module"],
+    ["--input-type=module"],
+    ["--watch"],
+    ["--watch-path", "src"],
+    ["--watch-path=src"],
+    ["--watch-preserve-output"],
+    ["--watch-kill-signal", "SIGINT"],
+    ["--check"],
+    ["-c"],
+    ["--test"],
+  ])("starts a child without %s %s %s", async (...flags) => {
+    expect.hasAssertions();
+
+    const { execution, service } = await build();
+    const started = vi.spyOn(execution, "executeAsync").mockResolvedValue({
+      status: 1,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    });
+    process.execArgv = ["--import", "tsx", ...flags, "--no-warnings"];
+
+    await failureOf(service.exchange(exchange()));
+
+    expect(started.mock.calls[0]?.[0].slice(0, -3)).toStrictEqual([
+      process.execPath,
+      "--import",
+      "tsx",
+      "--no-warnings",
+    ]);
+  });
+
+  it.each([
+    {
+      expected: ["--import", "@swc-node/register/esm-register"],
+      flags: [],
+      options: "--max-old-space-size=64",
+      script: "script.ts",
+      title: "gives a TypeScript script a loader when no flag names one",
+    },
+    {
+      expected: ["--import", "tsx"],
+      flags: ["--import", "tsx"],
+      options: "",
+      script: "script.ts",
+      title: "leaves a TypeScript script the loader of this process",
+    },
+    {
+      expected: [],
+      flags: [],
+      options: "--require=/node_modules/ts-node/register",
+      script: "script.ts",
+      title: "leaves a TypeScript script the loader NODE_OPTIONS names",
+    },
+    {
+      expected: [],
+      flags: [],
+      options: `--import=data:text/javascript;base64,${Buffer.from('register("file:///node_modules/@swc-node/register/esm.mjs")').toString("base64")}`,
+      script: "script.ts",
+      title: "leaves a TypeScript script a loader a data URL registers",
+    },
+    {
+      expected: [
+        "--import",
+        "/instrumentation.mjs",
+        "--import",
+        "@swc-node/register/esm-register",
+      ],
+      flags: ["--import", "/instrumentation.mjs"],
+      options: "--require=/monitoring.cjs",
+      script: "script.ts",
+      title: "gives a TypeScript script a loader beside other preloads",
+    },
+    {
+      expected: [],
+      flags: [],
+      options: "",
+      script: "script.js",
+      title: "gives a JavaScript script no loader",
+    },
+  ])("$title", async ({ expected, flags, options, script }) => {
+    expect.hasAssertions();
+
+    const { execution, service } = await build();
+    const started = vi.spyOn(execution, "executeAsync").mockResolvedValue({
+      status: 1,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    });
+    overrideEnvironment({ NODE_OPTIONS: options });
+    process.execArgv = flags;
+
+    await failureOf(service.exchange({ ...exchange(), script }));
+
+    expect(started.mock.calls[0]?.[0].slice(1, -3)).toStrictEqual(expected);
   });
 });

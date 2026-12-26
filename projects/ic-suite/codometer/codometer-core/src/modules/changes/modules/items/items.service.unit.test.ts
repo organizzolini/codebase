@@ -3,7 +3,11 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ExecutionService, SnapshotsService } from "@codebase/processes";
+import {
+  ExecutionService,
+  ScratchService,
+  SnapshotsService,
+} from "@codebase/processes";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -24,6 +28,7 @@ const PROVIDERS = [
   ProjectsService,
   ScriptSyntaxService,
   ExecutionService,
+  ScratchService,
   SnapshotsService,
   SyntaxService,
 ];
@@ -571,7 +576,10 @@ describe(ItemsService, () => {
         subject: "a.ts",
       },
     ]);
-    expect(search.unreadTypes).toStrictEqual(["class", "function"]);
+    expect(search.unreadTypes.map(({ label }) => label)).toStrictEqual([
+      "class",
+      "function",
+    ]);
   });
 
   it("finds no declaration in a language without a tree", () => {

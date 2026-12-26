@@ -19,6 +19,9 @@ const NOT_CHECKED_OUT =
 
 const EDITED = "// one two three four five\nexport const one = 11;\n";
 
+/** For a test that starts a process for each side, which loads its TypeScript from source. */
+const PROCESSES = { timeout: 30_000 };
+
 describe("the change report of a real branch", () => {
   it("measures only the touched project, on both sides", async () => {
     expect.hasAssertions();
@@ -226,42 +229,6 @@ describe("the change report of a real branch", () => {
     },
   );
 
-  it.each([new Error("no destination"), "no destination"])(
-    "keeps the other projects when preparing one throws %o",
-    async (thrown: unknown) => {
-      expect.hasAssertions();
-
-      const repository = await reportedRepository();
-      const real = repository.destinations.resolveDestinations.bind(
-        repository.destinations,
-      );
-      vi.spyOn(
-        repository.destinations,
-        "resolveDestinations",
-      ).mockImplementation((args) => {
-        if (args.workingDirectory.endsWith("alpha")) {
-          throw thrown;
-        }
-
-        return real(args);
-      });
-      repository.write({
-        "alpha/src/one.ts": EDITED,
-        "beta/src/two.ts": "export const two = 22;\n",
-      });
-      const { failures, metrics } = await repository.report();
-
-      expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
-      expect(failures).toStrictEqual([
-        {
-          project: "alpha",
-          reason: "no destination",
-          subject: "alpha/codometer.config.json",
-        },
-      ]);
-    },
-  );
-
   it("says which ignore file it did not follow", async () => {
     expect.hasAssertions();
 
@@ -433,6 +400,137 @@ describe("the change report of a real branch", () => {
     expect(failures).toMatchObject([
       { project: "beta", subject: "beta/src/bad.entities.ts" },
     ]);
+  });
+
+  it("reports nothing for a commit compared with itself", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+
+    await expect(
+      repository.report({ base: "HEAD", head: "HEAD" }),
+    ).resolves.toStrictEqual({
+      failures: [],
+      items: [],
+      metrics: [],
+      sizes: [],
+      unlisted: [],
+      unreadTypes: [],
+    });
+  });
+
+  it(
+    "measures a snapshot as it measures a checkout of its commit",
+    PROCESSES,
+    async () => {
+      expect.hasAssertions();
+
+      const repository = await reportedRepository(TWO_PROJECTS, {
+        processes: true,
+      });
+      repository.write({ "alpha/src/one.ts": EDITED });
+      repository.git("commit", "--all", "--message", "edit");
+      const { metrics } = await repository.report({ head: "HEAD" });
+      const checkout = path.join(repository.root, "alpha");
+      const measured = repository.reports.build(
+        repository.measurement.measure({
+          commandDirectory: checkout,
+          configuration: await repository.configurations.loadConfiguration({
+            configurationPath: path.join(checkout, "codometer.config.json"),
+          }),
+          outputPaths: ["codometer-report.json"],
+          workingDirectory: checkout,
+        }),
+      );
+
+      expect(metrics[0]?.after).toStrictEqual(measured);
+    },
+  );
+
+  it(
+    "measures the same with a configuration that holds a function, which each side loads itself",
+    PROCESSES,
+    async () => {
+      expect.hasAssertions();
+
+      const statistics = `custom: [{ label: "Sources", patterns: ["src/*.ts"] }, { label: "Exports", symbols: { kinds: ["variable"], modifiers: ["export"] } }]`;
+      const repository = await reportedRepository(
+        {
+          ...TWO_PROJECTS,
+          "alpha/codometer.config.mjs": `export default { format: "markdown", ${statistics}, outputs: [{ type: "markdown", write: () => {} }] };\n`,
+          "codometer.config.json": topConfiguration({
+            changes: {
+              projects: {
+                configuration: "codometer.config.mjs",
+                marker: "**/project.json",
+              },
+              types: [],
+            },
+          }),
+        },
+        { processes: true },
+      );
+      repository.write({ "alpha/src/one.ts": EDITED });
+      const { failures, metrics } = await repository.report();
+      const [alpha] = metrics;
+
+      expect(failures).toStrictEqual([]);
+      expect(valueOf(alpha?.after, "custom.Sources")).toBe(1);
+      expect(valueOf(alpha?.after, "custom.Exports")).toBe(1);
+      expect(valueOf(alpha?.before, "custom.Exports")).toBe(1);
+    },
+  );
+
+  it("reports the failure alone when only the after side cannot be measured", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    const real = repository.measurement.measure.bind(repository.measurement);
+    vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
+      if (args.workingDirectory.includes(`${path.sep}after${path.sep}`)) {
+        throw new Error("cannot read it");
+      }
+
+      return real(args);
+    });
+    repository.write({ "beta/src/two.ts": "export const two = 22;\n" });
+    const { failures, metrics } = await repository.report();
+
+    expect(failures).toStrictEqual([
+      {
+        project: "beta",
+        reason: "cannot read it",
+        subject: "beta/codometer.config.json",
+      },
+    ]);
+    expect(metrics).toStrictEqual([]);
+  });
+
+  it("fails the report when a side's process fails", PROCESSES, async () => {
+    expect.hasAssertions();
+
+    // Exits only the process asked for the side before the branch.
+    const repository = await reportedRepository(
+      {
+        ...TWO_PROJECTS,
+        "alpha/codometer.config.mjs": `if (process.argv[2]?.endsWith("before.request.json")) process.exit(3);\nexport default { format: "markdown" };\n`,
+        "codometer.config.json": topConfiguration({
+          changes: {
+            projects: {
+              configuration: "codometer.config.mjs",
+              marker: "**/project.json",
+            },
+            types: [],
+          },
+        }),
+      },
+      { processes: true },
+    );
+    repository.write({ "alpha/src/one.ts": EDITED });
+
+    await expect(repository.report()).rejects.toThrow(
+      "the side before the branch exited 3",
+    );
   });
 
   it("refuses a configuration that declares no changes", async () => {

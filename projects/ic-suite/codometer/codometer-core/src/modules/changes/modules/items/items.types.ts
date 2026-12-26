@@ -20,8 +20,8 @@ export interface FindItemsArguments {
 export interface ItemSearch {
   failures: ReportFailure[];
   items: TreeItem[];
-  /** Labels of the types that needed a file that failed. */
-  unreadTypes: string[];
+  /** The types that needed a file that failed. */
+  unreadTypes: UnreadType[];
 }
 
 /** What one search of a tree holds on to. */
@@ -33,7 +33,7 @@ export interface ItemSearchState extends FindItemsArguments {
   projects: Project[];
   /** Every folder holding a changed file, at any depth. */
   touched: Set<string>;
-  unreadTypes: Set<string>;
+  unreadTypes: UnreadType[];
 }
 
 /** One thing a tree holds that a change report can list. */
@@ -48,4 +48,11 @@ export interface TreeItem {
   span: undefined | { end: number; start: number };
   /** The type's label. */
   type: string;
+}
+
+/** A type left unread by a file that could not be read. */
+export interface UnreadType {
+  label: string;
+  /** The file's path. */
+  path: string;
 }

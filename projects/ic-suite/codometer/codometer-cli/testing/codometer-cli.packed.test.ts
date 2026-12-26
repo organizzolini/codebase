@@ -24,6 +24,24 @@ describe("the packed codometer command", () => {
     workspaceRoot: WORKSPACE_ROOT,
   });
 
+  /** Each built file of the packed core: its entries share chunks. */
+  function publishedCode(): [file: string, text: string][] {
+    const dist = path.join(
+      packed.directory,
+      "node_modules/@codometer/core/dist",
+    );
+    const files = fs
+      .readdirSync(dist, { encoding: "utf8", recursive: true })
+      .filter((file) => file.endsWith(".js") || file.endsWith(".d.ts"));
+
+    expect(files).toContain(path.join("src", "side.js"));
+
+    return files.map((file) => [
+      file,
+      fs.readFileSync(path.join(dist, file), "utf8"),
+    ]);
+  }
+
   it("lists its commands under --help", async () => {
     expect.hasAssertions();
 
@@ -53,18 +71,17 @@ describe("the packed codometer command", () => {
       expect(manifest[field] ?? {}).not.toHaveProperty("@codebase/processes");
     }
 
-    expect(read("dist/src/index.js")).not.toContain("@codebase/processes");
-    expect(read("dist/src/index.d.ts")).not.toContain("@codebase/processes");
+    expect(
+      publishedCode().filter(([, text]) =>
+        text.includes("@codebase/processes"),
+      ),
+    ).toStrictEqual([]);
   });
 
   it("publishes no code or type that mentions GitHub", () => {
-    const core = path.join(packed.directory, "node_modules/@codometer/core");
-
-    for (const file of ["dist/src/index.js", "dist/src/index.d.ts"]) {
-      expect(fs.readFileSync(path.join(core, file), "utf8")).not.toMatch(
-        /github/i,
-      );
-    }
+    expect(
+      publishedCode().filter(([, text]) => /github/i.test(text)),
+    ).toStrictEqual([]);
   });
 
   it("measures a project into a JSON report", async () => {
@@ -102,7 +119,7 @@ describe("the packed codometer command", () => {
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
   });
 
-  it("compares a branch with its base", async () => {
+  it("compares a branch with its base, starting ./side to measure it", async () => {
     expect.hasAssertions();
 
     const project = createTemporaryDirectory("codometer-packed-compare");
@@ -152,14 +169,14 @@ describe("the packed codometer command", () => {
 
     const result = await packed.run(project, [
       "compare",
-      "--base",
-      "main",
       "--config",
       "codometer.config.json",
     ]);
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("`AppModule`");
+    expect(result.stdout).toContain("All metrics");
+    expect(result.stdout).not.toContain("Problems");
   });
 
   it("types a configuration imported from its interface package", async () => {

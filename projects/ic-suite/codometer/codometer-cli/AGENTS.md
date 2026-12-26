@@ -8,4 +8,4 @@ Command-line tool for measuring repository size, counts, and comments against co
 - `configuration` — List the codometer configuration found beneath a directory. (`src/modules/configuration/configuration.command.ts`)
 - `measure` — Measure the working directory, or each directory named, and produce every resolved output. (`src/modules/measure/measure.command.ts`)
 
-`compare` calls `ChangesService.report` itself, then `RunService.emitChanges`, to stay within the call depth limit. It requires `--base` and `--config`. A refusal is one logged line and exit code 1. Breaches and failures inside a report never change the exit code.
+`compare` calls `ChangesService.report` itself, then `RunService.emitChanges`, to stay within the call depth limit. It requires `--config`; `--base` defaults to `main`, else `origin/main`. A refusal is one logged line and exit code 1. Breaches and failures inside a report never change the exit code.

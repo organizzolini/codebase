@@ -14,6 +14,7 @@ import type {
   PairingState,
   Unpaired,
 } from "./pairing.types";
+import type { Side } from "@codebase/processes";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -97,7 +98,7 @@ export class PairingService {
    */
   private codeOf(
     { after, before }: PairArguments["branch"],
-    side: "after" | "before",
+    side: Side,
     item: TreeItem,
   ): string | undefined {
     const { directory } = side === "after" ? after : before;
@@ -254,10 +255,7 @@ export class PairingService {
 
   /** Stage 2: the same name and identical code, at any path. */
   private matchIdentical(left: Unpaired, state: PairingState): ItemPair[] {
-    const key = (
-      side: "after" | "before",
-      item: TreeItem,
-    ): string | undefined => {
+    const key = (side: Side, item: TreeItem): string | undefined => {
       const code = state.code(side, item);
 
       return code === undefined ? undefined : `${item.name}\0${code}`;

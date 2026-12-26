@@ -1,4 +1,4 @@
-import { RunModule } from "@codometer/core";
+import { ChangesModule, ComparisonModule, RunModule } from "@codometer/core";
 import { Module } from "@nestjs/common";
 
 import { PluginModule } from "./modules/plugin/plugin.module";
@@ -12,8 +12,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [PluginModule, RunModule],
-  imports: [PluginModule, RunModule],
+  exports: [ChangesModule, ComparisonModule, PluginModule, RunModule],
+  imports: [ChangesModule, ComparisonModule, PluginModule, RunModule],
   providers: [],
 })
 export class MainModule {}

@@ -9,6 +9,10 @@ const packageDirectory = path.dirname(
 
 export default createViteLibraryConfig({
   entry: {
+    "src/executors/compare/executor": path.resolve(
+      packageDirectory,
+      "src/executors/compare/executor.ts",
+    ),
     "src/executors/measure/batch-executor": path.resolve(
       packageDirectory,
       "src/executors/measure/batch-executor.ts",
