@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  fenced,
-  ThreadNotFoundError,
-  ThreadService,
-} from "@codebase/inference";
+import { ThreadNotFoundError, ThreadService } from "@codebase/inference";
 
 import { PromptService } from "../prompt/prompt.service";
 import {
@@ -152,10 +148,10 @@ export class ThreadsService {
       `#### ${call.stage} (${call.tier}): ${call.usage.totalTokens} tokens (${call.usage.inputTokens} input, ${call.usage.outputTokens} output)`,
       ...call.messages.flatMap((message) => [
         `${message.role}:`,
-        fenced(message.content),
+        this.threads.fenced(message.content),
       ]),
       "answer:",
-      fenced(call.answer),
+      this.threads.fenced(call.answer),
     ].join("\n\n");
   }
 
@@ -203,9 +199,9 @@ export class ThreadsService {
       ...this.formatHeader(view),
       ...(sources === undefined
         ? []
-        : this.section("Sources", fenced(sources))),
+        : this.section("Sources", this.threads.fenced(sources))),
       ...documents.flatMap(({ text, title }) =>
-        this.section(`Document: ${title}`, fenced(text)),
+        this.section(`Document: ${title}`, this.threads.fenced(text)),
       ),
       ...(grammars.length === 0
         ? []

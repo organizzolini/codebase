@@ -84,7 +84,7 @@ imports `CheckpointerModule.forRoot({ project })`.
   { format, messagesChannel? })` writes the whole thread as `json` or as
   `markdown` (`THREAD_FORMATS`): a title, status bullets, the metadata, each
   state channel and each step, with values in fenced blocks whose fence outgrows
-  any backticks inside (`fenced`). Status comes from the newest
+  any backticks inside (`ThreadService.fenced`). Status comes from the newest
   checkpoint: `failed` when a task's error is recorded (a pending write on the
   `__error__` channel), `incomplete` when a node is still waiting (a
   `__start__` or `branch:to:*` channel), otherwise `completed`. The listing is
