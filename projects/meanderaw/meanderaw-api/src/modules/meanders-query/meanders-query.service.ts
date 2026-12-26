@@ -22,12 +22,6 @@ import { MeandersCheckService } from "./modules/meanders-check/meanders-check.se
 import { MeandersHeadingsService } from "./modules/meanders-headings/meanders-headings.service";
 import { MeandersMapService } from "./modules/meanders-map/meanders-map.service";
 import { QueryLookupService } from "./modules/query-lookup/query-lookup.service";
-import {
-  attributeOf,
-  badInput,
-  expandedQuery,
-  namesSql,
-} from "./modules/query-lookup/query-lookup.utilities";
 
 import type { MeanderEntity } from "../meanders/meanders.entities";
 import type { MeandersPageEntity } from "./meanders-query.entities";
@@ -157,9 +151,9 @@ export class MeandersQueryService {
     catalog: AttributeCatalog,
   ): NamedAttribute[] {
     return [...new Set(slugs)].map((slug) => {
-      const attribute = attributeOf(catalog, slug);
+      const attribute = this.queryLookupService.attributeOf(catalog, slug);
       if (!attribute.isSelectable || attribute.level === "root") {
-        throw badInput(`${slug} cannot be selected.`);
+        throw this.queryLookupService.badInput(`${slug} cannot be selected.`);
       }
 
       return attribute;
@@ -210,7 +204,7 @@ export class MeandersQueryService {
     const parameters: unknown[] = [];
     const bind = (id: string): string => `$${String(parameters.push(id))}`;
     // On the joined row: a subquery per field reads the attributes again.
-    const named = namesSql(bind, selected, `"option".`);
+    const named = this.queryLookupService.namesSql(bind, selected, `"option".`);
     const sorted = ids.toSorted();
     // Bounds as well as each id, so row groups are skipped.
     const bounds = `"link".meander_id between ${bind(sorted[0] ?? "")} and ${bind(sorted.at(-1) ?? "")}`;
@@ -229,15 +223,15 @@ export class MeandersQueryService {
     catalog: AttributeCatalog,
   ): QuerySqlSorting[] {
     if (levels.length > SORTING_MAXIMUM_ATTRIBUTES) {
-      throw badInput(
+      throw this.queryLookupService.badInput(
         `A sorting takes at most ${String(SORTING_MAXIMUM_ATTRIBUTES)} attributes, and its roots stand for ${String(levels.length)}.`,
       );
     }
 
     return levels.map(({ field, order }) => {
-      const attribute = attributeOf(catalog, field);
+      const attribute = this.queryLookupService.attributeOf(catalog, field);
       if (!attribute.isSortable || attribute.level !== "attribute") {
-        throw badInput(`${field} cannot be sorted by.`);
+        throw this.queryLookupService.badInput(`${field} cannot be sorted by.`);
       }
 
       return { field, order };
@@ -308,7 +302,7 @@ export class MeandersQueryService {
     schema: ReturnType<typeof queryInputSchema>,
   ): QueryInputValue {
     if (input.viewing) {
-      throw badInput(
+      throw this.queryLookupService.badInput(
         "Meanderaw keeps no views: send the filtering, grouping, selecting and sorting of the query itself.",
       );
     }
@@ -316,7 +310,9 @@ export class MeandersQueryService {
 
     if (parsed.success) return parsed.data;
 
-    throw badInput(parsed.error.issues.map(({ message }) => message).join(" "));
+    throw this.queryLookupService.badInput(
+      parsed.error.issues.map(({ message }) => message).join(" "),
+    );
   }
 
   // 🌎 Public Methods
@@ -343,7 +339,7 @@ export class MeandersQueryService {
     );
     const catalog = await this.catalogOf(sent, input);
     const query = this.validated(
-      expandedQuery(input, catalog),
+      this.queryLookupService.expandedQuery(input, catalog),
       this.expandedSchema,
     );
     const { level, opened } = this.meandersHeadingsService.plan(query, catalog);

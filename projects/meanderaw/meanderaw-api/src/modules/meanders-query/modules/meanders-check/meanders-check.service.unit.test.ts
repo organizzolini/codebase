@@ -1,8 +1,12 @@
+import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it } from "vitest";
 
-import { ConditionOperator } from "@codebase/interface";
+import { ConditionOperator, QueryRootsService } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { QueryLookupService } from "../query-lookup/query-lookup.service";
 
 import { MeandersCheckService } from "./meanders-check.service";
 
@@ -11,6 +15,13 @@ import type {
   FilterTreeNode,
   NamedAttribute,
 } from "../query-lookup/query-lookup.types";
+
+const PROVIDERS = [
+  { provide: getDataSourceToken(), useValue: {} },
+  AnalyticalIngestService,
+  QueryLookupService,
+  QueryRootsService,
+];
 
 /** A filterable attribute, or a value of `parentId`. */
 const attribute = (
@@ -70,14 +81,18 @@ const beside = (node: FilterTreeNode): FilterTreeNode => ({
 });
 
 const build = async (): Promise<MeandersCheckService> => {
-  const { instance } = await buildTestingModule(MeandersCheckService);
+  const { instance } = await buildTestingModule(MeandersCheckService, {
+    providers: PROVIDERS,
+  });
 
   return instance;
 };
 
 describe(MeandersCheckService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MeandersCheckService);
+    const { instance } = await buildTestingModule(MeandersCheckService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(MeandersCheckService);
   });

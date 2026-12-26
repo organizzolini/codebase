@@ -2,6 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BucketsService } from "@codebase/enumerrans-core";
+import { QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -49,6 +50,7 @@ const build = async (): Promise<LevelsService> => {
       BucketsService,
       RequestsService,
       AnalyticalIngestService,
+      QueryRootsService,
     ],
   });
 
@@ -70,7 +72,9 @@ describe(LevelsService, () => {
   let service: LevelsService;
 
   beforeAll(async () => {
-    ({ instance: requestsService } = await buildTestingModule(RequestsService));
+    ({ instance: requestsService } = await buildTestingModule(RequestsService, {
+      providers: [QueryRootsService],
+    }));
     service = await build();
   });
 
@@ -93,6 +97,7 @@ describe(LevelsService, () => {
         BucketsService,
         RequestsService,
         AnalyticalIngestService,
+        QueryRootsService,
       ],
     });
 

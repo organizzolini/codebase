@@ -1,7 +1,11 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
-import { ConditionOperator, SortOrder } from "@codebase/interface";
+import {
+  ConditionOperator,
+  QueryRootsService,
+  SortOrder,
+} from "@codebase/interface";
 import {
   AnalyticalIngestService,
   QuerySqlFilterService,
@@ -118,6 +122,7 @@ const providers = [
   QuerySqlLevelService,
   QuerySqlFilterService,
   QuerySqlPageService,
+  QueryRootsService,
 ];
 
 const build = async (): Promise<MeandersQueryService> => {

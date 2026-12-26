@@ -2,6 +2,7 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
+import { QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -53,6 +54,7 @@ const build = async (): Promise<NumbersService> => {
       },
       RequestsService,
       AnalyticalIngestService,
+      QueryRootsService,
     ],
   });
 
@@ -92,6 +94,7 @@ describe(NumbersService, () => {
         { provide: getDataSourceToken(), useValue: {} },
         RequestsService,
         AnalyticalIngestService,
+        QueryRootsService,
       ],
     });
 

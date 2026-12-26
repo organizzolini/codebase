@@ -1,7 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
+import { GraphQLError } from "graphql";
 import { DataSource } from "typeorm";
 
+import { QueryRootsService } from "@codebase/interface";
 import { AnalyticalIngestService } from "@codebase/persistence";
 
 import {
@@ -14,10 +16,11 @@ import type {
   NamedAttribute,
   NamedAttributeRow,
 } from "./query-lookup.types";
+import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
  * Turns the slugs a query names into attributes, read from the DuckLake copies
- * the meanders themselves are read from.
+ * the meanders themselves are read from, and refuses the ones it cannot read.
  */
 @Injectable()
 export class QueryLookupService {
@@ -26,6 +29,7 @@ export class QueryLookupService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly analyticalIngestService: AnalyticalIngestService,
+    private readonly queryRootsService: QueryRootsService,
   ) {}
 
   // 🔐 Private Fields
@@ -34,7 +38,131 @@ export class QueryLookupService {
 
   // 🔏 Private Methods
 
+  /**
+   * Each root's fields that can be grouped or sorted, in its place; levels naming
+   * no root are kept, repeats and all.
+   */
+  private expandedLevels(
+    levels: readonly string[],
+    { bySlug }: AttributeCatalog,
+    can: "isGroupable" | "isSortable",
+  ): string[] {
+    if (levels.every((slug) => bySlug.get(slug)?.level !== "root")) {
+      return [...levels];
+    }
+    const rows = [...bySlug.values()];
+    const slugOf = new Map(rows.map(({ id, slug }) => [id, slug]));
+    // Rows are in menu order, so a place among them is an order.
+    const offered = rows.flatMap((row, order) => {
+      if (row.level === "root") return [{ parents: [], slug: row.slug }];
+      if (!row[can]) return [];
+      const parent = slugOf.get(row.parentId ?? "") ?? "";
+
+      return [{ parents: [{ order, slug: parent }], slug: row.slug }];
+    });
+
+    return this.queryRootsService.expandRoots(levels, offered);
+  }
+
   // 🌎 Public Methods
+
+  /**
+   * The attribute of a slug.
+   * @throws a `NOT_FOUND` error naming it.
+   */
+  public attributeOf(
+    { bySlug }: AttributeCatalog,
+    slug: string,
+    kind = "attribute",
+  ): NamedAttribute {
+    const attribute = bySlug.get(slug);
+
+    if (attribute === undefined) throw this.notFound(slug, kind);
+
+    return attribute;
+  }
+
+  /** A query that cannot be answered, as `BAD_USER_INPUT`. */
+  public badInput(message: string): GraphQLError {
+    return new GraphQLError(message, {
+      extensions: { code: "BAD_USER_INPUT" },
+    });
+  }
+
+  /**
+   * The query with each root it groups or sorts by written as its fields that can
+   * be, in their order.
+   */
+  public expandedQuery<
+    Query extends Pick<GraphQLData<QueryInput>, "grouping" | "sorting">,
+  >(query: Query, catalog: AttributeCatalog): Query {
+    const { grouping, sorting } = query;
+
+    return {
+      ...query,
+      ...(grouping && {
+        grouping: {
+          ...grouping,
+          levels: this.expandedLevels(grouping.levels, catalog, "isGroupable"),
+        },
+      }),
+      ...(sorting && {
+        sorting: {
+          // A field sorted by again orders nothing its first place left.
+          levels: sorting.levels
+            .flatMap(({ field, order }) =>
+              this.expandedLevels([field], catalog, "isSortable").map(
+                (each) => ({
+                  field: each,
+                  order,
+                }),
+              ),
+            )
+            .filter(
+              ({ field }, index, all) =>
+                all.findIndex((level) => level.field === field) === index,
+            ),
+        },
+      }),
+    };
+  }
+
+  /** A number heading's number, `0-125` being 0.125, else undefined. */
+  public headingNumber(slug: string): number | undefined {
+    const number = /^\d+(?:-\d+)?$/u.test(slug)
+      ? Number(slug.replace("-", "."))
+      : Number.NaN;
+
+    return Number.isFinite(number) ? number : undefined;
+  }
+
+  /** A number's heading, whose slug may hold no dot. */
+  public headingSlug(number: number): string {
+    return String(number).replace(".", "-");
+  }
+
+  /**
+   * Matches an attribute row that is a picked value, or a picked field's value.
+   */
+  public namesSql(
+    bind: (id: string) => string,
+    picks: readonly NamedAttribute[],
+    table = "",
+  ): string {
+    const terms = picks.map(
+      ({ id, level }) =>
+        `${table}${level === "attribute" ? "parent_id" : "id"} = ${bind(id)}`,
+    );
+
+    return `(${terms.join(" or ")})`;
+  }
+
+  /** A `NOT_FOUND` error that names the slug. */
+  public notFound(slug: string, kind: string): GraphQLError {
+    return new GraphQLError(`No ${kind} is named ${slug}.`, {
+      extensions: { code: "NOT_FOUND" },
+    });
+  }
 
   /**
    * The attributes among `slugs` that exist, every required one, a root's
