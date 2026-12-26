@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { TranscriptionsModule } from "../learn-phonotactics/modules/transcriptions/transcriptions.module";
+
 import { ScoreWordlikenessService } from "./score-wordlikeness.service";
 
 /**
@@ -9,7 +11,7 @@ import { ScoreWordlikenessService } from "./score-wordlikeness.service";
 @Module({
   controllers: [],
   exports: [ScoreWordlikenessService],
-  imports: [],
+  imports: [TranscriptionsModule],
   providers: [ScoreWordlikenessService],
 })
 export class ScoreWordlikenessModule {}

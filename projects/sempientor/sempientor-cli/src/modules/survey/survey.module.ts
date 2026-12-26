@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 
 import {
   SempientorComposeCoinagesModule,
+  SempientorPlaceAxesModule,
+  SempientorProbeExpressionsModule,
   SempientorScoreCoinagesModule,
   SempientorSurveyPhonotacticModule,
   SempientorSurveySemanticModule,
@@ -21,6 +23,8 @@ import { SurveyCommand } from "./survey.command";
     SempientorScoreCoinagesModule,
     SempientorSurveyPhonotacticModule,
     SempientorSurveySemanticModule,
+    SempientorPlaceAxesModule,
+    SempientorProbeExpressionsModule,
   ],
   providers: [SurveyCommand],
 })

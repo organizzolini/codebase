@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ProbeExpressionsModule } from "../probe-points/modules/probe-expressions/probe-expressions.module";
+
 import { PlaceAxesService } from "./place-axes.service";
 
 /**
@@ -9,7 +11,7 @@ import { PlaceAxesService } from "./place-axes.service";
 @Module({
   controllers: [],
   exports: [PlaceAxesService],
-  imports: [],
+  imports: [ProbeExpressionsModule],
   providers: [PlaceAxesService],
 })
 export class PlaceAxesModule {}
