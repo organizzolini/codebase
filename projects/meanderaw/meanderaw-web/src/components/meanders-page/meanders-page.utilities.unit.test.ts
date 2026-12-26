@@ -23,6 +23,7 @@ import {
   toApiQuery,
   toDisplay,
   toQueryCatalog,
+  toResultsShape,
   toUnknownError,
   toViewAttribute,
   toViews,
@@ -270,6 +271,33 @@ describe("the meanders page's utilities", () => {
       expect(
         toViews(catalog, { display: [], layout: "list" })[0],
       ).toMatchObject({ disabled: true, note: "0 meanders" });
+    });
+  });
+
+  describe(toResultsShape, () => {
+    it("counts a level for an attribute no meander has, as the API does", () => {
+      const catalog = toQueryCatalog({
+        ...API_ATTRIBUTES,
+        attributes: [
+          toApiAttribute({ slug: "size", valueType: null }),
+          toApiAttribute({
+            isDisabled: true,
+            parents: [{ order: 1, slug: "size" }],
+            slug: "rows",
+          }),
+          toApiAttribute({
+            parents: [{ order: 2, slug: "size" }],
+            slug: "columns",
+          }),
+        ],
+      });
+
+      expect(
+        toResultsShape(catalog, {
+          grouping: { levels: ["size"] },
+          selecting: { attributes: [] },
+        }).depth,
+      ).toBe(2);
     });
   });
 

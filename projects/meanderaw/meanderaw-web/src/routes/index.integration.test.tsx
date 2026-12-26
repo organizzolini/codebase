@@ -320,25 +320,30 @@ describe("index", () => {
   it.each([
     ["arcade", "Arcade"],
     ["comb", "Comb"],
-  ])("shows exactly the %s meanders under its view", async (slug, name) => {
-    expect.hasAssertions();
+  ])(
+    "sends the filter of the %s view, beside the required one",
+    async (slug, name) => {
+      expect.hasAssertions();
 
-    const api = serveMeandersPageApi();
-    await renderRoute(getRouter(), "/");
-    await screen.findByRole("button", { name: /^Arcade /u });
-    press(await openMenu("View"), name);
+      const api = serveMeandersPageApi();
+      await renderRoute(getRouter(), "/");
+      await screen.findByRole("button", { name: /^Arcade /u });
+      press(await openMenu("View"), name);
 
-    await waitFor(() => {
-      expect(api.levels.at(-1)?.filtering).toStrictEqual({
-        root: {
-          and: [
-            ROWS_4,
-            { condition: { field: "pattern", operator: "IS", values: [slug] } },
-          ],
-        },
+      await waitFor(() => {
+        expect(api.levels.at(-1)?.filtering).toStrictEqual({
+          root: {
+            and: [
+              ROWS_4,
+              {
+                condition: { field: "pattern", operator: "IS", values: [slug] },
+              },
+            ],
+          },
+        });
       });
-    });
-  });
+    },
+  );
 
   it("keeps Compact and Repeats together in the link", async () => {
     expect.hasAssertions();

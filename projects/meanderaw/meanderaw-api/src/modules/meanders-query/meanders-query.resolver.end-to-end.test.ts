@@ -880,7 +880,7 @@ describe("meanders query end-to-end suite", () => {
     [
       "a value of another attribute",
       where(is("pattern", "closed-loop")),
-      "closed-loop is not a value of",
+      "closed-loop is not a value of pattern.",
     ],
     [
       "text that is no number",

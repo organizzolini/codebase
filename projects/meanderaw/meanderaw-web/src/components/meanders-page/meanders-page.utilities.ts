@@ -180,11 +180,7 @@ export function toResultsShape(
     selecting: NonNullable<QueryState["selecting"]>;
   },
 ): { depth: number; headers: QueryCatalogOption[] } {
-  // The API expands a root to every attribute, one no meander has among them.
-  const grouped = expandLevels(
-    attributes.map((attribute) => ({ ...attribute, isDisabled: false })),
-    grouping.levels ?? [],
-  );
+  const grouped = expandLevels(attributes, grouping.levels ?? []);
 
   return {
     depth: grouped.length,
