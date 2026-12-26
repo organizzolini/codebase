@@ -24,6 +24,7 @@ import type {
 } from "../../../../configuration.types";
 import type {
   CallidescopeRunFlags,
+  ResolveDirectoriesArguments,
   ResolvedRunFlags,
 } from "./flag-resolution.types";
 import type { CallidescopeOutputFormat } from "@callidescope/interface";
@@ -393,6 +394,14 @@ export class FlagResolutionService {
 
   // 🌎 Public Methods
 
+  /** The directories a run covers: the ones named, else the configured ones. */
+  public resolveDirectories(args: ResolveDirectoriesArguments): string[] {
+    return this.resolveList({
+      configured: args.configured,
+      flagged: args.named,
+    });
+  }
+
   /**
    * Resolves a whole command line against one configuration. Every complaint is collected,
    * and nothing is traced or written by the time it returns.
@@ -413,9 +422,9 @@ export class FlagResolutionService {
     return {
       configuration: {
         ...configuration,
-        directories: this.resolveList({
+        directories: this.resolveDirectories({
           configured: configuration.directories,
-          flagged: flags.directories,
+          named: flags.directories,
         }),
         entryPoints: this.resolveEntryPoints({
           configured: configuration.entryPoints,

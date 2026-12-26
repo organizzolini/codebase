@@ -19,6 +19,7 @@ import { DESTINATION_FLAG_NAMES } from "./run-plan.constants";
 
 import type { RunMode } from "../../configuration.types";
 import type { ConfigurationFileReader } from "../configuration-file/configuration-file.types";
+import type { ResolveDirectoriesArguments } from "./modules/flag-resolution/flag-resolution.types";
 import type {
   AddressCommandOptions,
   CallidescopeCommandOptions,
@@ -222,6 +223,11 @@ export class RunPlanService {
         workspaceRoot,
       },
     };
+  }
+
+  /** The directories a run covers, by the rule its flags are resolved with. */
+  public resolveDirectories(args: ResolveDirectoriesArguments): string[] {
+    return this.flagResolutionService.resolveDirectories(args);
   }
 
   /**

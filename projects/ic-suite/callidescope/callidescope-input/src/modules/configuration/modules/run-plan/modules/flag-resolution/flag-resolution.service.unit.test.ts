@@ -550,4 +550,17 @@ describe(FlagResolutionService, () => {
 
     expect(resolved.errors).toHaveLength(2);
   });
+
+  it.each([
+    { expected: ["a"], named: undefined },
+    { expected: ["a"], named: [] },
+    { expected: ["b"], named: ["b"] },
+  ])(
+    "covers $expected when $named are the directories named",
+    ({ expected, named }) => {
+      expect(
+        service.resolveDirectories({ configured: ["a"], named }),
+      ).toStrictEqual(expected);
+    },
+  );
 });

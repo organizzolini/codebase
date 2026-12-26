@@ -46,6 +46,7 @@ export class SideMeasurementService {
   /** The arguments of one measurement, and the directories that hold no project. */
   private async prepare(request: SideRequest): Promise<{
     absent: string[];
+    isEmpty: boolean;
     measureArguments: MeasureArguments;
   }> {
     const { configuration } =
@@ -54,7 +55,11 @@ export class SideMeasurementService {
       });
     const workspaceRoot = realpathSync(request.workspaceRoot);
     const { projectTsconfigPath } = configuration;
-    const absent = request.directories.filter(
+    const directories = this.configurationService.resolveDirectories({
+      configured: configuration.directories,
+      named: request.directories,
+    });
+    const absent = directories.filter(
       (directory) =>
         projectTsconfigPath !== undefined &&
         !existsSync(path.join(workspaceRoot, directory, projectTsconfigPath)),
@@ -62,6 +67,8 @@ export class SideMeasurementService {
 
     return {
       absent,
+      // No directory at all means every project, so none left means nothing.
+      isEmpty: directories.length > 0 && absent.length === directories.length,
       measureArguments: {
         addressRenames: new Map(request.addressRenames),
         configuration: {
@@ -72,7 +79,7 @@ export class SideMeasurementService {
           ),
         },
         configurationPath: request.configurationPath,
-        directories: request.directories.filter(
+        directories: directories.filter(
           (directory) => !absent.includes(directory),
         ),
         projectConfigurationRoot: request.configurationRoot,
@@ -102,14 +109,10 @@ export class SideMeasurementService {
     let outcome: SideOutcome;
 
     try {
-      const { absent, measureArguments } = await this.prepare(request);
+      const { absent, isEmpty, measureArguments } = await this.prepare(request);
       outcome = { absent, callStacks: NO_CALL_STACKS, unresolved: [] };
 
-      // No directory asked for means every project, so none left means nothing.
-      if (
-        request.directories.length === 0 ||
-        measureArguments.directories.length > 0
-      ) {
+      if (!isEmpty) {
         const { callStacks, unresolvedAddresses } =
           await this.callidescopeService.measure(measureArguments);
         outcome = {

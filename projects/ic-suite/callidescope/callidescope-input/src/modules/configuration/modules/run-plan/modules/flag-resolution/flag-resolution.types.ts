@@ -50,6 +50,12 @@ export interface CallidescopeRunFlags {
   readonly write?: boolean | undefined;
 }
 
+/** What deciding a run's directories reads. */
+export interface ResolveDirectoriesArguments {
+  readonly configured: string[];
+  readonly named: readonly string[] | undefined;
+}
+
 /** What a command line and the configuration it was resolved against produced. */
 export interface ResolvedRunFlags {
   /** The configuration with every override applied. Scope and destinations are read from here, so nothing re-checks which value won. */

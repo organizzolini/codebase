@@ -233,6 +233,13 @@ describe(ConfigurationService, () => {
           inputService.promptForSelect.mock.calls[0]?.[0],
       },
       {
+        ask: (subject) =>
+          subject.resolveDirectories({ configured: ["a"], named: undefined }),
+        name: "resolveDirectories",
+        read: ({ runPlanService }) =>
+          runPlanService.resolveDirectories.mock.calls[0]?.[0],
+      },
+      {
         ask: (subject) => subject.resolveLimits(limitsArguments),
         name: "resolveLimits",
         read: ({ projectConfigurationService }) =>

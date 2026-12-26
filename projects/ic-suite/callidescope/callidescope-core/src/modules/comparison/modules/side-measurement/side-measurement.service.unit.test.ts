@@ -58,9 +58,15 @@ describe(SideMeasurementService, () => {
     mkdirSync(path.join(root, "packages/example"), { recursive: true });
     writeFileSync(path.join(root, "packages/example/tsconfig.json"), "{}");
     callidescopeService.measure.mockReset().mockResolvedValue(MEASUREMENT);
+    // The real rule, which this service only asks for.
+    configurationService.resolveDirectories.mockImplementation(
+      ({ configured, named }) =>
+        named !== undefined && named.length > 0 ? [...named] : configured,
+    );
     configurationService.loadConfigurationFile.mockResolvedValue(
       createMock<LoadedCallidescopeConfiguration>({
         configuration: {
+          directories: [],
           excludeFrom: [".ignore"],
           projectTsconfigPath: "tsconfig.json",
         },
@@ -122,6 +128,37 @@ describe(SideMeasurementService, () => {
     });
     expect(callidescopeService.measure).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { directory: "packages/example", measured: 1 },
+    { directory: "packages/gone", measured: 0 },
+  ])(
+    "measures the configured $directory when the request names none",
+    async ({ directory, measured }) => {
+      expect.hasAssertions();
+
+      configurationService.loadConfigurationFile.mockResolvedValue(
+        createMock<LoadedCallidescopeConfiguration>({
+          configuration: {
+            directories: [directory],
+            excludeFrom: [],
+            projectTsconfigPath: "tsconfig.json",
+          },
+        }),
+      );
+
+      await measure([]);
+
+      expect(callidescopeService.measure).toHaveBeenCalledTimes(measured);
+      expect(configurationService.resolveDirectories).toHaveBeenCalledWith({
+        configured: [directory],
+        named: [],
+      });
+      expect(
+        callidescopeService.measure.mock.lastCall?.[0].directories,
+      ).toStrictEqual(measured === 1 ? [directory] : undefined);
+    },
+  );
 
   it.each([
     {
