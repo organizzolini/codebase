@@ -2,13 +2,10 @@ import { createElement, use, useCallback, useMemo } from "react";
 
 import { AttributeIcon } from "../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { LayoutGroupsContext } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.constants";
-import { readDateView } from "../../components/date-facet/date-facet.utilities";
 import { DERIVED_PERIOD_ICONS } from "../use-group-query/event-groups.constants";
 import { useLayoutQuery } from "../use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import {
-  DEFAULT_TIMELINE_SCALE,
-  LAYOUT_LABELS,
-} from "../use-layout-parameters/layout-names.constants";
+import { readTimelineScale } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { LAYOUT_LABELS } from "../use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../use-layout-parameters/layout-names.utilities";
 
 import {
@@ -35,8 +32,7 @@ export function useGroupCapabilities(
   // 🪝 Hooks
   const groups = use(LayoutGroupsContext);
   const { value: linked } = useLayoutQuery();
-  const scale =
-    readDateView(linked.filter, layout).scale ?? DEFAULT_TIMELINE_SCALE;
+  const scale = readTimelineScale(linked.filter);
 
   // 🏗 Setup
   // A calendar's periods go before the user's groups, the timeline's after; none reaches the link.

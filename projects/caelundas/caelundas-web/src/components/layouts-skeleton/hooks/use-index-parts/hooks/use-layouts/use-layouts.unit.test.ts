@@ -1,19 +1,20 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useCalendarDatePicker } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker";
-
 import { useLayouts } from "./use-layouts";
+
+import type {
+  LayoutName,
+  TimelineScale,
+} from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 
 const { createDatePicker, getLayoutClassName } = renderHook(() => useLayouts())
   .result.current;
 
 describe(useLayouts, () => {
   describe(createDatePicker, () => {
-    const dates = renderHook(() => useCalendarDatePicker()).result.current;
     const context = {
       anchor: new Date("2026-03-04T12:00:00.000Z"),
-      dates,
       lastDay: "2026-03-17",
       scale: "month" as const,
       timeZone: "America/New_York",
@@ -38,10 +39,57 @@ describe(useLayouts, () => {
       });
 
       expect(picker).toStrictEqual({
-        layout: "charts",
         onApply: onRangeChange,
         range: { from: "2026-03-04", to: "2026-03-17" },
+        smallest: undefined,
         timeZone: "America/New_York",
+      });
+    });
+
+    it.each([
+      ["calendar-week", "week"],
+      ["calendar-year", "year"],
+    ] as const)("offers nothing smaller on %s than its %s", (layout, unit) => {
+      const picker = createDatePicker({
+        ...context,
+        layout,
+        onRangeChange: vi.fn<() => void>(),
+      });
+
+      expect(picker?.smallest).toBe(unit);
+    });
+
+    it("opens on the days each view shows now", () => {
+      // A Tuesday, so its week and month both start before it.
+      const read = (
+        layout: LayoutName,
+        options: Readonly<{ lastDay?: string; scale?: TimelineScale }> = {},
+      ): unknown =>
+        createDatePicker({
+          anchor: new Date(Date.UTC(2026, 10, 24, 12)),
+          layout,
+          onRangeChange: vi.fn<() => void>(),
+          scale: "month",
+          timeZone: "UTC",
+          ...options,
+        })?.range;
+      const day = { from: "2026-11-24", to: "2026-11-24" };
+      const week = { from: "2026-11-22", to: "2026-11-28" };
+      const month = { from: "2026-11-01", to: "2026-11-30" };
+
+      expect(read("table", { lastDay: "2026-12-23" })).toStrictEqual({
+        from: "2026-11-24",
+        to: "2026-12-23",
+      });
+      expect(read("table")).toStrictEqual(month);
+      expect(read("calendar-week")).toStrictEqual(week);
+      expect(read("calendar-day")).toStrictEqual(day);
+      expect(read("timeline", { scale: "week" })).toStrictEqual(week);
+      // The month layout names its own month, not its grid's days.
+      expect(read("calendar-month")).toStrictEqual(month);
+      expect(read("calendar-year")).toStrictEqual({
+        from: "2026-01-01",
+        to: "2026-12-31",
       });
     });
   });

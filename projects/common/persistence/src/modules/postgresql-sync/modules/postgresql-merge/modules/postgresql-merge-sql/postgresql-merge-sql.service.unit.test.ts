@@ -45,7 +45,7 @@ describe(PostgresqlMergeSqlService, () => {
       expect(
         service.declareCursorSql(
           '"s"."t"',
-          { all: ["id", "name"], matchKey: ["id"] },
+          { all: ["id", "name"], matchKey: ["id"], primary: ["id"] },
           "merge_cursor_0",
         ),
       ).toContain(
@@ -54,12 +54,35 @@ describe(PostgresqlMergeSqlService, () => {
     });
   });
 
+  describe("declareCursorSql with a self-reference", () => {
+    it("reads parents first, then in key order, with each row's level", () => {
+      const sql = service.declareCursorSql(
+        '"s"."t"',
+        {
+          all: ["id", "name", "parent_id"],
+          matchKey: ["name"],
+          primary: ["id"],
+          selfReference: "parent_id",
+        },
+        "merge_cursor_0",
+      );
+
+      expect(sql).toContain("ON child.parent_id = levels.id");
+      expect(sql).toMatch(/ORDER BY levels\.level, merge_page\.name$/u);
+    });
+  });
+
   describe("declareCursorSql with a limit", () => {
     it("reads only the rows meeting it, still in key order", () => {
       expect(
         service.declareCursorSql(
           '"s"."t"',
-          { all: ["id"], limit: "(id > 1\n)", matchKey: ["id"] },
+          {
+            all: ["id"],
+            limit: "(id > 1\n)",
+            matchKey: ["id"],
+            primary: ["id"],
+          },
           "merge_cursor_0",
         ),
       ).toContain('FROM "s"."t" WHERE (id > 1\n) ORDER BY id) AS merge_page');

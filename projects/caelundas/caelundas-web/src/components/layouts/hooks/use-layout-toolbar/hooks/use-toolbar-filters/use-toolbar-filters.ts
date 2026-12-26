@@ -1,5 +1,3 @@
-import { useCalendarDatePicker } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/components/date-picker-panel/hooks/use-calendar-date-picker/use-calendar-date-picker";
-
 import type {
   UseToolbarFiltersProperties,
   UseToolbarFiltersResult,
@@ -13,10 +11,9 @@ import type {
 export function useToolbarFilters(
   properties: Readonly<UseToolbarFiltersProperties>,
 ): UseToolbarFiltersResult {
-  const { createDatePicker, filters, layout, navigation, scale } = properties;
+  const { createDatePicker, filters, navigation } = properties;
 
   // 🪝 Hooks
-  const dates = useCalendarDatePicker();
 
   // 🏗 Setup
 
@@ -28,7 +25,7 @@ export function useToolbarFilters(
   return {
     toolbarFilters: filters?.({
       navigation,
-      picker: createDatePicker({ ...properties, dates, layout, scale }),
+      picker: createDatePicker(properties),
     }),
   };
 }

@@ -6,7 +6,7 @@ import { useLayoutCalendar } from "../../../../hooks/use-layout-calendar/use-lay
 import { LayoutCalendarYear } from "./layout-calendar-year";
 
 import type { EventGrouping } from "../../../../../../../calendar-frame/events-api.types";
-import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
@@ -37,7 +37,7 @@ function Harness(): ReactNode {
       calendar={calendar}
       groupColors={undefined}
       onDateChange={vi.fn<(date: Date) => void>()}
-      onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+      onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
       timeZone="UTC"
     />
   );
@@ -52,7 +52,7 @@ describe(LayoutCalendarYear, () => {
         className="layout-calendar-year"
         groupColors={undefined}
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         timeZone="UTC"
       />,
     );
@@ -69,7 +69,8 @@ describe(LayoutCalendarYear, () => {
   });
 
   it("reports the year to the toolbar", () => {
-    const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
+    const onNavigationChange =
+      vi.fn<(navigation: DateRangeNavigation) => void>();
 
     render(
       <LayoutCalendarYear

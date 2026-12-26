@@ -1,4 +1,5 @@
 import {
+  type DateRangeNavigation,
   EventCalendarContent,
   EventCalendar as ReuiEventCalendar,
 } from "@codebase/presentation";
@@ -7,7 +8,6 @@ import { SCROLLABLE_EVENTS_CLASS_NAME } from "../../../../layout-calendar.consta
 import { WeekNavigation } from "../week-navigation/week-navigation";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarResult } from "../../../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { ReactNode } from "react";
 
@@ -20,7 +20,7 @@ export interface LayoutCalendarWeekProperties {
   calendar: UseLayoutCalendarResult;
   className?: string;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
    * How much of the week the grid shows: the week's seven days, or one.
    */

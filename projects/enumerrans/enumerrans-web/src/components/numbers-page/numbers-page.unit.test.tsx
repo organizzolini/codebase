@@ -845,7 +845,7 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        { name: "Divisor count options" },
+        { name: "Divisor count" },
       ),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
@@ -1012,7 +1012,7 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        { name: "Digit sum options" },
+        { name: "Digit sum" },
       ),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));

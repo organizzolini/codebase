@@ -227,7 +227,7 @@ export type QueryFilterNode =
   | { or: QueryFilterNode[] };
 
 /**
- * One facet: `IS` takes option slugs, `BETWEEN` a start and end.
+ * One facet: `IS` takes option slugs, `BETWEEN` two ends, `ANY` exceptions.
  */
 export interface QueryFilterRule {
   /** Results match any of the rules that share this name. */
@@ -265,8 +265,14 @@ export type QueryNumberOperator =
 
 /** How a condition compares, named as the GraphQL enum is. */
 export type QueryOperator =
+  | "ALL_OF"
+  | "ANY"
+  | "AT_LEAST"
+  | "AT_MOST"
   | "CONTAINS"
+  | "GREATER_THAN"
   | "IS"
+  | "LESS_THAN"
   | "MATCHES"
   | "MEANS"
   | "SIMILAR_TO"

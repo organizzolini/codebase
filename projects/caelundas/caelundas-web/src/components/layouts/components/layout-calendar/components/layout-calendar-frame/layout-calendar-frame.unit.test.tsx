@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LayoutCalendarFrame } from "./layout-calendar-frame";
 
-import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const OPENING: UseLayoutCalendarProperties["opening"] = {
@@ -26,7 +26,7 @@ describe(LayoutCalendarFrame, () => {
         groupColors={undefined}
         layout="calendar-month"
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         opening={OPENING}
         timeZone="UTC"
         tree={null}
@@ -54,7 +54,7 @@ describe(LayoutCalendarFrame, () => {
         groupColors={undefined}
         layout={layout}
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         opening={OPENING}
         timeZone="UTC"
         tree={null}

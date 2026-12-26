@@ -8,9 +8,9 @@ import type {
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { EventGroupField } from "../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { GridLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -129,7 +129,7 @@ export interface CalendarLayoutProperties {
   layout: GridLayoutName;
   onAllDayModeChange?: ((mode: AllDayMode) => void) | undefined;
   onDateChange: (date: Date) => void;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   /**
    * Opens the view below a day: the month's day opens its week, the week's its day.
    */

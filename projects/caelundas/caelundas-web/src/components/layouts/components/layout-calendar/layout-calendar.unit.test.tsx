@@ -9,8 +9,8 @@ import { LayoutCalendar } from "./layout-calendar";
 
 import type { CalendarEventRecord } from "../../../calendar-frame/events-api.types";
 import type { GridLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
-import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 
 const GROUPING = [["id-Aspect", "id-Sign"]];
 
@@ -21,8 +21,8 @@ function renderGrid(
     onAllDayModeChange?: (mode: "contracted" | "expanded" | "grouped") => void;
     onOpenDay?: DayOpener;
   } = {},
-): { onNavigationChange: (navigation: ToolbarNavigation) => void } {
-  const onNavigationChange = vi.fn<(navigation: ToolbarNavigation) => void>();
+): { onNavigationChange: (navigation: DateRangeNavigation) => void } {
+  const onNavigationChange = vi.fn<(navigation: DateRangeNavigation) => void>();
 
   render(
     <LayoutCalendar
@@ -58,7 +58,7 @@ describe(LayoutCalendar, () => {
         events={[]}
         layout="calendar-month"
         onDateChange={vi.fn<(date: Date) => void>()}
-        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         timeZone="America/New_York"
         tree={null}
       />,

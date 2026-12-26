@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { ButtonGroup } from "../../../../ui/button-group";
+import { FacetActions } from "../../../query-bar/components/facet-actions/facet-actions";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../query-strip.constants";
 import { QueryFacetOptionsMenu } from "../query-facet-options-menu/query-facet-options-menu";
 import { QueryMenuPopover } from "../query-menu-popover/query-menu-popover";
@@ -29,7 +30,7 @@ export interface QueryFacetProperties {
 // 🧩 Component
 
 /**
- * Renders one facet as joined buttons, each opening a menu, then its ellipsis.
+ * Renders one facet as joined buttons, each opening a menu, then its ellipsis. A facet with actions opens them from its name instead.
  */
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
@@ -45,6 +46,7 @@ export function QueryFacet(
   const sorted =
     facet.order === undefined ? undefined : `Sorted by ${facet.label}, ${name}`;
   const first = { ...facet, title: facet.title ?? sorted };
+  const { actions } = facet;
 
   // 💪 Handlers
   const toButton = (
@@ -79,7 +81,19 @@ export function QueryFacet(
         data-facet-part=""
         data-slot="query-facet-part"
       >
-        {opens ? (
+        {segment === first && actions !== undefined ? (
+          <FacetActions
+            {...(actions.strip === "select"
+              ? {
+                  label: facet.label,
+                  options: facet.options ?? {},
+                  replace: menu && { ...menus, ...menu },
+                  strip: actions.strip,
+                }
+              : actions)}
+            trigger={trigger}
+          />
+        ) : opens ? (
           <QueryMenuPopover
             closeOnPick={segment.closeOnPick ?? menu?.multiple !== true}
             menu={menu && { ...menus, ...menu }}
@@ -123,7 +137,7 @@ export function QueryFacet(
         facet.order === undefined ? null : <Arrow aria-hidden="true" />,
       )}
       {facet.segments?.map((segment) => toButton(segment))}
-      {facet.options === undefined ? null : (
+      {facet.options === undefined || actions !== undefined ? null : (
         <QueryFacetOptionsMenu
           label={facet.label}
           options={facet.options}

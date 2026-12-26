@@ -6,9 +6,11 @@ import type {
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
 import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
-import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
+import type {
+  DateRangeNavigation,
+  DateRangeValue,
+} from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -99,7 +101,7 @@ export interface TableLayoutProperties {
    */
   lastDay?: string | undefined;
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
-  onNavigationChange: (navigation: ToolbarNavigation) => void;
+  onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
   sort?: readonly SortLevelInput[] | undefined;

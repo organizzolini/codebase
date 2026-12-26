@@ -1,0 +1,67 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SAMPLE_ATTRIBUTES } from "../../../../../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+
+import { AttributeSection } from "./attribute-section";
+
+describe(AttributeSection, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
+  it("heads its attributes with a box that ticks them all", () => {
+    const onTick = vi.fn<() => void>();
+    render(
+      <AttributeSection
+        actions={{
+          onBack: vi.fn<() => void>(),
+          onLost: vi.fn<() => void>(),
+          onOpen: vi.fn<() => void>(),
+          onTick,
+        }}
+        className="attribute-section"
+        onChange={vi.fn<() => void>()}
+        onToggle={vi.fn<() => void>()}
+        opened={new Set()}
+        root={{
+          attribute: {
+            isDisabled: false,
+            isFilteringRequired: false,
+            name: "look",
+            note: "",
+            slug: "look",
+          },
+          beneath: undefined,
+          blocked: undefined,
+          box: "off",
+          isDisabled: false,
+          isExpanded: false,
+          path: ["look"],
+          place: undefined,
+          trail: undefined,
+        }}
+        view={{
+          either: undefined,
+          failed: new Set(),
+          index: indexAttributes(SAMPLE_ATTRIBUTES),
+          limits: undefined,
+          loading: new Set(),
+          picked: new Set(),
+          places: new Map(),
+          query: { display: [], layout: "table" },
+          strip: "group",
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "All of look" }));
+
+    expect(onTick).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("attribute-section").className).toBe(
+      "attribute-section",
+    );
+    expect(screen.getByRole("checkbox", { name: "shape" })).toBeDefined();
+  });
+});
