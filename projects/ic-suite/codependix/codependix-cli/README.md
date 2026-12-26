@@ -120,8 +120,8 @@ branch. `--write` alone writes and judges nothing.
 codependix compare --config configuration/ic-suite/codependix.config.ts --base origin/main
 ```
 
-Both refs are written out and measured, each with the same configuration, and
-only what changed is printed as markdown: the Nx, NestJS module, and file
+Both refs are written out and measured, each with the after side's copy of the
+configuration (the working tree's unless `--head` is given), and only what changed is printed as markdown: the Nx, NestJS module, and file
 import dependencies added and removed, and the cycles that are new, changed, or
 gone. Nothing changed prints one sentence. It exits `0` whatever changed, and
 fails only when it cannot compare. The workspace must be in a git repository
@@ -130,7 +130,7 @@ folder that does not exist, are refused before anything is compared.
 
 | Flag                   | Meaning                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------- |
-| `--config <config>`    | **Required**, as for `measure`. The checked-out file configures both refs         |
+| `--config <config>`    | **Required**, as for `measure`. The after side's copy configures both refs        |
 | `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
 | `--head <ref>`         | Compared instead of the working tree                                              |
 | `--projects <names>`   | Comma-separated project names or roots, as globs. Every project when omitted      |

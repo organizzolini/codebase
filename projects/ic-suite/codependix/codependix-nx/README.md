@@ -199,9 +199,12 @@ stays cached.
 
 ### Executor options
 
+A selection other than the target's own project needs a `cache: false` target,
+such as this repository's workspace one:
+
 ```bash
-nx run lexico-api:codependix-measure --projects=lexico-db,lexico-api
-nx run logging:codependix-measure --tags=type:package --dependencies=false
+nx run configuration:codependix-measure --projects=lexico-db,lexico-api
+nx run configuration:codependix-measure --tags=type:package --dependencies=false
 ```
 
 | Option          | Meaning                                                                                                                 |

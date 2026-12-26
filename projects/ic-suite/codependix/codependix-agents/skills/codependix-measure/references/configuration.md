@@ -117,7 +117,7 @@ a synthetic module built from every `*.module.ts` under `src/`.
 root, to the JSON `nx graph --file=graph.json` emits, read instead of resolving
 the working directory's own graph. It is **trusted**: a stale or edited file
 yields a wrong diagram, not a failure. NestJS and file-import levels still need
-real files on disk.
+real files on disk. `compare` ignores it and reads each side's own Nx graph.
 
 Rules the graphs are judged against: [boundary-rules.md](boundary-rules.md).
 The per-project gate's registration: [nx-gate.md](nx-gate.md).

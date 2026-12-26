@@ -77,10 +77,10 @@ codependix compare --config <path> --base origin/main
 ```
 
 It measures where the branch left `--base` and the working tree (or `--head`),
-both under the checked-out configuration, and prints only what changed: cycles
-new, changed, or gone, then dependencies added and removed. It exits `0`
-whatever changed, and fails only when it cannot compare. Nothing changed prints
-`No dependencies changed.`
+both under the after side's copy of the configuration, and prints only what
+changed: cycles new, changed, or gone, then dependencies added and removed. It
+exits `0` whatever changed, and fails only when it cannot compare. Nothing
+changed prints `No dependencies changed.`
 
 In a workspace using the `@codependix/nx` plugin, run a project's
 `codependix-compare` target. Flags and how to read the report are in

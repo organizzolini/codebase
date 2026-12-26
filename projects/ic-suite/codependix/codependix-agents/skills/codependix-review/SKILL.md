@@ -37,6 +37,17 @@ NestJS modules and file imports. Both matter: a removal can orphan a file or
 module. Test files' imports are only counted. How to read it is in the
 `codependix-measure` skill.
 
+A new or deleted project's file imports are only a count too. To read a new
+project's, check the branch out and run:
+
+```bash
+codependix measure --config <path> --projects <project> --check reports --no-nx-projects --no-nestjs-modules
+```
+
+It writes nothing and prints the project's imports as a diagram, one arrow each,
+if the configuration names a workspace destination for `fileImports`. It exits
+`1` while the project has no committed report, which is not a finding.
+
 - A multi-hop question ("can A now reach B through the new edge?") is
   `codependix path A B --config <path>` run at both refs; see
   `codependix-measure`. A new path between nodes that had none is a bigger
