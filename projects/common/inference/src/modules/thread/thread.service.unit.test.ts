@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -54,7 +54,24 @@ async function build(
   return { checkpointer, service: instance };
 }
 
+function tupleOf(
+  channelValues: Record<string, unknown>,
+  pendingWrites: [string, string, unknown][] = [],
+): CheckpointTuple {
+  return {
+    checkpoint: { channel_values: channelValues },
+    config: {},
+    pendingWrites,
+  } as unknown as CheckpointTuple;
+}
+
 describe(ThreadService, () => {
+  let service: ThreadService;
+
+  beforeAll(async () => {
+    ({ service } = await build(undefined));
+  });
+
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
@@ -136,5 +153,120 @@ describe(ThreadService, () => {
         messagesChannel: "messages",
       }),
     ).resolves.toMatch(/### Step 0\n\n```text\na\n```/u);
+  });
+
+  describe("statusOf", () => {
+    it("is completed when no node is waiting", () => {
+      expect(service.statusOf(tupleOf({ total: 3 }))).toBe("completed");
+    });
+
+    it("is incomplete when a node is waiting", () => {
+      expect(service.statusOf(tupleOf({ "branch:to:two": null }))).toBe(
+        "incomplete",
+      );
+    });
+
+    it("is incomplete when only the input was saved", () => {
+      expect(service.statusOf(tupleOf({ __start__: {} }))).toBe("incomplete");
+    });
+
+    it("is failed when an error was recorded, even with a node waiting", () => {
+      expect(
+        service.statusOf(
+          tupleOf({ "branch:to:two": null }, [
+            ["task", "__error__", { message: "boom", name: "Error" }],
+          ]),
+        ),
+      ).toBe("failed");
+    });
+  });
+
+  describe("errorMessageOf", () => {
+    it("reads the recorded message", () => {
+      expect(
+        service.errorMessageOf(
+          tupleOf({}, [["task", "__error__", { message: "boom" }]]),
+        ),
+      ).toBe("boom");
+    });
+
+    it("is undefined without an error, or when the error has no message", () => {
+      expect(service.errorMessageOf(tupleOf({}))).toBeUndefined();
+      expect(
+        service.errorMessageOf(tupleOf({}, [["task", "__error__", "boom"]])),
+      ).toBeUndefined();
+    });
+
+    it("is undefined when the checkpoint has no pending writes", () => {
+      expect(
+        service.errorMessageOf({ checkpoint: { channel_values: {} } } as never),
+      ).toBeUndefined();
+    });
+  });
+
+  describe("hasNextTask", () => {
+    it("looks for the trigger channels", () => {
+      expect(service.hasNextTask(tupleOf({ "branch:to:x": null }))).toBe(true);
+      expect(service.hasNextTask(tupleOf({ branch: 1 }))).toBe(false);
+    });
+  });
+
+  describe("stateValuesOf", () => {
+    it("drops LangGraph's own channels", () => {
+      expect(
+        service.stateValuesOf(tupleOf({ "branch:to:x": null, name: "state" })),
+      ).toStrictEqual({ name: "state" });
+    });
+  });
+
+  describe("messagesFrom", () => {
+    it("reads a list and treats anything else as empty", () => {
+      expect(service.messagesFrom(["a", 1])).toStrictEqual(["a", 1]);
+      expect(service.messagesFrom("a")).toStrictEqual([]);
+      expect(service.messagesFrom(undefined)).toStrictEqual([]);
+    });
+  });
+
+  describe("messagesAddedAt", () => {
+    it("reads what the channel gained beyond the messages already seen", () => {
+      expect(
+        service.messagesAddedAt(
+          tupleOf({ messages: ["a", "b", "c"] }),
+          "messages",
+          1,
+        ),
+      ).toStrictEqual(["b", "c"]);
+    });
+
+    it("is empty without a channel", () => {
+      expect(
+        service.messagesAddedAt(tupleOf({ messages: ["a"] }), undefined, 0),
+      ).toStrictEqual([]);
+    });
+  });
+
+  describe("nodesWaitingAt", () => {
+    it("names the nodes the trigger channels will run, and the entry point", () => {
+      expect(
+        service.nodesWaitingAt(
+          tupleOf({ __start__: {}, "branch:to:one": null, "branch:to:two": 1 }),
+        ),
+      ).toStrictEqual(["__start__", "one", "two"]);
+    });
+
+    it("is empty without a checkpoint", () => {
+      expect(service.nodesWaitingAt(undefined)).toStrictEqual([]);
+    });
+  });
+
+  describe("fenced", () => {
+    it("fences text as it is and anything else as JSON", () => {
+      expect(service.fenced("hello")).toBe("```text\nhello\n```");
+      expect(service.fenced({ a: 1 })).toBe('```json\n{\n  "a": 1\n}\n```');
+    });
+
+    it("uses a fence longer than any run of backticks inside", () => {
+      expect(service.fenced("a ```` b")).toBe("`````text\na ```` b\n`````");
+    });
   });
 });

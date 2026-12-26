@@ -18,6 +18,7 @@ import {
   inferenceEnvironmentSchema,
 } from "./inference.constants";
 import { InferenceService } from "./inference.service";
+import { InferenceFailuresService } from "./modules/inference-failures/inference-failures.service";
 
 import type { InferenceTier } from "./inference.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -88,6 +89,7 @@ const moduleOptions = {
         getOrThrow: (key: string) => environment[key],
       },
     },
+    InferenceFailuresService,
   ],
 };
 
@@ -387,7 +389,9 @@ describe(InferenceService, () => {
       const { instance: paced } = await buildTestingModule(InferenceService, {
         providers: [
           ...moduleOptions.providers.filter(
-            ({ provide }) => provide !== RateLimiterService,
+            (provider) =>
+              !("provide" in provider) ||
+              provider.provide !== RateLimiterService,
           ),
           RateLimiterService,
         ],
@@ -909,5 +913,16 @@ describe(InferenceService, () => {
     expect.hasAssertions();
 
     await expectLoggerContext(InferenceService, moduleOptions);
+  });
+
+  describe("addUsage", () => {
+    it("sums two token counts", () => {
+      expect(
+        service.addUsage(
+          { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
+          { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
+        ),
+      ).toStrictEqual({ inputTokens: 11, outputTokens: 22, totalTokens: 33 });
+    });
   });
 });

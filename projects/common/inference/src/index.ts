@@ -48,4 +48,3 @@ export type {
   ThreadStep,
   ThreadSummary,
 } from "./modules/thread/thread.types";
-export { fenced } from "./modules/thread/thread.utilities";

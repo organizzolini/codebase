@@ -37,7 +37,14 @@ async function build(): Promise<{
     providers: PROVIDERS,
   });
 
-  return { service: instance, threads: mock(ThreadService) };
+  const threads = mock(ThreadService);
+
+  // The markdown these tests read keeps its real fences.
+  threads.fenced.mockImplementation((value) =>
+    ThreadService.prototype.fenced(value),
+  );
+
+  return { service: instance, threads };
 }
 
 function summaryOf(overrides: Partial<ThreadSummary> = {}): ThreadSummary {

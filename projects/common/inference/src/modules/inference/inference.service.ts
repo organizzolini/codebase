@@ -15,21 +15,13 @@ import {
   INFERENCE_EMBEDDING_MAXIMUM_DELAY_MILLISECONDS,
   INFERENCE_MAXIMUM_ATTEMPTS,
   INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
+  INFERENCE_MINIMUM_DELAY_MILLISECONDS,
   INFERENCE_TIER_TEMPERATURES,
   INFERENCE_TIMEOUT_MILLISECONDS,
   InferenceMissError,
   usageMetadataSchema,
 } from "./inference.constants";
-import {
-  addUsage,
-  asError,
-  chunk,
-  delayBefore,
-  isServerFailure,
-  isTransientFailure,
-  pause,
-  reasoningSetting,
-} from "./inference.utilities";
+import { InferenceFailuresService } from "./modules/inference-failures/inference-failures.service";
 
 import type {
   EmbeddingResult,
@@ -58,6 +50,7 @@ export class InferenceService {
   constructor(
     @Inject(ConfigService)
     private readonly configuration: InferenceConfiguration,
+    private readonly inferenceFailuresService: InferenceFailuresService,
     private readonly logger: LoggerService,
     private readonly embeddings: EmbeddingsService,
     private readonly rateLimiter: RateLimiterService,
@@ -71,14 +64,16 @@ export class InferenceService {
     jitter: false,
     maximumAttempts: INFERENCE_MAXIMUM_ATTEMPTS,
     maximumDelay: INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
-    shouldRetry: isTransientFailure,
+    shouldRetry: (error) =>
+      this.inferenceFailuresService.isTransientFailure(error),
   };
 
   private readonly embeddingPolicy: RetryPolicy = {
     jitter: true,
     maximumAttempts: INFERENCE_EMBEDDING_MAXIMUM_ATTEMPTS,
     maximumDelay: INFERENCE_EMBEDDING_MAXIMUM_DELAY_MILLISECONDS,
-    shouldRetry: isTransientFailure,
+    shouldRetry: (error) =>
+      this.inferenceFailuresService.isTransientFailure(error),
   };
 
   private readonly models = new Map<string, ChatOpenRouter>();
@@ -86,6 +81,27 @@ export class InferenceService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Splits a list into runs of at most `size`. */
+  private chunk<Item>(items: Item[], size: number): Item[][] {
+    return Array.from(
+      { length: Math.ceil(items.length / size) },
+      (_unused, run) => items.slice(run * size, (run + 1) * size),
+    );
+  }
+
+  /** Milliseconds to wait after a failed attempt: doubling, capped, maybe jittered. */
+  private delayBefore(attempt: number, policy: RetryPolicy): number {
+    const ceiling = Math.min(
+      policy.maximumDelay,
+      INFERENCE_MINIMUM_DELAY_MILLISECONDS * 2 ** (attempt - 1),
+    );
+
+    // Jitter spreads concurrent callers while keeping at least half the wait.
+    return policy.jitter
+      ? Math.round(ceiling * (0.5 + Math.random() / 2))
+      : ceiling;
+  }
 
   /** Embeds one batch through the retry loop. */
   private async embedBatch(
@@ -99,8 +115,11 @@ export class InferenceService {
         ...this.embeddingPolicy,
         // A failing batch is halved, not repeated; one text is retried.
         shouldRetry: (error) =>
-          isTransientFailure(error) &&
-          !(texts.length > 1 && isServerFailure(error)),
+          this.inferenceFailuresService.isTransientFailure(error) &&
+          !(
+            texts.length > 1 &&
+            this.inferenceFailuresService.isServerFailure(error)
+          ),
       },
     );
   }
@@ -125,11 +144,38 @@ export class InferenceService {
       temperature: INFERENCE_TIER_TEMPERATURES[tier],
       ...(reasoningTokens === undefined
         ? {}
-        : { modelKwargs: { reasoning: reasoningSetting(reasoningTokens) } }),
+        : {
+            modelKwargs: { reasoning: this.reasoningSetting(reasoningTokens) },
+          }),
     });
     this.models.set(key, created);
 
     return created;
+  }
+
+  /** Waits out a delay, ending early when the caller's signal aborts. */
+  private async pause(
+    delay: number,
+    signal: AbortSignal | undefined,
+  ): Promise<void> {
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, delay);
+      signal?.addEventListener(
+        "abort",
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        { once: true },
+      );
+    });
+  }
+
+  /** OpenRouter's reasoning field for a token limit, where 0 turns it off. */
+  private reasoningSetting(
+    tokens: number,
+  ): { effort: "none" } | { max_tokens: number } {
+    return tokens === 0 ? { effort: "none" } : { max_tokens: tokens };
   }
 
   /** The per-call timeout, joined with the caller's abort signal when given. */
@@ -172,10 +218,13 @@ export class InferenceService {
       try {
         const result = await attempt();
 
-        return { output: result.output, usage: addUsage(usage, result.usage) };
+        return {
+          output: result.output,
+          usage: this.addUsage(usage, result.usage),
+        };
       } catch (error) {
         if (error instanceof InferenceMissError) {
-          usage = addUsage(usage, error.usage);
+          usage = this.addUsage(usage, error.usage);
         }
 
         signal?.throwIfAborted();
@@ -184,16 +233,16 @@ export class InferenceService {
           attemptNumber >= policy.maximumAttempts ||
           !policy.shouldRetry(error)
         ) {
-          throw asError(error);
+          throw this.inferenceFailuresService.asError(error);
         }
 
-        const delay = delayBefore(attemptNumber, policy);
+        const delay = this.delayBefore(attemptNumber, policy);
         this.logger.warn("⚠️ Retrying a failed inference call", undefined, {
           attempt: attemptNumber,
           delay,
-          reason: asError(error).message,
+          reason: this.inferenceFailuresService.asError(error).message,
         });
-        await pause(delay, signal);
+        await this.pause(delay, signal);
         signal?.throwIfAborted();
       }
     }
@@ -201,13 +250,22 @@ export class InferenceService {
 
   // 🌎 Public Methods
 
+  /** Sums two token counts. */
+  public addUsage(first: TokenUsage, second: TokenUsage): TokenUsage {
+    return {
+      inputTokens: first.inputTokens + second.inputTokens,
+      outputTokens: first.outputTokens + second.outputTokens,
+      totalTokens: first.totalTokens + second.totalTokens,
+    };
+  }
+
   /** Embeds texts in order, in batches of 500 that halve on a 5xx. */
   async embed(
     model: string,
     texts: string[],
     options: EmbedOptions = {},
   ): Promise<InferenceResult<EmbeddingResult>> {
-    const pending = chunk(texts, EMBEDDING_BATCH_SIZE);
+    const pending = this.chunk(texts, EMBEDDING_BATCH_SIZE);
     const vectors: number[][] = [];
     let usage = EMPTY_USAGE;
     let producedBy = model;
@@ -217,14 +275,17 @@ export class InferenceService {
         const result = await this.embedBatch(model, batch, options);
 
         vectors.push(...result.output.vectors);
-        usage = addUsage(usage, result.usage);
+        usage = this.addUsage(usage, result.usage);
         producedBy = result.output.model;
       } catch (error) {
-        if (batch.length < 2 || !isServerFailure(error)) {
+        if (
+          batch.length < 2 ||
+          !this.inferenceFailuresService.isServerFailure(error)
+        ) {
           throw error;
         }
 
-        pending.unshift(...chunk(batch, Math.ceil(batch.length / 2)));
+        pending.unshift(...this.chunk(batch, Math.ceil(batch.length / 2)));
       }
     }
 
