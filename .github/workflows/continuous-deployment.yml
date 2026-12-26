@@ -260,6 +260,9 @@ jobs:
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&
           env.RELEASE_SUPERSEDED != 'true'
+        # The whole workspace peaks above Node's smaller default heaps.
+        env:
+          NODE_OPTIONS: --max-old-space-size=7168
         run: pnpm exec nx run configuration:callidescope-measure:write
 
       - name: 🕸️ Graph Dependencies
