@@ -1,36 +1,46 @@
 ---
-name: codependix-map
-description: "Run codependix measure checks, answer what-depends-on-what questions, fix a failed run, configure boundary rules."
+name: codependix-measure
+description: "Run and read codependix: measure to check boundary rules and write dependency graphs, fix a failed run or configure it, answer what depends on what with path; compare to see how a branch changed dependencies."
 license: MIT
 ---
 
-# Mapping a workspace with codependix
+# Running codependix and reading what it says
 
-Codependix reads what each project in an Nx workspace depends on and renders it
-as three graphs: the Nx project graph, a NestJS project's module graph, and a
-project's file-level import graph (TypeScript, and Python for projects tagged
-`language:python`). It writes each graph to the destinations the configuration
-names (a JSON file, a Markdown anchor block spliced into an existing file, or
-both) and judges the graphs against declared boundary rules.
+Codependix reads what each project in an Nx workspace depends on as three
+graphs: the Nx project graph, a NestJS project's module graph, and a project's
+file-level import graph (TypeScript, and Python for projects tagged
+`language:python`). It judges them against declared boundary rules, and can
+write each one as a JSON file or a Markdown anchor block.
 
-One skill covers all of it: measure the graphs, read what was drawn, answer a question
-from it, act on a failure. Reviewing whether a change's new edges make sense is
-`codependix-review`.
+`@codependix/cli` provides the `codependix` binary, with three commands:
+
+```bash
+codependix measure --config <path>                        # where the code stands
+codependix compare --config <path> --base origin/main     # what a branch changed
+codependix path project-a project-c --config <path>       # how one node reaches another
+```
+
+**`measure` says where the dependencies stand**: run it to check boundary rules
+or to publish graphs. **`compare` says what a change did to them**: run it
+before a review or a pull request. `compare` judges no rule, so it never stands
+in for `measure`.
+
+Judging whether a change's new edges make sense is the `codependix-review`
+skill.
 
 ## The configuration decides everything
 
 Which graphs are written, for which projects, and where, is a function of the
-configuration, not of flags. The one command is `codependix measure`, and every
-run names its configuration with `--config <path>`: the flag is required,
-nothing is searched for, and a relative path resolves against the working
-directory.
+configuration, not of flags. All three commands name it with `--config <path>`:
+the flag is required, nothing is searched for, and a relative path resolves
+against the working directory.
 
 > **A configuration that selects no project, or a project with no file of its
 > own, resolves every graph type to `target: "none"` and produces nothing.**
 > The run exits 0 and writes no files. A `--write` that wrote nothing is a
 > configuration question; see `references/failures.md`.
 
-## Running it
+## `measure`: check and write
 
 `--check` takes a comma-separated set and names which finding fails the run:
 
@@ -46,8 +56,10 @@ codependix measure --check boundaries --directory . --config <path>
 codependix measure --check reports --directory . --config <path>
 ```
 
-- **A bare `measure` is `--check boundaries`.** It never checks `reports`,
-  which only `--check reports` does. A `--check` with no value is refused.
+- **A bare `measure` is `--check boundaries`**, and so is the Nx target's
+  `check`, its default. Both judge graphs built fresh and **never judge the
+  committed ones**: only `--check reports` does that. A `--check` with no value
+  is refused.
 - `--write --check boundaries` is legal. `--write --check reports` is refused:
   an export cannot be stale in the run that just wrote it.
 - Run from the workspace root with `--directory .`, and select projects with
@@ -58,16 +70,21 @@ codependix measure --check reports --directory . --config <path>
   `references/reading-output.md`. **Never hand-edit inside the anchor
   markers**: the next `--write` replaces the block wholesale.
 
-## Comparing a branch
+## `compare`: what a branch changed
 
 ```bash
-codependix compare --base origin/main --config <path>
+codependix compare --config <path> --base origin/main
 ```
 
-It prints the dependencies and cycles added, changed, and removed since the
-branch left `--base`, or one sentence when nothing changed, and exits 0 either
-way. `--head`, `--projects`, `--tags`, `--maximum-characters`, and `--output`
-narrow or redirect it.
+It measures where the branch left `--base` and the working tree (or `--head`),
+both under the checked-out configuration, and prints only what changed: cycles
+new, changed, or gone, then dependencies added and removed. It exits `0`
+whatever changed, and fails only when it cannot compare. Nothing changed prints
+`No dependencies changed.`
+
+In a workspace using the `@codependix/nx` plugin, run a project's
+`codependix-compare` target. Flags and how to read the report are in
+`references/comparison-reports.md`.
 
 ## Answering dependency questions
 
@@ -123,11 +140,12 @@ side to decouple.
 
 ## Which reference to open
 
-| Need                                                         | Open                           |
-| ------------------------------------------------------------ | ------------------------------ |
-| Flags, project selection, the per-project gate command       | `references/running.md`        |
-| Reading boundary reports, Mermaid, and JSON                  | `references/reading-output.md` |
-| A failed, stale, or empty run; a rejected command line       | `references/failures.md`       |
-| Config files, graph types, targets, destinations, globs      | `references/configuration.md`  |
-| Writing `boundaries` rules, selectors, and charging          | `references/boundary-rules.md` |
-| Registering `@codependix/nx` and the gate's executor options | `references/nx-gate.md`        |
+| Need                                                         | Open                               |
+| ------------------------------------------------------------ | ---------------------------------- |
+| Comparing a branch, or reading a comparison report           | `references/comparison-reports.md` |
+| Flags, project selection, the per-project gate command       | `references/running.md`            |
+| Reading boundary reports, Mermaid, and JSON                  | `references/reading-output.md`     |
+| A failed, stale, or empty run; a rejected command line       | `references/failures.md`           |
+| Config files, graph types, targets, destinations, globs      | `references/configuration.md`      |
+| Writing `boundaries` rules, selectors, and charging          | `references/boundary-rules.md`     |
+| Registering `@codependix/nx` and the gate's executor options | `references/nx-gate.md`            |

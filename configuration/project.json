@@ -29,7 +29,7 @@
       "!{workspaceRoot}/.agents/skills/brainstorming/**",
       "!{workspaceRoot}/.agents/skills/callidescope-measure/**",
       "!{workspaceRoot}/.agents/skills/callidescope-review/**",
-      "!{workspaceRoot}/.agents/skills/codependix-map/**",
+      "!{workspaceRoot}/.agents/skills/codependix-measure/**",
       "!{workspaceRoot}/.agents/skills/codependix-review/**",
       "!{workspaceRoot}/.agents/skills/codometer-measure/**",
       "!{workspaceRoot}/.agents/skills/codometer-review/**",

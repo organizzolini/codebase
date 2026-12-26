@@ -61,7 +61,7 @@ dist/** linguist-generated
 .agents/skills/brainstorming/** linguist-vendored
 .agents/skills/callidescope-measure/** linguist-vendored
 .agents/skills/callidescope-review/** linguist-vendored
-.agents/skills/codependix-map/** linguist-vendored
+.agents/skills/codependix-measure/** linguist-vendored
 .agents/skills/codependix-review/** linguist-vendored
 .agents/skills/codometer-measure/** linguist-vendored
 .agents/skills/codometer-review/** linguist-vendored

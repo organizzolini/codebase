@@ -232,10 +232,10 @@ and [a container that cannot boot](../codependix-examples/examples/boundary-boot
 Agent skills for coding agents working with codependix are published in
 [`@codependix/agents`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents):
 
-| Skill                                                                                                                                              | Description                                                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`codependix-map`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-map)       | Run the measure and its checks, answer what-depends-on-what, fix a failed run, configure rules |
-| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review) | Review a change's new dependency edges for sense                                               |
+| Skill                                                                                                                                                | Description                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`codependix-measure`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-measure) | Run the measure and its checks, compare a branch, answer what-depends-on-what, configure rules |
+| [`codependix-review`](https://github.com/Organizzolini/codebase/tree/main/projects/ic-suite/codependix/codependix-agents/skills/codependix-review)   | Review a change's new dependency edges for sense                                               |
 
 ## Examples
 

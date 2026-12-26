@@ -53,7 +53,7 @@
     ".agents/skills/brainstorming/**",
     ".agents/skills/callidescope-measure/**",
     ".agents/skills/callidescope-review/**",
-    ".agents/skills/codependix-map/**",
+    ".agents/skills/codependix-measure/**",
     ".agents/skills/codependix-review/**",
     ".agents/skills/codometer-measure/**",
     ".agents/skills/codometer-review/**",

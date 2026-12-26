@@ -97,6 +97,14 @@ does not still runs and judges only the matches, logging
 after a green run from a typed list and fix the spelling. A selection matching
 nothing at all is refused.
 
+## A comparison that failed
+
+`compare` judges nothing, so a non-zero exit means it could not compare, and
+the log gives the reason. "share no commit" is a shallow clone: fetch more
+history, or name another `--base`. A side that could not be measured is named:
+reproduce it with `measure` on that ref. An argument, a `--projects` entry
+neither ref matches, and an `--output` in a missing folder are refused first.
+
 ## A rejected command line
 
 The whole command line is read first, and every mistake is collected before any

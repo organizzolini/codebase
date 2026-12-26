@@ -41,7 +41,7 @@ matching in part is warned about on stderr.
 
 In an Nx workspace the `@codependix/nx` plugin infers a cached
 `codependix-measure` target, and a `codependix-compare`, for every project with
-a `project.json`:
+a `project.json` except the workspace root:
 
 ```bash
 nx run my-project:codependix-measure   # one project
