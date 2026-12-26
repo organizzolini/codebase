@@ -3241,6 +3241,7 @@ const sharedConfiguration = {
 
 /** Shared words, each defined only in its home project's glossary. */
 const HOME_WORDS = {
+  "codependix-core": ["former"],
   configuration: [
     "anchor",
     "boundary",
