@@ -28,3 +28,9 @@ export interface CompareExecutorOptions {
   /** Link every name to its file in this pull request. */
   readonly pullRequestUrl?: string | undefined;
 }
+
+/** One invocation of the compare executor. */
+export interface CompareTaskArguments {
+  readonly context: CompareExecutorContext;
+  readonly options: CompareExecutorOptions;
+}
