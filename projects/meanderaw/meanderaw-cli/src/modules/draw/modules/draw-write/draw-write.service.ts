@@ -30,6 +30,11 @@ export class DrawWriteService {
 
   // 🔏 Private Methods
 
+  /** The schema of the DuckLake copies. */
+  private analyticalSchema(): string {
+    return `${String(this.meanderRepository.metadata.schema)}_analytical`;
+  }
+
   /** Links each meander to its attributes. */
   private async insertLinks(
     manager: EntityManager,
@@ -100,23 +105,13 @@ export class DrawWriteService {
 
   // 🌎 Public Methods
 
-  /** Empties the meanders and their links. */
-  async clear(manager: EntityManager): Promise<void> {
-    await manager.query(
-      `TRUNCATE ${this.linkTable()}, ${this.table(Meander, manager)}`,
-    );
-  }
-
   /**
-   * Drops the change marks this transaction made, so the analytical copies
-   * refresh once, after the draw, and not every minute during it.
+   * Drops every waiting change mark, so the analytical copies refresh once,
+   * after the draw, and not every minute during it.
    */
   async dropChangeMarks(manager: EntityManager): Promise<void> {
-    const { schema } = this.meanderRepository.metadata;
-
     await manager.query(
-      `DELETE FROM ${String(schema)}_analytical.ingest_changes
-       WHERE xmin = pg_current_xact_id()::xid`,
+      `DELETE FROM ${this.analyticalSchema()}.ingest_changes`,
     );
   }
 
@@ -146,7 +141,17 @@ export class DrawWriteService {
     );
   }
 
-  /** Reclaims the replaced rows and refreshes statistics, after the commit. */
+  /**
+   * Holds the analytical ingest's lock until the transaction ends. An ingest
+   * already reading would otherwise copy the tables a draw has just emptied.
+   */
+  async lockIngest(manager: EntityManager): Promise<void> {
+    await manager.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+      this.analyticalSchema(),
+    ]);
+  }
+
+  /** Reclaims dead rows and refreshes statistics, after the draw. */
   async vacuum(): Promise<void> {
     const { metadata } =
       this.meanderRepository.manager.getRepository(AttributeExpression);

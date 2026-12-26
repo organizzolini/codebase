@@ -72,19 +72,20 @@ describe(DrawWriteService, () => {
     expect(instance).toBeInstanceOf(DrawWriteService);
   });
 
-  it("empties the links with the meanders they reference", async () => {
-    await service.clear(manager);
+  it("waits for a running ingest, under the lock the ingest takes", async () => {
+    await service.lockIngest(manager);
 
-    expect(statements(manager)).toStrictEqual([
-      "TRUNCATE meanderaw.meander_attributes, meanderaw.Meander",
-    ]);
+    expect(manager.query).toHaveBeenCalledExactlyOnceWith(
+      "SELECT pg_advisory_xact_lock(hashtext($1))",
+      ["meanderaw_analytical"],
+    );
   });
 
-  it("withholds only the change marks of its own transaction", async () => {
+  it("drops every waiting change mark", async () => {
     await service.dropChangeMarks(manager);
 
     expect(statements(manager)).toStrictEqual([
-      "DELETE FROM meanderaw_analytical.ingest_changes WHERE xmin = pg_current_xact_id()::xid",
+      "DELETE FROM meanderaw_analytical.ingest_changes",
     ]);
   });
 

@@ -51,10 +51,11 @@ on every run and for any number of workers.
 **A draw commits a batch at a time, while one outer transaction holds the writers' lock.**
 `DrawRunService` empties the tables, commits each batch through `DrawWriteService` on another
 connection, then drops the number values nothing holds, and runs `VACUUM ANALYZE`. A draw writes no
-file. Every step but the last deletes its own analytical change marks (`dropChangeMarks`) before it
-commits. Without that, the pg_cron job would copy the whole table again every minute of a draw.
-So the DuckLake copies keep the old meanders until the draw ends, while Postgres holds only
-the new ones. A site on that database lacks rows in between, so draw locally and sync.
+file. Every step but the last drops the waiting analytical change marks (`dropChangeMarks`) before
+it commits. Without that, the pg_cron job would copy the whole table again every minute of a draw.
+The first step also takes the ingest's own lock (`lockIngest`): `TRUNCATE` ignores snapshots, so an
+ingest already running would copy empty tables. The site reads only the DuckLake copies, so it keeps
+the old meanders until the draw ends. After a failed draw it keeps them until the next change.
 
 **A draw logs a progress line at most every ten seconds**, out of
 `DrawEnumerationService.estimate`, which counts each shape by symmetry. It runs slightly over: a

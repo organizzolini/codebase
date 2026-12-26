@@ -68,6 +68,7 @@ describe(DrawRunService, () => {
       {
         provide: MeanderawDatabaseService,
         useValue: createMock<MeanderawDatabaseService>({
+          clear: step("clear"),
           inWriteTransaction: async (
             work: (entities: EntityManager) => Promise<unknown>,
           ) => {
@@ -92,10 +93,10 @@ describe(DrawRunService, () => {
       {
         provide: DrawWriteService,
         useValue: createMock<DrawWriteService>({
-          clear: step("clear"),
           dropChangeMarks: step("unmark"),
           dropUnusedValues: step("drop"),
           insert,
+          lockIngest: step("lock ingest"),
           vacuum: step("vacuum"),
         }),
       },
@@ -148,6 +149,7 @@ describe(DrawRunService, () => {
 
     expect(steps).toStrictEqual([
       "lock",
+      "lock ingest",
       "clear",
       "attributes",
       "unmark",

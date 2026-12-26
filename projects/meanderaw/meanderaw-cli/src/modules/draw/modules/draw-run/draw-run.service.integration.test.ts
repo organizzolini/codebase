@@ -185,7 +185,10 @@ describe("drawRunService draw run", () => {
     async () => {
       // A meander and a value only the old set holds.
       await drawRun.command.run([], { code: TYPED });
-      await query("DELETE FROM meanderaw_analytical.ingest_changes");
+      // Its mark still waits when the draw starts.
+      await expect(
+        count("meanderaw_analytical.ingest_changes"),
+      ).resolves.toBeGreaterThan(0);
       const writer = drawRun.writer;
       const insert = writer.insert.bind(writer);
       const seen: { marks: number; meanders: number }[] = [];
@@ -209,6 +212,27 @@ describe("drawRunService draw run", () => {
     },
     DRAW_RUN_TIMEOUT_MILLISECONDS,
   );
+
+  it("empties nothing while an ingest is reading", async () => {
+    const before = await count("meanderaw.meanders");
+    vi.spyOn(drawRun.writer, "insert").mockRejectedValue(new Error("💥 stop"));
+    let draw: Promise<unknown> = Promise.resolve();
+
+    await drawRun.dataSource.transaction(async (ingest) => {
+      await ingest.query(
+        "SELECT pg_advisory_xact_lock(hashtext('meanderaw_analytical'))",
+      );
+      draw = Promise.allSettled([drawRun.drawRunService.run()]);
+      await expect
+        .poll(async () => count("pg_locks WHERE NOT granted"))
+        .toBeGreaterThanOrEqual(1);
+
+      await expect(count("meanderaw.meanders")).resolves.toBe(before);
+    });
+    await draw;
+
+    await expect(count("meanderaw.meanders")).resolves.toBe(0);
+  });
 
   it(
     "keeps the batches before a failure, and the next draw starts over",

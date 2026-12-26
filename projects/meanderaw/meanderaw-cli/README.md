@@ -78,8 +78,8 @@ A full draw commits as it goes, while any other writer waits for it to end:
 
 It logs each shape it starts, and every ten seconds how many meanders it has written, out of
 about how many. A draw that fails keeps the batches before it, and the next one starts over.
-The analytical copies the site searches refresh once, after the draw. Until then a site on
-the same database misses rows, so draw into a local database and sync it.
+The site reads the analytical copies, which refresh once, after the draw, so it shows the old
+meanders until then. Sync a database only after its draw has finished.
 
 Worker threads (`DRAW_WORKERS`) only spell and measure, at most two batches each
 ahead of the writer, so memory does not grow with the corpus. `DRAW_EDGE_BUDGET` chooses

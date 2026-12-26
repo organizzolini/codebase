@@ -114,7 +114,8 @@ export class DrawRunService {
       async (manager) => {
         const startedAt = Date.now();
         const ids = await this.commit(manager.dataSource, async (batch) => {
-          await this.drawWriteService.clear(batch);
+          await this.drawWriteService.lockIngest(batch);
+          await this.databaseService.clear(batch);
 
           return this.catalogService.sync(batch);
         });
@@ -128,6 +129,8 @@ export class DrawRunService {
 
           if (Date.now() - loggedAt >= DRAW_PROGRESS_INTERVAL_MILLISECONDS) {
             loggedAt = Date.now();
+            // Fails now, not at the end, if the lock's connection is gone.
+            await manager.query("SELECT 1");
             this.logProgress(total, estimate, startedAt);
           }
         }
