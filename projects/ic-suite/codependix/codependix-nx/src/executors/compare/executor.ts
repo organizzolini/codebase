@@ -1,8 +1,7 @@
 // 🛠️ Utilities
 
+import { CompareTaskService } from "../../modules/compare-task/compare-task.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
-
-import { publishComparison } from "./compare.utilities";
 
 import type { CompareExecutorOptions } from "./executor.types";
 import type { ExecutorContext } from "@nx/devkit";
@@ -17,7 +16,9 @@ export default async function compareExecutor(
   const runContext = await openRunContext();
 
   try {
-    await publishComparison({ context, options, runContext });
+    await runContext
+      .get(CompareTaskService)
+      .publishComparison({ context, options });
   } finally {
     await runContext.close();
   }
