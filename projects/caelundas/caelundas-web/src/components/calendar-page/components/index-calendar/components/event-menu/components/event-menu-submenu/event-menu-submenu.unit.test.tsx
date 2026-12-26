@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ContextMenu, ContextMenuContent } from "@codebase/presentation";
@@ -167,16 +167,39 @@ describe(EventMenuSubmenu, () => {
     );
   });
 
-  it("focuses attribute search as the submenu opens", async () => {
-    expect.hasAssertions();
-
-    await openAttributes([toAttribute("sign", 0)]);
-
-    await waitFor(() => {
-      expect(document.activeElement).toBe(
-        screen.getByPlaceholderText("Search attributes..."),
+  it.each(["Enter", "ArrowRight"])(
+    "focuses attribute search over the timings as %s opens the submenu",
+    async (key) => {
+      render(
+        <EventMenuSubmenu
+          icon={null}
+          items={{
+            attributes: [toAttribute("sign", 0)],
+            timings: [toAttribute("start", 0)],
+          }}
+          label="Filter by"
+        />,
+        { wrapper: OpenMenu },
       );
-    });
+
+      const trigger = screen.getByRole("menuitem", { name: "Filter by" });
+      trigger.focus();
+      fireEvent.keyDown(trigger, { key });
+
+      const search = await screen.findByPlaceholderText("Search attributes...");
+      await settleMenu();
+
+      expect(document.activeElement).toBe(search);
+    },
+  );
+
+  it("focuses attribute search as the submenu opens", async () => {
+    await openAttributes([toAttribute("sign", 0)]);
+    await settleMenu();
+
+    expect(document.activeElement).toBe(
+      screen.getByPlaceholderText("Search attributes..."),
+    );
   });
 
   it("keeps the keys typed in the search box from the menu", async () => {
@@ -268,16 +291,17 @@ async function openAttributes(attributes: EventQueryItem[]): Promise<void> {
     { wrapper: OpenMenu },
   );
 
-  const trigger = screen.getByRole("menuitem", { name: "Filter by" });
-
-  // A pointer is over an item before it clicks, and the menu then moves the focus there a frame later.
-  fireEvent.mouseMove(trigger);
-  await waitFor(() => {
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
   await screen.findByRole("tree");
+}
+
+/** Outlasts the frames in which a menu moves the focus as it opens. */
+async function settleMenu(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+  });
 }
 
 /** An attribute row at a depth, watched for its pick. */

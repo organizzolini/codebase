@@ -74,16 +74,16 @@ export class SoftwarePythonService {
   // 🌎 Public Methods
 
   /** Installs uv, then Python through it when the system one is too old. */
-  public installPython(): void {
+  public async installPython(): Promise<void> {
     this.installUv();
-    this.installPythonThroughUv();
+    await this.installPythonThroughUv();
   }
 
   /**
    * Installs Python through uv when the system one is too old, for a machine
    * where uv is already installed some other way.
    */
-  public installPythonThroughUv(): void {
+  public async installPythonThroughUv(): Promise<void> {
     console.info("🔍 Checking for Python 3.14+ installation...");
 
     if (this.hasSupportedPython()) {
@@ -95,9 +95,12 @@ export class SoftwarePythonService {
     }
 
     console.info("📦 Python 3.14+ not found. Installing via uv...");
-    this.execution.executeOrThrow(["uv", "python", "install", "3.14"], {
-      output: "inherit",
-    });
+    await this.execution.executeAsyncOrThrow([
+      "uv",
+      "python",
+      "install",
+      "3.14",
+    ]);
     console.info("✅ Python installed via uv");
   }
 }

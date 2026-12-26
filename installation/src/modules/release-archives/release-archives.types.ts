@@ -17,10 +17,12 @@ export interface ReleaseArchiveTool {
   format: ReleaseArchiveFormat;
   /** Where each executable is inside the archive; installed under its file name. */
   members: string[];
-  /** The command the tool installs, which is also what tells it is already there. */
+  /** The command the tool installs. */
   name: string;
   /** The release to install, without a leading `v`. */
   version: string;
+  /** What to pass the command so it prints its version first. */
+  versionArguments: readonly string[];
 }
 
 /** A release with its archive name, architecture, and download path settled. */
