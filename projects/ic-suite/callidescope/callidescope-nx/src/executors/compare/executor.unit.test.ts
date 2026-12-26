@@ -3,11 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
+import { CompareTaskService } from "../../modules/compare-task/compare-task.service";
 import { OptionsService } from "../../modules/options/options.service";
 
 import compareExecutor from "./executor";
 
-import type { AffectedProjectsService } from "../../modules/affected-projects/affected-projects.service";
+import type { AffectedProjectsService } from "../../modules/compare-task/modules/affected-projects/affected-projects.service";
 import type {
   BranchComparisonService,
   ComparisonDeliveryService,
@@ -24,25 +25,22 @@ const branchComparisonService = createMock<BranchComparisonService>();
 const comparisonDeliveryService = createMock<ComparisonDeliveryService>();
 const comparisonReportService = createMock<ComparisonReportService>();
 
+const compareTaskService = new CompareTaskService(
+  affectedProjectsService,
+  branchComparisonService,
+  comparisonDeliveryService,
+  comparisonReportService,
+  new OptionsService(
+    createMock<ConfigurationService>({
+      requireConfigurationPath: (file: string | undefined): string =>
+        file ?? "",
+    }),
+  ),
+);
+
 vi.mock("../../plugin-context.utilities", () => ({
-  resolveAffectedProjectsService: async (): Promise<AffectedProjectsService> =>
-    await Promise.resolve(affectedProjectsService),
-  resolveBranchComparisonService: async (): Promise<BranchComparisonService> =>
-    await Promise.resolve(branchComparisonService),
-  resolveComparisonDeliveryService:
-    async (): Promise<ComparisonDeliveryService> =>
-      await Promise.resolve(comparisonDeliveryService),
-  resolveComparisonReportService: async (): Promise<ComparisonReportService> =>
-    await Promise.resolve(comparisonReportService),
-  resolveOptionsService: async (): Promise<OptionsService> =>
-    await Promise.resolve(
-      new OptionsService(
-        createMock<ConfigurationService>({
-          requireConfigurationPath: (file: string | undefined): string =>
-            file ?? "",
-        }),
-      ),
-    ),
+  resolveCompareTaskService: async (): Promise<CompareTaskService> =>
+    await Promise.resolve(compareTaskService),
 }));
 
 const CONTEXT = createMock<ExecutorContext>({

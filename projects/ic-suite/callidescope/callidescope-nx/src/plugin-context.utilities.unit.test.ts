@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { AddressService } from "./modules/address/address.service";
+import { CompareTaskService } from "./modules/compare-task/compare-task.service";
+import { MeasureTaskService } from "./modules/measure-task/measure-task.service";
 import { OptionsService } from "./modules/options/options.service";
 import { PluginService } from "./modules/plugin/plugin.service";
 import { ProjectsService } from "./modules/projects/projects.service";
 import { ScopeService } from "./modules/scope/scope.service";
 import {
   resolveAddressService,
+  resolveCompareTaskService,
+  resolveMeasureTaskService,
   resolveOptionsService,
   resolvePluginService,
   resolveProjectsService,
@@ -19,6 +23,12 @@ describe("plugin context", () => {
 
     await expect(resolveAddressService()).resolves.toBeInstanceOf(
       AddressService,
+    );
+    await expect(resolveCompareTaskService()).resolves.toBeInstanceOf(
+      CompareTaskService,
+    );
+    await expect(resolveMeasureTaskService()).resolves.toBeInstanceOf(
+      MeasureTaskService,
     );
     await expect(resolveOptionsService()).resolves.toBeInstanceOf(
       OptionsService,

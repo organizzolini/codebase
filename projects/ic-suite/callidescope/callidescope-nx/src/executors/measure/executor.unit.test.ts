@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
+import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { OptionsService } from "../../modules/options/options.service";
 import {
   EMPTY_SCOPE_REPORT,
@@ -32,14 +33,15 @@ const optionsService = new OptionsService(
 );
 
 vi.mock("../../plugin-context.utilities", () => ({
-  resolveOptionsService: async (): Promise<OptionsService> =>
-    await Promise.resolve(optionsService),
-  resolvePluginService: async (): Promise<PluginService> =>
-    await Promise.resolve(pluginService),
-  resolvePublishService: async (): Promise<PublishService> =>
-    await Promise.resolve(publishService),
-  resolveScopeService: async (): Promise<ScopeService> =>
-    await Promise.resolve(new ScopeService(optionsService, pluginService)),
+  resolveMeasureTaskService: async (): Promise<MeasureTaskService> =>
+    await Promise.resolve(
+      new MeasureTaskService(
+        optionsService,
+        pluginService,
+        publishService,
+        new ScopeService(optionsService, pluginService),
+      ),
+    ),
 }));
 
 /**

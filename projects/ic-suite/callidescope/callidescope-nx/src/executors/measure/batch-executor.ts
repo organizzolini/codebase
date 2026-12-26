@@ -5,12 +5,11 @@ import {
   NOT_COVERED_REPORT,
 } from "../../modules/plugin/plugin.constants";
 import {
+  resolveMeasureTaskService,
   resolveOptionsService,
   resolvePluginService,
   resolveScopeService,
 } from "../../plugin-context.utilities";
-
-import { namesNoProject, publishReports } from "./measure.utilities";
 
 import type {
   RunCheckBatchTask,
@@ -139,9 +138,11 @@ async function resolveTask(args: {
   taskId: string;
 }): Promise<ResolvedTask> {
   try {
+    const measureTaskService = await resolveMeasureTaskService();
+
     if (
       args.options.covered === false &&
-      (await namesNoProject(args.options))
+      measureTaskService.namesNoProject(args.options)
     ) {
       return {
         answer: { success: true, terminalOutput: NOT_COVERED_REPORT },
@@ -194,11 +195,13 @@ async function writeTasks(
 ): Promise<Record<string, MeasureBatchTaskResult>> {
   const results: Record<string, MeasureBatchTaskResult> = {};
 
+  const measureTaskService = await resolveMeasureTaskService();
+
   for (const { context, options, projectName, taskId } of tasks) {
     let result: MeasureBatchTaskResult;
 
     try {
-      const written = await publishReports({
+      const written = await measureTaskService.publishReports({
         context: { ...context, projectName },
         options,
       });

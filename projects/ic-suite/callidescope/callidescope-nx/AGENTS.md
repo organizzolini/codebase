@@ -27,7 +27,8 @@ binary would only duplicate it with flags that drift.
 ## Modules
 
 - `address/` — Answers `depth` and `breadth` about the callables it is named, inside a resolved selection of Nx projects (`AddressService`). `runExecutor` is the whole of its two executors.
-- `affected-projects/` — Lists what a workspace comparison covers: the projects Nx calls affected, and those git says were deleted (`AffectedProjectsService`).
+- `compare-task/` — One `compare` run: selects the project or every affected one, and delivers the comparison (`CompareTaskService`). `modules/affected-projects/` lists the projects Nx calls affected, and those git says were deleted (`AffectedProjectsService`).
+- `measure-task/` — Reads which projects a `measure` task names, and writes its reports (`MeasureTaskService`).
 - `options/` — Narrows the untyped options object Nx hands a plugin (`OptionsService`).
 - `plugin/` — Everything this plugin does, behind one injectable: inference and the check (`PluginService`), over `@callidescope/core`'s `RunService` for the configuration a run reads and the report it renders.
 - `projects/` — Resolves Nx project names to the directories a callidescope run traces (`ProjectsService`). It takes the Nx graph as an argument everywhere but `readProjectGraph`, so every resolution rule is testable without a workspace.
