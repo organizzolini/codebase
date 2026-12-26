@@ -7,11 +7,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  assertAnyStored,
-  describeError,
-  selectRange,
-} from "../../../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LIBRARY_SOURCES } from "../library-sources/library-sources.constants";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
@@ -34,6 +30,7 @@ export class LatinLibraryCommand extends CommandRunner {
   constructor(
     private readonly latinLibraryCrawlService: LatinLibraryCrawlService,
     private readonly librarySourcesService: LibrarySourcesService,
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -166,9 +163,13 @@ export class LatinLibraryCommand extends CommandRunner {
         url: url.href,
       });
     } catch (error: unknown) {
-      this.logger.error("📥 Failed downloading", describeError(error), {
-        url: url.href,
-      });
+      this.logger.error(
+        "📥 Failed downloading",
+        this.ingestionRunService.describeError(error),
+        {
+          url: url.href,
+        },
+      );
     }
     return null;
   }
@@ -336,9 +337,13 @@ export class LatinLibraryCommand extends CommandRunner {
         enqueue,
       );
     } catch (error: unknown) {
-      this.logger.error("📜 Failed processing", describeError(error), {
-        urlString,
-      });
+      this.logger.error(
+        "📜 Failed processing",
+        this.ingestionRunService.describeError(error),
+        {
+          urlString,
+        },
+      );
     }
   }
 
@@ -388,7 +393,7 @@ export class LatinLibraryCommand extends CommandRunner {
 
     const fetched = new Set<string>();
     const authorPages = await this.listAuthorPages(fetched);
-    const positions = selectRange(
+    const positions = this.ingestionRunService.selectRange(
       [...authorPages.keys()],
       (position) => position,
       options,
@@ -415,7 +420,10 @@ export class LatinLibraryCommand extends CommandRunner {
         crawl,
       );
     }
-    assertAnyStored(LIBRARY_SOURCES.latinLibrary, crawl.outcomes);
+    this.ingestionRunService.assertAnyStored(
+      LIBRARY_SOURCES.latinLibrary,
+      crawl.outcomes,
+    );
 
     this.logger.info("🕷️ Scraped The Latin Library");
   }

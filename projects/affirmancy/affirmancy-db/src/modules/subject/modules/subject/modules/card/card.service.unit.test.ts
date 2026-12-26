@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { restoreRowLookups } from "../../../../../../../testing/row-lookups";
 import { SubjectService } from "../../../../subject.service";
 
 import { CardService } from "./card.service";
@@ -26,6 +27,7 @@ describe(CardService, () => {
 
     mock(SubjectService).loadSubjects.mockResolvedValue(new Map());
     mock(SubjectService).seedLookups.mockResolvedValue(new Map());
+    restoreRowLookups(mock(SubjectService));
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
       "There is no seeded row named Fire.",

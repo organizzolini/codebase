@@ -7,6 +7,7 @@ import {
   DATABASE_ENTITIES,
 } from "../database/data-source.constants";
 import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
+import { SubjectService } from "../subject/subject.service";
 
 import { GrammarService } from "./grammar.service";
 import { GrammaticalMood } from "./modules/grammatical-axis/grammatical-axis.entities";
@@ -43,7 +44,7 @@ describe("grammarService seed failure", () => {
       entities: [...DATABASE_ENTITIES],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
-      providers: [DatabaseSeedingService, GrammarService],
+      providers: [DatabaseSeedingService, GrammarService, SubjectService],
     });
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 

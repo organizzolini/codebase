@@ -16,16 +16,11 @@ describe(DrawWriteService, () => {
   let manager: EntityManager;
   let service: DrawWriteService;
 
-  const deleted: string[] = [];
-
   /** A repository per entity, with its table path as TypeORM's metadata names it. */
   const getRepository = (entity: unknown): unknown => {
     const name = typeof entity === "function" ? entity.name : String(entity);
 
     return {
-      deleteAll: vi.fn<() => void>(() => {
-        deleted.push(name);
-      }),
       metadata: {
         closureJunctionTable: { tablePath: "meanderaw.closure" },
         tablePath: `meanderaw.${name}`,
@@ -53,6 +48,7 @@ describe(DrawWriteService, () => {
             tablePath: "meanderaw.meander_attributes",
           },
         }),
+        schema: "meanderaw",
         tablePath: "meanderaw.meanders",
       },
     });
@@ -62,7 +58,6 @@ describe(DrawWriteService, () => {
   });
 
   beforeEach(() => {
-    deleted.length = 0;
     manager = createMock<EntityManager>({
       getRepository: getRepository as EntityManager["getRepository"],
     });
@@ -77,12 +72,20 @@ describe(DrawWriteService, () => {
     expect(instance).toBeInstanceOf(DrawWriteService);
   });
 
-  it("deletes rather than truncates, so readers keep the old rows", async () => {
-    await service.clear(manager);
+  it("waits for a running ingest, under the lock the ingest takes", async () => {
+    await service.lockIngest(manager);
 
-    expect(deleted).toStrictEqual(["Meander"]);
+    expect(manager.query).toHaveBeenCalledExactlyOnceWith(
+      "SELECT pg_advisory_xact_lock(hashtext($1))",
+      ["meanderaw_analytical"],
+    );
+  });
+
+  it("drops every waiting change mark", async () => {
+    await service.dropChangeMarks(manager);
+
     expect(statements(manager)).toStrictEqual([
-      "DELETE FROM meanderaw.meander_attributes",
+      "DELETE FROM meanderaw_analytical.ingest_changes",
     ]);
   });
 

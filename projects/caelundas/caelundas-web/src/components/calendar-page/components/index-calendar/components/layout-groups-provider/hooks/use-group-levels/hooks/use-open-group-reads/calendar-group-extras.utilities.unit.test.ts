@@ -60,15 +60,15 @@ describe("calendar group extras utilities", () => {
   describe(parseGroupPath, () => {
     it("parses empty, single, Other, and nested group ids into open-group steps", () => {
       expect(parseGroupPath("")).toStrictEqual([]);
-      expect(parseGroupPath("/0:body_mars")).toStrictEqual([
-        { key: "body_mars" },
+      expect(parseGroupPath("/0:body-mars")).toStrictEqual([
+        { key: "body-mars" },
       ]);
       expect(parseGroupPath("/0:")).toStrictEqual([{ key: null }]);
       expect(
-        parseGroupPath("/0:simple-aspect_conjunct/1:body_mars"),
+        parseGroupPath("/0:simple-aspect-conjunct/1:body-mars"),
       ).toStrictEqual([
-        { key: "simple-aspect_conjunct" },
-        { key: "body_mars" },
+        { key: "simple-aspect-conjunct" },
+        { key: "body-mars" },
       ]);
       expect(parseGroupPath("/0:/1:")).toStrictEqual([
         { key: null },

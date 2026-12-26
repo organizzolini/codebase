@@ -1,19 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
+import { ATTRIBUTES, BUCKETS } from "@codebase/enumerrans-core";
 import {
-  compileFilter,
-  compileHeading,
-  compileLevel,
-  compilePage,
+  QUERY_SQL_OTHER,
   QuerySqlBinder,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+  QuerySqlPageService,
 } from "@codebase/persistence";
 
-import { metricsOf } from "../requests/requests.utilities";
+import { RequestsService } from "../requests/requests.service";
 
 import { NumbersCheckService } from "./modules/numbers-check/numbers-check.service";
 import { NumbersMapService } from "./modules/numbers-map/numbers-map.service";
-import { metricOf } from "./modules/numbers-map/numbers-map.utilities";
-import { chosenSlugsOf, headingOf } from "./numbers-query.utilities";
 
 import type { NumbersQueryRequest } from "../requests/requests.types";
 import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
@@ -30,6 +29,10 @@ export class NumbersQueryService {
   constructor(
     private readonly numbersCheckService: NumbersCheckService,
     private readonly numbersMapService: NumbersMapService,
+    private readonly requestsService: RequestsService,
+    private readonly querySqlFilterService: QuerySqlFilterService,
+    private readonly querySqlLevelService: QuerySqlLevelService,
+    private readonly querySqlPageService: QuerySqlPageService,
   ) {}
 
   // 🔐 Private Fields
@@ -54,9 +57,13 @@ export class NumbersQueryService {
     let clause = "";
     if (levels[path.length] !== undefined) {
       const conditions = await Promise.all([
-        compileFilter(filter, map, binder),
+        this.querySqlFilterService.compileFilter(filter, map, binder),
         ...path.map(async (heading) =>
-          compileHeading(headingOf(heading), map, binder),
+          this.querySqlFilterService.compileHeading(
+            this.headingOf(heading),
+            map,
+            binder,
+          ),
         ),
       ]);
       clause = `with "filtering" as (select ${map.items.id} from ${map.items.from} where ${conditions.join(" and ")})\n`;
@@ -74,6 +81,43 @@ export class NumbersQueryService {
   // 🌎 Public Methods
 
   /**
+   * A level's own chosen headings' slugs, in the level's order, `other` last:
+   * empty for none chosen, undefined when the chosen can have no heading.
+   */
+  public chosenSlugsOf(
+    level: string,
+    chosenHeadings: readonly string[],
+  ): string[] | undefined {
+    const own = chosenHeadings
+      .filter((heading) => heading.startsWith(`${level}/`))
+      .map((heading) => heading.slice(level.length + 1));
+    if (own.length === 0) return [];
+
+    const bucket = BUCKETS.find(({ slug }) => slug === level);
+    if (bucket !== undefined) {
+      const rankOf = (slug: string): number =>
+        slug === QUERY_SQL_OTHER
+          ? Number.MAX_SAFE_INTEGER
+          : this.numbersMapService.bucketKeyOf(bucket, slug);
+
+      return own.toSorted((first, second) => rankOf(first) - rankOf(second));
+    }
+
+    const attribute = ATTRIBUTES.find((candidate) => candidate.slug === level);
+    const values =
+      attribute !== undefined && "values" in attribute ? attribute.values : [];
+    // The attribute's order, `other` last.
+    const listed = [
+      ...values.filter(
+        (slug) => own.includes(slug) && this.numbersMapService.isEnabled(slug),
+      ),
+      ...(own.includes(QUERY_SQL_OTHER) ? [QUERY_SQL_OTHER] : []),
+    ];
+
+    return listed.length === 0 ? undefined : listed;
+  }
+
+  /**
    * A page of the reached level's headings: `total`, `items`, `slug`, `count`, metrics.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad query.
    */
@@ -87,20 +131,24 @@ export class NumbersQueryService {
     const level = levels[path.length];
     const map = this.numbersMapService.mapOf(relation, level);
     const headings =
-      level === undefined ? undefined : chosenSlugsOf(level, chosenHeadings);
+      level === undefined
+        ? undefined
+        : this.chosenSlugsOf(level, chosenHeadings);
     if (level === undefined || headings === undefined) {
       return this.emptyLevel(request, map);
     }
     const binder = new QuerySqlBinder();
-    const statement = await compileLevel(
+    const statement = await this.querySqlLevelService.compileLevel(
       {
         field: level,
         filter,
         headings,
-        metrics: metricsOf(metrics).map((metric) => metricOf(metric)),
+        metrics: this.requestsService
+          .metricsOf(metrics)
+          .map((metric) => this.numbersMapService.metricOf(metric)),
         order: count?.order,
         page,
-        path: path.map((heading) => headingOf(heading)),
+        path: path.map((heading) => this.headingOf(heading)),
       },
       map,
       binder,
@@ -120,11 +168,11 @@ export class NumbersQueryService {
     const { number } = this.numbersCheckService.check(request);
     const { filter, page, path = [] } = request;
     const binder = new QuerySqlBinder();
-    const statement = await compilePage(
+    const statement = await this.querySqlPageService.compilePage(
       {
         filter,
         page,
-        path: path.map((heading) => headingOf(heading)),
+        path: path.map((heading) => this.headingOf(heading)),
         sorting: number === undefined ? [] : [number],
       },
       this.numbersMapService.mapOf(relation),
@@ -132,5 +180,17 @@ export class NumbersQueryService {
     );
 
     return { ...statement, parameters: [...binder.parameters] };
+  }
+
+  /** A `group/filter` heading as the builder reads it. */
+  public headingOf(heading: string): { field: string; value: string } {
+    const [field = "", value = ""] = heading.split("/");
+
+    return { field, value };
+  }
+
+  /** The total a statement repeats on each of its rows. */
+  public totalOf(rows: readonly { total: number }[]): number {
+    return Math.max(0, ...rows.map(({ total }) => total));
   }
 }

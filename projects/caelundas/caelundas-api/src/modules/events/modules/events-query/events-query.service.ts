@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { toOverlapSql } from "../../../filtering/filtering.constants";
 import { FilteringService } from "../../../filtering/filtering.service";
-import { EventFilterSqlService } from "../../../filtering/modules/event-filter-sql/event-filter-sql.service";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
 import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sql.service";
@@ -12,17 +12,15 @@ import {
   FILTERED_LINKS,
   FILTERING_SELECT,
   SPAN_AGGREGATES,
+  toClampedOffsetSql,
   toFacetCountsSql,
-  toOverlapSql,
 } from "./events-query.constants";
+import { EventPageService } from "./modules/event-page/event-page.service";
 import { EventsSpanService } from "./modules/events-span/events-span.service";
 import { GroupOrderService } from "./modules/group-order/group-order.service";
 
 import type { AttributeIndex } from "../../../attributes/attributes.types";
-import type {
-  DateRange,
-  EventFilterGroup,
-} from "../../../filtering/filtering.types";
+import type { DateRange } from "../../../filtering/filtering.types";
 import type {
   CatalogMeasure,
   CatalogMetric,
@@ -39,18 +37,19 @@ import type {
   GroupsContext,
   SpannedClauses,
 } from "./events-query.types";
-import type { AnalyticalSort } from "@codebase/persistence";
+import type { AnalyticalSort, QuerySqlNode } from "@codebase/persistence";
 
 /**
- * Compiles a calendar events read to one statement over the analytical tables,
- * a CTE an input: filtering, grouping, measures, metrics, sorting, pagination.
+ * Compiles a calendar events read to one statement over the analytical tables:
+ * a page of events through the shared builder, else a CTE an input, filtering,
+ * grouping, measures, metrics, sorting, pagination.
  */
 @Injectable()
 export class EventsQueryService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly eventFilterSqlService: EventFilterSqlService,
+    private readonly eventPageService: EventPageService,
     private readonly eventsSpanService: EventsSpanService,
     private readonly filteringService: FilteringService,
     private readonly groupingSqlService: GroupingSqlService,
@@ -92,29 +91,6 @@ export class EventsQueryService {
       ...progressive,
       ...[...places.values()].map((column) => `p.${column}`),
     ];
-  }
-
-  /** The page of events: `sorting` and `pagination` over `filtering`. */
-  private compileEvents(
-    query: EventsQuery,
-    context: EventsStatementContext,
-  ): EventsClauses {
-    const keys = this.sortingService.compileOrder(query.sort, context.places);
-    const columns = keys.map(
-      ({ expression }, at) => `, ${expression} as o${String(at)}`,
-    );
-    const sorting = `select m.id, m.name, m.start${columns.join("")} from filtering m${context.placed("m")}`;
-    const sort: AnalyticalSort = [
-      ...keys.map(({ direction }, at) => `o${String(at)} ${direction}`),
-      "start",
-      "name",
-      "id",
-    ];
-
-    return {
-      sort,
-      sql: `, sorting as (${sorting}), ${this.compilePagination(query.page, sort, "id, total")}`,
-    };
   }
 
   /**
@@ -238,22 +214,21 @@ export class EventsQueryService {
   }
 
   /**
-   * `pagination`: the asked page of `sorting` in its order, one past the last
-   * reading as the last, with the count of its rows.
+   * `pagination`: the asked page of `sorting` in its order, with the count of
+   * its rows.
    */
   private compilePagination(
     { page, size }: Page,
     sort: AnalyticalSort,
-    selected = "*",
   ): string {
     const order = sort.join(", ");
     const skipped = Math.min((page - 1) * size, Number.MAX_SAFE_INTEGER);
     const offset =
       page === 1
         ? ""
-        : ` offset cast(least(${String(skipped)}, floor(greatest((select count(*) from sorting) - 1, 0) / ${String(size)}) * ${String(size)}) as bigint)`;
+        : ` offset ${toClampedOffsetSql("sorting", String(size), String(skipped))}`;
 
-    return `pagination as (select *, (select count(*) from sorting) as total from sorting order by ${order} limit ${String(size)}${offset}) select ${selected} from pagination`;
+    return `pagination as (select *, (select count(*) from sorting) as total from sorting order by ${order} limit ${String(size)}${offset}) select * from pagination`;
   }
 
   /** `sorting` and `pagination` of the groups of `relation`. */
@@ -333,39 +308,15 @@ export class EventsQueryService {
     ];
   }
 
-  /**
-   * Each attribute a sort reads, its column of an event's least place under it, and
-   * the join that gives them.
-   */
+  /** The sort attributes' columns, and the join over `links` that gives them. */
   private toPlaces(
     query: EventsQuery,
     links: string,
   ): Pick<EventsStatementContext, "placed" | "places"> {
-    const places = new Map<string, string>();
-    const selected: string[] = [];
-
-    for (const level of query.sort) {
-      if (level.kind !== "attribute" || places.has(level.attribute)) {
-        continue;
-      }
-
-      const pairs = this.sortingService.listPlaces(
-        level.attribute,
-        query.index,
-      );
-
-      if (pairs.length > 0) {
-        const column = `place${String(places.size)}`;
-        const whens = pairs.map(
-          ([id, place]) =>
-            `when l.attribute_id = cast('${id}' as uuid) then cast(${String(place)} as bigint)`,
-        );
-
-        places.set(level.attribute, column);
-        selected.push(`min(case ${whens.join(" ")} end) as ${column}`);
-      }
-    }
-
+    const { places, selected } = this.sortingService.compilePlaces(
+      query.sort,
+      query.index,
+    );
     const placed = `select l.calendar_event_id as id, ${selected.join(", ")} from ${links} l group by 1`;
 
     return {
@@ -383,19 +334,21 @@ export class EventsQueryService {
    * One statement: a row a group of the page, one row for the whole set when
    * only metrics are read, or a row an event of the page.
    */
-  public compile(query: EventsQuery): EventsStatement {
-    const parameters: unknown[] = [];
-    const match = this.match(query, parameters);
-    const links = match.narrowed ? FILTERED_LINKS : EVERY_LINK;
+  public async compile(query: EventsQuery): Promise<EventsStatement> {
     const ungrouped = query.grouping.length === 0;
-    const events = ungrouped && query.metrics.length === 0;
+
+    if (ungrouped && query.metrics.length === 0) {
+      return this.eventPageService.compile(query);
+    }
+
+    const match = await this.match(query);
+    const { parameters } = match;
+    const links = match.narrowed ? FILTERED_LINKS : EVERY_LINK;
     // The whole set is one row, which no sort orders.
-    const read = ungrouped && !events ? { ...query, sort: [] } : query;
+    const read = ungrouped ? { ...query, sort: [] } : query;
     const context = { links, parameters, ...this.toPlaces(read, links) };
     const filtering = `with filtering as materialized (${match.sql})`;
-    const rest = events
-      ? this.compileEvents(read, context)
-      : this.compileGroups(read, context);
+    const rest = this.compileGroups(read, context);
 
     return { parameters, sort: rest.sort, sql: `${filtering}${rest.sql}` };
   }
@@ -404,13 +357,13 @@ export class EventsQueryService {
    * Each attribute's events meeting the filter: `filtering`, and a count an attribute as
    * `measures`.
    */
-  public compileAttributeCounts(
+  public async compileAttributeCounts(
     dates: DateRange | null,
-    filter: EventFilterGroup | null,
+    filter: null | QuerySqlNode,
     index: AttributeIndex,
-  ): EventsStatement {
-    const parameters: unknown[] = [];
-    const match = this.match({ dates, filter, index }, parameters);
+  ): Promise<EventsStatement> {
+    const match = await this.match({ dates, filter, index });
+    const { parameters } = match;
     // Unfiltered, every link counts, so the events need not be read.
     const [filtering, links] = match.narrowed
       ? [`filtering as materialized (${match.sql}), `, FILTERED_LINKS]
@@ -425,27 +378,23 @@ export class EventsQueryService {
   }
 
   /**
-   * The events meeting the filter, as a relation over `calendar_events e`,
-   * pushing its values onto `parameters`.
+   * The events meeting the filter, as a relation over `calendar_events e`, with
+   * the values its placeholders name. Later clauses push theirs after.
    */
-  public match(
-    query: Readonly<Pick<EventsQuery, "dates" | "filter" | "index">>,
-    parameters: unknown[],
-  ): EventsMatch {
-    const { dates, filter, index } = query;
-    const window = dates === null ? undefined : toOverlapSql("b", dates);
-    const condition = this.eventFilterSqlService.compile(
+  public async match({
+    dates,
+    filter,
+    index,
+  }: Readonly<
+    Pick<EventsQuery, "dates" | "filter" | "index">
+  >): Promise<EventsMatch> {
+    const { condition, parameters } = await this.filteringService.compile(
       filter,
-      { index, ...(window !== undefined && { window }) },
-      parameters,
+      { dates, index },
     );
-    // A date rule is in the condition; days read from time keys only narrow the scan.
-    const narrowing =
-      dates === null || this.filteringService.readDateRange(filter) !== null
-        ? []
-        : [toOverlapSql("e", dates)];
+    // Plain, ahead of the filter, so DuckLake skips the files outside the days.
     const conditions = [
-      ...narrowing,
+      ...(dates === null ? [] : [toOverlapSql("e", dates)]),
       ...(condition === null ? [] : [condition]),
     ];
     const where =
@@ -453,6 +402,7 @@ export class EventsQueryService {
 
     return {
       narrowed: conditions.length > 0,
+      parameters,
       sql: `${FILTERING_SELECT}${where}`,
     };
   }

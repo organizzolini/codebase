@@ -115,9 +115,17 @@ export function toGroupOpener(
 
 /** A level's facet: its filters' names, their menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, failedAttributes, filters, level, onChanges, options } =
-    context;
-  const { limit, onLoadOptions } = context;
+  const {
+    catalog,
+    failedAttributes,
+    filters,
+    level,
+    limit,
+    onChanges,
+    onLoadOptions,
+    options,
+    standing,
+  } = context;
   const group = findDiscrete(catalog.attributes, level);
   const offered = group?.discrete?.options ?? [];
   const chosen: string[] = [];
@@ -130,14 +138,21 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     }
   }
 
-  const name = nameOf(catalog.attributes, level);
-  const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
+  const slugs = standing?.levels ?? [level];
+  const look = catalog.describeLevel?.(chosen.length > 0 ? chosen : slugs);
+  const slugNames: string[] = [];
+
+  for (const slug of slugs) slugNames.push(nameOf(catalog.attributes, slug));
+
+  const name = slugNames.join(", ");
+  const label =
+    look?.name ?? (names.length === 0 ? name : `${name}: ${names.join(", ")}`);
 
   return {
-    icon: group?.icon,
+    icon: look?.icon ?? group?.icon,
     key: level,
     label,
-    menu: {
+    menu: standing?.menu ?? {
       items: toNodes(offered, `${level}/`),
       limit,
       multiple: true,
@@ -149,10 +164,10 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
       verb: "Group",
     },
     onOpen: () => {
-      onLoadOptions?.(level);
+      for (const slug of slugs) onLoadOptions?.(slug);
     },
     options,
-    title: label,
+    title: look?.title ?? label,
   };
 }
 

@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { RequestsModule } from "../../../requests/requests.module";
+
 import { NumbersPagingService } from "./numbers-paging.service";
 
 /**
@@ -8,7 +10,7 @@ import { NumbersPagingService } from "./numbers-paging.service";
 @Module({
   controllers: [],
   exports: [NumbersPagingService],
-  imports: [],
+  imports: [RequestsModule],
   providers: [NumbersPagingService],
 })
 export class NumbersPagingModule {}

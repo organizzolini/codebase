@@ -1,10 +1,8 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import {
-  installAnalyticalIngest,
-  uninstallAnalyticalIngest,
-} from "../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.utilities";
+import { AnalyticalIngestService } from "../../../src/modules/postgresql/modules/analytical-ingest/analytical-ingest.service";
 import { postgresDataSourceOptions } from "../../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { runCliCommandLine } from "../../command-line-runner";
 import {
@@ -17,6 +15,7 @@ import {
 } from "../../postgres-container/postgres-container.utilities";
 
 import type { StartedPostgresContainer } from "../../postgres-container/postgres-container.types";
+import type { LoggerService } from "@codebase/observability";
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 // 🔐 Private Constants
@@ -24,12 +23,17 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 /** pg_cron's job for the fixture's schema, named for its database and schema. */
 const JOB = "ingest_analytical_data/fixture_testing/fixture";
 
+/** The service the fixture's migrations install through. */
+const ANALYTICAL_INGEST = new AnalyticalIngestService(
+  createMock<LoggerService>(),
+);
+
 // 🧩 Helpers
 
 /** A project migration as caelundas-db's: source tables, the ingest, then the lake. */
 class FixtureIngestMigration1700000000000 implements MigrationInterface {
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await uninstallAnalyticalIngest(queryRunner, "fixture");
+    await ANALYTICAL_INGEST.uninstall(queryRunner, "fixture");
   }
 
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -41,7 +45,10 @@ class FixtureIngestMigration1700000000000 implements MigrationInterface {
        INSERT INTO fixture.parts VALUES (1, 1, 'a'), (2, 2, 'b');
        INSERT INTO fixture.notes VALUES (1, 'not ingested: no analytical twin')`,
     );
-    await installAnalyticalIngest(queryRunner, "fixture", ["widgets", "parts"]);
+    await ANALYTICAL_INGEST.install(queryRunner, "fixture", [
+      "widgets",
+      "parts",
+    ]);
     await queryRunner.query(
       `CREATE TABLE fixture_analytical.widgets (id integer, name text) USING ducklake;
        CREATE TABLE fixture_analytical.parts (id integer, widget_id integer, label text) USING ducklake`,

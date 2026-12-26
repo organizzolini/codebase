@@ -123,6 +123,8 @@ export const FILE_BY_ATTRIBUTE_NAME: Readonly<Record<string, string>> = {
   "Eclipse Type / Partial": "partial-solar-eclipse-icon.svg",
   "Eclipse Type / Penumbral": "penumbral-lunar-eclipse-icon.svg",
   "Eclipse Type / Total": "total-solar-eclipse-icon.svg",
+  "Event Subtype / Eclipse": "total-solar-eclipse-icon.svg",
+  "Event Type / Eclipse": "total-solar-eclipse-icon.svg",
   // How long an event lasts
   Boundary: "boundary-icon.svg",
   Centuries: "centuries-icon.svg",

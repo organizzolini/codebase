@@ -28,7 +28,7 @@ const LOADED: CalendarData = {
   events: [],
   facets: [],
   filter: undefined,
-  grouping: [],
+  grouping: { levels: [] },
   groups: null,
   layout: "calendar-month",
   metrics: null,
@@ -61,10 +61,12 @@ describe(IndexCalendar, () => {
   it("shows the emptiness notice only once fetching settles, and clears filters", async () => {
     serveCalendarApi();
     const { getSearch, wrapper } = await createSearchWrapper({
-      filter: [
-        dateRule("2026-03-01"),
-        filterRule("body", "IS_ANY_OF", ["body_mars"]),
-      ],
+      filtering: {
+        rules: [
+          dateRule("2026-03-01"),
+          filterRule("body", "IS", ["body-mars"]),
+        ],
+      },
     });
     const emptyLoaded: CalendarData = {
       ...LOADED,
@@ -101,14 +103,16 @@ describe(IndexCalendar, () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
 
     await waitFor(() => {
-      expect(getSearch().filter).toStrictEqual([dateRule("2026-03-01")]);
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        dateRule("2026-03-01"),
+      ]);
     });
   });
 
   it("passes selected columns through on the table layout", async () => {
     serveCalendarApi();
     const { wrapper } = await createSearchWrapper({
-      select: ["name"],
+      selecting: { attributes: ["name"] },
     });
 
     render(

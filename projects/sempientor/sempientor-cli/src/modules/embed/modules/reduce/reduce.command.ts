@@ -3,8 +3,8 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  parseSempientorAxis,
-  parseSempientorProbeExpression,
+  SempientorPlaceAxesService,
+  SempientorProbeExpressionsService,
   SempientorReduceDomainService,
 } from "@codebase/sempientor-core";
 
@@ -25,6 +25,8 @@ export class ReduceCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly placeAxesService: SempientorPlaceAxesService,
+    private readonly probeExpressionsService: SempientorProbeExpressionsService,
     private readonly logger: LoggerService,
     @Inject(SempientorReduceDomainService)
     private readonly reduceService: SempientorReduceDomainService,
@@ -98,9 +100,10 @@ export class ReduceCommand extends CommandRunner {
     { axis = [], limit = 20, partOfSpeech, size }: ReduceCommandOptions,
   ): Promise<void> {
     const { axes, points } = await this.reduceService.reduceDomain({
-      axes: axis.map((text) => parseSempientorAxis(text)),
+      axes: axis.map((text) => this.placeAxesService.parseAxis(text)),
       partOfSpeech,
-      seeds: parseSempientorProbeExpression(passedParameters),
+      seeds:
+        this.probeExpressionsService.parseProbeExpression(passedParameters),
       size,
     });
 

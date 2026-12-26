@@ -1,6 +1,11 @@
 import { Module } from "@nestjs/common";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
+import {
+  AnalyticalIngestModule,
+  QuerySqlLevelModule,
+  QuerySqlPageModule,
+} from "@codebase/persistence";
 
 import { MeandersModule } from "../meanders/meanders.module";
 
@@ -25,6 +30,9 @@ import { QueryLookupModule } from "./modules/query-lookup/query-lookup.module";
     MeandersMapModule,
     MeandersModule,
     QueryLookupModule,
+    AnalyticalIngestModule,
+    QuerySqlLevelModule,
+    QuerySqlPageModule,
   ],
   providers: [MeandersQueryResolver, MeandersQueryService],
 })

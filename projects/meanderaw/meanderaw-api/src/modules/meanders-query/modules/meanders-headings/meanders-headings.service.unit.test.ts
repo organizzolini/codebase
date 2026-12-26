@@ -1,7 +1,12 @@
+import { getDataSourceToken } from "@nestjs/typeorm";
 import { describe, expect, it } from "vitest";
 
+import { QueryRootsService } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
+import { AnalyticalIngestService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { QueryLookupService } from "../query-lookup/query-lookup.service";
 
 import { MeandersHeadingsService } from "./meanders-headings.service";
 
@@ -9,6 +14,13 @@ import type {
   AttributeCatalog,
   NamedAttribute,
 } from "../query-lookup/query-lookup.types";
+
+const PROVIDERS = [
+  { provide: getDataSourceToken(), useValue: {} },
+  AnalyticalIngestService,
+  QueryLookupService,
+  QueryRootsService,
+];
 
 /** An attribute whose id is its slug. */
 const attribute = (
@@ -60,14 +72,18 @@ const CATALOG: AttributeCatalog = {
 const pagination = { page: 2, size: 10 };
 
 const build = async (): Promise<MeandersHeadingsService> => {
-  const { instance } = await buildTestingModule(MeandersHeadingsService);
+  const { instance } = await buildTestingModule(MeandersHeadingsService, {
+    providers: PROVIDERS,
+  });
 
   return instance;
 };
 
 describe(MeandersHeadingsService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MeandersHeadingsService);
+    const { instance } = await buildTestingModule(MeandersHeadingsService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(MeandersHeadingsService);
   });

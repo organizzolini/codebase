@@ -9,7 +9,14 @@ import {
   vi,
 } from "vitest";
 
-import { TAGS } from "@codebase/enumerrans-core";
+import {
+  ClassifyService,
+  DivisorsService,
+  FriendlinessService,
+  SequencesService,
+  SievesService,
+  TAGS,
+} from "@codebase/enumerrans-core";
 import {
   ENUMERRANS_DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
@@ -21,15 +28,11 @@ import {
   pauseCronJob,
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
-import {
-  ingestedNumber,
-  numberRows,
-  numberSource,
-} from "./modules/numbers-ingest/numbers-ingest.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -124,6 +127,8 @@ interface NumbersRow {
 }
 
 describe(IngestService, () => {
+  let numbersIngestService: NumbersIngestService;
+
   let database: DatabaseTestingModule;
   let service: IngestService;
 
@@ -147,13 +152,35 @@ describe(IngestService, () => {
     });
 
   beforeAll(async () => {
+    ({ instance: numbersIngestService } = await buildTestingModule(
+      NumbersIngestService,
+      {
+        providers: [
+          ClassifyService,
+          DivisorsService,
+          SievesService,
+          FriendlinessService,
+          SequencesService,
+        ],
+      },
+    ));
+
     database = await startDatabaseTestingModule({
       database: EnumerransDatabaseModule,
       entities: [...ENUMERRANS_DATABASE_ENTITIES],
       imports: [LoggerModule],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
       project: "enumerrans",
-      providers: [CatalogIngestService, IngestService, NumbersIngestService],
+      providers: [
+        CatalogIngestService,
+        IngestService,
+        NumbersIngestService,
+        ClassifyService,
+        DivisorsService,
+        SievesService,
+        FriendlinessService,
+        SequencesService,
+      ],
     });
     // A test runs the analytical job's command itself, so the schedule must not.
     await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
@@ -190,7 +217,11 @@ describe(IngestService, () => {
       [[6]],
     );
     // Friendliness depends on the range, so 6 is computed in the range ingested.
-    const carried = numberRows(numberSource(100), 6, 6).numbers[0]?.tags;
+    const carried = numbersIngestService.numberRows(
+      numbersIngestService.compute(100),
+      6,
+      6,
+    ).numbers[0]?.tags;
 
     expect(rows.filter(({ slug }) => slug === "perfect")).toHaveLength(1);
     expect(rows.map(({ slug }) => slug)).toStrictEqual(
@@ -353,7 +384,7 @@ describe(IngestService, () => {
       "select * from numbers where value = any($1) order by value",
       [values],
     );
-    const source = numberSource(840);
+    const source = numbersIngestService.compute(840);
 
     expect(
       rows.map((row) =>
@@ -366,7 +397,11 @@ describe(IngestService, () => {
           ]),
         ),
       ),
-    ).toStrictEqual(values.map((value) => ingestedNumber(value, source).row));
+    ).toStrictEqual(
+      values.map(
+        (value) => numbersIngestService.ingestedNumber(value, source).row,
+      ),
+    );
 
     await service.ingest(100);
   });

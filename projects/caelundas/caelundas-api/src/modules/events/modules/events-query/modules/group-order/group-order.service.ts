@@ -165,7 +165,7 @@ export class GroupOrderService {
   /** Each month's number and name. */
   private listMonths(): [number, string][] {
     return Array.from({ length: 12 }, (_, at) => {
-      const key = `month_2000_${String(at + 1).padStart(2, "0")}`;
+      const key = `month-2000-${String(at + 1).padStart(2, "0")}`;
       const [name = ""] = this.groupingService.formatDerivedKey(key).split(" ");
 
       return [at + 1, name];

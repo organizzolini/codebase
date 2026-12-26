@@ -1,6 +1,6 @@
 import type {
   CalendarEventRecord,
-  EventGrouping,
+  LevelsGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { AttributeIndex } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -31,7 +31,7 @@ export interface UseLayoutCalendarClustersProperties {
   /**
    * The grouping whose first level names the groups clusters are of.
    */
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   layout: LayoutName;
   /**
    * The open groups the calendar shares, what toggles one, and the tree ordering groups.

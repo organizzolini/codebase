@@ -1,9 +1,10 @@
 import { createElement, useCallback, useMemo } from "react";
 
 import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
+import { listLevelKeys } from "../../../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { EventGroupTimeline } from "../../../../components/event-group-timeline/event-group-timeline";
 
-import type { EventGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseLevelIconsResult } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons.types";
 import type {
   TimelineGroup,
@@ -20,7 +21,7 @@ import type { ReactNode } from "react";
  */
 export function useRowLabels(
   rows: Pick<TimelineRows, "groups" | "placeholders">,
-  grouping: EventGrouping,
+  grouping: LevelsGrouping,
   controls: Readonly<{
     getLevelIcons: UseLevelIconsResult["getLevelIcons"];
     onToggle: (id: string) => void;
@@ -31,7 +32,7 @@ export function useRowLabels(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const fieldsKey = grouping
+  const fieldsKey = listLevelKeys(grouping)
     .map((level) => (level.length === 1 ? level[0] : ""))
     .join("|");
 

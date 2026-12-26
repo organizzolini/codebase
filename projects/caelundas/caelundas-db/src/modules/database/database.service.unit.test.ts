@@ -1,8 +1,8 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { refreshMaterializedViews } from "@codebase/persistence";
+import { PostgresqlConnectionService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DatabaseService } from "./database.service";
@@ -10,24 +10,27 @@ import { AttributeTree } from "./modules/facets/facets.entities";
 
 import type { EntityManager } from "typeorm";
 
-vi.mock("@codebase/persistence", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  refreshMaterializedViews: vi.fn<(...args: unknown[]) => unknown>(),
-}));
-
 describe(DatabaseService, () => {
   const dataSource = { isInitialized: true };
+  const postgresqlConnectionService = createMock<PostgresqlConnectionService>();
+  const providers = [
+    { provide: getDataSourceToken(), useValue: dataSource },
+    {
+      provide: PostgresqlConnectionService,
+      useValue: postgresqlConnectionService,
+    },
+  ];
   let service: DatabaseService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(DatabaseService, {
-      providers: [{ provide: getDataSourceToken(), useValue: dataSource }],
+      providers,
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(DatabaseService, {
-      providers: [{ provide: getDataSourceToken(), useValue: dataSource }],
+      providers,
     });
 
     expect(instance).toBeInstanceOf(DatabaseService);
@@ -50,8 +53,8 @@ describe(DatabaseService, () => {
 
     await service.refreshViews(manager);
 
-    expect(refreshMaterializedViews).toHaveBeenCalledExactlyOnceWith(manager, [
-      AttributeTree,
-    ]);
+    expect(
+      postgresqlConnectionService.refreshMaterializedViews,
+    ).toHaveBeenCalledExactlyOnceWith(manager, [AttributeTree]);
   });
 });

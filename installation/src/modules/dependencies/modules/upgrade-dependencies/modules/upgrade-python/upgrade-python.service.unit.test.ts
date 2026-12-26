@@ -20,11 +20,24 @@ import {
   TOOLS_PYPROJECT,
 } from "./upgrade-python.constants";
 import { UpgradePythonService } from "./upgrade-python.service";
-import { currentVersion } from "./upgrade-python.utilities";
 
 const PYPROJECT = `requires-python = ">=3.15,<3.16"\n`;
+
 const TOOLS = `target-version = "py315"\npythonVersion = "3.15"\n`;
+
 const OK = { status: 0, stderr: "", stdout: "", timedOut: false };
+
+const SECTIONED_PYPROJECT = `[project]
+name = "example"
+requires-python = ">=3.15,<3.16"
+`;
+
+const SECTIONED_TOOLS = `[tool.ruff]
+target-version = "py315"
+
+[tool.pyright]
+pythonVersion = "3.15"
+`;
 
 describe(UpgradePythonService, () => {
   const moduleOptions = { mocks: [ExecutionService, SupervisorService] };
@@ -102,7 +115,7 @@ describe(UpgradePythonService, () => {
     process.chdir(repositoryRoot);
 
     expect(fs.existsSync(REQUIRES_PYTHON_PYPROJECT)).toBe(true);
-    expect(currentVersion(read(REQUIRES_PYTHON_PYPROJECT))).toMatch(
+    expect(service.currentVersion(read(REQUIRES_PYTHON_PYPROJECT))).toMatch(
       /^3\.\d+$/u,
     );
   });
@@ -181,5 +194,45 @@ describe(UpgradePythonService, () => {
     });
 
     expect(() => service.upgrade()).toThrow("spawnSync uv ENOENT");
+  });
+
+  describe("currentVersion", () => {
+    it("reads the minimum the pyproject requires", () => {
+      expect.hasAssertions();
+      expect(service.currentVersion(SECTIONED_PYPROJECT)).toBe("3.15");
+    });
+
+    it("refuses a pyproject without one", () => {
+      expect.hasAssertions();
+      expect(() => service.currentVersion('[project]\nname = "x"\n')).toThrow(
+        "requires-python",
+      );
+    });
+  });
+
+  describe("nextVersion", () => {
+    it("counts minor versions as numbers, not text", () => {
+      expect.hasAssertions();
+      expect(service.nextVersion("3.9")).toBe("3.10");
+      expect(service.nextVersion("3.14")).toBe("3.15");
+    });
+  });
+
+  describe("withRequiredVersion", () => {
+    it("allows exactly the given minor and nothing else", () => {
+      expect.hasAssertions();
+      expect(service.withRequiredVersion(SECTIONED_PYPROJECT, "3.16")).toBe(
+        SECTIONED_PYPROJECT.replace(">=3.15,<3.16", ">=3.16,<3.17"),
+      );
+    });
+  });
+
+  describe("withToolVersions", () => {
+    it("aims ruff and pyright at the given minor", () => {
+      expect.hasAssertions();
+      expect(service.withToolVersions(SECTIONED_TOOLS, "3.16")).toBe(
+        SECTIONED_TOOLS.replace("py315", "py316").replace('"3.15"', '"3.16"'),
+      );
+    });
   });
 });

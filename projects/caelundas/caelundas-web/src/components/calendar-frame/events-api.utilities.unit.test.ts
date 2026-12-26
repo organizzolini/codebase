@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubFetch } from "@codebase/testing";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
-import { dateRule, filterRule } from "../../../testing/event-filters";
 import { AttributesDocument } from "../../graphql/generated/operations";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
@@ -13,7 +12,6 @@ import {
   findFacets,
   getSelectedColumnIds,
   queryApi,
-  toEventFilterInput,
   toEventSelectInput,
   toFacets,
 } from "./events-api.utilities";
@@ -293,10 +291,10 @@ describe("events api", () => {
       parents: [{ slug }],
     });
     const rows = [
-      { ...row, name: "Event", slug: "root_event" },
+      { ...row, name: "Event", slug: "root-event" },
       {
         ...row,
-        ...under("root_event"),
+        ...under("root-event"),
         groupingSteps: [],
         isFilterable: true,
         isGroupingDefault: true,
@@ -307,7 +305,7 @@ describe("events api", () => {
       },
       {
         ...row,
-        ...under("root_event"),
+        ...under("root-event"),
         groupingSteps: [
           step("decade", "Decade"),
           step("year", "Year"),
@@ -319,10 +317,10 @@ describe("events api", () => {
       },
       {
         ...row,
-        ...under("root_event"),
+        ...under("root-event"),
         groupingSteps: [
-          step("end_century", "Century"),
-          step("end_weekday", "Weekday"),
+          step("end-century", "Century"),
+          step("end-weekday", "Weekday"),
         ],
         name: "End",
         slug: "end",
@@ -383,8 +381,8 @@ describe("events api", () => {
         ["decade", "Start / Decade"],
         ["year", "Start / Year"],
         ["day", "Start / Day"],
-        ["end_century", "End / Century"],
-        ["end_weekday", "End / Weekday"],
+        ["end-century", "End / Century"],
+        ["end-weekday", "End / Weekday"],
       ]);
       expect(facets[1]).toStrictEqual({
         eventField: {
@@ -416,10 +414,10 @@ describe("events api", () => {
       expect.hasAssertions();
 
       const facets = toFacets([
-        { ...row, name: "Event", slug: "root_event" },
+        { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
-          ...under("root_event"),
+          ...under("root-event"),
           groupingSteps: [
             step("weekday", "Day of Week"),
             step("quarter", "Quarter"),
@@ -452,10 +450,10 @@ describe("events api", () => {
       expect.hasAssertions();
 
       const [duration] = toFacets([
-        { ...row, name: "Event", slug: "root_event" },
+        { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
-          ...under("root_event"),
+          ...under("root-event"),
           groupingSteps: [step("duration_day", "Day")],
           name: "Length",
           slug: "duration",
@@ -474,62 +472,6 @@ describe("events api", () => {
         isSelectable: false,
         isSortable: false,
       });
-    });
-  });
-
-  describe(toEventFilterInput, () => {
-    it("writes the rules as one and group, with their values as given", () => {
-      expect(
-        toEventFilterInput([
-          filterRule("body", "IS_NONE_OF", ["body_moon"]),
-          filterRule("hour", "NOT_BETWEEN", [22, 23]),
-          filterRule("duration-minutes", "GT", [1.5]),
-          filterRule("text", "NOT_CONTAINS", ["ingress"]),
-        ]),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [
-          {
-            filterOperator: "IS_NONE_OF",
-            path: ["body"],
-            values: ["body_moon"],
-          },
-          {
-            filterOperator: "NOT_BETWEEN",
-            path: ["hour"],
-            values: ["22", "23"],
-          },
-          {
-            filterOperator: "GT",
-            path: ["duration-minutes"],
-            values: ["1.5"],
-          },
-          {
-            filterOperator: "NOT_CONTAINS",
-            path: ["text"],
-            values: ["ingress"],
-          },
-        ],
-      });
-    });
-
-    it("leaves out the date rule and the unfinished rules", () => {
-      expect(
-        toEventFilterInput([
-          dateRule("2026-03-04"),
-          filterRule("body", "IS_ANY_OF", []),
-          filterRule("hour", "EQ", [0]),
-        ]),
-      ).toStrictEqual({
-        combinator: "AND",
-        rules: [{ filterOperator: "EQ", path: ["hour"], values: ["0"] }],
-      });
-    });
-
-    it("writes nothing for no rules to send", () => {
-      expect(toEventFilterInput(undefined)).toBeNull();
-      expect(toEventFilterInput([])).toBeNull();
-      expect(toEventFilterInput([dateRule("2026-03-04")])).toBeNull();
     });
   });
 

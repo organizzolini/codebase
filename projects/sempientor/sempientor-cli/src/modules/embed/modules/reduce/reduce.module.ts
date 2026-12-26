@@ -1,6 +1,10 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorReduceDomainModule } from "@codebase/sempientor-core";
+import {
+  SempientorPlaceAxesModule,
+  SempientorProbeExpressionsModule,
+  SempientorReduceDomainModule,
+} from "@codebase/sempientor-core";
 
 import { ReduceCommand } from "./reduce.command";
 
@@ -11,7 +15,11 @@ import { ReduceCommand } from "./reduce.command";
 @Module({
   controllers: [],
   exports: [ReduceCommand],
-  imports: [SempientorReduceDomainModule],
+  imports: [
+    SempientorReduceDomainModule,
+    SempientorPlaceAxesModule,
+    SempientorProbeExpressionsModule,
+  ],
   providers: [ReduceCommand],
 })
 export class ReduceModule {}

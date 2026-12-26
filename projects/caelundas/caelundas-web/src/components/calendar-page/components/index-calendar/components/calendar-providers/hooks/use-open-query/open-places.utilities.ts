@@ -1,4 +1,5 @@
-import { toSpanningFilter } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { DATE_FIELD } from "../../../../../../../query-bar/query-string.constants";
+import { listClauses } from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 
 import {
   CLOSED_PREFIX,
@@ -11,12 +12,10 @@ import {
   READ_PLACES,
 } from "./use-open-query.constants";
 
-import type {
-  EventFilterGroupInput,
-  EventSpan,
-} from "../../../../../../../calendar-frame/events-api.types";
+import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupLevelsQuery } from "../../../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DrawnPlaces, OpenEntry, PlaceKind } from "./use-open-query.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -261,7 +260,7 @@ export function toPlace(kind: PlaceKind, name: string): string {
  */
 export function toPlacedRead(
   place: string,
-  filter: EventFilterGroupInput | null | undefined,
+  filter: null | QueryFilterNode | undefined,
 ): Partial<Pick<GroupLevelsQuery, "days" | "filter">> {
   if (place === "") {
     return {};
@@ -280,10 +279,17 @@ export function toPlacedRead(
     months,
   );
 
-  return {
-    days: [first, last],
-    filter: toSpanningFilter(filter, [[first, last]]),
-  };
+  // Listed beside the span's rules: a date rule bounds a read only at the top.
+  const through: QueryFilterNode[] = [...listClauses(filter)];
+
+  // Written here, not beneath, to keep the call stack within its limit.
+  for (const day of [first, last]) {
+    through.push({
+      condition: { field: DATE_FIELD, operator: "BETWEEN", values: [day, day] },
+    });
+  }
+
+  return { days: [first, last], filter: { and: through } };
 }
 
 // 🔏 Private Functions

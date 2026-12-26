@@ -2,18 +2,22 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { queryAnalytical } from "@codebase/persistence";
+import { BUCKETS, BucketsService, TAGS } from "@codebase/enumerrans-core";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
-import { totalOf } from "../numbers-query/numbers-query.utilities";
-import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
-import { metricsOf } from "../requests/requests.utilities";
-
-import { headingsOf } from "./levels.utilities";
+import {
+  ANALYTICAL_QUERY_SETTINGS,
+  OTHER,
+} from "../requests/requests.constants";
+import { RequestsService } from "../requests/requests.service";
 
 import type { LevelRow } from "../numbers-query/numbers-query.types";
-import type { QueryRequest } from "../requests/requests.types";
-import type { GraphQLData, LevelPage } from "@codebase/interface";
+import type {
+  MetricDefinition,
+  QueryRequest,
+} from "../requests/requests.types";
+import type { GraphQLData, Heading, LevelPage } from "@codebase/interface";
 
 /**
  * Reads a query's level for `numbers`: the headings the opened path leads to,
@@ -26,6 +30,9 @@ export class LevelsService {
   constructor(
     private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly bucketsService: BucketsService,
+    private readonly requestsService: RequestsService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
 
   // 🔐 Private Fields
@@ -34,7 +41,56 @@ export class LevelsService {
 
   // 🔏 Private Methods
 
+  /** A heading's name and note: its tag's, its bucket's bounds, or Other. */
+  private labelsOf(
+    level: string,
+    slug: string,
+  ): { name: string; note: null | string }[] {
+    if (slug === OTHER) return [{ name: "Other", note: null }];
+
+    const bucket = BUCKETS.find((candidate) => candidate.slug === level);
+
+    return bucket === undefined
+      ? TAGS.filter((tag) => tag.slug === slug).map(({ name, note }) => ({
+          name,
+          note,
+        }))
+      : [
+          {
+            name: String(this.bucketsService.bucketNameOf(bucket, slug)),
+            note: null,
+          },
+        ];
+  }
+
   // 🌎 Public Methods
+
+  /** A level's rows as headings, named from its bucket set or branch. */
+  public headingsOf(
+    rows: readonly (Partial<LevelRow> & Pick<LevelRow, "count" | "slug">)[],
+    level: string,
+    metrics: readonly MetricDefinition[],
+  ): GraphQLData<Heading>[] {
+    return rows.flatMap((row) => {
+      const { count, slug } = row;
+      if (slug === null || count === null) return [];
+
+      // A heading the catalog does not name is left out.
+      return this.labelsOf(level, slug).map((label) => ({
+        count,
+        filter: `${level}/${slug}`,
+        metrics: metrics.map((metric) => {
+          const value = row[metric.slug];
+
+          return {
+            slug: metric.slug,
+            value: typeof value === "number" ? value : null,
+          };
+        }),
+        ...label,
+      }));
+    });
+  }
 
   /**
    * The headings a validated query opens, and how many numbers its path holds.
@@ -46,7 +102,7 @@ export class LevelsService {
   }> {
     const { parameters, sort, sql } =
       await this.numbersQueryService.compileLevel(request);
-    const rows = await queryAnalytical<LevelRow>(
+    const rows = await this.analyticalIngestService.query<LevelRow>(
       this.dataSource,
       { ...ANALYTICAL_QUERY_SETTINGS, sort, sql },
       parameters,
@@ -55,12 +111,15 @@ export class LevelsService {
 
     return {
       groups: {
-        headings: headingsOf(
+        headings: this.headingsOf(
           rows,
           levels[path.length] ?? "",
-          metricsOf(metrics),
+          this.requestsService.metricsOf(metrics),
         ),
-        pageInfo: { ...pagination, total: totalOf(rows) },
+        pageInfo: {
+          ...pagination,
+          total: this.numbersQueryService.totalOf(rows),
+        },
       },
       items: rows[0]?.items ?? 0,
     };

@@ -58,7 +58,7 @@ export async function readLayoutMetrics(
   options: Readonly<ReadLayoutMetricsOptions>,
 ): Promise<LoadedMetrics> {
   const { chosen, compare, days, filter, grouping, signal } = options;
-  const comparing = isComparing(compare, grouping);
+  const comparing = isComparing(compare, grouping.levels);
   const currentCall = toCalendarEventsInput({
     days,
     filter,

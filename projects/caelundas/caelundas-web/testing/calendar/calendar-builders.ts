@@ -30,7 +30,7 @@ export function facet(
 }
 
 /** The root every mocked attribute sits under. */
-export const ROOT_SLUG = "root_event";
+export const ROOT_SLUG = "root-event";
 
 /** A mocked root's row. */
 export const ROOT_ROW: AttributeFieldsFragment = toTimeRow(ROOT_SLUG, "Event");
@@ -50,10 +50,10 @@ const PERIODS = [
 /** The rows of start, end and duration: each event's own fields. */
 export const DERIVED_ATTRIBUTE_ROWS: AttributeFieldsFragment[] = [
   toTimeRow("start", "Start", ""),
-  toTimeRow("end", "End", "end_"),
+  toTimeRow("end", "End", "end-"),
   {
     ...toTimeRow("duration", "Duration"),
-    groupingSteps: [{ name: "Day", slug: "duration_day" }],
+    groupingSteps: [{ name: "Day", slug: "duration-day" }],
     isFilterable: false,
     isGroupable: false,
     parents: [{ slug: ROOT_SLUG }],

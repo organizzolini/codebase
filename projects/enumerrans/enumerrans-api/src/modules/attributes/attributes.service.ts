@@ -15,18 +15,16 @@ import {
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
-import { queryAnalytical, readAnalyticalSnapshot } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
-import { headingsOf } from "../levels/levels.utilities";
-import { isEnabled } from "../numbers-query/modules/numbers-map/numbers-map.utilities";
+import { LevelsService } from "../levels/levels.service";
+import { NumbersMapService } from "../numbers-query/modules/numbers-map/numbers-map.service";
 import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 
 import {
   ATTRIBUTE_DEFINITIONS,
   BUCKETS_SORT,
-  BUCKETS_SQL,
   TAG_COUNTS_SORT,
-  TAG_COUNTS_SQL,
   VALUE_SLUGS,
 } from "./attributes.constants";
 
@@ -51,7 +49,12 @@ import type { GraphQLData } from "@codebase/interface";
 export class AttributesService {
   // 🏗 Dependency Injection
 
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly levelsService: LevelsService,
+    private readonly numbersMapService: NumbersMapService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -68,15 +71,29 @@ export class AttributesService {
 
   // 🔏 Private Methods
 
+  /** Each bucket set's headings over every number, as its level has them. */
+  private bucketsSql(): string {
+    const sets = BUCKETS.map(
+      (bucket) =>
+        `select '${bucket.slug}' as "set", ${this.numbersMapService.bucketSlugSql(bucket)} as "slug", g."rank", g."count"
+from (select ${this.numbersMapService.bucketRankSql(bucket)} as "rank", (count(*))::integer as "count" from enumerrans_analytical.numbers as n group by 1) as g`,
+    );
+
+    return `select * from (${sets.join("\nunion all\n")}) as b`;
+  }
+
   /** Each bucket set's values, from one statement over every set. */
   private async bucketValues(): Promise<
     ReadonlyMap<string, EnumerransBucketEntity[]>
   > {
-    const rows = await queryAnalytical<BucketRow>(this.dataSource, {
-      ...ANALYTICAL_QUERY_SETTINGS,
-      sort: BUCKETS_SORT,
-      sql: BUCKETS_SQL,
-    });
+    const rows = await this.analyticalIngestService.query<BucketRow>(
+      this.dataSource,
+      {
+        ...ANALYTICAL_QUERY_SETTINGS,
+        sort: BUCKETS_SORT,
+        sql: this.bucketsSql(),
+      },
+    );
 
     return new Map(
       BUCKETS.map(({ slug }) => {
@@ -84,10 +101,12 @@ export class AttributesService {
 
         return [
           slug,
-          headingsOf(own, slug, []).map(({ filter, name }) => ({
-            name,
-            slug: filter.slice(slug.length + 1),
-          })),
+          this.levelsService
+            .headingsOf(own, slug, [])
+            .map(({ filter, name }) => ({
+              name,
+              slug: filter.slice(slug.length + 1),
+            })),
         ];
       }),
     );
@@ -123,22 +142,36 @@ export class AttributesService {
 
   /** The snapshot the copies are at, read once however many ask together. */
   private async snapshot(): Promise<string> {
-    this.reading ??= readAnalyticalSnapshot(this.dataSource).finally(() => {
-      this.reading = undefined;
-    });
+    this.reading ??= this.analyticalIngestService
+      .readSnapshot(this.dataSource)
+      .finally(() => {
+        this.reading = undefined;
+      });
 
     return this.reading;
   }
 
   /** Every value's numbers, from one statement. */
   private async tagCounts(): Promise<TagCountsRow> {
-    const [counts = {}] = await queryAnalytical<TagCountsRow>(this.dataSource, {
-      ...ANALYTICAL_QUERY_SETTINGS,
-      sort: TAG_COUNTS_SORT,
-      sql: TAG_COUNTS_SQL,
-    });
+    const [counts = {}] =
+      await this.analyticalIngestService.query<TagCountsRow>(this.dataSource, {
+        ...ANALYTICAL_QUERY_SETTINGS,
+        sort: TAG_COUNTS_SORT,
+        sql: this.tagCountsSql(),
+      });
 
     return counts;
+  }
+
+  /** One row counting the numbers under each value. */
+  private tagCountsSql(): string {
+    const counts = [...VALUE_SLUGS].map(
+      (slug) =>
+        `(count(*) filter (where n."${this.numbersMapService.tagColumnOf(slug)}"))::integer as "${slug}"`,
+    );
+
+    return `select (count(*))::integer as "total", ${counts.join(", ")}
+from enumerrans_analytical.numbers as n`;
   }
 
   // 🌎 Public Methods
@@ -206,6 +239,9 @@ export class AttributesService {
   public async isDisabled(slug: string): Promise<boolean> {
     if (!VALUE_SLUGS.has(slug)) return false;
 
-    return !isEnabled(slug) || (await this.countOf(slug)) === 0;
+    return (
+      !this.numbersMapService.isEnabled(slug) ||
+      (await this.countOf(slug)) === 0
+    );
   }
 }

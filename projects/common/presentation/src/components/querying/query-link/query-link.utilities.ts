@@ -2,10 +2,9 @@ import {
   PICKING_OPERATORS,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
-  SCORED_OPERATORS,
   VALUE_OPTIONAL_OPERATORS,
 } from "../query-bar/query-bar.constants";
-import { findOption } from "../query-bar/query-bar.utilities";
+import { canScore, findOption } from "../query-bar/query-bar.utilities";
 
 import {
   OPEN_COUNTED_PAGE,
@@ -275,19 +274,6 @@ export function withRequiredFilters(
 }
 
 // 🔏 Private Functions
-
-/** Whether an attribute takes an operator that scores, so relevance sorts. */
-function canScore(attributes: readonly QueryAttribute[]): boolean {
-  for (const { continuous } of attributes) {
-    if (continuous?.kind !== "text") continue;
-
-    for (const operator of continuous.operators) {
-      if (SCORED_OPERATORS.has(operator)) return true;
-    }
-  }
-
-  return false;
-}
 
 /** The sort levels that apply: the latest of each field and of each exclusive set. */
 function latestSortLevels<TLevel extends { field: string }>(

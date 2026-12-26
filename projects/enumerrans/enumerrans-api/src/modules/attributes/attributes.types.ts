@@ -20,7 +20,7 @@ export type AttributeDefinitions = Omit<
   "attributes"
 > & { attributes: AttributeDefinition[] };
 
-/** A row of `BUCKETS_SQL`: one bucket of one set, and its numbers. */
+/** A row of `bucketsSql`: one set's bucket, and its numbers. */
 export type BucketRow = Pick<LevelRow, "count" | "slug"> &
   Readonly<{ set: string }>;
 
@@ -30,5 +30,5 @@ export type StepDefinition = Pick<
   "name" | "note" | "slug"
 >;
 
-/** The one row of `TAG_COUNTS_SQL`: the numbers in all, and each value's. */
+/** The row of `tagCountsSql`: every number counted, then each value's. */
 export type TagCountsRow = Readonly<Record<string, number>>;

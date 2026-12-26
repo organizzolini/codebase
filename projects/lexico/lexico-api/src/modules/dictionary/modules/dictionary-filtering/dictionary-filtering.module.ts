@@ -1,11 +1,14 @@
 import { Module } from "@nestjs/common";
 
+import { QuerySqlFilterModule } from "@codebase/persistence";
+
 import { AttributesModule } from "../attributes/attributes.module";
-import { MeaningModule } from "../meaning/meaning.module";
+import { DictionaryErrorsModule } from "../dictionary-errors/dictionary-errors.module";
 
 import { DictionaryFilteringService } from "./dictionary-filtering.service";
 import { DictionaryMapModule } from "./modules/dictionary-map/dictionary-map.module";
 import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.module";
+import { MeaningModule } from "./modules/meaning/meaning.module";
 
 /**
  * Readies dictionary filters for the shared query builder.
@@ -15,9 +18,11 @@ import { DictionaryTextModule } from "./modules/dictionary-text/dictionary-text.
   exports: [DictionaryFilteringService],
   imports: [
     AttributesModule,
+    DictionaryErrorsModule,
     DictionaryMapModule,
     DictionaryTextModule,
     MeaningModule,
+    QuerySqlFilterModule,
   ],
   providers: [DictionaryFilteringService],
 })

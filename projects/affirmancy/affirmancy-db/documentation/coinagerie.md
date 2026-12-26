@@ -124,7 +124,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sharp**: The accidental that raises a note a semitone, written in `sharpName` of `Pitch` in `pitch.entities.ts` (C♯4) beside the flat spelling of the same key.
 - **sixteen**: The last word of `VARIATION_SELECTOR_SIXTEEN` (U+FE0F) in `full-seeding.service.integration.test.ts`, the character the emoji uniqueness test strips before comparing; also the number subject Sixteen.
 - **sluggable**: The shared mixin in `@codebase/persistence` that gives an entity its `slug` column and the check that it is lower kebab case.
-- **slugify**: The shared function in `database.utilities.ts` that turns a display name into its lower kebab case slug, so a seed derives the slug from the name.
+- **slugify**: The method of `DatabaseSeedingService` that turns a display name into its lower kebab case slug, so a seed derives the slug from the name.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **spade**: The word in `PLAYING_CARD_ACE_OF_SPADES` (U+1F0A1) in `symbolic.entity.integration.test.ts`, a playing card, which is a text glyph a `symbol` may use; the Spades suit itself is a row of `PlayingCardSuit`.
 - **sphere**: One of the three triads of angelic choirs (First, Second, Third), held in `AngelicChoirSphere` in `angelic-choir-sphere.entities.ts`; each choir links to one.
