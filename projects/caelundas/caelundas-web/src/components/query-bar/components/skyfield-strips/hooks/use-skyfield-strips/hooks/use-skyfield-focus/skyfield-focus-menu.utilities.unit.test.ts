@@ -1,5 +1,8 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
+import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
@@ -17,6 +20,17 @@ import type {
   SkyfieldDetailsSnapshot,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuNode } from "@codebase/presentation";
+
+const { listTargetBodySlugs } = renderHook(() => useSkyfieldFraming()).result
+  .current;
+const { formatSkyfieldTarget, nameSkyfieldTarget } = renderHook(() =>
+  useSkyfieldTargetLinks(),
+).result.current;
+const tools = {
+  formatSkyfieldTarget,
+  listTargetBodySlugs,
+  nameSkyfieldTarget,
+};
 
 /** A plotted body of the loaded details. */
 function body(slug: string): SkyfieldDetailsSnapshot["bodies"][number] {
@@ -86,6 +100,7 @@ function menu(
     almanac: EMPTY_SKYFIELD_ALMANAC,
     details: EMPTY_SKYFIELD_DETAILS,
     target: parseSkyfieldTarget(focus),
+    tools,
     ...overrides,
   };
 
@@ -133,10 +148,11 @@ describe("skyfield-focus-menu.utilities", () => {
       ...EMPTY_SKYFIELD_ALMANAC,
       bodies: ["sun", "venus", "ceres", "north_lunar_node", "lunar_apogee"],
     };
-    const loaded = { almanac, details: LYRA };
+    const loaded = { almanac, details: LYRA, tools };
     const unloaded = {
       almanac: EMPTY_SKYFIELD_ALMANAC,
       details: EMPTY_SKYFIELD_DETAILS,
+      tools,
     };
 
     it.each([
@@ -181,6 +197,7 @@ describe("skyfield-focus-menu.utilities", () => {
           findSkyfieldHiddenReason(parseSkyfieldTarget(written), {
             almanac,
             details,
+            tools,
           }),
         ).toBeUndefined();
       }

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { shapeFigures, shapeGround } from "./skyfield-grid.utilities";
-import { shapeStars } from "./skyfield-stars.utilities";
+import { useSkyfieldGrid } from "./hooks/use-skyfield-grid/use-skyfield-grid";
+import { useSkyfieldStars } from "./hooks/use-skyfield-stars/use-skyfield-stars";
 
 import type {
   UseSkyfieldShapesProperties,
@@ -10,13 +10,17 @@ import type {
 
 // 🧩 Hook
 
-/** The sky's shapes, again only when the view or its look changes. */
+/**
+ * The sky's shapes, again only when the view or its look changes.
+ */
 export function useSkyfieldShapes(
   properties: Readonly<UseSkyfieldShapesProperties>,
 ): UseSkyfieldShapesResult {
   const { bodyShapes, highlight, options, view, wheelShapes } = properties;
 
   // 🪝 Hooks
+  const { shapeFigures, shapeGround } = useSkyfieldGrid();
+  const { shapeStars } = useSkyfieldStars();
   const shapes = useMemo(
     () => [
       ...shapeGround(view, options),
@@ -25,7 +29,16 @@ export function useSkyfieldShapes(
       ...shapeStars(view, options),
       ...bodyShapes,
     ],
-    [bodyShapes, highlight, wheelShapes, options, view],
+    [
+      bodyShapes,
+      highlight,
+      options,
+      shapeFigures,
+      shapeGround,
+      shapeStars,
+      view,
+      wheelShapes,
+    ],
   );
 
   // 🏗 Setup

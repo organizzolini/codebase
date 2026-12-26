@@ -9,17 +9,22 @@ import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/c
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
-import {
-  advanceSkyfieldPlayback,
-  resetSkyfieldPlayback,
-  setSkyfieldPlaybackRange,
-  toggleSkyfieldPlayback,
-} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { computeSiderealDegrees } from "../use-skyfield-overrides/skyfield-geometry.utilities";
+import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 
 import { useSkyfield } from "./use-skyfield";
 
 import type { SkyfieldCommitted } from "./use-skyfield.types";
+
+const { computeSiderealDegrees } = renderHook(() => useSkyfieldGeometry())
+  .result.current;
+const {
+  advanceSkyfieldPlayback,
+  playbackTools,
+  resetSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  toggleSkyfieldPlayback,
+} = renderHook(() => useSkyfieldPlayback()).result.current;
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -79,7 +84,7 @@ async function renderSky(
 describe(useSkyfield, () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
-    resetSkyfieldPlayback();
+    resetSkyfieldPlayback(playbackTools);
     vi.restoreAllMocks();
   });
 
@@ -605,7 +610,7 @@ describe(useSkyfield, () => {
     });
 
     act(() => {
-      toggleSkyfieldPlayback();
+      toggleSkyfieldPlayback(playbackTools);
     });
 
     await waitFor(() => {
@@ -617,8 +622,8 @@ describe(useSkyfield, () => {
     expect(result.current.sky?.sky.localSiderealDegrees).toBe(0);
 
     act(() => {
-      advanceSkyfieldPlayback(0.5);
-      toggleSkyfieldPlayback();
+      advanceSkyfieldPlayback(playbackTools, 0.5);
+      toggleSkyfieldPlayback(playbackTools);
     });
 
     await waitFor(() => {

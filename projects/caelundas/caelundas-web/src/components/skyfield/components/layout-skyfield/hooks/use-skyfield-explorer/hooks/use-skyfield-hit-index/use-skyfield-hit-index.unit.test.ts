@@ -1,13 +1,86 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { installRecordingContext } from "../../../../../../../../../testing/browser/recording-context";
 import {
   createSkyfieldFrame,
+  createSkyfieldOptions,
   createSkyfieldScene,
   createSkyfieldView,
 } from "../../../../../../../../../testing/browser/skyfield-scene";
+import { useSkyfieldWheelShapes } from "../../../../../skyfield-canvas/hooks/use-skyfield-wheel/hooks/use-skyfield-wheel-shapes/use-skyfield-wheel-shapes";
 
 import { useSkyfieldHitIndex } from "./use-skyfield-hit-index";
+
+import type {
+  SkyfieldLabelBox,
+  SkyfieldShape,
+} from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
+import type { SkyfieldView } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+
+const {
+  shapeHexadecansAndApsides,
+  shapeSeasons,
+  shapeSignLabels,
+  shapeTicksArcAndSpokes,
+} = renderHook(() => useSkyfieldWheelShapes()).result.current;
+
+const scene = createSkyfieldScene({
+  seasonLabels: [
+    {
+      color: "#00000a",
+      isActive: true,
+      name: "Spring",
+      point: [0, 0],
+      slug: "spring",
+    },
+  ],
+  signLabels: [{ point: [0, 0], sign: "aries" }],
+  solarApsides: [
+    { color: "#00000b", name: "Perihelion", point: [6, 0], slug: "perihelion" },
+  ],
+  wheelDivisions: [
+    {
+      color: "#00000c",
+      kind: "quarter",
+      labelPoint: [12, 0],
+      name: "Equinox",
+      points: [],
+      slug: "vernal-equinox",
+    },
+  ],
+});
+
+const options = createSkyfieldOptions({
+  eclipticColor: "#00000d",
+  eclipticOpacity: 0.3,
+});
+
+const view = createSkyfieldView(scene);
+
+/** The boxes the hit index measures for a wheel's marks. */
+function measureLabels(
+  wheelShapes: readonly SkyfieldShape[],
+): SkyfieldLabelBox[] {
+  const { readHitIndex } = renderHook(() => useSkyfieldHitIndex()).result
+    .current;
+
+  return readHitIndex({
+    constellations: [],
+    lines: false,
+    view: createSkyfieldView(),
+    wheelShapes,
+  }).items.filter((item): item is SkyfieldLabelBox => "box" in item);
+}
+
+/** The whole wheel inside the signs, bottom first. */
+function shapeWheel(drawn: SkyfieldView): SkyfieldShape[] {
+  return [
+    ...shapeTicksArcAndSpokes(drawn, "emojis"),
+    ...shapeSeasons(drawn),
+    ...shapeHexadecansAndApsides(drawn),
+  ];
+}
 
 describe(useSkyfieldHitIndex, () => {
   it("returns its result", () => {
@@ -114,5 +187,32 @@ describe(useSkyfieldHitIndex, () => {
     result.current.readHitIndex(view);
 
     expect(walk).toHaveBeenCalledTimes(1);
+  });
+
+  describe(measureLabels, () => {
+    it("boxes each label about its words", () => {
+      installRecordingContext();
+
+      const boxes = measureLabels([
+        ...shapeSignLabels(view, options, "emojis"),
+        ...shapeWheel(view),
+      ]);
+      const season = boxes.find(({ key }) => key === "season:spring");
+
+      expect(boxes.map(({ key }) => key)).toHaveLength(4);
+      // Six letters at the stub's 6 pixels each, centered on the point.
+      expect(season?.box.left).toBeCloseTo(400 - 18);
+      expect(season?.box.right).toBeCloseTo(400 + 18);
+    });
+
+    it("takes a diamond into an apsis's box", () => {
+      installRecordingContext();
+
+      const apsis = measureLabels(shapeWheel(view)).find(
+        ({ key }) => key === "apsis:perihelion",
+      );
+
+      expect(apsis?.box.left).toBeCloseTo(500 - 4);
+    });
   });
 });

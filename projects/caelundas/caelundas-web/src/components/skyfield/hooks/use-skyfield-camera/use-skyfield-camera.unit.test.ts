@@ -8,29 +8,35 @@ import {
 } from "../../../../../testing/browser/viewport";
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule } from "../../../../../testing/event-filters";
-import {
+import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldProjection } from "../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
+import { useSkyfieldStore } from "../use-skyfield-store/use-skyfield-store";
+import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
+
+import { useSkyfieldCamera } from "./use-skyfield-camera";
+
+import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
+
+const {
   advanceSkyfieldPlayback,
   clearSkyfieldPlaybackKeyframes,
+  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
   subscribeSkyfieldPlayback,
   toggleSkyfieldPlayback,
-} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { projectSkyPoint } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
-import {
+} = renderHook(() => useSkyfieldPlayback()).result.current;
+const { projectSkyPoint } = renderHook(() => useSkyfieldProjection()).result
+  .current;
+const {
   getSkyfieldCameraPose,
   getSkyfieldDrawing,
   publishLiveSkyfieldCamera,
   publishSkyfieldAlmanac,
   publishSkyfieldDetails,
   subscribeSkyfieldDrawing,
-} from "../use-skyfield-overrides/skyfield-store.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
-
-import { useSkyfieldCamera } from "./use-skyfield-camera";
-
-import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
+} = renderHook(() => useSkyfieldStore()).result.current;
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -178,12 +184,12 @@ function playBodies(
         timeMs: PLAYBACK_START + day * DAY,
       });
     }
-    toggleSkyfieldPlayback();
+    toggleSkyfieldPlayback(playbackTools);
   });
 
   return () => {
     act(() => {
-      advanceSkyfieldPlayback(1 / 30);
+      advanceSkyfieldPlayback(playbackTools, 1 / 30);
     });
   };
 }
@@ -231,7 +237,7 @@ describe(useSkyfieldCamera, () => {
     });
     router.navigate.mockClear();
     setSkyfieldPlaybackRange(0, 0);
-    resetSkyfieldPlayback();
+    resetSkyfieldPlayback(playbackTools);
     clearSkyfieldPlaybackKeyframes();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -490,8 +496,8 @@ describe(useSkyfieldCamera, () => {
         bodies: [buildBody("sun", 6, 0)],
         timeMs: mid,
       });
-      toggleSkyfieldPlayback();
-      advanceSkyfieldPlayback(0.5);
+      toggleSkyfieldPlayback(playbackTools);
+      advanceSkyfieldPlayback(playbackTools, 0.5);
     });
 
     expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
@@ -504,7 +510,7 @@ describe(useSkyfieldCamera, () => {
     draw(buildSky({ sun: [100, 200] }, { lst: 280 }));
     // Playing, the next playback frame draws it.
     act(() => {
-      advanceSkyfieldPlayback(0);
+      advanceSkyfieldPlayback(playbackTools, 0);
     });
 
     expect(
@@ -514,7 +520,7 @@ describe(useSkyfieldCamera, () => {
 
     // Paused, every change is drawn at once.
     act(() => {
-      toggleSkyfieldPlayback();
+      toggleSkyfieldPlayback(playbackTools);
     });
 
     // Reduced motion snaps the camera without scheduling frames
@@ -785,7 +791,7 @@ describe(useSkyfieldCamera, () => {
     expect(offCenter("venus")).toBeLessThan(1);
 
     act(() => {
-      toggleSkyfieldPlayback();
+      toggleSkyfieldPlayback(playbackTools);
     });
 
     expect(run()).toBe(0);
@@ -980,7 +986,7 @@ describe(useSkyfieldCamera, () => {
     });
     published = 0;
     act(() => {
-      advanceSkyfieldPlayback(1 / 30);
+      advanceSkyfieldPlayback(playbackTools, 1 / 30);
     });
 
     expect(published).toBe(1);
@@ -999,7 +1005,7 @@ describe(useSkyfieldCamera, () => {
     expect(published).toBe(0);
 
     act(() => {
-      toggleSkyfieldPlayback();
+      toggleSkyfieldPlayback(playbackTools);
     });
 
     expect(published).toBeGreaterThan(0);

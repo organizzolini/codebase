@@ -1,4 +1,10 @@
-import { act, cleanup, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installRecordingContext } from "../../../testing/browser/recording-context";
@@ -11,13 +17,16 @@ import { getRouter } from "../../router";
 import { CalendarFrame } from "../calendar-frame/calendar-frame";
 import { Layouts } from "../layouts/layouts";
 
-import { getSkyfieldDrawing } from "./hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "./hooks/use-skyfield-store/use-skyfield-store";
 
 import type {
   SkyfieldInput,
   SkyfieldQuery,
 } from "../../graphql/generated/operations";
 import type { SkyfieldDrawn } from "./hooks/use-skyfield-camera/use-skyfield-camera.types";
+
+const { getSkyfieldDrawing } = renderHook(() => useSkyfieldStore()).result
+  .current;
 
 // The route helper renders under a bare root, so the backdrop the real root
 // mounts is wrapped around the router's matches here.

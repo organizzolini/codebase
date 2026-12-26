@@ -2,11 +2,9 @@ import { Crosshair, EyeOff, X } from "lucide-react";
 import { createElement, useEffect, useRef as useReference } from "react";
 
 import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
-import {
-  formatSkyfieldTarget,
-  nameSkyfieldTarget,
-  parseSkyfieldTarget,
-} from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
+import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
+import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
+import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
 import { LAYOUT_ICONS } from "../../../../../../hooks/use-layout-parameters/layout-names.constants";
 
@@ -18,6 +16,7 @@ import {
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";
 
+import type { UseSkyfieldTargetLinksResult } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links.types";
 import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldNamedStar } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
@@ -38,12 +37,18 @@ export function useSkyfieldFocus(
   const { almanac, clear, details, focus, items, target } = parameters;
 
   // 🪝 Hooks
+  const { formatSkyfieldTarget, nameSkyfieldTarget } = useSkyfieldTargetLinks();
+  const { listTargetBodySlugs } = useSkyfieldFraming();
   const overlayReference = useReference(false);
 
   // 🏗 Setup
   const focused = target !== undefined;
-  const name = nameFocus(target, details.namedStars);
-  const hidden = findSkyfieldHiddenReason(target, { almanac, details });
+  const name = nameFocus(target, details.namedStars, nameSkyfieldTarget);
+  const hidden = findSkyfieldHiddenReason(target, {
+    almanac,
+    details,
+    tools: { listTargetBodySlugs },
+  });
   const symbol = (): ReactNode => {
     if (hidden) {
       return createElement(EyeOff, { "aria-hidden": "true" });
@@ -145,6 +150,7 @@ export function useSkyfieldFocus(
 function nameFocus(
   target: SkyfieldTarget | undefined,
   namedStars: readonly SkyfieldNamedStar[],
+  nameSkyfieldTarget: UseSkyfieldTargetLinksResult["nameSkyfieldTarget"],
 ): string {
   if (target === undefined) {
     return "Skyfield";

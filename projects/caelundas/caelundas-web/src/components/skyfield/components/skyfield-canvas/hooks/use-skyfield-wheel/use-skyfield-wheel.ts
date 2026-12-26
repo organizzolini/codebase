@@ -1,11 +1,6 @@
 import { useMemo } from "react";
 
-import {
-  shapeHexadecansAndApsides,
-  shapeSeasons,
-  shapeSignLabels,
-  shapeTicksArcAndSpokes,
-} from "./skyfield-wheel.utilities";
+import { useSkyfieldWheelShapes } from "./hooks/use-skyfield-wheel-shapes/use-skyfield-wheel-shapes";
 
 import type {
   UseSkyfieldWheelProperties,
@@ -24,6 +19,12 @@ export function useSkyfieldWheel(
   const { options, symbols, view } = properties;
 
   // 🪝 Hooks
+  const {
+    shapeHexadecansAndApsides,
+    shapeSeasons,
+    shapeSignLabels,
+    shapeTicksArcAndSpokes,
+  } = useSkyfieldWheelShapes();
   const wheelShapes = useMemo(
     () => [
       ...shapeSignLabels(view, options, symbols),
@@ -31,7 +32,15 @@ export function useSkyfieldWheel(
       ...shapeSeasons(view),
       ...shapeHexadecansAndApsides(view),
     ],
-    [options, symbols, view],
+    [
+      options,
+      shapeHexadecansAndApsides,
+      shapeSeasons,
+      shapeSignLabels,
+      shapeTicksArcAndSpokes,
+      symbols,
+      view,
+    ],
   );
 
   // 🏗 Setup

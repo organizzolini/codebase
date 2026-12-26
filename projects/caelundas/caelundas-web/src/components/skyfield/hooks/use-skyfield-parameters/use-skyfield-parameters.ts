@@ -1,8 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import { getSkyfieldCameraPose } from "../use-skyfield-overrides/skyfield-store.utilities";
-import { mergeSkyfieldChange } from "../use-skyfield-target/skyfield-target.utilities";
+import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
+import { useSkyfieldStore } from "../use-skyfield-store/use-skyfield-store";
+import { useSkyfieldTargetLinks } from "../use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 
 import type {
   SkyfieldParameters,
@@ -17,6 +18,9 @@ import type {
 export function useSkyfieldParameters(): UseSkyfieldParametersResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  const { getSkyfieldCameraPose } = useSkyfieldStore();
+  const { mergeSkyfieldChange } = useSkyfieldTargetLinks();
+  const { roundAngle, wrapLongitude } = useSkyfieldGeometry();
 
   // 🏗 Setup
 
@@ -27,13 +31,22 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
         replace: true,
         search: (previous) =>
           mergeSkyfieldChange(
-            omitOldSkyKeys(previous),
-            next,
-            getSkyfieldCameraPose(),
+            { roundAngle, wrapLongitude },
+            {
+              next,
+              pose: getSkyfieldCameraPose(),
+              previous: omitOldSkyKeys(previous),
+            },
           ),
       });
     },
-    [navigate],
+    [
+      getSkyfieldCameraPose,
+      mergeSkyfieldChange,
+      navigate,
+      roundAngle,
+      wrapLongitude,
+    ],
   );
 
   // ♻️ Lifecycle

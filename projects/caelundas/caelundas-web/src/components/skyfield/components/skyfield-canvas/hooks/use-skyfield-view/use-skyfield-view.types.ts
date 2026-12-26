@@ -7,6 +7,7 @@ import type {
   SkyfieldScene,
   SkyfieldSceneBody,
 } from "../../skyfield-canvas.types";
+import type { UseSkyfieldProjectionResult } from "./hooks/use-skyfield-projection/use-skyfield-projection.types";
 
 // 🏷️ Types
 
@@ -112,11 +113,23 @@ export interface UseSkyfieldViewResult {
   view: SkyfieldView;
 }
 
+/** A frame, and how sky coordinates fall on it. */
+export interface ViewPlane {
+  frame: SkyfieldFrame;
+  projectCoordinates: ViewTools["projectCoordinates"];
+}
+
 /** The window the sky is drawn in, in CSS pixels. */
 export interface Viewport {
   height: number;
   width: number;
 }
+
+/** The projection a view is made with. */
+export type ViewTools = Pick<
+  UseSkyfieldProjectionResult,
+  "computeEclipticLongitude" | "projectCoordinates" | "projectSkyPoint"
+>;
 
 /** One row of one of the sky's lists. */
 type SkyRow<Key extends keyof SkyfieldSkyFieldsFragment> =

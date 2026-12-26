@@ -1,22 +1,7 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 
-import {
-  getEmptySkyfieldPlayback,
-  getSkyfieldPlayback,
-  subscribeSkyfieldPlayback,
-} from "../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import {
-  getEmptySkyfieldDetails,
-  getSkyfieldAlmanac,
-  getSkyfieldDetails,
-  subscribeSkyfieldAlmanac,
-  subscribeSkyfieldDetails,
-} from "../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
-import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
-  EMPTY_SKYFIELD_ALMANAC,
-} from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
+import { CENTER_ALTITUDE_OFFSET_DEGREES } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
@@ -26,6 +11,7 @@ import {
 } from "./hooks/use-skyfield-focus/skyfield-focus-menu.utilities";
 import { useSkyfieldFocus } from "./hooks/use-skyfield-focus/use-skyfield-focus";
 import { useSkyfieldNavigation } from "./hooks/use-skyfield-navigation/use-skyfield-navigation";
+import { useSkyfieldStripSources } from "./hooks/use-skyfield-strip-sources/use-skyfield-strip-sources";
 import { useSkyfieldViewedSettings } from "./hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings";
 
 import type { UseSkyfieldStripsResult } from "./use-skyfield-strips.types";
@@ -39,35 +25,26 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
   // 🪝 Hooks
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
-  const loaded = useSyncExternalStore(
-    subscribeSkyfieldDetails,
-    getSkyfieldDetails,
-    getEmptySkyfieldDetails,
-  );
-  const playback = useSyncExternalStore(
-    subscribeSkyfieldPlayback,
-    getSkyfieldPlayback,
-    getEmptySkyfieldPlayback,
-  );
   const targeting = useSkyfieldTarget();
-  const almanac = useSyncExternalStore(
-    subscribeSkyfieldAlmanac,
-    getSkyfieldAlmanac,
-    () => EMPTY_SKYFIELD_ALMANAC,
-  );
+  const { almanac, loaded, playback, tools } = useSkyfieldStripSources();
   // Memoized, as hundreds of rows need no rebuild while the camera moves.
   const { details, items } = useMemo(() => {
     // No figure is drawn while the lines are off.
     const drawn = settings.lines
       ? loaded
       : { ...loaded, drawnConstellations: new Set<string>() };
-    const context = { almanac, details: drawn, target: targeting.target };
+    const context = {
+      almanac,
+      details: drawn,
+      target: targeting.target,
+      tools,
+    };
 
     return {
       details: drawn,
       items: markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context),
     };
-  }, [almanac, loaded, settings.lines, targeting.target]);
+  }, [almanac, loaded, settings.lines, targeting.target, tools]);
   const { focus } = useSkyfieldFocus({
     ...targeting,
     almanac,

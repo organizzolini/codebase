@@ -14,17 +14,8 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 
-import {
-  resetSkyfieldPlayback,
-  setSkyfieldPlaybackSpeed,
-  toggleSkyfieldPlayback,
-  toggleSkyfieldPlaybackLoop,
-} from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import {
-  clampNumber,
-  roundAngle,
-  wrapLongitude,
-} from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import {
   ALTITUDE_STEP_FRACTION,
   DEFAULT_OPTIONS,
@@ -44,6 +35,8 @@ import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants
 
 import type { SkyfieldPlaybackState } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
+  PlaybackControls,
+  StripContext,
   UseSkyfieldNavigationParameters,
   UseSkyfieldNavigationResult,
 } from "./use-skyfield-navigation.types";
@@ -63,12 +56,27 @@ export function useSkyfieldNavigation(
   parameters: Readonly<UseSkyfieldNavigationParameters>,
 ): UseSkyfieldNavigationResult {
   // 🪝 Hooks
+  const { clampNumber, roundAngle, wrapLongitude } = useSkyfieldGeometry();
+  const {
+    playbackTools,
+    resetSkyfieldPlayback,
+    setSkyfieldPlaybackSpeed,
+    toggleSkyfieldPlayback,
+    toggleSkyfieldPlaybackLoop,
+  } = useSkyfieldPlayback();
 
   // 🏗 Setup
-  const playbackStrip = buildPlaybackStrip(parameters.playback);
-  const altitude = buildAltitudeStrip(parameters);
-  const longitude = buildLongitudeStrip(parameters);
-  const zoom = buildZoomStrip(parameters);
+  const playbackStrip = buildPlaybackStrip(parameters.playback, {
+    playbackTools,
+    resetSkyfieldPlayback,
+    setSkyfieldPlaybackSpeed,
+    toggleSkyfieldPlayback,
+    toggleSkyfieldPlaybackLoop,
+  });
+  const context = { ...parameters, clampNumber, roundAngle, wrapLongitude };
+  const altitude = buildAltitudeStrip(context);
+  const longitude = buildLongitudeStrip(context);
+  const zoom = buildZoomStrip(context);
 
   // 💪 Handlers
 
@@ -81,10 +89,15 @@ export function useSkyfieldNavigation(
 // 🔏 Private Functions
 
 /** Builds the Altitude stepper strip and center-pole preset menu. */
-function buildAltitudeStrip(
-  context: Readonly<UseSkyfieldNavigationParameters>,
-): QueryStripModel {
-  const { centerAltitude, change, controls, settings } = context;
+function buildAltitudeStrip(context: Readonly<StripContext>): QueryStripModel {
+  const {
+    centerAltitude,
+    change,
+    clampNumber,
+    controls,
+    roundAngle,
+    settings,
+  } = context;
   const step = Math.max(
     2,
     Math.min(
@@ -147,10 +160,8 @@ function buildAltitudeStrip(
 }
 
 /** Builds the Longitude stepper strip and slider menu. */
-function buildLongitudeStrip(
-  context: Readonly<UseSkyfieldNavigationParameters>,
-): QueryStripModel {
-  const { change, controls, settings } = context;
+function buildLongitudeStrip(context: Readonly<StripContext>): QueryStripModel {
+  const { change, controls, settings, wrapLongitude } = context;
   const step = Math.max(
     2,
     Math.min(
@@ -193,6 +204,13 @@ function buildLongitudeStrip(
 /** Builds the Play/Pause stepper strip with speed radios and loop toggle. */
 function buildPlaybackStrip(
   playback: Readonly<SkyfieldPlaybackState>,
+  {
+    playbackTools,
+    resetSkyfieldPlayback,
+    setSkyfieldPlaybackSpeed,
+    toggleSkyfieldPlayback,
+    toggleSkyfieldPlaybackLoop,
+  }: Readonly<PlaybackControls>,
 ): QueryStripModel {
   const speedPrefix = "speed:";
   const currentValue = [
@@ -243,8 +261,12 @@ function buildPlaybackStrip(
     onNext:
       playback.currentTimeMs <= playback.rangeStartMs
         ? undefined
-        : resetSkyfieldPlayback,
-    onPrevious: toggleSkyfieldPlayback,
+        : () => {
+            resetSkyfieldPlayback(playbackTools);
+          },
+    onPrevious: () => {
+      toggleSkyfieldPlayback(playbackTools);
+    },
     previousIcon: playback.playing ? Pause : Play,
     previousLabel: playback.playing ? "Pause playback" : "Play range",
     title: "Play",
@@ -301,10 +323,8 @@ function buildStepperStrip(
 }
 
 /** Builds the Zoom stepper strip and whole-ecliptic/default preset menu. */
-function buildZoomStrip(
-  context: Readonly<UseSkyfieldNavigationParameters>,
-): QueryStripModel {
-  const { change, controls, settings } = context;
+function buildZoomStrip(context: Readonly<StripContext>): QueryStripModel {
+  const { change, clampNumber, controls, roundAngle, settings } = context;
   const stepZoom = (factor: number): void => {
     const next = clampNumber(
       roundAngle(settings.verticalFieldOfViewDegrees * factor),
