@@ -92,8 +92,8 @@ Globs matched against a project's Nx name and its workspace-relative root.
 `include: ["**"]` for the whole workspace. An excluded project exports nothing,
 whatever its own file says. `--include` and `--exclude` override a list for one
 run and are refused when the configuration never declared it; `--projects` and
-`--tags` widen it, and `exclude` still wins. Neither list reaches the boundary
-gate or the whole-workspace exports, which is why a configuration without
+`--tags` replace `include` for the run, and `exclude` still wins. Neither list
+reaches the boundary gate or the whole-workspace exports, which is why a configuration without
 `include` exports nothing while `--check boundaries` stays green.
 
 ## The whole-workspace graph

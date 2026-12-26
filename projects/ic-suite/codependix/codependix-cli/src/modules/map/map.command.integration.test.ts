@@ -279,6 +279,39 @@ describe("map command", () => {
       // affected by this test's drift.
       await run({ directory: workingDirectory, write: true });
     });
+
+    it("writes and checks only the graphs of the projects --projects names", async () => {
+      const selected = path.join(
+        workingDirectory,
+        "packages/project-with-own-file/own-neighborhood.json",
+      );
+      const other = path.join(
+        workingDirectory,
+        "packages/project-with-defaults-only/nx-neighborhood.json",
+      );
+      const selection = {
+        directory: workingDirectory,
+        projects: "project-with-own-file",
+      };
+
+      rmSync(selected);
+      writeFileSync(other, "untouched");
+
+      await run({ ...selection, write: true });
+
+      expect(existsSync(selected)).toBe(true);
+      expect(readFileSync(other, "utf8")).toBe("untouched");
+
+      const { loggedErrors } = await run({ ...selection, check: "reports" });
+
+      expect(JSON.stringify(loggedErrors)).not.toContain(
+        "project-with-defaults-only",
+      );
+
+      await run({ directory: workingDirectory, write: true });
+
+      expect(readFileSync(other, "utf8")).not.toBe("untouched");
+    });
   });
 
   describe("cli overrides and graph-type toggles", () => {

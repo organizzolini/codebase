@@ -235,13 +235,13 @@ export interface MapCommandOptions {
   /** Builds, checks, and writes the `nxProjects` graph type for this run. */
   nxProjects?: boolean | undefined;
   /**
-   * Projects to export for beyond what `include` already selects, unparsed.
+   * Projects to select instead of those `include` selects, unparsed.
    *
    * Comma-separated globs matched against a project's name or its
    * workspace-relative root.
    */
   projects?: string | undefined;
-  /** Nx tags to export for beyond what `include` selects, unparsed. */
+  /** Nx tags to select by instead of `include`, unparsed. */
   tags?: string | undefined;
   write?: boolean | undefined;
 }

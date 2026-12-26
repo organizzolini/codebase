@@ -65,6 +65,13 @@ export class ConfigurationService {
 
   // 🔏 Private Methods
 
+  /** Whether `--projects` or `--tags` was given at all. */
+  private hasCommandLineSelection(
+    selection: ResolvedCodependixSelection,
+  ): boolean {
+    return selection.projects.length > 0 || selection.tags.length > 0;
+  }
+
   /** Whether `--projects` or `--tags` names a project. */
   private isProjectNamedOnCommandLine(
     args: ProjectSelectionArguments,
@@ -157,14 +164,14 @@ export class ConfigurationService {
   }
 
   /**
-   * Whether a project takes part in graph export: matched by `include` or the command line, and not claimed by `exclude`.
-   * `exclude` wins over flags.
+   * Whether a project gets graphs: named by `--projects` or `--tags`, else matched by `include`.
+   * `exclude` wins over both.
    */
   public isProjectIncluded(args: ProjectSelectionArguments): boolean {
     const { configuration, projectName, projectRoot } = args;
-    const isIncluded =
-      this.matchesAnyName(projectName, projectRoot, configuration.include) ||
-      this.isProjectNamedOnCommandLine(args);
+    const isIncluded = this.hasCommandLineSelection(configuration.selection)
+      ? this.isProjectNamedOnCommandLine(args)
+      : this.matchesAnyName(projectName, projectRoot, configuration.include);
     const isExcluded = this.matchesAnyName(
       projectName,
       projectRoot,
@@ -176,16 +183,13 @@ export class ConfigurationService {
 
   /**
    * Whether a project is in the command line's selection. Naming none selects every project.
-   * `include` never reaches the graph or gate, only selections do.
+   * `include` never reaches the Workspace Graph or the gate.
    */
   public isProjectSelected(args: ProjectSelectionArguments): boolean {
-    const { selection } = args.configuration;
-
-    if (selection.projects.length === 0 && selection.tags.length === 0) {
-      return true;
-    }
-
-    return this.isProjectNamedOnCommandLine(args);
+    return (
+      !this.hasCommandLineSelection(args.configuration.selection) ||
+      this.isProjectNamedOnCommandLine(args)
+    );
   }
 
   /**

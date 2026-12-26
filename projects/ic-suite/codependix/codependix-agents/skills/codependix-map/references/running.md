@@ -22,12 +22,12 @@
 ## Selecting projects
 
 `--projects` (globs against a project's name or workspace-relative root) and
-`--tags` (exact Nx tags) take comma-separated lists. They **widen** what is
-exported (any claim by `include`, `--projects`, or `--tags` participates;
-`exclude` still wins) and **narrow** what is drawn and judged: whole-workspace
-graphs draw only the selection, and `--check boundaries` judges only it. Do
-not `--write` with a selection when a `workspace` destination exists, or the
-narrowed graph overwrites it.
+`--tags` (exact Nx tags) take comma-separated lists. With either, only the
+matching projects get per-project graphs, whether or not `include` names them
+(`exclude` still wins), so other projects' files are neither written nor
+checked. Whole-workspace graphs draw only the selection, and
+`--check boundaries` judges only it. Do not `--write` with a selection when a
+`workspace` destination exists, or the narrowed graph overwrites it.
 
 `--check boundaries` builds over the selection plus its transitive
 dependencies. A finding fails the run only when charged to a selected project;

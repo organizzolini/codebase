@@ -1072,8 +1072,22 @@ describe(ConfigurationService, () => {
     });
 
     describe("isProjectIncluded", () => {
-      it("widens rather than replaces what include already selected", () => {
+      it("replaces what include selected with what the command line named", () => {
         const configuration = buildConfiguration({ projects: "widgets" });
+
+        expect(
+          service.isProjectIncluded({ configuration, projectName: "widgets" }),
+        ).toBe(true);
+        expect(
+          service.isProjectIncluded({
+            configuration,
+            projectName: "packages/codependix-nx-projects",
+          }),
+        ).toBe(false);
+      });
+
+      it("leaves include to decide when nothing was named", () => {
+        const configuration = buildConfiguration();
 
         expect(
           service.isProjectIncluded({
@@ -1083,7 +1097,7 @@ describe(ConfigurationService, () => {
         ).toBe(true);
         expect(
           service.isProjectIncluded({ configuration, projectName: "widgets" }),
-        ).toBe(true);
+        ).toBe(false);
       });
 
       it("matches a --projects glob against a name or a root", () => {
