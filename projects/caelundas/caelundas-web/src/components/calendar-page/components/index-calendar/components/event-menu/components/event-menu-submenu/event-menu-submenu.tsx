@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   ContextMenuGroup,
   ContextMenuLabel,
@@ -38,6 +40,7 @@ export function EventMenuSubmenu(
   const { className = "contents", icon, items, label } = properties;
 
   // 🪝 Hooks
+  const [isOpened, setIsOpened] = useState(false);
   const { keepMenuKeys, stopMenuClick } = useMenuClick();
   const { renderTimingItem, toEventTagChanges, toEventTagTree } =
     useEventMenuSubmenu();
@@ -65,7 +68,7 @@ export function EventMenuSubmenu(
       className={className}
       data-testid="event-menu-submenu"
     >
-      <ContextMenuSub>
+      <ContextMenuSub onOpenChangeComplete={setIsOpened}>
         <ContextMenuSubTrigger>
           {icon}
           {label}
@@ -84,6 +87,8 @@ export function EventMenuSubmenu(
                   role="presentation"
                 >
                   <QueryMenuTree
+                    // An opening menu focuses its own items, so the search waits for it to finish.
+                    focusSearch={isOpened}
                     items={toEventTagTree(items.tags)}
                     onValueChange={(next) => {
                       const change = toEventTagChanges(items.tags, next)[0];
@@ -93,7 +98,6 @@ export function EventMenuSubmenu(
                     }}
                     placeholder="Search tags..."
                     value={selected}
-                    focusSearch
                     multiple
                     pickOnEnter
                   />

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ContextMenu, ContextMenuContent } from "@codebase/presentation";
@@ -167,16 +167,36 @@ describe(EventMenuSubmenu, () => {
     );
   });
 
-  it("focuses tag search as the submenu opens", async () => {
-    expect.hasAssertions();
-
-    await openTags([toTag("sign", 0)]);
-
-    await waitFor(() => {
-      expect(document.activeElement).toBe(
-        screen.getByPlaceholderText("Search tags..."),
+  it.each(["Enter", "ArrowRight"])(
+    "focuses tag search over the timings as %s opens the submenu",
+    async (key) => {
+      render(
+        <EventMenuSubmenu
+          icon={null}
+          items={{ tags: [toTag("sign", 0)], timings: [toTag("start", 0)] }}
+          label="Filter by"
+        />,
+        { wrapper: OpenMenu },
       );
-    });
+
+      const trigger = screen.getByRole("menuitem", { name: "Filter by" });
+      trigger.focus();
+      fireEvent.keyDown(trigger, { key });
+
+      const search = await screen.findByPlaceholderText("Search tags...");
+      await settleMenu();
+
+      expect(document.activeElement).toBe(search);
+    },
+  );
+
+  it("focuses tag search as the submenu opens", async () => {
+    await openTags([toTag("sign", 0)]);
+    await settleMenu();
+
+    expect(document.activeElement).toBe(
+      screen.getByPlaceholderText("Search tags..."),
+    );
   });
 
   it("keeps the keys typed in the search box from the menu", async () => {
@@ -268,16 +288,17 @@ async function openTags(tags: EventQueryItem[]): Promise<void> {
     { wrapper: OpenMenu },
   );
 
-  const trigger = screen.getByRole("menuitem", { name: "Filter by" });
-
-  // A pointer is over an item before it clicks, and the menu then moves the focus there a frame later.
-  fireEvent.mouseMove(trigger);
-  await waitFor(() => {
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
   await screen.findByRole("tree");
+}
+
+/** Outlasts the frames in which a menu moves the focus as it opens. */
+async function settleMenu(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+  });
 }
 
 /** A tag row at a depth, watched for its pick. */
