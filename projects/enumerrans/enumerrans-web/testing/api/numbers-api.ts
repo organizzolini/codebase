@@ -59,7 +59,6 @@ function field(
     isFilterable: true,
     isGroupable: (facts.groupingSteps?.length ?? 0) > 0,
     isMultivalued: false,
-    isNumeric: true,
     isSelectable: true,
     isSortable: true,
     operators: [
@@ -270,11 +269,11 @@ export function serveNumbersApi(): NumbersApi {
         data: {
           attributes: {
             attributes: FIXTURE_ATTRIBUTES.attributes.map(
-              ({ isNumeric, name, note, slug }) => ({
-                isNumeric,
+              ({ name, note, slug, valueType }) => ({
                 name,
                 note,
                 slug,
+                valueType,
               }),
             ),
           },

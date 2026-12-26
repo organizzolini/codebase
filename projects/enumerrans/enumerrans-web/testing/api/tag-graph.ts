@@ -2,9 +2,7 @@ import type { AttributesQuery } from "../../src/graphql/generated/operations";
 
 /** A fixture row, as both queries read it. */
 export type FixtureAttribute =
-  AttributesQuery["attributes"]["attributes"][number] & {
-    isNumeric: boolean;
-  };
+  AttributesQuery["attributes"]["attributes"][number];
 
 /** Root slug and name. */
 const ROOTS: readonly (readonly [string, string])[] = [
@@ -82,7 +80,6 @@ export function toRow(
     isFilteringRequired: false,
     isGroupable: false,
     isMultivalued: null,
-    isNumeric: false,
     isSelectable: false,
     isSelectingDefault: false,
     isSortable: false,
