@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { ModelModule } from "../../../../../model/model.module";
+import { ModelRepliesModule } from "../../../../../model/modules/model-replies/model-replies.module";
 
 import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
 
@@ -11,7 +12,7 @@ import { SynthesizeDefinitionsService } from "./synthesize-definitions.service";
 @Module({
   controllers: [],
   exports: [SynthesizeDefinitionsService],
-  imports: [ModelModule],
+  imports: [ModelModule, ModelRepliesModule],
   providers: [SynthesizeDefinitionsService],
 })
 export class SynthesizeDefinitionsModule {}

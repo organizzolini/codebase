@@ -5,6 +5,7 @@ import { GraphRunsModule } from "@codebase/inference";
 import { ModelModule } from "../../../model/model.module";
 
 import { DefineCoinagesService } from "./define-coinages.service";
+import { DescribePartsModule } from "./modules/describe-parts/describe-parts.module";
 
 /**
  * Registers the definition writer over the model contract and the graph runs
@@ -14,7 +15,7 @@ import { DefineCoinagesService } from "./define-coinages.service";
 @Module({
   controllers: [],
   exports: [DefineCoinagesService],
-  imports: [GraphRunsModule, ModelModule],
+  imports: [GraphRunsModule, ModelModule, DescribePartsModule],
   providers: [DefineCoinagesService],
 })
 export class DefineCoinagesModule {}

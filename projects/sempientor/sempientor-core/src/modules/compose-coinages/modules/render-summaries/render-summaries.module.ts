@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EscapeMarkdownModule } from "../render-dictionary/modules/escape-markdown/escape-markdown.module";
+
 import { RenderSummariesService } from "./render-summaries.service";
 
 /**
@@ -9,7 +11,7 @@ import { RenderSummariesService } from "./render-summaries.service";
 @Module({
   controllers: [],
   exports: [RenderSummariesService],
-  imports: [],
+  imports: [EscapeMarkdownModule],
   providers: [RenderSummariesService],
 })
 export class RenderSummariesModule {}

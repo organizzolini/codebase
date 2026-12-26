@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EscapeMarkdownModule } from "../../../render-dictionary/modules/escape-markdown/escape-markdown.module";
+
 import { SelectReadingsService } from "./select-readings.service";
 
 /**
@@ -9,7 +11,7 @@ import { SelectReadingsService } from "./select-readings.service";
 @Module({
   controllers: [],
   exports: [SelectReadingsService],
-  imports: [],
+  imports: [EscapeMarkdownModule],
   providers: [SelectReadingsService],
 })
 export class SelectReadingsModule {}
