@@ -5,7 +5,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
-import { usePackedSandbox } from "@codebase/testing/end-to-end";
+import {
+  findUndeclaredImports,
+  usePackedSandbox,
+} from "@codebase/testing/end-to-end";
 
 import type { CodometerReport } from "@codometer/interface";
 
@@ -82,6 +85,17 @@ describe("the packed codometer command", () => {
     expect(
       publishedCode().filter(([, text]) => /github/i.test(text)),
     ).toStrictEqual([]);
+  });
+
+  it("declares every package its published code imports", () => {
+    const undeclared = ["cli", "core", "input", "interface", "output"].flatMap(
+      (name) =>
+        findUndeclaredImports(
+          path.join(packed.directory, "node_modules/@codometer", name),
+        ),
+    );
+
+    expect(undeclared).toStrictEqual([]);
   });
 
   it("measures a project into a JSON report", async () => {

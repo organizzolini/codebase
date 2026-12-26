@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
 } from "@codebase/testing/end-to-end";
@@ -130,6 +131,20 @@ describe("the codometer plugin installed from a registry", () => {
     writeProject("roomy", 100);
     writeProject("cramped", 1);
     await writeBranch();
+  });
+
+  it("declares every package its published code imports", () => {
+    // pnpm links only the plugin at the root; its packages sit in its store.
+    const packages = fs.globSync(
+      "node_modules/.pnpm/@codometer+*/node_modules/@codometer/*",
+      { cwd: workspace.directory },
+    );
+    const undeclared = packages.flatMap((directory) =>
+      findUndeclaredImports(path.join(workspace.directory, directory)),
+    );
+
+    expect(packages).not.toStrictEqual([]);
+    expect(undeclared).toStrictEqual([]);
   });
 
   it("passes the limit of a project within its limits", async () => {
