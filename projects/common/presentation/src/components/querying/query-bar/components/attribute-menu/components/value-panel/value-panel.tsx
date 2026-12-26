@@ -274,11 +274,13 @@ function NumberInputs({
       error={isBackwards ? "From must be no greater than To." : undefined}
       onApply={() => {
         const back = onApply(
-          // A number input takes `.5` and `1E3`, which the APIs refuse.
+          // A number input takes `.5` and `1E3`, which the APIs refuse. Any other
+          // is sent as typed, since a long one would lose digits.
           boxes.map(({ value }) =>
-            value.trim() !== "" && Number.isFinite(Number(value))
-              ? String(Number(value))
-              : value,
+            /^(?:-?\d+(?:\.\d+)?)?$/u.test(value.trim()) ||
+            !Number.isFinite(Number(value))
+              ? value
+              : String(Number(value)),
           ),
         );
 

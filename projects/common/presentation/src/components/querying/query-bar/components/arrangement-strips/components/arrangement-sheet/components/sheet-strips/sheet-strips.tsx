@@ -2,7 +2,7 @@ import { QuerySheet } from "../../../../../query-sheet/query-sheet";
 import {
   toCollapseHandlers,
   toDrawing,
-  toSortAttributes,
+  toMenuAttributes,
   toWritten,
 } from "../../../attribute-query-strip/attribute-query-strip.utilities";
 
@@ -48,7 +48,7 @@ export function SheetStrips(
 
   // 🏗 Setup
   const drawing = toDrawing(catalog, value);
-  const attributes = toSortAttributes(catalog, drawing);
+  const attributes = toMenuAttributes(catalog, drawing);
 
   // 💪 Handlers
 

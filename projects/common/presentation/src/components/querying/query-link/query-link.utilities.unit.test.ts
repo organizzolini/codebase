@@ -16,6 +16,7 @@ import {
 } from "../query-bar/query-bar.utilities";
 
 import {
+  canScore,
   findRequired,
   findUnknownSlug,
   fitOpen,
@@ -33,6 +34,7 @@ import type {
   QueryCatalog,
   QueryFilterNode,
   QueryFilterRule,
+  QueryOperator,
   QueryState,
 } from "../query-bar/query-bar.types";
 import type { QueryReadOptions } from "./query-link.types";
@@ -462,6 +464,25 @@ describe("query-link utilities", () => {
     });
   });
 
+  describe(canScore, () => {
+    it.each<[QueryOperator, boolean]>([
+      ["MATCHES", true],
+      ["STARTS_WITH", true],
+      ["IS", false],
+    ])("says whether text taking %s can be ranked", (operator, scores) => {
+      expect(
+        canScore([
+          {
+            continuous: { kind: "text", operators: [operator] },
+            name: "Title",
+            slug: "title",
+            strips: ["filter"],
+          },
+        ]),
+      ).toBe(scores);
+    });
+  });
+
   describe(findUnknownSlug, () => {
     const catalog: QueryCatalog = {
       ...EMPTY,
@@ -526,7 +547,7 @@ describe("query-link utilities", () => {
           {
             continuous: {
               kind: "text" as const,
-              operators: ["CONTAINS" as const],
+              operators: ["IS" as const],
             },
             name: "Title",
             slug: "title",

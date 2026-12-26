@@ -6,7 +6,7 @@ import {
   toDrawing,
   toEditedAt,
   toFacetOrder,
-  toSortAttributes,
+  toMenuAttributes,
   toWritten,
 } from "./attribute-query-strip.utilities";
 
@@ -43,6 +43,42 @@ const round: QueryFilterRule = {
 };
 
 describe("attribute-query-strip utilities", () => {
+  describe(toDrawing, () => {
+    it("ranks by relevance only where some attribute's text can be", () => {
+      const rule = { either: "a", field: "x", values: ["am"] };
+      const filtering = {
+        rules: [
+          { ...rule, operator: "CONTAINS" as const },
+          { ...rule, operator: "CONTAINS" as const },
+        ],
+      };
+      const text = {
+        name: "X",
+        note: "",
+        slug: "x",
+        valueType: "TEXT" as const,
+      };
+      const drawn = (operators: string[]): boolean =>
+        toDrawing(
+          {
+            ...CATALOG,
+            attributes: [
+              {
+                ...text,
+                isDisabled: false,
+                isFilteringRequired: false,
+                operators,
+              },
+            ],
+          },
+          { ...EMPTY, filtering },
+        ).isScored;
+
+      expect(drawn(["CONTAINS"])).toBe(true);
+      expect(drawn(["IS"])).toBe(false);
+    });
+  });
+
   describe(toEditedAt, () => {
     it("follows the filter, then its or", () => {
       const rules = [red, placed, round];
@@ -67,7 +103,7 @@ describe("attribute-query-strip utilities", () => {
     });
   });
 
-  describe(toSortAttributes, () => {
+  describe(toMenuAttributes, () => {
     it("lists a sort of an attribute's slug once, and relevance only when scored", () => {
       const catalog = {
         ...CATALOG,
@@ -76,7 +112,7 @@ describe("attribute-query-strip utilities", () => {
           { name: "Best", slug: "relevance" },
         ],
       };
-      const slugs = toSortAttributes(catalog, toDrawing(catalog, EMPTY)).map(
+      const slugs = toMenuAttributes(catalog, toDrawing(catalog, EMPTY)).map(
         (attribute) => attribute.slug,
       );
 
@@ -112,7 +148,7 @@ describe("attribute-query-strip utilities", () => {
           limits: { sortingAttributes, sortingLevels: 4 },
         };
 
-        return toSortAttributes(capped, toDrawing(capped, value)).find(
+        return toMenuAttributes(capped, toDrawing(capped, value)).find(
           (attribute) => attribute.slug === "place",
         )?.standing;
       };
@@ -137,7 +173,7 @@ describe("attribute-query-strip utilities", () => {
       };
 
       expect(
-        toSortAttributes(capped, toDrawing(capped, twice)).find(
+        toMenuAttributes(capped, toDrawing(capped, twice)).find(
           (attribute) => attribute.slug === "place",
         )?.standing,
       ).toStrictEqual({ canReverse: true });

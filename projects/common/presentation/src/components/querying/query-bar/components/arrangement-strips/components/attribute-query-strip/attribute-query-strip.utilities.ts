@@ -1,3 +1,4 @@
+import { canScore } from "../../../../../query-link/query-link.utilities";
 import {
   RELEVANCE_DEFAULT,
   RELEVANCE_OPTION,
@@ -78,7 +79,7 @@ export function toDrawing(
   value: QueryState,
 ): QueryDrawing {
   const { defaultSort, exclusiveSorts = [] } = catalog;
-  const isScored = hasScoredRule(value);
+  const isScored = canScore(catalog.attributes) && hasScoredRule(value);
   const written = value.sorting?.levels ?? [];
   const levels = listSortLevels(written, isScored);
   // Relevance orders by default while scored, whatever set holds what.
@@ -215,7 +216,7 @@ export function toFacets({
  * The menus' attributes: other sorts under Results, and what Sort must know of
  * exclusive sets and the standing default.
  */
-export function toSortAttributes(
+export function toMenuAttributes(
   catalog: AttributeCatalog,
   { isScored, query, standing }: Readonly<QueryDrawing>,
 ): readonly MenuAttribute[] {

@@ -1,4 +1,5 @@
 import {
+  ALTERNATIVE_SCORED_OPERATORS,
   PICKING_OPERATORS,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
@@ -33,7 +34,10 @@ import type {
 
 /** Whether an attribute takes an operator that scores, so relevance sorts. */
 export function canScore(attributes: AnyQueryCatalog["attributes"]): boolean {
-  const scored: ReadonlySet<string> = SCORED_OPERATORS;
+  const scored = new Set<string>([
+    ...SCORED_OPERATORS,
+    ...ALTERNATIVE_SCORED_OPERATORS,
+  ]);
 
   for (const attribute of attributes) {
     let operators: readonly string[] = [];

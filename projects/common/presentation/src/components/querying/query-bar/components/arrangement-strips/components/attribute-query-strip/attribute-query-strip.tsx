@@ -10,7 +10,7 @@ import {
   toCollapseHandlers,
   toDrawing,
   toFacets,
-  toSortAttributes,
+  toMenuAttributes,
   toWritten,
 } from "./attribute-query-strip.utilities";
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
@@ -68,7 +68,7 @@ export function AttributeQueryStrip(
   // 🏗 Setup
   const drawing = toDrawing(catalog, value);
   const { query } = drawing;
-  const attributes = toSortAttributes(catalog, drawing);
+  const attributes = toMenuAttributes(catalog, drawing);
   // Indexed on each drawing: a memo's callback would pass the depth limit.
   const index = indexAttributes(attributes);
 
