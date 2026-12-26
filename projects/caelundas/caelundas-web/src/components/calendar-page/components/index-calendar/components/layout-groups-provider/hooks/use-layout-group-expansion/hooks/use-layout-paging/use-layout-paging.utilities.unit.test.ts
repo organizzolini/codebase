@@ -106,4 +106,45 @@ describe("use layout paging utilities", () => {
       expect(loadMoreEvents).not.toHaveBeenCalled();
     });
   });
+
+  describe("a group open in places that read their own events", () => {
+    const level = { count: 2, page: 1, size: 1, total: 2 };
+
+    it("reads on its level, and the events of the open places alone", () => {
+      const loadMore = vi.fn<(parent: string) => void>();
+      const loadMoreEvents = vi.fn<(parent: string) => void>();
+      const read = { events: [], page: level };
+      const open = new Set(["2026-03/0:a", "2026-03/0:a/1:x"]);
+
+      readOnLevels({
+        failed: new Set<string>(),
+        loadMore,
+        open,
+        pages: new Map([["/0:a", level]]),
+      });
+      readOnLeaves({
+        failed: new Set<string>(),
+        groups: [
+          {
+            ...group("/0:a", 1, [
+              {
+                ...group("/0:a/1:x", 1),
+                events: null,
+                placeEvents: new Map([
+                  ["2026-03", read],
+                  ["2026-04", read],
+                ]),
+              },
+            ]),
+            events: null,
+          },
+        ],
+        loadMoreEvents,
+        open,
+      });
+
+      expect(loadMore.mock.calls).toStrictEqual([["/0:a"]]);
+      expect(loadMoreEvents.mock.calls).toStrictEqual([["2026-03/0:a/1:x"]]);
+    });
+  });
 });

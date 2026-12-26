@@ -90,6 +90,7 @@ export const OFFERED_DISPLAYS: Readonly<
   "calendar-day": CALENDAR_DISPLAYS,
   "calendar-month": CALENDAR_DISPLAYS,
   "calendar-week": CALENDAR_DISPLAYS,
+  "calendar-year": CALENDAR_DISPLAYS,
   charts: ["emojis", "colors", "compare"],
   skyfield: ["emojis"],
   table: ["emojis", "colors"],

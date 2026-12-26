@@ -10,8 +10,14 @@ vi.hoisted(() => {
 });
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: Readonly<{ children: string }>) => (
-    <a href="/">{children}</a>
+  Link: ({
+    children,
+    search,
+    to,
+  }: Readonly<{ children: string; search: object; to: string }>) => (
+    <a href={`${to}?${new URLSearchParams({ ...search }).toString()}`}>
+      {children}
+    </a>
   ),
 }));
 
@@ -43,6 +49,8 @@ describe(WordDetail, () => {
       "arma noun",
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getByText("Full entry")).toBeDefined();
+    expect(screen.getByText("Full entry").getAttribute("href")).toBe(
+      "/search?query=arma",
+    );
   });
 });

@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect } from "react";
 
-import { toSearchQuery } from "../../../dictionary-page/dictionary-page.utilities";
 import { useEntryKind } from "../use-entry-kind/use-entry-kind";
 import { useLookupHistory } from "../use-lookup-history/use-lookup-history";
 
@@ -58,10 +57,7 @@ export function useReaderHistory(
       if (isTextEntry(entry)) {
         void navigate({ params: { slug: entry.slug }, to: "/texts/$slug" });
       } else if (!isLookupEntry(entry)) {
-        void navigate({
-          search: toSearchQuery(entry.query),
-          to: "/dictionary",
-        });
+        void navigate({ search: { query: entry.query }, to: "/search" });
       } else if (entry.slug === text.slug) {
         document.querySelector(`#line-${entry.line}`)?.scrollIntoView();
       } else {

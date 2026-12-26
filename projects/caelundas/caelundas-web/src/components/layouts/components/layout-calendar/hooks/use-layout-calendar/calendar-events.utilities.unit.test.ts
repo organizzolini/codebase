@@ -18,7 +18,7 @@ import {
 
 import type { EventFilterGroupInput } from "../../../../../calendar-frame/events-api.types";
 
-const WEEKS = [["2026-03-01", "2026-03-04", "2026-03-07"]];
+const WEEKS: [string, string][] = [["2026-03-01", "2026-03-07"]];
 const SPANNING: EventFilterGroupInput = {
   combinator: "OR",
   groups: [

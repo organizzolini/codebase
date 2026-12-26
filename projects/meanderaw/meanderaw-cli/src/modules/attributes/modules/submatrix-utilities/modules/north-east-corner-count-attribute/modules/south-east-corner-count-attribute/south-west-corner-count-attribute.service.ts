@@ -34,7 +34,6 @@ export class SouthWestCornerCountAttributeService implements AttributeEvaluator<
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{S, W\} \,\}\right|`,
     key: "southWestCornerCount",
     name: "South-West Corner Count",
-    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

@@ -48,6 +48,9 @@ describe("date facet utilities", () => {
       expect(readDateView(grid, "calendar-month")).toStrictEqual({
         day: "2026-12-01",
       });
+      expect(readDateView(grid, "calendar-year")).toStrictEqual(
+        readDateView(grid, "calendar-month"),
+      );
       expect(readDateView([MARCH], "timeline")).toStrictEqual({
         day: "2026-03-04",
         lastDay: "2026-03-20",

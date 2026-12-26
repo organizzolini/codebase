@@ -310,7 +310,7 @@ function buildGroupBuckets(
 }
 
 /**
- * The groups of one level, each split by day when `during_day` follows it; no other second level is answered.
+ * The groups of one level, each split by day or month when `during_day` or `during_month` follows it; no other second level is answered.
  */
 function buildGroupNodes(
   events: readonly FixtureEvent[],
@@ -326,10 +326,12 @@ function buildGroupNodes(
   const { grouping, overlapDates, selection, sorting, tags, timezone } =
     context;
   const [firstLevel = [], ...deeper] = grouping;
-  const isByDay = deeper.length === 1 && deeper[0]?.join(",") === "during_day";
+  const period = ["during_day", "during_month"].find(
+    (field) => deeper.length === 1 && deeper[0]?.join(",") === field,
+  );
 
-  if (deeper.length > 0 && !isByDay) {
-    throw new Error("The web asks for one level, or one and its days.");
+  if (deeper.length > 0 && period === undefined) {
+    throw new Error("The web asks for one level, or one and its periods.");
   }
 
   const ordered = sortGroupBuckets(
@@ -341,19 +343,17 @@ function buildGroupNodes(
   return ordered.flatMap((bucket) => {
     const level = { key: bucket.key, label: bucket.label };
 
-    return isByDay
-      ? buildPeriodBuckets(bucket.events, "during_day", overlapDates).map(
-          (day) => ({
-            levels: [level, { key: day.key, label: day.label }],
-            values: measureGroupBucket(day, selection, tags, timezone),
-          }),
-        )
-      : [
+    return period === undefined
+      ? [
           {
             levels: [level],
             values: measureGroupBucket(bucket, selection, tags, timezone),
           },
-        ];
+        ]
+      : buildPeriodBuckets(bucket.events, period, overlapDates).map((part) => ({
+          levels: [level, { key: part.key, label: part.label }],
+          values: measureGroupBucket(part, selection, tags, timezone),
+        }));
   });
 }
 

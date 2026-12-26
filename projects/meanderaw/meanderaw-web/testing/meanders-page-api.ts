@@ -26,8 +26,8 @@ export interface MeandersPageApi {
 /** One meander as the API lists it. */
 export const MEANDER: MeanderRow = {
   attributes: [
-    { slug: "rows", values: ["rows-4"] },
-    { slug: "columns", values: ["columns-2"] },
+    { slug: "rows", values: ["4"] },
+    { slug: "columns", values: ["2"] },
     { slug: "pattern", values: ["arcade", "comb"] },
   ],
   code: "04x02y6a6a6a6a",

@@ -268,7 +268,15 @@ async function openTags(tags: EventQueryItem[]): Promise<void> {
     { wrapper: OpenMenu },
   );
 
-  fireEvent.click(screen.getByRole("menuitem", { name: "Filter by" }));
+  const trigger = screen.getByRole("menuitem", { name: "Filter by" });
+
+  // A pointer is over an item before it clicks, and the menu then moves the focus there a frame later.
+  fireEvent.mouseMove(trigger);
+  await waitFor(() => {
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  fireEvent.click(trigger);
   await screen.findByRole("tree");
 }
 

@@ -17,7 +17,6 @@
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
-    "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -31,5 +30,5 @@
     "atLeast": 100,
     "strict": true
   },
-  "version": "0.0.23"
+  "version": "0.0.25"
 }

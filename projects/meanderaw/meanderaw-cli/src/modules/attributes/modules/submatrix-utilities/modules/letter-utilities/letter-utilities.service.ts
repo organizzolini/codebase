@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import _ from "lodash";
 
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
@@ -89,25 +90,15 @@ export class LetterUtilitiesService {
     return count;
   }
 
-  /**
-   * The sentence describing one orientation: the glyph, its upright shape, how it is drawn, and any aliases drawing the same ink.
-   */
+  /** How one orientation is drawn, and any aliases drawing the same ink. */
   private description(
-    definition: LetterDefinition,
     orientation: LetterOrientation,
     aliases: readonly string[],
   ): string {
     const aliasSentence =
       aliases.length === 0 ? "" : ` Also reads as ${aliases.join(", ")}.`;
 
-    return `The number of minimal isolated ${definition.glyph} glyphs — ${definition.shape} — ${this.drawing(orientation)}.${aliasSentence}`;
-  }
-
-  /** A key spelled out word by word for display: `aSoutheastQuarterLatinCount` reads `A Southeast Quarter Latin Count`. */
-  private displayName(key: string): string {
-    const words = key.replaceAll(/(?=[A-Z])/gu, " ");
-
-    return words.charAt(0).toUpperCase() + words.slice(1);
+    return `${_.upperFirst(this.drawing(orientation))}.${aliasSentence}`;
   }
 
   /** How an orientation draws the upright glyph: `drawn upright`, or its flips and then its turn. */
@@ -124,7 +115,7 @@ export class LetterUtilitiesService {
     return steps.length === 0 ? "drawn upright" : steps.join(", then ");
   }
 
-  /** One orientation's evaluator: its own key, name, description, formula, and window, counting its own template. */
+  /** One orientation's evaluator: its own key, letter form, description, formula, and window, counting its own template. */
   private evaluator(
     definition: LetterDefinition,
     orientation: LetterOrientation,
@@ -132,18 +123,25 @@ export class LetterUtilitiesService {
   ): AttributeEvaluator<number> {
     const key = definition.key(orientation.name);
     const ink = orientation.template.join("/");
+    const form = `${definition.prefix} ${definition.script}`;
 
     return {
       compute: (context) => this.count(context, orientation.template, ink),
       metadata: {
         category: "submatrix",
-        description: this.description(definition, orientation, aliases),
+        description: this.description(orientation, aliases),
         formula: this.submatrixUtilitiesService.glyphFormula(
           orientation.template,
         ),
         key,
-        name: this.displayName(key),
-        section: definition.script,
+        letter: {
+          name: _.startCase(form),
+          note: `${definition.glyph}: ${definition.shape}.`,
+          script: definition.script,
+          slug: _.kebabCase(form),
+          turning: orientation.name,
+        },
+        name: _.startCase(orientation.name),
         submatrix: orientation.window,
         valueType: "number",
       },

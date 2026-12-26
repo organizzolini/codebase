@@ -71,9 +71,9 @@ function renderGroups(
             colors: undefined,
             expanded,
             failed: new Set(),
+            leftOut: { first: "2026-03-08", last: "2026-03-14" },
             spans: undefined,
             timeZone: "UTC",
-            week: { first: "2026-03-08", last: "2026-03-14" },
           }),
         )}
         place={DAY}

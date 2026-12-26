@@ -1,14 +1,15 @@
 import { useMemo } from "react";
 
+import { toPlace } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { MONTH_CLASS_NAME } from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
 import { toGridSpan, toWeekSpan } from "./calendar-month-grid.utilities";
-import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
-import { useMonthBands } from "./hooks/use-month-bands/use-month-bands";
+import { CalendarPeriodBand } from "./components/calendar-period-band/calendar-period-band";
+import { usePeriodBands } from "./hooks/use-period-bands/use-period-bands";
 
 import type { AllDayMode } from "../calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../time-label/time-label.types";
@@ -55,16 +56,19 @@ export function CalendarMonthGrid(
   const { formatCalendarDate } = useCalendarDays();
   const { getWeekNumber } = useWeekNumber();
   const grid = useMemo(() => getMonthGrid(anchor), [anchor]);
-  const { getBarMode, setAll, setBarMode } = useMonthBands(
-    mode,
-    grid.firstDay,
-    grid.weeks,
-  );
   const month = useMemo(() => toGridSpan(grid), [grid]);
   const weeks = useMemo(
     () => grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
     [grid],
   );
+  const places = useMemo(
+    () => [
+      toPlace("month", month.first),
+      ...weeks.map(({ span }) => toPlace("week", span.first)),
+    ],
+    [month, weeks],
+  );
+  const { getBarMode, setAll, setBarMode } = usePeriodBands(mode, places);
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
@@ -90,7 +94,7 @@ export function CalendarMonthGrid(
       data-testid="calendar-month-grid"
       role="grid"
     >
-      <CalendarMonthBand
+      <CalendarPeriodBand
         groupColors={groupColors}
         kind="month"
         label={monthName}
@@ -109,7 +113,7 @@ export function CalendarMonthGrid(
             className="flex flex-1 flex-col border-b last:border-b-0"
             data-slot="event-calendar-month-week"
           >
-            <CalendarMonthBand
+            <CalendarPeriodBand
               groupColors={groupColors}
               kind="week"
               label={`Week ${String(getWeekNumber(sunday))}`}

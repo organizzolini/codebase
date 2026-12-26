@@ -25,10 +25,10 @@ import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree
 
 // 🌎 Public Functions
 
-/** Adds to `into` a level's count reads: through each span a bar draws, then by day when asked. */
+/** Adds to `into` a level's count reads: through each span a bar draws, then by day or month when asked. */
 export function appendCountCalls(
   { filtering, grouping }: CalendarEventsCall,
-  { days, spans = [] }: GroupExtras = {},
+  { countBy, spans = [] }: GroupExtras = {},
   into: CalendarEventsCall[],
 ): void {
   if (!Array.isArray(grouping) || grouping.length === 0) {
@@ -54,27 +54,27 @@ export function appendCountCalls(
     });
   }
 
-  if (days === true) {
+  if (countBy !== undefined) {
     into.push({
       filtering: rules,
-      grouping: [...grouping, ["during_day"]],
+      grouping: [...grouping, [countBy]],
       pagination,
       selection,
     });
   }
 }
 
-/** Gives each group its events on every day, from the pages of its level's day read. */
-export function applyDayCounts(
+/** Gives each group its events in every day or month, from the pages of its level's own read. */
+export function applyPeriodCounts(
   slots: readonly CountSlot[],
   groups: readonly (readonly CalendarGroupRead[])[],
 ): void {
-  for (const { days } of slots) {
-    for (const at of days.pages) {
-      for (const { day, key, values } of groups[at] ?? []) {
+  for (const { periods } of slots) {
+    for (const at of periods.pages) {
+      for (const { key, period, values } of groups[at] ?? []) {
         const count = Number(values[0]?.value);
 
-        days.byKey.get(key)?.push({ count, day: String(day) });
+        periods.byKey.get(key)?.push({ count, period: String(period) });
       }
     }
   }
@@ -205,21 +205,21 @@ export function planGroupTree(
   };
 }
 
-/** Starts each group's day counts, when days are counted: their read is the level's last. */
-export function toDayRead(
+/** Starts each group's day or month counts, when asked: their read is the level's last. */
+export function toPeriodRead(
   nodes: readonly GroupNodeRead[],
   reads: readonly number[][],
   extras: GroupExtras | undefined,
-): CountSlot["days"] {
-  const byKey: CountSlot["days"]["byKey"] = new Map();
+): CountSlot["periods"] {
+  const byKey: CountSlot["periods"]["byKey"] = new Map();
 
-  if (extras?.days !== true) {
+  if (extras?.countBy === undefined) {
     return { byKey, pages: [] };
   }
 
   for (const node of nodes) {
-    node.dayCounts = [];
-    byKey.set(node.key, node.dayCounts);
+    node.periodCounts = [];
+    byKey.set(node.key, node.periodCounts);
   }
 
   return { byKey, pages: reads.at(-1) ?? [] };
@@ -256,7 +256,8 @@ function readGridLayout(
 ): GridLayoutName | undefined {
   return layout === "calendar-month" ||
     layout === "calendar-week" ||
-    layout === "calendar-day"
+    layout === "calendar-day" ||
+    layout === "calendar-year"
     ? layout
     : undefined;
 }

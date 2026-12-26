@@ -713,9 +713,13 @@ const rows = await queryAnalytical(dataSource, statement, binder.parameters);
 ```
 
 `compilePage(query, map, binder)` is a page of the records `filter` and `path`
-keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`
-and `id`; a page with no record keeps one row, its `id` null.
+keep, ordered by each level of `sorting`, then by `ties`. Its rows hold `total`,
+`id` and one column per entry of `columns`; a page with no record keeps one row,
+its `id` and `columns` null.
 
+- `columns` maps each name to a term over a record, built from the `binder` after
+  the filter. Name and SQL come from constants. A term that is also a sort key is
+  computed once. Terms are computed for every kept record, not only the page's.
 - A `column` sorts by its value, text by its bytes; `flags` and `link` by the
   first value held in menu order; `custom` by its `sortKey` term. Records with
   no value come last both ways.

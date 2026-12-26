@@ -1,9 +1,12 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 
+import { toGroupId } from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
 import { groupPageOptions } from "../../../../calendar-group-reads.utilities";
 import {
+  dropEmptyPlaces,
   findMissing,
+  mergeLevels,
   pruneOpenIds,
 } from "../use-group-level-store/calendar-group-store.utilities";
 import { TOP_LEVEL } from "../use-group-level-store/calendar-group-tree.constants";
@@ -35,19 +38,25 @@ export function useOpenGroupReads(
 
   // 🏗 Setup
   // Another query starts over, with only its open groups asked.
-  const previous = kept.key === key ? kept.asked : NONE_ASKED;
-  const asked =
-    tree === null
-      ? previous
-      : withOpened(previous, tree, pruneOpenIds(open, tree.store.levels));
-
-  if (kept.key !== key || kept.asked !== asked) {
-    setKept({ asked, key });
-  }
-
+  const asked = kept.key === key ? kept.asked : NONE_ASKED;
   const { parents, queries } = listPageQueries(client, tree, { asked, open });
 
   const { errors, reads } = useQueries({ combine: combineReads, queries });
+  // After the levels read since, whose counts say where a group has events; what is new renders again at once.
+  const merged = useMemo(
+    () =>
+      tree === null ? null : { ...tree, store: mergeLevels(tree.store, reads) },
+    [reads, tree],
+  );
+  const wanted =
+    merged === null
+      ? asked
+      : withOpened(asked, merged, pruneOpenIds(open, merged.store.levels));
+
+  if (kept.key !== key || kept.asked !== wanted) {
+    setKept({ asked: wanted, key });
+  }
+
   const failed = useMemo(
     () => new Set(parents.filter((_parent, index) => errors[index] !== null)),
     [errors, parents],
@@ -151,12 +160,14 @@ function listPageReads(
   asked: ReadonlyMap<string, AskedParent>,
 ): PageRead[] {
   const reads: PageRead[] = [];
+  // A level is read for all the places a group is open in, its events for each apart.
+  const shown = new Set([TOP_LEVEL, ...Array.from(open, toGroupId)]);
 
   for (const [parent, { isEvents, page }] of asked) {
     const held = (isEvents ? tree.store.events : tree.store.levels).get(parent);
 
     for (let at = (held?.page.page ?? 0) + 1; at <= page; at += 1) {
-      const isOpen = parent === TOP_LEVEL || open.has(parent);
+      const isOpen = (isEvents ? open : shown).has(parent);
 
       reads.push({ isEvents, isOpen, page: at, parent });
     }
@@ -171,12 +182,12 @@ function withOpened(
   tree: GroupTree,
   open: readonly string[],
 ): ReadonlyMap<string, AskedParent> {
-  const missing = findMissing(tree.store, open, {
-    levelCount: tree.query.grouping?.length ?? 0,
-  });
+  const { query, store } = tree;
+  const missing = findMissing(store, open, query.grouping?.length);
+  const events = dropEmptyPlaces(store, missing.events, query.extras?.spans);
   const added = [
     ...missing.parents.map((parent) => [parent, false] as const),
-    ...missing.events.map((parent) => [parent, true] as const),
+    ...events.map((parent) => [parent, true] as const),
   ].filter(([parent]) => !asked.has(parent));
 
   if (added.length === 0) {

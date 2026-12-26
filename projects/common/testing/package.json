@@ -17,7 +17,6 @@
     "yaml": "catalog:"
   },
   "devDependencies": {
-    "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@types/prompts": "catalog:",

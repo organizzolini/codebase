@@ -29,11 +29,9 @@ export class LatinLetterAttributesService {
   public letterEvaluators(
     facts: LetterFacts<"Latin">,
   ): readonly AttributeEvaluator<number>[] {
-    const { prefix, ...definition } = facts;
-
     return this.letterUtilitiesService.evaluators({
-      ...definition,
-      key: (name) => `${prefix}${name}LatinCount`,
+      ...facts,
+      key: (name) => `${facts.prefix}${name}LatinCount`,
       script: "Latin",
     });
   }

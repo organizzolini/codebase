@@ -134,7 +134,7 @@ if ! brew list nvm &> /dev/null; then
   echo "✅ nvm installed via Homebrew."
 else
   echo "👍 nvm is already installed via Homebrew."
-  if brew outdated | grep -q '^nvm$'; then
+  if grep -q '^nvm$' < <(brew outdated); then
     echo "🔄 nvm is outdated. To update, run: brew upgrade nvm"
   fi
 fi
@@ -204,7 +204,7 @@ if ! command -v pnpm &> /dev/null; then
   echo "✅ pnpm installed via Homebrew"
 else
   echo "👍 pnpm is already installed"
-  if brew outdated | grep -q "pnpm"; then
+  if grep -q "pnpm" < <(brew outdated); then
     echo "🔄 pnpm is outdated. To update, run: brew upgrade pnpm"
   fi
 fi

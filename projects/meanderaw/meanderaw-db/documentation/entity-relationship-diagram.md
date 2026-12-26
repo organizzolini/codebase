@@ -21,6 +21,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    float defaultValue "nullable"
     string expressionId "nullable"
     string icon "nullable"
     boolean isFilterable "not nullable"
@@ -41,6 +42,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
     float value "nullable"
+    string valueType "nullable"
   }
   attribute_expressions {
     string id PK "not nullable"

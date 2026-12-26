@@ -21,6 +21,8 @@ import {
   MEANING_TIME_LIMIT_MILLISECONDS,
 } from "./meaning.constants";
 
+import type { QuerySqlBinder } from "@codebase/persistence";
+
 /**
  * Matches lemmas by meaning: each wording's vector is read or asked for once, then compared in DuckDB.
  */
@@ -147,63 +149,74 @@ export class MeaningService {
   // 🌎 Public Methods
 
   /**
-   * A select of the lemmas near any value, adding its wordings to `meanings`.
+   * One relation a condition: the lemmas closest to any of its wordings.
+   * @throws a MEANING_UNAVAILABLE error when a vector cannot be had.
+   */
+  public async relationsOf(
+    conditions: readonly (readonly string[])[],
+    binder: QuerySqlBinder,
+  ): Promise<string[]> {
+    const words = [...new Set(conditions.flat())];
+
+    if (words.length === 0) return [];
+
+    const model = this.configuration.getOrThrow<string>(
+      "OPENROUTER_EMBEDDING_MODEL",
+    );
+    const vectors = await this.vectorsOf(model, words);
+    const bind = (value: string): string => binder.bind(value, "text");
+    // Cosine similarity is -1 to 1, mapped to 0 to `SCORE_MEANING`.
+    const score = `(least(greatest(similarity, -1), 1) + 1) * ${String(SCORE_MEANING / 2)}`;
+    const ofModel = bind(model);
+    const relations = new Map(
+      vectors.map((vector, index) => {
+        const closest = `select embeddings.lexeme_id, list_cosine_similarity(embeddings.embedding, cast(lower(${bind(JSON.stringify(vector))}) as real[])) as similarity from lexeme_embeddings as embeddings inner join lexemes as live on live.id = embeddings.lexeme_id and live.deleted_at is null where embeddings.model = ${ofModel} order by similarity desc, embeddings.lexeme_id limit ${String(MEANING_CLOSEST_LEMMAS)}`;
+
+        return [
+          words[index],
+          binder.with(
+            `select lexeme_id, ${score} as score, cast(null as double precision) as latin_score from (${closest}) as closest`,
+          ),
+        ];
+      }),
+    );
+
+    return conditions.map((condition) => {
+      const [first = "", ...rest] = condition.map((word) =>
+        String(relations.get(word)),
+      );
+      if (rest.length === 0) return first;
+
+      const union = [first, ...rest]
+        .map((name) => `select * from ${name}`)
+        .join(" union all ");
+
+      // Alternatives, the best score winning, as for other operators.
+      return binder.with(
+        `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as alternatives group by lexeme_id`,
+      );
+    });
+  }
+
+  /**
+   * A condition's wordings as searched, each once, added to those `asked`.
    * @throws a BAD_USER_INPUT error past the most meanings a query holds.
    */
-  public condition(
-    meanings: string[],
-    values: readonly string[],
-  ): string | undefined {
+  public wordsOf(asked: Set<string>, values: readonly string[]): string[] {
     const words = new Set(
       values.map((value) =>
         this.macronsService.removeMacrons(value).replaceAll(/\s+/g, " ").trim(),
       ),
     );
-    const selects = [...words].map((word) => {
-      let index = meanings.indexOf(word);
-      if (index === -1) index = meanings.push(word) - 1;
+    for (const word of words) asked.add(word);
 
-      return `select lexeme_id, score, latin_score from meaning_${String(index)}`;
-    });
-
-    if (meanings.length > MEANING_MAXIMUM_VALUES) {
+    if (asked.size > MEANING_MAXIMUM_VALUES) {
       throw new GraphQLError(
         `A query searches by at most ${String(MEANING_MAXIMUM_VALUES)} meanings.`,
         { extensions: { code: "BAD_USER_INPUT" } },
       );
     }
-    if (selects.length <= 1) return selects[0];
 
-    const union = selects.join(" union all ");
-
-    // Alternatives, the best score winning, as for other operators.
-    return `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as alternatives group by lexeme_id`;
-  }
-
-  /**
-   * One CTE a wording: its closest lemmas of the configured model, scored below text.
-   * @throws a MEANING_UNAVAILABLE error when a vector cannot be had.
-   */
-  public async relationsOf(
-    meanings: readonly string[],
-    parameters: unknown[],
-  ): Promise<string[]> {
-    if (meanings.length === 0) return [];
-
-    const model = this.configuration.getOrThrow<string>(
-      "OPENROUTER_EMBEDDING_MODEL",
-    );
-    const vectors = await this.vectorsOf(model, meanings);
-    const bind = (value: string): string =>
-      `$${String(parameters.push(value))}::text`;
-    // Cosine similarity is -1 to 1, mapped to 0 to `SCORE_MEANING`.
-    const score = `(least(greatest(similarity, -1), 1) + 1) * ${String(SCORE_MEANING / 2)}`;
-    const ofModel = bind(model);
-
-    return vectors.map((vector, index) => {
-      const closest = `select embeddings.lexeme_id, list_cosine_similarity(embeddings.embedding, cast(lower(${bind(JSON.stringify(vector))}) as real[])) as similarity from lexeme_embeddings as embeddings inner join lexemes as live on live.id = embeddings.lexeme_id and live.deleted_at is null where embeddings.model = ${ofModel} order by similarity desc, embeddings.lexeme_id limit ${String(MEANING_CLOSEST_LEMMAS)}`;
-
-      return `meaning_${String(index)} as (select lexeme_id, ${score} as score, cast(null as double precision) as latin_score from (${closest}) as closest)`;
-    });
+    return [...words];
   }
 }

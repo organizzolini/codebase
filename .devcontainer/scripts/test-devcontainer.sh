@@ -68,7 +68,7 @@ assert_version_contains() {
   local cmd="$3"
   local all_output
   all_output=$(eval "${cmd}" 2>&1) || true
-  if echo "${all_output}" | grep -qF "${expected}"; then
+  if grep -qF "${expected}" <<<"${all_output}"; then
     local match_line
     match_line=$(echo "${all_output}" | grep -F "${expected}" | head -1 | xargs)
     pass "${label} version matches (${match_line})"
@@ -311,7 +311,7 @@ else
   fail "GPG_TTY export missing from .bashrc"
 fi
 
-if git config --global commit.gpgsign 2>/dev/null | grep -q true; then
+if grep -q true < <(git config --global commit.gpgsign 2>/dev/null); then
   pass "git commit.gpgsign is enabled"
 else
   echo "  ⚠️  commit.gpgsign not set globally — skipping (depends on host GPG forwarding)"

@@ -160,7 +160,7 @@ export class PullRequestStatusCommand extends CommandRunner {
     if (!targets.ok) {
       this.pullRequestReportService.publish([targets.failure]);
 
-      return process.exit(1);
+      process.exit(1);
     }
 
     const { numbers, writable } = targets.value;

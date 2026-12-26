@@ -41,13 +41,13 @@ describe(TimeLabelMenu, () => {
 
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
-    ).toStrictEqual(["Open day", "Open month"]);
+    ).toStrictEqual(["Open day", "Open month", "Open year"]);
   });
 
   it("lists every level it opens for a level it does not open", async () => {
-    await openMenu({ current: "year" });
+    await openMenu({ current: "hour" });
 
-    expect(screen.getAllByRole("menuitem")).toHaveLength(3);
+    expect(screen.getAllByRole("menuitem")).toHaveLength(4);
   });
 
   it("opens the chosen level", async () => {
