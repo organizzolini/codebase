@@ -1,3 +1,9 @@
+## 0.0.30 (2026-12-26)
+
+### 💅 Refactors
+
+- **persistence:** ♻️ move the utilities into service methods ([#4159](https://github.com/organizzolini/codebase/pull/4159), [#4158](https://github.com/organizzolini/codebase/issues/4158))
+
 ## 0.0.29 (2026-12-26)
 
 ### 🚀 Features

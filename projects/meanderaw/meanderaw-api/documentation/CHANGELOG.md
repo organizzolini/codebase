@@ -1,3 +1,14 @@
+## 0.0.6 (2026-12-26)
+
+### 💅 Refactors
+
+- **interface,meanderaw:** ♻️ move the utilities into service methods ([#4161](https://github.com/organizzolini/codebase/pull/4161), [#4160](https://github.com/organizzolini/codebase/issues/4160))
+- **persistence:** ♻️ move the utilities into service methods ([#4159](https://github.com/organizzolini/codebase/pull/4159), [#4158](https://github.com/organizzolini/codebase/issues/4158))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.30
+
 ## 0.0.5 (2026-12-26)
 
 This was a version bump only for meanderaw-api to align it with other projects, there were no code changes.

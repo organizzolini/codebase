@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.14.1](https://github.com/organizzolini/codebase/compare/v8.14.0...v8.14.1) (2026-12-26)
+
+### 📝 Documentation
+
+* **documentation,persistence,meanderaw:** 📝 keep the query lessons ([#4178](https://github.com/organizzolini/codebase/issues/4178)) ([d8d2cec](https://github.com/organizzolini/codebase/commit/d8d2cec08fd48bfb4ebea681875402a7ec977bd4)), closes [#3826](https://github.com/organizzolini/codebase/issues/3826)
+
+### ♻️ Code Refactoring
+
+* **affirmancy:** ♻️ move the utilities into service methods ([#4149](https://github.com/organizzolini/codebase/issues/4149)) ([d80c598](https://github.com/organizzolini/codebase/commit/d80c5981585f73c050b28018f04a984fbf01df6e)), closes [#4148](https://github.com/organizzolini/codebase/issues/4148)
+* **caelundas:** ♻️ move the utilities into service methods ([#4166](https://github.com/organizzolini/codebase/issues/4166)) ([45c7495](https://github.com/organizzolini/codebase/commit/45c749523b4c7317c19b325c5e5f7c22a0d8fbb4)), closes [#4165](https://github.com/organizzolini/codebase/issues/4165)
+* **codometer:** ♻️ move the utilities into service methods ([#4168](https://github.com/organizzolini/codebase/issues/4168)) ([da7e9f6](https://github.com/organizzolini/codebase/commit/da7e9f6d68c3a50b2fe33296cb65ee0e7a34cf3d)), closes [#4167](https://github.com/organizzolini/codebase/issues/4167)
+* **enumerrans:** ♻️ move the utilities into service methods ([#4143](https://github.com/organizzolini/codebase/issues/4143)) ([9e148b4](https://github.com/organizzolini/codebase/commit/9e148b409d30f7cecb3db230926657bb88fc7319)), closes [#4140](https://github.com/organizzolini/codebase/issues/4140)
+* **inference:** ♻️ move the utilities into service methods ([#4163](https://github.com/organizzolini/codebase/issues/4163)) ([30ea9ce](https://github.com/organizzolini/codebase/commit/30ea9cec07e8487828b260503d54c20f05cd8ea8)), closes [#4162](https://github.com/organizzolini/codebase/issues/4162), references [#4149](https://github.com/organizzolini/codebase/issues/4149)
+* **installation,integration:** ♻️ move the utilities into service methods ([#4170](https://github.com/organizzolini/codebase/issues/4170)) ([97d145d](https://github.com/organizzolini/codebase/commit/97d145db0572b9b2748e3415bda64ce875d59a7a)), closes [#4169](https://github.com/organizzolini/codebase/issues/4169)
+* **interface,meanderaw:** ♻️ move the utilities into service methods ([#4161](https://github.com/organizzolini/codebase/issues/4161)) ([c48acd2](https://github.com/organizzolini/codebase/commit/c48acd20e6dfaa6278aa84da82de029d985887a0)), closes [#4160](https://github.com/organizzolini/codebase/issues/4160), references [#4159](https://github.com/organizzolini/codebase/issues/4159)
+* **lexico:** ♻️ move the lexico utilities into service methods ([#4153](https://github.com/organizzolini/codebase/issues/4153)) ([c857108](https://github.com/organizzolini/codebase/commit/c85710829811957f5d142b6d094c993ffa21f22b)), closes [#4151](https://github.com/organizzolini/codebase/issues/4151), references [#4143](https://github.com/organizzolini/codebase/issues/4143)
+* **persistence:** ♻️ move the utilities into service methods ([#4159](https://github.com/organizzolini/codebase/issues/4159)) ([a06f4ff](https://github.com/organizzolini/codebase/commit/a06f4ff2bb6de089b35289a646dc885f513dc20f)), closes [#4158](https://github.com/organizzolini/codebase/issues/4158), references [#4153](https://github.com/organizzolini/codebase/issues/4153)
+* **sempientor:** ♻️ move the utilities into service methods ([#4147](https://github.com/organizzolini/codebase/issues/4147)) ([cd65422](https://github.com/organizzolini/codebase/commit/cd654229223d59012762ce63f72f3266b06138d8)), closes [#4144](https://github.com/organizzolini/codebase/issues/4144)
+
 ## [8.14.0](https://github.com/organizzolini/codebase/compare/v8.13.0...v8.14.0) (2026-12-26)
 
 ### ✨ Features

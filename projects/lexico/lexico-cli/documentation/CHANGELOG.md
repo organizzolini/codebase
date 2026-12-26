@@ -1,3 +1,13 @@
+## 0.0.7 (2026-12-26)
+
+### 💅 Refactors
+
+- **lexico:** ♻️ move the lexico utilities into service methods ([#4153](https://github.com/organizzolini/codebase/pull/4153), [#4151](https://github.com/organizzolini/codebase/issues/4151))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.30
+
 ## 0.0.6 (2026-12-26)
 
 ### 🧱 Updated Dependencies
