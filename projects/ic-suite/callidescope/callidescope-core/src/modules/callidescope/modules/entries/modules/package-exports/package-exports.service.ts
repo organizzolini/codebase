@@ -275,8 +275,16 @@ export class PackageExportsService {
       exports !== null &&
       Object.keys(exports).some((key) => key.startsWith("."));
 
-    return Object.entries(isSubpathMap ? { ...exports } : { ".": exports }).map(
-      ([subpath, value]) => ({ files: this.listTargets(value), subpath }),
+    return (
+      Object.entries(isSubpathMap ? { ...exports } : { ".": exports })
+        // Node ignores a key holding more than one `*`.
+        .filter(
+          ([subpath]) => subpath.indexOf("*") === subpath.lastIndexOf("*"),
+        )
+        .map(([subpath, value]) => ({
+          files: this.listTargets(value),
+          subpath,
+        }))
     );
   }
 
@@ -345,7 +353,7 @@ export class PackageExportsService {
         if (
           captured !== undefined &&
           this.resolveSubpath(
-            args.subpath.replace("*", () => captured),
+            args.subpath.replaceAll("*", () => captured),
             keys,
           ) === args.subpath
         ) {
