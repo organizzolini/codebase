@@ -285,6 +285,22 @@ describe(LinksService, () => {
     ).toBe(path.join(directory, "projects/external"));
   });
 
+  it("links nothing in a template's folder, which pnpm never installs", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createWorkspace({
+      "templates/service/{{name}}/package.json": manifest("template", {
+        "@scope/core": "workspace:*",
+        external: "1.0.0",
+      }),
+    });
+    await link({ directory, root });
+
+    expect(
+      readdirSync(path.join(directory, "templates/service/{{name}}")),
+    ).toStrictEqual(["package.json"]);
+  });
+
   it("ignores manifests it cannot read and names that are not packages", async () => {
     expect.hasAssertions();
 
