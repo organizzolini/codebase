@@ -6,6 +6,7 @@ import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/
 import { useLayoutPaging } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
 import { createAttributeIndex } from "../../event-group-keys.utilities";
+import { DRAWN_PLACES } from "../layout-sections/calendar-reads.constants";
 
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
@@ -30,7 +31,7 @@ export interface LayoutCalendarProperties extends CalendarLayoutProperties {
 // 🧩 Component
 
 /**
- * Renders the month, week or day in the vendored event calendar; its cells draw the loader's groups as pills.
+ * Renders the year, month, week or day in the vendored event calendar; its cells draw the loader's groups as pills.
  */
 export function LayoutCalendar(
   properties: Readonly<LayoutCalendarProperties>,
@@ -47,8 +48,8 @@ export function LayoutCalendar(
 
   // 🪝 Hooks
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
-  // A month's cells open groups on its days, and a week's or day's all-day row in its columns.
-  const open = useLayoutOpen(layout === "calendar-month" ? "month" : "all-day");
+  // Each layout opens groups in the places it draws: days, months, or all-day columns.
+  const open = useLayoutOpen(DRAWN_PLACES[layout]);
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });
   const { value: shared } = useLayoutCalendarGroups({

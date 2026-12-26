@@ -27,22 +27,27 @@ export interface AllDayColumnView extends Pick<
 }
 
 /**
- * What a month or week bar's groups are drawn with.
+ * What a bar's groups are drawn with.
  */
 export interface BandGroupsView extends Pick<
   DayGroupsView,
   "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
 > {
-  kind: "month" | "week";
+  kind: BandKind;
   /**
    * A span whose events another bar draws: a week's with its month.
    */
   leftOut?: EventSpan | undefined;
   /**
-   * The month or week, whose events through all of it the bar draws.
+   * The period whose events through all of it the bar draws.
    */
   span: EventSpan;
 }
+
+/**
+ * The periods a bar spans: the month layout's, then the year's.
+ */
+export type BandKind = "half" | "month" | "quarter" | "week" | "year";
 
 /**
  * The groups the cells draw, and what opens them in each place.
@@ -131,13 +136,13 @@ export interface CalendarLayoutProperties {
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
   /**
-   * The groups the load read for the grouped month, week or day; none before it lands.
+   * The groups the load read for the grouped calendar; none before it lands.
    */
   tree: GroupTree | null;
 }
 
 /**
- * What a day's groups are drawn with.
+ * What a day's, or a year's month's, groups are drawn with.
  */
 export interface DayGroupsView extends Pick<
   CalendarGroupsValue,
@@ -147,11 +152,11 @@ export interface DayGroupsView extends Pick<
    * The groups' colors by attribute id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
-  timeZone: string;
   /**
-   * The day's week, whose events through all of it its bar draws.
+   * The day's week, or the month's quarter, whose events through all of it its bar draws.
    */
-  week: EventSpan;
+  leftOut: EventSpan;
+  timeZone: string;
 }
 
 /**

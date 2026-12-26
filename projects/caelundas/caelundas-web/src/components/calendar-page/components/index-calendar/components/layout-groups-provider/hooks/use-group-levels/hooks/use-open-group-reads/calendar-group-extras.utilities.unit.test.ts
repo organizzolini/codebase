@@ -19,15 +19,15 @@ describe("calendar group extras utilities", () => {
       const read = (
         pairs: [string, null | string, number][],
       ): CalendarEventsRead["groupPage"] => ({
-        nodes: pairs.map(([key, day, value]) => ({
-          day,
+        nodes: pairs.map(([key, period, value]) => ({
           key,
           label: key,
+          period,
           values: [{ metric: "events", previous: null, value }],
         })),
         page: { count: 1, page: 1, size: 1000, total: pairs.length },
       });
-      const dayCounts: { count: number; day: string }[] = [];
+      const periodCounts: { count: number; period: string }[] = [];
 
       applyExtraAnswers(
         {
@@ -37,11 +37,11 @@ describe("calendar group extras utilities", () => {
           ] as CalendarEventsRead[],
           countSlots: [
             {
-              days: {
-                byKey: new Map([["alpha", dayCounts]]),
+              periods: {
+                byKey: new Map([["alpha", periodCounts]]),
                 ends: [1],
                 starts: [0],
-                window: { first: "2026-03-01", last: "2026-03-31" },
+                window: { by: "day", first: "2026-03-01", last: "2026-03-31" },
               },
               spans: { byKey: new Map(), reads: [] },
             },
@@ -50,9 +50,9 @@ describe("calendar group extras utilities", () => {
         [],
       );
 
-      expect(dayCounts).toStrictEqual([
-        { count: 2, day: "2026-03-02" },
-        { count: 2, day: "2026-03-03" },
+      expect(periodCounts).toStrictEqual([
+        { count: 2, period: "2026-03-02" },
+        { count: 2, period: "2026-03-03" },
       ]);
     });
   });

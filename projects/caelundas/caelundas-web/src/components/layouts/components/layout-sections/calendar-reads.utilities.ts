@@ -197,7 +197,7 @@ export function resolveTreeInputs(
 
 // 🔏 Private Functions
 
-/** Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals. */
+/** Whether the layout draws a tree of groups the loader read: table, timeline, month, year, charts, totals. */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: EventGrouping,
@@ -207,6 +207,7 @@ function isGroupedLayout(
       search.layout === "table" ||
       search.layout === "timeline" ||
       search.layout === "calendar-month" ||
+      search.layout === "calendar-year" ||
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );

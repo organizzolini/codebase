@@ -56,6 +56,9 @@ interface ParsedSelection {
   metrics: string[];
 }
 
+/** The levels a group's days or months are counted by. */
+const PERIOD_LEVELS = ["day", "end_day", "month", "end_month"] as const;
+
 const CALENDAR_FIELD_IDS = new Set([
   "date",
   "duration-minutes",
@@ -259,14 +262,14 @@ export function toFlags(attribute: FixtureAttribute): {
 }
 
 /**
- * Splits events by their start or end day, an open edge under the null key.
+ * Splits events by their start or end day or month, an open edge under the null key.
  */
 function buildEdgeBuckets(
   events: readonly FixtureEvent[],
-  field: "day" | "end_day",
+  field: (typeof PERIOD_LEVELS)[number],
 ): GroupBucket[] {
   const open = events.filter((event) =>
-    field === "day" ? event.isStartOpen : event.isEndOpen,
+    field.startsWith("end_") ? event.isEndOpen : event.isStartOpen,
   );
   const dated = buildPeriodBuckets(
     events.filter((event) => !open.includes(event)),
@@ -324,7 +327,7 @@ function buildGroupBuckets(
 }
 
 /**
- * The groups of one level, each split by day when `day` or `end_day` follows it; no other second level is answered.
+ * The groups of one level, each split by start or end day or month when one follows it; no other second level is answered.
  */
 function buildGroupNodes(
   events: readonly FixtureEvent[],
@@ -338,11 +341,12 @@ function buildGroupNodes(
 ): CalendarGroupNode[] {
   const { attributes, grouping, selection, sorting, timezone } = context;
   const [firstLevel = [], ...deeper] = grouping;
-  const byDay = deeper.length === 1 ? deeper[0]?.join(",") : undefined;
-  const isByDay = byDay === "day" || byDay === "end_day";
+  const period = PERIOD_LEVELS.find(
+    (field) => deeper.length === 1 && deeper[0]?.join(",") === field,
+  );
 
-  if (deeper.length > 0 && !isByDay) {
-    throw new Error("The web asks for one level, or one and its days.");
+  if (deeper.length > 0 && period === undefined) {
+    throw new Error("The web asks for one level, or one and its periods.");
   }
 
   const ordered = sortGroupBuckets(
@@ -354,17 +358,17 @@ function buildGroupNodes(
   return ordered.flatMap((bucket) => {
     const level = { key: bucket.key, label: bucket.label };
 
-    return isByDay
-      ? buildEdgeBuckets(bucket.events, byDay).map((day) => ({
-          levels: [level, { key: day.key, label: day.label }],
-          values: measureGroupBucket(day, selection, attributes, timezone),
-        }))
-      : [
+    return period === undefined
+      ? [
           {
             levels: [level],
             values: measureGroupBucket(bucket, selection, attributes, timezone),
           },
-        ];
+        ]
+      : buildEdgeBuckets(bucket.events, period).map((part) => ({
+          levels: [level, { key: part.key, label: part.label }],
+          values: measureGroupBucket(part, selection, attributes, timezone),
+        }));
   });
 }
 

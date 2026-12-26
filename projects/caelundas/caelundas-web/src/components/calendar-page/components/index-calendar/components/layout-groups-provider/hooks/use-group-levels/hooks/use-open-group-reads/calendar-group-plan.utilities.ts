@@ -1,7 +1,6 @@
 import {
   COUNT_PAGE_SIZE,
-  DAY_MILLISECONDS,
-  DAY_READ_LEVELS,
+  PERIOD_READ_LEVELS,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { DATE_FIELD } from "../../../../../../../../../query-bar/query-string.constants";
 import {
@@ -16,10 +15,11 @@ import type {
   CalendarEventsRead,
   CalendarGroupRead,
   CountSlot,
-  DayEdge,
-  DayWindow,
   GroupExtras,
   GroupNodeRead,
+  PeriodCount,
+  PeriodEdge,
+  PeriodWindow,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { TreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -31,14 +31,12 @@ import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree
 
 // 🌎 Public Functions
 
-/** Adds to `into` a level's count reads: through each span, then by start and end day. */
+/** Adds to `into` a level's count reads: through each span a bar draws, then by start and end day or month when asked. */
 export function appendCountCalls(
   { filtering, grouping }: CalendarEventsCall,
-  extras: GroupExtras | undefined,
+  { periods, spans = [] }: GroupExtras = {},
   into: CalendarEventsCall[],
 ): void {
-  const { days, spans = [] } = { ...extras };
-
   if (!Array.isArray(grouping) || grouping.length === 0) {
     return;
   }
@@ -62,14 +60,34 @@ export function appendCountCalls(
     });
   }
 
-  if (days) {
-    for (const level of DAY_READ_LEVELS) {
-      into.push({
-        filtering: rules,
-        grouping: [...grouping, [level]],
-        pagination,
-        selection,
-      });
+  for (const level of periods ? PERIOD_READ_LEVELS[periods.by] : []) {
+    into.push({
+      filtering: rules,
+      grouping: [...grouping, [level]],
+      pagination,
+      selection,
+    });
+  }
+}
+
+/** Gives each group its events in every day or month, from those starting and ending in each. */
+export function applyPeriodCounts(
+  slots: readonly CountSlot[],
+  groups: readonly (readonly CalendarGroupRead[])[],
+): void {
+  for (const { periods } of slots) {
+    if (periods === null) continue;
+
+    const starts = readPeriodEdges(groups, periods.starts);
+    const ends = readPeriodEdges(groups, periods.ends);
+
+    for (const [key, counts] of periods.byKey) {
+      const changes = toPeriodChanges(
+        { ends: ends.get(key) ?? [], starts: starts.get(key) ?? [] },
+        periods.window.first,
+      );
+
+      counts.push(...countPeriods(changes, periods.window));
     }
   }
 }
@@ -90,21 +108,18 @@ export function applySpanCounts(
   }
 }
 
-/** The events running each day of the window, from how that count changes. */
-export function countDays(
+/** The events running in each period of the window, from how that count changes. */
+export function countPeriods(
   changes: ReadonlyMap<string, number>,
-  { first, last }: DayWindow,
-): { count: number; day: string }[] {
-  const counts: { count: number; day: string }[] = [];
-  const end = Date.parse(last);
+  { first, last }: PeriodWindow,
+): PeriodCount[] {
+  const counts: PeriodCount[] = [];
   let running = 0;
 
-  for (let at = Date.parse(first); at <= end; at += DAY_MILLISECONDS) {
-    const day = new Date(at).toISOString().slice(0, 10);
+  for (let period = first; period <= last; period = toNextPeriod(period)) {
+    running += changes.get(period) ?? 0;
 
-    running += changes.get(day) ?? 0;
-
-    if (running > 0) counts.push({ count: running, day });
+    if (running > 0) counts.push({ count: running, period });
   }
 
   return counts;
@@ -219,18 +234,18 @@ export function planGroupTree(
   };
 }
 
-/** Each group's days at one edge, from the pages of its read. */
-export function readDayEdges(
+/** Each group's periods at one edge, from the pages of its read. */
+export function readPeriodEdges(
   groups: readonly (readonly CalendarGroupRead[])[],
   pages: readonly number[],
-): Map<null | string, DayEdge[]> {
-  const edges = new Map<null | string, DayEdge[]>();
+): Map<null | string, PeriodEdge[]> {
+  const edges = new Map<null | string, PeriodEdge[]>();
 
   for (const at of pages) {
-    for (const { day = null, key, values } of groups[at] ?? []) {
+    for (const { key, period = null, values } of groups[at] ?? []) {
       const found = edges.get(key) ?? [];
 
-      found.push({ count: Number(values[0]?.value), day });
+      found.push({ count: Number(values[0]?.value), period });
       edges.set(key, found);
     }
   }
@@ -239,29 +254,25 @@ export function readDayEdges(
 }
 
 /**
- * How the running count changes from `first`: up on a start day, down after
- * an end. Open edges never change.
+ * How the running count changes from `first`: up in a start's period, down in
+ * the one after an end's. Open edges never change.
  */
-export function toDayChanges(
-  { ends, starts }: Readonly<Record<"ends" | "starts", readonly DayEdge[]>>,
+export function toPeriodChanges(
+  { ends, starts }: Readonly<Record<"ends" | "starts", readonly PeriodEdge[]>>,
   first: string,
 ): Map<string, number> {
   const changes = new Map<string, number>();
 
-  for (const { count, day } of starts) {
-    const at = day === null || day < first ? first : day;
+  for (const { count, period } of starts) {
+    const at = period === null || period < first ? first : period;
 
     changes.set(at, (changes.get(at) ?? 0) + count);
   }
 
-  for (const { count, day } of ends) {
-    if (day === null) continue;
+  for (const { count, period } of ends) {
+    if (period === null) continue;
 
-    const after = Math.max(
-      Date.parse(day) + DAY_MILLISECONDS,
-      Date.parse(first),
-    );
-    const at = new Date(after).toISOString().slice(0, 10);
+    const at = period < first ? first : toNextPeriod(period);
 
     changes.set(at, (changes.get(at) ?? 0) - count);
   }
@@ -269,24 +280,26 @@ export function toDayChanges(
   return changes;
 }
 
-/** Starts each group's day counts, when days are counted: their reads are the level's last. */
-export function toDayRead(
+/** Starts each group's day or month counts, when asked: their reads are the level's last. */
+export function toPeriodRead(
   nodes: readonly GroupNodeRead[],
   reads: readonly number[][],
   extras: GroupExtras | undefined,
-): CountSlot["days"] {
-  const window = extras?.days;
+): CountSlot["periods"] {
+  const window = extras?.periods;
 
   if (!window) {
     return null;
   }
 
-  const byKey = new Map<null | string, { count: number; day: string }[]>();
-  const [starts = [], ends = []] = reads.slice(-DAY_READ_LEVELS.length);
+  const byKey = new Map<null | string, PeriodCount[]>();
+  const [starts = [], ends = []] = reads.slice(
+    -PERIOD_READ_LEVELS[window.by].length,
+  );
 
   for (const node of nodes) {
-    node.dayCounts = [];
-    byKey.set(node.key, node.dayCounts);
+    node.periodCounts = [];
+    byKey.set(node.key, node.periodCounts);
   }
 
   return { byKey, ends, starts, window };
@@ -323,7 +336,21 @@ function readGridLayout(
 ): GridLayoutName | undefined {
   return layout === "calendar-month" ||
     layout === "calendar-week" ||
-    layout === "calendar-day"
+    layout === "calendar-day" ||
+    layout === "calendar-year"
     ? layout
     : undefined;
+}
+
+/** The day after a day, or the month after a month, in the same form. */
+function toNextPeriod(period: string): string {
+  const at = new Date(period);
+
+  if (period.length === "2026-01".length) {
+    at.setUTCMonth(at.getUTCMonth() + 1);
+  } else {
+    at.setUTCDate(at.getUTCDate() + 1);
+  }
+
+  return at.toISOString().slice(0, period.length);
 }

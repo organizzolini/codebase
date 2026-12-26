@@ -79,16 +79,23 @@ export async function readEveryEvent(
  */
 export function toSpanningFilter(
   filter: EventFilterGroupInput | null | undefined,
-  weeks: readonly (readonly string[])[],
+  weeks: readonly (readonly [string, string])[],
 ): EventFilterGroupInput {
   const spans: EventFilterGroupInput[] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const week of weeks) {
-    spans.push({
-      combinator: "AND",
-      rules: [toDayRule(week[0]), toDayRule(week.at(-1))],
-    });
+  // Loops rather than mapping callbacks keep the call stacks shallow.
+  for (const [first, last] of weeks) {
+    const rules: EventFilterRuleInput[] = [];
+
+    for (const day of [first, last]) {
+      rules.push({
+        filterOperator: "BETWEEN",
+        path: [DATE_FIELD],
+        values: [day, day],
+      });
+    }
+
+    spans.push({ combinator: "AND", rules });
   }
 
   const spanning: EventFilterGroupInput = { combinator: "OR", groups: spans };
@@ -112,17 +119,6 @@ export function toSpanningFilter(
  */
 function isInDays(day: string, days: readonly [string, string]): boolean {
   return day >= days[0] && day <= days[1];
-}
-
-/**
- * The rule an event meets when it overlaps a day.
- */
-function toDayRule(day = ""): EventFilterRuleInput {
-  return {
-    filterOperator: "BETWEEN",
-    path: [DATE_FIELD],
-    values: [day, day],
-  };
 }
 
 /**

@@ -2,6 +2,7 @@ import { useLayoutCalendar } from "../../hooks/use-layout-calendar/use-layout-ca
 
 import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-calendar-month";
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
+import { LayoutCalendarYear } from "./components/layout-calendar-year/layout-calendar-year";
 
 import type { AttributeIndex } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
@@ -23,7 +24,7 @@ export interface LayoutCalendarFrameProperties extends CalendarLayoutProperties 
 // 🧩 Component
 
 /**
- * Computes the calendar frame and renders either the month grid or week grid.
+ * Computes the calendar frame and renders the year, month or week grid.
  */
 export function LayoutCalendarFrame(
   properties: Readonly<LayoutCalendarFrameProperties>,
@@ -43,6 +44,13 @@ export function LayoutCalendarFrame(
   const calendar = useLayoutCalendar(properties);
 
   // 🏗 Setup
+  // The app draws the month and the year, each in a grid of its own; the event calendar draws the rest.
+  const Grid = {
+    "calendar-day": undefined,
+    "calendar-month": LayoutCalendarMonth,
+    "calendar-week": undefined,
+    "calendar-year": LayoutCalendarYear,
+  }[layout];
 
   // 💪 Handlers
 
@@ -56,8 +64,15 @@ export function LayoutCalendarFrame(
       className={className}
       data-testid="layout-calendar-frame"
     >
-      {layout === "calendar-month" ? (
-        <LayoutCalendarMonth
+      {Grid === undefined ? (
+        <LayoutCalendarWeek
+          calendar={calendar}
+          onDateChange={onDateChange}
+          onNavigationChange={onNavigationChange}
+          scale={layout === "calendar-day" ? "day" : "week"}
+        />
+      ) : (
+        <Grid
           anchor={anchor}
           calendar={calendar}
           groupColors={groupColors}
@@ -66,13 +81,6 @@ export function LayoutCalendarFrame(
           onNavigationChange={onNavigationChange}
           onOpenDay={onOpenDay}
           timeZone={timeZone}
-        />
-      ) : (
-        <LayoutCalendarWeek
-          calendar={calendar}
-          onDateChange={onDateChange}
-          onNavigationChange={onNavigationChange}
-          scale={layout === "calendar-day" ? "day" : "week"}
         />
       )}
     </div>

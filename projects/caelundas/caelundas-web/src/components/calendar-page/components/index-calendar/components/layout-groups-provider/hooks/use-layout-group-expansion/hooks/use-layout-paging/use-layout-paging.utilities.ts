@@ -1,3 +1,5 @@
+import { toGroupId } from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
+
 import type { LoadedGroup } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseLayoutPagingProperties } from "./use-layout-paging.types";
 
@@ -15,20 +17,17 @@ export function readOnLeaves(
   >,
 ): void {
   const { failed, groups, loadMoreEvents, open } = reads;
+  const shown = new Set(Array.from(open, toGroupId));
   // A loop rather than recursion keeps the call stack flat however deep the tree goes.
   const pending: LoadedGroup[] = [...(groups ?? [])];
 
   for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
-    const kept = group.events;
-
-    if (open.has(group.id)) {
-      // A read that failed waits for Retry.
-      if (
-        kept !== null &&
-        kept.page.page < kept.page.count &&
-        !failed.has(group.id)
-      ) {
-        loadMoreEvents(group.id);
+    if (shown.has(group.id)) {
+      for (const id of listUnfinished(group)) {
+        // A read that failed waits for Retry.
+        if (open.has(id) && !failed.has(id)) {
+          loadMoreEvents(id);
+        }
       }
 
       pending.push(...(group.children ?? []));
@@ -45,9 +44,10 @@ export function readOnLevels(
   >,
 ): void {
   const { failed, loadMore, open, pages } = reads;
+  const shown = new Set(Array.from(open, toGroupId));
 
   for (const [parent, level] of pages) {
-    const isShown = parent === "" || open.has(parent);
+    const isShown = parent === "" || shown.has(parent);
 
     if (level.page < level.count && isShown && !failed.has(parent)) {
       loadMore(parent);
@@ -56,3 +56,18 @@ export function readOnLevels(
 }
 
 // 🔏 Private Functions
+
+/**
+ * The ids a group's events have pages left under: its own, and one for each place that reads its own.
+ */
+function listUnfinished({ events, id, placeEvents }: LoadedGroup): string[] {
+  const ids: string[] = [];
+
+  for (const [place, kept] of [["", events] as const, ...(placeEvents ?? [])]) {
+    if (kept !== null && kept.page.page < kept.page.count) {
+      ids.push(`${place}${id}`);
+    }
+  }
+
+  return ids;
+}

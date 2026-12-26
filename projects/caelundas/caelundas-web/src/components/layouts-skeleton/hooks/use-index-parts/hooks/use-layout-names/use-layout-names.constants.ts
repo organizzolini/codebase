@@ -6,7 +6,7 @@ import type { CalendarView } from "@codebase/presentation";
 // 🔑 Public Constants
 
 /**
- * The event calendar's view for each grid layout.
+ * The event calendar's view for each grid layout; a year has none.
  */
 export const EVENT_CALENDAR_VIEWS: Readonly<
   Record<GridLayoutName, CalendarView>
@@ -14,4 +14,5 @@ export const EVENT_CALENDAR_VIEWS: Readonly<
   "calendar-day": "day",
   "calendar-month": "month",
   "calendar-week": "week",
+  "calendar-year": "month",
 };

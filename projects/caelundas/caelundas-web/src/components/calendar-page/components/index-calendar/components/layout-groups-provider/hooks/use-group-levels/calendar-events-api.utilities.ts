@@ -1,10 +1,10 @@
 import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_NON_ATTRIBUTE_COLUMNS,
-  DAY_KEY_PREFIX,
   DAY_MILLISECONDS,
   OPEN_END,
   OPEN_START,
+  PERIOD_KEY_PREFIX,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { ALL_ATTRIBUTES_FIELD } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
@@ -182,12 +182,12 @@ function mapEventPage(
   return { events, page: toPageData(rawEventPage) };
 }
 
-/** Maps one raw group: its level's key and label, any day, and values by the web's names. */
+/** Maps one raw group: its level's key and label, any period, and values by the web's names. */
 function mapGroup({
   levels,
   values,
 }: CalendarGroupFieldsFragment): CalendarGroupRead {
-  const [level, dayLevel] = levels;
+  const [level, periodLevel] = levels;
   const mapped: MetricValue[] = [];
 
   for (const { field, value } of values) {
@@ -195,7 +195,7 @@ function mapGroup({
   }
 
   return {
-    ...(dayLevel === undefined ? {} : { day: toDay(dayLevel.key) }),
+    ...toPeriodPart(periodLevel),
     key: level?.key ?? null,
     label: level?.label ?? "",
     values: mapped,
@@ -324,13 +324,6 @@ function startFilterState(
   return { created: [], items, stack };
 }
 
-/** The day of a group read by its start or end day, or null for an open edge. */
-function toDay(key: null | string): null | string {
-  return key === null
-    ? null
-    : key.replace(DAY_KEY_PREFIX, "").replaceAll("_", "-");
-}
-
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
 function toFilterRuleItem(
   rule: EventFilterRuleInput,
@@ -403,6 +396,22 @@ function toPaginationPart(
   };
 
   return Object.keys(pagination).length > 0 ? { pagination } : {};
+}
+
+/** The day or month of a group read by one, null for an open edge; none on any other read. */
+function toPeriodPart(
+  level: CalendarGroupFieldsFragment["levels"][number] | undefined,
+): Pick<CalendarGroupRead, "period"> {
+  if (level === undefined) return {};
+
+  const { key } = level;
+
+  return {
+    period:
+      key === null
+        ? null
+        : key.replace(PERIOD_KEY_PREFIX, "").replaceAll("_", "-"),
+  };
 }
 
 /** The sort levels as a partial `{ sorting }` object, none for none. */

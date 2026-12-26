@@ -1,4 +1,4 @@
-import { isOpenAt, readOpenEntry } from "./open-places.utilities";
+import { isOpenAt, readOpenEntry, toGroupId } from "./open-places.utilities";
 import { MAXIMUM_OPEN_GROUPS } from "./use-open-query.constants";
 
 // 🌎 Public Functions
@@ -57,7 +57,7 @@ export function parentOfGroupId(id: string): string {
 }
 
 /**
- * The open ids once a parent's page has loaded: those under it that its loaded children lack are dropped.
+ * The open ids once a parent's page has loaded: those under it that its loaded children lack are dropped, in every place.
  */
 export function pruneOpenChildren(
   ids: readonly string[],
@@ -69,7 +69,9 @@ export function pruneOpenChildren(
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const id of ids) {
-    if (parentOfGroupId(id) !== parentId || children.has(id)) {
+    const groupId = toGroupId(id);
+
+    if (parentOfGroupId(groupId) !== parentId || children.has(groupId)) {
       kept.push(id);
     }
   }

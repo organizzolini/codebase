@@ -1,9 +1,18 @@
+import type { AttributeLevel } from "@codebase/meanderaw-db";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /** Attributes per statement, under Postgres's 65,535 bind-parameter limit. */
 export const ATTRIBUTE_WRITE_CHUNK_SIZE = 500;
+
+/** The levels, each written before the rows that name it as parent. */
+export const ATTRIBUTE_LEVELS: readonly AttributeLevel[] = [
+  "root",
+  "attribute",
+  "value",
+];
 
 /** Thrown for a slug that has no attribute and names no value. */
 export class UnknownAttributeError extends Error {

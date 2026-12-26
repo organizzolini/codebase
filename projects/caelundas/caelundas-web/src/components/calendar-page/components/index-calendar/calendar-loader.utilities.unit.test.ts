@@ -391,7 +391,7 @@ describe(loadCalendar, () => {
       ).toStrictEqual(LEVELS);
       expect(data.events).toStrictEqual([]);
       expect(data.emptiness).toBeNull();
-      expect(data.groups?.query.extras).toHaveProperty("days.first");
+      expect(data.groups?.query.extras).toHaveProperty("periods.by", "day");
       expect(data.groups?.query.extras?.spans).not.toHaveLength(0);
     });
 
@@ -406,7 +406,7 @@ describe(loadCalendar, () => {
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
       ).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      expect(data.groups?.query.extras).toHaveProperty("days.first");
+      expect(data.groups?.query.extras).toHaveProperty("periods.by", "day");
     });
 
     it.each(["charts", "totals"] as const)(

@@ -1,10 +1,8 @@
 import {
+  applyPeriodCounts,
   applySpanCounts,
-  countDays,
   planCountReads,
-  readDayEdges,
-  toDayChanges,
-  toDayRead,
+  toPeriodRead,
   toSpanRead,
 } from "./calendar-group-plan.utilities";
 
@@ -22,7 +20,7 @@ import type {
 
 // 🌎 Public Functions
 
-/** Applies each level's day and span counts to their nodes. */
+/** Applies each level's period and span counts to their nodes. */
 export function applyExtraAnswers(
   batch: Readonly<{
     counted: readonly CalendarEventsRead[];
@@ -32,23 +30,7 @@ export function applyExtraAnswers(
 ): void {
   const groups = Array.from([...batch.counted, ...answers], readGroupNodes);
 
-  for (const { days } of batch.countSlots) {
-    if (days === null) continue;
-
-    const starts = readDayEdges(groups, days.starts);
-    const ends = readDayEdges(groups, days.ends);
-
-    for (const [key, counts] of days.byKey) {
-      const edges = {
-        ends: ends.get(key) ?? [],
-        starts: starts.get(key) ?? [],
-      };
-
-      const changes = toDayChanges(edges, days.window.first);
-
-      counts.push(...countDays(changes, days.window));
-    }
-  }
+  applyPeriodCounts(batch.countSlots, groups);
   applySpanCounts(batch.countSlots, groups);
 }
 
@@ -78,7 +60,7 @@ export function buildExtraCalls(
     const reads = planCountReads(calls, first, page.parent);
 
     countSlots.push({
-      days: toDayRead(page.nodes, reads, extras),
+      periods: toPeriodRead(page.nodes, reads, extras),
       spans: toSpanRead(page.nodes, reads, extras),
     });
   }

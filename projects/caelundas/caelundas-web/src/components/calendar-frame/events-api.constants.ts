@@ -98,11 +98,14 @@ export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** The levels counting days adds: start days, then end days. */
-export const DAY_READ_LEVELS = ["day", "end_day"] as const;
+/** The levels that count each group's days or months: by start, then by end. */
+export const PERIOD_READ_LEVELS = {
+  day: ["day", "end_day"],
+  month: ["month", "end_month"],
+} as const;
 
-/** What precedes the day, as `YYYY_MM_DD`, in either level's key. */
-export const DAY_KEY_PREFIX = /^(end_)?day_/u;
+/** What precedes the date in the key of any of those levels. */
+export const PERIOD_KEY_PREFIX = /^(?:end_)?(?:day|month)_/u;
 
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";

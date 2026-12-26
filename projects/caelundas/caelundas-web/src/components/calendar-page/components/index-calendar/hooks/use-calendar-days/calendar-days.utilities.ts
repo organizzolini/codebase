@@ -122,6 +122,7 @@ export function getLayoutDays(
     "calendar-day": "calendar-day",
     "calendar-month": "calendar-month",
     "calendar-week": "calendar-week",
+    "calendar-year": "calendar-year",
   };
   const gridUnit = gridUnits[layout];
   const visible =
@@ -235,7 +236,7 @@ export function periodDates(
   const span =
     layout === "calendar-month"
       ? getGridDays(anchor)
-      : layout === "calendar-week"
+      : layout === "calendar-week" || layout === "calendar-year"
         ? getVisibleDays(layout, anchor)
         : getTimelineDays(layout === "timeline" ? scale : "month", anchor);
 
@@ -259,7 +260,8 @@ export function snapDates(
   if (
     layout === "calendar-day" ||
     layout === "calendar-week" ||
-    layout === "calendar-month"
+    layout === "calendar-month" ||
+    layout === "calendar-year"
   ) {
     return periodDates(layout, framedDay(dates));
   }
@@ -383,6 +385,14 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
  * The days a layout shows, from UTC midnight to UTC midnight.
  */
 function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
+  // Built here rather than by the timeline's own days, to keep the call stacks shallow.
+  if (layout === "calendar-year") {
+    return {
+      end: new Date(Date.UTC(anchor.getUTCFullYear() + 1, 0, 1)),
+      start: new Date(Date.UTC(anchor.getUTCFullYear(), 0, 1)),
+    };
+  }
+
   const day = new Date(
     Date.UTC(
       anchor.getUTCFullYear(),

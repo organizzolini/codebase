@@ -19,7 +19,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives what the month, week and day layouts share, and picks by scale what differs: the frame, events and merging.
+ * Gives what the calendar layouts share, and picks by scale what differs: the frame, events and merging.
  */
 export function useLayoutCalendar(
   properties: Readonly<UseLayoutCalendarProperties>,
@@ -82,11 +82,11 @@ export function useLayoutCalendar(
     }),
     [anchor, scale.geometry, timeZone, view],
   );
-  // The month is drawn by the app, so the event calendar is handed none for it.
+  // The month and year are drawn by the app, so the event calendar is handed none for them.
   const calendarEvents = useMemo(
     () =>
       toCalendarEvents(clustered.events, {
-        isMonth: layout === "calendar-month",
+        isMonth: layout === "calendar-month" || layout === "calendar-year",
         origins: clustered.origins,
       }),
     [clustered.events, clustered.origins, layout, toCalendarEvents],

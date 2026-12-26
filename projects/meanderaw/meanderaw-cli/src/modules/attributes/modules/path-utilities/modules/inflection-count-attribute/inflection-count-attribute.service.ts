@@ -38,7 +38,6 @@ export class InflectionCountAttributeService implements AttributeEvaluator<numbe
     formula: String.raw`\sum_{s} \left|\{\, i : \sigma_i(s) \neq \sigma_{i+1}(s) \,\}\right|`,
     key: "inflectionCount",
     name: "Inflection Count",
-    section: "Measures",
     valueType: "number",
   };
 

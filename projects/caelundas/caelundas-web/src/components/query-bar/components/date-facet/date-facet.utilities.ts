@@ -50,7 +50,8 @@ export function readDateView(
   const isCalendar =
     layout === "calendar-day" ||
     layout === "calendar-week" ||
-    layout === "calendar-month";
+    layout === "calendar-month" ||
+    layout === "calendar-year";
 
   return isCalendar
     ? { day: framedDay(dates) }

@@ -127,10 +127,10 @@ export interface CalendarGroupPageRead {
  * One group as a read answered it.
  */
 export interface CalendarGroupRead {
-  /** The second level's day, open edges null, on a day read. */
-  day?: null | string;
   key: null | string;
   label: string;
+  /** The day, `2026-03-15`, or month, `2026-03`, on a read by one; null is open. */
+  period?: null | string;
   values: MetricValue[];
 }
 
@@ -138,12 +138,12 @@ export interface CalendarGroupRead {
  * A level's count reads, and where their counts go.
  */
 export interface CountSlot {
-  /** Where each group's start and end days were read, when counted. */
-  days: null | {
-    byKey: Map<null | string, { count: number; day: string }[]>;
+  /** Where each group's start and end periods were read, when counted. */
+  periods: null | {
+    byKey: Map<null | string, PeriodCount[]>;
     ends: number[];
     starts: number[];
-    window: DayWindow;
+    window: PeriodWindow;
   };
   spans: { byKey: Map<null | string, number[]>; reads: number[][] };
 }
@@ -154,20 +154,6 @@ export interface CountSlot {
 export interface DateSpan {
   end: Date;
   start: Date;
-}
-
-/** A group's events beginning or ending on a day; null is open. */
-export interface DayEdge {
-  count: number;
-  day: null | string;
-}
-
-/**
- * The first and last day counted, as `YYYY-MM-DD`.
- */
-export interface DayWindow {
-  first: string;
-  last: string;
 }
 
 /**
@@ -321,8 +307,8 @@ export interface GroupExtras {
   attributeRoot?: null | string | undefined;
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
-  /** The days each group counts its events on. */
-  days?: DayWindow | null | undefined;
+  /** The days or months each group counts its events on. */
+  periods?: PeriodWindow | undefined;
   metrics?: null | string[] | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;
@@ -336,7 +322,6 @@ export interface GroupExtras {
 export interface GroupNodeRead {
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: { count: number; day: string }[];
   /** Its first page of events, when the depth reached it and it has no children. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -344,6 +329,7 @@ export interface GroupNodeRead {
   key: null | string;
   label: string;
   level: number;
+  periodCounts?: PeriodCount[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -381,7 +367,6 @@ export interface LoadedGroup {
   children: LoadedGroup[] | null;
   columnCounts?: readonly number[];
   count: number;
-  dayCounts?: { count: number; day: string }[];
   /** Its first page of events once read; null before. */
   events: EventPageRead | null;
   hasChildren: boolean;
@@ -389,6 +374,9 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
+  periodCounts?: PeriodCount[];
+  /** Events read for one place alone, by the place's name. */
+  placeEvents?: ReadonlyMap<string, EventPageRead>;
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -502,6 +490,27 @@ export interface PageQuery {
  */
 export interface PendingContents {
   kind: "events" | "groups";
+}
+
+/** A group's events in one day, `2026-03-15`, or month, `2026-03`. */
+export interface PeriodCount {
+  count: number;
+  period: string;
+}
+
+/** A group's events beginning or ending in a period; null is open. */
+export interface PeriodEdge {
+  count: number;
+  period: null | string;
+}
+
+/**
+ * The days or months counted, first to last, each named as its counts are.
+ */
+export interface PeriodWindow {
+  by: "day" | "month";
+  first: string;
+  last: string;
 }
 
 /** A read the client keeps: its key and its fetch. */

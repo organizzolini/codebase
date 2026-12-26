@@ -79,6 +79,16 @@ function listPlacedEvents(
 }
 
 /**
+ * The events a group has read for a place: its own when read apart, else those read for everywhere.
+ */
+function readPlaceEvents(
+  group: LoadedGroup,
+  place: string,
+): LoadedGroup["events"] {
+  return group.placeEvents?.get(place) ?? group.events;
+}
+
+/**
  * A group as the place draws it, its subgroups still to be added.
  */
 function toPlacedNode(
@@ -88,11 +98,13 @@ function toPlacedNode(
 ): EventGroupNode {
   const { color, count } = drawn;
   const isOpen = isOpenAt(view.expanded, view.place, group.id);
+  const placed = { ...group, events: readPlaceEvents(group, view.place) };
   // Read before the fallbacks below, which would hide that its contents are unread.
-  const waiting = getPendingContents(group, {
+  const waiting = getPendingContents(placed, {
     count,
     failed: view.failed,
-    isOpen,
+    // A place whose own read failed waits for Retry, not for its events.
+    isOpen: isOpen && !view.failed.has(`${view.place}${group.id}`),
   });
 
   return {
@@ -100,7 +112,7 @@ function toPlacedNode(
     // A group's own color by its key, else its parent's; none when neither has one.
     color,
     count,
-    events: isOpen ? listPlacedEvents(group, view) : [],
+    events: isOpen ? listPlacedEvents(placed, view) : [],
     id: group.id,
     key: group.key,
     label: group.label,
