@@ -9,9 +9,9 @@ import type { PostgresMergeClient } from "./postgresql-merge.types";
 /** Rows read from the source and upserted per page. */
 export const POSTGRES_MERGE_PAGE_ROWS = 2000;
 
-/** The rows a cursor fetch returns: each one row as JSON text. */
+/** A cursor fetch's rows: JSON text, and a self-referencing row's level. */
 export const POSTGRES_MERGE_FETCH_SCHEMA = z.array(
-  z.object({ row: z.string() }),
+  z.object({ level: z.number().nullish(), row: z.string() }),
 );
 
 /** The `pg` client under a query runner. */
