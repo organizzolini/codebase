@@ -42,6 +42,31 @@ reason, never throwing, so one failure does not sink the others. Both paths
 judge through one private method. A refusal is an entry with `failed: true`
 (`collect`) or a verdict with `ok: false` (`batch`).
 
+## Comparing two refs
+
+`BranchComparisonService.compareReferences` writes out the merge base and the
+head (the working tree by default), measures each in its own process
+(`./side`), and compares the two: the words created, deleted, moved to other
+projects, and redefined. `MeasurementService.measure` is one side of it, and
+`ComparisonService.compare` the pure part. `coinagerie-output` renders the
+result as markdown.
+
+- A project is a folder holding the configuration at
+  `projectConfigurationPath`. A folder whose path holds a `{{placeholder}}` is
+  a scaffolding template, not a project.
+- A project's words are those its code uses, each with the definition its
+  committed glossaries give. An entry the code no longer uses is not a word.
+- **Each side is measured with its own configuration**, and its own copies of
+  what that imports: a word gets another home by a configuration edit, which
+  one side's rules would hide. A project with no configuration on one side has
+  no words there. A configuration or glossary that cannot be read is an error
+  naming the side and the project.
+- A moved project folder or a renamed project is followed through git's
+  renames of its `project.json` or `package.json`, and reports nothing.
+- Definitions are compared with their white space collapsed.
+- **Both sides use the packages installed now**: a dependency the branch
+  upgraded is read at its new version on both sides.
+
 ## Test
 
 ```bash

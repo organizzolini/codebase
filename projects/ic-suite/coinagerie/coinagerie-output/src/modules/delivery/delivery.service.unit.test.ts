@@ -119,6 +119,25 @@ describe(DeliveryService, () => {
     });
   });
 
+  describe("readDefinitions", () => {
+    it("gives each word the first definition any destination has for it", () => {
+      const first = markdown("first.md");
+      const second = json("second.json");
+      writeFileSync(
+        first.path,
+        `${block("- **alpha**:", "- **beta**: Kept.")}\n`,
+      );
+      writeFileSync(second.path, '{ "alpha": "Later.", "beta": "Not this." }');
+
+      expect([
+        ...service.readDefinitions([first, second, json("absent.json")]),
+      ]).toStrictEqual([
+        ["alpha", "Later."],
+        ["beta", "Kept."],
+      ]);
+    });
+  });
+
   describe("write", () => {
     it("rewrites the block, keeping definitions, adding bare bullets, and deleting stale words", () => {
       const readme = markdown("README.md", "Words.");

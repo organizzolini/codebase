@@ -526,6 +526,7 @@ const MODULE_BOUNDARIES = {
         "name:coinagerie-interface",
         "name:coinagerie-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:coinagerie-core",

@@ -1,0 +1,206 @@
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { ComparisonService } from "./comparison.service";
+
+import type { CoinagerieMeasurement } from "@coinagerie/interface";
+
+/** A measurement of projects, each at `packages/<name>` unless said. */
+function measurement(
+  projects: Record<string, Record<string, string>>,
+  roots: Record<string, string> = {},
+): CoinagerieMeasurement {
+  return {
+    projects: Object.entries(projects).map(([name, words]) => ({
+      name,
+      root: roots[name] ?? `packages/${name}`,
+      words: new Map(Object.entries(words)),
+    })),
+  };
+}
+
+const NOTHING = { created: [], deleted: [], moved: [], redefined: [] };
+
+describe(ComparisonService, () => {
+  let service: ComparisonService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(ComparisonService));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(ComparisonService);
+
+    expect(instance).toBeInstanceOf(ComparisonService);
+  });
+
+  it("finds nothing between a measurement and itself", () => {
+    const side = measurement({ app: { gather: "To collect." }, lib: {} });
+
+    expect(service.compare({ after: side, before: side })).toStrictEqual(
+      NOTHING,
+    );
+  });
+
+  it("moves a word that left three projects for one, listing each definition", () => {
+    const before = measurement({
+      app: { gather: "To collect." },
+      cli: { gather: "To collect." },
+      configuration: {},
+      lib: { gather: "" },
+    });
+    const after = measurement({
+      app: {},
+      cli: {},
+      configuration: { gather: "To bring together." },
+      lib: {},
+    });
+
+    expect(service.compare({ after, before })).toStrictEqual({
+      ...NOTHING,
+      moved: [
+        {
+          after: [
+            { definition: "To bring together.", projects: ["configuration"] },
+          ],
+          before: [
+            { definition: "To collect.", projects: ["app", "cli"] },
+            { definition: "", projects: ["lib"] },
+          ],
+          word: "gather",
+        },
+      ],
+    });
+  });
+
+  it("reports a word both moved and, where it stayed, redefined", () => {
+    const before = measurement({
+      app: { parse: "Old." },
+      cli: { parse: "Old." },
+      lib: {},
+    });
+    const after = measurement({
+      app: {},
+      cli: { parse: "New." },
+      lib: { parse: "New." },
+    });
+
+    const comparison = service.compare({ after, before });
+
+    expect(comparison.moved.map(({ word }) => word)).toStrictEqual(["parse"]);
+    expect(comparison.redefined).toStrictEqual([
+      { after: "New.", before: "Old.", projects: ["cli"], word: "parse" },
+    ]);
+  });
+
+  it("says which projects already list a created word, sorted by word", () => {
+    const before = measurement({ app: {}, lib: { token: "A piece." } });
+    const after = measurement({
+      app: { alpha: "", omega: "Last.", token: "" },
+      lib: { token: "A piece." },
+    });
+
+    expect(service.compare({ after, before }).created).toStrictEqual([
+      {
+        alsoIn: [],
+        listings: [{ definition: "", projects: ["app"] }],
+        word: "alpha",
+      },
+      {
+        alsoIn: [],
+        listings: [{ definition: "Last.", projects: ["app"] }],
+        word: "omega",
+      },
+      {
+        alsoIn: ["lib"],
+        listings: [{ definition: "", projects: ["app"] }],
+        word: "token",
+      },
+    ]);
+  });
+
+  it("lists the words of a project on one side only as created or deleted", () => {
+    const before = measurement({ old: { gone: "" } });
+    const after = measurement({ fresh: { fresh: "" } });
+
+    const comparison = service.compare({ after, before });
+
+    expect(comparison.deleted).toStrictEqual([
+      { listings: [{ definition: "", projects: ["old"] }], word: "gone" },
+    ]);
+    expect(comparison.created.map(({ word }) => word)).toStrictEqual(["fresh"]);
+  });
+
+  it("redefines a word once for the projects with the same change", () => {
+    const before = measurement({
+      app: { leaf: "Gone.", node: "" },
+      lib: { leaf: "Old.", node: "" },
+    });
+    const after = measurement({
+      app: { leaf: "", node: "A vertex." },
+      lib: { leaf: "New.", node: "A vertex." },
+    });
+
+    expect(service.compare({ after, before }).redefined).toStrictEqual([
+      { after: "", before: "Gone.", projects: ["app"], word: "leaf" },
+      { after: "New.", before: "Old.", projects: ["lib"], word: "leaf" },
+      {
+        after: "A vertex.",
+        before: "",
+        projects: ["app", "lib"],
+        word: "node",
+      },
+    ]);
+  });
+
+  it("ignores a change of white space alone", () => {
+    const before = measurement({ app: { node: "A  vertex,\n  of a graph. " } });
+    const after = measurement({ app: { node: "A vertex, of a graph." } });
+
+    expect(service.compare({ after, before })).toStrictEqual(NOTHING);
+  });
+
+  it("treats `constructor` and `__proto__` as words", () => {
+    const before = measurement({ app: {} });
+    const after: CoinagerieMeasurement = {
+      projects: [
+        {
+          name: "app",
+          root: "packages/app",
+          words: new Map([
+            ["__proto__", "A link."],
+            ["constructor", ""],
+          ]),
+        },
+      ],
+    };
+
+    expect(
+      service.compare({ after, before }).created.map(({ word }) => word),
+    ).toStrictEqual(["__proto__", "constructor"]);
+  });
+
+  it.each([
+    ["its manifest's rename", "packages/app/project.json"],
+    ["its package manifest's rename", "packages/app/package.json"],
+  ])("matches a moved and renamed project through %s", (_case, manifest) => {
+    const before = measurement({ app: { node: "" } });
+    const after = measurement(
+      { graph: { node: "" } },
+      { graph: "libraries/graph" },
+    );
+    const renames = new Map([
+      [manifest, manifest.replace("packages/app", "libraries/graph")],
+    ]);
+
+    expect(service.compare({ after, before, renames })).toStrictEqual(NOTHING);
+  });
+
+  it("matches by name a project moved without git seeing its manifest", () => {
+    const before = measurement({ app: { node: "" } });
+    const after = measurement({ app: { node: "" } }, { app: "libraries/app" });
+
+    expect(service.compare({ after, before })).toStrictEqual(NOTHING);
+  });
+});

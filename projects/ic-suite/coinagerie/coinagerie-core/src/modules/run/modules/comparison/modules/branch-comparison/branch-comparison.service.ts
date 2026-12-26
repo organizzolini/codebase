@@ -1,0 +1,199 @@
+import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+import { Injectable } from "@nestjs/common";
+
+import {
+  SIDE_NAMES,
+  SidesService,
+  SnapshotsService,
+} from "@codebase/processes";
+
+import { followProject } from "../../comparison.constants";
+import { ComparisonService } from "../../comparison.service";
+import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
+
+import {
+  MissingComparedProjectError,
+  SIDE_PREFIX,
+  SIDE_SCRIPT,
+  UnmeasuredSideError,
+} from "./branch-comparison.constants";
+
+import type {
+  SideOutcome,
+  SideRequest,
+} from "../side-measurement/side-measurement.types";
+import type { CompareReferencesArguments } from "./branch-comparison.types";
+import type { Branch, ExchangeResults, Side } from "@codebase/processes";
+import type {
+  CoinagerieComparison,
+  CoinagerieMeasurement,
+} from "@coinagerie/interface";
+
+/**
+ * Compares the vocabulary of two refs: both are written out, each is measured
+ * in its own process, with its own configuration, and the two are compared.
+ */
+@Injectable()
+export class BranchComparisonService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly comparisonService: ComparisonService,
+    private readonly sidesService: SidesService,
+    private readonly snapshotsService: SnapshotsService,
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Runs the side script for both sides at once, each on its own workspace. */
+  private async askSides(
+    branch: Branch,
+    args: CompareReferencesArguments,
+    directories: Record<Side, readonly string[]>,
+  ): Promise<ExchangeResults<SideOutcome>> {
+    const folder = path.relative(branch.root, args.workingDirectory);
+
+    return this.sidesService.exchange({
+      branch,
+      outputSchema: sideOutcomeSchema,
+      prefix: SIDE_PREFIX,
+      requestFor: ({ directory }, side): SideRequest => ({
+        directories: directories[side],
+        projectConfigurationPath: args.projectConfigurationPath,
+        workspaceRoot: path.join(directory, folder),
+      }),
+      // Resolved by the package's own name, so source and build both find it.
+      script: createRequire(import.meta.url).resolve(SIDE_SCRIPT),
+    });
+  }
+
+  /** Makes both written sides runnable, then measures and compares them. */
+  private async compareBranch(
+    branch: Branch,
+    args: CompareReferencesArguments,
+  ): Promise<CoinagerieComparison> {
+    for (const { directory } of [branch.before, branch.after]) {
+      this.snapshotsService.prepare({ directory, root: branch.root });
+    }
+
+    const renames = this.renamesFrom(branch, args.workingDirectory);
+    const directories = this.directoriesBySide(renames, args.directories ?? []);
+    const outcomes = await this.askSides(branch, args, directories);
+    const sides = this.requireProjects(this.readSides(outcomes), directories);
+
+    return this.comparisonService.compare({ ...sides, renames });
+  }
+
+  /** The folders as each side holds them, a moved one under its old path. */
+  private directoriesBySide(
+    renames: ReadonlyMap<string, string>,
+    directories: readonly string[],
+  ): Record<Side, string[]> {
+    const backwards = new Map(
+      [...renames].map(([before, after]) => [after, before]),
+    );
+    const after = directories.map((directory) =>
+      path.posix.join(directory, "."),
+    );
+
+    return {
+      after,
+      before: after.map((directory) => followProject(directory, backwards)),
+    };
+  }
+
+  /** What each side measured, or one error naming what could not be read. */
+  private readSides(
+    outcomes: ExchangeResults<SideOutcome>,
+  ): Record<Side, CoinagerieMeasurement> {
+    const failures: string[] = [];
+    const read = (side: Side): CoinagerieMeasurement | undefined => {
+      const outcome = outcomes[side];
+
+      if (outcome !== undefined && "measurement" in outcome) {
+        return outcome.measurement;
+      }
+
+      failures.push(
+        `❌ ${SIDE_NAMES[side]} could not be measured: ${String(outcome?.failure)}`,
+      );
+
+      return undefined;
+    };
+    const before = read("before");
+    const after = read("after");
+
+    if (before === undefined || after === undefined) {
+      throw new UnmeasuredSideError(failures);
+    }
+
+    return { after, before };
+  }
+
+  /** Git's renames as told from the working directory's place. */
+  private renamesFrom(
+    branch: Branch,
+    workingDirectory: string,
+  ): Map<string, string> {
+    const folder = path.relative(branch.root, workingDirectory);
+    const fromFolder = (file: string): string =>
+      path.relative(folder, file).replaceAll("\\", "/");
+
+    return new Map(
+      [...branch.renames].map(([before, after]) => [
+        fromFolder(before),
+        fromFolder(after),
+      ]),
+    );
+  }
+
+  /** Refuses a named folder that holds a project on neither side. */
+  private requireProjects(
+    sides: Record<Side, CoinagerieMeasurement>,
+    directories: Record<Side, readonly string[]>,
+  ): Record<Side, CoinagerieMeasurement> {
+    const roots = {
+      after: new Set(sides.after.projects.map(({ root }) => root)),
+      before: new Set(sides.before.projects.map(({ root }) => root)),
+    };
+    const missing = directories.after.filter(
+      (directory, index) =>
+        !roots.after.has(directory) &&
+        !roots.before.has(String(directories.before[index])),
+    );
+
+    if (missing.length > 0) {
+      throw new MissingComparedProjectError(missing);
+    }
+
+    return sides;
+  }
+
+  // 🌎 Public Methods
+
+  /** The words the head has that the base lacks, moved, or redefined. */
+  async compareReferences(
+    args: CompareReferencesArguments,
+  ): Promise<CoinagerieComparison> {
+    const workingDirectory = realpathSync(args.workingDirectory);
+    const branch = this.snapshotsService.open({
+      base: args.base,
+      head: args.head,
+      prefix: SIDE_PREFIX,
+      workingDirectory,
+    });
+
+    try {
+      return await this.compareBranch(branch, { ...args, workingDirectory });
+    } finally {
+      this.snapshotsService.remove(branch);
+    }
+  }
+}

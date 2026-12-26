@@ -14,7 +14,7 @@ import type {
   GlossaryFormatHandler,
   ReadDestination,
 } from "./delivery.types";
-import type { GlossaryDifference } from "@coinagerie/interface";
+import type { Glossary, GlossaryDifference } from "@coinagerie/interface";
 
 /**
  * Checks and writes every configured glossary destination.
@@ -96,6 +96,22 @@ export class DeliveryService {
     return this.readAll(args.destinations).map((read) =>
       this.differenceOf(read, args.words),
     );
+  }
+
+  /**
+   * The definition the destinations give each word they list, the first that
+   * has one winning. Throws `MalformedGlossaryError` as a check does.
+   */
+  readDefinitions(destinations: DeliveryDestination[]): Glossary {
+    const definitions = new Map<string, string>();
+
+    for (const { glossary } of this.readAll(destinations)) {
+      for (const [word, definition] of glossary) {
+        definitions.set(word, definitions.get(word) || definition);
+      }
+    }
+
+    return definitions;
   }
 
   /**

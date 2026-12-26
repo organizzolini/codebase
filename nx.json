@@ -126,6 +126,7 @@
       "options": {
         "inputs": [
           "{workspaceRoot}/configuration/ic-suite/coinagerie.config.ts",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/ic-suite/coinagerie/*/src/**/!(*.test.*|*.spec.*)"
         ],
         "projectConfigurationPath": "configuration/coinagerie.config.ts"

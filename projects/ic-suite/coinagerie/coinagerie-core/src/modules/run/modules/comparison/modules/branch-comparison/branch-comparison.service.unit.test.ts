@@ -1,0 +1,192 @@
+import { existsSync, mkdtempSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  SidesModule,
+  SidesService,
+  SnapshotsModule,
+} from "@codebase/processes";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import {
+  comparedRepository,
+  projectFiles,
+} from "../../../../../../../testing/compared-repository";
+import { ComparisonModule } from "../../comparison.module";
+
+import { SIDE_PREFIX } from "./branch-comparison.constants";
+import { BranchComparisonService } from "./branch-comparison.service";
+
+const NOTHING = { created: [], deleted: [], moved: [], redefined: [] };
+
+const APP = projectFiles("app", {
+  code: "const gather = 1;\n",
+  glossary: { gather: "To collect." },
+});
+
+/** A configuration whose excluded words a shared file of the workspace lists. */
+const SHARED_EXCLUSIONS = projectFiles("app", {
+  code: "const gather = 1;\nconst zebra = 2;\n",
+  exclusions: "../../shared.js",
+});
+
+/** The names of the words a list holds. */
+function names(entries: readonly { word: string }[]): string[] {
+  return entries.map(({ word }) => word);
+}
+
+/** The shared file as a configuration edit leaves it. */
+function sharedFile(words: string[]): Record<string, string> {
+  return { "shared.ts": `export const words = ${JSON.stringify(words)};\n` };
+}
+
+describe(BranchComparisonService, () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(BranchComparisonService, {
+      imports: [ComparisonModule, SidesModule, SnapshotsModule],
+    });
+
+    expect(instance).toBeInstanceOf(BranchComparisonService);
+  });
+
+  it("finds nothing when a commit is compared with itself", async () => {
+    const repository = await comparedRepository(APP);
+
+    await expect(repository.compare({ head: "main" })).resolves.toStrictEqual(
+      NOTHING,
+    );
+  });
+
+  it("measures the working tree against the base", async () => {
+    const repository = await comparedRepository(APP);
+    repository.write({
+      "app/source.ts": "const gather = 1;\nconst fresh = 2;\n",
+    });
+
+    const comparison = await repository.compare({
+      workingDirectory: repository.root,
+    });
+
+    expect(names(comparison.created)).toStrictEqual(["fresh"]);
+  });
+
+  it("measures each side with its own configuration", async () => {
+    const repository = await comparedRepository({
+      ...SHARED_EXCLUSIONS,
+      ...sharedFile([]),
+      ...projectFiles("home", { code: "const nest = 1;\n" }),
+    });
+    repository.write({
+      ...sharedFile(["gather"]),
+      "home/source.ts": "const nest = 1;\nconst gather = 2;\n",
+    });
+
+    const comparison = await repository.compare();
+
+    expect(comparison.moved).toStrictEqual([
+      {
+        after: [{ definition: "", projects: ["home"] }],
+        before: [{ definition: "", projects: ["app"] }],
+        word: "gather",
+      },
+    ]);
+  });
+
+  it("reads a project of one side only as having no words on the other", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("old", { code: "const stale = 1;\n" }),
+    });
+    repository.remove("old");
+    repository.write(projectFiles("new", { code: "const fresh = 1;\n" }));
+
+    const comparison = await repository.compare();
+
+    expect(names(comparison.created)).toStrictEqual(["fresh"]);
+    expect(names(comparison.deleted)).toStrictEqual(["stale"]);
+  });
+
+  it("reports nothing for a moved folder, or a renamed project", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("lib", { code: "const fresh = 1;\n" }),
+    });
+    repository.move("app", "moved");
+    repository.write({ "lib/project.json": JSON.stringify({ name: "other" }) });
+
+    await expect(repository.compare()).resolves.toStrictEqual(NOTHING);
+  });
+
+  it("compares only the folders named, a moved one under its old path", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...projectFiles("lib", { code: "const fresh = 1;\n" }),
+    });
+    repository.move("app", "moved");
+    repository.write({
+      "lib/source.ts": "const stale = 1;\n",
+      "moved/source.ts": "const gather = 1;\nconst nest = 2;\n",
+    });
+
+    const comparison = await repository.compare({ directories: ["moved/"] });
+
+    expect(names(comparison.created)).toStrictEqual(["nest"]);
+    expect(comparison.deleted).toStrictEqual([]);
+  });
+
+  it("refuses a folder neither side holds a project at", async () => {
+    const repository = await comparedRepository(APP);
+
+    await expect(
+      repository.compare({ directories: ["app", "nowhere"] }),
+    ).rejects.toThrow("neither side holds a project at nowhere");
+  });
+
+  it.each([
+    ["before", "the side before the branch"],
+    ["after", "the side after"],
+  ])(
+    "names the side and project whose glossary is malformed, %s",
+    async (side, described) => {
+      const broken = { "app/words.json": "[]" };
+      const repository = await comparedRepository(
+        side === "before" ? { ...APP, ...broken } : APP,
+      );
+      repository.write(side === "before" ? { "app/words.json": "{}" } : broken);
+
+      await expect(repository.compare()).rejects.toThrow(
+        `${described} could not be measured: Could not measure app: Cannot parse the glossary at app/words.json`,
+      );
+    },
+  );
+
+  it("says each side that answered nothing", async () => {
+    const repository = await comparedRepository(APP);
+    vi.spyOn(SidesService.prototype, "exchange").mockResolvedValue({
+      after: undefined,
+      before: undefined,
+    });
+
+    await expect(repository.compare()).rejects.toThrow(
+      /before the branch could not be measured: undefined\n.*after/u,
+    );
+  });
+
+  it("removes the folder a killed run left", async () => {
+    const leftover = mkdtempSync(path.join(tmpdir(), SIDE_PREFIX));
+    const long = new Date("2000-01-01");
+    utimesSync(leftover, long, long);
+    const repository = await comparedRepository(APP);
+
+    await repository.compare();
+
+    expect(existsSync(leftover)).toBe(false);
+  });
+});

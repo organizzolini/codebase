@@ -3942,9 +3942,18 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@nestjs/core':
+        specifier: catalog:ic-suite
+        version: 12.7.3(@nestjs/common@12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/platform-express@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       ignore:
         specifier: 'catalog:'
         version: 7.0.18
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+      pino-pretty:
+        specifier: 'catalog:'
+        version: 13.2.0
       pluralize:
         specifier: 'catalog:'
         version: 8.0.0
@@ -3957,7 +3966,16 @@ importers:
       wink-lemmatizer:
         specifier: 'catalog:'
         version: 3.0.4
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
+      '@codebase/observability':
+        specifier: workspace:*
+        version: link:../../../common/observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../../../common/processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../../../common/testing
