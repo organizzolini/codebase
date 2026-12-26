@@ -16,7 +16,7 @@ describe("event group tree utilities", () => {
       colorOf: undefined,
       colors: undefined,
       fields: [],
-      grouping: [["event-subtype_direction", "event-subtype_eclipse"]],
+      grouping: [["event-subtype-direction", "event-subtype-eclipse"]],
     };
 
     it("puts an event in the group of each key it has, sorted by rank", () => {
@@ -32,8 +32,8 @@ describe("event group tree utilities", () => {
           label,
         })),
       ).toStrictEqual([
-        { count: 1, id: "/0:event-subtype_direction", label: "Direction" },
-        { count: 1, id: "/0:event-subtype_eclipse", label: "Eclipse" },
+        { count: 1, id: "/0:event-subtype-direction", label: "Direction" },
+        { count: 1, id: "/0:event-subtype-eclipse", label: "Eclipse" },
       ]);
     });
 
@@ -58,8 +58,8 @@ describe("event group tree utilities", () => {
         ),
       ).toStrictEqual([
         {
-          id: "/0:event-subtype_direction",
-          key: "event-subtype_direction",
+          id: "/0:event-subtype-direction",
+          key: "event-subtype-direction",
           label: "Direction",
         },
         { id: "/0:", key: null, label: "Other" },
@@ -80,7 +80,7 @@ describe("event group tree utilities", () => {
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         grouping: [
-          ["event-subtype_direction", "event-subtype_eclipse"],
+          ["event-subtype-direction", "event-subtype-eclipse"],
           ["fire"],
         ],
       });
@@ -88,7 +88,7 @@ describe("event group tree utilities", () => {
       expect(
         direction?.children.map(({ id, label }) => ({ id, label })),
       ).toStrictEqual([
-        { id: "/0:event-subtype_direction/1:fire", label: "Fire" },
+        { id: "/0:event-subtype-direction/1:fire", label: "Fire" },
       ]);
     });
 
@@ -98,7 +98,7 @@ describe("event group tree utilities", () => {
         {
           ...VIEW_KEYED,
           colorOf: () => "red",
-          colors: new Map([["event-subtype_direction", "blue"]]),
+          colors: new Map([["event-subtype-direction", "blue"]]),
         },
       );
 
@@ -121,9 +121,9 @@ describe("event group tree utilities", () => {
       };
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
-        colors: new Map([["event-subtype_direction", "blue"]]),
+        colors: new Map([["event-subtype-direction", "blue"]]),
         grouping: [
-          ["event-subtype_direction", "event-subtype_eclipse"],
+          ["event-subtype-direction", "event-subtype-eclipse"],
           ["fire"],
         ],
       });
@@ -156,8 +156,8 @@ describe("event group tree utilities", () => {
     it("heads a field's groups with their names and counts, an event of two values in both", async () => {
       const tree = toKeyedGroups(
         [
-          attributed("conjunction", ["body_mars", "body_venus"]),
-          attributed("ingress", ["body_venus"]),
+          attributed("conjunction", ["body-mars", "body-venus"]),
+          attributed("ingress", ["body-venus"]),
           attributed("unattributed", []),
         ],
         {
@@ -169,8 +169,8 @@ describe("event group tree utilities", () => {
       );
 
       expect(headers(tree)).toStrictEqual([
-        { count: 2, key: "body_venus", label: "Venus" },
-        { count: 1, key: "body_mars", label: "Mars" },
+        { count: 2, key: "body-venus", label: "Venus" },
+        { count: 1, key: "body-mars", label: "Mars" },
         { count: 1, key: null, label: "Other" },
       ]);
     });
@@ -180,9 +180,9 @@ describe("event group tree utilities", () => {
       const tree = toKeyedGroups(
         [
           attributed("square", [
-            "event-subtype_simple-aspect",
-            "body_mars",
-            "body_saturn",
+            "event-subtype-simple-aspect",
+            "body-mars",
+            "body-saturn",
           ]),
         ],
         {
@@ -196,13 +196,13 @@ describe("event group tree utilities", () => {
       expect(headers(tree)).toStrictEqual([
         {
           count: 1,
-          key: "event-subtype_simple-aspect",
+          key: "event-subtype-simple-aspect",
           label: "Simple Aspect",
         },
       ]);
       expect(headers(tree[0]?.children ?? [])).toStrictEqual([
-        { count: 1, key: "body_mars", label: "Mars" },
-        { count: 1, key: "body_saturn", label: "Saturn" },
+        { count: 1, key: "body-mars", label: "Mars" },
+        { count: 1, key: "body-saturn", label: "Saturn" },
       ]);
     });
   });

@@ -63,7 +63,7 @@ describe("index", () => {
   it("restores the filters a link holds", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS_ANY_OF", ["body-venus"]),
         dateRule("2026-03-01"),
       ]),
     );
@@ -81,7 +81,7 @@ describe("index", () => {
   it("filters by a value of another field the events carry", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body-polarity", "IS_ANY_OF", ["body-polarity_benefic"]),
+        filterRule("body-polarity", "IS_ANY_OF", ["body-polarity-benefic"]),
         dateRule("2026-03-01"),
       ]),
     );
@@ -103,7 +103,7 @@ describe("index", () => {
     async (_when, api) => {
       await renderCalendarRoute(
         filterLink([
-          filterRule("body", "IS_ANY_OF", ["body_mercury"]),
+          filterRule("body", "IS_ANY_OF", ["body-mercury"]),
           dateRule("2026-03-01"),
         ]),
         { api },
@@ -125,7 +125,7 @@ describe("index", () => {
   it("does not blame the filters for a month with no events at all", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS_ANY_OF", ["body-venus"]),
         dateRule("2026-05-01"),
       ]),
     );
@@ -139,7 +139,7 @@ describe("index", () => {
   it("restores rules and a negated one from a link", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_sun", "body_venus"]),
+        filterRule("body", "IS_ANY_OF", ["body-sun", "body-venus"]),
         {
           ...filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect"]),
           negated: true,
@@ -234,8 +234,8 @@ describe("index", () => {
     async () => {
       await renderCalendarRoute(
         filterLink([
-          filterRule("body", "IS_ANY_OF", ["body_venus"]),
-          filterRule("sign", "IS_ANY_OF", ["sign_aries"]),
+          filterRule("body", "IS_ANY_OF", ["body-venus"]),
+          filterRule("sign", "IS_ANY_OF", ["sign-aries"]),
           filterRule("simple-aspect", "IS_ANY_OF", []),
           dateRule("2026-03-01"),
         ]),
@@ -279,7 +279,7 @@ describe("index", () => {
     setViewportWidth(375);
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS_ANY_OF", ["body-venus"]),
         dateRule("2026-03-01"),
       ]),
     );
@@ -383,7 +383,7 @@ describe("index", () => {
 
   it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
     const group = encodeURIComponent(
-      JSON.stringify([["month"], ["end_month"]]),
+      JSON.stringify([["month"], ["end-month"]]),
     );
 
     await renderCalendarRoute(
@@ -497,7 +497,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(JSON.stringify(router.state.location.search.filter)).toContain(
-        "body_mars",
+        "body-mars",
       );
     });
     // The filtered reads are new queries, so they reach the API only once the reload runs.
@@ -538,14 +538,14 @@ describe("index", () => {
   });
 
   it("shows the API's refusal of an attribute sort, keeping the link", async () => {
-    const sort = [{ field: "simple-aspect_square", order: "ASCENDING" }];
+    const sort = [{ field: "simple-aspect-square", order: "ASCENDING" }];
 
     await renderCalendarRoute(
       `/?${dateParameter("2026-03-01")}&sort=${encodeURIComponent(JSON.stringify(sort))}`,
       {
         api: {
           attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-            attribute.id === "simple-aspect_square"
+            attribute.id === "simple-aspect-square"
               ? { ...attribute, hiddenFrom: ["sort"] }
               : attribute,
           ),
@@ -584,8 +584,8 @@ describe("index", () => {
   it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
-        ["sign_aries", "sign_taurus"],
-        ["body_sun", "body_south-lunar-node"],
+        ["sign-aries", "sign-taurus"],
+        ["body-sun", "body_south-lunar-node"],
       ]),
     );
     const staleSort = encodeURIComponent(
@@ -595,8 +595,8 @@ describe("index", () => {
       ]),
     );
     const staleFilter = filterLink([
-      filterRule("sign", "IS_ANY_OF", ["sign-portion_whole"]),
-      filterRule("temporality", "IS_NONE_OF", ["temporality_boundary"]),
+      filterRule("sign", "IS_ANY_OF", ["sign-portion-whole"]),
+      filterRule("temporality", "IS_NONE_OF", ["temporality-boundary"]),
       dateRule("2026-03-01"),
     ]);
     const staleColumns = encodeURIComponent(
@@ -615,14 +615,14 @@ describe("index", () => {
   });
 
   it("renders LayoutError when a link names a flag-blocked attribute in group", async () => {
-    const blockedGroup = encodeURIComponent(JSON.stringify([["body_mars"]]));
+    const blockedGroup = encodeURIComponent(JSON.stringify([["body-mars"]]));
 
     await renderCalendarRoute(
       `/?layout=table&${monthParameter("2026-03-01")}&group=${blockedGroup}`,
       {
         api: {
           attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-            attribute.id === "body_mars"
+            attribute.id === "body-mars"
               ? { ...attribute, hiddenFrom: ["group"] }
               : attribute,
           ),
@@ -642,14 +642,14 @@ describe("index", () => {
 
   it("keeps a link filtering by an attribute the Filter menu leaves out", async () => {
     const hiddenFilter = filterLink([
-      filterRule("body", "IS_ANY_OF", ["body_venus"]),
+      filterRule("body", "IS_ANY_OF", ["body-venus"]),
       dateRule("2026-03-01"),
     ]);
 
     await renderCalendarRoute(hiddenFilter, {
       api: {
         attributes: FIXTURE_ATTRIBUTES.map((attribute) =>
-          attribute.id === "body_venus"
+          attribute.id === "body-venus"
             ? { ...attribute, hiddenFrom: ["filter", "group"] }
             : attribute,
         ),
@@ -663,7 +663,7 @@ describe("index", () => {
     expect(screen.queryByTestId("layout-error")).toBeNull();
     expect(
       JSON.stringify(getRenderedRouter().state.location.search.filter),
-    ).toContain("body_venus");
+    ).toContain("body-venus");
   });
 
   it("keeps the all-day state in the link, and never loads again for it", async () => {

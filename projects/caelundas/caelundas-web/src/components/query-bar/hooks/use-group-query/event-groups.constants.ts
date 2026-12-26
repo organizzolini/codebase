@@ -54,7 +54,7 @@ export const EVENT_TIME_LOOKS: Readonly<
 };
 
 /**
- * The period each date group's slug names, an end's under `end_`.
+ * The period each date group's slug names, an end's under `end-`.
  */
 export const PERIODS_BY_SLUG: ReadonlyMap<string, DerivedPeriodId> = new Map(
   (
@@ -70,7 +70,7 @@ export const PERIODS_BY_SLUG: ReadonlyMap<string, DerivedPeriodId> = new Map(
     ] as const
   ).flatMap((period) => [
     [period, period],
-    [`end_${period}`, period],
+    [`end-${period}`, period],
   ]),
 );
 
@@ -113,11 +113,11 @@ export const LOCAL_HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 /** Valid value patterns for derived time keys, keyed by period name. */
 export const TIME_KEY_VALUE_PATTERNS: Readonly<Record<string, RegExp>> = {
   century: /^\d{2}00$/u,
-  day: /^\d{4}_(0[1-9]|1[0-2])_(0[1-9]|[12]\d|3[01])$/u,
+  day: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u,
   decade: /^\d{3}0$/u,
   hour: /^([01]\d|2[0-3])$/u,
-  month: /^\d{4}_(0[1-9]|1[0-2])$/u,
-  week: /^\d{4}_(0[1-9]|1[0-2])_(0[1-9]|[12]\d|3[01])$/u,
+  month: /^\d{4}-(0[1-9]|1[0-2])$/u,
+  week: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u,
   weekday: /^[0-6]$/u,
   year: /^\d{4}$/u,
 };

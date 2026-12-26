@@ -293,10 +293,10 @@ describe("events api", () => {
       parents: [{ slug }],
     });
     const rows = [
-      { ...row, name: "Event", slug: "root_event" },
+      { ...row, name: "Event", slug: "root-event" },
       {
         ...row,
-        ...under("root_event"),
+        ...under("root-event"),
         groupingSteps: [],
         isFilterable: true,
         isGroupingDefault: true,
@@ -307,7 +307,7 @@ describe("events api", () => {
       },
       {
         ...row,
-        ...under("root_event"),
+        ...under("root-event"),
         groupingSteps: [
           step("decade", "Decade"),
           step("year", "Year"),
@@ -319,10 +319,10 @@ describe("events api", () => {
       },
       {
         ...row,
-        ...under("root_event"),
+        ...under("root-event"),
         groupingSteps: [
-          step("end_century", "Century"),
-          step("end_weekday", "Weekday"),
+          step("end-century", "Century"),
+          step("end-weekday", "Weekday"),
         ],
         name: "End",
         slug: "end",
@@ -383,8 +383,8 @@ describe("events api", () => {
         ["decade", "Start / Decade"],
         ["year", "Start / Year"],
         ["day", "Start / Day"],
-        ["end_century", "End / Century"],
-        ["end_weekday", "End / Weekday"],
+        ["end-century", "End / Century"],
+        ["end-weekday", "End / Weekday"],
       ]);
       expect(facets[1]).toStrictEqual({
         eventField: {
@@ -416,10 +416,10 @@ describe("events api", () => {
       expect.hasAssertions();
 
       const facets = toFacets([
-        { ...row, name: "Event", slug: "root_event" },
+        { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
-          ...under("root_event"),
+          ...under("root-event"),
           groupingSteps: [
             step("weekday", "Day of Week"),
             step("quarter", "Quarter"),
@@ -452,10 +452,10 @@ describe("events api", () => {
       expect.hasAssertions();
 
       const [duration] = toFacets([
-        { ...row, name: "Event", slug: "root_event" },
+        { ...row, name: "Event", slug: "root-event" },
         {
           ...row,
-          ...under("root_event"),
+          ...under("root-event"),
           groupingSteps: [step("duration_day", "Day")],
           name: "Length",
           slug: "duration",
@@ -481,7 +481,7 @@ describe("events api", () => {
     it("writes the rules as one and group, with their values as given", () => {
       expect(
         toEventFilterInput([
-          filterRule("body", "IS_NONE_OF", ["body_moon"]),
+          filterRule("body", "IS_NONE_OF", ["body-moon"]),
           filterRule("hour", "NOT_BETWEEN", [22, 23]),
           filterRule("duration-minutes", "GT", [1.5]),
           filterRule("text", "NOT_CONTAINS", ["ingress"]),
@@ -492,7 +492,7 @@ describe("events api", () => {
           {
             filterOperator: "IS_NONE_OF",
             path: ["body"],
-            values: ["body_moon"],
+            values: ["body-moon"],
           },
           {
             filterOperator: "NOT_BETWEEN",

@@ -43,7 +43,7 @@ async function build(
   stored: Readonly<{ events?: string[]; links?: [string, string][] }> = {},
   roots: readonly AttributeSpec[] = [
     {
-      children: [{ id: MARS, key: "body_mars", name: "Mars" }],
+      children: [{ id: MARS, key: "body-mars", name: "Mars" }],
       id: PLANET,
       key: "body",
       name: "Body",
@@ -136,7 +136,7 @@ describe(EventsService, () => {
         attributes: [
           {
             depth: 1,
-            id: "body_mars",
+            id: "body-mars",
             name: "Mars",
             names: ["Body", "Mars"],
             path: "body_mars",

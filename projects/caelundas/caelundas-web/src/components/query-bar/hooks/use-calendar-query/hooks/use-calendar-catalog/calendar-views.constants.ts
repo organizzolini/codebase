@@ -7,7 +7,7 @@ import type { ViewLink, ViewSearch } from "./use-calendar-catalog.types";
 const WITHOUT_BOUNDARIES: FilterRule = {
   field: "temporality",
   operator: "IS_NONE_OF",
-  values: ["temporality_boundary"],
+  values: ["temporality-boundary"],
 };
 
 // Negative on purpose: an aspect carries an attribute for each of its bodies, so an
@@ -17,12 +17,12 @@ const ONLY_SUN_AND_PLANETS: readonly FilterRule[] = [
   {
     field: "body-type",
     operator: "IS_NONE_OF",
-    values: ["body-type_asteroid", "body-type_point"],
+    values: ["body-type-asteroid", "body-type-point"],
   },
   {
     field: "body",
     operator: "IS_NONE_OF",
-    values: ["body_moon"],
+    values: ["body-moon"],
   },
 ];
 
@@ -32,12 +32,12 @@ const SIGNS_SEARCH: ViewSearch = {
     {
       field: "event-subtype",
       operator: "IS_ANY_OF",
-      values: ["event-subtype_sign-transit"],
+      values: ["event-subtype-sign-transit"],
     },
     {
       field: "sign-portion",
       operator: "IS_ANY_OF",
-      values: ["sign-portion_whole"],
+      values: ["sign-portion-whole"],
     },
     WITHOUT_BOUNDARIES,
   ],
@@ -69,7 +69,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "event-subtype",
           operator: "IS_ANY_OF",
-          values: ["event-subtype_simple-aspect"],
+          values: ["event-subtype-simple-aspect"],
         },
         ...ONLY_SUN_AND_PLANETS,
         WITHOUT_BOUNDARIES,
@@ -92,7 +92,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "event-subtype",
           operator: "IS_ANY_OF",
-          values: ["event-subtype_compound-aspect"],
+          values: ["event-subtype-compound-aspect"],
         },
         ...ONLY_SUN_AND_PLANETS,
         WITHOUT_BOUNDARIES,
@@ -141,7 +141,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "event-subtype",
           operator: "IS_ANY_OF",
-          values: ["event-subtype_solar-year", "event-subtype_solar-apsis"],
+          values: ["event-subtype-solar-year", "event-subtype-solar-apsis"],
         },
         WITHOUT_BOUNDARIES,
       ],
@@ -163,9 +163,9 @@ export const VIEWS: readonly ViewLink[] = [
           field: "event-subtype",
           operator: "IS_ANY_OF",
           values: [
-            "event-subtype_solar-day",
-            "event-subtype_lunar-day",
-            "event-subtype_twilight",
+            "event-subtype-solar-day",
+            "event-subtype-lunar-day",
+            "event-subtype-twilight",
           ],
         },
         WITHOUT_BOUNDARIES,
@@ -185,7 +185,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "event-subtype",
           operator: "IS_ANY_OF",
-          values: ["event-subtype_lunar-phase", "event-subtype_lunar-apsis"],
+          values: ["event-subtype-lunar-phase", "event-subtype-lunar-apsis"],
         },
         WITHOUT_BOUNDARIES,
       ],
@@ -204,7 +204,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "event-subtype",
           operator: "IS_ANY_OF",
-          values: ["event-subtype_synodic-phase"],
+          values: ["event-subtype-synodic-phase"],
         },
         WITHOUT_BOUNDARIES,
       ],

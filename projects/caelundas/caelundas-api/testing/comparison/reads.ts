@@ -5,12 +5,92 @@
 
 import { z } from "zod";
 
+import { toExternalKey } from "../../src/modules/attributes/attributes.utilities";
+
 import type { GraphqlResponse } from "../events-application";
 
 /** Sends one calendarEvents query. */
 export type Ask = (
   variables: Record<string, unknown>,
 ) => Promise<GraphqlResponse>;
+
+/** A time key as the API writes it now. */
+const TIME_KEY =
+  /^(end-)?(day|week|month|year|decade|century|weekday|hour)-\d[\d-]*$/u;
+
+/** One filter item as recorded: a rule, or a group of items. */
+const itemSchema = z.looseObject({
+  field: z.string().optional(),
+  get items() {
+    return z.array(itemSchema).optional();
+  },
+  operator: z.string().optional(),
+  values: z.array(z.string()).optional(),
+});
+
+/** An answer as JSON holds it. */
+const jsonSchema = z.json();
+
+/** A recorded filter with its keys as the API takes them now. */
+export function toAskedFiltering(filtering: unknown): undefined | unknown[] {
+  return z
+    .array(itemSchema)
+    .optional()
+    .parse(filtering)
+    ?.map((item): unknown => {
+      const { field, items, operator, values } = item;
+
+      if (items !== undefined) {
+        return { ...item, items: toAskedFiltering(items) };
+      }
+
+      return {
+        ...item,
+        ...(field === undefined ? {} : { field: toExternalKey(field) }),
+        ...(operator?.startsWith("IS_")
+          ? { values: values?.map((value) => toExternalKey(value)) }
+          : {}),
+      };
+    });
+}
+
+/**
+ * An answer with every key written as it was recorded, by `keys` of the stored
+ * form by the one asked.
+ */
+export function toRecordedKeys(
+  answer: unknown,
+  keys: ReadonlyMap<string, string>,
+): unknown {
+  const toStored = (key: string): string =>
+    TIME_KEY.test(key) ? key.replaceAll("-", "_") : (keys.get(key) ?? key);
+  const walk = (value: z.infer<typeof jsonSchema>): unknown => {
+    if (Array.isArray(value)) return value.map((item) => walk(item));
+    if (typeof value !== "object" || value === null) return value;
+
+    const isRow = "count" in value;
+
+    return Object.fromEntries(
+      Object.entries(value).map(([name, held]) => {
+        if (typeof held !== "string") return [name, walk(held)];
+        if (name === "metric") {
+          return [name, held.replace(/(?<=^attribute:).+/u, toStored)];
+        }
+
+        const isKey = name === "key" || name === "id";
+
+        return [
+          name,
+          isKey || (isRow && name === "slug") ? toStored(held) : held,
+        ];
+      }),
+    );
+  };
+
+  const written = JSON.stringify(answer);
+
+  return walk(jsonSchema.parse(JSON.parse(written)));
+}
 
 /** A request as recorded: what was asked, in the inputs of then. */
 const recordedSchema = z.object({
@@ -103,7 +183,7 @@ export async function answerAsRecorded(
   variables: Record<string, unknown>,
   ask: Ask,
 ): Promise<unknown> {
-  const recorded = recordedSchema.parse(variables);
+  const recorded = toAsked(recordedSchema.parse(variables));
   const { attributes, columns, metrics } = split(recorded);
   const { filtering, grouping, pagination } = recorded;
   const [page, whole] = await Promise.all([
@@ -166,7 +246,7 @@ async function askDays(
   const [first, last] = windowSchema.parse(recorded.filtering);
   const [starts, ends] = await Promise.all([
     askEdge(ask, recorded, "day"),
-    askEdge(ask, recorded, "end_day"),
+    askEdge(ask, recorded, "end-day"),
   ]);
   const days = new Map<null | string, RecordedValue[]>();
   const total = (
@@ -202,7 +282,7 @@ async function askDays(
 async function askEdge(
   ask: Ask,
   { filtering, grouping = [] }: Recorded,
-  level: "day" | "end_day",
+  level: "day" | "end-day",
 ): Promise<Map<null | string, [string, number][]>> {
   const pairs = await askGroups(ask, {
     filtering,
@@ -215,7 +295,7 @@ async function askEdge(
     const key = levels[0]?.key ?? null;
     // An open edge is before every day as a start, after every day as an end.
     const day =
-      levels[1]?.key?.slice(level.length + 1).replaceAll("_", "-") ??
+      levels[1]?.key?.slice(level.length + 1) ??
       (level === "day" ? "" : "9999-99-99");
 
     edges.set(key, [...(edges.get(key) ?? []), [day, values[0]?.value ?? 0]]);
@@ -313,6 +393,29 @@ function split({ selection }: Recorded): {
       metric === undefined ? [] : [METRIC_NAMES[metric] ?? metric],
     ),
     spans: selection.flatMap(({ span }) => span ?? []),
+  };
+}
+
+/** A recorded request with its keys as the API takes them now. */
+function toAsked(recorded: Recorded): Recorded {
+  const { filtering, grouping, selection, sorting } = recorded;
+
+  return {
+    ...recorded,
+    filtering: toAskedFiltering(filtering),
+    grouping: grouping?.map((level) =>
+      level.map((entry) => toExternalKey(entry)),
+    ),
+    selection: selection.map((item) =>
+      item.attribute === undefined
+        ? item
+        : { ...item, attribute: toExternalKey(item.attribute) },
+    ),
+    sorting: sorting?.map((level) =>
+      level.attribute === undefined
+        ? level
+        : { ...level, attribute: toExternalKey(level.attribute) },
+    ),
   };
 }
 

@@ -114,11 +114,11 @@ describe("calendar events", () => {
       expect(
         readCalendarEventsOpenKeys(api.requests.calendarEvents[0]?.filtering),
       ).toStrictEqual([
-        "day_2026_03_12",
-        "day_2026_03_13",
-        "end_day_2026_03_12",
-        "end_day_2026_03_13",
-        "end_day_2026_03_14",
+        "day-2026-03-12",
+        "day-2026-03-13",
+        "end-day-2026-03-12",
+        "end-day-2026-03-13",
+        "end-day-2026-03-14",
       ]);
     });
 

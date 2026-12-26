@@ -20,21 +20,21 @@ const EVENT: CalendarEventRecord = {
   attributes: [
     {
       depth: 1,
-      id: "body_mars",
+      id: "body-mars",
       name: "Mars",
       names: ["Body", "Mars"],
       path: "body_mars",
     },
     {
       depth: 1,
-      id: "body_venus",
+      id: "body-venus",
       name: "Venus",
       names: ["Body", "Venus"],
       path: "body_venus",
     },
     {
       depth: 1,
-      id: "sign_aries",
+      id: "sign-aries",
       name: "Aries",
       names: ["Sign", "Aries"],
       path: "sign_aries",
@@ -70,8 +70,8 @@ describe(useTableCells, () => {
   describe(getAttributeCellEntries, () => {
     it("lists every value the event has of a field", () => {
       expect(getAttributeCellEntries(EVENT, "body")).toStrictEqual([
-        { id: "body_mars", label: "Mars" },
-        { id: "body_venus", label: "Venus" },
+        { id: "body-mars", label: "Mars" },
+        { id: "body-venus", label: "Venus" },
       ]);
     });
 

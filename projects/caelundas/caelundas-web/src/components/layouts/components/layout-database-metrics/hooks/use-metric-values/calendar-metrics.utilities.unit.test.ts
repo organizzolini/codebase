@@ -155,7 +155,7 @@ describe("calendar metrics", () => {
               {
                 filterOperator: "IS_ANY_OF",
                 path: ["body"],
-                values: ["body_sun"],
+                values: ["body-sun"],
               },
             ],
           },
@@ -167,7 +167,7 @@ describe("calendar metrics", () => {
         {
           field: "body",
           operator: "IS_ANY_OF",
-          values: ["body_sun"],
+          values: ["body-sun"],
         },
       ]);
     });

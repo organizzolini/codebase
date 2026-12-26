@@ -287,7 +287,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   and dragon, on events, attributes and the skyfield. The Wheel spans, the light halves of the year, and
   the parallel and contraparallel (∥, ⋕) each have their own artwork. Artwork no event or attribute uses waits in `src/assets/icons/unused/`.
 - **Fields, values, headings and sections.** An attribute is a field (Body) or one
-  value of one field (Mars), keyed `body` and `body_mars`. The Filter, Group,
+  value of one field (Mars), keyed `body` and `body-mars`. The Filter, Group,
   Sort and Select menus list headings (Body, Aspect, Lunar)
   as folders that cannot be picked, then fields, then values, with section
   folders inside a field that has them (`useFacetTree`); headings and sections
@@ -340,7 +340,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   draws, and one with none disappears. A month's cell (`CalendarYearCell`) draws every other event it
   holds, with no bar for one running through the month alone, so an event crossing months counts in
   each. The figures are `spanCounts` (`toYearSpans`) and `periodCounts` keyed by month, counted from
-  `month` and `end_month` as the month layout counts days.
+  `month` and `end-month` as the month layout counts days.
   A group's levels are read once for every place, but its events for the place it is open in alone
   (`toPlacedRead`, kept in `placeEvents`), so opening one in March reads March and not the year;
   `dropEmptyPlaces` asks for none where the counts leave the place nothing to draw. Only Expand all, which is
@@ -556,7 +556,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   of how date groups are drawn (`DERIVED_PERIOD_ICONS`,
   `DERIVED_PERIOD_DESCRIPTIONS`, `EVENT_TIME_LOOKS`, `PERIOD_FILTERS`,
   `DERIVED_KEY_FORMATS`) is keyed by slug or period. A start period keeps
-  its bare id (`month`) and an end period is `end_month`, which `PERIODS_BY_SLUG` reads
+  its bare id (`month`) and an end period is `end-month`, which `PERIODS_BY_SLUG` reads
   back; facets read `Start / Month` and `End / Month`. A decade or century is
   named by its first year, and weeks run Sunday to Saturday, keyed by their Sunday.
   `useGroupQuery(facets, { layout })` keeps only the levels the layout offers
@@ -626,8 +626,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   filter naming no days, so a pick keeps them). A view shows only the attributes the
   database has, and a view whose kept attributes it lacks is not offered
   (`listKnownViews`). Every view but All Events also omits
-  `temporality_boundary`, a moment a span starts or ends on. Signs keeps whole
-  transits (`sign-portion_whole`) and groups by Sign, then Body. Aspects and
+  `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
+  transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects and
   Compound Aspects omit asteroids, points and the Moon and group by their
   field; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
   by. The date, layout and display are untouched; the strip says Custom once
@@ -708,8 +708,8 @@ Each key is named for the strip or area it drives, read by one hook:
 keys (`filter`, `group`, `sort`, `select`, `fold`,
 `page`, `size`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names an attribute, it
-uses the field's or value's key (such as `sign`, `sign_aries` or
-`synodic-stage_conjunction`), never a
+uses the field's or value's key (such as `sign`, `sign-aries` or
+`synodic-stage-conjunction`), never a
 database UUID. Old links are not translated. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
 (`toMetricSort`, while `dropMetricSorts` omits it from API calls). The link's `sort` is the API's own

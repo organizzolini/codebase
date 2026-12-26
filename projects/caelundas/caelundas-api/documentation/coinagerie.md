@@ -36,6 +36,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **duckdb**: The query engine pg_duckdb runs inside Postgres, whose per-query memory `duckdb.max_memory` caps; calendar reads execute in it.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
+- **edgeless**: A time key without its `end-` edge prefix, so a period's start and end keys order alike in `toEdgelessSql`.
 - **ephemeris**: The Swiss Ephemeris, which computes where each body is at a given time, from `.se1` data files or its built-in fallback. Set up by `initializeEphemeris` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.

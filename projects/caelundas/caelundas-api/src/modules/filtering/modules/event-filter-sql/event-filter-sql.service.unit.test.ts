@@ -28,8 +28,8 @@ const HARMONIC_12 = "0199b1a0-0000-7000-8000-000000000003";
 const INDEX: Promise<AttributeIndex> = createAttributeIndex([
   {
     children: [
-      { id: HARMONIC_6, key: "series_harmonic-6", name: "Harmonic 6" },
-      { id: HARMONIC_12, key: "series_harmonic-12", name: "Harmonic 12" },
+      { id: HARMONIC_6, key: "series-harmonic-6", name: "Harmonic 6" },
+      { id: HARMONIC_12, key: "series-harmonic-12", name: "Harmonic 12" },
     ],
     id: ROOT,
     key: "series",
@@ -172,10 +172,10 @@ describe(EventFilterSqlService, () => {
       compile(
         filterOf([
           ruleOf("", "is_any_of", [
-            "series_harmonic-6",
-            "weekday_1",
+            "series-harmonic-6",
+            "weekday-1",
             "nobody",
-            "series_harmonic-12",
+            "series-harmonic-12",
           ]),
         ]),
       ),
@@ -191,8 +191,8 @@ describe(EventFilterSqlService, () => {
     await expect(
       compile(
         filterOf([
-          ruleOf("", "is_any_of", ["series_harmonic-6", "series"]),
-          ruleOf("", "is_none_of", ["series_harmonic-12", "series"]),
+          ruleOf("", "is_any_of", ["series-harmonic-6", "series"]),
+          ruleOf("", "is_none_of", ["series-harmonic-12", "series"]),
         ]),
       ),
     ).resolves.toStrictEqual({
@@ -252,8 +252,8 @@ describe(EventFilterSqlService, () => {
     await expect(
       compile(
         filterOf([
-          ruleOf("", "is_any_of", ["end_century_2000"]),
-          ruleOf("", "is_any_of", ["end_hour_05"]),
+          ruleOf("", "is_any_of", ["end-century-2000"]),
+          ruleOf("", "is_any_of", ["end-hour-05"]),
         ]),
       ),
     ).resolves.toStrictEqual({
@@ -286,9 +286,9 @@ describe(EventFilterSqlService, () => {
     ["attribute:series", "has_any_of", ["series"]],
     ["attribute:series", "gt", ["soon"]],
     ["attribute:series", "between", ["6"]],
-    ["month", "has_all_of", ["month_2026_03"]],
+    ["month", "has_all_of", ["month-2026-03"]],
     ["month", "is_any_of", ["soon"]],
-    ["month", "is_any_of", ["month_2026_03", "soon"]],
+    ["month", "is_any_of", ["month-2026-03", "soon"]],
     ["duration-minutes", "is_any_of", ["1"]],
     ["duration-minutes", "gt", ["0x10"]],
     ["hour", "between", ["1"]],

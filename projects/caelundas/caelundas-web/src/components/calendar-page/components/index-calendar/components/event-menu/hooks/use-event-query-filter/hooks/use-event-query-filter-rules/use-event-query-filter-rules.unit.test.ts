@@ -16,8 +16,8 @@ describe(useEventQueryFilterRules, () => {
   });
 
   it.each([
-    { held: ["body_mars"], picked: "body", written: ["body"] },
-    { held: ["body"], picked: "body_mars", written: ["body_mars"] },
+    { held: ["body-mars"], picked: "body", written: ["body"] },
+    { held: ["body"], picked: "body-mars", written: ["body-mars"] },
   ])(
     "swaps $held for $picked, a field's key and its values replacing each other",
     ({ held, picked, written }) => {

@@ -34,7 +34,7 @@ const FACETS = [
     values: [
       facetValue({
         count: 1,
-        id: "body_mars",
+        id: "body-mars",
         name: "Mars",
         section: "Planets",
       }),
@@ -420,7 +420,7 @@ describe("query strips", () => {
       }
 
       cleanup();
-      await renderSelect(["body_mars"]);
+      await renderSelect(["body-mars"]);
 
       expect(within(selectStrip()).getByTitle("Body / Mars")).toBeDefined();
     });

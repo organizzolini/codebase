@@ -64,7 +64,7 @@ describe(useEventQueryGroup, () => {
       facet({
         id: "body",
         name: "Body",
-        values: [facetValue({ count: 1, id: "body_mars", name: "Mars" })],
+        values: [facetValue({ count: 1, id: "body-mars", name: "Mars" })],
       }),
     ]);
     const { attributes } = buildGroupSections(
@@ -83,14 +83,14 @@ describe(useEventQueryGroup, () => {
       isDefaultGrouping: false,
     });
     const month = buildGroupSections(QUERY_EVENT, query).timings.find(
-      (item) => item.id === "end_month",
+      (item) => item.id === "end-month",
     );
 
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
       ["body"],
-      ["end_month"],
+      ["end-month"],
     ]);
   });
 
@@ -112,7 +112,7 @@ describe(useEventQueryGroup, () => {
 
   it("groups by one value of a field alone", () => {
     const query = createQueryValue({
-      grouping: [["end_day"]],
+      grouping: [["end-day"]],
       isDefaultGrouping: false,
     });
     const mars = buildGroupSections(QUERY_EVENT, query).attributes.find(
@@ -122,14 +122,14 @@ describe(useEventQueryGroup, () => {
     mars?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      ["end_day"],
-      ["body_mars"],
+      ["end-day"],
+      ["body-mars"],
     ]);
   });
 
   it("groups by a whole field from its row", () => {
     const query = createQueryValue({
-      grouping: [["end_day"]],
+      grouping: [["end-day"]],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
@@ -139,7 +139,7 @@ describe(useEventQueryGroup, () => {
     body?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      ["end_day"],
+      ["end-day"],
       ["body"],
     ]);
   });
@@ -159,7 +159,7 @@ describe(useEventQueryGroup, () => {
 
   it("counts how many of a field's values are grouped by, apart from the field's own pick", () => {
     const query = createQueryValue({
-      grouping: [["body_sun"]],
+      grouping: [["body-sun"]],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
@@ -206,8 +206,8 @@ describe(useEventQueryGroup, () => {
     expect(timings.map((item) => item.id)).toStrictEqual([
       "weekday",
       "hour",
-      "end_weekday",
-      "end_hour",
+      "end-weekday",
+      "end-hour",
     ]);
   });
 });

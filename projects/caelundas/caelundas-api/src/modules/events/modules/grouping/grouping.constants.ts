@@ -16,7 +16,7 @@ export const ALL_ATTRIBUTES_FIELD = "attribute:*";
 export const OTHER_GROUP_LABEL = "Other";
 
 /** The prefix that makes a derived field read an event's end, not its start. */
-export const END_FIELD_PREFIX = "end_";
+export const END_FIELD_PREFIX = "end-";
 
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
@@ -54,14 +54,14 @@ export const CALENDAR_GROUP_IDS = [
   "century",
   "weekday",
   "hour",
-  "end_day",
-  "end_week",
-  "end_month",
-  "end_year",
-  "end_decade",
-  "end_century",
-  "end_weekday",
-  "end_hour",
+  "end-day",
+  "end-week",
+  "end-month",
+  "end-year",
+  "end-decade",
+  "end-century",
+  "end-weekday",
+  "end-hour",
 ] as const;
 
 /** The steps a bare `start` or `end` names, which neither groups by itself. */

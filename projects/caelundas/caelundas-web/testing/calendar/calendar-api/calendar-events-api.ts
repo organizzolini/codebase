@@ -57,7 +57,7 @@ interface ParsedSelection {
 }
 
 /** The levels a group's days or months are counted by. */
-const PERIOD_LEVELS = ["day", "end_day", "month", "end_month"] as const;
+const PERIOD_LEVELS = ["day", "end-day", "month", "end-month"] as const;
 
 const CALENDAR_FIELD_IDS = new Set([
   "date",
@@ -68,7 +68,7 @@ const CALENDAR_FIELD_IDS = new Set([
 ]);
 
 const TIME_PERIOD_IDS = new Set(
-  ["", "end_"].flatMap((prefix) =>
+  ["", "end-"].flatMap((prefix) =>
     [
       "century",
       "day",
@@ -269,7 +269,7 @@ function buildEdgeBuckets(
   field: (typeof PERIOD_LEVELS)[number],
 ): GroupBucket[] {
   const open = events.filter((event) =>
-    field.startsWith("end_") ? event.isEndOpen : event.isStartOpen,
+    field.startsWith("end-") ? event.isEndOpen : event.isStartOpen,
   );
   const dated = buildPeriodBuckets(
     events.filter((event) => !open.includes(event)),
@@ -373,7 +373,7 @@ function buildGroupNodes(
 }
 
 /**
- * Groups events by a derived time period (`year`, `month`, `end_day`, etc.).
+ * Groups events by a derived time period (`year`, `month`, `end-day`, etc.).
  */
 function buildPeriodBuckets(
   events: readonly FixtureEvent[],
@@ -391,10 +391,10 @@ function buildPeriodBuckets(
         const period = PERIODS_BY_SLUG.get(field);
         const format =
           period === undefined ? undefined : DERIVED_KEY_FORMATS[period];
-        const rawValue = key.startsWith(`${field}_`)
+        const rawValue = key.startsWith(`${field}-`)
           ? key.slice(field.length + 1)
           : key;
-        const formattedInput = rawValue.replaceAll("_", "-");
+        const formattedInput = rawValue;
 
         buckets.set(key, {
           events: [event],
@@ -617,10 +617,10 @@ function firstMatchingRank(
 }
 
 /**
- * Whether a string looks like a time key (`month_2026_03`, `end_day_2026_03_04`, etc.).
+ * Whether a string looks like a time key (`month-2026-03`, `end-day-2026-03-04`, etc.).
  */
 function isTimeKey(value: string): boolean {
-  return /^(?:end_)?(?:century|decade|year|month|week|day|weekday|hour)_.+/u.test(
+  return /^(?:end-)?(?:century|decade|year|month|week|day|weekday|hour)-\d.*/u.test(
     value,
   );
 }
@@ -772,12 +772,12 @@ function matchesNumeric(
 }
 
 /**
- * Evaluates a time key (`<period>_<value>`, `end_<period>_<value>`).
+ * Evaluates a time key (`<period>-<value>`, `end-<period>-<value>`).
  */
 function matchesTimeKey(event: FixtureEvent, key: string): boolean {
-  if (key.startsWith("end_")) {
-    const rest = key.slice("end_".length);
-    const separator = rest.indexOf("_");
+  if (key.startsWith("end-")) {
+    const rest = key.slice("end-".length);
+    const separator = rest.indexOf("-");
 
     if (separator === -1) {
       return false;
@@ -789,7 +789,7 @@ function matchesTimeKey(event: FixtureEvent, key: string): boolean {
     return readEdgeKey(event.end, event.timezone, period) === value;
   }
 
-  const separator = key.indexOf("_");
+  const separator = key.indexOf("-");
 
   if (separator === -1) {
     return false;
@@ -1047,41 +1047,39 @@ function parseSelection(
  * Derived group keys for one event and normalized period field.
  */
 function readDerivedKeys(event: FixtureEvent, field: string): string[] {
-  const isEnd = field.startsWith("end_");
-  const prefix = isEnd ? "end_" : "";
-  const period = isEnd ? field.slice("end_".length) : field;
+  const isEnd = field.startsWith("end-");
+  const prefix = isEnd ? "end-" : "";
+  const period = isEnd ? field.slice("end-".length) : field;
   const instant = isEnd ? event.end : event.start;
   const day = readLocalDay(instant, event.timezone);
   const date = new Date(`${day}T00:00:00Z`);
 
   switch (period) {
     case "century": {
-      return [`${prefix}century_${day.slice(0, 2)}00`];
+      return [`${prefix}century-${day.slice(0, 2)}00`];
     }
     case "day": {
-      return [`${prefix}day_${day.replaceAll("-", "_")}`];
+      return [`${prefix}day-${day}`];
     }
     case "decade": {
-      return [`${prefix}decade_${day.slice(0, 3)}0`];
+      return [`${prefix}decade-${day.slice(0, 3)}0`];
     }
     case "hour": {
-      return [`${prefix}hour_${readLocalHour(instant, event.timezone)}`];
+      return [`${prefix}hour-${readLocalHour(instant, event.timezone)}`];
     }
     case "month": {
-      return [`${prefix}month_${day.slice(0, 7).replaceAll("-", "_")}`];
+      return [`${prefix}month-${day.slice(0, 7)}`];
     }
     case "week": {
       date.setUTCDate(date.getUTCDate() - date.getUTCDay());
 
-      return [
-        `${prefix}week_${date.toISOString().slice(0, 10).replaceAll("-", "_")}`,
-      ];
+      return [`${prefix}week-${date.toISOString().slice(0, 10)}`];
     }
     case "weekday": {
-      return [`${prefix}weekday_${String(date.getUTCDay())}`];
+      return [`${prefix}weekday-${String(date.getUTCDay())}`];
     }
     default: {
-      return [`${prefix}year_${day.slice(0, 4)}`];
+      return [`${prefix}year-${day.slice(0, 4)}`];
     }
   }
 }
@@ -1102,7 +1100,7 @@ function readEdgeKey(
       return `${day.slice(0, 2)}00`;
     }
     case "day": {
-      return day.replaceAll("-", "_");
+      return day;
     }
     case "decade": {
       return `${day.slice(0, 3)}0`;
@@ -1111,12 +1109,12 @@ function readEdgeKey(
       return readLocalHour(instant, timezone);
     }
     case "month": {
-      return day.slice(0, 7).replaceAll("-", "_");
+      return day.slice(0, 7);
     }
     case "week": {
       date.setUTCDate(date.getUTCDate() - date.getUTCDay());
 
-      return date.toISOString().slice(0, 10).replaceAll("-", "_");
+      return date.toISOString().slice(0, 10);
     }
     case "weekday": {
       return String(date.getUTCDay());
@@ -1231,7 +1229,8 @@ function shapeEvent(
             id,
             name: attribute.name,
             names: [field.name, attribute.name],
-            path: id,
+            // A path joins slugs, a key words.
+            path: `${field.id}_${id.slice(field.id.length + 1)}`,
           },
         ];
       })

@@ -150,12 +150,12 @@ describe(useLayoutDatabaseCharts, () => {
     });
 
     act(() => {
-      result.current.toggle("/0:year_2026");
+      result.current.toggle("/0:year-2026");
     });
 
     await waitFor(() => {
       expect(result.current.charts[0]?.bars.map((bar) => bar.id)).toContain(
-        "/0:year_2026/1:month_2026_03",
+        "/0:year-2026/1:month-2026-03",
       );
     });
   });

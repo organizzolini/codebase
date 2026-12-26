@@ -63,7 +63,7 @@ describe(IndexCalendar, () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       filter: [
         dateRule("2026-03-01"),
-        filterRule("body", "IS_ANY_OF", ["body_mars"]),
+        filterRule("body", "IS_ANY_OF", ["body-mars"]),
       ],
     });
     const emptyLoaded: CalendarData = {

@@ -69,7 +69,7 @@ vi.mock(import("../../../../src/router"), async (importOriginal) => {
 vi.setConfig({ testTimeout: 45_000 });
 
 // The year the levels link opens, when it opens one: its first level's id.
-const YEAR = "/0:year_2026";
+const YEAR = "/0:year-2026";
 
 /**
  * The open-group filter key chains the grouped `calendarEvents` calls named (excluding preview calls).
@@ -264,7 +264,7 @@ describe("index", () => {
     const attributes = encodeURIComponent(
       JSON.stringify([["event-subtype"], ["body"]]),
     );
-    const SIMPLE = "/0:event-subtype_simple-aspect";
+    const SIMPLE = "/0:event-subtype-simple-aspect";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
 
     it.each([
@@ -344,7 +344,7 @@ describe("index", () => {
 
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
-          ["event-subtype_simple-aspect"],
+          ["event-subtype-simple-aspect"],
         ]);
 
         fireEvent.click(await findDisplayRow("Compare to previous period"));
@@ -361,8 +361,8 @@ describe("index", () => {
         expect(readGroupOpenKeys()).toStrictEqual([
           [],
           [],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
         ]);
 
         fireEvent.click(screen.getByRole("button", { name: "Unique names" }));
@@ -383,10 +383,10 @@ describe("index", () => {
           [],
           [],
           [],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
-          ["event-subtype_simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
+          ["event-subtype-simple-aspect"],
         ]);
       },
       BUILDER_TEST.timeout,
@@ -418,7 +418,7 @@ describe("index", () => {
       );
       await settle();
 
-      expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
+      expect(readGroupOpenKeys()).toStrictEqual([[], ["year-2026"]]);
       expect(readServedApi().requests.calendarEvents).toHaveLength(reads + 1);
       expect(readServedApi().requests.attributes).toStrictEqual(attributes);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
@@ -462,7 +462,7 @@ describe("index", () => {
         readServedApi().requests.calendarEvents.filter(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes("body_mercury"),
+            readCalendarEventsOpenKeys(call.filtering).includes("body-mercury"),
         ),
       ).toHaveLength(1);
 
@@ -472,7 +472,7 @@ describe("index", () => {
         ).toHaveLength(1);
       }, BUILDER_WAIT);
 
-      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body_mercury"]);
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body-mercury"]);
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
@@ -556,8 +556,8 @@ describe("index", () => {
       const signsLink = await screen.findByRole("link", { name: /^Signs/u });
       const href = signsLink.getAttribute("href") ?? "";
 
-      expect(href).toContain("sign-portion_whole");
-      expect(href).toContain("event-subtype_sign-transit");
+      expect(href).toContain("sign-portion-whole");
+      expect(href).toContain("event-subtype-sign-transit");
 
       fireEvent.click(signsLink);
 
@@ -617,14 +617,14 @@ describe("index", () => {
     it("loads a link written with attribute keys against the mocked API serving keys", async () => {
       const filter = encodeURIComponent(
         JSON.stringify([
-          filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect_conjunct"]),
+          filterRule("simple-aspect", "IS_ANY_OF", ["simple-aspect-conjunct"]),
           dateRule("2026-03-01", "2026-03-30"),
         ]),
       );
       const group = encodeURIComponent(
-        JSON.stringify([["body_mars", "body_venus"]]),
+        JSON.stringify([["body-mars", "body-venus"]]),
       );
-      const open = encodeURIComponent(JSON.stringify(["/0:body_mars"]));
+      const open = encodeURIComponent(JSON.stringify(["/0:body-mars"]));
       const sort = encodeURIComponent(
         JSON.stringify([{ field: "body", order: "ASCENDING" }]),
       );
@@ -643,7 +643,7 @@ describe("index", () => {
         readServedApi().requests.calendarEvents.some(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes("body_mars"),
+            readCalendarEventsOpenKeys(call.filtering).includes("body-mars"),
         ),
       ).toBe(true);
     });

@@ -5,8 +5,8 @@ import { createQueryValue } from "../../../../../../../../../testing/calendar/ca
 import { moveToEnd } from "./use-event-query-group.utilities";
 
 const { fields } = createQueryValue();
-const MARS = "body_mars";
-const SUN = "body_sun";
+const MARS = "body-mars";
+const SUN = "body-sun";
 
 describe("the event menu's grouping changes", () => {
   describe(moveToEnd, () => {
@@ -37,9 +37,9 @@ describe("the event menu's grouping changes", () => {
         ["simple-aspect"],
         [SUN, MARS],
       ]);
-      expect(moveToEnd([[SUN]], "end_month", fields)).toStrictEqual([
+      expect(moveToEnd([[SUN]], "end-month", fields)).toStrictEqual([
         [SUN],
-        ["end_month"],
+        ["end-month"],
       ]);
     });
   });

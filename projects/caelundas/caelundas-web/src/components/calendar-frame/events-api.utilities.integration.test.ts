@@ -115,7 +115,7 @@ describe("events api", () => {
     const api = serveCalendarApi({
       events: [
         {
-          attributeIds: ["body_sun"],
+          attributeIds: ["body-sun"],
           end: period.start,
           id: "e1",
           name: "s",
@@ -266,7 +266,7 @@ describe("events api", () => {
             values: ["2026-03-01", "2026-03-31"],
           },
         ],
-        grouping: [["simple-aspect_conjunct"]],
+        grouping: [["simple-aspect-conjunct"]],
         selection: ["events"],
       },
       {
@@ -406,7 +406,7 @@ describe("events api", () => {
             {
               field: "attribute:body",
               operator: "IS_ANY_OF",
-              values: ["body_mars"],
+              values: ["body-mars"],
             },
           ],
         },
@@ -420,7 +420,7 @@ describe("events api", () => {
             {
               field: "body",
               operator: "IS_ANY_OF",
-              values: ["attribute:body_mars"],
+              values: ["attribute:body-mars"],
             },
           ],
         },
@@ -559,7 +559,7 @@ describe("events api", () => {
             {
               field: "week",
               operator: "IS_ANY_OF",
-              values: ["week_2026_03_01"],
+              values: ["week-2026-03-01"],
             },
           ],
         },
@@ -594,10 +594,10 @@ describe("events api", () => {
       ]);
 
     expect(weekGroups?.groupPage?.nodes.map((node) => node.key)).toStrictEqual([
-      "week_2026_02_22",
-      "week_2026_03_01",
-      "week_2026_03_15",
-      "week_2026_03_22",
+      "week-2026-02-22",
+      "week-2026-03-01",
+      "week-2026-03-15",
+      "week-2026-03-22",
     ]);
     expect(weekGroups?.groupPage?.nodes[0]?.label).toBe(
       "Week of February 22, 2026",

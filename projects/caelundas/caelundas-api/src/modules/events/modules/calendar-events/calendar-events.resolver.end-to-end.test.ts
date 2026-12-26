@@ -284,7 +284,7 @@ describe(
       expect(answer.groupPage?.totalCount).toBe(4);
       expect(answer.groupPage?.nodes).toStrictEqual([
         {
-          levels: [{ key: "body_mars", label: "Mars" }],
+          levels: [{ key: "body-mars", label: "Mars" }],
           values: [{ field: "events", value: 2 }],
         },
         {
@@ -292,11 +292,11 @@ describe(
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: "body_venus", label: "Venus" }],
+          levels: [{ key: "body-venus", label: "Venus" }],
           values: [{ field: "events", value: 2 }],
         },
         {
-          levels: [{ key: "body_moon", label: "Moon" }],
+          levels: [{ key: "body-moon", label: "Moon" }],
           values: [{ field: "events", value: 1 }],
         },
       ]);
@@ -364,25 +364,25 @@ describe(
         read({
           filtering: [
             MARCH_RULE,
-            { operator: "IS_ANY_OF", values: ["body_mars"] },
+            { operator: "IS_ANY_OF", values: ["body-mars"] },
           ],
         }),
         read({
           filtering: [
             MARCH_RULE,
-            { operator: "IS_ANY_OF", values: ["orbit_inner"] },
+            { operator: "IS_ANY_OF", values: ["orbit-inner"] },
           ],
         }),
         read({
-          filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
+          filtering: [{ operator: "IS_ANY_OF", values: ["month-2026-03"] }],
         }),
         read({
           filtering: [
-            { operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] },
+            { operator: "IS_ANY_OF", values: ["end-day-2026-04-02"] },
           ],
         }),
         read({
-          filtering: [{ operator: "IS_ANY_OF", values: ["end_month_2026_04"] }],
+          filtering: [{ operator: "IS_ANY_OF", values: ["end-month-2026-04"] }],
         }),
         read({
           filtering: [
@@ -397,7 +397,7 @@ describe(
         read({
           filtering: [
             MARCH_RULE,
-            { operator: "IS_ANY_OF", values: ["body_mars"] },
+            { operator: "IS_ANY_OF", values: ["body-mars"] },
           ],
           selection: ["events"],
         }),
@@ -453,14 +453,14 @@ describe(
           filtering: [
             {
               operator: "IS_ANY_OF",
-              values: ["sign_taurus", "sign_aries"],
+              values: ["sign-taurus", "sign-aries"],
             },
           ],
         }),
         read({
           filtering: [
-            { operator: "IS_ANY_OF", values: ["sign-portion_whole"] },
-            { operator: "IS_ANY_OF", values: ["sign_aries"] },
+            { operator: "IS_ANY_OF", values: ["sign-portion-whole"] },
+            { operator: "IS_ANY_OF", values: ["sign-aries"] },
           ],
         }),
       ]);
@@ -479,7 +479,7 @@ describe(
       expect.hasAssertions();
 
       const body = await application.query(CALENDAR_EVENTS_QUERY, {
-        filtering: [{ operator: "HAS_ANY_OF", values: ["body_mars"] }],
+        filtering: [{ operator: "HAS_ANY_OF", values: ["body-mars"] }],
         selection: ["events"],
       });
 
@@ -501,7 +501,7 @@ describe(
           selection: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c2: calendarEvents(
-          filtering: [{ operator: IS_ANY_OF, values: ["body_venus"] }]
+          filtering: [{ operator: IS_ANY_OF, values: ["body-venus"] }]
           selection: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
       }`,
@@ -520,7 +520,7 @@ describe(
           selection: ["events"],
         }),
         read({
-          filtering: [{ operator: "IS_ANY_OF", values: ["body_venus"] }],
+          filtering: [{ operator: "IS_ANY_OF", values: ["body-venus"] }],
           selection: ["events"],
         }),
       ]);
@@ -602,7 +602,7 @@ describe(
       expect(badSelect.errors?.[0]?.message).toMatch(/isSelectable/u);
 
       const mars = withCounts.groupPage?.nodes.find(
-        ({ levels }) => levels[0]?.key === "body_mars",
+        ({ levels }) => levels[0]?.key === "body-mars",
       );
 
       expect(mars?.values).toStrictEqual([
@@ -657,18 +657,18 @@ describe(
           read({
             filtering: [
               dateRule,
-              { operator: "IS_ANY_OF", values: ["body_mars"] },
+              { operator: "IS_ANY_OF", values: ["body-mars"] },
             ],
           }),
           read({
             filtering: [
               dateRule,
-              { operator: "IS_ANY_OF", values: ["body_venus"] },
+              { operator: "IS_ANY_OF", values: ["body-venus"] },
             ],
           }),
           read({
             filtering: [dateRule],
-            grouping: [["body_mars", "body_venus"]],
+            grouping: [["body-mars", "body-venus"]],
             selection: ["events"],
             sorting: [{ field: "name", order: "ASCENDING" }],
           }),
@@ -678,7 +678,7 @@ describe(
               {
                 negated: true,
                 operator: "IS_ANY_OF",
-                values: ["body_mars", "body_venus"],
+                values: ["body-mars", "body-venus"],
               },
             ],
           }),
@@ -689,7 +689,7 @@ describe(
               {
                 negated: true,
                 operator: "IS_ANY_OF",
-                values: ["body_mars", "body_venus"],
+                values: ["body-mars", "body-venus"],
               },
             ],
             selection: ["events"],
@@ -701,15 +701,15 @@ describe(
         ]);
         expect(byBody.groupPage?.nodes).toStrictEqual([
           {
-            levels: [{ key: "body_jupiter", label: "Jupiter" }],
+            levels: [{ key: "body-jupiter", label: "Jupiter" }],
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body_mars", label: "Mars" }],
+            levels: [{ key: "body-mars", label: "Mars" }],
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body_venus", label: "Venus" }],
+            levels: [{ key: "body-venus", label: "Venus" }],
             values: [{ field: "events", value: 1 }],
           },
         ]);
@@ -722,7 +722,7 @@ describe(
 
         expect(multiEntry.groupPage?.nodes).toStrictEqual([
           {
-            levels: [{ key: "body_mars", label: "Mars" }],
+            levels: [{ key: "body-mars", label: "Mars" }],
             values: [{ field: "events", value: 1 }],
           },
           {
@@ -730,7 +730,7 @@ describe(
             values: [{ field: "events", value: 1 }],
           },
           {
-            levels: [{ key: "body_venus", label: "Venus" }],
+            levels: [{ key: "body-venus", label: "Venus" }],
             values: [{ field: "events", value: 1 }],
           },
         ]);
@@ -858,16 +858,16 @@ describe(
         await expect(
           groups({ grouping: [["hour"]], selection: ["events"] }),
         ).resolves.toStrictEqual([
-          ["hour_12", 1],
+          ["hour-12", 1],
           [null, 1],
         ]);
         await expect(
           groups({
-            grouping: [["end_day"]],
+            grouping: [["end-day"]],
             selection: ["events"],
           }),
         ).resolves.toStrictEqual([
-          ["end_day_2026_07_01", 1],
+          ["end-day-2026-07-01", 1],
           [null, 1],
         ]);
         await expect(
@@ -876,7 +876,7 @@ describe(
             selection: ["total-duration"],
           }),
         ).resolves.toStrictEqual([
-          ["hour_12", 60],
+          ["hour-12", 60],
           [null, 0],
         ]);
         await expect(
@@ -887,7 +887,7 @@ describe(
           }),
         ).resolves.toStrictEqual([
           [null, 1],
-          ["hour_12", 1],
+          ["hour-12", 1],
         ]);
         await expect(
           groups({
@@ -895,7 +895,7 @@ describe(
             selection: ["start", "end", "duration"],
           }),
         ).resolves.toStrictEqual([
-          ["hour_12", 1],
+          ["hour-12", 1],
           [null, 1],
         ]);
       });
@@ -930,10 +930,10 @@ describe(
         operator: "IS_ANY_OF",
         values: [
           ...[7, 8, 9, 10, 11, 12, 13].map(
-            (day) => `day_2026_12_${String(day).padStart(2, "0")}`,
+            (day) => `day-2026-12-${String(day).padStart(2, "0")}`,
           ),
           ...[7, 8, 9, 10, 11, 12, 13, 14].map(
-            (day) => `end_day_2026_12_${String(day).padStart(2, "0")}`,
+            (day) => `end-day-2026-12-${String(day).padStart(2, "0")}`,
           ),
         ],
       };
@@ -1060,7 +1060,7 @@ describe(
           {
             levels: [
               {
-                key: "day_2026_12_15",
+                key: "day-2026-12-15",
                 label: "Tuesday, December 15, 2026",
               },
             ],
@@ -1144,8 +1144,8 @@ describe(
             values[0]?.value,
           ]);
 
-        expect(counts(weekly)).toStrictEqual([["body_mars", 1]]);
-        expect(counts(inner)).toStrictEqual([["body_mars", 3]]);
+        expect(counts(weekly)).toStrictEqual([["body-mars", 1]]);
+        expect(counts(inner)).toStrictEqual([["body-mars", 3]]);
       } finally {
         if (inserted.length > 0) {
           await application.database
@@ -1199,32 +1199,32 @@ describe(
         await refreshAttributeViews(application.database);
 
         await expect(keys("decade")).resolves.toStrictEqual([
-          ["decade_1990", "1990s", 2],
-          ["decade_2000", "2000s", 1],
+          ["decade-1990", "1990s", 2],
+          ["decade-2000", "2000s", 1],
         ]);
-        await expect(keys("end_decade")).resolves.toStrictEqual([
-          ["end_decade_1990", "1990s", 1],
-          ["end_decade_2000", "2000s", 2],
+        await expect(keys("end-decade")).resolves.toStrictEqual([
+          ["end-decade-1990", "1990s", 1],
+          ["end-decade-2000", "2000s", 2],
         ]);
         await expect(keys("century")).resolves.toStrictEqual([
-          ["century_1900", "1900s", 2],
-          ["century_2000", "2000s", 1],
+          ["century-1900", "1900s", 2],
+          ["century-2000", "2000s", 1],
         ]);
-        await expect(keys("end_century")).resolves.toStrictEqual([
-          ["end_century_1900", "1900s", 1],
-          ["end_century_2000", "2000s", 2],
+        await expect(keys("end-century")).resolves.toStrictEqual([
+          ["end-century-1900", "1900s", 1],
+          ["end-century-2000", "2000s", 2],
         ]);
 
         const [opened, ended] = await Promise.all([
           read({
             filtering: [
-              { operator: "IS_ANY_OF", values: ["century_1900"] },
+              { operator: "IS_ANY_OF", values: ["century-1900"] },
               dates,
             ],
           }),
           read({
             filtering: [
-              { operator: "IS_ANY_OF", values: ["end_decade_2000"] },
+              { operator: "IS_ANY_OF", values: ["end-decade-2000"] },
               dates,
             ],
           }),
@@ -1250,7 +1250,7 @@ describe(
       ["start", "day, week, month, year, decade, century, weekday, hour"],
       [
         "end",
-        "end_day, end_week, end_month, end_year, end_decade, end_century, end_weekday, end_hour",
+        "end-day, end-week, end-month, end-year, end-decade, end-century, end-weekday, end-hour",
       ],
     ])(
       "refuses grouping by a bare %s, naming its steps",

@@ -33,7 +33,7 @@ describe(getSortMetric, () => {
     for (const field of [
       "name",
       "group",
-      "sign-portion_whole",
+      "sign-portion-whole",
       "event-subtype",
     ]) {
       expect(

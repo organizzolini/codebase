@@ -261,7 +261,7 @@ describe("use-group-levels utilities", () => {
                   values: [{ metric: "events", previous: null, value: 2 }],
                 },
                 {
-                  key: "body_mars",
+                  key: "body-mars",
                   label: "Mars",
                   values: [{ metric: "events", previous: null, value: 1 }],
                 },
@@ -288,7 +288,7 @@ describe("use-group-levels utilities", () => {
         pages[0]?.nodes.map((item) => [item.key, item.hasChildren]),
       ).toStrictEqual([
         ["aspect", true],
-        ["body_mars", true],
+        ["body-mars", true],
         [null, true],
       ]);
     });

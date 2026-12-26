@@ -407,7 +407,7 @@ describe(planGroupTree, () => {
 
       expect(calls.map((call) => call.grouping)).toStrictEqual([
         [["body"], ["day"]],
-        [["body"], ["end_day"]],
+        [["body"], ["end-day"]],
       ]);
     });
   });

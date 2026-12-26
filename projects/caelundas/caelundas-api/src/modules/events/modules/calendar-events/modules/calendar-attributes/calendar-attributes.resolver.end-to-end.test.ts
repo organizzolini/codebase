@@ -178,9 +178,9 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
 
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(slugs).toStrictEqual(
-      expect.arrayContaining(["start", "end", "body", "body_mars"]),
+      expect.arrayContaining(["start", "end", "body", "body-mars"]),
     );
-    expect(expandRoots(["root_test"], attributes)).toContain("body");
+    expect(expandRoots(["root-test"], attributes)).toContain("body");
     expect(limits).toStrictEqual({
       filterNodes: 256,
       groupingFilters: 256,
@@ -189,7 +189,7 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
       sortingLevels: 8,
     });
     expect(metrics.map(({ slug }) => slug)).toContain("events");
-    expect(attributes.find(({ slug }) => slug === "body_mars")).toMatchObject({
+    expect(attributes.find(({ slug }) => slug === "body-mars")).toMatchObject({
       count: 2,
       name: "Mars",
       parent: "body",
@@ -213,16 +213,16 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
           operator: "BETWEEN",
           values: ["2026-03-01", "2026-03-31"],
         },
-        { field: "body", operator: "IS_ANY_OF", values: ["body_mars"] },
+        { field: "body", operator: "IS_ANY_OF", values: ["body-mars"] },
       ]),
     ]);
 
-    expect([dated.get("body_mars"), dated.get("body_venus")]).toStrictEqual([
+    expect([dated.get("body-mars"), dated.get("body-venus")]).toStrictEqual([
       2, 0,
     ]);
     expect([
-      combined.get("body_mars"),
-      combined.get("body_venus"),
+      combined.get("body-mars"),
+      combined.get("body-venus"),
     ]).toStrictEqual([2, 0]);
   });
 
@@ -230,14 +230,14 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const [mars, march] = await Promise.all([
-      readCounts([{ operator: "IS_ANY_OF", values: ["body_mars"] }]),
-      readCounts([{ operator: "IS_ANY_OF", values: ["month_2026_03"] }]),
+      readCounts([{ operator: "IS_ANY_OF", values: ["body-mars"] }]),
+      readCounts([{ operator: "IS_ANY_OF", values: ["month-2026-03"] }]),
     ]);
 
-    expect([mars.get("body_mars"), mars.get("body_venus")]).toStrictEqual([
+    expect([mars.get("body-mars"), mars.get("body-venus")]).toStrictEqual([
       2, 0,
     ]);
-    expect([march.get("body_mars"), march.get("body_venus")]).toStrictEqual([
+    expect([march.get("body-mars"), march.get("body-venus")]).toStrictEqual([
       2, 0,
     ]);
   });
@@ -269,19 +269,19 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
           {
             field: "attribute:body",
             operator: "IS_ANY_OF",
-            values: ["body_mars"],
+            values: ["body-mars"],
           },
         ],
       }),
       application.query(ATTRIBUTES_QUERY, {
-        filtering: [{ operator: "IS_ANY_OF", values: ["attribute:body_mars"] }],
+        filtering: [{ operator: "IS_ANY_OF", values: ["attribute:body-mars"] }],
       }),
       application.query(ATTRIBUTES_QUERY, {
         filtering: [
           {
             field: "unknown_field",
             operator: "IS_ANY_OF",
-            values: ["body_mars"],
+            values: ["body-mars"],
           },
         ],
       }),

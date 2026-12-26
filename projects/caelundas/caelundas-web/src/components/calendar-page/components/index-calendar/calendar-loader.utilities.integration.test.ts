@@ -16,7 +16,7 @@ describe("calendar states", () => {
   it("clears the filters from the notice that blames them", async () => {
     await renderCalendarRoute(
       filterLink([
-        filterRule("body", "IS_ANY_OF", ["body_mercury"]),
+        filterRule("body", "IS_ANY_OF", ["body-mercury"]),
         dateRule("2026-04-01"),
       ]),
     );
@@ -34,7 +34,7 @@ describe("calendar states", () => {
 
   it("clears the filters from the notice a grouped table shows when they match nothing", async () => {
     await renderCalendarRoute(
-      `${filterLink([filterRule("body", "IS_ANY_OF", ["body_mercury"]), monthRule("2026-04-01")])}&layout=table`,
+      `${filterLink([filterRule("body", "IS_ANY_OF", ["body-mercury"]), monthRule("2026-04-01")])}&layout=table`,
     );
 
     fireEvent.click(

@@ -81,7 +81,7 @@ The page link holds the query and the layout. One key drives each query strip:
 The API sorts, selects and pages. The link is read strictly: an unknown key or a
 value that does not parse shows an error screen with "Open the calendar" and
 reads no events. Old links are not translated. An attribute is
-named by its key: a field (`sign`) or one of its values (`sign_aries`). An attribute, column or metric the API
+named by its key: a field (`sign`) or one of its values (`sign-aries`). An attribute, column or metric the API
 does not know shows its refusal.
 
 `filter` is a flat list of rules in the API's shape, all of which events must

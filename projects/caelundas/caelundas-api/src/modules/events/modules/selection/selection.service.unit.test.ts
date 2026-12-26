@@ -14,7 +14,7 @@ import type { GraphQLData } from "@codebase/interface";
 
 const ATTRIBUTE = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
 const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
-const ATTRIBUTE_KEY = "sign_aries";
+const ATTRIBUTE_KEY = "sign-aries";
 const HIDDEN_KEY = "hidden";
 const EVENT: GraphQLData<CalendarEventEntity> = {
   attributes: [
@@ -245,7 +245,7 @@ describe(SelectionService, () => {
         columns: null,
       });
       const [itself] = service.apply([EVENT], {
-        attributePaths: ["body_mars"],
+        attributePaths: ["body-mars"],
         columns: null,
       });
 

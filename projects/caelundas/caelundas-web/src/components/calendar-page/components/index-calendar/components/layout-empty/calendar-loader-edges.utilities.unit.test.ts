@@ -49,7 +49,7 @@ describe(loadCalendar, () => {
     const data = await loadCalendar(client, {
       ...MARCH,
       filter: [
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
+        filterRule("body", "IS_ANY_OF", ["body-venus"]),
         dateRule("2026-03-04"),
       ],
     });
@@ -70,7 +70,7 @@ describe(loadCalendar, () => {
       {
         field: "body",
         operator: "IS_ANY_OF",
-        values: ["body_venus"],
+        values: ["body-venus"],
       },
     ]);
     expect(data.events.map((event) => event.id)).toStrictEqual([
@@ -100,10 +100,10 @@ describe(loadCalendar, () => {
         expect(pages).toHaveLength(3);
         for (const page of pages) {
           expect(readCalendarEventsOpenKeys(page.filtering)).toContain(
-            "day_2026_03_12",
+            "day-2026-03-12",
           );
           expect(readCalendarEventsOpenKeys(page.filtering)).toContain(
-            "end_day_2026_03_13",
+            "end-day-2026-03-13",
           );
         }
       });
@@ -289,7 +289,7 @@ describe(loadCalendar, () => {
         const data = await loadCalendar(client, {
           ...link,
           filter: [
-            filterRule("body", "IS_ANY_OF", ["body_venus"]),
+            filterRule("body", "IS_ANY_OF", ["body-venus"]),
             ...link.filter,
           ],
         });

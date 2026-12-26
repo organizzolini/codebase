@@ -28,8 +28,8 @@ async function compile(
   const index = await createAttributeIndex([
     {
       children: [
-        { id: "ten", key: "body_ten", name: "Harmonic 10", rank: 1 },
-        { id: "two", key: "body_two", name: "Harmonic 2's", rank: 2 },
+        { id: "ten", key: "body-ten", name: "Harmonic 10", rank: 1 },
+        { id: "two", key: "body-two", name: "Harmonic 2's", rank: 2 },
       ],
       id: "body",
       key: "body",
@@ -100,9 +100,9 @@ describe(GroupOrderService, () => {
         sort: [{ direction: "asc", kind: "name" }],
       }),
     );
-    const own = /case k0 when 'body_ten' then 1 when 'body_two' then 2 /u;
+    const own = /case k0 when 'body-ten' then 1 when 'body-two' then 2 /u;
     const [, ten, two] =
-      /when 'body_ten' then (\d+) when 'body_two' then (\d+) else null end, case when k0 = '' then \d+ else case split_part/u.exec(
+      /when 'body-ten' then (\d+) when 'body-two' then (\d+) else null end, case when k0 = '' then \d+ else case split_part/u.exec(
         order,
       ) ?? [""];
 
@@ -173,7 +173,7 @@ describe(GroupOrderService, () => {
     expect(
       order.keys.filter(({ direction }) => direction === "desc"),
     ).toHaveLength(4);
-    expect(written(order)).toContain("split_part(body0, '_', 1)");
+    expect(written(order)).toContain("split_part(body0, '-', 1)");
     expect(order.labelled).toStrictEqual([
       expect.stringContaining(" as body0"),
     ]);

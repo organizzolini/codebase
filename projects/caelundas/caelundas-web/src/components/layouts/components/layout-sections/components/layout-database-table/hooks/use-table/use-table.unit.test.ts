@@ -76,21 +76,21 @@ function record(id: string, start: string): CalendarEventRecord {
     attributes: [
       {
         depth: 1,
-        id: "body_mars",
+        id: "body-mars",
         name: "Mars",
         names: ["Body", "Mars"],
         path: "body_mars",
       },
       {
         depth: 1,
-        id: "body_venus",
+        id: "body-venus",
         name: "Venus",
         names: ["Body", "Venus"],
         path: "body_venus",
       },
       {
         depth: 1,
-        id: "sign_aries",
+        id: "sign-aries",
         name: "Aries",
         names: ["Sign", "Aries"],
         path: "sign_aries",
@@ -214,7 +214,7 @@ describe(useTable, () => {
             {
               description: "",
               eventField: end,
-              id: "end_day",
+              id: "end-day",
               isDerived: true,
               label: "End / Day",
               menus: ALL_MENUS,

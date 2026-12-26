@@ -155,7 +155,7 @@ describe("table layout", () => {
   });
 
   describe("table reads its groups one level at a time", () => {
-    const year = "/0:year_2026";
+    const year = "/0:year-2026";
 
     it("shows the first level closed on load, with no events and no deeper level read", async () => {
       await renderCalendarRoute(levelsLink());
@@ -216,7 +216,7 @@ describe("table layout", () => {
 
       expect(
         readServedApi().requests.calendarEvents.some((call) =>
-          readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),
+          readCalendarEventsOpenKeys(call.filtering).includes("year-2026"),
         ),
       ).toBe(true);
 
@@ -236,7 +236,7 @@ describe("table layout", () => {
         readServedApi().requests.calendarEvents.some(
           (call) =>
             call.grouping === undefined &&
-            readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),
+            readCalendarEventsOpenKeys(call.filtering).includes("year-2026"),
         ),
       ).toBe(true);
     });
@@ -328,7 +328,7 @@ describe("table layout", () => {
 
     it("names no empty days from a stale total of none once the filters are cleared, while the next top level is read", async () => {
       await renderCalendarRoute(
-        `${filterLink([filterRule("body", "IS_ANY_OF", ["body_mercury"]), monthRule("2026-04-01")])}&layout=table`,
+        `${filterLink([filterRule("body", "IS_ANY_OF", ["body-mercury"]), monthRule("2026-04-01")])}&layout=table`,
         { api: { delay: 400 } },
       );
 
@@ -376,7 +376,7 @@ describe("table layout", () => {
             (call) => !isCalendarEventsDatasetCall(call),
           )[1]?.filtering,
         ),
-      ).toStrictEqual(["year_2026"]);
+      ).toStrictEqual(["year-2026"]);
       expect(eventRows()).toHaveLength(0);
     });
 
@@ -429,7 +429,7 @@ describe("table layout", () => {
       const pages = readServedApi().requests.calendarEvents.filter(
         (call) =>
           call.grouping === undefined &&
-          readCalendarEventsOpenKeys(call.filtering).includes("year_2026"),
+          readCalendarEventsOpenKeys(call.filtering).includes("year-2026"),
       );
 
       expect(pages.map((read) => read.pagination?.page)).toStrictEqual([1, 2]);
@@ -473,7 +473,7 @@ describe("table layout", () => {
             (call) => !isCalendarEventsDatasetCall(call),
           )
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
     });
   });
 });

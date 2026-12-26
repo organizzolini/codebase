@@ -19,7 +19,7 @@ const service = new FilteringService(
   values,
 );
 
-const MARS_KEY = "body_mars";
+const MARS_KEY = "body-mars";
 
 /** A group of rules, and groups when given. */
 function group(
@@ -114,7 +114,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["month_2026_03"],
+              values: ["month-2026-03"],
             },
           ]),
         ),
@@ -126,7 +126,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["month_2026_03"],
+              values: ["month-2026-03"],
             },
           ]),
         ),
@@ -146,7 +146,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["month_2026_04"],
+              values: ["month-2026-04"],
             },
           ]),
         ),
@@ -158,7 +158,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["month_2026_03"],
+              values: ["month-2026-03"],
             },
           ]),
         ),
@@ -170,7 +170,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["end_month_2026_03", "decade_2030"],
+              values: ["end-month-2026-03", "decade-2030"],
             },
           ]),
         ),
@@ -182,7 +182,7 @@ describe(FilteringService, () => {
               negated: true,
               operator: "is_any_of",
               path: [],
-              values: ["month_2026_03"],
+              values: ["month-2026-03"],
             },
           ]),
         ),
@@ -194,7 +194,7 @@ describe(FilteringService, () => {
               negated: false,
               operator: "is_any_of",
               path: [],
-              values: ["month_2026_03", MARS_KEY],
+              values: ["month-2026-03", MARS_KEY],
             },
           ]),
         ),
@@ -313,7 +313,7 @@ describe(FilteringService, () => {
           {
             filterOperator: FilterOperator.IS_ANY_OF,
             path: [],
-            values: ["month_2026_03"],
+            values: ["month-2026-03"],
           },
         ],
       });

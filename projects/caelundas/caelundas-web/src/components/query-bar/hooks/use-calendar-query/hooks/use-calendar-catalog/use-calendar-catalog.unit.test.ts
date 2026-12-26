@@ -10,8 +10,8 @@ import { OPENING_VIEW_ID, VIEWS } from "./calendar-views.constants";
 import { useCalendarCatalog } from "./use-calendar-catalog";
 
 const WITHOUT_MOON_OR_MINOR = [
-  ["body-type", "IS_NONE_OF", ["body-type_asteroid", "body-type_point"]],
-  ["body", "IS_NONE_OF", ["body_moon"]],
+  ["body-type", "IS_NONE_OF", ["body-type-asteroid", "body-type-point"]],
+  ["body", "IS_NONE_OF", ["body-moon"]],
 ];
 
 /** The rule keeping events of some kinds. */
@@ -19,7 +19,7 @@ function kinds(...names: string[]): unknown[] {
   return [
     "event-subtype",
     "IS_ANY_OF",
-    names.map((name) => `event-subtype_${name}`),
+    names.map((name) => `event-subtype-${name}`),
   ];
 }
 
@@ -42,7 +42,7 @@ const LINKS = [
     id: OPENING_VIEW_ID,
     rules: [
       kinds("sign-transit"),
-      ["sign-portion", "IS_ANY_OF", ["sign-portion_whole"]],
+      ["sign-portion", "IS_ANY_OF", ["sign-portion-whole"]],
     ],
   },
   {
@@ -135,7 +135,7 @@ describe(useCalendarCatalog, () => {
           ]),
         ).toStrictEqual([
           ...rules,
-          ["temporality", "IS_NONE_OF", ["temporality_boundary"]],
+          ["temporality", "IS_NONE_OF", ["temporality-boundary"]],
         ]);
         expect(search?.group).toStrictEqual(fields.map((field) => [field]));
         expect(search?.sort).toStrictEqual(
@@ -167,15 +167,21 @@ describe(useCalendarCatalog, () => {
       const slugs = new Set(attributes.map(({ name }) => slug(name)));
       const keys = new Set(
         attributes.flatMap(({ name, values }) =>
-          values.map((value) => `${slug(name)}_${slug(value)}`),
+          values.map((value) => `${slug(name)}-${slug(value)}`),
         ),
       );
-      const unknown = written(/["'`]([a-z][\da-z-]*_[\da-z-]+)["'`]/gu).filter(
-        (key) => slugs.has(key.slice(0, key.indexOf("_"))) && !keys.has(key),
+      // A key opens with its field's slug; a field's own slug is no value of another.
+      const unknown = written(
+        /["'`]([a-z][\da-z]*(?:-[\da-z]+)+)["'`]/gu,
+      ).filter(
+        (key) =>
+          [...slugs].some((field) => key.startsWith(`${field}-`)) &&
+          !slugs.has(key) &&
+          !keys.has(key),
       );
 
       expect(keys.size).toBeGreaterThan(0);
-      expect(written(/["'`](event-subtype_[a-z-]+)["'`]/gu)).not.toStrictEqual(
+      expect(written(/["'`](event-subtype-[a-z-]+)["'`]/gu)).not.toStrictEqual(
         [],
       );
       expect(unknown).toStrictEqual([]);

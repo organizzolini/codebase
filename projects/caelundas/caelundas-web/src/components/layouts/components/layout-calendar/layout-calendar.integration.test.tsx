@@ -120,7 +120,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("draws an open group's events that run through a week in its band, and the others on the day stay pills", async () => {
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_mercury")}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body-mercury")}`,
     );
 
     await waitFor(() => {
@@ -142,7 +142,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       readServedApi().requests.calendarEvents.some(
         (call) =>
           call.grouping === undefined &&
-          readCalendarEventsOpenKeys(call.filtering).includes("body_mercury"),
+          readCalendarEventsOpenKeys(call.filtering).includes("body-mercury"),
       ),
     ).toBe(true);
   });
@@ -171,7 +171,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     // A shared link opens that day's group again, and no other's.
     await waitFor(() => {
-      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body_mercury"]);
+      expect(readOpenLink()).toStrictEqual(["2026-03-16/0:body-mercury"]);
     });
   });
 
@@ -205,7 +205,7 @@ describe("calendar layouts read their groups one level at a time", () => {
     );
 
     await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${nested}${openGroups("/0:simple-aspect_conjunct")}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${nested}${openGroups("/0:simple-aspect-conjunct")}`,
     );
 
     const cell = await findDayCell("2026-03-04");
@@ -219,7 +219,7 @@ describe("calendar layouts read their groups one level at a time", () => {
     expect(
       readServedApi().requests.calendarEvents.filter((call) =>
         readCalendarEventsOpenKeys(call.filtering).includes(
-          "simple-aspect_conjunct",
+          "simple-aspect-conjunct",
         ),
       ),
     ).not.toHaveLength(0);
@@ -298,7 +298,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("draws an event through every day of the month once, in the month's band", async () => {
       const transit: FixtureEvent = {
-        attributeIds: ["body_mars"],
+        attributeIds: ["body-mars"],
         end: "2026-06-01T00:00:00.000Z",
         id: "event-long-transit",
         name: "Long Transit",
@@ -326,7 +326,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("draws an open group's whole-week event as a week band, and not in the days it runs through", async () => {
       await renderCalendarRoute(
-        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_mercury")}`,
+        `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body-mercury")}`,
       );
 
       // Mercury's retrograde fills the weeks of the first and the eighth.
@@ -354,7 +354,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       "starts its bands in the state the link names: %s",
       async (state, mode) => {
         await renderCalendarRoute(
-          `/?layout=calendar-month&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(["colors", state]))}&group=${BODY_GROUPING}${openGroups("/0:body_mercury")}`,
+          `/?layout=calendar-month&${dateParameter("2026-03-04")}&display=${encodeURIComponent(JSON.stringify(["colors", state]))}&group=${BODY_GROUPING}${openGroups("/0:body-mercury")}`,
         );
 
         await waitFor(() => {
@@ -383,7 +383,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
       const venusRetrograde: FixtureEvent = {
-        attributeIds: ["direction_retrograde", "body_venus"],
+        attributeIds: ["direction-retrograde", "body-venus"],
         end: "2026-03-06T19:00:00.000Z",
         id: "event-venus-retrograde",
         name: "Venus Retrograde",
@@ -393,7 +393,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       };
 
       await renderCalendarRoute(
-        `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body_venus")}`,
+        `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}${openGroups("/0:body-venus")}`,
         { api: { events: [...FIXTURE_EVENTS, venusRetrograde] } },
       );
 
@@ -421,7 +421,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       // Expanded is written to the link, so a shared link reproduces it.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:body_venus", "a2026-03-04/*"]),
+          expect.arrayContaining(["/0:body-venus", "a2026-03-04/*"]),
         );
       });
 
@@ -453,7 +453,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       // Venus stays open everywhere but this week's days.
       await waitFor(() => {
         expect(readOpenLink()).toStrictEqual(
-          expect.arrayContaining(["/0:body_venus", "!a2026-03-04/*"]),
+          expect.arrayContaining(["/0:body-venus", "!a2026-03-04/*"]),
         );
       });
     });
@@ -487,7 +487,7 @@ describe("calendar layouts read their groups one level at a time", () => {
         JSON.stringify([["body"], ["simple-aspect"]]),
       );
       const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
-        attributeIds: ["simple-aspect_square", "body_mars"],
+        attributeIds: ["simple-aspect-square", "body-mars"],
         end: `2026-03-04T14:0${String(index)}:00.000Z`,
         id: `event-square-${String(index)}`,
         name: `Mars Square ${String(index)}`,

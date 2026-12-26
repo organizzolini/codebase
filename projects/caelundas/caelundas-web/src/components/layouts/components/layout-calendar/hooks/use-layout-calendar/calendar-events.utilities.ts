@@ -131,9 +131,7 @@ function toEdgeKeys(days: readonly [string, string]): string[] {
 
   // Loops rather than a mapping callback keep the call stacks shallow.
   for (let at = firstMs; at <= lastMs; at += DAY_MILLISECONDS) {
-    keys.push(
-      `day_${new Date(at).toISOString().slice(0, 10).replaceAll("-", "_")}`,
-    );
+    keys.push(`day-${new Date(at).toISOString().slice(0, 10)}`);
   }
 
   for (
@@ -141,9 +139,7 @@ function toEdgeKeys(days: readonly [string, string]): string[] {
     at <= lastMs + DAY_MILLISECONDS;
     at += DAY_MILLISECONDS
   ) {
-    keys.push(
-      `end_day_${new Date(at).toISOString().slice(0, 10).replaceAll("-", "_")}`,
-    );
+    keys.push(`end-day-${new Date(at).toISOString().slice(0, 10)}`);
   }
 
   return keys;

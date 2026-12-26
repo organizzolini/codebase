@@ -65,19 +65,19 @@ export class GroupingService {
       return `${raw}s`;
     }
 
-    if (period === "month" && /^\d{4}_\d{2}$/u.test(raw)) {
-      return this.writeDay(`${raw.replace("_", "-")}-15`, {
+    if (period === "month" && /^\d{4}-\d{2}$/u.test(raw)) {
+      return this.writeDay(`${raw}-15`, {
         month: "long",
         year: "numeric",
       });
     }
 
-    if (period === "week" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
-      return `Week of ${this.writeDay(raw.replaceAll("_", "-"), { day: "numeric", month: "long", year: "numeric" })}`;
+    if (period === "week" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
+      return `Week of ${this.writeDay(raw, { day: "numeric", month: "long", year: "numeric" })}`;
     }
 
-    if (period === "day" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
-      return this.writeDay(raw.replaceAll("_", "-"), {
+    if (period === "day" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
+      return this.writeDay(raw, {
         day: "numeric",
         month: "long",
         weekday: "long",
@@ -108,7 +108,7 @@ export class GroupingService {
   /** Whether an attribute pick names a time period or time key rather than a stored attribute. */
   private isTimeEntry(value: string): boolean {
     return CALENDAR_GROUP_IDS.some(
-      (id) => value === id || value.startsWith(`${id}_`),
+      (id) => value === id || value.startsWith(`${id}-`),
     );
   }
 
@@ -154,7 +154,7 @@ export class GroupingService {
     const rest = key.startsWith(END_FIELD_PREFIX)
       ? key.slice(END_FIELD_PREFIX.length)
       : key;
-    const separator = rest.indexOf("_");
+    const separator = rest.indexOf("-");
 
     return separator === -1
       ? null

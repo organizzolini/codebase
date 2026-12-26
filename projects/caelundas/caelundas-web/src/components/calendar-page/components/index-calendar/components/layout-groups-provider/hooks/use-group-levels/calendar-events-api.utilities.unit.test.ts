@@ -53,12 +53,12 @@ describe("calendar events api", () => {
                     filterOperator: "IS_ANY_OF",
                     negated: true,
                     path: ["body"],
-                    values: ["body_mars"],
+                    values: ["body-mars"],
                   },
                   {
                     filterOperator: "IS_ANY_OF",
-                    path: ["end_month"],
-                    values: ["end_month_2026_03"],
+                    path: ["end-month"],
+                    values: ["end-month-2026-03"],
                   },
                 ],
               },
@@ -81,8 +81,8 @@ describe("calendar events api", () => {
               },
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["end_day"],
-                values: ["end_day_2026_03_20"],
+                path: ["end-day"],
+                values: ["end-day-2026-03-20"],
               },
             ],
           },
@@ -105,9 +105,9 @@ describe("calendar events api", () => {
             values: ["ingress"],
           },
           {
-            field: "end_day",
+            field: "end-day",
             operator: "IS_ANY_OF",
-            values: ["end_day_2026_03_20"],
+            values: ["end-day-2026-03-20"],
           },
           {
             combinator: "OR",
@@ -116,12 +116,12 @@ describe("calendar events api", () => {
                 field: "body",
                 negated: true,
                 operator: "IS_ANY_OF",
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
               {
-                field: "end_month",
+                field: "end-month",
                 operator: "IS_ANY_OF",
-                values: ["end_month_2026_03"],
+                values: ["end-month-2026-03"],
               },
             ],
           },
@@ -193,7 +193,7 @@ describe("calendar events api", () => {
               {
                 filterOperator: "IS_ANY_OF",
                 path: ["body", "nested", "segment"],
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
             ],
           },
@@ -218,7 +218,7 @@ describe("calendar events api", () => {
           {
             field: "body",
             operator: "IS_ANY_OF",
-            values: ["body_mars"],
+            values: ["body-mars"],
           },
         ],
       });
@@ -231,17 +231,17 @@ describe("calendar events api", () => {
           grouping: [
             ["body"],
             ["simple-aspect"],
-            ["body_mars", "body_sun"],
-            ["end_month"],
-            ["end_day"],
+            ["body-mars", "body-sun"],
+            ["end-month"],
+            ["end-day"],
           ],
         }).grouping,
       ).toStrictEqual([
         ["body"],
         ["simple-aspect"],
-        ["body_mars", "body_sun"],
-        ["end_month"],
-        ["end_day"],
+        ["body-mars", "body-sun"],
+        ["end-month"],
+        ["end-day"],
       ]);
     });
 

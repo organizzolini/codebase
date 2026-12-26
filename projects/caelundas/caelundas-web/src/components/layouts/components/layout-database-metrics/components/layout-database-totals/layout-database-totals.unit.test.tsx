@@ -146,7 +146,7 @@ describe(LayoutDatabaseTotals, () => {
     renderWithCatalog(
       <LayoutDatabaseTotals
         {...await createLoadedProperties({
-          groupColors: new Map([["year_2026", "rgb(1, 2, 3)"]]),
+          groupColors: new Map([["year-2026", "rgb(1, 2, 3)"]]),
         })}
       />,
     );

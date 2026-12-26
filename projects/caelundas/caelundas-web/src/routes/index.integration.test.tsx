@@ -256,7 +256,7 @@ describe("index", () => {
     await renderCalendarRoute("/", {
       api: {
         attributes: FIXTURE_ATTRIBUTES.filter(
-          ({ id }) => id !== "body_mars" && id !== "simple-aspect",
+          ({ id }) => id !== "body-mars" && id !== "simple-aspect",
         ),
       },
     });

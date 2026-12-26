@@ -23,7 +23,7 @@ const MONTH = `/?layout=calendar-month&${dateParameter("2026-12-08")}&group=${BO
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight in December. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
-    attributeIds: ["body_mars"],
+    attributeIds: ["body-mars"],
     end,
     id: `event-${name}`,
     name,
@@ -134,7 +134,7 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(reads.map((call) => call.grouping)).toStrictEqual([
       ...Array.from({ length: 7 }, () => [["body"]]),
       [["body"], ["day"]],
-      [["body"], ["end_day"]],
+      [["body"], ["end-day"]],
     ]);
   });
 

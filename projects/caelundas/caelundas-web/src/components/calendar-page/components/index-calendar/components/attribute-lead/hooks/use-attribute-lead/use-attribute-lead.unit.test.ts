@@ -59,7 +59,7 @@ describe(useAttributeLead, () => {
     ["compound-aspect", "Compound Aspect", "hexagon"],
     ["synodic-phase", "Synodic Phase", "locate"],
     ["eclipse", "Eclipse", "eclipse"],
-    ["body-class_deep-sky", "Deep Sky", "sparkles"],
+    ["body-class-deep-sky", "Deep Sky", "sparkles"],
     ["aspect-nature", "Aspect Nature", "scale"],
     ["aspect-stage", "Aspect Stage", "hourglass"],
     ["eclipse-stage", "Eclipse Stage", "hourglass"],

@@ -15,6 +15,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../testing/events-application";
+import { toExternalKey } from "../attributes/attributes.utilities";
 
 import type { RecordedRequest } from "../../../testing/comparison/month-view";
 import type {
@@ -200,7 +201,7 @@ describe("the recorded Aspects month view", () => {
         expect(expected?.length).toBeGreaterThan(0);
         expect(
           pairs
-            .filter(({ levels }) => levels[0]?.key === attribute)
+            .filter(({ levels }) => levels[0]?.key === toExternalKey(attribute))
             .map(({ levels, values }) => [levels[1]?.key, values[0]?.value])
             .toSorted(([left], [right]) =>
               String(left).localeCompare(String(right)),

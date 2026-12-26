@@ -78,15 +78,15 @@ describe(AttributesService, () => {
     expect(index.children.get("body")).toStrictEqual(["mars", "moon"]);
     expect(index.children.get("secret")).toStrictEqual([]);
     expect(index.paths.get("mars")).toStrictEqual({
-      attributeKey: "body_mars",
+      attributeKey: "body-mars",
       name: "Mars",
       names: ["Body", "Mars"],
       parentId: "body",
       path: "body_mars",
       rankPath: "00001:body_00001:mars",
     });
-    expect(index.idByKey.get("body_moon")).toBe("moon");
-    expect(index.keyById.get("moon")).toBe("body_moon");
+    expect(index.idByKey.get("body-moon")).toBe("moon");
+    expect(index.keyById.get("moon")).toBe("body-moon");
     expect(index.nodes.get("mars")).toMatchObject({
       section: "Planets",
       slug: "mars",
@@ -104,13 +104,27 @@ describe(AttributesService, () => {
     expect(index.roots).toStrictEqual(["body", "secret"]);
     expect([...index.nodes.keys()]).not.toContain("root:Sky");
     expect([...index.paths.keys()]).not.toContain("root:Sky");
-    expect(index.idByKey.has("root_sky")).toBe(false);
+    expect(index.idByKey.has("root-sky")).toBe(false);
     expect([...instance.findBlocked(index, "sort")]).toStrictEqual(["secret"]);
-    expect(index.headings.map(({ key }) => key)).toStrictEqual(["root_sky"]);
+    expect(index.headings.map(({ key }) => key)).toStrictEqual(["root-sky"]);
     expect(index.nodes.get("body")).toMatchObject({
-      heading: "root_sky",
+      heading: "root-sky",
       section: "Sky",
     });
+  });
+
+  it("names every key with hyphens, whatever the database joins it with", async () => {
+    expect.hasAssertions();
+
+    const { index } = await createAttributes([BODY, LUNAR]);
+
+    expect(
+      [...index.idByKey.keys()].filter((key) => key.includes("_")),
+    ).toStrictEqual([]);
+    expect(index.idByKey.get("lunar-apsis-advancing")).toBe("lunar-advancing");
+    expect(index.nodes.get("lunar-advancing")?.key).toBe(
+      "lunar-apsis-advancing",
+    );
   });
 
   it("finds the attributes an operation's flag keeps out", async () => {
@@ -129,7 +143,7 @@ describe(AttributesService, () => {
     const { index, service: instance } = await createAttributes([SECRET, BODY]);
     const rows = instance.toRows({ counts: new Map([["mars", 3]]), index });
 
-    expect(rows.find(({ slug }) => slug === "body_mars")).toMatchObject({
+    expect(rows.find(({ slug }) => slug === "body-mars")).toMatchObject({
       count: 3,
       section: "Planets",
     });

@@ -244,7 +244,7 @@ function withoutEndingOn(
     filterOperator: "IS_ANY_OF",
     negated: true,
     path: [],
-    values: [`end_day_${day.replaceAll("-", "_")}`],
+    values: [`end-day-${day}`],
   };
 
   return {

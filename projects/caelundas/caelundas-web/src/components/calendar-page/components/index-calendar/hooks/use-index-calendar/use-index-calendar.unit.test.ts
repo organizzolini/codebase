@@ -134,7 +134,7 @@ describe(useIndexCalendar, () => {
 
   it("snaps the days an event menu filter edits, keeps the rest, and drops an cleared day", async () => {
     const days = dateRule("2026-03-04", "2026-03-20");
-    const rule = filterRule("body", "IS_ANY_OF", ["body_sun"]);
+    const rule = filterRule("body", "IS_ANY_OF", ["body-sun"]);
     const { getSearch, wrapper } = await createSearchWrapper({
       filter: [days],
       page: 2,
@@ -171,7 +171,7 @@ describe(useIndexCalendar, () => {
   it("clears the rules and keeps the days", async () => {
     const days = dateRule("2026-03-04");
     const { getSearch, wrapper } = await createSearchWrapper({
-      filter: [days, filterRule("body", "IS_ANY_OF", ["body_sun"])],
+      filter: [days, filterRule("body", "IS_ANY_OF", ["body-sun"])],
     });
     const { result } = renderHook(() => useEventMenuHandlers("table"), {
       wrapper,

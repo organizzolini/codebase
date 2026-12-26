@@ -107,7 +107,7 @@ describe("the link's grouping", () => {
 
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", [["body"], ["simple-aspect_square"]]),
+        groupedLink("2026-03-04", [["body"], ["simple-aspect-square"]]),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupBodySquare");
@@ -251,7 +251,7 @@ describe("the link's grouping", () => {
       fireEvent.click(await waitFor(() => findRow("Aries")));
 
       await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual(["sign_aries"]);
+        expect(readGroupedAttributes()).toStrictEqual(["sign-aries"]);
       });
       await expectMenuOpen();
 
@@ -259,8 +259,8 @@ describe("the link's grouping", () => {
 
       await waitFor(() => {
         expect(readGroupedAttributes()).toStrictEqual([
-          "sign_aries",
-          "sign_cancer",
+          "sign-aries",
+          "sign-cancer",
         ]);
       });
       await expectMenuOpen();
@@ -269,7 +269,7 @@ describe("the link's grouping", () => {
 
       fireEvent.click(findRow("Aries"));
       await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual(["sign_cancer"]);
+        expect(readGroupedAttributes()).toStrictEqual(["sign-cancer"]);
       });
       fireEvent.click(findRow("Cancer"));
 
@@ -302,7 +302,7 @@ describe("the link's grouping", () => {
     });
 
     it("draws an event in none of the groups under Other", async () => {
-      const group = encodeURIComponent(JSON.stringify([["body_mercury"]]));
+      const group = encodeURIComponent(JSON.stringify([["body-mercury"]]));
 
       await renderCalendarRoute(
         `/?layout=table&${monthParameter("2026-03-01")}&group=${group}`,
@@ -317,14 +317,14 @@ describe("the link's grouping", () => {
   describe("a link of levels", () => {
     it("draws the levels it names, sending each as written", async () => {
       await renderCalendarRoute(
-        groupedLink("2026-03-04", [["sign_aries"], ["element_fire"]]),
+        groupedLink("2026-03-04", [["sign-aries"], ["element-fire"]]),
       );
 
       await expect(readGrouping()).resolves.toBe("GroupAriesFire");
       await waitFor(() => {
         expect(
           readServedApi().requests.calendarEvents.at(-1)?.grouping,
-        ).toStrictEqual([["sign_aries"]]);
+        ).toStrictEqual([["sign-aries"]]);
       });
     });
   });

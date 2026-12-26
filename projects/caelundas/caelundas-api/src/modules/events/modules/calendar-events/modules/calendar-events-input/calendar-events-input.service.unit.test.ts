@@ -33,8 +33,8 @@ import type { Provider } from "@nestjs/common";
 const ATTRIBUTES: AttributeSpec[] = [
   {
     children: [
-      { id: "venus", key: "body_venus", name: "Venus", rank: 2 },
-      { id: "mars", key: "body_mars", name: "Mars", rank: 1 },
+      { id: "venus", key: "body-venus", name: "Venus", rank: 2 },
+      { id: "mars", key: "body-mars", name: "Mars", rank: 1 },
     ],
     id: "body",
     key: "body",
@@ -51,7 +51,7 @@ const ATTRIBUTES: AttributeSpec[] = [
   {
     flags: { isSelectable: false },
     id: "no-select",
-    key: "no_select",
+    key: "no-select",
     name: "NoSelect",
     rank: 3,
   },
@@ -85,7 +85,7 @@ const ATTRIBUTES: AttributeSpec[] = [
     rank: 5,
   },
   {
-    children: [{ id: "years", key: "duration_years", name: "Years", rank: 1 }],
+    children: [{ id: "years", key: "duration-years", name: "Years", rank: 1 }],
     id: "duration",
     key: "duration",
     name: "Duration",
@@ -142,7 +142,7 @@ describe(CalendarEventsInputService, () => {
           {
             field: "duration",
             operator: FilterOperator.IS_ANY_OF,
-            values: ["duration_years"],
+            values: ["duration-years"],
           },
         ],
         grouping: [["duration"]],
@@ -199,12 +199,12 @@ describe(CalendarEventsInputService, () => {
             items: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
               {
                 negated: true,
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_venus"],
+                values: ["body-venus"],
               },
             ],
             negated: true,
@@ -214,7 +214,7 @@ describe(CalendarEventsInputService, () => {
             items: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
             ],
             negated: true,
@@ -241,12 +241,12 @@ describe(CalendarEventsInputService, () => {
                 filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
               {
                 filterOperator: FilterOperator.IS_ANY_OF,
                 path: [],
-                values: ["body_venus"],
+                values: ["body-venus"],
               },
             ],
           },
@@ -258,7 +258,7 @@ describe(CalendarEventsInputService, () => {
                 filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
             ],
           },
@@ -296,14 +296,14 @@ describe(CalendarEventsInputService, () => {
             values: ["2026-03-01", "2026-03-31"],
           },
           {
-            field: "end_decade",
+            field: "end-decade",
             operator: FilterOperator.IS_ANY_OF,
-            values: ["end_decade_2020"],
+            values: ["end-decade-2020"],
           },
           {
             field: "body",
             operator: FilterOperator.IS_ANY_OF,
-            values: ["body_mars"],
+            values: ["body-mars"],
           },
         ],
         index,
@@ -311,7 +311,7 @@ describe(CalendarEventsInputService, () => {
 
       expect(group?.rules?.map((rule) => rule.path)).toStrictEqual([
         ["date"],
-        ["end_decade"],
+        ["end-decade"],
         ["attribute:body"],
       ]);
     });
@@ -330,7 +330,7 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "attribute:body",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
             ],
           },
@@ -345,7 +345,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["attribute:body_mars"],
+                values: ["attribute:body-mars"],
               },
             ],
           },
@@ -361,7 +361,7 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "body",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["attribute:body_mars"],
+                values: ["attribute:body-mars"],
               },
             ],
           },
@@ -377,7 +377,7 @@ describe(CalendarEventsInputService, () => {
               {
                 field: "unknown_field",
                 operator: FilterOperator.IS_ANY_OF,
-                values: ["body_mars"],
+                values: ["body-mars"],
               },
             ],
           },
@@ -417,7 +417,7 @@ describe(CalendarEventsInputService, () => {
           filtering: [
             {
               operator: FilterOperator.IS_ANY_OF,
-              values: ["end_day_2026_04_02"],
+              values: ["end-day-2026-04-02"],
             },
           ],
         },
@@ -442,7 +442,7 @@ describe(CalendarEventsInputService, () => {
         /Unknown grouping entry/u,
       );
       expect(() =>
-        service.toGrouping([["body_mars", "unknown_key"]], index),
+        service.toGrouping([["body-mars", "unknown_key"]], index),
       ).toThrow(/Unknown grouping entry/u);
       expect(() => service.toGrouping([["body"], ["blocked"]], index)).toThrow(
         /isGroupable/u,
@@ -451,7 +451,7 @@ describe(CalendarEventsInputService, () => {
         /attribute:/u,
       );
       expect(() =>
-        service.toGrouping([["body_mars", "attribute:body"]], index),
+        service.toGrouping([["body-mars", "attribute:body"]], index),
       ).toThrow(/attribute:/u);
       expect(() =>
         service.toGrouping(
@@ -475,17 +475,17 @@ describe(CalendarEventsInputService, () => {
         { attributes: ["mars", "venus"], field: "attribute:body" },
         { attributes: [], field: "month" },
       ]);
-      expect(service.toGrouping([["body_mars"]], index)).toStrictEqual([
+      expect(service.toGrouping([["body-mars"]], index)).toStrictEqual([
         { attributes: ["mars"], field: "attribute:mars" },
       ]);
-      expect(service.toGrouping([["end_century"]], index)).toStrictEqual([
-        { attributes: [], field: "end_century" },
+      expect(service.toGrouping([["end-century"]], index)).toStrictEqual([
+        { attributes: [], field: "end-century" },
       ]);
-      expect(service.toGrouping([["month_2026_03"]], index)).toStrictEqual([
-        { attributes: ["month_2026_03"], field: "attribute:*" },
+      expect(service.toGrouping([["month-2026-03"]], index)).toStrictEqual([
+        { attributes: ["month-2026-03"], field: "attribute:*" },
       ]);
       expect(
-        service.toGrouping([["body_mars", "body_venus"]], index),
+        service.toGrouping([["body-mars", "body-venus"]], index),
       ).toStrictEqual([
         { attributes: ["mars", "venus"], field: "attribute:*" },
       ]);
@@ -529,7 +529,7 @@ describe(CalendarEventsInputService, () => {
 
       expect(() => select("bogus")).toThrow(/Unknown selection "bogus"/u);
       expect(() => select("attribute:body")).toThrow(/attribute:/u);
-      expect(() => select("no_select")).toThrow(/isSelectable/u);
+      expect(() => select("no-select")).toThrow(/isSelectable/u);
     });
 
     it("keeps eventSelection unconstrained when only metrics are selected", async () => {

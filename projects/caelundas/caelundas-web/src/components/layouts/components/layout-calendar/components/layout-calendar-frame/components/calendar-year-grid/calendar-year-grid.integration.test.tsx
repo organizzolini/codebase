@@ -23,7 +23,7 @@ const YEAR = `/?layout=calendar-year&${dateParameter("2026-05-08")}&group=${BODY
 /** An event of Mars, its times New York's. */
 function mars(name: string, start: string, end: string): FixtureEvent {
   return {
-    attributeIds: ["body_mars"],
+    attributeIds: ["body-mars"],
     end,
     id: `event-${name}`,
     name,
@@ -155,7 +155,7 @@ describe("the year draws the groups the API counted", () => {
   });
 
   it("reads the events of a month's group the link holds open with the page", async () => {
-    const open = encodeURIComponent(JSON.stringify(["2026-02/0:body_mars"]));
+    const open = encodeURIComponent(JSON.stringify(["2026-02/0:body-mars"]));
 
     await renderCalendarRoute(`${YEAR}&open=${open}`, {
       api: { events: EVENTS },

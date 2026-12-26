@@ -184,14 +184,14 @@ describe("calendar search", () => {
         facetValue({
           count: 2,
           icon: "moon",
-          id: "body_moon",
+          id: "body-moon",
           name: "Moon",
           note: "The Moon.",
           section: "Luminaries",
         }),
         facetValue({
           count: 1,
-          id: "body_mars",
+          id: "body-mars",
           isFilterable: false,
           name: "Mars",
           section: "Planets",
@@ -207,7 +207,7 @@ describe("calendar search", () => {
       const [moon, mars] = createAttributeOptions(bodies, bodies.values);
 
       expect(moon?.icon).toBeDefined();
-      expect(moon?.value).toBe("body_moon");
+      expect(moon?.value).toBe("body-moon");
       expect(moon?.label).toBe("Moon");
       expect(moon?.description).toBe("2 events");
       expect(moon?.data).toStrictEqual({
@@ -290,14 +290,14 @@ describe("calendar search", () => {
           "day",
           "weekday",
           "hour",
-          "end_century",
-          "end_decade",
-          "end_year",
-          "end_month",
-          "end_week",
-          "end_day",
-          "end_weekday",
-          "end_hour",
+          "end-century",
+          "end-decade",
+          "end-year",
+          "end-month",
+          "end-week",
+          "end-day",
+          "end-weekday",
+          "end-hour",
         ]);
         expect(fieldOf("body")).toMatchObject({
           isDefault: false,
@@ -305,11 +305,11 @@ describe("calendar search", () => {
         });
         expect(fieldOf("event-subtype").isDefault).toBe(true);
         expect(fieldOf("body").values.map((value) => value.id)).toStrictEqual([
-          "body_sun",
-          "body_mercury",
-          "body_venus",
-          "body_mars",
-          "body_saturn",
+          "body-sun",
+          "body-mercury",
+          "body-venus",
+          "body-mars",
+          "body-saturn",
         ]);
         expect(
           fieldOf("body").options.map((option) => option.value),
@@ -340,7 +340,7 @@ describe("calendar search", () => {
           label: "Start / Month",
           menuLabel: "Month",
         });
-        expect(fieldOf("end_month")).toMatchObject({
+        expect(fieldOf("end-month")).toMatchObject({
           description: "The month an event ends in",
           eventField: { name: "End", slug: "end" },
           label: "End / Month",

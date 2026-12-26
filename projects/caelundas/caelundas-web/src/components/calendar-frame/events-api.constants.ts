@@ -100,12 +100,12 @@ export const DAY_MILLISECONDS = 86_400_000;
 
 /** The levels counting days or months: by start, then by end. */
 export const PERIOD_READ_LEVELS = {
-  day: ["day", "end_day"],
-  month: ["month", "end_month"],
+  day: ["day", "end-day"],
+  month: ["month", "end-month"],
 } as const;
 
 /** What precedes the date in the key of any of those levels. */
-export const PERIOD_KEY_PREFIX = /^(?:end_)?(?:day|month)_/u;
+export const PERIOD_KEY_PREFIX = /^(?:end-)?(?:day|month)-/u;
 
 /** The API's name for the `duration` metric, as `duration` selects the column. */
 export const TOTAL_DURATION_NAME = "total-duration";

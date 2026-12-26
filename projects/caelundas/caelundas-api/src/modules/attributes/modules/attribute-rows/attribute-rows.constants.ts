@@ -37,7 +37,7 @@ export const EVENT_TIME_ROWS: readonly EventTimeRow[] = [
     icon: "circle-stop",
     name: "End",
     note: "When an event ends.",
-    prefix: "end_",
+    prefix: "end-",
     slug: "end",
   }),
 ];

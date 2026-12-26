@@ -83,7 +83,7 @@ async function findFacetMenu(name: string): Promise<HTMLElement> {
 
 describe("charts layout", () => {
   describe("charts read their groups one level at a time", () => {
-    const year = "/0:year_2026";
+    const year = "/0:year-2026";
 
     it("draws the top-level bars only on first load, reading no events and no group order", async () => {
       await renderCalendarRoute(createLevelsLink("charts"));
@@ -115,7 +115,7 @@ describe("charts layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
       expect(screen.queryAllByRole("button", { name: /^2026:/u })).toHaveLength(
         0,
       );
@@ -131,7 +131,7 @@ describe("charts layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
     });
 
     it("renders without writing the open groups again on a rerender that changes nothing", async () => {
@@ -199,7 +199,7 @@ describe("charts layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"], ["year-2026"]]);
     });
 
     it("measures the period before when the link compares", async () => {

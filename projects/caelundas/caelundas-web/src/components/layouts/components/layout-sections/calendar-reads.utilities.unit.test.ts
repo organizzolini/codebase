@@ -66,7 +66,7 @@ describe("calendar reads", () => {
           section: null,
           values: [
             {
-              ...value("sign_aries"),
+              ...value("sign-aries"),
               isSortable: false,
             },
           ],
@@ -89,8 +89,8 @@ describe("calendar reads", () => {
       const search: CalendarSearch = {
         display: [],
         filter: [
-          filterRule("sign", "IS_ANY_OF", ["sign-portion_whole"]),
-          filterRule("temporality", "IS_NONE_OF", ["temporality_boundary"]),
+          filterRule("sign", "IS_ANY_OF", ["sign-portion-whole"]),
+          filterRule("temporality", "IS_NONE_OF", ["temporality-boundary"]),
           filterRule("temporality", "GT", [1]),
           dateRule("2026-03-15"),
         ],
@@ -99,7 +99,7 @@ describe("calendar reads", () => {
         select: ["name", "sign", "hidden_select", "unknown", "event-subtype"],
         sort: [
           { field: "sign", order: "ASCENDING" },
-          { field: "sign-portion_whole", order: "ASCENDING" },
+          { field: "sign-portion-whole", order: "ASCENDING" },
           { field: "unknown", order: "ASCENDING" },
           { field: "count", order: "DESCENDING" },
           { field: "event-subtype", order: "ASCENDING" },
@@ -126,12 +126,12 @@ describe("calendar reads", () => {
           {
             filterOperator: "IS_ANY_OF",
             path: ["sign"],
-            values: ["sign-portion_whole"],
+            values: ["sign-portion-whole"],
           },
           {
             filterOperator: "IS_NONE_OF",
             path: ["temporality"],
-            values: ["temporality_boundary"],
+            values: ["temporality-boundary"],
           },
           { filterOperator: "GT", path: ["temporality"], values: ["1"] },
         ],

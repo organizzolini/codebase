@@ -44,7 +44,7 @@ const OPENING = {
   groups: null,
   toggle: (): void => {},
 };
-const EVENT_TYPES = [["event-subtype_direction", "event-subtype_eclipse"]];
+const EVENT_TYPES = [["event-subtype-direction", "event-subtype-eclipse"]];
 
 /** Events of 4 March from one hour to another, of the event types given. */
 function between(
@@ -316,7 +316,7 @@ describe(useLayoutCalendarClusters, () => {
         draw(
           "calendar-week",
           [...both, ...signs],
-          ["event-subtype_eclipse", "event-subtype_direction"],
+          ["event-subtype-eclipse", "event-subtype-direction"],
         ),
       ).toStrictEqual({
         alone: [],

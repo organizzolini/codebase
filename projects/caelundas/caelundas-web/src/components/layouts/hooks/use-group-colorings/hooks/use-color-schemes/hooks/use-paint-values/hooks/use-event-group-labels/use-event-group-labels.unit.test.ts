@@ -23,7 +23,7 @@ describe(useEventGroupLabels, () => {
 
     it("writes a month with its year and the end's as the start's", () => {
       expect(formatDerivedKey("month", "2026-01")).toBe("January 2026");
-      expect(formatDerivedKey("end_month", "2026-01")).toBe("January 2026");
+      expect(formatDerivedKey("end-month", "2026-01")).toBe("January 2026");
     });
 
     it("leaves a key of a field with no format as it is", () => {

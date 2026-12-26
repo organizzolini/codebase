@@ -407,10 +407,7 @@ function toPeriodPart(
   const { key } = level;
 
   return {
-    period:
-      key === null
-        ? null
-        : key.replace(PERIOD_KEY_PREFIX, "").replaceAll("_", "-"),
+    period: key === null ? null : key.replace(PERIOD_KEY_PREFIX, ""),
   };
 }
 

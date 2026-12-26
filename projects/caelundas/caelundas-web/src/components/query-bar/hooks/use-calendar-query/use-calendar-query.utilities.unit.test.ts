@@ -12,8 +12,8 @@ import {
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 
 const LINK = [
-  filterRule("body", "IS_ANY_OF", ["body_sun"]),
-  filterRule("sign", "IS_NONE_OF", ["sign_aries"]),
+  filterRule("body", "IS_ANY_OF", ["body-sun"]),
+  filterRule("sign", "IS_NONE_OF", ["sign-aries"]),
   filterRule("text", "NOT_CONTAINS", ["ingress"]),
   filterRule("hour", "NOT_BETWEEN", [2, 4]),
 ];
@@ -22,12 +22,12 @@ describe("calendar query rules", () => {
   describe(toQueryRules, () => {
     it("holds a 'none of' and a 'does not contain' as negated", () => {
       expect(toQueryRules(LINK)).toStrictEqual([
-        { field: "body", operator: "IS", values: ["body_sun"] },
+        { field: "body", operator: "IS", values: ["body-sun"] },
         {
           field: "sign",
           negated: true,
           operator: "IS",
-          values: ["sign_aries"],
+          values: ["sign-aries"],
         },
         {
           field: "text",
@@ -65,10 +65,10 @@ describe("calendar query rules", () => {
           [
             "body",
             "event-subtype",
-            "event-subtype_sign-transit",
+            "event-subtype-sign-transit",
             "sign",
             "sign-portion",
-            "sign-portion_whole",
+            "sign-portion-whole",
           ],
           "signs",
         ),
@@ -76,9 +76,9 @@ describe("calendar query rules", () => {
         // No moment carries Boundary, so none needs omitting.
         filter: [
           filterRule("event-subtype", "IS_ANY_OF", [
-            "event-subtype_sign-transit",
+            "event-subtype-sign-transit",
           ]),
-          filterRule("sign-portion", "IS_ANY_OF", ["sign-portion_whole"]),
+          filterRule("sign-portion", "IS_ANY_OF", ["sign-portion-whole"]),
         ],
         group: [["sign"], ["body"]],
         sort: [

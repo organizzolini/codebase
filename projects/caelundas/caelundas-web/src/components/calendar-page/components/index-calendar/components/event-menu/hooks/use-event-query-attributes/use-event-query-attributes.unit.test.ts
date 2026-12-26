@@ -38,14 +38,14 @@ const SIGN_FACET: FacetFieldsFragment = facet({
   id: "sign",
   name: "Sign",
   values: [
-    facetValue({ count: 1, id: "sign_aries", name: "Aries" }),
-    facetValue({ count: 1, id: "sign_leo", name: "Leo" }),
+    facetValue({ count: 1, id: "sign-aries", name: "Aries" }),
+    facetValue({ count: 1, id: "sign-leo", name: "Leo" }),
   ],
 });
 
 const SIGN_EVENT: CalendarEventRecord = {
   ...QUERY_EVENT,
-  attributes: ["sign_leo", "sign_aries"].map((id) => ({
+  attributes: ["sign-leo", "sign-aries"].map((id) => ({
     depth: 1,
     id,
     name: id,

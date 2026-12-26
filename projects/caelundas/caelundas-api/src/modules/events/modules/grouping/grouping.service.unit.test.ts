@@ -32,7 +32,7 @@ async function buildWithAttributes(
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
-const MARS_KEY = "body_mars";
+const MARS_KEY = "body-mars";
 
 /** The graph the attribute levels read: Body / Mars. */
 const INDEX = createAttributeIndex([
@@ -71,7 +71,7 @@ describe(GroupingService, () => {
       const other = { key: null, label: "Other", rank: NO_GROUP_RANK };
 
       expect(service.describe(level("month"), "", index)).toStrictEqual(other);
-      expect(service.describe(undefined, "month_2026_03", index)).toStrictEqual(
+      expect(service.describe(undefined, "month-2026-03", index)).toStrictEqual(
         other,
       );
     });
@@ -81,22 +81,22 @@ describe(GroupingService, () => {
 
       const index = await INDEX;
       const labels: [string, string][] = [
-        ["year_2026", "2026"],
-        ["month_2026_03", "March 2026"],
-        ["week_2026_03_29", "Week of March 29, 2026"],
-        ["day_2026_03_31", "Tuesday, March 31, 2026"],
-        ["decade_1990", "1990s"],
-        ["end_decade_2000", "2000s"],
-        ["century_1900", "1900s"],
-        ["end_century_2000", "2000s"],
-        ["decade_1995", "decade_1995"],
-        ["century_1950", "century_1950"],
-        ["end_hour_00", "12 AM"],
-        ["hour_15", "3 PM"],
-        ["weekday_4", "Thursday"],
-        ["hour_99", "hour_99"],
+        ["year-2026", "2026"],
+        ["month-2026-03", "March 2026"],
+        ["week-2026-03-29", "Week of March 29, 2026"],
+        ["day-2026-03-31", "Tuesday, March 31, 2026"],
+        ["decade-1990", "1990s"],
+        ["end-decade-2000", "2000s"],
+        ["century-1900", "1900s"],
+        ["end-century-2000", "2000s"],
+        ["decade-1995", "decade-1995"],
+        ["century-1950", "century-1950"],
+        ["end-hour-00", "12 AM"],
+        ["hour-15", "3 PM"],
+        ["weekday-4", "Thursday"],
+        ["hour-99", "hour-99"],
         ["hour_noon", "hour_noon"],
-        ["during_day_2026_03_31", "during_day_2026_03_31"],
+        ["during_day-2026-03-31", "during_day-2026-03-31"],
         ["plain", "plain"],
       ];
 
@@ -220,7 +220,7 @@ describe(GroupingService, () => {
           name: "Hidden",
         },
         {
-          children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+          children: [{ id: keptId, key: "root-kept", name: "Kept" }],
           id: rootId,
           key: "root",
           name: "Root",
@@ -233,15 +233,15 @@ describe(GroupingService, () => {
           { field: "day" },
           {
             attributes: [
-              "month_2026_03",
-              "end_month_2026_04",
-              "end-month",
+              "month-2026-03",
+              "end-month-2026-04",
+              "end_month",
               "during-day",
             ],
             field: "month",
           },
           {
-            attributes: ["root_kept", "sign_nowhere"],
+            attributes: ["root-kept", "sign_nowhere"],
             field: "attribute:root",
           },
         ]),
@@ -250,7 +250,7 @@ describe(GroupingService, () => {
           { field: "attribute:*" },
           { field: "day" },
           {
-            attributes: ["month_2026_03", "end_month_2026_04", "", ""],
+            attributes: ["month-2026-03", "end-month-2026-04", "", ""],
             field: "month",
           },
           { attributes: [keptId, ""], field: `attribute:${rootId}` },
@@ -272,7 +272,7 @@ describe(GroupingService, () => {
           name: "Hidden",
         },
         {
-          children: [{ id: keptId, key: "root_kept", name: "Kept" }],
+          children: [{ id: keptId, key: "root-kept", name: "Kept" }],
           id: rootId,
           key: "root",
           name: "Root",
@@ -281,12 +281,12 @@ describe(GroupingService, () => {
 
       expect(() =>
         grouped.sanitize(index, [
-          { attributes: ["root_kept"], field: "attribute:no-group" },
+          { attributes: ["root-kept"], field: "attribute:no-group" },
         ]),
       ).toThrow(/no-group.*isGroupable/u);
       expect(() =>
         grouped.sanitize(index, [
-          { attributes: ["no-group", "root_kept"], field: "attribute:*" },
+          { attributes: ["no-group", "root-kept"], field: "attribute:*" },
         ]),
       ).toThrow(/no-group.*isGroupable/u);
       // A field is picked by its own flag, not by its values'.
@@ -307,7 +307,7 @@ describe(GroupingService, () => {
           {
             flags: { isGroupable: false },
             id: blockedSolsticeId,
-            key: "day_solstice",
+            key: "day-solstice",
             name: "Day Solstice",
           },
         ]);
@@ -316,19 +316,19 @@ describe(GroupingService, () => {
           {
             flags: { isGroupable: true },
             id: allowedSolsticeId,
-            key: "day_solstice",
+            key: "day-solstice",
             name: "Day Solstice",
           },
         ]);
 
       expect(() =>
         blockedService.sanitize(blockedIndex, [
-          { attributes: ["day_solstice"], field: "attribute:*" },
+          { attributes: ["day-solstice"], field: "attribute:*" },
         ]),
-      ).toThrow(/day_solstice.*isGroupable/u);
+      ).toThrow(/day-solstice.*isGroupable/u);
       expect(
         allowedService.sanitize(allowedIndex, [
-          { attributes: ["day_solstice"], field: "attribute:*" },
+          { attributes: ["day-solstice"], field: "attribute:*" },
         ]).levels,
       ).toStrictEqual([
         { attributes: [allowedSolsticeId], field: "attribute:*" },

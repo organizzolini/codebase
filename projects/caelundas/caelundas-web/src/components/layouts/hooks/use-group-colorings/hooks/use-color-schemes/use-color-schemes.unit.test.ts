@@ -110,24 +110,24 @@ describe(useColorSchemes, () => {
   it("colors an event by its value, the first it lists when it has two", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["body-type_planet", "body_venus"]))).toBe(
+    expect(scheme.colorOf(event(["body-type-planet", "body-venus"]))).toBe(
       COLOR_PALETTE[2],
     );
-    expect(scheme.colorOf(event(["body_mars", "body_venus"]))).toBe(
+    expect(scheme.colorOf(event(["body-mars", "body-venus"]))).toBe(
       COLOR_PALETTE[3],
     );
   });
 
   it("gives a field among a level's others one color, all its values sharing it", () => {
-    const scheme = createColorScheme([["body", "sign_aries"]], FIELDS);
+    const scheme = createColorScheme([["body", "sign-aries"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
       "Body",
       "Aries",
     ]);
-    expect(scheme.colorOf(event(["body_mars"]))).toBe(COLOR_PALETTE[0]);
-    expect(scheme.colorOf(event(["body_venus"]))).toBe(COLOR_PALETTE[0]);
-    expect(scheme.colorOf(event(["sign_aries"]))).toBe(COLOR_PALETTE[1]);
+    expect(scheme.colorOf(event(["body-mars"]))).toBe(COLOR_PALETTE[0]);
+    expect(scheme.colorOf(event(["body-venus"]))).toBe(COLOR_PALETTE[0]);
+    expect(scheme.colorOf(event(["sign-aries"]))).toBe(COLOR_PALETTE[1]);
   });
 
   it("colors by Event Subtype under the default grouping", () => {
@@ -138,7 +138,7 @@ describe(useColorSchemes, () => {
       "Simple Aspect",
       "Direction",
     ]);
-    expect(scheme.colorOf(event(["event-subtype_direction"]))).toBe(
+    expect(scheme.colorOf(event(["event-subtype-direction"]))).toBe(
       COLOR_PALETTE[2],
     );
     expect(scheme.colorOf(event(["missing"]))).toBeNull();
@@ -147,7 +147,7 @@ describe(useColorSchemes, () => {
   it("keeps an event's kind color when it has no value in the field colored by, and ignores any color it carries", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["event-subtype_sign-transit"]))).toBe(
+    expect(scheme.colorOf(event(["event-subtype-sign-transit"]))).toBe(
       "#10b981",
     );
     expect(
@@ -157,7 +157,7 @@ describe(useColorSchemes, () => {
   });
 
   it("colors only the values picked, when some are", () => {
-    const scheme = createColorScheme([["body_venus"]], FIELDS);
+    const scheme = createColorScheme([["body-venus"]], FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual(["Venus"]);
     expect(scheme.legend[0]?.color).toBe(COLOR_PALETTE[0]);
@@ -166,8 +166,8 @@ describe(useColorSchemes, () => {
   it("falls to a later level's field, on the colors after the first level's, for an event the first has no value for", () => {
     const scheme = createColorScheme([["simple-aspect"], ["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["body_venus"]))).toBe(COLOR_PALETTE[2 + 2]);
-    expect(scheme.colorOf(event(["simple-aspect_conjunct"]))).toBe(
+    expect(scheme.colorOf(event(["body-venus"]))).toBe(COLOR_PALETTE[2 + 2]);
+    expect(scheme.colorOf(event(["simple-aspect-conjunct"]))).toBe(
       COLOR_PALETTE[0],
     );
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
@@ -205,7 +205,7 @@ describe(useColorSchemes, () => {
     // 2026-03-04 is a Wednesday (weekday 3).
     const sample = event([], "2026-03-04T00:00:00Z");
 
-    expect(scheme.colorOf(event(["body_venus"]))).toBe(COLOR_PALETTE[2]);
+    expect(scheme.colorOf(event(["body-venus"]))).toBe(COLOR_PALETTE[2]);
     expect(scheme.colorOf(sample)).toBe(
       createColorScheme([["weekday"]], FIELDS).legend[3]?.color,
     );

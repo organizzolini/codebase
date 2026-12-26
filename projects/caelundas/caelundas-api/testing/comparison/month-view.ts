@@ -5,6 +5,7 @@
 
 import { DataSource } from "typeorm";
 
+import { toExternalKey } from "../../src/modules/attributes/attributes.utilities";
 import { attributeRepository } from "../attributes/attribute-repository";
 import { refreshAttributeViews } from "../events-application";
 
@@ -179,6 +180,16 @@ export const GROUP_ATTRIBUTES = [
   "compound-size_12-bodies",
 ];
 
+/** The view's filter, its keys as the API takes them. */
+const ASKED_FILTER = VIEW_FILTER.map((item) =>
+  "values" in item
+    ? { ...item, values: item.values.map((value) => toExternalKey(value)) }
+    : item,
+);
+
+/** The level the view groups by. */
+const GROUP_LEVEL = GROUP_ATTRIBUTES.map((key) => toExternalKey(key));
+
 /** The first and last day of each week the view lists events of. */
 const WEEKS = [
   ["2026-11-29", "2026-12-05"],
@@ -216,8 +227,8 @@ export function dayCountsRequest(): RecordedRequest {
   return toRequest(
     DAY_ATTRIBUTES.map((attribute) => ({
       filtering: [
-        ...VIEW_FILTER,
-        { operator: "IS_ANY_OF", values: [attribute] },
+        ...ASKED_FILTER,
+        { operator: "IS_ANY_OF", values: [toExternalKey(attribute)] },
       ],
       grouping: [["day"]],
       pagination: { page: 1, size: 100 },
@@ -237,7 +248,7 @@ export function monthViewRequests(): RecordedRequest[] {
   }));
   const pagination = { page: 1, size: 500 };
   const groups = {
-    filtering: VIEW_FILTER,
+    filtering: ASKED_FILTER,
     pagination,
     selection: ["events"],
     sorting,
@@ -245,12 +256,12 @@ export function monthViewRequests(): RecordedRequest[] {
   // Each of the view's groups on each of its days overflows one page.
   const days = [1, 2].map((page) => ({
     ...groups,
-    grouping: [GROUP_ATTRIBUTES, ["day"]],
+    grouping: [GROUP_LEVEL, ["day"]],
     pagination: { page, size: 1000 },
   }));
   const bars = WEEKS.map((week) => ({
     filtering: [
-      ...VIEW_FILTER,
+      ...ASKED_FILTER,
       ...week.map((day) => ({
         field: "date",
         operator: "BETWEEN",
@@ -261,7 +272,7 @@ export function monthViewRequests(): RecordedRequest[] {
     sorting,
   }));
 
-  return [{ ...groups, grouping: [GROUP_ATTRIBUTES] }, ...days, ...bars].map(
+  return [{ ...groups, grouping: [GROUP_LEVEL] }, ...days, ...bars].map(
     (call) => toRequest([call]),
   );
 }

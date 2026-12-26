@@ -52,10 +52,10 @@ export class EventFilterTimeKeysService {
       : null;
   }
 
-  /** Reads a `YYYY_MM` value into the month's first and last day. */
+  /** Reads a `YYYY-MM` value into the month's first and last day. */
   private parseMonthRange(raw: string): DateRange | null {
-    const first = /^\d{4}_\d{2}$/u.test(raw)
-      ? this.readValidDay(`${raw}_01`)
+    const first = /^\d{4}-\d{2}$/u.test(raw)
+      ? this.readValidDay(`${raw}-01`)
       : null;
 
     return first === null
@@ -126,7 +126,7 @@ export class EventFilterTimeKeysService {
   /** Reads a `year`, `decade` or `century` value, its first year. */
   private parseYearsRange(raw: string, years: number): DateRange | null {
     return /^\d{4}$/u.test(raw) &&
-      this.readValidDay(`${raw}_01_01`) !== null &&
+      this.readValidDay(`${raw}-01-01`) !== null &&
       Number(raw) % years === 0
       ? [
           `${raw}-01-01`,
@@ -157,10 +157,10 @@ export class EventFilterTimeKeysService {
     return first === undefined || last === undefined ? null : [first, last];
   }
 
-  /** Validates a `YYYY_MM_DD` string as a real calendar day in `YYYY-MM-DD` form. */
+  /** Validates a `YYYY-MM-DD` string as a real calendar day. */
   private readValidDay(raw: string): null | string {
-    return /^\d{4}_\d{2}_\d{2}$/u.test(raw)
-      ? this.eventFilterValuesService.readDay(raw.replaceAll("_", "-"))
+    return /^\d{4}-\d{2}-\d{2}$/u.test(raw)
+      ? this.eventFilterValuesService.readDay(raw)
       : null;
   }
 
@@ -175,7 +175,7 @@ export class EventFilterTimeKeysService {
   ): null | { edge: TimeEdge; period: string; raw: string } {
     const edge = key.startsWith(END_TIME_PREFIX) ? "end" : "start";
     const rest = edge === "end" ? key.slice(END_TIME_PREFIX.length) : key;
-    const separator = rest.indexOf("_");
+    const separator = rest.indexOf("-");
 
     return separator === -1
       ? null
@@ -193,7 +193,7 @@ export class EventFilterTimeKeysService {
     return this.timePeriodIds.has(field);
   }
 
-  /** Parses a time key (`<period>_<value>` or `end_<period>_<value>`), or null. */
+  /** Parses a time key (`<period>-<value>` or `end-<period>-<value>`), or null. */
   public parseTimeKey(key: string): null | ParsedTimeKey {
     const parts = this.splitTimeKey(key);
 

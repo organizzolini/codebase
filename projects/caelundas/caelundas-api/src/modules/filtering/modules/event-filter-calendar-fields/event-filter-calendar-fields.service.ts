@@ -27,7 +27,7 @@ export class EventFilterCalendarFieldsService {
 
   // 🌎 Public Methods
 
-  /** Parses a time key (`<period>_<value>` or `end_<period>_<value>`), or null. */
+  /** Parses a time key (`<period>-<value>` or `end-<period>-<value>`), or null. */
   public parseTimeKey(key: string): null | ParsedTimeKey {
     return this.eventFilterTimeKeysService.parseTimeKey(key);
   }

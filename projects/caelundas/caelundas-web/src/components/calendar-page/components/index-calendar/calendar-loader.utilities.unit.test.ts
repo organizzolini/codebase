@@ -43,7 +43,7 @@ import {
 import type { FixtureEvent } from "../../../../../testing/calendar/calendar-fixture";
 
 const RETROGRADE_FILTER = [
-  filterRule("direction", "IS_ANY_OF", ["direction_retrograde"]),
+  filterRule("direction", "IS_ANY_OF", ["direction-retrograde"]),
 ];
 // A week, whose hour grid reads its events flat; a grouped month reads none.
 const MARCH = {
@@ -217,7 +217,7 @@ describe(loadCalendar, () => {
     const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
       data.facets
         .flatMap((facet) => facet.values)
-        .find((value) => value.id === "simple-aspect_conjunct")?.count ?? -1;
+        .find((value) => value.id === "simple-aspect-conjunct")?.count ?? -1;
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
     const march = await loadCalendar(client, {
@@ -297,7 +297,7 @@ describe(loadCalendar, () => {
             ["body"],
             createAttributeIndex(createEventGroupFields(data.facets)),
           ),
-    ).toStrictEqual(["body_venus", "body_mars"]);
+    ).toStrictEqual(["body-venus", "body-mars"]);
   });
 
   describe("the sort", () => {
@@ -525,7 +525,7 @@ describe(loadCalendar, () => {
     } as const;
     // Sunday the 8th to Saturday the 14th, which it runs through whole.
     const WHOLE_WEEK: FixtureEvent = {
-      attributeIds: ["body_mars"],
+      attributeIds: ["body-mars"],
       end: "2026-03-15T16:00:00.000Z",
       id: "event-whole-week",
       name: "Whole Week",
@@ -560,12 +560,12 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ events: [WHOLE_WEEK, ACROSS] });
       const data = await loadCalendar(client, {
         ...GROUPED_MONTH,
-        open: ["w2026-03-08/0:body_mars"],
+        open: ["w2026-03-08/0:body-mars"],
       });
 
       expect(
         data.groups?.store.events
-          .get("/0:body_mars")
+          .get("/0:body-mars")
           ?.events.map((event) => event.id),
       ).toStrictEqual(["event-across", "event-whole-week"]);
       expect(
@@ -584,7 +584,7 @@ describe(loadCalendar, () => {
         filter: [],
         group: [["body"]],
         layout: "table",
-        open: ["/0:body_venus"],
+        open: ["/0:body-venus"],
         select: ["name", "duration", "body"],
         sort: [{ field: "name", order: "ASCENDING" }],
       });
@@ -636,11 +636,11 @@ describe(loadCalendar, () => {
         filter: [monthRule("2026-03-15")],
         group: [["body"]],
         layout: "table",
-        open: ["/0:body_venus"],
+        open: ["/0:body-venus"],
         select: ["name", "body"],
       });
       const events =
-        data.groups?.store.events.get("/0:body_venus")?.events ?? [];
+        data.groups?.store.events.get("/0:body-venus")?.events ?? [];
 
       expect(events.length).toBeGreaterThan(0);
       expect(
@@ -755,7 +755,7 @@ describe(loadCalendar, () => {
     it("reads the table's days as the data's zone midnights, so an evening is on its own day", async () => {
       const zone = "America/New_York";
       const event = (id: string, start: string): FixtureEvent => ({
-        attributeIds: ["body_mars"],
+        attributeIds: ["body-mars"],
         end: start,
         id,
         name: id,
@@ -868,7 +868,7 @@ describe(loadCalendar, () => {
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
               (one) => ({
                 ...one,
-                attributeIds: ["body_venus"],
+                attributeIds: ["body-venus"],
               }),
             ),
             ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
@@ -881,7 +881,7 @@ describe(loadCalendar, () => {
         const data = await loadCalendar(client, {
           ...BUSY,
           filter: [
-            filterRule("body", "IS_ANY_OF", ["body_venus"]),
+            filterRule("body", "IS_ANY_OF", ["body-venus"]),
             dateRule("2026-03-12"),
           ],
           layout: "calendar-day",
@@ -915,7 +915,7 @@ describe(loadCalendar, () => {
       filter: [dateRule("2026-03-12")],
       layout: "calendar-day",
     } as const;
-    const VENUS = [filterRule("body", "IS_ANY_OF", ["body_venus"])];
+    const VENUS = [filterRule("body", "IS_ANY_OF", ["body-venus"])];
 
     it("probes the unfiltered events with a one-row page over the shown days alone", async () => {
       const api = serveCalendarApi({
@@ -988,7 +988,7 @@ describe(loadCalendar, () => {
   });
 
   describe("a date group the layout does not offer", () => {
-    const DORMANT = ["end_day"];
+    const DORMANT = ["end-day"];
 
     it("loads a link with no layout and no group as it does the month, on a desktop", async () => {
       const api = serveCalendarApi();
@@ -1071,7 +1071,7 @@ describe(loadCalendar, () => {
         {
           field: "direction",
           operator: "IS_ANY_OF",
-          values: ["direction_retrograde"],
+          values: ["direction-retrograde"],
         },
       ]);
     });
@@ -1247,7 +1247,7 @@ describe(loadCalendar, () => {
       filter: [dateRule("2026-03-15")],
       group: LEVELS,
     } as const;
-    const VENUS = [filterRule("body", "IS_ANY_OF", ["body_venus"])];
+    const VENUS = [filterRule("body", "IS_ANY_OF", ["body-venus"])];
 
     it.each([
       "calendar-month",
@@ -1285,7 +1285,7 @@ describe(loadCalendar, () => {
       // The days are counted by a read of the same groups, grouped by them too.
       expect(
         layoutCalendarCalls(api).map((call) => call.grouping),
-      ).toContainEqual([expect.any(Array), ["end_day"]]);
+      ).toContainEqual([expect.any(Array), ["end-day"]]);
       expect(
         readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(
@@ -1365,7 +1365,7 @@ describe(loadCalendar, () => {
         api.requests.calendarEvents
           .slice(0, afterMonth)
           .map((call) => call.grouping),
-      ).toContainEqual([expect.any(Array), ["end_day"]]);
+      ).toContainEqual([expect.any(Array), ["end-day"]]);
 
       setViewportWidth(375);
       await loadCalendar(client, { ...GROUPED });
@@ -1391,7 +1391,7 @@ describe(loadCalendar, () => {
 
     it("reads the groups open everywhere, and those open on a day for the month alone", async () => {
       const api = serveCalendarApi();
-      const open = ["/0:year_2026", "2026-03-04/0:year_2026/1:month_2026_03"];
+      const open = ["/0:year-2026", "2026-03-04/0:year-2026/1:month-2026-03"];
 
       await loadCalendar(client, {
         ...GROUPED,
@@ -1412,8 +1412,8 @@ describe(loadCalendar, () => {
 
       expect(monthOpenKeys).toStrictEqual([
         [],
-        ["year_2026"],
-        ["year_2026", "month_2026_03"],
+        ["year-2026"],
+        ["year-2026", "month-2026-03"],
       ]);
 
       const beforeTable = api.requests.calendarEvents.length;
@@ -1424,7 +1424,7 @@ describe(loadCalendar, () => {
         .slice(beforeTable)
         .map((call) => readCalendarEventsOpenKeys(call.filtering));
 
-      expect(tableOpenKeys).toStrictEqual([[], ["year_2026"]]);
+      expect(tableOpenKeys).toStrictEqual([[], ["year-2026"]]);
     });
 
     it("reads an open group the data lacks once, and keeps it as a level with no groups", async () => {
@@ -1433,20 +1433,20 @@ describe(loadCalendar, () => {
         ...GROUPED,
         group: [...LEVELS, ["day"]],
         layout: "table",
-        open: ["/0:year_2026", "/0:year_2026/1:month_2027_01"],
+        open: ["/0:year-2026", "/0:year-2026/1:month-2027-01"],
       });
 
       expect(api.requests.calendarEvents).toHaveLength(4);
       expect(layoutCalendarCalls(api)).toHaveLength(3);
       expect(
-        data.groups?.store.levels.get("/0:year_2026/1:month_2027_01")?.nodes,
+        data.groups?.store.levels.get("/0:year-2026/1:month-2027-01")?.nodes,
       ).toHaveLength(0);
       expect(
         data.groups === null
           ? null
           : findMissing(
               data.groups.store,
-              ["/0:year_2026", "/0:year_2026/1:month_2027_01"],
+              ["/0:year-2026", "/0:year-2026/1:month-2027-01"],
               3,
             ),
       ).toStrictEqual({ events: [], parents: [] });

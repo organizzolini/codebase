@@ -8,7 +8,7 @@ import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
 const GROUPING = [
-  ["event-subtype_direction", "event-subtype_eclipse"],
+  ["event-subtype-direction", "event-subtype-eclipse"],
   ["Fire", "Earth"],
 ];
 
@@ -109,7 +109,7 @@ describe(EventGroupCalendarBlock, () => {
     render(
       <EventGroupCalendarBlock
         fields={[]}
-        group={{ id: "any", key: "event-subtype_eclipse", label: "Eclipse" }}
+        group={{ id: "any", key: "event-subtype-eclipse", label: "Eclipse" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}
         timeZone="UTC"

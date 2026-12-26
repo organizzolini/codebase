@@ -21,16 +21,16 @@ export const SKYFIELD_BODY_SLUGS: ReadonlySet<string> = new Set(
 export const SKYFIELD_BODY_CLASS_SLUGS: Readonly<
   Record<string, readonly string[]>
 > = {
-  "body-class_centaur": ["chiron"],
-  "body-class_main-belt": ["ceres", "pallas", "juno", "vesta"],
-  "body-class_outer": ["uranus", "neptune", "pluto"],
-  "body-class_personal": ["mercury", "venus", "mars"],
-  "body-class_social": ["jupiter", "saturn"],
-  "body-polarity_benefic": ["venus", "jupiter"],
-  "body-polarity_malefic": ["mars", "saturn"],
-  "body-type_asteroid": ["ceres", "pallas", "juno", "vesta", "chiron"],
-  "body-type_luminary": ["sun", "moon"],
-  "body-type_planet": [
+  "body-class-centaur": ["chiron"],
+  "body-class-main-belt": ["ceres", "pallas", "juno", "vesta"],
+  "body-class-outer": ["uranus", "neptune", "pluto"],
+  "body-class-personal": ["mercury", "venus", "mars"],
+  "body-class-social": ["jupiter", "saturn"],
+  "body-polarity-benefic": ["venus", "jupiter"],
+  "body-polarity-malefic": ["mars", "saturn"],
+  "body-type-asteroid": ["ceres", "pallas", "juno", "vesta", "chiron"],
+  "body-type-luminary": ["sun", "moon"],
+  "body-type-planet": [
     "mercury",
     "venus",
     "mars",
@@ -40,7 +40,7 @@ export const SKYFIELD_BODY_CLASS_SLUGS: Readonly<
     "neptune",
     "pluto",
   ],
-  "body-type_point": [
+  "body-type-point": [
     "lilith",
     "north_lunar_node",
     "south_lunar_node",
@@ -229,15 +229,15 @@ export const SKYFIELD_SYNODIC_STYLES: readonly SkyfieldSynodicStyle[] = [
 
 /** Attribute prefixes that attach motion and synodic details to bodies. */
 export const SKYFIELD_BODY_EVENT_PREFIXES = [
-  ["direction_", "motion"],
-  ["station_", "motion"],
-  ["synodic-stage_", "synodic"],
+  ["direction-", "motion"],
+  ["station-", "motion"],
+  ["synodic-stage-", "synodic"],
 ] as const;
 
 /** Attribute prefixes read while an event lasts, which adds dignity. */
 export const SKYFIELD_STAY_EVENT_PREFIXES = [
   ...SKYFIELD_BODY_EVENT_PREFIXES,
-  ["dignity_", "dignity"],
+  ["dignity-", "dignity"],
 ] as const;
 
 /** Luminary and lunar-node slugs plotted whenever an eclipse event is active. */
@@ -251,35 +251,35 @@ export const SKYFIELD_ECLIPSE_BODY_SLUGS = [
 /** Default reference body slugs seeded by eclipse, lunar, and synodic filter hints. */
 export const SKYFIELD_DOMAIN_BODY_SLUGS = [
   ["eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
-  ["event-subtype_eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
+  ["event-subtype-eclipse", SKYFIELD_ECLIPSE_BODY_SLUGS],
   ["moon-phase", ["sun", "moon"]],
   ["lunar-apsis", ["sun", "moon"]],
-  ["event-subtype_lunar-apsis", ["sun", "moon"]],
-  ["event-subtype_lunar-phase", ["sun", "moon"]],
+  ["event-subtype-lunar-apsis", ["sun", "moon"]],
+  ["event-subtype-lunar-phase", ["sun", "moon"]],
   ["synodic-", ["sun", "mercury", "venus", "mars"]],
-  ["event-subtype_synodic-phase", ["sun", "mercury", "venus", "mars"]],
+  ["event-subtype-synodic-phase", ["sun", "mercury", "venus", "mars"]],
 ] as const;
 
 /** Wheel of the Year tokens unlocked by each year division attribute. */
 export const SKYFIELD_WHEEL_ATTRIBUTE_TOKENS = [
-  ["year-division_eighths", ["eighths"]],
-  ["year-division_hexadecans", ["eighths", "hexadecans"]],
-  ["year-division_wheel-sixteenths", ["eighths", "hexadecans", "intervals"]],
-  ["year-division_wheel-eighths", ["eighths"]],
+  ["year-division-eighths", ["eighths"]],
+  ["year-division-hexadecans", ["eighths", "hexadecans"]],
+  ["year-division-wheel-sixteenths", ["eighths", "hexadecans", "intervals"]],
+  ["year-division-wheel-eighths", ["eighths"]],
 ] as const;
 
 /** Matches an attribute key that belongs to the Wheel of the Year. */
 export const SKYFIELD_YEAR_PATTERN =
-  /^(?:year-|season|solar-apsis|event-subtype_solar-(?:apsis|year))/u;
+  /^(?:year-|season|solar-apsis|event-subtype-solar-(?:apsis|year))/u;
 
 /** Wheel of the Year tokens seeded from year filter hints. */
 export const SKYFIELD_YEARLY_HINT_PATTERNS = [
   [
-    /(?:eighths|sixteenths|imbolc|beltane|lammas|samhain|event_(?:pre|post)-)/u,
+    /(?:eighths|sixteenths|imbolc|beltane|lammas|samhain|event-(?:pre|post)-)/u,
     "eighths",
   ],
-  [/(?:hexadecan|sixteenths|event_(?:pre|post)-)/u, "hexadecans"],
-  [/(?:sixteenths|event_(?:pre|post)-)/u, "intervals"],
+  [/(?:hexadecan|sixteenths|event-(?:pre|post)-)/u, "hexadecans"],
+  [/(?:sixteenths|event-(?:pre|post)-)/u, "intervals"],
   [/solar-apsis/u, "helios"],
 ] as const;
 

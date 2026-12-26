@@ -93,13 +93,13 @@ describe(EventMenuContent, () => {
 
     expect(query.onFilterChange).toHaveBeenCalledTimes(1);
     expect(query.onFilterChange).toHaveBeenCalledWith([
-      filterRule("body", "IS_ANY_OF", ["body_mars"]),
+      filterRule("body", "IS_ANY_OF", ["body-mars"]),
     ]);
   });
 
   it("counts grouped values outside the event on the field's row", async () => {
     const query = createQueryValue({
-      grouping: [["body_sun"]],
+      grouping: [["body-sun"]],
       isDefaultGrouping: false,
     });
 

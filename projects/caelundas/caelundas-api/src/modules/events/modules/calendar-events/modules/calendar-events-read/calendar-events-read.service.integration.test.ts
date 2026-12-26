@@ -4,14 +4,18 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { CalendarEvent } from "@codebase/caelundas-db";
+import { Attribute, CalendarEvent } from "@codebase/caelundas-db";
 
 import {
   seedComparison,
   seedDays,
 } from "../../../../../../../testing/comparison/fixture";
 import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
-import { answerAsRecorded } from "../../../../../../../testing/comparison/reads";
+import {
+  answerAsRecorded,
+  toAskedFiltering,
+  toRecordedKeys,
+} from "../../../../../../../testing/comparison/reads";
 import {
   listAttributesRequests,
   listCalendarEventsRequests,
@@ -20,6 +24,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
+import { toExternalKey } from "../../../../../attributes/attributes.utilities";
 import { EventsService } from "../../../../events.service";
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
@@ -204,6 +209,14 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const counts: [name: string, sent: number, expected: number][] = [];
     const digests: Record<string, number> = {};
     const answers: Record<string, unknown> = {};
+    const stored = await application.database.repository(Attribute).find();
+    // The start and end rows are no stored attribute, nor is their heading.
+    const keys = new Map(
+      ["root_event", ...stored.map(({ key }) => key)].map((key) => [
+        toExternalKey(key),
+        key,
+      ]),
+    );
 
     for (const [name, variables] of requests) {
       statements.mockClear();
@@ -211,7 +224,11 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       let answered: unknown;
 
       if (name.startsWith("attributes ")) {
-        const body = await application.query(ATTRIBUTES, variables);
+        const body = await application.query(ATTRIBUTES, {
+          filtering: toAskedFiltering(
+            (variables as { filtering?: unknown }).filtering,
+          ),
+        });
         answered = body.errors ?? body.data;
       } else {
         answered = await answerAsRecorded(variables, async (read) =>
@@ -219,7 +236,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         );
       }
 
-      const answer = JSON.stringify(answered, round);
+      const answer = JSON.stringify(toRecordedKeys(answered, keys), round);
       answers[name] = JSON.parse(answer);
       // A number, which the spell check passes over.
       digests[name] = createHash("sha256")
@@ -279,7 +296,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     [["body"]],
     [["body", "simple-aspect"]],
     [["month"]],
-    [["end_month"]],
+    [["end-month"]],
   ])(
     "counts the days of each %s group by grouping by day too, as opening it does",
     async (level) => {

@@ -190,7 +190,7 @@ describe(CalendarEventsReadService, () => {
     expect.hasAssertions();
 
     const { events, service } = await create(() => [
-      { distinct_start: 4, k0: "month_2026_03", total: 7 },
+      { distinct_start: 4, k0: "month-2026-03", total: 7 },
     ]);
     const answer = await service.read({
       grouping: [["month"]],
@@ -202,7 +202,7 @@ describe(CalendarEventsReadService, () => {
     expect(answer.groupPage).toStrictEqual({
       nodes: [
         {
-          levels: [{ key: "month_2026_03", label: "March 2026" }],
+          levels: [{ key: "month-2026-03", label: "March 2026" }],
           values: [{ field: "start", value: 4 }],
         },
       ],
@@ -216,12 +216,12 @@ describe(CalendarEventsReadService, () => {
     expect.hasAssertions();
 
     const { service } = await create(() => [
-      { k0: "month_2026_03", k1: "", total: 1 },
+      { k0: "month-2026-03", k1: "", total: 1 },
     ]);
     const answer = await service.read({ grouping: [["month"], ["year"]] });
 
     expect(answer.groupPage?.nodes[0]?.levels).toStrictEqual([
-      { key: "month_2026_03", label: "March 2026" },
+      { key: "month-2026-03", label: "March 2026" },
       { key: null, label: "Other" },
     ]);
   });

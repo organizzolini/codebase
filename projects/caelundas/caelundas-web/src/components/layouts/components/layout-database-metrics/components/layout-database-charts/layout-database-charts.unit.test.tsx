@@ -224,7 +224,7 @@ describe(LayoutDatabaseCharts, () => {
     renderWithCatalog(
       <LayoutDatabaseCharts
         {...await createLoadedProperties({
-          groupColors: new Map([["year_2026", "rgb(255, 0, 0)"]]),
+          groupColors: new Map([["year-2026", "rgb(255, 0, 0)"]]),
         })}
       />,
     );

@@ -17,7 +17,7 @@ export const CALENDAR_FIELD_IDS = {
 } as const;
 
 /** Prefix of an end-edge time field or key. */
-export const END_TIME_PREFIX = "end_";
+export const END_TIME_PREFIX = "end-";
 
 /** Milliseconds in a day, for stepping through local days in UTC. */
 export const TIME_MILLISECONDS_PER_DAY = 86_400_000;
@@ -48,14 +48,14 @@ export const TIME_PERIOD_IDS = [
   "century",
   "weekday",
   "hour",
-  "end_day",
-  "end_week",
-  "end_month",
-  "end_year",
-  "end_decade",
-  "end_century",
-  "end_weekday",
-  "end_hour",
+  "end-day",
+  "end-week",
+  "end-month",
+  "end-year",
+  "end-decade",
+  "end-century",
+  "end-weekday",
+  "end-hour",
 ] as const;
 
 /** Comparison per numeric operator; neq is equality, then negated. */

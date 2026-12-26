@@ -56,7 +56,7 @@ function withBusyEvents(
   return { events: [...FIXTURE_EVENTS, ...createBusyEvents(start, count)] };
 }
 
-const DAY = encodeURIComponent(JSON.stringify([["end_day"]]));
+const DAY = encodeURIComponent(JSON.stringify([["end-day"]]));
 
 /**
  * The grouping the link holds, as the last rendered router holds it.

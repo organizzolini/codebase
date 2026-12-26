@@ -177,7 +177,7 @@ describe(Layouts, () => {
       attributes: [
         {
           depth: 1,
-          id: "event-subtype_sign-transit",
+          id: "event-subtype-sign-transit",
           name: "Sign Transit",
           names: ["Event Subtype", "Sign Transit"],
           path: "event-subtype_sign-transit",
