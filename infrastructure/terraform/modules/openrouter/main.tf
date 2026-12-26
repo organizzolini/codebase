@@ -21,9 +21,10 @@ resource "openrouter_workspace" "codebase" {
 }
 
 # affirmancy-cli calls models by name, so this is what holds its key to these
-# models and to the monthly cap.
+# models and to the monthly cap. It keeps its first name on OpenRouter, because
+# renaming it re-creates the key assignment and leaves the key uncapped meanwhile.
 resource "openrouter_guardrail" "affirmancy" {
-  name           = "affirmancy"
+  name           = "refresh-documentation"
   workspace_id   = openrouter_workspace.codebase.id
   allowed_models = concat(var.affirmancy_guardrail_allowed_models, var.affirmancy_guardrail_non_free_models)
   limit_usd      = var.affirmancy_limit_usd
