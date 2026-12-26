@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { PostgresqlConnectionService } from "./postgresql-connection.service";
 
-/** Provides connection and environment lookup helpers for Postgres databases. */
+/** Provides the connection settings and view refresh of Postgres databases. */
 @Module({
   controllers: [],
   exports: [PostgresqlConnectionService],
