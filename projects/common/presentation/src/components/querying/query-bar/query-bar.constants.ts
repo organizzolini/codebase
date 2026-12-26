@@ -38,6 +38,9 @@ export const CUSTOM_VIEW: QueryCatalogOption = {
   slug: "custom",
 };
 
+/** What a failed read says, on the row that asks again. */
+export const LOAD_FAILED_WORDS = "Could not load. Retry";
+
 /** The rows a page holds when the query names none. */
 export const DEFAULT_PAGE_SIZE = 50;
 
@@ -101,9 +104,30 @@ export const VALUE_MAXIMUM_LENGTH = 256;
 /** The name the search box's rules share. */
 export const SEARCH_EITHER = "search";
 
+/** What each strip's search box says while empty. */
+export const STRIP_PLACEHOLDERS: Readonly<
+  Record<"filter" | "group" | "sort", string>
+> = {
+  filter: "Filter by…",
+  group: "Group by…",
+  sort: "Sort by…",
+};
+
+/** The operators whose values are options picked from the field. */
+export const PICKING_OPERATORS: ReadonlySet<QueryOperator> = new Set([
+  "ALL_OF",
+  "ANY",
+  "IS",
+]);
+
 /** The operators whose matches have a score. */
 export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "MATCHES",
   "MEANS",
   "SIMILAR_TO",
+]);
+
+/** The operators whose rules are finished with no value. */
+export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([
+  "ANY",
 ]);

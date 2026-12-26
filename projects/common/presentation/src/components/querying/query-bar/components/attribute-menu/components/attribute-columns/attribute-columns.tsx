@@ -1,0 +1,140 @@
+import { useEffect, useRef as useReference } from "react";
+
+import { LOAD_FAILED_WORDS } from "../../../../query-bar.constants";
+import { toRows } from "../attribute-row/attribute-row.utilities";
+import { AttributeTree } from "../attribute-tree/attribute-tree";
+import { listPaths } from "../attribute-tree/attribute-tree.utilities";
+import { ValuePanel } from "../value-panel/value-panel";
+
+import type { QueryState } from "../../../../query-bar.types";
+import type {
+  Attribute,
+  AttributeRowActions,
+  AttributeRowModel,
+  AttributeView,
+} from "../../attribute-menu.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** What is open, and what its rows do. */
+export interface AttributeColumnsProperties {
+  actions: AttributeRowActions;
+  className?: string | undefined;
+  /** Starts the first column's row ids, and is its own. */
+  id: string;
+  /** What the first column is named. */
+  label: string;
+  onChange: (query: QueryState) => void;
+  onOpen?: ((slug: string) => void) | undefined;
+  /** The open root, then the open attribute. */
+  open: readonly string[];
+  renderRowEnd?:
+    | ((attribute: Attribute, tabIndex: number) => ReactNode)
+    | undefined;
+  timeZone?: string | undefined;
+  toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
+  view: AttributeView;
+}
+
+// 🧩 Component
+
+/**
+ * Renders the roots, then what each open row holds, scrolling sideways inside itself so the page never does.
+ */
+export function AttributeColumns(
+  properties: Readonly<AttributeColumnsProperties>,
+): ReactNode {
+  const { actions, className = "relative flex min-w-0 overflow-x-auto" } =
+    properties;
+  const { id, label, onChange, onOpen, open, view } = properties;
+  const { either, failed, index, limits, loading, query } = view;
+
+  // 🪝 Hooks
+  const scroller = useReference<HTMLDivElement>(null);
+
+  // 🏗 Setup
+  const columns: { rows: AttributeRowModel[]; slug: string }[] = [];
+
+  for (let level = 0; level <= Math.min(open.length, 2); level++) {
+    const nodes = listPaths(view, open.slice(0, level));
+
+    columns.push({
+      rows: toRows(view, nodes, open),
+      slug: open[level - 1] ?? "",
+    });
+  }
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+  // The column just opened is the last, which a narrow menu has to reach.
+  useEffect(() => {
+    const element = scroller.current;
+
+    if (element !== null) element.scrollLeft = element.scrollWidth;
+  }, [open, scroller]);
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      ref={scroller}
+      className={className}
+      data-testid="attribute-columns"
+    >
+      {columns.map(({ rows, slug }, level) => {
+        const parent = index.attributes.get(slug);
+        const isTyped = level === 2 && index.inputs.has(slug);
+        const isFailed = level === 2 && failed.has(slug);
+        let status: string | undefined;
+
+        if (level === 2 && rows.length === 0) status = "No values";
+
+        if (level === 2 && loading.has(slug)) status = "Loading…";
+
+        if (isFailed) status = LOAD_FAILED_WORDS;
+
+        return (
+          <div
+            key={slug}
+            className="relative max-h-[min(24rem,60vh)] w-64 max-w-[85vw] shrink-0 overflow-y-auto border-s first:border-s-0"
+            data-level={level}
+            data-typed={isTyped || undefined}
+          >
+            {isTyped && parent ? (
+              <ValuePanel
+                attribute={parent}
+                either={either}
+                limits={limits}
+                onChange={onChange}
+                query={query}
+                timeZone={properties.timeZone}
+              />
+            ) : (
+              <AttributeTree
+                actions={actions}
+                id={level === 0 ? id : undefined}
+                label={parent?.name ?? label}
+                level={level}
+                renderRowEnd={properties.renderRowEnd}
+                rows={status === undefined ? rows : []}
+                status={
+                  status === undefined
+                    ? undefined
+                    : {
+                        onRetry: isFailed ? () => onOpen?.(slug) : undefined,
+                        text: status,
+                      }
+                }
+                toIcon={properties.toIcon}
+                view={view}
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,3 +1,4 @@
+import type { FacetSource } from "../query-bar/components/facet-actions/facet-actions.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -6,6 +7,11 @@ import type { ReactNode } from "react";
 
 /** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
+  /**
+   * Opens the facet's actions from its name, in place of the ellipsis. Select's
+   * come from `options`, and its `menu` is what Replace opens.
+   */
+  actions?: FacetSource | undefined;
   /**
    * Why the facet cannot change; it draws locked, without menus or segments.
    */

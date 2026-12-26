@@ -605,6 +605,45 @@ describe(PostgresqlTransferService, () => {
   );
 
   it(
+    "fires the change triggers of the tables it replaces, which the restore creates after the rows",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [local, cluster]) {
+        await database.query("CREATE SCHEMA marks");
+        await database.query("CREATE TABLE marks.changes (source text)");
+        await database.query(
+          `CREATE FUNCTION marks.mark() RETURNS trigger LANGUAGE plpgsql AS $$
+           BEGIN INSERT INTO marks.changes VALUES (TG_TABLE_NAME); RETURN NULL; END $$`,
+        );
+        await database.query(
+          `CREATE TRIGGER mark AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON fixture.widgets
+           FOR EACH STATEMENT EXECUTE FUNCTION marks.mark()`,
+        );
+      }
+      onTestFinished(async () => {
+        for (const database of [local, cluster]) {
+          await database.query("DROP SCHEMA marks CASCADE");
+        }
+      });
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local')",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan({ mode: "replace" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "local",
+      });
+      await expect(
+        cluster.query("SELECT source FROM marks.changes"),
+      ).resolves.toStrictEqual([{ source: "widgets" }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
     "succeeds when the target's schema has no materialized views",
     async () => {
       expect.hasAssertions();

@@ -148,6 +148,16 @@ export class PostgresTableNameError extends Error {
   }
 }
 
+/** Restored tables whose triggers did not all run, and the SQL that runs them. */
+export class PostgresTriggersError extends Error {
+  constructor(detail: string, statements: readonly string[]) {
+    super(
+      `The tables were restored, but running their triggers failed, so copies those triggers maintain are stale: ${detail}. To run them, run in the target: ${statements.join("; ")}`,
+    );
+    this.name = PostgresTriggersError.name;
+  }
+}
+
 /**
  * A truncate that could not connect or run, carrying the driver's own
  * error text with credentials masked. The truncate did not take effect.

@@ -1,6 +1,13 @@
 import { useCallback } from "react";
 
+import {
+  getLayoutDays,
+  getRangeDays,
+  toDays,
+} from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { PHONE_LAYOUT_CLASS_NAME } from "../../../../../layouts/layouts.constants";
+
+import { LAYOUT_UNITS } from "./use-layouts.constants";
 
 import type { EventsDataset } from "../../../../../calendar-frame/events-api.types";
 import type { CreateDatePicker } from "../../../../../layouts/hooks/use-layout-toolbar/hooks/use-toolbar-filters/use-toolbar-filters.types";
@@ -21,15 +28,22 @@ export function useLayouts(): UseLayoutsResult {
    * The date picker's shown days and range handler; none without one.
    */
   const createDatePicker = useCallback<CreateDatePicker>((context) => {
-    const { anchor, dates, lastDay, layout, onRangeChange, scale, timeZone } =
-      context;
+    const { anchor, lastDay, layout, onRangeChange, scale, timeZone } = context;
+
+    // The month layout names its own month, not its grid's leading and trailing
+    // days. With no last day, a range is the anchor's month.
+    const [from, to] = toDays(
+      layout === "calendar-month"
+        ? getRangeDays(anchor)
+        : getLayoutDays(layout, anchor, { lastDay, scale }).visible,
+    );
 
     return onRangeChange === undefined
       ? undefined
       : {
-          layout,
           onApply: onRangeChange,
-          range: dates.getPickerRange(layout, anchor, { lastDay, scale }),
+          range: { from, to },
+          smallest: LAYOUT_UNITS[layout],
           timeZone,
         };
   }, []);

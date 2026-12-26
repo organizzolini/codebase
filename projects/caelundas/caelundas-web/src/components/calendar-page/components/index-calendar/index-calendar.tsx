@@ -1,6 +1,9 @@
 import { Layouts } from "../../../layouts/layouts";
-import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
 import { useCalendarQuery } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query";
+import {
+  readDates,
+  readDateView,
+} from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { LAYOUT_PERIODS } from "../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
 import { QueryBar } from "../../../query-bar/query-bar";
 import { findPagePlace } from "../../calendar-page-place.utilities";
@@ -61,7 +64,7 @@ export function IndexCalendar(
 
   // 🏗 Setup
   const search = layoutHandlers.params;
-  const view = readDateView(search.filter, layout);
+  const view = readDateView(readDates(search.filter), layout);
 
   // 💪 Handlers
 

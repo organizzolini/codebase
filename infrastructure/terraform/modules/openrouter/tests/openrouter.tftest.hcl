@@ -1,20 +1,15 @@
 mock_provider "openrouter" {}
 
 variables {
-  management_key                 = "mock-key"
-  workspace_id                   = "a55a93d8-c818-5cf7-9119-f46e67835043"
-  refresh_documentation_key_name = "Default key"
-  refresh_documentation_key_hash = "mock-hash"
-  models = [
-    "nvidia/nemotron-3.5-super-vl:free",
-    "google/gemma-4-31b-it:free",
-  ]
-  guardrail_allowed_models = [
+  management_key      = "mock-key"
+  workspace_id        = "a55a93d8-c818-5cf7-9119-f46e67835043"
+  affirmancy_key_name = "Default key"
+  affirmancy_key_hash = "mock-hash"
+  affirmancy_guardrail_allowed_models = [
     "nvidia/nemotron-3.5-super-vl-20261015:free",
     "google/gemma-4-31b-it-20260402:free",
   ]
-  refresh_documentation_limit_usd = 5
-  preset_slug                     = "refresh-documentation"
+  affirmancy_limit_usd = 5
   sempientor_models = [
     "google/gemma-4-31b-it:free",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -32,24 +27,24 @@ variables {
   sempientor_limit_usd = 5
 }
 
-run "the_guardrail_caps_the_monthly_limit_and_outputs_the_preset" {
+run "the_affirmancy_guardrail_caps_the_monthly_limit" {
   command = plan
 
   assert {
-    condition     = openrouter_guardrail.refresh_documentation.limit_usd == 5 && openrouter_guardrail.refresh_documentation.reset_interval == "monthly" && output.preset_model_id == "@preset/refresh-documentation"
-    error_message = "The guardrail must cap the monthly limit at $5 and output @preset/refresh-documentation."
+    condition     = openrouter_guardrail.affirmancy.limit_usd == 5 && openrouter_guardrail.affirmancy.reset_interval == "monthly"
+    error_message = "The guardrail must cap the monthly limit at $5."
   }
 }
 
-run "the_guardrail_allows_a_listed_non_free_model_with_the_same_cap" {
+run "the_affirmancy_guardrail_allows_a_listed_non_free_model_with_the_same_cap" {
   command = plan
 
   variables {
-    guardrail_non_free_models = ["anthropic/claude-haiku-5.5-20261007"]
+    affirmancy_guardrail_non_free_models = ["anthropic/claude-haiku-5.5-20261007"]
   }
 
   assert {
-    condition     = contains(openrouter_guardrail.refresh_documentation.allowed_models, "anthropic/claude-haiku-5.5-20261007") && openrouter_guardrail.refresh_documentation.limit_usd == 5
+    condition     = contains(openrouter_guardrail.affirmancy.allowed_models, "anthropic/claude-haiku-5.5-20261007") && openrouter_guardrail.affirmancy.limit_usd == 5
     error_message = "The guardrail must allow the listed non-free model and keep the $5 cap."
   }
 
@@ -59,14 +54,14 @@ run "the_guardrail_allows_a_listed_non_free_model_with_the_same_cap" {
   }
 }
 
-run "a_non_free_model_is_refused" {
+run "a_non_free_affirmancy_model_is_refused" {
   command = plan
 
   variables {
-    models = ["openai/gpt-4o"]
+    affirmancy_guardrail_allowed_models = ["openai/gpt-4o"]
   }
 
-  expect_failures = [var.models]
+  expect_failures = [var.affirmancy_guardrail_allowed_models]
 }
 
 run "sempientor_gets_its_own_guardrail_key_and_preset" {

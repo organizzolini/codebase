@@ -13,6 +13,7 @@ import {
   findNumberLimits,
   findOption,
   toChanges,
+  toFilterLimitReason,
 } from "../../../../query-bar.utilities";
 
 import {
@@ -207,7 +208,7 @@ export function toFilterLimit(
       ? undefined
       : {
           blocks: (added) => countFilterNodes(toNext(added)) > maximum,
-          reason: `Filter limit reached: ${maximum} parts.`,
+          reason: toFilterLimitReason(maximum),
         };
 }
 
