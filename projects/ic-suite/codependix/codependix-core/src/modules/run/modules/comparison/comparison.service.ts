@@ -182,14 +182,14 @@ export class ComparisonService {
     const before = this.rename(args.before, after, args.renames);
     const now = new Set(after.projects.map(({ name }) => name));
     const then = new Set(before.projects.map(({ name }) => name));
-    const compare = (graph: CodependixGraphType): ComparedGraph =>
+    const diff = (graph: CodependixGraphType): ComparedGraph =>
       this.compareGraph(after.graphs[graph], before.graphs[graph]);
 
     return {
       graphs: {
-        fileImports: compare("fileImports"),
-        nestjsModules: compare("nestjsModules"),
-        nxProjects: compare("nxProjects"),
+        fileImports: diff("fileImports"),
+        nestjsModules: diff("nestjsModules"),
+        nxProjects: diff("nxProjects"),
       },
       projects: {
         created: [...now].filter((name) => !then.has(name)).toSorted(),

@@ -5,6 +5,7 @@ import { Injectable } from "@nestjs/common";
 import { MODULE_GRAPH_AMBIENT_MINIMUM_MODULES } from "./module-graph.constants";
 
 import type { NestjsExploredModule } from "../nestjs-project/nestjs-project.types";
+import type { ModuleIdentity } from "./module-graph.types";
 import type {
   NestjsModuleGraph,
   NestjsModuleGraphEdge,
@@ -33,7 +34,7 @@ export class ModuleGraphService {
   /** Walks the tree into the edges worth drawing and the nodes they touch. */
   private collectEdgesAndNodes(
     tree: NestjsExploredModule[],
-    ambientModuleNames: Set<string>,
+    ambient: ReadonlyMap<ModuleIdentity, string>,
   ): {
     connectedModuleNames: Set<string>;
     edges: NestjsModuleGraphEdge[];
@@ -58,8 +59,9 @@ export class ModuleGraphService {
     }
 
     for (const node of tree) {
-      for (const importedName of node.imports) {
-        if (ambientModuleNames.has(importedName)) continue;
+      for (const [index, importedName] of node.imports.entries()) {
+        if (ambient.has(this.identifyImport(node, index, importedName)))
+          continue;
 
         edges.push({ source: node.name, target: importedName });
         connectedModuleNames.add(node.name);
@@ -97,41 +99,6 @@ export class ModuleGraphService {
     );
   }
 
-  /** Counts how many modules import each module. */
-  private countInboundEdges(tree: NestjsExploredModule[]): Map<string, number> {
-    const inboundCounts = new Map<string, number>();
-
-    for (const node of tree) {
-      for (const importedName of node.imports) {
-        inboundCounts.set(
-          importedName,
-          (inboundCounts.get(importedName) ?? 0) + 1,
-        );
-      }
-    }
-
-    return inboundCounts;
-  }
-
-  /**
-   * Names modules imported by all the others, since a global module is registered into every module.
-   */
-  private findAmbientModuleNames(tree: NestjsExploredModule[]): Set<string> {
-    const ambientModuleNames = new Set<string>();
-
-    if (tree.length < MODULE_GRAPH_AMBIENT_MINIMUM_MODULES) {
-      return ambientModuleNames;
-    }
-
-    for (const [moduleName, count] of this.countInboundEdges(tree)) {
-      if (count >= tree.length - 1) {
-        ambientModuleNames.add(moduleName);
-      }
-    }
-
-    return ambientModuleNames;
-  }
-
   /** Sorts names into a stable order. */
   private sortNames(names: Set<string> | string[]): string[] {
     return [...names].toSorted((first, second) => first.localeCompare(second));
@@ -144,10 +111,10 @@ export class ModuleGraphService {
     tree: NestjsExploredModule[],
     projectName: string,
   ): NestjsModuleGraph {
-    const ambientModuleNames = this.findAmbientModuleNames(tree);
+    const ambient = this.findAmbientModules(tree);
     const { connectedModuleNames, edges, nodes } = this.collectEdgesAndNodes(
       tree,
-      ambientModuleNames,
+      ambient,
     );
     const sortedNodes = nodes.toSorted((first, second) =>
       this.compareNodes(first, second),
@@ -157,7 +124,7 @@ export class ModuleGraphService {
     );
 
     return {
-      ambientModuleNames: this.sortNames(ambientModuleNames),
+      ambientModuleNames: this.sortNames(new Set(ambient.values())),
       edges: edges.toSorted((first, second) =>
         this.compareEdges(first, second),
       ),
@@ -172,5 +139,39 @@ export class ModuleGraphService {
   /** Derives the project-relative folder a module belongs to from its declaring file. */
   deriveModuleFolder(node: NestjsModuleGraphNode): string {
     return path.posix.dirname(node.declaringFile.replaceAll("\\", "/"));
+  }
+
+  /**
+   * The modules all the others import, since a global module is registered into every module. Keyed by class, so namesakes are counted apart.
+   */
+  findAmbientModules(
+    tree: readonly NestjsExploredModule[],
+  ): Map<ModuleIdentity, string> {
+    const ambient = new Map<ModuleIdentity, string>();
+
+    if (tree.length < MODULE_GRAPH_AMBIENT_MINIMUM_MODULES) return ambient;
+
+    const counts = new Map<ModuleIdentity, number>();
+
+    for (const module of tree) {
+      for (const [index, name] of module.imports.entries()) {
+        const identity = this.identifyImport(module, index, name);
+        const count = (counts.get(identity) ?? 0) + 1;
+        counts.set(identity, count);
+
+        if (count >= tree.length - 1) ambient.set(identity, name);
+      }
+    }
+
+    return ambient;
+  }
+
+  /** What tells one of a module's imports from another of the same name. */
+  identifyImport(
+    { importedClasses }: NestjsExploredModule,
+    index: number,
+    name: string,
+  ): ModuleIdentity {
+    return importedClasses?.[index] ?? name;
   }
 }

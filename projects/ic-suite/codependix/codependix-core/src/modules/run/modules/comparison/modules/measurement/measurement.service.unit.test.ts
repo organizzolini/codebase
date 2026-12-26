@@ -2,6 +2,7 @@ import { ConfigurationService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
+import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -11,6 +12,7 @@ import {
 } from "../../../../../../../testing/measured-workspace";
 import { projectGraphOf } from "../../../../../../../testing/project-graph";
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
+import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
@@ -95,8 +97,10 @@ describe(MeasurementService, () => {
         BoundaryCyclesService,
         ConfigurationService,
         GraphReaderService,
+        LoggerService,
         ModuleImportsService,
         NeighborhoodService,
+        NestjsProjectService,
         PythonService,
         TypescriptService,
         WorkspaceGraphService,
@@ -203,6 +207,8 @@ describe(MeasurementService, () => {
   });
 
   it("names a module no project declares by its class alone", async () => {
+    const warn = vi.spyOn(LoggerService.prototype, "warn");
+
     const measurement = await measured(
       {},
       {
@@ -224,6 +230,11 @@ describe(MeasurementService, () => {
     expect(
       measurement.graphs.nestjsModules.edges.map(({ target }) => target),
     ).toStrictEqual([{ name: "OutsideModule" }]);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("not listed"),
+      undefined,
+      { imports: ["OutsideModule → FurtherModule"], project: "app" },
+    );
   });
 
   it.each([
@@ -259,6 +270,7 @@ describe(MeasurementService, () => {
       "own.json": JSON.stringify({ graphs: ["nx"] }),
     });
     const service = await measurementService(PROJECTS);
+    const warn = vi.spyOn(LoggerService.prototype, "warn");
 
     const measurement = await service.measure({
       configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
@@ -268,6 +280,96 @@ describe(MeasurementService, () => {
     });
 
     expect(measurement.graphs.nestjsModules.edges).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining("older format"),
+      undefined,
+      expect.objectContaining({ projects: ["app", "lib"] }),
+    );
+  });
+
+  it.each([
+    ["a syntax error", "own.json", { "own.json": "{" }],
+    ["a failed import", "own.ts", { "own.ts": 'import "./gone";\n' }],
+    ["a wrong path", "gone.json", {}],
+  ])(
+    "surfaces %s in its own configuration, naming the projects",
+    async (_case, own, files: Record<string, string>) => {
+      const root = writeWorkspace(PROJECTS, files);
+      const service = await measurementService(PROJECTS);
+
+      await expect(
+        service.measure({
+          configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
+          directories: [],
+          ownConfigurationPath: `${root}/${own}`,
+          workingDirectory: root,
+        }),
+      ).rejects.toThrow(/the configuration of app, lib could not be read: ./);
+    },
+  );
+
+  it("lists once an import two containers hold", async () => {
+    const measurement = await measured(
+      {},
+      {
+        app: {
+          dependencies: ["lib"],
+          files: PROJECTS["app"]?.files ?? {},
+          tags: ["framework:nestjs"],
+        },
+        lib: {
+          files: {
+            "src/leaf.module.ts": moduleSource("LeafModule"),
+            "src/lib.module.ts": moduleSource("LibraryModule", {
+              LeafModule: "./leaf.module",
+            }),
+          },
+          tags: ["framework:nestjs"],
+        },
+      },
+    );
+
+    expect(
+      measurement.graphs.nestjsModules.edges.map(
+        ({ source, target }) => `${source.name} ${target.name}`,
+      ),
+    ).toStrictEqual(["AppModule LibraryModule", "LibraryModule LeafModule"]);
+  });
+
+  it("lists once the imports of a module registered twice", async () => {
+    const measurement = await measured(
+      {},
+      {
+        app: {
+          files: {
+            "src/app.module.ts": [
+              'import { Module } from "@nestjs/common";',
+              'import { SettingsModule } from "./settings.module";',
+              "export class AppModule {}",
+              'Module({ imports: [SettingsModule.forRoot("a"), SettingsModule.forRoot("b")] })(AppModule);',
+              "",
+            ].join("\n"),
+            "src/leaf.module.ts": moduleSource("LeafModule"),
+            "src/settings.module.ts": [
+              'import { LeafModule } from "./leaf.module";',
+              "export class SettingsModule {",
+              "  static forRoot(key) {",
+              "    return { imports: [LeafModule], module: SettingsModule, providers: [{ provide: key, useValue: key }] };",
+              "  }",
+              "}",
+              "",
+            ].join("\n"),
+          },
+          tags: ["framework:nestjs"],
+        },
+      },
+    );
+
+    expect(
+      measurement.graphs.nestjsModules.edges.map(
+        ({ source, target }) => `${source.name} ${target.name}`,
+      ),
+    ).toStrictEqual(["AppModule SettingsModule", "SettingsModule LeafModule"]);
   });
 
   it("shows Nx's own error, with the plugin it names", async () => {

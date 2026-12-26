@@ -22,7 +22,7 @@ export interface CodependixComparison {
   };
 }
 
-/** Both refs' dependencies and cycles, as one side holds them. */
+/** A side's dependencies and cycles. */
 export interface CodependixMeasurement {
   readonly graphs: Readonly<Record<CodependixGraphType, MeasuredGraph>>;
   /** The projects compared, on this side. */

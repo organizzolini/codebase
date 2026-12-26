@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { LoggerModule } from "@codebase/observability";
+
+import { ModuleGraphModule } from "../../../../../../../module-graph/module-graph.module";
 import { NeighborhoodModule } from "../../../../../../../neighborhood/neighborhood.module";
 import { NestjsProjectModule } from "../../../../../../../nestjs-project/nestjs-project.module";
 import { GraphReaderModule } from "../../../../../graph-reader/graph-reader.module";
@@ -10,7 +13,13 @@ import { ModuleImportsService } from "./module-imports.service";
 @Module({
   controllers: [],
   exports: [ModuleImportsService],
-  imports: [GraphReaderModule, NeighborhoodModule, NestjsProjectModule],
+  imports: [
+    GraphReaderModule,
+    LoggerModule,
+    ModuleGraphModule,
+    NeighborhoodModule,
+    NestjsProjectModule,
+  ],
   providers: [ModuleImportsService],
 })
 export class ModuleImportsModule {}

@@ -2,6 +2,9 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { LoggerService } from "@codebase/observability";
+
+import { ModuleGraphService } from "../../../../../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
 import { GraphReaderService } from "../../../../../graph-reader/graph-reader.service";
@@ -26,9 +29,13 @@ export class ModuleImportsService {
 
   constructor(
     private readonly graphReaderService: GraphReaderService,
+    private readonly logger: LoggerService,
+    private readonly moduleGraphService: ModuleGraphService,
     private readonly neighborhoodService: NeighborhoodService,
     private readonly nestjsProjectService: NestjsProjectService,
-  ) {}
+  ) {
+    this.logger.setContext(ModuleImportsService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -100,30 +107,50 @@ export class ModuleImportsService {
     context: MeasurementContext,
     project: NestjsProject,
   ): Promise<MeasuredEdges> {
-    const { graph, tree } = await this.graphReaderService.readModuleGraph(
+    const { tree } = await this.graphReaderService.readModuleGraph(
       context.builtGraphs,
       project,
     );
     const modules = await this.listModules(context, project);
-    const drawn = new Set(
-      graph.edges.map(({ source, target }) => `${source} ${target}`),
-    );
+    const ambient = this.moduleGraphService.findAmbientModules(tree);
     const place = (
       name: string,
       moduleClass: Type<unknown> | undefined,
     ): MeasuredNode => (moduleClass && modules.get(moduleClass)) ?? { name };
-
-    return tree.flatMap(({ importedClasses, imports, moduleClass, name }) =>
-      imports.flatMap((imported, index) =>
-        drawn.has(`${name} ${imported}`)
-          ? [
+    const edges = tree.flatMap((module) =>
+      module.imports.flatMap((imported, index) =>
+        ambient.has(
+          this.moduleGraphService.identifyImport(module, index, imported),
+        )
+          ? []
+          : [
               {
-                source: place(name, moduleClass),
-                target: place(imported, importedClasses?.[index]),
+                source: place(module.name, module.moduleClass),
+                target: place(imported, module.importedClasses?.[index]),
               },
-            ]
-          : [],
+            ],
       ),
+    );
+    this.reportOmitted(project, edges);
+
+    return edges;
+  }
+
+  /** Says which imports have no project at either end, so none lists them. */
+  private reportOmitted(project: NestjsProject, edges: MeasuredEdges): void {
+    const imports = edges
+      .filter(
+        ({ source, target }) =>
+          source.project === undefined && target.project === undefined,
+      )
+      .map(({ source, target }) => `${source.name} → ${target.name}`);
+
+    if (imports.length === 0) return;
+
+    this.logger.warn(
+      "⚠️ Omitted NestJS imports not listed anywhere: no module file of the project or its dependencies exports either end",
+      undefined,
+      { imports, project: project.name },
     );
   }
 

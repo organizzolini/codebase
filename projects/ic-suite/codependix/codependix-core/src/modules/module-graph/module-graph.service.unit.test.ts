@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ModuleGraphService } from "./module-graph.service";
 
 import type { NestjsExploredModule } from "../nestjs-project/nestjs-project.types";
+import type { Type } from "@nestjs/common";
 
 /** Builds an explored module with sensible defaults for a test. */
 function buildNode(
@@ -211,6 +212,47 @@ describe(ModuleGraphService, () => {
           name: "DynamicModule",
         }),
       ).toBe(".");
+    });
+  });
+
+  describe("two classes of one name", () => {
+    it("counts each class's importers on its own", () => {
+      const newClass = (): Type<unknown> =>
+        class {
+          readonly isModule = true;
+        };
+      const [First, Second] = [newClass(), newClass()] as const;
+      const module = (
+        name: string,
+        moduleClass: Type<unknown>,
+        importedClasses: Type<unknown>[] = [],
+      ): NestjsExploredModule => ({
+        importedClasses,
+        imports: importedClasses.map(() => "SharedModule"),
+        moduleClass,
+        name,
+      });
+      const [A, B, C, D] = [
+        newClass(),
+        newClass(),
+        newClass(),
+        newClass(),
+      ] as const;
+
+      const graph = new ModuleGraphService().buildGraph(
+        [
+          module("SharedModule", First),
+          module("SharedModule", Second),
+          module("AModule", A, [First]),
+          module("BModule", B, [First]),
+          module("CModule", C, [Second]),
+          module("DModule", D, [Second, First]),
+        ],
+        "app",
+      );
+
+      expect(graph.ambientModuleNames).toStrictEqual([]);
+      expect(graph.edges).toHaveLength(5);
     });
   });
 });

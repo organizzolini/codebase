@@ -221,6 +221,33 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(countChanges(comparison)).toBe(0);
   });
 
+  it.each([
+    ["the branch adds", "added.json", () => undefined],
+    [
+      "the branch moved",
+      "moved.json",
+      (repository: ComparedRepository) => {
+        repository.git("mv", "codependix.config.json", "moved.json");
+      },
+    ],
+  ])(
+    "compares under a configuration %s",
+    async (_case, configurationPath, change) => {
+      const repository = await comparedRepository(PROJECTS);
+      change(repository);
+      repository.write({
+        [configurationPath]: JSON.stringify({
+          projectConfigurationPath: configurationPath,
+          projectTsconfigPath: "tsconfig.json",
+        }),
+      });
+
+      const comparison = await repository.compare({ configurationPath });
+
+      expect(countChanges(comparison)).toBe(0);
+    },
+  );
+
   it("says which side failed, with its own error", async () => {
     const repository = await comparedRepository({
       app: {

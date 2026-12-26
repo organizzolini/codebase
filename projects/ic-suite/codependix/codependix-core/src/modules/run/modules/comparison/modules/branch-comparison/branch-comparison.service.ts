@@ -54,6 +54,18 @@ export class BranchComparisonService {
 
   // 🔏 Private Methods
 
+  /** Where the before side holds the configuration, if it holds it at all. */
+  private findOwnConfiguration(
+    branch: Branch,
+    configuration: string,
+  ): string | undefined {
+    const [before] = [...branch.renames].find(
+      ([, after]) => after === configuration,
+    ) ?? [configuration];
+
+    return branch.before.paths.includes(before) ? before : undefined;
+  }
+
   /** Measures both sides at once, each asked for its own workspace root. */
   private async measureSides(
     branch: Branch,
@@ -63,6 +75,11 @@ export class BranchComparisonService {
     const configuration = path.relative(
       args.workingDirectory,
       path.resolve(args.workingDirectory, args.configurationPath),
+    );
+
+    const own = this.findOwnConfiguration(
+      branch,
+      path.posix.join(folder, configuration),
     );
 
     return this.sidesService.exchange({
@@ -76,8 +93,8 @@ export class BranchComparisonService {
           configurationPath: after,
           directories: this.namedOn(side, branch, args),
           ownConfigurationPath:
-            side === "before"
-              ? path.join(directory, folder, configuration)
+            side === "before" && own !== undefined
+              ? path.join(directory, own)
               : undefined,
           workspaceRoot: path.join(directory, folder),
         };
@@ -115,6 +132,15 @@ export class BranchComparisonService {
     return directories.map((root) =>
       followProject({ name: root, root }, backwards),
     );
+  }
+
+  /** Makes each side ready to be measured, as the checkout is. */
+  private prepareSides({ after, before, root }: Branch): void {
+    // Made a repository before the links, which are no part of a side.
+    for (const { directory } of [before, after]) {
+      this.snapshotsService.initialize(directory);
+      this.linksService.link({ directory, root });
+    }
   }
 
   /** Both sides as measured, or one error naming what could not be read. */
@@ -204,11 +230,7 @@ export class BranchComparisonService {
     });
 
     try {
-      // Made a repository before the links, which are no part of a side.
-      for (const { directory } of [branch.before, branch.after]) {
-        this.snapshotsService.initialize(directory);
-        this.linksService.link({ directory, root: branch.root });
-      }
+      this.prepareSides(branch);
 
       const measurements = this.readMeasurements(
         await this.measureSides(branch, located),

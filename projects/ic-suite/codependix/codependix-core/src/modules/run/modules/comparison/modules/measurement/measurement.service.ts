@@ -3,8 +3,12 @@ import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
+import { ZodError } from "zod";
+
+import { LoggerService } from "@codebase/observability";
 
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
+import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
@@ -45,12 +49,16 @@ export class MeasurementService {
     private readonly boundaryCyclesService: BoundaryCyclesService,
     private readonly configurationService: ConfigurationService,
     private readonly graphReaderService: GraphReaderService,
+    private readonly logger: LoggerService,
     private readonly moduleImportsService: ModuleImportsService,
     private readonly neighborhoodService: NeighborhoodService,
+    private readonly nestjsProjectService: NestjsProjectService,
     private readonly pythonService: PythonService,
     private readonly typescriptService: TypescriptService,
     private readonly workspaceGraphService: WorkspaceGraphService,
-  ) {}
+  ) {
+    this.logger.setContext(MeasurementService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -157,21 +165,37 @@ export class MeasurementService {
    */
   private async readConfiguration(
     args: MeasureArguments,
-    projects: readonly NxProject[],
+    projects: { all: readonly NxProject[]; covered: readonly NxProject[] },
   ): Promise<ResolvedCodependixConfiguration> {
     const configuration = await this.configurationService.loadConfiguration({
       configurationPath: args.configurationPath,
     });
-    const own = await this.readOwnRootModules(args.ownConfigurationPath);
-    const shared = configuration.nestjsRootModules;
-    const rootModules = projects.flatMap(({ absoluteRoot, name }) => {
-      const found = [shared[name], own[name]].find(
-        (entry) =>
-          entry !== undefined &&
-          existsSync(path.join(absoluteRoot, entry.file)),
-      );
+    const isHeld = (
+      { absoluteRoot, name }: NxProject,
+      entries: ResolvedCodependixConfiguration["nestjsRootModules"],
+    ): boolean => {
+      const entry = entries[name];
 
-      return found === undefined ? [] : [[name, found] as const];
+      return (
+        entry !== undefined && existsSync(path.join(absoluteRoot, entry.file))
+      );
+    };
+    const shared = configuration.nestjsRootModules;
+    const own = await this.readOwnRootModules(
+      args.ownConfigurationPath,
+      projects.covered
+        .filter(
+          (project) =>
+            this.nestjsProjectService.isNestjsProject(project) &&
+            !isHeld(project, shared),
+        )
+        .map(({ name }) => name),
+    );
+    const rootModules = projects.all.flatMap((project) => {
+      const found = [shared, own].find((entries) => isHeld(project, entries));
+      const entry = found?.[project.name];
+
+      return entry === undefined ? [] : [[project.name, entry] as const];
     });
 
     return {
@@ -204,24 +228,32 @@ export class MeasurementService {
       directories.map((directory) => path.resolve(workingDirectory, directory)),
     );
 
+    const covered = projects.filter(
+      ({ absoluteRoot }) =>
+        named.size === 0 || named.has(path.resolve(absoluteRoot)),
+    );
+
     return {
       builtGraphs: createBuiltGraphs(),
-      configuration: await this.readConfiguration(args, projects),
-      covered: projects.filter(
-        ({ absoluteRoot }) =>
-          named.size === 0 || named.has(path.resolve(absoluteRoot)),
-      ),
+      configuration: await this.readConfiguration(args, {
+        all: projects,
+        covered,
+      }),
+      covered,
       graph,
       projects,
       workingDirectory,
     };
   }
 
-  /** A configuration only the before side reads, which may predate today's format. */
+  /**
+   * This checkout's own root modules, read only for the projects the shared configuration misses. An older format is ignored.
+   */
   private async readOwnRootModules(
     configurationPath: string | undefined,
+    projects: readonly string[],
   ): Promise<ResolvedCodependixConfiguration["nestjsRootModules"]> {
-    if (configurationPath === undefined) return {};
+    if (configurationPath === undefined || projects.length === 0) return {};
 
     try {
       const own = await this.configurationService.loadConfiguration({
@@ -229,8 +261,21 @@ export class MeasurementService {
       });
 
       return own.nestjsRootModules;
-    } catch {
-      return {};
+    } catch (error) {
+      if (error instanceof ZodError) {
+        this.logger.warn(
+          "⚠️ Ignored this side's configuration, which is of an older format",
+          undefined,
+          { error: error.message, projects },
+        );
+
+        return {};
+      }
+
+      throw new Error(
+        `❌ the configuration of ${projects.join(", ")} could not be read: ${describeError(error)}`,
+        { cause: error },
+      );
     }
   }
 
