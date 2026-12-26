@@ -34,10 +34,18 @@ export const CODOMETER_BASELINE: ComparisonBaseline = {
 export const COMPARISON_TOOLS: readonly ComparisonTool[] = [
   {
     baseline: CODOMETER_BASELINE,
-    hasLinkAndLimit: true,
+    hasLimit: true,
+    hasLink: true,
     hasOldSection: true,
     name: "codometer",
     target: "configuration:codometer-compare",
+  },
+  {
+    hasLimit: true,
+    hasLink: false,
+    hasOldSection: false,
+    name: "callidescope",
+    target: "configuration:callidescope-compare",
   },
 ];
 

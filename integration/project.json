@@ -38,6 +38,14 @@
       }
     },
     "build-projects": {},
+    "callidescope-comment": {
+      "cache": false,
+      "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts comment-comparison callidescope",
+      "description": "Comments what callidescope's comparison found on the pull request `PULL_REQUEST` names; it runs `configuration:callidescope-compare` itself. Uncached because it writes to GitHub.",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "catalog-manifests": {
       "cache": true,
       "description": "Enforce catalog: protocol for external dependencies in workspace package manifests. Named by `guard-code` through its targetDefault, so only a project that defines it runs it; its `inputs` read every manifest in the workspace, which is what pulls this project into the affected set when one changes.",

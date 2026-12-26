@@ -173,6 +173,14 @@ jobs:
             emoji: ⏲️
             comparison: true
             comparison-build: codometer-measure-build
+          # Traces the base and the merge at once, from source, so nothing is built
+          # first. About 6 minutes and 11 GB for every project, so 18 leaves room.
+          - target: callidescope-comment
+            name: Callidescope Compare
+            emoji: 🔬
+            comparison: true
+            comparison-build: ""
+            timeout-minutes: 18
           # A changed conformetry template selects no instance project, because
           # `.nxignore` hides it, so this is the one leg that asks the affected
           # run to add them. See `INCLUDE_TEMPLATES` below.

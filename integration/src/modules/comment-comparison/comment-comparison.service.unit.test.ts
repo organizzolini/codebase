@@ -14,7 +14,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
 
-import { COMPARISON_TOOLS } from "./comment-comparison.constants";
 import { CommentComparisonService } from "./comment-comparison.service";
 import { DescriptionSectionService } from "./modules/description-section/description-section.service";
 
@@ -169,7 +168,7 @@ describe(CommentComparisonService, () => {
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: [
-        "❌ unknown is no tool with a comparison to comment; name one of: codometer",
+        "❌ unknown is no tool with a comparison to comment; name one of: codometer, callidescope",
       ],
     });
     expect(commands).toStrictEqual([]);
@@ -542,26 +541,32 @@ describe(CommentComparisonService, () => {
     expect(body.endsWith(`too long._\n\n${NO_BASELINE}`)).toBe(true);
   });
 
-  it("never speaks of sizes for a tool with no baseline", async () => {
+  it("asks callidescope only to fit, with no baseline, links or old section", async () => {
     expect.hasAssertions();
 
-    vi.spyOn(COMPARISON_TOOLS, "find").mockReturnValue({
-      hasLinkAndLimit: false,
-      hasOldSection: false,
-      name: "codependix",
-      target: "configuration:codependix-compare",
-    });
-    const { bodies, commands, compared } = await comment(
+    const { bodies, commands, compared, output } = await comment(
       {},
       {
         environment: { COMPARISON_BUILD_OUTCOME: "failure" },
-        tool: "codependix",
+        tool: "callidescope",
       },
     );
+    const marker = "<!-- callidescope-compare -->";
 
-    expect(bodies).toStrictEqual(["<!-- codependix-compare -->\n## Report"]);
+    expect(compared).toStrictEqual([
+      "pnpm",
+      "exec",
+      "nx",
+      "run",
+      "configuration:callidescope-compare",
+      "--base=HEAD^1",
+      "--head=HEAD",
+      `--output=${output}`,
+      `--maximumCharacters=${String(65_536 - marker.length - 1)}`,
+    ]);
+    expect(bodies).toStrictEqual([`${marker}\n## Report`]);
     expect(commands.join("\n")).not.toContain("artifacts");
-    expect(compared.join(" ")).not.toContain("--baseline");
+    expect(commands).not.toContain(DESCRIPTION);
   });
 
   it.each([
