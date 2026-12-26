@@ -2,17 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import markdownLintBatchExecutor from "./batch-executor";
 import markdownLintExecutor from "./executor";
-import {
-  buildMarkdownLintArguments,
-  chargedRoots,
-} from "./markdown-lint.utilities";
 
+import type { MarkdownLintExecutorOptions } from "./markdown-lint.types";
 import type {
-  MarkdownLintBatchExecutorArguments,
-  MarkdownLintExecutorContext,
-  MarkdownLintExecutorOptions,
-} from "./markdown-lint.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** What a test has a process print. */
 type Printed = Pick<
@@ -22,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -42,8 +40,8 @@ const CONFIGURATION = "configuration/lint/markdownlint-cli2.config.jsonc";
 function buildArguments(
   names: string[],
   extra: Partial<MarkdownLintExecutorOptions> = {},
-  context: MarkdownLintExecutorContext = buildContext(names),
-): MarkdownLintBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<MarkdownLintExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -65,7 +63,7 @@ function buildArguments(
 }
 
 /** Builds a project graph context rooted at `projects/<name>`. */
-function buildContext(names: string[]): MarkdownLintExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
@@ -76,27 +74,11 @@ function buildContext(names: string[]): MarkdownLintExecutorContext {
   };
 }
 
-describe("markdown-lint executor and utilities", () => {
+describe("markdown-lint executor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     executeAsync.mockReset();
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
-  });
-
-  it("builds command arguments and charges findings to enclosing roots", () => {
-    expect(
-      buildMarkdownLintArguments({
-        configuration: CONFIGURATION,
-        fix: true,
-        roots: ["projects/a"],
-      }),
-    ).toStrictEqual(["--fix", "--config", CONFIGURATION, "projects/a/**/*.md"]);
-    expect(
-      chargedRoots(
-        "Summary: 1 issue\n./projects/b/README.md:12 MD013/line-length",
-        ["projects/a", "projects/b"],
-      ),
-    ).toStrictEqual(new Set(["projects/b"]));
   });
 
   it("runs single tasks and validates project context", async () => {
@@ -205,7 +187,7 @@ describe("markdown-lint executor and utilities", () => {
 
     expect(crashed["a:markdown-lint"]?.success).toBe(false);
     expect(crashed["a:markdown-lint"]?.terminalOutput).toContain(
-      "charged no finding",
+      "without saying which project",
     );
   });
 });

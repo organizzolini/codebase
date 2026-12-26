@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import knipExecutor from "./executor";
 
-import type { KnipExecutorContext } from "./knip.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+import type {
+  Command,
+  ExecutionResult,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** What a test has a process print. */
 type Printed = Pick<
@@ -13,7 +16,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -27,7 +31,7 @@ vi.mock("@codebase/processes", () => ({
   },
 }));
 
-const CONTEXT: KnipExecutorContext = {
+const CONTEXT: NxExecutorContext = {
   projectGraph: { nodes: { a: { data: { root: "projects/a" } } } },
   projectName: "a",
   root: "/workspace",
@@ -50,15 +54,18 @@ describe(knipExecutor, () => {
         CONTEXT,
       ),
     ).resolves.toStrictEqual({ success: true });
-    expect(executeAsync).toHaveBeenCalledWith([
-      "/workspace/node_modules/.bin/knip",
-      "--config",
-      "configuration/typescript/knip.config.ts",
-      "--directory",
-      "/workspace",
-      "--workspace",
-      "projects/a",
-    ]);
+    expect(executeAsync).toHaveBeenCalledWith(
+      [
+        "/workspace/node_modules/.bin/knip",
+        "--config",
+        "configuration/typescript/knip.config.ts",
+        "--directory",
+        "/workspace",
+        "--workspace",
+        "projects/a",
+      ],
+      { cwd: "/workspace" },
+    );
   });
 
   it("fails, and prints what knip printed, when it exits non-zero", async () => {

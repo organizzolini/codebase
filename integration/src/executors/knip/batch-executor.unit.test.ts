@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import knipBatchExecutor from "./batch-executor";
 
+import type { KnipExecutorOptions } from "./knip.types";
 import type {
-  KnipBatchExecutorArguments,
-  KnipExecutorContext,
-  KnipExecutorOptions,
-} from "./knip.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 import type { MockInstance } from "vitest";
 
 /** What a test has a process print. */
@@ -18,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -39,8 +41,8 @@ const CONFIGURATION = "configuration/typescript/knip.config.ts";
 function buildArguments(
   names: string[],
   options: Partial<KnipExecutorOptions> = {},
-  context: KnipExecutorContext = buildContext(names),
-): KnipBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<KnipExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -59,7 +61,7 @@ function buildArguments(
 }
 
 /** A context over the named projects, each rooted at `projects/<name>`. */
-function buildContext(names: string[]): KnipExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
@@ -96,19 +98,22 @@ describe(knipBatchExecutor, () => {
     const results = await knipBatchExecutor(...buildArguments(["a", "b"]));
 
     expect(executeAsync).toHaveBeenCalledTimes(1);
-    expect(executeAsync).toHaveBeenCalledWith([
-      "/workspace/node_modules/.bin/knip",
-      "--config",
-      CONFIGURATION,
-      "--directory",
-      "/workspace",
-      "--reporter",
-      "json",
-      "--workspace",
-      "projects/a",
-      "--workspace",
-      "projects/b",
-    ]);
+    expect(executeAsync).toHaveBeenCalledWith(
+      [
+        "/workspace/node_modules/.bin/knip",
+        "--config",
+        CONFIGURATION,
+        "--directory",
+        "/workspace",
+        "--reporter",
+        "json",
+        "--workspace",
+        "projects/a",
+        "--workspace",
+        "projects/b",
+      ],
+      { cwd: "/workspace" },
+    );
     expect(results).toStrictEqual({
       "a:knip": { success: true, terminalOutput: "" },
       "b:knip": { success: true, terminalOutput: "" },
