@@ -1,7 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   ExecutionService,
@@ -13,7 +21,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { enterWorkspace } from "../../../testing/environment";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
-import { createSignedCommit } from "../../../testing/ssh-signature";
+import {
+  createSignedCommit,
+  encodeString,
+} from "../../../testing/ssh-signature";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 import { SshSigningService } from "./ssh-signing.service";
@@ -28,6 +39,14 @@ const PROBE =
   "git commit-tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904 -m allowed-signers-probe -S";
 
 describe(SshSigningService, () => {
+  let service: SshSigningService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(SshSigningService, {
+      providers: [ExecutionService, GitService, LocatorService],
+    }));
+  });
+
   let workspace: TemporaryWorkspace;
   let report: string[];
   const signed = createSignedCommit();
@@ -245,5 +264,95 @@ describe(SshSigningService, () => {
 
     expect(fs.existsSync(allowedSignersPath())).toBe(false);
     expect(report).toHaveLength(1);
+  });
+
+  describe("readSshPublicKey", () => {
+    it("reads the signer's key out of a signed commit", () => {
+      expect.hasAssertions();
+
+      const { commit, publicKey } = createSignedCommit();
+
+      expect(service.readSshPublicKey(commit)).toBe(publicKey);
+    });
+
+    it("reads a key of any type", () => {
+      expect.hasAssertions();
+
+      const { commit, publicKey } = createSignedCommit("ssh-rsa");
+
+      expect(service.readSshPublicKey(commit)).toBe(publicKey);
+    });
+
+    it("returns undefined for a commit that is not SSH-signed", () => {
+      expect.hasAssertions();
+      expect(
+        service.readSshPublicKey(
+          "tree 4b825dc\nauthor A <a@b.c> 1 +0000\n\nmessage\n",
+        ),
+      ).toBeUndefined();
+    });
+
+    it("returns undefined for a GPG signature", () => {
+      expect.hasAssertions();
+      expect(
+        service.readSshPublicKey(
+          "gpgsig -----BEGIN PGP SIGNATURE-----\n \n abc\n -----END PGP SIGNATURE-----\n",
+        ),
+      ).toBeUndefined();
+    });
+
+    it("returns undefined when the armor is not an SSH signature", () => {
+      expect.hasAssertions();
+
+      const armor = Buffer.from("not an ssh signature").toString("base64");
+
+      expect(
+        service.readSshPublicKey(
+          `-----BEGIN SSH SIGNATURE-----\n ${armor}\n -----END SSH SIGNATURE-----\n`,
+        ),
+      ).toBeUndefined();
+    });
+
+    it("returns undefined when the signature is cut short", () => {
+      expect.hasAssertions();
+
+      const truncated = Buffer.concat([
+        Buffer.from("SSHSIG"),
+        Buffer.from([0, 0, 0, 1]),
+        Buffer.from([0, 0, 1, 0]),
+        Buffer.from("short"),
+      ]).toString("base64");
+
+      expect(
+        service.readSshPublicKey(
+          `-----BEGIN SSH SIGNATURE-----\n ${truncated}\n -----END SSH SIGNATURE-----\n`,
+        ),
+      ).toBeUndefined();
+    });
+
+    it("returns undefined when the key has no type", () => {
+      expect.hasAssertions();
+
+      const signature = Buffer.concat([
+        Buffer.from("SSHSIG"),
+        Buffer.from([0, 0, 0, 1]),
+        encodeString(encodeString("")),
+      ]).toString("base64");
+
+      expect(
+        service.readSshPublicKey(
+          `-----BEGIN SSH SIGNATURE-----\n ${signature}\n -----END SSH SIGNATURE-----\n`,
+        ),
+      ).toBeUndefined();
+    });
+  });
+
+  describe("formatAllowedSigner", () => {
+    it("lists the key for the principal, for git signatures only", () => {
+      expect.hasAssertions();
+      expect(service.formatAllowedSigner("a@b.c", "ssh-ed25519 AAAA")).toBe(
+        'a@b.c namespaces="git" ssh-ed25519 AAAA\n',
+      );
+    });
   });
 });
