@@ -1,3 +1,9 @@
+## 0.0.91 (2026-12-26)
+
+### 🚀 Features
+
+- **caelundas,presentation,interface:** ✨ query events through the shared language and builder ([#4171](https://github.com/organizzolini/codebase/pull/4171), [#3988](https://github.com/organizzolini/codebase/issues/3988))
+
 ## 0.0.90 (2026-12-26)
 
 ### 🚀 Features

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.14.0](https://github.com/organizzolini/codebase/compare/v8.13.0...v8.14.0) (2026-12-26)
+
+### ✨ Features
+
+* **caelundas,presentation,interface:** ✨ query events through the shared language and builder ([#4171](https://github.com/organizzolini/codebase/issues/4171)) ([b115484](https://github.com/organizzolini/codebase/commit/b11548492762a9f0d7e56ccc29ef835894354c03)), closes [#3988](https://github.com/organizzolini/codebase/issues/3988), references [#3982](https://github.com/organizzolini/codebase/issues/3982) [#3981](https://github.com/organizzolini/codebase/issues/3981) [#4118](https://github.com/organizzolini/codebase/issues/4118)
+* **meanderaw:** ✨ write and log a draw as it goes ([#4152](https://github.com/organizzolini/codebase/issues/4152)) ([1c0e603](https://github.com/organizzolini/codebase/commit/1c0e6032376e3a5430b43814864c7556fc7262fb)), closes [#4150](https://github.com/organizzolini/codebase/issues/4150), references [#3826](https://github.com/organizzolini/codebase/issues/3826)
+
+### 📝 Documentation
+
+* **documentation,infrastructure:** 📝 record the lessons from removing the documentation refresh ([#4155](https://github.com/organizzolini/codebase/issues/4155)) ([f678152](https://github.com/organizzolini/codebase/commit/f6781525ec3581b9046456e0d685f4ac363fbafb)), closes [#4154](https://github.com/organizzolini/codebase/issues/4154)
+* **documentation:** 📝 record the lessons from renaming the Caelundas tags ([#4173](https://github.com/organizzolini/codebase/issues/4173)) ([d58eb13](https://github.com/organizzolini/codebase/commit/d58eb1339c69b03741ba4afeeb9356e5fb7a6030)), closes [#4172](https://github.com/organizzolini/codebase/issues/4172), references [#4085](https://github.com/organizzolini/codebase/issues/4085) [#4118](https://github.com/organizzolini/codebase/issues/4118) [#4047](https://github.com/organizzolini/codebase/issues/4047) [#4085](https://github.com/organizzolini/codebase/issues/4085) [#4118](https://github.com/organizzolini/codebase/issues/4118)
+
 ## [8.13.0](https://github.com/organizzolini/codebase/compare/v8.12.0...v8.13.0) (2026-12-26)
 
 ### ✨ Features
