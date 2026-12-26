@@ -169,10 +169,6 @@ export function AttributeRow(
         </span>
       )}
       {toText(row, baseId, tabIndex)}
-      <RowFacts
-        id={`${baseId}-facts`}
-        row={row}
-      />
       {end ? <span data-slot="attribute-end">{end}</span> : null}
       {opens ? (
         <ChevronRight
@@ -186,21 +182,30 @@ export function AttributeRow(
 
 // 🔏 Private Functions
 
-/** A row's name, its path and note, why it is blocked and its link. */
+/** A row's name and facts, path and note, why it is blocked and its link. */
 function toText(
-  { attribute, blocked, trail }: AttributeRowModel,
+  row: AttributeRowModel,
   baseId: string,
   tabIndex: number,
 ): ReactNode {
+  const { attribute, blocked, trail } = row;
   const { name, note } = attribute;
 
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span
-        className="break-words"
-        id={`${baseId}-name`}
-      >
-        {name}
+      {/* The facts share the name's line, which leaves the note its width. */}
+      <span className="flex flex-wrap items-center gap-x-1">
+        <span
+          className="min-w-0 break-words"
+          id={`${baseId}-name`}
+        >
+          {name}
+        </span>
+        <RowFacts
+          className="ms-auto"
+          id={`${baseId}-facts`}
+          row={row}
+        />
       </span>
       <span
         className="text-muted-foreground text-xs break-words"

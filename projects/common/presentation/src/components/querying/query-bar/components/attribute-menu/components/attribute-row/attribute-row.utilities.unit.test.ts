@@ -83,6 +83,23 @@ describe(toRows, () => {
     ]);
   });
 
+  it("counts a sort's reach as the API does: once each, disabled too", () => {
+    const sort = { index: VIEW.index, query: EMPTY, strip: "sort" as const };
+    const sorted = (...fields: string[]): QueryState => ({
+      ...EMPTY,
+      sorting: {
+        levels: fields.map((field) => ({ field, order: "ASCENDING" })),
+      },
+    });
+
+    expect(
+      toOverReason({ ...sort, reach: 4 }, sorted("look", "color"), [0, 0]),
+    ).toBeUndefined();
+    expect(toOverReason({ ...sort, reach: 1 }, sorted("record"), [0, 0])).toBe(
+      "Sorting limit reached: attributes 1.",
+    );
+  });
+
   it("refuses only what passes the maximum and grows", () => {
     const { index } = VIEW;
     const filter = {

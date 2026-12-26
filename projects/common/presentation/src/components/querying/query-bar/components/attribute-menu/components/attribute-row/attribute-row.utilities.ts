@@ -60,13 +60,13 @@ export function toOverReason(
       : undefined;
   }
 
+  const attributes = [...index.attributes.values()];
   const name = strip === "group" ? "Grouping" : "Sorting";
   // A root in Group is as many levels in the results; in Sort it is one.
   let count = next.sorting?.levels.length ?? 0;
   let before = query.sorting?.levels.length ?? 0;
 
   if (strip === "group") {
-    const attributes = [...index.attributes.values()];
     count = expandLevels(attributes, next.grouping?.levels ?? []).length;
     before = expandLevels(attributes, query.grouping?.levels ?? []).length;
   }
@@ -77,9 +77,18 @@ export function toOverReason(
 
   if (reach === undefined) return undefined;
 
-  const after = toReached(index, next);
+  const after = expandLevels(
+    attributes,
+    (next.sorting?.levels ?? []).map(({ field }) => field),
+    "sort",
+  ).length;
+  const current = expandLevels(
+    attributes,
+    (query.sorting?.levels ?? []).map(({ field }) => field),
+    "sort",
+  ).length;
 
-  return after > reach && after > toReached(index, query)
+  return after > reach && after > current
     ? `Sorting limit reached: attributes ${reach}.`
     : undefined;
 }
@@ -255,17 +264,6 @@ function toBox(
   if (index.covered[strip].has(slug) && !isDisabled) return state;
 
   return isShown ? "off" : undefined;
-}
-
-/** How many attributes a sorting reaches. */
-function toReached({ covered }: AttributeIndex, query: QueryState): number {
-  let count = 0;
-
-  for (const { field } of query.sorting?.levels ?? []) {
-    count += covered.sort.get(field)?.length ?? 1;
-  }
-
-  return count;
 }
 
 /** Why a box standing for the default sort alone cannot be cleared. */

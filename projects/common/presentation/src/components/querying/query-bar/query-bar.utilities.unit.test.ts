@@ -209,13 +209,13 @@ describe("query-bar utilities", () => {
       filtering: { rules },
     });
 
-    it("scores two alternatives, but none that is excluded", () => {
-      const excluded = { ...alternative("b"), negated: true };
+    it("scores only alternatives whose operator scores", () => {
+      const matched = { ...alternative("b"), operator: "MATCHES" as const };
 
       expect(hasScoredRule(read([alternative("a"), alternative("b")]))).toBe(
-        true,
+        false,
       );
-      expect(hasScoredRule(read([excluded, excluded]))).toBe(false);
+      expect(hasScoredRule(read([alternative("a"), matched]))).toBe(true);
     });
 
     it("sends rules of one name as any, beside those required", () => {
@@ -226,7 +226,7 @@ describe("query-bar utilities", () => {
       });
       // Two nodes a condition, the root, and the or.
       expect(countFilterNodes(rules)).toBe(8);
-      expect(hasScoredRule(read(rules))).toBe(true);
+      expect(hasScoredRule(read(rules))).toBe(false);
     });
 
     it("requires the only one with a value", () => {

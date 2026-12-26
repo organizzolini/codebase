@@ -445,7 +445,7 @@ describe("query-link utilities", () => {
       ).toStrictEqual({ rules: [any] });
     });
 
-    it("counts any value among the alternatives ranked by a score", () => {
+    it("does not score alternatives for being alternatives", () => {
       const either = { either: "one", field: "color", values: [] };
 
       expect(
@@ -458,7 +458,7 @@ describe("query-link utilities", () => {
             ],
           },
         }),
-      ).toBe(true);
+      ).toBe(false);
     });
   });
 

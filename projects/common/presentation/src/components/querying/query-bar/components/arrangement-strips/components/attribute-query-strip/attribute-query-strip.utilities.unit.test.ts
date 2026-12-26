@@ -120,6 +120,28 @@ describe("attribute-query-strip utilities", () => {
       expect(reach(4)).toStrictEqual({ canReverse: false });
       expect(reach(5)).toStrictEqual({ canReverse: true });
     });
+
+    it("counts an attribute sorted twice once", () => {
+      const capped = {
+        ...catalog,
+        limits: { sortingAttributes: 5, sortingLevels: 4 },
+      };
+      const twice: QueryState = {
+        ...EMPTY,
+        sorting: {
+          levels: [
+            { field: "look", order: "ASCENDING" },
+            { field: "color", order: "ASCENDING" },
+          ],
+        },
+      };
+
+      expect(
+        toSortAttributes(capped, toDrawing(capped, twice)).find(
+          (attribute) => attribute.slug === "place",
+        )?.standing,
+      ).toStrictEqual({ canReverse: true });
+    });
   });
 
   describe(toWritten, () => {

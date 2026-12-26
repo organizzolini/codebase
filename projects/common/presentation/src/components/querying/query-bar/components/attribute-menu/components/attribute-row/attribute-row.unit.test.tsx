@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
@@ -45,6 +45,10 @@ const VIEW: AttributeView = {
 };
 
 describe(AttributeRow, () => {
+  beforeEach(() => {
+    cleanup();
+  });
+
   it("tells a press from a tick of its box", () => {
     const onOpen = vi.fn<(byKey: boolean) => void>();
     const onTick = vi.fn<() => void>();
@@ -64,6 +68,21 @@ describe(AttributeRow, () => {
 
     expect(onOpen.mock.calls).toStrictEqual([[false], [true]]);
     expect(onTick).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("keeps its facts on its name's line, its note having the width", () => {
+    render(
+      createElement(AttributeRow, {
+        onOpen: vi.fn<() => void>(),
+        onTick: vi.fn<() => void>(),
+        row: { ...ROW, beneath: "3 picked", place: 1 },
+        view: VIEW,
+      }),
+    );
+
+    expect(screen.getByTestId("row-facts").parentElement).toBe(
+      screen.getByText("Shape").parentElement,
+    );
   });
 
   it.each([

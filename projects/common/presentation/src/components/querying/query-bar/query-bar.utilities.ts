@@ -118,21 +118,12 @@ export function findOption(
 
 /** Whether a finished rule scores its matches, so relevance can sort. */
 export function hasScoredRule(value: QueryState): boolean {
-  const joined = new Set<string>();
-
   for (const rule of value.filtering?.rules ?? []) {
-    const { either, negated, operator, values } = rule;
-    const isUnfinished =
-      !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
+    const { negated, operator, values } = rule;
 
-    // Excluded matches have no score.
-    if (negated === true || isUnfinished) continue;
+    // Excluded matches have no score, and an unfinished rule none yet.
+    if (negated === true || values.join("").trim() === "") continue;
     if (SCORED_OPERATORS.has(operator)) return true;
-
-    // Alternatives are ranked against each other, whatever their operators.
-    if (either !== undefined && joined.has(either)) return true;
-
-    joined.add(either ?? "");
   }
 
   return false;

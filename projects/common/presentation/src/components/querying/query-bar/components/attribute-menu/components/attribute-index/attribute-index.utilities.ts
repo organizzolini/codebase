@@ -23,12 +23,13 @@ export function boxState(
 }
 
 /**
- * A grouping's levels as the results nest them: a root as its groupable
- * attributes, each once.
+ * A grouping's levels or a sort's fields as the APIs count them: a root as its
+ * attributes, disabled too, each once.
  */
 export function expandLevels(
   attributes: readonly Attribute[],
   levels: readonly string[],
+  strip: "group" | "sort" = "group",
 ): string[] {
   const expanded = new Set<string>();
 
@@ -36,16 +37,19 @@ export function expandLevels(
   for (const level of levels) {
     const found: { order: number; slug: string }[] = [];
 
-    // Only a root holds what groups: an attribute holds values, which never do.
+    // Only a root holds what these take: an attribute holds values, never taken.
     for (const attribute of attributes) {
-      const { isDisabled, isGroupable, isGroupingRequired } = attribute;
-      const isGrouped = !isDisabled && (isGroupable || isGroupingRequired);
+      const { isGroupable, isGroupingRequired, isSortable } = attribute;
+      const isTaken =
+        strip === "sort" ? isSortable : isGroupable || isGroupingRequired;
 
-      for (const link of (isGrouped && attribute.parents) || []) {
+      for (const link of (isTaken && attribute.parents) || []) {
         if (link.slug !== level) continue;
 
         // A stepped attribute is grouped by its first step.
-        const slug = attribute.groupingSteps?.[0]?.slug ?? attribute.slug;
+        const step =
+          strip === "group" ? attribute.groupingSteps?.[0] : undefined;
+        const slug = step?.slug ?? attribute.slug;
         let at = found.length;
 
         while (at > 0 && (found[at - 1]?.order ?? 0) > link.order) at--;

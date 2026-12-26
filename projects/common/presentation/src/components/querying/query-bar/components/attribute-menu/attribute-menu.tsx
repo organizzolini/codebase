@@ -130,10 +130,13 @@ export function AttributeMenu(
           <div
             ref={navigation.rootReference}
             className={className}
+            data-slot="attribute-menu"
             data-testid="attribute-menu"
           >
             <QuerySearch
               activeId={ids[highlighted]}
+              // The box fills the menu, and never widens it past the columns.
+              className="p-1 [&_input]:w-0"
               label="Search"
               listId={idPrefix}
               onChange={navigation.setSearch}

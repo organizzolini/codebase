@@ -122,4 +122,21 @@ describe(SheetRow, () => {
     expect(screen.getByTestId("sheet-row").lastElementChild).toBe(arrow);
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
+
+  it("draws no pointer over a disabled row's arrow", () => {
+    render(
+      <SheetRow
+        kind="open"
+        onOpen={onOpen}
+        onTick={onTick}
+        row={{ ...ROW, isDisabled: true }}
+      />,
+    );
+    const arrow = screen.getByTestId("sheet-row-arrow");
+
+    fireEvent.click(arrow);
+
+    expect(arrow.className).not.toContain("cursor-pointer");
+    expect(onOpen).not.toHaveBeenCalled();
+  });
 });

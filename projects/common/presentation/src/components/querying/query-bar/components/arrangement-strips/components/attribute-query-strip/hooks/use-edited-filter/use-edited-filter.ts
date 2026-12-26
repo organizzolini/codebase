@@ -23,9 +23,14 @@ export function useEditedFilter(
   const strip = useReference<HTMLDivElement>(null);
   /** The open filter once its rule has been drawn. */
   const drawn = useReference<EditedFilter | null | undefined>(null);
+  /** The filter awaited, and the rules it was first awaited over. */
+  const awaited = useReference<{ edited: EditedFilter; held: string }>(null);
 
   // 🏗 Setup
   const editedAt = edited === undefined ? -1 : toEditedAt(rules, edited);
+
+  // By content: a page may pass the same rules anew.
+  const held = JSON.stringify(rules);
 
   // 💪 Handlers
 
@@ -37,14 +42,25 @@ export function useEditedFilter(
 
       return;
     }
-    // A page may apply a change later, so a new "or" is awaited, not gone.
-    if (edited === undefined || drawn.current !== edited) return;
+    if (edited === undefined) return;
+
+    // A page may apply a change later, so a new "or" is awaited, not gone,
+    // until the rules change without it: a page may never apply it.
+    if (drawn.current !== edited) {
+      if (awaited.current?.edited !== edited) {
+        awaited.current = { edited, held };
+      } else if (awaited.current.held !== held) {
+        setEdited(undefined);
+      }
+
+      return;
+    }
 
     setEdited(undefined);
     strip.current
       ?.querySelector<HTMLElement>("[data-strip-trigger] button")
       ?.focus();
-  }, [edited, editedAt]);
+  }, [edited, editedAt, held]);
 
   // 🎁 Result
   return { editedAt, setEdited, strip };

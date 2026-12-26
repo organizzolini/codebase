@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { useId } from "react";
 
+import { COUNT_FORMAT } from "../../../../../../../../../query-pager/query-pager.constants";
 import { toReferences } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
@@ -66,7 +67,7 @@ export function SheetChip(
         <span className="min-w-0 break-words">{name}</span>{" "}
         {typeof count === "number" ? (
           <span className="shrink-0 text-xs tabular-nums opacity-70">
-            {count}
+            {COUNT_FORMAT.format(count)}
           </span>
         ) : null}
       </button>

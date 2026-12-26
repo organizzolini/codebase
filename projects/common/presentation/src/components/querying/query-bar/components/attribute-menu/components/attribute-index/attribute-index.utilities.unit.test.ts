@@ -66,7 +66,21 @@ describe("attribute index", () => {
         "finish",
         "weight-by-ten",
         "kind",
+        "texture",
         "weight-by-hundred",
+      ]);
+    });
+
+    it("stands a root for its sortable attributes in a sort, once each", () => {
+      expect(
+        expandLevels(SAMPLE_ATTRIBUTES, ["color", "look", "record"], "sort"),
+      ).toStrictEqual([
+        "color",
+        "shape",
+        "finish",
+        "weight",
+        "label",
+        "texture",
       ]);
     });
   });

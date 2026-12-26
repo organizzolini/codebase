@@ -164,7 +164,10 @@ function toArrow(
   return (
     <span
       aria-hidden="true"
-      className="flex w-8 shrink-0 cursor-pointer items-center justify-center"
+      className={cn(
+        "flex w-8 shrink-0 items-center justify-center",
+        onOpen && "cursor-pointer",
+      )}
       data-testid="sheet-row-arrow"
       onClick={onOpen}
     >

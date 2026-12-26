@@ -83,6 +83,8 @@ export function QueryMenuPopover(
         aria-label={`${title} menu`}
         className={cn(
           "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0",
+          // The attribute menu is as wide as the columns it draws.
+          "has-data-[slot=attribute-menu]:w-fit has-data-[slot=attribute-menu]:max-w-[min(32rem,calc(100vw-2rem))]",
           className,
         )}
       >

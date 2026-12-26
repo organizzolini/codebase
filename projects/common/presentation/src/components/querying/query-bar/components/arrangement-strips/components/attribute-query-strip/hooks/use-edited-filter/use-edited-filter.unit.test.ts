@@ -61,4 +61,24 @@ describe(useEditedFilter, () => {
 
     expect(result.current.editedAt).toBe(0);
   });
+
+  it("drops an or that never comes once the rules change without it", () => {
+    const joined: readonly QueryFilterRule[] = [
+      { either: "or-1", field: "color", operator: "IS", values: ["red"] },
+    ];
+    const { rerender, result } = renderHook(
+      (rules) => useEditedFilter({ rules }),
+      { initialProps: RULES },
+    );
+
+    act(() => {
+      result.current.setEdited({ either: "or-1", field: "color" });
+    });
+    // The same rules anew, as on any drawing.
+    rerender(structuredClone(RULES));
+    rerender([{ field: "color", operator: "IS", values: ["blue"] }]);
+    rerender(joined);
+
+    expect(result.current.editedAt).toBe(-1);
+  });
 });

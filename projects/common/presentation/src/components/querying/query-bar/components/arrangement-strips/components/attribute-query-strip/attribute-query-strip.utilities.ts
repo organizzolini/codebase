@@ -223,10 +223,14 @@ export function toSortAttributes(
   const sets = catalog.exclusiveSorts ?? [];
   const { sortingAttributes, sortingLevels = Infinity } = catalog.limits ?? {};
   const drawn = query.sorting?.levels ?? [];
+  const reached = expandLevels(
+    listed,
+    drawn.map(({ field }) => field),
+    "sort",
+  ).length;
   // Reversing writes every level drawn, which the limits must take.
   const canReverse =
-    drawn.length <= sortingLevels &&
-    toReach(listed, drawn) <= (sortingAttributes ?? Infinity);
+    drawn.length <= sortingLevels && reached <= (sortingAttributes ?? Infinity);
   const headings = new Set<string>();
   const replaces = new Map<string, readonly string[]>();
 
@@ -334,28 +338,6 @@ function toOwnLevels(
   }
 
   return own;
-}
-
-/** How many attributes some sorts reach, a root standing for those under it. */
-function toReach(
-  attributes: readonly Attribute[],
-  levels: readonly QuerySortLevel[],
-): number {
-  let count = 0;
-
-  for (const { field } of levels) {
-    let held = 0;
-
-    for (const { isDisabled, isSortable, parents } of attributes) {
-      if (isDisabled || isSortable !== true) continue;
-
-      for (const { slug } of parents ?? []) held += slug === field ? 1 : 0;
-    }
-
-    count += held || 1;
-  }
-
-  return count;
 }
 
 /** The attributes, then the sorts that are none of them, under Results. */
