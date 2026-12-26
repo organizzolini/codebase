@@ -5,7 +5,6 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
-  LinksService,
   SIDE_NAMES,
   SidesService,
   SnapshotsService,
@@ -43,7 +42,6 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
-    private readonly linksService: LinksService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
   ) {}
@@ -134,15 +132,6 @@ export class BranchComparisonService {
     );
   }
 
-  /** Makes each side ready to be measured, as the checkout is. */
-  private prepareSides({ after, before, root }: Branch): void {
-    // Made a repository before the links, which are no part of a side.
-    for (const { directory } of [before, after]) {
-      this.snapshotsService.initialize(directory);
-      this.linksService.link({ directory, root });
-    }
-  }
-
   /** Both sides as measured, or one error naming what could not be read. */
   private readMeasurements(
     outcomes: ExchangeResults<SideOutcome>,
@@ -230,7 +219,9 @@ export class BranchComparisonService {
     });
 
     try {
-      this.prepareSides(branch);
+      for (const { directory } of [branch.before, branch.after]) {
+        this.snapshotsService.prepare({ directory, root: branch.root });
+      }
 
       const measurements = this.readMeasurements(
         await this.measureSides(branch, located),

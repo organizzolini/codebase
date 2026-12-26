@@ -4,11 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  LinksService,
-  SidesService,
-  SnapshotsService,
-} from "@codebase/processes";
+import { SidesService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { comparedRepository } from "../../../../../../../testing/branch-repository";
@@ -83,7 +79,7 @@ const REPOSITORY = { timeout: 30_000 };
 describe(BranchComparisonService, REPOSITORY, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(BranchComparisonService, {
-      mocks: [ComparisonService, LinksService, SidesService, SnapshotsService],
+      mocks: [ComparisonService, SidesService, SnapshotsService],
     });
 
     expect(instance).toBeInstanceOf(BranchComparisonService);

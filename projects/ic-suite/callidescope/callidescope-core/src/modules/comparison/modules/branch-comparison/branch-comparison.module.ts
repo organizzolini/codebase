@@ -1,11 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import {
-  ExecutionModule,
-  LinksModule,
-  SidesModule,
-  SnapshotsModule,
-} from "@codebase/processes";
+import { SidesModule, SnapshotsModule } from "@codebase/processes";
 
 import { ComparisonModule } from "../../comparison.module";
 
@@ -17,13 +12,7 @@ import { BranchComparisonService } from "./branch-comparison.service";
 @Module({
   controllers: [],
   exports: [BranchComparisonService],
-  imports: [
-    ComparisonModule,
-    ExecutionModule,
-    LinksModule,
-    SidesModule,
-    SnapshotsModule,
-  ],
+  imports: [ComparisonModule, SidesModule, SnapshotsModule],
   providers: [BranchComparisonService],
 })
 export class BranchComparisonModule {}

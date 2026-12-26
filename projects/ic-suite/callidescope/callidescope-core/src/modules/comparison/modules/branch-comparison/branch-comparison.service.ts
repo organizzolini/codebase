@@ -5,7 +5,6 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
-  LinksService,
   SIDE_NAMES,
   SidesService,
   SnapshotsService,
@@ -41,7 +40,6 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
-    private readonly linksService: LinksService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
   ) {}
@@ -82,15 +80,6 @@ export class BranchComparisonService {
       // Resolved by the package's own name, so source and build both find it.
       script: createRequire(import.meta.url).resolve(SIDE_SCRIPT),
     });
-  }
-
-  /** Makes each side ready to be traced, as the checkout is. */
-  private prepareSides({ after, before, root }: Branch): void {
-    // Made a repository before the links, which are no part of a side.
-    for (const { directory } of [before, after]) {
-      this.snapshotsService.initialize(directory);
-      this.linksService.link({ directory, root });
-    }
   }
 
   /** Both sides as measured, or one error naming what could not be read. */
@@ -148,7 +137,9 @@ export class BranchComparisonService {
 
     // Everything is read inside, since both sides are gone once removed.
     try {
-      this.prepareSides(branch);
+      for (const { directory } of [branch.before, branch.after]) {
+        this.snapshotsService.prepare({ directory, root: branch.root });
+      }
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);

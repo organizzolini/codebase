@@ -22,6 +22,8 @@ const branch = snapshotsService.open({
 });
 
 try {
+  // A repository of its own, then the checkout's installed packages.
+  snapshotsService.prepare({ directory: branch.after.directory, root: branch.root });
   compare(branch);
 } finally {
   snapshotsService.remove(branch);

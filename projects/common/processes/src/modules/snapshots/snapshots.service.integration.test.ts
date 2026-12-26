@@ -34,6 +34,7 @@ import {
 } from "../../index";
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import { SnapshotsService } from "./snapshots.service";
 
@@ -51,7 +52,7 @@ const readRoot = (branch: Branch): string => branch.root;
 /** The service, over the real execution service. */
 async function build(): Promise<SnapshotsService> {
   const { instance } = await buildTestingModule(SnapshotsService, {
-    providers: [ExecutionService, ScratchService],
+    providers: [ExecutionService, LinksService, ScratchService],
   });
 
   return instance;
@@ -502,7 +503,7 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     expect(paths).toStrictEqual(["a.txt"]);
   });
 
-  it("makes a side a repository of its own, clear of a hook's variables", async () => {
+  it("readies a side: its own repository, then the installed links", async () => {
     expect.hasAssertions();
 
     const root = createRepository({ ".gitignore": "*.log\n", "a.txt": "a\n" });
@@ -514,6 +515,7 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       workingDirectory: root,
     });
     writeFileSync(path.join(branch.after.directory, "kept.log"), "log\n");
+    writeFileTree(root, { "node_modules/installed/index.js": "" });
     const index = readFileSync(path.join(root, ".git/index"));
     overrideEnvironment({
       GIT_DIR: path.join(root, ".git"),
@@ -521,10 +523,13 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
       GIT_WORK_TREE: root,
     });
 
-    service.initialize(branch.after.directory);
+    service.prepare({ directory: branch.after.directory, root });
     const listed = git(branch.after.directory, "ls-files");
 
     expect(listed).toBe(".gitignore\na.txt\nkept.log\n");
+    expect(
+      existsSync(path.join(branch.after.directory, "node_modules/installed")),
+    ).toBe(true);
     expect(readFileSync(path.join(root, ".git/index"))).toStrictEqual(index);
 
     service.remove(branch);
@@ -671,7 +676,9 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
 
       expect(
         service.listDeletions({ head: "elsewhere", workingDirectory: root }),
-      ).toMatchObject({ isHeadCheckedOut: false });
+      ).toMatchObject({
+        isHeadCheckedOut: false,
+      });
     });
   });
 

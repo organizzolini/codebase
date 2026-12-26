@@ -16,6 +16,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
+import { LinksService } from "./modules/links/links.service";
 import { ScratchService } from "./modules/scratch/scratch.service";
 import {
   CHECKOUT_ARGUMENTS,
@@ -32,6 +33,7 @@ import {
 } from "./snapshots.constants";
 
 import type { ExecutionResult } from "../execution/execution.types";
+import type { LinkArguments } from "./modules/links/links.types";
 import type {
   Branch,
   ChangedFile,
@@ -52,6 +54,7 @@ export class SnapshotsService {
 
   constructor(
     private readonly execution: ExecutionService,
+    private readonly linksService: LinksService,
     private readonly scratchService: ScratchService,
   ) {}
 
@@ -306,23 +309,6 @@ export class SnapshotsService {
 
   // 🌎 Public Methods
 
-  /** Makes a side a repository, as a checkout is, for tools that ask git. Precedes linking. */
-  initialize(directory: string): void {
-    const environment = this.execution.readEnvironmentWithout(
-      GIT_LOCATION_VARIABLES,
-    );
-
-    for (const command of INDEX_COMMANDS) {
-      this.execution.requireSuccess(
-        this.execution.execute(["git", "-C", directory, ...command], {
-          env: environment,
-          replaceEnvironment: true,
-        }),
-        `git ${command.join(" ")}`,
-      );
-    }
-  }
-
   /**
    * The ref compared with, and the files deleted since the branch left it, a renamed file among them. Writes neither side out.
    */
@@ -385,6 +371,28 @@ export class SnapshotsService {
 
       throw error;
     }
+  }
+
+  /**
+   * Makes a side ready to run: a repository of its own, so its tools ignore the checkout around it, then the installed links.
+   */
+  prepare({ directory, root }: LinkArguments): void {
+    const environment = this.execution.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
+    );
+
+    for (const command of INDEX_COMMANDS) {
+      this.execution.requireSuccess(
+        this.execution.execute(["git", "-C", directory, ...command], {
+          env: environment,
+          replaceEnvironment: true,
+        }),
+        `git ${command.join(" ")}`,
+      );
+    }
+
+    // Linked last, so no link is among the repository's files.
+    this.linksService.link({ directory, root });
   }
 
   /**

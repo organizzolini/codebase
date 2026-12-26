@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   ExecutionService,
+  LinksService,
   ScratchService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -67,6 +68,7 @@ describe(ContentsService, () => {
         HclSyntaxService,
         ScriptSyntaxService,
         ExecutionService,
+        LinksService,
         ScratchService,
         SnapshotsService,
         SyntaxService,
@@ -81,6 +83,7 @@ describe(ContentsService, () => {
         HclSyntaxService,
         ScriptSyntaxService,
         ExecutionService,
+        LinksService,
         ScratchService,
         SnapshotsService,
         SyntaxService,
