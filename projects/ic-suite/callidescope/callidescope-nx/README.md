@@ -213,6 +213,9 @@ workspace configuration, so editing one project's limits re-runs that project's
 check and no other project's. A dependency's sources are covered by `^default`,
 because a run measures its dependencies even though it does not judge them.
 
+Nx does not read the workspace file, so name each file its `excludeFrom` lists
+in the registration's `inputs`. An edit to one left out replays a cached pass.
+
 The **workspace-root project** and any project with **no tsconfig at
 `projectTsconfigPath`** get no targets, unless they hold the workspace
 configuration. A project the configuration **excludes** — `exclude` or
