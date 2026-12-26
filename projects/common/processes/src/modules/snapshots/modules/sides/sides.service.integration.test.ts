@@ -58,11 +58,12 @@ if (request.marker) process.stderr.write(request.marker);
 if (request.signal) process.kill(process.pid, request.signal);
 else if (request.status) process.exit(request.status);
 else if (request.written !== null)
-  fs.writeFileSync(outputPath, request.written ?? JSON.stringify({ name: request.name, cwd: process.cwd(), requestPath, inherited: process.env.SIDES_INHERITED }));
+  fs.writeFileSync(outputPath, request.written ?? JSON.stringify({ name: request.name, cwd: process.cwd(), requestPath, inherited: process.env.SIDES_INHERITED, gitDirectory: process.env.GIT_DIR }));
 `;
 
 const output = z.object({
   cwd: z.string(),
+  gitDirectory: z.string().optional(),
   inherited: z.string().optional(),
   name: z.string(),
   requestPath: z.string(),
@@ -181,6 +182,20 @@ describe(SidesService, () => {
     expect([before?.inherited, after?.inherited]).toStrictEqual([
       "inherited",
       "inherited",
+    ]);
+  });
+
+  it("starts each side clear of a git hook's variables", async () => {
+    expect.hasAssertions();
+
+    const { service } = await build();
+    vi.stubEnv("GIT_DIR", path.join(tmpdir(), "elsewhere.git"));
+
+    const { after, before } = await service.exchange(exchange());
+
+    expect([before?.gitDirectory, after?.gitDirectory]).toStrictEqual([
+      undefined,
+      undefined,
     ]);
   });
 

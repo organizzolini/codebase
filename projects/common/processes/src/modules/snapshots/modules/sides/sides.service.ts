@@ -4,6 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../../../execution/execution.service";
+import { GIT_LOCATION_VARIABLES } from "../../snapshots.constants";
 import { ScratchService } from "../scratch/scratch.service";
 
 import {
@@ -224,12 +225,19 @@ export class SidesService {
   private async spawn(
     commands: Record<Side, Command | undefined>,
   ): Promise<SideResults> {
+    // A git hook's variables would point a side's git at the real repository.
+    const environment = this.executionService.readEnvironmentWithout(
+      GIT_LOCATION_VARIABLES,
+    );
     const start = async (
       command: Command | undefined,
     ): Promise<ExecutionResult> =>
       command === undefined
         ? { ...NOTHING_RAN }
-        : this.executionService.executeAsync(command);
+        : this.executionService.executeAsync(command, {
+            env: environment,
+            replaceEnvironment: true,
+          });
     const [before, after] = await Promise.all([
       start(commands.before),
       start(commands.after),
