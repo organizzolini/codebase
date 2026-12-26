@@ -7,7 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { ExecutionService } from "@codebase/processes";
-import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import {
+  buildProcessesTestingModule,
+  nxCommandLine,
+} from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
@@ -79,8 +82,8 @@ describe(LinkPackagesCommand, () => {
       succeeded("2.0.0\n"),
     "npm view @tool/fresh@0.1.0 version --registry https://registry.npmjs.org":
       failed("E404"),
-    "pnpm exec nx graph *": succeeded(),
-    "pnpm exec nx show projects --projects projects/ic-suite/*/* --json":
+    [nxCommandLine("graph *")]: succeeded(),
+    [nxCommandLine("show projects --projects projects/ic-suite/*/* --json")]:
       succeeded(JSON.stringify(Object.keys(PACKAGES))),
     [recordsLine("cli")]: { status: 1, stderr: "HTTP 404", stdout: "{}" },
     [recordsLine("core")]: succeeded(
@@ -116,7 +119,7 @@ describe(LinkPackagesCommand, () => {
           ?.groups?.["project"];
         fs.writeFileSync(output, tarballOf(String(project)));
       },
-      "pnpm exec nx graph *": (command): void => {
+      [nxCommandLine("graph *")]: (command): void => {
         fs.writeFileSync(
           String(command.at(-1)).replace("--file=", ""),
           JSON.stringify({
