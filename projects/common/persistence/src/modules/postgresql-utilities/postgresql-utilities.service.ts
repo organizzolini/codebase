@@ -23,6 +23,7 @@ import {
   PostgresClientToolError,
   PostgresListTablesError,
   PostgresReferencedTablesError,
+  PostgresTriggersError,
   PostgresTruncateError,
 } from "./postgresql-utilities.constants";
 
@@ -98,6 +99,36 @@ export class PostgresqlUtilitiesService {
       ),
       tool,
     });
+  }
+
+  /**
+   * Deletes no row from each table, running the statement triggers a restore
+   * created after the rows. @throws PostgresTriggersError.
+   */
+  private async runTableTriggers({
+    connection,
+    tables,
+  }: Pick<PostgresRestoreOptions, "connection" | "tables">): Promise<void> {
+    const dataSource = this.credentials.dataSource(connection);
+    const statements: string[] = [];
+    for (const table of tables) {
+      statements.push(
+        `DELETE FROM ${this.tableNames.quotePostgresTable(table)} WHERE false`,
+      );
+    }
+
+    try {
+      await dataSource.initialize();
+      for (const statement of statements) await dataSource.query(statement);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new PostgresTriggersError(
+        this.credentials.maskPostgresCredentials(detail, connection.password),
+        statements,
+      );
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+    }
   }
 
   // 🌎 Public Methods
@@ -213,9 +244,9 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * Restores exactly `tables` in one transaction. A `--use-list` keeps their
-   * indexes and constraints, which `--table` would omit.
-   * @throws PostgresClientError when pg_restore fails.
+   * Restores `tables` in one transaction, `--use-list` keeping their indexes,
+   * then runs recreated tables' triggers. @throws PostgresClientError,
+   * PostgresTriggersError.
    */
   async restore({
     clean = false,
@@ -257,6 +288,13 @@ export class PostgresqlUtilitiesService {
     } finally {
       await fs.rm(directory, { force: true, recursive: true });
     }
+    if (!content.ddl) return;
+    // A view or sequence can be selected too, and takes no delete.
+    const dumped = this.dumps.dumpedTables(contents, "table");
+    await this.runTableTriggers({
+      connection,
+      tables: tables.filter((table) => dumped.has(table)),
+    });
   }
 
   /**
