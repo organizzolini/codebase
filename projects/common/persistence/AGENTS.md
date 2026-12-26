@@ -170,6 +170,12 @@ workspace, which a newer Docker Compose than the runner's allows on its own.
   nested loops that never finish. Analyze the tables written, inside the same
   transaction. A test proves it only when earlier rows were already analyzed,
   since tables with no statistics plan differently.
+- **A command that empties tables an analytical ingest copies takes that ingest's
+  lock first**, `pg_advisory_xact_lock(hashtext('<schema>_analytical'))`.
+  `TRUNCATE` ignores snapshots, so an ingest already running would copy empty
+  tables. If it commits in batches, delete every row of
+  `<schema>_analytical.ingest_changes` in each batch but the last, or pg_cron
+  copies the half-written tables each minute.
 - **Test a migration against populated tables.** An empty database passes a
   `set not null` or a validated check that aborts on real rows. Insert rows in
   the old shape, migrate, then assert what was kept, moved, and deleted.
