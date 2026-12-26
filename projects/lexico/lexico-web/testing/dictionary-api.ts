@@ -188,7 +188,6 @@ export const DICTIONARY_ATTRIBUTES: AttributesQuery["attributes"] = {
   ],
   limits: {
     filterNodes: 64,
-    groupingFilters: 16,
     groupingLevels: 8,
     selectingAttributes: 128,
     sortingLevels: 8,

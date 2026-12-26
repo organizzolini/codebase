@@ -289,10 +289,10 @@ describe(AttributesService, () => {
       "a root",
       "perfection",
       {
-        implies: null,
+        implies: [],
         isFilterable: false,
         isGroupable: false,
-        isMultivalued: null,
+        isMultivalued: false,
         isSelectable: false,
         isSortable: false,
         operators: [],
@@ -305,7 +305,7 @@ describe(AttributesService, () => {
       "an attribute with listed values",
       "loop-type",
       {
-        implies: null,
+        implies: [],
         isDiscrete: true,
         isFilterable: true,
         isGroupable: true,
@@ -331,7 +331,7 @@ describe(AttributesService, () => {
       "a number attribute with steps",
       "divisor-count",
       {
-        implies: null,
+        implies: [],
         isFilterable: true,
         isGroupable: true,
         isMultivalued: false,
@@ -367,7 +367,7 @@ describe(AttributesService, () => {
         implies: ["multi-perfect", "in-a-loop"],
         isFilterable: true,
         isGroupable: false,
-        isMultivalued: null,
+        isMultivalued: false,
         isSelectable: true,
         isSortable: false,
         operators: [],
@@ -389,9 +389,9 @@ describe(AttributesService, () => {
     const service = await build();
     const steps =
       service.findAll().attributes.find(({ slug }) => slug === "divisor-count")
-        ?.groupingSteps ?? null;
+        ?.groupingSteps ?? [];
 
-    expect(steps?.map(({ slug }) => slug)).toStrictEqual([
+    expect(steps.map(({ slug }) => slug)).toStrictEqual([
       "divisor-count-by-10",
     ]);
     expect(buckets).not.toHaveBeenCalled();
@@ -406,7 +406,7 @@ describe(AttributesService, () => {
         slug: "divisor-count-by-10",
       },
     ]);
-    await expect(service.bucketed(null)).resolves.toBeNull();
+    await expect(service.bucketed([])).resolves.toStrictEqual([]);
     expect(buckets).toHaveBeenCalledExactlyOnceWith(
       expect.stringMatching(/\norder by "set", "rank" is null, "rank"$/),
     );
@@ -568,7 +568,7 @@ describe(AttributesService, () => {
       .findAll()
       .attributes.flatMap(({ groupingSteps, slug, strips }) => [
         [slug, ...strips].join(" "),
-        ...(groupingSteps ?? []).map((step) => `${step.slug} filter group`),
+        ...groupingSteps.map((step) => `${step.slug} filter group`),
       ]);
 
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot(

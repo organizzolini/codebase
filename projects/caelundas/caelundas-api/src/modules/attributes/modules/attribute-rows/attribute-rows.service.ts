@@ -73,7 +73,7 @@ export class AttributeRowsService {
       const isDuration = node.key === DURATION_KEY;
 
       return this.toRow(isDuration ? { ...node, ...DURATION_FLAGS } : node, {
-        groupingSteps: groupingSteps.length === 0 ? null : groupingSteps,
+        groupingSteps,
         isMultivalued: !isTime && !SINGLE_VALUED_KEYS.has(node.key),
         isSelectingDefault: isTime,
         parents: [{ order, slug: heading }],

@@ -119,7 +119,6 @@ export const FIXTURE_ATTRIBUTES: Omit<
   ],
   limits: {
     filterNodes: 64,
-    groupingFilters: 64,
     groupingLevels: 8,
     selectingAttributes: 128,
     sortingLevels: 8,

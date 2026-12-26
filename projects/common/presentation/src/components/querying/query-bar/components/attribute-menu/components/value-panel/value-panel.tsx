@@ -11,7 +11,6 @@ import { DatePicker } from "../../../date-facet/components/date-picker/date-pick
 
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
 import { OptionGroups } from "./components/option-groups/option-groups";
-import { toOptionGroups } from "./components/option-groups/option-groups.utilities";
 import {
   listComparisons,
   toEnds,
@@ -158,8 +157,8 @@ export function ValuePanel(
         </p>
       )}
       <OptionGroups
+        attribute={attribute}
         either={either}
-        groups={toOptionGroups(attribute)}
         limits={limits}
         onChange={onChange}
         query={query}

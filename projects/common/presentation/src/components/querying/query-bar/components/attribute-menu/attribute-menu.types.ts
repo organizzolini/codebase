@@ -180,14 +180,6 @@ export interface MenuAttribute extends Attribute {
   standing?: undefined | { canReverse: boolean };
 }
 
-/** Options ticked into one filter of a field, under their name. */
-export interface OptionGroup {
-  field: string;
-  name: string;
-  /** In the order they are written. */
-  options: readonly { name: string; slug: string }[];
-}
-
 /** Draws a typed attribute's comparison and inputs: numbers, text, days. */
 export type RenderValuePanel = (binding: ValuePanelBinding) => ReactNode;
 

@@ -33,13 +33,13 @@ const rowOf = (
   facts: Partial<AttributeDefinition>,
 ): AttributeDefinition => {
   const row = {
-    groupingSteps: null,
-    implies: null,
+    groupingSteps: [],
+    implies: [],
     isFilterable: false,
     isFilteringRequired: false,
     isGroupable: false,
     isGroupingDefault: false,
-    isMultivalued: null,
+    isMultivalued: false,
     isSelectable: false,
     isSelectingDefault: false,
     isSortable: false,

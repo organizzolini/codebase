@@ -7,21 +7,13 @@ import {
 } from "../../../../../../../../query-bar.utilities";
 import { indexAttributes } from "../../../../../attribute-index/attribute-index.utilities";
 import { AttributeTree } from "../../../../../attribute-tree/attribute-tree";
-import {
-  findPicks,
-  toggleOption,
-  toOptionRows,
-} from "../../option-groups.utilities";
 
 import type {
   QueryCatalogLimits,
-  QueryFilterRule,
   QueryState,
 } from "../../../../../../../../query-bar.types";
-import type {
-  AttributeView,
-  OptionGroup as Group,
-} from "../../../../../../attribute-menu.types";
+import type { AttributeView } from "../../../../../../attribute-menu.types";
+import type { OptionGroupBinding } from "../../hooks/use-option-groups/use-option-groups.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -36,17 +28,13 @@ const STAY = (): void => {
 
 // 🔖 Type
 
-/** One group, open or shut, and what writes its ticks. */
+/** One group, and the filter and query it is of. */
 export interface OptionGroupProperties {
   className?: string | undefined;
   /** The filter edited; none edits those that must all match. */
   either?: string | undefined;
-  group: Group;
-  isOpen: boolean;
+  group: OptionGroupBinding;
   limits?: QueryCatalogLimits | undefined;
-  onChange: (query: QueryState) => void;
-  /** Opens or shuts it; none leaves its name no button. */
-  onToggle?: (() => void) | undefined;
   query: QueryState;
 }
 
@@ -58,32 +46,22 @@ export interface OptionGroupProperties {
 export function OptionGroup(
   properties: Readonly<OptionGroupProperties>,
 ): ReactNode {
-  const { className = "border-t", either, group, isOpen } = properties;
-  const { limits, onChange, onToggle, query } = properties;
-  const { field, name } = group;
+  const { className = "border-t", either, group } = properties;
+  const { limits, query } = properties;
+  const { isOpen, name, onTick, onToggle, picked, rows } = group;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const rule = findPicks(query, { either, field });
-  const picked = new Set(rule?.values);
+  // Counted here, in a component: any deeper would pass the depth limit.
   const maximum = limits?.filterNodes ?? Infinity;
-  // Only a new filter takes room: more values in one take none.
-  const probe: QueryFilterRule = {
-    ...(either === undefined ? {} : { either }),
-    field,
-    operator: "IS",
-    values: [],
-  };
-  const isFull =
-    rule === undefined &&
-    countFilterNodes([...(query.filtering?.rules ?? []), probe]) > maximum;
+  const isFull = countFilterNodes(group.rulesWithOneMore) > maximum;
   // The options are no attributes, so the rows look nothing up.
   const view: AttributeView = {
     either,
     failed: new Set(),
     index: indexAttributes([]),
-    limits,
+    limits: undefined,
     loading: new Set(),
     picked: new Set(),
     places: new Map(),
@@ -94,9 +72,9 @@ export function OptionGroup(
   const facts = (
     <>
       <span className="min-w-0 flex-1 break-words">{name}</span>
-      {picked.size === 0 ? null : (
+      {picked === 0 ? null : (
         <span className="text-muted-foreground shrink-0 text-xs font-normal">
-          {picked.size} picked
+          {picked} picked
         </span>
       )}
     </>
@@ -142,15 +120,17 @@ export function OptionGroup(
             onLost: STAY,
             onOpen: STAY,
             onTick: ({ attribute: { slug } }) => {
-              onChange(toggleOption(query, { either, group, rule, slug }));
+              onTick(slug);
             },
           }}
           label={name}
           level={2}
-          rows={toOptionRows(group, {
-            blocked: isFull ? toFilterLimitReason(maximum) : undefined,
-            picked,
-          })}
+          rows={rows.map((row) =>
+            // A full filter can still lose a range.
+            isFull && row.box === "off"
+              ? { ...row, blocked: toFilterLimitReason(maximum) }
+              : row,
+          )}
           view={view}
         />
       ) : null}

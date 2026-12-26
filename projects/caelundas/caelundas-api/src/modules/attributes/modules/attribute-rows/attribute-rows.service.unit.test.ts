@@ -130,7 +130,7 @@ describe(AttributeRowsService, () => {
     ]);
     expect(bySlug.get("root-body")).toMatchObject({
       parent: null,
-      parents: null,
+      parents: [],
       section: null,
       valueType: null,
     });
@@ -240,7 +240,7 @@ describe(AttributeRowsService, () => {
 
     const { bySlug } = await readRows(new Map([["sun", 3]]));
 
-    expect(bySlug.get("body-sun")).toMatchObject({ count: 3, implies: null });
-    expect(bySlug.get("body-moon")).toMatchObject({ count: 0, implies: null });
+    expect(bySlug.get("body-sun")).toMatchObject({ count: 3, implies: [] });
+    expect(bySlug.get("body-moon")).toMatchObject({ count: 0, implies: [] });
   });
 });

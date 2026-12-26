@@ -149,7 +149,7 @@ const rowOf = (
   isFilteringRequired: false,
   isGroupable: strips.includes(QueryStrip.GROUP),
   isGroupingDefault: false,
-  isMultivalued: null,
+  isMultivalued: false,
   isNumeric: false,
   isSelectable: strips.includes(QueryStrip.SELECT),
   isSelectingDefault: false,
@@ -350,7 +350,6 @@ export const ATTRIBUTE_ROWS: readonly GraphQLData<DictionaryAttributeEntity>[] =
         : [];
 
       return rowOf(attribute, strips, {
-        isMultivalued: options ? false : null,
         isSelectingDefault: attribute.isSelectingDefault === true,
         isSortingDefault: attribute.isSortingDefault === true,
         operators: options

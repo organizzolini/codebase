@@ -11,19 +11,15 @@ describe(OptionGroup, () => {
         className="option-group"
         group={{
           field: "shade",
+          isOpen: true,
           name: "Shade",
-          options: [{ name: "Dark", slug: "dark" }],
+          onTick: vi.fn<() => void>(),
+          onToggle,
+          picked: 1,
+          rows: [],
+          rulesWithOneMore: [],
         }}
-        onChange={vi.fn<() => void>()}
-        onToggle={onToggle}
-        query={{
-          display: [],
-          filtering: {
-            rules: [{ field: "shade", operator: "IS", values: ["dark"] }],
-          },
-          layout: "table",
-        }}
-        isOpen
+        query={{ display: [], layout: "table" }}
       />,
     );
 
