@@ -1,5 +1,3 @@
-import { ZodError } from "zod";
-
 import {
   describeDataset,
   findFacets,
@@ -17,6 +15,7 @@ import {
 } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.utilities";
 import {
   readEvents,
+  refuseLink,
   resolveQueries,
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
@@ -145,6 +144,36 @@ export function readWindowDays(
 
 // 🔏 Private Functions
 
+/** The first selected column or attribute there is none of. */
+function findUnknownColumn(
+  selecting: CalendarSearch["selecting"],
+  facets: readonly FacetFieldsFragment[],
+): string | undefined {
+  const known = new Set(listAttributeKeys(facets));
+
+  for (const { id } of BASE_COLUMNS) known.add(id);
+
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const name of selecting?.attributes ?? []) {
+    if (!known.has(name)) return name;
+  }
+
+  return undefined;
+}
+
+/** The first selected metric there is none of. */
+function findUnknownMetric(
+  selecting: CalendarSearch["selecting"],
+  catalog: Readonly<MetricCatalog>,
+): string | undefined {
+  // A loop rather than a finding callback keeps the call stacks shallow.
+  for (const name of selecting?.metrics ?? []) {
+    if (!isMetricName(catalog, name)) return name;
+  }
+
+  return undefined;
+}
+
 /**
  * Resolves the link's days, then reads the facets, dataset and metric catalog, and refuses a link whose names they cannot answer.
  */
@@ -173,8 +202,8 @@ async function readBasics(
 
   const chosen = chooseMetrics(catalog, {
     layout: search.layout,
-    linked: readSelectedMetrics(search.select, catalog),
-    sort: search.sort ?? [],
+    linked: readSelectedMetrics(search.selecting),
+    sort: search.sorting?.levels ?? [],
   });
 
   return { anchor, catalog, chosen, dataset, facets, read, search, visible };
@@ -193,24 +222,22 @@ async function readMetricCatalog(
 }
 
 /**
- * Refuses a link selecting a name that no column, attribute or metric has, or sorting by a metric on a layout that measures none.
+ * Refuses a link the site cannot read: an unknown selection, a metric sort on a layout that measures none.
  */
 function refuseBrokenLink(
-  { layout, select = [], sort = [] }: Readonly<CalendarSearch>,
+  search: Readonly<CalendarSearch>,
   facets: readonly FacetFieldsFragment[],
   catalog: Readonly<MetricCatalog>,
 ): void {
-  const known = new Set(listAttributeKeys(facets));
-
-  for (const { id } of BASE_COLUMNS) known.add(id);
-
-  const unknown = select.find(
-    (name) => !known.has(name) && !isMetricName(catalog, name),
-  );
+  const { layout, selecting } = search;
+  const sort = search.sorting?.levels ?? [];
+  const unknown =
+    findUnknownColumn(selecting, facets) ??
+    findUnknownMetric(selecting, catalog);
 
   if (unknown !== undefined) {
     refuseLink(
-      "select",
+      "selecting",
       `No column, attribute or metric is named "${unknown}".`,
     );
   }
@@ -219,17 +246,8 @@ function refuseBrokenLink(
     !isMetricLayout(layout) &&
     dropMetricSorts(catalog, sort).length < sort.length
   ) {
-    refuseLink("sort", "This layout cannot sort by a metric.");
+    refuseLink("sorting", "This layout cannot sort by a metric.");
   }
-}
-
-/**
- * Refuses the link as a broken one, its fault under the parameter it is in.
- */
-function refuseLink(parameter: string, message: string): never {
-  throw new Error(message, {
-    cause: new ZodError([{ code: "custom", message, path: [parameter] }]),
-  });
 }
 
 /**
@@ -246,7 +264,7 @@ function resolveWindow(linkSearch: CalendarSearch): {
     ...linkSearch,
     layout: readOpeningLayout(linkSearch.layout),
   };
-  const view = readDateView(readDates(search.filter), search.layout);
+  const view = readDateView(readDates(search.filtering?.rules), search.layout);
   const anchor = parseCalendarDate(view.day, new Date());
 
   return {

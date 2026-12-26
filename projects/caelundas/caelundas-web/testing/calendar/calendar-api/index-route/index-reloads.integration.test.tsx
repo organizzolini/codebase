@@ -308,7 +308,7 @@ describe("index", () => {
 
       expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(1);
       expect(router.state.location.search).toMatchObject({
-        filter: [dateRule("2026-03-29", "2026-05-02")],
+        filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
         "skyfield.lat": 51.5,
       });
     });
@@ -324,7 +324,7 @@ describe("index", () => {
       await router.navigate({
         search: (previous) => ({
           ...previous,
-          filter: [dateRule("2026-03-02")],
+          filtering: { rules: [dateRule("2026-03-02")] },
         }),
         to: "/",
       });
@@ -378,7 +378,7 @@ describe("index", () => {
       void router.navigate({
         search: (previous) => ({
           ...previous,
-          filter: [dateRule("2026-04-01")],
+          filtering: { rules: [dateRule("2026-04-01")] },
         }),
         to: "/",
       });
@@ -399,7 +399,7 @@ describe("index", () => {
       await router.navigate({
         search: (previous) => ({
           ...previous,
-          filter: [dateRule("2026-03-01")],
+          filtering: { rules: [dateRule("2026-03-01")] },
         }),
         to: "/",
       });
@@ -449,7 +449,7 @@ describe("index", () => {
       await router.preloadRoute({
         search: {
           ...router.state.location.search,
-          filter: [dateRule("2026-04-01")],
+          filtering: { rules: [dateRule("2026-04-01")] },
         },
         to: "/",
       });
@@ -472,7 +472,7 @@ describe("index", () => {
 
       for (const change of [
         { "skyfield.lat": 51.5 },
-        { fold: ["sort" as const] },
+        { folded: ["sort" as const] },
         { open: ["/0:2026"] },
       ]) {
         await router.navigate({
@@ -516,7 +516,7 @@ describe("index", () => {
       await getRenderedRouter().navigate({
         search: (previous) => ({
           ...previous,
-          filter: [dateRule("2026-04-01")],
+          filtering: { rules: [dateRule("2026-04-01")] },
         }),
         to: "/",
       });

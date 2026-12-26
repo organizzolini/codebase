@@ -1,17 +1,28 @@
 import { iconNames } from "lucide-react/dynamic";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { attributeSlugPath } from "../../attributes.utilities";
+import { AttributePathsService } from "../../../attribute-paths/attribute-paths.service";
+import { AttributeMapService } from "../../../attribute-paths/modules/attribute-map/attribute-map.service";
 
 import { AttributeMetadataService } from "./attribute-metadata.service";
 
 const subject = new AttributeMetadataService(new EphemerisConstantsService());
+
 const paths = subject.knownAttributePaths();
 
 describe(AttributeMetadataService, () => {
+  let attributePathsService: AttributePathsService;
+
+  beforeAll(async () => {
+    ({ instance: attributePathsService } = await buildTestingModule(
+      AttributePathsService,
+      { providers: [EphemerisConstantsService, AttributeMapService] },
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AttributeMetadataService, {
       providers: [EphemerisConstantsService],
@@ -77,8 +88,12 @@ describe(AttributeMetadataService, () => {
 
   it("keys every attribute apart", () => {
     const keys = [
-      ...subject.roots.map(({ name }) => attributeSlugPath(["root", name])),
-      ...paths.map((path) => attributeSlugPath(path as readonly string[])),
+      ...subject.roots.map(({ name }) =>
+        attributePathsService.attributeSlugPath(["root", name]),
+      ),
+      ...paths.map((path) =>
+        attributePathsService.attributeSlugPath(path as readonly string[]),
+      ),
     ];
 
     expect(new Set(keys).size).toBe(keys.length);

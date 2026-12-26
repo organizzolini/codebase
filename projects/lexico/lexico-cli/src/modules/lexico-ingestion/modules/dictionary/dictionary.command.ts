@@ -5,7 +5,6 @@ import { Lexeme, Translation, WiktionaryPage } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
 import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
-import { describeError } from "../../../ingestion-run/ingestion-run.utilities";
 import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
@@ -162,9 +161,13 @@ export class DictionaryCommand extends CommandRunner {
 
   /** Records a word whose own page failed, so the run carries on. */
   private logFailure(word: string, error: unknown): void {
-    this.logger.error("📄 Failed processing page", describeError(error), {
-      word,
-    });
+    this.logger.error(
+      "📄 Failed processing page",
+      this.ingestionRunService.describeError(error),
+      {
+        word,
+      },
+    );
   }
 
   /**

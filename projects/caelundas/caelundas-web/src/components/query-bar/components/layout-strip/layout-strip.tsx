@@ -18,7 +18,7 @@ export interface LayoutStripProperties {
 
 // 🧩 Component
 
-/** Renders the shared Layout strip, a pick writing the layout to the link from the first page. */
+/** Renders the shared Layout strip, a pick writing the layout to the link. */
 export function LayoutStrip(
   properties: Readonly<LayoutStripProperties>,
 ): ReactNode {
@@ -31,7 +31,7 @@ export function LayoutStrip(
 
   // 💪 Handlers
   const handleChange = (next: QueryState): void => {
-    onChange({ layout: parseLayoutName(next.layout), page: undefined });
+    onChange({ layout: parseLayoutName(next.layout) });
   };
 
   // ♻️ Lifecycle

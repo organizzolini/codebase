@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { AttributeValueType } from "@codebase/interface/attributes";
-import { compileFilter } from "@codebase/persistence";
+import { QuerySqlFilterService } from "@codebase/persistence";
 
 import { BITS_PER_COLUMN, MEANDER_COLUMNS } from "./meanders-map.constants";
 
@@ -33,7 +33,7 @@ import type {
 export class MeandersMapService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly querySqlFilterService: QuerySqlFilterService) {}
 
   // 🔐 Private Fields
 
@@ -124,7 +124,7 @@ export class MeandersMapService {
       ties: [""],
     };
 
-    return compileFilter({ condition }, map, binder);
+    return this.querySqlFilterService.compileFilter({ condition }, map, binder);
   }
 
   /**

@@ -33,9 +33,9 @@ describe(useEventQueryMenu, () => {
         ]),
       ).toStrictEqual([
         ["body", "Body"],
-        ["body_mars", "Mars"],
+        ["body-mars", "Mars"],
         ["simple-aspect", "Simple Aspect"],
-        ["simple-aspect_conjunct", "Conjunct"],
+        ["simple-aspect-conjunct", "Conjunct"],
       ]);
     });
 
@@ -44,14 +44,14 @@ describe(useEventQueryMenu, () => {
         facet({
           id: "element",
           name: "Element",
-          values: [facetValue({ count: 1, id: "element_fire", name: "Fire" })],
+          values: [facetValue({ count: 1, id: "element-fire", name: "Fire" })],
         }),
         facet({
           id: "body",
           name: "Body",
           values: [
-            facetValue({ count: 1, id: "body_sun", name: "Sun" }),
-            facetValue({ count: 1, id: "body_mars", name: "Mars" }),
+            facetValue({ count: 1, id: "body-sun", name: "Sun" }),
+            facetValue({ count: 1, id: "body-mars", name: "Mars" }),
           ],
         }),
       ]);
@@ -67,9 +67,9 @@ describe(useEventQueryMenu, () => {
       const event = {
         ...QUERY_EVENT,
         attributes: [
-          attribute("body_mars"),
-          attribute("body_sun"),
-          attribute("body_sun"),
+          attribute("body-mars"),
+          attribute("body-sun"),
+          attribute("body-sun"),
         ],
       };
 
@@ -81,11 +81,11 @@ describe(useEventQueryMenu, () => {
     it("leads each value with its symbol, told apart by its field", () => {
       const { fields } = createQueryValue();
       const mars = listEventAttributes(QUERY_EVENT, fields).find(
-        (attribute) => attribute.id === "body_mars",
+        (attribute) => attribute.id === "body-mars",
       );
 
       expect(mars?.icon).toMatchObject({
-        props: { id: "body_mars", label: "Body / Mars" },
+        props: { id: "body-mars", label: "Body / Mars" },
       });
     });
   });

@@ -12,14 +12,12 @@ import {
 
 import { useEventQueryFilter } from "./use-event-query-filter";
 
-import type { FilterRule } from "../../../../../../../calendar-frame/events-api.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 const { buildFilterSections } = renderHook(() => useEventQueryFilter()).result
   .current;
 
-const SUN_FILTER: FilterRule[] = [
-  filterRule("body", "IS_ANY_OF", ["body_sun"]),
-];
+const SUN_FILTER: QueryFilterRule[] = [filterRule("body", "IS", ["body-sun"])];
 
 describe(useEventQueryFilter, () => {
   it("returns its result", () => {
@@ -64,7 +62,7 @@ describe(useEventQueryFilter, () => {
       body?.onSelect();
 
       expect(query.onFilterChange).toHaveBeenCalledWith([
-        filterRule("body", "IS_ANY_OF", ["body"]),
+        filterRule("body", "IS", ["body"]),
       ]);
     });
 
@@ -98,7 +96,7 @@ describe(useEventQueryFilter, () => {
       mars?.onSelect();
 
       expect(query.onFilterChange).toHaveBeenCalledWith([
-        filterRule("body", "IS_ANY_OF", ["body_mars"]),
+        filterRule("body", "IS", ["body-mars"]),
       ]);
     });
 
@@ -111,13 +109,13 @@ describe(useEventQueryFilter, () => {
       mars?.onSelect();
 
       expect(query.onFilterChange).toHaveBeenCalledWith([
-        filterRule("body", "IS_ANY_OF", ["body_sun", "body_mars"]),
+        filterRule("body", "IS", ["body-sun", "body-mars"]),
       ]);
     });
 
     it("ticks an attribute the rule holds and removes it, with the rule once empty", () => {
       const query = createQueryValue({
-        filter: [filterRule("body", "IS_ANY_OF", ["body_mars"])],
+        filter: [filterRule("body", "IS", ["body-mars"])],
       });
       const mars = buildFilterSections(QUERY_EVENT, query).attributes.find(
         (item) => item.label === "Mars",
@@ -157,7 +155,7 @@ describe(useEventQueryFilter, () => {
 
       expect(query.onFilterChange).toHaveBeenLastCalledWith([
         dateRule("2026-03-04"),
-        filterRule("weekday", "IS_ANY_OF", [3]),
+        filterRule("weekday", "IS", [3]),
       ]);
     });
 

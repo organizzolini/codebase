@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { VectorsModule } from "../../../../../embed-senses/modules/vectors/vectors.module";
 import { ModelModule } from "../../../../../model/model.module";
 import { SimilarSensesModule } from "../../../../../similar-senses/similar-senses.module";
 
@@ -13,7 +14,12 @@ import { ScoreCoinagesModule } from "./modules/score-coinages/score-coinages.mod
 @Module({
   controllers: [],
   exports: [AssayPhasesService],
-  imports: [ModelModule, ScoreCoinagesModule, SimilarSensesModule],
+  imports: [
+    ModelModule,
+    ScoreCoinagesModule,
+    SimilarSensesModule,
+    VectorsModule,
+  ],
   providers: [AssayPhasesService],
 })
 export class AssayPhasesModule {}

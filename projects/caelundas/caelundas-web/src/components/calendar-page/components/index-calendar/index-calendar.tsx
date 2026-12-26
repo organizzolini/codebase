@@ -64,7 +64,7 @@ export function IndexCalendar(
 
   // 🏗 Setup
   const search = layoutHandlers.params;
-  const view = readDateView(readDates(search.filter), layout);
+  const view = readDateView(readDates(search.filtering?.rules), layout);
 
   // 💪 Handlers
 
@@ -83,7 +83,7 @@ export function IndexCalendar(
           className="contents"
           facets={loaded.facets}
           fields={derived.fields}
-          filter={search.filter}
+          filter={search.filtering?.rules}
           layout={layout}
           onFilterChange={derived.handleFilterChange}
           onGroupingChange={derived.handleGroupingChange}

@@ -1,9 +1,16 @@
+import "reflect-metadata";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import "reflect-metadata";
 
-import { createDataSource, queryAnalytical } from "@codebase/persistence";
-import { startPostgresContainer } from "@codebase/persistence/testing";
+import {
+  AnalyticalIngestService,
+  createDataSource,
+} from "@codebase/persistence";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "@codebase/persistence/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_ENTITIES,
@@ -32,11 +39,17 @@ const randomVector = (size: number): string =>
 // 🧪 Tests
 
 describe("meaning vectors", { timeout: 60_000 }, () => {
+  let analyticalIngestService: AnalyticalIngestService;
+
   let container: StartedPostgresContainer;
   let owner: DataSource;
   let admin: DataSource;
 
   beforeAll(async () => {
+    ({ instance: analyticalIngestService } = await buildTestingModule(
+      AnalyticalIngestService,
+    ));
+
     container = await startPostgresContainer({
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
@@ -53,11 +66,11 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
       type: "postgres",
       ...container.admin,
     }).initialize();
-    await deactivateJob();
     // DuckLake's background worker commits snapshots of its own, which can fail
     // an ingest it overlaps; the next run retries, but a test runs once.
     await admin.query("ALTER SYSTEM SET ducklake.maintenance_enabled = off");
     await admin.query("SELECT pg_reload_conf()");
+    await deactivateJob();
     await owner.query(
       "INSERT INTO lexico.lexemes (lemma, part_of_speech) VALUES ('amor', 'noun'), ('odium', 'noun'), ('rosa', 'noun')",
     );
@@ -77,9 +90,7 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
 
   /** The tests run the job's command themselves, so the schedule must not. */
   async function deactivateJob(): Promise<void> {
-    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
-      JOB,
-    ]);
+    await pauseCronJob(container.admin, JOB);
   }
 
   async function jobCommand(): Promise<string> {
@@ -129,7 +140,7 @@ describe("meaning vectors", { timeout: 60_000 }, () => {
     );
 
     await expect(
-      queryAnalytical(
+      analyticalIngestService.query(
         owner,
         {
           sort: ["lemma"],

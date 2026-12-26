@@ -1,11 +1,12 @@
 /* cspell:words ltrim */
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { compileFilter, QuerySqlBinder } from "@codebase/persistence";
+import { QuerySqlBinder, QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DICTIONARY_ATTRIBUTES } from "../../../attributes/attributes.constants";
+import { DictionaryErrorsService } from "../../../dictionary-errors/dictionary-errors.service";
 
 import { DictionaryMapService } from "./dictionary-map.service";
 
@@ -16,6 +17,8 @@ import type {
   QuerySqlStorage,
 } from "@codebase/persistence";
 
+const PROVIDERS = [DictionaryErrorsService];
+
 /** The condition an attribute's flags put on a value. */
 function flag(map: QuerySqlMap, field: string, value: string): string {
   const storage: QuerySqlStorage | undefined = map.read(field);
@@ -24,8 +27,18 @@ function flag(map: QuerySqlMap, field: string, value: string): string {
 }
 
 describe(DictionaryMapService, () => {
+  let querySqlFilterService: QuerySqlFilterService;
+
+  beforeAll(async () => {
+    ({ instance: querySqlFilterService } = await buildTestingModule(
+      QuerySqlFilterService,
+    ));
+  });
+
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(DictionaryMapService);
+    const { instance } = await buildTestingModule(DictionaryMapService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(DictionaryMapService);
   });
@@ -40,7 +53,9 @@ describe(DictionaryMapService, () => {
     fields: readonly string[] = [],
     relations = new Map<QuerySqlCondition, DictionaryRelation>(),
   ): Promise<QuerySqlMap> {
-    const { instance } = await buildTestingModule(DictionaryMapService);
+    const { instance } = await buildTestingModule(DictionaryMapService, {
+      providers: PROVIDERS,
+    });
 
     return instance.mapOf(fields, relations, () => "scored");
   }
@@ -94,8 +109,12 @@ describe(DictionaryMapService, () => {
     );
     const binder = new QuerySqlBinder();
     const filtered = [
-      await compileFilter({ condition }, map, binder),
-      await compileFilter({ condition: first }, map, binder),
+      await querySqlFilterService.compileFilter({ condition }, map, binder),
+      await querySqlFilterService.compileFilter(
+        { condition: first },
+        map,
+        binder,
+      ),
     ];
 
     expect(filtered).toStrictEqual([

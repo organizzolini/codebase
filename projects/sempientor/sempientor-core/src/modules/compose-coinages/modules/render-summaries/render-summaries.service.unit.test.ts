@@ -4,11 +4,16 @@ import { describe, expect, it } from "vitest";
 import { DataSource } from "@codebase/sempientor-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
+
 import { RenderSummariesService } from "./render-summaries.service";
 
 import type { SurveyCounts } from "./render-summaries.types";
 
-const service = new RenderSummariesService(createMock<DataSource>());
+const service = new RenderSummariesService(
+  createMock<DataSource>(),
+  new EscapeMarkdownService(),
+);
 
 /** A survey of ten unjudged readings, varied per test. */
 const BASE: SurveyCounts = {
@@ -31,6 +36,7 @@ describe(RenderSummariesService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderSummariesService, {
       mocks: [DataSource],
+      providers: [EscapeMarkdownService],
     });
 
     expect(instance).toBeInstanceOf(RenderSummariesService);

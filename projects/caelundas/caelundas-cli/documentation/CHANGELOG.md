@@ -1,3 +1,23 @@
+## 0.0.91 (2026-12-26)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ move the utilities into service methods ([#4166](https://github.com/organizzolini/codebase/pull/4166), [#4165](https://github.com/organizzolini/codebase/issues/4165))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.30
+
+## 0.0.90 (2026-12-26)
+
+### 🚀 Features
+
+- **caelundas:** ✨ put every attribute on one of three levels ([#4118](https://github.com/organizzolini/codebase/pull/4118), [#3992](https://github.com/organizzolini/codebase/issues/3992))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.29
+
 ## 0.0.89 (2026-12-26)
 
 ### 🧱 Updated Dependencies

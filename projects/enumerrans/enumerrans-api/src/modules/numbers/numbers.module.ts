@@ -1,7 +1,10 @@
 import { Module } from "@nestjs/common";
 
+import { AnalyticalIngestModule } from "@codebase/persistence";
+
 import { LevelsModule } from "../levels/levels.module";
 import { NumbersQueryModule } from "../numbers-query/numbers-query.module";
+import { RequestsModule } from "../requests/requests.module";
 
 import { NumbersResolver } from "./numbers.resolver";
 import { NumbersService } from "./numbers.service";
@@ -12,7 +15,12 @@ import { NumbersService } from "./numbers.service";
 @Module({
   controllers: [],
   exports: [NumbersService],
-  imports: [LevelsModule, NumbersQueryModule],
+  imports: [
+    LevelsModule,
+    NumbersQueryModule,
+    RequestsModule,
+    AnalyticalIngestModule,
+  ],
   providers: [NumbersResolver, NumbersService],
 })
 export class NumbersModule {}

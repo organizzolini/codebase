@@ -1,19 +1,17 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import { AffirmationGraphService } from "@codebase/affirmancy-core";
+import {
+  AffirmationGraphService,
+  PromptService,
+  ThreadFailedError,
+} from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
 import { InputService } from "../input/input.service";
 import { PreflightService } from "../preflight/preflight.service";
 
 import { GenerationFailedError } from "./generate-affirmations.constants";
-import {
-  describeFailedSubject,
-  describeResultCounts,
-  describeSubject,
-  summarizeResult,
-} from "./generate-affirmations.utilities";
 
 import type {
   GenerateAffirmationsFlags,
@@ -39,6 +37,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     private readonly affirmationGraph: AffirmationGraphService,
     private readonly preflight: PreflightService,
     private readonly input: InputService,
+    private readonly promptService: PromptService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -51,12 +50,17 @@ export class GenerateAffirmationsCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
+  /** How a subject is named in the output: the type and subject names, then the address a flag takes. */
+  private describeSubject(subject: SelectedSubject): string {
+    return `${this.promptService.describeSubjectType(subject.subjectType)} / ${subject.name} (${subject.subjectType}/${subject.slug})`;
+  }
+
   /** Generates for one subject and logs the result; the failure when it failed. */
   private async generateFor(
     subject: SelectedSubject,
     grammarIds: readonly string[] | undefined,
   ): Promise<FailedSubject | undefined> {
-    const description = describeSubject(subject);
+    const description = this.describeSubject(subject);
 
     this.logger.info(`🌱 Generating for ${description}`);
 
@@ -65,11 +69,11 @@ export class GenerateAffirmationsCommand extends CommandRunner {
         subject,
         grammarIds === undefined ? {} : { grammarIds },
       );
-      const summary = summarizeResult(result);
+      const summary = this.summarizeResult(result);
       const { inputTokens, outputTokens, totalTokens } = result.tokenUsage;
 
       this.logger.info(
-        `✅ Generated ${description}: thread ${result.threadId}, ${summary.keptAffirmations} affirmations kept${describeResultCounts(summary)}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
+        `✅ Generated ${description}: thread ${result.threadId}, ${summary.keptAffirmations} affirmations kept${this.describeResultCounts(summary)}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
           exhaustedGrammars: summary.exhaustedGrammars,
@@ -85,7 +89,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
       return undefined;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      const failure = describeFailedSubject(subject, error);
+      const failure = this.describeFailedSubject(subject, error);
 
       this.logger.error(
         `❌ Failed ${description}: ${message}`,
@@ -109,6 +113,41 @@ export class GenerateAffirmationsCommand extends CommandRunner {
   }
 
   // 🌎 Public Methods
+
+  /** The subject as `<type>/<subject>`, with the thread id when the failure came from a started thread. */
+  public describeFailedSubject(
+    subject: SelectedSubject,
+    error: unknown,
+  ): FailedSubject {
+    return {
+      subject: `${subject.subjectType}/${subject.slug}`,
+      ...(error instanceof ThreadFailedError
+        ? { threadId: error.threadId }
+        : {}),
+    };
+  }
+
+  /** The optional parts of the summary line: each appears only when its count is not zero. */
+  public describeResultCounts({
+    exhaustedGrammars,
+    knownRepeatCount,
+    rewrittenCount,
+  }: ReturnType<GenerateAffirmationsCommand["summarizeResult"]>): string {
+    const exhausted =
+      exhaustedGrammars === 0
+        ? ""
+        : `, ${exhaustedGrammars} ${exhaustedGrammars === 1 ? "grammar" : "grammars"} exhausted`;
+    const rewritten =
+      rewrittenCount === 0
+        ? ""
+        : `, ${rewrittenCount} rewritten for distinctness`;
+    const repeats =
+      knownRepeatCount === 0
+        ? ""
+        : `, ${knownRepeatCount} known ${knownRepeatCount === 1 ? "repeat" : "repeats"}`;
+
+    return `${exhausted}${rewritten}${repeats}`;
+  }
 
   /** Collects `--grammar`, which may repeat or hold a comma list. */
   @Option({
@@ -167,5 +206,24 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     if (failures.length > 0) {
       throw new GenerationFailedError(failures, subjects.length);
     }
+  }
+
+  /** What a thread kept and changed: kept affirmations, exhausted grammars, rewritten affirmations and known repeat groups. */
+  public summarizeResult(result: AffirmationGraphRun): {
+    readonly exhaustedGrammars: number;
+    readonly keptAffirmations: number;
+    readonly knownRepeatCount: number;
+    readonly rewrittenCount: number;
+  } {
+    return {
+      exhaustedGrammars: result.outcomes.filter(({ exhausted }) => exhausted)
+        .length,
+      keptAffirmations: result.outcomes.reduce(
+        (kept, { keptCount }) => kept + keptCount,
+        0,
+      ),
+      knownRepeatCount: result.distinctness.knownRepeats.length,
+      rewrittenCount: result.distinctness.rewrittenCount,
+    };
   }
 }

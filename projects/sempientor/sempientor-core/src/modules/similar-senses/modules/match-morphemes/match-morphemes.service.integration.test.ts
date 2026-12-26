@@ -21,6 +21,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { splitWordsByAffix } from "../../../../../testing/affix-splits";
 import {
@@ -32,7 +33,7 @@ import { IngestionService } from "../../../core/modules/ingestion/ingestion.serv
 import { MorphemizeModule } from "../../../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../../../core/modules/morphemize/morphemize.service";
 import { EmbeddingWidthError } from "../../../embed-senses/embed-senses.constants";
-import { vectorLiteral } from "../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../../../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 import { NO_USAGE } from "../../../model/model.constants";
@@ -122,6 +123,8 @@ function rotate(base: number[], other: number[], angle: number): number[] {
 }
 
 describe(MatchMorphemesService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let model: DeterministicModelService;
   let service: MatchMorphemesService;
@@ -166,11 +169,17 @@ describe(MatchMorphemesService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(${WIDTH}), embedding_model = $3,
               embedding_dimensions = ${WIDTH}, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(rotate(described, aside, angle)), embeddingModel],
+      [
+        id,
+        vectorsService.vectorLiteral(rotate(described, aside, angle)),
+        embeddingModel,
+      ],
     );
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -188,7 +197,12 @@ describe(MatchMorphemesService, () => {
     service = new MatchMorphemesService(
       database.dataSource,
       model,
-      new SimilarSensesService(database.dataSource, model),
+      new SimilarSensesService(
+        database.dataSource,
+        model,
+        new VectorsService(),
+      ),
+      new VectorsService(),
     );
 
     const { output } = await model.embed([DESCRIPTION, "something else"]);
@@ -234,7 +248,7 @@ describe(MatchMorphemesService, () => {
         .then((rows) => [
           rows.map(({ id }) => id),
           rows.map(({ lemma, position }) =>
-            vectorLiteral(
+            vectorsService.vectorLiteral(
               axis(["newer", "singer"].includes(lemma) ? 3 : 0, position),
             ),
           ),
@@ -314,7 +328,11 @@ describe(MatchMorphemesService, () => {
     await database.dataSource.query(
       `update morpheme_senses m set embedding = $2::halfvec(${WIDTH}), embedding_model = $3
          from morphemes a where a.id = m.morpheme_id and a.form = $1`,
-      [form, vectorLiteral(rotate(described, aside, angle)), BASE_MODEL],
+      [
+        form,
+        vectorsService.vectorLiteral(rotate(described, aside, angle)),
+        BASE_MODEL,
+      ],
     );
   }
 
@@ -659,7 +677,12 @@ describe(MatchMorphemesService, () => {
     const unready = new MatchMorphemesService(
       database.dataSource,
       unconfigured,
-      new SimilarSensesService(database.dataSource, unconfigured),
+      new SimilarSensesService(
+        database.dataSource,
+        unconfigured,
+        new VectorsService(),
+      ),
+      new VectorsService(),
     );
 
     await expect(

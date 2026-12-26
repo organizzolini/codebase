@@ -1,3 +1,17 @@
+## 0.0.26 (2026-12-26)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.25 (2026-12-26)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.24 (2026-12-26)
+
+### 🚀 Features
+
+- **presentation:** ✨ draw the query menus from any set of attributes ([#4119](https://github.com/organizzolini/codebase/pull/4119), [#3997](https://github.com/organizzolini/codebase/issues/3997))
+
 ## 0.0.23 (2026-12-25)
 
 ### 🚀 Features

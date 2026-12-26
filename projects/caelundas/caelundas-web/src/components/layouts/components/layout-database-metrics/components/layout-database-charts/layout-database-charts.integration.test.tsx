@@ -26,6 +26,8 @@ import {
 import {
   dateParameter,
   monthParameter,
+  selectingParameter,
+  sortingParameter,
 } from "../../../../../../../testing/event-filters";
 import { createLevelsLink } from "../../../../../../../testing/metrics/calendar-links";
 import { LayoutGroupsSpy } from "../../../../../../../testing/metrics/layout-groups-spy";
@@ -46,7 +48,7 @@ function createProperties(): MetricLayoutProperties {
   return {
     anchor: new Date("2026-03-01T12:00:00.000Z"),
     compare: false,
-    grouping: [["year"], ["month"]],
+    grouping: { levels: ["year", "month"] },
     loadedMetrics: createLoadedMetrics(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
@@ -83,7 +85,7 @@ async function findFacetMenu(name: string): Promise<HTMLElement> {
 
 describe("charts layout", () => {
   describe("charts read their groups one level at a time", () => {
-    const year = "/0:year_2026";
+    const year = "/0:year-2026";
 
     it("draws the top-level bars only on first load, reading no events and no group order", async () => {
       await renderCalendarRoute(createLevelsLink("charts"));
@@ -115,7 +117,7 @@ describe("charts layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
       expect(screen.queryAllByRole("button", { name: /^2026:/u })).toHaveLength(
         0,
       );
@@ -131,7 +133,7 @@ describe("charts layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"]]);
     });
 
     it("renders without writing the open groups again on a rerender that changes nothing", async () => {
@@ -140,7 +142,7 @@ describe("charts layout", () => {
       const onDispatch = vi.fn<() => void>();
       const loaded = {
         ...createProperties(),
-        grouping: [["year"], ["month"]],
+        grouping: { levels: ["year", "month"] },
       };
       const properties = { ...loaded, tree: await readMetricTree(loaded) };
       const { rerender } = renderWithCatalog(
@@ -199,14 +201,14 @@ describe("charts layout", () => {
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
           .map((call) => readCalendarEventsOpenKeys(call.filtering)),
-      ).toStrictEqual([[], ["year_2026"], ["year_2026"]]);
+      ).toStrictEqual([[], ["year-2026"], ["year-2026"]]);
     });
 
     it("measures the period before when the link compares", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
           extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
-          group: [["weekday"]],
+          grouping: { levels: ["weekday"] },
           metrics: ["events"],
         }),
       );
@@ -297,13 +299,11 @@ describe("charts layout", () => {
   it(
     "orders every chart by a sort, even one by a metric no chart shows",
     async () => {
-      const group = encodeURIComponent(JSON.stringify([["month"]]));
-      const sort = encodeURIComponent(
-        JSON.stringify([{ field: "count", order: "ASCENDING" }]),
-      );
+      const group = encodeURIComponent(JSON.stringify({ levels: ["month"] }));
+      const sort = sortingParameter([{ field: "count", order: "ASCENDING" }]);
 
       await renderCalendarRoute(
-        `/?layout=charts&${dateParameter("2026-03-01", "2026-03-30")}&group=${group}&select=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
+        `/?layout=charts&${dateParameter("2026-03-01", "2026-03-30")}&grouping=${group}&${selectingParameter(["unique-names"])}&${sort}`,
       );
 
       await screen.findAllByRole("button", { name: /2026:/u }, BUILDER_WAIT);
