@@ -4,7 +4,7 @@ import { DatabaseSeedingModule } from "../database/modules/database-seeding/data
 
 import { SubjectService } from "./subject.service";
 
-/** Owns the abstract subject base, the subject type list and the shared seeding helper. */
+/** Owns the abstract subject base, the subject type list, the shared seeding helper and the subject lookup. */
 @Module({
   controllers: [],
   exports: [SubjectService],

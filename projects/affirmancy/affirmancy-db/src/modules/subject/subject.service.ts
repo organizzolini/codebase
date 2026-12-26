@@ -23,7 +23,7 @@ import type { DataSource, EntityManager } from "typeorm";
 /**
  * The one idempotent seeding helper every subject and lookup seed goes
  * through: `seedSubjects` for the subjects of one kind, and `seedLookups` for a
- * lookup table.
+ * lookup table. It also finds the subject a reference names.
  */
 @Injectable()
 export class SubjectService {

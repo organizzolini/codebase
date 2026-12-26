@@ -24,7 +24,7 @@ names, not folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), except the TypeScript-owned prompts
-  under "Prompts", and the Zod schemas the answers are parsed with. Every method is pure and takes one typed input object.
+  under "Prompts", and the Zod schemas the answers are parsed with. Every method is pure, and each prompt method takes one typed input object.
   `PromptService.describeGrammar` builds a grammar's prompt name from its emoji and the
   stored grammar `name`, and derives its specifiers and rules from the
   grammar's value rows.
