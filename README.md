@@ -100,6 +100,12 @@
 
 ## 💾 Software
 
+[![Test Coverage](https://img.shields.io/codecov/c/github/organizzolini/codebase?label=Test%20Coverage&logo=codecov&logoColor=white)](https://app.codecov.io/gh/organizzolini/codebase)
+[![Type Coverage](https://img.shields.io/badge/Type%20Coverage-100%25-3178C6?logo=typescript&logoColor=white)](https://github.com/plantain-00/type-coverage)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Nx](https://img.shields.io/badge/Nx-Codebase-143055?logo=nx)](https://nx.dev)
+[![pnpm](https://img.shields.io/badge/pnpm-Workspace-F69220?logo=pnpm)](https://pnpm.io/)
+[![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs)](https://nodejs.org/)
 [![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/uv-Python%20Packages-DE5FE9?logo=uv)](https://docs.astral.sh/uv/)
 [![Hatchling](https://img.shields.io/badge/Hatchling-Python%20Build-4051B5)](https://hatch.pypa.io/)
@@ -254,12 +260,12 @@ nx run-many --target=start --projects=lexico-web,caelundas-web,meanderaw-web
 
 ### 🧑 Humans
 
-- [Contributing Guide](.github/CONTRIBUTING.md) - Setup, commands, quality gates, and the pull request workflow
 - [Changelog](CHANGELOG.md) - Every release and what changed in it
-- [Security Policy](.github/SECURITY.md) - How to report a vulnerability privately
 - [Code of Conduct](.github/CODE_OF_CONDUCT.md) - Expected behavior for everyone who contributes
-- [Accessibility](.github/ACCESSIBILITY.md) - Accessibility goals, contributor expectations, and how to report a barrier
+- [Contributing Guide](.github/CONTRIBUTING.md) - Setup, commands, quality gates, and the pull request workflow
 - [MIT License](LICENSE) - Free to use, modify, and distribute with the copyright notice kept
+- [Security Policy](.github/SECURITY.md) - How to report a vulnerability privately
+- [Accessibility](.github/ACCESSIBILITY.md) - Accessibility goals, contributor expectations, and how to report a barrier
 
 ### 🤖 Agents
 
@@ -270,10 +276,3 @@ nx run-many --target=start --projects=lexico-web,caelundas-web,meanderaw-web
   - **Workflows:** [Submit](.agents/skills/submit-changes/SKILL.md) / [Ship](.agents/skills/ship-changes/SKILL.md) / [Worktrees](.agents/skills/using-git-worktrees/SKILL.md) / [Projects](.agents/skills/manage-project/SKILL.md) / [Issues](.agents/skills/link-issue/SKILL.md) / [Commits](.agents/skills/commit-code/SKILL.md) / [Branches](.agents/skills/checkout-branch/SKILL.md) / [PRs](.agents/skills/create-pull-request/SKILL.md)
   - **Quality:** [Validate Locally](.agents/skills/triage-integration/references/local-validation.md) / [Conformetry](.agents/skills/conformetry-validate/SKILL.md) / [Error Handling](.agents/skills/write-typescript/references/errors.md) / [Failing CI](.agents/skills/triage-integration/SKILL.md) / [Spell Check](.agents/skills/spell-check/SKILL.md)
   - **Languages:** [TypeScript](.agents/skills/write-typescript/SKILL.md) / [React](.agents/skills/write-react/SKILL.md) / [Python](.agents/skills/write-python/SKILL.md) / [Comments](.agents/skills/write-comments/SKILL.md) / [Tests](.agents/skills/write-tests/SKILL.md)
-
-[![Test Coverage](https://img.shields.io/codecov/c/github/organizzolini/codebase?label=Test%20Coverage&logo=codecov&logoColor=white)](https://app.codecov.io/gh/organizzolini/codebase)
-[![Type Coverage](https://img.shields.io/badge/Type%20Coverage-100%25-3178C6?logo=typescript&logoColor=white)](https://github.com/plantain-00/type-coverage)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript)](https://www.typescriptlang.org/)
-[![Nx](https://img.shields.io/badge/Nx-Codebase-143055?logo=nx)](https://nx.dev)
-[![pnpm](https://img.shields.io/badge/pnpm-Workspace-F69220?logo=pnpm)](https://pnpm.io/)
-[![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs)](https://nodejs.org/)
