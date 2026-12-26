@@ -384,7 +384,8 @@
       "inputs": [
         "...",
         "{workspaceRoot}/**/project.json",
-        "{workspaceRoot}/nx.json"
+        "{workspaceRoot}/nx.json",
+        "{workspaceRoot}/projects/ic-suite/*/*-nx/src/**"
       ]
     },
     "vscode-extensions": {
