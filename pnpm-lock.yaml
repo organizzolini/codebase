@@ -1312,6 +1312,9 @@ importers:
       '@codebase/testing':
         specifier: workspace:*
         version: link:../projects/common/testing
+      '@codometer/core':
+        specifier: workspace:*
+        version: link:../projects/ic-suite/codometer/codometer-core
       '@golevelup/ts-vitest':
         specifier: 'catalog:'
         version: 4.0.1(vitest@5.1.2)
