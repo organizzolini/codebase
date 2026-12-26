@@ -15,7 +15,7 @@ export interface CommandArguments {
 /** What `exchange` asks of each side. */
 export interface ExchangeArguments<Output> {
   branch: Branch;
-  /** Node flags for each side, such as a heap limit. This process's win. */
+  /** Node flags for each side; this process's and NODE_OPTIONS' win. */
   nodeFlags?: readonly string[];
   /** The schema of an output file, or what gives each side's. */
   outputSchema:

@@ -98,12 +98,24 @@ export class SidesService {
   }: CommandArguments): Command {
     return [
       process.execPath,
-      ...nodeFlags,
+      ...this.flagsNotSet(nodeFlags),
       ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),
     ];
+  }
+
+  /** The flags asked for, less any option NODE_OPTIONS already sets. */
+  private flagsNotSet(flags: readonly string[]): string[] {
+    // Node reads `_` as `-` in a flag's name, which a space or `=` ends.
+    const set = new Set(
+      (process.env["NODE_OPTIONS"] ?? "").replaceAll("_", "-").split(/[\s=]+/),
+    );
+
+    return flags.filter(
+      (flag) => !set.has(String(flag.split("=", 1)[0]).replaceAll("_", "-")),
+    );
   }
 
   /** What a failed side printed that its error line leaves out. */

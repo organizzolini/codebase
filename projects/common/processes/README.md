@@ -28,7 +28,7 @@ try {
 }
 ```
 
-`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. Its callbacks get the side's snapshot and its name, `before` or `after`. `nodeFlags` adds Node flags to each side, such as a heap limit; this process's own flags win. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
+`SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. Its callbacks get the side's snapshot and its name, `before` or `after`. `nodeFlags` adds Node flags to each side, such as a heap limit; this process's own flags win, and an option `NODE_OPTIONS` sets is left out. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
 
 ```ts
 const { after, before } = await sidesService.exchange({

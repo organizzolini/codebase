@@ -703,6 +703,7 @@ describe(SidesService, () => {
       stdout: "",
       timedOut: false,
     });
+    overrideEnvironment({ NODE_OPTIONS: "" });
     process.execArgv = ["--no-warnings"];
 
     await failureOf(
@@ -717,4 +718,35 @@ describe(SidesService, () => {
       "--no-warnings",
     ]);
   });
+
+  it.each([
+    { options: "--max-old-space-size=9000" },
+    { options: "--no-warnings --max_old_space_size 9000" },
+  ])(
+    "leaves out a flag NODE_OPTIONS already sets, as in $options",
+    async ({ options }) => {
+      expect.hasAssertions();
+
+      const { execution, service } = await build();
+      const started = vi.spyOn(execution, "executeAsync").mockResolvedValue({
+        status: 1,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
+      overrideEnvironment({ NODE_OPTIONS: options });
+      process.execArgv = [];
+
+      await failureOf(
+        service.exchange({
+          ...exchange(),
+          nodeFlags: ["--max-old-space-size=64", "--no-deprecation"],
+        }),
+      );
+
+      expect(started.mock.calls[0]?.[0].slice(1, -3)).toStrictEqual([
+        "--no-deprecation",
+      ]);
+    },
+  );
 });
