@@ -4,7 +4,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
-import { usePackedSandbox } from "@codebase/testing/end-to-end";
+import {
+  findUndeclaredImports,
+  usePackedSandbox,
+} from "@codebase/testing/end-to-end";
 
 import type { CommandResult } from "@codebase/testing/end-to-end";
 
@@ -66,6 +69,17 @@ describe("the packed codependix command", () => {
   ): Promise<CommandResult> {
     return packed.run(directory, args);
   }
+
+  it("declares every package its published code imports", () => {
+    const undeclared = ["cli", "core", "input", "interface", "output"].flatMap(
+      (name) =>
+        findUndeclaredImports(
+          path.join(packed.directory, "node_modules/@codependix", name),
+        ),
+    );
+
+    expect(undeclared).toStrictEqual([]);
+  });
 
   it("lists its commands under --help", async () => {
     expect.hasAssertions();
