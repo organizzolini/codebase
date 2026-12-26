@@ -142,23 +142,15 @@ The Compose `postgres` service, defined in the persistence project's `infrastruc
 `<project>_username` role, `<project>_development` database, and `<project>`
 schema from its `POSTGRES_PROJECTS` list, but only when the volume is empty.
 To add a project to a volume that already holds data, add its name to the
-list, recreate the container while keeping its volume, and run the same init
-script for that project alone:
+list and create its database alone:
 
 ```bash
-nx run persistence:postgres:up
-docker exec -e POSTGRES_PROJECTS=<project> postgres sh /docker-entrypoint-initdb.d/databases.sh
+nx run <project>-db:recreate
 ```
 
-For caelundas, the project that most recently joined the list:
-
-```bash
-docker exec -e POSTGRES_PROJECTS=caelundas postgres sh /docker-entrypoint-initdb.d/databases.sh
-```
-
-The script stops at a project that already exists, so name only the
-projects the volume lacks. Never use `persistence:postgres:recreate` for this:
-it deletes the volume and every row in it.
+On a project the volume already has, it replaces the database with an empty
+one. Never use `persistence:postgres:recreate` for this: it deletes the volume
+and every row in it.
 
 ## Nx Targets
 
