@@ -98,7 +98,7 @@ export const CALENDAR_NON_ATTRIBUTE_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** The levels that count each group's days or months: by start, then by end. */
+/** The levels counting days or months: by start, then by end. */
 export const PERIOD_READ_LEVELS = {
   day: ["day", "end_day"],
   month: ["month", "end_month"],

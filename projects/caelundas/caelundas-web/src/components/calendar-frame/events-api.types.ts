@@ -505,7 +505,7 @@ export interface PeriodEdge {
 }
 
 /**
- * The days or months counted, first to last, each named as its counts are.
+ * The days or months counted, first to last, as `PeriodCount` names them.
  */
 export interface PeriodWindow {
   by: "day" | "month";

@@ -21,7 +21,6 @@ import {
   applySpanCounts,
   countPeriods,
   planGroupTree,
-  toPeriodChanges,
   toSpanRead,
 } from "./calendar-group-plan.utilities";
 
@@ -365,34 +364,25 @@ describe(planGroupTree, () => {
       expect.hasAssertions();
 
       expect(
-        countPeriods(
-          toPeriodChanges(
-            { ends: toEdges(ends), starts: toEdges(starts) },
-            window.first,
-          ),
-          window,
-        ),
+        countPeriods({ ends: toEdges(ends), starts: toEdges(starts) }, window),
       ).toStrictEqual(days.map(([period, count]) => ({ count, period })));
     });
 
     it("counts an event in every month it crosses, over a year's end and with an edge open", () => {
       const year = { by: "month", first: "2026-01", last: "2026-12" } as const;
-      const changes = toPeriodChanges(
-        {
-          ends: toEdges([
-            ["2026-02", 2],
-            ["2027-01", 1],
-          ]),
-          starts: toEdges([
-            ["2025-12", 2],
-            ["2026-11", 1],
-            ["2026-12", 1],
-          ]),
-        },
-        year.first,
-      );
+      const edges = {
+        ends: toEdges([
+          ["2026-02", 2],
+          ["2027-01", 1],
+        ]),
+        starts: toEdges([
+          ["2025-12", 2],
+          ["2026-11", 1],
+          ["2026-12", 1],
+        ]),
+      };
 
-      expect(countPeriods(changes, year)).toStrictEqual([
+      expect(countPeriods(edges, year)).toStrictEqual([
         { count: 2, period: "2026-01" },
         { count: 2, period: "2026-02" },
         { count: 1, period: "2026-11" },

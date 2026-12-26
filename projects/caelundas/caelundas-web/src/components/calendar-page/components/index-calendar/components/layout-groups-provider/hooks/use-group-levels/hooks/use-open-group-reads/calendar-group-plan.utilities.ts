@@ -70,28 +70,6 @@ export function appendCountCalls(
   }
 }
 
-/** Gives each group its events in every day or month, from those starting and ending in each. */
-export function applyPeriodCounts(
-  slots: readonly CountSlot[],
-  groups: readonly (readonly CalendarGroupRead[])[],
-): void {
-  for (const { periods } of slots) {
-    if (periods === null) continue;
-
-    const starts = readPeriodEdges(groups, periods.starts);
-    const ends = readPeriodEdges(groups, periods.ends);
-
-    for (const [key, counts] of periods.byKey) {
-      const changes = toPeriodChanges(
-        { ends: ends.get(key) ?? [], starts: starts.get(key) ?? [] },
-        periods.window.first,
-      );
-
-      counts.push(...countPeriods(changes, periods.window));
-    }
-  }
-}
-
 /** Sets each group's events through every span, leaving 0 where a span's read lacks it. */
 export function applySpanCounts(
   slots: readonly CountSlot[],
@@ -108,18 +86,45 @@ export function applySpanCounts(
   }
 }
 
-/** The events running in each period of the window, from how that count changes. */
+/**
+ * A group's events running in each period of the window, from those starting
+ * and ending in each. An open edge is always running.
+ */
 export function countPeriods(
-  changes: ReadonlyMap<string, number>,
-  { first, last }: PeriodWindow,
+  { ends, starts }: Readonly<Record<"ends" | "starts", readonly PeriodEdge[]>>,
+  { by, first, last }: PeriodWindow,
 ): PeriodCount[] {
+  const started = new Map<string, number>();
+  const ended = new Map<string, number>();
   const counts: PeriodCount[] = [];
   let running = 0;
 
-  for (let period = first; period <= last; period = toNextPeriod(period)) {
-    running += changes.get(period) ?? 0;
+  for (const { count, period } of starts) {
+    if (period === null || period < first) running += count;
+    else started.set(period, count);
+  }
+
+  for (const { count, period } of ends) {
+    if (period === null) continue;
+    if (period < first) running -= count;
+    else ended.set(period, count);
+  }
+
+  // Stepped here: a helper would pass the depth limit of the page's load.
+  const at = new Date(first);
+
+  for (let period = first; period <= last;) {
+    running += started.get(period) ?? 0;
 
     if (running > 0) counts.push({ count: running, period });
+
+    // An event still runs in the period it ends in.
+    running -= ended.get(period) ?? 0;
+
+    if (by === "month") at.setUTCMonth(at.getUTCMonth() + 1);
+    else at.setUTCDate(at.getUTCDate() + 1);
+
+    period = at.toISOString().slice(0, first.length);
   }
 
   return counts;
@@ -253,33 +258,6 @@ export function readPeriodEdges(
   return edges;
 }
 
-/**
- * How the running count changes from `first`: up in a start's period, down in
- * the one after an end's. Open edges never change.
- */
-export function toPeriodChanges(
-  { ends, starts }: Readonly<Record<"ends" | "starts", readonly PeriodEdge[]>>,
-  first: string,
-): Map<string, number> {
-  const changes = new Map<string, number>();
-
-  for (const { count, period } of starts) {
-    const at = period === null || period < first ? first : period;
-
-    changes.set(at, (changes.get(at) ?? 0) + count);
-  }
-
-  for (const { count, period } of ends) {
-    if (period === null) continue;
-
-    const at = period < first ? first : toNextPeriod(period);
-
-    changes.set(at, (changes.get(at) ?? 0) - count);
-  }
-
-  return changes;
-}
-
 /** Starts each group's day or month counts, when asked: their reads are the level's last. */
 export function toPeriodRead(
   nodes: readonly GroupNodeRead[],
@@ -340,17 +318,4 @@ function readGridLayout(
     layout === "calendar-year"
     ? layout
     : undefined;
-}
-
-/** The day after a day, or the month after a month, in the same form. */
-function toNextPeriod(period: string): string {
-  const at = new Date(period);
-
-  if (period.length === "2026-01".length) {
-    at.setUTCMonth(at.getUTCMonth() + 1);
-  } else {
-    at.setUTCDate(at.getUTCDate() + 1);
-  }
-
-  return at.toISOString().slice(0, period.length);
 }

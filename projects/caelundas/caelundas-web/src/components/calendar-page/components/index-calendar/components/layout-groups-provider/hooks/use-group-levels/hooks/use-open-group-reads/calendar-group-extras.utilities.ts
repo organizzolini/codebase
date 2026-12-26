@@ -1,7 +1,8 @@
 import {
-  applyPeriodCounts,
   applySpanCounts,
+  countPeriods,
   planCountReads,
+  readPeriodEdges,
   toPeriodRead,
   toSpanRead,
 } from "./calendar-group-plan.utilities";
@@ -30,7 +31,22 @@ export function applyExtraAnswers(
 ): void {
   const groups = Array.from([...batch.counted, ...answers], readGroupNodes);
 
-  applyPeriodCounts(batch.countSlots, groups);
+  for (const { periods } of batch.countSlots) {
+    if (periods === null) continue;
+
+    const starts = readPeriodEdges(groups, periods.starts);
+    const ends = readPeriodEdges(groups, periods.ends);
+
+    for (const [key, counts] of periods.byKey) {
+      const edges = {
+        ends: ends.get(key) ?? [],
+        starts: starts.get(key) ?? [],
+      };
+
+      counts.push(...countPeriods(edges, periods.window));
+    }
+  }
+
   applySpanCounts(batch.countSlots, groups);
 }
 
