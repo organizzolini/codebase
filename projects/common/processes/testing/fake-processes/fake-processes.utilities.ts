@@ -1,3 +1,6 @@
+import { createRequire } from "node:module";
+import path from "node:path";
+
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -82,6 +85,14 @@ export function createProcessesFake(): {
     },
     supervisor,
   };
+}
+
+/** The line `NxService` runs for `nx <args>`, as the fake records it. */
+export function nxCommandLine(args: string): string {
+  const manifest = createRequire(import.meta.url).resolve("nx/package.json");
+  const nx = path.join(path.dirname(manifest), "dist/bin/nx.js");
+
+  return `${process.execPath} ${nx} ${args}`;
 }
 
 // 🔏 Private Functions

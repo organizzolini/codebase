@@ -4,12 +4,14 @@ import { describe, expect, it } from "vitest";
 import {
   ExecutionService,
   LocatorService,
+  NxService,
   SupervisorService,
 } from "../../src/index";
 
 import {
   buildProcessesTestingModule,
   createProcessesFake,
+  nxCommandLine,
 } from "./fake-processes.utilities";
 
 // 🧪 Tests
@@ -171,5 +173,14 @@ describe(createProcessesFake, () => {
       "missing install",
       "git status",
     ]);
+  });
+
+  it("records NxService's run as nxCommandLine's line", async () => {
+    expect.hasAssertions();
+
+    const { fake, instance } = await buildProcessesTestingModule(NxService);
+    instance.run(["show", "projects"]);
+
+    expect(fake.commands).toStrictEqual([nxCommandLine("show projects")]);
   });
 });
