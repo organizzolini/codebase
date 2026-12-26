@@ -695,7 +695,6 @@ export default [
       "**/*.min.js",
       // OpenWiki's generated pages, and the `.claims/` and `.page-manifest.json` files beside them.
       // The generator rewrites all of it on refresh, so nothing here is hand-edited.
-      // Matched from either root, since `documentation/` is linted by the root run and by its own project.
       "**/openwiki/**",
       // Python tool caches — generated, gitignored, and never source. .pytest_cache
       // writes a README.md, which the root eslint target's `**/*.md` glob reaches

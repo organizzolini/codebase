@@ -48,7 +48,7 @@ export function useCalendarGridRenderers(
     onAllDayModeChange,
     timeZone,
   });
-  // A pill's label holds only title and time; its tags are spelled out inside.
+  // A pill's label holds only title and time; its attributes are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
       const { event, eventId } = eventProperties.occurrence;

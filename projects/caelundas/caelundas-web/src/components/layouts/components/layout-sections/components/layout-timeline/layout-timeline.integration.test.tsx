@@ -83,13 +83,13 @@ const NESTED_GROUPING = encodeURIComponent(
 // Grouped by body alone, as the rows these tests count are.
 const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
 
-// Grouped by Direction, which every event below is tagged with, so one group holds every event once, as the markers these tests count are.
+// Grouped by Direction, which every event below carries, so one group holds every event once, as the markers these tests count are.
 const ONE_GROUPING = encodeURIComponent(JSON.stringify([["direction"]]));
 
 // The fixture's events, each retrograde.
 const ONE_GROUP_EVENTS = FIXTURE_EVENTS.map((event) => ({
   ...event,
-  tagIds: [...new Set([...event.tagIds, "direction_retrograde"])],
+  attributeIds: [...new Set([...event.attributeIds, "direction_retrograde"])],
 }));
 
 /**
@@ -140,7 +140,7 @@ function withBusyEvents(
       ...ONE_GROUP_EVENTS,
       ...createBusyEvents(start, count).map((event) => ({
         ...event,
-        tagIds: ["direction_retrograde"],
+        attributeIds: ["direction_retrograde"],
       })),
     ],
   };
@@ -268,7 +268,9 @@ describe("calendar timeline", () => {
 
     expect(named.length).toBeGreaterThan(0);
     expect(
-      named.every((label) => label.querySelector('[data-testid="tag-lead"]')),
+      named.every((label) =>
+        label.querySelector('[data-testid="attribute-lead"]'),
+      ),
     ).toBe(true);
   });
 
@@ -499,7 +501,7 @@ describe("calendar timeline", () => {
       await renderCalendarRoute(
         `/?layout=timeline&${monthParameter("2026-03-04")}`,
         {
-          api: { tags: [] },
+          api: { attributes: [] },
         },
       );
 

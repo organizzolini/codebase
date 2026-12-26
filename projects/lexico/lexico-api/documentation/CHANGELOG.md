@@ -1,3 +1,20 @@
+## 0.0.5 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.28
+
+## 0.0.4 (2026-12-26)
+
+### 🚀 Features
+
+- **lexico,persistence:** ✨ query the dictionary through the shared builder ([#4113](https://github.com/organizzolini/codebase/pull/4113), [#3987](https://github.com/organizzolini/codebase/issues/3987))
+- **lexico:** ✨ describe the dictionary's attributes in three levels ([#4100](https://github.com/organizzolini/codebase/pull/4100), [#3993](https://github.com/organizzolini/codebase/issues/3993))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.27
+
 ## 0.0.3 (2026-12-25)
 
 ### 🧱 Updated Dependencies

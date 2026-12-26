@@ -20,21 +20,21 @@ const recordedSchema = z.object({
   selection: z
     .array(
       z.object({
+        attribute: z.string().optional(),
         column: z.string().optional(),
         days: z.boolean().optional(),
         metric: z.string().optional(),
         span: z.object({ first: z.string(), last: z.string() }).optional(),
-        tag: z.string().optional(),
       }),
     )
     .default([]),
   sorting: z
     .array(
       z.object({
+        attribute: z.string().optional(),
         metric: z.string().optional(),
         sortDirection: z.enum(["ASC", "DESC"]).optional(),
-        sortKey: z.enum(["METRIC", "TAG"]),
-        tag: z.string().optional(),
+        sortKey: z.enum(["METRIC", "ATTRIBUTE"]),
       }),
     )
     .optional(),
@@ -104,7 +104,7 @@ export async function answerAsRecorded(
   ask: Ask,
 ): Promise<unknown> {
   const recorded = recordedSchema.parse(variables);
-  const { columns, metrics, tags } = split(recorded);
+  const { attributes, columns, metrics } = split(recorded);
   const { filtering, grouping, pagination } = recorded;
   const [page, whole] = await Promise.all([
     ask({
@@ -114,7 +114,7 @@ export async function answerAsRecorded(
       selection: [
         ...(grouping === undefined ? [] : metrics),
         ...columns,
-        ...tags,
+        ...attributes,
       ],
       sorting: toSorting(recorded),
     }),
@@ -136,7 +136,7 @@ export async function answerAsRecorded(
 
   const answered = ordered(
     ["timezone", timezone],
-    ["values", rename(wholeSet, { columns: [], tags: [] })],
+    ["values", rename(wholeSet, { attributes: [], columns: [] })],
     [
       "groupPage",
       groupPage === null ? null : await toGroupPage(ask, recorded, groupPage),
@@ -147,34 +147,81 @@ export async function answerAsRecorded(
   return { calendarEvents: answered };
 }
 
-/** Each group's events per day, from the groups of both levels, by its key. */
+/** The first and last day of the date rule the read counts days within. */
+const windowSchema = z
+  .array(
+    z.object({ field: z.string().optional(), values: z.array(z.string()) }),
+  )
+  .transform((rules) =>
+    z
+      .tuple([z.string(), z.string()])
+      .parse(rules.find(({ field }) => field === "date")?.values),
+  );
+
+/** Each group's events per day: those started by it, less those ended before. */
 async function askDays(
   ask: Ask,
-  { filtering, grouping = [] }: Recorded,
+  recorded: Recorded,
 ): Promise<Map<null | string, RecordedValue[]>> {
-  const pairs = await askGroups(ask, {
-    filtering,
-    grouping: [...grouping, ["during_day"]],
-    selection: ["events"],
-  });
+  const [first, last] = windowSchema.parse(recorded.filtering);
+  const [starts, ends] = await Promise.all([
+    askEdge(ask, recorded, "day"),
+    askEdge(ask, recorded, "end_day"),
+  ]);
   const days = new Map<null | string, RecordedValue[]>();
+  const total = (
+    edges: readonly [string, number][],
+    counts: (day: string) => boolean,
+  ): number =>
+    edges.reduce((sum, [day, value]) => sum + (counts(day) ? value : 0), 0);
 
-  for (const { levels, values } of pairs.toSorted((left, right) =>
-    String(left.levels[1]?.key).localeCompare(String(right.levels[1]?.key)),
-  )) {
-    const key = levels[0]?.key ?? null;
-    const day = levels[1]?.key?.slice("during_day_".length);
+  for (const [key, started] of starts) {
+    for (
+      let time = Date.parse(first);
+      time <= Date.parse(last);
+      time += 86_400_000
+    ) {
+      const day = new Date(time).toISOString().slice(0, 10);
+      const count =
+        total(started, (start) => start <= day) -
+        total(ends.get(key) ?? [], (end) => end < day);
 
-    // An event open at both edges, under no dates, has no day.
-    if (day !== undefined) {
-      days.set(key, [
-        ...(days.get(key) ?? []),
-        toRecorded(`day:${day.replaceAll("_", "-")}`, values[0]?.value ?? null),
-      ]);
+      if (count > 0) {
+        days.set(key, [
+          ...(days.get(key) ?? []),
+          toRecorded(`day:${day}`, count),
+        ]);
+      }
     }
   }
 
   return days;
+}
+
+/** Each group's day keys of one edge, with the events at each. */
+async function askEdge(
+  ask: Ask,
+  { filtering, grouping = [] }: Recorded,
+  level: "day" | "end_day",
+): Promise<Map<null | string, [string, number][]>> {
+  const pairs = await askGroups(ask, {
+    filtering,
+    grouping: [...grouping, [level]],
+    selection: ["events"],
+  });
+  const edges = new Map<null | string, [string, number][]>();
+
+  for (const { levels, values } of pairs) {
+    const key = levels[0]?.key ?? null;
+    // An open edge is before every day as a start, after every day as an end.
+    const day =
+      levels[1]?.key?.slice(level.length + 1).replaceAll("_", "-") ??
+      (level === "day" ? "" : "9999-99-99");
+
+    edges.set(key, [...(edges.get(key) ?? []), [day, values[0]?.value ?? 0]]);
+  }
+
+  return edges;
 }
 
 /** Every group of a grouped read, a page at a time. */
@@ -234,15 +281,18 @@ async function askSpans(
 /** A group's values under the names they were recorded by. */
 function rename(
   group: Group | undefined,
-  { columns, tags }: Readonly<{ columns: string[]; tags: string[] }>,
+  {
+    attributes,
+    columns,
+  }: Readonly<{ attributes: string[]; columns: string[] }>,
 ): RecordedValue[] {
   return (group?.values ?? []).map(({ field, value }) => {
     let metric = field === "total-duration" ? "duration" : field;
 
     if (columns.includes(field)) {
       metric = `column:${field}`;
-    } else if (tags.includes(field)) {
-      metric = `tag:${field}`;
+    } else if (attributes.includes(field)) {
+      metric = `attribute:${field}`;
     }
 
     return toRecorded(metric, value);
@@ -251,18 +301,18 @@ function rename(
 
 /** What one recorded request selected, by kind. */
 function split({ selection }: Recorded): {
+  attributes: string[];
   columns: string[];
   metrics: string[];
   spans: { first: string; last: string }[];
-  tags: string[];
 } {
   return {
+    attributes: selection.flatMap(({ attribute }) => attribute ?? []),
     columns: selection.flatMap(({ column }) => column ?? []),
     metrics: selection.flatMap(({ metric }) =>
       metric === undefined ? [] : [METRIC_NAMES[metric] ?? metric],
     ),
     spans: selection.flatMap(({ span }) => span ?? []),
-    tags: selection.flatMap(({ tag }) => tag ?? []),
   };
 }
 
@@ -305,8 +355,8 @@ async function toGroupPage(
 
 /** The recorded sort in the fields and orders the API reads now. */
 function toSorting({ sorting }: Recorded): unknown {
-  return sorting?.map(({ metric, sortDirection, tag }) => ({
-    field: metric ?? tag ?? "group",
+  return sorting?.map(({ attribute, metric, sortDirection }) => ({
+    field: metric ?? attribute ?? "group",
     order: sortDirection === "DESC" ? "DESCENDING" : "ASCENDING",
   }));
 }

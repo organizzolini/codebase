@@ -29,19 +29,19 @@ describe("select strip utilities", () => {
       expect(sortsLeft(["start"], ["name"])).toBeUndefined();
     });
 
-    it("keeps Tags, Event count and metrics, which depend on no column", () => {
+    it("keeps Attributes, Event count and metrics, which depend on no column", () => {
       const sorts = ["group", "count", "progressive-events"];
 
       expect(sortsLeft(sorts, ["name"])).toStrictEqual(sorts);
     });
 
-    it("takes a tag field's sort away with its column", () => {
+    it("takes an attribute field's sort away with its column", () => {
       expect(sortsLeft(["body"], ["name"])).toBeUndefined();
-      expect(sortsLeft(["event-type"], ["name"])).toBeUndefined();
+      expect(sortsLeft(["event-subtype"], ["name"])).toBeUndefined();
       expect(sortsLeft(["body", "sign"], ["body"])).toStrictEqual(["body"]);
     });
 
-    it("offers Tags and Event count always, the rest with their column", () => {
+    it("offers Attributes and Event count always, the rest with their column", () => {
       expect(restrictSortKeys([])).toStrictEqual(["group", "count"]);
       expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
         "group",

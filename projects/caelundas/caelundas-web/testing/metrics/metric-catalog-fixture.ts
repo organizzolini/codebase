@@ -126,9 +126,9 @@ export const METRIC_CATALOG_FIXTURE: MetricsQuery["metrics"] = {
     },
     {
       icon: "tags",
-      name: "Unique tags",
-      note: "The different tags events carry directly, each counted once.",
-      slug: "unique-tags",
+      name: "Unique attributes",
+      note: "The different attributes events carry directly, each counted once.",
+      slug: "unique-attributes",
       unit: "COUNT",
     },
   ],
@@ -154,10 +154,10 @@ export const METRIC_CATALOG_FIXTURE: MetricsQuery["metrics"] = {
     {
       additive: false,
       icon: "tags",
-      measures: ["unique-tags"],
-      name: "Unique tags",
-      note: "How many different tags the events carry.",
-      slug: "unique-tags",
+      measures: ["unique-attributes"],
+      name: "Unique attributes",
+      note: "How many different attributes the events carry.",
+      slug: "unique-attributes",
       unit: "COUNT",
     },
     {

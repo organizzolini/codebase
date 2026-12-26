@@ -20,6 +20,7 @@ const ROWS: TableRowModel[] = [
     kind: "event",
     position: 1,
     record: {
+      attributes: [],
       color: null,
       durationMinutes: 0,
       end: AT,
@@ -27,7 +28,6 @@ const ROWS: TableRowModel[] = [
       name: "Mars Conjunct Venus",
       note: "",
       start: AT,
-      tags: [],
       timezone: "UTC",
     },
   },

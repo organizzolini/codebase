@@ -38,7 +38,6 @@ export class BottomBorderTouchCountAttributeService implements AttributeEvaluato
     formula: String.raw`\left|\text{runs}(\text{row}_{r-1})\right|`,
     key: "bottomBorderTouchCount",
     name: "Bottom Border Touch Count",
-    section: "Measures",
     valueType: "number",
   };
 

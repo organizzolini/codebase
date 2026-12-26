@@ -61,8 +61,8 @@ export class PostgresqlMergeSqlService {
   }
 
   /**
-   * Opens a match-key ordered cursor over `table`, or its rows meeting
-   * `limit`, one row of JSON text per fetch.
+   * Opens a match-key ordered cursor of JSON rows. With a `selfReference`,
+   * parents come first, each row with its level: null in a loop.
    */
   declareCursorSql(
     table: string,
@@ -70,11 +70,19 @@ export class PostgresqlMergeSqlService {
       all,
       limit,
       matchKey,
-    }: Pick<PostgresMergeColumns, "all" | "matchKey"> &
-      Pick<PostgresMergeTable, "limit">,
+      primary: [id = ""],
+      selfReference,
+    }: Pick<PostgresMergeColumns, "all" | "matchKey" | "primary"> &
+      Pick<PostgresMergeTable, "limit"> & {
+        readonly selfReference?: string | undefined;
+      },
     cursor: string,
   ): string {
     const where = limit === undefined ? "" : ` WHERE ${limit}`;
+    // `limit` never meets a self-reference: the limits refuse such a table.
+    if (selfReference !== undefined) {
+      return `DECLARE ${cursor} NO SCROLL CURSOR FOR WITH RECURSIVE levels AS (SELECT ${id} AS id, 0 AS level FROM ${table} WHERE ${selfReference} IS NULL UNION ALL SELECT child.${id}, levels.level + 1 FROM ${table} AS child JOIN levels ON child.${selfReference} = levels.id) SELECT to_jsonb(merge_page)::text AS row, levels.level FROM (SELECT ${all.join(", ")} FROM ${table}) AS merge_page LEFT JOIN levels ON levels.id = merge_page.${id} ORDER BY levels.level, merge_page.${matchKey.join(", merge_page.")}`;
+    }
     return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(merge_page)::text AS row FROM (SELECT ${all.join(", ")} FROM ${table}${where} ORDER BY ${matchKey.join(", ")}) AS merge_page`;
   }
 

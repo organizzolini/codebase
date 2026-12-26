@@ -1,4 +1,4 @@
-import { Calendar, CalendarDays, CalendarRange } from "lucide-react";
+import { Calendar, CalendarDays, CalendarRange, Grid3x3 } from "lucide-react";
 
 // 🔐 Private Constants
 
@@ -23,4 +23,5 @@ export const OPENABLE_LEVELS = [
   { Icon: Calendar, label: "Open day", level: "day" },
   { Icon: CalendarRange, label: "Open week", level: "week" },
   { Icon: CalendarDays, label: "Open month", level: "month" },
+  { Icon: Grid3x3, label: "Open year", level: "year" },
 ] as const;

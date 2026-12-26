@@ -2,19 +2,19 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import {
-  TAG_FIELD_PREFIX,
+  ATTRIBUTE_FIELD_PREFIX,
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import {
-  ALL_TAGS_FIELD,
+  ALL_ATTRIBUTES_FIELD,
+  EDGE_STEPS,
+  MAXIMUM_GROUP_ATTRIBUTES,
   MAXIMUM_GROUP_LEVELS,
-  MAXIMUM_GROUP_TAGS,
 } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { EVENT_COLUMNS } from "../../../selection/selection.constants";
 import { SelectionService } from "../../../selection/selection.service";
@@ -22,9 +22,9 @@ import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
-import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventGroupLevel,
   EventGroupLevelInput,
@@ -52,7 +52,6 @@ export class CalendarEventsInputService {
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
-    private readonly groupingPeriodsService: GroupingPeriodsService,
     private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
   ) {}
@@ -66,30 +65,41 @@ export class CalendarEventsInputService {
   // 🔏 Private Methods
 
   /**
-   * Rejects tag keys that carry the legacy "tag:" prefix.
+   * Rejects attribute keys that carry the legacy "attribute:" prefix.
    */
-  private assertBareTagKey(raw: string): void {
-    if (raw.startsWith(TAG_FIELD_PREFIX)) {
+  private assertBareAttributeKey(raw: string): void {
+    if (raw.startsWith(ATTRIBUTE_FIELD_PREFIX)) {
       throw new BadRequestException(
-        `Tag keys must not use the "${TAG_FIELD_PREFIX}" prefix: "${raw}".`,
+        `Attribute keys must not use the "${ATTRIBUTE_FIELD_PREFIX}" prefix: "${raw}".`,
       );
     }
   }
 
-  /** Which bucket a selected name belongs to: a column, else a tag, else a metric. */
+  /** Rejects a bare `start` or `end`, which groups only by one of its steps. */
+  private assertStepNamed(entry: string): void {
+    const steps = EDGE_STEPS.get(entry);
+
+    if (steps !== undefined) {
+      throw new BadRequestException(
+        `"${entry}" groups by one of its steps: ${steps}.`,
+      );
+    }
+  }
+
+  /** Which bucket a selected name belongs to: a column, else an attribute, else a metric. */
   private classifyName(
     name: string,
-    index: TagIndex,
+    index: AttributeIndex,
     catalog: MetricCatalog,
-  ): "columns" | "metrics" | "tags" {
+  ): "attributes" | "columns" | "metrics" {
     if ((EVENT_COLUMNS as readonly string[]).includes(name)) {
       return "columns";
     }
 
-    this.assertBareTagKey(name);
+    this.assertBareAttributeKey(name);
 
     if (index.idByKey.has(name)) {
-      return "tags";
+      return "attributes";
     }
 
     if (catalog.metrics.has(METRIC_ALIASES[name] ?? name)) {
@@ -101,14 +111,14 @@ export class CalendarEventsInputService {
       .map(({ slug }) => slug);
 
     throw new BadRequestException(
-      `Unknown selection "${name}": a name is a column (${EVENT_COLUMNS.join(", ")}), a tag key, or a metric (${metrics.join(", ")}).`,
+      `Unknown selection "${name}": a name is a column (${EVENT_COLUMNS.join(", ")}), an attribute key, or a metric (${metrics.join(", ")}).`,
     );
   }
 
-  /** Whether an entry names a known time period, time key, or tag key. */
-  private isValidGroupEntry(entry: string, index: TagIndex): boolean {
+  /** Whether an entry names a known time period, time key, or attribute key. */
+  private isValidGroupEntry(entry: string, index: AttributeIndex): boolean {
     return (
-      this.timePeriods.has(this.groupingPeriodsService.normalizeField(entry)) ||
+      this.timePeriods.has(entry) ||
       this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null ||
       index.idByKey.has(entry)
     );
@@ -119,17 +129,17 @@ export class CalendarEventsInputService {
    */
   private toGroupLevel(
     entries: readonly string[],
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventGroupLevelInput {
     if (entries.length === 0) {
       throw new BadRequestException(
-        "A grouping level must contain at least one tag or time key.",
+        "A grouping level must contain at least one attribute or time key.",
       );
     }
 
-    if (entries.length > MAXIMUM_GROUP_TAGS) {
+    if (entries.length > MAXIMUM_GROUP_ATTRIBUTES) {
       throw new BadRequestException(
-        `A grouping level may name at most ${String(MAXIMUM_GROUP_TAGS)} entries.`,
+        `A grouping level may name at most ${String(MAXIMUM_GROUP_ATTRIBUTES)} entries.`,
       );
     }
 
@@ -140,31 +150,31 @@ export class CalendarEventsInputService {
     }
 
     for (const entry of entries) {
-      this.assertBareTagKey(entry);
+      this.assertBareAttributeKey(entry);
+      this.assertStepNamed(entry);
 
       if (!this.isValidGroupEntry(entry, index)) {
         throw new BadRequestException(`Unknown grouping entry "${entry}".`);
       }
     }
 
-    return { field: ALL_TAGS_FIELD, tags: [...entries] };
+    return { attributes: [...entries], field: ALL_ATTRIBUTES_FIELD };
   }
 
   /** Converts a single-entry grouping level into an EventGroupLevelInput. */
   private toSingleEntryLevel(
     entry: string,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventGroupLevelInput {
-    this.assertBareTagKey(entry);
+    this.assertBareAttributeKey(entry);
+    this.assertStepNamed(entry);
 
-    const normalized = this.groupingPeriodsService.normalizeField(entry);
-
-    if (this.timePeriods.has(normalized)) {
-      return { field: normalized };
+    if (this.timePeriods.has(entry)) {
+      return { field: entry };
     }
 
     if (this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null) {
-      return { field: ALL_TAGS_FIELD, tags: [entry] };
+      return { attributes: [entry], field: ALL_ATTRIBUTES_FIELD };
     }
 
     const id = index.idByKey.get(entry);
@@ -179,8 +189,8 @@ export class CalendarEventsInputService {
     );
 
     return {
-      field: `${TAG_FIELD_PREFIX}${entry}`,
-      tags: values.length > 0 ? values : [entry],
+      attributes: values.length > 0 ? values : [entry],
+      field: `${ATTRIBUTE_FIELD_PREFIX}${entry}`,
     };
   }
 
@@ -191,14 +201,14 @@ export class CalendarEventsInputService {
    */
   public parse(
     input: CalendarEventsInput,
-    index: TagIndex,
+    index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
     const filterGroup = this.calendarEventsFilterService.toFilterGroup(
       input.filtering,
       index,
     );
-    const { dates, filter, overlapDates } =
+    const { dates, filter, spanDates } =
       this.filteringService.read(filterGroup);
     const grouping = this.toGrouping(input.grouping, index);
     const selection = this.toSelection(input.selection, index, catalog);
@@ -207,10 +217,10 @@ export class CalendarEventsInputService {
     if (
       grouping.length === 0 &&
       measured &&
-      selection.columns.length + selection.tags.length > 0
+      selection.columns.length + selection.attributes.length > 0
     ) {
       throw new BadRequestException(
-        "Ungrouped, select metrics to measure the whole set, or columns and tags to page events, not both.",
+        "Ungrouped, select metrics to measure the whole set, or columns and attributes to page events, not both.",
       );
     }
 
@@ -225,10 +235,10 @@ export class CalendarEventsInputService {
       dates,
       filter,
       grouping,
-      overlapDates,
       page,
       selection,
       sort,
+      spanDates,
     };
   }
 
@@ -237,7 +247,7 @@ export class CalendarEventsInputService {
    */
   public toFilterGroup(
     items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventFilterGroupInput | null {
     return this.calendarEventsFilterService.toFilterGroup(items, index);
   }
@@ -247,7 +257,7 @@ export class CalendarEventsInputService {
    */
   public toGrouping(
     grouping: null | readonly (readonly string[])[] | undefined,
-    index: TagIndex,
+    index: AttributeIndex,
   ): EventGroupLevel[] {
     if (grouping === null || grouping === undefined || grouping.length === 0) {
       return [];
@@ -266,29 +276,29 @@ export class CalendarEventsInputService {
   }
 
   /**
-   * Resolves each selected name to an event column, a tag or a catalog metric.
+   * Resolves each selected name to an event column, an attribute or a catalog metric.
    */
   public toSelection(
     selection: null | readonly string[] | undefined,
-    index: TagIndex,
+    index: AttributeIndex,
     catalog: MetricCatalog,
   ): ParsedSelection {
     const names = [...new Set(selection)];
     const buckets = {
+      attributes: [] as string[],
       columns: [] as string[],
       metrics: [] as string[],
-      tags: [] as string[],
     };
 
     for (const name of names) {
       buckets[this.classifyName(name, index, catalog)].push(name);
     }
 
-    const { columns, tags } = buckets;
+    const { attributes, columns } = buckets;
     const eventSelection = this.selectionService.sanitize(
       {
+        attributes: attributes.length > 0 ? attributes : null,
         columns: columns.length > 0 ? columns : null,
-        tags: tags.length > 0 ? tags : null,
       },
       index,
     );
@@ -297,6 +307,6 @@ export class CalendarEventsInputService {
       buckets.metrics,
     );
 
-    return { columns, eventSelection, metrics, names, tags };
+    return { attributes, columns, eventSelection, metrics, names };
   }
 }

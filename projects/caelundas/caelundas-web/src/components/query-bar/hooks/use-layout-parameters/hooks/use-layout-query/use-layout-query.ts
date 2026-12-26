@@ -3,24 +3,26 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   fitScale,
   periodDates,
-  snapDates,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { dropMetricSorts } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { toLayoutViewSearch } from "../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
-import {
-  readDates,
-  toDatesSearch,
-} from "../../../../components/date-facet/date-facet.utilities";
 import { toAllDayDisplay } from "../../../../query-string.utilities";
 import { toOfferedGrouping } from "../../../use-group-query/event-group-layouts.utilities";
 import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../layout-names.utilities";
+import {
+  readDates,
+  readLinkDays,
+  snapLinkDays,
+  toDatesSearch,
+} from "../use-layout/date-rules.utilities";
 
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { LayoutName } from "../../layout-names.types";
+import type { LinkDays } from "../use-layout/use-layout.types";
 import type { CalendarSearch, QueryParameters } from "./calendar-search.types";
 import type {
   LayoutQueryChange,
@@ -85,13 +87,13 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 function toDaysSearch(
   previous: CalendarSearch,
   change: Readonly<{
-    dates: readonly [string, string] | undefined;
+    dates: LinkDays | undefined;
     day: string | undefined;
     layout: LayoutName | undefined;
   }>,
 ): CalendarSearch {
   const { dates, day, layout } = change;
-  const linked = readDates(previous.filter);
+  const linked = readLinkDays(previous.filter);
 
   if (dates !== undefined) return toDatesSearch(previous, dates);
 
@@ -99,7 +101,7 @@ function toDaysSearch(
 
   if (linked === undefined || layout === undefined) return previous;
 
-  const snapped = snapDates(layout, linked);
+  const snapped = snapLinkDays(layout, linked);
 
   return snapped.join(",") === linked.join(",")
     ? previous

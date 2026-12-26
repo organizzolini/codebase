@@ -1,13 +1,19 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTestQueryClient } from "../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
+import {
+  dateRule,
+  filterRule,
+  periodRule,
+} from "../../../testing/event-filters";
 import { CATALOG } from "../../../testing/metrics/metric-catalog";
 import { findFacets } from "../calendar-frame/events-api.utilities";
 
 import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import { createEventGroupFields } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { toFilterEdit } from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { sortSchema } from "./query-string.constants";
 import {
   defaultDisplay,
@@ -77,7 +83,7 @@ describe("query string", () => {
       [[{ direction: "asc", key: "name" }]],
       [[{ field: "name", order: "asc" }]],
       [[{ field: "", order: "ASCENDING" }]],
-      [[{ field: "name", order: "ASCENDING", tag: "sign" }]],
+      [[{ attribute: "sign", field: "name", order: "ASCENDING" }]],
       [{ field: "name", order: "ASCENDING" }],
     ])("refuses %j", (value) => {
       expect(sortSchema.safeParse(value).success).toBe(false);
@@ -179,6 +185,69 @@ describe("query string", () => {
       };
 
       expect(toQueryString(state, context).page).toBeUndefined();
+    });
+  });
+
+  describe("a link naming this month", () => {
+    const sun = filterRule("body", "IS_ANY_OF", ["body_sun"]);
+    const previous: CalendarSearch = {
+      filter: [periodRule("this-month")],
+      layout: "calendar-month",
+    };
+    const context = { ...CONTEXT, layout: "calendar-month", previous } as const;
+    const state = {
+      ...read(previous, "calendar-month"),
+      filtering: { rules: toFilterEdit([sun]).rules },
+    };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("keeps the word as a strip or a view filters", () => {
+      expect(toQueryString(state, context).filter).toStrictEqual([
+        sun,
+        periodRule("this-month"),
+      ]);
+    });
+
+    it("keeps the word as the event menu hands back the days it stands for", () => {
+      const { dates } = toFilterEdit(previous.filter ?? []);
+
+      expect(toQueryString(state, { ...context, dates }).filter).toStrictEqual([
+        sun,
+        periodRule("this-month"),
+      ]);
+    });
+
+    it("keeps the word as a day inside the month shown is picked", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-25T12:00:00Z"));
+
+      expect(
+        toQueryString(state, {
+          ...context,
+          dates: ["2026-12-10", "2026-12-10"],
+        }).filter,
+      ).toStrictEqual([sun, periodRule("this-month")]);
+      expect(
+        toQueryString(state, {
+          ...context,
+          dates: ["2027-01-10", "2027-01-10"],
+        }).filter,
+      ).toStrictEqual([sun, dateRule("2026-12-27", "2027-02-06")]);
+    });
+
+    it("writes fixed dates for other days, and none when they are removed", () => {
+      expect(
+        toQueryString(state, {
+          ...context,
+          dates: ["2030-03-12", "2030-03-12"],
+        }).filter,
+      ).toStrictEqual([sun, dateRule("2030-02-24", "2030-04-06")]);
+      expect(
+        toQueryString(state, { ...context, dates: null }).filter,
+      ).toStrictEqual([sun]);
     });
   });
 
@@ -368,10 +437,12 @@ describe("query string", () => {
       ).toBeUndefined();
     });
 
-    it("reads a hyphenated tag as a column, not a metric", () => {
-      const names = ["event-type", "first-start"];
+    it("reads a hyphenated attribute as a column, not a metric", () => {
+      const names = ["event-subtype", "first-start"];
 
-      expect(readSelectedColumns(names, CATALOG)).toStrictEqual(["event-type"]);
+      expect(readSelectedColumns(names, CATALOG)).toStrictEqual([
+        "event-subtype",
+      ]);
       expect(readSelectedMetrics(names, CATALOG)).toStrictEqual([
         "first-start",
       ]);
@@ -447,7 +518,7 @@ describe("query string", () => {
       ]);
     });
 
-    it("writes the columns and tags in the strip's one order", () => {
+    it("writes the columns and attributes in the strip's one order", () => {
       const previous = { select: ["name", "planet", "end"] };
 
       expect(
@@ -496,8 +567,8 @@ describe("query string", () => {
     });
 
     describe(defaultGroup, () => {
-      it("opens on Event Type alone", () => {
-        expect(defaultGroup(fields)).toStrictEqual([["event-type"]]);
+      it("opens on Event Subtype alone", () => {
+        expect(defaultGroup(fields)).toStrictEqual([["event-subtype"]]);
       });
 
       it("leaves out a default field the Group menu does not offer", () => {

@@ -2,22 +2,9 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+import type { DateRangeNavigation } from "@codebase/presentation";
 
 // 🏷️ Types
-
-/**
- * Moves the layout and titles its period: calendar or timeline.
- */
-export interface ToolbarNavigation {
-  /**
-   * Whether the days the layout shows include today.
-   */
-  isToday?: boolean;
-  next: () => void;
-  prev: () => void;
-  title: string;
-  today: () => void;
-}
 
 /**
  * The layout on screen and its anchor day.
@@ -37,6 +24,6 @@ export interface UseToolbarNavigationResult {
   /**
    * Handed each layout's own navigation, which only a child of it can read.
    */
-  handleNavigationChange: (reported: ToolbarNavigation) => void;
-  navigation: ToolbarNavigation;
+  handleNavigationChange: (reported: DateRangeNavigation) => void;
+  navigation: DateRangeNavigation;
 }

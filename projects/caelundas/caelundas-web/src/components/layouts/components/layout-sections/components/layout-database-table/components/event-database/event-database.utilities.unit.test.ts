@@ -6,6 +6,7 @@ import type { EventRowComparison } from "./event-database.types";
 
 const AT = new Date("2026-03-04T10:00:00.000Z");
 const RECORD = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: AT,
@@ -14,7 +15,6 @@ const RECORD = {
   name: "A",
   note: "",
   start: AT,
-  tags: [],
   timezone: "UTC",
 };
 const COLUMN = { id: "name", kind: "name" as const, label: "Name" };

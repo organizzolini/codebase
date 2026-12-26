@@ -5,6 +5,8 @@ import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-
 
 import {
   DURATION_UNITS,
+  EVENT_TYPE_BY_SUBTYPE,
+  SIGN_DIVISION_BY_PORTION,
   SIGNS_BY_DIGNITY_BY_PLANET,
 } from "./attribute-values.constants";
 import { AttributeMapService } from "./modules/attribute-map/attribute-map.service";
@@ -63,6 +65,33 @@ export class AttributePathsService {
     return [["Dignity", dignity]];
   }
 
+  /** The value a map implies from another; throws when it has none. */
+  private implied(
+    values: Readonly<Record<string, string>>,
+    value: string,
+  ): string {
+    const found = values[value];
+
+    if (found === undefined) {
+      throw new Error(`🚫 Nothing is implied by "${value}".`);
+    }
+
+    return found;
+  }
+
+  /** The Event Type each subtype is a kind of, and the Sign Division of each portion. */
+  private impliedPaths(paths: readonly AttributePath[]): AttributePath[] {
+    return paths.flatMap(([attribute, value = ""]): AttributePath[] => {
+      if (attribute === "Event Subtype") {
+        return [["Event Type", this.implied(EVENT_TYPE_BY_SUBTYPE, value)]];
+      }
+
+      return attribute === "Sign Portion"
+        ? [["Sign Division", this.implied(SIGN_DIVISION_BY_PORTION, value)]]
+        : [];
+    });
+  }
+
   /**
    * An ingress is of the whole sign unless it names a decan or half; reaching a sign's peak enters its second half. A planet's carries its dignity.
    */
@@ -83,7 +112,7 @@ export class AttributePathsService {
     return [...portions, ...this.dignityPaths(rawTags)];
   }
 
-  /** The values the shared and context maps give each raw tag, or a root named for a tag none knows. */
+  /** The values the shared and context maps give each raw tag; throws naming a tag none knows. */
   private mappedPaths(rawTags: ReadonlySet<string>): AttributePath[] {
     const maps: AttributeMap[] = [
       this.attributeMapService.sharedAttributeMap,
@@ -98,7 +127,11 @@ export class AttributePathsService {
         Object.hasOwn(map, rawTag) ? [map[rawTag] ?? []] : [],
       );
 
-      return known.length === 0 ? [[rawTag] as const] : known.flat();
+      if (known.length === 0) {
+        throw new Error(`🚫 No attribute map knows the raw tag "${rawTag}".`);
+      }
+
+      return known.flat();
     });
   }
 
@@ -112,7 +145,7 @@ export class AttributePathsService {
     return season === undefined || isNamed
       ? []
       : [
-          ["Event Type", "Solar Year"],
+          ["Event Subtype", "Solar Year"],
           ["Year Event", `${season} Season`],
           ["Year Division", "Quarters"],
         ];
@@ -157,20 +190,20 @@ export class AttributePathsService {
   }
 
   /**
-   * The values an event links to, each once; a raw tag no map knows becomes a root of its own.
+   * The values an event links to, each once; throws on a raw tag no map knows.
    */
   public classifyEvent(event: ClassifiableEvent): AttributePath[] {
     const rawTags = new Set(event.tags);
     const mapped = this.mappedPaths(rawTags);
+    const named = [
+      ...mapped,
+      ...this.ingressPaths(rawTags),
+      ...this.seasonSpanPaths(mapped),
+    ];
 
     return _.sortBy(
       _.uniqBy(
-        [
-          ...mapped,
-          ...this.ingressPaths(rawTags),
-          ...this.seasonSpanPaths(mapped),
-          ...this.timePaths(event),
-        ],
+        [...named, ...this.impliedPaths(named), ...this.timePaths(event)],
         (path) => this.attributePathKey(path),
       ),
       (path) => this.attributePathKey(path),

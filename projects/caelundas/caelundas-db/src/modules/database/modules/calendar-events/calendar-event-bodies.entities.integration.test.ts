@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { undoMigrationsThrough } from "../../../../../testing/undo-migrations";
+import {
+  runMigrationsBefore,
+  undoMigrationsThrough,
+} from "../../../../../testing/undo-migrations";
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -110,7 +113,7 @@ describe("stored Sun and Moon event bodies", () => {
   it("gives each Sun and Moon event its body and Luminary, and no other event a link", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.runMigrations();
+    await runMigrationsBefore(database, "1798800000000");
 
     await expect(links()).resolves.toStrictEqual(expected);
   });
@@ -124,7 +127,9 @@ describe("stored Sun and Moon event bodies", () => {
       `delete from migrations where "timestamp" = 1798600000000`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(1);
+    await expect(runMigrationsBefore(database, "1798800000000")).resolves.toBe(
+      1,
+    );
     await expect(
       database.dataSource.query<unknown[]>(stored),
     ).resolves.toStrictEqual(before);
@@ -149,9 +154,9 @@ describe("stored Sun and Moon event bodies", () => {
       `delete from tags where "key" = 'body_moon'`,
     );
 
-    await expect(database.dataSource.runMigrations()).rejects.toThrow(
-      "no tag for: body_moon",
-    );
+    await expect(
+      runMigrationsBefore(database, "1798800000000"),
+    ).rejects.toThrow("no tag for: body_moon");
   });
 
   it("leaves a database without those events alone, whatever tags it has", async () => {
@@ -165,7 +170,9 @@ describe("stored Sun and Moon event bodies", () => {
     );
 
     // This migration and the rename after it.
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(2);
+    await expect(runMigrationsBefore(database, "1798800000000")).resolves.toBe(
+      2,
+    );
     await expect(links()).resolves.toStrictEqual({
       "event-type_direction": ["body_mars", "event-type_direction"],
     });

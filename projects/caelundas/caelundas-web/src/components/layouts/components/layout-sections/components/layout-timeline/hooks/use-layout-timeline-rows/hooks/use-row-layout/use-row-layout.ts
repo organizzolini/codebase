@@ -68,7 +68,7 @@ export function useRowLayout(): UseRowLayoutResult {
   const toTimelineRows = useCallback(
     (
       { events, expanded, failed, groups, isGrouped }: Readonly<TimelineLoaded>,
-      { colorOf, tagColors }: Readonly<TimelineRowsOptions>,
+      { attributeColors, colorOf }: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
       if (!isGrouped) {
         return toUngroupedRows(events);
@@ -77,9 +77,9 @@ export function useRowLayout(): UseRowLayoutResult {
       const loadedGroups = groups ?? [];
       const layout: RowLayout = {
         colors:
-          tagColors === undefined
+          attributeColors === undefined
             ? new Map()
-            : createNodeColors(loadedGroups, tagColors),
+            : createNodeColors(loadedGroups, attributeColors),
         counts: new Map(),
         groups: new Map(),
         placeholders: new Set(),

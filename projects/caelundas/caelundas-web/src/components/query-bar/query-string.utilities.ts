@@ -7,24 +7,23 @@ import {
 import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
-import {
-  readDates,
-  readRules,
-  toDateRule,
-} from "./components/date-facet/date-facet.utilities";
 import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import {
   findViewSlug,
+  listAttributeKeys,
   listKnownViews,
-  listTagKeys,
   toGroupLists,
   toLinkRules,
   toQueryRules,
 } from "./hooks/use-calendar-query/use-calendar-query.utilities";
+import { isComparable } from "./hooks/use-group-query/event-group-layouts.utilities";
+import { PERIODS_BY_SLUG } from "./hooks/use-group-query/event-groups.constants";
 import {
-  findDerivedGroup,
-  isComparable,
-} from "./hooks/use-group-query/event-group-layouts.utilities";
+  readDates,
+  readLinkDays,
+  readRules,
+  toDateRule,
+} from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,
@@ -118,7 +117,7 @@ export function readDisplay(
   };
 }
 
-/** The link's columns and tags, in order; none for the defaults. */
+/** The link's columns and attributes, in order; none for the defaults. */
 export function readSelectedColumns(
   select: readonly string[] | undefined,
   metricCatalog: Readonly<MetricCatalog>,
@@ -182,7 +181,7 @@ export function toCalendarQuery(
     group: levels,
     rules,
     sort: search.sort,
-    views: listKnownViews(listTagKeys(fields)),
+    views: listKnownViews(listAttributeKeys(fields)),
   });
 
   return {
@@ -259,7 +258,7 @@ export function toQueryString(
 function hasDateGroup(group: EventGrouping | undefined): boolean {
   return (
     group?.some((level) =>
-      level.some((slug) => findDerivedGroup(slug) !== undefined),
+      level.some((slug) => PERIODS_BY_SLUG.get(slug) !== undefined),
     ) === true
   );
 }
@@ -451,17 +450,22 @@ function toStripFilter(
     layout: LayoutName;
   }>,
 ): CalendarSearch["filter"] {
+  const held = readLinkDays(previous.filter);
   const before = readDates(previous.filter);
   const drawn = toQueryRules(readRules(previous.filter));
-  let next = before;
+  let next = held;
 
   if (dates === null) next = undefined;
-  // Days equal to the link's are no edit, so a hand-made range is not snapped.
-  else if (dates !== undefined && String(dates) !== String(before)) {
-    next = snapDates(layout, dates);
+  // Days drawn as the link's are no edit, so a word stays and a hand-made range is not snapped.
+  else if (dates !== undefined) {
+    const snapped = snapDates(layout, dates);
+    // Snapped against snapped, as a month's grid is wider than the days a word names.
+    const drawnDays = before && snapDates(layout, before);
+
+    if (String(snapped) !== String(drawnDays)) next = snapped;
   }
 
-  if (JSON.stringify([next, rules]) === JSON.stringify([before, drawn])) {
+  if (JSON.stringify([next, rules]) === JSON.stringify([held, drawn])) {
     return previous.filter;
   }
 

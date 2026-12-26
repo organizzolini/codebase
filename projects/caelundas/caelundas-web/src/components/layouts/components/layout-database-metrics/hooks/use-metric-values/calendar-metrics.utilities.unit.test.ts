@@ -79,7 +79,7 @@ describe("calendar metrics", () => {
       });
     });
 
-    it("reads a metric only a sort orders by, after those shown, none twice, and no tag", () => {
+    it("reads a metric only a sort orders by, after those shown, none twice, and no attribute", () => {
       expect(
         chooseMetrics(CATALOG, {
           layout: "totals",
@@ -87,7 +87,7 @@ describe("calendar metrics", () => {
           sort: [
             { field: "count", order: "ASCENDING" },
             { field: "unique-names", order: "DESCENDING" },
-            { field: "event-type", order: "ASCENDING" },
+            { field: "event-subtype", order: "ASCENDING" },
             { field: "name", order: "ASCENDING" },
           ],
         }),

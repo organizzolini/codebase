@@ -3,21 +3,20 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  ATTRIBUTES_PROVIDERS,
+  createAttributeIndex,
+} from "../../../../../../../testing/attributes/attribute-index";
+import {
   createSeedCatalog,
   seedMetrics,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import {
-  createTagIndex,
-  TAGS_PROVIDERS,
-} from "../../../../../../../testing/tags/tag-index";
 import { GroupingService } from "../../../grouping/grouping.service";
-import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 
 import { GroupOrderService } from "./group-order.service";
 
 import type { GroupOrderOptions } from "./group-order.types";
 
-const PROVIDERS = [...TAGS_PROVIDERS, GroupingPeriodsService, GroupingService];
+const PROVIDERS = [...ATTRIBUTES_PROVIDERS, GroupingService];
 
 /** The order of groups by month, but for `fields`. */
 async function compile(
@@ -26,7 +25,7 @@ async function compile(
   const { instance } = await buildTestingModule(GroupOrderService, {
     providers: [...PROVIDERS],
   });
-  const index = await createTagIndex([
+  const index = await createAttributeIndex([
     {
       children: [
         { id: "ten", key: "body_ten", name: "Harmonic 10", rank: 1 },
@@ -39,7 +38,7 @@ async function compile(
   ]);
 
   return instance.compile({
-    grouping: [{ field: "month", tags: [] }],
+    grouping: [{ attributes: [], field: "month" }],
     index,
     places: new Map(),
     sort: [],
@@ -52,8 +51,8 @@ function written({ keys }: ReturnType<GroupOrderService["compile"]>): string {
   return keys.map(({ expression }) => expression).join("\n");
 }
 
-/** A level over tags. */
-const BY_BODY = [{ field: "tag:body", tags: ["ten", "two"] }];
+/** A level over attributes. */
+const BY_BODY = [{ attributes: ["ten", "two"], field: "attribute:body" }];
 
 describe(GroupOrderService, () => {
   it("resolves with its dependencies", async () => {
@@ -84,7 +83,7 @@ describe(GroupOrderService, () => {
     expect.hasAssertions();
 
     const order = await compile({
-      grouping: [...BY_BODY, { field: "month", tags: [] }],
+      grouping: [...BY_BODY, { attributes: [], field: "month" }],
     });
 
     expect(order.keys).toHaveLength(4);
@@ -92,7 +91,7 @@ describe(GroupOrderService, () => {
     expect(order.keys[3]?.expression).toBe("k1");
   });
 
-  it("writes each tag's places, in tree order and by label, into the statement", async () => {
+  it("writes each attribute's places, in tree order and by label, into the statement", async () => {
     expect.hasAssertions();
 
     const order = written(
@@ -114,7 +113,7 @@ describe(GroupOrderService, () => {
     expect(order).not.toContain("join");
   });
 
-  it("reads a measured column for a reserved key, and a tag's place last", async () => {
+  it("reads a measured column for a reserved key, and an attribute's place last", async () => {
     expect.hasAssertions();
 
     const order = await compile({
@@ -124,7 +123,7 @@ describe(GroupOrderService, () => {
           direction: "desc" as const,
           kind,
         })),
-        { direction: "desc", kind: "tag", tag: "body" },
+        { attribute: "body", direction: "desc", kind: "attribute" },
       ],
     });
 
@@ -138,11 +137,11 @@ describe(GroupOrderService, () => {
     );
   });
 
-  it("skips a tag no event can be placed under", async () => {
+  it("skips an attribute no event can be placed under", async () => {
     expect.hasAssertions();
 
     const order = await compile({
-      sort: [{ direction: "asc", kind: "tag", tag: "body" }],
+      sort: [{ attribute: "body", direction: "asc", kind: "attribute" }],
     });
 
     expect(order.keys).toHaveLength(2);

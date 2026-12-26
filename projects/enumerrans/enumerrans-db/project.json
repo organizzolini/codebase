@@ -63,6 +63,7 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "recreate": {},
     "seed": {
       "options": {
         "args": "--filter \"numbers=value <= {maximum}\" --filter \"number_tags=value <= {maximum}\" --limit maximum=10000",

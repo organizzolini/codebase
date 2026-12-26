@@ -10,5 +10,5 @@ export interface HeaderActionContext {
   sort: readonly SortLevelInput[];
 }
 
-/** The key and tag a sort orders by. */
+/** The key and attribute a sort orders by. */
 export type SortTarget = Pick<SortLevelInput, "field">;

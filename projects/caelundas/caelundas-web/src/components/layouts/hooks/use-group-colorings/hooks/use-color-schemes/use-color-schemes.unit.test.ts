@@ -16,13 +16,20 @@ const { createColorScheme } = renderHook(() => useColorSchemes()).result
 let FIELDS: ReturnType<typeof createEventGroupFields> = [];
 
 function event(
-  tagIds: readonly string[],
+  attributeIds: readonly string[],
   start = "2026-03-01T00:00:00Z",
   color: null | string = null,
 ): CalendarEventRecord {
   const instant = new Date(start);
 
   return {
+    attributes: attributeIds.map((id) => ({
+      depth: 1,
+      id,
+      name: id,
+      names: [id],
+      path: id,
+    })),
     color,
     durationMinutes: 0,
     end: instant,
@@ -30,13 +37,6 @@ function event(
     name: "Event",
     note: "",
     start: instant,
-    tags: tagIds.map((id) => ({
-      depth: 1,
-      id,
-      name: id,
-      names: [id],
-      path: id,
-    })),
     timezone: "UTC",
   };
 }
@@ -75,9 +75,9 @@ describe(useColorSchemes, () => {
   });
 
   it("falls back to the event kind for a field the data lacks", () => {
-    expect(createColorScheme([["tag-missing"]], FIELDS).legend).toHaveLength(
-      EVENT_COLOR_RULES.length,
-    );
+    expect(
+      createColorScheme([["attribute-missing"]], FIELDS).legend,
+    ).toHaveLength(EVENT_COLOR_RULES.length);
   });
 
   it("gives each value of the grouped field its own palette color, in rank order", () => {
@@ -130,7 +130,7 @@ describe(useColorSchemes, () => {
     expect(scheme.colorOf(event(["sign_aries"]))).toBe(COLOR_PALETTE[1]);
   });
 
-  it("colors by Event Type under the default grouping", () => {
+  it("colors by Event Subtype under the default grouping", () => {
     const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
     expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
@@ -138,7 +138,7 @@ describe(useColorSchemes, () => {
       "Simple Aspect",
       "Direction",
     ]);
-    expect(scheme.colorOf(event(["event-type_direction"]))).toBe(
+    expect(scheme.colorOf(event(["event-subtype_direction"]))).toBe(
       COLOR_PALETTE[2],
     );
     expect(scheme.colorOf(event(["missing"]))).toBeNull();
@@ -147,7 +147,9 @@ describe(useColorSchemes, () => {
   it("keeps an event's kind color when it has no value in the field colored by, and ignores any color it carries", () => {
     const scheme = createColorScheme([["body"]], FIELDS);
 
-    expect(scheme.colorOf(event(["event-type_sign-transit"]))).toBe("#10b981");
+    expect(scheme.colorOf(event(["event-subtype_sign-transit"]))).toBe(
+      "#10b981",
+    );
     expect(
       scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
     ).toBeNull();
@@ -198,7 +200,7 @@ describe(useColorSchemes, () => {
     );
   });
 
-  it("falls back to a derived second level when the first tag level does not match", () => {
+  it("falls back to a derived second level when the first attribute level does not match", () => {
     const scheme = createColorScheme([["body"], ["weekday"]], FIELDS);
     // 2026-03-04 is a Wednesday (weekday 3).
     const sample = event([], "2026-03-04T00:00:00Z");

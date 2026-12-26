@@ -281,9 +281,8 @@ this repository authors**. Never create a real `docs/` or `openwiki/` directory 
 check fails if one appears. Do not edit the vendored skills to change a path;
 they are overwritten by `skills update`.
 
-The scheduled `openwiki code --update` needs nothing from you. Re-initializing the
-wiki (`openwiki code --init`) is the exception; see
-[`documentation/agents/openwiki.md`](documentation/agents/openwiki.md) first.
+Nothing refreshes the wiki on a schedule. Update it only when the user asks, as
+[`documentation/agents/openwiki.md`](documentation/agents/openwiki.md) says.
 
 ### Session Hooks
 

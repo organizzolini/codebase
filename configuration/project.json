@@ -590,7 +590,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Lint the TypeScript of the folders no TypeScript project owns with oxlint. `documentation/` is linted by its own project.",
+      "description": "Lint the TypeScript of the folders no TypeScript project owns with oxlint.",
       "executor": "nx:run-commands",
       "inputs": [
         "^production",

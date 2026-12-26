@@ -11,6 +11,7 @@ describe(EventRow, () => {
       <EventRow
         className="event-row"
         record={{
+          attributes: [],
           color: null,
           durationMinutes: 0,
           end: new Date("2026-03-04T15:20:00.000Z"),
@@ -18,7 +19,6 @@ describe(EventRow, () => {
           name: "Mars Conjunct Venus",
           note: "Mars and Venus meet",
           start: new Date("2026-03-04T15:20:00.000Z"),
-          tags: [],
           timezone: "America/New_York",
         }}
         timeZone="America/New_York"
@@ -29,6 +29,7 @@ describe(EventRow, () => {
   });
 
   const symbolic = {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: new Date("2026-03-04T15:20:00.000Z"),
@@ -37,7 +38,6 @@ describe(EventRow, () => {
     name: "♂️☌♀️ Mars Conjunct Venus",
     note: "Mars Conjunct Venus",
     start: new Date("2026-03-04T15:20:00.000Z"),
-    tags: [],
     timezone: "America/New_York",
   };
 
@@ -73,12 +73,12 @@ describe(EventRow, () => {
     expect(screen.getByText("♂️☌♀️").textContent).toBe("♂️☌♀️");
   });
 
-  it("draws the duration and the tags as pills", () => {
+  it("draws the duration and the attributes as pills", () => {
     render(
       <EventRow
         record={{
           ...symbolic,
-          tags: [
+          attributes: [
             {
               depth: 1,
               id: "simple-aspect",

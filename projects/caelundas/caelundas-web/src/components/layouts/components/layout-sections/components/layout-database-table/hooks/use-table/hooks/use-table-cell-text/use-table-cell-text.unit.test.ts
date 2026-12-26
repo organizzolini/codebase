@@ -7,6 +7,7 @@ import type { CalendarEventRecord } from "../../../../../../../../../calendar-fr
 import type { TableColumn } from "../../../../layout-database-table.types";
 
 const EVENT: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: new Date("2026-03-01T01:00:00Z"),
@@ -14,13 +15,12 @@ const EVENT: CalendarEventRecord = {
   name: "Event a",
   note: "",
   start: new Date("2026-03-01T00:00:00Z"),
-  tags: [],
   timezone: "UTC",
 };
 const START: TableColumn = { id: "start", kind: "start", label: "Start" };
-const TAG: TableColumn = {
+const ATTRIBUTE: TableColumn = {
   id: "venus",
-  kind: "tag",
+  kind: "attribute",
   label: "Venus",
   prefix: "venus",
 };
@@ -33,7 +33,7 @@ describe(useTableCellText, () => {
       useTableCellText({
         formatCellTime: vi.fn(),
         formatDurationSpan: vi.fn(),
-        getTagCellText: vi.fn(),
+        getAttributeCellText: vi.fn(),
       }),
     );
 
@@ -44,7 +44,7 @@ describe(useTableCellText, () => {
   });
 
   it("keeps its functions across a rerender, and writes anew for a new formatCellTime", () => {
-    const getTagCellText = vi.fn(() => "");
+    const getAttributeCellText = vi.fn(() => "");
     const one = vi.fn(() => "one");
     const two = vi.fn(() => "two");
     const { rerender, result } = renderHook(
@@ -52,7 +52,7 @@ describe(useTableCellText, () => {
         useTableCellText({
           formatCellTime,
           formatDurationSpan,
-          getTagCellText,
+          getAttributeCellText,
         }),
       { initialProps: { formatCellTime: one } },
     );
@@ -74,13 +74,15 @@ describe(useTableCellText, () => {
       useTableCellText({
         formatCellTime: () => "a time",
         formatDurationSpan,
-        getTagCellText: () => "a tag",
+        getAttributeCellText: () => "an attribute",
       }),
     );
 
     expect(result.current.formatEventDuration(EVENT)).toBe("Instant");
     expect(result.current.getCellText(EVENT, START, "UTC")).toBe("a time");
-    expect(result.current.getCellText(EVENT, TAG, "UTC")).toBe("a tag");
+    expect(result.current.getCellText(EVENT, ATTRIBUTE, "UTC")).toBe(
+      "an attribute",
+    );
   });
 
   it("writes the length of an event with an open edge as endless", () => {
@@ -88,7 +90,7 @@ describe(useTableCellText, () => {
       useTableCellText({
         formatCellTime: vi.fn<() => string>(),
         formatDurationSpan,
-        getTagCellText: vi.fn<() => string>(),
+        getAttributeCellText: vi.fn<() => string>(),
       }),
     );
 

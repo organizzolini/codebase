@@ -435,7 +435,7 @@ describe("table layout", () => {
       expect(pages.map((read) => read.pagination?.page)).toStrictEqual([1, 2]);
     });
 
-    it("keeps every tag on an open group's events with colors on, so names tint", async () => {
+    it("keeps every attribute on an open group's events with colors on, so names tint", async () => {
       await renderCalendarRoute(
         `/?layout=table&${dateParameter("2026-03-01", "2026-03-30")}&group=${encodeURIComponent(JSON.stringify([["year"]]))}&open=${encodeURIComponent(JSON.stringify([year]))}`,
       );

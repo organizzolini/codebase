@@ -7,8 +7,7 @@ import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 import type { DateRange } from "../../../../../filtering/filtering.types";
 
 /**
- * Compiles the spans events are measured over: the read's days and, for During
- * groups, the periods of their keys.
+ * Compiles the span events are measured over: the read's days.
  */
 @Injectable()
 export class EventsSpanService {
@@ -65,37 +64,6 @@ export class EventsSpanService {
   /** An event's instants and whole minutes; an open edge gives none. */
   public compileInstants(): string {
     return `${this.toEpoch("e.start")} as f, ${this.toEpoch('e."end"')} as t, case when isfinite(e.start) and isfinite(e."end") then cast(${toMinutesSql("e")} as bigint) end as minutes, e.start < e."end" as lasting`;
-  }
-
-  /**
-   * The span each event is measured over, `ss` to `se`: the read's, or for a
-   * During key its period, where the periods of `levels` intersect.
-   */
-  public compilePeriod(
-    levels: readonly string[],
-    options: Readonly<{ clipped: boolean; zone: string }>,
-  ): string {
-    if (levels.length === 0) {
-      return "s.span_start as ss, s.span_end as se";
-    }
-
-    const { clipped, zone } = options;
-    const column = (name: string): string =>
-      levels.map((level) => `${level}.${name}`).join(", ");
-    const from = this.toZonedStart(`greatest(${column("from_day")})`, zone);
-    const to = this.toZonedStart(`least(${column("next_day")})`, zone);
-    // Given dates clip a period to their own; both engines skip a null.
-    const start = clipped
-      ? `greatest(s.span_start, ${from})`
-      : `coalesce(${from}, s.span_start)`;
-    const end = clipped
-      ? `least(s.span_end, ${to})`
-      : `coalesce(${to}, s.span_end)`;
-    const during = levels
-      .map((level) => `${level}.from_day is not null`)
-      .join(" or ");
-
-    return `(${during}) as during, ${start} as ss, greatest(${start}, ${end}) as se`;
   }
 
   /** One row of the epoch milliseconds the days of `days` span in the zone. */

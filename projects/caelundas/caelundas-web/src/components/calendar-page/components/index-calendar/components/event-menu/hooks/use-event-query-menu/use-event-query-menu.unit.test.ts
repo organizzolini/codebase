@@ -14,16 +14,23 @@ import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use
 
 import { useEventQueryMenu } from "./use-event-query-menu";
 
-const { formatPeriodValue, listEventTags, readLocalHour, readLocalWeekday } =
-  renderHook(() => useEventQueryMenu()).result.current;
+const {
+  formatPeriodValue,
+  listEventAttributes,
+  readLocalHour,
+  readLocalWeekday,
+} = renderHook(() => useEventQueryMenu()).result.current;
 
 describe(useEventQueryMenu, () => {
-  describe(listEventTags, () => {
+  describe(listEventAttributes, () => {
     it("lists each field the event carries, followed by its carried values", () => {
       const { fields } = createQueryValue();
 
       expect(
-        listEventTags(QUERY_EVENT, fields).map((tag) => [tag.id, tag.name]),
+        listEventAttributes(QUERY_EVENT, fields).map((attribute) => [
+          attribute.id,
+          attribute.name,
+        ]),
       ).toStrictEqual([
         ["body", "Body"],
         ["body_mars", "Mars"],
@@ -48,7 +55,9 @@ describe(useEventQueryMenu, () => {
           ],
         }),
       ]);
-      const tag = (id: string): (typeof QUERY_EVENT.tags)[number] => ({
+      const attribute = (
+        id: string,
+      ): (typeof QUERY_EVENT.attributes)[number] => ({
         depth: 1,
         id,
         name: id,
@@ -57,18 +66,22 @@ describe(useEventQueryMenu, () => {
       });
       const event = {
         ...QUERY_EVENT,
-        tags: [tag("body_mars"), tag("body_sun"), tag("body_sun")],
+        attributes: [
+          attribute("body_mars"),
+          attribute("body_sun"),
+          attribute("body_sun"),
+        ],
       };
 
       expect(
-        listEventTags(event, fields).map((listed) => listed.name),
+        listEventAttributes(event, fields).map((listed) => listed.name),
       ).toStrictEqual(["Body", "Sun", "Mars"]);
     });
 
     it("leads each value with its symbol, told apart by its field", () => {
       const { fields } = createQueryValue();
-      const mars = listEventTags(QUERY_EVENT, fields).find(
-        (tag) => tag.id === "body_mars",
+      const mars = listEventAttributes(QUERY_EVENT, fields).find(
+        (attribute) => attribute.id === "body_mars",
       );
 
       expect(mars?.icon).toMatchObject({
@@ -113,7 +126,7 @@ describe(useEventQueryMenu, () => {
 
     expect(result.current).toStrictEqual({
       formatPeriodValue: expect.any(Function),
-      listEventTags: expect.any(Function),
+      listEventAttributes: expect.any(Function),
       readLocalHour: expect.any(Function),
       readLocalWeekday: expect.any(Function),
     });

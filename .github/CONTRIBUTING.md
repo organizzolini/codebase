@@ -74,7 +74,7 @@ The script is a bootstrap. It installs what the real setup needs in order to run
 | 3     | `pnpm install`                      | Installs the packages the `setup` command is written in                                                                                                                       |
 | 4     | `installation setup`                | Configures the shell, installs the remaining tools, creates `.env` files, then runs `pnpm install`, `nx reset`, `uv sync --project configuration/python`, and Terraform setup |
 
-On Linux, which is what a Claude Code cloud session and the devcontainer run, the script takes a shorter path. It installs the Node version from `.nvmrc`, shims `node-gyp`, installs the packages, creates the `.env` files, runs the `software` step, which on Linux installs the tools a commit and the security gate need (Helm, kubectl, Terraform, gitleaks, Trivy, uv and Python, squawk, and the PostgreSQL 18 client), and then starts the Docker daemon, when the machine carries one and none is running, and the shared Postgres container. It skips Homebrew and the shell configuration, which are for a Mac. It also sets up the Husky init file, so git hooks find the tools in `~/.local/bin`, and the global `nx`. It is what a cloud environment's setup script should call.
+On Linux, which is what a Claude Code cloud session and the devcontainer run, the script takes a shorter path. It installs the Node version from `.nvmrc`, shims `node-gyp`, installs the packages, creates the `.env` files, runs the `software` step, which on Linux installs the tools a commit and the security gate need (Helm, kubectl, Terraform, gitleaks, Trivy, uv and Python, squawk, and the PostgreSQL 18 client), and then starts the Docker daemon, when the machine carries one and none is running, and the shared Postgres container. Tools that do not need each other install at the same time, and the log says how long each step took. It skips Homebrew and the shell configuration, which are for a Mac. It also sets up the Husky init file, so git hooks find the tools in `~/.local/bin`, and the global `nx`. It is what a cloud environment's setup script should call.
 
 A step that fails stops setup, and every step is safe to run again. To re-run one, run its command directly: `nx run installation:start:<environment-files|dependencies|shell-configuration|software>`. Run from inside Nx, `dependencies` skips `nx reset`, which would delete the workspace data of the Nx process running it; run `nx reset` yourself.
 
@@ -591,20 +591,17 @@ Each project ships a `.env.default` template with safe placeholder values. The i
 
 ### Root (`.env.default`)
 
-| Variable                               | Purpose                                                             |
-| -------------------------------------- | ------------------------------------------------------------------- |
-| `GH_TOKEN` / `GITHUB_TOKEN`            | GitHub token for `gh`, release automation, and agent sessions       |
-| `CODEBASE_ENVIRONMENT`                 | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
-| `LOCAL_WORKSPACE_FOLDER`               | Workspace path, appended by setup for `docker-compose` mounts       |
-| `OLLAMA_HOST`                          | Ollama server URL (default: `http://localhost:11434`)               |
-| `SEARXNG_HOST`                         | SearxNG server URL (default: `http://localhost:8889`)               |
-| `POSTGRES_HOST` / `POSTGRES_PORT`      | Local PostgreSQL connection target (`localhost`, `5432`)            |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD`  | Local PostgreSQL credentials (`postgres` / `postgres`)              |
-| `POSTGRES_DB`                          | Local PostgreSQL database name (`postgres`)                         |
-| `GEMINI_API_KEY`                       | Gemini key used by OpenWiki documentation generation                |
-| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL` | OpenWiki model selection                                            |
-| `OPENWIKI_TELEMETRY_DISABLED`          | Opts OpenWiki out of telemetry                                      |
-| `TF_VAR_linode_token`                  | Linode API token for Terraform provisioning                         |
+| Variable                              | Purpose                                                             |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `GH_TOKEN` / `GITHUB_TOKEN`           | GitHub token for `gh`, release automation, and agent sessions       |
+| `CODEBASE_ENVIRONMENT`                | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
+| `LOCAL_WORKSPACE_FOLDER`              | Workspace path, appended by setup for `docker-compose` mounts       |
+| `OLLAMA_HOST`                         | Ollama server URL (default: `http://localhost:11434`)               |
+| `SEARXNG_HOST`                        | SearxNG server URL (default: `http://localhost:8889`)               |
+| `POSTGRES_HOST` / `POSTGRES_PORT`     | Local PostgreSQL connection target (`localhost`, `5432`)            |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | Local PostgreSQL credentials (`postgres` / `postgres`)              |
+| `POSTGRES_DB`                         | Local PostgreSQL database name (`postgres`)                         |
+| `TF_VAR_linode_token`                 | Linode API token for Terraform provisioning                         |
 
 ### caelundas-cli (`projects/caelundas/caelundas-cli/.env.default`)
 

@@ -29,11 +29,9 @@ export class HangulLetterAttributesService {
   public letterEvaluators(
     facts: LetterFacts<"Hangul">,
   ): readonly AttributeEvaluator<number>[] {
-    const { prefix, ...definition } = facts;
-
     return this.letterUtilitiesService.evaluators({
-      ...definition,
-      key: (name) => `${prefix}${name}HangulCount`,
+      ...facts,
+      key: (name) => `${facts.prefix}${name}HangulCount`,
       script: "Hangul",
     });
   }

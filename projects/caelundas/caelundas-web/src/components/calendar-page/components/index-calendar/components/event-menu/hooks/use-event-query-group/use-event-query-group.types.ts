@@ -11,7 +11,7 @@ import type {
  */
 export interface UseEventQueryGroupResult {
   /**
-   * Lists the tags and periods an event can group by.
+   * Lists the attributes and periods an event can group by.
    */
   buildGroupSections: (
     event: Readonly<CalendarEventRecord>,

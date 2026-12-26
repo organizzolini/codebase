@@ -147,7 +147,7 @@ describe(useMetricTree, () => {
       expect(sortMetricGroups(TREE, [])).toBe(TREE);
     });
 
-    it("orders by tag order, a group with no key last", () => {
+    it("orders by attribute order, a group with no key last", () => {
       const sorted = sortMetricGroups(TREE, [
         { field: "group", order: "ASCENDING" },
       ]);
@@ -203,7 +203,7 @@ describe(useMetricTree, () => {
       expect(ids(sorted)).toStrictEqual(["/0:c", "/0:a", "/0:b"]);
     });
 
-    it("treats a metric name that is no slug as the tag order", () => {
+    it("treats a metric name that is no slug as the attribute order", () => {
       expect(
         ids(sortMetricGroups(TREE, [{ field: "STALE", order: "ASCENDING" }])),
       ).toStrictEqual(["/0:a", "/0:b", "/0:none"]);
@@ -213,7 +213,7 @@ describe(useMetricTree, () => {
       expect(
         ids(
           sortMetricGroups(TREE, [
-            { field: "unique-tags", order: "ASCENDING" },
+            { field: "unique-attributes", order: "ASCENDING" },
           ]),
         ),
       ).toStrictEqual(["/0:b", "/0:a", "/0:none"]);

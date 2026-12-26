@@ -1,0 +1,150 @@
+import type {
+  QueryCatalogLimits,
+  QueryFilterRule,
+  QuerySortLevel,
+  QueryState,
+} from "../../query-bar.types";
+
+// 🏷️ Types
+
+/** A root, attribute or value, shaped as every API returns it. */
+export interface Attribute {
+  count?: null | number | undefined;
+  /** The sizes it is grouped by, each slug a level of its own. */
+  groupingSteps?: null | readonly { name: string; slug: string }[] | undefined;
+  icon?: null | string | undefined;
+  isDisabled: boolean;
+  isFilterable?: boolean | null | undefined;
+  isFilteringRequired: boolean;
+  isGroupable?: boolean | null | undefined;
+  isGroupingRequired?: boolean | null | undefined;
+  isMultivalued?: boolean | null | undefined;
+  isSortable?: boolean | null | undefined;
+  link?: null | string | undefined;
+  name: string;
+  note: string;
+  /** The comparisons it accepts. */
+  operators?: readonly string[] | undefined;
+  /** Its place under each parent. */
+  parents?: null | readonly { order: number; slug: string }[] | undefined;
+  slug: string;
+  valueType?:
+    | "CATEGORY"
+    | "DATE"
+    | "DURATION"
+    | "NUMBER"
+    | "PERIOD"
+    | "TEXT"
+    | null
+    | undefined;
+}
+
+/** What a tick or clear is over, and where. */
+export interface AttributeChange extends AttributePick {
+  /** The attributes whose own filters a ticked root takes the place of. */
+  absorbed: ReadonlySet<string>;
+  /** Whether the box is ticked whole, so that the change clears it. */
+  isOn: boolean;
+  targets: ReadonlySet<string>;
+  /** The values each rule ticks. */
+  ticks: ReadonlyMap<QueryFilterRule, readonly string[]>;
+}
+
+/** One comparison a filter's select offers. */
+export interface AttributeComparison {
+  condition: Pick<QueryFilterRule, "negated" | "operator">;
+  /** Whether it takes two ends. */
+  isRanged: boolean;
+  label: string;
+  value: string;
+}
+
+/** The attributes looked up once, for every row a menu draws. */
+export interface AttributeIndex {
+  attributes: ReadonlyMap<string, Attribute>;
+  /** Each parent's children, in menu order. */
+  children: ReadonlyMap<string, readonly Attribute[]>;
+  /** What each box stands for; a slug missing here has no box. */
+  covered: Readonly<
+    Record<AttributeStrip, ReadonlyMap<string, readonly string[]>>
+  >;
+  /** The attributes whose values are typed or picked as days, not listed. */
+  inputs: ReadonlySet<string>;
+  /** What each strip lists. */
+  offered: Readonly<Record<AttributeStrip, ReadonlySet<string>>>;
+  roots: readonly Attribute[];
+  /** The attribute each grouping step belongs to. */
+  steps: ReadonlyMap<string, string>;
+}
+
+/** Values joining the filter at a place. */
+export interface AttributeJoin {
+  at: number;
+  either: string | undefined;
+  field: string;
+  targets: ReadonlySet<string>;
+}
+
+/** A level and the attributes it stands for. */
+export interface AttributeLevel {
+  level: QuerySortLevel;
+  members: readonly { field: string; slug: string }[];
+}
+
+/** A ticked box's place: its root, then its attribute, then its value. */
+export interface AttributePick {
+  /** The filter being edited; none edits those that must all match. */
+  either?: string | undefined;
+  path: readonly string[];
+}
+
+/** What a row tells its menu. */
+export interface AttributeRowActions {
+  /** Focuses a column before; below the first is the search box. */
+  onBack: (level: number) => void;
+  /** Told a focused row is going. */
+  onLost: (level: number) => void;
+  /** Opens a row, and with `byKey` moves into what it opens. */
+  onOpen: (row: AttributeRowModel, byKey: boolean) => void;
+  onTick: (row: AttributeRowModel) => void;
+}
+
+/** One row as drawn, in a column or among search results. */
+export interface AttributeRowModel {
+  attribute: Attribute;
+  /** What is picked beneath a row that opens. */
+  beneath: string | undefined;
+  /** Why its box cannot be ticked, before any limit is tried. */
+  blocked: string | undefined;
+  /** Its box; none draws none. */
+  box: BoxState | undefined;
+  isDisabled: boolean;
+  /** Whether it is open; undefined for a row that does not open. */
+  isExpanded: boolean | undefined;
+  /** The slugs from its root to itself. */
+  path: readonly string[];
+  /** Its level's place in the grouping or sorting order. */
+  place: number | undefined;
+  /** The names above it, among search results. */
+  trail: string | undefined;
+}
+
+/** A strip with an attribute menu. */
+export type AttributeStrip = "filter" | "group" | "sort";
+
+/** What every row is worked out from. */
+export interface AttributeView {
+  either: string | undefined;
+  failed: ReadonlySet<string>;
+  index: AttributeIndex;
+  limits: QueryCatalogLimits | undefined;
+  loading: ReadonlySet<string>;
+  picked: ReadonlySet<string>;
+  /** Each picked attribute's and level's place in the order. */
+  places: ReadonlyMap<string, number>;
+  query: QueryState;
+  strip: AttributeStrip;
+}
+
+/** How a box is drawn. */
+export type BoxState = "off" | "on" | "partial";

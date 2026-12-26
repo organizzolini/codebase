@@ -410,6 +410,33 @@ export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Yod: ["Neutral", 12],
 };
 
+/** The Event Type each Event Subtype is a kind of. */
+export const EVENT_TYPE_BY_SUBTYPE: Readonly<Record<string, string>> = {
+  "Compound Aspect": "Aspect",
+  Direction: "Planetary",
+  Eclipse: "Eclipse",
+  "Lunar Apsis": "Lunar",
+  "Lunar Day": "Terrestrial",
+  "Lunar Phase": "Lunar",
+  "Sign Transit": "Sign",
+  "Simple Aspect": "Aspect",
+  "Solar Apsis": "Solar",
+  "Solar Day": "Terrestrial",
+  "Solar Year": "Solar",
+  "Synodic Phase": "Planetary",
+  Twilight: "Terrestrial",
+};
+
+/** The Sign Division each Sign Portion is a part of. */
+export const SIGN_DIVISION_BY_PORTION: Readonly<Record<string, string>> = {
+  "First Decan": "Decans",
+  "First Half": "Halves",
+  "Second Decan": "Decans",
+  "Second Half": "Halves",
+  "Third Decan": "Decans",
+  Whole: "Whole Sign",
+};
+
 /**
  * Duration units, shortest first, with the minutes that reach each.
  */

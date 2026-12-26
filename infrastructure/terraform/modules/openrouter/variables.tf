@@ -9,51 +9,36 @@ variable "workspace_id" {
   type        = string
 }
 
-variable "refresh_documentation_key_name" {
-  description = "Name of the existing OpenRouter key for the refresh-documentation job."
+variable "affirmancy_key_name" {
+  description = "Name of the existing OpenRouter key affirmancy-cli uses."
   type        = string
 }
 
-variable "refresh_documentation_key_hash" {
+variable "affirmancy_key_hash" {
   description = "Hash of that key. Null looks it up by name; a value skips the lookup."
   type        = string
   default     = null
 }
 
-variable "models" {
-  description = "Ranked :free models OpenRouter may route to."
+variable "affirmancy_guardrail_allowed_models" {
+  description = "Free models the affirmancy guardrail permits."
   type        = list(string)
 
   validation {
-    condition     = length(var.models) > 0 && alltrue([for model in var.models : endswith(model, ":free")])
-    error_message = "List at least one :free model, so requests stay free."
-  }
-}
-
-variable "guardrail_allowed_models" {
-  description = "Models the refresh-documentation guardrail permits."
-  type        = list(string)
-
-  validation {
-    condition     = alltrue([for model in var.guardrail_allowed_models : endswith(model, ":free")])
+    condition     = alltrue([for model in var.affirmancy_guardrail_allowed_models : endswith(model, ":free")])
     error_message = "List only :free models, so requests stay free."
   }
 }
 
-variable "guardrail_non_free_models" {
-  description = "Non-free models the refresh-documentation guardrail also permits, for affirmancy-cli, which uses the same key."
+variable "affirmancy_guardrail_non_free_models" {
+  description = "Non-free models the affirmancy guardrail also permits."
   type        = list(string)
   default     = []
 }
 
-variable "refresh_documentation_limit_usd" {
-  description = "Monthly spend cap in USD for the refresh-documentation guardrail."
+variable "affirmancy_limit_usd" {
+  description = "Monthly spend cap in USD for the affirmancy guardrail."
   type        = number
-}
-
-variable "preset_slug" {
-  description = "Slug of the preset the workflow calls as @preset/<slug>."
-  type        = string
 }
 
 variable "sempientor_key_name" {

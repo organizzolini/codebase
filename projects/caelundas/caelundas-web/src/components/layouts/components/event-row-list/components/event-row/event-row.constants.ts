@@ -8,12 +8,12 @@
 export const EVENT_ROW_CHROME_WIDTH = 160;
 
 /**
- * An event row's height above its tags.
+ * An event row's height above its attributes.
  */
 export const EVENT_ROW_BASE_HEIGHT = 52;
 
 /**
- * The height of an event row with no tags.
+ * The height of an event row with no attributes.
  */
 export const EVENT_ROW_MINIMUM_HEIGHT = 56;
 

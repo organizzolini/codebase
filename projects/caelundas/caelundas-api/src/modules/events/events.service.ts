@@ -5,8 +5,7 @@ import { In, Repository } from "typeorm";
 import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
 import { queryAnalytical } from "@codebase/persistence";
 
-import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
-import { TagsService } from "../tags/tags.service";
+import { NaturalOrderService } from "../attributes/modules/natural-order/natural-order.service";
 
 import {
   ANALYTICAL_QUERY_THREADS,
@@ -14,17 +13,16 @@ import {
 } from "./events.constants";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
+import type { AttributeIndex } from "../attributes/attributes.types";
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
-import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
 import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Runs the calendar's statements over the analytical tables, and reads tag
- * facets and event records.
+ * Runs the calendar's statements over the analytical tables, and reads attribute
+ * counts and event records.
  */
 @Injectable()
 export class EventsService {
@@ -37,7 +35,6 @@ export class EventsService {
     private readonly calendarEventAttributeRepository: Repository<CalendarEventAttribute>,
     private readonly eventsQueryService: EventsQueryService,
     private readonly naturalOrderService: NaturalOrderService,
-    private readonly tagsService: TagsService,
   ) {}
 
   // 🔐 Private Fields
@@ -47,24 +44,24 @@ export class EventsService {
   // 🔏 Private Methods
 
   /**
-   * Groups event-tag link rows by event id in linear time.
+   * Groups event-attribute link rows by event id in linear time.
    */
-  private groupTagLinks(
+  private groupAttributeLinks(
     links: readonly CalendarEventAttribute[],
   ): Map<string, string[]> {
-    const tagsOf = new Map<string, string[]>();
+    const attributesOf = new Map<string, string[]>();
 
     for (const { attributeId, calendarEventId } of links) {
-      const list = tagsOf.get(calendarEventId);
+      const list = attributesOf.get(calendarEventId);
 
       if (list === undefined) {
-        tagsOf.set(calendarEventId, [attributeId]);
+        attributesOf.set(calendarEventId, [attributeId]);
       } else {
         list.push(attributeId);
       }
     }
 
-    return tagsOf;
+    return attributesOf;
   }
 
   /**
@@ -75,16 +72,16 @@ export class EventsService {
   }
 
   /**
-   * An event row with its tags, as the queries read it.
+   * An event row with its attributes, as the queries read it.
    */
   private toRecord(
     row: CalendarEvent,
     direct: readonly string[],
-    index: TagIndex,
+    index: AttributeIndex,
   ): GraphQLData<CalendarEventEntity> {
     const start = this.toDate(row.start);
     const end = this.toDate(row.end);
-    const tags = direct
+    const attributes = direct
       .flatMap((id) => {
         const path = index.paths.get(id);
 
@@ -97,7 +94,7 @@ export class EventsService {
       )
       .map(({ path, slug }) => ({
         depth: path.names.length - 1,
-        id: path.tagKey,
+        id: path.attributeKey,
         name: path.name,
         names: [...path.names],
         path: path.path,
@@ -105,6 +102,7 @@ export class EventsService {
       }));
 
     return {
+      attributes,
       durationMinutes:
         start === null || end === null
           ? null
@@ -118,38 +116,34 @@ export class EventsService {
       start,
       startLocalDay: start === null ? null : row.startLocalDay,
       startLocalHour: row.startLocalHour,
-      tags,
       timezone: row.timezone,
     };
   }
 
   // 🌎 Public Methods
 
-  /**
-   * Every tag root and its tags, counting events meeting the filter.
-   */
-  public async findFacets(
+  /** The events meeting the filter that hold each attribute, by its id. */
+  public async countAttributes(
     dates: DateRange | null,
     filter: EventFilterGroup | null,
-    index: TagIndex,
-  ): Promise<GraphQLData<EventFacetEntity>[]> {
+    index: AttributeIndex,
+  ): Promise<Map<string, number>> {
     const rows = await this.query<{ attribute_id: string; count: string }>(
-      this.eventsQueryService.compileFacets(dates, filter, index),
-    );
-    const counts = new Map(
-      rows.map(({ attribute_id, count }) => [attribute_id, Number(count)]),
+      this.eventsQueryService.compileAttributeCounts(dates, filter, index),
     );
 
-    return this.tagsService.toFacets(index, counts);
+    return new Map(
+      rows.map(({ attribute_id, count }) => [attribute_id, Number(count)]),
+    );
   }
 
   /**
-   * The events with the ids, in their order, with their tags; an id the
+   * The events with the ids, in their order, with their attributes; an id the
    * transactional tables no longer hold is left out.
    */
   public async findRecords(
     ids: readonly string[],
-    index: TagIndex,
+    index: AttributeIndex,
   ): Promise<GraphQLData<CalendarEventEntity>[]> {
     if (ids.length === 0) {
       return [];
@@ -161,7 +155,7 @@ export class EventsService {
         where: { calendarEventId: In([...ids]) },
       }),
     ]);
-    const tagsOf = this.groupTagLinks(links);
+    const attributesOf = this.groupAttributeLinks(links);
     const byId = new Map(rows.map((row) => [row.id, row]));
 
     return ids.flatMap((id) => {
@@ -169,7 +163,7 @@ export class EventsService {
 
       return row === undefined
         ? []
-        : [this.toRecord(row, tagsOf.get(id) ?? [], index)];
+        : [this.toRecord(row, attributesOf.get(id) ?? [], index)];
     });
   }
 

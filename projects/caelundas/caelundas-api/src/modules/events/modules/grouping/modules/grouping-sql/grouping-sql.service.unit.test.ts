@@ -2,19 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTagIndex } from "../../../../../../../testing/tags/tag-index";
-import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.service";
+import { createAttributeIndex } from "../../../../../../../testing/attributes/attribute-index";
 
 import { GroupingSqlService } from "./grouping-sql.service";
 
-import type { TagIndex } from "../../../../../tags/tags.types";
+import type { AttributeIndex } from "../../../../../attributes/attributes.types";
 import type { EventGroupLevel } from "../../grouping.types";
 import type { GroupingSource } from "./grouping-sql.types";
 
-const service = new GroupingSqlService(new GroupingPeriodsService());
+const service = new GroupingSqlService();
 
 const SOURCE: GroupingSource = {
-  days: "span_days",
   events: "calendar_events",
   links: "calendar_event_attributes",
 };
@@ -23,7 +21,7 @@ const ROOT = "0199b1a0-0000-7000-8000-000000000001";
 const MARS = "0199b1a0-0000-7000-8000-000000000002";
 const MOON = "0199b1a0-0000-7000-8000-000000000003";
 
-const INDEX: Promise<TagIndex> = createTagIndex([
+const INDEX: Promise<AttributeIndex> = createAttributeIndex([
   {
     children: [
       { id: MARS, key: "body_mars", name: "Mars" },
@@ -53,18 +51,16 @@ describe(GroupingSqlService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(GroupingSqlService, {
-      providers: [GroupingPeriodsService],
-    });
+    const { instance } = await buildTestingModule(GroupingSqlService);
 
     expect(instance).toBeInstanceOf(GroupingSqlService);
   });
 
-  it("joins event tags to tag trees and tags for a level's picks", async () => {
+  it("joins event attributes to attribute trees and attributes for a level's picks", async () => {
     expect.hasAssertions();
 
     const { parameters, relations } = await compile([
-      { field: `tag:${ROOT}`, tags: [MARS, MOON] },
+      { attributes: [MARS, MOON], field: `attribute:${ROOT}` },
     ]);
 
     expect(relations).toStrictEqual([
@@ -81,8 +77,8 @@ describe(GroupingSqlService, () => {
 
     await expect(
       compile([
-        { field: "tag:*", tags: [] },
-        { field: "nothing", tags: [] },
+        { attributes: [], field: "attribute:*" },
+        { attributes: [], field: "nothing" },
       ]),
     ).resolves.toStrictEqual({ parameters: [], relations: [empty, empty] });
   });
@@ -90,33 +86,19 @@ describe(GroupingSqlService, () => {
   it("derives a time key from the event's edge", async () => {
     expect.hasAssertions();
 
-    const { relations } = await compile([{ field: "end_day", tags: [] }]);
+    const { relations } = await compile([{ attributes: [], field: "end_day" }]);
 
     expect(relations).toStrictEqual([
       "select e.id as event_id, 'end_day_' || replace(cast(e.end_local_day as text), '-', '_') as group_key from calendar_events e where isfinite(e.end_local_day)",
     ]);
   });
 
-  it("lists one row a covered period, clipped to the days of the read", async () => {
-    expect.hasAssertions();
-
-    const { parameters, relations } = await compile([
-      { field: "during_month", tags: [] },
-    ]);
-
-    expect(relations[0]).toContain(
-      "from calendar_events e cross join span_days d, lateral generate_series(",
-    );
-    expect(relations[0]).toContain("interval '1 month'");
-    expect(parameters).toStrictEqual([]);
-  });
-
   it("is empty for entries naming nothing", async () => {
     expect.hasAssertions();
 
     const { relations } = await compile([
-      { field: "tag:*", tags: ["nothing"] },
-      { field: "year", tags: ["nothing"] },
+      { attributes: ["nothing"], field: "attribute:*" },
+      { attributes: ["nothing"], field: "year" },
     ]);
     const empty =
       "select e.id as event_id, e.name as group_key from calendar_events e where false";
@@ -124,47 +106,21 @@ describe(GroupingSqlService, () => {
     expect(relations).toStrictEqual([empty, empty]);
   });
 
-  it("knows which levels measure their groups over their own periods", () => {
-    expect.hasAssertions();
-
-    const level = (field: string, ...tags: string[]): EventGroupLevel => ({
-      field,
-      tags,
-    });
-
-    expect(service.isSpanned(level("during_month"))).toBe(true);
-    expect(service.isSpanned(level("tag:*", "during-month"))).toBe(true);
-    expect(service.isSpanned(level("tag:*", "during_day_2026_03_01"))).toBe(
-      true,
-    );
-    expect(service.isSpanned(level("tag:*", "body_mars"))).toBe(false);
-    expect(service.isSpanned(level("month", "during_month"))).toBe(false);
-  });
-
-  it("gives every part of a During level its period columns", async () => {
-    expect.hasAssertions();
-
-    const { relations } = await compile([
-      { field: "tag:*", tags: [MARS, "during_month", "year_2026"] },
-    ]);
-
-    expect(relations[0]?.split(" as from_day")).toHaveLength(4);
-    expect(relations[0]?.split(" union ")).toHaveLength(3);
-  });
-
   it("reads the relations it is given", async () => {
     expect.hasAssertions();
 
-    const source = { days: "days", events: "filtering", links: "links" };
-    const [derived, tagged] = service.compile(
+    const source = { events: "filtering", links: "links" };
+    const [derived, attributed] = service.compile(
       [
-        { field: "during_day", tags: [] },
-        { field: `tag:${ROOT}`, tags: [MARS] },
+        { attributes: [], field: "decade" },
+        { attributes: [MARS], field: `attribute:${ROOT}` },
       ],
       { index: await INDEX, parameters: [], source },
     );
 
-    expect(derived).toContain("from filtering e cross join days d");
-    expect(tagged).toContain("from links l join attribute_trees");
+    expect(derived).toBe(
+      "select e.id as event_id, 'decade_' || substr(cast(e.start_local_day as text), 1, 3) || '0' as group_key from filtering e where isfinite(e.start_local_day)",
+    );
+    expect(attributed).toContain("from links l join attribute_trees");
   });
 });

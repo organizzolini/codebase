@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { AttributeIconsContext } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead-icons.constants";
 import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
-import { TagIconsContext } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead-icons.constants";
 
 import { EventGroupTimeline } from "./event-group-timeline";
 
@@ -27,7 +27,7 @@ describe(EventGroupTimeline, () => {
       </CalendarSymbolsContext>,
     );
 
-    expect(screen.getByTestId("tag-lead").textContent).toBe("🌙");
+    expect(screen.getByTestId("attribute-lead").textContent).toBe("🌙");
     expect(screen.getByTestId("event-group-timeline").textContent).toContain(
       "Moon",
     );
@@ -67,19 +67,19 @@ describe(EventGroupTimeline, () => {
 
   it("leads each name with a symbol of its own", () => {
     render(
-      <TagIconsContext value={new Map([["tag-1", "sun"]])}>
+      <AttributeIconsContext value={new Map([["attribute-1", "sun"]])}>
         <EventGroupTimeline
-          tagId="tag-1"
+          attributeId="attribute-1"
           title="Unnamed"
         />
         <EventGroupTimeline
           icon="calendar"
           title="Other"
         />
-      </TagIconsContext>,
+      </AttributeIconsContext>,
     );
 
-    expect(screen.getAllByTestId("tag-lead")).toHaveLength(2);
+    expect(screen.getAllByTestId("attribute-lead")).toHaveLength(2);
   });
 
   it("draws a group as a toggle button with its caret inside", () => {
@@ -127,7 +127,7 @@ describe(EventGroupTimeline, () => {
   it("draws nothing for a lane with no name", () => {
     render(<EventGroupTimeline title="" />);
 
-    expect(screen.queryByTestId("tag-lead")).toBeNull();
+    expect(screen.queryByTestId("attribute-lead")).toBeNull();
     expect(screen.getByTestId("event-group-timeline").textContent).toBe("");
   });
 

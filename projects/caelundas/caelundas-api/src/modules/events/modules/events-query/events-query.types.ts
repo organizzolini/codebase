@@ -1,3 +1,4 @@
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type {
   DateRange,
   EventFilterGroup,
@@ -6,7 +7,6 @@ import type {
   CatalogMetric,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
-import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel } from "../sorting/sorting.types";
@@ -26,6 +26,8 @@ export interface EventsMatch {
 
 /** A read of the calendar's events, checked: what one statement compiles from. */
 export interface EventsQuery {
+  /** The attributes whose distinct values each group counts. */
+  attributes: readonly string[];
   catalog: MetricCatalog;
   /** Columns each group counts the distinct values of. */
   columns: readonly string[];
@@ -33,7 +35,7 @@ export interface EventsQuery {
   filter: EventFilterGroup | null;
   /** The levels grouped by; with none, the events or their whole set. */
   grouping: readonly EventGroupLevel[];
-  index: TagIndex;
+  index: AttributeIndex;
   /** The metrics each group is measured by, beside the sort's. */
   metrics: readonly CatalogMetric[];
   /** The page of groups or events. */
@@ -42,8 +44,6 @@ export interface EventsQuery {
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
-  /** The tags whose distinct values each group counts. */
-  tags: readonly string[];
   /** The zone days and instants are read in. */
   zone: string;
 }
@@ -61,12 +61,12 @@ export interface EventsStatement {
 
 /** What the clauses of one statement compile with. */
 export interface EventsStatementContext {
-  /** The tag links of the filtered events, as a relation. */
+  /** The attribute links of the filtered events, as a relation. */
   links: string;
   parameters: unknown[];
-  /** The join giving the sort tags' columns, over `alias`, or nothing. */
+  /** The join giving the sort attributes' columns, over `alias`, or nothing. */
   placed: (alias: string) => string;
-  /** Each sort tag's column of an event's least place under it. */
+  /** Each sort attribute's column of an event's least place under it. */
   places: ReadonlyMap<string, string>;
 }
 
@@ -79,8 +79,6 @@ export interface GroupsContext extends EventsStatementContext {
 /** What a read's span adds to `grouping`: nothing when none reads it. */
 export interface SpannedClauses {
   columns: readonly string[];
-  /** The relation bounding During periods. */
-  days: string;
   join: string;
   /** The span's length, as SQL. */
   length: string;

@@ -1,3 +1,9 @@
+## 0.0.95 (2026-12-26)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add a year layout to the calendar ([#4125](https://github.com/organizzolini/codebase/pull/4125), [#4122](https://github.com/organizzolini/codebase/issues/4122))
+
 ## 0.0.94 (2026-12-25)
 
 ### 🚀 Features

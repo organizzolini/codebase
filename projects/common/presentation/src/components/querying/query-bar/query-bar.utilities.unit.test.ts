@@ -6,6 +6,7 @@ import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
   hasScoredRule,
+  listNamedAttributes,
   nameOf,
   setSlice,
   toChanges,
@@ -306,6 +307,30 @@ describe("query-bar utilities", () => {
       expect(
         toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [rule] } }),
       ).not.toHaveProperty("filtering");
+    });
+  });
+
+  describe(listNamedAttributes, () => {
+    it.each(["IS", "ALL_OF", "ANY"] as const)(
+      "names the attribute whose options an %s rule picks",
+      (operator) => {
+        const rules = [{ field: "color", operator, values: ["red"] }];
+
+        expect(
+          listNamedAttributes({ ...EMPTY_QUERY, filtering: { rules } }),
+        ).toStrictEqual(["color"]);
+      },
+    );
+
+    it("names none for a rule with no options picked or one comparing", () => {
+      const rules: QueryFilterRule[] = [
+        { field: "color", operator: "ANY", values: [] },
+        { field: "size", operator: "AT_LEAST", values: ["4"] },
+      ];
+
+      expect(
+        listNamedAttributes({ ...EMPTY_QUERY, filtering: { rules } }),
+      ).toStrictEqual([]);
     });
   });
 

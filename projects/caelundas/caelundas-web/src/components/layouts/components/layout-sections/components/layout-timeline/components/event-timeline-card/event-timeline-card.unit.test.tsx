@@ -22,6 +22,7 @@ function record(id: string): CalendarEventRecord {
   const at = new Date("2026-03-04T10:00:00Z");
 
   return {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: at,
@@ -29,7 +30,6 @@ function record(id: string): CalendarEventRecord {
     name: `Event ${id}`,
     note: "",
     start: at,
-    tags: [],
     timezone: "UTC",
   };
 }

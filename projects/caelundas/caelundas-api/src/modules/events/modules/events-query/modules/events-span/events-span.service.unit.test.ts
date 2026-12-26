@@ -39,20 +39,4 @@ describe(EventsSpanService, () => {
     expect(inferred).toContain(`${FIRST_DAY_SQL} as first_day`);
     expect(inferred).toContain(`${LAST_DAY_SQL} as last_day from filtering m`);
   });
-
-  it("measures During keys over their periods, clipped to given dates", async () => {
-    expect.hasAssertions();
-
-    const service = await create();
-    const zone = "'UTC'";
-    const clipped = service.compilePeriod(["g0"], { clipped: true, zone });
-    const open = service.compilePeriod(["g0"], { clipped: false, zone });
-    const plain = service.compilePeriod([], { clipped: false, zone });
-
-    expect(clipped).toContain("greatest(s.span_start, ");
-    expect(clipped).toContain("least(s.span_end, ");
-    expect(open).toContain("g0.from_day");
-    expect(open).not.toContain("least(s.span_end, ");
-    expect(plain).toBe("s.span_start as ss, s.span_end as se");
-  });
 });

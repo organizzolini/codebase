@@ -1,7 +1,7 @@
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
+  AttributeCellEntry,
   TableColumn,
-  TagCellEntry,
 } from "../../../../layout-database-table.types";
 
 // 🏷️ Types
@@ -17,14 +17,14 @@ export interface UseTableCellsResult {
   /**
    * The values an event has of a field, each once.
    */
-  getTagCellEntries: (
+  getAttributeCellEntries: (
     record: CalendarEventRecord,
     prefix: string,
-  ) => TagCellEntry[];
+  ) => AttributeCellEntry[];
   /**
    * The names of the values an event has of a field.
    */
-  getTagCellText: (record: CalendarEventRecord, prefix: string) => string;
+  getAttributeCellText: (record: CalendarEventRecord, prefix: string) => string;
   /**
    * Whether a column leads the table and says an event's place in its list.
    */
