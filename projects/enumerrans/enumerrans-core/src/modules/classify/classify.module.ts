@@ -1,5 +1,8 @@
 import { Module } from "@nestjs/common";
 
+import { DivisorsModule } from "../divisors/divisors.module";
+import { SievesModule } from "../sieves/sieves.module";
+
 import { ClassifyService } from "./classify.service";
 
 /**
@@ -8,7 +11,7 @@ import { ClassifyService } from "./classify.service";
 @Module({
   controllers: [],
   exports: [ClassifyService],
-  imports: [],
+  imports: [DivisorsModule, SievesModule],
   providers: [ClassifyService],
 })
 export class ClassifyModule {}

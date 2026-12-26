@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
+import { BucketsService } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { guarded } from "../../../requests/requests.utilities";
+import { RequestsService } from "../../../requests/requests.service";
+import { FractionService } from "../numbers-map/modules/fraction/fraction.service";
+import { NumbersMapService } from "../numbers-map/numbers-map.service";
+import { NumbersPagingService } from "../numbers-paging/numbers-paging.service";
 
 import { NumbersCheckService } from "./numbers-check.service";
 
@@ -12,6 +16,14 @@ import type {
   NumbersQueryRequest,
 } from "../../../requests/requests.types";
 import type { GraphQLError } from "graphql";
+
+const PROVIDERS = [
+  BucketsService,
+  FractionService,
+  NumbersMapService,
+  NumbersPagingService,
+  RequestsService,
+];
 
 const PAGE = { limit: 1, offset: 0 };
 
@@ -32,33 +44,43 @@ function leaf(
   return { condition: { field, operator, values } };
 }
 
-/** The code and message a filter or path is refused with, or `accepted`. */
-async function refusal(
-  root: FilterTreeNode | undefined,
-  path: readonly string[] = [],
-): Promise<unknown> {
-  const { instance } = await buildTestingModule(NumbersCheckService);
-
-  try {
-    await guarded(async () => {
-      await Promise.resolve();
-
-      return instance.check(asked(root, path));
-    });
-  } catch (error) {
-    const { extensions, message } = error as GraphQLError;
-
-    return { code: extensions["code"], message };
-  }
-
-  return "accepted";
-}
-
 const { ALL_OF, ANY, BETWEEN, CONTAINS, GREATER_THAN, IS } = ConditionOperator;
 
 describe(NumbersCheckService, () => {
+  let requestsService: RequestsService;
+
+  beforeAll(async () => {
+    ({ instance: requestsService } = await buildTestingModule(RequestsService));
+  });
+
+  /** The code and message a filter or path is refused with, or `accepted`. */
+  async function refusal(
+    root: FilterTreeNode | undefined,
+    path: readonly string[] = [],
+  ): Promise<unknown> {
+    const { instance } = await buildTestingModule(NumbersCheckService, {
+      providers: PROVIDERS,
+    });
+
+    try {
+      await requestsService.guarded(async () => {
+        await Promise.resolve();
+
+        return instance.check(asked(root, path));
+      });
+    } catch (error) {
+      const { extensions, message } = error as GraphQLError;
+
+      return { code: extensions["code"], message };
+    }
+
+    return "accepted";
+  }
+
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(NumbersCheckService);
+    const { instance } = await buildTestingModule(NumbersCheckService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(NumbersCheckService);
   });
@@ -181,7 +203,9 @@ describe(NumbersCheckService, () => {
   it("checks headings as a path would open them", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(NumbersCheckService);
+    const { instance } = await buildTestingModule(NumbersCheckService, {
+      providers: PROVIDERS,
+    });
 
     expect(() =>
       instance.check({ chosenHeadings: ["abundant-type/weird"], page: PAGE }),
@@ -197,7 +221,9 @@ describe(NumbersCheckService, () => {
   ])("refuses the level %s", async (level, message) => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(NumbersCheckService);
+    const { instance } = await buildTestingModule(NumbersCheckService, {
+      providers: PROVIDERS,
+    });
 
     expect(() => instance.check({ levels: [level], page: PAGE })).toThrow(
       message,
@@ -209,7 +235,9 @@ describe(NumbersCheckService, () => {
     async (field) => {
       expect.hasAssertions();
 
-      const { instance } = await buildTestingModule(NumbersCheckService);
+      const { instance } = await buildTestingModule(NumbersCheckService, {
+        providers: PROVIDERS,
+      });
       const sorting = [{ field, order: "ascending" as const }];
 
       expect(() => instance.check({ page: PAGE, sorting })).toThrow(
@@ -221,7 +249,9 @@ describe(NumbersCheckService, () => {
   it("gives the count level and the number level of a sorting", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(NumbersCheckService);
+    const { instance } = await buildTestingModule(NumbersCheckService, {
+      providers: PROVIDERS,
+    });
     const count = { field: "count", order: "descending" } as const;
     const number = { field: "abundance", order: "ascending" } as const;
 

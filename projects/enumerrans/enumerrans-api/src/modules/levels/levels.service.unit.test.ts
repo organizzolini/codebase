@@ -1,14 +1,16 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BucketsService } from "@codebase/enumerrans-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
-import { toQueryRequest } from "../requests/requests.utilities";
+import { RequestsService } from "../requests/requests.service";
 
 import { LevelsService } from "./levels.service";
 
 const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
+
 /** Every other statement the session runs. */
 const setting = vi.fn<(sql: string) => void>();
 
@@ -26,6 +28,11 @@ const runner = {
 };
 
 const compileLevel = vi.fn<NumbersQueryService["compileLevel"]>();
+/** Every row repeats its statement's total. */
+const totalOf = vi.fn<NumbersQueryService["totalOf"]>(
+  (rows) => rows[0]?.total ?? 0,
+);
+
 const dataSource = {
   createQueryRunner: (): typeof runner => runner,
   options: { schema: "enumerrans", type: "postgres" },
@@ -34,8 +41,10 @@ const dataSource = {
 const build = async (): Promise<LevelsService> => {
   const { instance } = await buildTestingModule(LevelsService, {
     providers: [
-      { provide: NumbersQueryService, useValue: { compileLevel } },
+      { provide: NumbersQueryService, useValue: { compileLevel, totalOf } },
       { provide: getDataSourceToken(), useValue: dataSource },
+      BucketsService,
+      RequestsService,
     ],
   });
 
@@ -45,6 +54,12 @@ const build = async (): Promise<LevelsService> => {
 const PAGE = { pagination: { page: 2, size: 5 } };
 
 describe(LevelsService, () => {
+  let requestsService: RequestsService;
+
+  beforeAll(async () => {
+    ({ instance: requestsService } = await buildTestingModule(RequestsService));
+  });
+
   beforeEach(() => {
     statement.mockReset();
     setting.mockReset();
@@ -61,6 +76,8 @@ describe(LevelsService, () => {
       providers: [
         { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
+        BucketsService,
+        RequestsService,
       ],
     });
 
@@ -81,7 +98,7 @@ describe(LevelsService, () => {
 
     await expect(
       service.page(
-        toQueryRequest(
+        requestsService.toQueryRequest(
           {
             ...PAGE,
             grouping: { levels: ["abundance", "primality"] },
@@ -124,7 +141,9 @@ describe(LevelsService, () => {
     statement.mockReturnValue([]);
     const service = await build();
 
-    await expect(service.page(toQueryRequest(PAGE))).resolves.toStrictEqual({
+    await expect(
+      service.page(requestsService.toQueryRequest(PAGE)),
+    ).resolves.toStrictEqual({
       groups: { headings: [], pageInfo: { page: 2, size: 5, total: 0 } },
       items: 0,
     });
