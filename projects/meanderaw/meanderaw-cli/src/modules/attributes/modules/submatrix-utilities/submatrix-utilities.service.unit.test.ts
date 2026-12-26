@@ -37,61 +37,6 @@ describe(SubmatrixUtilitiesService, () => {
     expect(instance).toBeInstanceOf(SubmatrixUtilitiesService);
   });
 
-  describe("countPointsWithExactArms", () => {
-    const matrix: Matrix = [
-      [point(), point("east", "west"), point("north", "east")],
-      [point("north", "east", "west"), point(), point("east", "west")],
-    ];
-
-    it("counts only points whose arms are exactly the named set", () => {
-      expect(service.countPointsWithExactArms(matrix, ["east", "west"])).toBe(
-        2,
-      );
-      expect(service.countPointsWithExactArms(matrix, ["north", "east"])).toBe(
-        1,
-      );
-    });
-
-    it("treats an empty arm set as a bare point", () => {
-      expect(service.countPointsWithExactArms(matrix, [])).toBe(2);
-    });
-
-    it("ignores the order the arms are named in", () => {
-      expect(service.countPointsWithExactArms(matrix, ["west", "east"])).toBe(
-        2,
-      );
-    });
-
-    it("counts nothing in an empty matrix", () => {
-      expect(service.countPointsWithExactArms([], [])).toBe(0);
-    });
-  });
-
-  describe("countPointsWithArm", () => {
-    const matrix: Matrix = [
-      [point("north"), point("north", "south"), point("east")],
-      [
-        point("north", "east", "west"),
-        point(),
-        point("north", "east", "south", "west"),
-      ],
-    ];
-
-    it("counts every point carrying the arm, whatever its other arms", () => {
-      expect(service.countPointsWithArm(matrix, "north")).toBe(4);
-      expect(service.countPointsWithArm(matrix, "east")).toBe(3);
-    });
-
-    it("skips points without the arm", () => {
-      expect(service.countPointsWithArm(matrix, "south")).toBe(2);
-      expect(service.countPointsWithArm(matrix, "west")).toBe(2);
-    });
-
-    it("counts nothing in an empty matrix", () => {
-      expect(service.countPointsWithArm([], "north")).toBe(0);
-    });
-  });
-
   describe("pointDigitAt", () => {
     const matrix: Matrix = [[point("north", "east"), point("south", "west")]];
 

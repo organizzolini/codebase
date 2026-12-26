@@ -1,4 +1,3 @@
-import { Injectable } from "@nestjs/common";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
@@ -7,7 +6,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { AttributeContextService } from "../../../attribute-context/attribute-context.service";
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
-import { LetterAttributesModule } from "./letter-attributes.module";
 import { LetterUtilitiesService } from "./letter-utilities.service";
 import { LETTER_ORIENTATION_NAMES } from "./letter.constants";
 
@@ -16,14 +14,7 @@ import type {
   LetterDefinition,
   LetterOrientation,
   LetterOrientationName,
-  LetterScript,
 } from "./letter.types";
-
-/** A consumer module's provider that injects the shared service, which only resolves when the module exports it. */
-@Injectable()
-class Consumer {
-  constructor(readonly utilities: LetterUtilitiesService) {}
-}
 
 /** L with a three-point stem and east foot; no symmetry. */
 const L: readonly string[] = ["4.", "c.", "a1"];
@@ -75,14 +66,6 @@ describe(LetterUtilitiesService, () => {
     });
 
     expect(instance).toBeInstanceOf(LetterUtilitiesService);
-  });
-
-  it("lets a consumer that imports LetterAttributesModule inject it", async () => {
-    const { instance } = await buildTestingModule(Consumer, {
-      imports: [LetterAttributesModule],
-    });
-
-    expect(instance.utilities).toBeInstanceOf(LetterUtilitiesService);
   });
 
   it("mirrors a template east to west, swapping east and west arms", () => {
@@ -146,32 +129,6 @@ describe(LetterUtilitiesService, () => {
     },
   );
 
-  it.each<{ corner: string; script: LetterScript }>([
-    { corner: "Southwest", script: "Arabic" },
-    { corner: "Southeast", script: "Greek" },
-    { corner: "Southeast", script: "Hangul" },
-    { corner: "Southeast", script: "Hanzi" },
-    { corner: "Southeast", script: "Katakana" },
-    { corner: "Southeast", script: "Latin" },
-    { corner: "Southwest", script: "Hebrew" },
-  ])("reads $script from the $corner corner", ({ corner, script }) => {
-    expect(service.baseCorner(script)).toBe(corner);
-  });
-
-  it("names sixteen distinct corner and rotation orientations", () => {
-    const names = service.orientationNames();
-
-    expect(names).toHaveLength(16);
-    expect(new Set(names).size).toBe(16);
-    expect(names).toContain("Southeast");
-    expect(names).toContain("NorthwestThreeQuarter");
-    expect(names).toContain("SouthwestHalf");
-  });
-
-  it("names the orientations in the order the letter keys list them", () => {
-    expect(service.orientationNames()).toStrictEqual(LETTER_ORIENTATION_NAMES);
-  });
-
   describe("orientations from a Southeast base", () => {
     let orientations: readonly LetterOrientation[];
 
@@ -181,7 +138,7 @@ describe(LetterUtilitiesService, () => {
 
     it("pairs every orientation name with a template", () => {
       expect(orientations.map(({ name }) => name)).toStrictEqual(
-        service.orientationNames(),
+        LETTER_ORIENTATION_NAMES,
       );
     });
 
@@ -454,62 +411,6 @@ describe(LetterUtilitiesService, () => {
       expect(
         [square, row].map((drawn) => drawn[0]?.compute(context)),
       ).toStrictEqual([1, 0]);
-    });
-  });
-
-  describe("evaluators for a letter's positional forms", () => {
-    /** A form of a dotless Arabic letter keyed by `key`, drawn as `template`, with its Southwest orientation aliased when `alias` is given. */
-    function form(
-      key: LetterDefinition["key"],
-      template: readonly string[],
-      alias?: string,
-    ): LetterDefinition {
-      return {
-        ...(alias === undefined ? {} : { aliases: { Southwest: alias } }),
-        glyph: "ٮ (Arabic dotless beh)",
-        key,
-        prefix: "behFinal",
-        script: "Arabic",
-        shape: "a test shape",
-        template,
-      };
-    }
-
-    it("keys and draws each form's sixteen orientations in turn, from that form's own template", () => {
-      const utilities = new SubmatrixUtilitiesService();
-      const evaluators = service.formEvaluators([
-        form((name) => `behMedial${name}ArabicCount`, L),
-        form((name) => `behFinal${name}ArabicCount`, HOOK),
-      ]);
-
-      expect(evaluators.map(({ metadata }) => metadata.key)).toStrictEqual([
-        ...LETTER_ORIENTATION_NAMES.map(
-          (name) => `behMedial${name}ArabicCount`,
-        ),
-        ...LETTER_ORIENTATION_NAMES.map((name) => `behFinal${name}ArabicCount`),
-      ]);
-      expect(evaluators.map(({ metadata }) => metadata.formula)).toStrictEqual(
-        [
-          ...service.orientations(L, "Arabic"),
-          ...service.orientations(HOOK, "Arabic"),
-        ].map(({ template }) => utilities.glyphFormula(template)),
-      );
-    });
-
-    it("keeps each form's aliases on that form, even where another form draws the same ink", () => {
-      const evaluators = service.formEvaluators([
-        form((name) => `behMedial${name}ArabicCount`, L, "the medial ب"),
-        form((name) => `behFinal${name}ArabicCount`, L),
-      ]);
-
-      expect(
-        evaluators
-          .filter(({ metadata }) => metadata.description.includes("ب"))
-          .map(({ metadata }) => metadata.key),
-      ).toStrictEqual([
-        "behMedialSouthwestArabicCount",
-        "behMedialNortheastHalfArabicCount",
-      ]);
     });
   });
 });
