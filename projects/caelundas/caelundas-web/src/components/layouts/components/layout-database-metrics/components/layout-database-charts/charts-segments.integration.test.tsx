@@ -11,7 +11,7 @@ import { QueryBar } from "../../../../../query-bar/query-bar";
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
-import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {
@@ -25,7 +25,7 @@ vi.mock("@codebase/presentation", async () => {
 // continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 30_000 });
 
-const GROUPING: EventGrouping = [["year"], ["month"], ["day"]];
+const GROUPING: LevelsGrouping = { levels: ["year", "month", "day"] };
 
 /**
  * The chart's drawn pieces, in the order of its series: each stack position across the bars, the first bar's piece then the second's.
@@ -44,7 +44,7 @@ function readBars(): string[] {
 }
 
 async function renderChartWithStrip(
-  grouping: EventGrouping = GROUPING,
+  grouping: LevelsGrouping = GROUPING,
 ): Promise<void> {
   serveCalendarApi();
 
@@ -72,7 +72,7 @@ async function renderChartWithStrip(
         tree={tree}
       />
     </LayoutGroupsProvider>,
-    { group: grouping, layout: "charts" },
+    { grouping, layout: "charts" },
   );
 }
 
@@ -121,7 +121,7 @@ describe("charts segments", () => {
   ])(
     "draws a bar per value of the %s field, an event counted under each it has",
     async (field, bars) => {
-      await renderChartWithStrip([[field]]);
+      await renderChartWithStrip({ levels: [field] });
 
       await waitFor(() => {
         expect(readBars()).toStrictEqual(bars);

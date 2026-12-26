@@ -5,10 +5,7 @@ import { InferenceMissError } from "@codebase/inference";
 import { DataSource } from "@codebase/sempientor-db";
 
 import { EMBEDDING_COLUMN_WIDTH } from "../../../../../embed-senses/embed-senses.constants";
-import {
-  assertVectorWidth,
-  vectorLiteral,
-} from "../../../../../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../../../../../embed-senses/modules/vectors/vectors.service";
 import { MODEL } from "../../../../../model/model.constants";
 import { SimilarSensesService } from "../../../../../similar-senses/similar-senses.service";
 import {
@@ -56,6 +53,7 @@ export class AssayPhasesService {
     private readonly similarSenses: SimilarSensesService,
     @Inject(MODEL) private readonly model: Model,
     private readonly scoreCoinages: ScoreCoinagesService,
+    private readonly vectorsService: VectorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -147,10 +145,13 @@ export class AssayPhasesService {
       );
     }
 
-    assertVectorWidth(output.vectors, EMBEDDING_COLUMN_WIDTH);
+    this.vectorsService.assertVectorWidth(
+      output.vectors,
+      EMBEDDING_COLUMN_WIDTH,
+    );
     await this.dataSource.query(STORE_EMBEDDINGS_SQL, [
       readings.map(({ id }) => id),
-      output.vectors.map((vector) => vectorLiteral(vector)),
+      output.vectors.map((vector) => this.vectorsService.vectorLiteral(vector)),
       this.model.embeddingModel,
     ]);
 

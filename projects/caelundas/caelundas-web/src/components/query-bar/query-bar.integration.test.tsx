@@ -19,8 +19,10 @@ import {
 import {
   dateParameter,
   dateRule,
+  filteringParameter,
   filterRule,
   monthParameter,
+  selectingParameter,
 } from "../../../testing/event-filters";
 import {
   forgetCachedReads,
@@ -38,15 +40,13 @@ vi.mock(import("../../router"), async (importOriginal) => {
 // Each test renders the whole route, which a loaded continuous integration runner needs seconds for.
 vi.setConfig({ testTimeout: 45_000 });
 
-const GROUP = encodeURIComponent(JSON.stringify([["year"], ["month"]]));
-const TABLE_DAYS = `/?layout=table&group=${GROUP}`;
+const GROUP = encodeURIComponent(JSON.stringify({ levels: ["year", "month"] }));
+const TABLE_DAYS = `/?layout=table&grouping=${GROUP}`;
 const TABLE = `${TABLE_DAYS}&${dateParameter("2026-03-01", "2026-03-30")}`;
-const FILTER = encodeURIComponent(
-  JSON.stringify([
-    filterRule("text", "CONTAINS", ["ingress"]),
-    dateRule("2026-03-01", "2026-03-30"),
-  ]),
-);
+const FILTER = filteringParameter([
+  filterRule("text", "CONTAINS", ["ingress"]),
+  dateRule("2026-03-01", "2026-03-30"),
+]);
 
 /**
  * The strip of a test id, once drawn.
@@ -98,19 +98,19 @@ describe("the query bar", () => {
       expect(count.title).toBe("Name, Start, End");
       expect(within(strip).getAllByRole("button")).toHaveLength(2);
       expect(within(strip).queryByRole("button", { name: "Start" })).toBeNull();
-      expect(readLink()["fold"]).toStrictEqual(["select"]);
+      expect(readLink()["folded"]).toStrictEqual(["select"]);
 
       fireEvent.click(count);
 
       await within(strip).findByRole("button", { name: "Start" });
 
-      expect(readLink()["fold"]).toBeUndefined();
+      expect(readLink()["folded"]).toBeUndefined();
       expect(within(strip).queryByTestId("strip-fold-button")).toBeNull();
     });
 
     it("opens a shared link folded, as it was left, and folds Group and Select apart", async () => {
       await renderCalendarRoute(
-        `${TABLE}&fold=${encodeURIComponent(JSON.stringify(["select", "group"]))}`,
+        `${TABLE}&folded=${encodeURIComponent(JSON.stringify(["select", "group"]))}`,
       );
 
       const group = await findStrip("group-strip");
@@ -132,7 +132,7 @@ describe("the query bar", () => {
         name: "Start / Year options",
       });
 
-      expect(readLink()["fold"]).toStrictEqual(["select"]);
+      expect(readLink()["folded"]).toStrictEqual(["select"]);
       expect(
         within(select).getByRole("button", { name: /3 facets,/u }),
       ).toBeDefined();
@@ -149,11 +149,11 @@ describe("the query bar", () => {
       await foldFrom(group, "Start / Month options");
       await within(group).findByRole("button", { name: /2 facets/u });
 
-      expect(readLink()["fold"]).toStrictEqual(["group"]);
+      expect(readLink()["folded"]).toStrictEqual(["group"]);
 
       cleanup();
       await renderCalendarRoute(
-        `${TABLE}&fold=${encodeURIComponent(JSON.stringify(["group"]))}`,
+        `${TABLE}&folded=${encodeURIComponent(JSON.stringify(["group"]))}`,
       );
 
       const reloaded = await findStrip("group-strip");
@@ -164,7 +164,7 @@ describe("the query bar", () => {
     });
 
     it("folds the Sort and Filter strips, and does not read the events again", async () => {
-      await renderCalendarRoute(`${TABLE_DAYS}&filter=${FILTER}`);
+      await renderCalendarRoute(`${TABLE_DAYS}&${FILTER}`);
 
       const api = readServedApi();
       const sort = await findStrip("sort-strip");
@@ -179,7 +179,7 @@ describe("the query bar", () => {
       await foldFrom(sort, "Attribute order options");
       await within(sort).findByRole("button", { name: /1 facet,/u });
 
-      expect(readLink()["fold"]).toStrictEqual(["sort"]);
+      expect(readLink()["folded"]).toStrictEqual(["sort"]);
       expect(api.requests.calendarEvents).toHaveLength(loads);
 
       const filters = await findStrip("filter-strip");
@@ -192,7 +192,7 @@ describe("the query bar", () => {
       fireEvent.click(facet ?? filters);
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
       await waitFor(() => {
-        expect(readLink()["fold"]).toStrictEqual(["sort", "filter"]);
+        expect(readLink()["folded"]).toStrictEqual(["sort", "filter"]);
       });
 
       expect(api.requests.calendarEvents).toHaveLength(loads);
@@ -200,7 +200,7 @@ describe("the query bar", () => {
 
     it("folds the metrics' Select strip in the Charts and the Totals", async () => {
       await renderCalendarRoute(
-        `/?layout=charts&${monthParameter("2026-03-04")}&select=%5B%22events%22%2C%22total-duration%22%5D`,
+        `/?layout=charts&${monthParameter("2026-03-04")}&${selectingParameter(["events", "total-duration"])}`,
       );
 
       const select = await findStrip("select-strip");
@@ -209,7 +209,7 @@ describe("the query bar", () => {
       await foldFrom(select, "Events");
       await within(select).findByRole("button", { name: /2 facets,/u });
 
-      expect(readLink()["fold"]).toStrictEqual(["select"]);
+      expect(readLink()["folded"]).toStrictEqual(["select"]);
     });
 
     it("draws a row of the Layout, Group and Display menus as the Sort menu's", async () => {
@@ -260,9 +260,9 @@ describe("the query bar", () => {
       menu: string,
     ): Promise<(name: string) => Promise<HTMLElement>> {
       // The table sorts only by the columns it shows.
-      const columns = encodeURIComponent(JSON.stringify(["name", "mood"]));
+      const columns = selectingParameter(["name", "mood"]);
 
-      await renderCalendarRoute(`${TABLE}&select=${columns}`, { api });
+      await renderCalendarRoute(`${TABLE}&${columns}`, { api });
 
       fireEvent.click(
         await screen.findByRole("button", { name: menu }, BUILDER_WAIT),
@@ -305,10 +305,10 @@ describe("the query bar", () => {
     );
 
     it("draws a pill of its value", async () => {
-      const group = encodeURIComponent(JSON.stringify([["mood"]]));
+      const group = encodeURIComponent(JSON.stringify({ levels: ["mood"] }));
 
       await renderCalendarRoute(
-        `/?layout=calendar-month&group=${group}&${monthParameter("2026-03-04")}`,
+        `/?layout=calendar-month&grouping=${group}&${monthParameter("2026-03-04")}`,
         { api },
       );
 
@@ -318,6 +318,70 @@ describe("the query bar", () => {
         .find((candidate) => candidate.textContent.includes("Zany"));
 
       expect(pill?.querySelector(".lucide-cat")).toBeInstanceOf(SVGElement);
+    });
+  });
+
+  describe("alternatives in the link", () => {
+    afterEach(() => {
+      cleanup();
+      forgetCachedReads();
+    });
+
+    it("reads rules sharing an either back to the strips, and asks the API for either of them", async () => {
+      const rules = [
+        {
+          either: "or-1",
+          field: "body",
+          operator: "IS",
+          values: ["body-mars"],
+        },
+        {
+          either: "or-1",
+          field: "body",
+          operator: "IS",
+          values: ["body-venus"],
+        },
+        { field: "text", operator: "CONTAINS", values: ["ingress"] },
+      ];
+      const days = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-03-01", "2026-03-30"],
+      };
+
+      await renderCalendarRoute(
+        `/?layout=table&filtering=${encodeURIComponent(JSON.stringify({ rules: [...rules, days] }))}`,
+      );
+      const api = readServedApi();
+      const strip = await findStrip("filter-strip");
+
+      await expect(
+        within(strip).findByText(/^or /u, {}, BUILDER_WAIT),
+      ).resolves.toBeDefined();
+      expect(readLink()["filtering"]).toStrictEqual({
+        rules: [...rules, days],
+      });
+
+      await waitFor(() => {
+        const sent = api.requests.calendarEvents.find((call) => call.filtering);
+
+        expect(sent?.filtering).toStrictEqual(
+          expect.arrayContaining([
+            {
+              combinator: "OR",
+              items: [
+                { field: "body", operator: "IS_ANY_OF", values: ["body-mars"] },
+                {
+                  field: "body",
+                  operator: "IS_ANY_OF",
+                  values: ["body-venus"],
+                },
+              ],
+            },
+            { field: "text", operator: "CONTAINS", values: ["ingress"] },
+          ]),
+        );
+      }, BUILDER_WAIT);
     });
   });
 });

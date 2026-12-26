@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
-  renderSempientorSemant,
+  SempientorSelectReadingsModule,
+  SempientorSelectReadingsService,
   SempientorSemantService,
 } from "@codebase/sempientor-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -70,7 +71,10 @@ interface Built extends BuiltTestingModule<SemantCommand> {
 
 /** The command built over a mocked service that answers with the result. */
 async function build(): Promise<Built> {
-  const built = await buildTestingModule(SemantCommand, { mocks: MOCKS });
+  const built = await buildTestingModule(SemantCommand, {
+    imports: [SempientorSelectReadingsModule],
+    mocks: MOCKS,
+  });
   const semant = built.mock(SempientorSemantService);
 
   semant.semant.mockResolvedValue(RESULT);
@@ -79,8 +83,18 @@ async function build(): Promise<Built> {
 }
 
 describe(SemantCommand, () => {
+  let selectReadingsService: SempientorSelectReadingsService;
+
+  beforeAll(async () => {
+    const { module } = await build();
+    selectReadingsService = module.get(SempientorSelectReadingsService, {
+      strict: false,
+    });
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SemantCommand, {
+      imports: [SempientorSelectReadingsModule],
       mocks: MOCKS,
     });
 
@@ -88,7 +102,10 @@ describe(SemantCommand, () => {
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(SemantCommand, { mocks: MOCKS });
+    await expectLoggerContext(SemantCommand, {
+      imports: [SempientorSelectReadingsModule],
+      mocks: MOCKS,
+    });
   });
 
   describe("options", () => {
@@ -184,7 +201,9 @@ describe(SemantCommand, () => {
       );
 
       expect(JSON.parse(output)).toStrictEqual(RESULT);
-      expect(output).toBe(`${renderSempientorSemant(RESULT, "json")}\n`);
+      expect(output).toBe(
+        `${selectReadingsService.renderSemant(RESULT, "json")}\n`,
+      );
     });
 
     it("leaves the options the user did not give to the service's defaults", async () => {

@@ -1,3 +1,23 @@
+## 0.0.157 (2026-12-26)
+
+### 💅 Refactors
+
+- **codometer:** ♻️ move the utilities into service methods ([#4168](https://github.com/organizzolini/codebase/pull/4168), [#4167](https://github.com/organizzolini/codebase/issues/4167))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.153
+- Updated codometer-output to 0.0.158
+- Updated codometer-input to 0.0.156
+
+## 0.0.156 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.152
+- Updated codometer-output to 0.0.157
+- Updated codometer-input to 0.0.155
+
 ## 0.0.155 (2026-12-25)
 
 ### 🧱 Updated Dependencies

@@ -4,6 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { Author, LexicoDatabaseModule, Text, Word } from "@codebase/lexico-db";
 import { LoggerModule } from "@codebase/observability";
 
+import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
 import { LibraryTextsModule } from "../../../library/modules/library-texts/library-texts.module";
 import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.module";
 import { LexemeFrequencyModule } from "../lexeme-frequency/lexeme-frequency.module";
@@ -34,6 +35,7 @@ import { LiteratureWordLinkingModule } from "./modules/literature-word-linking/l
     LiteratureTextIngestionModule,
     LiteratureWordLinkingModule,
     LoggerModule,
+    IngestionRunModule,
   ],
   providers: [LiteratureCommand, LiteratureService],
 })

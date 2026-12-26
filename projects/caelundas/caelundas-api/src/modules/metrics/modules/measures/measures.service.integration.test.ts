@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -71,10 +72,16 @@ describe(
   "event metrics catalog over the migrated database",
   { timeout: 60_000 },
   () => {
+    let analyticalIngestService: AnalyticalIngestService;
+
     let application: EventsApplication;
     let service: MeasuresService;
 
     beforeAll(async () => {
+      ({ instance: analyticalIngestService } = await buildTestingModule(
+        AnalyticalIngestService,
+      ));
+
       application = await startEventsApplication();
       service = application.database.module.get(MeasuresService, {
         strict: false,
@@ -140,7 +147,9 @@ describe(
         (reading, row) =>
           `(${[row, ...slugs.map((slug) => `cast(${String(reading.get(slug) ?? "null")} as double precision)`)].join(", ")})`,
       );
-      const rows = await queryAnalytical<Record<string, null | number>>(
+      const rows = await analyticalIngestService.query<
+        Record<string, null | number>
+      >(
         application.database.dataSource,
         {
           sort: ["m.n"],

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
 import { LibrarySourcesModule } from "../library-sources/library-sources.module";
 
 import { EpigraphikDatenbankClaussSlabyCommand } from "./epigraphik-datenbank-clauss-slaby.command";
@@ -10,7 +11,7 @@ import { EpigraphikDatenbankClaussSlabyCommand } from "./epigraphik-datenbank-cl
 @Module({
   controllers: [],
   exports: [EpigraphikDatenbankClaussSlabyCommand],
-  imports: [LibrarySourcesModule],
+  imports: [LibrarySourcesModule, IngestionRunModule],
   providers: [EpigraphikDatenbankClaussSlabyCommand],
 })
 export class EpigraphikDatenbankClaussSlabyModule {}

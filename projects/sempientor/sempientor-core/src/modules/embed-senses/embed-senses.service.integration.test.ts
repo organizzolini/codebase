@@ -23,17 +23,19 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { forgetRuns } from "../../../testing/forget-runs";
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
+import { MODEL } from "../model/model.constants";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
-import { hashVector } from "../model/modules/deterministic-model/deterministic-model.utilities";
-import { cosineSimilarity } from "../model/modules/retrieval-quality/retrieval-quality.utilities";
+import { RetrievalQualityService } from "../model/modules/retrieval-quality/retrieval-quality.service";
 
 import { EmbeddingWidthError } from "./embed-senses.constants";
 import { EmbedSensesService } from "./embed-senses.service";
+import { VectorsService } from "./modules/vectors/vectors.service";
 
 import type { Model, ModelResult } from "../model/model.types";
 import type { InferenceTier } from "@codebase/inference";
@@ -133,6 +135,9 @@ class ScriptedModel implements Model {
 }
 
 describe(EmbedSensesService, () => {
+  let retrievalQualityService: RetrievalQualityService;
+  let deterministicModelService: DeterministicModelService;
+
   let base: Model;
   let database: DatabaseTestingModule;
   let embedSenses: EmbedSensesService;
@@ -141,7 +146,12 @@ describe(EmbedSensesService, () => {
 
   /** A service over the real database that embeds with `model`. */
   function serviceWith(model: Model): EmbedSensesService {
-    return new EmbedSensesService(database.dataSource, model, graphRuns);
+    return new EmbedSensesService(
+      database.dataSource,
+      model,
+      graphRuns,
+      new VectorsService(),
+    );
   }
 
   /** Every sense with its embedding columns, by id. */
@@ -219,6 +229,14 @@ describe(EmbedSensesService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: retrievalQualityService } = await buildTestingModule(
+      RetrievalQualityService,
+      { providers: [VectorsService, { provide: MODEL, useValue: {} }] },
+    ));
+    ({ instance: deterministicModelService } = await buildTestingModule(
+      DeterministicModelService,
+    ));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -288,7 +306,10 @@ describe(EmbedSensesService, () => {
       expect(stored).toHaveLength(4096);
       // halfvec keeps about three significant digits, so the direction is what matches.
       expect(
-        cosineSimilarity(stored, hashVector(sense.document, 4096)),
+        retrievalQualityService.cosineSimilarity(
+          stored,
+          deterministicModelService.hashVector(sense.document, 4096),
+        ),
       ).toBeGreaterThan(0.9999);
       expect(sense).toMatchObject({
         dimensions: 4096,

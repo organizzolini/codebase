@@ -4,8 +4,8 @@ import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGrouping,
   FacetFieldsFragment,
+  LevelsGrouping,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { TimelineScale } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -30,7 +30,7 @@ export interface LayoutSectionsProperties {
   facets: readonly FacetFieldsFragment[];
   firstPosition?: number | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: EventGrouping;
+  grouping: LevelsGrouping;
   lastDay?: string | undefined;
   layout: "table" | "timeline";
   layoutClassName?: string | undefined;

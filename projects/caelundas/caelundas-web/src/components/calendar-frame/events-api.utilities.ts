@@ -45,15 +45,12 @@ import type {
   CalendarEventsCall,
   CalendarEventsRead,
   EventFieldFragment,
-  EventFilterGroupInput,
-  EventFilterRuleInput,
   EventPageRead,
   EventsDataset,
   EventSelectionInput,
   EventsReadQuery,
   FacetFieldsFragment,
   FacetValueFieldsFragment,
-  FilterRule,
   PageQuery,
   ReadOptions,
 } from "./events-api.types";
@@ -104,8 +101,8 @@ export async function describeDataset(
     client,
     [
       {
-        pagination: { page: 1, size: 1 },
-        selection: ["events", "first-start", "last-start"],
+        metrics: ["events", "first-start", "last-start"],
+        query: { pagination: { page: 1, size: 1 } },
       },
     ],
     signal,
@@ -266,26 +263,6 @@ export async function readShared<TData>(
   }
 }
 
-/** Writes the link's rules as the reads' filter, leaving out its days and unfinished rules; none answers `null`. */
-export function toEventFilterInput(
-  filter: readonly FilterRule[] | undefined,
-): EventFilterGroupInput | null {
-  const rules: EventFilterRuleInput[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { field, operator, values } of filter ?? []) {
-    if (field !== DATE_FIELD && values.length > 0) {
-      rules.push({
-        filterOperator: operator,
-        path: [field],
-        values: [...values],
-      });
-    }
-  }
-
-  return rules.length === 0 ? null : { combinator: "AND", rules };
-}
-
 /** The table's selection: the columns shown and, unless colors read every attribute, the values of the attribute columns shown. */
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
@@ -308,6 +285,7 @@ export function toFacets(
   rows: readonly AttributeFieldsFragment[],
 ): FacetFieldsFragment[] {
   const roots = new Set<string>();
+  const groupable = new Set<string>();
   const values = new Map<string, FacetValueFieldsFragment[]>();
   const facets: FacetFieldsFragment[] = [];
 
@@ -318,11 +296,14 @@ export function toFacets(
     if (parent === undefined) {
       roots.add(row.slug);
     } else if (!roots.has(parent.slug)) {
-      values.get(parent.slug)?.push(toFacetValue(row));
+      values
+        .get(parent.slug)
+        ?.push(toFacetValue(row, groupable.has(parent.slug)));
     } else if (row.valueType !== "DATE") {
       const list: FacetValueFieldsFragment[] = [];
 
       values.set(row.slug, list);
+      if (row.isGroupable === true) groupable.add(row.slug);
       facets.push(toFacet(row, list));
     }
   }
@@ -345,13 +326,15 @@ function facetsOptions(
         days === undefined
           ? {}
           : {
-              filtering: [
-                {
-                  field: DATE_FIELD,
-                  operator: "BETWEEN",
-                  values: [...days],
+              filtering: {
+                root: {
+                  condition: {
+                    field: DATE_FIELD,
+                    operator: "BETWEEN",
+                    values: [...days],
+                  },
                 },
-              ],
+              },
             },
         { signal },
       );
@@ -477,7 +460,10 @@ function toFacetFields(
   };
 }
 
-/** A row in the shape menus read a value in. */
-function toFacetValue(row: AttributeFieldsFragment): FacetValueFieldsFragment {
-  return { ...toFacetFields(row), count: row.count ?? 0 };
+/** A row in the shape menus read a value in: its attribute groups by it. */
+function toFacetValue(
+  row: AttributeFieldsFragment,
+  isGroupable: boolean,
+): FacetValueFieldsFragment {
+  return { ...toFacetFields(row), count: row.count ?? 0, isGroupable };
 }

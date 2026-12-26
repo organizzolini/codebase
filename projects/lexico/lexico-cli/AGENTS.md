@@ -126,4 +126,4 @@ line, not this one: `nx run persistence:start:postgresql-export|postgresql-impor
 **Project Files**:
 
 - `lexico-ingestion.command.ts` includes pipeline orchestration
-- `modules/ingestion-run/` holds the helpers both the pipeline and `library` use
+- `modules/ingestion-run/` holds the service both the pipeline and `library` use

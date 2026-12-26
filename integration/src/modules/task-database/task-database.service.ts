@@ -31,7 +31,6 @@ import {
   UNFAMILIAR_SCHEMA_REASON,
   UNKNOWN_ROWS,
 } from "./task-database.constants";
-import { schemaOf } from "./task-database.utilities";
 
 import type { Environment } from "../../integration.types";
 import type {
@@ -282,11 +281,14 @@ export class TaskDatabaseService {
 
     const target = this.newest(existing);
 
-    return schemaOf(incoming) === schemaOf(target)
+    return this.schemaOf(incoming) === this.schemaOf(target)
       ? { kind: "merge", target }
       : {
           kind: "skip",
-          reason: schemaMismatchReason(schemaOf(incoming), schemaOf(target)),
+          reason: schemaMismatchReason(
+            this.schemaOf(incoming),
+            this.schemaOf(target),
+          ),
         };
   }
 
@@ -449,6 +451,14 @@ export class TaskDatabaseService {
     } catch (error) {
       return { lines: [notMergingMessage(source, String(error))] };
     }
+  }
+
+  /** What follows the last `-v` in a database's name; databases merge only when these match. */
+  public schemaOf(database: string): string {
+    const name = path.basename(database);
+    const schemaAt = name.lastIndexOf(SCHEMA_MARKER);
+
+    return schemaAt === -1 ? name : name.slice(schemaAt + SCHEMA_MARKER.length);
   }
 
   /**

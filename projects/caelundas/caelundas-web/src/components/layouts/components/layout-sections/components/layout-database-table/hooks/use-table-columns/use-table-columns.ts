@@ -27,7 +27,7 @@ export function useTableColumns(
   const { resolveColumns } = useTable();
 
   // 🏗 Setup
-  const grouped = grouping.length > 0;
+  const grouped = grouping.levels.length > 0;
 
   // 💪 Handlers
 

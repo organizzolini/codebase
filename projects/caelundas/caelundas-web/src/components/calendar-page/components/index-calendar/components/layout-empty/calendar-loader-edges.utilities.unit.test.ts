@@ -18,7 +18,7 @@ import type { FixtureEvent } from "../../../../../../../testing/calendar/calenda
 
 // A week, whose hour grid reads its events flat; a grouped month reads none.
 const MARCH = {
-  filter: [dateRule("2026-03-15")],
+  filtering: { rules: [dateRule("2026-03-15")] },
   layout: "calendar-week",
 } as const;
 
@@ -48,10 +48,12 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
     const data = await loadCalendar(client, {
       ...MARCH,
-      filter: [
-        filterRule("body", "IS_ANY_OF", ["body_venus"]),
-        dateRule("2026-03-04"),
-      ],
+      filtering: {
+        rules: [
+          filterRule("body", "IS", ["body-venus"]),
+          dateRule("2026-03-04"),
+        ],
+      },
     });
     const call = api.requests.calendarEvents.find(
       isCalendarEventsEventPageCall,
@@ -70,7 +72,7 @@ describe(loadCalendar, () => {
       {
         field: "body",
         operator: "IS_ANY_OF",
-        values: ["body_venus"],
+        values: ["body-venus"],
       },
     ]);
     expect(data.events.map((event) => event.id)).toStrictEqual([
@@ -83,7 +85,7 @@ describe(loadCalendar, () => {
       const MARCH_12 = "2026-03-12T14:00:00.000Z";
       const BUSY = {
         ...MARCH,
-        filter: [dateRule("2026-03-12")],
+        filtering: { rules: [dateRule("2026-03-12")] },
       } as const;
 
       it("reads a flat week's events only where they start or end on its days, on every page", async () => {
@@ -100,10 +102,10 @@ describe(loadCalendar, () => {
         expect(pages).toHaveLength(3);
         for (const page of pages) {
           expect(readCalendarEventsOpenKeys(page.filtering)).toContain(
-            "day_2026_03_12",
+            "day-2026-03-12",
           );
           expect(readCalendarEventsOpenKeys(page.filtering)).toContain(
-            "end_day_2026_03_13",
+            "end-day-2026-03-13",
           );
         }
       });
@@ -140,9 +142,9 @@ describe(loadCalendar, () => {
         });
         const data = await loadCalendar(client, {
           ...BUSY,
-          filter: [dateRule("2026-03-12")],
+          filtering: { rules: [dateRule("2026-03-12")] },
           layout: "calendar-day",
-          sort: [{ field: "start", order: "ASCENDING" }],
+          sorting: { levels: [{ field: "start", order: "ASCENDING" }] },
         });
 
         expect(
@@ -169,7 +171,7 @@ describe(loadCalendar, () => {
         });
         const data = await loadCalendar(client, {
           ...BUSY,
-          filter: [dateRule("2026-03-12")],
+          filtering: { rules: [dateRule("2026-03-12")] },
           layout: "calendar-day",
         });
 
@@ -199,7 +201,7 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...BUSY,
-          filter: [dateRule("2026-03-12")],
+          filtering: { rules: [dateRule("2026-03-12")] },
           layout: "calendar-day",
         });
 
@@ -288,10 +290,12 @@ describe(loadCalendar, () => {
         // Neither fixture holds an attribute, so the filter hides both.
         const data = await loadCalendar(client, {
           ...link,
-          filter: [
-            filterRule("body", "IS_ANY_OF", ["body_venus"]),
-            ...link.filter,
-          ],
+          filtering: {
+            rules: [
+              filterRule("body", "IS", ["body-venus"]),
+              ...link.filtering.rules,
+            ],
+          },
         });
 
         expect(data.groups).not.toBeNull();

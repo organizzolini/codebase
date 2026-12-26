@@ -1,12 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import { findSubject } from "@codebase/affirmancy-db";
+import { SubjectService } from "@codebase/affirmancy-db";
 import { CheckpointerService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
 import { PromptService } from "../prompt/prompt.service";
-import { describeSubjectType } from "../prompt/prompt.utilities";
 import { ResearchService } from "../research/research.service";
 
 import {
@@ -37,6 +36,7 @@ export class ResearchGraphService {
     private readonly dataSource: DataSource,
     private readonly prompts: PromptService,
     private readonly research: ResearchService,
+    private readonly subjectService: SubjectService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ResearchGraphService.name);
@@ -57,7 +57,10 @@ export class ResearchGraphService {
   ): Promise<ResearchThreadStart> {
     await this.research.requireSearxng();
 
-    const subject = await findSubject(this.dataSource, subjectReference);
+    const subject = await this.subjectService.findSubject(
+      this.dataSource,
+      subjectReference,
+    );
     const { subjectId, subjectType } = subjectReference;
     const metadata: ThreadMetadata = {
       application: THREAD_APPLICATION,
@@ -76,7 +79,7 @@ export class ResearchGraphService {
       configuration,
       subject: {
         name: subject.name,
-        typeName: describeSubjectType(subjectType),
+        typeName: this.prompts.describeSubjectType(subjectType),
       },
       subjectId,
       subjectType,

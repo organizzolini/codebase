@@ -12,12 +12,13 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { IngestionModule } from "../core/modules/ingestion/ingestion.module";
 import { IngestionService } from "../core/modules/ingestion/ingestion.service";
 import { EmbedSensesService } from "../embed-senses/embed-senses.service";
-import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { DeterministicModelService } from "../model/modules/deterministic-model/deterministic-model.service";
 
 import {
@@ -74,6 +75,8 @@ function sparse(components: Record<number, number>): number[] {
 }
 
 describe(SimilarSensesService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let ids: string[];
   let search: SimilarSensesService;
@@ -88,7 +91,7 @@ describe(SimilarSensesService, () => {
     await database.dataSource.query(
       `update senses set embedding = $2::halfvec(4096), embedding_model = $3,
               embedding_dimensions = $4, embedding_version = 'test' where id = $1`,
-      [id, vectorLiteral(vector), model, dimensions],
+      [id, vectorsService.vectorLiteral(vector), model, dimensions],
     );
   }
 
@@ -103,13 +106,15 @@ describe(SimilarSensesService, () => {
         where embedding is not null and embedding_model = $2
           and embedding_dimensions = $3 and ($4::uuid is null or id <> $4::uuid)
         order by embedding <=> $1::halfvec(4096), id limit $5`,
-      [vectorLiteral(vector), BASE_MODEL, WIDTH, exclude, count],
+      [vectorsService.vectorLiteral(vector), BASE_MODEL, WIDTH, exclude, count],
     );
 
     return rows.map(({ id }) => id);
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     database = await startDatabaseTestingModule({
       database: SempientorDatabaseModule,
       entities: [...SEMPIENTOR_DATABASE_ENTITIES],
@@ -141,6 +146,7 @@ describe(SimilarSensesService, () => {
     search = new SimilarSensesService(
       database.dataSource,
       new DeterministicModelService(),
+      new VectorsService(),
     );
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
@@ -204,6 +210,7 @@ describe(SimilarSensesService, () => {
       database.dataSource,
       new DeterministicModelService(),
       database.module.get(GraphRunsService),
+      new VectorsService(),
     ).embedSenses();
 
     const [sense] = await database.dataSource.query<
@@ -239,6 +246,7 @@ describe(SimilarSensesService, () => {
           database.dataSource,
           new DeterministicModelService(),
           database.module.get(GraphRunsService),
+          new VectorsService(),
         ).embedSenses();
 
         // Ten senses fan out from the query among hundreds of unrelated hash vectors,
@@ -289,7 +297,7 @@ describe(SimilarSensesService, () => {
         order by l2_normalize(subvector(embedding, 1, 1024))::halfvec(1024)
                  <=> l2_normalize(subvector($1::halfvec(4096), 1, 1024))::halfvec(1024)
         limit 3`,
-      [vectorLiteral(query)],
+      [vectorsService.vectorLiteral(query)],
     );
     const found = await search.findSimilar({ count: 3, point: query });
 
@@ -339,6 +347,7 @@ describe(SimilarSensesService, () => {
         database.dataSource,
         model,
         database.module.get(GraphRunsService),
+        new VectorsService(),
       ).embedSenses();
       await database.dataSource.query(
         "update senses set embedding_model = 'retired/model' where id <> all($1::uuid[])",
@@ -393,7 +402,7 @@ describe(SimilarSensesService, () => {
         );
         await database.dataSource.query("analyze senses");
 
-        const query = vectorLiteral(fan(0));
+        const query = vectorsService.vectorLiteral(fan(0));
         const parameters = [query, BASE_MODEL, WIDTH, null, wanted];
         const searchThroughIndex = async (
           withSettings: boolean,
@@ -454,7 +463,7 @@ describe(SimilarSensesService, () => {
 
       return manager.query<Record<string, unknown>[]>(
         `explain (format json) ${SIMILAR_SENSES_SQL}`,
-        [vectorLiteral(fan(0)), BASE_MODEL, WIDTH, null, 5],
+        [vectorsService.vectorLiteral(fan(0)), BASE_MODEL, WIDTH, null, 5],
       );
     });
 

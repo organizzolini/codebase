@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 
 import { DataSource } from "@codebase/sempientor-db";
 
-import { escapeMarkdown } from "../render-dictionary/render-dictionary.utilities";
+import { EscapeMarkdownService } from "../render-dictionary/modules/escape-markdown/escape-markdown.service";
 
 import {
   EMPTY_INDEX_LINE,
@@ -34,7 +34,10 @@ import type {
 export class RenderSummariesService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly escapeMarkdownService: EscapeMarkdownService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -84,7 +87,7 @@ export class RenderSummariesService {
       .join(", ");
     const cut = this.truncateByCodePoints(text, INDEX_PARAMETERS_LIMIT);
 
-    return ` (${escapeMarkdown(cut)})`;
+    return ` (${this.escapeMarkdownService.escapeMarkdown(cut)})`;
   }
 
   /** Whether the value is a list. */
@@ -162,7 +165,7 @@ export class RenderSummariesService {
       ? ["None recorded."]
       : entries.map(
           ([key, value]) =>
-            `- ${escapeMarkdown(key)}: ${escapeMarkdown(this.parameterText(value))}`,
+            `- ${this.escapeMarkdownService.escapeMarkdown(key)}: ${this.escapeMarkdownService.escapeMarkdown(this.parameterText(value))}`,
         );
   }
 
@@ -223,7 +226,7 @@ export class RenderSummariesService {
       "",
       SUMMARY_LICENSE_LINE,
       "",
-      `- Kind: ${escapeMarkdown(survey.kind)}`,
+      `- Kind: ${this.escapeMarkdownService.escapeMarkdown(survey.kind)}`,
       `- Status: ${STATE_LINES[state]}`,
       "",
       "## Parameters",

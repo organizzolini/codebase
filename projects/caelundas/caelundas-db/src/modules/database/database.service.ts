@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { refreshMaterializedViews } from "@codebase/persistence";
+import { PostgresqlConnectionService } from "@codebase/persistence";
 
 import { AttributeTree } from "./modules/facets/facets.entities";
 
@@ -20,6 +20,7 @@ export class DatabaseService {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly postgresqlConnectionService: PostgresqlConnectionService,
   ) {}
 
   // 🔐 Private Fields
@@ -39,6 +40,8 @@ export class DatabaseService {
    * Refreshes the attribute trees through `manager`, without locking readers out; in the caller's transaction when it has one.
    */
   async refreshViews(manager: EntityManager): Promise<void> {
-    await refreshMaterializedViews(manager, [AttributeTree]);
+    await this.postgresqlConnectionService.refreshMaterializedViews(manager, [
+      AttributeTree,
+    ]);
   }
 }

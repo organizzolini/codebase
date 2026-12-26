@@ -39,12 +39,20 @@ const KEY_PARAMETERS: readonly {
     reads: ["table"],
   },
   {
-    change: { select: ["start"] },
+    change: { selecting: { attributes: ["start"] } },
     name: "select",
     reads: ["table", ...METRIC_LAYOUTS],
   },
-  { change: { page: 2 }, name: "page", reads: ["table"] },
-  { change: { size: 250 }, name: "size", reads: ["table"] },
+  {
+    change: { pagination: { page: 2, size: 100 } },
+    name: "page",
+    reads: ["table"],
+  },
+  {
+    change: { pagination: { page: 1, size: 250 } },
+    name: "size",
+    reads: ["table"],
+  },
   {
     change: { display: ["colors", "compare"] },
     name: "compare",
@@ -62,19 +70,19 @@ describe("calendar search", () => {
   describe(validateCalendarSearch, () => {
     it("composes the query, layout and skyfield readers", () => {
       const search = validateCalendarSearch({
-        filter: [dateRule("2026-03-01")],
+        filtering: { rules: [dateRule("2026-03-01")] },
         layout: "table",
-        select: ["name"],
+        selecting: { attributes: ["name"] },
         "skyfield.lat": 10,
-        sort: [{ field: "name", order: "ASCENDING" }],
+        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
 
       expect(search).toMatchObject({
-        filter: [dateRule("2026-03-01")],
+        filtering: { rules: [dateRule("2026-03-01")] },
         layout: "table",
-        select: ["name"],
+        selecting: { attributes: ["name"] },
         "skyfield.lat": 10,
-        sort: [{ field: "name", order: "ASCENDING" }],
+        sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
     });
 
@@ -98,30 +106,38 @@ describe("calendar search", () => {
     it("keeps the sky keys out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
-          filter: [dateRule("2026-03-01")],
+          filtering: { rules: [dateRule("2026-03-01")] },
           "skyfield.lat": 10,
         }),
       ).toBe(
         getCalendarReloadKey({
-          filter: [dateRule("2026-03-01")],
+          filtering: { rules: [dateRule("2026-03-01")] },
           "skyfield.lat": 20,
         }),
       );
       expect(
-        getCalendarReloadKey({ filter: [dateRule("2026-03-01")] }),
-      ).not.toBe(getCalendarReloadKey({ filter: [dateRule("2026-04-01")] }));
+        getCalendarReloadKey({
+          filtering: { rules: [dateRule("2026-03-01")] },
+        }),
+      ).not.toBe(
+        getCalendarReloadKey({
+          filtering: { rules: [dateRule("2026-04-01")] },
+        }),
+      );
     });
 
     it("keys a link with no layout on the one its width opens on, and a link with a layout on its own", () => {
       setViewportWidth(1280);
       const desktop = getCalendarReloadKey({
-        filter: [dateRule("2026-03-01")],
+        filtering: { rules: [dateRule("2026-03-01")] },
       });
 
       setViewportWidth(375);
 
       expect(
-        getCalendarReloadKey({ filter: [dateRule("2026-03-01")] }),
+        getCalendarReloadKey({
+          filtering: { rules: [dateRule("2026-03-01")] },
+        }),
       ).not.toBe(desktop);
 
       const phone = getCalendarReloadKey({ layout: "calendar-week" });
@@ -135,7 +151,7 @@ describe("calendar search", () => {
       expect(
         getCalendarReloadKey({
           display: ["colors", "all-day-contracted"],
-          fold: ["select"],
+          folded: ["select"],
           open: ["/0:Body"],
         }),
       ).toBe(getCalendarReloadKey({}));
@@ -184,14 +200,14 @@ describe("calendar search", () => {
         facetValue({
           count: 2,
           icon: "moon",
-          id: "body_moon",
+          id: "body-moon",
           name: "Moon",
           note: "The Moon.",
           section: "Luminaries",
         }),
         facetValue({
           count: 1,
-          id: "body_mars",
+          id: "body-mars",
           isFilterable: false,
           name: "Mars",
           section: "Planets",
@@ -207,7 +223,7 @@ describe("calendar search", () => {
       const [moon, mars] = createAttributeOptions(bodies, bodies.values);
 
       expect(moon?.icon).toBeDefined();
-      expect(moon?.value).toBe("body_moon");
+      expect(moon?.value).toBe("body-moon");
       expect(moon?.label).toBe("Moon");
       expect(moon?.description).toBe("2 events");
       expect(moon?.data).toStrictEqual({
@@ -290,14 +306,14 @@ describe("calendar search", () => {
           "day",
           "weekday",
           "hour",
-          "end_century",
-          "end_decade",
-          "end_year",
-          "end_month",
-          "end_week",
-          "end_day",
-          "end_weekday",
-          "end_hour",
+          "end-century",
+          "end-decade",
+          "end-year",
+          "end-month",
+          "end-week",
+          "end-day",
+          "end-weekday",
+          "end-hour",
         ]);
         expect(fieldOf("body")).toMatchObject({
           isDefault: false,
@@ -305,11 +321,11 @@ describe("calendar search", () => {
         });
         expect(fieldOf("event-subtype").isDefault).toBe(true);
         expect(fieldOf("body").values.map((value) => value.id)).toStrictEqual([
-          "body_sun",
-          "body_mercury",
-          "body_venus",
-          "body_mars",
-          "body_saturn",
+          "body-sun",
+          "body-mercury",
+          "body-venus",
+          "body-mars",
+          "body-saturn",
         ]);
         expect(
           fieldOf("body").options.map((option) => option.value),
@@ -340,7 +356,7 @@ describe("calendar search", () => {
           label: "Start / Month",
           menuLabel: "Month",
         });
-        expect(fieldOf("end_month")).toMatchObject({
+        expect(fieldOf("end-month")).toMatchObject({
           description: "The month an event ends in",
           eventField: { name: "End", slug: "end" },
           label: "End / Month",

@@ -5,6 +5,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { resetCommandTestHarness } from "../../../../../testing/command-harness";
+import { IngestionRunService } from "../../../ingestion-run/ingestion-run.service";
 import { LibrarySourcesService } from "../library-sources/library-sources.service";
 
 import { LatinLibraryCommand } from "./latin-library.command";
@@ -19,6 +20,7 @@ describe(LatinLibraryCommand, () => {
   const providers = [
     { provide: LibrarySourcesService, useValue: librarySources },
     LatinLibraryCrawlService,
+    IngestionRunService,
   ];
   let command: LatinLibraryCommand;
   let logger: BuiltTestingModule<LatinLibraryCommand>["logger"];

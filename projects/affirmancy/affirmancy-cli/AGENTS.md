@@ -64,7 +64,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   carrying the thread id, and the failed step is already saved in the checkpoints) is logged
   with its `threadId`, the remaining subjects still run, and the command throws
   `GenerationFailedError` once at the end, naming each failed subject and `(see: thread
-<thread id>)` (`describeFailedSubject` in `generate-affirmations.utilities.ts` reads the id; an error from
+<thread id>)` (`GenerateAffirmationsCommand.describeFailedSubject` reads the id; an error from
   before the thread started, such as a missing subject, has none); `main`'s
   `serviceErrorHandler` turns it into exit code 1. Stopping at the first failure
   would waste a long batch over one bad page, and a bad subject says nothing about the

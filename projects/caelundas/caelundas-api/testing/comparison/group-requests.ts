@@ -5,7 +5,7 @@ const YEAR = [
   { field: "date", operator: "BETWEEN", values: ["2026-01-01", "2026-12-31"] },
 ];
 
-/** Attribute, time, and mixed groupings. */
+/** Attribute and time groupings. */
 const GROUPINGS = [
   ["body"],
   ["month"],
@@ -15,10 +15,6 @@ const GROUPINGS = [
   ["hour"],
   ["end_hour"],
   ["year"],
-  ["sign_aries", "body", "weekday_4", "month"],
-  ["end_month_2026_03", "sign", "month_2026_03"],
-  ["end_day", "year_2026"],
-  ["hour_12", "harmonic"],
 ];
 
 /** Every reserved sort key, then catalog metrics. */
@@ -61,7 +57,6 @@ const CENTURY_GROUPINGS = [
   ["day"],
   ["end_day"],
   ["end_month"],
-  ["month_2026_03", "year_1999", "body", "weekday_4", "hour_12"],
 ];
 
 /** The group sorts and pages the comparison runs. */

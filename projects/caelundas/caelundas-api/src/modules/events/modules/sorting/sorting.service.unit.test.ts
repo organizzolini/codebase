@@ -12,14 +12,13 @@ import {
   createSeedCatalog,
 } from "../../../../../testing/metrics/metric-catalog";
 import { AttributesService } from "../../../attributes/attributes.service";
-import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";
 import { SortingService } from "./sorting.service";
 
 import type { AttributeSpec } from "../../../../../testing/attributes/attribute-index";
-import type { OrderKey, SortLevel } from "./sorting.types";
+import type { SortLevel } from "./sorting.types";
 
 const SIGN: AttributeSpec = {
   children: [
@@ -75,18 +74,6 @@ async function create(): Promise<{
   });
 
   return { attributes: module.get(AttributesService), service: instance };
-}
-
-/** A descending level, as resolved. */
-function desc(kind: "count" | "name" | "start"): SortLevel;
-function desc(kind: "attribute", attribute: string): SortLevel;
-function desc(
-  kind: "attribute" | "count" | "name" | "start",
-  attribute?: string,
-): SortLevel {
-  return kind === "attribute"
-    ? { attribute: attribute ?? "", direction: "desc", kind }
-    : { direction: "desc", kind };
 }
 
 describe(SortingService, () => {
@@ -243,67 +230,36 @@ describe(SortingService, () => {
     });
   });
 
-  describe("compileOrder", () => {
-    /** The order of events `levels` compile to. */
-    async function compile(levels: SortLevel[]): Promise<OrderKey[]> {
+  describe("compilePlaces", () => {
+    it("places each value of a sort's field in rank order, once", async () => {
+      expect.hasAssertions();
+
       const { service } = await create();
-
-      return service.compileOrder(levels, new Map([["sign", "p0"]]));
-    }
-
-    it("orders by start, end and duration, leaving group keys out", async () => {
-      expect.hasAssertions();
-
-      await expect(
-        compile([desc("start"), asc("end"), asc("duration"), desc("count")]),
-      ).resolves.toStrictEqual([
-        { direction: "desc", expression: "m.start" },
-        { direction: "asc", expression: 'm."end"' },
-        {
-          direction: "asc",
-          expression: toDurationSql("m"),
-        },
-      ]);
-    });
-
-    it("orders by the name column itself", async () => {
-      expect.hasAssertions();
-
-      await expect(compile([desc("name")])).resolves.toStrictEqual([
-        { direction: "desc", expression: "m.name" },
-      ]);
-    });
-
-    it("orders by an attribute's placed column, none last", async () => {
-      expect.hasAssertions();
-
-      await expect(compile([desc("attribute", "sign")])).resolves.toStrictEqual(
-        [{ direction: "desc", expression: "coalesce(p.p0, 9007199254740991)" }],
+      const index = await createAttributeIndex([SIGN]);
+      const level = asc("attribute", "sign");
+      const { places, selected } = service.compilePlaces(
+        [asc("name"), level, level],
+        index,
       );
+
+      expect([...places]).toStrictEqual([["sign", "place0"]]);
+      expect(selected).toStrictEqual([
+        "min(case when l.attribute_id = cast('aries' as uuid) then cast(0 as bigint) when l.attribute_id = cast('taurus' as uuid) then cast(1 as bigint) end) as place0",
+      ]);
     });
 
-    it("leaves out an attribute with no places", async () => {
-      expect.hasAssertions();
-
-      await expect(
-        compile([asc("attribute", "nobody"), asc("attribute", "")]),
-      ).resolves.toStrictEqual([]);
-    });
-  });
-
-  describe("listPlaces", () => {
-    it("places each value of the sort's field in rank order", async () => {
+    it("places nothing for a value or an unknown attribute", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
       const index = await createAttributeIndex([SIGN]);
 
-      expect(service.listPlaces("sign", index)).toStrictEqual([
-        ["aries", 0],
-        ["taurus", 1],
-      ]);
-      expect(service.listPlaces("aries", index)).toStrictEqual([]);
-      expect(service.listPlaces("nobody", index)).toStrictEqual([]);
+      expect(
+        service.compilePlaces(
+          [asc("attribute", "aries"), asc("attribute", "nobody")],
+          index,
+        ),
+      ).toStrictEqual({ places: new Map(), selected: [] });
     });
   });
 });

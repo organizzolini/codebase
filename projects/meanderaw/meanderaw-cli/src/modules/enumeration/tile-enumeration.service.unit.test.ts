@@ -210,6 +210,13 @@ describe(TileEnumerationService, () => {
     });
 
     it.each(ADMITTED_SHAPES)(
+      "counts the $tiles tiles of $rows rows by $columns columns without walking them",
+      ({ columns, rows, tiles }) => {
+        expect(service.count({ columns, rows })).toBe(tiles);
+      },
+    );
+
+    it.each(ADMITTED_SHAPES)(
       "draws a T-junction and a crossing somewhere in the space at $rows rows and $columns columns",
       ({ columns, rows }) => {
         const degrees = service

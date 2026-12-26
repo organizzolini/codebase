@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
 import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
-import { queryAnalytical } from "@codebase/persistence";
+import { AnalyticalIngestService } from "@codebase/persistence";
 
 import { NaturalOrderService } from "../attributes/modules/natural-order/natural-order.service";
 
@@ -14,11 +14,12 @@ import {
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
 import type { AttributeIndex } from "../attributes/attributes.types";
-import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
+import type { DateRange } from "../filtering/filtering.types";
 import type { CalendarEventEntity } from "./events.entities";
 import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
+import type { QuerySqlNode } from "@codebase/persistence";
 
 /**
  * Runs the calendar's statements over the analytical tables, and reads attribute
@@ -35,6 +36,7 @@ export class EventsService {
     private readonly calendarEventAttributeRepository: Repository<CalendarEventAttribute>,
     private readonly eventsQueryService: EventsQueryService,
     private readonly naturalOrderService: NaturalOrderService,
+    private readonly analyticalIngestService: AnalyticalIngestService,
   ) {}
 
   // 🔐 Private Fields
@@ -125,11 +127,15 @@ export class EventsService {
   /** The events meeting the filter that hold each attribute, by its id. */
   public async countAttributes(
     dates: DateRange | null,
-    filter: EventFilterGroup | null,
+    filter: null | QuerySqlNode,
     index: AttributeIndex,
   ): Promise<Map<string, number>> {
     const rows = await this.query<{ attribute_id: string; count: string }>(
-      this.eventsQueryService.compileAttributeCounts(dates, filter, index),
+      await this.eventsQueryService.compileAttributeCounts(
+        dates,
+        filter,
+        index,
+      ),
     );
 
     return new Map(
@@ -175,7 +181,7 @@ export class EventsService {
     sort,
     sql,
   }: EventsStatement): Promise<Row[]> {
-    return queryAnalytical<Row>(
+    return this.analyticalIngestService.query<Row>(
       this.calendarEventRepository.manager.dataSource,
       { sort, sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,

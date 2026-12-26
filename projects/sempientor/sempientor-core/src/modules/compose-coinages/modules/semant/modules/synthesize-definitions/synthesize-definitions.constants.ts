@@ -24,9 +24,6 @@ export const MAX_COMMENTARY_LENGTH = 600;
 /** Senses of one morpheme shown to the model. */
 export const MAX_SENSES_SHOWN = 4;
 
-/** The longest sense text shown to the model, in characters. */
-export const MAX_SENSE_LENGTH = 200;
-
 /** Part-of-speech labels the prompt shows as examples. */
 export const PART_OF_SPEECH_EXAMPLES = [
   "noun",

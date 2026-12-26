@@ -6,15 +6,7 @@ import {
   SELECTED_SHARE,
 } from "../../cluster-affix-senses.constants";
 
-import {
-  add,
-  centroidOf,
-  centroidSimilarity,
-  centroidsOf,
-  dot,
-  mergeClusters,
-  nearestCentroid,
-} from "./centroid.utilities";
+import { CentroidsService } from "./modules/centroids/centroids.service";
 
 import type {
   AffixOccurrence,
@@ -38,7 +30,7 @@ import type {
 export class PlanClustersService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly centroidsService: CentroidsService) {}
 
   // 🔐 Private Fields
 
@@ -202,14 +194,20 @@ export class PlanClustersService {
     const centroids: Centroid[] = [];
 
     return units.map((unit) => {
-      const nearest = nearestCentroid(unit, centroids, centroids.length);
+      const nearest = this.centroidsService.nearestCentroid(
+        unit,
+        centroids,
+        centroids.length,
+      );
       const label =
         nearest.similarity >= threshold ? nearest.label : centroids.length;
       const joined = centroids[label];
 
-      centroids[label] = centroidOf(
+      centroids[label] = this.centroidsService.centroidOf(
         label,
-        joined === undefined ? [...unit] : add(joined.sum, unit),
+        joined === undefined
+          ? [...unit]
+          : this.centroidsService.add(joined.sum, unit),
       );
 
       return { label, unit };
@@ -222,7 +220,7 @@ export class PlanClustersService {
     threshold: number,
     passes: number,
   ): readonly LabelledVector[] {
-    const merged = mergeClusters(items, threshold);
+    const merged = this.centroidsService.mergeClusters(items, threshold);
 
     return merged.every(({ label }, index) => label === items[index]?.label)
       ? items
@@ -238,10 +236,11 @@ export class PlanClustersService {
     chosen: readonly Choice[],
   ): Choice[] {
     const centroids = live.map((members, index) =>
-      centroidOf(
+      this.centroidsService.centroidOf(
         index,
         members.reduce<number[]>(
-          (sum, { vector }) => add(sum, this.unitVector(vector)),
+          (sum, { vector }) =>
+            this.centroidsService.add(sum, this.unitVector(vector)),
           [],
         ),
       ),
@@ -267,8 +266,10 @@ export class PlanClustersService {
             similarity:
               centroid.length === 0
                 ? 0
-                : dot(this.unitVector(sense.vector), centroid.sum) /
-                  centroid.length,
+                : this.centroidsService.dot(
+                    this.unitVector(sense.vector),
+                    centroid.sum,
+                  ) / centroid.length,
           })),
       );
       const [best] = candidates.toSorted(
@@ -290,10 +291,11 @@ export class PlanClustersService {
 
   /** Each vector moved to its nearest centroid, the lowest label on a tie. */
   private reassign(items: readonly LabelledVector[]): LabelledVector[] {
-    const centroids = centroidsOf(items);
+    const centroids = this.centroidsService.centroidsOf(items);
 
     return items.map(({ label, unit }) => ({
-      label: nearestCentroid(unit, centroids, label).label,
+      label: this.centroidsService.nearestCentroid(unit, centroids, label)
+        .label,
       unit,
     }));
   }
@@ -391,10 +393,11 @@ export class PlanClustersService {
     threshold = MERGE_SIMILARITY,
   ): (readonly EmbeddedSense[])[] {
     const centroids = senses.map((members, index) =>
-      centroidOf(
+      this.centroidsService.centroidOf(
         index,
         members.reduce<number[]>(
-          (sum, { vector }) => add(sum, this.unitVector(vector)),
+          (sum, { vector }) =>
+            this.centroidsService.add(sum, this.unitVector(vector)),
           [],
         ),
       ),
@@ -404,7 +407,7 @@ export class PlanClustersService {
         centroids.slice(at + 1).map((right) => ({
           at,
           other: right.label,
-          similarity: centroidSimilarity(left, right),
+          similarity: this.centroidsService.centroidSimilarity(left, right),
         })),
       )
       .filter(({ similarity }) => similarity >= threshold)
@@ -496,7 +499,7 @@ export class PlanClustersService {
 
   /** A vector scaled to length one; a zero vector stays zero. */
   unitVector(vector: readonly number[]): number[] {
-    const length = Math.sqrt(dot(vector, vector));
+    const length = Math.sqrt(this.centroidsService.dot(vector, vector));
 
     return length === 0 ? [...vector] : vector.map((value) => value / length);
   }

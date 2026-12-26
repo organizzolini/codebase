@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -40,7 +48,7 @@ const PATTERN_COUNTS = {
 
 /**
  * Draws into a throwaway Postgres at a small budget: what a draw leaves,
- * repeats, and hides until it commits.
+ * repeats, and shows as it goes.
  */
 describe("drawRunService draw run", () => {
   let drawRun: DrawRunFixture;
@@ -63,6 +71,10 @@ describe("drawRunService draw run", () => {
     await drawRun.drawRunService.run();
     first = await snapshot(drawRun.dataSource);
   }, DRAW_RUN_TIMEOUT_MILLISECONDS);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   afterAll(async () => {
     await drawRun.close();
@@ -169,34 +181,61 @@ describe("drawRunService draw run", () => {
   });
 
   it(
-    "lets another connection read the old rows until the commit, then writes the same ones again",
+    "shows another connection each batch as it goes, and marks one change at the end",
     async () => {
       // A meander and a value only the old set holds.
       await drawRun.command.run([], { code: TYPED });
-      const before = await snapshot(drawRun.dataSource);
-
-      expect(before).not.toStrictEqual(first);
+      // Its mark still waits when the draw starts.
+      await expect(
+        count("meanderaw_analytical.ingest_changes"),
+      ).resolves.toBeGreaterThan(0);
       const writer = drawRun.writer;
-      const write = writer.dropUnusedValues.bind(writer);
-      let during: unknown;
-      vi.spyOn(writer, "dropUnusedValues").mockImplementationOnce(
-        async (manager) => {
-          await write(manager);
-          // Every row is written and nothing committed yet.
-          during = await snapshot(drawRun.dataSource);
-        },
-      );
+      const insert = writer.insert.bind(writer);
+      const seen: { marks: number; meanders: number }[] = [];
+      vi.spyOn(writer, "insert").mockImplementation(async (...written) => {
+        seen.push({
+          marks: await count("meanderaw_analytical.ingest_changes"),
+          meanders: await count("meanderaw.meanders"),
+        });
+        await insert(...written);
+      });
 
       await drawRun.drawRunService.run();
 
-      expect(during).toStrictEqual(before);
+      expect(seen[0]?.meanders).toBe(0);
+      expect(seen[1]?.meanders).toBeGreaterThan(0);
+      expect(seen.every(({ marks }) => marks === 0)).toBe(true);
+      await expect(
+        count("meanderaw_analytical.ingest_changes"),
+      ).resolves.toBeGreaterThan(0);
       await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
     },
     DRAW_RUN_TIMEOUT_MILLISECONDS,
   );
 
+  it("empties nothing while an ingest is reading", async () => {
+    const before = await count("meanderaw.meanders");
+    vi.spyOn(drawRun.writer, "insert").mockRejectedValue(new Error("💥 stop"));
+    let draw: Promise<unknown> = Promise.resolve();
+
+    await drawRun.dataSource.transaction(async (ingest) => {
+      await ingest.query(
+        "SELECT pg_advisory_xact_lock(hashtext('meanderaw_analytical'))",
+      );
+      draw = Promise.allSettled([drawRun.drawRunService.run()]);
+      await expect
+        .poll(async () => count("pg_locks WHERE NOT granted"))
+        .toBeGreaterThanOrEqual(1);
+
+      await expect(count("meanderaw.meanders")).resolves.toBe(before);
+    });
+    await draw;
+
+    await expect(count("meanderaw.meanders")).resolves.toBe(0);
+  });
+
   it(
-    "leaves the old rows when it fails midway",
+    "keeps the batches before a failure, and the next draw starts over",
     async () => {
       const writer = drawRun.writer;
       const insert = writer.insert.bind(writer);
@@ -209,6 +248,11 @@ describe("drawRunService draw run", () => {
       });
 
       await expect(drawRun.drawRunService.run()).rejects.toThrow("💥 midway");
+      await expect(count("meanderaw.meanders")).resolves.toBeGreaterThan(0);
+
+      vi.restoreAllMocks();
+      await drawRun.drawRunService.run();
+
       await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
     },
     DRAW_RUN_TIMEOUT_MILLISECONDS,

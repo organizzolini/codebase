@@ -86,7 +86,7 @@ export function useLayoutCalendarClusters(
     events: clustered.events,
     groups: clustered.groups,
     // Each level a link names past the first nests a header inside the block.
-    levels: Math.max(grouping.length - 1, 0),
+    levels: Math.max(grouping.levels.length - 1, 0),
     members: clustered.members,
     opening,
     placeSpans,

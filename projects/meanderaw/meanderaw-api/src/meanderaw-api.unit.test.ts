@@ -7,6 +7,7 @@ import { overrideEnvironment } from "@codebase/testing";
 
 import { singleScanRule } from "./meanderaw-api.constants";
 
+import type * as ObservabilityModule from "@codebase/observability";
 import type { INestApplication } from "@nestjs/common";
 
 const setContextMock = vi.fn<(context: string) => void>();
@@ -39,7 +40,8 @@ vi.mock("./meanderaw-api.module", () => ({
   },
 }));
 
-vi.mock("@codebase/observability", () => ({
+vi.mock("@codebase/observability", async (importOriginal) => ({
+  ...(await importOriginal<typeof ObservabilityModule>()),
   LoggerService: class MockLoggerService {
     public constructor() {
       loggerConstructorMock();
