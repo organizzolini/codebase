@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { restoreRowLookups } from "../../../../../../../testing/row-lookups";
 import { statingColumns } from "../../../../../../../testing/stating-columns";
 import { SubjectService } from "../../../../subject.service";
 
@@ -33,6 +34,7 @@ describe(ChristianityService, () => {
     );
 
     mock(SubjectService).seedSubjects.mockImplementation(statingColumns());
+    restoreRowLookups(mock(SubjectService));
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
       "There is no seeded row named Humility.",

@@ -2,12 +2,14 @@ import { Injectable } from "@nestjs/common";
 
 import { DatabaseSeedingService } from "../database/modules/database-seeding/database-seeding.service";
 
-import {
-  assertDistinct,
-  differsFrom,
-} from "./modules/subject/subject.utilities";
+import { SUBJECT_ENTITIES } from "./subject.constants";
 
 import type { LookupBase } from "./modules/lookup-base/lookup-base.entities";
+import type {
+  SubjectEntity,
+  SubjectReference,
+  SubjectType,
+} from "./modules/subject/subject-type.types";
 import type { Subject } from "./modules/subject/subject.entities";
 import type { SymbolicEntity } from "./modules/symbolic/symbolic.entities";
 import type {
@@ -16,7 +18,7 @@ import type {
   SubjectSeed,
   SymbolicSeed,
 } from "./subject.types";
-import type { EntityManager } from "typeorm";
+import type { DataSource, EntityManager } from "typeorm";
 
 /**
  * The one idempotent seeding helper every subject and lookup seed goes
@@ -36,6 +38,13 @@ export class SubjectService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Reads a relation as the id of the row it points to, and any other value as itself. */
+  private comparable(value: unknown): unknown {
+    return typeof value === "object" && value !== null && "id" in value
+      ? value.id
+      : value;
+  }
 
   /** Copies the seed's two shared symbolic fields onto `row`, reporting whether any changed. */
   private copySymbolicFields(
@@ -58,7 +67,7 @@ export class SubjectService {
     seed: SubjectSeed,
     values: Partial<Subject>,
   ): boolean {
-    const columnsChanged = differsFrom(row, values);
+    const columnsChanged = this.differsFrom(row, values);
     const symbolsChanged = this.copySymbolicFields(row, seed);
     const changed =
       columnsChanged ||
@@ -85,7 +94,7 @@ export class SubjectService {
   ): boolean {
     const values = seed.columns ?? {};
     const emoji = seed.emoji ?? null;
-    const columnsChanged = differsFrom(row, values);
+    const columnsChanged = this.differsFrom(row, values);
     const symbolsChanged = this.copySymbolicFields(row, seed);
     const changed =
       columnsChanged ||
@@ -102,6 +111,66 @@ export class SubjectService {
 
   // 🌎 Public Methods
 
+  /** Throws, naming the repeats, when two seeds of one table share a name or a slug. */
+  public assertDistinct(
+    entityName: string,
+    seeds: readonly { readonly name: string; readonly slug?: string }[],
+  ): void {
+    const fields = {
+      name: seeds.map((seed) => seed.name),
+      slug: seeds.map(
+        (seed) => seed.slug ?? this.databaseSeedingService.slugify(seed.name),
+      ),
+    };
+
+    for (const [field, values] of Object.entries(fields)) {
+      const repeated = [
+        ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
+      ];
+
+      if (repeated.length > 0) {
+        throw new Error(
+          `The ${entityName} seeds repeat the ${field}: ${repeated.join(", ")}.`,
+        );
+      }
+    }
+  }
+
+  /** Whether any field in `values` differs from the same field of `existing`. */
+  public differsFrom(existing: object, values: object): boolean {
+    const existingFields = new Map<string, unknown>(Object.entries(existing));
+    const valueFields = new Map<string, unknown>(Object.entries(values));
+
+    return [...valueFields].some(
+      ([field, value]) =>
+        this.comparable(existingFields.get(field)) !== this.comparable(value),
+    );
+  }
+
+  /** Reads the subject a reference names, throwing when its table does not hold it. */
+  public async findSubject(
+    source: Pick<DataSource, "getRepository">,
+    { subjectId, subjectType }: SubjectReference,
+  ): Promise<Subject> {
+    const subject = await source
+      .getRepository<Subject>(this.subjectEntityOf(subjectType))
+      .findOneBy({ id: subjectId });
+
+    if (subject === null) {
+      throw new Error(`There is no ${subjectType} with the id ${subjectId}.`);
+    }
+
+    return subject;
+  }
+
+  /** Reads the row a nullable link names, or null when the seed has none. */
+  public linkedRow<Row>(
+    rows: ReadonlyMap<string, Row>,
+    name: null | string,
+  ): null | Row {
+    return name === null ? null : this.requireRow(rows, name);
+  }
+
   /**
    * Reads every subject of `entity`'s table by name, so a seed can link to rows
    * an earlier module seeded.
@@ -117,6 +186,17 @@ export class SubjectService {
         .filter((row): row is Kind => row instanceof entity)
         .map((row) => [row.name, row]),
     );
+  }
+
+  /** Reads the row a seed names, throwing when it is missing. */
+  public requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row {
+    const row = rows.get(name);
+
+    if (row === undefined) {
+      throw new Error(`There is no seeded row named ${name}.`);
+    }
+
+    return row;
   }
 
   /** Makes `lookupEntity` hold `seeds` by slug, writing only differences and never deleting; returns rows by name. */
@@ -158,7 +238,7 @@ export class SubjectService {
     { columnsOf = () => ({}), entity }: SubjectKind<Kind, Seed>,
     seeds: readonly Seed[],
   ): Promise<ReadonlyMap<string, Kind>> {
-    assertDistinct(entity.name, seeds);
+    this.assertDistinct(entity.name, seeds);
 
     const repository = entityManager.getRepository<Subject>(entity);
     const rows = new Map<string, Kind>();
@@ -183,5 +263,18 @@ export class SubjectService {
     }
 
     return rows;
+  }
+
+  /** The entity whose table holds the subjects of `subjectType`. */
+  public subjectEntityOf(subjectType: SubjectType): SubjectEntity {
+    const entity = SUBJECT_ENTITIES.find(
+      (candidate) => candidate.subjectType === subjectType,
+    );
+
+    if (entity === undefined) {
+      throw new Error(`There is no subject type ${subjectType}.`);
+    }
+
+    return entity;
   }
 }

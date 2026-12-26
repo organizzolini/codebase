@@ -2,6 +2,7 @@ import { ConfigService } from "@nestjs/config";
 import { DataSource } from "typeorm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { SubjectModule } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -11,7 +12,10 @@ import { InputService } from "./input.service";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const moduleOptions = { mocks: [ConfigService, DataSource] };
+const moduleOptions = {
+  imports: [SubjectModule],
+  mocks: [ConfigService, DataSource],
+};
 
 describe(InputService, () => {
   let built: BuiltTestingModule<InputService>;

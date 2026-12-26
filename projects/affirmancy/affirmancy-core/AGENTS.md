@@ -25,7 +25,7 @@ names, not folder paths.
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), except the TypeScript-owned prompts
   under "Prompts", and the Zod schemas the answers are parsed with. Every method is pure and takes one typed input object.
-  `describeGrammar` builds a grammar's prompt name from its emoji and the
+  `PromptService.describeGrammar` builds a grammar's prompt name from its emoji and the
   stored grammar `name`, and derives its specifiers and rules from the
   grammar's value rows.
 - `searxng`: `SearxngService` checks at startup that SearxNG answers
@@ -342,7 +342,7 @@ defuddle also leaks raw `<map><area>` HTML into its markdown on Wikipedia.
 Table separation was poor with plain `textContent`, which glued minified cells
 together (`NumberLetterNameLiteral MeaningSignificance of Shape1אAlephOx...`).
 Readability's `serializer` option returns a string, so the shipped service
-passes `renderNodeAsText`, which writes rows as `| 1 | א | Aleph | Ox | ... |`,
+passes its `renderNodeAsText`, which writes rows as `| 1 | א | Aleph | Ox | ... |`,
 the same format Trafilatura gives. It finds fewer rows than Trafilatura on
 Wikipedia layout tables and sparknotes, and as many or more on most others.
 

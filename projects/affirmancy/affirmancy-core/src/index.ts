@@ -47,10 +47,6 @@ export type {
   PromptValidateSubjectInput,
 } from "./modules/prompt/prompt.types";
 export {
-  describeGrammar,
-  describeSubjectType,
-} from "./modules/prompt/prompt.utilities";
-export {
   GENERATE_DOCUMENT_NODE,
   REFERENCE_DOCUMENT_STATE,
 } from "./modules/reference-document/reference-document.constants";

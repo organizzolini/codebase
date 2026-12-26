@@ -6,7 +6,7 @@ import { THREAD_KINDS, THREAD_VIEW_FORMATS } from "@codebase/affirmancy-core";
 import {
   SUBJECT_ENTITIES,
   SUBJECT_TYPES,
-  subjectEntityOf,
+  SubjectService,
 } from "@codebase/affirmancy-db";
 import { LoggerService } from "@codebase/observability";
 
@@ -50,6 +50,7 @@ export class InputService {
   constructor(
     private readonly configuration: ConfigService,
     private readonly dataSource: DataSource,
+    private readonly subjectService: SubjectService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(InputService.name);
@@ -122,7 +123,7 @@ export class InputService {
     }
 
     const subjects = await this.dataSource
-      .getRepository<Subject>(subjectEntityOf(subjectType))
+      .getRepository<Subject>(this.subjectService.subjectEntityOf(subjectType))
       .find({ order: { rank: "ASC" } });
 
     if (subjects.length === 0) {

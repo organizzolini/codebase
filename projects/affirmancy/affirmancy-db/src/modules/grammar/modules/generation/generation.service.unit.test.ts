@@ -4,12 +4,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { DatabaseSeedingService } from "../../../database/modules/database-seeding/database-seeding.service";
+import { SubjectService } from "../../../subject/subject.service";
+
 import { GenerationService } from "./generation.service";
 
 import type { Affirmation } from "./modules/affirmation/affirmation.entities";
 import type { DeepPartial, Repository, UpdateResult } from "typeorm";
 
-const moduleOptions = { mocks: [DataSource] };
+const moduleOptions = {
+  mocks: [DataSource],
+  providers: [SubjectService, DatabaseSeedingService],
+};
 
 describe(GenerationService, () => {
   it("resolves with its dependencies", async () => {
