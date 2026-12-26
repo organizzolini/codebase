@@ -1,9 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
 
+import { createTemporaryDirectory } from "../../../../../temporary-directory/temporary-directory.utilities";
 import { startVerdaccioPluginRunner } from "../../nx-plugin-sandbox.utilities";
 import { createTarballSandboxRunner } from "../tarball-sandbox/tarball-sandbox.utilities";
 
 import {
+  findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
   usePackedSandbox,
@@ -117,5 +122,38 @@ describe("the packed helpers", () => {
 
   it("reads the version of an installed package", () => {
     expect(installedVersion(process.cwd(), "vitest")).toMatch(/^\d+\./u);
+  });
+
+  it("names the packages a built file imports and the manifest does not declare", () => {
+    const directory = createTemporaryDirectory("undeclared-imports");
+    fs.mkdirSync(path.join(directory, "dist/src"), { recursive: true });
+    fs.writeFileSync(
+      path.join(directory, "package.json"),
+      JSON.stringify({
+        dependencies: { declared: "1" },
+        name: "@scope/name",
+        peerDependencies: { "@scope/peer": "1" },
+      }),
+    );
+    fs.writeFileSync(
+      path.join(directory, "dist/src/index.js"),
+      [
+        'import { a } from "declared";',
+        'import "@scope/peer/deep";',
+        'import { b } from "@scope/name";',
+        'import { c } from "node:fs";',
+        'import { d } from "path";',
+        'import { e } from "./local.js";',
+        'export { f } from "bundled/sub";',
+        'const g = await import("lazy");',
+        'const h = require.resolve("resolved-elsewhere/package.json");',
+        'const i = `import "${"nothing"}"`;',
+      ].join("\n"),
+    );
+
+    expect(findUndeclaredImports(directory)).toStrictEqual([
+      "@scope/name imports bundled",
+      "@scope/name imports lazy",
+    ]);
   });
 });

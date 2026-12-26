@@ -1,10 +1,13 @@
 import fs from "node:fs";
+import { isBuiltin } from "node:module";
 import path from "node:path";
 
 import { afterAll, beforeAll } from "vitest";
 
 import { startVerdaccioPluginRunner } from "../../nx-plugin-sandbox.utilities";
 import { createTarballSandboxRunner } from "../tarball-sandbox/tarball-sandbox.utilities";
+
+import { BARE_IMPORT } from "./packed-sandbox.constants";
 
 import type { VerdaccioPluginRunner } from "../../nx-plugin-sandbox.types";
 import type { TarballSandboxRunner } from "../tarball-sandbox/tarball-sandbox.types";
@@ -16,6 +19,42 @@ import type {
 } from "./packed-sandbox.types";
 
 // 🌎 Public Functions
+
+/**
+ * The packages an installed package's built files import and its manifest does
+ * not declare, as a bundled private package can bring in.
+ */
+export function findUndeclaredImports(directory: string): string[] {
+  // pnpm links each package, and `fs.globSync` does not follow links.
+  const installed = fs.realpathSync(directory);
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(installed, "package.json"), "utf8"),
+  ) as {
+    dependencies?: Record<string, string>;
+    name: string;
+    peerDependencies?: Record<string, string>;
+  };
+  const declared = new Set([
+    manifest.name,
+    ...Object.keys({
+      ...manifest.dependencies,
+      ...manifest.peerDependencies,
+    }),
+  ]);
+  const imported = fs
+    .globSync("dist/**/*.js", { cwd: installed })
+    .flatMap((file) => [
+      ...fs
+        .readFileSync(path.join(installed, file), "utf8")
+        .matchAll(BARE_IMPORT),
+    ])
+    .map((match) => String(match.groups?.["name"]));
+
+  return [...new Set(imported)]
+    .filter((name) => !declared.has(name) && !isBuiltin(name))
+    .toSorted()
+    .map((name) => `${manifest.name} imports ${name}`);
+}
 
 /** The version of `name` the workspace has installed, so a registry release cannot move a leg. */
 export function installedVersion(workspaceRoot: string, name: string): string {

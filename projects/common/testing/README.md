@@ -168,6 +168,10 @@ await workspace.runTarget("project:gate");
 await registry.stop();
 ```
 
+`findUndeclaredImports(installedPackageDirectory)` names each package its built
+files import and its manifest does not declare, such as one a bundled private
+package brings in.
+
 `runSourceCommand({ entry, args, directory, tsconfig, environment, timeout })`
 runs a TypeScript entry as a command line would run, through
 `node --import @swc-node/register/esm-register`, and resolves
