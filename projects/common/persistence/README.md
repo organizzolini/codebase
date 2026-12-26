@@ -59,9 +59,11 @@ pnpm exec nx run sempientor-db:recreate
 pnpm exec nx run sempientor-db:seed       # create the tables again
 ```
 
-It first brings the container up to the current settings, keeping its volume,
-which also repairs one whose settings file went with a deleted checkout. The old database's DuckLake
-files stay on the volume, under `/var/lib/postgresql/data/ducklake`.
+It first recreates the shared container on the current settings, keeping its
+volume, so connections to every local database drop for a few seconds. The old
+database's DuckLake files stay on the volume, under
+`/var/lib/postgresql/data/ducklake`, and its pg_cron jobs stay scheduled, so they
+fail until the migrations run again.
 
 ### Repairing an older volume
 

@@ -224,7 +224,8 @@ maintainer's call once the counts below match.
    ```
 
 2. **Create the role, database, and schema** if the volume predates them,
-   with the Compose init script. Skip it if the objects already exist; never
+   with the Compose init script. Skip it if the objects already exist, because
+   it empties an existing `lexico_development`; never
    run `persistence:postgres:recreate`, which deletes the volume:
 
    ```bash

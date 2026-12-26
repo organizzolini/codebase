@@ -12,13 +12,9 @@ project="${project%-db}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../infrastructure/docker"
 
-docker compose up --detach --wait postgres
-# The settings file is mounted from the checkout that created the container, so
-# one whose checkout is gone runs without it. Recreating keeps the volume.
-preloaded=$(docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SHOW shared_preload_libraries"')
-if [[ "${preloaded}" != *pg_ducklake* ]]; then
-  docker compose up --detach --force-recreate --wait postgres
-fi
+# Compose keeps a running container when only the init script or the settings
+# file changed, so always recreate it. The volume stays.
+docker compose up --detach --force-recreate --wait postgres
 docker compose exec -T \
   -e POSTGRES_PROJECTS="${project}" \
   -e POSTGRES_RECREATE=true \

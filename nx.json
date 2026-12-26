@@ -1090,7 +1090,7 @@
     "recreate": {
       "cache": false,
       "dependsOn": ["persistence:postgres-environment"],
-      "description": "Replace a database project's local database with an empty one that has its role, schema, extensions, and grants, through the Compose init script. Every other project's data stays, unlike `persistence:postgres:recreate`. It first brings the shared container up to the current settings, keeping its volume. Run `seed` or `migration:run` next to create the tables. It only ever touches the local database. Never cached: it changes a live database.",
+      "description": "Replace a database project's local database with an empty one that has its role, schema, extensions, and grants, through the Compose init script. Every other project's data stays, unlike `persistence:postgres:recreate`. It first recreates the shared container on the current settings, keeping its volume. Run `seed` or `migration:run` next to create the tables. It only ever touches the local database. Never cached: it changes a live database.",
       "executor": "nx:run-commands",
       "options": {
         "command": "projects/common/persistence/scripts/recreate-database.sh {projectName}",

@@ -28,7 +28,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ducklake**:
 - **emotable**:
 - **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
-- **entrypoint**: The Postgres image's `/docker-entrypoint-initdb.d` folder, whose `databases.sh` creates the project databases on an empty volume and, through `recreate-database.sh`, one database on an existing volume.
+- **entrypoint**: The Postgres image's startup script, which runs `/docker-entrypoint-initdb.d` on an empty volume; `databases.sh` there creates the project databases, and `recreate-database.sh` runs it again for one.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
 - **filetree**:
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.
@@ -57,7 +57,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **oak**: A link value of the query SQL fixture that implies `wood`, in `query-sql.fixtures.ts`.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
-- **preloaded**: The libraries a running Postgres server reports in `shared_preload_libraries`; `recreate-database.sh` recreates the container when pg_ducklake is not among them.
 - **provenance**:
 - **psql**:
 - **qualifier**: The schema a `schema.table` name carries before its dot, which `--table` checks against `--schema`.
