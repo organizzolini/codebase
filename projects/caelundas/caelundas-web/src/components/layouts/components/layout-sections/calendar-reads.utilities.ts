@@ -38,13 +38,13 @@ import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import { GROUP_COLUMN } from "./components/layout-database-table/layout-database-table.constants";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
   EventFilterGroupInput,
   EventGrouping,
   EventsReadQuery,
+  FacetFieldsFragment,
   PageData,
   PageQuery,
 } from "../../../calendar-frame/events-api.types";
@@ -198,7 +198,7 @@ export function resolveTreeInputs(
 
 // 🔏 Private Functions
 
-/** Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals. */
+/** Whether the layout draws a tree of groups the loader read: table, timeline, month, year, charts, totals. */
 function isGroupedLayout(
   search: CalendarSearch,
   grouping: EventGrouping,
@@ -208,6 +208,7 @@ function isGroupedLayout(
       search.layout === "table" ||
       search.layout === "timeline" ||
       search.layout === "calendar-month" ||
+      search.layout === "calendar-year" ||
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );
@@ -303,7 +304,7 @@ function toQueries(
     days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(context),
-    // The table selects its columns and their values, and every tag when colors read them; other layouts select nothing.
+    // The table selects its columns and their values, and every attribute when colors read them; other layouts select nothing.
     select:
       search.layout === "table"
         ? toEventSelectInput(

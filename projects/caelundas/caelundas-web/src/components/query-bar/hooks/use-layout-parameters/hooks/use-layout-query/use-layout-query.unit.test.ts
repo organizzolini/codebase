@@ -128,7 +128,7 @@ describe(useLayoutQuery, () => {
 
   it("drops the date groups a layout cannot draw as the layout changes", async () => {
     const { getSearch, result } = await setup({
-      group: [["during_day"], ["body", "end_month"]],
+      group: [["end_day"], ["body", "end_month"]],
       layout: "table",
     });
 
@@ -140,12 +140,12 @@ describe(useLayoutQuery, () => {
     expect(getSearch().group).toStrictEqual([["body"]]);
   });
 
-  it("drops a metric's sort where metrics are not drawn, and keeps a tag's", async () => {
+  it("drops a metric's sort where metrics are not drawn, and keeps an attribute's", async () => {
     const { getSearch, result } = await setup({
       layout: "charts",
       sort: [
         { field: "unique-names", order: "ASCENDING" },
-        { field: "event-type", order: "ASCENDING" },
+        { field: "event-subtype", order: "ASCENDING" },
       ],
     });
 
@@ -155,7 +155,7 @@ describe(useLayoutQuery, () => {
     });
 
     expect(getSearch().sort).toStrictEqual([
-      { field: "event-type", order: "ASCENDING" },
+      { field: "event-subtype", order: "ASCENDING" },
     ]);
   });
 

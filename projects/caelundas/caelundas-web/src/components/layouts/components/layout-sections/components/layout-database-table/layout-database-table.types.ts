@@ -1,10 +1,8 @@
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../../../graphql/generated/operations";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FacetFieldsFragment,
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -15,6 +13,14 @@ import type {
 } from "@codebase/presentation";
 
 // 🏷️ Types
+
+/**
+ * An attribute an attribute column names: its id and its name.
+ */
+export interface AttributeCellEntry {
+  id: string;
+  label: string;
+}
 
 /**
  * Days: `from` included, `through` excluded, both `YYYY-MM-DD` in `timeZone`.
@@ -53,15 +59,22 @@ export interface TableColumn {
    */
   icon?: string;
   id: string;
-  kind: "duration" | "end" | "group" | "name" | "number" | "start" | "tag";
+  kind:
+    | "attribute"
+    | "duration"
+    | "end"
+    | "group"
+    | "name"
+    | "number"
+    | "start";
   label: string;
   /**
-   * For a tag column, the slug of the field whose values it names.
+   * For an attribute column, the slug of the field whose values it names.
    */
   prefix?: string;
 }
 
-/** Events, tag fields, grouping, sorts, columns, days, and handlers. */
+/** Events, attribute fields, grouping, sorts, columns, days, and handlers. */
 export interface TableLayoutProperties {
   anchor: Date;
   /**
@@ -79,7 +92,7 @@ export interface TableLayoutProperties {
    */
   firstPosition?: number | undefined;
   /**
-   * Colors by tag key for the group pills; none when colors are off.
+   * Colors by attribute key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: EventGrouping;
@@ -159,11 +172,3 @@ export type TableRowModel =
       position: number;
       record: CalendarEventRecord;
     };
-
-/**
- * A tag a tag column names: its id and its name.
- */
-export interface TagCellEntry {
-  id: string;
-  label: string;
-}

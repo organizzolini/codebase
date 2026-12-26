@@ -1,4 +1,4 @@
-import type { TagMenuFlag } from "../../../calendar-frame/events-api.types";
+import type { AttributeMenuFlag } from "../../../calendar-frame/events-api.types";
 import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
 // 🔐 Private Constants
@@ -7,7 +7,7 @@ import type { UseFacetTreeProperties } from "./use-facet-tree.types";
 
 /** The flag each menu reads. */
 export const FACET_MENUS: Readonly<
-  Record<UseFacetTreeProperties["capability"], TagMenuFlag>
+  Record<UseFacetTreeProperties["capability"], AttributeMenuFlag>
 > = {
   filter: "isFilterable",
   group: "isGroupable",

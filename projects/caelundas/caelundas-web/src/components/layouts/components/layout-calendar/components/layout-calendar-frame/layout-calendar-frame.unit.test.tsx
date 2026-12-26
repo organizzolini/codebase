@@ -39,7 +39,11 @@ describe(LayoutCalendarFrame, () => {
     expect(screen.getByTestId("layout-calendar-month")).toBeDefined();
   });
 
-  it("renders the week grid for week and day scales", () => {
+  it.each([
+    ["calendar-week", "layout-calendar-week"],
+    ["calendar-day", "layout-calendar-week"],
+    ["calendar-year", "layout-calendar-year"],
+  ] as const)("renders the grid of the %s layout", (layout, grid) => {
     render(
       <LayoutCalendarFrame
         anchor={ANCHOR}
@@ -48,7 +52,7 @@ describe(LayoutCalendarFrame, () => {
         events={[]}
         fields={[]}
         groupColors={undefined}
-        layout="calendar-week"
+        layout={layout}
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: DateRangeNavigation) => void>()}
         opening={OPENING}
@@ -57,6 +61,6 @@ describe(LayoutCalendarFrame, () => {
       />,
     );
 
-    expect(screen.getByTestId("layout-calendar-week")).toBeDefined();
+    expect(screen.getByTestId(grid)).toBeDefined();
   });
 });

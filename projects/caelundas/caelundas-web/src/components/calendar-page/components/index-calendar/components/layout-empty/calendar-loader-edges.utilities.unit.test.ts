@@ -110,8 +110,8 @@ describe(loadCalendar, () => {
 
       it("reads no start or end keys on an ungrouped table or timeline, which read every event of the period", async () => {
         const api = serveCalendarApi({
+          attributes: [],
           events: createBusyEvents(MARCH_12, 3),
-          tags: [],
         });
 
         await loadCalendar(client, { ...BUSY, layout: "timeline" });
@@ -156,6 +156,7 @@ describe(loadCalendar, () => {
         // The bulk ends at the midnight the day opens on: the API sends it, and the day shows none of it.
         // Ungrouped, so the day's own read is the events' pages, not a tree's top level, which would count the bulk.
         const api = serveCalendarApi({
+          attributes: [],
           events: [
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000),
             ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
@@ -165,7 +166,6 @@ describe(loadCalendar, () => {
               }),
             ),
           ].map((one) => ({ ...one, end: "2026-03-12T04:00:00.000Z" })),
-          tags: [],
         });
         const data = await loadCalendar(client, {
           ...BUSY,
@@ -212,12 +212,12 @@ describe(loadCalendar, () => {
   describe("the empty notice of a week or day holding only events that run through it", () => {
     // Starts before March 2026's weeks and ends after them, so no day of the week starts or ends it.
     const RUNS_THROUGH: FixtureEvent = {
+      attributeIds: [],
       end: "2026-03-31T12:00:00.000Z",
       id: "event-runs-through",
       name: "Runs through",
       note: "",
       start: "2026-03-01T12:00:00.000Z",
-      tagIds: [],
       timezone: "America/New_York",
     };
 
@@ -245,16 +245,16 @@ describe(loadCalendar, () => {
       ["an ungrouped day", { ...MARCH, layout: "calendar-day" }, []],
     ] as const)(
       "names nothing for %s holding only an event running through it",
-      async (_, link, tags) => {
+      async (_, link, attributes) => {
         serveCalendarApi(
-          tags === undefined
+          attributes === undefined
             ? { events: [RUNS_THROUGH] }
-            : { events: [RUNS_THROUGH], tags },
+            : { attributes, events: [RUNS_THROUGH] },
         );
 
         const data = await loadCalendar(client, link);
 
-        expect(data.groups === null).toBe(tags !== undefined);
+        expect(data.groups === null).toBe(attributes !== undefined);
         expect(data.events).toStrictEqual([]);
         expect(data.emptiness).toBeNull();
       },
@@ -285,7 +285,7 @@ describe(loadCalendar, () => {
       async (_, link) => {
         serveCalendarApi({ events: [ENDS_AT_MIDNIGHT, STARTS_ON_FIRST] });
 
-        // Neither fixture holds a tag, so the filter hides both.
+        // Neither fixture holds an attribute, so the filter hides both.
         const data = await loadCalendar(client, {
           ...link,
           filter: [

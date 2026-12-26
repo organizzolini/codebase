@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { DictionaryService } from "./dictionary.service";
-import { CatalogModule } from "./modules/catalog/catalog.module";
+import { AttributesModule } from "./modules/attributes/attributes.module";
 import { DictionaryLemmasModule } from "./modules/dictionary-lemmas/dictionary-lemmas.module";
 import { DictionaryLevelsModule } from "./modules/dictionary-levels/dictionary-levels.module";
 
@@ -11,7 +11,7 @@ import { DictionaryLevelsModule } from "./modules/dictionary-levels/dictionary-l
 @Module({
   controllers: [],
   exports: [DictionaryService],
-  imports: [CatalogModule, DictionaryLemmasModule, DictionaryLevelsModule],
+  imports: [AttributesModule, DictionaryLemmasModule, DictionaryLevelsModule],
   providers: [DictionaryService],
 })
 export class DictionaryModule {}

@@ -53,6 +53,7 @@ export function useRowLabels(
         const group = rowGroups.get(resource.id);
 
         return createElement(EventGroupTimeline, {
+          attributeId: group?.key ?? undefined,
           collapsed,
           color: group?.color,
           fallback: group?.fallback,
@@ -61,7 +62,6 @@ export function useRowLabels(
             isGroup && group !== undefined
               ? () => toggle(resource.id)
               : undefined,
-          tagId: group?.key ?? undefined,
           title: resource.title,
         });
       },

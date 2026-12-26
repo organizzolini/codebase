@@ -42,9 +42,13 @@ export interface GroupPillOptions {
 }
 
 /**
- * What sets a pill to draw a group or a tag.
+ * What sets a pill to draw a group or an attribute.
  */
 export interface UsePillResult {
+  /**
+   * Sets a pill to draw an attribute: its lead symbol, then its name.
+   */
+  getAttributePillProperties: (id: string, label: string) => PillProperties;
   /**
    * Sets a pill to draw a group: icon, name and count.
    */
@@ -52,8 +56,4 @@ export interface UsePillResult {
     group: CalendarGroupReference,
     options: Readonly<GroupPillOptions>,
   ) => PillProperties;
-  /**
-   * Sets a pill to draw a tag: its lead symbol, then its name.
-   */
-  getTagPillProperties: (id: string, label: string) => PillProperties;
 }

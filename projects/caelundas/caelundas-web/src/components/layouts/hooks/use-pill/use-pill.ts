@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { AttributeLead } from "../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   BARE_PILL_CLASS_NAME,
   DEFAULT_PILL_CLASS_NAME,
@@ -15,7 +15,7 @@ import type { GroupPillOptions, UsePillResult } from "./use-pill.types";
 // 🧩 Hook
 
 /**
- * Gives the properties that set a pill to draw a group or a tag.
+ * Gives the properties that set a pill to draw a group or an attribute.
  */
 export function usePill(): UsePillResult {
   // 🪝 Hooks
@@ -52,7 +52,7 @@ export function usePill(): UsePillResult {
       icon:
         group.key === null
           ? undefined
-          : createElement(TagLead, { id: group.key, label: group.label }),
+          : createElement(AttributeLead, { id: group.key, label: group.label }),
       isInline,
       label: group.label,
       labelClassName: "truncate @max-[8rem]:hidden",
@@ -66,20 +66,20 @@ export function usePill(): UsePillResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getGroupPillProperties, getTagPillProperties };
+  return { getAttributePillProperties, getGroupPillProperties };
 }
 
 // 🔏 Private Functions
 
 /**
- * Sets a pill to draw a tag: the symbol that leads its name, then the name.
+ * Sets a pill to draw an attribute: the symbol that leads its name, then the name.
  */
-function getTagPillProperties(id: string, label: string): PillProperties {
+function getAttributePillProperties(id: string, label: string): PillProperties {
   return {
     className: "inline-flex items-center gap-1",
-    icon: createElement(TagLead, { id, label }),
+    icon: createElement(AttributeLead, { id, label }),
     label,
     labelClassName: "",
-    testId: "tag-pill-label",
+    testId: "attribute-pill-label",
   };
 }

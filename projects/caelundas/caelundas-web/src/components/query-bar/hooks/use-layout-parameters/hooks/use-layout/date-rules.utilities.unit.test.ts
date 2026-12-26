@@ -37,6 +37,9 @@ describe("date rules utilities", () => {
       expect(readDateView(readDates(grid), "calendar-month")).toStrictEqual({
         day: "2026-12-01",
       });
+      expect(readDateView(readDates(grid), "calendar-year")).toStrictEqual(
+        readDateView(readDates(grid), "calendar-month"),
+      );
       expect(readDateView(readDates([MARCH]), "timeline")).toStrictEqual({
         day: "2026-03-04",
         lastDay: "2026-03-20",
@@ -131,6 +134,7 @@ describe("date rules utilities", () => {
     it.each([
       ["calendar-week", "this-week"],
       ["calendar-month", "this-month"],
+      ["calendar-year", "this-year"],
       ["table", "this-year"],
       ["timeline", "this-week"],
       ["charts", "this-month"],
@@ -146,6 +150,7 @@ describe("date rules utilities", () => {
       ["calendar-week", "this-year", ["2025-12-28", "2026-01-03"]],
       ["calendar-month", "this-week", ["2026-11-29", "2027-01-02"]],
       ["calendar-month", "this-year", ["2025-12-28", "2026-01-31"]],
+      ["calendar-year", "this-month", ["2026-01-01", "2026-12-31"]],
     ] as const)(
       "fixes the dates on %s, which does not draw %s",
       (layout, period, dates) => {

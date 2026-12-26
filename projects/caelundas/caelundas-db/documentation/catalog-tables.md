@@ -28,5 +28,5 @@ time, the start of an event, and is not an event kind.
 | progressive-covered-clipped-duration | Progressive covered clipped duration | duration | layers              | How long inside the period at least one Progressive event is under way, in minutes.          |
 | progressive-events                   | Progressive events                   | count    | move-horizontal     | Events that last a while and have a start and an end.                                        |
 | shortest-progressive-duration        | Shortest progressive duration        | duration | arrow-down-to-line  | The length of the shortest progressive event, in minutes.                                    |
+| unique-attributes                    | Unique attributes                    | count    | tags                | The different attributes events carry directly, each counted once.                           |
 | unique-names                         | Unique names                         | count    | fingerprint         | The different event names, each counted once.                                                |
-| unique-tags                          | Unique tags                          | count    | tags                | The different tags events carry directly, each counted once.                                 |

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { DictionaryFilterSqlModule } from "../dictionary-filter-sql/dictionary-filter-sql.module";
+import { DictionaryTextModule } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.module";
 import { DictionaryRequestsModule } from "../dictionary-requests/dictionary-requests.module";
 import { SearchMatchingModule } from "../search-matching/search-matching.module";
 
@@ -16,10 +16,10 @@ import { DictionarySelectionModule } from "./modules/dictionary-selection/dictio
   controllers: [],
   exports: [DictionaryLemmasService],
   imports: [
-    DictionaryFilterSqlModule,
     DictionaryRankingModule,
     DictionaryRequestsModule,
     DictionarySelectionModule,
+    DictionaryTextModule,
     SearchMatchingModule,
   ],
   providers: [DictionaryLemmasResolver, DictionaryLemmasService],

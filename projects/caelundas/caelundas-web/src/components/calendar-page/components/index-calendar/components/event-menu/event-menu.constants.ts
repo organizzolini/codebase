@@ -23,7 +23,9 @@ const formatShortDay = (day: string): string =>
 export const PERIOD_FORMATTERS: Readonly<
   Record<DerivedPeriodId, (day: string, date: Date, timeZone: string) => string>
 > = {
+  century: (day) => `${day.slice(0, "YY".length)}00s`,
   day: (day) => `${formatShortDay(day)}, ${day.slice(0, "YYYY".length)}`,
+  decade: (day) => `${day.slice(0, "YYY".length)}0s`,
   hour: (_day, date, timeZone) =>
     date
       .toLocaleTimeString("en-US", { hour: "numeric", timeZone })

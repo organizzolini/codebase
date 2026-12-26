@@ -7,7 +7,10 @@ import type {
   NUMERIC_ATTRIBUTE_KEYS,
   STORED_BOOLEAN_KEYS,
 } from "./attributes.constants";
-import type { LetterScript } from "./modules/submatrix-utilities/modules/letter-utilities/letter.types";
+import type {
+  LetterOrientationName,
+  LetterScript,
+} from "./modules/submatrix-utilities/modules/letter-utilities/letter.types";
 import type { CodeObject, Matrix } from "@codebase/meanderaw-core";
 
 /** How an attribute is read: `submatrix`, `path`, `compound`, or `comparison`. */
@@ -49,6 +52,18 @@ export type AttributeKeyOf<T extends AttributeValue> = T extends boolean
   ? BooleanAttributeKey
   : NumericAttributeKey;
 
+/** The letter form a count is of, and its turning. */
+export interface AttributeLetter {
+  /** The form's name, such as `Ain Final Arabic`. */
+  readonly name: string;
+  /** What the letter is and its shape. */
+  readonly note: string;
+  readonly script: LetterScript;
+  /** The form's slug, such as `ain-final-arabic`. */
+  readonly slug: string;
+  readonly turning: LetterOrientationName;
+}
+
 /** An attribute's catalog entry. Only `submatrix` entries declare a window. */
 export type AttributeMetadata<T extends AttributeValue = AttributeValue> =
   | (AttributeMetadataFields<T> & {
@@ -69,20 +84,17 @@ export interface AttributeMetadataFields<
   readonly field?: AttributeField;
   readonly formula?: string;
   readonly key: AttributeKeyOf<T>;
+  /** The letter form a letter count is filed under. */
+  readonly letter?: AttributeLetter;
   /** A page that documents it. */
   readonly link?: string;
   readonly name: string;
-  /** The heading a number, itself a field, is listed under. */
-  readonly section?: AttributeSection;
   readonly valueType: AttributeValueType<T>;
 }
 
 /** A meander's numeric and boolean values, one per key. */
 export type Attributes = NumericAttributeRecord &
   Readonly<Record<BooleanAttributeKey, boolean>>;
-
-/** A heading fields are listed under: letters by their script. */
-export type AttributeSection = "Measures" | "Size" | LetterScript;
 
 /** Every value an attribute may yield. */
 export type AttributeValue = boolean | number;

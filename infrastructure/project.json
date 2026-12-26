@@ -8,6 +8,7 @@
     "lexico-db",
     "lexico-web",
     "meanderaw-db",
+    "meanderaw-web",
     "persistence"
   ],
   "name": "infrastructure",

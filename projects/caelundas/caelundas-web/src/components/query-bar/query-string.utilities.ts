@@ -10,16 +10,14 @@ import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/compon
 import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
 import {
   findViewSlug,
+  listAttributeKeys,
   listKnownViews,
-  listTagKeys,
   toGroupLists,
   toLinkRules,
   toQueryRules,
 } from "./hooks/use-calendar-query/use-calendar-query.utilities";
-import {
-  findDerivedGroup,
-  isComparable,
-} from "./hooks/use-group-query/event-group-layouts.utilities";
+import { isComparable } from "./hooks/use-group-query/event-group-layouts.utilities";
+import { PERIODS_BY_SLUG } from "./hooks/use-group-query/event-groups.constants";
 import {
   readDates,
   readLinkDays,
@@ -119,7 +117,7 @@ export function readDisplay(
   };
 }
 
-/** The link's columns and tags, in order; none for the defaults. */
+/** The link's columns and attributes, in order; none for the defaults. */
 export function readSelectedColumns(
   select: readonly string[] | undefined,
   metricCatalog: Readonly<MetricCatalog>,
@@ -183,7 +181,7 @@ export function toCalendarQuery(
     group: levels,
     rules,
     sort: search.sort,
-    views: listKnownViews(listTagKeys(fields)),
+    views: listKnownViews(listAttributeKeys(fields)),
   });
 
   return {
@@ -260,7 +258,7 @@ export function toQueryString(
 function hasDateGroup(group: EventGrouping | undefined): boolean {
   return (
     group?.some((level) =>
-      level.some((slug) => findDerivedGroup(slug) !== undefined),
+      level.some((slug) => PERIODS_BY_SLUG.get(slug) !== undefined),
     ) === true
   );
 }

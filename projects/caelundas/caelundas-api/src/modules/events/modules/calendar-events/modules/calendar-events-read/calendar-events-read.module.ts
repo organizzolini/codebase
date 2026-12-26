@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { AttributesModule } from "../../../../../attributes/attributes.module";
 import { MeasuresModule } from "../../../../../metrics/modules/measures/measures.module";
-import { TagsModule } from "../../../../../tags/tags.module";
 import { EventsModule } from "../../../../events.module";
 import { EventsQueryModule } from "../../../events-query/events-query.module";
 import { GroupingModule } from "../../../grouping/grouping.module";
@@ -28,7 +28,7 @@ import { CalendarEventsReadService } from "./calendar-events-read.service";
     PaginationModule,
     SelectionModule,
     SortingModule,
-    TagsModule,
+    AttributesModule,
   ],
   providers: [CalendarEventsReadService],
 })

@@ -3,13 +3,13 @@ import type { AttributePath } from "../../../attributes/attributes.types";
 // 🌎 Public Functions
 
 /** The kind an event is, under the raw tag naming that kind. */
-export function eventType(
+export function eventSubtype(
   values: Readonly<Record<string, string>>,
 ): Record<string, readonly AttributePath[]> {
   return Object.fromEntries(
     Object.entries(values).map(([rawTag, value]) => [
       rawTag,
-      [["Event Type", value]],
+      [["Event Subtype", value]],
     ]),
   );
 }

@@ -9,6 +9,7 @@ import type { CalendarEventRecord } from "../../../../../../../../../calendar-fr
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const SYMBOLIC: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: AT,
@@ -16,7 +17,6 @@ const SYMBOLIC: CalendarEventRecord = {
   name: "♂️☌♀️ Mars Conjunct Venus",
   note: "Mars Conjunct Venus",
   start: AT,
-  tags: [],
   timezone: "UTC",
 };
 

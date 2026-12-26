@@ -33,7 +33,6 @@ export class CrossCountAttributeService implements AttributeEvaluator<number> {
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{N, S, E, W\} \,\}\right|`,
     key: "crossCount",
     name: "Cross Count",
-    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

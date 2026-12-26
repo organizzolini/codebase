@@ -30,9 +30,9 @@ describe(resolveColumns, () => {
     ).toStrictEqual(["duration", "name"]);
   });
 
-  it("names a tag field by its label, and offers no column for one of its values", () => {
+  it("names an attribute field by its label, and offers no column for one of its values", () => {
     expect(resolveColumns(["body", "body_mars"], FIELDS)).toStrictEqual([
-      { id: "body", kind: "tag", label: "Body", prefix: "body" },
+      { id: "body", kind: "attribute", label: "Body", prefix: "body" },
     ]);
   });
 });

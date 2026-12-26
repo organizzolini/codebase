@@ -1,42 +1,39 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { queryInputSchema, QueryStrip } from "@codebase/interface";
+import { expandRoots, queryInputSchema } from "@codebase/interface";
 
-import { DICTIONARY_ATTRIBUTES } from "../catalog/catalog.constants";
-import { CatalogService } from "../catalog/catalog.service";
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { AttributesService } from "../attributes/attributes.service";
 import {
-  analyticalValue,
+  badInput,
+  headingOptionsOf,
   notFound,
-} from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
+  refusalOf,
+} from "../dictionary-filtering/dictionary-filtering.utilities";
 
-import type { CompiledFilter } from "../dictionary-filter-sql/dictionary-filter-sql.types";
+import { ADDED_SORTS, ROOT_ROWS } from "./dictionary-requests.constants";
+
 import type {
-  DictionaryHeading,
   DictionaryRequest,
-  DictionarySelect,
   DictionarySort,
 } from "./dictionary-requests.types";
 import type {
-  FilteringInput,
   GraphQLData,
   QueryInput,
   QueryInputValue,
 } from "@codebase/interface";
+import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
- * Checks a dictionary query against the catalog, and selects the lemmas at its opened headings.
+ * Checks a dictionary query against its attributes.
  */
 @Injectable()
 export class DictionaryRequestsService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(CatalogService) private readonly catalogService: CatalogService,
-    @Inject(DictionaryFilterSqlService)
-    private readonly filterSqlService: DictionaryFilterSqlService,
+    @Inject(AttributesService)
+    private readonly attributesService: AttributesService,
   ) {}
 
   // 🔐 Private Fields
@@ -47,16 +44,54 @@ export class DictionaryRequestsService {
 
   // 🔏 Private Methods
 
-  /** The heading an `attribute/option` slug names. */
-  private headingOf(reference: string): DictionaryHeading {
+  /** The query with each root as the attributes it groups by. */
+  private asLevels(input: GraphQLData<QueryInput>): GraphQLData<QueryInput> {
+    const { grouping } = input;
+
+    return grouping
+      ? {
+          ...input,
+          grouping: {
+            ...grouping,
+            levels: expandRoots(grouping.levels, ROOT_ROWS),
+          },
+        }
+      : input;
+  }
+
+  /** The heading an `attribute/option` or `attribute/other` slug names. */
+  private headingOf(reference: string): QuerySqlHeading {
     const [attribute = "", slug = ""] = reference.split("/");
-    const option = DICTIONARY_ATTRIBUTES.find(
-      (candidate) => candidate.slug === attribute,
-    )?.options?.find((candidate) => candidate.slug === slug);
+    const options = headingOptionsOf(attribute);
 
-    if (!option) throw notFound("group or filter", reference);
+    if (!options.some((candidate) => candidate.slug === slug)) {
+      const missing = notFound("group or filter", reference);
 
-    return { attribute, value: option.value };
+      // Only an attribute that groups has headings.
+      throw options.length > 0
+        ? refusalOf(slug, `${slug} is not a value of ${attribute}.`, missing)
+        : refusalOf(attribute, `${attribute} cannot be grouped by.`, missing);
+    }
+
+    return { field: attribute, value: slug };
+  }
+
+  /** The levels grouped by, each a groupable attribute. */
+  private levelsOf(query: QueryInputValue): string[] {
+    const { attributes } = this.attributesService.findAll();
+    const levels = query.grouping?.levels ?? [];
+
+    for (const level of levels) {
+      if (!attributes.find(({ slug }) => slug === level)?.isGroupable) {
+        throw refusalOf(
+          level,
+          `${level} cannot be grouped by.`,
+          notFound("group or filter", level),
+        );
+      }
+    }
+
+    return levels;
   }
 
   /** The query as its schema reads it. */
@@ -67,12 +102,7 @@ export class DictionaryRequestsService {
       if (!(error instanceof ZodError)) throw error;
 
       // A ZodError's own message is its issues as JSON.
-      throw new GraphQLError(
-        error.issues.map((issue) => issue.message).join(" "),
-        {
-          extensions: { code: "BAD_USER_INPUT" },
-        },
-      );
+      throw badInput(error.issues.map((issue) => issue.message).join(" "));
     }
   }
 
@@ -80,35 +110,38 @@ export class DictionaryRequestsService {
   private pathOf(
     references: readonly string[],
     levels: readonly string[],
-  ): DictionaryHeading[] {
+  ): QuerySqlHeading[] {
     const path = references.map((reference) => this.headingOf(reference));
 
-    if (path.some(({ attribute }, depth) => attribute !== levels[depth])) {
-      throw new GraphQLError(
+    if (path.some(({ field }, depth) => field !== levels[depth])) {
+      throw badInput(
         "A path's headings must belong to the grouping levels, in order.",
-        {
-          extensions: { code: "BAD_USER_INPUT" },
-        },
       );
     }
 
     return path;
   }
 
-  /** The sort levels, each in the catalog, at most one of them by count. */
+  /** The sort levels, each sortable or added, at most one of them by count. */
   private sortsOf(query: QueryInputValue): DictionarySort[] {
-    const catalog = this.catalogService.catalog();
+    const { attributes } = this.attributesService.findAll();
     const sorts = query.sorting?.levels ?? [];
 
     for (const { field } of sorts) {
-      if (!catalog.sorts.some(({ slug }) => slug === field)) {
-        throw notFound("sort", field);
+      const isSortable = attributes.some(
+        (row) => row.slug === field && row.isSortable,
+      );
+
+      if (!isSortable && !ADDED_SORTS.has(field)) {
+        throw refusalOf(
+          field,
+          `${field} cannot be sorted by.`,
+          notFound("sort", field),
+        );
       }
     }
     if (sorts.filter(({ field }) => field === "count").length > 1) {
-      throw new GraphQLError("A sorting takes at most one count level.", {
-        extensions: { code: "BAD_USER_INPUT" },
-      });
+      throw badInput("A sorting takes at most one count level.");
     }
 
     return sorts;
@@ -117,52 +150,20 @@ export class DictionaryRequestsService {
   // 🌎 Public Methods
 
   /**
-   * The lemmas a query matches under a path, as the CTE `matched` over `lexemes`, for one DuckDB statement.
-   */
-  public async matched(
-    filtering: FilteringInput | undefined,
-    path: readonly DictionaryHeading[],
-    { columns, joins = [] }: DictionarySelect,
-  ): Promise<CompiledFilter> {
-    const compiled = await this.filterSqlService.compile(filtering);
-    const parameters = [...compiled.parameters];
-    const joined = new Set(joins);
-    const conditions = path.map(({ attribute, value }) => {
-      const expression = this.filterSqlService.expressionOf(attribute);
-      for (const join of expression.joins) joined.add(join);
-
-      return `${expression.value} = ${analyticalValue(parameters, value)}`;
-    });
-    const where = conditions.length > 0 ? conditions.join(" and ") : "true";
-
-    return {
-      parameters,
-      sql: `with filtered as (${compiled.sql}), matched as (select ${columns} from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id ${[...joined].join(" ")} where ${where})`,
-    };
-  }
-
-  /**
    * The query's page, grouping, path and sorts.
    * @throws a GraphQL error: NOT_FOUND for an unknown slug, BAD_USER_INPUT for an invalid query.
    */
   public read(input: GraphQLData<QueryInput>): DictionaryRequest {
-    const query = this.parse(input);
-    const catalog = this.catalogService.catalog();
+    // Roots expand first, so headings are checked against what they stand for.
+    const query = this.parse(this.asLevels(input));
 
     if (query.viewing) throw notFound("view", query.viewing.view);
 
-    for (const level of query.grouping?.levels ?? []) {
-      const attribute = catalog.attributes.find(({ slug }) => slug === level);
-
-      if (!attribute?.strips.includes(QueryStrip.GROUP)) {
-        throw notFound("group or filter", level);
-      }
-    }
+    const levels = this.levelsOf(query);
     // Chosen headings narrow no lemmas, but must exist.
     const chosen = (query.grouping?.filters ?? []).map((reference) =>
       this.headingOf(reference),
     );
-    const levels = query.grouping?.levels ?? [];
     const path = this.pathOf(query.path ?? [], levels);
     const sorts = this.sortsOf(query);
 

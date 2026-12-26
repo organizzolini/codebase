@@ -1,6 +1,6 @@
+import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type {
   ApiError,
-  QueryCatalog,
   QueryCatalogOption,
   QueryNavigationOptions,
   QueryState,
@@ -12,7 +12,7 @@ import type {
 
 /** The link's query, and the catalog that reads it. */
 export interface UseDictionaryQueryOptions {
-  catalog: QueryCatalog;
+  catalog: DictionaryCatalog;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;
   value: QueryState;
 }

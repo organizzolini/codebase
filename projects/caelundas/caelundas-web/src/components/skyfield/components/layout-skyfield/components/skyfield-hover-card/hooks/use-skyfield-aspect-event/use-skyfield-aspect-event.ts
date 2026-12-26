@@ -107,6 +107,7 @@ function buildFallbackAspectEvent(
   const instant = new Date(activeTimeMs);
 
   return {
+    attributes: [],
     color: null,
     durationMinutes: 0,
     end: instant,
@@ -114,7 +115,6 @@ function buildFallbackAspectEvent(
     name: `${symbols} ${note}`.trim(),
     note,
     start: instant,
-    tags: [],
     timezone: timeZone,
   };
 }
@@ -148,10 +148,12 @@ function formatCalendarDay(timeMs: number, timeZone: string): string {
   }
 }
 
-/** Whether a tag list includes any aspect or eclipse tag. */
-function hasAspectOrEclipseTag(tags: readonly { path: string }[]): boolean {
-  for (const tag of tags) {
-    if (ASPECT_OR_ECLIPSE_KEY.test(tag.path)) {
+/** Whether an attribute list includes any aspect or eclipse attribute. */
+function hasAspectOrEclipseAttribute(
+  attributes: readonly { path: string }[],
+): boolean {
+  for (const attribute of attributes) {
+    if (ASPECT_OR_ECLIPSE_KEY.test(attribute.path)) {
       return true;
     }
   }
@@ -159,26 +161,26 @@ function hasAspectOrEclipseTag(tags: readonly { path: string }[]): boolean {
   return false;
 }
 
-/** Collects body slugs and whether the hovered aspect/compound/eclipse tag is present. */
-function inspectEventTags(
-  tags: readonly { name: string; path: string }[],
+/** Collects body slugs and whether the hovered aspect/compound/eclipse attribute is present. */
+function inspectEventAttributes(
+  attributes: readonly { name: string; path: string }[],
   aspect: Readonly<SkyfieldHoveredAspect>,
 ): { bodies: Set<string>; matchesTarget: boolean } {
   const bodies = new Set<string>();
   const targetSlug = aspect.compoundSlug ?? aspect.aspectSlug;
   let matchesTarget = false;
 
-  for (const tag of tags) {
-    const slug = tag.name
+  for (const attribute of attributes) {
+    const slug = attribute.name
       .trim()
       .toLowerCase()
       .replaceAll(/[\s-]+/gu, "_");
 
-    if (tag.path.startsWith("body_")) {
+    if (attribute.path.startsWith("body_")) {
       bodies.add(slug);
     } else if (
-      ASPECT_OR_ECLIPSE_KEY.test(tag.path) &&
-      (slug === targetSlug || tag.path.includes(targetSlug))
+      ASPECT_OR_ECLIPSE_KEY.test(attribute.path) &&
+      (slug === targetSlug || attribute.path.includes(targetSlug))
     ) {
       matchesTarget = true;
     }
@@ -237,7 +239,10 @@ function scoreAspectEvent(
   aspect: Readonly<SkyfieldHoveredAspect>,
   activeTimeMs: number,
 ): number {
-  const { bodies, matchesTarget } = inspectEventTags(candidate.tags, aspect);
+  const { bodies, matchesTarget } = inspectEventAttributes(
+    candidate.attributes,
+    aspect,
+  );
 
   if (!matchesTarget) {
     return Number.POSITIVE_INFINITY;
@@ -265,6 +270,8 @@ function selectAspectEvents({
   eventPage,
 }: CalendarEventsRead): CalendarEventRecord[] {
   return (
-    eventPage?.events.filter((item) => hasAspectOrEclipseTag(item.tags)) ?? []
+    eventPage?.events.filter((item) =>
+      hasAspectOrEclipseAttribute(item.attributes),
+    ) ?? []
   );
 }

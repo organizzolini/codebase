@@ -8,6 +8,7 @@ import { meanderawApi } from "../../../testing/meanderaw-api";
 import {
   API_ATTRIBUTES,
   toApiAttribute,
+  toApiValue,
 } from "../../../testing/meanderaw-attributes";
 import {
   LevelDocument,
@@ -23,6 +24,7 @@ import {
   toDisplay,
   toQueryCatalog,
   toUnknownError,
+  toViewAttribute,
   validateMeandersSearch,
 } from "./meanders-page.utilities";
 
@@ -55,15 +57,82 @@ describe("the meanders page's utilities", () => {
       ]);
     });
 
+    it("lists a number's options as its numbers", () => {
+      const catalog = toQueryCatalog({
+        ...API_ATTRIBUTES,
+        attributes: [
+          toApiAttribute({ slug: "a" }),
+          toApiValue("a", 1, { name: "1/8", slug: "a-0-125", value: 0.125 }),
+          toApiValue("a", 2, { slug: "a-4", value: 4 }),
+        ],
+      });
+
+      expect(
+        catalog.attributes[0]?.discrete?.options?.map(({ name, slug }) => [
+          slug,
+          name,
+        ]),
+      ).toStrictEqual([
+        ["0.125", "0.125"],
+        ["4", "4"],
+      ]);
+    });
+
     it("requires rows, 4 unless the reader says otherwise", () => {
       expect(CATALOG.attributes[0]?.required).toStrictEqual({
-        rule: { field: "rows", operator: "IS", values: ["rows-4"] },
+        rule: { field: "rows", operator: "IS", values: ["4"] },
       });
+    });
+
+    it.each([
+      [
+        "the API's default filter",
+        { isFilteringRequired: true },
+        { operator: "IS" as const, values: ["a-2"] },
+        { rule: { field: "a", operator: "IS", values: ["a-2"] } },
+      ],
+      [
+        "nothing where the filter is not required",
+        {},
+        { operator: "IS" as const, values: ["a-2"] },
+        undefined,
+      ],
+      [
+        "nothing where there is no default",
+        { isFilteringRequired: true },
+        null,
+        undefined,
+      ],
+    ])("starts a filter at %s", (_case, flags, defaultFilter, required) => {
+      const catalog = toQueryCatalog({
+        ...API_ATTRIBUTES,
+        attributes: [
+          toApiAttribute({ ...flags, defaultFilter, slug: "a" }),
+          toApiValue("a", 1, { slug: "a-1", value: 4 }),
+          toApiValue("a", 2, { slug: "a-2" }),
+        ],
+      });
+
+      expect(catalog.attributes[0]?.required).toStrictEqual(required);
+    });
+
+    it.each([
+      [{ isFilterable: false }, ["group", "select", "sort"]],
+      [{ isGroupable: false }, ["filter", "select", "sort"]],
+      [{ isSelectable: null }, ["filter", "group", "sort"]],
+      [{ isSortable: false }, ["filter", "group", "select"]],
+    ])("offers the strips the flags %j leave", (flags, strips) => {
+      const catalog = toQueryCatalog({
+        ...API_ATTRIBUTES,
+        attributes: [toApiAttribute({ ...flags, slug: "a" })],
+      });
+
+      expect(catalog.attributes[0]?.strips).toStrictEqual(strips);
     });
 
     it("greys out an attribute no meander has, with a count of 0", () => {
       expect(CATALOG.attributes[3]).toMatchObject({
-        category: "Measures",
+        category: "Pieces",
         disabled: true,
         note: "0 meanders",
       });
@@ -87,6 +156,21 @@ describe("the meanders page's utilities", () => {
     });
   });
 
+  describe(toApiQuery, () => {
+    it("writes a chosen fraction's heading as its slug, which holds no dot", () => {
+      expect(
+        toApiQuery(
+          {
+            display: [],
+            grouping: { filters: ["density/0.125"], levels: ["density"] },
+            layout: "list",
+          },
+          [],
+        ).grouping,
+      ).toStrictEqual({ filters: ["density/0-125"], levels: ["density"] });
+    });
+  });
+
   describe(validateMeandersSearch, () => {
     it("reads nothing as cards with no query", () => {
       expect(validateMeandersSearch({})).toStrictEqual({
@@ -99,7 +183,7 @@ describe("the meanders page's utilities", () => {
       const written = {
         display: ["repeats-3"],
         filtering: {
-          rules: [{ field: "rows", operator: "IS", values: ["rows-3"] }],
+          rules: [{ field: "rows", operator: "IS", values: ["3"] }],
         },
         grouping: { levels: [] },
         layout: "table",
@@ -165,6 +249,28 @@ describe("the meanders page's utilities", () => {
     });
   });
 
+  describe(toViewAttribute, () => {
+    it("is the attribute the page groups by unpicked", () => {
+      expect(toViewAttribute(CATALOG)?.slug).toBe("pattern");
+    });
+
+    it("is none where the page groups by nothing", () => {
+      const catalog = toQueryCatalog({
+        ...API_ATTRIBUTES,
+        attributes: [toApiAttribute({ slug: "pattern" })],
+      });
+
+      expect(toViewAttribute(catalog)).toBeUndefined();
+      expect(
+        toUnknownError(catalog, {
+          display: [],
+          layout: "list",
+          viewing: { view: "arcade" },
+        }),
+      ).toStrictEqual(new ApiError("No view is named arcade.", "NOT_FOUND"));
+    });
+  });
+
   describe(describeFailure, () => {
     it.each(["NOT_FOUND", "BAD_USER_INPUT"])(
       "offers the way back from a refused query: %s",
@@ -217,10 +323,9 @@ describe("the meanders page's utilities", () => {
       ...API_ATTRIBUTES,
       attributes: [
         toApiAttribute({ slug: "pattern" }),
-        toApiAttribute({
+        toApiValue("pattern", 1, {
           count: null,
           isDisabled: true,
-          parent: "pattern",
           slug: "none",
         }),
       ],
@@ -230,6 +335,32 @@ describe("the meanders page's utilities", () => {
       disabled: true,
       note: "0 meanders",
     });
+  });
+
+  it("heads each attribute by its root's name, or nothing", () => {
+    expect(CATALOG.attributes.map(({ category }) => category)).toStrictEqual([
+      "Size",
+      "Size",
+      undefined,
+      "Pieces",
+    ]);
+  });
+
+  it("reads an attribute by its value type, so no root is offered", () => {
+    const catalog = toQueryCatalog({
+      ...API_ATTRIBUTES,
+      attributes: [
+        toApiAttribute({
+          isSelectingDefault: true,
+          slug: "size",
+          valueType: null,
+        }),
+        toApiAttribute({ slug: "rows" }),
+      ],
+    });
+
+    expect(catalog.attributes.map(({ slug }) => slug)).toStrictEqual(["rows"]);
+    expect(catalog.defaults.selecting.attributes).toStrictEqual([]);
   });
 
   describe(readRepeats, () => {

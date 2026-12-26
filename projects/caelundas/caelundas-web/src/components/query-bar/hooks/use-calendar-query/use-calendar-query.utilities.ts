@@ -47,24 +47,8 @@ export function findViewSlug({
   return undefined;
 }
 
-/**
- * Each view naming only tags the database has, as the API refuses others; one matching nothing is left out.
- */
-export function listKnownViews(known: ReadonlySet<string>): ViewLink[] {
-  const views: ViewLink[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const view of VIEWS) {
-    const search = toKnownSearch(view.search, known);
-
-    if (search !== undefined) views.push({ ...view, search });
-  }
-
-  return views;
-}
-
-/** The key of every tag there is: each field and each of its values. */
-export function listTagKeys(
+/** The key of every attribute there is: each field and each of its values. */
+export function listAttributeKeys(
   facets: readonly Readonly<{
     id: string;
     isDerived: boolean;
@@ -82,6 +66,22 @@ export function listTagKeys(
   }
 
   return keys;
+}
+
+/**
+ * Each view naming only attributes the database has, as the API refuses others; one matching nothing is left out.
+ */
+export function listKnownViews(known: ReadonlySet<string>): ViewLink[] {
+  const views: ViewLink[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const view of VIEWS) {
+    const search = toKnownSearch(view.search, known);
+
+    if (search !== undefined) views.push({ ...view, search });
+  }
+
+  return views;
 }
 
 /**
@@ -187,7 +187,7 @@ export function toSymbolsFacet({
 
 // 🔏 Private Functions
 
-/** A grouping's levels naming only known tags; none when none is left. */
+/** A grouping's levels naming only known attributes; none when none is left. */
 function toKnownLevels(
   group: EventGrouping,
   known: ReadonlySet<string>,
@@ -207,7 +207,7 @@ function toKnownLevels(
   return levels.length === 0 ? undefined : levels;
 }
 
-/** A view's rules naming only known tags; none when nothing could meet them. */
+/** A view's rules naming only known attributes; none when nothing could meet them. */
 function toKnownRules(
   rules: readonly FilterRule[],
   known: ReadonlySet<string>,
@@ -231,7 +231,7 @@ function toKnownRules(
   return kept;
 }
 
-/** A view's link naming only known tags; none when it would show nothing. */
+/** A view's link naming only known attributes; none when it would show nothing. */
 function toKnownSearch(
   { filter = [], group = [], sort = [] }: Readonly<ViewSearch>,
   known: ReadonlySet<string>,

@@ -34,7 +34,6 @@ export class EastEdgeCountAttributeService implements AttributeEvaluator<number>
     formula: String.raw`\left|\{\, p \in M : E \in \text{arms}(p) \,\}\right|`,
     key: "eastEdgeCount",
     name: "East Edge Count",
-    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

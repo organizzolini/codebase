@@ -46,14 +46,17 @@ describe(useLayouts, () => {
       });
     });
 
-    it("offers nothing smaller than a calendar's period", () => {
+    it.each([
+      ["calendar-week", "week"],
+      ["calendar-year", "year"],
+    ] as const)("offers nothing smaller on %s than its %s", (layout, unit) => {
       const picker = createDatePicker({
         ...context,
-        layout: "calendar-week",
+        layout,
         onRangeChange: vi.fn<() => void>(),
       });
 
-      expect(picker?.smallest).toBe("week");
+      expect(picker?.smallest).toBe(unit);
     });
 
     it("opens on the days each view shows now", () => {
@@ -84,6 +87,10 @@ describe(useLayouts, () => {
       expect(read("timeline", { scale: "week" })).toStrictEqual(week);
       // The month layout names its own month, not its grid's days.
       expect(read("calendar-month")).toStrictEqual(month);
+      expect(read("calendar-year")).toStrictEqual({
+        from: "2026-01-01",
+        to: "2026-12-31",
+      });
     });
   });
 

@@ -2,7 +2,7 @@ import type {
   CalendarEventRecord,
   EventGrouping,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type { TagIndex } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { AttributeIndex } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type { CalendarGroupsValue } from "../../../../layout-calendar.types";
@@ -16,12 +16,16 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 export interface UseLayoutCalendarClustersProperties {
   anchor: Date;
   /**
+   * Prebuilt attribute hierarchy for client group key derivation.
+   */
+  attributes?: AttributeIndex | undefined;
+  /**
    * The most events side by side before they merge; none when the layout merges nothing, as the month does.
    */
   crowdingLimit: number | undefined;
   events: readonly CalendarEventRecord[];
   /**
-   * The groups' colors by tag, which clusters are drawn in.
+   * The groups' colors by attribute, which clusters are drawn in.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**
@@ -33,10 +37,6 @@ export interface UseLayoutCalendarClustersProperties {
    * The open groups the calendar shares, what toggles one, and the tree ordering groups.
    */
   opening: Pick<CalendarGroupsValue, "expanded" | "groups" | "toggle">;
-  /**
-   * Prebuilt tag hierarchy for client group key derivation.
-   */
-  tags?: TagIndex | undefined;
   timeZone: string;
 }
 

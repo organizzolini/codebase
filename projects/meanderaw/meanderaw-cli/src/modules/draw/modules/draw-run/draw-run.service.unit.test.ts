@@ -53,7 +53,7 @@ describe(DrawRunService, () => {
       {
         provide: MeanderawDatabaseService,
         useValue: createMock<MeanderawDatabaseService>({
-          inWriteTransaction: (async (
+          inWriteTransaction: async (
             work: (entities: EntityManager) => Promise<unknown>,
           ) => {
             steps.push("begin");
@@ -61,7 +61,7 @@ describe(DrawRunService, () => {
             steps.push("commit");
 
             return result;
-          }) as MeanderawDatabaseService["inWriteTransaction"],
+          },
         }),
       },
       {

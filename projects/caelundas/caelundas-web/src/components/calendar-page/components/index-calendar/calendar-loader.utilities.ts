@@ -21,7 +21,7 @@ import {
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
+import { listAttributeKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import {
   readDates,
   readDateView,
@@ -41,10 +41,10 @@ import {
   toDays,
 } from "./hooks/use-calendar-days/calendar-days.utilities";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   DateSpan,
   EventsDataset,
+  FacetFieldsFragment,
 } from "../../../calendar-frame/events-api.types";
 import type { ChosenMetrics } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-values/calendar-metrics.types";
 import type { MetricCatalog } from "../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -193,14 +193,14 @@ async function readMetricCatalog(
 }
 
 /**
- * Refuses a link selecting a name that no column, tag or metric has, or sorting by a metric on a layout that measures none.
+ * Refuses a link selecting a name that no column, attribute or metric has, or sorting by a metric on a layout that measures none.
  */
 function refuseBrokenLink(
   { layout, select = [], sort = [] }: Readonly<CalendarSearch>,
   facets: readonly FacetFieldsFragment[],
   catalog: Readonly<MetricCatalog>,
 ): void {
-  const known = new Set(listTagKeys(facets));
+  const known = new Set(listAttributeKeys(facets));
 
   for (const { id } of BASE_COLUMNS) known.add(id);
 
@@ -209,7 +209,10 @@ function refuseBrokenLink(
   );
 
   if (unknown !== undefined) {
-    refuseLink("select", `No column, tag or metric is named "${unknown}".`);
+    refuseLink(
+      "select",
+      `No column, attribute or metric is named "${unknown}".`,
+    );
   }
 
   if (

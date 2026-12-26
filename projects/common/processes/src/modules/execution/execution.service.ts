@@ -28,7 +28,7 @@ import type {
  * Runs child processes: blocking, non-blocking, or throwing on failure.
  *
  * The only place a project touches `node:child_process`, so a test replaces
- * one class and never a module. No method throws except `executeOrThrow`.
+ * one class and never a module. Only the `OrThrow` and `require` methods throw.
  */
 @Injectable()
 export class ExecutionService {
@@ -342,6 +342,18 @@ export class ExecutionService {
         fs.closeSync(descriptor);
       }
     }
+  }
+
+  /** Runs a command without blocking, and rejects unless it exits 0. */
+  public async executeAsyncOrThrow(
+    command: Command,
+    options: ExecutionOptions = {},
+  ): Promise<ExecutionResult> {
+    const result = await this.executeAsync(command, options);
+
+    this.requireSuccess(result, this.commandLine(command));
+
+    return result;
   }
 
   /** Runs a command and throws unless it exits 0, as `set -e` would. */

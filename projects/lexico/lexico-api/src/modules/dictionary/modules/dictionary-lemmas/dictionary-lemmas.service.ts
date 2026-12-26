@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
+import { DictionaryTextService } from "../dictionary-filtering/modules/dictionary-text/dictionary-text.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 import {
   SCORE_FUZZY,
@@ -28,8 +28,8 @@ export class DictionaryLemmasService {
   // 🏗 Dependency Injection
 
   public constructor(
-    @Inject(DictionaryFilterSqlService)
-    private readonly filterSqlService: DictionaryFilterSqlService,
+    @Inject(DictionaryTextService)
+    private readonly textService: DictionaryTextService,
     @Inject(DictionaryRequestsService)
     private readonly requestsService: DictionaryRequestsService,
     @Inject(DictionaryRankingService)
@@ -45,26 +45,6 @@ export class DictionaryLemmasService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The enclitic of each lemma on the page that is a split host. */
-  private async hostsOf(
-    input: GraphQLData<QueryInput>,
-    ids: string[],
-  ): Promise<Map<string, string>> {
-    const statement = this.filterSqlService.compileHosts(
-      input.filtering ?? undefined,
-      ids,
-    );
-
-    if (!statement) return new Map();
-
-    const rows =
-      await this.filterSqlService.queryText<
-        { enclitic: string; lexeme_id: string }[]
-      >(statement);
-
-    return new Map(rows.map((row) => [row.lexeme_id, row.enclitic] as const));
-  }
 
   /** How a scored row matched, or null for a row without a score. */
   private matchOf(
@@ -109,7 +89,7 @@ export class DictionaryLemmasService {
     const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
     const lemmas = await this.selectionService.lemmasOf(ids, selection);
     const hosts = rows.some(({ score }) => score !== null)
-      ? await this.hostsOf(input, ids)
+      ? await this.textService.hostsOf(input.filtering ?? undefined, ids)
       : new Map<string, string>();
 
     // A lemma deleted since the copies were made is left out.
@@ -147,7 +127,7 @@ export class DictionaryLemmasService {
       lemmas: await this.rankedLemmasOf(input, rows, selection),
       pageInfo: {
         ...request.pagination,
-        total: Number(rows[0]?.total ?? 0),
+        total: rows[0]?.total ?? 0,
       },
     };
   }

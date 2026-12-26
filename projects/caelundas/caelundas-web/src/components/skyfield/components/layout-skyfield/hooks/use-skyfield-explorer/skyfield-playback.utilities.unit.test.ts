@@ -77,6 +77,7 @@ describe("skyfield-playback.utilities", () => {
     expect(
       isEventActiveAt(
         {
+          attributes: [],
           color: null,
           durationMinutes: 0,
           end: toDate(endHour),
@@ -84,7 +85,6 @@ describe("skyfield-playback.utilities", () => {
           name: "Event",
           note: "",
           start: toDate(startHour),
-          tags: [],
           timezone: "UTC",
         },
         toDate(activeHour).getTime(),

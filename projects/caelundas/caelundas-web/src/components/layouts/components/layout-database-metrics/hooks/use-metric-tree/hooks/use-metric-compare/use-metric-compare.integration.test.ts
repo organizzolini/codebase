@@ -104,7 +104,7 @@ describe("compare-only groups", () => {
   );
 
   it("asks for no comparison while grouped by a date, and asks again once the date goes", async () => {
-    const dated = encodeURIComponent(JSON.stringify([["during_day"]]));
+    const dated = encodeURIComponent(JSON.stringify([["end_day"]]));
 
     await renderCalendarRoute(
       `/?layout=charts&${monthParameter("2026-03-04")}&display=%5B%22colors%22%2C%22compare%22%5D&group=${dated}&select=%5B%22events%22%5D`,

@@ -42,12 +42,12 @@ export class SoftwareMacService {
 
   /** Installs what a Mac with Homebrew gets, in order. */
   public async installWithHomebrew(): Promise<void> {
-    this.softwarePythonService.installPython();
+    await this.softwarePythonService.installPython();
     await this.softwareOllamaService.installOllama();
     await this.softwareDockerService.installDocker();
     this.softwareGpgService.installGpgSigning();
     this.softwareInfraService.installInfrastructureTools();
-    this.softwareNamedService.install(["infrastructure"]);
-    this.softwareDatabaseService.installDatabaseTools();
+    await this.softwareNamedService.install(["infrastructure"]);
+    await this.softwareDatabaseService.installDatabaseTools();
   }
 }

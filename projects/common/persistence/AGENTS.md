@@ -70,7 +70,7 @@ src/
     query-sql/                      # QuerySqlBinder and the types of a project's attribute map (QuerySqlMap): the one builder of query SQL, on Postgres and DuckDB, naming no project
       modules/query-sql-filter/       # compileFilter and compileHeading: a filter tree as one never-null condition
       modules/query-sql-level/        # compileLevel: a page of one grouping level's headings, counts and metrics
-      modules/query-sql-page/         # compilePage: a sorted page of record ids and their total, by offset or the map's own paging
+      modules/query-sql-page/         # compilePage: a sorted page of record ids, their total and the query's own columns, by offset or the map's own paging
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommandService: the run flow every drawing command shares
         modules/render-tree-data/   # The render-tree-data command: draws a @Tree entity
@@ -303,6 +303,8 @@ the README's [Moving data between databases](README.md#moving-data-between-datab
 `-up.sql` and `-down.sql` files beside it. Its `check` mode (the default) reports
 drift, comparing normalized SQL because the committed files are lint-fixed and
 formatted, and `write` rewrites the files. It imports nothing from `integration`, so it adds no
-edge to the CI plumbing.
+edge to the CI plumbing. Normalizing does not undo sqlfluff's reordering of a join
+condition, so write a migration's joins with the earlier table first
+(`on earlier.id = later.earlier_id`), or `check` reports drift once the SQL is formatted.
 
 A project with a `migration` target and no migration files fails this sweep, so scaffold a database project without the `migration` target and add it, with `squawk` and `sqlfluff`, in the commit that adds its first migration.

@@ -1,8 +1,12 @@
-import type { TagIndex } from "../tags/tags.types";
+import type { AttributeIndex } from "../attributes/attributes.types";
 import type { EventFilterCombinator } from "./event-filter-combinator.entities";
 import type { FilterOperator } from "./event-filter-rule.entities";
+import type { DATE_PERIODS } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 // 🏷️ Types
+
+/** A period that covers days. */
+export type DatePeriod = (typeof DATE_PERIODS)[number];
 
 /** The local days a date filter spans, first and last, as YYYY-MM-DD. */
 export type DateRange = readonly [string, string];
@@ -41,9 +45,9 @@ export interface EventFilterRuleInput {
   values?: null | string[];
 }
 
-/** What tag rules compile against. */
+/** What attribute rules compile against. */
 export interface FilterScope {
-  readonly index: TagIndex;
+  readonly index: AttributeIndex;
   /** A condition on `calendar_events b`, ANDed with the filter. */
   readonly window?: string;
 }
@@ -58,13 +62,9 @@ export interface NumberCondition {
 
 /** A parsed time key and the value or date range it tests. */
 export type ParsedTimeKey =
-  | { edge: "end" | "start"; period: "hour"; value: number }
-  | { edge: "end" | "start"; period: "weekday"; value: number }
-  | {
-      edge: TimeEdge;
-      period: "day" | "month" | "week" | "year";
-      range: DateRange;
-    };
+  | { edge: TimeEdge; period: "hour"; value: number }
+  | { edge: TimeEdge; period: "weekday"; value: number }
+  | { edge: TimeEdge; period: DatePeriod; range: DateRange };
 
-/** Which event edge a time key tests: start, end, or covered span. */
-export type TimeEdge = "during" | "end" | "start";
+/** Which event edge a time key tests. */
+export type TimeEdge = "end" | "start";

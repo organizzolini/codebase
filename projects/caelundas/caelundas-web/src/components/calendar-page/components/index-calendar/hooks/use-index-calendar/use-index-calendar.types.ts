@@ -1,9 +1,7 @@
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../../../graphql/generated/operations";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   EventGrouping,
+  FacetFieldsFragment,
   FilterRule,
   PageData,
 } from "../../../../../calendar-frame/events-api.types";

@@ -120,6 +120,11 @@ export type QuerySqlOperator =
 
 /** One page of records to compile. */
 export interface QuerySqlPageQuery {
+  /** Terms over a record, by column name, built after the filter. */
+  readonly columns?:
+    | Readonly<Record<string, (binder: QuerySqlBinder) => string>>
+    | undefined;
+
   /** What the records must match. */
   readonly filter?: null | QuerySqlNode | undefined;
 

@@ -1,4 +1,4 @@
-import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { AttributeIcon } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { useOpenGroups } from "../../../../../../hooks/use-open-groups/use-open-groups";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";
 import { useTotals } from "../../hooks/use-totals/use-totals";
@@ -87,7 +87,7 @@ export function EventDatabaseTotals(
           className="text-muted-foreground flex items-center gap-2 text-sm"
           title={metric.note}
         >
-          <TagIcon name={metric.icon} />
+          <AttributeIcon name={metric.icon} />
           <h3 className="font-medium">{metric.name}</h3>
         </header>
         <p

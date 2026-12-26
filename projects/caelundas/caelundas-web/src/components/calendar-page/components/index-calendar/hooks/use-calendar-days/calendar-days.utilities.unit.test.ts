@@ -8,7 +8,9 @@ import {
   getLayoutDays,
   getMonthGrid,
   parseCalendarDate,
+  periodDates,
   snapDates,
+  toDays,
   toEventDays,
   toLastInstant,
   toRangeDates,
@@ -220,6 +222,26 @@ describe("calendar days", () => {
       ["2026-12-27", "2027-01-02", "week"],
     ] as const)("fits %s to %s on the %s scale", (first, last, scale) => {
       expect(fitScale([first, last])).toBe(scale);
+    });
+  });
+
+  describe("the year layout's days", () => {
+    const YEAR = ["2026-01-01", "2026-12-31"];
+
+    it("shows the calendar year around any of its days", () => {
+      const { visible } = getLayoutDays(
+        "calendar-year",
+        new Date("2026-03-04T12:00:00.000Z"),
+      );
+
+      expect(toDays(visible)).toStrictEqual(YEAR);
+      expect(periodDates("calendar-year", "2026-12-31")).toStrictEqual(YEAR);
+    });
+
+    it("snaps a month's grid that starts in the year before to the month's own year", () => {
+      expect(
+        snapDates("calendar-year", ["2025-12-28", "2026-01-31"]),
+      ).toStrictEqual(YEAR);
     });
   });
 });

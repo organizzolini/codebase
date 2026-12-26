@@ -56,7 +56,7 @@ describe(useTableGroupRow, () => {
       level: 0,
     });
 
-    it("colors a tag from the legend and the groups beneath it near it", () => {
+    it("colors an attribute from the legend and the groups beneath it near it", () => {
       const child = make("p/c", "c");
       const root = { ...make("p", "p"), children: [child] };
       const colors = createNodeColors([root], new Map([["p", "#ff0000"]]));

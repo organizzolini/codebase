@@ -1,4 +1,4 @@
-/** The recorded variables of one calendarEvents or tags query, by a name. */
+/** The recorded variables of one calendarEvents or attributes query, by a name. */
 export type ComparisonRequest = readonly [
   name: string,
   variables: Record<string, unknown>,
@@ -15,7 +15,7 @@ const WINDOWS: readonly (readonly [string, readonly unknown[]])[] = [
 
 const COLUMNS = ["name", "start", "end", "duration"];
 
-const COUNTED_TAGS = ["body", "sign", "simple-aspect", "temporality"];
+const COUNTED_ATTRIBUTES = ["body", "sign", "simple-aspect", "temporality"];
 
 /** Every kind of grouping level. */
 const GROUPINGS = [
@@ -31,11 +31,10 @@ const GROUPINGS = [
   "end_year",
   "end_weekday",
   "end_hour",
-  "end-weekday",
-  "during_day",
-  "during_week",
-  "during_month",
-  "during_year",
+  "decade",
+  "century",
+  "end_decade",
+  "end_century",
   "sign",
   "body",
   "simple-aspect",
@@ -46,12 +45,12 @@ const GROUPINGS = [
 /** A grouping level of several entries. */
 const MIXED_GROUPINGS = [
   ["sign_aries", "body", "weekday_4", "month"],
-  ["during_month_2026_03", "sign"],
-  ["during_day", "year_2026"],
+  ["end_month_2026_03", "sign"],
+  ["end_day", "year_2026"],
   ["hour_12", "harmonic"],
 ];
 
-/** One rule's values across facets: tags and time keys, one flat union. */
+/** One rule's values across facets: attributes and time keys, one flat union. */
 const FACETS = ["sign_aries", "body_moon", "weekday_5"];
 
 /** Filter rules of every kind, each also negated. */
@@ -62,10 +61,10 @@ const RULES: readonly (readonly [string, string, readonly string[]])[] = [
   ["", "IS_ANY_OF", ["body", "body-type"]],
   ["", "IS_ANY_OF", FACETS],
   ["", "IS_NONE_OF", FACETS],
-  // The fixture turns off this tag's isFilterable and isGroupable.
+  // The fixture turns off this attribute's isFilterable and isGroupable.
   ["", "IS_ANY_OF", ["direction"]],
   ["direction", "IS_NONE_OF", ["direction"]],
-  ["", "IS_ANY_OF", ["month_2026_03", "during_week_2026_04_05"]],
+  ["", "IS_ANY_OF", ["month_2026_03", "week_2026_04_05"]],
   ["", "IS_ANY_OF", ["end_month_2026_04"]],
   ["", "IS_ANY_OF", ["year_2026", "day_2026_03_20"]],
   ["", "IS_ANY_OF", ["end_hour_05", "hour_16"]],
@@ -84,6 +83,20 @@ const RULES: readonly (readonly [string, string, readonly string[]])[] = [
   ["harmonic", "IS_ANY_OF", ["harmonic"]],
 ];
 
+/** The attributes requests the comparison runs. */
+export function listAttributesRequests(): ComparisonRequest[] {
+  return [
+    ...WINDOWS.map(([name, filtering]): ComparisonRequest => [
+      `attributes ${name}`,
+      { filtering },
+    ]),
+    ...RULES.map(([field, operator, values]): ComparisonRequest => [
+      `attributes ${field} ${operator} ${values.join(",")}`,
+      { filtering: [rule(field, operator, values)] },
+    ]),
+  ];
+}
+
 /** The calendarEvents requests the comparison runs, over `metrics`. */
 export function listCalendarEventsRequests(
   metrics: readonly string[],
@@ -97,20 +110,12 @@ export function listCalendarEventsRequests(
       { filtering, pagination: { size: 40 }, selection: measured },
     ],
     [
-      `${name} by during month`,
-      { filtering, grouping: [["during_month"]], pagination, selection },
-    ],
-    [
       `${name} by sign`,
       { filtering, grouping: [["sign"]], pagination, selection },
     ],
     [
       `${name} by year`,
       { filtering, grouping: [["year"]], pagination, selection },
-    ],
-    [
-      `${name} by during year`,
-      { filtering, grouping: [["during_year"]], pagination, selection },
     ],
   ]);
   const year = WINDOWS[1]?.[1] ?? [];
@@ -127,15 +132,15 @@ export function listCalendarEventsRequests(
     { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
     { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
     { metric: "end", sortKey: "METRIC" },
-    { sortDirection: "DESC", sortKey: "TAG" },
-    { sortKey: "TAG", tag: "body" },
-    { sortDirection: "DESC", sortKey: "TAG", tag: "sign" },
+    { sortDirection: "DESC", sortKey: "ATTRIBUTE" },
+    { attribute: "body", sortKey: "ATTRIBUTE" },
+    { attribute: "sign", sortDirection: "DESC", sortKey: "ATTRIBUTE" },
     ...metrics.flatMap((metric) => [
       { metric, sortKey: "METRIC" },
       { metric, sortDirection: "DESC", sortKey: "METRIC" },
     ]),
   ];
-  const sortedGroups = ["sign", "during_month"].flatMap((level) =>
+  const sortedGroups = ["sign", "month"].flatMap((level) =>
     groupSorts.map((sort): ComparisonRequest => [
       `year by ${level} sorted ${JSON.stringify(sort)}`,
       {
@@ -154,13 +159,16 @@ export function listCalendarEventsRequests(
     [{ metric: "end", sortKey: "METRIC" }],
     [{ metric: "duration", sortDirection: "DESC", sortKey: "METRIC" }],
     [{ metric: "count", sortKey: "METRIC" }],
-    [{ sortKey: "TAG", tag: "body" }],
-    [{ sortDirection: "DESC", sortKey: "TAG", tag: "body_moon" }],
+    [{ attribute: "body", sortKey: "ATTRIBUTE" }],
+    [{ attribute: "body_moon", sortDirection: "DESC", sortKey: "ATTRIBUTE" }],
     [
-      { sortDirection: "DESC", sortKey: "TAG", tag: "sign" },
+      { attribute: "sign", sortDirection: "DESC", sortKey: "ATTRIBUTE" },
       { metric: "name", sortKey: "METRIC" },
     ],
-    [{ sortKey: "TAG" }, { sortKey: "TAG", tag: "simple-aspect" }],
+    [
+      { sortKey: "ATTRIBUTE" },
+      { attribute: "simple-aspect", sortKey: "ATTRIBUTE" },
+    ],
   ].map((sorting): ComparisonRequest => [
     `events sorted ${JSON.stringify(sorting)}`,
     { filtering: year, pagination: { size: 60 }, sorting },
@@ -202,7 +210,7 @@ export function listCalendarEventsRequests(
             ],
           },
         ],
-        grouping: [["during_week"]],
+        grouping: [["week"]],
         pagination,
         selection,
       },
@@ -239,7 +247,7 @@ export function listCalendarEventsRequests(
             ],
           },
         ],
-        grouping: [["during_month"]],
+        grouping: [["month"]],
         pagination,
         selection,
       },
@@ -253,7 +261,7 @@ export function listCalendarEventsRequests(
       "group page two",
       {
         filtering: year,
-        grouping: [["during_month"]],
+        grouping: [["month"]],
         pagination: { page: 2, size: 3 },
         selection: [{ metric: "events" }],
       },
@@ -291,19 +299,10 @@ export function listCalendarEventsRequests(
       },
     ],
     [
-      "during filter",
-      {
-        filtering: [rule("", "IS_ANY_OF", ["during_month_2026_04"])],
-        grouping: [["during_day"]],
-        pagination,
-        selection,
-      },
-    ],
-    [
       "daylight saving",
       {
         filtering: [rule("date", "BETWEEN", ["2026-03-07", "2026-03-09"])],
-        grouping: [["during_day"]],
+        grouping: [["day"]],
         pagination,
         selection,
       },
@@ -319,20 +318,6 @@ export function listCalendarEventsRequests(
     ...eventSorts,
     ...filters,
     ...pages,
-  ];
-}
-
-/** The tags requests the comparison runs. */
-export function listTagsRequests(): ComparisonRequest[] {
-  return [
-    ...WINDOWS.map(([name, filtering]): ComparisonRequest => [
-      `tags ${name}`,
-      { filtering },
-    ]),
-    ...RULES.map(([field, operator, values]): ComparisonRequest => [
-      `tags ${field} ${operator} ${values.join(",")}`,
-      { filtering: [rule(field, operator, values)] },
-    ]),
   ];
 }
 
@@ -393,24 +378,22 @@ function listSpanRequests(
   const measured = [{ metric: "events" }, ...spans];
 
   return [
-    ...["sign", "during_month", "during_day", "body", "weekday"].map(
-      (level): ComparisonRequest => [
-        `spans by ${level}`,
-        {
-          filtering: year,
-          grouping: [[level]],
-          pagination,
-          selection: measured,
-        },
-      ],
-    ),
+    ...["sign", "month", "body", "weekday"].map((level): ComparisonRequest => [
+      `spans by ${level}`,
+      {
+        filtering: year,
+        grouping: [[level]],
+        pagination,
+        selection: measured,
+      },
+    ]),
     [
-      "spans with columns and tags",
+      "spans with columns and attributes",
       {
         filtering: year,
         grouping: [["sign"]],
         pagination,
-        selection: [...spans, { column: "name" }, { tag: "body" }],
+        selection: [...spans, { column: "name" }, { attribute: "body" }],
       },
     ],
     [
@@ -444,11 +427,11 @@ function rule(
   };
 }
 
-/** Every metric, column and counted tag as selection items. */
+/** Every metric, column and counted attribute as selection items. */
 function selectAll(metrics: readonly string[]): unknown[] {
   return [
     ...metrics.map((metric) => ({ metric })),
     ...COLUMNS.map((column) => ({ column })),
-    ...COUNTED_TAGS.map((tag) => ({ tag })),
+    ...COUNTED_ATTRIBUTES.map((attribute) => ({ attribute })),
   ];
 }

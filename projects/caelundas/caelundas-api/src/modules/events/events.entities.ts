@@ -3,10 +3,10 @@ import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
 // 🧬 Entities
 
 /**
- * A tag an event carries: a value of one field.
+ * An attribute an event carries: a value of one field.
  */
-@ObjectType("CalendarEventTag")
-export class CalendarEventTagEntity {
+@ObjectType("CalendarEventAttribute")
+export class CalendarEventAttributeEntity {
   @Field(() => Int, {
     description: "1 for a value, 0 for a field.",
   })
@@ -15,7 +15,7 @@ export class CalendarEventTagEntity {
   @Field(() => ID)
   id!: string;
 
-  @Field(() => String, { description: "The tag's own label." })
+  @Field(() => String, { description: "The attribute's own label." })
   name!: string;
 
   @Field(() => [String], {
@@ -29,7 +29,7 @@ export class CalendarEventTagEntity {
   path!: string;
 
   @Field(() => String, {
-    description: "The tag's name as a slug, unique among its siblings.",
+    description: "The attribute's name as a slug, unique among its siblings.",
   })
   slug!: string;
 }
@@ -40,6 +40,12 @@ export class CalendarEventTagEntity {
  */
 @ObjectType("CalendarEvent")
 export class CalendarEventEntity {
+  @Field(() => [CalendarEventAttributeEntity], {
+    description:
+      "The attributes the event was given, in path order, those the selection keeps.",
+  })
+  attributes!: CalendarEventAttributeEntity[];
+
   @Field(() => Int, {
     description:
       "Whole minutes from start to end, 0 for an instant; null with an open edge, or when the selection leaves out the duration column.",
@@ -87,12 +93,6 @@ export class CalendarEventEntity {
     nullable: true,
   })
   startLocalHour!: null | number;
-
-  @Field(() => [CalendarEventTagEntity], {
-    description:
-      "The tags the event was given, in path order, those the selection keeps.",
-  })
-  tags!: CalendarEventTagEntity[];
 
   @Field(() => String, {
     description: "The observer's IANA time zone.",
