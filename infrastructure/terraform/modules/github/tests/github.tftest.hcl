@@ -4,7 +4,6 @@ variables {
   owner                                 = "organizzolini"
   repository                            = "codebase"
   github_token                          = "mock-token"
-  openwiki_model_id                     = "@preset/refresh-documentation"
   sempientor_model_id                   = "@preset/sempientor"
   sempientor_openrouter_api_key         = "mock-sempientor-key"
   sempientor_embedding_model            = "nvidia/nemotron-3.5-embed-8b:free"
@@ -27,8 +26,8 @@ run "configures_squash_only_repository_and_actions_variables" {
   }
 
   assert {
-    condition     = github_actions_variable.openwiki_model_id.value == "@preset/refresh-documentation" && github_actions_variable.nx_cache_bucket.value == "organizzolini-nx-cache"
-    error_message = "The Actions variables must point at the OpenRouter preset and Nx cache bucket."
+    condition     = github_actions_variable.nx_cache_bucket.value == "organizzolini-nx-cache"
+    error_message = "The NX_CACHE_BUCKET Actions variable must name the Nx cache bucket."
   }
 
   assert {
