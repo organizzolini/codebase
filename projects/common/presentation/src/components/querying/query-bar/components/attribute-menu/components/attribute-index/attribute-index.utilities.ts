@@ -43,7 +43,7 @@ export function expandLevels(
       const isTaken =
         strip === "sort" ? isSortable : isGroupable || isGroupingRequired;
 
-      for (const link of (isTaken && attribute.parents) || []) {
+      for (const link of isTaken ? attribute.parents : []) {
         if (link.slug !== level) continue;
 
         // A stepped attribute is grouped by its first step.
@@ -79,7 +79,7 @@ export function indexAttributes(
     const { parents, slug, valueType } = attribute;
     bySlug.set(slug, attribute);
 
-    if (!parents?.length) roots.push(attribute);
+    if (parents.length === 0) roots.push(attribute);
 
     if ((valueType ?? "CATEGORY") !== "CATEGORY") inputs.add(slug);
 
@@ -151,7 +151,7 @@ export function toChildren(
   const orders = new Map<string, number[]>();
 
   for (const child of attributes) {
-    for (const { order, slug } of child.parents ?? []) {
+    for (const { order, slug } of child.parents) {
       const siblings = children.get(slug) ?? [];
       const held = orders.get(slug) ?? [];
       let at = held.length;
@@ -207,7 +207,7 @@ function toDeepestFirst(
   const roots = new Set<string>();
 
   for (const { parents, slug } of attributes) {
-    if (!parents?.length) roots.add(slug);
+    if (parents.length === 0) roots.add(slug);
   }
 
   // 0 is a root, 1 an attribute and 2 a value.
@@ -217,9 +217,9 @@ function toDeepestFirst(
 
   for (const attribute of attributes) {
     const { parents } = attribute;
-    let depth = parents?.length ? 2 : 0;
+    let depth = parents.length > 0 ? 2 : 0;
 
-    for (const { slug } of parents ?? []) {
+    for (const { slug } of parents) {
       if (roots.has(slug)) depth = 1;
     }
 
@@ -240,20 +240,20 @@ function toOffered(
   const roots = new Set<string>();
 
   for (const { parents, slug } of attributes) {
-    if (!parents?.length) roots.add(slug);
+    if (parents.length === 0) roots.add(slug);
   }
 
   for (const attribute of attributes) {
     const { isFilteringRequired, isGroupingRequired, parents, slug } =
       attribute;
     const strips = [
-      [filter, attribute.isFilterable === true || isFilteringRequired],
-      [group, attribute.isGroupable === true || isGroupingRequired === true],
-      [sort, attribute.isSortable === true],
+      [filter, attribute.isFilterable || isFilteringRequired],
+      [group, attribute.isGroupable || isGroupingRequired],
+      [sort, attribute.isSortable],
     ] as const;
     const held = [slug];
 
-    for (const parent of parents ?? []) {
+    for (const parent of parents) {
       if (roots.has(parent.slug)) held.push(parent.slug);
     }
 

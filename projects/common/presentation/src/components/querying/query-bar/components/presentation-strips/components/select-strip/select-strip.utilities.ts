@@ -128,7 +128,7 @@ export function toSharedChoices(catalog: QueryCatalog): SelectChoices {
   const lists: SelectChoices = { offered: [], tree: [] };
 
   for (const root of catalog.attributes) {
-    if (root.parents?.length) continue;
+    if (root.parents.length > 0) continue;
 
     const beneath = children.get(root.slug);
     const heading = beneath && root.name;
@@ -137,7 +137,7 @@ export function toSharedChoices(catalog: QueryCatalog): SelectChoices {
       const nested: SelectRow[] = [];
 
       for (const value of (beneath && children.get(attribute.slug)) ?? []) {
-        if (value.isSelectable !== true) continue;
+        if (!value.isSelectable) continue;
 
         nested.push({
           disabled: value.isDisabled,
@@ -151,7 +151,7 @@ export function toSharedChoices(catalog: QueryCatalog): SelectChoices {
       }
 
       addChoice(lists, {
-        isSelectable: attribute.isSelectable === true,
+        isSelectable: attribute.isSelectable,
         nested,
         row: {
           disabled: attribute.isDisabled,

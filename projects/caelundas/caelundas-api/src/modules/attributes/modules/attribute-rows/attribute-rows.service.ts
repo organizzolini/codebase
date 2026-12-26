@@ -9,7 +9,6 @@ import {
   COMPARISON_OPERATORS,
   DERIVED_ROOT_KEY,
   DERIVED_ROWS,
-  DISCRETE_VALUE_TYPE,
   DURATION_FACTS,
   DURATION_FLAGS,
   DURATION_KEY,
@@ -17,7 +16,6 @@ import {
   EVENT_TIMES_AFTER_KEY,
   ROW_DEFAULTS,
   SINGLE_VALUED_KEYS,
-  STRIP_FLAGS,
   WEEKDAY_VALUES,
 } from "./attribute-rows.constants";
 
@@ -61,32 +59,33 @@ export class AttributeRowsService {
   }
 
   /** The filters read off an event's columns, and weekday's values. */
-  private toDerivedRows(after: number): GraphQLData<Attribute>[] {
+  private toDerivedRows(
+    after: number,
+  ): Record<"attributes" | "values", GraphQLData<Attribute>[]> {
     const toDerived = (
       row: DerivedRow,
-      parent: null | string,
+      parent: string,
       order: number,
     ): GraphQLData<Attribute> => ({
       ...ROW_DEFAULTS,
       ...row,
-      isDiscrete: row.valueType === DISCRETE_VALUE_TYPE,
       isFilterable: true,
       isGroupable: false,
       isGroupingDefault: false,
-      isMultivalued: false,
-      isNumeric: row.valueType === AttributeValueType.NUMBER,
       isSelectable: false,
       isSortable: false,
-      parent,
-      parents: [{ order, slug: parent ?? DERIVED_ROOT_KEY }],
+      parents: [{ order, slug: parent }],
       section: "Event",
-      strips: ["filter"],
     });
 
-    return [
-      ...DERIVED_ROWS.map((row, at) => toDerived(row, null, after + at + 1)),
-      ...WEEKDAY_VALUES.map((row, at) => toDerived(row, "weekday", at + 1)),
-    ];
+    return {
+      attributes: DERIVED_ROWS.map((row, at) =>
+        toDerived(row, DERIVED_ROOT_KEY, after + at + 1),
+      ),
+      values: WEEKDAY_VALUES.map((row, at) =>
+        toDerived(row, "weekday", at + 1),
+      ),
+    };
   }
 
   /** Each attribute's row, ordered among those of its root. */
@@ -158,24 +157,16 @@ export class AttributeRowsService {
     return [...CATEGORY_OPERATORS, ...(isNumbered ? COMPARISON_OPERATORS : [])];
   }
 
-  /** What a node says of itself, and the strips its flags offer it to. */
+  /** What a node says of itself, over what every row holds. */
   private toRow(
     node: AttributeNode,
     facts: Partial<GraphQLData<Attribute>>,
   ): GraphQLData<Attribute> {
-    const valueType = facts.valueType ?? null;
-    const isFilterable = facts.isFilterable ?? node.isFilterable;
-    const flags = {
-      ...node,
-      isGroupable: facts.isGroupable ?? node.isGroupable,
-    };
-
     return {
       ...ROW_DEFAULTS,
       icon: node.icon,
-      isDiscrete: valueType === DISCRETE_VALUE_TYPE,
-      isFilterable,
-      isGroupable: flags.isGroupable,
+      isFilterable: node.isFilterable,
+      isGroupable: node.isGroupable,
       isGroupingDefault: node.isDefaultGroup,
       isSelectable: node.isSelectable,
       isSortable: node.isSortable,
@@ -183,10 +174,7 @@ export class AttributeRowsService {
       note: node.note ?? "",
       operators: [],
       slug: node.key,
-      strips: STRIP_FLAGS.flatMap(([strip, flag]) =>
-        flags[flag] ? [strip] : [],
-      ),
-      valueType,
+      valueType: null,
       ...facts,
     };
   }
@@ -205,7 +193,6 @@ export class AttributeRowsService {
             count: counts?.get(value.id) ?? 0,
             // Only an attribute is a level; its values are headings of one.
             isGroupable: false,
-            parent: field.key,
             parents: [{ order: at + 1, slug: field.key }],
             section: value.section,
           },
@@ -247,9 +234,9 @@ export class AttributeRowsService {
         ),
       ),
       ...this.toFieldRows(fields, options),
-      ...derived.filter(({ parent }) => parent === null),
+      ...derived.attributes,
       ...this.toValueRows(fields, options),
-      ...derived.filter(({ parent }) => parent !== null),
+      ...derived.values,
     ];
   }
 }

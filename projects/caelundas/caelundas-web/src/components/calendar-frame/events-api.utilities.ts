@@ -300,7 +300,7 @@ export function toFacets(
 
   // Loops rather than callbacks keep the call stacks shallow. Roots come first, then attributes, then values.
   for (const row of rows) {
-    const [parent] = row.parents ?? [];
+    const [parent] = row.parents;
 
     if (parent === undefined) {
       roots.add(row.slug);
@@ -312,7 +312,7 @@ export function toFacets(
       const list: FacetValueFieldsFragment[] = [];
 
       values.set(row.slug, list);
-      if (row.isGroupable === true) groupable.add(row.slug);
+      if (row.isGroupable) groupable.add(row.slug);
       facets.push(toFacet(row, list));
     }
   }
@@ -362,9 +362,7 @@ function facetsOptions(
 function isEventAttribute(row: AttributeFieldsFragment): boolean {
   return (
     row.valueType !== "DATE" &&
-    (row.isGroupable === true ||
-      row.isSortable === true ||
-      row.isSelectable === true)
+    (row.isGroupable || row.isSortable || row.isSelectable)
   );
 }
 
@@ -421,7 +419,7 @@ function toDateFacets(
 
     const eventField = toEventField(row);
 
-    for (const step of row.groupingSteps ?? []) {
+    for (const step of row.groupingSteps) {
       const period = PERIODS_BY_SLUG.get(step.slug);
 
       if (period !== undefined) {
@@ -437,8 +435,8 @@ function toDateFacets(
 function toEventField(row: AttributeFieldsFragment): EventFieldFragment {
   return {
     icon: row.icon,
-    isSelectable: row.isSelectable === true,
-    isSortable: row.isSortable === true,
+    isSelectable: row.isSelectable,
+    isSortable: row.isSortable,
     name: row.name,
     note: row.note || null,
     slug: row.slug,
@@ -453,7 +451,7 @@ function toFacet(
   const facet = { ...toFacetFields(row), isDerived: false, values };
 
   // The event's own column and sort stand for it in Select and Sort.
-  return row.groupingSteps?.length || row.valueType === "DURATION"
+  return row.groupingSteps.length > 0 || row.valueType === "DURATION"
     ? {
         ...facet,
         eventField: toEventField(row),
@@ -471,10 +469,10 @@ function toFacetFields(
     icon: row.icon,
     id: row.slug,
     isDefaultGroup: row.isGroupingDefault,
-    isFilterable: row.isFilterable === true,
-    isGroupable: row.isGroupable === true,
-    isSelectable: row.isSelectable === true,
-    isSortable: row.isSortable === true,
+    isFilterable: row.isFilterable,
+    isGroupable: row.isGroupable,
+    isSelectable: row.isSelectable,
+    isSortable: row.isSortable,
     name: row.name,
     note: row.note || null,
     section: row.section,

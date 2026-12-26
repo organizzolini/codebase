@@ -1,4 +1,7 @@
-import type { AttributeStrip } from "./components/attribute-menu/attribute-menu.types";
+import type {
+  Attribute,
+  AttributeStrip,
+} from "./components/attribute-menu/attribute-menu.types";
 import type {
   QueryBarIcons,
   QueryCatalogOption,
@@ -17,6 +20,19 @@ export const ARRANGEMENT_STRIPS: readonly AttributeStrip[] = [
   "sort",
   "filter",
 ];
+
+/** An attribute no menu offers, for one to say what it is. */
+export const BARE_ATTRIBUTE = {
+  isDisabled: false,
+  isFilterable: false,
+  isFilteringRequired: false,
+  isGroupable: false,
+  isMultivalued: false,
+  isSelectable: false,
+  isSortable: false,
+  note: "",
+  parents: [],
+} satisfies Partial<Attribute>;
 
 /** Starts a caller's row's value in a menu, apart from the catalog's. */
 export const CALLER_PREFIX = "caller:";

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
 import { countFilterNodes } from "../../../../../../query-bar.utilities";
 
 import { OptionGroups } from "./option-groups";
@@ -20,10 +21,8 @@ describe(OptionGroups, () => {
               slug: "shade",
             },
           ],
-          isDisabled: false,
-          isFilteringRequired: false,
+          ...BARE_ATTRIBUTE,
           name: "Color",
-          note: "",
           slug: "color",
         }}
         className="option-groups"
@@ -65,10 +64,8 @@ describe(OptionGroups, () => {
                 slug: "shade",
               },
             ],
-            isDisabled: false,
-            isFilteringRequired: false,
+            ...BARE_ATTRIBUTE,
             name: "Color",
-            note: "",
             slug: "color",
           }}
           limits={{ filterNodes }}

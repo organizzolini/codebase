@@ -1,5 +1,6 @@
 import { canScore } from "../../../../../query-link/query-link.utilities";
 import {
+  BARE_ATTRIBUTE,
   RELEVANCE_DEFAULT,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
@@ -239,7 +240,7 @@ export function toMenuAttributes(
   }
 
   for (const { parents, slug } of listed) {
-    for (const parent of replaces.has(slug) ? (parents ?? []) : []) {
+    for (const parent of replaces.has(slug) ? parents : []) {
       headings.add(parent.slug);
     }
   }
@@ -467,8 +468,8 @@ function toWithResults(
 
   for (const { disabled, links, name, note = "", slug } of others.values()) {
     results.push({
+      ...BARE_ATTRIBUTE,
       isDisabled: disabled === true,
-      isFilteringRequired: false,
       isSortable: true,
       links,
       name,
@@ -481,11 +482,9 @@ function toWithResults(
   if (results.length === 0) return listed;
 
   const root: MenuAttribute = {
-    isDisabled: false,
-    isFilteringRequired: false,
+    ...BARE_ATTRIBUTE,
     isSortHeading: true,
     name: "Results",
-    note: "",
     slug: RESULTS_ROOT,
   };
 

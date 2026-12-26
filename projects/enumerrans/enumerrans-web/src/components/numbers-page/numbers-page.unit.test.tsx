@@ -374,7 +374,7 @@ describe(NumbersPage, () => {
       serveNumbersApi();
       renderPage();
       const root = TAG_ATTRIBUTES.find(
-        ({ slug }) => slug === row.parents?.[0]?.slug,
+        ({ slug }) => slug === row.parents[0]?.slug,
       );
 
       const tree = await openMenu("Select");
@@ -386,7 +386,7 @@ describe(NumbersPage, () => {
           .map((item) => item.textContent),
       ).toStrictEqual(
         TAG_ATTRIBUTES.flatMap(({ name, parents }) =>
-          (parents ?? [])
+          parents
             .filter(({ slug }) => slug === row.slug)
             .map(({ order }) => ({ name, order })),
         )

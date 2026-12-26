@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
@@ -10,11 +11,9 @@ import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const DAY: Attribute = {
-  isDisabled: false,
+  ...BARE_ATTRIBUTE,
   isFilterable: true,
-  isFilteringRequired: false,
   name: "made",
-  note: "",
   parents: [{ order: 5, slug: "record" }],
   slug: "made",
   valueType: "DATE",

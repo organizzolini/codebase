@@ -658,7 +658,7 @@ function toAttributeRow(
 
   return {
     count,
-    groupingSteps: null,
+    groupingSteps: [],
     icon: attribute.icon ?? null,
     isDisabled: false,
     isFilterable: flags.isFilterable,

@@ -8,7 +8,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **analytical**: The DuckLake copies of the tables, which `attributes` and `meanders` read.
 - **binder**: Collects the values a statement binds, so none reaches the SQL text.
 - **db**:
-- **discrete**: Said of an attribute that has a set of options: a field with values.
 - **filterable**: Said of an attribute a filter may name.
 - **forget**: Drops a kept answer that failed to build, so the next request builds again.
 - **golden**:

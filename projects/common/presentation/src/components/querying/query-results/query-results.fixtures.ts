@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createElement, Fragment } from "react";
 
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import { toQueryInput } from "../query-bar/query-bar.utilities";
 import { createQueryClient } from "../query-client/query-client.utilities";
 
@@ -54,11 +55,9 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 
 export const CATALOG: QueryCatalog = {
   attributes: ["Color", "Shape"].map((name) => ({
-    isDisabled: false,
-    isFilteringRequired: false,
+    ...BARE_ATTRIBUTE,
     isGroupable: true,
     name,
-    note: "",
     slug: name.toLowerCase(),
   })),
   displays: [],

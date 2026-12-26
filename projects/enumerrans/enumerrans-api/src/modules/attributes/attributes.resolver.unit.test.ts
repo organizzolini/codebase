@@ -116,7 +116,7 @@ describe(AttributesResolver, () => {
 
   it("answers the constants with no database call at all", async () => {
     const answer = await ask(`
-      attributes { slug name note oeis isNumeric operators strips parents { slug order } implies }
+      attributes { slug name note oeis valueType operators isFilterable parents { slug order } implies }
       limits { filterNodes groupingFilters }
       measures { slug }
       metrics { slug }

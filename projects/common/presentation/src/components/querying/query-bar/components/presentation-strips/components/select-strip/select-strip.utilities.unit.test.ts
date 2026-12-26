@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
 import { toSelectMenu, toSharedChoices } from "./select-strip.utilities";
@@ -53,11 +54,9 @@ describe("select-strip.utilities", () => {
         slug: string,
         parent?: string,
       ): QueryCatalog["attributes"][number] => ({
-        isDisabled: false,
-        isFilteringRequired: false,
+        ...BARE_ATTRIBUTE,
         isSelectable: true,
         name: slug,
-        note: "",
         parents: parent === undefined ? [] : [{ order: 1, slug: parent }],
         slug,
       });

@@ -434,15 +434,18 @@ function toOffered({
     // A root is offered wherever anything of its is.
     const named: QueryCatalogOption[] = [attribute];
 
-    for (const { slug } of attribute.parents ?? []) {
+    for (const { slug } of attribute.parents) {
       const parent = bySlug.get(slug);
 
-      if (parent && !parent.parents?.length) named.push(parent);
+      if (parent?.parents.length === 0) named.push(parent);
     }
 
     // A value is under no root and is no field: no strip names it as one.
     for (const strip of ["filter", "group", "sort"] as const) {
-      if (offers[strip] && (named.length > 1 || !attribute.parents?.length)) {
+      if (
+        offers[strip] &&
+        (named.length > 1 || attribute.parents.length === 0)
+      ) {
         offered[strip].push(...named);
       }
     }

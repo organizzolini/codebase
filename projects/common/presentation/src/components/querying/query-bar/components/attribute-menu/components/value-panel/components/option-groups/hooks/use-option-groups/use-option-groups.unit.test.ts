@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
+
 import { useOptionGroups } from "./use-option-groups";
 
 import type { QueryState } from "../../../../../../../../query-bar.types";
@@ -25,10 +27,8 @@ const SIZE: Attribute = {
       slug: "by-hundred",
     },
   ],
-  isDisabled: false,
-  isFilteringRequired: false,
+  ...BARE_ATTRIBUTE,
   name: "Size",
-  note: "",
   slug: "size",
 };
 const EMPTY: QueryState = { display: [], layout: "table" };

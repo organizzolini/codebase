@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { AttributeMenu } from "../../../attribute-menu/attribute-menu";
 import {
   renderSampleValuePanel,
@@ -114,10 +115,8 @@ describe(RowActions, () => {
     render(
       <RowActions
         attribute={{
-          isDisabled: false,
-          isFilteringRequired: false,
+          ...BARE_ATTRIBUTE,
           name: "look",
-          note: "",
           slug: "look",
         }}
         className="row-actions"

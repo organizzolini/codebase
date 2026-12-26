@@ -108,7 +108,7 @@ export type ViewingInput = {
 export type AttributesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttributesQuery = { attributes: { attributes: Array<{ count: number | null, isDisabled: boolean, isFilterable: boolean | null, isFilteringRequired: boolean, isGroupable: boolean | null, isGroupingDefault: boolean, isMultivalued: boolean | null, isSelectable: boolean | null, isSelectingDefault: boolean, isSortable: boolean | null, isSortingDefault: boolean, link: string | null, name: string, note: string, operators: Array<ConditionOperator>, slug: string, valueType: AttributeValueType | null, defaultFilter: { operator: ConditionOperator, values: Array<string> } | null, parents: Array<{ order: number, slug: string }> | null }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingAttributes: number | null, sortingLevels: number } } };
+export type AttributesQuery = { attributes: { attributes: Array<{ count: number | null, isDisabled: boolean, isFilterable: boolean, isFilteringRequired: boolean, isGroupable: boolean, isGroupingDefault: boolean, isMultivalued: boolean, isSelectable: boolean, isSelectingDefault: boolean, isSortable: boolean, isSortingDefault: boolean, link: string | null, name: string, note: string, operators: Array<ConditionOperator>, slug: string, valueType: AttributeValueType | null, defaultFilter: { operator: ConditionOperator, values: Array<string> } | null, parents: Array<{ order: number, slug: string }> }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingAttributes: number | null, sortingLevels: number } } };
 
 export type LevelQueryVariables = Exact<{
   query: QueryInput;

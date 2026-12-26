@@ -141,7 +141,7 @@ export function listUnloaded(catalog: QueryCatalog): ReadonlySet<string> {
   }
 
   for (const { parents } of catalog.attributes) {
-    for (const parent of parents ?? []) unloaded.delete(parent.slug);
+    for (const parent of parents) unloaded.delete(parent.slug);
   }
 
   return unloaded;

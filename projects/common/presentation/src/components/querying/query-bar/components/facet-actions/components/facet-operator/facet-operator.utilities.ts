@@ -33,7 +33,7 @@ export function listChoices(
   const field = rule?.field ?? "";
   // A step's ranges are only ever any of, or none of.
   const attribute = index.ranged.has(field)
-    ? { operators: ["IS"] }
+    ? { isMultivalued: false, operators: ["IS"] }
     : index.attributes.get(field);
 
   if (strip !== "filter" || !rule || !attribute) return choices;
@@ -149,7 +149,7 @@ function toPickingComparisons(
       ? (["ANY"] as const)
       : ([
           ...(listed.has("IS") ? (["IS"] as const) : []),
-          ...(listed.has("ALL_OF") && isMultivalued === true
+          ...(listed.has("ALL_OF") && isMultivalued
             ? (["ALL_OF"] as const)
             : []),
           ...(listed.has("ANY") ? (["ANY"] as const) : []),

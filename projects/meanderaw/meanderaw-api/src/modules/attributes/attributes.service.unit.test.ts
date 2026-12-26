@@ -111,14 +111,12 @@ describe(AttributesService, () => {
           isGroupingRequired: false,
           note: "",
           operators: [],
-          parent: null,
-          strips: [],
         },
       ],
     });
   });
 
-  it("answers each flag from its column, and the strips they set", async () => {
+  it("answers each flag from its column", async () => {
     expect.hasAssertions();
 
     const service = await build([
@@ -134,7 +132,6 @@ describe(AttributesService, () => {
         isSelectable: false,
         isSortable: false,
         operators: ["is", "all-of", "any"],
-        strips: ["filter", "group"],
       },
       {
         count: 3,
@@ -143,13 +140,12 @@ describe(AttributesService, () => {
         isSelectable: true,
         isSortable: true,
         operators: [],
-        parent: "lone",
-        strips: ["select", "sort"],
+        parents: [{ slug: "lone" }],
       },
     ]);
   });
 
-  it("calls a category discrete and multivalued, a number numeric and single", async () => {
+  it("calls a category multivalued, and nothing else", async () => {
     expect.hasAssertions();
 
     const service = await build([
@@ -160,17 +156,11 @@ describe(AttributesService, () => {
     ]);
     const { attributes } = await service.findAll();
 
-    expect(
-      attributes.map(({ isDiscrete, isMultivalued, isNumeric }) => [
-        isDiscrete,
-        isMultivalued,
-        isNumeric,
-      ]),
-    ).toStrictEqual([
-      [true, true, false],
-      [false, false, true],
-      [false, false, false],
-      [false, false, false],
+    expect(attributes.map(({ isMultivalued }) => isMultivalued)).toStrictEqual([
+      true,
+      false,
+      false,
+      false,
     ]);
   });
 
@@ -281,19 +271,6 @@ describe(AttributesService, () => {
       "number",
       null,
       null,
-    ]);
-  });
-
-  it("names a parent only for a value", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROOT, ROW, VALUE]);
-    const { attributes } = await service.findAll();
-
-    expect(attributes.map(({ parent }) => parent)).toStrictEqual([
-      null,
-      null,
-      "lone",
     ]);
   });
 

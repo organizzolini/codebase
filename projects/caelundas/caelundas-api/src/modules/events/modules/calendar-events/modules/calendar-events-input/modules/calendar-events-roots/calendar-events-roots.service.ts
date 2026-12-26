@@ -39,10 +39,10 @@ export class CalendarEventsRootsService {
     if (!filtering) return filtering;
 
     const listing = new Set(
-      rows.flatMap(({ parents }) => (parents ?? []).map(({ slug }) => slug)),
+      rows.flatMap(({ parents }) => parents.map(({ slug }) => slug)),
     );
     const offered = rows.map((row) =>
-      row.parents?.length && listing.has(row.slug)
+      row.parents.length > 0 && listing.has(row.slug)
         ? { ...row, parents: [...row.parents, { order: 0, slug: row.slug }] }
         : row,
     );
@@ -63,10 +63,10 @@ export class CalendarEventsRootsService {
     if (!grouping) return grouping;
 
     const offered = rows.filter(
-      ({ isGroupable, parents }) => isGroupable === true || !parents?.length,
+      ({ isGroupable, parents }) => isGroupable || parents.length === 0,
     );
     const steps = new Map(
-      rows.map(({ groupingSteps, slug }) => [slug, groupingSteps?.[0]?.slug]),
+      rows.map(({ groupingSteps, slug }) => [slug, groupingSteps[0]?.slug]),
     );
     const levels = [
       ...new Set(
@@ -124,7 +124,7 @@ export class CalendarEventsRootsService {
     rows: readonly GraphQLData<Attribute>[],
   ): GraphQLData<SortLevelInput>[] {
     const offered = rows.filter(
-      ({ isSortable, parents }) => isSortable === true || !parents?.length,
+      ({ isSortable, parents }) => isSortable || parents.length === 0,
     );
     const expanded = new Map<string, GraphQLData<SortLevelInput>>();
 

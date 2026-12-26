@@ -90,16 +90,14 @@ const attributesSchema = z.object({
     attributes: z.array(
       z.object({
         count: z.number().nullable(),
-        groupingSteps: z.array(z.object({ slug: z.string() })).nullable(),
+        groupingSteps: z.array(z.object({ slug: z.string() })),
         isFilterable: z.boolean(),
         isGroupable: z.boolean(),
-        isMultivalued: z.boolean().nullable(),
+        isMultivalued: z.boolean(),
         isSelectable: z.boolean(),
         isSortable: z.boolean(),
         operators: z.array(z.string()),
-        parents: z
-          .array(z.object({ order: z.number(), slug: z.string() }))
-          .nullable(),
+        parents: z.array(z.object({ order: z.number(), slug: z.string() })),
         slug: z.string(),
         valueType: z.string().nullable(),
       }),
@@ -372,7 +370,7 @@ describe("calendar events input", { timeout: 120_000 }, () => {
     expect.hasAssertions();
 
     const rows = await readRows();
-    const roots = rows.filter(({ parents }) => parents === null);
+    const roots = rows.filter(({ parents }) => parents.length === 0);
 
     expect(roots.map(({ slug }) => slug)).toContain("root-test");
     expect(
@@ -385,7 +383,7 @@ describe("calendar events input", { timeout: 120_000 }, () => {
       ]),
     ).not.toContain(true);
     const values = rows.filter(
-      ({ parents }) => parents && !parents[0]?.slug.startsWith("root-"),
+      ({ parents }) => parents[0]?.slug.startsWith("root-") === false,
     );
 
     expect(
@@ -393,7 +391,7 @@ describe("calendar events input", { timeout: 120_000 }, () => {
     ).not.toContain(true);
     expect(
       rows.find(({ slug }) => slug === "duration")?.groupingSteps,
-    ).toBeNull();
+    ).toStrictEqual([]);
   });
 
   it("takes every comparison it lists for each kind of attribute, and no other", async () => {
@@ -403,7 +401,7 @@ describe("calendar events input", { timeout: 120_000 }, () => {
     const kinds = new Map(
       rows
         .filter(({ isFilterable }) => isFilterable)
-        .filter(({ parents }) => parents?.[0]?.slug.startsWith("root-"))
+        .filter(({ parents }) => parents[0]?.slug.startsWith("root-"))
         .map((row) => [
           `${String(row.valueType)} ${row.operators.join(",")}`,
           row,
@@ -414,7 +412,7 @@ describe("calendar events input", { timeout: 120_000 }, () => {
 
     for (const [kind, { operators, slug }] of kinds) {
       const value =
-        rows.find(({ parents }) => parents?.[0]?.slug === slug)?.slug ?? "1";
+        rows.find(({ parents }) => parents[0]?.slug === slug)?.slug ?? "1";
 
       for (const operator of Object.keys(ConditionOperator)) {
         const condition = on(slug, operator, ...valuesFor(operator, value));

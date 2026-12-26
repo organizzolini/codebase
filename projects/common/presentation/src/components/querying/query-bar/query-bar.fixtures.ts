@@ -1,3 +1,5 @@
+import { BARE_ATTRIBUTE } from "./query-bar.constants";
+
 import type { Attribute } from "./components/attribute-menu/attribute-menu.types";
 import type {
   QueryCatalog,
@@ -13,10 +15,8 @@ const toSample = (
   name: string,
   facts: Partial<Attribute> = {},
 ): Attribute => ({
-  isDisabled: false,
-  isFilteringRequired: false,
+  ...BARE_ATTRIBUTE,
   name,
-  note: "",
   slug,
   ...facts,
 });

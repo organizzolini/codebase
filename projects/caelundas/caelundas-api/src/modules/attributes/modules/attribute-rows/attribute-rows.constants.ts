@@ -1,4 +1,4 @@
-import { ConditionOperator, QueryStrip } from "@codebase/interface";
+import { ConditionOperator } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 
 import { WEEKDAY_NAMES } from "../../attributes.constants";
@@ -81,7 +81,6 @@ export const DURATION_FLAGS = {
 
 /** What `duration` says of itself: it compares minutes, and holds units. */
 export const DURATION_FACTS = {
-  isNumeric: true,
   note: "How long an event lasts. A filter compares whole minutes, 0 for an instant; a group is the largest unit it reaches.",
   valueType: AttributeValueType.DURATION,
 } as const;
@@ -129,14 +128,6 @@ export const DERIVED_ROWS: readonly DerivedRow[] = [
 /** The root the derived filters are listed under, after its attributes. */
 export const DERIVED_ROOT_KEY = "root-event";
 
-/** Each strip, with the flag that offers a row to it. */
-export const STRIP_FLAGS = [
-  [QueryStrip.FILTER, "isFilterable"],
-  [QueryStrip.GROUP, "isGroupable"],
-  [QueryStrip.SELECT, "isSelectable"],
-  [QueryStrip.SORT, "isSortable"],
-] as const;
-
 /** What every row holds unless its level says otherwise. */
 export const ROW_DEFAULTS = {
   count: null,
@@ -146,13 +137,8 @@ export const ROW_DEFAULTS = {
   isFilteringRequired: false,
   isGroupingRequired: false,
   isMultivalued: false,
-  isNumeric: false,
   isSelectingDefault: false,
   isSortingDefault: false,
-  parent: null,
   parents: [],
   section: null,
 } satisfies Partial<GraphQLData<Attribute>>;
-
-/** The value types whose rows offer a set of options. */
-export const DISCRETE_VALUE_TYPE = AttributeValueType.CATEGORY;

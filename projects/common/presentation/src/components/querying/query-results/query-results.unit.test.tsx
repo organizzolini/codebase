@@ -12,6 +12,7 @@ import { useState } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
@@ -39,10 +40,8 @@ configure({ asyncUtilTimeout: 4000 });
 const SHARED_CATALOG: QueryCatalog = {
   attributes: [
     {
-      isDisabled: false,
-      isFilteringRequired: false,
+      ...BARE_ATTRIBUTE,
       name: "Color",
-      note: "",
       slug: "color",
     },
   ],

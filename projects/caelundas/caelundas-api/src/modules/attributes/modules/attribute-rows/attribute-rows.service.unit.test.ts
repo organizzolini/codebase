@@ -142,23 +142,20 @@ describe(AttributeRowsService, () => {
       "text",
     ]);
     expect(bySlug.get("root-body")).toMatchObject({
-      parent: null,
       parents: [],
       section: null,
       valueType: null,
     });
     expect(bySlug.get("body")).toMatchObject({
-      parent: null,
       parents: [{ order: 1, slug: "root-body" }],
       section: "Body",
     });
     expect(bySlug.get("body-moon")).toMatchObject({
-      parent: "body",
       parents: [{ order: 2, slug: "body" }],
     });
   });
 
-  it("shapes an attribute as the strips offer it", async () => {
+  it("shapes an attribute as the menus offer it", async () => {
     expect.hasAssertions();
 
     const { bySlug } = await readRows();
@@ -166,22 +163,26 @@ describe(AttributeRowsService, () => {
     expect(bySlug.get("body")).toMatchObject({
       count: null,
       isDisabled: false,
-      isDiscrete: true,
+      isFilterable: true,
       isFilteringRequired: false,
+      isGroupable: true,
       isGroupingDefault: true,
       isGroupingRequired: false,
       isMultivalued: true,
-      isNumeric: false,
+      isSelectable: true,
       isSelectingDefault: false,
+      isSortable: true,
       isSortingDefault: false,
       operators: ["is", "all-of", "any"],
-      strips: ["filter", "group", "select", "sort"],
       valueType: AttributeValueType.CATEGORY,
     });
     expect(bySlug.get("event-type")?.isMultivalued).toBe(false);
     expect(bySlug.get("body-type")).toMatchObject({
+      isFilterable: false,
+      isGroupable: false,
+      isSelectable: true,
+      isSortable: true,
       operators: [],
-      strips: ["select", "sort"],
     });
   });
 
@@ -194,15 +195,16 @@ describe(AttributeRowsService, () => {
       isFilterable: false,
       isGroupable: true,
       isMultivalued: false,
+      isSelectable: true,
       isSelectingDefault: true,
+      isSortable: true,
       operators: [],
       parents: [{ order: 3, slug: "root-event" }],
       section: "Event",
-      strips: ["group", "select", "sort"],
       valueType: AttributeValueType.DATE,
     });
     expect(
-      bySlug.get("start")?.groupingSteps?.map(({ slug }) => slug),
+      bySlug.get("start")?.groupingSteps.map(({ slug }) => slug),
     ).toStrictEqual([
       "century",
       "decade",
@@ -213,7 +215,7 @@ describe(AttributeRowsService, () => {
       "weekday",
       "hour",
     ]);
-    expect(bySlug.get("end")?.groupingSteps?.at(1)).toStrictEqual({
+    expect(bySlug.get("end")?.groupingSteps.at(1)).toStrictEqual({
       name: "Decade",
       slug: "end-decade",
     });
@@ -228,10 +230,10 @@ describe(AttributeRowsService, () => {
     // selects and sorts by the duration of each event. Grouping by it is by
     // unit, the only size it has.
     expect(bySlug.get("duration")).toMatchObject({
-      groupingSteps: null,
-      isDiscrete: false,
+      groupingSteps: [],
+      isFilterable: true,
+      isGroupable: true,
       isMultivalued: false,
-      isNumeric: true,
       isSelectable: true,
       isSortable: true,
       operators: [
@@ -244,7 +246,6 @@ describe(AttributeRowsService, () => {
         "greater-than",
         "less-than",
       ],
-      strips: ["filter", "group", "select", "sort"],
       valueType: AttributeValueType.DURATION,
     });
   });
@@ -275,12 +276,11 @@ describe(AttributeRowsService, () => {
       ["hour", "weekday", "text"].map((slug) => bySlug.get(slug)),
     ).toMatchObject([
       { operators: expect.arrayContaining(["is", "between"]) as unknown },
-      { operators: ["is", "any"], strips: ["filter"] },
-      { operators: ["contains"], strips: ["filter"] },
+      { isFilterable: true, isSortable: false, operators: ["is", "any"] },
+      { isFilterable: true, isSortable: false, operators: ["contains"] },
     ]);
     expect(bySlug.get("weekday-0")).toMatchObject({
       name: "Sunday",
-      parent: "weekday",
       parents: [{ order: 1, slug: "weekday" }],
     });
   });
@@ -296,7 +296,6 @@ describe(AttributeRowsService, () => {
       isSelectable: false,
       isSortable: false,
       operators: [],
-      strips: [],
     });
   });
 

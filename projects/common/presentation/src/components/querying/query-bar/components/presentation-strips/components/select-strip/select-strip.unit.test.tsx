@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { EMPTY_QUERY } from "../../../../query-bar.fixtures";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 
@@ -27,11 +28,9 @@ function selectable(
   facts: Partial<Attribute> = {},
 ): Attribute {
   return {
-    isDisabled: false,
-    isFilteringRequired: false,
+    ...BARE_ATTRIBUTE,
     isSelectable: true,
     name,
-    note: "",
     parents: parent === undefined ? [] : [{ order: 1, slug: parent }],
     slug: name.toLowerCase(),
     ...facts,

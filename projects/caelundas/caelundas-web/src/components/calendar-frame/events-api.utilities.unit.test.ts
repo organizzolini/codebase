@@ -273,7 +273,7 @@ describe("events api", () => {
   describe(toFacets, () => {
     const row = {
       count: null,
-      groupingSteps: null,
+      groupingSteps: [],
       icon: null,
       isDisabled: false,
       isFilterable: false,
@@ -286,7 +286,7 @@ describe("events api", () => {
       isSortable: true,
       note: "",
       operators: [],
-      parents: null,
+      parents: [],
       section: null,
       valueType: null,
     };

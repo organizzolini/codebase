@@ -119,32 +119,33 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         attributes: z.array(
           z.object({
             count: z.number().nullable(),
-            groupingSteps: z
-              .array(
-                z.object({
-                  buckets: z.array(
-                    z.object({ name: z.string(), slug: z.string() }),
-                  ),
-                  slug: z.string(),
-                }),
-              )
-              .nullable(),
-            implies: z.array(z.string()).nullable(),
+            groupingSteps: z.array(
+              z.object({
+                buckets: z.array(
+                  z.object({ name: z.string(), slug: z.string() }),
+                ),
+                slug: z.string(),
+              }),
+            ),
+            implies: z.array(z.string()),
             isDisabled: z.boolean(),
-            isDiscrete: z.boolean(),
             isFilterable: z.boolean(),
+            isGroupable: z.boolean(),
+            isSelectable: z.boolean(),
+            isSortable: z.boolean(),
             oeis: z.array(z.string()),
             operators: z.array(z.string()),
             parents: z.array(z.object({ order: z.number(), slug: z.string() })),
             slug: z.string(),
-            strips: z.array(z.string()),
+            valueType: z.string().nullable(),
           }),
         ),
       }),
     });
     const ROWS = `{ attributes { attributes {
       count groupingSteps { slug buckets { name slug } } implies isDisabled
-      isDiscrete isFilterable oeis operators parents { order slug } slug strips
+      isFilterable isGroupable isSelectable isSortable oeis operators
+      parents { order slug } slug valueType
     } } }`;
 
     const bySlugOf = async (): Promise<
@@ -158,7 +159,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       return new Map(attributes.attributes.map((found) => [found.slug, found]));
     };
 
-    it("lists the roots, the attributes and each value once, with their strips", async () => {
+    it("lists the roots, the attributes and each value once, with what may be done with each", async () => {
       const bySlug = await bySlugOf();
       const listed = new Set<string>(
         ATTRIBUTES.flatMap((attribute) =>
@@ -172,16 +173,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         ...TAGS.map(({ slug }) => slug).filter((slug) => listed.has(slug)),
       ]);
       expect(bySlug.get("abundance")).toMatchObject({
-        isDiscrete: true,
+        isFilterable: true,
+        isGroupable: true,
+        isSelectable: false,
+        isSortable: true,
         operators: ["IS", "ALL_OF", "ANY"],
         parents: [{ slug: "aliquot" }],
-        strips: ["FILTER", "GROUP", "SORT"],
+        valueType: "CATEGORY",
       });
       expect(bySlug.get("perfect")).toMatchObject({
         implies: ["multi-perfect", "in-a-loop"],
         isDisabled: false,
         isFilterable: true,
-        strips: ["FILTER", "SELECT"],
+        isGroupable: false,
+        isSelectable: true,
+        isSortable: false,
       });
       expect(bySlug.get("divisor-sum")?.oeis).toStrictEqual(
         FIELDS.find(({ slug }) => slug === "divisor-sum")?.oeis,
@@ -204,7 +210,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("lists each step's buckets as its level's headings", async () => {
       const bySlug = await bySlugOf();
       const steps = [...bySlug.values()].flatMap(
-        ({ groupingSteps }) => groupingSteps ?? [],
+        ({ groupingSteps }) => groupingSteps,
       );
 
       expect(steps.map(({ slug }) => slug).toSorted()).toStrictEqual(

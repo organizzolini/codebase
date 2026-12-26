@@ -92,15 +92,15 @@ heading:
 
 The object types every query API answers with: `Heading`, `HeadingMetric`,
 `LevelPage` and `LevelPageInfo` for a level of a grouping, and `CatalogAttribute`
-(offered in the `QueryStrip`s it lists) and `CatalogLimits` for a catalog.
+and `CatalogLimits` for a catalog.
 
 From `@codebase/interface/attributes`, `Attributes` answers everything a query
 can name in one read: each `Attribute` (a `CatalogAttribute` that also says its
-`parent`, `section`, `icon`, `link`, `count`, `value`, the defaults and whether
-it is disabled or required), each `AttributeMetric` and the limits.
-An `Attribute` may also say its `parents` (each with its `order` there), what it
-`implies`, its `valueType`, what may be done with it, its `groupingSteps` and its
-`defaultFilter`; these are nullable until every API fills them in.
+`parents` (each with its `order` there), what it `implies`, what may be done with
+it, its `groupingSteps`, the defaults and whether it is disabled or required),
+each `AttributeMetric` and the limits.
+An `Attribute`'s `count`, `value`, `valueType`, `icon`, `link`, `section` and
+`defaultFilter` are null where it has none.
 These have their own entry because NestJS adds every
 type a registered class refers to into the schema, used or not.
 
@@ -113,10 +113,10 @@ The catalog behind the query above holds, among others:
       "slug": "abundance",
       "name": "Abundance",
       "note": "Deficient, perfect, abundant and the quasi variants: the children are its filters.",
-      "isDiscrete": true,
-      "isNumeric": false,
-      "operators": ["IS"],
-      "strips": ["FILTER", "GROUP", "SELECT"]
+      "isFilterable": true,
+      "isGroupable": true,
+      "operators": ["IS", "ALL_OF", "ANY"],
+      "valueType": "CATEGORY"
     }
   ],
   "limits": {

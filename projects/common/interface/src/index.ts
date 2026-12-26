@@ -64,7 +64,6 @@ export {
   HeadingMetric,
   LevelPage,
   LevelPageInfo,
-  QueryStrip,
 } from "./modules/query-outputs/query-outputs.entities";
 export { QueryRootsModule } from "./modules/query-roots/query-roots.module";
 export { QueryRootsService } from "./modules/query-roots/query-roots.service";

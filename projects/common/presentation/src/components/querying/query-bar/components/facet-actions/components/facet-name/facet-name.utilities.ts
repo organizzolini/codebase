@@ -134,7 +134,7 @@ function toName(
     if (step.slug === field) return step.name;
   }
 
-  if (!attribute || attribute.parents?.length) return name;
+  if (!attribute || attribute.parents.length > 0) return name;
 
   let count = 0;
 

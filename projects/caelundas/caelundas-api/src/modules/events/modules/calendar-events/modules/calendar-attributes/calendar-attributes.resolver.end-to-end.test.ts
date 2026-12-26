@@ -35,8 +35,7 @@ interface CatalogAnswer {
 interface RowAnswer {
   count: null | number;
   name: string;
-  parent: null | string;
-  parents: null | { order: number; slug: string }[];
+  parents: { order: number; slug: string }[];
   slug: string;
 }
 
@@ -48,14 +47,12 @@ const CATALOG_FIELDS = `
     icon
     implies
     isDisabled
-    isDiscrete
     isFilterable
     isFilteringRequired
     isGroupable
     isGroupingDefault
     isGroupingRequired
     isMultivalued
-    isNumeric
     isSelectable
     isSelectingDefault
     isSortable
@@ -64,11 +61,9 @@ const CATALOG_FIELDS = `
     name
     note
     operators
-    parent
     parents { order slug }
     section
     slug
-    strips
     value
     valueType
   }
@@ -206,7 +201,7 @@ describe("attributes resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(attributes.find(({ slug }) => slug === "body-mars")).toMatchObject({
       count: 2,
       name: "Mars",
-      parent: "body",
+      parents: [{ slug: "body" }],
     });
   });
 

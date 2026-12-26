@@ -194,12 +194,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
 - **microtask**: The queued callback a test image uses to finish loading just after it is made.
 - **midpoint**: Center ecliptic longitude (`midpointLongitude`) of each zodiac sign in `ZODIAC_SIGNS` used when focusing a sign.
-- **multivalued**: In `isMultivalued` on the API's `Attribute`, one an event may hold several values of.
 - **modality**: How a sign acts, one of cardinal, fixed or mutable, and the value and icon that group the three.
 - **monochrome**:
 - **moon**: Attribute value naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
 - **moonrise**: The Moon crossing the horizon upward, a value of Lunar Day.
 - **moonset**: The Moon crossing the horizon downward, a value of Lunar Day.
+- **multivalued**: In `isMultivalued` on the API's `Attribute`, one an event may hold several values of.
 - **mutable**: One of the three sign modalities, alongside cardinal and fixed, offered as a value in the event filters.
 - **mutate**: To run a TanStack mutation, a read asked for by hand, as Expand all does through `mutateAsync`.
 - **mystic**: Name root of the aspect pattern whose door emoji maps to an SVG icon in the event glyph set.

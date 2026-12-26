@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../query-bar/components/attribute-menu/attribute-menu.fixtures";
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import {
   CATALOG,
   EMPTY_QUERY,
@@ -53,10 +54,8 @@ const NOTHING_OPEN: QueryState = { display: [], layout: "grid" };
 /** An attribute as an API sends one, with what a test gives it. */
 function toSample(slug: string, facts: Partial<Attribute> = {}): Attribute {
   return {
-    isDisabled: false,
-    isFilteringRequired: false,
+    ...BARE_ATTRIBUTE,
     name: slug,
-    note: "",
     slug,
     ...facts,
   };
@@ -928,9 +927,10 @@ describe("query-link utilities", () => {
   });
 
   describe("a link's ready-made ranges", () => {
-    const catalog: AttributeCatalog = {
+    const catalog: QueryCatalog = {
       attributes: [
         {
+          ...BARE_ATTRIBUTE,
           groupingSteps: [
             {
               buckets: [{ name: "0–9", slug: "0" }],
@@ -939,11 +939,8 @@ describe("query-link utilities", () => {
             },
             { name: "Plain", slug: "size-plain" },
           ],
-          isDisabled: false,
           isFilterable: true,
-          isFilteringRequired: false,
           name: "Size",
-          note: "",
           slug: "size",
           valueType: "NUMBER",
         },

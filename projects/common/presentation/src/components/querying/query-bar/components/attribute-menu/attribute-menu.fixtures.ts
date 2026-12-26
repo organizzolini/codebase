@@ -1,5 +1,7 @@
 import { createElement } from "react";
 
+import { BARE_ATTRIBUTE } from "../../query-bar.constants";
+
 import { ValuePanel } from "./components/value-panel/value-panel";
 
 import type { Attribute, RenderValuePanel } from "./attribute-menu.types";
@@ -12,13 +14,11 @@ const toSample = (
   parents: readonly (readonly [string, number])[] = [],
   facts: Partial<Attribute> = {},
 ): Attribute => ({
-  isDisabled: false,
+  ...BARE_ATTRIBUTE,
   isFilterable: true,
-  isFilteringRequired: false,
   isGroupable: true,
   isSortable: true,
   name: slug,
-  note: "",
   parents: parents.map(([parent, order]) => ({ order, slug: parent })),
   slug,
   ...facts,

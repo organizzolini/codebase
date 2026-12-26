@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
@@ -321,10 +322,8 @@ describe(listChoices, () => {
     const valued = indexAttributes([
       ...SAMPLE_ATTRIBUTES,
       {
-        isDisabled: false,
-        isFilteringRequired: false,
+        ...BARE_ATTRIBUTE,
         name: "heavy",
-        note: "",
         parents: [{ order: 1, slug: "weight" }],
         slug: "heavy",
       },

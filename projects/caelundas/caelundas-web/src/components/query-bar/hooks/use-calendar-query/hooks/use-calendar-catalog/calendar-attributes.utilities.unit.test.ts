@@ -16,7 +16,7 @@ const offered = (
   flag: "isGroupable" | "isSelectable" | "isSortable",
 ): string[] =>
   toLayoutAttributes(SAMPLE_ROWS, context)
-    .filter((attribute) => attribute[flag] === true)
+    .filter((attribute) => attribute[flag])
     .map(({ slug }) => slug);
 
 const steps = (context: LayoutContext): unknown =>

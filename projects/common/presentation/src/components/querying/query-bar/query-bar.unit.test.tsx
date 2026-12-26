@@ -20,6 +20,7 @@ import { LayoutStrip } from "./components/presentation-strips/components/layout-
 import { SelectStrip } from "./components/presentation-strips/components/select-strip/select-strip";
 import { ViewStrip } from "./components/presentation-strips/components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
+import { BARE_ATTRIBUTE } from "./query-bar.constants";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
 import type { QueryBarProperties } from "./query-bar";
@@ -922,11 +923,9 @@ describe(QueryBar, () => {
             attributes: [
               ...SAMPLE_ATTRIBUTES,
               {
-                isDisabled: false,
+                ...BARE_ATTRIBUTE,
                 isFilterable: true,
-                isFilteringRequired: false,
                 name: "tag",
-                note: "",
                 slug: "tag",
               },
             ],
@@ -1353,11 +1352,9 @@ describe(QueryBar, () => {
             attributes: [
               ...SAMPLE_ATTRIBUTES,
               {
-                isDisabled: false,
+                ...BARE_ATTRIBUTE,
                 isFilterable: true,
-                isFilteringRequired: false,
                 name: "tag",
-                note: "",
                 parents: [{ order: 5, slug: "record" }],
                 slug: "tag",
               },

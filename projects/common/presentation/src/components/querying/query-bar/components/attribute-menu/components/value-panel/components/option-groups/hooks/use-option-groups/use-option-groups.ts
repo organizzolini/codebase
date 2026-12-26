@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
+
 import type {
   QueryFilterRule,
   QueryState,
@@ -155,13 +157,7 @@ function toOptionRows(
 
   for (const { name, slug } of buckets) {
     rows.push({
-      attribute: {
-        isDisabled: false,
-        isFilteringRequired: false,
-        name,
-        note: "",
-        slug,
-      },
+      attribute: { ...BARE_ATTRIBUTE, name, slug },
       beneath: undefined,
       blocked: undefined,
       box: picked.has(slug) ? "on" : "off",

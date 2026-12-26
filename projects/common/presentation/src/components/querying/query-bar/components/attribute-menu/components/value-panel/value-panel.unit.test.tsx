@@ -3,6 +3,7 @@ import { createElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readQuery } from "../../../../../query-link/query-link.utilities";
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 
 import { ValuePanel } from "./value-panel";
 
@@ -15,10 +16,8 @@ import type { ValuePanelProperties } from "./value-panel";
 const EMPTY: QueryState = { display: [], layout: "table" };
 
 const toAttribute = (facts: Partial<Attribute>): Attribute => ({
-  isDisabled: false,
-  isFilteringRequired: false,
+  ...BARE_ATTRIBUTE,
   name: "Size",
-  note: "",
   slug: "size",
   valueType: "NUMBER",
   ...facts,

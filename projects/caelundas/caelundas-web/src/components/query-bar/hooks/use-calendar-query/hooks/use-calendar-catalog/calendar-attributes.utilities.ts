@@ -103,7 +103,7 @@ export function toAttributeIcon(
   return (attribute): ReactNode => {
     if (drawn.has(attribute.slug)) return drawn.get(attribute.slug);
 
-    const parent = known.get(attribute.parents?.[0]?.slug ?? "");
+    const parent = known.get(attribute.parents[0]?.slug ?? "");
 
     return toGlyph(attribute, parent);
   };
@@ -123,7 +123,7 @@ export function toLayoutAttributes(
 
   // The answer lists roots first, then attributes, then their values.
   for (const row of rows) {
-    const [parent] = row.parents ?? [];
+    const [parent] = row.parents;
 
     if (parent === undefined) {
       attributes.push(row);
@@ -182,7 +182,7 @@ function expandSorted(
 /** Whether a slug names a root, which a link keeps and a read never does. */
 function isRoot(attributes: readonly Attribute[], slug: string): boolean {
   for (const attribute of attributes) {
-    if (attribute.slug === slug) return !attribute.parents?.length;
+    if (attribute.slug === slug) return attribute.parents.length === 0;
   }
 
   return false;
@@ -205,7 +205,7 @@ function isSortableOn(
 ): boolean {
   if (isValue || isMetric) return false;
 
-  return isSortable === true && (!isTable || shown.has(slug));
+  return isSortable && (!isTable || shown.has(slug));
 }
 
 /** An attribute's glyph: a root's heads its attributes, a value's is its own. */
@@ -217,7 +217,7 @@ function toGlyph(
     return icon ? createElement(AttributeIcon, { name: icon }) : undefined;
   }
 
-  const isValue = Boolean(parent.parents?.length);
+  const isValue = parent.parents.length > 0;
 
   return createElement(AttributeLead, {
     icon: icon ?? undefined,
@@ -240,26 +240,21 @@ function toLayoutAttribute(
   }>,
 ): Attribute {
   const isTable = layout === "table";
-  let steps: Attribute["groupingSteps"];
+  const steps: typeof row.groupingSteps = [];
 
   // A loop rather than a callback keeps the call stacks shallow.
-  if (row.groupingSteps) {
-    const offered: typeof row.groupingSteps = [];
-
-    for (const step of row.groupingSteps) {
-      if (isOfferedGroup(step.slug, layout)) offered.push(step);
-    }
-
-    steps = offered;
+  for (const step of row.groupingSteps) {
+    if (isOfferedGroup(step.slug, layout)) steps.push(step);
   }
 
   return {
     ...row,
     groupingSteps: steps,
-    isGroupable: row.isGroupable === true && steps?.length !== 0,
+    // A stepped one whose every step the layout refuses is no group.
+    isGroupable:
+      row.isGroupable && (row.groupingSteps.length === 0 || steps.length > 0),
     // A value is no column, but one the link selects is offered, to be named.
-    isSelectable:
-      isTable && (isValue ? shown.has(row.slug) : row.isSelectable === true),
+    isSelectable: isTable && (isValue ? shown.has(row.slug) : row.isSelectable),
   };
 }
 
@@ -267,7 +262,10 @@ function toLayoutAttribute(
 function toNameColumn(shown: ReadonlySet<string>): Attribute {
   return {
     isDisabled: false,
+    isFilterable: false,
     isFilteringRequired: false,
+    isGroupable: false,
+    isMultivalued: false,
     isSelectable: true,
     isSortable: shown.has(NAME_COLUMN.slug),
     name: NAME_COLUMN.name,

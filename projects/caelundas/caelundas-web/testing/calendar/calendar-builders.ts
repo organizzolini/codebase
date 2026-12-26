@@ -157,7 +157,7 @@ function toFilterRow(
 ): AttributeFieldsFragment {
   return {
     ...toTimeRow(slug, name),
-    groupingSteps: null,
+    groupingSteps: [],
     isFilterable: true,
     isGroupable: false,
     isSelectable: false,
@@ -180,7 +180,7 @@ function toTimeRow(
     count: null,
     groupingSteps:
       prefix === undefined
-        ? null
+        ? []
         : PERIODS.map(([period, stepName]) => ({
             name: stepName,
             slug: `${prefix}${period}`,
@@ -199,7 +199,7 @@ function toTimeRow(
     note: "",
     operators: [],
     parents: isRoot
-      ? null
+      ? []
       : [{ order: prefix === "end-" ? 2 : 1, slug: ROOT_SLUG }],
     section: null,
     slug,

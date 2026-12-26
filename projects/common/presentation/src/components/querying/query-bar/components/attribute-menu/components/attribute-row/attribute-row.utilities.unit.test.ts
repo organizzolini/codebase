@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
@@ -89,10 +90,8 @@ describe(toRows, () => {
 
   it("lists the link first, then the other references", () => {
     const base = {
-      isDisabled: false,
-      isFilteringRequired: false,
+      ...BARE_ATTRIBUTE,
       name: "shape",
-      note: "",
       slug: "shape",
     };
 

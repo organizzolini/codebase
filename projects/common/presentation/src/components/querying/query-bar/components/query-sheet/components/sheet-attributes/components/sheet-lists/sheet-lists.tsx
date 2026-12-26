@@ -59,7 +59,7 @@ export function SheetLists(
   const reveal = (next: string | undefined, field: string): void => {
     // A step's filter is picked on its attribute.
     const slug = index.ranged.get(field) ?? field;
-    const parent = index.attributes.get(slug)?.parents?.[0]?.slug;
+    const parent = index.attributes.get(slug)?.parents[0]?.slug;
 
     if (next !== either) onScope(next);
 

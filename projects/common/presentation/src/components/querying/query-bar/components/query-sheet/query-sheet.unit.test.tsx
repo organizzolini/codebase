@@ -476,8 +476,8 @@ describe(QuerySheet, () => {
       const onOpen = vi.fn<(slug: string) => void>();
       show({
         attributes: ATTRIBUTES.filter(
-          ({ parents }) => parents?.[0]?.slug !== "color",
-        ).filter(({ parents }) => parents?.[0]?.slug !== "shape"),
+          ({ parents }) => parents[0]?.slug !== "color",
+        ).filter(({ parents }) => parents[0]?.slug !== "shape"),
         failedAttributes: ["shape"],
         loadingAttributes: ["color"],
         onOpen,

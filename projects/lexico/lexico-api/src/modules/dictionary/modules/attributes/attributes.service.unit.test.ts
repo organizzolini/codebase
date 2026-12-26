@@ -5,7 +5,6 @@ import {
   ConditionOperator,
   queryInputSchema,
   QueryRootsService,
-  QueryStrip,
 } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import {
@@ -86,9 +85,11 @@ describe(AttributesService, () => {
   );
   const { attributes } = service.findAll();
   const slugs = attributes.map(({ slug }) => slug);
-  const roots = attributes.filter(({ parents }) => parents?.length === 0);
+  const roots = attributes.filter(({ parents }) => parents.length === 0);
   const fields = attributes.filter(({ valueType }) => valueType !== null);
-  const values = attributes.filter(({ parent }) => parent !== null);
+  const values = attributes.filter(
+    ({ parents, valueType }) => valueType === null && parents.length > 0,
+  );
 
   /** One attribute's row. */
   const rowOf = (slug: string): (typeof attributes)[number] | undefined =>
@@ -98,7 +99,7 @@ describe(AttributesService, () => {
   const childrenOf = (parent: string): string[] =>
     attributes
       .flatMap(({ parents, slug }) =>
-        (parents ?? [])
+        parents
           .filter((link) => link.slug === parent)
           .map(({ order }) => ({ order, slug })),
       )
@@ -148,15 +149,17 @@ describe(AttributesService, () => {
     expect(
       Object.fromEntries(roots.map(({ slug }) => [slug, childrenOf(slug)])),
     ).toStrictEqual(ROOTS);
-    expect(fields.filter(({ parents }) => parents?.length !== 1)).toStrictEqual(
+    expect(fields.filter(({ parents }) => parents.length !== 1)).toStrictEqual(
       [],
     );
     expect(fields).toHaveLength(Object.values(ROOTS).flat().length);
   });
 
   it("puts every value under its attribute, which exists", () => {
-    for (const { parent, parents, slug } of values) {
-      expect(parents?.map((link) => link.slug)).toStrictEqual([parent]);
+    for (const { parents, slug } of values) {
+      const [parent] = parents.map((link) => link.slug);
+
+      expect(parents).toHaveLength(1);
       expect(CATEGORIES).toContain(parent);
       expect(childrenOf(parent ?? "")).toContain(slug);
     }
@@ -215,7 +218,6 @@ describe(AttributesService, () => {
         isSelectable: false,
         isSortable: false,
         operators: [],
-        strips: [],
         valueType: null,
       });
     }
@@ -226,7 +228,6 @@ describe(AttributesService, () => {
       expect(rowOf(slug)).toMatchObject({
         groupingSteps: [],
         implies: [],
-        isDiscrete: true,
         isFilterable: true,
         isGroupable: true,
         isMultivalued: false,
@@ -236,7 +237,6 @@ describe(AttributesService, () => {
     }
     for (const slug of TEXTS) {
       expect(rowOf(slug)).toMatchObject({
-        isDiscrete: false,
         isFilterable: true,
         isGroupable: false,
         isSelectable: false,
@@ -257,7 +257,6 @@ describe(AttributesService, () => {
         isSelectable: true,
         isSortable: false,
         operators: [],
-        strips: [QueryStrip.SELECT],
         valueType: AttributeValueType.TEXT,
       });
     }

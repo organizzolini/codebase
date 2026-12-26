@@ -155,7 +155,7 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
   return {
     attributes: api.attributes.flatMap((row) => {
       // Only a value's parent holds a kind of value: a root holds none.
-      const kind = kinds.get(row.parents?.[0]?.slug ?? "");
+      const kind = kinds.get(row.parents[0]?.slug ?? "");
 
       if (kind === "NUMBER") return [];
 
@@ -239,7 +239,7 @@ export function toViews(
 
   return catalog.attributes
     .flatMap((option) =>
-      (option.parents ?? [])
+      option.parents
         .filter(({ slug }) => slug === viewed)
         .map(({ order, slug }) => ({ field: slug, option, order })),
     )

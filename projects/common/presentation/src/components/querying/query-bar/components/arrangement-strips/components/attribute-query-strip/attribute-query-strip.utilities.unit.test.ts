@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 
 import {
@@ -64,9 +65,8 @@ describe("attribute-query-strip utilities", () => {
             ...CATALOG,
             attributes: [
               {
+                ...BARE_ATTRIBUTE,
                 ...text,
-                isDisabled: false,
-                isFilteringRequired: false,
                 operators,
               },
             ],

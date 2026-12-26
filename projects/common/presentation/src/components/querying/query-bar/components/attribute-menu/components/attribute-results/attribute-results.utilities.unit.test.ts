@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { QUERY_MENU_MATCH_LIMIT } from "../../../../../query-menu-tree/query-menu-tree.constants";
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
@@ -38,11 +39,9 @@ describe(listMatches, () => {
     const roots = Array.from(
       { length: QUERY_MENU_MATCH_LIMIT + 1 },
       (_, at) => ({
-        isDisabled: false,
+        ...BARE_ATTRIBUTE,
         isFilterable: true,
-        isFilteringRequired: false,
         name: `tone ${at}`,
-        note: "",
         slug: `tone-${at}`,
       }),
     );
