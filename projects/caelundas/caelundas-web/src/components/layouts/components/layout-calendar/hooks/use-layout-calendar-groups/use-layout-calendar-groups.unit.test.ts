@@ -54,7 +54,7 @@ describe(useLayoutCalendarGroups, () => {
     );
     const first = result.current.value.setPlaces;
 
-    rerender(new Set(["/0:tag-mars"]));
+    rerender(new Set(["/0:attribute-mars"]));
 
     expect(result.current.value.setPlaces).toBe(first);
   });
@@ -62,11 +62,11 @@ describe(useLayoutCalendarGroups, () => {
   it("opens places, and toggles one group in one place, through the dispatch", () => {
     const { result } = renderHook(() => useLayoutCalendarGroups(OPTIONS));
 
-    result.current.value.toggle("2026-12-15", "/0:tag-mars");
+    result.current.value.toggle("2026-12-15", "/0:attribute-mars");
     result.current.value.setPlaces(["a2026-12-15"], true);
 
     expect(OPTIONS.dispatch).toHaveBeenNthCalledWith(1, {
-      id: "/0:tag-mars",
+      id: "/0:attribute-mars",
       place: "2026-12-15",
       type: "toggle",
     });

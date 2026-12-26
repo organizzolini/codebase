@@ -54,7 +54,7 @@ export interface LayoutTimelineProperties {
    */
   events: readonly CalendarEventRecord[];
   /**
-   * The colors of the groups by tag id, for the rows' names; absent when colors are off.
+   * The colors of the groups by attribute id, for the rows' names; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   /**

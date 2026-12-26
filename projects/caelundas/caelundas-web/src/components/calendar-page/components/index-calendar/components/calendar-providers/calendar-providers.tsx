@@ -1,15 +1,13 @@
 import { LayoutGroupsProvider } from "../layout-groups-provider/layout-groups-provider";
 
+import { AttributeIconsProvider } from "./components/attribute-icons-provider/attribute-icons-provider";
 import { EventQueryProvider } from "./components/event-query-provider/event-query-provider";
-import { TagIconsProvider } from "./components/tag-icons-provider/tag-icons-provider";
 import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../../../graphql/generated/operations";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   EventGrouping,
+  FacetFieldsFragment,
   FilterRule,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -72,7 +70,7 @@ export function CalendarProviders(
       className={className}
       data-testid="calendar-providers"
     >
-      <TagIconsProvider
+      <AttributeIconsProvider
         className="contents"
         facets={facets}
       >
@@ -94,7 +92,7 @@ export function CalendarProviders(
             {children}
           </EventQueryProvider>
         </LayoutGroupsProvider>
-      </TagIconsProvider>
+      </AttributeIconsProvider>
     </div>
   );
 }

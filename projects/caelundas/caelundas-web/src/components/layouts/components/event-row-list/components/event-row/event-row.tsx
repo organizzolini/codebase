@@ -4,8 +4,8 @@ import { CalendarSymbolsContext } from "../../../../../calendar-page/components/
 import { EventGlyphs } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
 import { EventMenu } from "../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu";
 import { useEventFormat } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
+import { AttributePills } from "../../../attribute-pills/attribute-pills";
 import { useEventLabel } from "../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label";
-import { TagPills } from "../../../tag-pills/tag-pills";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
@@ -29,7 +29,7 @@ export interface EventRowProperties {
 // 🧩 Component
 
 /**
- * Renders one event as a list row: time, color, symbols, name, then its duration and tags as pills.
+ * Renders one event as a list row: time, color, symbols, name, then its duration and attributes as pills.
  */
 export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
   const { className, ongoing = false, record, timeZone } = properties;
@@ -91,9 +91,9 @@ export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
                 ? formatDuration(record.durationMinutes)
                 : `${formatEventSpan(record.start, record.end, timeZone)} · ${formatDuration(record.durationMinutes)}`}
             </span>
-            <TagPills
+            <AttributePills
+              attributes={record.attributes}
               className="mt-1 min-w-0"
-              tags={record.tags}
             />
           </span>
         </article>

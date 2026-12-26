@@ -1,13 +1,11 @@
 import { LayoutDatabaseTable } from "./components/layout-database-table/layout-database-table";
 import { LayoutTimeline } from "./components/layout-timeline/layout-timeline";
 
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../../../graphql/generated/operations";
+import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FacetFieldsFragment,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";

@@ -5,17 +5,17 @@ import { CalendarEvent, CalendarEventAttribute } from "@codebase/caelundas-db";
 import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createAttributes } from "../../../testing/attributes/attribute-index";
 import {
+  createCalendarEventAttributeRow,
   createCalendarEventRow,
-  createCalendarEventTagRow,
 } from "../../../testing/calendar-event-rows";
-import { createTags } from "../../../testing/tags/tag-index";
-import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
-import { TagsService } from "../tags/tags.service";
+import { NaturalOrderService } from "../attributes/modules/natural-order/natural-order.service";
 
 import { EventsService } from "./events.service";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
+import type { AttributeSpec } from "../../../testing/attributes/attribute-index";
 import type { EventsStatement } from "./modules/events-query/events-query.types";
 import type { Repository } from "typeorm";
 
@@ -26,7 +26,9 @@ vi.mock("@codebase/persistence", async (importOriginal) => ({
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
-const COMPILE_FACETS = vi.fn<EventsQueryService["compileFacets"]>(() => ({
+const COMPILE_ATTRIBUTE_COUNTS = vi.fn<
+  EventsQueryService["compileAttributeCounts"]
+>(() => ({
   parameters: ["2026-03-01"],
   sort: ["attribute_id"],
   sql: "select facets",
@@ -39,20 +41,21 @@ type Query = (statement: EventsStatement) => Promise<object[]>;
 async function build(
   answers: readonly object[][] = [],
   stored: Readonly<{ events?: string[]; links?: [string, string][] }> = {},
-): Promise<{
-  eventFind: ReturnType<typeof vi.fn<Repository<CalendarEvent>["find"]>>;
-  index: Awaited<ReturnType<typeof createTags>>["index"];
-  query: ReturnType<typeof vi.fn<Query>>;
-  service: EventsService;
-}> {
-  const { index, service: tags } = await createTags([
+  roots: readonly AttributeSpec[] = [
     {
       children: [{ id: MARS, key: "body_mars", name: "Mars" }],
       id: PLANET,
       key: "body",
       name: "Body",
     },
-  ]);
+  ],
+): Promise<{
+  eventFind: ReturnType<typeof vi.fn<Repository<CalendarEvent>["find"]>>;
+  index: Awaited<ReturnType<typeof createAttributes>>["index"];
+  query: ReturnType<typeof vi.fn<Query>>;
+  service: EventsService;
+}> {
+  const { index } = await createAttributes(roots);
   const eventFind = vi
     .fn<Repository<CalendarEvent>["find"]>()
     .mockResolvedValue(
@@ -67,17 +70,16 @@ async function build(
   const linkFind = vi
     .fn<Repository<CalendarEventAttribute>["find"]>()
     .mockResolvedValue(
-      (stored.links ?? []).map(([event, tag]) =>
-        createCalendarEventTagRow(event, tag),
+      (stored.links ?? []).map(([event, attribute]) =>
+        createCalendarEventAttributeRow(event, attribute),
       ),
     );
   const { instance } = await buildTestingModule(EventsService, {
     providers: [
       NaturalOrderService,
-      { provide: TagsService, useValue: tags },
       {
         provide: EventsQueryService,
-        useValue: { compileFacets: COMPILE_FACETS },
+        useValue: { compileAttributeCounts: COMPILE_ATTRIBUTE_COUNTS },
       },
       {
         provide: getRepositoryToken(CalendarEvent),
@@ -107,7 +109,6 @@ describe(EventsService, () => {
     const { instance } = await buildTestingModule(EventsService, {
       providers: [
         NaturalOrderService,
-        { provide: TagsService, useValue: {} },
         { provide: EventsQueryService, useValue: {} },
         { provide: getRepositoryToken(CalendarEvent), useValue: {} },
         { provide: getRepositoryToken(CalendarEventAttribute), useValue: {} },
@@ -118,7 +119,7 @@ describe(EventsService, () => {
   });
 
   describe("findRecords", () => {
-    it("loads the events in the order of the ids, with their tags", async () => {
+    it("loads the events in the order of the ids, with their attributes", async () => {
       expect.hasAssertions();
 
       const { index, service } = await build([], {
@@ -132,8 +133,7 @@ describe(EventsService, () => {
 
       expect(records.map(({ id }) => id)).toStrictEqual(["b", "a"]);
       expect(records[0]).toMatchObject({
-        durationMinutes: 90,
-        tags: [
+        attributes: [
           {
             depth: 1,
             id: "body_mars",
@@ -142,8 +142,9 @@ describe(EventsService, () => {
             path: "body_mars",
           },
         ],
+        durationMinutes: 90,
       });
-      expect(records[1]?.tags).toStrictEqual([]);
+      expect(records[1]?.attributes).toStrictEqual([]);
     });
 
     it("answers an open edge as null, with no day, hour or length", async () => {
@@ -194,23 +195,18 @@ describe(EventsService, () => {
     });
   });
 
-  describe("findFacets", () => {
-    it("counts each tag's events through the compiler", async () => {
+  describe("countAttributes", () => {
+    it("counts each attribute's events through the compiler", async () => {
       expect.hasAssertions();
 
       const { index, query, service } = await build([
         [{ attribute_id: MARS, count: "3" }],
       ]);
-      const facets = await service.findFacets(
-        ["2026-03-01", "2026-03-31"],
-        null,
-        index,
-      );
 
-      expect(facets).toStrictEqual(
-        expect.arrayContaining([expect.objectContaining({ name: "Body" })]),
-      );
-      expect(COMPILE_FACETS).toHaveBeenCalledWith(
+      await expect(
+        service.countAttributes(["2026-03-01", "2026-03-31"], null, index),
+      ).resolves.toStrictEqual(new Map([[MARS, 3]]));
+      expect(COMPILE_ATTRIBUTE_COUNTS).toHaveBeenCalledWith(
         ["2026-03-01", "2026-03-31"],
         null,
         index,
@@ -231,7 +227,6 @@ describe(EventsService, () => {
       const { instance } = await buildTestingModule(EventsService, {
         providers: [
           NaturalOrderService,
-          { provide: TagsService, useValue: {} },
           { provide: EventsQueryService, useValue: {} },
           {
             provide: getRepositoryToken(CalendarEvent),

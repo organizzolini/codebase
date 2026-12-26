@@ -41,7 +41,7 @@ describe(CalendarPage, () => {
     expect(screen.getByTestId("index-calendar")).toBeDefined();
   });
 
-  it("leaves a link naming a tag no menu offers as it is", async () => {
+  it("leaves a link naming an attribute no menu offers as it is", async () => {
     serveCalendarApi();
     const { getHistoryLength, getSearch, wrapper } = await createSearchWrapper({
       group: [["missing"]],

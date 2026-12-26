@@ -1,18 +1,18 @@
 import { createElement } from "react";
 
-import { TagIcon } from "../../../tag-icon/tag-icon";
+import { AttributeIcon } from "../../../attribute-icon/attribute-icon";
+import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
-import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
 import { useEventQueryFilterRules } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
+  EventQueryAttribute,
   EventQueryItem,
   EventQueryPick,
   EventQuerySections,
-  EventQueryTag,
   EventQueryValue,
 } from "../../event-menu.types";
 import type { UseEventQueryFilterResult } from "./use-event-query-filter.types";
@@ -20,20 +20,20 @@ import type { UseEventQueryFilterResult } from "./use-event-query-filter.types";
 // 🧩 Hook
 
 /**
- * Builds an event's Filter by choices from its tags and timings, and says which tags can be filtered.
+ * Builds an event's Filter by choices from its attributes and timings, and says which attributes can be filtered.
  */
 export function useEventQueryFilter(): UseEventQueryFilterResult {
   // 🪝 Hooks
   const { listTimingPicks } = useTimingPicks();
-  const { listEventTags } = useEventQueryMenu();
-  const { buildTagItems } = useEventQueryTags();
+  const { listEventAttributes } = useEventQueryMenu();
+  const { buildAttributeItems } = useEventQueryAttributes();
   const { isPickOn, togglePick } = useEventQueryFilterRules();
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * The Filter by choices of an event: its tags and timings, each adding, merging or removing a rule.
+   * The Filter by choices of an event: its attributes and timings, each adding, merging or removing a rule.
    */
   function buildFilterSections(
     event: Readonly<CalendarEventRecord>,
@@ -43,21 +43,24 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
     const picks = new Map<string, EventQueryPick>();
 
     const sections: EventQuerySections = {
-      tags: buildTagItems(listEventTags(event, query.fields), {
-        describe: (tag) => {
-          const pick = toTagPick(tag);
-          picks.set(tag.id, pick);
+      attributes: buildAttributeItems(
+        listEventAttributes(event, query.fields),
+        {
+          describe: (attribute) => {
+            const pick = toAttributePick(attribute);
+            picks.set(attribute.id, pick);
 
-          return {
-            checked: isPickOn(filter, pick),
-            id: tag.id,
-            onSelect: () => {
-              onFilterChange(togglePick(filter, pick));
-            },
-          };
+            return {
+              checked: isPickOn(filter, pick),
+              id: attribute.id,
+              onSelect: () => {
+                onFilterChange(togglePick(filter, pick));
+              },
+            };
+          },
+          isEnabled: isAttributeFilterable,
         },
-        isEnabled: isTagFilterable,
-      }),
+      ),
       timings: [],
     };
 
@@ -65,7 +68,7 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
       const item: EventQueryItem = {
         checked: isPickOn(filter, timing.pick),
         detail: timing.detail,
-        icon: createElement(TagIcon, { name: timing.icon }),
+        icon: createElement(AttributeIcon, { name: timing.icon }),
         id: timing.id,
         label: timing.label,
         onSelect: () => {
@@ -82,28 +85,32 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { buildFilterSections, isTagFilterable };
+  return { buildFilterSections, isAttributeFilterable };
 }
 
 // 🔏 Private Functions
 
 /**
- * Whether a filter takes the tag: the menu offers the field or value.
+ * Whether a filter takes the attribute: the menu offers the field or value.
  */
-function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
-  return tag.value === undefined
-    ? tag.field.menus.isFilterable
-    : tag.value.isFilterable;
+function isAttributeFilterable(
+  attribute: Readonly<EventQueryAttribute>,
+): boolean {
+  return attribute.value === undefined
+    ? attribute.field.menus.isFilterable
+    : attribute.value.isFilterable;
 }
 
 /**
- * The rule that adds the tag to its field's values.
+ * The rule that adds the attribute to its field's values.
  */
-function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
+function toAttributePick(
+  attribute: Readonly<EventQueryAttribute>,
+): EventQueryPick {
   return {
-    fieldId: tag.field.id,
+    fieldId: attribute.field.id,
     multi: true,
     operator: "IS_ANY_OF",
-    values: [tag.id],
+    values: [attribute.id],
   };
 }

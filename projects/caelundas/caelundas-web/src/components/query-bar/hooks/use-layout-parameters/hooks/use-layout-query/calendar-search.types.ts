@@ -42,7 +42,7 @@ export interface QueryParameters {
    */
   page?: number | undefined;
   /**
-   * The columns, tags and metrics shown, first first; each kind's defaults when it names none.
+   * The columns, attributes and metrics shown, first first; each kind's defaults when it names none.
    */
   select?: readonly string[] | undefined;
   /**

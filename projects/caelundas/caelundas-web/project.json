@@ -102,7 +102,12 @@
     "type-coverage": {},
     "typecheck": {},
     "typecheck-code": {},
-    "vitest": {},
+    "vitest": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/projects/caelundas/caelundas-cli/testing/support/attribute-taxonomy.txt"
+      ]
+    },
     "yaml-lint": {}
   }
 }

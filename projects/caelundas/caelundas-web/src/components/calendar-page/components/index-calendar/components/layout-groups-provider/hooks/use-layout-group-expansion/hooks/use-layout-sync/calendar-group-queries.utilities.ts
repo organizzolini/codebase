@@ -56,11 +56,17 @@ export function toCalendarInputQuery(
 
   // The year counts each group's events per month, for its cells, and per span, for its bars.
   if (layout === "calendar-year") {
+    const [first, last] = toDays(visible);
+
     return toGroupLevelsQuery({
       ...shared,
-      days: toDays(visible),
+      days: [first, last],
       extras: {
-        countBy: "during_month",
+        periods: {
+          by: "month",
+          first: first.slice(0, "2026-01".length),
+          last: last.slice(0, "2026-01".length),
+        },
         spans: toYearSpans(anchor),
       },
     });
@@ -76,7 +82,10 @@ export function toCalendarInputQuery(
     days,
     // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
     extras: isMonth
-      ? { countBy: "during_day", spans: toMonthSpans(getMonthGrid(anchor)) }
+      ? {
+          periods: { by: "day", first: days[0], last: days[1] },
+          spans: toMonthSpans(getMonthGrid(anchor)),
+        }
       : { spans: daySpans },
   });
 

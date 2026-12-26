@@ -1,8 +1,8 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
   EventSpan,
+  FacetFieldsFragment,
   LoadedGroup,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -66,11 +66,11 @@ export interface CalendarGroupsValue {
    */
   failed: ReadonlySet<string>;
   /**
-   * The tag fields and derived fields the grouping names, which name the groups the loaded events fall in.
+   * The attribute fields and derived fields the grouping names, which name the groups the loaded events fall in.
    */
   fields: readonly EventGroupField[];
   /**
-   * The groups' colors by tag id; none when colors are off.
+   * The groups' colors by attribute id; none when colors are off.
    */
   groupColors: ReadonlyMap<string, string> | undefined;
   /**
@@ -118,7 +118,7 @@ export interface CalendarLayoutProperties {
    */
   events: readonly CalendarEventRecord[];
   /**
-   * The tag fields and derived fields the grouping may name; none when absent.
+   * The attribute fields and derived fields the grouping may name; none when absent.
    */
   facets?: readonly FacetFieldsFragment[] | undefined;
   groupColors?: ReadonlyMap<string, string> | undefined;
@@ -149,7 +149,7 @@ export interface DayGroupsView extends Pick<
   "colorOf" | "expanded" | "failed" | "spans"
 > {
   /**
-   * The groups' colors by tag id; none when colors are off.
+   * The groups' colors by attribute id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
   /**

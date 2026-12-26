@@ -9,6 +9,7 @@ import type { TimelineBar } from "../../../../components/event-timeline/event-ti
 import type { GanttOccurrence } from "@codebase/presentation";
 
 const RECORD: CalendarEventRecord = {
+  attributes: [],
   color: null,
   durationMinutes: 0,
   end: new Date(Date.UTC(2026, 2, 4)),
@@ -16,7 +17,6 @@ const RECORD: CalendarEventRecord = {
   name: "♂️ → ♈ Mars enters Aries",
   note: "Mars enters Aries",
   start: new Date(Date.UTC(2026, 2, 4)),
-  tags: [],
   timezone: "UTC",
 };
 

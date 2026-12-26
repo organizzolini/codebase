@@ -32,6 +32,7 @@ import { attributeSlug } from "./modules/attributes/attributes.utilities";
 import { AttributeMetadataService } from "./modules/attributes/modules/attribute-metadata/attribute-metadata.service";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
+import type { AttributePath } from "./modules/attributes/attributes.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
 
@@ -56,7 +57,7 @@ function event(
     end: moment.utc(end),
     start: moment.utc(start),
     summary,
-    tags: ["aspects", "moon"],
+    tags: ["Moon"],
   };
 }
 
@@ -153,7 +154,7 @@ describe(
       expect.hasAssertions();
 
       await service.upsert(
-        [tagged("Read model", "2026-01-13T00:00:00Z", ["Planet", "Sun"])],
+        [tagged("Read model", "2026-01-13T00:00:00Z", ["Mars"])],
         philadelphia,
       );
       const ancestors = await repository.manager.query<{ name: string }[]>(
@@ -251,16 +252,14 @@ describe(
 
       await expect(
         service.upsert(
-          [tagged("Rolled back", "2026-01-20T00:00:00Z", ["rolled back tag"])],
+          [tagged("Rolled back", "2026-01-20T00:00:00Z", ["Sun Focal"])],
           philadelphia,
         ),
       ).rejects.toThrow("refresh failed");
       await expect(repository.countBy({ name: "Rolled back" })).resolves.toBe(
         1,
       );
-      await expect(
-        attributes.countBy({ name: "rolled back tag" }),
-      ).resolves.toBe(1);
+      await expect(attributes.countBy({ name: "Sun Focal" })).resolves.toBe(1);
     });
 
     it("stores an instant as a timestamptz and reads it back as a UTC moment", async () => {
@@ -354,9 +353,9 @@ describe(
       const start = "2026-05-10T00:00:00Z";
       await service.upsert(
         [
-          tagged("Shared title", start, ["boundary only"]),
+          tagged("Shared title", start, ["Sun Focal"]),
           {
-            ...tagged("Shared title", start, ["span only"]),
+            ...tagged("Shared title", start, ["Moon Focal"]),
             end: moment.utc("2026-05-12T00:00:00Z"),
           },
         ],
@@ -373,12 +372,12 @@ describe(
         .map(({ attributes }) =>
           attributes.filter(
             (attribute) =>
-              attribute === "boundary only" || attribute === "span only",
+              attribute === "Sun Focal" || attribute === "Moon Focal",
           ),
         );
 
       expect(own).toHaveLength(2);
-      expect(own.toSorted()).toStrictEqual([["boundary only"], ["span only"]]);
+      expect(own.toSorted()).toStrictEqual([["Moon Focal"], ["Sun Focal"]]);
     });
 
     it("stores a span two windows clip at different edges as one open row", async () => {
@@ -465,17 +464,11 @@ describe(
         return rows.map(({ name }) => name);
       }
 
-      /** The name of the root above the one node named `name`. */
-      async function rootOf(name: string): Promise<string | undefined> {
-        const [node] = await attributes.findBy({ name });
-        if (node === undefined) {
-          return undefined;
-        }
+      /** The name of the node above the one node named `name`. */
+      async function parentOf(name: string): Promise<string | undefined> {
         const rows = await database.dataSource.query<{ name: string }[]>(
-          `select t."name" from attribute_trees c join attributes t on t.id = c.ancestor_id
-        where c.descendant_id = $1
-          and not exists (select 1 from attribute_edges e where e.target_node = t.id)`,
-          [node.id],
+          `select p."name" from attribute_edges e join attributes p on p.id = e.source_node join attributes c on c.id = e.target_node where c."name" = $1`,
+          [name],
         );
         return rows[0]?.name;
       }
@@ -503,26 +496,19 @@ describe(
         ]);
       });
 
-      it("stores each raw tag as a root of its own", async () => {
+      it("refuses a raw tag no map knows, writing nothing", async () => {
         expect.hasAssertions();
 
-        await service.upsert(
-          [tagged("Rooted", "2026-05-10T00:00:00Z", ["rooted a", "rooted b"])],
-          philadelphia,
-        );
-        const roots = await attributes.find({
-          order: { name: "ASC" },
-          where: { name: In(["rooted a", "rooted b"]) },
-        });
-        const edges = await database.dataSource
-          .getRepository("AttributeEdge")
-          .countBy({ targetNode: In(roots.map(({ id }) => id)) });
-
-        expect(roots.map(({ name }) => name)).toStrictEqual([
-          "rooted a",
-          "rooted b",
-        ]);
-        expect(edges).toBe(0);
+        await expect(
+          service.upsert(
+            [
+              tagged("Unmapped", "2026-05-10T00:00:00Z", ["Moon"]),
+              tagged("Unmapped too", "2026-05-10T00:00:00Z", ["moon phase"]),
+            ],
+            philadelphia,
+          ),
+        ).rejects.toThrow('"moon phase"');
+        await expect(repository.countBy({ name: "Unmapped" })).resolves.toBe(0);
       });
 
       it("replaces an event's attributes when a re-run changes them", async () => {
@@ -530,11 +516,11 @@ describe(
 
         const start = "2026-06-10T00:00:00Z";
         await service.upsert(
-          [tagged("Changed tags", start, ["dropped", "kept"])],
+          [tagged("Changed tags", start, ["Sun Focal", "Moon Focal"])],
           philadelphia,
         );
         await service.upsert(
-          [tagged("Changed tags", start, ["kept", "added"])],
+          [tagged("Changed tags", start, ["Moon Focal", "Mars Focal"])],
           philadelphia,
         );
         const rows = await findStoredEvents(database.dataSource, {
@@ -546,7 +532,9 @@ describe(
 
         expect(
           rows.map(({ attributes, summary }) => [summary, attributes]),
-        ).toStrictEqual([["Changed tags", ["Perfective", "added", "kept"]]]);
+        ).toStrictEqual([
+          ["Changed tags", ["Mars Focal", "Moon Focal", "Perfective"]],
+        ]);
       });
 
       it("links each event of a batch mixing stored and new ones to its own attributes", async () => {
@@ -554,13 +542,13 @@ describe(
 
         const start = "2026-08-10T00:00:00Z";
         await service.upsert(
-          [tagged("Mixed stored", start, ["mixed old"])],
+          [tagged("Mixed stored", start, ["Sun Focal"])],
           philadelphia,
         );
         await service.upsert(
           [
-            tagged("Mixed new", start, ["mixed fresh"]),
-            tagged("Mixed stored", start, ["mixed updated"]),
+            tagged("Mixed new", start, ["Moon Focal"]),
+            tagged("Mixed stored", start, ["Mars Focal"]),
           ],
           philadelphia,
         );
@@ -574,8 +562,8 @@ describe(
         expect(
           rows.map(({ attributes, summary }) => [summary, attributes]),
         ).toStrictEqual([
-          ["Mixed new", ["Perfective", "mixed fresh"]],
-          ["Mixed stored", ["Perfective", "mixed updated"]],
+          ["Mixed new", ["Moon Focal", "Perfective"]],
+          ["Mixed stored", ["Mars Focal", "Perfective"]],
         ]);
       });
 
@@ -602,7 +590,7 @@ describe(
           key: "simple-aspect_trine",
           section: "Major",
         });
-        expect(ancestors).toStrictEqual(["Simple Aspect", "Trine"]);
+        expect(ancestors).toStrictEqual(["Aspect", "Simple Aspect", "Trine"]);
       });
 
       it("links an Aries ingress to every value that applies", async () => {
@@ -627,9 +615,9 @@ describe(
           longitude: philadelphia.longitude,
           start: moment.utc(start),
         });
-        const roots = await Promise.all(
+        const fields = await Promise.all(
           ["Aries", "Fire", "Cardinal", "Positive"].map(async (name) =>
-            rootOf(name),
+            parentOf(name),
           ),
         );
 
@@ -646,10 +634,12 @@ describe(
             "Planet",
             "Positive",
             "Sign Transit",
+            "Sign",
             "Whole",
+            "Whole Sign",
           ]),
         );
-        expect(roots).toStrictEqual([
+        expect(fields).toStrictEqual([
           "Sign",
           "Element",
           "Modality",
@@ -662,17 +652,19 @@ describe(
 
         await service.upsert(
           [
-            tagged("Shared one", "2026-05-11T00:00:00Z", ["shared"]),
-            tagged("Shared two", "2026-05-12T00:00:00Z", ["shared"]),
+            tagged("Shared one", "2026-05-11T00:00:00Z", ["Sun Focal"]),
+            tagged("Shared two", "2026-05-12T00:00:00Z", ["Sun Focal"]),
           ],
           philadelphia,
         );
         await service.upsert(
-          [tagged("Shared three", "2026-05-13T00:00:00Z", ["shared"])],
+          [tagged("Shared three", "2026-05-13T00:00:00Z", ["Sun Focal"])],
           sydney,
         );
 
-        await expect(attributes.countBy({ name: "shared" })).resolves.toBe(1);
+        await expect(attributes.countBy({ name: "Sun Focal" })).resolves.toBe(
+          1,
+        );
       });
 
       it("keeps a name unique among its siblings, roots included", async () => {
@@ -695,14 +687,14 @@ describe(
         expect.hasAssertions();
 
         await service.upsert(
-          [tagged("Slugged", "2026-05-14T00:00:00Z", ["Slug Me Please"])],
+          [tagged("Slugged", "2026-05-14T00:00:00Z", ["Compound Aspect"])],
           philadelphia,
         );
 
         await expect(
-          attributes.findOneByOrFail({ name: "Slug Me Please" }),
+          attributes.findOneByOrFail({ key: "event-subtype_compound-aspect" }),
         ).resolves.toMatchObject({
-          slug: "slug-me-please",
+          slug: "compound-aspect",
         });
       });
 
@@ -721,7 +713,7 @@ describe(
           isFilterable: true,
           isSelectable: true,
           isSortable: true,
-          section: "Sign",
+          section: null,
         });
         expect(aries).toMatchObject({
           isFilterable: true,
@@ -742,27 +734,8 @@ describe(
           attributes.findOneByOrFail({ key: "element" }),
         ).resolves.toMatchObject({
           isSortable: true,
-          section: "Sign",
+          section: null,
         });
-      });
-
-      it("refuses two siblings whose names slug alike", async () => {
-        expect.hasAssertions();
-
-        await expect(
-          service.upsert(
-            [
-              tagged("Clash", "2026-05-15T00:00:00Z", [
-                "Clash Tag",
-                "clash-tag",
-              ]),
-            ],
-            philadelphia,
-          ),
-        ).rejects.toThrow('share the slug "clash-tag"');
-        await expect(attributes.countBy({ slug: "clash-tag" })).resolves.toBe(
-          0,
-        );
       });
 
       it("refuses two children of one parent whose names slug alike", async () => {
@@ -771,15 +744,22 @@ describe(
         const resolver = database.module.get(AttributesService, {
           strict: false,
         });
-
-        await expect(
+        const resolve = async (path: AttributePath): Promise<unknown> =>
           database.dataSource.transaction(async (manager) =>
-            resolver.resolve(manager, [
-              ["Slug Group", "Group Clash"],
-              ["Slug Group", "group-clash"],
-            ]),
-          ),
-        ).rejects.toThrow('share the slug "group-clash" under');
+            resolver.resolve(manager, [path]),
+          );
+
+        await resolve(["Body"]);
+        await attributes.delete({ key: "body_pallas" });
+        await attribute(
+          "PALLAS",
+          await attributes.findOneByOrFail({ key: "body" }),
+        );
+
+        await expect(resolve(["Body", "Pallas"])).rejects.toThrow(
+          'share the slug "pallas" under',
+        );
+        await attributes.delete({ name: "PALLAS" });
       });
 
       it("seeds the full known taxonomy once, and a rerun changes nothing", async () => {
@@ -790,6 +770,9 @@ describe(
         await service.seedKnownAttributes();
         const keys = new Set(stored.map(({ key }) => key));
 
+        expect(keys).toContain("root_event");
+        expect(keys).toContain("event-type_eclipse");
+        expect(keys).toContain("sign-division_whole-sign");
         expect(keys).toContain("compound-size_12-bodies");
         expect(keys).toContain("eclipse-type_penumbral");
         expect(keys).toContain("body_north-lunar-node");
@@ -808,7 +791,9 @@ describe(
 
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from attributes`);
-        // The rename, the body links, the section column, then the event move.
+        await database.dataSource.query(`delete from calendar_events`);
+        // The levels, the rename, the body links, the section column, the event move.
+        await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
         await database.dataSource.undoLastMigration();
@@ -823,9 +808,10 @@ describe(
             `select t.*, array(select source_node from attribute_edges where target_node = t.id) as parents from attributes t order by t."key"`,
           );
         const migrated = await stored();
-        const paths = database.module
-          .get(AttributeMetadataService, { strict: false })
-          .knownAttributePaths();
+        const metadata = database.module.get(AttributeMetadataService, {
+          strict: false,
+        });
+        const paths = metadata.knownAttributePaths();
 
         await database.dataSource.transaction(async (manager) =>
           database.module
@@ -833,7 +819,7 @@ describe(
             .resolve(manager, paths),
         );
 
-        expect(migrated).toHaveLength(paths.length);
+        expect(migrated).toHaveLength(paths.length + metadata.roots.length);
         await expect(stored()).resolves.toStrictEqual(migrated);
       },
     );

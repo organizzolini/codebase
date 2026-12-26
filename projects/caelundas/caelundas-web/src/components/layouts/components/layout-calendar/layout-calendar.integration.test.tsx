@@ -298,12 +298,12 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("draws an event through every day of the month once, in the month's band", async () => {
       const transit: FixtureEvent = {
+        attributeIds: ["body_mars"],
         end: "2026-06-01T00:00:00.000Z",
         id: "event-long-transit",
         name: "Long Transit",
         note: "Mars runs through the spring",
         start: "2026-01-01T00:00:00.000Z",
-        tagIds: ["body_mars"],
         timezone: "America/New_York",
       };
 
@@ -383,12 +383,12 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("opens every group on entering Expanded, and closes every one on leaving it", async () => {
       const venusRetrograde: FixtureEvent = {
+        attributeIds: ["direction_retrograde", "body_venus"],
         end: "2026-03-06T19:00:00.000Z",
         id: "event-venus-retrograde",
         name: "Venus Retrograde",
         note: "Venus appears to move backward",
         start: "2026-03-02T06:00:00.000Z",
-        tagIds: ["direction_retrograde", "body_venus"],
         timezone: "America/New_York",
       };
 
@@ -487,12 +487,12 @@ describe("calendar layouts read their groups one level at a time", () => {
         JSON.stringify([["body"], ["simple-aspect"]]),
       );
       const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
+        attributeIds: ["simple-aspect_square", "body_mars"],
         end: `2026-03-04T14:0${String(index)}:00.000Z`,
         id: `event-square-${String(index)}`,
         name: `Mars Square ${String(index)}`,
         note: "Mars squares Saturn",
         start: `2026-03-04T14:0${String(index)}:00.000Z`,
-        tagIds: ["simple-aspect_square", "body_mars"],
         timezone: "America/New_York",
       }));
 

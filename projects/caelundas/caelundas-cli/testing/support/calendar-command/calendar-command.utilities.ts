@@ -32,7 +32,7 @@ export function detectable(
     end: moment.utc(end),
     start: moment.utc(start),
     summary,
-    tags: ["aspects", "e2e"],
+    tags: ["Moon"],
   };
 }
 

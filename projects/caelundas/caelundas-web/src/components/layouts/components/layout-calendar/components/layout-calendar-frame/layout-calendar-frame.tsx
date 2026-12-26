@@ -4,7 +4,7 @@ import { LayoutCalendarMonth } from "./components/layout-calendar-month/layout-c
 import { LayoutCalendarWeek } from "./components/layout-calendar-week/layout-calendar-week";
 import { LayoutCalendarYear } from "./components/layout-calendar-year/layout-calendar-year";
 
-import type { TagIndex } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
+import type { AttributeIndex } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calendar/use-layout-calendar.types";
 import type { CalendarLayoutProperties } from "../../layout-calendar.types";
 import type { ReactNode } from "react";
@@ -15,10 +15,10 @@ import type { ReactNode } from "react";
  * Scale-resolved calendar layout inputs and group expansion state.
  */
 export interface LayoutCalendarFrameProperties extends CalendarLayoutProperties {
+  attributes?: AttributeIndex;
   className?: string;
   fields: UseLayoutCalendarProperties["fields"];
   opening: UseLayoutCalendarProperties["opening"];
-  tags?: TagIndex;
 }
 
 // 🧩 Component

@@ -309,7 +309,7 @@ function formatBodyCard(
 ): SkyfieldHoverCardView {
   const activeEvents =
     body.events ?? SKYFIELD_DETAILS_STORE.almanac.bodyEvents.get(body.slug);
-  const tags = (activeEvents ?? []).map((entry) => entry.name);
+  const chips = (activeEvents ?? []).map((entry) => entry.name);
   const { dignity, stage } = resolveSkyfieldOutline(activeEvents ?? []);
 
   return {
@@ -326,6 +326,7 @@ function formatBodyCard(
         ? []
         : [{ points: stage.points, text: `${stage.name}: ${stage.reason}` }]),
     ],
+    chips,
     footer: "Click to focus",
     glyph: SKYFIELD_BODY_EMOJIS[body.slug] ?? body.glyph,
     glyphColor: body.color,
@@ -333,7 +334,6 @@ function formatBodyCard(
     lineOne: `${body.signDegrees.toFixed(1)}° ${body.signName} · ${body.eclipticLongitudeDegrees.toFixed(1)}° ecl`,
     lineTwo: `RA ${body.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(body.declinationDegrees, 1)}°`,
     stars: [],
-    tags,
     title: body.name,
     top: position.top,
   };
@@ -357,13 +357,13 @@ function formatConstellationCard(
 
   return {
     attributes: [],
+    chips: constellation.isZodiac
+      ? [constellation.designation, "Zodiac"]
+      : [constellation.designation],
     footer: "Click to focus",
     left: position.left,
     lineOne: `${String(constellation.starCount)} stars · ${String(constellation.edgeCount)} edges${magnitudeSuffix}`,
     stars,
-    tags: constellation.isZodiac
-      ? [constellation.designation, "Zodiac"]
-      : [constellation.designation],
     title: constellation.name,
     top: position.top,
   };
@@ -381,7 +381,7 @@ function formatStarCard(
 ): SkyfieldHoverCardView {
   const hipparcosLabel =
     star.hipparcosNumber > 0 ? `HIP ${String(star.hipparcosNumber)}` : "";
-  const tags = [
+  const chips = [
     ...(typeof star.name === "string" && hipparcosLabel !== ""
       ? [hipparcosLabel]
       : []),
@@ -390,12 +390,12 @@ function formatStarCard(
 
   return {
     attributes: [],
+    chips,
     footer: "Click to focus",
     left: position.left,
     lineOne: `Magnitude ${star.magnitude.toFixed(2)} · B−V ${formatSigned(star.colorIndex, 2)}`,
     lineTwo: `RA ${star.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(star.declinationDegrees, 1)}°`,
     stars: [],
-    tags,
     title: star.name ?? (hipparcosLabel || "Catalog star"),
     top: position.top,
   };

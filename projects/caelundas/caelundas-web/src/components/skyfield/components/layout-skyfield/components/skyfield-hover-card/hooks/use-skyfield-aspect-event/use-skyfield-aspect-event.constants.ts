@@ -2,7 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Matches the key of an aspect or eclipse tag. */
+/** Matches the key of an aspect or eclipse attribute. */
 export const ASPECT_OR_ECLIPSE_KEY =
   /^(?:simple-aspect|compound-aspect|eclipse)_/u;
 

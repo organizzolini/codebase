@@ -17,13 +17,11 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./layouts.constants";
 
-import type {
-  FacetFieldsFragment,
-  SortLevelInput,
-} from "../../graphql/generated/operations";
+import type { SortLevelInput } from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGrouping,
+  FacetFieldsFragment,
   FilterRule,
 } from "../calendar-frame/events-api.types";
 import type { GroupTree } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -73,7 +71,7 @@ export interface LayoutsProperties {
   eventFilter?: readonly FilterRule[] | undefined;
   events: readonly CalendarEventRecord[];
   /**
-   * The tag fields the data has, which name the groups.
+   * The attribute fields the data has, which name the groups.
    */
   facets: readonly FacetFieldsFragment[];
   /**

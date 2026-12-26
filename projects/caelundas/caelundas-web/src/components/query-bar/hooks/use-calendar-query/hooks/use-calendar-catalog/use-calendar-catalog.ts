@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useEventGroupTags } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-tags/use-event-group-tags";
+import { useEventGroupAttributes } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-attributes/use-event-group-attributes";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { restrictSortKeys } from "../../../../components/select-strip/select-strip.utilities";
 import { defaultGroup } from "../../../../query-string.utilities";
@@ -9,8 +9,8 @@ import { isComparable } from "../../../use-group-query/event-group-layouts.utili
 import { useGroupQuery } from "../../../use-group-query/use-group-query";
 import { LAYOUT_OPTIONS } from "../../../use-layout-parameters/layout-names.constants";
 import {
+  listAttributeKeys,
   listKnownViews,
-  listTagKeys,
 } from "../../use-calendar-query.utilities";
 
 import {
@@ -42,40 +42,48 @@ export function useCalendarCatalog(
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
   const { value: levels } = useGroupQuery();
-  const { summarizeTags } = useEventGroupTags();
+  const { summarizeAttributes } = useEventGroupAttributes();
   const { items: groupRows } = useFacetTree({
     capability: "group",
     facets,
     layout,
   });
   const columns = useMemo(() => selecting?.attributes ?? [], [selecting]);
-  const { fields, items: tags } = useFacetTree({
+  const { fields, items: attributes } = useFacetTree({
     capability: "sort",
     facets,
     isLimited: layout === "table",
     selected: columns,
   });
-  const { items: selectTags } = useFacetTree({ capability: "select", facets });
-  const { items: filterRows } = useFacetTree({ capability: "filter", facets });
+  const { items: selectAttributes } = useFacetTree({
+    capability: "select",
+    facets,
+  });
+  const { fields: filterFields, items: filterRows } = useFacetTree({
+    capability: "filter",
+    facets,
+  });
   const filterCatalog = useMemo(
     () => ({
-      attributes: toFilterAttributes(filterRows),
+      attributes: toFilterAttributes(filterRows, filterFields),
       displays: [],
       layouts: [],
       sorts: [],
       views: [],
     }),
-    [filterRows],
+    [filterFields, filterRows],
   );
 
   // 🏗 Setup
   const views = useMemo(
-    () => toViewOptions(listKnownViews(listTagKeys(fields)), fields),
+    () => toViewOptions(listKnownViews(listAttributeKeys(fields)), fields),
     [fields],
   );
   const catalog = useMemo(() => {
     const selectable =
-      layout === "table" ? listFieldRows(selectTags).map(({ row }) => row) : [];
+      layout === "table"
+        ? listFieldRows(selectAttributes).map(({ row }) => row)
+        : [];
     const built = toCalendarCatalog({
       comparable: isComparable(levels),
       fields,
@@ -85,14 +93,14 @@ export function useCalendarCatalog(
       metricCatalog,
       selectable,
       selected: selecting?.attributes,
+      sortFields: attributes,
       sorting,
-      tags,
     });
 
     return {
       ...built,
       defaultGroup: defaultGroup(fields),
-      describeLevel: toDescribeLevel({ fields, summarizeTags }),
+      describeLevel: toDescribeLevel({ fields, summarizeAttributes }),
       layouts: LAYOUT_OPTIONS,
       views,
     };
@@ -102,12 +110,12 @@ export function useCalendarCatalog(
     groupRows,
     layout,
     levels,
-    summarizeTags,
+    summarizeAttributes,
     metricCatalog,
     selecting,
-    selectTags,
+    selectAttributes,
     sorting,
-    tags,
+    attributes,
     views,
   ]);
 

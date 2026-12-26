@@ -76,16 +76,16 @@ The public host `caelundas.organizzolini.net`, its DNS record and tunnel routes,
 ## Link parameters
 
 The page link holds the query and the layout. One key drives each query strip:
-`layout`, `display`, `filter`, `group`, `sort`, `select` (columns, tags and metrics),
+`layout`, `display`, `filter`, `group`, `sort`, `select` (columns, attributes and metrics),
 `page`, `size` (100, 250, 500 or 1000) and `fold`, a list of the folded strips.
 The API sorts, selects and pages. The link is read strictly: an unknown key or a
 value that does not parse shows an error screen with "Open the calendar" and
-reads no events. Old links are not translated. A tag is
-named by its key: a field (`sign`) or one of its values (`sign_aries`). A tag, column or metric the API
+reads no events. Old links are not translated. An attribute is
+named by its key: a field (`sign`) or one of its values (`sign_aries`). An attribute, column or metric the API
 does not know shows its refusal.
 
 `filter` is a flat list of rules in the API's shape, all of which events must
-match: `{"field","operator","values"}`. The fields are a tag field
+match: `{"field","operator","values"}`. The fields are an attribute field
 (`IS_ANY_OF`, `IS_NONE_OF`), `weekday` (the same, `0` to `6`), `text`
 (`CONTAINS`, `NOT_CONTAINS`), `hour` and `duration-minutes` (`EQ`, `NE`, `GT`,
 `LT`, `GTE`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) and `date` (`BETWEEN`). At most one

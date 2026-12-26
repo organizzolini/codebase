@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createTagIndex } from "../../../../../testing/tags/tag-index";
+import { createAttributeIndex } from "../../../../../testing/attributes/attribute-index";
 import { EventFilterTimeKeysService } from "../event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
@@ -11,7 +11,7 @@ import { EventFilterValuesService } from "../event-filter-values/event-filter-va
 import { DURATION_SQL, toMinutesSql } from "./event-filter-sql.constants";
 import { EventFilterSqlService } from "./event-filter-sql.service";
 
-import type { TagIndex } from "../../../tags/tags.types";
+import type { AttributeIndex } from "../../../attributes/attributes.types";
 import type { EventFilterGroup, EventFilterRule } from "../../filtering.types";
 
 const values = new EventFilterValuesService();
@@ -25,7 +25,7 @@ const ROOT = "0199b1a0-0000-7000-8000-000000000001";
 const HARMONIC_6 = "0199b1a0-0000-7000-8000-000000000002";
 const HARMONIC_12 = "0199b1a0-0000-7000-8000-000000000003";
 
-const INDEX: Promise<TagIndex> = createTagIndex([
+const INDEX: Promise<AttributeIndex> = createAttributeIndex([
   {
     children: [
       { id: HARMONIC_6, key: "series_harmonic-6", name: "Harmonic 6" },
@@ -40,12 +40,12 @@ const INDEX: Promise<TagIndex> = createTagIndex([
 /** A date window, as `match` words it. */
 const WINDOW = "b.end_local_day >= $1::date and b.start_local_day <= $2::date";
 
-/** The tag links every tag rule reads. */
+/** The attribute links every attribute rule reads. */
 const LINKS =
   "e.id in (select l.calendar_event_id from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id where";
 
-/** The tag test of a rule, given its tags' placeholders. */
-const tagged = (...placeholders: string[]): string => {
+/** The attribute test of a rule, given its attributes' placeholders. */
+const attributed = (...placeholders: string[]): string => {
   const picked = placeholders
     .map((placeholder) => `t.ancestor_id = ${placeholder}`)
     .join(" or ");
@@ -117,18 +117,18 @@ describe(EventFilterSqlService, () => {
     });
   });
 
-  it("joins event tags to tag trees for a tag rule", async () => {
+  it("joins event attributes to attribute trees for an attribute rule", async () => {
     expect.hasAssertions();
 
     await expect(
       compile(filterOf([ruleOf("", "is_any_of", ["series", "nobody"])])),
     ).resolves.toStrictEqual({
       parameters: [ROOT],
-      sql: tagged("$1::uuid"),
+      sql: attributed("$1::uuid"),
     });
   });
 
-  it("keeps a rule of only unknown tags false, and true under none of", async () => {
+  it("keeps a rule of only unknown attributes false, and true under none of", async () => {
     expect.hasAssertions();
 
     await expect(
@@ -145,7 +145,7 @@ describe(EventFilterSqlService, () => {
     });
   });
 
-  it("bounds the tag links by the start of the events in the window", async () => {
+  it("bounds the attribute links by the start of the events in the window", async () => {
     expect.hasAssertions();
 
     const bounded = (placeholder: string): string =>
@@ -154,7 +154,7 @@ describe(EventFilterSqlService, () => {
     await expect(
       compile(
         filterOf([ruleOf("", "is_any_of", ["series"])], "or", [
-          filterOf([ruleOf("tag:series", "gt", ["6"])]),
+          filterOf([ruleOf("attribute:series", "gt", ["6"])]),
         ]),
         WINDOW,
         ["2026-01-01", "2026-12-31"],
@@ -165,7 +165,7 @@ describe(EventFilterSqlService, () => {
     });
   });
 
-  it("reads the tag links once for all the tags of a rule", async () => {
+  it("reads the attribute links once for all the attributes of a rule", async () => {
     expect.hasAssertions();
 
     await expect(
@@ -181,7 +181,7 @@ describe(EventFilterSqlService, () => {
       ),
     ).resolves.toStrictEqual({
       parameters: [HARMONIC_6, HARMONIC_12, 1],
-      sql: `(${tagged("$1::uuid", "$2::uuid")} or extract(dow from e.start_local_day) = $3::integer)`,
+      sql: `(${attributed("$1::uuid", "$2::uuid")} or extract(dow from e.start_local_day) = $3::integer)`,
     });
   });
 
@@ -197,7 +197,7 @@ describe(EventFilterSqlService, () => {
       ),
     ).resolves.toStrictEqual({
       parameters: [HARMONIC_6, ROOT, HARMONIC_12, ROOT],
-      sql: `(${tagged("$1::uuid", "$2::uuid")} and (${tagged("$3::uuid", "$4::uuid")}) is not true)`,
+      sql: `(${attributed("$1::uuid", "$2::uuid")} and (${attributed("$3::uuid", "$4::uuid")}) is not true)`,
     });
   });
 
@@ -211,7 +211,7 @@ describe(EventFilterSqlService, () => {
     );
 
     expect(sql).toBe(
-      `((${tagged("$1::uuid")}) is not true or (e.end_local_day >= $2::date and e.start_local_day <= $3::date))`,
+      `((${attributed("$1::uuid")}) is not true or (e.end_local_day >= $2::date and e.start_local_day <= $3::date))`,
     );
     expect(parameters).toStrictEqual([ROOT, "2026-01-01", "2026-12-31"]);
   });
@@ -229,17 +229,17 @@ describe(EventFilterSqlService, () => {
     });
   });
 
-  it("compiles a number rule on a tag field to the tags that meet it", async () => {
+  it("compiles a number rule on an attribute field to the attributes that meet it", async () => {
     expect.hasAssertions();
 
     await expect(
-      compile(filterOf([ruleOf("tag:series", "gt", ["6"])])),
+      compile(filterOf([ruleOf("attribute:series", "gt", ["6"])])),
     ).resolves.toStrictEqual({
       parameters: [HARMONIC_12],
-      sql: tagged("$1::uuid"),
+      sql: attributed("$1::uuid"),
     });
     await expect(
-      compile(filterOf([ruleOf("tag:series", "lt", ["1"])])),
+      compile(filterOf([ruleOf("attribute:series", "lt", ["1"])])),
     ).resolves.toStrictEqual({
       parameters: [],
       sql: "false",
@@ -252,13 +252,13 @@ describe(EventFilterSqlService, () => {
     await expect(
       compile(
         filterOf([
-          ruleOf("", "is_any_of", ["during_month_2026_03"]),
+          ruleOf("", "is_any_of", ["end_century_2000"]),
           ruleOf("", "is_any_of", ["end_hour_05"]),
         ]),
       ),
     ).resolves.toStrictEqual({
-      parameters: ["2026-03-01", "2026-03-31", 5],
-      sql: '((e.end_local_day >= $1::date and e.start_local_day <= $2::date) and extract(hour from timezone(e.timezone, e."end")) = $3::integer)',
+      parameters: ["2000-01-01", "2099-12-31", 5],
+      sql: '((e.end_local_day between $1::date and $2::date) and extract(hour from timezone(e.timezone, e."end")) = $3::integer)',
     });
   });
 
@@ -283,9 +283,9 @@ describe(EventFilterSqlService, () => {
     ["", "has_all_of", ["series"]],
     ["", "is_any_of", []],
     ["", "is_any_of", ["series", ""]],
-    ["tag:series", "has_any_of", ["series"]],
-    ["tag:series", "gt", ["soon"]],
-    ["tag:series", "between", ["6"]],
+    ["attribute:series", "has_any_of", ["series"]],
+    ["attribute:series", "gt", ["soon"]],
+    ["attribute:series", "between", ["6"]],
     ["month", "has_all_of", ["month_2026_03"]],
     ["month", "is_any_of", ["soon"]],
     ["month", "is_any_of", ["month_2026_03", "soon"]],

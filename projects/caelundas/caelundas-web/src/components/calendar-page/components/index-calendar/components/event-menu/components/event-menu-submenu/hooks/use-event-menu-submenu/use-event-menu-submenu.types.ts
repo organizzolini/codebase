@@ -5,7 +5,7 @@ import type { QueryMenuNode } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
 /**
- * Helpers for an event menu's tag and timing rows.
+ * Helpers for an event menu's attribute and timing rows.
  */
 export interface UseEventMenuSubmenuResult {
   /**
@@ -13,14 +13,14 @@ export interface UseEventMenuSubmenuResult {
    */
   renderTimingItem: (item: EventQueryItem) => ReactElement;
   /**
-   * Lists the unique tag changes produced by a picker selection.
+   * Lists the unique attribute changes produced by a picker selection.
    */
-  toEventTagChanges: (
+  toEventAttributeChanges: (
     items: readonly EventQueryItem[],
     next: readonly string[],
   ) => { checked: boolean; id: string }[];
   /**
    * Builds the event's indented rows into the shared menu's tree.
    */
-  toEventTagTree: (items: readonly EventQueryItem[]) => QueryMenuNode[];
+  toEventAttributeTree: (items: readonly EventQueryItem[]) => QueryMenuNode[];
 }

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { EMPTY_TAG_INDEX } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
+import { EMPTY_ATTRIBUTE_INDEX } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { WEEKDAY_LABELS } from "../../../../../../../query-bar/query-string.constants";
 import { readGroupKeys } from "../../../../../../event-group-keys.utilities";
 import {
@@ -61,9 +61,8 @@ export function usePaintValues(): UsePaintValuesResult {
    */
   const listValues = useCallback(
     (field: EventGroupField): ColorLegendEntry[] => {
-      const normalized = field.id.replace("-", "_");
-      const prefix = normalized.startsWith("end_") ? "end_" : "";
-      const period = normalized.slice(prefix.length);
+      const prefix = field.id.startsWith("end_") ? "end_" : "";
+      const period = field.id.slice(prefix.length);
       const keys: { key: string; label: string }[] = [];
 
       if (period === "hour") {
@@ -100,7 +99,7 @@ export function usePaintValues(): UsePaintValuesResult {
 
       return {
         colorOf: (event) => {
-          const keys = readGroupKeys(event, level, EMPTY_TAG_INDEX);
+          const keys = readGroupKeys(event, level, EMPTY_ATTRIBUTE_INDEX);
 
           for (const entry of legend) {
             if (keys.includes(entry.key)) {

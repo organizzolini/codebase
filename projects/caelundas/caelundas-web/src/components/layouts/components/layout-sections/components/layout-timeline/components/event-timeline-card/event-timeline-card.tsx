@@ -18,7 +18,7 @@ export interface EventTimelineCardProperties extends Pick<
 
 // 🧩 Component
 
-/** Draws a bar's hover card: its symbols, name and tags, plus how many events a count marker stands for. */
+/** Draws a bar's hover card: its symbols, name and attributes, plus how many events a count marker stands for. */
 export function EventTimelineCard(
   properties: Readonly<EventTimelineCardProperties>,
 ): ReactNode {
