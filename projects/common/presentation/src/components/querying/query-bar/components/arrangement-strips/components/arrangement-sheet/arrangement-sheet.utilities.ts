@@ -10,6 +10,23 @@ import type { ReactNode } from "react";
 
 // 🌎 Public Functions
 
+/** The words of the button that closes the sheet: how much there is to see. */
+export function toCloseLabel(
+  { grouping, viewing }: QueryState,
+  total: number | undefined,
+): string | undefined {
+  if (total === undefined) return undefined;
+
+  const isGrouped = (grouping?.levels ?? []).length > 0;
+
+  // A view may group by levels only its page knows, so its total goes unnamed.
+  if (viewing !== undefined && !isGrouped) return "Show results";
+
+  const noun = isGrouped ? "group" : "result";
+
+  return `Show ${COUNT_FORMAT.format(total)} ${noun}${total === 1 ? "" : "s"}`;
+}
+
 /**
  * The strips behind the sheet's fourth button that the catalog offers, each
  * with its setting.

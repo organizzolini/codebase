@@ -1,10 +1,9 @@
 import { findRequired } from "../../../../../query-link/query-link.utilities";
-import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
 import { toSharedChoices } from "../../../presentation-strips/components/select-strip/select-strip.utilities";
 import { toShownView } from "../../../presentation-strips/components/view-strip/view-strip.utilities";
 
-import { toSheetEntries } from "./arrangement-sheet.utilities";
+import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
 
@@ -75,11 +74,7 @@ export function ArrangementSheet(
     <SheetStrips
       catalog={catalog}
       className={className}
-      closeLabel={
-        total === undefined
-          ? undefined
-          : `Show ${COUNT_FORMAT.format(total)} ${total === 1 ? "result" : "results"}`
-      }
+      closeLabel={toCloseLabel(value, total)}
       entries={entries}
       failedAttributes={properties.failedAttributes}
       onChange={onChange}

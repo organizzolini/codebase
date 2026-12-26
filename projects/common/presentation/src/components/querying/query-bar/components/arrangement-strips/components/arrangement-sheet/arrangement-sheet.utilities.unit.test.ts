@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { toSharedChoices } from "../../../presentation-strips/components/select-strip/select-strip.utilities";
 
-import { toSheetEntries } from "./arrangement-sheet.utilities";
+import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
 
 import type { AttributeCatalog, QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
@@ -32,6 +32,20 @@ function listed(
 }
 
 describe("arrangement-sheet utilities", () => {
+  describe(toCloseLabel, () => {
+    it.each<[string | undefined, Partial<QueryState>, number | undefined]>([
+      ["Show 1,234 results", {}, 1234],
+      ["Show 1 result", {}, 1],
+      ["Show 14 groups", { grouping: { levels: ["shape"] } }, 14],
+      ["Show 1 group", { grouping: { levels: ["shape"] } }, 1],
+      // A view may group by levels only its page knows.
+      ["Show results", { viewing: { view: "recent" } }, 14],
+      [undefined, {}, undefined],
+    ])("says %s", (label, slices, total) => {
+      expect(toCloseLabel({ ...EMPTY, ...slices }, total)).toBe(label);
+    });
+  });
+
   describe(toSheetEntries, () => {
     it("draws each entry by its strip's name", () => {
       const entries = toSheetEntries(
