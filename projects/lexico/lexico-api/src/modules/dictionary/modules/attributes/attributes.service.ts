@@ -10,10 +10,18 @@ import {
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
 
-import { ATTRIBUTE_ROWS } from "./attributes.constants";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
+
+import {
+  ATTRIBUTE_ROWS,
+  DICTIONARY_ATTRIBUTES,
+  OTHER_HEADING,
+} from "./attributes.constants";
 
 import type { DictionaryAttributesEntity } from "./attributes.entities";
+import type { DictionaryOptionDefinition } from "./attributes.types";
 import type { GraphQLData } from "@codebase/interface";
+import type { GraphQLError } from "graphql";
 
 /**
  * Serves everything a dictionary query can name, from its one list of attributes.
@@ -24,6 +32,8 @@ export class AttributesService {
 
   public constructor(
     @Inject(ConfigService) private readonly configuration: ConfigService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
   ) {}
 
   // 🔐 Private Fields
@@ -60,5 +70,29 @@ export class AttributesService {
       },
       metrics: [],
     };
+  }
+
+  /** The options a heading of an attribute may name, `other` last. */
+  public headingOptionsOf(
+    attribute: string,
+  ): readonly DictionaryOptionDefinition[] {
+    const options = DICTIONARY_ATTRIBUTES.find(
+      ({ slug }) => slug === attribute,
+    )?.options;
+
+    return options ? [...options, OTHER_HEADING] : [];
+  }
+
+  /** A known slug used wrongly is bad input; an unknown one is `missing`. */
+  public refusalOf(
+    slug: string,
+    misuse: string,
+    missing: GraphQLError,
+  ): GraphQLError {
+    const isKnown =
+      slug === OTHER_HEADING.slug ||
+      ATTRIBUTE_ROWS.some((row) => row.slug === slug);
+
+    return isKnown ? this.dictionaryErrorsService.badInput(misuse) : missing;
   }
 }

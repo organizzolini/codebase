@@ -50,6 +50,7 @@ describe(LibraryCommand, () => {
   let providers: LibrarySourceProvider[];
 
   const createModuleProviders = (): Provider[] => [
+    IngestionRunService,
     {
       provide: LIBRARY_PROVIDERS_TOKEN,
       useValue: providers,

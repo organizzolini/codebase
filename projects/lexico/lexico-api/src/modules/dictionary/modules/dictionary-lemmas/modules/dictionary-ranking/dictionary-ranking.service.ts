@@ -9,11 +9,15 @@ import {
 
 import { DictionaryFilteringService } from "../../../dictionary-filtering/dictionary-filtering.service";
 
-import { sortingOf } from "./dictionary-ranking.utilities";
+import { DEFAULT_SORTS, SORT_KEYS } from "./dictionary-ranking.constants";
 
-import type { DictionaryRequest } from "../../../dictionary-requests/dictionary-requests.types";
+import type {
+  DictionaryRequest,
+  DictionarySort,
+} from "../../../dictionary-requests/dictionary-requests.types";
 import type { DictionaryPageRow } from "./dictionary-ranking.types";
 import type { FilteringInput } from "@codebase/interface";
+import type { QuerySqlSorting } from "@codebase/persistence";
 
 /**
  * Ranks the lemmas a query matches, in one DuckDB statement over the copies.
@@ -58,7 +62,7 @@ export class DictionaryRankingService {
           offset: (pagination.page - 1) * pagination.size,
         },
         path,
-        sorting: sortingOf(sorts),
+        sorting: this.sortingOf(sorts),
       },
       map,
       binder,
@@ -68,6 +72,16 @@ export class DictionaryRankingService {
       this.lexemeRepository.manager.dataSource,
       statement,
       [...binder.parameters],
+    );
+  }
+
+  /** The chosen sorts as the shared builder's, relevance when none sorts lemmas. */
+  public sortingOf(sorts: readonly DictionarySort[]): QuerySqlSorting[] {
+    const chosen = sorts.filter(({ field }) => SORT_KEYS.has(field));
+
+    return (chosen.length > 0 ? chosen : DEFAULT_SORTS).flatMap(
+      ({ field, order }) =>
+        (SORT_KEYS.get(field) ?? []).map((key) => ({ field: key, order })),
     );
   }
 }

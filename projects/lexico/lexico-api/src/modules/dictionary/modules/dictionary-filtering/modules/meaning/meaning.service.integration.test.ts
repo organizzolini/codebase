@@ -30,14 +30,14 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   ingestAnalytical,
   startLexicoDatabaseTestingModule,
-} from "../../../../../testing/database";
+} from "../../../../../../../testing/database";
 import {
   DICTIONARY_PROVIDERS,
   query,
   where,
-} from "../../../../../testing/fixtures/dictionary-queries";
-import { DictionaryLemmasService } from "../dictionary-lemmas/dictionary-lemmas.service";
-import { DictionaryLevelsService } from "../dictionary-levels/dictionary-levels.service";
+} from "../../../../../../../testing/fixtures/dictionary-queries";
+import { DictionaryLemmasService } from "../../../dictionary-lemmas/dictionary-lemmas.service";
+import { DictionaryLevelsService } from "../../../dictionary-levels/dictionary-levels.service";
 
 import { MeaningService } from "./meaning.service";
 

@@ -11,17 +11,12 @@ import {
 
 import { OTHER_HEADING } from "../attributes/attributes.constants";
 import { AttributesService } from "../attributes/attributes.service";
-import { MeaningService } from "../meaning/meaning.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 
-import {
-  badInput,
-  headingOptionsOf,
-  notFound,
-  refusalOf,
-} from "./dictionary-filtering.utilities";
 import { DictionaryMapService } from "./modules/dictionary-map/dictionary-map.service";
 import { TEXT_SOURCES } from "./modules/dictionary-text/dictionary-text.constants";
 import { DictionaryTextService } from "./modules/dictionary-text/dictionary-text.service";
+import { MeaningService } from "./modules/meaning/meaning.service";
 
 import type {
   DictionaryCondition,
@@ -41,6 +36,8 @@ export class DictionaryFilteringService {
   public constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
+    @Inject(DictionaryErrorsService)
+    private readonly dictionaryErrorsService: DictionaryErrorsService,
     @Inject(DictionaryMapService)
     private readonly mapService: DictionaryMapService,
     @Inject(DictionaryTextService)
@@ -87,9 +84,12 @@ export class DictionaryFilteringService {
       .findAll()
       .attributes.find(({ slug }) => slug === field);
 
-    if (!attribute) throw notFound("attribute", field);
+    if (!attribute)
+      throw this.dictionaryErrorsService.notFound("attribute", field);
     if (!attribute.operators.includes(operator)) {
-      throw badInput(`${operator} does not apply to ${field}.`);
+      throw this.dictionaryErrorsService.badInput(
+        `${operator} does not apply to ${field}.`,
+      );
     }
 
     const sources = TEXT_SOURCES.get(field);
@@ -137,7 +137,9 @@ export class DictionaryFilteringService {
       return read && { condition: read };
     }
 
-    throw badInput("A filter node sets none of and, or, not or condition.");
+    throw this.dictionaryErrorsService.badInput(
+      "A filter node sets none of and, or, not or condition.",
+    );
   }
 
   /** A category's known slugs, or nothing when `is` names none. */
@@ -147,7 +149,7 @@ export class DictionaryFilteringService {
     values,
   }: DictionaryCondition): string[] | undefined {
     const isAny = operator === ConditionOperator.ANY;
-    const headings = headingOptionsOf(field);
+    const headings = this.attributesService.headingOptionsOf(field);
     // `any` excepts values, never `other`, the lack of one.
     const options = isAny
       ? headings.filter((heading) => heading !== OTHER_HEADING)
@@ -156,10 +158,13 @@ export class DictionaryFilteringService {
 
     for (const value of slugs) {
       if (!options.some(({ slug }) => slug === value)) {
-        throw refusalOf(
+        throw this.attributesService.refusalOf(
           value,
           `${value} is not a value of ${field}.`,
-          notFound("group or filter", `${field}/${value}`),
+          this.dictionaryErrorsService.notFound(
+            "group or filter",
+            `${field}/${value}`,
+          ),
         );
       }
     }
