@@ -1,82 +1,116 @@
-import { z } from "zod";
-
-import type { EventFilterGroup, EventFilterRule } from "./filtering.types";
+import type { DateRange } from "./filtering.types";
+import type { QuerySqlOperator } from "@codebase/persistence";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** How a filter group joins the conditions and groups in it. */
-export const EVENT_FILTER_COMBINATORS = {
-  AND: "and",
-  OR: "or",
+/** Fields derived from an event's columns, not attributes. */
+export const CALENDAR_FIELDS = {
+  date: "date",
+  duration: "duration",
+  hour: "hour",
+  text: "text",
+  weekday: "weekday",
 } as const;
 
-/** Operators over a set of attributes or keys: any of, or none of. */
-export const DISCRETE_OPERATORS = {
-  IS_ANY_OF: "is_any_of",
-  IS_NONE_OF: "is_none_of",
-} as const;
+/** Prefix of an end-edge time field or key. */
+export const END_TIME_PREFIX = "end-";
 
-/** Operators that compare a number: equality, order and ranges. */
-export const NUMBER_OPERATORS = {
-  BETWEEN: "between",
-  EQ: "eq",
-  GT: "gt",
-  GTE: "gte",
-  LT: "lt",
-  LTE: "lte",
-  NEQ: "neq",
-  NOT_BETWEEN: "not_between",
-} as const;
+/** Milliseconds in a day, for stepping through local days in UTC. */
+export const TIME_MILLISECONDS_PER_DAY = 86_400_000;
 
-/** Operators that match part of a text. */
-export const TEXT_OPERATORS = {
-  CONTAINS: "contains",
-  NOT_CONTAINS: "not_contains",
-} as const;
+/** Days in a week, the span of a week key. */
+export const TIME_DAYS_PER_WEEK = 7;
 
-/** The operators a filter rule compares with. */
-export const FILTER_OPERATORS = {
-  ...DISCRETE_OPERATORS,
-  ...NUMBER_OPERATORS,
-  ...TEXT_OPERATORS,
-} as const;
+/** The years a decade and a century cover. */
+export const YEARS_PER_PERIOD = { century: 100, decade: 10 } as const;
 
-/** Caps each node's size, so requests cannot build unbounded SQL. */
-export const EVENT_FILTER_MAXIMUM_BREADTH = 256;
+/** The periods that cover days, each key bounding a range of them. */
+export const DATE_PERIODS = [
+  "century",
+  "day",
+  "decade",
+  "month",
+  "week",
+  "year",
+] as const;
 
-/** Validates one condition from GraphQL, whose optional fields may be null. */
-export const eventFilterRuleSchema: z.ZodType<EventFilterRule> = z
-  .object({
-    filterOperator: z.string(),
-    negated: z
-      .boolean()
-      .nullish()
-      .transform((negated) => negated === true),
-    path: z.array(z.string()).max(EVENT_FILTER_MAXIMUM_BREADTH),
-    values: z
-      .array(z.string())
-      .max(EVENT_FILTER_MAXIMUM_BREADTH)
-      .nullish()
-      .transform((values) => values ?? []),
-  })
-  .transform(({ filterOperator, ...rule }) => ({
-    ...rule,
-    operator: filterOperator,
-  }));
+/** Canonical ids of start and end time periods. */
+export const TIME_PERIOD_IDS = [
+  "day",
+  "week",
+  "month",
+  "year",
+  "decade",
+  "century",
+  "weekday",
+  "hour",
+  "end-day",
+  "end-week",
+  "end-month",
+  "end-year",
+  "end-decade",
+  "end-century",
+  "end-weekday",
+  "end-hour",
+] as const;
 
-/** Validates a filter group and its nested groups, defaulting missing lists. */
-export const eventFilterGroupSchema: z.ZodType<EventFilterGroup> = z.object({
-  combinator: z.enum(["and", "or"]),
-  groups: z
-    .array(z.lazy(() => eventFilterGroupSchema))
-    .max(EVENT_FILTER_MAXIMUM_BREADTH)
-    .nullish()
-    .transform((groups) => groups ?? []),
-  rules: z
-    .array(eventFilterRuleSchema)
-    .max(EVENT_FILTER_MAXIMUM_BREADTH)
-    .nullish()
-    .transform((rules) => rules ?? []),
-});
+/** The bounds of the hour of the day. */
+export const HOURS = { maximum: 23, minimum: 0 } as const;
+
+/** The bounds of the day of the week, numbered from Sunday. */
+export const WEEKDAYS = { maximum: 6, minimum: 0 } as const;
+
+/** A day as a filter writes it, `YYYY-MM-DD`. */
+export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** A value an `is` compares as a number rather than an attribute's key. */
+export const NUMBER_PATTERN = /^-?\d+(?:\.\d+)?$/u;
+
+/** The first and last day an open end of a date range reaches. */
+export const OPEN_DAYS: DateRange = ["0001-01-01", "9999-12-31"];
+
+/** Each comparison with one number, as SQL and over an attribute's number. */
+export const COMPARISONS: Partial<
+  Record<
+    QuerySqlOperator,
+    { sql: string; test: (value: number, operand: number) => boolean }
+  >
+> = {
+  "at-least": { sql: ">=", test: (value, operand) => value >= operand },
+  "at-most": { sql: "<=", test: (value, operand) => value <= operand },
+  "greater-than": { sql: ">", test: (value, operand) => value > operand },
+  "less-than": { sql: "<", test: (value, operand) => value < operand },
+};
+
+/** An event's whole minutes; none with an open edge, whose epoch is null. */
+export const toMinutesSql = (alias: string): string =>
+  `floor((extract(epoch from ${alias}."end") - extract(epoch from ${alias}.start)) / 60)`;
+
+/** An event's duration to compare: its minutes, infinite with an open edge. */
+export const toDurationSql = (alias: string): string =>
+  `coalesce(${toMinutesSql(alias)}, 'infinity'::double precision)`;
+
+/** The duration of an event `e`. */
+export const DURATION_SQL = toDurationSql("e");
+
+/** The hour an event ends in, in its own zone; none for an open end. */
+export const END_HOUR_SQL = `extract(hour from timezone(e.timezone, e."end"))`;
+
+/**
+ * The events of `alias` touching the days, which the file statistics prune by.
+ * The days are checked calendar days, so they are written in.
+ */
+export const toOverlapSql = (alias: string, [first, last]: DateRange): string =>
+  `${alias}.end_local_day >= cast('${first}' as date) and ${alias}.start_local_day <= cast('${last}' as date)`;
+
+/** The attribute links, each attribute under every one above it. */
+export const toAttributeLinksSql = (window?: string): string => {
+  const bounds =
+    window === undefined
+      ? ""
+      : ` where l.start >= (select min(b.start) from calendar_events b where ${window}) and l.start <= (select max(b.start) from calendar_events b where ${window})`;
+
+  return `(select l.calendar_event_id, t.ancestor_id as attribute_id from calendar_event_attributes l join attribute_trees t on t.descendant_id = l.attribute_id${bounds})`;
+};

@@ -41,10 +41,8 @@ export class CalendarAttributesService {
       this.attributesService.index(),
       this.measuresService.getCatalog(),
     ]);
-    const { dates, filter } = this.calendarEventsInputService.readFiltering(
-      filtering,
-      index,
-    );
+    const { dates, filter } =
+      this.calendarEventsInputService.readFiltering(filtering);
     const counts = await this.eventsService.countAttributes(
       dates,
       filter,

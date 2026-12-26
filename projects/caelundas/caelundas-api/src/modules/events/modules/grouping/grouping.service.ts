@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { AttributesService } from "../../../attributes/attributes.service";
-import { ATTRIBUTE_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 import {
   ALL_ATTRIBUTES_FIELD,
@@ -130,9 +129,9 @@ export class GroupingService {
     index: AttributeIndex,
   ): EventGroupLevelInput {
     const field =
-      level.field.startsWith(ATTRIBUTE_FIELD_PREFIX) &&
+      level.field.startsWith(ATTRIBUTE_PREFIX) &&
       level.field !== ALL_ATTRIBUTES_FIELD
-        ? `${ATTRIBUTE_FIELD_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_FIELD_PREFIX.length)) ?? ""}`
+        ? `${ATTRIBUTE_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_PREFIX.length)) ?? ""}`
         : level.field;
     return {
       field,
@@ -243,9 +242,9 @@ export class GroupingService {
     }
 
     const named =
-      level.field.startsWith(ATTRIBUTE_FIELD_PREFIX) &&
+      level.field.startsWith(ATTRIBUTE_PREFIX) &&
       level.field !== ALL_ATTRIBUTES_FIELD
-        ? [level.field.slice(ATTRIBUTE_FIELD_PREFIX.length)]
+        ? [level.field.slice(ATTRIBUTE_PREFIX.length)]
         : (level.attributes ?? []);
 
     this.assertAttributesAllowed(named, blocked, keyById);

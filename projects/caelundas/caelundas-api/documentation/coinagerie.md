@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, also the fields, such as Simple Aspect, that class it.
 - **average**:
+- **binder**: A `QuerySqlBinder` of `@codebase/persistence`, which turns each value of a filter into a placeholder, so none is written into the SQL.
 - **border**: The line between two IAU constellations, which `SkyfieldLinesService` samples along right ascension and declination.
 - **century**: A hundred years of events, the largest span the analytical reads are sized for.
 - **chiron**: A small body orbiting between Saturn and Uranus, plotted with its own glyph. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.

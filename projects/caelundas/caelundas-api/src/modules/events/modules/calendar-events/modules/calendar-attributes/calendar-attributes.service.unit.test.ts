@@ -90,7 +90,7 @@ describe(CalendarAttributesService, () => {
     const filtering = { root: { and: [] } };
     const result = await instance.read(filtering);
 
-    expect(readFiltering).toHaveBeenCalledWith(filtering, index);
+    expect(readFiltering).toHaveBeenCalledWith(filtering);
     expect(countAttributes).toHaveBeenCalledWith(
       ["2026-03-01", "2026-03-31"],
       parsedFilter,

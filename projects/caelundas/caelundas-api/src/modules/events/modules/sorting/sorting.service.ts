@@ -3,7 +3,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { SortOrder } from "@codebase/interface";
 
 import { AttributesService } from "../../../attributes/attributes.service";
-import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { toDurationSql } from "../../../filtering/filtering.constants";
 import { METRIC_ALIASES } from "../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 

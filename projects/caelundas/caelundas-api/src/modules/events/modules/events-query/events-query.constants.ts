@@ -1,5 +1,3 @@
-import type { DateRange } from "../../../filtering/filtering.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -27,10 +25,3 @@ export const SPAN_AGGREGATES: ReadonlySet<string> = new Set([
 /** Each attribute's events, counting every attribute above it too, over `links`. */
 export const toFacetCountsSql = (links: string): string =>
   `select d.attribute_id, count(*) as count from (select t.ancestor_id as attribute_id, l.calendar_event_id from ${links} l join attribute_trees t on t.descendant_id = l.attribute_id group by 1, 2) d group by d.attribute_id`;
-
-/**
- * The events of `alias` touching the days, which the file statistics prune by.
- * The days are checked calendar days, so they are written in.
- */
-export const toOverlapSql = (alias: string, [first, last]: DateRange): string =>
-  `${alias}.end_local_day >= cast('${first}' as date) and ${alias}.start_local_day <= cast('${last}' as date)`;

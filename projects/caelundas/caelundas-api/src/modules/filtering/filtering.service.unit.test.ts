@@ -3,333 +3,125 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  EVENT_FILTER_COMBINATORS,
-  FILTER_OPERATORS,
-} from "./filtering.constants";
+import { createAttributeIndex } from "../../../testing/attributes/attribute-index";
+
 import { FilteringService } from "./filtering.service";
-import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { EventFilterTimeKeysService } from "./modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
-import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterMapService } from "./modules/event-filter-map/event-filter-map.service";
+import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
 
-import type { EventFilterGroup, EventFilterRule } from "./filtering.types";
+import type { QuerySqlNode, QuerySqlOperator } from "@codebase/persistence";
+
+const PROVIDERS = [
+  EventFilterMapService,
+  EventFilterTimeKeysService,
+  EventFilterValuesService,
+];
 
 const values = new EventFilterValuesService();
+const timeKeys = new EventFilterTimeKeysService(values);
 const service = new FilteringService(
-  new EventFilterCalendarFieldsService(new EventFilterTimeKeysService(values)),
+  new EventFilterMapService(timeKeys, values),
+  timeKeys,
   values,
 );
 
-const MARS_KEY = "body-mars";
-
-/** A group of rules, and groups when given. */
-function group(
-  combinator: "and" | "or",
-  rules: EventFilterRule[],
-  groups: EventFilterGroup[] = [],
-): EventFilterGroup {
-  return { combinator, groups, rules };
+/** One condition of a filter tree. */
+function on(
+  field: string,
+  operator: QuerySqlOperator,
+  ...operands: string[]
+): QuerySqlNode {
+  return { condition: { field, operator, values: operands } };
 }
 
-/** One finished-or-not rule, with the optional parts defaulted. */
-function rule(
-  path: string,
-  operator: string,
-  ruleValues: string[] = [],
-  negated = false,
-): EventFilterRule {
-  return { negated, operator, path: [path], values: ruleValues };
-}
+const MARCH = on("date", "between", "2026-03-02", "2026-03-09");
+const APRIL = on("month", "is", "month-2026-04");
 
 describe(FilteringService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(FilteringService, {
-      providers: [
-        EventFilterCalendarFieldsService,
-        EventFilterNumbersService,
-        EventFilterTimeKeysService,
-        EventFilterValuesService,
-      ],
+      providers: PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(FilteringService);
   });
 
-  describe("readDateRange", () => {
-    it("reads the first finished between rule of an and group", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.readDateRange(
-          group("and", [
-            rule("date", "between", ["bad"]),
-            rule("date", "between", ["2026-03-02", "2026-03-09"]),
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
-    });
-
-    it.each(["2026-13-01", "2026-02-30", "2026-00-10"])(
-      "refuses %s as a day of the window",
-      (day) => {
-        expect.hasAssertions();
-
-        expect(() =>
-          service.readDateRange(
-            group("and", [rule("date", "between", [day, "2027-01-01"])]),
-          ),
-        ).toThrow(new BadRequestException(`${day} is not a calendar day.`));
-      },
-    );
-
-    it("reads none from no filter, an or group, a negated rule or another operator", () => {
+  describe("readDates", () => {
+    it.each<[string, QuerySqlNode]>([
+      ["the whole filter", MARCH],
+      ["a condition of the top and", { and: [APRIL, MARCH] }],
+      ["one negated twice", { and: [{ not: { not: MARCH } }] }],
+    ])("reads a date range that is %s", (_name, root) => {
       expect.hasAssertions();
 
       const days = ["2026-03-02", "2026-03-09"];
 
-      expect(service.readDateRange(null)).toBeNull();
-      expect(
-        service.readDateRange(group("or", [rule("date", "between", days)])),
-      ).toBeNull();
-      expect(
-        service.readDateRange(
-          group("and", [rule("date", "between", days, true)]),
-        ),
-      ).toBeNull();
-      expect(
-        service.readDateRange(
-          group("and", [rule("date", "not_between", days)]),
-        ),
-      ).toBeNull();
-    });
-
-    it("reads none from time-key-only rules so explicit date queries require a date rule", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.readDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["month-2026-03"],
-            },
-          ]),
-        ),
-      ).toBeNull();
-      expect(
-        service.readDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["month-2026-03"],
-            },
-          ]),
-        ),
-      ).toBeNull();
-    });
-  });
-
-  describe("readBoundingDateRange", () => {
-    it("reads explicit date rules first, then positive top-level time-key rules for SQL pre-filtering", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.readBoundingDateRange(
-          group("and", [
-            rule("date", "between", ["2026-03-02", "2026-03-09"]),
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["month-2026-04"],
-            },
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-02", "2026-03-09"]);
-      expect(
-        service.readBoundingDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["month-2026-03"],
-            },
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(
-        service.readBoundingDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["end-month-2026-03", "decade-2030"],
-            },
-          ]),
-        ),
-      ).toStrictEqual(["2026-03-01", "2039-12-31"]);
-      expect(
-        service.readBoundingDateRange(
-          group("and", [
-            {
-              negated: true,
-              operator: "is_any_of",
-              path: [],
-              values: ["month-2026-03"],
-            },
-          ]),
-        ),
-      ).toBeNull();
-      expect(
-        service.readBoundingDateRange(
-          group("and", [
-            {
-              negated: false,
-              operator: "is_any_of",
-              path: [],
-              values: ["month-2026-03", MARS_KEY],
-            },
-          ]),
-        ),
-      ).toBeNull();
-      expect(service.readBoundingDateRange(null)).toBeNull();
-    });
-  });
-
-  describe("parse", () => {
-    it("answers null for no filter", () => {
-      expect.hasAssertions();
-
-      expect(service.parse(undefined)).toBeNull();
-      expect(service.parse(null)).toBeNull();
-    });
-
-    it("fills the lists, values and negation a request left out", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.parse({
-          combinator: "or",
-          rules: [{ filterOperator: "contains", path: ["text"] }],
-        }),
-      ).toStrictEqual({
-        combinator: "or",
-        groups: [],
-        rules: [
-          { negated: false, operator: "contains", path: ["text"], values: [] },
-        ],
+      expect(service.readDates(root)).toStrictEqual({
+        dates: days,
+        spanDates: days,
       });
     });
 
-    it("validates the groups nested in a group", () => {
+    it("reaches as far as the calendar does past an open end", () => {
       expect.hasAssertions();
 
       expect(
-        service.parse({
-          combinator: "and",
-          groups: [
-            {
-              combinator: "or",
-              groups: null,
-              rules: [
-                {
-                  filterOperator: "is_any_of",
-                  negated: true,
-                  path: ["weekday"],
-                  values: ["1", "2"],
-                },
-              ],
-            },
-          ],
-          rules: null,
-        }),
-      ).toStrictEqual({
-        combinator: "and",
-        groups: [
-          {
-            combinator: "or",
-            groups: [],
-            rules: [
-              {
-                negated: true,
-                operator: "is_any_of",
-                path: ["weekday"],
-                values: ["1", "2"],
-              },
-            ],
-          },
-        ],
-        rules: [],
-      });
+        service.readDates(on("date", "between", "", "2026-03-09")).dates,
+      ).toStrictEqual(["0001-01-01", "2026-03-09"]);
+      expect(
+        service.readDates(on("date", "between", "2026-03-02", "")).dates,
+      ).toStrictEqual(["2026-03-02", "9999-12-31"]);
     });
 
-    it("rejects an unknown combinator, even one nested deeply", () => {
+    it("bounds a read by top-level time keys, which span no days to measure", () => {
       expect.hasAssertions();
 
-      expect(() =>
-        service.parse({
-          combinator: "and",
-          groups: [{ combinator: "xor", rules: [] }],
-        }),
-      ).toThrow(/combinator/u);
-    });
-
-    it("rejects a rule with no filter operator", () => {
-      expect.hasAssertions();
-
-      expect(() =>
-        service.parse({
-          combinator: "and",
-          rules: [{ path: ["text"], values: ["mars"] }],
-        }),
-      ).toThrow(/filterOperator/u);
-    });
-  });
-
-  describe("read", () => {
-    it("parses and reads bounding and overlap date ranges", () => {
-      expect.hasAssertions();
-
-      const explicit = service.read({
-        combinator: EVENT_FILTER_COMBINATORS.AND,
-        rules: [
-          {
-            filterOperator: FILTER_OPERATORS.BETWEEN,
-            path: ["date"],
-            values: ["2026-03-01", "2026-03-02"],
-          },
-        ],
-      });
-      const startOnly = service.read({
-        combinator: EVENT_FILTER_COMBINATORS.AND,
-        rules: [
-          {
-            filterOperator: FILTER_OPERATORS.IS_ANY_OF,
-            path: [],
-            values: ["month-2026-03"],
-          },
-        ],
-      });
-      const empty = service.read(undefined);
-
-      expect(explicit.dates).toStrictEqual(["2026-03-01", "2026-03-02"]);
-      expect(explicit.spanDates).toStrictEqual(["2026-03-01", "2026-03-02"]);
-      expect(startOnly.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(startOnly.spanDates).toBeNull();
-      expect(empty).toStrictEqual({
-        dates: null,
-        filter: null,
+      expect(service.readDates({ and: [APRIL] })).toStrictEqual({
+        dates: ["2026-04-01", "2026-04-30"],
         spanDates: null,
       });
+    });
+
+    it.each<[string, null | QuerySqlNode]>([
+      ["no filter", null],
+      ["an or", { or: [MARCH, APRIL] }],
+      ["a not", { not: MARCH }],
+      ["a day no calendar has", on("date", "between", "2026-02-30", "")],
+      ["another operator", on("date", "is", "2026-03-02")],
+      ["another field", on("hour", "between", "1", "2")],
+      ["a key spanning no days", on("body", "is", "month-2026-04", "body")],
+    ])("reads none from %s", (_name, root) => {
+      expect.hasAssertions();
+
+      expect(service.readDates(root)).toStrictEqual({
+        dates: null,
+        spanDates: null,
+      });
+    });
+  });
+
+  describe("compile", () => {
+    it("has no condition for no filter", async () => {
+      expect.hasAssertions();
+
+      const index = await createAttributeIndex([]);
+
+      await expect(
+        service.compile(null, { dates: null, index }),
+      ).resolves.toStrictEqual({ condition: null, parameters: [] });
+    });
+
+    it("refuses a node that filters nothing, as the reader's fault", async () => {
+      expect.hasAssertions();
+
+      const index = await createAttributeIndex([]);
+
+      await expect(service.compile({}, { dates: null, index })).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 });

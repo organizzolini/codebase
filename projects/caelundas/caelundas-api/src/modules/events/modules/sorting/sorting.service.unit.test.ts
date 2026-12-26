@@ -12,7 +12,7 @@ import {
   createSeedCatalog,
 } from "../../../../../testing/metrics/metric-catalog";
 import { AttributesService } from "../../../attributes/attributes.service";
-import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { toDurationSql } from "../../../filtering/filtering.constants";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 
 import { RESERVED_SORT_FIELDS } from "./sorting.constants";

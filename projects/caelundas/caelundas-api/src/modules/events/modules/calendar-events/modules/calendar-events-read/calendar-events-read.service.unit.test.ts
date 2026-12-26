@@ -14,9 +14,8 @@ import {
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { NaturalOrderService } from "../../../../../attributes/modules/natural-order/natural-order.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
-import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
-import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterMapService } from "../../../../../filtering/modules/event-filter-map/event-filter-map.service";
+import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { EventsService } from "../../../../events.service";
@@ -26,7 +25,6 @@ import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
-import { CalendarEventsFilterService } from "../calendar-events-input/modules/calendar-events-filter/calendar-events-filter.service";
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
 
@@ -71,10 +69,8 @@ async function create(
   }));
   const providers: Provider[] = [
     ...ATTRIBUTES_PROVIDERS,
-    CalendarEventsFilterService,
     CalendarEventsInputService,
-    EventFilterCalendarFieldsService,
-    EventFilterNumbersService,
+    EventFilterMapService,
     EventFilterTimeKeysService,
     EventFilterValuesService,
     FilteringService,

@@ -28,11 +28,15 @@ const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const COMPILE_ATTRIBUTE_COUNTS = vi.fn<
   EventsQueryService["compileAttributeCounts"]
->(() => ({
-  parameters: ["2026-03-01"],
-  sort: ["attribute_id"],
-  sql: "select facets",
-}));
+>(async () => {
+  await Promise.resolve();
+
+  return {
+    parameters: ["2026-03-01"],
+    sort: ["attribute_id"],
+    sql: "select facets",
+  };
+});
 
 /** The SQL runner, its rows untyped. */
 type Query = (statement: EventsStatement) => Promise<object[]>;

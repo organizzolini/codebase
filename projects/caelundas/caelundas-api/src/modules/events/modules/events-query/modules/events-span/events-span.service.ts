@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { toMinutesSql } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { toMinutesSql } from "../../../../../filtering/filtering.constants";
 
 import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 

@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
 import { FilteringModule } from "../../../filtering/filtering.module";
-import { EventFilterSqlModule } from "../../../filtering/modules/event-filter-sql/event-filter-sql.module";
 import { MeasuresModule } from "../../../metrics/modules/measures/measures.module";
 import { MeasureSqlModule } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.module";
 import { GroupingSqlModule } from "../grouping/modules/grouping-sql/grouping-sql.module";
@@ -18,7 +17,6 @@ import { GroupOrderModule } from "./modules/group-order/group-order.module";
   controllers: [],
   exports: [EventsQueryService],
   imports: [
-    EventFilterSqlModule,
     EventsSpanModule,
     FilteringModule,
     GroupingSqlModule,

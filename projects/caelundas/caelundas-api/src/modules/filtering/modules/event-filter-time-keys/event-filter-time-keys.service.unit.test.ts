@@ -2,22 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
+import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
 import { EventFilterTimeKeysService } from "./event-filter-time-keys.service";
 
-import type { EventFilterRule } from "../../../../filtering.types";
-
 const service = new EventFilterTimeKeysService(new EventFilterValuesService());
-
-/** A rule on a field, with negation off. */
-function rule(
-  field: string,
-  operator: string,
-  ...operands: string[]
-): EventFilterRule {
-  return { negated: false, operator, path: [field], values: operands };
-}
 
 describe(EventFilterTimeKeysService, () => {
   it("resolves with its dependencies", async () => {
@@ -110,25 +99,17 @@ describe(EventFilterTimeKeysService, () => {
     expect(service.isTimePeriod(field)).toBe(expected);
   });
 
-  it("extracts bounding date ranges from positive time-key rules", () => {
+  it("reads the days every key spans, or none when one spans none", () => {
     expect.hasAssertions();
 
     expect(
-      service.readTimeKeyDateRange(
-        rule("month", "is_any_of", "month-2026-03", "day-2026-04-05"),
-      ),
+      service.readDateRange(["month-2026-03", "day-2026-04-05"]),
     ).toStrictEqual(["2026-03-01", "2026-04-05"]);
     expect(
-      service.readTimeKeyDateRange(rule("decade", "is_any_of", "decade-1990")),
-    ).toStrictEqual(["1990-01-01", "1999-12-31"]);
-    expect(
-      service.readTimeKeyDateRange(
-        rule("month", "is_none_of", "month-2026-03"),
-      ),
-    ).toBeNull();
-    expect(
-      service.readTimeKeyDateRange(rule("text", "is_any_of", "month-2026-03")),
-    ).toBeNull();
-    expect(service.readTimeKeyDateRange(rule("month", "is_any_of"))).toBeNull();
+      service.readDateRange(["end-month-2026-03", "decade-2030"]),
+    ).toStrictEqual(["2026-03-01", "2039-12-31"]);
+    expect(service.readDateRange(["month-2026-03", "body-mars"])).toBeNull();
+    expect(service.readDateRange(["hour-05"])).toBeNull();
+    expect(service.readDateRange([])).toBeNull();
   });
 });

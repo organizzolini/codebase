@@ -1,18 +1,12 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import {
-  EVENT_FILTER_COMBINATORS,
-  FILTER_OPERATORS,
-} from "../../../../../filtering/filtering.constants";
 import { FilteringService } from "../../../../../filtering/filtering.service";
-import {
-  ATTRIBUTE_FIELD_PREFIX,
-  TIME_PERIOD_IDS,
-} from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import {
   ALL_ATTRIBUTES_FIELD,
+  ATTRIBUTE_PREFIX,
+  CALENDAR_GROUP_IDS,
   EDGE_STEPS,
 } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
@@ -26,13 +20,8 @@ import {
 } from "../../calendar-events.constants";
 
 import { OTHER_PATH_KEY } from "./calendar-events-input.constants";
-import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
 import type { AttributeIndex } from "../../../../../attributes/attributes.types";
-import type {
-  EventFilterGroupInput,
-  EventFilterRuleInput,
-} from "../../../../../filtering/filtering.types";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type {
   EventGroupLevel,
@@ -48,9 +37,10 @@ import type {
   GraphQLData,
   QueryInputValue,
 } from "@codebase/interface";
+import type { QuerySqlNode } from "@codebase/persistence";
 
 /**
- * Validates the shared query and translates it into the internal filter,
+ * Validates the shared query and translates it into the filter tree,
  * grouping, sort, selection and page structures.
  */
 @Injectable()
@@ -58,8 +48,7 @@ export class CalendarEventsInputService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
-    private readonly calendarEventsFilterService: CalendarEventsFilterService,
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -70,7 +59,7 @@ export class CalendarEventsInputService {
 
   // 🔐 Private Fields
 
-  private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
+  private readonly timePeriods = new Set<string>(CALENDAR_GROUP_IDS);
 
   // 🔑 Public Fields
 
@@ -80,7 +69,7 @@ export class CalendarEventsInputService {
   private isStepKey(step: string, key: string): boolean {
     return (
       key.startsWith(`${step}-`) &&
-      this.eventFilterCalendarFieldsService.parseTimeKey(key) !== null
+      this.eventFilterTimeKeysService.parseTimeKey(key) !== null
     );
   }
 
@@ -148,31 +137,21 @@ export class CalendarEventsInputService {
 
     return {
       attributes: values.length > 0 ? values : [slug],
-      field: `${ATTRIBUTE_FIELD_PREFIX}${slug}`,
+      field: `${ATTRIBUTE_PREFIX}${slug}`,
     };
   }
 
-  /** The filter tree and the opened path as one group of rules. */
-  private toFilter(
-    query: QueryInputValue,
-    index: AttributeIndex,
-  ): EventFilterGroupInput | null {
-    const root = this.calendarEventsFilterService.toFilterGroup(
-      query.filtering?.root,
-      index,
-    );
-    const opened = this.toPathRules(query);
+  /**
+   * The filter tree and the opened path as one tree, the path's conditions at
+   * its top, where dates and time keys bound a read.
+   */
+  private toFilter(query: QueryInputValue): null | QuerySqlNode {
+    const root = query.filtering?.root ?? null;
+    const opened = this.toPathConditions(query);
 
     if (opened.length === 0) return root;
 
-    // Path rules join the top level, where dates and time keys bound a read.
-    return root?.combinator === EVENT_FILTER_COMBINATORS.AND
-      ? { ...root, rules: [...(root.rules ?? []), ...opened] }
-      : {
-          combinator: EVENT_FILTER_COMBINATORS.AND,
-          groups: root ? [root] : [],
-          rules: opened,
-        };
+    return { and: [...(root?.and ?? (root ? [root] : [])), ...opened] };
   }
 
   /** One level: a time step or an attribute, whole or by some of its headings. */
@@ -232,11 +211,11 @@ export class CalendarEventsInputService {
     return this.toGrouping(levels, index).slice(path?.length ?? 0);
   }
 
-  /** The rule of each opened heading: its key, or none of its level's headings. */
-  private toPathRules({
+  /** The condition of each opened heading: its key, or none of its level's headings. */
+  private toPathConditions({
     grouping,
     path,
-  }: QueryInputValue): EventFilterRuleInput[] {
+  }: QueryInputValue): QuerySqlNode[] {
     const headings = this.toHeadings(grouping);
 
     return (path ?? []).map((step, at) => {
@@ -249,13 +228,15 @@ export class CalendarEventsInputService {
       }
 
       const isOther = key === OTHER_PATH_KEY;
-
-      return {
-        filterOperator: FILTER_OPERATORS.IS_ANY_OF,
-        negated: isOther,
-        path: [],
-        values: isOther ? [...(headings.get(level) ?? [level])] : [key],
+      const condition: QuerySqlNode = {
+        condition: {
+          field: level,
+          operator: "is",
+          values: isOther ? [...(headings.get(level) ?? [level])] : [key],
+        },
       };
+
+      return isOther ? { not: condition } : condition;
     });
   }
 
@@ -281,9 +262,8 @@ export class CalendarEventsInputService {
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
     const query = this.validate(input.query);
-    const { dates, filter, spanDates } = this.filteringService.read(
-      this.toFilter(query, index),
-    );
+    const filter = this.toFilter(query);
+    const { dates, spanDates } = this.filteringService.readDates(filter);
     const grouping = this.toOpenGrouping(query, index);
     const selection = this.toSelection(
       { metrics: input.metrics, selecting: query.selecting?.attributes },
@@ -315,17 +295,14 @@ export class CalendarEventsInputService {
   /** Validates a filtering input alone, as the attributes query takes it. */
   public readFiltering(
     filtering: GraphQLData<FilteringInput> | null | undefined,
-    index: AttributeIndex,
   ): Pick<ParsedCalendarEventsInput, "dates" | "filter"> {
     const query = this.validate({
       filtering,
       pagination: { page: 1, size: 1 },
     });
-    const { dates, filter } = this.filteringService.read(
-      this.toFilter(query, index),
-    );
+    const filter = this.toFilter(query);
 
-    return { dates, filter };
+    return { dates: this.filteringService.readDates(filter).dates, filter };
   }
 
   /** Parses every level, refusing those a flag keeps out. */

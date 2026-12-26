@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { END_HOUR_SQL } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { END_HOUR_SQL } from "../../../../../filtering/filtering.constants";
 import {
   ATTRIBUTE_PREFIX,
   CALENDAR_GROUP_IDS,

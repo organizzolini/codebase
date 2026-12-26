@@ -1,9 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { DISCRETE_OPERATORS } from "../../../../filtering.constants";
-import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
 import {
-  ATTRIBUTE_FIELD_PREFIX,
   DATE_PERIODS,
   END_TIME_PREFIX,
   HOURS,
@@ -11,15 +8,15 @@ import {
   TIME_MILLISECONDS_PER_DAY,
   TIME_PERIOD_IDS,
   YEARS_PER_PERIOD,
-} from "../../event-filter-calendar-fields.constants";
+} from "../../filtering.constants";
+import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
 import type {
   DatePeriod,
   DateRange,
-  EventFilterRule,
   ParsedTimeKey,
   TimeEdge,
-} from "../../../../filtering.types";
+} from "../../filtering.types";
 
 /**
  * Parses time-period attribute keys and reads their bounding date ranges.
@@ -135,28 +132,6 @@ export class EventFilterTimeKeysService {
       : null;
   }
 
-  /** The hull of every value's date span for an any-of rule, or null if any value has none. */
-  private readAnyOfDateRange(texts: readonly string[]): DateRange | null {
-    const firsts: string[] = [];
-    const lasts: string[] = [];
-
-    for (const value of texts) {
-      const parsed = this.parseTimeKey(value);
-
-      if (parsed === null || !("range" in parsed)) {
-        return null;
-      }
-
-      firsts.push(parsed.range[0]);
-      lasts.push(parsed.range[1]);
-    }
-
-    const first = firsts.toSorted()[0];
-    const last = lasts.toSorted().at(-1);
-
-    return first === undefined || last === undefined ? null : [first, last];
-  }
-
   /** Validates a `YYYY-MM-DD` string as a real calendar day. */
   private readValidDay(raw: string): null | string {
     return /^\d{4}-\d{2}-\d{2}$/u.test(raw)
@@ -214,24 +189,25 @@ export class EventFilterTimeKeysService {
     return this.parseScalarTimeKey(edge, period, raw);
   }
 
-  /** The bounding local days of a positive time-key rule, or null when it does not bound dates. */
-  public readTimeKeyDateRange(rule: EventFilterRule): DateRange | null {
-    const fieldId = rule.path.join(".");
-    const isTimePath =
-      fieldId === "" ||
-      fieldId.startsWith(ATTRIBUTE_FIELD_PREFIX) ||
-      this.isTimePeriod(fieldId);
-    const texts =
-      rule.negated || !isTimePath
-        ? []
-        : this.eventFilterValuesService.readTexts(rule.values);
+  /** The hull of every key's days, or null if any key bounds none. */
+  public readDateRange(keys: readonly string[]): DateRange | null {
+    const firsts: string[] = [];
+    const lasts: string[] = [];
 
-    if (texts.length === 0) {
-      return null;
+    for (const key of keys) {
+      const parsed = this.parseTimeKey(key);
+
+      if (parsed === null || !("range" in parsed)) {
+        return null;
+      }
+
+      firsts.push(parsed.range[0]);
+      lasts.push(parsed.range[1]);
     }
 
-    return rule.operator === DISCRETE_OPERATORS.IS_ANY_OF
-      ? this.readAnyOfDateRange(texts)
-      : null;
+    const first = firsts.toSorted()[0];
+    const last = lasts.toSorted().at(-1);
+
+    return first === undefined || last === undefined ? null : [first, last];
   }
 }

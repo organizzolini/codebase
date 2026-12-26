@@ -13,9 +13,8 @@ import {
   createSeedCatalog,
 } from "../../../../../../../testing/metrics/metric-catalog";
 import { FilteringService } from "../../../../../filtering/filtering.service";
-import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
-import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
+import { EventFilterMapService } from "../../../../../filtering/modules/event-filter-map/event-filter-map.service";
+import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { GroupingService } from "../../../grouping/grouping.service";
@@ -24,7 +23,6 @@ import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
-import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
 import type { AttributeSpec } from "../../../../../../../testing/attributes/attribute-index";
 import type { Provider } from "@nestjs/common";
@@ -114,11 +112,9 @@ function on(field: string, operator: string, ...values: string[]): never {
 function providers(): Provider[] {
   return [
     ...ATTRIBUTES_PROVIDERS,
-    CalendarEventsFilterService,
     EventFilterValuesService,
-    EventFilterNumbersService,
+    EventFilterMapService,
     EventFilterTimeKeysService,
-    EventFilterCalendarFieldsService,
     FilteringService,
     GroupingService,
     PaginationService,
@@ -156,7 +152,7 @@ describe(CalendarEventsInputService, () => {
       createSeedCatalog(),
     );
 
-    expect(JSON.stringify(parsed.filter)).toContain("attribute:duration");
+    expect(parsed.filter).toStrictEqual(on("duration", "is", "duration-years"));
     expect(parsed.grouping).toStrictEqual([
       { attributes: ["years"], field: "attribute:duration" },
     ]);
@@ -230,14 +226,15 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.grouping).toStrictEqual([
         { attributes: ["years"], field: "attribute:duration" },
       ]);
-      expect(parsed.filter).toMatchObject({
-        combinator: "and",
-        groups: [{ combinator: "or" }],
-        rules: [
-          { negated: true, path: [], values: ["body-mars"] },
-          { negated: false, path: [], values: ["month-2026-03"] },
+      // The path's conditions join the top of the tree, where they bound a read.
+      expect(parsed.filter).toStrictEqual({
+        and: [
+          { or: [on("hour", "is", "4")] },
+          { not: on("body", "is", "body-mars") },
+          on("month", "is", "month-2026-03"),
         ],
       });
+      expect(parsed.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
       expect(() =>
         service.parse(
           {
@@ -257,16 +254,12 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const index = await createAttributeIndex(ATTRIBUTES);
-      const read = service.readFiltering(
-        {
-          root: on("date", "between", "2026-03-01", "2026-03-31"),
-        },
-        index,
-      );
+      const read = service.readFiltering({
+        root: on("date", "between", "2026-03-01", "2026-03-31"),
+      });
 
       expect(read.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(service.readFiltering(null, index).filter).toBeNull();
+      expect(service.readFiltering(null).filter).toBeNull();
     });
 
     it("refuses an ungrouped read of both events and metrics, sorting the whole set by any metric", async () => {

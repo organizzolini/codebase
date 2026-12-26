@@ -183,7 +183,7 @@ export class CalendarEventsReadService {
     );
     const query = this.toQuery(parsed, context);
     const rows = await this.eventsService.query<EventsRow>(
-      this.eventsQueryService.compile(query),
+      await this.eventsQueryService.compile(query),
     );
     const options = { index, parsed };
     const events =

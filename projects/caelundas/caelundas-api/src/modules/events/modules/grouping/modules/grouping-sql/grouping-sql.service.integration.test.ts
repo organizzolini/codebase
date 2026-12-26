@@ -12,7 +12,6 @@ import {
 } from "../../../../../../../testing/events-application";
 import { AttributesService } from "../../../../../attributes/attributes.service";
 import { FilteringService } from "../../../../../filtering/filtering.service";
-import { EventFilterSqlService } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.service";
 import { GroupingService } from "../../grouping.service";
 
 import { GroupingSqlService } from "./grouping-sql.service";
@@ -177,20 +176,18 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
         { field: "end-month" },
       ]).levels,
     });
-    const parameters: unknown[] = [];
-    const { filter } = module.get(FilteringService, { strict: false }).read({
-      combinator: "and",
-      rules: [
+    const { condition, parameters } = await module
+      .get(FilteringService, { strict: false })
+      .compile(
         {
-          filterOperator: "is_any_of",
-          path: [""],
-          values: ["sign-aries"],
+          condition: {
+            field: "sign",
+            operator: "is",
+            values: ["sign-aries"],
+          },
         },
-      ],
-    });
-    const condition = module
-      .get(EventFilterSqlService, { strict: false })
-      .compile(filter, { index }, parameters);
+        { dates: null, index },
+      );
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
       .compile(levels, { index, parameters, source: SOURCE });
