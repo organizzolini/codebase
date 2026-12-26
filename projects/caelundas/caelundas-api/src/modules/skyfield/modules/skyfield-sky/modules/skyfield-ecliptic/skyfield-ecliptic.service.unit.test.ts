@@ -3,18 +3,25 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OBLIQUITY_DEGREES } from "../../../../skyfield.constants";
+import { SkyfieldLinesService } from "../../../skyfield-catalog/modules/skyfield-lines/skyfield-lines.service";
 
 import { SkyfieldEclipticService } from "./skyfield-ecliptic.service";
+
+const PROVIDERS = [SkyfieldLinesService];
 
 describe(SkyfieldEclipticService, () => {
   let service: SkyfieldEclipticService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(SkyfieldEclipticService));
+    ({ instance: service } = await buildTestingModule(SkyfieldEclipticService, {
+      providers: PROVIDERS,
+    }));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(SkyfieldEclipticService);
+    const { instance } = await buildTestingModule(SkyfieldEclipticService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(SkyfieldEclipticService);
   });

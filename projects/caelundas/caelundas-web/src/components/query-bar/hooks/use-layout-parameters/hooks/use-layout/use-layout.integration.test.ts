@@ -71,7 +71,7 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [dateRule("2026-01-01", "2026-12-31")],
+        filtering: { rules: [dateRule("2026-01-01", "2026-12-31")] },
         layout: "table",
       });
     });
@@ -90,7 +90,7 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [dateRule("2026-04-01", "2026-04-30")],
+        filtering: { rules: [dateRule("2026-04-01", "2026-04-30")] },
       });
     });
   });
@@ -104,7 +104,7 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [dateRule("2026-03-10", "2026-03-10")],
+        filtering: { rules: [dateRule("2026-03-10", "2026-03-10")] },
       });
     });
 
@@ -114,7 +114,7 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [dateRule("2026-03-10", "2026-03-20")],
+        filtering: { rules: [dateRule("2026-03-10", "2026-03-20")] },
       });
     });
     await waitFor(() => {
@@ -132,7 +132,7 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [dateRule("2026-03-08", "2026-03-14")],
+        filtering: { rules: [dateRule("2026-03-08", "2026-03-14")] },
       });
     });
   });
@@ -178,10 +178,9 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [
-          filterRule("weekday", "IS_ANY_OF", [1]),
-          dateRule("2026-03-15"),
-        ],
+        filtering: {
+          rules: [filterRule("weekday", "IS", [1]), dateRule("2026-03-15")],
+        },
       });
     });
   });
@@ -199,7 +198,7 @@ describe("date range facet in the Filter strip", () => {
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
-        filter: [dateRule("2026-03-29", "2026-05-02")],
+        filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
       });
     });
   });
@@ -216,7 +215,7 @@ describe("date range facet in the Filter strip", () => {
     );
 
     await waitFor(() => {
-      expect(readSearch()["filter"]).not.toStrictEqual([
+      expect(readSearch()["filtering"]).not.toStrictEqual([
         dateRule("2026-03-15"),
       ]);
     });

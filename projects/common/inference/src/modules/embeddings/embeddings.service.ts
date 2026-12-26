@@ -2,14 +2,16 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import {
+  embeddingResponseSchema,
+  EMPTY_USAGE,
+  errorResponseSchema,
   INFERENCE_TIMEOUT_MILLISECONDS,
   InferenceHttpError,
+  InferenceMissError,
+  MAXIMUM_REASON_LENGTH,
   OPENROUTER_BASE_URL,
+  OPENROUTER_KEY_PATTERN,
 } from "../inference/inference.constants";
-import {
-  failureReason,
-  parseEmbeddings,
-} from "../inference/inference.utilities";
 import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
 
 import type {
@@ -38,6 +40,58 @@ export class EmbeddingsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The `error.message` of a JSON error body, if the body is one. */
+  private errorMessageIn(body: string): string | undefined {
+    try {
+      return errorResponseSchema.parse(JSON.parse(body)).error.message;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Why OpenRouter refused a request: its error message, or else the body's text. */
+  private failureReason(body: string): string {
+    const reason = (this.errorMessageIn(body) ?? body)
+      .trim()
+      .replaceAll(OPENROUTER_KEY_PATTERN, "[redacted]");
+
+    return reason.length > MAXIMUM_REASON_LENGTH
+      ? `${reason.slice(0, MAXIMUM_REASON_LENGTH)}…`
+      : reason;
+  }
+
+  /** Reads an embeddings response body; a short or malformed one is a miss. */
+  private parseEmbeddings(
+    body: unknown,
+    model: string,
+    expected: number,
+  ): InferenceResult<EmbeddingResult> {
+    const parsed = embeddingResponseSchema.safeParse(body);
+
+    if (!parsed.success || parsed.data.data.length !== expected) {
+      throw new InferenceMissError(
+        "The embedding response did not match the request",
+        EMPTY_USAGE,
+      );
+    }
+
+    const { data, model: producedBy, usage } = parsed.data;
+
+    return {
+      output: {
+        model: producedBy ?? model,
+        vectors: data
+          .toSorted((first, second) => first.index - second.index)
+          .map((item) => item.embedding),
+      },
+      usage: {
+        inputTokens: usage?.prompt_tokens ?? 0,
+        outputTokens: 0,
+        totalTokens: usage?.total_tokens ?? 0,
+      },
+    };
+  }
 
   // 🌎 Public Methods
 
@@ -70,7 +124,7 @@ export class EmbeddingsService {
 
     if (!response.ok) {
       // An unreadable body must not hide the status, which decides a retry.
-      const reason = failureReason(await response.text().catch(() => ""));
+      const reason = this.failureReason(await response.text().catch(() => ""));
 
       throw new InferenceHttpError(
         response.status,
@@ -78,6 +132,6 @@ export class EmbeddingsService {
       );
     }
 
-    return parseEmbeddings(await response.json(), model, texts.length);
+    return this.parseEmbeddings(await response.json(), model, texts.length);
   }
 }

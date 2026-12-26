@@ -1,4 +1,4 @@
-import type { EventGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ColorScheme } from "../../calendar-color-schemes.types";
 
@@ -18,7 +18,7 @@ export interface UseColorSchemesResult {
    * Colors events by grouping: a palette color for each value.
    */
   createColorScheme: (
-    grouping: EventGrouping,
+    grouping: LevelsGrouping,
     fields: readonly EventGroupField[],
   ) => ColorScheme;
 }

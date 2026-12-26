@@ -42,6 +42,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **medieval**: Era label for authors of the Middle Ages, the period after the late antique era.
 - **multivalued**: Whether one lemma may hold several values of an attribute, as `isMultivalued`; no dictionary category does.
 - **neo**: Part of the Neo-Latin era label, for Latin written after the Middle Ages.
+- **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perseus**: Collection label for editions ingested from the Perseus Digital Library.
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
 - **provenance**:

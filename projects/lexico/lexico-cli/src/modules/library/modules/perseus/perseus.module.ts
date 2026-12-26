@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { IngestionRunModule } from "../../../ingestion-run/ingestion-run.module";
 import { LibrarySourcesModule } from "../library-sources/library-sources.module";
 
 import { PerseusCommand } from "./perseus.command";
@@ -10,7 +11,7 @@ import { PerseusCommand } from "./perseus.command";
 @Module({
   controllers: [],
   exports: [PerseusCommand],
-  imports: [LibrarySourcesModule],
+  imports: [LibrarySourcesModule, IngestionRunModule],
   providers: [PerseusCommand],
 })
 export class PerseusModule {}

@@ -100,13 +100,17 @@ export class AttributeRowsService {
   ): GraphQLData<Attribute> {
     const valueType = facts.valueType ?? null;
     const isFilterable = facts.isFilterable ?? node.isFilterable;
+    const flags = {
+      ...node,
+      isGroupable: facts.isGroupable ?? node.isGroupable,
+    };
 
     return {
       ...ROW_DEFAULTS,
       icon: node.icon,
       isDiscrete: valueType === DISCRETE_VALUE_TYPE,
       isFilterable,
-      isGroupable: node.isGroupable,
+      isGroupable: flags.isGroupable,
       isGroupingDefault: node.isDefaultGroup,
       isSelectable: node.isSelectable,
       isSortable: node.isSortable,
@@ -118,7 +122,7 @@ export class AttributeRowsService {
           : [],
       slug: node.key,
       strips: STRIP_FLAGS.flatMap(([strip, flag]) =>
-        node[flag] ? [strip] : [],
+        flags[flag] ? [strip] : [],
       ),
       valueType,
       ...facts,
@@ -134,6 +138,8 @@ export class AttributeRowsService {
       this.toNodes(index, index.children.get(field.id) ?? []).map((value, at) =>
         this.toRow(value, {
           count: counts?.get(value.id) ?? 0,
+          // Only an attribute is a level; its values are headings of one.
+          isGroupable: false,
           parent: field.key,
           parents: [{ order: at + 1, slug: field.key }],
           section: value.section,

@@ -99,17 +99,25 @@ describe("the open groups of a page", () => {
 
   it("draws a group read before at once on a cached page, with no request", async () => {
     await renderClosedTable();
-    await move({ filter: [dateRule("2026-03-02", "2026-03-31")] });
-    await move({ filter: [dateRule("2026-03-01", "2026-03-31")] });
+    await move({
+      filtering: { rules: [dateRule("2026-03-02", "2026-03-31")] },
+    });
+    await move({
+      filtering: { rules: [dateRule("2026-03-01", "2026-03-31")] },
+    });
     clickYear();
     await waitFor(() => {
       expect(queryMarchRow()).not.toBeNull();
     }, BUILDER_WAIT);
     await settle();
-    await move({ filter: [dateRule("2026-03-02", "2026-03-31")] });
+    await move({
+      filtering: { rules: [dateRule("2026-03-02", "2026-03-31")] },
+    });
     const sent = countRequests();
 
-    await move({ filter: [dateRule("2026-03-01", "2026-03-31")] });
+    await move({
+      filtering: { rules: [dateRule("2026-03-01", "2026-03-31")] },
+    });
 
     expect(queryMarchRow()).not.toBeNull();
     expect(countRequests()).toBe(sent);

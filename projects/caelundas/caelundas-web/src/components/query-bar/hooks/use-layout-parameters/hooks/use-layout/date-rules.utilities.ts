@@ -5,13 +5,12 @@ import {
   framedDay,
   snapDates,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { DATE_FIELD } from "../../../../query-string.constants";
-import { toQueryRules } from "../../../use-calendar-query/use-calendar-query.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../layout-names.constants";
 
 import { CALENDAR_PERIODS } from "./use-layout.constants";
 
-import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { LayoutName, TimelineScale } from "../../layout-names.types";
 import type { CalendarSearch } from "../use-layout-query/calendar-search.types";
 import type { LinkDays } from "./use-layout.types";
@@ -21,7 +20,7 @@ import type { QueryFilterRule } from "@codebase/presentation";
 
 /** The link's days, a word standing for its period around the reader's day. */
 export function readDates(
-  filter: readonly FilterRule[] | undefined,
+  filter: readonly QueryFilterRule[] | undefined,
 ): readonly [string, string] | undefined {
   // A loop rather than a callback keeps the call stacks shallow.
   for (const { field, values } of filter ?? []) {
@@ -63,7 +62,7 @@ export function readDateView(
 
 /** The link's date rule as written, a word unresolved, or nothing. */
 export function readLinkDays(
-  filter: readonly FilterRule[] | undefined,
+  filter: readonly QueryFilterRule[] | undefined,
 ): LinkDays | undefined {
   for (const { field, values } of filter ?? []) {
     const [first, last] = values;
@@ -80,14 +79,14 @@ export function readLinkDays(
 
 /** The link's rules but the days: what the strips and the reads take. */
 export function readRules(
-  filter: readonly FilterRule[] | undefined,
-): FilterRule[] {
+  filter: readonly QueryFilterRule[] | undefined,
+): QueryFilterRule[] {
   return filter?.filter(({ field }) => field !== DATE_FIELD) ?? [];
 }
 
 /** The timeline's scale over the link's days. */
 export function readTimelineScale(
-  filter: readonly FilterRule[] | undefined,
+  filter: readonly QueryFilterRule[] | undefined,
 ): TimelineScale {
   const dates = readDates(filter);
 
@@ -109,7 +108,7 @@ export function snapLinkDays(layout: LayoutName, days: LinkDays): LinkDays {
 }
 
 /** The rule keeping the events that run on these days. */
-export function toDateRule(dates: LinkDays): FilterRule {
+export function toDateRule(dates: LinkDays): QueryFilterRule {
   return { field: DATE_FIELD, operator: "BETWEEN", values: [...dates] };
 }
 
@@ -118,24 +117,30 @@ export function toDatesSearch(
   previous: Readonly<CalendarSearch>,
   dates: LinkDays,
 ): CalendarSearch {
-  const rules = previous.filter?.filter(({ field }) => field !== DATE_FIELD);
+  const rules = readRules(previous.filtering?.rules);
 
   return {
     ...previous,
-    filter: [...(rules ?? []), toDateRule(dates)],
-    page: undefined,
+    filtering: { rules: [...rules, toDateRule(dates)] },
+    pagination: toFirstPage(previous.pagination),
   };
 }
 
-/** A link's rules as the strips' state spells them, apart from its days. */
-export function toFilterEdit(filter: readonly FilterRule[]): Readonly<{
+/** A link's rules apart from its days, and the days, for the strips' writer. */
+export function toFilterEdit(filter: readonly QueryFilterRule[]): Readonly<{
   dates: null | readonly [string, string];
   rules: QueryFilterRule[];
 }> {
-  return {
-    dates: readDates(filter) ?? null,
-    rules: toQueryRules(readRules(filter)),
-  };
+  return { dates: readDates(filter) ?? null, rules: readRules(filter) };
+}
+
+/** The first page at the size held; none for the default size. */
+export function toFirstPage(
+  pagination: CalendarSearch["pagination"],
+): CalendarSearch["pagination"] {
+  return pagination && pagination.size !== DEFAULT_PAGE_SIZE
+    ? { page: 1, size: pagination.size }
+    : undefined;
 }
 
 // 🔏 Private Functions

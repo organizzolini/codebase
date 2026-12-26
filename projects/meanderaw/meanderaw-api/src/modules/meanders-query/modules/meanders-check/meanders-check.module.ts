@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { QueryLookupModule } from "../query-lookup/query-lookup.module";
+
 import { MeandersCheckService } from "./meanders-check.service";
 
 /**
@@ -8,7 +10,7 @@ import { MeandersCheckService } from "./meanders-check.service";
 @Module({
   controllers: [],
   exports: [MeandersCheckService],
-  imports: [],
+  imports: [QueryLookupModule],
   providers: [MeandersCheckService],
 })
 export class MeandersCheckModule {}

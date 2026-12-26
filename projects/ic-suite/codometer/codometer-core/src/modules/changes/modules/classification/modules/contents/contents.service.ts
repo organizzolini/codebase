@@ -8,7 +8,7 @@ import { SyntaxService } from "../../../../../syntax/syntax.service";
 
 import type { SyntaxMatch } from "../../../../../syntax/syntax.types";
 import type { TreeItem } from "../../../items/items.types";
-import type { CodeArguments, Span } from "./contents.types";
+import type { CodeArguments, SideOfArguments, Span } from "./contents.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -147,5 +147,19 @@ export class ContentsService {
       .map((line) => line.trim())
       .filter((line) => line !== "")
       .join("\n");
+  }
+
+  /** What reads one side of a file, the given declarations cut out. */
+  public sideOf({
+    branch,
+    declarations,
+    file,
+    side,
+  }: SideOfArguments): Omit<CodeArguments, "imports"> {
+    return {
+      declarations,
+      directory: branch[side].directory,
+      path: file[side],
+    };
   }
 }

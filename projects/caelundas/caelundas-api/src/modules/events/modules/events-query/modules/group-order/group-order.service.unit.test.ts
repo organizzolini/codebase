@@ -28,8 +28,8 @@ async function compile(
   const index = await createAttributeIndex([
     {
       children: [
-        { id: "ten", key: "body_ten", name: "Harmonic 10", rank: 1 },
-        { id: "two", key: "body_two", name: "Harmonic 2's", rank: 2 },
+        { id: "ten", key: "body-ten", name: "Harmonic 10", rank: 1 },
+        { id: "two", key: "body-two", name: "Harmonic 2's", rank: 2 },
       ],
       id: "body",
       key: "body",
@@ -100,9 +100,9 @@ describe(GroupOrderService, () => {
         sort: [{ direction: "asc", kind: "name" }],
       }),
     );
-    const own = /case k0 when 'body_ten' then 1 when 'body_two' then 2 /u;
+    const own = /case k0 when 'body-ten' then 1 when 'body-two' then 2 /u;
     const [, ten, two] =
-      /when 'body_ten' then (\d+) when 'body_two' then (\d+) else null end, case when k0 = '' then \d+ else case split_part/u.exec(
+      /when 'body-ten' then (\d+) when 'body-two' then (\d+) else null end, case when k0 = '' then \d+ else case split_part/u.exec(
         order,
       ) ?? [""];
 
@@ -111,6 +111,36 @@ describe(GroupOrderService, () => {
     expect(Number(two)).toBeLessThan(Number(ten));
     // Joined to the measured groups, the places cost 10 MB of the query's cap.
     expect(order).not.toContain("join");
+  });
+
+  it("gives equal labels one place, and none to an attribute the tree lacks", async () => {
+    expect.hasAssertions();
+
+    const index = await createAttributeIndex([
+      {
+        children: [
+          { id: "first", key: "body-first", name: "Same", rank: 1 },
+          { id: "second", key: "body-second", name: "Same", rank: 2 },
+        ],
+        id: "body",
+        key: "body",
+        name: "Body",
+      },
+    ]);
+    const order = written(
+      await compile({
+        grouping: [
+          { attributes: ["first", "second", "gone"], field: "attribute:body" },
+        ],
+        index,
+        sort: [{ direction: "asc", kind: "name" }],
+      }),
+    );
+
+    expect(order).toMatch(
+      /when 'body-first' then (\d+) when 'body-second' then \1 else/u,
+    );
+    expect(order).not.toContain("gone");
   });
 
   it("reads a measured column for a reserved key, and an attribute's place last", async () => {
@@ -173,7 +203,7 @@ describe(GroupOrderService, () => {
     expect(
       order.keys.filter(({ direction }) => direction === "desc"),
     ).toHaveLength(4);
-    expect(written(order)).toContain("split_part(body0, '_', 1)");
+    expect(written(order)).toContain("split_part(body0, '-', 1)");
     expect(order.labelled).toStrictEqual([
       expect.stringContaining(" as body0"),
     ]);

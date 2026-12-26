@@ -15,6 +15,7 @@ import type {
   CalendarEventsRead,
   CalendarGroupRead,
   CountSlot,
+  GroupedCallQuery,
   GroupExtras,
   GroupNodeRead,
   PeriodCount,
@@ -27,44 +28,54 @@ import type {
   LayoutName,
 } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree.types";
+import type { QueryFilterNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
-/** Adds to `into` a level's count reads: through each span a bar draws, then by start and end day or month when asked. */
+/** Adds to `into` a level's count reads: through each span a bar draws, and by day or month. */
 export function appendCountCalls(
-  { filtering, grouping }: CalendarEventsCall,
-  { periods, spans = [] }: GroupExtras,
+  {
+    clauses,
+    ...query
+  }: GroupedCallQuery & Readonly<{ clauses: readonly QueryFilterNode[] }>,
+  extras: GroupExtras | undefined,
   into: CalendarEventsCall[],
 ): void {
-  if (!Array.isArray(grouping) || grouping.length === 0) {
-    return;
-  }
+  const { periods, spans = [] } = extras ?? {};
+  const { grouping } = query;
+  const metrics = ["events"];
+  const read = { ...query, pagination: { page: 1, size: COUNT_PAGE_SIZE } };
 
-  const rules = [filtering ?? []].flat();
-  const pagination = { page: 1, size: COUNT_PAGE_SIZE };
-  const selection = ["events"];
+  delete read.selecting;
+  delete read.sorting;
 
+  // Written here, not beneath, to keep the call stack within its limit.
   for (const { first, last } of spans) {
-    const field = DATE_FIELD;
+    const through: QueryFilterNode[] = [...clauses];
+
+    // The events running on both the span's ends.
+    for (const day of [first, last]) {
+      through.push({
+        condition: {
+          field: DATE_FIELD,
+          operator: "BETWEEN",
+          values: [day, day],
+        },
+      });
+    }
 
     into.push({
-      filtering: [
-        ...rules,
-        { field, operator: "BETWEEN", values: [first, first] },
-        { field, operator: "BETWEEN", values: [last, last] },
-      ],
-      grouping,
-      pagination,
-      selection,
+      metrics,
+      query: { ...read, filtering: { root: { and: through } } },
     });
   }
 
   for (const level of periods ? PERIOD_READ_LEVELS[periods.by] : []) {
+    const levels = [...grouping.levels, level];
+
     into.push({
-      filtering: rules,
-      grouping: [...grouping, [level]],
-      pagination,
-      selection,
+      metrics,
+      query: { ...read, grouping: { ...grouping, levels } },
     });
   }
 }
@@ -139,7 +150,10 @@ export function planCountReads(
   for (const slot of first.slots) {
     const from = slot.parent === parent ? slot.countFrom : slot.countTo;
 
-    for (let at = from; at < slot.countTo; at += 1) {
+    for (const [offset, call] of first.calls
+      .slice(from, slot.countTo)
+      .entries()) {
+      const at = from + offset;
       const count = first.answers[at]?.groupPage?.page.count ?? 1;
       const pages = [at];
 
@@ -147,7 +161,7 @@ export function planCountReads(
         const pagination = { page, size: COUNT_PAGE_SIZE };
 
         pages.push(first.answers.length + calls.length);
-        calls.push({ ...first.calls[at], pagination });
+        calls.push({ ...call, query: { ...call.query, pagination } });
       }
 
       reads.push(pages);
@@ -169,7 +183,7 @@ export function planGroupTree(
   // A link that names no layout, and no window to measure, reads as the month.
   const layout = search.layout ?? "calendar-month";
 
-  if (grouping.length === 0 || layout === "skyfield") {
+  if (grouping.levels.length === 0 || layout === "skyfield") {
     return null;
   }
 

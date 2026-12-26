@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { isCounted } from "../../../items/items.utilities";
+import { ItemsService } from "../../../items/items.service";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
-import { pathPrefixOf } from "../ownership/ownership.utilities";
+import { OwnershipService } from "../ownership/ownership.service";
 
 import type { TreeItem } from "../../../items/items.types";
 import type {
@@ -27,6 +27,8 @@ export class PairingService {
   constructor(
     private readonly contents: ContentsService,
     private readonly lines: LinesService,
+    private readonly items: ItemsService,
+    private readonly ownership: OwnershipService,
   ) {}
 
   // 🔐 Private Fields
@@ -55,7 +57,7 @@ export class PairingService {
     candidates: TreeItem[],
     state: PairingState,
   ): FolderClaim[] {
-    const prefix = pathPrefixOf(before.extent.path);
+    const prefix = this.ownership.pathPrefixOf(before.extent.path);
     const weighed = (filePath: string): boolean =>
       filePath.startsWith(prefix) && state.weighs(before, filePath);
     const { before: tree, files } = state.branch;
@@ -64,7 +66,7 @@ export class PairingService {
       file.after && file.before && weighed(file.before) ? [file.after] : [],
     );
     const holding = candidates.flatMap((after) => {
-      const folder = pathPrefixOf(after.extent.path);
+      const folder = this.ownership.pathPrefixOf(after.extent.path);
       const count = moved.filter((each) => each.startsWith(folder)).length;
       const sameName =
         after.name === before.name && after.project === before.project;
@@ -394,7 +396,8 @@ export class PairingService {
       weighs: ({ type }, filePath) =>
         settings.types.some(
           (each) =>
-            each.label === type && isCounted(settings.ignore, each, filePath),
+            each.label === type &&
+            this.items.isCounted(settings.ignore, each, filePath),
         ),
     };
   }

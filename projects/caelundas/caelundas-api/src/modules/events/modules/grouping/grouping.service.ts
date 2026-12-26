@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { AttributesService } from "../../../attributes/attributes.service";
-import { ATTRIBUTE_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 
 import {
   ALL_ATTRIBUTES_FIELD,
@@ -65,19 +64,19 @@ export class GroupingService {
       return `${raw}s`;
     }
 
-    if (period === "month" && /^\d{4}_\d{2}$/u.test(raw)) {
-      return this.writeDay(`${raw.replace("_", "-")}-15`, {
+    if (period === "month" && /^\d{4}-\d{2}$/u.test(raw)) {
+      return this.writeDay(`${raw}-15`, {
         month: "long",
         year: "numeric",
       });
     }
 
-    if (period === "week" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
-      return `Week of ${this.writeDay(raw.replaceAll("_", "-"), { day: "numeric", month: "long", year: "numeric" })}`;
+    if (period === "week" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
+      return `Week of ${this.writeDay(raw, { day: "numeric", month: "long", year: "numeric" })}`;
     }
 
-    if (period === "day" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
-      return this.writeDay(raw.replaceAll("_", "-"), {
+    if (period === "day" && /^\d{4}-\d{2}-\d{2}$/u.test(raw)) {
+      return this.writeDay(raw, {
         day: "numeric",
         month: "long",
         weekday: "long",
@@ -108,7 +107,7 @@ export class GroupingService {
   /** Whether an attribute pick names a time period or time key rather than a stored attribute. */
   private isTimeEntry(value: string): boolean {
     return CALENDAR_GROUP_IDS.some(
-      (id) => value === id || value.startsWith(`${id}_`),
+      (id) => value === id || value.startsWith(`${id}-`),
     );
   }
 
@@ -130,9 +129,9 @@ export class GroupingService {
     index: AttributeIndex,
   ): EventGroupLevelInput {
     const field =
-      level.field.startsWith(ATTRIBUTE_FIELD_PREFIX) &&
+      level.field.startsWith(ATTRIBUTE_PREFIX) &&
       level.field !== ALL_ATTRIBUTES_FIELD
-        ? `${ATTRIBUTE_FIELD_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_FIELD_PREFIX.length)) ?? ""}`
+        ? `${ATTRIBUTE_PREFIX}${index.idByKey.get(level.field.slice(ATTRIBUTE_PREFIX.length)) ?? ""}`
         : level.field;
     return {
       field,
@@ -154,7 +153,7 @@ export class GroupingService {
     const rest = key.startsWith(END_FIELD_PREFIX)
       ? key.slice(END_FIELD_PREFIX.length)
       : key;
-    const separator = rest.indexOf("_");
+    const separator = rest.indexOf("-");
 
     return separator === -1
       ? null
@@ -243,9 +242,9 @@ export class GroupingService {
     }
 
     const named =
-      level.field.startsWith(ATTRIBUTE_FIELD_PREFIX) &&
+      level.field.startsWith(ATTRIBUTE_PREFIX) &&
       level.field !== ALL_ATTRIBUTES_FIELD
-        ? [level.field.slice(ATTRIBUTE_FIELD_PREFIX.length)]
+        ? [level.field.slice(ATTRIBUTE_PREFIX.length)]
         : (level.attributes ?? []);
 
     this.assertAttributesAllowed(named, blocked, keyById);

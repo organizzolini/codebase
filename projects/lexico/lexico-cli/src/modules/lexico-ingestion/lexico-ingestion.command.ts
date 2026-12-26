@@ -4,7 +4,7 @@ import prompts from "prompts";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../ingestion-run/ingestion-run.utilities";
+import { IngestionRunService } from "../ingestion-run/ingestion-run.service";
 import { LibraryCommand } from "../library/library.command";
 import { CorpusScriptorumEcclesiasticorumLatinorumCommand } from "../library/modules/corpus-scriptorum-ecclesiasticorum-latinorum/corpus-scriptorum-ecclesiasticorum-latinorum.command";
 import { EpigraphikDatenbankClaussSlabyCommand } from "../library/modules/epigraphik-datenbank-clauss-slaby/epigraphik-datenbank-clauss-slaby.command";
@@ -33,6 +33,7 @@ export class LexicoIngestionCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly ingestionRunService: IngestionRunService,
     private readonly logger: LoggerService,
     private readonly corpusScriptorumEcclesiasticorumLatinorumCommand: CorpusScriptorumEcclesiasticorumLatinorumCommand,
     private readonly dictionaryCommand: DictionaryCommand,
@@ -211,7 +212,7 @@ export class LexicoIngestionCommand extends CommandRunner {
       } catch (error: unknown) {
         this.logger.error(
           "📥 Failed downloading a library source",
-          describeError(error),
+          this.ingestionRunService.describeError(error),
           { source },
         );
         failed.push(source);

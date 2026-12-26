@@ -12,6 +12,7 @@ import {
   SEMPIENTOR_DATABASE_MIGRATIONS,
   SempientorDatabaseModule,
 } from "@codebase/sempientor-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { removeLineFiles, writeStreamFile } from "../../../testing/line-files";
 import { addSingWord } from "../../../testing/review-survey";
@@ -21,7 +22,7 @@ import { MorphemizeModule } from "../core/modules/morphemize/morphemize.module";
 import { MorphemizeService } from "../core/modules/morphemize/morphemize.service";
 import { DiscoverAffixesModule } from "../discover-affixes/discover-affixes.module";
 import { DiscoverAffixesService } from "../discover-affixes/discover-affixes.service";
-import { vectorLiteral } from "../embed-senses/embed-senses.utilities";
+import { VectorsService } from "../embed-senses/modules/vectors/vectors.service";
 import { ClusterAffixSensesModule } from "../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.module";
 import { ClusterAffixSensesService } from "../induce-definitions/modules/cluster-affix-senses/cluster-affix-senses.service";
 
@@ -103,6 +104,8 @@ function vectorOf(direction: Direction, variation: number): number[] {
 }
 
 describe(ComposeCoinagesService, () => {
+  let vectorsService: VectorsService;
+
   let database: DatabaseTestingModule;
   let service: ComposeCoinagesService;
   let wordLines: string[];
@@ -114,6 +117,8 @@ describe(ComposeCoinagesService, () => {
   }
 
   beforeAll(async () => {
+    ({ instance: vectorsService } = await buildTestingModule(VectorsService));
+
     const words = await readFile(WORDS_FIXTURE, "utf8");
     const bases = await readFile(BASES_FIXTURE, "utf8");
 
@@ -170,7 +175,7 @@ describe(ComposeCoinagesService, () => {
           .map(({ lemma, position }) =>
             vectorOf(directionOf(lemma, position), position),
           )
-          .map((vector) => vectorLiteral(vector)),
+          .map((vector) => vectorsService.vectorLiteral(vector)),
         MODEL,
       ],
     );

@@ -15,8 +15,7 @@ import {
 } from "@codebase/enumerrans-db";
 import { LoggerService } from "@codebase/observability";
 
-import { allExpressionNodes } from "./catalog-ingest.utilities";
-
+import type { ExpressionNode, MetricSpec } from "./catalog-ingest.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -99,7 +98,7 @@ export class CatalogIngestService {
     const tree = manager.getTreeRepository(MetricExpression);
     const found = await tree.find();
     const existing = new Map(found.map((node) => [node.path, node]));
-    const wanted = allExpressionNodes();
+    const wanted = this.allExpressionNodes();
     const saved = new Map<string, MetricExpression>();
 
     for (const node of wanted) {
@@ -239,6 +238,60 @@ export class CatalogIngestService {
   }
 
   // 🌎 Public Methods
+
+  /** Every metric's expression nodes, in the order they are written. */
+  public allExpressionNodes(): ExpressionNode[] {
+    return METRICS.flatMap((metric) => this.expressionNodesOf(metric));
+  }
+
+  /** Every node of a metric's expression, parents before their operands, with its path. */
+  public expressionNodesOf(metric: MetricSpec): ExpressionNode[] {
+    const nodes: ExpressionNode[] = [];
+    const visit = (step: {
+      readonly node: MetricSpec["expression"];
+      readonly parentPath: null | string;
+      readonly path: string;
+      readonly position: number;
+    }): void => {
+      const { node, parentPath, path, position } = step;
+      if (node.kind === "measure") {
+        nodes.push({
+          kind: "measure",
+          measure: node.measure,
+          operator: null,
+          parentPath,
+          path,
+          position,
+        });
+        return;
+      }
+
+      nodes.push({
+        kind: "operator",
+        measure: null,
+        operator: node.operator,
+        parentPath,
+        path,
+        position,
+      });
+      node.operands.forEach((operand, index) => {
+        visit({
+          node: operand,
+          parentPath: path,
+          path: `${path}/${index}`,
+          position: index,
+        });
+      });
+    };
+    visit({
+      node: metric.expression,
+      parentPath: null,
+      path: metric.slug,
+      position: 0,
+    });
+
+    return nodes;
+  }
 
   /** Writes the catalog through `manager` and returns each tag's id by slug. */
   async write(manager: EntityManager): Promise<ReadonlyMap<string, string>> {

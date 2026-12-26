@@ -18,6 +18,7 @@ import {
   readLinkDays,
   snapLinkDays,
   toDatesSearch,
+  toFirstPage,
 } from "../use-layout/date-rules.utilities";
 
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
@@ -41,8 +42,8 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const { catalog } = useMetricCatalog();
   const value = useSearch({
     from: "/",
-    select: ({ display, filter, layout }) =>
-      toLayoutValue({ display, filter, layout }),
+    select: ({ display, filtering, layout }) =>
+      toLayoutValue({ display, filtering, layout }),
     structuralSharing: true,
   });
 
@@ -56,6 +57,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
       replace,
       search: (previous) => ({
         ...toDaysSearch(previous, { dates, day, layout: change.layout }),
+        pagination: toFirstPage(previous.pagination),
         // A layout opens with its all-day rows as they come.
         ...("layout" in change
           ? { display: toAllDayDisplay(previous.display, "grouped") }
@@ -93,7 +95,7 @@ function toDaysSearch(
   }>,
 ): CalendarSearch {
   const { dates, day, layout } = change;
-  const linked = readLinkDays(previous.filter);
+  const linked = readLinkDays(previous.filtering?.rules);
 
   if (dates !== undefined) return toDatesSearch(previous, dates);
 
@@ -108,27 +110,21 @@ function toDaysSearch(
     : toDatesSearch(previous, snapped);
 }
 
-/** The list, else none for an empty one. */
-function toKept<TList extends readonly unknown[]>(
-  list: TList,
-): TList | undefined {
-  return list.length === 0 ? undefined : list;
-}
-
 /** The link's grouping and sort as a layout can draw them, none when nothing is left. */
 function toLayoutDrawing(
-  { group, sort }: Readonly<CalendarSearch>,
+  { grouping, sorting }: Readonly<CalendarSearch>,
   layout: LayoutName,
   catalog: Readonly<MetricCatalog>,
-): Pick<QueryParameters, "group" | "sort"> {
+): Pick<QueryParameters, "grouping" | "sorting"> {
+  const levels =
+    sorting === undefined || isMetricLayout(layout)
+      ? sorting?.levels
+      : dropMetricSorts(catalog, sorting.levels);
+
   // A key the link never named is not written.
   return {
-    ...(group && { group: toKept(toOfferedGrouping(group, layout)) }),
-    ...(sort && {
-      sort: toKept(
-        isMetricLayout(layout) ? sort : dropMetricSorts(catalog, sort),
-      ),
-    }),
+    ...(grouping && { grouping: toOfferedGrouping(grouping, layout) }),
+    ...(levels && { sorting: levels.length === 0 ? undefined : { levels } }),
   };
 }
 
@@ -137,7 +133,9 @@ function toLayoutDrawing(
  */
 function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
   return {
-    ...(parameters.filter === undefined ? {} : { filter: parameters.filter }),
+    ...(parameters.filtering === undefined
+      ? {}
+      : { filtering: parameters.filtering }),
     ...(parameters.layout === undefined ? {} : { layout: parameters.layout }),
     ...(parameters.display === undefined
       ? {}
@@ -152,7 +150,7 @@ function toPeriodSearch(
   layout: LayoutName | undefined,
 ): CalendarSearch {
   const shown = layout ?? readOpeningLayout(previous.layout);
-  const linked = readDates(previous.filter);
+  const linked = readDates(previous.filtering?.rules);
   const scale = linked === undefined ? undefined : fitScale(linked);
 
   return toDatesSearch(

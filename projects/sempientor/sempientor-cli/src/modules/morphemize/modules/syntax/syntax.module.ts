@@ -1,6 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { SempientorSyntaxModule } from "@codebase/sempientor-core";
+import {
+  SempientorRenderSyntaxModule,
+  SempientorSyntaxModule,
+} from "@codebase/sempientor-core";
 
 import { SyntaxCommand } from "./syntax.command";
 
@@ -11,7 +14,7 @@ import { SyntaxCommand } from "./syntax.command";
 @Module({
   controllers: [],
   exports: [SyntaxCommand],
-  imports: [SempientorSyntaxModule],
+  imports: [SempientorSyntaxModule, SempientorRenderSyntaxModule],
   providers: [SyntaxCommand],
 })
 export class SyntaxModule {}

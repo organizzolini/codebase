@@ -84,7 +84,7 @@ export function CalendarPeriodBand(
     const wanted = leftOut === undefined ? [span] : [span, leftOut];
 
     // The groups read may count another layout's spans, until this one's land.
-    if (grouping.length > 0 && (loaded === null || !isCounted(spans, wanted))) {
+    if (grouping.levels[0] && (loaded === null || !isCounted(spans, wanted))) {
       return null;
     }
 

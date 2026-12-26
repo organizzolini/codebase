@@ -1,7 +1,9 @@
 import { Module } from "@nestjs/common";
 
+import { ItemsModule } from "../../../items/items.module";
 import { ContentsModule } from "../contents/contents.module";
 import { LinesModule } from "../lines/lines.module";
+import { OwnershipModule } from "../ownership/ownership.module";
 
 import { PairingService } from "./pairing.service";
 
@@ -11,7 +13,7 @@ import { PairingService } from "./pairing.service";
 @Module({
   controllers: [],
   exports: [PairingService],
-  imports: [ContentsModule, LinesModule],
+  imports: [ContentsModule, LinesModule, ItemsModule, OwnershipModule],
   providers: [PairingService],
 })
 export class PairingModule {}

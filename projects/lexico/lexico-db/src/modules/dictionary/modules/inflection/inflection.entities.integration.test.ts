@@ -3,7 +3,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
-import { startPostgresContainer } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "@codebase/persistence/testing";
 
 import { Migration1798200000000 } from "../../../../../migrations/1798200000000-migration";
 import {
@@ -53,11 +56,11 @@ describe("analytical tables", { timeout: 60_000 }, () => {
       type: "postgres",
       ...container.admin,
     }).initialize();
-    await deactivateJob();
     // DuckLake's background worker commits snapshots of its own, which can fail
     // an ingest it overlaps; the next run retries, but a test runs once.
     await admin.query("ALTER SYSTEM SET ducklake.maintenance_enabled = off");
     await admin.query("SELECT pg_reload_conf()");
+    await deactivateJob();
     await owner.query(
       `INSERT INTO lexico.lexemes (lemma, part_of_speech) VALUES ('amor', 'noun'), ('ā', 'preposition'), ('et', 'conjunction')`,
     );
@@ -81,9 +84,7 @@ describe("analytical tables", { timeout: 60_000 }, () => {
 
   /** The tests run the job's command themselves, so the schedule must not. */
   async function deactivateJob(): Promise<void> {
-    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
-      JOB,
-    ]);
+    await pauseCronJob(container.admin, JOB);
   }
 
   async function jobs(): Promise<unknown[]> {

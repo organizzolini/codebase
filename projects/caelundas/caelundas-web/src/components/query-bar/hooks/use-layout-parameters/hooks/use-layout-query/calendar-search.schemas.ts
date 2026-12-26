@@ -8,9 +8,10 @@ import { parseSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-
 import { COLOR_DIGITS_PATTERN } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import {
   COMPARISONS,
+  DATE_FIELD,
   displaySchema,
   FOLDABLE_STRIPS,
-  groupSchema,
+  groupingSchema,
   MAXIMUM_DAYS,
   MAXIMUM_ENTRIES,
   PAGE_SIZES,
@@ -22,9 +23,10 @@ import { layoutNameSchema } from "../../layout-names.constants";
 import { isYearBounded } from "../../layout-names.utilities";
 import { readDates } from "../use-layout/date-rules.utilities";
 
-import type { FilterRule } from "../../../../../calendar-frame/events-api.types";
 import type { SKYFIELD_KEYS } from "../../../../../skyfield/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import type { LayoutName } from "../../layout-names.types";
+import type { CalendarSearch } from "./calendar-search.types";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🔐 Private Constants
 
@@ -33,24 +35,12 @@ const INTEGER_PATTERN = /^\s*[+-]?\d+\s*$/u;
 const NUMBER_PATTERN = /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$/iu;
 
 const filterRuleSchema = z.strictObject({
+  either: z.string().min(1).optional(),
   field: z.string().min(1),
   negated: z.boolean().optional(),
-  operator: z.enum([
-    "CONTAINS",
-    "IS_ANY_OF",
-    "IS_NONE_OF",
-    "NOT_CONTAINS",
-    ...COMPARISONS,
-  ]),
+  operator: z.enum(["CONTAINS", "IS", ...COMPARISONS]),
   values: z.array(z.string().min(1)).max(MAXIMUM_ENTRIES),
 });
-
-const OPPOSITES: Readonly<Record<string, FilterRule["operator"]>> = {
-  CONTAINS: "NOT_CONTAINS",
-  IS_ANY_OF: "IS_NONE_OF",
-  IS_NONE_OF: "IS_ANY_OF",
-  NOT_CONTAINS: "CONTAINS",
-};
 
 /** The fields whose values are counted and ordered, never negated. */
 const COUNTED: ReadonlySet<string> = new Set([
@@ -76,8 +66,8 @@ const VALUE_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   weekday: z.string().regex(/^[0-6]$/u),
 };
 
-/** The link's `filter`: rules in the API's shape. */
-export const filterSchema = z
+/** The link's filter rules: the shared language's, one the days. */
+const rulesSchema = z
   .array(filterRuleSchema)
   .max(MAXIMUM_ENTRIES)
   .superRefine((rules, context) => {
@@ -93,20 +83,30 @@ export const filterSchema = z
       context.addIssue({ code: "custom", message: "One date rule at most." });
     }
   })
-  // `negated` is read as the opposite operator, and never written.
+  // A rule that is not negated says nothing about it.
   .transform((rules) => {
     const read: z.infer<typeof filterRuleSchema>[] = [];
 
-    for (const { negated, operator, ...rule } of rules) {
-      read.push({
-        ...rule,
-        operator:
-          negated === true ? (OPPOSITES[operator] ?? operator) : operator,
-      });
+    for (const { negated, ...rule } of rules) {
+      read.push(negated === true ? { ...rule, negated } : rule);
     }
 
     return read;
   });
+
+/** The link's `filtering`, as the shared strips hold it. */
+export const filteringSchema = z.strictObject({ rules: rulesSchema });
+
+/** The link's `selecting`: columns and attributes, apart from metrics. */
+const selectingSchema = z
+  .strictObject({
+    attributes: z.array(z.string().min(1)),
+    metrics: z.array(z.string().min(1)).min(1).optional(),
+  })
+  .refine(
+    ({ attributes, metrics }) => attributes.length > 0 || metrics !== undefined,
+    "Name a column, attribute or metric.",
+  );
 
 // A finite number in a range, as the sky reads it.
 const between = (minimum: number, maximum: number): z.ZodNumber =>
@@ -159,21 +159,21 @@ const SKYFIELD_SHAPE = {
   "skyfield.vFov": upTo(450),
 } satisfies Record<(typeof SKYFIELD_KEYS)[number], z.ZodType>;
 
-const positiveInteger = z.number().int().min(1);
-
 const pageShape = {
   display: displaySchema,
-  filter: filterSchema,
-  fold: z.array(z.enum(FOLDABLE_STRIPS)),
-  group: groupSchema,
+  filtering: filteringSchema,
+  folded: z.array(z.enum(FOLDABLE_STRIPS)),
+  grouping: groupingSchema,
   layout: layoutNameSchema,
   // The ids of the groups open in the table, timeline and totals; a group's parent is open too.
   open: z.array(z.string().min(1)).min(1).max(MAXIMUM_OPEN_GROUPS),
-  page: positiveInteger,
-  // Column names, attribute keys and metric slugs, first first.
-  select: z.array(z.string().min(1)).min(1),
-  size: z.literal(PAGE_SIZES),
-  sort: sortSchema,
+  // The page of the table's top-level rows, and how many a page holds.
+  pagination: z.strictObject({
+    page: z.number().int().min(1),
+    size: z.literal(PAGE_SIZES),
+  }),
+  selecting: selectingSchema,
+  sorting: z.strictObject({ levels: sortSchema }),
 };
 
 // 🔑 Public Constants
@@ -228,35 +228,35 @@ function findDaysFault(
 
 /** What the link holds that its layout cannot draw. */
 function findLayoutFaults({
-  filter,
-  group,
+  filtering,
+  grouping,
   layout,
-}: Readonly<{
-  filter?: readonly FilterRule[] | undefined;
-  group?: readonly (readonly string[])[] | undefined;
-  layout?: LayoutName | undefined;
-}>): { message: string; path: string }[] {
+}: Readonly<Pick<CalendarSearch, "filtering" | "grouping" | "layout">>): {
+  message: string;
+  path: string;
+}[] {
   const faults: { message: string; path: string }[] = [];
-  const isDated = group?.some((level) =>
-    level.some((slug) => PERIODS_BY_SLUG.get(slug) !== undefined),
+  const levels = grouping?.levels;
+  const isDated = levels?.some(
+    (slug) => PERIODS_BY_SLUG.get(slug) !== undefined,
   );
   // A link naming no layout opens on the screen's, which may draw no date group.
   const isUnoffered =
     layout === undefined
       ? isDated === true
-      : findUnofferedPeriod(group, layout) !== undefined;
+      : findUnofferedPeriod(levels, layout) !== undefined;
 
   if (isUnoffered) {
     faults.push({
       message: "The layout does not offer this period.",
-      path: "group",
+      path: "grouping",
     });
   }
 
-  if (!isDrawnSpan(filter, layout)) {
+  if (!isDrawnSpan(filtering?.rules, layout)) {
     faults.push({
       message: `This layout shows at most ${String(MAXIMUM_DAYS)} days.`,
-      path: "filter",
+      path: "filtering",
     });
   }
 
@@ -281,8 +281,13 @@ function findOrderFault({
 function findRuleFault(
   rule: z.infer<typeof filterRuleSchema>,
 ): string | undefined {
-  const { field, negated, operator, values } = rule;
+  const { either, field, negated, operator, values } = rule;
   const schema = VALUE_SCHEMAS[field];
+
+  // The days shown bound the whole read, so they are no alternative.
+  if (either !== undefined && field === DATE_FIELD) {
+    return `${field} is never an alternative.`;
+  }
 
   if (!toOperators(field).includes(operator)) {
     return `${field} takes no ${operator}.`;
@@ -303,10 +308,10 @@ function findRuleFault(
  * Whether a layout can draw the days a filter names: the table, Charts and Totals a year at most.
  */
 function isDrawnSpan(
-  filter: readonly FilterRule[] | undefined,
+  rules: readonly QueryFilterRule[] | undefined,
   layout: LayoutName | undefined,
 ): boolean {
-  const dates = readDates(filter);
+  const dates = readDates(rules);
 
   return (
     !isYearBounded(layout) ||
@@ -321,7 +326,5 @@ function toOperators(field: string): readonly string[] {
 
   if (field === "date") return ["BETWEEN"];
 
-  return field === "text"
-    ? ["CONTAINS", "NOT_CONTAINS"]
-    : ["IS_ANY_OF", "IS_NONE_OF"];
+  return field === "text" ? ["CONTAINS"] : ["IS"];
 }

@@ -1,21 +1,31 @@
 import { createMock } from "@golevelup/ts-vitest";
+import { ConfigService } from "@nestjs/config";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
-import { queryAnalytical } from "@codebase/persistence";
+import {
+  AnalyticalIngestService,
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+} from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { AttributesService } from "../attributes/attributes.service";
+import { DictionaryErrorsService } from "../dictionary-errors/dictionary-errors.service";
 import { DictionaryFilteringService } from "../dictionary-filtering/dictionary-filtering.service";
 import { DictionaryMapService } from "../dictionary-filtering/modules/dictionary-map/dictionary-map.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
 
-vi.mock("@codebase/persistence", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  queryAnalytical: vi.fn<typeof queryAnalytical>(),
-}));
+const ANALYTICAL_INGEST = createMock<AnalyticalIngestService>();
+
+const PERSISTENCE = [
+  { provide: AnalyticalIngestService, useValue: ANALYTICAL_INGEST },
+  QuerySqlFilterService,
+  QuerySqlLevelService,
+];
 
 const REPOSITORY = {
   provide: getRepositoryToken(Lexeme),
@@ -35,6 +45,10 @@ describe(DictionaryLevelsService, () => {
           useValue: createMock<DictionaryRequestsService>(),
         },
         REPOSITORY,
+        ...PERSISTENCE,
+        AttributesService,
+        DictionaryErrorsService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
 
@@ -57,6 +71,10 @@ describe(DictionaryLevelsService, () => {
         { provide: DictionaryFilteringService, useValue: filteringService },
         { provide: DictionaryRequestsService, useValue: requestsService },
         REPOSITORY,
+        ...PERSISTENCE,
+        AttributesService,
+        DictionaryErrorsService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
 
@@ -71,8 +89,16 @@ describe(DictionaryLevelsService, () => {
   });
 
   it("names the shared builder's rows, the chosen headings in menu order", async () => {
-    const { instance: mapService } =
-      await buildTestingModule(DictionaryMapService);
+    const { instance: mapService } = await buildTestingModule(
+      DictionaryMapService,
+      {
+        providers: [
+          AttributesService,
+          DictionaryErrorsService,
+          { provide: ConfigService, useValue: new ConfigService({}) },
+        ],
+      },
+    );
     const prepare = vi.fn<DictionaryFilteringService["prepare"]>(
       async () =>
         await Promise.resolve({
@@ -82,7 +108,7 @@ describe(DictionaryLevelsService, () => {
           score: "scored",
         }),
     );
-    vi.mocked(queryAnalytical).mockResolvedValue([
+    ANALYTICAL_INGEST.query.mockResolvedValue([
       { count: 2, items: 2, slug: "neuter", total: 1 },
     ]);
     const chosen = ["neuter", "masculine"].map((value) => ({
@@ -105,6 +131,10 @@ describe(DictionaryLevelsService, () => {
           }),
         },
         REPOSITORY,
+        ...PERSISTENCE,
+        AttributesService,
+        DictionaryErrorsService,
+        { provide: ConfigService, useValue: new ConfigService({}) },
       ],
     });
 
@@ -123,7 +153,7 @@ describe(DictionaryLevelsService, () => {
       pageInfo: { page: 1, size: 5, total: 1 },
     });
     expect(prepare.mock.lastCall?.[2]).toStrictEqual(["gender"]);
-    expect(vi.mocked(queryAnalytical).mock.lastCall?.[2]).toStrictEqual([
+    expect(ANALYTICAL_INGEST.query.mock.lastCall?.[2]).toStrictEqual([
       "masculine",
       "neuter",
       5,

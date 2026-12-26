@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { ExecutionService, SnapshotsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
+import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
+import { SyntaxService } from "../../../../../syntax/syntax.service";
+import { ItemsService } from "../../../items/items.service";
+import { NamesService } from "../../../items/modules/names/names.service";
+import { ProjectsService } from "../../../projects/projects.service";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
@@ -12,7 +19,18 @@ import type { TreeItem } from "../../../items/items.types";
 
 const MOCKS = {
   mocks: [ContentsService],
-  providers: [LinesService, OwnershipService],
+  providers: [
+    LinesService,
+    OwnershipService,
+    ItemsService,
+    NamesService,
+    SyntaxService,
+    HclSyntaxService,
+    ScriptSyntaxService,
+    ProjectsService,
+    ExecutionService,
+    SnapshotsService,
+  ],
 };
 
 const item: TreeItem = {

@@ -1,3 +1,20 @@
+## 0.0.28 (2026-12-26)
+
+### 💅 Refactors
+
+- **persistence:** ♻️ move the utilities into service methods ([#4159](https://github.com/organizzolini/codebase/pull/4159), [#4158](https://github.com/organizzolini/codebase/issues/4158))
+- **enumerrans:** ♻️ move the utilities into service methods ([#4143](https://github.com/organizzolini/codebase/pull/4143), [#4140](https://github.com/organizzolini/codebase/issues/4140))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.30
+
+## 0.0.27 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.29
+
 ## 0.0.26 (2026-12-26)
 
 ### 🧱 Updated Dependencies

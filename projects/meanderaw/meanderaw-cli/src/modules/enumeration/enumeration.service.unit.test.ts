@@ -16,24 +16,6 @@ import { TileEnumerationService } from "./tile-enumeration.service";
 import type { Environment } from "./enumeration.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
-/** How many cycles a permutation splits its positions into. */
-function countCycles(permutation: readonly number[]): number {
-  const seen = new Set<number>();
-  let cycles = 0;
-
-  for (let start = 0; start < permutation.length; start += 1) {
-    if (seen.has(start)) continue;
-
-    cycles += 1;
-
-    for (let at = start; !seen.has(at); at = permutation[at] ?? at) {
-      seen.add(at);
-    }
-  }
-
-  return cycles;
-}
-
 /** Builds a fresh {@link EnumerationService} against a configured environment, defaulting to today's unconfigured values. */
 async function createService(
   overrides: Partial<Environment> = {},
@@ -120,20 +102,10 @@ describe(EnumerationService, () => {
       ]);
     });
 
-    it("holds 1,484,759 meanders at 24 edges, counted by symmetry rather than walked", async () => {
-      const { instance: symmetry } = await buildTestingModule(SymmetryService, {
-        providers: [TileService],
-      });
-      const total = service.shapes().reduce((sum, shape) => {
-        const group = symmetry.edgePermutations(shape);
-        // Burnside: a permutation fixes 2 ** (its cycle count) assignments.
-        const fixed = group.reduce(
-          (count, permutation) => count + 2 ** countCycles(permutation),
-          0,
-        );
-
-        return sum + fixed / group.length;
-      }, 0);
+    it("holds 1,484,759 meanders at 24 edges, counted by symmetry rather than walked", () => {
+      const total = service
+        .shapes()
+        .reduce((sum, shape) => sum + service.count(shape), 0);
 
       expect(total).toBe(1_484_759);
     });

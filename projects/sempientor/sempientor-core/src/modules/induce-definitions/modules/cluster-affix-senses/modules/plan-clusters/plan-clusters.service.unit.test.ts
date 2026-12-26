@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { CentroidsService } from "./modules/centroids/centroids.service";
 import { PlanClustersService } from "./plan-clusters.service";
 
 import type { EmbeddedSense } from "../../cluster-affix-senses.types";
 
-const service = new PlanClustersService();
+const service = new PlanClustersService(new CentroidsService());
 
 /** Vectors scattered around seeded centers: `spread` of 1 puts each at about 45 degrees. */
 function seededBlobs(options: {
@@ -107,7 +108,9 @@ function sense(
 
 describe(PlanClustersService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PlanClustersService);
+    const { instance } = await buildTestingModule(PlanClustersService, {
+      providers: [CentroidsService],
+    });
 
     expect(instance).toBeInstanceOf(PlanClustersService);
   });

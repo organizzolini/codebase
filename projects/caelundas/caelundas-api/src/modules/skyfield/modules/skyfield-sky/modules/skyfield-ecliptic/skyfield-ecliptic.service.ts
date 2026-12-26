@@ -7,7 +7,7 @@ import {
   SKY_STEP_DEGREES,
   ZODIAC_SIGNS,
 } from "../../../../skyfield.constants";
-import { roundSkyPoint } from "../../../skyfield-catalog/modules/skyfield-lines/skyfield-lines.utilities";
+import { SkyfieldLinesService } from "../../../skyfield-catalog/modules/skyfield-lines/skyfield-lines.service";
 
 import {
   DIVISION_HALF_LATITUDE_DEGREES,
@@ -27,7 +27,7 @@ import type { GraphQLData } from "@codebase/interface";
 export class SkyfieldEclipticService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly skyfieldLinesService: SkyfieldLinesService) {}
 
   // 🔐 Private Fields
 
@@ -159,6 +159,9 @@ export class SkyfieldEclipticService {
     );
     const hours = rightAscension / RADIANS_PER_DEGREE / DEGREES_PER_HOUR;
 
-    return roundSkyPoint([(hours + 24) % 24, declination / RADIANS_PER_DEGREE]);
+    return this.skyfieldLinesService.roundSkyPoint([
+      (hours + 24) % 24,
+      declination / RADIANS_PER_DEGREE,
+    ]);
   }
 }

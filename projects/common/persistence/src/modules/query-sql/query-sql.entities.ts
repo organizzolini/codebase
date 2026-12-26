@@ -16,7 +16,7 @@ export class QuerySqlBinder {
     return [...this.tables].map(([sql, name]) => `${name} as (${sql})`);
   }
 
-  /** What `queryAnalytical` is given beside the statement. */
+  /** What `AnalyticalIngestService.query` is given beside the statement. */
   public get parameters(): readonly unknown[] {
     return this.values;
   }

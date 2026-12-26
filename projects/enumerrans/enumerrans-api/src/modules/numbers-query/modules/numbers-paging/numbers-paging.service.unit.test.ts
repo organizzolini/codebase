@@ -1,15 +1,22 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { QueryRootsService } from "@codebase/interface";
 import { QuerySqlBinder } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RequestsService } from "../../../requests/requests.service";
+
 import { NumbersPagingService } from "./numbers-paging.service";
+
+const PROVIDERS = [RequestsService, QueryRootsService];
 
 describe(NumbersPagingService, () => {
   let service: NumbersPagingService;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(NumbersPagingService);
+    const built = await buildTestingModule(NumbersPagingService, {
+      providers: PROVIDERS,
+    });
     service = built.instance;
   });
 
@@ -27,7 +34,9 @@ describe(NumbersPagingService, () => {
   }
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(NumbersPagingService);
+    const { instance } = await buildTestingModule(NumbersPagingService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(NumbersPagingService);
   });
