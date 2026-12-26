@@ -1,18 +1,21 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { NestFactory } from "@nestjs/core";
 import { Test } from "@nestjs/testing";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GeneratorService } from "../src/modules/generator/generator.service";
+import { BootstrapService } from "../src/modules/generator/modules/bootstrap/bootstrap.service";
 import { OptionsService } from "../src/modules/options/options.service";
 import { ProjectsService } from "../src/modules/plugin/modules/projects/projects.service";
 import { PLUGIN_CONTEXT_GLOBAL_KEY } from "../src/modules/plugin/plugin.constants";
 import { PluginService } from "../src/modules/plugin/plugin.service";
 import {
+  bootstrapPlugin,
   resolveGeneratorService,
   resolveOptionsService,
   resolvePluginService,
   resolveProjectsService,
+  runBootstrapCli,
 } from "../src/plugin-context.utilities";
 
 import type * as nestCore from "@nestjs/core";
@@ -28,6 +31,8 @@ vi.mock("@nestjs/core", async (importOriginal) => {
   };
 });
 
+const bootstrap = vi.fn<BootstrapService["bootstrap"]>();
+const BOOTSTRAP_SERVICE = createMock<BootstrapService>({ bootstrap });
 const GENERATOR_SERVICE = createMock<GeneratorService>();
 const OPTIONS_SERVICE = createMock<OptionsService>();
 const PLUGIN_SERVICE = createMock<PluginService>();
@@ -45,10 +50,12 @@ describe("plugin context", () => {
     // by forgetting the one its predecessor built. `??=` in the source treats
     // undefined as absent, so clearing it is enough.
     globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] = undefined;
+    bootstrap.mockReset();
     createApplicationContext.mockReset();
     createApplicationContext.mockResolvedValue(
       await Test.createTestingModule({
         providers: [
+          { provide: BootstrapService, useValue: BOOTSTRAP_SERVICE },
           { provide: GeneratorService, useValue: GENERATOR_SERVICE },
           { provide: OptionsService, useValue: OPTIONS_SERVICE },
           { provide: PluginService, useValue: PLUGIN_SERVICE },
@@ -99,5 +106,70 @@ describe("plugin context", () => {
   it("returns the service the token names", async () => {
     await expect(resolvePluginService()).resolves.not.toBe(GENERATOR_SERVICE);
     expect(PluginService).toBeDefined();
+  });
+
+  describe(runBootstrapCli, () => {
+    const workspaceRoot = "/workspace";
+
+    beforeEach(() => {
+      bootstrap.mockResolvedValue([
+        { content: "{}\n", filePath: "generators.json" },
+        { content: "{}\n", filePath: "src/schemas/kept.json" },
+      ]);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("bootstraps the workspace it was given", async () => {
+      expect.hasAssertions();
+
+      await expect(bootstrapPlugin(workspaceRoot)).resolves.toHaveLength(2);
+      expect(bootstrap).toHaveBeenCalledExactlyOnceWith(workspaceRoot);
+    });
+
+    it("warns rather than failing the install when the container cannot start", async () => {
+      expect.hasAssertions();
+
+      const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+
+      createApplicationContext.mockRejectedValue(new Error("no such module"));
+
+      await expect(runBootstrapCli(workspaceRoot)).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledWith("no such module");
+    });
+
+    it("reports what it emitted", async () => {
+      const info = vi.spyOn(console, "info").mockReturnValue(undefined);
+
+      await runBootstrapCli(workspaceRoot);
+
+      // Emoji then a verb, matching the logger convention the rest of the
+      // toolchain follows, with the varying count carried as data.
+      expect(info).toHaveBeenCalledWith(
+        expect.stringMatching(/^👔 Emitted /u),
+        { count: 2 },
+      );
+    });
+
+    it("warns rather than failing the install when the emit throws", async () => {
+      const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+
+      bootstrap.mockRejectedValue(new Error("the configuration is broken"));
+
+      await expect(runBootstrapCli(workspaceRoot)).resolves.toBeUndefined();
+      expect(warn).toHaveBeenCalledWith("the configuration is broken");
+    });
+
+    it("warns with whatever was thrown when it is not an error", async () => {
+      const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
+
+      bootstrap.mockRejectedValue("thrown as a string");
+
+      await runBootstrapCli(workspaceRoot);
+
+      expect(warn).toHaveBeenCalledWith("thrown as a string");
+    });
   });
 });

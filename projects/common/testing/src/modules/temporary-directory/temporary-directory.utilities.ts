@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { beforeAll, onTestFinished } from "vitest";
+import { beforeAll, onTestFinished, vi } from "vitest";
 
 import { TEMPORARY_DIRECTORY_PREFIX } from "./temporary-directory.constants";
 
@@ -67,6 +67,18 @@ export function useTemporaryDirectory(label: string): () => string {
 
     return directory;
   };
+}
+
+/**
+ * Makes `process.cwd()` return `directory` for the running test, real or
+ * not, and restores it afterwards.
+ */
+export function useWorkingDirectory(directory: string): void {
+  const spy = vi.spyOn(process, "cwd").mockReturnValue(directory);
+
+  onTestFinished(() => {
+    spy.mockRestore();
+  });
 }
 
 // 🔏 Private Functions

@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { runBootstrapCli } from "../src/modules/generator/bootstrap.utilities";
+import { runBootstrapCli } from "../src/plugin-context.utilities";
 
 // The bootstrap emits a generator plugin into the workspace; what this entry
 // point owns is running it for the directory the command was started in.
-vi.mock("../src/modules/generator/bootstrap.utilities", () => ({
+vi.mock("../src/plugin-context.utilities", () => ({
   runBootstrapCli: vi.fn<(workspaceRoot: string) => Promise<void>>(),
 }));
 

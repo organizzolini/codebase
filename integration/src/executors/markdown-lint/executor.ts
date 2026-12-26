@@ -1,42 +1,22 @@
 // 🛠️ Utilities
 
-import { runMarkdownLint } from "./markdown-lint.runner";
+import { ExecutionService, NxExecutorService } from "@codebase/processes";
 
-import type {
-  MarkdownLintExecutorContext,
-  MarkdownLintExecutorOptions,
-} from "./markdown-lint.types";
+import { MarkdownLintService } from "./markdown-lint.service";
 
-/**
- * Fails one project's task when markdownlint-cli2 finds an issue under its root.
- * Runs when batching is off or a task stands alone.
- */
+import type { MarkdownLintExecutorOptions } from "./markdown-lint.types";
+import type { NxExecutorContext } from "@codebase/processes";
+
+/** Runs markdownlint-cli2 over one project, when batching is off or a task stands alone. */
 export default async function markdownLintExecutor(
   options: MarkdownLintExecutorOptions,
-  context: MarkdownLintExecutorContext,
+  context: NxExecutorContext,
 ): Promise<{ success: boolean }> {
-  if (context.projectName === undefined) {
-    throw new Error(
-      "The markdown-lint executor must be run against a project.",
-    );
-  }
+  const nxExecutor = new NxExecutorService(new ExecutionService());
 
-  const root = context.projectGraph.nodes[context.projectName]?.data.root;
-
-  if (root === undefined) {
-    throw new Error(
-      `The project graph has no project named ${context.projectName}.`,
-    );
-  }
-
-  const result = await runMarkdownLint({
-    configuration: options.configuration,
-    fix: options.fix === true,
-    roots: [root],
-    workspaceRoot: context.root,
-  });
-
-  process.stdout.write(`${result.stdout}${result.stderr}`);
-
-  return { success: result.status === 0 };
+  return await nxExecutor.runProject(
+    new MarkdownLintService(nxExecutor),
+    options,
+    context,
+  );
 }

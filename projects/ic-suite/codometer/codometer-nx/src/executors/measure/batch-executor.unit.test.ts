@@ -13,7 +13,7 @@ import type { RunSpies } from "../../../testing/run-spies";
 import type {
   MeasureBatchExecutorArguments,
   MeasureExecutorOptions,
-} from "./executor.types";
+} from "../../modules/measure-task/measure-task.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 import type * as ChildProcessModule from "node:child_process";
@@ -183,13 +183,14 @@ describe(measureBatchExecutor, () => {
     expect(results["b:codometer-limit"]?.success).toBe(true);
   });
 
-  it("opens no context for a batch of no tasks", async () => {
+  it("runs nothing for a batch of no tasks", async () => {
     expect.hasAssertions();
 
     await expect(
       measureBatchExecutor(...buildArguments([])),
     ).resolves.toStrictEqual({});
-    expect(spies.opened()).toBe(0);
+    expect(spies.measure).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 
   it.each([
@@ -206,14 +207,15 @@ describe(measureBatchExecutor, () => {
         }),
     ],
   ])(
-    "refuses the removed command option in %s before opening a context",
+    "refuses the removed command option in %s, and closes its context",
     async (_name, build) => {
       expect.hasAssertions();
 
       await expect(measureBatchExecutor(...build())).rejects.toThrow(
         'The "command" option was removed in 0.1.0: @codometer/nx now runs codometer in-process.',
       );
-      expect(spies.opened()).toBe(0);
+      expect(spies.measure).not.toHaveBeenCalled();
+      expect(spies.closed()).toBe(1);
     },
   );
 });

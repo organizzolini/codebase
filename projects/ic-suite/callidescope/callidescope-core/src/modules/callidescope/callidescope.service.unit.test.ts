@@ -12,7 +12,7 @@ import {
   collectFixtureCallables,
   FIXTURE_ROOT,
 } from "../../../testing/programs";
-import { AddressService } from "../callables/modules/address/address.service";
+import { CallableAddressService } from "../callables/modules/callable-address/callable-address.service";
 import { GraphService } from "../graph/graph.service";
 import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
 import { CallablePathsService } from "../graph/modules/callable-depth/modules/callable-paths/callable-paths.service";
@@ -136,7 +136,10 @@ function buildSubject(args: {
     args.fixture.callables,
     args.fixture.hierarchy,
     args.entryPointsService ??
-      new EntriesService(new AddressService(), createMock<LoggerService>()),
+      new EntriesService(
+        new CallableAddressService(),
+        createMock<LoggerService>(),
+      ),
     args.fixture.external,
     args.fixture.fileFilter,
     new GraphService(

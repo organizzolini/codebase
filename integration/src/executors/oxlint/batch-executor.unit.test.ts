@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import oxlintBatchExecutor from "./batch-executor";
 import oxlintExecutor from "./executor";
-import { attributeDiagnostics, buildOxlintArguments } from "./oxlint.utilities";
 
+import type { OxlintExecutorOptions } from "./oxlint.types";
 import type {
-  OxlintBatchExecutorArguments,
-  OxlintExecutorContext,
-  OxlintExecutorOptions,
-} from "./oxlint.types";
-import type { Command, ExecutionResult } from "@codebase/processes";
+  Command,
+  ExecutionResult,
+  NxBatchParameters,
+  NxExecutorContext,
+} from "@codebase/processes";
 
 /** Process output fields mocked in unit tests. */
 type Printed = Pick<
@@ -19,7 +19,8 @@ type Printed = Pick<
 
 const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
 
-vi.mock("@codebase/processes", () => ({
+vi.mock("@codebase/processes", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   ExecutionService: class {
     public executeAsync = executeAsync;
 
@@ -39,8 +40,8 @@ const CONFIGURATION = "configuration/lint/oxlint.config.ts";
 function buildArguments(
   names: string[],
   extra: Partial<OxlintExecutorOptions> = {},
-  context: OxlintExecutorContext = buildContext(names),
-): OxlintBatchExecutorArguments {
+  context: NxExecutorContext = buildContext(names),
+): NxBatchParameters<OxlintExecutorOptions> {
   return [
     {
       tasks: Object.fromEntries(
@@ -59,7 +60,7 @@ function buildArguments(
 }
 
 /** Builds a project graph context rooted at `projects/<name>`. */
-function buildContext(names: string[]): OxlintExecutorContext {
+function buildContext(names: string[]): NxExecutorContext {
   return {
     projectGraph: {
       nodes: Object.fromEntries(
@@ -70,60 +71,11 @@ function buildContext(names: string[]): OxlintExecutorContext {
   };
 }
 
-describe("oxlint executor and utilities", () => {
+describe("oxlint executor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     executeAsync.mockReset();
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
-  });
-
-  it("builds arguments and attributes error diagnostics to deepest roots", () => {
-    expect(
-      buildOxlintArguments({
-        configuration: CONFIGURATION,
-        fix: true,
-        format: "json",
-        ignorePath: "configuration/lint/.oxlintignore",
-        roots: ["projects/a"],
-        workspaceRoot: "/workspace",
-      }),
-    ).toStrictEqual([
-      "--config",
-      CONFIGURATION,
-      "--ignore-path",
-      "/workspace/configuration/lint/.oxlintignore",
-      "--fix",
-      "-f",
-      "json",
-      "projects/a",
-    ]);
-
-    const report = JSON.stringify({
-      diagnostics: [
-        { filename: "projects/a/nested/src/x.ts", severity: "error" },
-        { filename: "./projects/b/src/y.ts", severity: "warning" },
-        { filename: "outside/z.ts", severity: "error" },
-      ],
-    });
-
-    expect(
-      attributeDiagnostics(report, [
-        "projects/a",
-        "projects/b",
-        "projects/a/nested",
-      ]),
-    ).toStrictEqual({
-      byRoot: new Map([["projects/a/nested", 1]]),
-      unattributed: 1,
-    });
-    expect(attributeDiagnostics("bad", ["projects/a"])).toBeUndefined();
-    expect(attributeDiagnostics("[]", ["projects/a"])).toBeUndefined();
-    expect(attributeDiagnostics("{}", ["projects/a"])).toBeUndefined();
-    expect(
-      attributeDiagnostics(JSON.stringify({ diagnostics: [null] }), [
-        "projects/a",
-      ]),
-    ).toBeUndefined();
   });
 
   it("runs single tasks and validates project context", async () => {
