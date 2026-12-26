@@ -77,8 +77,7 @@ The public host `caelundas.organizzolini.net`, its DNS record and tunnel routes,
 
 The page link holds the query and the layout. One key drives each query strip:
 `layout`, `display`, `filtering`, `grouping`, `sorting`, `selecting` (columns and
-attributes, apart from metrics), `pagination` (a page, and a size of 100, 250, 500 or
-1000) and `folded`, a list of the folded strips.
+attributes, apart from metrics), `pagination` (a page, and a size of 100, 250, 500 or 1000) and `folded`, a list of the folded strips.
 The API sorts, selects and pages. The link is read strictly: an unknown key or a
 value that does not parse shows an error screen with "Open the calendar" and
 reads no events. Old links are not translated. An attribute is
@@ -100,7 +99,7 @@ or any other pick does. A rule with empty `values` is unfinished and not sent. A
 with a value that fails these shows the error screen, as does a filter of more than
 45 rules and values, or a `grouping` level naming an attribute another level does.
 `grouping` is `{"levels":["sign","body"],"filters":["sign/sign-aries"]}`: one field or
-value a level, and the values chosen of a level as `level/value`. `sorting` is
+time step a level, and the values chosen of a level as `level/value`. `sorting` is
 `{"levels":[{"field","order"}]}`, and `selecting` is `{"attributes":[],"metrics":[]}`.
 
 ## Skyfield link parameters

@@ -260,7 +260,7 @@ function refuseRepeatedGroup(
   }
 }
 
-/** Refuses a group level naming several attributes, or one an earlier level names. */
+/** Refuses a filter of more rules and values than a link may hold. */
 function refuseWideFilter(filter: null | QueryFilterNode): void {
   if (countSentNodes({ and: listClauses(filter) }) > FILTER_NODE_LIMIT) {
     refuseLink(
