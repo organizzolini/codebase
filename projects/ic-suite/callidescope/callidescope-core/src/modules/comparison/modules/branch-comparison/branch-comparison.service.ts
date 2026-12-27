@@ -25,7 +25,7 @@ import type { ComparedSide } from "../../comparison.types";
 import type { SideRequest } from "../side-measurement/side-measurement.types";
 import type { CompareReferencesArguments } from "./branch-comparison.types";
 import type { CallidescopeComparison } from "@callidescope/interface";
-import type { Branch, Side } from "@codebase/processes";
+import type { Branch, Moves, Side } from "@codebase/processes";
 
 /**
  * Compares the call stacks of two refs: both are written out, each is measured
@@ -56,9 +56,9 @@ export class BranchComparisonService {
     directories: readonly string[];
     folder: string;
     /** Each project's folder before the branch, to the one it has after. */
-    moves: ReadonlyMap<string, string>;
+    moves: Moves;
     /** Each moved file's path before, to the one it has after. */
-    renames: ReadonlyMap<string, string>;
+    renames: Moves;
   }): Promise<Record<Side, ComparedSide>> {
     const { branch, directories, folder } = args;
     const configurationRoot = path.join(branch.after.directory, folder);
@@ -71,7 +71,9 @@ export class BranchComparisonService {
       requestFor: ({ directory }, side): SideRequest => ({
         addressRenames:
           side === "before"
-            ? [...args.renames].map(([from, to]) => [to, from])
+            ? [...args.renames].flatMap(([from, to]) =>
+                to === undefined ? [] : [[to, from] as const],
+              )
             : [],
         configurationPath: path.join(
           branch.after.directory,

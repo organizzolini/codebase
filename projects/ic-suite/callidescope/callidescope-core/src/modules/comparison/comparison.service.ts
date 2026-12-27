@@ -11,6 +11,7 @@ import type {
   CallStackUpdate,
   ComparedDepth,
 } from "@callidescope/interface";
+import type { Moves } from "@codebase/processes";
 
 /**
  * Compares the call stacks of two measurements. Pure: nothing is read.
@@ -255,7 +256,7 @@ export class ComparisonService {
   /** Keys one measurement's call stacks so the two sides pair up. */
   private readSide(
     { callStacks }: CompareCallStacksArguments["after"],
-    renames: ReadonlyMap<string, string>,
+    renames: Moves,
   ): ComparisonSide {
     const seen = new Map<string, number>();
     const callables = new Map<string, MeasuredCallable>();
@@ -263,10 +264,13 @@ export class ComparisonService {
       const separator = callable.address.indexOf("#");
       const file = callable.address.slice(0, separator);
       const address = `${renames.get(file) ?? file}${callable.address.slice(separator)}`;
-      const occurrence = seen.get(address) ?? 0;
-      const key = `${address}\n${String(occurrence)}`;
+      // A file whose project is gone matches no other project's at its path.
+      const isGone = renames.has(file) && renames.get(file) === undefined;
+      const place = isGone ? `${address}\ngone` : address;
+      const occurrence = seen.get(place) ?? 0;
+      const key = `${place}\n${String(occurrence)}`;
 
-      seen.set(address, occurrence + 1);
+      seen.set(place, occurrence + 1);
       callables.set(key, { ...callable, address });
 
       return key;

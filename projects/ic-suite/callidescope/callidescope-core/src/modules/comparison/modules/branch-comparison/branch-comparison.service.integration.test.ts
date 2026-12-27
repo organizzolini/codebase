@@ -55,10 +55,10 @@ const UNCHANGED = { created: [], deleted: [], unresolved: [], updated: [] };
 /** Two projects, the first calling the second. */
 const FILES = { ...projectFiles("app", APP), ...LIBRARY_PROJECT };
 
-/** For tests that start a process per side, loading TypeScript. */
+/** For tests that run git, or start a process per side, loading TypeScript. */
 const PROCESSES = { timeout: 30_000 };
 
-describe("branchComparisonService (integration)", () => {
+describe("branchComparisonService (integration)", PROCESSES, () => {
   it("finds nothing comparing a commit with itself", async () => {
     expect.hasAssertions();
 
@@ -231,6 +231,65 @@ describe("branchComparisonService (integration)", () => {
       "packages/lib/src/new.ts#go",
     ]);
     expect([deleted, updated]).toStrictEqual([[], []]);
+  });
+
+  it.each([
+    { deleted: ["read"], directories: [], what: "among all" },
+    { deleted: [], directories: ["packages/lib"], what: "alone" },
+  ])(
+    "takes no deleted project for the new one in its folder, $what",
+    async ({ deleted, directories }) => {
+      expect.hasAssertions();
+
+      const repository = await comparedRepository({
+        ...NAMED_LIBRARY,
+        "packages/lib/src/last.ts": "export const last = 1;\n",
+        "packages/lib/src/more.ts": "export const more = 2;\n",
+        "packages/lib/src/other.ts": "export const other = 3;\n",
+        "packages/lib/src/third.ts": "export const third = 4;\n",
+      });
+      repository.git("rm", "-r", "--quiet", "packages/lib");
+      repository.write(
+        projectFiles("lib", {
+          "package.json": '{ "name": "new" }',
+          "src/index.ts": DEEPER,
+        }),
+      );
+
+      const comparison = await repository.compare({ directories });
+      const name = ({ address }: { address: string }): string | undefined =>
+        address.split("#")[1];
+
+      expect(comparison.created.map((stack) => name(stack))).toStrictEqual([
+        "read",
+      ]);
+      expect(comparison.deleted.map((stack) => name(stack))).toStrictEqual(
+        deleted,
+      );
+      expect(comparison.updated).toStrictEqual([]);
+    },
+  );
+
+  it("shows nothing of a project moved into the folder of a deleted one", async () => {
+    expect.hasAssertions();
+
+    const repository = await comparedRepository({
+      ...NAMED_LIBRARY,
+      ...projectFiles("old", {
+        "package.json": '{ "name": "old" }',
+        "src/index.ts":
+          "export function go(): void { on(); }\nfunction on(): void {}\n",
+      }),
+    });
+    repository.git("rm", "-r", "--quiet", "packages/old");
+    repository.git("mv", "packages/lib", "packages/old");
+
+    const { created, deleted, updated } = await repository.compare();
+
+    expect([created, updated]).toStrictEqual([[], []]);
+    expect(deleted.map(({ address }) => address)).toStrictEqual([
+      "packages/old/src/index.ts#go",
+    ]);
   });
 
   it("finds a declared address through a rename, and says which resolves nowhere", async () => {

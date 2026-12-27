@@ -29,7 +29,7 @@ export interface SideRequest {
   /** Project directories to measure. Every project of the side when empty. */
   readonly directories: readonly string[];
   /** Each project's folder before the branch, to the one it has after. */
-  readonly projectMoves: readonly (readonly [string, string])[];
+  readonly projectMoves: readonly (readonly [string, string | undefined])[];
   readonly side: Side;
   /** This side's workspace root. */
   readonly workspaceRoot: string;
