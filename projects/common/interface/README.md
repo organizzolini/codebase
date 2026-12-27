@@ -84,20 +84,8 @@ heading:
   "filtering": {
     "root": {
       "and": [
-        {
-          "condition": {
-            "field": "abundance",
-            "operator": "IS",
-            "values": ["perfect"]
-          }
-        },
-        {
-          "condition": {
-            "field": "divisor-sum",
-            "operator": "BETWEEN",
-            "values": ["", "100"]
-          }
-        }
+        { "condition": { "field": "abundance", "operator": "IS", "values": ["perfect"] } },
+        { "condition": { "field": "divisor-sum", "operator": "BETWEEN", "values": ["", "100"] } }
       ]
     }
   },
