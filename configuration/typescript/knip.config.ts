@@ -99,6 +99,8 @@ const config: KnipConfig = {
     "pino",
     // Reached only through a runtime transport string in Pino for development-mode pretty printing, so invisible to static import analysis
     "pino-pretty",
+    // Runtime dependency of the inlined @codebase/processes package
+    "semver",
     // Dynamically loaded by vite-plugin-dts / unplugin-dts for declaration bundling via API Extractor
     "@microsoft/api-extractor",
   ],

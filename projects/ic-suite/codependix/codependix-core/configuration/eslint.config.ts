@@ -12,6 +12,7 @@ export default [
         "error",
         {
           // @codebase/observability, @codebase/processes: inlined into the bundled output.
+          // semver: a runtime dependency of the inlined processes package.
           // @golevelup/ts-vitest: a devDependency used only in test files.
           // pino, pino-pretty: runtime dependencies of the inlined observability package;
           // pino-pretty is loaded by runtime string.
@@ -24,6 +25,7 @@ export default [
             "pino",
             "pino-pretty",
             "reflect-metadata",
+            "semver",
             "vitest",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],

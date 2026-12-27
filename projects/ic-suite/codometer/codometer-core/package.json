@@ -20,6 +20,7 @@
     "remark": "catalog:",
     "remark-frontmatter": "catalog:",
     "remark-gfm": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
     "yaml": "catalog:",
     "zod": "catalog:"

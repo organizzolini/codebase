@@ -12,6 +12,7 @@ export default [
         "error",
         {
           // @codebase/*: inlined into the output. pino, pino-pretty: observability's.
+          // semver: processes'.
           // @golevelup/ts-vitest: a devDependency used only in test files, which
           // are outside the build dependency check's scope.
           // vitest: referenced via tsconfig "types" array; it's a devDependency and
@@ -24,6 +25,7 @@ export default [
             "pino",
             "pino-pretty",
             "reflect-metadata",
+            "semver",
             "vitest",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],

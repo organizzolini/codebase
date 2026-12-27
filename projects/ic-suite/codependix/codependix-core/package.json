@@ -14,6 +14,7 @@
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Boundary rule validation, cycle detection, and the file-import, NestJS module, and Nx project graphs for Codependix",

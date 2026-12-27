@@ -12,7 +12,7 @@ export default [
         "error",
         {
           // Ignored as build-time or test-only: pino rides inside observability, which Vite
-          // inlined, as it does processes; testing and ts-vitest serve tests; reflect-metadata is needed at runtime,
+          // inlined, as it does processes with its semver; testing and ts-vitest serve tests; reflect-metadata is needed at runtime,
           // yet only the test setup imports it; vitest is referenced via tsconfig "types",
           // which the rule misreads as production use.
           ignoredDependencies: [
@@ -23,6 +23,7 @@ export default [
             "pino",
             "pino-pretty",
             "reflect-metadata",
+            "semver",
             "vitest",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],

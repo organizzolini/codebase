@@ -13,6 +13,7 @@
     "@nx/devkit": "catalog:",
     "ignore": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Nx plugin that infers coinagerie measure and compare targets for every project with a coinagerie configuration",

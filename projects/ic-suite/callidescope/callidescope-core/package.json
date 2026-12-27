@@ -12,6 +12,7 @@
     "pino": "catalog:",
     "pino-pretty": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "TypeScript AST call-graph builder and call-stack depth and breadth traversal engine for Callidescope",

@@ -14,6 +14,7 @@
     "@swc-node/register": "catalog:",
     "@swc/core": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "zod": "catalog:"
   },
   "description": "Nx plugin that checks codependix boundaries per project and compares dependencies between refs",

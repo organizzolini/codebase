@@ -14,6 +14,7 @@
     "pino-pretty": "catalog:",
     "pluralize": "catalog:",
     "reflect-metadata": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
     "wink-lemmatizer": "catalog:",
     "zod": "catalog:"

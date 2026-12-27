@@ -2,6 +2,7 @@
   "dependencies": {
     "@codebase/testing": "workspace:*",
     "@nestjs/common": "catalog:",
+    "semver": "catalog:",
     "tslib": "catalog:",
     "zod": "catalog:"
   },
@@ -10,6 +11,7 @@
     "@nestjs/testing": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
+    "@types/semver": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "vitest": "catalog:"
   },

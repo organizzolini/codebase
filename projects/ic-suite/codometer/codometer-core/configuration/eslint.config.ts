@@ -12,6 +12,7 @@ export default [
         "error",
         {
           // @codebase/observability and @codebase/processes: bundled into the library by Vite, build-time devDependencies.
+          // semver: runtime dependency of the inlined processes.
           // @golevelup/ts-vitest: a devDependency used only by test files.
           // pino: runtime dependency of the inlined logger.
           // pino-pretty: loaded by runtime string in LoggerService, invisible to static analysis.
@@ -26,6 +27,7 @@ export default [
             "pino",
             "pino-pretty",
             "vitest",
+            "semver",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
         },

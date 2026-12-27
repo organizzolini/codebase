@@ -11,7 +11,7 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // processes is inlined, bringing zod. swc packages are named by string,
+          // processes is inlined, bringing semver and zod. swc packages are named by string,
           // typescript is core's peer, and the rest serve tests.
           ignoredDependencies: [
             "@codebase/processes",
@@ -20,6 +20,7 @@ export default [
             "@swc-node/register",
             "@swc/core",
             "reflect-metadata",
+            "semver",
             "typescript",
             "vitest",
             "zod",
