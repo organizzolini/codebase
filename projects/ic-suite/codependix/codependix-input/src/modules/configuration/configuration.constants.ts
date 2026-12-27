@@ -78,6 +78,7 @@ const nestjsModulesConfigurationSchema: z.ZodType<CodependixNestjsModulesConfigu
     rootModules: z
       .record(z.string(), z.object({ export: z.string(), file: z.string() }))
       .optional(),
+    sourceFolder: z.string().min(1).optional(),
   });
 
 // 🔑 Public Constants
@@ -178,6 +179,7 @@ export const codependixConfigurationSchema: z.ZodType<CodependixConfiguration> =
     include: z.array(z.string()).optional(),
     nestjsModules: nestjsModulesConfigurationSchema.optional(),
     projectConfigurationPath: z.string().min(1),
+    projectDetection: z.enum(["contents", "tags"]).optional(),
     projectGraph: z.string().optional(),
     projectTsconfigPath: z.string().min(1),
     workspace: workspaceConfigurationSchema.optional(),

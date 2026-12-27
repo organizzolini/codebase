@@ -6,7 +6,10 @@ import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../render.types";
 import type { PythonProject } from "@codependix/input";
-import type { PythonImportGraph } from "@codependix/interface";
+import type {
+  CodependixProjectDetection,
+  PythonImportGraph,
+} from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -17,9 +20,6 @@ interface ScannerCase {
 }
 
 // 🔐 Private Constants
-
-/** Nx tag the Python pass needs to discover a project. */
-const PYTHON_PROJECT_TAG = "language:python";
 
 /** Path segment every Python example sits under, inside `examples/`. */
 const PYTHON_SEGMENT = "python-scanner";
@@ -126,21 +126,21 @@ export function buildPythonDocuments(): ExampleDocument[] {
   ];
 }
 
-/**
- * Describes a project rooted anywhere on disk. `tags` defaults to `language:python`,
- * without which discovery returns nothing.
- */
+/** Describes a project rooted anywhere on disk, known by its Python files. */
 export function describeProjectAt(
   absoluteRoot: string,
-  tags: string[] = [PYTHON_PROJECT_TAG],
+  projectDetection: CodependixProjectDetection = "contents",
 ): PythonProject {
   const name = path.basename(absoluteRoot);
-  const [project] = pythonService.discoverProjects([
-    { absoluteRoot, name, tags },
-  ]);
+  const [project] = pythonService.discoverProjects(
+    [{ absoluteRoot, name, tags: [] }],
+    {
+      projectDetection,
+    },
+  );
 
   if (project === undefined) {
-    throw new Error(`No ${PYTHON_PROJECT_TAG} project at ${absoluteRoot}`);
+    throw new Error(`No Python project at ${absoluteRoot}`);
   }
 
   return project;

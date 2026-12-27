@@ -8,7 +8,6 @@ export { NestjsProjectService } from "./modules/nestjs-project/nestjs-project.se
 export type {
   NestjsExploredModule,
   NestjsProject,
-  NestjsRootModule,
 } from "./modules/nestjs-project/nestjs-project.types";
 // 📤 Exports
 export { BoundariesService } from "./modules/run/modules/boundaries/boundaries.service";

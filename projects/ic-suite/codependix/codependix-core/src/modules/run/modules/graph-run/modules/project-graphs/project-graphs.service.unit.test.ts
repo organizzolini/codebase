@@ -103,7 +103,9 @@ describe(ProjectGraphsService, () => {
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -170,6 +172,7 @@ describe(ProjectGraphsService, () => {
         name: "codependix-cli",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
@@ -182,9 +185,6 @@ describe(ProjectGraphsService, () => {
       { absoluteRoot: projectRoot, name: "affirmancy" },
     ]);
     vi.mocked(pythonService.buildGraph).mockReturnValue(PYTHON_IMPORT_GRAPH);
-    vi.mocked(mermaidService.renderPythonImportGraph).mockReturnValue(
-      "```mermaid\ngraph LR\n```",
-    );
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([
       {
         absoluteRoot: projectRoot,
@@ -198,7 +198,7 @@ describe(ProjectGraphsService, () => {
     vi.mocked(typescriptService.buildGraph).mockReturnValue(
       TYPESCRIPT_IMPORT_GRAPH,
     );
-    vi.mocked(mermaidService.renderTypescriptImportGraph).mockReturnValue(
+    vi.mocked(mermaidService.renderFileImports).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
   });
@@ -443,6 +443,7 @@ describe(ProjectGraphsService, () => {
         name: "codependix-cli",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       });
     });
@@ -563,6 +564,7 @@ describe(ProjectGraphsService, () => {
           name: "codependix-cli",
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          sourceFolder: undefined,
           tsconfigPath: "/workspace/tsconfig.json",
         },
         {
@@ -570,6 +572,7 @@ describe(ProjectGraphsService, () => {
           name: "other-nestjs-project",
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          sourceFolder: undefined,
           tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
@@ -616,6 +619,10 @@ describe(ProjectGraphsService, () => {
   });
 
   describe("exportFileImportsProjects", () => {
+    beforeEach(() => {
+      vi.mocked(pythonService.discoverProjects).mockReturnValue([]);
+    });
+
     /** Builds a context whose one project is `codependix-imports`. */
     function buildImportsContext(
       overrides: Partial<GraphRunContext> = {},
@@ -855,7 +862,39 @@ describe(ProjectGraphsService, () => {
     });
   });
 
-  describe("exportPythonImportsProjects", () => {
+  describe("exportFileImportsProjects of a Python project", () => {
+    beforeEach(() => {
+      vi.mocked(typescriptService.discoverProjects).mockReturnValue([]);
+    });
+
+    it("exports both languages of a project at once, so neither overwrites the other", async () => {
+      vi.mocked(typescriptService.discoverProjects).mockReturnValue([
+        {
+          absoluteRoot: projectRoot,
+          name: "affirmancy",
+          tsconfigPath: path.join(projectRoot, "tsconfig.json"),
+        },
+      ]);
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: { path: "affirmancy.json" },
+        markdown: undefined,
+        target: "json",
+      });
+
+      const outcome =
+        await service.exportFileImportsProjects(buildPythonContext());
+
+      expect(outcome.results).toHaveLength(1);
+      expect(
+        JSON.parse(
+          await readFile(path.join(projectRoot, "affirmancy.json"), "utf8"),
+        ),
+      ).toStrictEqual({
+        python: PYTHON_IMPORT_GRAPH,
+        typescript: TYPESCRIPT_IMPORT_GRAPH,
+      });
+    });
+
     /** Builds a context whose one project is `affirmancy`. */
     function buildPythonContext(
       overrides: Partial<GraphRunContext> = {},
@@ -874,7 +913,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.exportPythonImportsProjects(buildPythonContext());
+        await service.exportFileImportsProjects(buildPythonContext());
 
       expect(outcome).toStrictEqual({ failures: [], results: [] });
     });
@@ -886,7 +925,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      await service.exportPythonImportsProjects(buildPythonContext());
+      await service.exportFileImportsProjects(buildPythonContext());
 
       expect(pythonService.buildGraph).toHaveBeenCalledWith({
         absoluteRoot: projectRoot,
@@ -902,7 +941,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.exportPythonImportsProjects(buildPythonContext());
+        await service.exportFileImportsProjects(buildPythonContext());
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -930,7 +969,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = await service.exportPythonImportsProjects(
+      const outcome = await service.exportFileImportsProjects(
         buildPythonContext({ mode: "check" }),
       );
 
@@ -973,7 +1012,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.exportPythonImportsProjects(buildPythonContext());
+        await service.exportFileImportsProjects(buildPythonContext());
 
       expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -996,7 +1035,7 @@ describe(ProjectGraphsService, () => {
       });
 
       const outcome =
-        await service.exportPythonImportsProjects(buildPythonContext());
+        await service.exportFileImportsProjects(buildPythonContext());
 
       expect(outcome.failures).toStrictEqual([
         { error: "boom", projectName: "affirmancy" },
@@ -1024,7 +1063,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = await service.exportPythonImportsProjects(
+      const outcome = await service.exportFileImportsProjects(
         buildPythonContext({
           projects: [
             { absoluteRoot: projectRoot, name: "affirmancy", tags: [] },

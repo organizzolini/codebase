@@ -62,24 +62,6 @@ export class ProjectFilesService {
       .join("/");
   }
 
-  /** Every file beneath a folder that the arguments ask for, unsorted. */
-  private walk(args: ListFilesArguments): string[] {
-    return readdirSync(args.directory, { withFileTypes: true }).flatMap(
-      (entry) => {
-        const target = path.join(args.directory, entry.name);
-
-        if (!entry.isDirectory()) {
-          return entry.name.endsWith(args.suffix) ? [target] : [];
-        }
-
-        return args.excludedNames?.has(entry.name) === true ||
-          args.nestedRoots?.includes(target) === true
-          ? []
-          : this.walk({ ...args, directory: target });
-      },
-    );
-  }
-
   // 🌎 Public Methods
 
   /** The imports between a project's own files, each once, told from its folder. */
@@ -106,10 +88,26 @@ export class ProjectFilesService {
 
   /** The files beneath a folder, absolute and sorted; none where it is missing. */
   listFiles(args: ListFilesArguments): string[] {
-    if (!existsSync(args.directory)) return [];
+    const { directory, excludedNames, nestedRoots, pattern } = args;
+    const files: string[] = [];
+    const folders = existsSync(directory) ? [directory] : [];
 
-    return this.walk(args).toSorted((first, second) =>
-      first.localeCompare(second),
-    );
+    // Grows as it is read: each folder adds those beneath it.
+    for (const folder of folders) {
+      for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const target = path.join(folder, entry.name);
+
+        if (!entry.isDirectory()) {
+          if (pattern.test(entry.name)) files.push(target);
+        } else if (
+          excludedNames?.has(entry.name) !== true &&
+          nestedRoots?.includes(target) !== true
+        ) {
+          folders.push(target);
+        }
+      }
+    }
+
+    return files.toSorted((first, second) => first.localeCompare(second));
   }
 }

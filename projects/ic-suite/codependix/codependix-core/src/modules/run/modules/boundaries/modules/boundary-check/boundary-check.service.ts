@@ -116,7 +116,7 @@ export class BoundaryCheckService {
       : this.runNxLevel(args);
   }
 
-  /** Judges every `framework:nestjs` project's module graph. */
+  /** Judges every NestJS project's module graph. */
   private async runNestjsLevel(
     args: LevelCheckArguments,
   ): Promise<BoundaryLevelOutcome> {

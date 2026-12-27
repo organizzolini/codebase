@@ -8,6 +8,7 @@ import type {
   CodependixJsonOutput,
   CodependixNestjsRootModule,
   CodependixProjectConfiguration,
+  CodependixProjectDetection,
   CodependixWorkspaceConfiguration,
 } from "@codependix/interface";
 
@@ -61,8 +62,12 @@ export interface ResolvedCodependixConfiguration {
   include: string[];
   /** The root module of each NestJS application, keyed by Nx project name. */
   nestjsRootModules: Record<string, CodependixNestjsRootModule>;
+  /** Folder of each project holding its NestJS modules, if named. */
+  nestjsSourceFolder: string | undefined;
   /** Where each project's own configuration file sits, relative to its root. */
   projectConfigurationPath: string;
+  /** Whether files make a project a NestJS or Python one, or tags alone. */
+  projectDetection: CodependixProjectDetection;
   /** A project graph to read instead of the working directory's, if named. */
   projectGraph: string | undefined;
   /** Where each project's TypeScript configuration sits, relative to its root. */

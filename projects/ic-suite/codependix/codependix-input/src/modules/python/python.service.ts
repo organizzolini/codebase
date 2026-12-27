@@ -3,6 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { PythonImportGraphService } from "./modules/python-import-graph/python-import-graph.service";
 import { PythonProjectService } from "./modules/python-project/python-project.service";
 
+import type {
+  DetectionContext,
+  TaggedProject,
+} from "../project-files/project-files.types";
 import type { PythonProject } from "./python.types";
 import type { PythonImportGraph } from "@codependix/interface";
 
@@ -36,12 +40,13 @@ export class PythonService {
   }
 
   /**
-   * Filters an already-read list of Nx projects down to the ones tagged
-   * `language:python`, and describes each one.
+   * Filters an already-read list of Nx projects down to the Python ones,
+   * and describes each one.
    */
   discoverProjects(
-    projects: { absoluteRoot: string; name: string; tags: string[] }[],
+    projects: TaggedProject[],
+    context: Pick<DetectionContext, "projectDetection">,
   ): PythonProject[] {
-    return this.pythonProjectService.discoverProjects(projects);
+    return this.pythonProjectService.discoverProjects(projects, context);
   }
 }

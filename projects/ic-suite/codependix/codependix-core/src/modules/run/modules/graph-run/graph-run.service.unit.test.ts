@@ -43,7 +43,9 @@ describe(GraphRunService, () => {
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -111,9 +113,6 @@ describe(GraphRunService, () => {
       entry: undefined,
       result: undefined,
     });
-    vi.mocked(
-      projectGraphsService.exportPythonImportsProjects,
-    ).mockResolvedValue(emptyOutcome());
   });
 
   it("resolves with its dependencies", async () => {
@@ -380,36 +379,8 @@ describe(GraphRunService, () => {
     });
   });
 
-  describe("exportPythonImportGraphs", () => {
-    it("delegates to ProjectGraphsService with the given context", async () => {
-      const context = buildContext();
-      const outcome: GraphRunOutcome = {
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "affirmancy",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-      };
-
-      vi.mocked(
-        projectGraphsService.exportPythonImportsProjects,
-      ).mockResolvedValue(outcome);
-
-      await expect(service.exportPythonImportGraphs(context)).resolves.toBe(
-        outcome,
-      );
-      expect(
-        projectGraphsService.exportPythonImportsProjects,
-      ).toHaveBeenCalledWith(context);
-    });
-  });
-
   describe("exportGraphs", () => {
-    it("aggregates the results and failures from all four passes", async () => {
+    it("aggregates the results and failures from all three passes", async () => {
       vi.mocked(projectGraphsService.exportNxProjectsGraphs).mockResolvedValue({
         failures: [{ error: "nx-boom", projectName: "a" }],
         results: [
@@ -440,20 +411,6 @@ describe(GraphRunService, () => {
         failures: [{ error: "import-boom", projectName: "d" }],
         results: [],
       });
-      vi.mocked(
-        projectGraphsService.exportPythonImportsProjects,
-      ).mockResolvedValue({
-        failures: [],
-        results: [
-          {
-            isCurrent: true,
-            projectName: "e",
-            staleExports: [],
-            stalePaths: [],
-          },
-        ],
-      });
-
       const { outcome } = await service.exportGraphs(buildContext());
 
       expect(outcome).toStrictEqual({
@@ -473,12 +430,6 @@ describe(GraphRunService, () => {
             projectName: "c",
             staleExports: [],
             stalePaths: ["c"],
-          },
-          {
-            isCurrent: true,
-            projectName: "e",
-            staleExports: [],
-            stalePaths: [],
           },
         ],
       });
@@ -571,9 +522,6 @@ describe(GraphRunService, () => {
 
       expect(
         projectGraphsService.exportFileImportsProjects,
-      ).not.toHaveBeenCalled();
-      expect(
-        projectGraphsService.exportPythonImportsProjects,
       ).not.toHaveBeenCalled();
     });
   });

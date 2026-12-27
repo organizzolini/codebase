@@ -12,7 +12,10 @@ import {
   TYPESCRIPT_SOURCE,
 } from "./typescript-loader.constants";
 
-import type { ImportFileArguments } from "./typescript-loader.types";
+import type {
+  ImportFileArguments,
+  LoadedFile,
+} from "./typescript-loader.types";
 import type {
   LoadFnOutput as LoadFunctionOutput,
   ModuleHooks,
@@ -141,11 +144,14 @@ export class TypescriptLoaderService {
     try {
       // A CommonJS host turns `import()` into `require()`, which takes no file URL;
       // only Windows needs one for a native import.
-      return (await import(
+      const loaded = (await import(
         process.platform === "win32"
           ? pathToFileURL(args.fileName).href
           : args.fileName
-      )) as Record<string, unknown>;
+      )) as LoadedFile;
+
+      // Node gives all that a compiled CommonJS file exports as its default.
+      return loaded.default?.["__esModule"] === true ? loaded.default : loaded;
     } finally {
       hooks.deregister();
     }

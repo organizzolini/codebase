@@ -113,7 +113,9 @@ describe(BoundaryCheckService, () => {
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -241,6 +243,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
@@ -306,6 +309,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
@@ -330,6 +334,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
       {
@@ -337,6 +342,7 @@ describe(BoundaryCheckService, () => {
         name: "b",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
@@ -376,6 +382,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
@@ -577,7 +584,10 @@ describe(BoundaryCheckService, () => {
       buildContext({ fileImports: { python: RULE_LIST } }),
     );
 
-    expect(pythonService.discoverProjects).toHaveBeenCalledWith(PROJECTS);
+    expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+      PROJECTS,
+      expect.objectContaining({ projectDetection: "contents" }),
+    );
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
   });
 
@@ -735,12 +745,13 @@ describe(BoundaryCheckService, () => {
 
       expect(nestjsProjectService.discoverProjects).toHaveBeenCalledWith(
         [...PROJECTS, DEPENDENCY],
-        {},
+        expect.objectContaining({ projectDetection: "contents" }),
+        "/workspace",
       );
-      expect(pythonService.discoverProjects).toHaveBeenCalledWith([
-        ...PROJECTS,
-        DEPENDENCY,
-      ]);
+      expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+        [...PROJECTS, DEPENDENCY],
+        expect.objectContaining({ projectDetection: "contents" }),
+      );
       expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
         [...PROJECTS, DEPENDENCY],
         "configuration/tsconfig.json",
@@ -753,6 +764,7 @@ describe(BoundaryCheckService, () => {
           ...DEPENDENCY,
           rootModuleExport: "MainModule",
           rootModuleFile: "src/main.ts",
+          sourceFolder: undefined,
           tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
@@ -792,6 +804,7 @@ describe(BoundaryCheckService, () => {
           name: "a",
           rootModuleExport: "MainModule",
           rootModuleFile: "src/main.ts",
+          sourceFolder: undefined,
           tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);

@@ -11,6 +11,7 @@ import { MermaidService } from "./mermaid.service";
 import type {
   Neighborhood,
   NestjsModuleGraph,
+  PythonImportGraph,
   WorkspaceGraph,
 } from "@codependix/interface";
 
@@ -342,5 +343,29 @@ describe(MermaidService, () => {
         ].join("\n"),
       );
     });
+  });
+
+  it("draws one diagram for each language a project holds", () => {
+    const graph = (name: string): PythonImportGraph => ({
+      edges: [{ source: `a.${name}`, target: `b.${name}` }],
+      fileNames: [`a.${name}`, `b.${name}`],
+      isolatedFileNames: [],
+      projectName: "app",
+    });
+    const python = service.renderPythonImportGraph(graph("py"));
+    const typescript = service.renderTypescriptImportGraph(graph("ts"));
+
+    expect(
+      service.renderFileImports({
+        python: graph("py"),
+        typescript: graph("ts"),
+      }),
+    ).toBe(`${typescript}\n\n${python}`);
+    expect(
+      service.renderFileImports({ python: graph("py"), typescript: undefined }),
+    ).toBe(python);
+    expect(
+      service.renderFileImports({ python: undefined, typescript: graph("ts") }),
+    ).toBe(typescript);
   });
 });

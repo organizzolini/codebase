@@ -105,6 +105,8 @@ export interface CodependixConfiguration {
    * Required: nothing is searched for.
    */
   projectConfigurationPath: string;
+  /** What makes a project a NestJS or Python one. `contents` when omitted. */
+  projectDetection?: CodependixProjectDetection | undefined;
   /**
    * Path, relative to the workspace root, of an `nx graph --file` JSON to read
    * instead of resolving the working directory's graph.
@@ -161,9 +163,14 @@ export interface CodependixJsonOutput {
 export interface CodependixNestjsModulesConfiguration {
   /**
    * The root module of each NestJS application, keyed by Nx project name.
-   * A `framework:nestjs` project not named here is a library.
+   * A NestJS project not named here is a library.
    */
   rootModules?: Record<string, CodependixNestjsRootModule> | undefined;
+  /**
+   * Folder of each project whose modules are read. `src` when omitted, or the
+   * whole project where it has no `src`.
+   */
+  sourceFolder?: string | undefined;
 }
 
 /** Where one NestJS application's root module lives. */
@@ -180,6 +187,11 @@ export interface CodependixProjectConfiguration {
   nestjsModules?: CodependixGraphOutput | undefined;
   nxProjects?: CodependixGraphOutput | undefined;
 }
+
+/**
+ * How a project is known to be a NestJS or Python one: by its files, or by its Nx tags alone. The tags always count.
+ */
+export type CodependixProjectDetection = "contents" | "tags";
 
 /** What delivery does to a destination: `check` or `write`. */
 export type CodependixRunMode = "check" | "write";

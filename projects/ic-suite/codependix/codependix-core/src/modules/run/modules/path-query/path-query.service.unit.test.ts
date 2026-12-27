@@ -46,7 +46,9 @@ describe(PathQueryService, () => {
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -141,6 +143,7 @@ describe(PathQueryService, () => {
         name: "package-a",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       },
     ];

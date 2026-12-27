@@ -956,6 +956,22 @@ describe(ConfigurationService, () => {
     });
   });
 
+  describe("projectDetection", () => {
+    it("reads what projects contain unless the configuration says otherwise", () => {
+      expect(service.resolveConfiguration(BASE_CONFIGURATION)).toMatchObject({
+        nestjsSourceFolder: undefined,
+        projectDetection: "contents",
+      });
+      expect(
+        service.resolveConfiguration({
+          ...BASE_CONFIGURATION,
+          nestjsModules: { sourceFolder: "lib" },
+          projectDetection: "tags",
+        }),
+      ).toMatchObject({ nestjsSourceFolder: "lib", projectDetection: "tags" });
+    });
+  });
+
   describe("projectGraph", () => {
     it("carries the path a configuration named", () => {
       expect(
@@ -1361,10 +1377,18 @@ describe(ConfigurationService, () => {
 
       expect(
         service.resolveForWorkspace(configuration, "fileImports"),
-      ).toStrictEqual({ json: undefined, markdown: undefined, target: "none" });
+      ).toStrictEqual({
+        json: undefined,
+        markdown: undefined,
+        target: "none",
+      });
       expect(
         service.resolveForWorkspace(configuration, "nestjsModules"),
-      ).toStrictEqual({ json: undefined, markdown: undefined, target: "none" });
+      ).toStrictEqual({
+        json: undefined,
+        markdown: undefined,
+        target: "none",
+      });
     });
 
     it("is unaffected by include and exclude globs", () => {

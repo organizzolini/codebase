@@ -35,6 +35,12 @@ function buildTaggedProject(
   return { absoluteRoot: `/workspace/applications/${name}`, name, tags };
 }
 
+/** Detection by tag alone. */
+const TAGS = { projectDetection: "tags" } as const;
+
+/** Detection by files as well. */
+const CONTENTS = { projectDetection: "contents" } as const;
+
 describe(PythonProjectService, () => {
   let service: PythonProjectService;
 
@@ -52,49 +58,52 @@ describe(PythonProjectService, () => {
     expect(instance).toBeInstanceOf(PythonProjectService);
   });
 
-  describe("isPythonProject", () => {
-    it("reports true when a project's tags include language:python", () => {
-      expect(
-        service.isPythonProject(
-          buildTaggedProject("affirmancy", ["language:python"]),
-        ),
-      ).toBe(true);
-    });
-
-    it("reports false when a project's tags do not include language:python", () => {
-      expect(
-        service.isPythonProject(
-          buildTaggedProject("lexico", ["language:typescript"]),
-        ),
-      ).toBe(false);
-    });
-
-    it("reports false for a project carrying no tags at all", () => {
-      expect(service.isPythonProject(buildTaggedProject("unknown", []))).toBe(
-        false,
-      );
-    });
-  });
-
   describe("discoverProjects", () => {
     it("keeps only the projects tagged language:python", () => {
-      const discovered = service.discoverProjects([
-        buildTaggedProject("affirmancy", ["language:python"]),
-        buildTaggedProject("lexico", ["language:typescript"]),
-      ]);
+      const discovered = service.discoverProjects(
+        [
+          buildTaggedProject("affirmancy", ["language:python"]),
+          buildTaggedProject("lexico", ["language:typescript"]),
+        ],
+        TAGS,
+      );
 
       expect(discovered.map((project) => project.name)).toStrictEqual([
         "affirmancy",
       ]);
     });
 
+    it.each([
+      ["a pyproject.toml", { "pyproject.toml": "" }, 1],
+      ["a Python file", { "scripts/run.py": "" }, 1],
+      ["neither", { ".venv/lib/site.py": "", "src/index.ts": "" }, 0],
+    ])(
+      "takes an untagged project with %s by its contents",
+      async (_what, files, count) => {
+        const { absoluteRoot } = await buildProject(files);
+        const projects = [{ absoluteRoot, name: "example", tags: [] }];
+
+        expect(service.discoverProjects(projects, CONTENTS)).toHaveLength(
+          count,
+        );
+        // Read once, then remembered.
+        expect(service.discoverProjects(projects, CONTENTS)).toHaveLength(
+          count,
+        );
+        expect(service.discoverProjects(projects, TAGS)).toHaveLength(0);
+      },
+    );
+
     it("describes each discovered project", () => {
-      const discovered = service.discoverProjects([
-        {
-          ...buildTaggedProject("affirmancy", ["language:python"]),
-          nestedRoots: ["/workspace/nested"],
-        },
-      ]);
+      const discovered = service.discoverProjects(
+        [
+          {
+            ...buildTaggedProject("affirmancy", ["language:python"]),
+            nestedRoots: ["/workspace/nested"],
+          },
+        ],
+        TAGS,
+      );
 
       expect(discovered).toStrictEqual([
         {

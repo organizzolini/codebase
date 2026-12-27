@@ -21,6 +21,12 @@ It needs Node.js 22.15 or newer. NestJS modules written in TypeScript are
 imported as they are, decorators included, under the project's own tsconfig: no
 build, loader, or `NODE_OPTIONS` is needed.
 
+NestJS and Python projects are found by what they contain: a dependency on
+NestJS, or a `pyproject.toml` or `.py` file. An Nx tag, `framework:nestjs` or
+`language:python`, marks one too, and is the only mark with
+`projectDetection: "tags"`. Modules are read from each project's `src`, or from
+all of it where it has none; `nestjsModules.sourceFolder` names another folder.
+
 ```bash
 codependix measure --config configuration/ic-suite/codependix.config.ts
 ```
@@ -243,12 +249,12 @@ rules but none of the covered projects has a graph at it.
 
 A run that judged nothing never says that every boundary holds:
 
-| What is missing                                          | What happens                                                           |
-| -------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Any project: Nx finds none                               | `measure`, `path` and `compare` fail                                   |
-| A project a level's rules apply to, in all the workspace | `measure` fails, naming the level                                      |
-| Such a project among those a selection covers            | `measure` passes with a warning naming the unjudged levels             |
-| Rules: none is declared                                  | `measure` passes with a warning that it judged no boundary             |
+| What is missing                                          | What happens                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------- |
+| Any project: Nx finds none                               | `measure`, `path` and `compare` fail                       |
+| A project a level's rules apply to, in all the workspace | `measure` fails, naming the level                          |
+| Such a project among those a selection covers            | `measure` passes with a warning naming the unjudged levels |
+| Rules: none is declared                                  | `measure` passes with a warning that it judged no boundary |
 
 Who a finding is charged to is worked through, with the report each case
 prints, in four examples:

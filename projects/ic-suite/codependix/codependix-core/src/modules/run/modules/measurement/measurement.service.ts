@@ -13,10 +13,15 @@ import type { NxProject } from "../../../neighborhood/neighborhood.types";
 import type { NestjsProject } from "../../../nestjs-project/nestjs-project.types";
 import type {
   BuiltModuleGraph,
+  FileImportGraphs,
   Measured,
   MeasurementContext,
 } from "./measurement.types";
-import type { PythonProject, TypescriptProject } from "@codependix/input";
+import type {
+  ProjectFolder,
+  PythonProject,
+  TypescriptProject,
+} from "@codependix/input";
 import type {
   FileImportsWorkspaceGraph,
   Neighborhood,
@@ -83,13 +88,41 @@ export class MeasurementService {
 
   // 🌎 Public Methods
 
+  /** The projects holding TypeScript or Python, each with the file imports of both to read. */
+  public listFileImportsProjects(
+    context: MeasurementContext,
+    projects: NxProject[],
+  ): Measured<ProjectFolder, FileImportGraphs>[] {
+    const byName = <Project extends { name: string }>(
+      found: Project[],
+    ): Map<string, Project> =>
+      new Map(found.map((project) => [project.name, project]));
+    const python = byName(this.listPythonProjects(context, projects));
+    const typescript = byName(this.listTypescriptProjects(context, projects));
+
+    return [
+      ...new Map<string, ProjectFolder>([...typescript, ...python]).values(),
+    ].map(({ absoluteRoot, name }) => ({
+      absoluteRoot,
+      name,
+      read: () => ({
+        python: python.get(name)?.read(),
+        typescript: typescript.get(name)?.read(),
+      }),
+    }));
+  }
+
   /** The NestJS projects, each with its own module graph to read. */
   public listNestjsProjects(
     context: MeasurementContext,
     projects: NxProject[],
   ): Measured<NestjsProject, Promise<BuiltModuleGraph>>[] {
     return this.nestjsProjectService
-      .discoverProjects(projects, context.configuration)
+      .discoverProjects(
+        projects,
+        context.configuration,
+        context.workingDirectory,
+      )
       .map((project) => ({
         ...project,
         read: async () =>
@@ -124,16 +157,18 @@ export class MeasurementService {
 
   /** The Python projects, each with its own file imports to read. */
   public listPythonProjects(
-    { builtGraphs }: MeasurementContext,
+    { builtGraphs, configuration }: MeasurementContext,
     projects: NxProject[],
   ): Measured<PythonProject, PythonImportGraph>[] {
-    return this.pythonService.discoverProjects(projects).map((project) => ({
-      ...project,
-      read: () =>
-        this.readOnce(builtGraphs.python, project.name, () =>
-          this.pythonService.buildGraph(project),
-        ),
-    }));
+    return this.pythonService
+      .discoverProjects(projects, configuration)
+      .map((project) => ({
+        ...project,
+        read: () =>
+          this.readOnce(builtGraphs.python, project.name, () =>
+            this.pythonService.buildGraph(project),
+          ),
+      }));
   }
 
   /** The TypeScript projects, each with its own file imports to read. */

@@ -27,6 +27,7 @@ const NESTJS_PROJECT = {
   name: "app",
   rootModuleExport: undefined,
   rootModuleFile: undefined,
+  sourceFolder: undefined,
   tsconfigPath: "/workspace/tsconfig.json",
 };
 
@@ -42,6 +43,8 @@ function buildContext(): MeasurementContext {
     builtGraphs: createBuiltGraphs(),
     configuration: {
       nestjsRootModules: {},
+      nestjsSourceFolder: undefined,
+      projectDetection: "contents",
       projectTsconfigPath: "tsconfig.json",
     },
     graph: {
@@ -50,6 +53,7 @@ function buildContext(): MeasurementContext {
       },
       nodes: {},
     },
+    workingDirectory: "/",
   };
 }
 

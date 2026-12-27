@@ -18,6 +18,7 @@ import {
 import {
   ConfigurationModule,
   ConfigurationService,
+  NestjsSourceService,
   ProjectFilesService,
   PythonImportGraphService,
   PythonImportParserService,
@@ -89,7 +90,7 @@ export const typescriptService = new TypescriptService(
 /** Explores a NestJS project's container in preview mode. */
 export const nestjsProjectService = new NestjsProjectService(
   logger,
-  projectFilesService,
+  new NestjsSourceService(projectFilesService),
   typescriptService,
 );
 

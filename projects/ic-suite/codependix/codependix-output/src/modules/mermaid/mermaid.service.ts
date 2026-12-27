@@ -113,6 +113,22 @@ export class MermaidService {
 
   // 🌎 Public Methods
 
+  /** Renders a project's file imports, one diagram for each language it holds. */
+  renderFileImports({
+    python,
+    typescript,
+  }: {
+    python: PythonImportGraph | undefined;
+    typescript: TypescriptImportGraph | undefined;
+  }): string {
+    return [
+      ...(typescript === undefined
+        ? []
+        : [this.renderTypescriptImportGraph(typescript)]),
+      ...(python === undefined ? [] : [this.renderPythonImportGraph(python)]),
+    ].join("\n\n");
+  }
+
   /** Renders the whole-workspace file-level import graph as a mermaid diagram. */
   renderFileImportsWorkspaceGraph(
     workspaceGraph: FileImportsWorkspaceGraph,

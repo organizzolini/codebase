@@ -78,8 +78,13 @@ initialization`: a boot failure, not an `acyclic` finding.
 The failure is charged to the project whose container failed, and names the
 owner of the failing class when it differs; repair goes to the owner. An
 application is rooted in its `rootModules` entry; a library is rooted in a
-synthetic module built from every `*.module.ts` it defines, so a module file
+synthetic module built from every module it defines, so a module file
 that cannot be imported alone fails a library an application would not notice.
+
+"starts an application when imported" is a library's module declared in a file
+that also calls `NestFactory`, such as `main.ts`. Importing it would start the
+application, so nothing is imported: move the module to a file of its own, or
+name the application's root module in `rootModules`.
 
 Not fixes: starting or seeding a database, building the project first, or a
 TypeScript loader in `NODE_OPTIONS`. codependix compiles the modules it imports
@@ -90,8 +95,8 @@ so its path aliases apply. It needs Node.js 22.15 or newer for that.
 
 "declares rules, but no project of the workspace …, so none was judged" fails
 every judged project: no project is a NestJS or Python project, or has the file
-`projectTsconfigPath` names. Correct that path or the project's setup, or remove
-the level's rules.
+`projectTsconfigPath` names. Correct that path, `projectDetection`, or the
+project's setup, or remove the level's rules.
 
 ## A green run that judged less than expected
 

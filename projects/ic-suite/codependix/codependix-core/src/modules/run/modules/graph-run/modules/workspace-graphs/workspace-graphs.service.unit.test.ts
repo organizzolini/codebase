@@ -70,7 +70,9 @@ describe(WorkspaceGraphsService, () => {
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
+        nestjsSourceFolder: undefined,
         projectConfigurationPath: "codependix.config.ts",
+        projectDetection: "contents",
         projectGraph: undefined,
         projectTsconfigPath: "configuration/tsconfig.json",
         selection: { dependencies: true, projects: [], tags: [] },
@@ -238,7 +240,10 @@ describe(WorkspaceGraphsService, () => {
         selected,
         "configuration/tsconfig.json",
       );
-      expect(pythonService.discoverProjects).toHaveBeenCalledWith(selected);
+      expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+        selected,
+        expect.objectContaining({ projectDetection: "contents" }),
+      );
     });
 
     it("builds each discovered typescript and python project's own graph before combining them", async () => {
@@ -410,7 +415,8 @@ describe(WorkspaceGraphsService, () => {
 
       expect(nestjsProjectService.discoverProjects).toHaveBeenCalledWith(
         selected,
-        {},
+        expect.objectContaining({ projectDetection: "contents" }),
+        expect.anything(),
       );
     });
 
@@ -426,6 +432,7 @@ describe(WorkspaceGraphsService, () => {
           name: "codependix-cli",
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          sourceFolder: undefined,
           tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
@@ -438,6 +445,7 @@ describe(WorkspaceGraphsService, () => {
         name: "codependix-cli",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        sourceFolder: undefined,
         tsconfigPath: "/workspace/tsconfig.json",
       });
       expect(moduleGraphService.buildGraph).toHaveBeenCalledWith(

@@ -68,9 +68,12 @@ describe(PythonService, () => {
       discovered,
     );
 
-    expect(service.discoverProjects(projects)).toBe(discovered);
+    const context = { projectDetection: "tags" } as const;
+
+    expect(service.discoverProjects(projects, context)).toBe(discovered);
     expect(pythonProjectService.discoverProjects).toHaveBeenCalledWith(
       projects,
+      context,
     );
   });
 });

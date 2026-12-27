@@ -11,10 +11,10 @@ import { fence } from "../document";
 import { buildProjectGraph } from "../graphs/nx-graphs";
 
 import type { ExampleWorkspace } from "../graphs/nx-graphs";
-import type { NestjsRootModule } from "@codependix/core";
 import type {
   BoundaryReport,
   CodependixBoundaryRule,
+  CodependixNestjsRootModule,
 } from "@codependix/interface";
 import type { BoundaryCheckOutcome } from "@codependix/output";
 
@@ -39,7 +39,7 @@ export interface BoundaryRunArguments {
   /** What `--projects` names: project names or globs, as the flag takes them. */
   readonly judged: readonly string[];
   /** The `nestjsModules.rootModules` the run's configuration declares. */
-  readonly rootModules?: Readonly<Record<string, NestjsRootModule>>;
+  readonly rootModules?: Readonly<Record<string, CodependixNestjsRootModule>>;
   /** The rules the run is judged against, at the one level a run declares. */
   readonly rules: {
     readonly nestjsModules?: CodependixBoundaryRule[];

@@ -9,8 +9,11 @@ import { fence } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument, ExampleSection } from "../render.types";
-import type { NestjsProject, NestjsRootModule } from "@codependix/core";
-import type { NestjsModuleGraph } from "@codependix/interface";
+import type { NestjsProject } from "@codependix/core";
+import type {
+  CodependixNestjsRootModule,
+  NestjsModuleGraph,
+} from "@codependix/interface";
 
 // 🏷️ Types
 
@@ -68,7 +71,7 @@ const FAILING_CONTAINER: ContainerPath = [
 // 🔑 Public Constants
 
 /** Boot root module per app; absent projects are libraries. */
-export const EXAMPLE_ROOT_MODULES: Readonly<Record<string, NestjsRootModule>> =
+export const EXAMPLE_ROOT_MODULES: Record<string, CodependixNestjsRootModule> =
   {
     "rooted-application": {
       export: "MainModule",
@@ -141,8 +144,12 @@ export function describeProjectAt(absoluteRoot: string): NestjsProject {
 
   return nestjsProjectService.describeProject(
     { absoluteRoot, name },
-    "tsconfig.json",
-    EXAMPLE_ROOT_MODULES[name],
+    {
+      nestjsRootModules: EXAMPLE_ROOT_MODULES,
+      nestjsSourceFolder: undefined,
+      projectDetection: "contents",
+      projectTsconfigPath: "tsconfig.json",
+    },
   );
 }
 

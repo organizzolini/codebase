@@ -116,7 +116,9 @@ describe("the packed codependix command", () => {
     return writeRepository(
       Object.fromEntries(files),
       projectFiles("c", ["a"]),
-      { boundaries: { nxProjects: [{ kind: "acyclic", name: "no-cycles" }] } },
+      {
+        boundaries: { nxProjects: [{ kind: "acyclic", name: "no-cycles" }] },
+      },
     );
   }
 
@@ -315,6 +317,96 @@ export class UsersModule {}
     expect(compared.stderr).not.toContain("could not be built");
     expect(compared.exitCode).toBe(0);
     expect(compared.stdout).toContain("UsersModule");
+  });
+
+  it("finds NestJS and Python projects, and modules, by what they contain", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository(
+      {
+        "package.json": JSON.stringify({
+          dependencies: { "@nestjs/core": "*" },
+        }),
+        "packages/tools/first.py": "import second\n",
+        "packages/tools/project.json": JSON.stringify({ name: "tools" }),
+        "packages/tools/second.py": "import first\n",
+        "packages/web/lib/application.ts": `import { Module } from "@nestjs/common";
+import { Users } from "./users";
+
+@Module({ imports: [Users] })
+export default class Application {}
+`,
+        "packages/web/lib/users.ts": `import { Module } from "@nestjs/common";
+
+@Module({})
+export class Users {}
+`,
+        "packages/web/project.json": JSON.stringify({ name: "web" }),
+      },
+      undefined,
+      {
+        boundaries: {
+          fileImports: { python: [{ kind: "acyclic", name: "no-cycles" }] },
+          nestjsModules: [
+            {
+              from: { id: ["Application"] },
+              kind: "forbid",
+              name: "application-alone",
+              to: { id: ["Users"] },
+            },
+          ],
+        },
+      },
+    );
+    installNestjs(directory);
+
+    const result = await codependix(directory, ["measure"]);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain("application-alone");
+    expect(result.stderr).toContain("no-cycles");
+  });
+
+  it("draws both languages of a project that has two", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository(
+      {
+        ...projectFiles("a", []),
+        "packages/a/codependix.config.json": JSON.stringify({
+          fileImports: {
+            markdown: { anchor: "imports" },
+            target: "markdown",
+          },
+        }),
+        "packages/a/first.py": "import second\n",
+        "packages/a/README.md": "# A\n",
+        "packages/a/second.py": "",
+        "packages/a/src/other.ts":
+          'import { a } from "./index";\nexport const other = a;\n',
+      },
+      undefined,
+      { include: ["a"] },
+    );
+    const written = await codependix(directory, ["measure", "--write"]);
+
+    expect(written.exitCode).toBe(0);
+
+    const text = fs.readFileSync(
+      path.join(directory, "packages/a/README.md"),
+      "utf8",
+    );
+
+    expect(text).toContain("first.py");
+    expect(text).toContain("other.ts");
+
+    const checked = await codependix(directory, [
+      "measure",
+      "--check",
+      "reports",
+    ]);
+
+    expect(checked.exitCode).toBe(0);
   });
 
   it("never passes rules it had no project to judge on", async () => {

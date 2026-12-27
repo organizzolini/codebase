@@ -207,14 +207,20 @@ describe("codependix example graphs", () => {
       expect.hasAssertions();
       expect(
         typescriptImports.buildProjectGraph("resolution").edges,
-      ).toContainEqual({ source: "src/index.ts", target: "src/catalog.ts" });
+      ).toContainEqual({
+        source: "src/index.ts",
+        target: "src/catalog.ts",
+      });
     });
 
     it("resolves a tsconfig path alias the way the compiler resolves it", () => {
       expect.hasAssertions();
       expect(
         typescriptImports.buildProjectGraph("resolution").edges,
-      ).toContainEqual({ source: "src/catalog.ts", target: "src/settings.ts" });
+      ).toContainEqual({
+        source: "src/catalog.ts",
+        target: "src/settings.ts",
+      });
     });
 
     it("leaves declaration files out of the graph", () => {
@@ -329,14 +335,14 @@ describe("codependix example graphs", () => {
       ).not.toContain("third_party_package.py");
     });
 
-    it("discovers nothing at all when the language:python tag is absent", () => {
+    it("discovers nothing by tags alone, since no example has one", () => {
       expect.hasAssertions();
       expect(() =>
         pythonImports.describeProjectAt(
           resolveExample("python-scanner", "scanner"),
-          [],
+          "tags",
         ),
-      ).toThrow("language:python");
+      ).toThrow("No Python project");
     });
 
     describe("excluded directories", () => {

@@ -33,7 +33,7 @@ describe(ProjectFilesService, () => {
       service.listFiles({
         directory,
         excludedNames: new Set(["skipped"]),
-        suffix: ".py",
+        pattern: /\.py$/u,
       }),
     ).toStrictEqual([
       path.join(directory, "b/c.py"),
@@ -53,7 +53,7 @@ describe(ProjectFilesService, () => {
       service.listFiles({
         directory,
         nestedRoots: [path.join(directory, "packages/b")],
-        suffix: ".py",
+        pattern: /\.py$/u,
       }),
     ).toStrictEqual([
       path.join(directory, "a.py"),
@@ -65,7 +65,7 @@ describe(ProjectFilesService, () => {
     expect(
       service.listFiles({
         directory: path.join(createTemporaryDirectory("project-files"), "none"),
-        suffix: ".py",
+        pattern: /\.py$/u,
       }),
     ).toStrictEqual([]);
   });

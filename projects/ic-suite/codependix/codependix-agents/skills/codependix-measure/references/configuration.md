@@ -47,12 +47,25 @@ export default projectConfiguration;
 ```
 
 The graph types are `nxProjects`, `nestjsModules`, and `fileImports`
-(TypeScript and Python share the last). There is no `defaults` and no
+(TypeScript and Python share the last: a project with both draws a diagram of
+each, and its JSON holds a `python` and a `typescript` graph). There is no `defaults` and no
 `projects` field. To share settings, export one object from a shared module and
 spread it into each project file. A graph type a project does not have costs
 nothing: a non-NestJS project never appears in the NestJS pass, and a project
-with no tsconfig at `projectTsconfigPath` and no `language:python` tag never
+that is not a Python one, with no tsconfig at `projectTsconfigPath`, never
 appears in file imports.
+
+## Which projects are NestJS or Python
+
+`projectDetection` says what counts:
+
+| Value                  | NestJS project                                                                                                                                                       | Python project                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `"contents"` (default) | Its `package.json` lists `@nestjs/core` or `@nestjs/common`, or one above it in the workspace does and its source imports either; or it is tagged `framework:nestjs` | It holds a `pyproject.toml` or a `.py` file; or it is tagged `language:python` |
+| `"tags"`               | It is tagged `framework:nestjs`                                                                                                                                      | It is tagged `language:python`                                                 |
+
+The tags are Nx tags, in a project's `project.json`. Set `"tags"` when files
+say too much, such as a TypeScript project holding one Python script.
 
 ## The line under the heading
 
@@ -114,9 +127,15 @@ files and modules qualified `project/name`.
 
 `nestjsModules.rootModules` maps an Nx project name to the module that
 bootstraps it: `export` is the class, `file` its path relative to the project
-root. A `framework:nestjs` project named there is explored outward from it, so
-a module nothing imports is absent. A project not named is a library, rooted in
-a synthetic module built from every `*.module.ts` under `src/`.
+root. A NestJS project named there is explored outward from it, so a module
+nothing imports is absent. A project not named is a library, rooted in a
+synthetic module built from every module it defines.
+
+A module is an exported class decorated with NestJS's `@Module`, whatever it and
+its file are named, or an exported `…Module` class of a `*.module.ts` file.
+`nestjsModules.sourceFolder` is the folder of each project they are read from:
+`src` by default, or the whole project where it has no `src`. Tests,
+declarations, `dist`, and `node_modules` are never read.
 
 ## `projectGraph`
 

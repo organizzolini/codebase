@@ -22,11 +22,19 @@ export type {
   ResolveForProjectArguments,
   SelectionProbe,
 } from "./modules/configuration/configuration.types";
+export { NestjsSourceModule } from "./modules/nestjs-source/nestjs-source.module";
+export { NestjsSourceService } from "./modules/nestjs-source/nestjs-source.service";
+export type {
+  ModuleFile,
+  ModuleSource,
+} from "./modules/nestjs-source/nestjs-source.types";
 export { ProjectFilesModule } from "./modules/project-files/project-files.module";
 export { ProjectFilesService } from "./modules/project-files/project-files.service";
 export type {
+  DetectionContext,
   FileImportGraph,
   ProjectFolder,
+  TaggedProject,
 } from "./modules/project-files/project-files.types";
 export { PythonImportParserService } from "./modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service";
 export { PythonImportGraphService } from "./modules/python/modules/python-import-graph/python-import-graph.service";

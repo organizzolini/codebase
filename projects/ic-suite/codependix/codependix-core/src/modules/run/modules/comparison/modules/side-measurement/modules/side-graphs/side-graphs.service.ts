@@ -1,13 +1,12 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { ConfigurationService } from "@codependix/input";
+import { ConfigurationService, NestjsSourceService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { ZodError } from "zod";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
 import { BoundaryCyclesService } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
 import { createBuiltGraphs } from "../../../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../../../measurement/measurement.service";
@@ -52,7 +51,7 @@ export class SideGraphsService {
     private readonly logger: LoggerService,
     private readonly measurementService: MeasurementService,
     private readonly moduleImportsService: ModuleImportsService,
-    private readonly nestjsProjectService: NestjsProjectService,
+    private readonly nestjsSourceService: NestjsSourceService,
     private readonly runContextService: RunContextService,
   ) {
     this.logger.setContext(SideGraphsService.name);
@@ -164,8 +163,11 @@ export class SideGraphsService {
       projects.covered
         .filter(
           (project) =>
-            this.nestjsProjectService.isNestjsProject(project) &&
-            !isHeld(project, shared),
+            !isHeld(project, shared) &&
+            this.nestjsSourceService.isNestjsProject(project, {
+              projectDetection: configuration.projectDetection,
+              workingDirectory: args.workingDirectory,
+            }),
         )
         .map(({ name }) => name),
     );
