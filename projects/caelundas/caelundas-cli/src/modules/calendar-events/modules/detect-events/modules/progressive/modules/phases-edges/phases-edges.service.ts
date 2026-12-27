@@ -8,6 +8,7 @@ import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.servi
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import {
   ELONGATION_BODIES,
+  ELONGATION_PLANETS,
   ELONGATION_TAGS,
   MARS_BOUNDARY_TAGS,
   PHASE_DETECTION_MARGIN_MINUTES,
@@ -87,30 +88,22 @@ export class PhasesEdgesService implements EdgeEventsFinder {
       planet,
     );
 
-    if (planet === "mars") {
-      return this.phasesService.getMartianPhaseEvents({
-        marsCoordinateEphemeris: coordinate,
-        marsIlluminationEphemeris: illumination,
-        minute,
-        sunCoordinateEphemeris,
-      });
-    }
+    const innerPlanet = ELONGATION_PLANETS.find(({ body }) => body === planet);
 
-    if (planet === "mercury") {
-      return this.phasesService.getMercurianPhaseEvents({
-        mercuryCoordinateEphemeris: coordinate,
-        mercuryIlluminationEphemeris: illumination,
-        minute,
-        sunCoordinateEphemeris,
-      });
-    }
-
-    return this.phasesService.getVenusianPhaseEvents({
-      minute,
-      sunCoordinateEphemeris,
-      venusCoordinateEphemeris: coordinate,
-      venusIlluminationEphemeris: illumination,
-    });
+    return innerPlanet === undefined
+      ? this.phasesService.getMartianPhaseEvents({
+          marsCoordinateEphemeris: coordinate,
+          marsIlluminationEphemeris: illumination,
+          minute,
+          sunCoordinateEphemeris,
+        })
+      : this.phasesService.getInnerPlanetPhaseEvents({
+          illuminationEphemeris: illumination,
+          minute,
+          planet: innerPlanet,
+          planetCoordinateEphemeris: coordinate,
+          sunCoordinateEphemeris,
+        });
   }
 
   /**

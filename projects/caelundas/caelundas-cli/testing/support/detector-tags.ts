@@ -36,9 +36,8 @@ import {
   retrogradeBodies,
 } from "../../src/modules/perfective/perfective.constants";
 import {
+  symbolByInnerPlanetPhase,
   symbolByMartianPhase,
-  symbolByMercurianPhase,
-  symbolByVenusianPhase,
 } from "../../src/modules/perfective/symbol-perfective.constants";
 
 /** Tag sets one kind of detector emits, with the subtype and type of each. */
@@ -135,8 +134,14 @@ export const DETECTOR_TAGS: readonly DetectorTags[] = [
     "Synodic Phase",
     "Planetary",
     [
-      ...each([...planetary, "Venusian"], Object.keys(symbolByVenusianPhase)),
-      ...each([...planetary, "Mercurian"], Object.keys(symbolByMercurianPhase)),
+      ...each(
+        [...planetary, "Venusian"],
+        Object.keys(symbolByInnerPlanetPhase),
+      ),
+      ...each(
+        [...planetary, "Mercurian"],
+        Object.keys(symbolByInnerPlanetPhase),
+      ),
       ...each([...planetary, "Martian"], Object.keys(symbolByMartianPhase)),
       ...each(
         [...planetary, "Venusian"],

@@ -3,15 +3,16 @@ import { Module } from "@nestjs/common";
 import { ProgressiveUtilitiesModule } from "../../../../../../../progressive-utilities/progressive-utilities.module";
 import { PhaseCalculationModule } from "../phase-calculation/phase-calculation.module";
 
-import { MercurianPhaseService } from "./mercurian-phase.service";
+import { InnerPlanetPhaseService } from "./inner-planet-phase.service";
 
 /**
- * Mercurian phase module: detects Mercurian phase transitions and visibility events.
+ * Inner planet phase module: detects the phases and visibility of Venus and
+ * Mercury.
  */
 @Module({
   controllers: [],
-  exports: [MercurianPhaseService],
+  exports: [InnerPlanetPhaseService],
   imports: [PhaseCalculationModule, ProgressiveUtilitiesModule],
-  providers: [MercurianPhaseService],
+  providers: [InnerPlanetPhaseService],
 })
-export class MercurianPhaseModule {}
+export class InnerPlanetPhaseModule {}
