@@ -138,48 +138,6 @@ describe(LibraryService, () => {
     });
   });
 
-  describe("splitTextAttributes", () => {
-    it("moves typed source fields out of the remaining metadata", () => {
-      const result = service.splitTextAttributes("Perseus", {
-        cts_urn: "urn:cts:latinLit:phi0959.phi006.perseus-lat2",
-        editors: ["Editor One", "Editor Two"],
-        print_publication_date: "1901",
-        publisher: "Publisher",
-        sourceUrl: "phi0959/source.xml",
-      });
-
-      expect(result).toStrictEqual({
-        attributes: {
-          collection: "Perseus",
-          editors: "Editor One, Editor Two",
-          print_year: 1901,
-          publisher: "Publisher",
-          work_identifier: "urn:cts:latinLit:phi0959.phi006.perseus-lat2",
-        },
-        remaining: { sourceUrl: "phi0959/source.xml" },
-      });
-    });
-
-    it("omits typed fields the source does not provide", () => {
-      const result = service.splitTextAttributes("CSEL", {
-        sourceUrl: "x.xml",
-      });
-
-      expect(result).toStrictEqual({
-        attributes: { collection: "CSEL" },
-        remaining: { sourceUrl: "x.xml" },
-      });
-    });
-
-    it("leaves print_year unset when the date has no four-digit year", () => {
-      const result = service.splitTextAttributes("CSEL", {
-        print_publication_date: "s.d.",
-      });
-
-      expect(result.attributes).toStrictEqual({ collection: "CSEL" });
-    });
-  });
-
   describe("toBoundedSlug", () => {
     it("kebab-cases a short name unchanged in length", () => {
       expect(service.toBoundedSlug("De Bello Gallico")).toBe(

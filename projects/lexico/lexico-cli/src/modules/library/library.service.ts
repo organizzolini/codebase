@@ -9,8 +9,6 @@ import {
   SLUG_HASH_LENGTH,
 } from "./library.constants";
 
-import type { TextCollection } from "@codebase/lexico-db";
-
 /**
  * Cleans, labels, and names the text a library provider scrapes.
  */
@@ -126,45 +124,6 @@ export class LibraryService {
       stopWordCount >= 3 ||
       (words.length > 5 && stopWordCount / words.length > 0.2)
     );
-  }
-
-  /** Whether a TEI document lacks its closing root tag, as a cut-off download does. */
-  public isTruncated(xml: string): boolean {
-    return !/<\/TEI(?:\.2)?\s*>/.test(xml);
-  }
-
-  /**
-   * Pulls the typed Text attributes out of extracted source metadata, leaving the rest.
-   */
-  public splitTextAttributes(
-    collection: TextCollection,
-    metadata: Record<string, string | string[] | undefined>,
-  ): {
-    attributes: Record<string, unknown>;
-    remaining: Record<string, unknown>;
-  } {
-    const {
-      cts_urn: workIdentifier,
-      edition,
-      editors,
-      print_publication_date: printDate,
-      publisher,
-      ...remaining
-    } = metadata;
-    const printYear =
-      typeof printDate === "string" ? /\d{4}/.exec(printDate)?.[0] : undefined;
-    const attributes = _.omitBy(
-      {
-        collection,
-        edition,
-        editors: Array.isArray(editors) ? editors.join(", ") : editors,
-        print_year: printYear === undefined ? undefined : Number(printYear),
-        publisher,
-        work_identifier: workIdentifier,
-      },
-      (value) => value === undefined,
-    );
-    return { attributes, remaining };
   }
 
   /** Kebab-cases a name into a slug segment of at most 40 characters, cutting at a word boundary and adding a short hash. */

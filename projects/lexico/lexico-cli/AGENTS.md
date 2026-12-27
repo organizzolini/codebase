@@ -39,6 +39,7 @@ src/modules/
       library-texts/                       # Keeps each work's Markdown in library_texts
       open-greek-and-latin/                # Reads the committed texts
       perseus/
+      tei-sources/                         # Downloads and loads the TEI corpora, perseus and CSEL
   lexemes/                                 # Creates and saves Lexeme entities
     modules/
       etymology/                           # Parses etymology sections
