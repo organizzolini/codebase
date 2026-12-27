@@ -5,12 +5,12 @@ import {
   toPathKey,
 } from "../../../query-link/query-link.utilities";
 import { QueryPager } from "../../../query-pager/query-pager";
-import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
+import { toIndent } from "../../query-results.utilities";
 
 import { LevelSkeleton } from "./components/level-skeleton/level-skeleton";
 import { LevelStatus } from "./components/level-status/level-status";
 import { useKeptHeight } from "./hooks/use-kept-height/use-kept-height";
-import { useLevelEnd } from "./hooks/use-level-end/use-level-end";
+import { toLevelEnd } from "./level-footer.utilities";
 
 import type { QueryResultsSettings } from "../../query-results.types";
 import type { ReactNode } from "react";
@@ -65,8 +65,6 @@ export function LevelFooter<TRow>(
     settings;
 
   // 🪝 Hooks
-  const { toIndent } = useResultFormat();
-  const { toLevelEnd } = useLevelEnd();
   const { paginate } = useHeadingPaging({
     defaultPageSize,
     drawn: results.drawn,
@@ -77,6 +75,7 @@ export function LevelFooter<TRow>(
     path,
     value,
   });
+
   const { page, size } = toLevelPage(value, path, defaultPageSize);
   const { end, height, turn } = useKeptHeight({
     layout,

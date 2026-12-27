@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { Fragment, useRef as useReference, useState } from "react";
 
 import { Button } from "../../../../../../../../../../ui/button";
-import { useDateFacet } from "../../../../../../../date-facet/hooks/use-date-facet/use-date-facet";
+import { toDateFacet } from "../../../../../../../date-facet/date-facet.utilities";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 
 import type { FilterDateRange } from "../../../../../../../date-facet/date-facet.types";
@@ -23,15 +23,14 @@ export interface DateRowProperties {
  */
 export function DateRow(properties: Readonly<DateRowProperties>): ReactNode {
   const { className = "flex flex-col", date } = properties;
+  const facet = toDateFacet(date);
+  const [range, ...rest] = facet.segments;
 
   // 🪝 Hooks
-  const { toDateFacet } = useDateFacet();
   const [isOpen, setIsOpen] = useState(false);
   const title = useReference<HTMLButtonElement>(null);
 
   // 🏗 Setup
-  const facet = toDateFacet(date);
-  const [range, ...rest] = facet.segments;
   // The title's two dates, if it has two, which may only break apart.
   const dates = range.label.split(/(?<= (?:to|–|-)) /u);
 

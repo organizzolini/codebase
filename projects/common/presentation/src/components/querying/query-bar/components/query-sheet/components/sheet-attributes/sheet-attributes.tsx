@@ -1,5 +1,5 @@
 import { STRIP_PLACEHOLDERS } from "../../../../query-bar.constants";
-
+import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { AttributeResults } from "../../../attribute-menu/components/attribute-results/attribute-results";
 import { AttributeState } from "../../../attribute-menu/components/attribute-state/attribute-state";
 import { useMenuNavigation } from "../../../attribute-menu/hooks/use-menu-navigation/use-menu-navigation";
@@ -15,7 +15,6 @@ import type {
 } from "../../../attribute-menu/attribute-menu.types";
 import type { QuerySheetBinding } from "../../query-sheet.types";
 import type { ReactNode } from "react";
-import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 // 🔖 Type
 
@@ -40,7 +39,6 @@ export function SheetAttributes(
   const { either, limits, onChange, onOpen, query, strip } = properties;
 
   // 🪝 Hooks
-  const { indexAttributes } = useAttributeIndex();
   // Indexed on each drawing: a memo's callback would pass the depth limit.
   const index = indexAttributes(attributes);
   const navigation = useMenuNavigation({
@@ -120,10 +118,14 @@ export function SheetAttributes(
               {search === "" ? (
                 <SheetLists
                   actions={actions}
+                  canCollapse={properties.canCollapse}
+                  canExpand={properties.canExpand}
                   date={properties.date}
                   either={either}
+                  hint={properties.hint}
                   index={index}
                   limits={limits}
+                  locked={properties.locked}
                   onChange={onChange}
                   onCollapseAll={properties.onCollapseAll}
                   onExpandAll={properties.onExpandAll}

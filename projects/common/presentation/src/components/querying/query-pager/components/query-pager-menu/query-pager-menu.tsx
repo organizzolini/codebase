@@ -1,13 +1,12 @@
 import { Button } from "../../../../ui/button";
 import { ButtonGroup } from "../../../../ui/button-group";
 import { PAGE_SIZES } from "../../../query-bar/query-bar.constants";
-
+import { toSingle } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { COUNT_FORMAT, PAGES_PER_BRANCH } from "../../query-pager.constants";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { ReactNode } from "react";
-import { useMenuNodes } from "../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 
 // 🔖 Type
 
@@ -47,7 +46,6 @@ export function QueryPagerMenu(
   } = properties;
 
   // 🪝 Hooks
-  const { toSingle } = useMenuNodes();
 
   // 🏗 Setup
   const items = toItems({ page, size, total: total ?? 0 });
@@ -134,7 +132,6 @@ function toItems({
       children: pages.slice(at, at + PAGES_PER_BRANCH),
       defaultOpen: page > at && page <= at + PAGES_PER_BRANCH,
       label: toLabel(at * size + 1, Math.min(at * size + rows, total)),
-      plain: true,
       value: `from-${String(at)}`,
     });
   }

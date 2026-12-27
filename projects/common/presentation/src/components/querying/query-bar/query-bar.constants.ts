@@ -1,43 +1,44 @@
-import {
-  ArrowLeftRight,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Equal,
-  EqualNot,
-} from "lucide-react";
-
-import type { AttributeStrip } from "./components/attribute-menu/attribute-menu.types";
+import type {
+  Attribute,
+  AttributeStrip,
+} from "./components/attribute-menu/attribute-menu.types";
 import type {
   QueryBarIcons,
   QueryCatalogOption,
-  QueryNumberOperator,
   QueryOperator,
   QuerySliceKey,
   QuerySortLevel,
 } from "./query-bar.types";
-import type { LucideIcon } from "lucide-react";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The strips over the shared attributes, in drawing order. */
+/** The strips over the attributes, in drawing order. */
 export const ARRANGEMENT_STRIPS: readonly AttributeStrip[] = [
   "group",
   "sort",
   "filter",
 ];
 
+/** An attribute no menu offers, for one to say what it is. */
+export const BARE_ATTRIBUTE = {
+  isDisabled: false,
+  isFilterable: false,
+  isFilteringRequired: false,
+  isGroupable: false,
+  isMultivalued: false,
+  isSelectable: false,
+  isSortable: false,
+  note: "",
+  parents: [],
+} satisfies Partial<Attribute>;
+
 /** Starts a caller's row's value in a menu, apart from the catalog's. */
 export const CALLER_PREFIX = "caller:";
 
-/** Starts the value of a category's branch, which is never picked. */
-export const CATEGORY_PREFIX = "category:";
-
-/** Starts the value of an attribute that is only a folder. */
-export const FOLDER_PREFIX = `${CATEGORY_PREFIX}parent:`;
+/** Starts a picked branch kept to hold free rows. */
+export const FOLDER_PREFIX = "folder:";
 
 /** The view strip's option while no preset view is picked. */
 export const CUSTOM_VIEW: QueryCatalogOption = {
@@ -69,20 +70,6 @@ export const NO_ICONS: QueryBarIcons = {
   select: null,
   sort: null,
   view: null,
-};
-
-/** Each comparison's words, icon and how many values it takes. */
-export const NUMBER_OPERATORS: Readonly<
-  Record<QueryNumberOperator, { count: 1 | 2; icon: LucideIcon; name: string }>
-> = {
-  BETWEEN: { count: 2, icon: ArrowLeftRight, name: "is between" },
-  EQ: { count: 1, icon: Equal, name: "equals" },
-  GT: { count: 1, icon: ChevronRight, name: "is greater than" },
-  GTE: { count: 1, icon: ChevronsRight, name: "is at least" },
-  LT: { count: 1, icon: ChevronLeft, name: "is less than" },
-  LTE: { count: 1, icon: ChevronsLeft, name: "is at most" },
-  NEQ: { count: 1, icon: EqualNot, name: "does not equal" },
-  NOT_BETWEEN: { count: 2, icon: ArrowLeftRight, name: "is not between" },
 };
 
 /** The slices whose change leaves the same results, so the page stays. */

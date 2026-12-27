@@ -4,16 +4,15 @@ import { Fragment, useId } from "react";
 import { Badge } from "../../../../../../ui/badge";
 import { Card, CardContent, CardHeader } from "../../../../../../ui/card";
 import { TableCell, TableRow } from "../../../../../../ui/table";
-
+import { nameOf } from "../../../../../query-bar/query-bar.utilities";
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
-import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
+import { formatValue, toIndent } from "../../../../query-results.utilities";
 
 import { BOX_CLASS_NAME } from "./heading-item.constants";
 
 import type { QueryCatalogOption } from "../../../../../query-bar/query-bar.types";
 import type { QueryHeading } from "../../../../query-results.types";
 import type { ReactNode } from "react";
-import { useQueryCatalog } from "../../../../../query-bar/hooks/use-query-catalog/use-query-catalog";
 
 // 🔖 Type
 
@@ -60,8 +59,6 @@ export function HeadingItem(
   } = properties;
 
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
-  const { formatValue, toIndent } = useResultFormat();
   const labelId = useId();
 
   // 🏗 Setup

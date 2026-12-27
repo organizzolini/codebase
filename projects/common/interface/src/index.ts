@@ -30,7 +30,6 @@ export {
   CONDITION_MAXIMUM_LENGTH,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   metricsSchema,
   PAGE_MAXIMUM_SIZE,
@@ -64,7 +63,6 @@ export {
   HeadingMetric,
   LevelPage,
   LevelPageInfo,
-  QueryStrip,
 } from "./modules/query-outputs/query-outputs.entities";
 export { QueryRootsModule } from "./modules/query-roots/query-roots.module";
 export { QueryRootsService } from "./modules/query-roots/query-roots.service";

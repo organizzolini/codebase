@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -24,14 +23,14 @@ import type { MeanderawApplication } from "../../../testing/meanderaw-applicatio
 
 const QUERY = `{ attributes {
   attributes {
-    slug name note icon link section value parent count isDisabled isNumeric
-    isDiscrete isFilteringRequired isGroupingDefault isSelectingDefault
-    isSortingDefault operators strips valueType parents { order slug }
+    slug name note icon link section value count isDisabled
+    isFilteringRequired isGroupingDefault isSelectingDefault
+    isSortingDefault operators valueType parents { order slug }
     defaultFilter { operator values } groupingSteps { slug name } implies
     isFilterable isGroupable isGroupingRequired isMultivalued isSelectable
     isSortable
   }
-  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingAttributes sortingLevels }
+  limits { filterNodes groupingLevels selectingAttributes sortingAttributes sortingLevels }
   metrics { slug }
 } }`;
 
@@ -150,7 +149,6 @@ describe("attributes resolver end-to-end suite", () => {
       attributes: [],
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
@@ -160,7 +158,7 @@ describe("attributes resolver end-to-end suite", () => {
     });
   });
 
-  it("lists each root, its fields and their values, with what each strip may do", async () => {
+  it("lists each root, its fields and their values, with what may be done with each", async () => {
     expect.hasAssertions();
 
     ids = await saveAttributes(application.database, FIELDS);
@@ -200,14 +198,12 @@ describe("attributes resolver end-to-end suite", () => {
       icon: null,
       implies: [],
       isDisabled: false,
-      isDiscrete: false,
       isFilterable: false,
       isFilteringRequired: false,
       isGroupable: false,
       isGroupingDefault: false,
       isGroupingRequired: false,
       isMultivalued: false,
-      isNumeric: false,
       isSelectable: false,
       isSelectingDefault: false,
       isSortable: false,
@@ -216,11 +212,9 @@ describe("attributes resolver end-to-end suite", () => {
       name: "Size",
       note: "",
       operators: [],
-      parent: null,
       parents: [],
       section: null,
       slug: "size",
-      strips: [],
       value: null,
       valueType: null,
     });
@@ -231,14 +225,12 @@ describe("attributes resolver end-to-end suite", () => {
       icon: null,
       implies: [],
       isDisabled: false,
-      isDiscrete: true,
       isFilterable: true,
       isFilteringRequired: false,
       isGroupable: true,
       isGroupingDefault: true,
       isGroupingRequired: false,
       isMultivalued: true,
-      isNumeric: false,
       isSelectable: true,
       isSelectingDefault: true,
       isSortable: false,
@@ -247,22 +239,19 @@ describe("attributes resolver end-to-end suite", () => {
       name: "Pattern",
       note: "",
       operators: ["IS", "ALL_OF", "ANY"],
-      parent: null,
       parents: [{ order: 1, slug: "patterns" }],
       section: "Patterns",
       slug: "pattern",
-      strips: ["FILTER", "GROUP", "SELECT"],
       value: null,
       valueType: "CATEGORY",
     });
     expect(attributes.get("arcade")).toMatchObject({
-      isDiscrete: false,
+      isFilterable: true,
+      isSelectable: true,
       link: "https://example.com/arcade",
       operators: [],
-      parent: "pattern",
       parents: [{ order: 1, slug: "pattern" }],
       section: null,
-      strips: ["FILTER", "SELECT"],
       valueType: null,
     });
     expect(attributes.get("bars")).toMatchObject({
@@ -271,9 +260,12 @@ describe("attributes resolver end-to-end suite", () => {
     });
     expect(attributes.get("rows")).toMatchObject({
       defaultFilter: { operator: "IS", values: ["10"] },
+      isFilterable: true,
       isFilteringRequired: true,
+      isGroupable: true,
       isMultivalued: false,
-      isNumeric: true,
+      isSelectable: true,
+      isSortable: true,
       isSortingDefault: true,
       operators: [
         "IS",
@@ -284,21 +276,17 @@ describe("attributes resolver end-to-end suite", () => {
         "LESS_THAN",
         "ANY",
       ],
-      strips: ["FILTER", "GROUP", "SELECT", "SORT"],
       valueType: "NUMBER",
     });
     expect(attributes.get("rows-2")).toMatchObject({
       icon: "rows-2",
-      isNumeric: false,
-      parent: "rows",
       parents: [{ order: 1, slug: "rows" }],
       value: 2,
     });
     expect(attributes.get("hidden")).toMatchObject({
-      isDiscrete: true,
-      isNumeric: false,
+      isFilterable: false,
+      isSelectable: false,
       operators: [],
-      strips: [],
     });
   });
 
@@ -375,13 +363,12 @@ describe("attributes resolver end-to-end suite", () => {
 
     expect(attributes.get("spiral-count")).toMatchObject({
       count: 1,
-      isNumeric: true,
       name: "Spirals",
+      valueType: "NUMBER",
     });
-    expect(attributes.get("spiral-count-1")).toHaveProperty(
-      "parent",
-      "spiral-count",
-    );
+    expect(attributes.get("spiral-count-1")).toHaveProperty("parents", [
+      { order: 1, slug: "spiral-count" },
+    ]);
   });
 
   it("counts a category's meanders once, even where its values hold numbers", async () => {

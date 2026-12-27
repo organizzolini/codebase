@@ -168,7 +168,7 @@ export function toOpenGroupCall(
   const call = assembleOpenCall(context.base, {
     // Every group is counted, though the strips ask other metrics or none.
     counted: toCountedMetrics(context.base.metrics, isGrouped),
-    grouping: toKeptGrouping(levels, grouping.filters),
+    levels,
     pagination: context.pagination,
     path: opened,
   });
@@ -198,12 +198,12 @@ function assembleOpenCall(
   base: OpenGroupCallContext["base"],
   parts: Readonly<{
     counted: string[];
-    grouping: Partial<Pick<CalendarEventsCall["query"], "grouping">>;
+    levels: string[];
     pagination: OpenGroupCallContext["pagination"];
     path: string[];
   }>,
 ): CalendarEventsCall {
-  const { counted, grouping, path } = parts;
+  const { counted, levels, path } = parts;
   const query = { ...base.query };
 
   delete query.grouping;
@@ -212,7 +212,7 @@ function assembleOpenCall(
     ...(counted.length > 0 ? { metrics: counted } : {}),
     query: {
       ...query,
-      ...grouping,
+      ...(levels.length > 0 ? { grouping: { levels } } : {}),
       pagination: { ...base.query.pagination, ...parts.pagination },
       ...(path.length > 0 ? { path } : {}),
     },
@@ -245,24 +245,4 @@ function toCountedMetrics(
   const names = [...(metrics ?? [])];
 
   return !isGrouped || names.includes("events") ? names : [...names, "events"];
-}
-
-/** The grouping down to the levels a call reads, keeping their headings. */
-function toKeptGrouping(
-  levels: string[],
-  headings: null | readonly string[] | undefined,
-): Partial<Pick<CalendarEventsCall["query"], "grouping">> {
-  if (levels.length === 0) return {};
-
-  const kept = new Set(levels);
-  const filters: string[] = [];
-
-  // A loop, not a callback, keeps the call stack within its limit.
-  for (const filter of headings ?? []) {
-    if (kept.has(filter.slice(0, filter.indexOf("/")))) filters.push(filter);
-  }
-
-  return {
-    grouping: { ...(filters.length > 0 ? { filters } : {}), levels },
-  };
 }

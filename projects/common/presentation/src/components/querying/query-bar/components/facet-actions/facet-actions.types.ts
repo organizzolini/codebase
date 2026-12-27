@@ -30,6 +30,10 @@ export type FacetSource = QueryFacetSource | { strip: "select" };
 
 /** A facet of Group, Sort or Filter, and what its actions tell. */
 export interface QueryFacetSource extends FacetPlace {
+  /** Whether the level has anything open to close; offered without it. */
+  canCollapse?: ((at: number) => boolean) | undefined;
+  /** Whether the level has anything to open; offered without it. */
+  canExpand?: ((at: number) => boolean) | undefined;
   index: AttributeIndex;
   onChange: (query: QueryState) => void;
   /** Collapse all, shown only when given, and told the level's place. */

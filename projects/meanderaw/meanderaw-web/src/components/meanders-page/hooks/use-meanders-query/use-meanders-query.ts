@@ -1,21 +1,28 @@
 import {
+  toChosen,
   useOpenPaths,
   useResults,
-  useQuerySlices,
-  type UseQuerySlicesResult,
-  type QueryNavigationOptions,
-  type QueryState,
+  withRequiredFilters,
 } from "@codebase/presentation";
 
 import { REPEATS } from "../../meanders-page.constants";
-import { readRepeats, toDisplay, toViews } from "../../meanders-page.utilities";
+import {
+  readRepeats,
+  toDisplay,
+  toResultsShape,
+  toUnknownError,
+  toViews,
+} from "../../meanders-page.utilities";
 
 import type {
   MeandersCatalog,
   MeandersDefaults,
 } from "../../meanders-page.types";
 import type { UseMeandersQueryResult } from "./use-meanders-query.types";
-import { useResultsShape } from "../use-results-shape/use-results-shape";
+import type {
+  QueryNavigationOptions,
+  QueryState,
+} from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -28,8 +35,6 @@ export function useMeandersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseMeandersQueryResult {
   // 🪝 Hooks
-  const { toChosen, withRequiredFilters } = useQuerySlices();
-  const { toResultsShape, toUnknownError } = useResultsShape();
   // A link naming only a view takes its filter from the view.
   const linked = withRequiredFilters(value, {
     ...catalog,
@@ -58,10 +63,7 @@ export function useMeandersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(
-      toChosenQuery(toChosen, next, value, catalog.defaults),
-      options,
-    );
+    changeQuery(toChosenQuery(next, value, catalog.defaults), options);
   };
 
   // Dragging the slider writes each step, so it leaves no history behind.
@@ -116,7 +118,6 @@ export function useMeandersQuery(
 
 /** A changed query less the defaults drawn with it; removing the last level stays removed. */
 function toChosenQuery(
-  toChosen: UseQuerySlicesResult["toChosen"],
   next: QueryState,
   previous: QueryState,
   defaults: MeandersDefaults,

@@ -1,23 +1,24 @@
 import { Input } from "../../../../ui/input";
 import { SEARCH_EITHER, VALUE_MAXIMUM_LENGTH } from "../../query-bar.constants";
+import {
+  countFilterNodes,
+  setSlice,
+  toFilterLimitReason,
+} from "../../query-bar.utilities";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 
 import type {
-  AnyCatalogStripProperties,
+  QueryBarStripProperties,
   QueryFilterRule,
   QuerySearchWay,
 } from "../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";
-import { useQueryCatalog } from "../../hooks/use-query-catalog/use-query-catalog";
-import { useTextFacet } from "../arrangement-strips/components/filter-strip/components/text-panel/hooks/use-text-facet/use-text-facet";
-import { useFilterRules } from "../arrangement-strips/components/filter-strip/hooks/use-filter-rules/use-filter-rules";
-import type { UseTextFacetResult } from "../arrangement-strips/components/filter-strip/components/text-panel/hooks/use-text-facet/use-text-facet.types";
 
 // 🔖 Type
 
 /** The query, and every way the box searches. */
-export interface SearchBoxProperties extends AnyCatalogStripProperties {
+export interface SearchBoxProperties extends QueryBarStripProperties {
   ways: readonly QuerySearchWay[];
 }
 
@@ -38,19 +39,16 @@ export function SearchBox(
   } = properties;
 
   // 🪝 Hooks
-  const { countFilterNodes, setSlice } = useQueryCatalog();
-  const { toEditedValues } = useTextFacet();
-  const { toFilterLimit } = useFilterRules();
   const rules = value.filtering?.rules ?? [];
   const maximum = catalog.limits?.filterNodes ?? Number.POSITIVE_INFINITY;
   const search = { rules, ways, written: listWritten(rules, ways) };
   const current = findSearchText(search.written);
-  const probe = toSearchRules(toEditedValues, search, `${current}.`);
+  const probe = toSearchRules(search, `${current}.`);
   const { onSubmit, onType, text } = useSearchText({
     current,
     isFull: countFilterNodes(probe) > maximum,
     write: (typed) => {
-      const next = toSearchRules(toEditedValues, search, typed);
+      const next = toSearchRules(search, typed);
       const isBlank = typed.trim() === "";
       let held: string | undefined;
 
@@ -72,12 +70,10 @@ export function SearchBox(
   });
 
   // 🏗 Setup
-  const typedRules = toSearchRules(toEditedValues, search, text);
+  const typedRules = toSearchRules(search, text);
   const isOver = typedRules !== rules && countFilterNodes(typedRules) > maximum;
   const blocked =
-    text.trim() !== "" && isOver
-      ? toFilterLimit(maximum)(() => rules)?.reason
-      : undefined;
+    text.trim() !== "" && isOver ? toFilterLimitReason(maximum) : undefined;
 
   // 💪 Handlers
   const handleSubmit = (event: SubmitEvent): void => {
@@ -150,9 +146,24 @@ function listWritten(
   );
 }
 
+/**
+ * A rule's values with its first one edited: blank ones are skipped, the rest
+ * kept, and a blank edit removes only the first.
+ */
+function toEditedValues(values: readonly string[], typed: string): string[] {
+  const written: string[] = [];
+
+  for (const value of values) {
+    if (value.trim() !== "") written.push(value);
+  }
+
+  const [, ...others] = written;
+
+  return typed.trim() === "" ? others : [typed, ...others];
+}
+
 /** The rules after a search, or the same ones when it changes nothing. */
 function toSearchRules(
-  toEditedValues: UseTextFacetResult["toEditedValues"],
   {
     rules,
     ways,

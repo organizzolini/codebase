@@ -8,6 +8,9 @@ import {
   DropdownMenuTrigger,
 } from "../../../../../../ui/dropdown-menu";
 import { useStripMenu } from "../../../../../query-strip/hooks/use-strip-menu/use-strip-menu";
+import { countFilterNodes } from "../../../../query-bar.utilities";
+
+import { listChoices } from "./facet-operator.utilities";
 
 import type {
   QueryCatalogLimits,
@@ -16,8 +19,6 @@ import type {
 import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
 import type { FacetPlace } from "../../facet-actions.types";
 import type { ReactElement, ReactNode } from "react";
-import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
-import { useOperatorChoices } from "./hooks/use-operator-choices/use-operator-choices";
 
 // 🔖 Type
 
@@ -48,8 +49,6 @@ export function FacetOperator(
   const { limits, trigger } = properties;
 
   // 🪝 Hooks
-  const { countFilterNodes } = useQueryCatalog();
-  const { listChoices } = useOperatorChoices();
   const menu = useStripMenu();
 
   // 🏗 Setup

@@ -1,16 +1,22 @@
 import { createElement } from "react";
 import { z } from "zod";
+
 import {
   ApiError,
   COUNT_FORMAT,
+  expandLevels,
+  findUnknownSlug,
+  nameOf,
   readQuery,
   toQueryInput,
 } from "@codebase/presentation";
+
 import {
   AttributesDocument,
   LevelDocument,
   MeanderRowsDocument,
 } from "../../graphql/generated/operations";
+
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   DEFAULT_LAYOUT,
@@ -19,6 +25,7 @@ import {
   REPEATS,
   REPEATS_PREFIX,
 } from "./meanders-page.constants";
+
 import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   ApiAttributes,
@@ -117,7 +124,7 @@ export function toApiQuery(
   const { grouping, sorting, viewing: _viewing, ...sent } = state;
   const input = toQueryInput({
     ...sent,
-    ...(grouping?.levels?.length ? { grouping: toSentGrouping(grouping) } : {}),
+    ...(grouping?.levels.length ? { grouping } : {}),
     ...(sorting?.levels.length ? { sorting } : {}),
   });
 
@@ -148,7 +155,7 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
   return {
     attributes: api.attributes.flatMap((row) => {
       // Only a value's parent holds a kind of value: a root holds none.
-      const kind = kinds.get(row.parents?.[0]?.slug ?? "");
+      const kind = kinds.get(row.parents[0]?.slug ?? "");
 
       if (kind === "NUMBER") return [];
 
@@ -162,12 +169,56 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
   };
 }
 
+/** The table's columns after the carets', and the levels of headings. */
+export function toResultsShape(
+  { attributes }: MeandersCatalog,
+  {
+    grouping,
+    selecting,
+  }: {
+    grouping: NonNullable<QueryState["grouping"]>;
+    selecting: NonNullable<QueryState["selecting"]>;
+  },
+): { depth: number; headers: QueryCatalogOption[] } {
+  const grouped = expandLevels(attributes, grouping.levels);
+
+  return {
+    depth: grouped.length,
+    headers: [
+      { name: "Code", slug: "code" },
+      { name: "Drawing", slug: "drawing" },
+      ...selecting.attributes.map((slug) => ({
+        name: nameOf(attributes, slug),
+        slug,
+      })),
+    ],
+  };
+}
+
+/** A slug the query names that the catalog lacks, as the API's error. */
+export function toUnknownError(
+  catalog: MeandersCatalog,
+  value: QueryState,
+): ApiError | undefined {
+  const view = value.viewing?.view;
+  const unknown =
+    view === undefined ||
+    toViews(catalog, value).some(({ slug }) => slug === view)
+      ? findUnknownSlug(catalog, value)
+      : { kind: "view", slug: view };
+
+  return (
+    unknown &&
+    new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
+  );
+}
+
 /** The attribute whose values are the views: the one grouped by unpicked. */
 export function toViewAttribute({
   attributes,
   defaults,
 }: MeandersCatalog): Attribute | undefined {
-  const [grouped] = defaults.grouping.levels ?? [];
+  const [grouped] = defaults.grouping.levels;
 
   return attributes.find(({ slug }) => slug === grouped);
 }
@@ -188,7 +239,7 @@ export function toViews(
 
   return catalog.attributes
     .flatMap((option) =>
-      (option.parents ?? [])
+      option.parents
         .filter(({ slug }) => slug === viewed)
         .map(({ order, slug }) => ({ field: slug, option, order })),
     )
@@ -248,18 +299,4 @@ function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
       })),
     },
   };
-}
-
-/** A grouping as sent: a heading's slug holds no dot, though a fraction's option does. */
-function toSentGrouping(
-  grouping: NonNullable<QueryState["grouping"]>,
-): NonNullable<QueryState["grouping"]> {
-  const { filters } = grouping;
-
-  return filters
-    ? {
-        ...grouping,
-        filters: filters.map((chosen) => chosen.replaceAll(".", "-")),
-      }
-    : grouping;
 }

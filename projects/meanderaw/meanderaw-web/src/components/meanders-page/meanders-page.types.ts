@@ -2,7 +2,7 @@ import type {
   AttributesQuery,
   MeanderRowsQuery,
 } from "../../graphql/generated/operations";
-import type { AttributeCatalog, QueryState } from "@codebase/presentation";
+import type { QueryCatalog, QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -15,7 +15,7 @@ export type MeanderRow = NonNullable<
 >[number];
 
 /** The query bar's catalog, and what a query that names nothing takes. */
-export interface MeandersCatalog extends AttributeCatalog {
+export interface MeandersCatalog extends QueryCatalog {
   defaults: MeandersDefaults;
 }
 

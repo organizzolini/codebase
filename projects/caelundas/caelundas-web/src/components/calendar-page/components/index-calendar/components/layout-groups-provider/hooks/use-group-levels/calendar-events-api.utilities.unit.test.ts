@@ -40,6 +40,7 @@ const API_FILTER_NODES = 64;
 function condition(
   field: string,
   operator:
+    | "ANY"
     | "AT_LEAST"
     | "AT_MOST"
     | "BETWEEN"
@@ -93,7 +94,7 @@ describe("calendar events api", () => {
           days: ["2026-03-01", "2026-03-31"],
           filter: toEventFilterInput([
             excludingRule("body", "IS", ["body-mars"]),
-            filterRule("duration-minutes", "GT", [60]),
+            filterRule("duration", "GREATER_THAN", [60]),
           ]),
         }),
       ).toStrictEqual({
@@ -125,18 +126,12 @@ describe("calendar events api", () => {
       ).toStrictEqual({ root: { and: [either] } });
     });
 
-    it("writes each level once, with the values it keeps as headings", () => {
+    it("writes each level once", () => {
       expect(
         toCalendarEventsInput({
-          grouping: {
-            filters: ["body/body-mars", "body/body-sun"],
-            levels: ["body", "end-month"],
-          },
+          grouping: { levels: ["body", "end-month"] },
         }).query.grouping,
-      ).toStrictEqual({
-        filters: ["body/body-mars", "body/body-sun"],
-        levels: ["body", "end-month"],
-      });
+      ).toStrictEqual({ levels: ["body", "end-month"] });
     });
 
     it("writes the sort as the API's levels", () => {
@@ -199,29 +194,19 @@ describe("calendar events api", () => {
   });
 
   describe(toEventFilterInput, () => {
-    it("sends the strips' worded comparisons as the API's", () => {
+    it("sends the strips' comparisons as written, a negated one under a not", () => {
       expect(
         toEventFilterInput([
-          filterRule("hour", "EQ", [1]),
-          filterRule("hour", "NEQ", [2]),
-          filterRule("hour", "GT", [3]),
-          filterRule("hour", "GTE", [4]),
-          filterRule("hour", "LT", [5]),
-          filterRule("hour", "LTE", [6]),
-          filterRule("hour", "BETWEEN", [7, 8]),
-          filterRule("hour", "NOT_BETWEEN", [22, 23]),
+          filterRule("hour", "AT_LEAST", [4]),
+          excludingRule("hour", "BETWEEN", [22, 23]),
+          filterRule("root-body", "ANY", []),
           excludingRule("text", "CONTAINS", ["ingress"]),
         ]),
       ).toStrictEqual({
         and: [
-          condition("hour", "IS", ["1"]),
-          { not: condition("hour", "IS", ["2"]) },
-          condition("hour", "GREATER_THAN", ["3"]),
           condition("hour", "AT_LEAST", ["4"]),
-          condition("hour", "LESS_THAN", ["5"]),
-          condition("hour", "AT_MOST", ["6"]),
-          condition("hour", "BETWEEN", ["7", "8"]),
           { not: condition("hour", "BETWEEN", ["22", "23"]) },
+          condition("root-body", "ANY", []),
           { not: condition("text", "CONTAINS", ["ingress"]) },
         ],
       });
@@ -232,7 +217,7 @@ describe("calendar events api", () => {
         toEventFilterInput([
           filterRule("date", "BETWEEN", ["2026-03-04", "2026-03-04"]),
           filterRule("body", "IS", []),
-          filterRule("hour", "EQ", [0]),
+          filterRule("hour", "IS", [0]),
         ]),
       ).toStrictEqual({ and: [condition("hour", "IS", ["0"])] });
     });

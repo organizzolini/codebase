@@ -1,22 +1,14 @@
-import {
-  renderHook,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
 import {
   renderSampleValuePanel,
   SAMPLE_ATTRIBUTES,
 } from "../../../../../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { AttributeSection } from "./attribute-section";
-import { useAttributeIndex } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-
-const { indexAttributes } = renderHook(() => useAttributeIndex()).result
-  .current;
 
 describe(AttributeSection, () => {
   beforeEach(() => {
@@ -40,10 +32,8 @@ describe(AttributeSection, () => {
         renderValuePanel={renderSampleValuePanel}
         root={{
           attribute: {
-            isDisabled: false,
-            isFilteringRequired: false,
+            ...BARE_ATTRIBUTE,
             name: "look",
-            note: "",
             slug: "look",
           },
           beneath: undefined,

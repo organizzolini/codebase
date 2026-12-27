@@ -18,19 +18,19 @@ export interface Attribute {
     | Pick<QueryFilterRule, "operator" | "values">
     | undefined;
   /** The sizes it is grouped by, each slug a level of its own. */
-  groupingSteps?: null | readonly AttributeStep[] | undefined;
+  groupingSteps?: readonly AttributeStep[] | undefined;
   icon?: null | string | undefined;
   isDisabled: boolean;
-  isFilterable?: boolean | null | undefined;
+  isFilterable: boolean;
   isFilteringRequired: boolean;
-  isGroupable?: boolean | null | undefined;
-  isGroupingRequired?: boolean | null | undefined;
-  isMultivalued?: boolean | null | undefined;
+  isGroupable: boolean;
+  isGroupingRequired?: boolean | undefined;
+  isMultivalued: boolean;
   /** Whether Select offers it. */
-  isSelectable?: boolean | null | undefined;
+  isSelectable: boolean;
   /** Whether items come with it unpicked. */
   isSelectingDefault?: boolean | null | undefined;
-  isSortable?: boolean | null | undefined;
+  isSortable: boolean;
   link?: null | string | undefined;
   /** More references, beside `link`. */
   links?: readonly QueryCatalogLink[] | undefined;
@@ -39,7 +39,7 @@ export interface Attribute {
   /** The comparisons it accepts. */
   operators?: readonly string[] | undefined;
   /** Its place under each parent. */
-  parents?: null | readonly { order: number; slug: string }[] | undefined;
+  parents: readonly { order: number; slug: string }[];
   slug: string;
   valueType?:
     | "CATEGORY"
@@ -177,6 +177,8 @@ export type BoxState = "off" | "on" | "partial";
 
 /** An attribute with what the bar works out about sorting by it. */
 export interface MenuAttribute extends Attribute {
+  /** The default grouping's one level while it stands, which has no Remove. */
+  isLoneDefault?: boolean | undefined;
   /** A root Sort gives no box: its attributes are picked one at a time. */
   isSortHeading?: boolean | undefined;
   /** The sorts that picking it takes the place of. */
@@ -194,7 +196,11 @@ export interface ValuePanelBinding {
   className?: string | undefined;
   /** The filter edited; none edits those that must all match. */
   either?: string | undefined;
+  /** Where the values the attribute lists of its own are looked up. */
+  index: AttributeIndex;
   limits?: QueryCatalogLimits | undefined;
   onChange: (query: QueryState) => void;
   query: QueryState;
+  /** The icon a value's slug stands for. */
+  toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }

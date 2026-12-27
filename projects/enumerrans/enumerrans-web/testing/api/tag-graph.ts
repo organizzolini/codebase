@@ -74,12 +74,12 @@ export function toRow(
 ): FixtureAttribute {
   return {
     count: null,
-    groupingSteps: null,
+    groupingSteps: [],
     isDisabled: false,
     isFilterable: false,
     isFilteringRequired: false,
     isGroupable: false,
-    isMultivalued: null,
+    isMultivalued: false,
     isSelectable: false,
     isSelectingDefault: false,
     isSortable: false,

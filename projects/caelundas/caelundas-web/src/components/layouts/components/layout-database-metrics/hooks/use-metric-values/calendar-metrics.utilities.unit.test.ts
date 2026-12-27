@@ -40,7 +40,7 @@ describe("calendar metrics", () => {
       expect(
         chooseMetrics(CATALOG, {
           layout: "charts",
-          linked: ["first-start", "events"],
+          selecting: { attributes: [], metrics: ["first-start", "events"] },
           sort: [],
         }),
       ).toStrictEqual({
@@ -51,13 +51,16 @@ describe("calendar metrics", () => {
       expect(
         chooseMetrics(CATALOG, {
           layout: "totals",
-          linked: [
-            "first-start",
-            "events",
-            "covered-duration",
-            "covered-percent",
-            "average-duration",
-          ],
+          selecting: {
+            attributes: [],
+            metrics: [
+              "first-start",
+              "events",
+              "covered-duration",
+              "covered-percent",
+              "average-duration",
+            ],
+          },
           sort: [],
         }),
       ).toStrictEqual({
@@ -83,7 +86,7 @@ describe("calendar metrics", () => {
       expect(
         chooseMetrics(CATALOG, {
           layout: "totals",
-          linked: ["unique-names"],
+          selecting: { attributes: [], metrics: ["unique-names"] },
           sort: [
             { field: "count", order: "ASCENDING" },
             { field: "unique-names", order: "DESCENDING" },
@@ -101,7 +104,11 @@ describe("calendar metrics", () => {
     it("chooses nothing on a layout that is not a metric one", () => {
       for (const layout of ["calendar-month", undefined] as const) {
         expect(
-          chooseMetrics(CATALOG, { layout, linked: ["events"], sort: [] }),
+          chooseMetrics(CATALOG, {
+            layout,
+            selecting: { attributes: [], metrics: ["events"] },
+            sort: [],
+          }),
         ).toBeNull();
       }
     });

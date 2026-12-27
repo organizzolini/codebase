@@ -1,6 +1,6 @@
 import {
   describeDataset,
-  findFacets,
+  findAttributes,
   metricCatalogOptions,
   readShared,
 } from "../../../calendar-frame/events-api.utilities";
@@ -20,6 +20,10 @@ import {
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import {
+  expandQuery,
+  toLayoutAttributes,
+} from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { listAttributeKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import {
   readDates,
@@ -29,7 +33,6 @@ import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
@@ -40,6 +43,7 @@ import {
   toDays,
 } from "./hooks/use-calendar-days/calendar-days.utilities";
 
+import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   DateSpan,
   EventsDataset,
@@ -61,8 +65,17 @@ export async function loadCalendar(
   linkSearch: CalendarSearch,
   wanted: AbortSignal = new AbortController().signal,
 ): Promise<CalendarData> {
-  const { anchor, catalog, chosen, dataset, facets, read, search, visible } =
-    await readBasics(client, linkSearch, wanted);
+  const {
+    anchor,
+    attributes,
+    catalog,
+    chosen,
+    dataset,
+    facets,
+    read,
+    search,
+    visible,
+  } = await readBasics(client, linkSearch, wanted);
   const failure = new AbortController();
   const signal = AbortSignal.any([wanted, failure.signal]);
   const queries = resolveQueries(search, { catalog, facets, read });
@@ -121,6 +134,7 @@ export async function loadCalendar(
 
   return {
     anchor,
+    attributes,
     catalog,
     dataset,
     emptiness,
@@ -139,7 +153,7 @@ export async function loadCalendar(
 export function readWindowDays(
   linkSearch: CalendarSearch,
 ): readonly [string, string] {
-  return toDays(resolveWindow(linkSearch).visible);
+  return resolveWindow(linkSearch).days;
 }
 
 // 🔏 Private Functions
@@ -183,6 +197,7 @@ async function readBasics(
   signal: AbortSignal,
 ): Promise<{
   anchor: Date;
+  attributes: AttributeFieldsFragment[];
   catalog: MetricCatalog;
   chosen: ChosenMetrics | null;
   dataset: EventsDataset | null;
@@ -191,22 +206,50 @@ async function readBasics(
   search: CalendarSearch;
   visible: DateSpan;
 }> {
-  const { anchor, read, search, visible } = resolveWindow(linkSearch);
-  const [facets, dataset, catalog] = await Promise.all([
-    findFacets(client, toDays(visible), signal),
+  const {
+    anchor,
+    days,
+    read,
+    search: linked,
+    visible,
+  } = resolveWindow(linkSearch);
+  const [{ attributes, facets }, dataset, catalog] = await Promise.all([
+    findAttributes(client, days, signal),
     describeDataset(client, signal),
     readMetricCatalog(client, signal),
   ]);
+
+  // Past here nothing sees a root: its attributes stand in its place.
+  const search = {
+    ...linked,
+    ...expandQuery(
+      linked,
+      toLayoutAttributes(attributes, {
+        columns: linked.selecting?.attributes,
+        layout: linked.layout,
+      }),
+    ),
+  };
 
   refuseBrokenLink(search, facets, catalog);
 
   const chosen = chooseMetrics(catalog, {
     layout: search.layout,
-    linked: readSelectedMetrics(search.selecting),
+    selecting: search.selecting,
     sort: search.sorting?.levels ?? [],
   });
 
-  return { anchor, catalog, chosen, dataset, facets, read, search, visible };
+  return {
+    anchor,
+    attributes,
+    catalog,
+    chosen,
+    dataset,
+    facets,
+    read,
+    search,
+    visible,
+  };
 }
 
 /**
@@ -255,6 +298,7 @@ function refuseBrokenLink(
  */
 function resolveWindow(linkSearch: CalendarSearch): {
   anchor: Date;
+  days: readonly [string, string];
   read: DateSpan;
   search: CalendarSearch;
   visible: DateSpan;
@@ -267,12 +311,10 @@ function resolveWindow(linkSearch: CalendarSearch): {
   const view = readDateView(readDates(search.filtering?.rules), search.layout);
   const anchor = parseCalendarDate(view.day, new Date());
 
-  return {
-    anchor,
-    search,
-    ...getLayoutDays(search.layout, anchor, {
-      lastDay: view.lastDay,
-      scale: view.scale,
-    }),
-  };
+  const spans = getLayoutDays(search.layout, anchor, {
+    lastDay: view.lastDay,
+    scale: view.scale,
+  });
+
+  return { anchor, days: toDays(spans.visible), search, ...spans };
 }

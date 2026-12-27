@@ -143,18 +143,6 @@ describe("the Group strip's locked facets", () => {
     expect(button.hasAttribute("title")).toBe(false);
   });
 
-  it("counts the locked facets when folded", async () => {
-    await renderCalendarRoute(
-      `/?layout=calendar-month&${dateParameter("2026-03-04")}${BODY}&folded=${encodeURIComponent(JSON.stringify(["group"]))}`,
-    );
-
-    const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
-
-    await expect(
-      within(strip).findByRole("button", { name: /4 facets/u }, BUILDER_WAIT),
-    ).resolves.toBeDefined();
-  });
-
   it("allows three groups beside the locked ones", async () => {
     const three = encode({ levels: ["body", "simple-aspect", "sign"] });
 

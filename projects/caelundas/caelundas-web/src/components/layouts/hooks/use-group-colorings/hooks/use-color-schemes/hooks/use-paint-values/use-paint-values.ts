@@ -96,11 +96,9 @@ export function usePaintValues(): UsePaintValuesResult {
   const paintValues = useCallback(
     (field: EventGroupField): LevelPainter => {
       const legend = listValues(field);
-      const level = [field.id];
-
       return {
         colorOf: (event) => {
-          const keys = readGroupKeys(event, level, EMPTY_ATTRIBUTE_INDEX);
+          const keys = readGroupKeys(event, field.id, EMPTY_ATTRIBUTE_INDEX);
 
           for (const entry of legend) {
             if (keys.includes(entry.key)) {

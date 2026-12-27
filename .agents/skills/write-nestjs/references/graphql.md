@@ -58,6 +58,8 @@ An application with no entry in `infrastructure/helm/argocd` is not deployed, so
 
 One release deploys both projects with no order between them, so a new web can meet the old API. The API waits for its migrations and the web does not, so a release whose migration rewrites a large table leaves the page broken for as long as the migration runs. Ship the API's half of the expand step, migration included, in an earlier release.
 
+**A new meaning breaks the old API as a new field does.** When the new web sends an operator or value the released API refuses, that page fails until the API is up, and no schema comparison shows it. Ship the API's half first, or tell the user before merging.
+
 ## Bound What a Client Can Ask For
 
 Cap every list argument and depth a client sends, and answer `BadRequestException` beyond the cap: the API is public, and a link or an "expand all" grows without limit. Cap the same list where the client writes it into a URL, or a reload fails with 414 or 431.

@@ -1,24 +1,21 @@
-import { renderHook, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
+
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
+import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
 import { AttributeResults } from "./attribute-results";
 
 import type { AttributeView } from "../../attribute-menu.types";
-import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
-
-const { indexAttributes } = renderHook(() => useAttributeIndex()).result
-  .current;
 
 const VIEW: AttributeView = {
   either: undefined,
   failed: new Set(),
   index: indexAttributes([
     {
-      isDisabled: false,
-      isFilteringRequired: false,
+      ...BARE_ATTRIBUTE,
       name: "Round",
-      note: "",
       slug: "round",
     },
   ]),

@@ -1,13 +1,13 @@
 import { SlidersHorizontal } from "lucide-react";
 
+import { toNodes } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 
 import type {
-  AnyCatalogStripProperties,
   QueryBarPickStripProperties,
+  QueryBarStripProperties,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
-import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 
 // 🧩 Component
 
@@ -16,8 +16,8 @@ import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nod
  */
 export function DisplayStrip(
   properties: Readonly<
-    AnyCatalogStripProperties &
-      Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked">
+    Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked"> &
+      QueryBarStripProperties
   >,
 ): ReactNode {
   const {
@@ -32,7 +32,6 @@ export function DisplayStrip(
   } = properties;
 
   // 🪝 Hooks
-  const { toNodes } = useMenuNodes();
 
   // 🏗 Setup
   const items = toNodes(catalog.displays);

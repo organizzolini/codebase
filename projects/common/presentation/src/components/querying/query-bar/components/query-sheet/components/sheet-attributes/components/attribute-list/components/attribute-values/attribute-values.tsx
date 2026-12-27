@@ -3,15 +3,14 @@ import { cn } from "cn";
 import { Button } from "../../../../../../../../../../ui/button";
 import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
 import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
-
-import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
+import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
+import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 import { SheetChip } from "../sheet-chip/sheet-chip";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
 import type { SheetListing } from "../../../../../../query-sheet.types";
 import type { ReactNode } from "react";
-import { useAttributeRows } from "../../../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 
 // 🔖 Type
 
@@ -38,15 +37,14 @@ export function AttributeValues(
   const { attribute, path } = row;
   const { slug } = attribute;
   const isTyped = index.inputs.has(slug);
+  const values = isTyped ? [] : toRows(view, listPaths(view, path), []);
   const isLoading = loading.has(slug);
   const isFailed = failed.has(slug) && !isLoading;
+  const isListed = !isTyped && !isFailed && !isLoading && values.length > 0;
+
   // 🪝 Hooks
-  const { toRows } = useAttributeRows();
-  const { listPaths } = useAttributePaths();
 
   // 🏗 Setup
-  const values = isTyped ? [] : toRows(view, listPaths(view, path), []);
-  const isListed = !isTyped && !isFailed && !isLoading && values.length > 0;
 
   // 💪 Handlers
 
@@ -65,9 +63,11 @@ export function AttributeValues(
             attribute,
             className: cn("flex flex-col rounded-lg border", TOUCH_SIZED),
             either,
+            index,
             limits,
             onChange,
             query,
+            toIcon,
           })
         : null}
       {isFailed ? (

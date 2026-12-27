@@ -1,5 +1,4 @@
 import {
-  renderHook,
   cleanup,
   fireEvent,
   render,
@@ -9,22 +8,19 @@ import {
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { AttributeMenu } from "../../../attribute-menu/attribute-menu";
 import {
   renderSampleValuePanel,
   SAMPLE_ATTRIBUTES,
 } from "../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+import { tidyFilters } from "../../facet-actions.utilities";
 
 import { RowActions } from "./row-actions";
 
 import type { QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
-import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useFacetEdits } from "../../hooks/use-facet-edits/use-facet-edits";
-
-const { indexAttributes } = renderHook(() => useAttributeIndex()).result
-  .current;
-const { tidyFilters } = renderHook(() => useFacetEdits()).result.current;
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 const EMPTY: QueryState = { display: [], layout: "table" };
@@ -119,10 +115,8 @@ describe(RowActions, () => {
     render(
       <RowActions
         attribute={{
-          isDisabled: false,
-          isFilteringRequired: false,
+          ...BARE_ATTRIBUTE,
           name: "look",
-          note: "",
           slug: "look",
         }}
         className="row-actions"
@@ -236,28 +230,59 @@ describe(RowActions, () => {
     });
   });
 
-  it("keeps no claim on the focus after a Remove that leaves a filter", async () => {
+  it.each([
+    [
+      "typed and ticked",
+      [
+        { field: "weight", operator: "AT_LEAST", values: ["5"] },
+        { field: "weight", operator: "IS", values: ["heavy"] },
+      ],
+      "weight",
+    ],
+    [
+      "two range sets",
+      [
+        { field: "weight-by-ten", operator: "IS", values: ["10"] },
+        { field: "weight-by-hundred", operator: "IS", values: ["0"] },
+      ],
+      "weight",
+    ],
+  ] as const)("draws no button on a row filtered %s", (_label, rules, slug) => {
+    render(
+      <Harness
+        initial={{ ...EMPTY, filtering: { rules: [RED, ...rules] } }}
+        strip="filter"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "color options" })).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: `${slug} options` }),
+    ).toBeNull();
+  });
+
+  it("keeps no claim on the focus after a Remove that leaves a level", async () => {
     render(
       <Harness
         initial={{
           ...EMPTY,
-          filtering: { rules: [RED, { ...RED, values: ["blue"] }] },
+          grouping: { levels: ["weight-by-ten", "weight-by-hundred"] },
         }}
-        strip="filter"
+        strip="group"
       />,
     );
-    await openActions("color");
+    await openActions("weight");
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
-    // The other rule goes by other means, long after.
+    // The other level goes by other means, long after.
     const elsewhere = screen.getByRole("button", { name: "Clear" });
     elsewhere.focus();
     fireEvent.click(elsewhere);
 
-    expect(screen.queryByRole("button", { name: "color options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "weight options" })).toBeNull();
     expect(document.activeElement).toBe(elsewhere);
   });
 

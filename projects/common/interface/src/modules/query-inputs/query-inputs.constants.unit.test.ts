@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   METRICS_MAXIMUM_LENGTH,
   metricsSchema,
@@ -260,45 +259,6 @@ describe("query input schema", () => {
     });
   });
 
-  describe("grouping filters", () => {
-    const parseFilters = (filters: string[]): boolean =>
-      parses({ grouping: { filters, levels: ["abundance"] }, pagination });
-    const chosen = (count: number): string[] =>
-      slugs(count).map((slug) => `abundance/${slug}`);
-
-    it("accepts a filter of one of the levels", () => {
-      expect.hasAssertions();
-
-      expect(parseFilters(["abundance/perfect"])).toBe(true);
-    });
-
-    it("rejects a filter whose group is not one of the levels", () => {
-      expect.hasAssertions();
-
-      const { error } = schema.safeParse({
-        grouping: { filters: ["parity/even"], levels: ["abundance"] },
-        pagination,
-      });
-
-      expect(error?.issues.map(({ message }) => message)).toStrictEqual([
-        "A grouping's filters must belong to its levels.",
-      ]);
-    });
-
-    it("accepts the most filters and rejects one past them", () => {
-      expect.hasAssertions();
-
-      expect(parseFilters(chosen(GROUPING_MAXIMUM_FILTERS))).toBe(true);
-      expect(parseFilters(chosen(GROUPING_MAXIMUM_FILTERS + 1))).toBe(false);
-    });
-
-    it("rejects a malformed filter slug", () => {
-      expect.hasAssertions();
-
-      expect(parseFilters(["abundance//perfect"])).toBe(false);
-    });
-  });
-
   describe("sorting levels", () => {
     it("accepts the most levels", () => {
       expect.hasAssertions();
@@ -475,11 +435,10 @@ describe("query input schema", () => {
       expect(raised.safeParse(grouped(16, 3)).success).toBe(false);
     });
 
-    it("takes its own counts of headings, sort levels and attributes", () => {
+    it("takes its own counts of sort levels and attributes", () => {
       expect.hasAssertions();
 
       const narrow = queryInputSchema({
-        groupingFilters: 1,
         selectingAttributes: 1,
         sortingLevels: 1,
       });
@@ -490,14 +449,10 @@ describe("query input schema", () => {
 
       expect(
         [
-          {
-            grouping: { filters: ["a/b", "a/c"], levels: ["a"] },
-            pagination,
-          },
           { pagination, selecting: { attributes: ["weight", "color"] } },
           { pagination, sorting: { levels } },
         ].map((query) => narrow.safeParse(query).success),
-      ).toStrictEqual([false, false, false]);
+      ).toStrictEqual([false, false]);
     });
   });
 });

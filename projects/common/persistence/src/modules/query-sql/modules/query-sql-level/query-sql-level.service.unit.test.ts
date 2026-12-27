@@ -55,18 +55,14 @@ describe(QuerySqlLevelService, () => {
 
   describe("compileLevel", () => {
     it.each([
-      ["weight", undefined, "Unknown field weight."],
-      ["color", ["pink"], "Unknown value pink."],
-      ["material", ["glass"], "Unknown value glass."],
-      ["words", undefined, "words cannot be grouped by."],
-      ["name", ["a\0b"], "a\0b is not a text value."],
-      ["color", ["\0"], "\0 is not a text value."],
-    ])("refuses a level of %s headed %j", async (field, headings, message) => {
+      ["weight", "Unknown field weight."],
+      ["words", "words cannot be grouped by."],
+    ])("refuses a level of %s", async (field, message) => {
       expect.hasAssertions();
 
       await expect(
         service.compileLevel(
-          { field, headings, page: { limit: 1, offset: 0 } },
+          { field, page: { limit: 1, offset: 0 } },
           levelMap(),
           new QuerySqlBinder(),
         ),

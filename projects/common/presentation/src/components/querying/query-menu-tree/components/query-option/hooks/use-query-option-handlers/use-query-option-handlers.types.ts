@@ -2,11 +2,9 @@ import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
 
 // 🏷️ Types
 
-/** Whether the row links, and how its menu opens. */
+/** Whether the row links. */
 export interface UseQueryOptionHandlersOptions {
   isLink: boolean;
-  /** Opens the row's menu on its keys, saying whether the key was one. */
-  openMenuFromKey: (event: KeyboardEvent) => boolean;
 }
 
 /** A row's event handlers. */

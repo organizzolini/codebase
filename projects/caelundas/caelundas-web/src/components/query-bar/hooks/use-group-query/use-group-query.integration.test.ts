@@ -2,11 +2,14 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { ROOT_SLUG } from "../../../../../testing/calendar/calendar-builders";
 import {
   BUILDER_WAIT,
   findToolbar,
-  getFieldRow,
+  openAttributeRow,
+  openStripMenu,
   pickCalendarLayout,
+  tickAttributeRow,
 } from "../../../../../testing/calendar/calendar-page";
 import {
   dateParameter,
@@ -32,19 +35,6 @@ vi.setConfig({ testTimeout: 45_000 });
  */
 function groupedLink(date: string, grouping: LevelsGrouping): string {
   return `/?layout=table&${monthParameter(date)}&grouping=${encodeURIComponent(JSON.stringify(grouping))}`;
-}
-
-/**
- * Opens the Group menu, a nested checklist of what to group by.
- */
-async function openGroupBy(): Promise<HTMLElement> {
-  fireEvent.click(
-    within(
-      await within(await findToolbar()).findByRole("group", { name: "Group" }),
-    ).getByRole("button", { name: "Group" }),
-  );
-
-  return screen.findByTestId("query-menu-tree");
 }
 
 /**
@@ -92,10 +82,9 @@ describe("the link's grouping", () => {
       );
       const api = readServedApi();
 
-      await openGroupBy();
-      fireEvent.click(
-        within(getFieldRow("Element")).getByTestId("query-option-box"),
-      );
+      await openStripMenu("Group");
+      await openAttributeRow(ROOT_SLUG);
+      await tickAttributeRow("element");
 
       // Only the first of the levels picked is sent: an open group reads the next.
       await waitFor(() => {
@@ -112,12 +101,11 @@ describe("the link's grouping", () => {
     it("restores the grouping a link holds", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          filters: ["simple-aspect/simple-aspect-square"],
           levels: ["body", "simple-aspect"],
         }),
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupBodySquare");
+      await expect(readGrouping()).resolves.toBe("GroupBodySimple Aspect");
     });
 
     it("returns to Event Subtype when the last level is removed from the link", async () => {
@@ -127,7 +115,7 @@ describe("the link's grouping", () => {
 
       fireEvent.click(
         await within(await findToolbar()).findByRole("button", {
-          name: "Simple Aspect options",
+          name: "Simple Aspect",
         }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
@@ -148,9 +136,7 @@ describe("the link's grouping", () => {
         screen.findByTestId("layout-timeline"),
       ).resolves.toBeDefined();
 
-      await expect(readGrouping()).resolves.toBe(
-        "GroupStart / WeekdayMonthDay",
-      );
+      await expect(readGrouping()).resolves.toBe("GroupStartWeekdayMonthDay");
     });
 
     it.each(["Charts", "Totals"])(
@@ -198,47 +184,6 @@ describe("the link's grouping", () => {
   });
 
   /**
-   * Waits for the Group list to be open, which a pick must never close.
-   */
-  async function expectMenuOpen(): Promise<void> {
-    await expect(screen.findByTestId("query-menu-tree")).resolves.toBeDefined();
-  }
-
-  /**
-   * The row of the open Group list with a name.
-   */
-  function findRow(name: string): HTMLElement {
-    const row = within(screen.getByTestId("query-menu-tree"))
-      .getAllByRole("treeitem")
-      .find((item) => item.textContent.trim().startsWith(name));
-
-    if (row === undefined) {
-      throw new Error(`No row named ${name}`);
-    }
-
-    return row;
-  }
-
-  /**
-   * The attributes the link's grouping picks, in order.
-   */
-  function readGroupedAttributes(): string[] {
-    const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
-
-    if (router === undefined) {
-      return [];
-    }
-
-    const grouping = router.state.location.search.grouping as
-      | LevelsGrouping
-      | undefined;
-
-    return (grouping?.filters ?? []).map((filter) =>
-      filter.slice(filter.indexOf("/") + 1),
-    );
-  }
-
-  /**
    * The open link's parameters.
    */
   function readSearch(): Record<string, unknown> {
@@ -247,71 +192,17 @@ describe("the link's grouping", () => {
     return { ...router?.state.location.search };
   }
 
-  describe("the Group menu from the default", () => {
-    it("stays open across every pick, from the first to the last", async () => {
-      await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
-
-      const strip = await screen.findByTestId("group-strip");
-
-      fireEvent.click(
-        within(strip).getByRole("button", { name: "Event Subtype" }),
-      );
-      await expectMenuOpen();
-
-      const sign = getFieldRow("Sign");
-
-      expect(sign.getAttribute("aria-checked")).toBe("false");
-
-      // The arrow opens the field to its values, and picks nothing.
-      fireEvent.keyDown(sign, { key: "ArrowRight" });
-      fireEvent.click(await waitFor(() => findRow("Aries")));
-
-      await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual(["sign-aries"]);
-      });
-      await expectMenuOpen();
-
-      fireEvent.click(findRow("Cancer"));
-
-      await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual([
-          "sign-aries",
-          "sign-cancer",
-        ]);
-      });
-      await expectMenuOpen();
-
-      expect(within(strip).getByText("2 of 2 Signs")).toBeDefined();
-
-      fireEvent.click(findRow("Aries"));
-      await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual(["sign-cancer"]);
-      });
-      fireEvent.click(findRow("Cancer"));
-
-      await waitFor(() => {
-        expect(readGroupedAttributes()).toStrictEqual([]);
-      });
-      await expectMenuOpen();
-    });
-  });
-
   describe("the Group facet beside the filter", () => {
-    it("writes no filter rule when the grouping is narrowed to a value", async () => {
+    it("writes no filter rule when an attribute is grouped by", async () => {
       await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
-
-      const strip = await screen.findByTestId("group-strip");
       const before = readSearch()["filtering"];
 
-      fireEvent.click(
-        within(strip).getByRole("button", { name: "Event Subtype" }),
-      );
-      await screen.findByTestId("query-menu-tree");
-      fireEvent.keyDown(getFieldRow("Sign"), { key: "ArrowRight" });
-      fireEvent.click(await waitFor(() => findRow("Aries")));
+      await openStripMenu("Group");
+      await openAttributeRow(ROOT_SLUG);
+      await tickAttributeRow("sign");
 
       await waitFor(() => {
-        expect(readSearch()["grouping"]).toBeDefined();
+        expect(readSearch()["grouping"]).toStrictEqual({ levels: ["sign"] });
       });
 
       expect(readSearch()["filtering"]).toStrictEqual(before);
@@ -336,16 +227,15 @@ describe("the link's grouping", () => {
     it("draws the levels it names, sending each as written", async () => {
       await renderCalendarRoute(
         groupedLink("2026-03-04", {
-          filters: ["sign/sign-aries", "element/element-fire"],
           levels: ["sign", "element"],
         }),
       );
 
-      await expect(readGrouping()).resolves.toBe("GroupAriesFire");
+      await expect(readGrouping()).resolves.toBe("GroupSignElement");
       await waitFor(() => {
         expect(
           readServedApi().requests.calendarEvents.at(-1)?.grouping,
-        ).toStrictEqual([["sign-aries"]]);
+        ).toStrictEqual([["sign"]]);
       });
     });
   });

@@ -1,15 +1,25 @@
 import { useSearch } from "@tanstack/react-router";
 
+import {
+  expandQuery,
+  toLayoutAttributes,
+} from "../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
+
 import { NO_LEVELS } from "./event-groups.constants";
 
+import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
+import type { LayoutName } from "../use-layout-parameters/layout-names.types";
 import type { UseGroupQueryResult } from "./use-group-query.types";
 
 // 🧩 Hook
 
 /**
- * Reads the link's grouping.
+ * Reads the link's grouping, its roots written out as the layout offers them.
  */
-export function useGroupQuery(): UseGroupQueryResult {
+export function useGroupQuery(
+  attributes: readonly AttributeFieldsFragment[] = [],
+  layout?: LayoutName,
+): UseGroupQueryResult {
   // 🪝 Hooks
   const group = useSearch({
     from: "/",
@@ -18,11 +28,15 @@ export function useGroupQuery(): UseGroupQueryResult {
   });
 
   // 🏗 Setup
+  const { grouping } = expandQuery(
+    { grouping: group },
+    toLayoutAttributes(attributes, { layout }),
+  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { isDefault: group === undefined, value: group ?? NO_LEVELS };
+  return { isDefault: grouping === undefined, value: grouping ?? NO_LEVELS };
 }

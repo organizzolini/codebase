@@ -4,9 +4,9 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  formatValue,
+  nameOf,
   TableCell,
-  useResultFormat,
-  useQueryCatalog,
 } from "@codebase/presentation";
 
 import { NumberLink } from "../../../number-link/number-link";
@@ -42,8 +42,6 @@ export function NumberEntry(
   const { attributes, className, columns, layout, row } = properties;
 
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
-  const { formatValue } = useResultFormat();
 
   // 🏗 Setup
   const badges = row.tags.map((tag) => (

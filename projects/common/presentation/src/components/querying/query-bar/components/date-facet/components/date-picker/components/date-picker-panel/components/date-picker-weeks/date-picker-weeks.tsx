@@ -2,7 +2,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "../../../../../../../../../../ui/button";
-import { useDatePeriods } from "../../hooks/use-date-periods/use-date-periods";
+import {
+  formatMonthCursor,
+  getMonthCursor,
+  listWeekCells,
+  shiftMonthCursor,
+} from "../../date-picker-panel.utilities";
 
 import type { DateRangeValue } from "../../../../date-picker.types";
 import type { ReactNode } from "react";
@@ -30,8 +35,6 @@ export function DatePickerWeeks(
   const { className, onSelect, range, today } = properties;
 
   // 🪝 Hooks
-  const { formatMonthCursor, getMonthCursor, listWeekCells, shiftMonthCursor } =
-    useDatePeriods();
   const [cursor, setCursor] = useState(() => getMonthCursor(range));
 
   // 🏗 Setup

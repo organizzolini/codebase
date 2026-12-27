@@ -8,7 +8,15 @@ import { DatePickerModes } from "./components/date-picker-modes/date-picker-mode
 import { DatePickerPeriods } from "./components/date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-weeks";
 import { MODE_PERIODS } from "./date-picker-panel.constants";
-import { useDatePeriods } from "./hooks/use-date-periods/use-date-periods";
+import {
+  getPeriod,
+  getRangeMode,
+  getSmallestHint,
+  getToday,
+  resolveMode,
+  toLocalDate,
+  toLocalDay,
+} from "./date-picker-panel.utilities";
 
 import type { DatePickerMode, DateRangeValue } from "../../date-picker.types";
 import type { ReactNode } from "react";
@@ -41,15 +49,6 @@ export function DatePickerPanel(
   const { className, onApply, onClose, range, smallest, timeZone } = properties;
 
   // 🪝 Hooks
-  const {
-    getPeriod,
-    getRangeMode,
-    getSmallestHint,
-    getToday,
-    resolveMode,
-    toLocalDate,
-    toLocalDay,
-  } = useDatePeriods();
   // Read outside an initializer, which would deepen this call stack.
   const rangeMode = getRangeMode(range);
   const [pickedMode, setPickedMode] = useState<DatePickerMode>(rangeMode);

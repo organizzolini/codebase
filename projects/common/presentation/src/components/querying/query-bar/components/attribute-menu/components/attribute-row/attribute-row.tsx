@@ -3,7 +3,15 @@ import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
+import { countFilterNodes } from "../../../../query-bar.utilities";
+import { toggleFilter, toggleLevel } from "../../attribute-menu.utilities";
 
+import {
+  toCaps,
+  toOverReason,
+  toReferences,
+  toRowHandlers,
+} from "./attribute-row.utilities";
 import { RowFacts } from "./components/row-facts/row-facts";
 
 import type {
@@ -11,11 +19,6 @@ import type {
   AttributeView,
 } from "../../attribute-menu.types";
 import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
-import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
-import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
-import { useFilterToggle } from "../../hooks/use-filter-toggle/use-filter-toggle";
-import { useLevelToggle } from "../../hooks/use-level-toggle/use-level-toggle";
-import type { UseAttributeRowsResult } from "./hooks/use-attribute-rows/use-attribute-rows.types";
 
 // 🔖 Type
 
@@ -61,11 +64,6 @@ export function AttributeRow(
   const { either, index, limits, query, strip } = properties.view;
 
   // 🪝 Hooks
-  const { countFilterNodes } = useQueryCatalog();
-  const { toCaps, toOverReason, toReferences, toRowHandlers } =
-    useAttributeRows();
-  const { toggleFilter } = useFilterToggle();
-  const { toggleLevel } = useLevelToggle();
   const baseId = useId();
 
   // 🏗 Setup
@@ -170,7 +168,7 @@ export function AttributeRow(
           {icon}
         </span>
       )}
-      {toText(toReferences, row, baseId, tabIndex)}
+      {toText(row, baseId, tabIndex)}
       {end ? <span data-slot="attribute-end">{end}</span> : null}
       {opens ? (
         <ChevronRight
@@ -186,7 +184,6 @@ export function AttributeRow(
 
 /** A row's name and facts, path and note, why it is blocked and its link. */
 function toText(
-  toReferences: UseAttributeRowsResult["toReferences"],
   row: AttributeRowModel,
   baseId: string,
   tabIndex: number,

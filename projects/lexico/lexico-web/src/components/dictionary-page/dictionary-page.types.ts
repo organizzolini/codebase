@@ -3,7 +3,7 @@ import type {
   DictionaryLemmasQuery,
 } from "../../graphql/generated/operations";
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QuerySearchWay,
   QueryState,
 } from "@codebase/presentation";
@@ -27,7 +27,7 @@ export interface CatalogOptions {
 }
 
 /** The query bar's catalog, knowing the dictionary's default columns. */
-export interface DictionaryCatalog extends AttributeCatalog {
+export interface DictionaryCatalog extends QueryCatalog {
   /** What a query that names no selection selects. */
   defaultSelecting: NonNullable<QueryState["selecting"]>;
   /** What the search box searches. */

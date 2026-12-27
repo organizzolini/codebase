@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "../../../../../../../../../../ui/button";
-
+import { toFacetName } from "../../../../../../../facet-actions/components/facet-name/facet-name.utilities";
 import { FacetOperator } from "../../../../../../../facet-actions/components/facet-operator/facet-operator";
 import { FacetActions } from "../../../../../../../facet-actions/facet-actions";
 
@@ -15,7 +15,6 @@ import type {
   SheetPick,
 } from "../../../../../../query-sheet.types";
 import type { ReactNode } from "react";
-import { useFacetName } from "../../../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 
 // 🔐 Private Constants
 
@@ -27,7 +26,14 @@ const WRAPPED =
 /** One pick, and what its name, operator and values do. */
 export interface PickedFacetProperties extends Pick<
   QuerySheetBinding,
-  "limits" | "onChange" | "onCollapseAll" | "onExpandAll" | "query"
+  | "canCollapse"
+  | "canExpand"
+  | "limits"
+  | "onChange"
+  | "onCollapseAll"
+  | "onExpandAll"
+  | "query"
+  | "toIcon"
 > {
   className?: string | undefined;
   index: AttributeIndex;
@@ -52,12 +58,14 @@ export function PickedFacet(
   const { className, index, onChange, pick, query } = properties;
   const { limits, onCollapseAll, onExpandAll, onOr, onValues } = properties;
   const { onRemove, strip } = properties;
-  const { toFacetName } = useFacetName();
   const { at, either, field } = pick;
   const { name, operator, values } = toFacetName(index, query, { at, strip });
   const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
   const Arrow = isAscending ? ArrowUp : ArrowDown;
   const isGroup = strip === "group";
+  const attribute = index.attributes.get(
+    isGroup ? (index.steps.get(field) ?? field) : field,
+  );
 
   // 🪝 Hooks
 
@@ -82,6 +90,8 @@ export function PickedFacet(
       )}
       <FacetActions
         at={at}
+        canCollapse={isGroup ? properties.canCollapse : undefined}
+        canExpand={isGroup ? properties.canExpand : undefined}
         index={index}
         onChange={onChange}
         onCollapseAll={isGroup ? onCollapseAll : undefined}
@@ -99,6 +109,7 @@ export function PickedFacet(
             data-name=""
             variant="ghost"
           >
+            {attribute && properties.toIcon?.(attribute)}
             {name}
             {strip === "sort" ? (
               <>

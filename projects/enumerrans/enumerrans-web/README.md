@@ -53,7 +53,7 @@ A query that names no selection shows what the API marks with `isSelectingDefaul
 order: divisor count, divisor sum and aliquot sum.
 
 The link keeps the whole query, including which headings are open and their pages (`open`,
-keyed by the headings' filters joined by `>`) and which strips are folded (`folded`).
+keyed by the headings' filters joined by `>`).
 `open` takes at most 6,000 characters of the link: further headings are not opened, which
 the page says, and a longer link keeps its first. An empty level says "No results".
 

@@ -1,7 +1,7 @@
-import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
+import { expandLevels } from "@codebase/presentation";
 
 import {
   AttributesDocument,
@@ -22,9 +22,6 @@ import type {
   NumbersQueryVariables,
 } from "../../src/graphql/generated/operations";
 import type { FixtureAttribute } from "./tag-graph";
-import { useAttributeIndex } from "@codebase/presentation";
-
-const { expandLevels } = renderHook(() => useAttributeIndex()).result.current;
 
 /** A mock API: its reads, and a way to fail them. */
 export interface NumbersApi {

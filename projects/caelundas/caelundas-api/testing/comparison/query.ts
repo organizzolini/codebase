@@ -43,7 +43,6 @@ const itemSchema = z.object({
 export interface Asked {
   attributes?: string[];
   filtering?: Node[];
-  filters?: string[];
   levels?: string[];
   metrics?: string[];
   page?: number;
@@ -87,38 +86,29 @@ export function toFiltering(items: unknown): undefined | { root: Node } {
 
 /**
  * The recorded levels as the shared grouping.
- * @throws for a level of several attributes, which the shared language has none of.
+ * @throws for a level of anything but one whole field, all a grouping holds.
  */
 export function toGrouping(levels: readonly (readonly string[])[]): {
-  filters: string[];
   levels: string[];
 } {
-  const filters: string[] = [];
   const names = levels.map((entries) => {
-    const fields = new Set(entries.map((entry) => fieldOf(entry)));
-    const [field = ""] = fields;
+    const [entry = ""] = entries;
+    const field = fieldOf(entry);
 
-    if (fields.size !== 1) {
+    if (entries.length !== 1 || toExternalKey(entry) !== field) {
       throw new Error(`No level holds ${entries.join(" and ")}.`);
-    }
-
-    for (const entry of entries) {
-      const key = toExternalKey(entry);
-
-      if (key !== field) filters.push(`${field}/${key}`);
     }
 
     return field;
   });
 
-  return { filters, levels: names };
+  return { levels: names };
 }
 
 /** The variables of one read: its filter nodes all holding, over one page. */
 export function toVariables({
   attributes,
   filtering = [],
-  filters,
   levels,
   metrics,
   page = 1,
@@ -130,7 +120,7 @@ export function toVariables({
     metrics,
     query: {
       ...(filtering.length > 0 && { filtering: { root: { and: filtering } } }),
-      ...(levels && { grouping: { filters, levels } }),
+      ...(levels && { grouping: { levels } }),
       pagination: { page, size },
       path,
       ...(attributes && { selecting: { attributes } }),

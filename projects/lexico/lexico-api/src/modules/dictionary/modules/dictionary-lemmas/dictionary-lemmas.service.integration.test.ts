@@ -500,10 +500,6 @@ describe("dictionary lemmas integration suite", () => {
       [{ grouping, path: ["part-of-speech/nope"] }, "NOT_FOUND"],
       [{ grouping, path: ["shade/red"] }, "NOT_FOUND"],
       [{ grouping: { levels: ["lemma"] } }, "BAD_USER_INPUT"],
-      [
-        { grouping: { filters: ["gender/nope"], levels: ["gender"] } },
-        "NOT_FOUND",
-      ],
       [{ path: ["part-of-speech/noun"] }, "BAD_USER_INPUT"],
       [{ pagination: { page: 1, size: 101 } }, "BAD_USER_INPUT"],
       [{ viewing: { view: "all" } }, "NOT_FOUND"],

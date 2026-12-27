@@ -1,19 +1,14 @@
 import { ListChecks } from "lucide-react";
 
+import { toReplaceMenu } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
+import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
 
-import { ATTRIBUTE_PREFIX } from "./select-strip.constants";
+import { toSelectMenu, toSharedChoices } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
-import type {
-  AnyCatalogStripProperties,
-  QueryAttribute,
-} from "../../../../query-bar.types";
+import type { QueryBarStripProperties } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
-import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
-import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
-import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
-import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
 
 // 🧩 Component
 
@@ -21,37 +16,20 @@ import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
  * Renders the select strip: the attributes each item returns, and the metrics each group does.
  */
 export function SelectStrip(
-  properties: Readonly<AnyCatalogStripProperties>,
+  properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
   const { catalog, className, icon = ListChecks } = properties;
 
   // 🪝 Hooks
-  const { toAttributeTree, toReplaceMenu } = useMenuNodes();
-  const { toFold } = useQueryCatalog();
-  const { toListOptions } = useListOptions();
-  const { toOptionChoices, toSelectMenu, toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
-  const withStrips: QueryAttribute[] = [];
-
-  // Only an old attribute nests its rows by parents.
-  for (const attribute of catalog.attributes) {
-    if ("strips" in attribute) withStrips.push(attribute);
-  }
-
-  const choices =
-    toSharedChoices(catalog) ??
-    toOptionChoices(
-      withStrips,
-      toAttributeTree(withStrips, "select", ATTRIBUTE_PREFIX).rows,
-    );
   const {
     chosen,
     items,
     limit,
     onValueChange: handleChange,
     values,
-  } = toSelectMenu(properties, choices);
+  } = toSelectMenu(properties, toSharedChoices(catalog));
 
   // 💪 Handlers
   const facets: QueryFacetModel[] = [];
@@ -105,12 +83,11 @@ export function SelectStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  // The shared attributes may mark none as selectable.
-  return choices.isShared && !properties.facets && items.length === 0 ? null : (
+  // The catalog may mark nothing as selectable.
+  return !properties.facets && items.length === 0 ? null : (
     <QueryStrip
       added={properties.facets}
       className={className}
-      fold={toFold(properties, "select")}
       menus={properties.menus}
       model={{
         facets,
@@ -121,7 +98,6 @@ export function SelectStrip(
           multiple: true,
           onValueChange: handleChange,
           value: values,
-          verb: "Select",
         },
         title: "Select",
       }}

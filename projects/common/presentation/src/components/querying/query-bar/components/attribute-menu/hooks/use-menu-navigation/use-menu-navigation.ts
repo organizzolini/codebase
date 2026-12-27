@@ -6,13 +6,19 @@ import {
   useState,
 } from "react";
 
+import {
+  focusColumn,
+  leaveOnKey,
+  toOpenPath,
+  toSelector,
+} from "./use-menu-navigation.utilities";
+
 import type { AttributeRowModel } from "../../attribute-menu.types";
 import type {
   ColumnFocus,
   UseMenuNavigationOptions,
   UseMenuNavigationResult,
 } from "./use-menu-navigation.types";
-import { useColumnFocus } from "./hooks/use-column-focus/use-column-focus";
 
 // 🧩 Hook
 
@@ -25,7 +31,6 @@ export function useMenuNavigation(
   const { index, onClose, onOpen, opensOn, strip } = options;
 
   // 🪝 Hooks
-  const { focusColumn, leaveOnKey, toOpenPath, toSelector } = useColumnFocus();
   const idPrefix = useId();
   const rootReference = useReference<HTMLDivElement>(null);
   const pending = useReference<ColumnFocus | null>(null);

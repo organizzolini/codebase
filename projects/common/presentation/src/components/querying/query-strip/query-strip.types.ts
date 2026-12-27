@@ -9,46 +9,29 @@ import type { ReactNode } from "react";
 /** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
   /**
-   * Opens the facet's actions from its name, in place of the ellipsis. Select's
-   * come from `options`, and its `menu` is what Replace opens.
+   * Opens the facet's actions from its name. Select's come from `options`, and
+   * its `menu` is what Replace opens.
    */
   actions?: FacetSource | undefined;
   /**
    * Why the facet cannot change; it draws locked, without menus or segments.
    */
   lockedReason?: string | undefined;
-  /**
-   * The ellipsis menu; the facet has none when absent.
-   */
+  /** What Select's actions do. */
   options?: QueryFacetOptions | undefined;
   /**
    * A sort's order, drawn as an arrow.
    */
   order?: QuerySortOrder | undefined;
-  /**
-   * Stays drawn while the strip is folded, and is not counted.
-   */
-  pinned?: boolean | undefined;
   segments?: readonly QueryFacetSegmentModel[] | undefined;
 }
 
-/** What a facet's ellipsis can do; some options show only with handlers. */
+/** What a Select facet's actions can do. */
 export interface QueryFacetOptions {
-  /** Leaves Remove out, for a facet that stays. */
-  isKept?: boolean | undefined;
-  onAnother?: (() => void) | undefined;
-  onCollapseAll?: (() => void) | undefined;
-  onExpandAll?: (() => void) | undefined;
-  onFold?: (() => void) | undefined;
   onMoveLeft?: (() => void) | undefined;
   onMoveRight?: (() => void) | undefined;
   onOnly?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
-  onReverse?: (() => void) | undefined;
-  /**
-   * The order reversing goes to, which names the option.
-   */
-  reverseTo?: QuerySortOrder | undefined;
 }
 
 /** A button beside a facet's first, with what it may open. */
@@ -103,7 +86,7 @@ export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
 /** How a strip's menus search and open; a menu's own settings win. */
 export type QueryMenuOptions = Pick<
   QueryMenuTreeProperties,
-  "noteBranches" | "pickOnEnter" | "placeholder" | "plain" | "revealPicks"
+  "noteBranches" | "pickOnEnter" | "placeholder" | "revealPicks"
 >;
 
 /** Which way a sort level orders, named as the GraphQL enum is. */
@@ -113,13 +96,6 @@ export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 export interface QueryStripAdditions {
   after?: readonly QueryFacetModel[] | undefined;
   before?: readonly QueryFacetModel[] | undefined;
-}
-
-/** Whether a strip is folded, and how it folds and unfolds. */
-export interface QueryStripFold {
-  isFolded: boolean;
-  onFold: () => void;
-  onUnfold: () => void;
 }
 
 /** What a strip's component gives, which the view only renders. */

@@ -3,8 +3,9 @@ import { useEffect } from "react";
 
 import { toError } from "../../query-results.utilities";
 
+import { findPageTotal } from "./use-query-read.utilities";
+
 import type { QueryPageRead, UseQueryReadResult } from "./use-query-read.types";
-import { useLevelReads } from "./hooks/use-level-reads/use-level-reads";
 
 // 🧩 Hook
 
@@ -18,7 +19,6 @@ export function useQueryRead<TAnswer extends { total: number }>(
   onTotal?: (total: number) => void,
 ): UseQueryReadResult<TAnswer> {
   // 🪝 Hooks
-  const { findPageTotal } = useLevelReads();
   const { data, error, isError, refetch } = useQuery(options);
   const client = useQueryClient();
 

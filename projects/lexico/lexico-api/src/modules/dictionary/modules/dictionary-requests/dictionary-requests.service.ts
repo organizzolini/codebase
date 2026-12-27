@@ -190,17 +190,12 @@ export class DictionaryRequestsService {
       throw this.dictionaryErrorsService.notFound("view", query.viewing.view);
 
     const levels = this.levelsOf(query);
-    // Chosen headings narrow no lemmas, but must exist.
-    const chosen = (query.grouping?.filters ?? []).map((reference) =>
-      this.headingOf(reference),
-    );
     const path = this.pathOf(query.path ?? [], levels);
     const sorts = this.sortsOf(query);
 
     const { filtering, pagination } = query;
 
     return {
-      chosen,
       // Expanded once parsed: the limits count the tree as sent.
       filtering: filtering
         ? {

@@ -1,5 +1,5 @@
 import { Button } from "../../../../../../../../../../ui/button";
-import { useDatePeriods } from "../../hooks/use-date-periods/use-date-periods";
+import { countRangeDays, formatRange } from "../../date-picker-panel.utilities";
 
 import { TODAY_LABELS } from "./date-picker-footer.constants";
 
@@ -39,7 +39,6 @@ export function DatePickerFooter(
   const { className, hint, mode, onToday, range } = properties;
 
   // 🪝 Hooks
-  const { countRangeDays, formatRange } = useDatePeriods();
 
   // 🏗 Setup
   const days = countRangeDays(range);

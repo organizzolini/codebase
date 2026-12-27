@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
+
 import { useOptionGroups } from "./use-option-groups";
 
 import type { QueryState } from "../../../../../../../../query-bar.types";
@@ -25,13 +27,12 @@ const SIZE: Attribute = {
       slug: "by-hundred",
     },
   ],
-  isDisabled: false,
-  isFilteringRequired: false,
+  ...BARE_ATTRIBUTE,
   name: "Size",
-  note: "",
   slug: "size",
 };
 const EMPTY: QueryState = { display: [], layout: "table" };
+const VALUES = { onTick: vi.fn<(slug: string) => void>(), rows: [] };
 
 describe(useOptionGroups, () => {
   it("writes one filter in the ranges' order, and leaves an equal one of another or alone", () => {
@@ -51,6 +52,7 @@ describe(useOptionGroups, () => {
         either: "a",
         onChange,
         query,
+        values: VALUES,
       }),
     );
 
@@ -75,6 +77,7 @@ describe(useOptionGroups, () => {
         either: undefined,
         onChange: vi.fn<(query: QueryState) => void>(),
         query: EMPTY,
+        values: VALUES,
       }),
     );
     const listOpen = (): (boolean | string)[][] =>
@@ -91,6 +94,45 @@ describe(useOptionGroups, () => {
     expect(listOpen()).toStrictEqual([
       ["by-ten", true],
       ["by-hundred", true],
+    ]);
+  });
+
+  it("heads the attribute's own values first, open where one is ticked", () => {
+    const { result } = renderHook(() =>
+      useOptionGroups({
+        attribute: SIZE,
+        either: undefined,
+        onChange: vi.fn<(query: QueryState) => void>(),
+        query: EMPTY,
+        values: {
+          ...VALUES,
+          rows: [
+            {
+              attribute: { ...BARE_ATTRIBUTE, name: "Tiny", slug: "tiny" },
+              beneath: undefined,
+              blocked: undefined,
+              box: "on",
+              isDisabled: false,
+              isExpanded: undefined,
+              path: ["size", "tiny"],
+              place: undefined,
+              trail: undefined,
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(
+      result.current.groups.map(({ isOpen, name, picked }) => [
+        name,
+        isOpen,
+        picked,
+      ]),
+    ).toStrictEqual([
+      ["Values", true, 1],
+      ["By ten", false, 0],
+      ["By hundred", false, 0],
     ]);
   });
 });

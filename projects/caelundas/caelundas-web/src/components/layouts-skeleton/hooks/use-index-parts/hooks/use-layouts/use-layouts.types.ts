@@ -12,7 +12,7 @@ export interface UseLayoutsResult {
    */
   createDatePicker: CreateDatePicker;
   /**
-   * The class names of the layout under the toolbar: a phone's fills the viewport less a strip.
+   * The layout's class names, narrower on a phone.
    */
   getLayoutClassName: (compact: boolean) => string;
   /**

@@ -1,21 +1,12 @@
-import {
-  renderHook,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../../../../../attribute-menu/attribute-menu.fixtures";
+import { indexAttributes } from "../../../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { PickedFacet } from "./picked-facet";
 
 import type { PickedFacetProperties } from "./picked-facet";
-import { useAttributeIndex } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-
-const { indexAttributes } = renderHook(() => useAttributeIndex()).result
-  .current;
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 
