@@ -139,7 +139,9 @@ projects the task was scoped to. Nothing escapes a verdict, because
 It takes `base`, `head`, `output`, and `maximumCharacters`, as `callidescope
 compare` does, and prints what that command prints for the same project. It is
 never cached and passes whatever changed. `base` defaults to
-`defaultBase` in `nx.json`, else origin's default branch, else `main`.
+`defaultBase` in `nx.json`, else origin's default branch, else `main`. A local branch of the name wins over
+origin's, even one behind it: `"defaultBase": "origin/main"` or `--base` avoids
+a stale one.
 
 ```bash
 nx run callidescope-core:callidescope-compare --base=origin/main --output=comparison.md

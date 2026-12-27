@@ -15,12 +15,14 @@ npx @callidescope/cli compare --config callidescope.config.ts --base origin/main
 To compare one commit, give it and its parent: `--base <sha>^ --head <sha>`.
 
 `--base` defaults to origin's default branch, else `main`; in the Nx target,
-to `defaultBase` in `nx.json` first.
+to `defaultBase` in `nx.json` first. A local branch wins over origin's of
+that name, even a stale one: name `origin/main` to avoid that.
 
 It needs a git repository with installed packages. Packages come from the
 nearest `node_modules` at or above the working directory; Yarn Plug'n'Play is
-not supported. Each side's heap is 30% of the memory there is:
-`NODE_OPTIONS=--max-old-space-size=<megabytes>` sets another. Comparing every
+not supported. Each side's heap is 30% of the memory there is, not counting what
+other programs use: `NODE_OPTIONS=--max-old-space-size=<megabytes>` sets a
+smaller one. Comparing every
 project of a large workspace takes much memory and time: name directories while
 working. `share no commit` in a shallow clone means fetching history (`git fetch
 --unshallow`) or naming a ref that has it.

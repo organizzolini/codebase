@@ -336,16 +336,26 @@ refused before anything is compared.
 
 Without `--base`, the comparison starts where the branch left origin's default
 branch (`origin/HEAD`, which `git remote set-head origin --auto` records), else
-`main`. A branch that only origin has can be named without `origin/`.
+`main`. A branch that only origin has can be named without `origin/`. A local
+branch of that name wins, even one behind origin's: name `origin/main` to avoid
+a stale `main`.
 
 Packages come from the nearest `node_modules` at or above the folder the command
-runs in. A dependency that a package of the repository satisfies, by name and
-version, uses that ref's own copy. Yarn Plug'n'Play has no `node_modules`, so it
-is not supported.
+runs in that holds any. Yarn Plug'n'Play fills none, so it is not supported. A
+dependency on a package of the repository uses that ref's own copy:
+
+- `workspace:` always means the repository's package of that name.
+- `file:`, `link:` and `portal:` mean the folder they name.
+- A version range means the package installed from outside the repository when it
+  satisfies the range, else the repository's package of that name whose version
+  does. As in npm, `^1.0.0` is not satisfied by a prerelease such as
+  `1.2.0-beta.1`, so a package renamed at one is not followed.
+- `npm:` and `catalog:` are followed only through what is installed.
 
 Both refs are measured at once, each with a heap of 30% of the memory there is,
-a container's limit included. To choose another, set
-`NODE_OPTIONS=--max-old-space-size=<megabytes>`, which each gets.
+a container's limit included. What other programs already use is not counted, so
+on a busy machine set a smaller one, which each gets:
+`NODE_OPTIONS=--max-old-space-size=<megabytes>`.
 
 ## Depth and breadth for named callables
 

@@ -99,7 +99,7 @@ describe("the packed callidescope command", () => {
       "export function entry(): void {\n  helper();\n}\n\nfunction helper(): void {\n  leaf();\n}\n\nfunction leaf(): void {}\n",
     );
     // A comparison needs installed packages, which both sides link to.
-    fs.mkdirSync(path.join(directory, "node_modules"));
+    writeFileTree(directory, { "node_modules/installed/index.js": "" });
 
     return directory;
   }
@@ -261,6 +261,13 @@ describe("the packed callidescope command", () => {
 
     expect(unsupported.exitCode).toBe(1);
     expect(unsupported.stderr).toContain("Yarn Plug'n'Play");
+
+    // Left behind by a move away from Plug'n'Play, the file means nothing.
+    writeFileTree(directory, { "node_modules/installed/index.js": "" });
+    const leftover = await callidescope(directory, ["compare"]);
+
+    expect(leftover.stderr).not.toContain("Plug'n'Play");
+    expect(leftover.exitCode).toBe(0);
   });
 
   it("bundles the workspace's private packages", () => {
