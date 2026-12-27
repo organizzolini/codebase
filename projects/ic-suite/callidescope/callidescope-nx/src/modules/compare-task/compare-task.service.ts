@@ -59,7 +59,8 @@ export class CompareTaskService {
     const configurationPath = this.optionsService.readConfiguration(
       options.configuration,
     );
-    const base = options.base === undefined ? undefined : String(options.base);
+    const named = options.base ?? context.nxJsonConfiguration.defaultBase;
+    const base = named === undefined ? undefined : String(named);
     const head = options.head === undefined ? undefined : String(options.head);
 
     if (projectDirectory !== undefined) {

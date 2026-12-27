@@ -140,6 +140,56 @@ describe("the callidescope plugin installed from a registry", () => {
     );
   });
 
+  it("reports every affected project since nx.json's defaultBase", async () => {
+    expect.hasAssertions();
+
+    // The workspace's own base, which this checkout has of origin alone.
+    const configuration = path.join(workspace.directory, "nx.json");
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
+        defaultBase: "release",
+      }),
+    );
+    fs.writeFileSync(
+      path.join(workspace.directory, ".gitignore"),
+      "node_modules\n.nx\n",
+    );
+
+    for (const args of [
+      ["init", "--initial-branch=work"],
+      ["add", "--all"],
+      [
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--message=release",
+      ],
+      ["update-ref", "refs/remotes/origin/release", "HEAD"],
+    ]) {
+      const result = await workspace.command("git", args).run();
+
+      expect(result).toMatchObject({ exitCode: 0 });
+    }
+
+    fs.writeFileSync(
+      path.join(workspace.directory, "packages/healthy/src/index.ts"),
+      CHAIN.replace(
+        "third(): void {}",
+        "third(): void {\n  fourth();\n}\n\nfunction fourth(): void {}",
+      ),
+    );
+    const result = await runTarget("tools:callidescope-compare");
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("**Call stacks:** 1 deeper");
+  }, 900_000);
+
   it("declares every package its published code imports", () => {
     // pnpm links only the plugin at the root; its packages sit in its store.
     const packages = fs.globSync(

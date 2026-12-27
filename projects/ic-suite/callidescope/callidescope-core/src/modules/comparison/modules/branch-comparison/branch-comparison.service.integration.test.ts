@@ -512,18 +512,6 @@ describe("branchComparisonService (integration)", PROCESSES, () => {
     );
   });
 
-  it("gives each side a heap that holds a whole workspace", async () => {
-    expect.hasAssertions();
-
-    const repository = await comparedRepository(FILES);
-    const exchange = vi.spyOn(SidesService.prototype, "exchange");
-    await repository.compare();
-
-    expect(exchange.mock.lastCall?.[0].nodeFlags).toStrictEqual([
-      "--max-old-space-size=7168",
-    ]);
-  });
-
   it(
     "compares two sides measured in processes of their own",
     PROCESSES,

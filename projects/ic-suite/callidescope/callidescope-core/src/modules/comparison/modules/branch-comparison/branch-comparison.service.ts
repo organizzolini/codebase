@@ -16,7 +16,6 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 
 import {
   MissingComparedProjectError,
-  SIDE_NODE_FLAGS,
   SIDE_PREFIX,
   SIDE_SCRIPT,
 } from "./branch-comparison.constants";
@@ -65,7 +64,6 @@ export class BranchComparisonService {
 
     const outcomes = await this.sidesService.exchange({
       branch,
-      nodeFlags: SIDE_NODE_FLAGS,
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,
       requestFor: ({ directory }, side): SideRequest => ({
@@ -124,9 +122,7 @@ export class BranchComparisonService {
 
     // Everything is read inside, since both sides are gone once removed.
     try {
-      for (const { directory } of [branch.before, branch.after]) {
-        this.snapshotsService.prepare({ directory, root: branch.root });
-      }
+      this.snapshotsService.prepare({ branch, workingDirectory });
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);

@@ -2,12 +2,6 @@
 
 // 🔑 Public Constants
 
-/**
- * A side's heap. A whole workspace peaks near 5 GB, Node's default holds 2,
- * and the two sides of a 16 GB machine must both fit.
- */
-export const SIDE_NODE_FLAGS: readonly string[] = ["--max-old-space-size=7168"];
-
 /** Names the temporary folders that hold both sides and their files. */
 export const SIDE_PREFIX = "callidescope-compare-";
 

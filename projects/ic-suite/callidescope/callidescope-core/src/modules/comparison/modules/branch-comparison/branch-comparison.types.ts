@@ -2,7 +2,7 @@
 
 /** What comparing the call stacks of two refs reads. */
 export interface CompareReferencesArguments {
-  /** The ref the branch left: `main`, else `origin/main`, when undefined. */
+  /** The ref the branch left; origin's default, else `main`, when undefined. */
   readonly base?: string | undefined;
   /** The workspace configuration file, relative to `workingDirectory`. */
   readonly configurationPath: string;

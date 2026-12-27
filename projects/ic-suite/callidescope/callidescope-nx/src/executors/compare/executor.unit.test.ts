@@ -42,6 +42,7 @@ vi.mock("../../plugin-context.utilities", () => ({
 }));
 
 const CONTEXT = createMock<ExecutorContext>({
+  nxJsonConfiguration: {},
   root: "/workspace",
   targetName: "callidescope-compare",
 });

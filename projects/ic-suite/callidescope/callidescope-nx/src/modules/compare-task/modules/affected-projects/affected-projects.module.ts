@@ -1,7 +1,7 @@
 import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
-import { NxModule, SnapshotsModule } from "@codebase/processes";
+import { DeletionsModule, NxModule } from "@codebase/processes";
 
 import { AffectedProjectsService } from "./affected-projects.service";
 
@@ -9,7 +9,7 @@ import { AffectedProjectsService } from "./affected-projects.service";
 @Module({
   controllers: [],
   exports: [AffectedProjectsService],
-  imports: [ConfigurationModule, NxModule, SnapshotsModule],
+  imports: [ConfigurationModule, NxModule, DeletionsModule],
   providers: [AffectedProjectsService],
 })
 export class AffectedProjectsModule {}

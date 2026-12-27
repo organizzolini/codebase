@@ -18,6 +18,7 @@ import type { ExecutorContext } from "@nx/devkit";
 const CONFIGURATION = "configuration/callidescope.config.ts";
 
 const context = createMock<ExecutorContext>({
+  nxJsonConfiguration: {},
   root: "/workspace",
   targetName: "callidescope-compare",
 });
@@ -91,6 +92,38 @@ describe(CompareTaskService, () => {
       workingDirectory: "/workspace",
     });
     expect(affectedProjectsService.list).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { expected: "develop", options: {}, title: "the workspace's own" },
+    {
+      expected: "release",
+      options: { base: "release" },
+      title: "the one named",
+    },
+  ])("compares with $title base", async ({ expected, options }) => {
+    affectedProjectsService.list.mockResolvedValue({
+      base: expected,
+      directories: ["packages/alpha"],
+    });
+
+    for (const projectDirectory of [undefined, "packages/alpha"]) {
+      await service.runExecutor({
+        context: {
+          ...context,
+          nxJsonConfiguration: { defaultBase: "develop" },
+          root: "/workspace",
+        },
+        options: { ...options, configuration: CONFIGURATION, projectDirectory },
+      });
+    }
+
+    expect(affectedProjectsService.list).toHaveBeenCalledWith(
+      expect.objectContaining({ base: expected }),
+    );
+    expect(branchComparisonService.compareReferences).toHaveBeenLastCalledWith(
+      expect.objectContaining({ base: expected }),
+    );
   });
 
   it("delivers nothing when no project is affected", async () => {

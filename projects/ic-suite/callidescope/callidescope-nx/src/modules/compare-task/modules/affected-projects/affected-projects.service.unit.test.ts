@@ -5,9 +5,9 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  DeletionsService,
   HeadNotCheckedOutError,
   NxService,
-  SnapshotsService,
 } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -24,7 +24,7 @@ vi.mock("node:fs", async () => {
   return mockFileSystem();
 });
 
-const MOCKS = [ConfigurationService, NxService, SnapshotsService];
+const MOCKS = [ConfigurationService, NxService, DeletionsService];
 
 const ARGUMENTS = {
   configurationPath: "configuration/callidescope.config.ts",
@@ -58,7 +58,7 @@ describe(AffectedProjectsService, () => {
 
   /** Has Nx name these directories, and git these deletions. */
   function stubBranch(affected: string[], deleted: string[]): void {
-    built.mock(SnapshotsService).listDeletions.mockReturnValue({
+    built.mock(DeletionsService).list.mockReturnValue({
       base: "origin/main",
       deleted,
     });
@@ -86,7 +86,7 @@ describe(AffectedProjectsService, () => {
       base: "origin/main",
       directories: [],
     });
-    expect(built.mock(SnapshotsService).listDeletions).toHaveBeenCalledWith({
+    expect(built.mock(DeletionsService).list).toHaveBeenCalledWith({
       base: undefined,
       head: "HEAD",
       workingDirectory: "/workspace",
@@ -99,7 +99,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, before asking Nx", async () => {
-    built.mock(SnapshotsService).listDeletions.mockImplementationOnce(() => {
+    built.mock(DeletionsService).list.mockImplementationOnce(() => {
       throw new HeadNotCheckedOutError("feature");
     });
 

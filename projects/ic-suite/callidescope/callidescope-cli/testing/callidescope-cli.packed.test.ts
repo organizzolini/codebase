@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createFileTree } from "@codebase/testing";
+import { createFileTree, writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   usePackedSandbox,
@@ -63,51 +63,87 @@ describe("the packed callidescope command", () => {
     );
   }
 
-  /** A two-commit repository of its own, whose second commit deepens a stack. */
-  function writeRepository(): string {
-    const directory = writeWorkspace();
+  /** Makes a repository of a folder, whose one commit is origin's default branch. */
+  function commit(root: string): void {
     // Git's own variables, set under a hook, would point at this checkout.
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
-    const commit = (message: string): void => {
-      for (const args of [
-        ["add", "--all"],
-        ["commit", "--quiet", "--message", message],
-      ]) {
-        execFileSync("git", ["-C", directory, ...args], {
-          env: environment,
-          stdio: "pipe",
-        });
-      }
-    };
+    const commands = [
+      ["init", "--initial-branch", "trunk"],
+      ["config", "user.name", "Test"],
+      ["config", "user.email", "test@example.com"],
+      ["config", "commit.gpgsign", "false"],
+      ["add", "--all"],
+      ["commit", "--quiet", "--message", "first"],
+      // As a clone has it, with a default branch that is not `main`.
+      ["update-ref", "refs/remotes/origin/trunk", "HEAD"],
+      ["symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/trunk"],
+    ];
 
-    execFileSync("git", ["-C", directory, "init", "--initial-branch", "main"], {
-      env: environment,
-      stdio: "pipe",
-    });
-
-    for (const [name, value] of [
-      ["user.name", "Test"],
-      ["user.email", "test@example.com"],
-      ["commit.gpgsign", "false"],
-    ] as const) {
-      execFileSync("git", ["-C", directory, "config", name, value], {
+    for (const args of commands) {
+      execFileSync("git", ["-C", root, ...args], {
         env: environment,
         stdio: "pipe",
       });
     }
+  }
 
-    commit("first");
+  /** A repository of its own, whose working tree deepens a stack. */
+  function writeRepository(): string {
+    const directory = writeWorkspace();
+
+    commit(directory);
     fs.writeFileSync(
       path.join(directory, "packages/readable/src/index.ts"),
       "export function entry(): void {\n  helper();\n}\n\nfunction helper(): void {\n  leaf();\n}\n\nfunction leaf(): void {}\n",
     );
-    commit("second");
     // A comparison needs installed packages, which both sides link to.
     fs.mkdirSync(path.join(directory, "node_modules"));
 
     return directory;
+  }
+
+  /** One package of a workspace as npm lays it out: plain ranges, links at the root. */
+  function packageFiles(
+    folder: string,
+    source: string,
+    manifest: { dependencies?: Record<string, string>; name: string },
+  ): Record<string, string> {
+    return {
+      [`${folder}/callidescope.config.js`]: PROJECT_CONFIGURATION,
+      [`${folder}/package.json`]: JSON.stringify({
+        ...manifest,
+        exports: "./src/index.ts",
+        type: "module",
+        version: "1.0.0",
+      }),
+      [`${folder}/src/index.ts`]: source,
+      [`${folder}/tsconfig.json`]: JSON.stringify({
+        compilerOptions: {
+          module: "nodenext",
+          noLib: true,
+          target: "es2022",
+        },
+        include: ["src/**/*.ts"],
+      }),
+    };
+  }
+
+  /** The two packages of that workspace, one calling into the other by `name`. */
+  function writePackages(directory: string, name: string, leaf = ""): void {
+    writeFileTree(directory, {
+      ...packageFiles(
+        "packages/library",
+        `export function two(): void {\n  three();\n}\n\nfunction three(): void {${leaf && `\n  ${leaf}();\n`}}\n${leaf && `\nfunction ${leaf}(): void {}\n`}`,
+        { name },
+      ),
+      ...packageFiles(
+        "packages/web",
+        `import { two } from "${name}";\n\nexport function one(): void {\n  two();\n}\n`,
+        { dependencies: { [name]: "^1.0.0" }, name: "@acme/web" },
+      ),
+    });
   }
 
   /** Runs the installed binary from `directory`, which is outside the sandbox. */
@@ -153,11 +189,7 @@ describe("the packed callidescope command", () => {
     expect(measured.exitCode).toBe(0);
     expect(measured.stdout).toContain("# 🔬 Callidescope");
 
-    const compared = await callidescope(directory, [
-      "compare",
-      "--base",
-      "HEAD~1",
-    ]);
+    const compared = await callidescope(directory, ["compare"]);
 
     expect(compared.exitCode).toBe(0);
     expect(compared.stdout).toMatch(
@@ -172,6 +204,63 @@ describe("the packed callidescope command", () => {
 
     expect(traced.exitCode).toBe(0);
     expect(traced.stdout).toContain("leaf");
+  });
+
+  it("follows a renamed package of an npm workspace below its repository's root", async () => {
+    expect.hasAssertions();
+
+    const root = createFileTree(
+      {
+        ".gitignore": "node_modules\n",
+        "workspace/callidescope.config.json": JSON.stringify({
+          limits: { maximumCallableDepth: 6 },
+          projectConfigurationPath: "callidescope.config.js",
+          projectTsconfigPath: "tsconfig.json",
+        }),
+      },
+      { label: "callidescope-packed-npm" },
+    );
+    const directory = path.join(root, "workspace");
+    const scope = path.join(directory, "node_modules/@acme");
+
+    writePackages(directory, "@acme/library");
+    commit(root);
+    fs.mkdirSync(scope, { recursive: true });
+    fs.symlinkSync("../../packages/library", path.join(scope, "library"));
+    fs.symlinkSync("../../packages/web", path.join(scope, "web"));
+
+    // Not installed again, so nothing in `node_modules` has the new name.
+    writePackages(directory, "@acme/tools");
+    const renamed = await callidescope(directory, ["compare"]);
+
+    expect(renamed.stdout).toBe("No call stacks changed.");
+    expect(renamed.exitCode).toBe(0);
+
+    writePackages(directory, "@acme/tools", "four");
+    const deeper = await callidescope(directory, ["compare"]);
+
+    // The stack that starts in the other package is deeper too.
+    expect(deeper.stdout).toContain(
+      "**Call stacks:** 1 deeper (2 entry points)",
+    );
+    expect(deeper.exitCode).toBe(0);
+  });
+
+  it("says what is missing when no packages are installed", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository();
+    fs.rmSync(path.join(directory, "node_modules"), { recursive: true });
+    const missing = await callidescope(directory, ["compare"]);
+
+    expect(missing.exitCode).toBe(1);
+    expect(missing.stderr).toContain("No node_modules folder in");
+
+    fs.writeFileSync(path.join(directory, ".pnp.cjs"), "");
+    const unsupported = await callidescope(directory, ["compare"]);
+
+    expect(unsupported.exitCode).toBe(1);
+    expect(unsupported.stderr).toContain("Yarn Plug'n'Play");
   });
 
   it("bundles the workspace's private packages", () => {
