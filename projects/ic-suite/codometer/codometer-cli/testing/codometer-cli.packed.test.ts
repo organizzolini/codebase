@@ -133,6 +133,35 @@ describe("the packed codometer command", () => {
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
   });
 
+  it("prints JSON alone on standard output while core and output log", async () => {
+    expect.hasAssertions();
+
+    const project = createTemporaryDirectory("codometer-packed-json");
+
+    // `core` logs that it skipped this one.
+    fs.writeFileSync(path.join(project, "broken.json"), "{");
+    fs.writeFileSync(
+      path.join(project, "codometer.config.json"),
+      JSON.stringify({ format: "json" }),
+    );
+
+    const result = await packed.run(project, [
+      "measure",
+      "--config",
+      "codometer.config.json",
+      "--format",
+      "json",
+      "--output-json",
+      path.join(project, "codometer-report.json"),
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toHaveProperty("targets");
+    expect(result.stderr).toContain("Skipped JSON analysis");
+    // This one is logged by `output`.
+    expect(result.stderr).toContain("Wrote the JSON report");
+  });
+
   it("compares a branch with origin's default one, starting ./side to measure it", async () => {
     expect.hasAssertions();
 
