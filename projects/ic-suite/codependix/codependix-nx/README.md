@@ -118,7 +118,9 @@ or run `@codependix/cli`.
 The executor runs what `codependix compare --projects <project>` runs and
 prints the same report. `--base`, `--head`, `--maximumCharacters`, `--output`
 and `--configuration` are the command's options, but `--base` defaults to
-`defaultBase` in `nx.json` before the command's own default.
+`defaultBase` in `nx.json` before the command's own default. A local branch of the name wins over
+origin's, even one behind it: `"defaultBase": "origin/main"` or `--base` avoids
+a stale one.
 
 ### Cached writes
 
