@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createFileTree, writeFileTree } from "@codebase/testing";
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   usePackedSandbox,
@@ -47,33 +47,33 @@ describe("the packed codependix command", () => {
     };
   }
 
-  /** A two-commit Nx workspace with no plugins, whose second commit makes a cycle. */
+  /** An Nx workspace with no plugins in a subfolder of its repository, whose second commit makes a cycle. */
   function writeRepository(): string {
-    const directory = createFileTree(
-      {
-        ".gitignore": "node_modules\n.nx\n",
-        "codependix.config.json": JSON.stringify({
-          boundaries: {
-            nxProjects: [{ kind: "acyclic", name: "no-cycles" }],
-          },
-          projectConfigurationPath: "codependix.config.json",
-          projectTsconfigPath: "tsconfig.json",
-        }),
-        "nx.json": "{}",
-        ...Object.fromEntries(
-          Object.entries(PROJECTS).flatMap(([name, dependencies]) =>
-            Object.entries(projectFiles(name, dependencies)),
-          ),
+    const root = createTemporaryDirectory("codependix-packed-repository");
+    const directory = path.join(root, "workspace");
+
+    writeFileTree(directory, {
+      ".gitignore": "node_modules\n.nx\n",
+      "codependix.config.json": JSON.stringify({
+        boundaries: {
+          nxProjects: [{ kind: "acyclic", name: "no-cycles" }],
+        },
+        projectConfigurationPath: "codependix.config.json",
+        projectTsconfigPath: "tsconfig.json",
+      }),
+      "nx.json": "{}",
+      ...Object.fromEntries(
+        Object.entries(PROJECTS).flatMap(([name, dependencies]) =>
+          Object.entries(projectFiles(name, dependencies)),
         ),
-      },
-      { label: "codependix-packed-repository" },
-    );
+      ),
+    });
     // Git's own variables, set under a hook, would point at this checkout.
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
     const git = (...args: string[]): void => {
-      execFileSync("git", ["-C", directory, ...args], {
+      execFileSync("git", ["-C", root, ...args], {
         env: environment,
         stdio: "pipe",
       });
@@ -83,11 +83,18 @@ describe("the packed codependix command", () => {
       git("commit", "--quiet", "--message", message);
     };
 
-    git("init", "--initial-branch", "main");
+    git("init", "--initial-branch", "trunk");
     git("config", "user.name", "Test");
     git("config", "user.email", "test@example.com");
     git("config", "commit.gpgsign", "false");
     commit("first");
+    // As a clone has it, with a default branch that is not `main`.
+    git("update-ref", "refs/remotes/origin/trunk", "HEAD");
+    git(
+      "symbolic-ref",
+      "refs/remotes/origin/HEAD",
+      "refs/remotes/origin/trunk",
+    );
     writeFileTree(directory, projectFiles("c", ["a"]));
     commit("second");
     // A comparison needs installed packages, which both sides link to.
@@ -140,7 +147,7 @@ describe("the packed codependix command", () => {
     expect(result.stderr).toContain("compare [options]");
   });
 
-  it("measures, compares and finds a path in a repository outside the workspace", async () => {
+  it("measures, compares and finds a path in a workspace below its repository's root", async () => {
     expect.hasAssertions();
 
     const directory = writeRepository();
@@ -149,11 +156,7 @@ describe("the packed codependix command", () => {
     expect(measured.exitCode).toBe(1);
     expect(`${measured.stdout}${measured.stderr}`).toContain("no-cycles");
 
-    const compared = await codependix(directory, [
-      "compare",
-      "--base",
-      "HEAD~1",
-    ]);
+    const compared = await codependix(directory, ["compare"]);
 
     expect(compared.exitCode).toBe(0);
     expect(compared.stdout).toMatch(

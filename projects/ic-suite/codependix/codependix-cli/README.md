@@ -131,7 +131,7 @@ folder that does not exist, are refused before anything is compared.
 | Flag                   | Meaning                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------- |
 | `--config <config>`    | **Required**, as for `measure`. The after side's copy configures both refs        |
-| `--base <ref>`         | Compares with where the branch left this ref: `main`, else `origin/main`          |
+| `--base <ref>`         | Compares with where the branch left this ref. Its default is below                |
 | `--head <ref>`         | Compared instead of the working tree                                              |
 | `--projects <names>`   | Comma-separated project names or roots, as globs. Every project when omitted      |
 | `--tags <tags>`        | Comma-separated Nx tags whose projects to compare                                 |
@@ -141,6 +141,19 @@ folder that does not exist, are refused before anything is compared.
 `--projects` and `--tags` select as `measure`'s do, on each side: a project
 either ref selects is compared on both, and one only the base has can be named.
 An entry neither ref matches is refused.
+
+Without `--base`, the comparison starts where the branch left origin's default
+branch (`origin/HEAD`, which `git remote set-head origin --auto` records), else
+`main`. A branch that only origin has can be named without `origin/`.
+
+Packages come from the nearest `node_modules` at or above the folder the command
+runs in. A dependency that a package of the repository satisfies, by name and
+version, uses that ref's own copy. Yarn Plug'n'Play has no `node_modules`, so it
+is not supported.
+
+Both refs are measured at once, each with a heap of 30% of the memory there is,
+a container's limit included. To choose another, set
+`NODE_OPTIONS=--max-old-space-size=<megabytes>`, which each gets.
 
 ## Find a path
 

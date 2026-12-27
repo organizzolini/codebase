@@ -117,7 +117,8 @@ or run `@codependix/cli`.
 
 The executor runs what `codependix compare --projects <project>` runs and
 prints the same report. `--base`, `--head`, `--maximumCharacters`, `--output`
-and `--configuration` are the command's options.
+and `--configuration` are the command's options, but `--base` defaults to
+`defaultBase` in `nx.json` before the command's own default.
 
 ### Cached writes
 

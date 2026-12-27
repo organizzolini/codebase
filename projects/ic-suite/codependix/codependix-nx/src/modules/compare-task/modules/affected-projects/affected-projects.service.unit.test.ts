@@ -2,11 +2,11 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  DeletionsModule,
+  DeletionsService,
   HeadNotCheckedOutError,
   NxModule,
   NxService,
-  SnapshotsModule,
-  SnapshotsService,
 } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -14,14 +14,14 @@ import { AffectedProjectsService } from "./affected-projects.service";
 
 describe(AffectedProjectsService, () => {
   const nxService = createMock<NxService>();
-  const snapshotsService = createMock<SnapshotsService>();
+  const deletionsService = createMock<DeletionsService>();
   let service: AffectedProjectsService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(AffectedProjectsService, {
       providers: [
         { provide: NxService, useValue: nxService },
-        { provide: SnapshotsService, useValue: snapshotsService },
+        { provide: DeletionsService, useValue: deletionsService },
       ],
     }));
   });
@@ -32,7 +32,7 @@ describe(AffectedProjectsService, () => {
       { directory: "packages/library", name: "lib" },
       { directory: "packages/app", name: "app" },
     ]);
-    snapshotsService.listDeletions.mockReturnValue({
+    deletionsService.list.mockReturnValue({
       base: "origin/main",
       deleted: [
         "packages/lib/src/index.ts",
@@ -45,7 +45,7 @@ describe(AffectedProjectsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AffectedProjectsService, {
-      imports: [NxModule, SnapshotsModule],
+      imports: [DeletionsModule, NxModule],
     });
 
     expect(instance).toBeInstanceOf(AffectedProjectsService);
@@ -67,7 +67,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, whose projects it cannot list", () => {
-    snapshotsService.listDeletions.mockImplementationOnce(() => {
+    deletionsService.list.mockImplementationOnce(() => {
       throw new HeadNotCheckedOutError("other");
     });
 

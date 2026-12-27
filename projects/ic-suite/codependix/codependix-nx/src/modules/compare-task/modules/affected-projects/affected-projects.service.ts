@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { NxService, SnapshotsService } from "@codebase/processes";
+import { DeletionsService, NxService } from "@codebase/processes";
 
 import { PROJECT_MANIFEST_SUFFIX } from "./affected-projects.constants";
 
@@ -18,7 +18,7 @@ export class AffectedProjectsService {
 
   constructor(
     private readonly nxService: NxService,
-    private readonly snapshotsService: SnapshotsService,
+    private readonly deletionsService: DeletionsService,
   ) {}
 
   // 🔐 Private Fields
@@ -33,7 +33,7 @@ export class AffectedProjectsService {
    * Affected and deleted project folders since the base. Affected, because dependents' graphs move too.
    */
   public list(args: ListAffectedProjectsArguments): AffectedProjects {
-    const { base, deleted } = this.snapshotsService.listDeletions({
+    const { base, deleted } = this.deletionsService.list({
       base: args.base,
       head: args.head,
       workingDirectory: args.workspaceRoot,

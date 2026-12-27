@@ -66,7 +66,8 @@ export class CompareTaskService {
     args: CompareTaskArguments,
   ): CompareReferencesArguments | undefined {
     const { context, options } = args;
-    const base = options.base === undefined ? undefined : String(options.base);
+    const named = options.base ?? context.nxJsonConfiguration.defaultBase;
+    const base = named === undefined ? undefined : String(named);
     const head = options.head === undefined ? undefined : String(options.head);
     const compared = {
       configurationPath: this.pluginService.resolveConfigurationPath({

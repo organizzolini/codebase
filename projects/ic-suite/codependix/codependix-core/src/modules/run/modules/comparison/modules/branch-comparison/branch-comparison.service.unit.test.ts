@@ -151,17 +151,6 @@ describe(BranchComparisonService, REPOSITORY, () => {
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
   });
 
-  it("gives each side a heap that holds a whole workspace", async () => {
-    const exchange = vi.spyOn(SidesService.prototype, "exchange");
-    const repository = await comparedRepository(PROJECTS);
-
-    await repository.compare({ base: "HEAD", head: "HEAD" });
-
-    expect(exchange.mock.lastCall?.[0].nodeFlags).toStrictEqual([
-      "--max-old-space-size=4096",
-    ]);
-  });
-
   it("starts each side with Nx pointed at its real folder alone", async () => {
     const exchange = vi.spyOn(SidesService.prototype, "exchange");
     const repository = await comparedRepository(PROJECTS);

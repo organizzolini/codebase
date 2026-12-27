@@ -17,7 +17,6 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 import {
   isolateNxEnvironment,
   refuseEmptySelection,
-  SIDE_NODE_FLAGS,
   SIDE_PREFIX,
   SIDE_SCRIPT,
   unionMatches,
@@ -83,7 +82,6 @@ export class BranchComparisonService {
           environment,
           path.join(realpathSync(directory), folder),
         ),
-      nodeFlags: SIDE_NODE_FLAGS,
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,
       requestFor: ({ directory }, side): SideRequest => {
@@ -178,16 +176,12 @@ export class BranchComparisonService {
     const workingDirectory = realpathSync(args.workingDirectory);
     const located = { ...args, workingDirectory };
     const branch = this.snapshotsService.open({
-      base: args.base,
-      head: args.head,
+      ...located,
       prefix: SIDE_PREFIX,
-      workingDirectory,
     });
 
     try {
-      for (const { directory } of [branch.before, branch.after]) {
-        this.snapshotsService.prepare({ directory, root: branch.root });
-      }
+      this.snapshotsService.prepare({ branch, workingDirectory });
 
       const moves = this.projectMovesService.pairProjects({
         branch,

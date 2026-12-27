@@ -18,6 +18,7 @@ import type { ExecutorContext } from "@nx/devkit";
 const CONFIGURATION = "codependix.config.ts";
 
 const context = createMock<ExecutorContext>({
+  nxJsonConfiguration: {},
   root: "/workspace",
   targetName: "codependix-compare",
 });

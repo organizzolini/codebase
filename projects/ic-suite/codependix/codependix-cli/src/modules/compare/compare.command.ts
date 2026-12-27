@@ -52,7 +52,7 @@ export class CompareCommand extends CommandRunner {
   /** Parses the ref the branch left; kept when empty, to be refused. */
   @Option({
     description:
-      "Compare with the point where the branch left this ref: main, else origin/main, by default",
+      "Compare with the point where the branch left this ref: origin's default branch, else main, by default",
     flags: "--base <ref>",
   })
   public parseBase(value: string): string {
