@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PointAttributesModule } from "../../../submatrix-utilities/modules/point-utilities/point-attributes.module";
+import { PointUtilitiesModule } from "../../../submatrix-utilities/modules/point-utilities/point-utilities.module";
 import { PathUtilitiesModule } from "../../path-utilities.module";
 import { ConnectivityModule } from "../connectivity/connectivity.module";
 
@@ -16,7 +16,7 @@ import { TightestTurnCountAttributeService } from "./tightest-turn-count-attribu
     ReversesAtItsTightestTurnAttributeService,
     TightestTurnCountAttributeService,
   ],
-  imports: [ConnectivityModule, PathUtilitiesModule, PointAttributesModule],
+  imports: [ConnectivityModule, PathUtilitiesModule, PointUtilitiesModule],
   providers: [
     ReversesAtItsTightestTurnAttributeService,
     TightestTurnCountAttributeService,

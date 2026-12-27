@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { PointAttributesModule } from "../../../submatrix-utilities/modules/point-utilities/point-attributes.module";
 import { PathUtilitiesModule } from "../../path-utilities.module";
 import { BottomBorderTouchCountAttributeModule } from "../bottom-border-touch-count-attribute/bottom-border-touch-count-attribute.module";
 import { ConnectivityModule } from "../connectivity/connectivity.module";
@@ -12,8 +11,8 @@ import { TotalTurnCountAttributeService } from "./total-turn-count-attribute.ser
 
 /**
  * Provides and exports every turn-dynamics path attribute evaluator, re-exported as one
- * group. It imports `ConnectivityModule` and `PointAttributesModule` for their shared
- * services rather than providing copies.
+ * group. It imports `ConnectivityModule` for its shared
+ * service rather than providing a copy.
  */
 @Module({
   controllers: [],
@@ -28,7 +27,6 @@ import { TotalTurnCountAttributeService } from "./total-turn-count-attribute.ser
     BottomBorderTouchCountAttributeModule,
     ConnectivityModule,
     PathUtilitiesModule,
-    PointAttributesModule,
     ReversesAtItsTightestTurnAttributeModule,
   ],
   providers: [

@@ -62,10 +62,11 @@ the old meanders until the draw ends. After a failed draw it keeps them until th
 historical Code that is also enumerated counts twice.
 
 **There are no families: a meander is filtered by its Attributes.** No row stores a
-label. An Attribute is either _measured_ from the drawing by its own evaluator service, or
+label. An Attribute is either _measured_ from the drawing, or
 _combined_ from other Attributes, `rows` and constants. A combined one is an expression tree
 under `modules/attribute-expressions/`, its only definition, which
-`AttributeExpressionsService` evaluates; never write it an evaluator too. A tree reads the
+`AttributeExpressionsService` evaluates; never write it an evaluator too. A measured letter is an entry in `LETTERS`, a count of single
+points is one in `POINT_COUNTS`, and any other has its own evaluator service. A tree reads the
 repeating unit's width as `unitColumns`, a measured attribute of its own, since a meander's
 `columns` is the width it is filed at. A _pattern attribute_ is a combined boolean such as
 `isWhirl`, whose metadata says `field: "pattern"`. A meander can hold several patterns or
