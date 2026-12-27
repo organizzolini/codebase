@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { installPageClock, runPageClock } from "../../../browser/page-clock";
 import { setViewportWidth } from "../../../browser/viewport";
 import {
   dateParameter,
@@ -96,6 +97,10 @@ async function findPillTrigger(): Promise<HTMLElement> {
 }
 
 describe("index", () => {
+  beforeEach(() => {
+    installPageClock();
+  });
+
   it("restores the filters a link holds", async () => {
     await renderCalendarRoute(
       filterLink([
@@ -435,9 +440,7 @@ describe("index", () => {
     const router = getRenderedRouter();
 
     await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
-    await new Promise((resolve) => {
-      setTimeout(resolve, 500);
-    });
+    await runPageClock(500);
 
     expect(router.state.location.search).toMatchObject({ layout: "table" });
   });

@@ -2,6 +2,7 @@ import { waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import { getRouter } from "../../../../src/router";
+import { runPageClock } from "../../../browser/page-clock";
 import { BUILDER_WAIT } from "../../calendar-page";
 import { readServedApi } from "../calendar-api";
 
@@ -65,7 +66,5 @@ export async function settle(): Promise<void> {
   }, BUILDER_WAIT);
 
   // The mocked API cannot say that no read is still to come, so this pause is there to catch a late one.
-  await new Promise((resolve) => {
-    setTimeout(resolve, 500);
-  });
+  await runPageClock(500);
 }

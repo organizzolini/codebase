@@ -7,6 +7,10 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  installPageClock,
+  runPageClock,
+} from "../../../testing/browser/page-clock";
 import { setViewportWidth } from "../../../testing/browser/viewport";
 import {
   isCalendarEventsDatasetCall,
@@ -262,21 +266,21 @@ describe("calendar views", () => {
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {
-    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
-      api: { delay: 600 },
-    });
-    fireEvent.click(
-      within(await findToolbar()).getByRole("button", { name: /Next/u }),
-    );
+    installPageClock();
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`);
+    const toolbar = await findToolbar();
+    const held = readServedApi().hold("groupPages");
+    fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
+    await held.requested;
 
-    // Past the moment a first load would show its skeleton, but before the
-    // slow read answers.
-    await new Promise((resolve) => {
-      setTimeout(resolve, 400);
-    });
+    // Past the moment a first load would show its skeleton.
+    await runPageClock(400);
 
     expect(screen.queryByRole("status", { name: "Loading events" })).toBeNull();
     expect(screen.getByRole("grid", { name: "April 2026" })).toBeDefined();
+
+    held.release();
+
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
   });
 
@@ -342,18 +346,19 @@ describe("calendar views", () => {
   });
 
   it("hides the last window's empty notice while the next one loads", async () => {
-    await renderCalendarRoute(`/?${dateParameter("2026-05-01")}`, {
-      api: { delay: 600 },
-    });
+    installPageClock();
+    await renderCalendarRoute(`/?${dateParameter("2026-05-01")}`);
     await screen.findByText("No events this month");
-    fireEvent.click(
-      within(await findToolbar()).getByRole("button", { name: /Previous/u }),
-    );
-    await new Promise((resolve) => {
-      setTimeout(resolve, 400);
-    });
+    const toolbar = await findToolbar();
+    const held = readServedApi().hold("groupPages");
+    fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
+    await held.requested;
+    await runPageClock(400);
 
     expect(screen.queryByText("No events this month")).toBeNull();
+
+    held.release();
+
     await expect(findDayCell("2026-04-10")).resolves.toBeDefined();
   });
 

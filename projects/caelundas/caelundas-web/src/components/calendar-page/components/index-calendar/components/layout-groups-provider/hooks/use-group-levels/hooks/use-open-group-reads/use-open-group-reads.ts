@@ -30,14 +30,16 @@ export function useOpenGroupReads(
   // 🪝 Hooks
   const { mergeLevels, pruneOpenIds } = useLevelMerging();
   const client = useQueryClient();
-  const { groupPageOptions, listPageQueries } = usePageQueries();
   const key = tree?.store.key ?? "";
   const [kept, setKept] = useState({ asked: NONE_ASKED, key });
 
   // 🏗 Setup
   // Another query starts over, with only its open groups asked.
   const asked = kept.key === key ? kept.asked : NONE_ASKED;
-  const { parents, queries } = listPageQueries(client, tree, { asked, open });
+  const { groupPageOptions, parents, queries } = usePageQueries(client, tree, {
+    asked,
+    open,
+  });
 
   const { errors, reads } = useQueries({ combine: combineReads, queries });
   // After the levels read since, whose counts say where a group has events; what is new renders again at once.

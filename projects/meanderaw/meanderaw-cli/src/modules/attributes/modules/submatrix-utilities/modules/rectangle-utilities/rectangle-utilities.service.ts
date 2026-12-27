@@ -2,15 +2,19 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { SubmatrixUtilitiesService } from "../../submatrix-utilities.service";
 
+import type {
+  AttributeEvaluator,
+  AttributeEvaluatorGroup,
+} from "../../../../attributes.types";
 import type { SubmatrixOffset } from "../../submatrix.types";
 import type { Matrix } from "@codebase/meanderaw-core";
 
 /**
- * Finds the isolated rectangular rings of a matrix for the rectangle group,
- * reading each point's Code digit through `SubmatrixUtilitiesService`.
+ * Finds the isolated rectangular rings of a matrix and provides the evaluators
+ * that count them, reading each point's Code digit through `SubmatrixUtilitiesService`.
  */
 @Injectable()
-export class RectangleUtilitiesService {
+export class RectangleUtilitiesService implements AttributeEvaluatorGroup<number> {
   // 🏗 Dependency Injection
 
   constructor(
@@ -21,6 +25,38 @@ export class RectangleUtilitiesService {
   // 🔐 Private Fields
 
   // 🔑 Public Fields
+
+  /** Counts the rings wider than tall and those taller than wide; a square is neither. */
+  public readonly evaluators: readonly AttributeEvaluator<number>[] = [
+    {
+      compute: ({ matrix }): number =>
+        this.countIsolatedRectangles(matrix, (width, height) => width > height),
+      metadata: {
+        category: "submatrix",
+        description:
+          "The number of isolated rectangular rings of ink wider than it is tall, measured in edges.",
+        formula: String.raw`\left|\{\, R \subseteq M : R \text{ an isolated rectangular ring},\ w(R) > h(R) \,\}\right|`,
+        key: "horizontalRectangleCount",
+        name: "Horizontal Rectangle Count",
+        submatrix: { columns: 3, rows: 2, variable: true },
+        valueType: "number",
+      },
+    },
+    {
+      compute: ({ matrix }): number =>
+        this.countIsolatedRectangles(matrix, (width, height) => width < height),
+      metadata: {
+        category: "submatrix",
+        description:
+          "The number of isolated rectangular rings of ink taller than it is wide, measured in edges.",
+        formula: String.raw`\left|\{\, R \subseteq M : R \text{ an isolated rectangular ring},\ w(R) < h(R) \,\}\right|`,
+        key: "verticalRectangleCount",
+        name: "Vertical Rectangle Count",
+        submatrix: { columns: 2, rows: 3, variable: true },
+        valueType: "number",
+      },
+    },
+  ];
 
   // 🔏 Private Methods
 

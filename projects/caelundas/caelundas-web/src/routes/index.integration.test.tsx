@@ -1,8 +1,9 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
+import { installPageClock } from "../../testing/browser/page-clock";
 import {
   readServedApi,
   serveCalendarApi,
@@ -32,6 +33,10 @@ vi.mock(import("../router"), async (importOriginal) => {
 });
 
 describe("index", () => {
+  beforeEach(() => {
+    installPageClock();
+  });
+
   it("renders its page", async () => {
     serveCalendarApi();
 

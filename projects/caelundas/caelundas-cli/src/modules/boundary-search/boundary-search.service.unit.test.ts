@@ -131,6 +131,99 @@ describe(BoundarySearchService, () => {
     expect(minutes).toHaveLength(new Set(minutes).size);
   });
 
+  it("probes the same minutes from two starts, landing leaps on a shared grid", async () => {
+    const { instance } = await buildTestingModule(BoundarySearchService);
+    const probesFrom = (from: Moment): number[] => {
+      const probes: number[] = [];
+      instance.find({
+        direction: 1,
+        from,
+        isInside: (minute) => {
+          probes.push(minute.valueOf());
+          return true;
+        },
+        leapMinutes: () => 3000,
+        limit: at(20_000),
+        stepMinutes: 60,
+      });
+      return probes.filter((probe) => probe !== from.valueOf());
+    };
+
+    const probes = probesFrom(at(7));
+
+    expect(probes.length).toBeGreaterThan(3);
+    expect(probesFrom(at(431))).toStrictEqual(probes);
+  });
+
+  describe.each([
+    { direction: 1, name: "forward" },
+    { direction: -1, name: "backward" },
+  ] as const)("walking $name", ({ direction }) => {
+    it.each([
+      { from: at(431), name: "a whole minute" },
+      { from: at(431).add(39, "seconds"), name: "a minute with seconds" },
+      {
+        from: moment.utc("1905-03-01T23:50:39Z"),
+        name: "a minute with seconds before 1970",
+      },
+    ])(
+      "finds every change from $name, never passing the leap or one step",
+      async ({ from }) => {
+        const { instance } = await buildTestingModule(BoundarySearchService);
+
+        for (let last = 1; last < 9000; last += 37) {
+          const probes = [from.valueOf()];
+          const minutesFrom = (minute: Moment): number =>
+            (direction * (minute.valueOf() - from.valueOf())) / MINUTE;
+          const bracket = instance.find({
+            direction,
+            from,
+            isInside: (minute) => {
+              const holds = minutesFrom(minute) <= last;
+              if (holds) {
+                probes.push(minute.valueOf());
+              }
+              return holds;
+            },
+            leapMinutes: (minute) => (last - minutesFrom(minute)) * 0.9,
+            limit: from.clone().add(direction * 20_000, "minutes"),
+            stepMinutes: 60,
+          });
+
+          expect(bracket && minutesFrom(bracket.inside)).toBe(last);
+          expect(bracket && minutesFrom(bracket.outside)).toBe(last + 1);
+
+          const [, ...reached] = probes;
+          for (const [index, probe] of reached.entries()) {
+            const before =
+              (direction * ((probes[index] ?? 0) - from.valueOf())) / MINUTE;
+            const after = (direction * (probe - from.valueOf())) / MINUTE;
+
+            expect(after).toBeGreaterThan(before);
+            expect(after - before).toBeLessThanOrEqual(
+              Math.max(60, (last - before) * 0.9),
+            );
+          }
+        }
+      },
+    );
+
+    it("ends at a limit that does not share the walk's seconds", async () => {
+      const { instance } = await buildTestingModule(BoundarySearchService);
+      const from = at(0).add(39, "seconds");
+      const limit = at(direction * 100);
+      const bracket = instance.find({
+        direction,
+        from,
+        isInside: (minute) => !minute.isSame(limit),
+        limit,
+        stepMinutes: 60,
+      });
+
+      expect(bracket?.outside.valueOf()).toBe(limit.valueOf());
+    });
+  });
+
   describe("leaping by body speed", () => {
     const DAY = 1440;
     const SPEED = 1.76;

@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import moment, { type Moment } from "moment-timezone";
 import { utc_to_jd } from "sweph";
 
-import { GREGORIAN_CALENDAR_FLAG } from "../../ephemeris.constants";
+import {
+  GREGORIAN_CALENDAR_FLAG,
+  MINUTE_CACHE_LIMIT,
+} from "../../ephemeris.constants";
 
 import type { JulianDays } from "../../ephemeris.types";
 
@@ -17,25 +20,26 @@ export class EphemerisTimeService {
 
   // 🔐 Private Fields
 
+  /** Julian days worked out so far, by the minute's epoch milliseconds. */
+  private readonly julianDaysByMinute = new Map<number, JulianDays>();
+
+  /** Timestamps made so far, by the minute's epoch milliseconds. */
+  private readonly timestampByMinute = new Map<number, string>();
+
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
-  // 🌎 Public Methods
-
-  /**
-   * Converts a UTC moment to Julian Day ephemeris and universal time numbers.
-   *
-   * @throws When utc_to_jd fails (invalid calendar or internal error).
-   */
-  public dateToJulianDays(date: Moment): JulianDays {
+  /** Works out a UTC moment's Julian days; throws when utc_to_jd fails. */
+  private computeJulianDays(date: Moment): JulianDays {
+    const utc = new Date(date.valueOf());
     const result = utc_to_jd(
-      date.utc().year(),
-      date.utc().month() + 1,
-      date.utc().date(),
-      date.utc().hours(),
-      date.utc().minutes(),
-      date.utc().seconds(),
+      utc.getUTCFullYear(),
+      utc.getUTCMonth() + 1,
+      utc.getUTCDate(),
+      utc.getUTCHours(),
+      utc.getUTCMinutes(),
+      utc.getUTCSeconds(),
       GREGORIAN_CALENDAR_FLAG,
     );
     if (result.flag < 0) {
@@ -47,6 +51,38 @@ export class EphemerisTimeService {
       julianDayEphemerisTime: result.data[0],
       julianDayUniversalTime: result.data[1],
     };
+  }
+
+  /** A minute's answer, worked out once while about a day of minutes is in use. */
+  private remember<Answer>(
+    answers: Map<number, Answer>,
+    minute: Moment,
+    compute: () => Answer,
+  ): Answer {
+    const epoch = minute.valueOf();
+    const remembered = answers.get(epoch);
+    if (remembered !== undefined) {
+      return remembered;
+    }
+    const answer = compute();
+    if (answers.size >= MINUTE_CACHE_LIMIT) {
+      answers.clear();
+    }
+    answers.set(epoch, answer);
+    return answer;
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Converts a UTC moment to Julian Day ephemeris and universal time numbers.
+   *
+   * @throws When utc_to_jd fails (invalid calendar or internal error).
+   */
+  public dateToJulianDays(date: Moment): JulianDays {
+    return this.remember(this.julianDaysByMinute, date, () =>
+      this.computeJulianDays(date),
+    );
   }
 
   /**
@@ -67,6 +103,8 @@ export class EphemerisTimeService {
    * which a sweep pays millions of times. Throws on an invalid moment.
    */
   public toEphemerisTimestamp(minute: Moment): string {
-    return new Date(minute.valueOf()).toISOString();
+    return this.remember(this.timestampByMinute, minute, () =>
+      new Date(minute.valueOf()).toISOString(),
+    );
   }
 }

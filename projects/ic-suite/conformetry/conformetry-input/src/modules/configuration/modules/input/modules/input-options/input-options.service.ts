@@ -138,25 +138,4 @@ export class InputOptionsService {
 
     return generatorInputs;
   }
-
-  /** Coerces mixed-typed runtime options into string inputs. */
-  public normalizeRuntimeOptions(
-    options: Record<string, unknown>,
-  ): Record<string, string | undefined> {
-    const normalized: Record<string, string | undefined> = {};
-
-    for (const [key, value] of Object.entries(options)) {
-      if (value === undefined) {
-        normalized[key] = undefined;
-      } else if (typeof value === "string") {
-        normalized[key] = value;
-      } else if (typeof value === "number" || typeof value === "boolean") {
-        normalized[key] = `${value}`;
-      } else {
-        normalized[key] = JSON.stringify(value);
-      }
-    }
-
-    return normalized;
-  }
 }
