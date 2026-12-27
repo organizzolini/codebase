@@ -86,6 +86,11 @@ export interface CodependixConfiguration {
    * fails the run; it is never written to an export.
    */
   boundaries?: CodependixBoundariesConfiguration | undefined;
+  /**
+   * The line codependix writes under the heading it adds to a Markdown file.
+   * Names `codependix measure --write` when unset.
+   */
+  description?: string | undefined;
   /** Project names or roots excluded from every graph, as globs. */
   exclude?: string[] | undefined;
   /** Project names or roots participating in graph export, as globs. */

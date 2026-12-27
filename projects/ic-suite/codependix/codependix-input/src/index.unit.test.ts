@@ -7,6 +7,7 @@ describe("codependix-input index", () => {
     expect(Object.keys(input).toSorted()).toStrictEqual([
       "ConfigurationModule",
       "ConfigurationService",
+      "DEFAULT_DESCRIPTION",
       "ProjectFilesModule",
       "ProjectFilesService",
       "PythonImportGraphService",

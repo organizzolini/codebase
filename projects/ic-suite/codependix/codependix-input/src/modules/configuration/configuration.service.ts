@@ -14,6 +14,7 @@ import { OverrideResolutionService } from "../override-resolution/override-resol
 
 import {
   codependixProjectConfigurationSchema,
+  DEFAULT_DESCRIPTION,
   DEFAULT_EXPORT_TARGET,
   DEFAULT_INCLUDE_GLOBS,
   DEFAULT_MARKDOWN_PATH,
@@ -367,6 +368,7 @@ export class ConfigurationService {
   ): ResolvedCodependixConfiguration {
     return {
       boundaries: this.resolveBoundaries(configuration.boundaries),
+      description: configuration.description ?? DEFAULT_DESCRIPTION,
       exclude: configuration.exclude ?? [],
       include: configuration.include ?? [...DEFAULT_INCLUDE_GLOBS],
       nestjsRootModules: configuration.nestjsModules?.rootModules ?? {},

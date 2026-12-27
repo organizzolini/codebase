@@ -66,6 +66,7 @@ describe(WorkspaceGraphsService, () => {
           nestjsModules: [],
           nxProjects: [],
         },
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
@@ -271,6 +272,22 @@ describe(WorkspaceGraphsService, () => {
         absoluteRoot: projectRoot,
         name: "affirmancy",
       });
+    });
+
+    it("introduces a new section with the configured description", async () => {
+      vi.mocked(configurationService.resolveForWorkspace).mockReturnValue({
+        json: undefined,
+        markdown: { anchor: "files", path: "described.md" },
+        target: "markdown",
+      });
+
+      await writeFile(path.join(projectRoot, "described.md"), "# Logger\n");
+
+      await service.exportFileImportsWorkspaceGraph(buildContext());
+
+      await expect(
+        readFile(path.join(projectRoot, "described.md"), "utf8"),
+      ).resolves.toContain("## 🕸️ Codependix\n\nThe graphs, by codependix.\n");
     });
 
     it("returns the graph's own data as a combined-output entry, even for a JSON-only target", async () => {

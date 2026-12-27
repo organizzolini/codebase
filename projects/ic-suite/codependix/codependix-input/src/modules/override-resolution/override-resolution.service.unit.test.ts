@@ -14,6 +14,7 @@ function buildResolved(): ResolvedCodependixConfiguration {
       nestjsModules: [],
       nxProjects: [],
     },
+    description: "The graphs, by codependix.",
     exclude: [],
     include: ["packages/**"],
     nestjsRootModules: {},
@@ -73,6 +74,7 @@ describe(OverrideResolutionService, () => {
   it("overrides exclude when the author declared it", () => {
     const applied = service.applyOverrides({
       authored: {
+        description: "The graphs, by codependix.",
         exclude: ["scratch-*"],
         include: ["packages/**"],
         projectConfigurationPath: "codependix.config.ts",

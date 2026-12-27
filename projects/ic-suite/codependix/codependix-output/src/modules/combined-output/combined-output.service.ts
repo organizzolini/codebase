@@ -6,10 +6,7 @@ import { Injectable } from "@nestjs/common";
 
 import { AnchorsService } from "../anchors/anchors.service";
 import { BoundaryOutcomeReportService } from "../boundary-report/boundary-outcome-report.service";
-import {
-  JSON_INDENTATION,
-  MARKDOWN_SECTION_INTRO_LINE,
-} from "../delivery/delivery.constants";
+import { JSON_INDENTATION } from "../delivery/delivery.constants";
 
 import {
   BOUNDARIES_KEY,
@@ -95,7 +92,7 @@ export class CombinedOutputService {
         anchorName: graphType,
         content: entry.markdown,
         fileContent,
-        introLine: MARKDOWN_SECTION_INTRO_LINE,
+        introLine: args.description,
         subheading: GRAPH_TYPE_MARKDOWN_SUBHEADINGS[graphType],
       });
     }
@@ -108,7 +105,7 @@ export class CombinedOutputService {
         this.boundaryOutcomeReportService.buildReport(args.boundaries),
       ),
       fileContent,
-      introLine: MARKDOWN_SECTION_INTRO_LINE,
+      introLine: args.description,
       subheading: BOUNDARIES_MARKDOWN_SUBHEADING,
     });
   }

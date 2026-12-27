@@ -51,6 +51,7 @@ const FAILING_OUTCOME: BoundaryCheckOutcome = {
 /** Builds the context `RunContextService.build` resolves, judging the named projects. */
 function buildContext(judged: string[] = []): GraphRunContext {
   return createMock<GraphRunContext>({
+    configuration: { description: "The graphs, by codependix." },
     selectedProjects: judged.map((name) => ({
       absoluteRoot: `/workspace/${name}`,
       name,
@@ -479,6 +480,7 @@ describe(RunService, () => {
         combinedOutputService.writeCombined,
       ).toHaveBeenCalledExactlyOnceWith({
         boundaries: undefined,
+        description: "The graphs, by codependix.",
         format: "markdown",
         graphs,
         jsonOutputPath: "combined.json",
@@ -520,6 +522,7 @@ describe(RunService, () => {
         combinedOutputService.writeCombined,
       ).toHaveBeenCalledExactlyOnceWith({
         boundaries: { judgedProjects: ["b", "a"], outcome: FAILING_OUTCOME },
+        description: "The graphs, by codependix.",
         format: "json",
         graphs: {},
         jsonOutputPath: undefined,

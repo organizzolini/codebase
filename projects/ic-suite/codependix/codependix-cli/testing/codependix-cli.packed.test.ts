@@ -11,7 +11,7 @@ import {
 } from "@codebase/testing/end-to-end";
 
 import type { CommandResult } from "@codebase/testing/end-to-end";
-import type { CodependixBoundariesConfiguration } from "@codependix/interface";
+import type { CodependixConfiguration } from "@codependix/interface";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -57,7 +57,7 @@ describe("the packed codependix command", () => {
   function writeRepository(
     first: Record<string, string>,
     second: Record<string, string> = NOTES,
-    boundaries: CodependixBoundariesConfiguration = {},
+    configuration?: Partial<CodependixConfiguration>,
   ): string {
     const root = createTemporaryDirectory("codependix-packed-repository");
     const directory = path.join(root, "workspace");
@@ -65,7 +65,7 @@ describe("the packed codependix command", () => {
     writeFileTree(directory, {
       ".gitignore": "node_modules\n.nx\n",
       "codependix.config.json": JSON.stringify({
-        boundaries,
+        ...configuration,
         projectConfigurationPath: "codependix.config.json",
         projectTsconfigPath: "tsconfig.json",
       }),
@@ -116,7 +116,7 @@ describe("the packed codependix command", () => {
     return writeRepository(
       Object.fromEntries(files),
       projectFiles("c", ["a"]),
-      { nxProjects: [{ kind: "acyclic", name: "no-cycles" }] },
+      { boundaries: { nxProjects: [{ kind: "acyclic", name: "no-cycles" }] } },
     );
   }
 
@@ -216,6 +216,29 @@ describe("the packed codependix command", () => {
     expect(found.stdout).toContain("`a` → `b` → `c`");
   });
 
+  it("names the command that writes a file, in the file", async () => {
+    expect.hasAssertions();
+
+    const configuration = {
+      nxProjects: { markdown: { anchor: "nx" }, target: "markdown" },
+    };
+    const directory = writeRepository(
+      {
+        ...projectFiles("a", []),
+        "packages/a/codependix.config.json": JSON.stringify(configuration),
+        "packages/a/README.md": "# A\n",
+      },
+      undefined,
+      { include: ["a"] },
+    );
+    const written = await codependix(directory, ["measure", "--write"]);
+
+    expect(written.exitCode).toBe(0);
+    expect(
+      fs.readFileSync(path.join(directory, "packages/a/README.md"), "utf8"),
+    ).toContain("`codependix measure --write`");
+  });
+
   it("never passes rules it had no project to judge on", async () => {
     expect.hasAssertions();
 
@@ -225,7 +248,7 @@ describe("the packed codependix command", () => {
       "packages/b/project.json": JSON.stringify({ name: "b" }),
     };
     const python = writeRepository(files, undefined, {
-      fileImports: { python: rules },
+      boundaries: { fileImports: { python: rules } },
     });
     const failed = await codependix(python, ["measure"]);
 
@@ -236,7 +259,7 @@ describe("the packed codependix command", () => {
     expect(failed.stderr).not.toContain("Verified");
 
     const typescript = writeRepository(files, undefined, {
-      fileImports: { typescript: rules },
+      boundaries: { fileImports: { typescript: rules } },
     });
     const partial = await codependix(typescript, [
       "measure",

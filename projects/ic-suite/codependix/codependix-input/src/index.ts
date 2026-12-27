@@ -3,7 +3,10 @@ export type {
   ResolvedCodependixFileImportsBoundariesConfiguration,
 } from "./modules/configuration/configuration-boundaries.types";
 // 📤 Exports
-export { codependixConfigurationSchema } from "./modules/configuration/configuration.constants";
+export {
+  codependixConfigurationSchema,
+  DEFAULT_DESCRIPTION,
+} from "./modules/configuration/configuration.constants";
 export { ConfigurationModule } from "./modules/configuration/configuration.module";
 export { ConfigurationService } from "./modules/configuration/configuration.service";
 export type {

@@ -55,6 +55,8 @@ export interface ProjectSelectionArguments {
 /** Configuration with defaults applied; per-project state lives elsewhere. */
 export interface ResolvedCodependixConfiguration {
   boundaries: ResolvedCodependixBoundariesConfiguration;
+  /** The line under the heading codependix adds to a Markdown file. */
+  description: string;
   exclude: string[];
   include: string[];
   /** The root module of each NestJS application, keyed by Nx project name. */

@@ -42,6 +42,7 @@ describe(PathQueryService, () => {
           nestjsModules: [],
           nxProjects: [],
         },
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},

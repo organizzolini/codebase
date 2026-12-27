@@ -39,6 +39,7 @@ describe(GraphRunService, () => {
           nestjsModules: [],
           nxProjects: [],
         },
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},

@@ -99,6 +99,7 @@ describe(ProjectGraphsService, () => {
           nestjsModules: [],
           nxProjects: [],
         },
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},
@@ -270,6 +271,22 @@ describe(ProjectGraphsService, () => {
         edges: [{ implicit: false, source: "codependix-nx", target: "logger" }],
         projectName: "codependix-nx",
       });
+    });
+
+    it("introduces a new section with the configured description", async () => {
+      vi.mocked(configurationService.resolveForProject).mockReturnValue({
+        json: undefined,
+        markdown: { anchor: "nx", path: "described.md" },
+        target: "markdown",
+      });
+
+      await writeFile(path.join(projectRoot, "described.md"), "# Logger\n");
+
+      await service.exportNxProjectsGraphs(buildContext());
+
+      await expect(
+        readFile(path.join(projectRoot, "described.md"), "utf8"),
+      ).resolves.toContain("## 🕸️ Codependix\n\nThe graphs, by codependix.\n");
     });
 
     it("reports a missing JSON export as stale in check mode", async () => {

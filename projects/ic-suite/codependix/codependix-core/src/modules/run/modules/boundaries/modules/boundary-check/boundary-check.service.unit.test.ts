@@ -109,6 +109,7 @@ describe(BoundaryCheckService, () => {
       builtGraphs: createBuiltGraphs(),
       configuration: {
         boundaries: buildBoundaries(boundaries),
+        description: "The graphs, by codependix.",
         exclude: [],
         include: ["**"],
         nestjsRootModules: {},

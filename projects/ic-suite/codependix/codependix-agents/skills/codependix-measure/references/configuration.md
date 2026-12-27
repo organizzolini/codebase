@@ -54,6 +54,13 @@ nothing: a non-NestJS project never appears in the NestJS pass, and a project
 with no tsconfig at `projectTsconfigPath` and no `language:python` tag never
 appears in file imports.
 
+## The line under the heading
+
+codependix adds a `## 🕸️ Codependix` heading to a file that has none, and under
+it one line saying what regenerates the graphs: `codependix measure --write`.
+Set the workspace configuration's `description` to say something else, such as
+the Nx target that runs it. A line already in a file is left as it is.
+
 ## Where files are found
 
 `--config` has no default filename and no search; `ts`, `mts`, `cts`, `js`,

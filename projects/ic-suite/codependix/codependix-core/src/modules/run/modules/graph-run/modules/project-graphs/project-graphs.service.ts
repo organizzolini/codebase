@@ -2,7 +2,6 @@ import { ConfigurationService } from "@codependix/input";
 import {
   DeliveryService,
   FILE_IMPORTS_MARKDOWN_SUBHEADING,
-  MARKDOWN_SECTION_INTRO_LINE,
   MermaidService,
   NESTJS_MODULES_MARKDOWN_SUBHEADING,
   NX_PROJECTS_MARKDOWN_SUBHEADING,
@@ -81,7 +80,7 @@ export class ProjectGraphsService {
             markdownContent:
               resolvedOutput.markdown === undefined ? undefined : render(graph),
             markdownSection: {
-              introLine: MARKDOWN_SECTION_INTRO_LINE,
+              introLine: context.configuration.description,
               subheading,
             },
             mode: context.mode,

@@ -942,6 +942,20 @@ describe(ConfigurationService, () => {
     });
   });
 
+  describe("description", () => {
+    it("names the command unless the configuration says otherwise", () => {
+      expect(
+        service.resolveConfiguration(BASE_CONFIGURATION).description,
+      ).toContain("`codependix measure --write`");
+      expect(
+        service.resolveConfiguration({
+          ...BASE_CONFIGURATION,
+          description: "Drawn on every release.",
+        }).description,
+      ).toBe("Drawn on every release.");
+    });
+  });
+
   describe("projectGraph", () => {
     it("carries the path a configuration named", () => {
       expect(
