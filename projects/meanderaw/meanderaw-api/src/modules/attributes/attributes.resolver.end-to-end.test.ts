@@ -15,6 +15,7 @@ import {
   startMeanderawApplication,
   takeOverIngest,
 } from "../../../testing/meanderaw-application";
+import { SORTING_MAXIMUM_ATTRIBUTES } from "../../meanderaw-api.constants";
 
 import { AttributesModule } from "./attributes.module";
 
@@ -30,7 +31,7 @@ const QUERY = `{ attributes {
     isFilterable isGroupable isGroupingRequired isMultivalued isSelectable
     isSortable
   }
-  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingLevels }
+  limits { filterNodes groupingFilters groupingLevels selectingAttributes sortingAttributes sortingLevels }
   metrics { slug }
 } }`;
 
@@ -152,6 +153,7 @@ describe("attributes resolver end-to-end suite", () => {
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
         sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       metrics: [],
@@ -194,9 +196,9 @@ describe("attributes resolver end-to-end suite", () => {
     expect(attributes.get("size")).toStrictEqual({
       count: null,
       defaultFilter: null,
-      groupingSteps: null,
+      groupingSteps: [],
       icon: null,
-      implies: null,
+      implies: [],
       isDisabled: false,
       isDiscrete: false,
       isFilterable: false,
@@ -204,7 +206,7 @@ describe("attributes resolver end-to-end suite", () => {
       isGroupable: false,
       isGroupingDefault: false,
       isGroupingRequired: false,
-      isMultivalued: null,
+      isMultivalued: false,
       isNumeric: false,
       isSelectable: false,
       isSelectingDefault: false,
@@ -225,9 +227,9 @@ describe("attributes resolver end-to-end suite", () => {
     expect(attributes.get("pattern")).toStrictEqual({
       count: 2,
       defaultFilter: null,
-      groupingSteps: null,
+      groupingSteps: [],
       icon: null,
-      implies: null,
+      implies: [],
       isDisabled: false,
       isDiscrete: true,
       isFilterable: true,

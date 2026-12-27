@@ -131,8 +131,8 @@ export function SheetAttributes(
                   onToggle={toggle}
                   opened={opened}
                   query={query}
+                  renderValuePanel={properties.renderValuePanel}
                   strip={strip}
-                  timeZone={properties.timeZone}
                   toIcon={properties.toIcon}
                   view={view}
                 />

@@ -1,4 +1,8 @@
-import type { Attribute } from "./attribute-menu.types";
+import { createElement } from "react";
+
+import { ValuePanel } from "./components/value-panel/value-panel";
+
+import type { Attribute, RenderValuePanel } from "./attribute-menu.types";
 
 // 🔐 Private Functions
 
@@ -33,6 +37,10 @@ const value = (
 
 // 🔑 Public Constants
 
+/** A typed attribute's inputs, as the bar draws them. */
+export const renderSampleValuePanel: RenderValuePanel = (binding) =>
+  createElement(ValuePanel, binding);
+
 /** `look` has four attributes, `origin` one, `record` the special cases. */
 export const SAMPLE_ATTRIBUTES: readonly Attribute[] = [
   toSample("look"),
@@ -43,8 +51,23 @@ export const SAMPLE_ATTRIBUTES: readonly Attribute[] = [
   toSample("finish", [["look", 3]]),
   toSample("weight", [["look", 4]], {
     groupingSteps: [
-      { name: "By ten", slug: "weight-by-ten" },
-      { name: "By hundred", slug: "weight-by-hundred" },
+      {
+        buckets: [
+          { name: "0–9", slug: "0" },
+          { name: "10–19", slug: "10" },
+          { name: "Other", slug: "other" },
+        ],
+        name: "By ten",
+        slug: "weight-by-ten",
+      },
+      {
+        buckets: [
+          { name: "0–99", slug: "0" },
+          { name: "Other", slug: "other" },
+        ],
+        name: "By hundred",
+        slug: "weight-by-hundred",
+      },
     ],
     valueType: "NUMBER",
   }),

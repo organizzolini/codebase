@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { AttributeList } from "./attribute-list";
@@ -26,6 +29,7 @@ describe(AttributeList, () => {
         onGo={onGo}
         onToggle={vi.fn<() => void>()}
         opened={new Set()}
+        renderValuePanel={renderSampleValuePanel}
         view={{
           either: undefined,
           failed: new Set(),

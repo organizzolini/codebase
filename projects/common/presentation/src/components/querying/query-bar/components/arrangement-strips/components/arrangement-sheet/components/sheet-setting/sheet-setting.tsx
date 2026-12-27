@@ -1,0 +1,71 @@
+import { QueryMenuTree } from "../../../../../../../query-menu-tree/query-menu-tree";
+import { QueryPager } from "../../../../../../../query-pager/query-pager";
+import { toPager } from "../../../../../page-strip/page-strip.utilities";
+import { PresentationStrips } from "../../../../../presentation-strips/presentation-strips";
+import { TOUCH_SIZED } from "../../../../../query-sheet/query-sheet.constants";
+
+import type { RenderStripInPlace } from "../../../../../../../query-strip/query-strip.types";
+import type { ArrangementSheetProperties } from "../../arrangement-sheet";
+import type { SheetSettingName } from "../../arrangement-sheet.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** The query, its changes, and which listed strip to draw. */
+export interface SheetSettingProperties extends Pick<
+  ArrangementSheetProperties,
+  "catalog" | "menus" | "onChange" | "total" | "value"
+> {
+  className?: string | undefined;
+  setting: SheetSettingName;
+}
+
+// 🧩 Component
+
+/**
+ * Renders one listed strip's setting in place: its opener's menu, or the pager.
+ */
+export function SheetSetting(
+  properties: Readonly<SheetSettingProperties>,
+): ReactNode {
+  const { className = TOUCH_SIZED, setting, ...bound } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+  const renderInPlace: RenderStripInPlace = ({ menu, title }) => (
+    <div className={className}>
+      {menu && (
+        <QueryMenuTree
+          {...menu}
+          label={`Search ${title}`}
+        />
+      )}
+    </div>
+  );
+  const strip = { ...bound, renderInPlace };
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+  if (setting !== "page") {
+    return (
+      <PresentationStrips
+        {...strip}
+        only={setting}
+      />
+    );
+  }
+
+  // 🎨 Markup
+  return (
+    <div
+      className={className}
+      data-testid="sheet-setting"
+    >
+      <QueryPager {...toPager(bound)} />
+    </div>
+  );
+}

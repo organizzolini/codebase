@@ -1,7 +1,15 @@
 // Querying
+export * from "./components/querying/query-bar/components/arrangement-strips/components/attribute-query-strip/attribute-query-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/filter-strip/filter-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/group-strip/group-strip";
 export * from "./components/querying/query-bar/components/arrangement-strips/components/sort-strip/sort-strip";
+export type {
+  Attribute,
+  RenderValuePanel,
+  ValuePanelBinding,
+} from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
+export { expandLevels } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
 export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
 export type {
   DatePickerBinding,
@@ -29,6 +37,8 @@ export {
   SEARCH_EITHER,
 } from "./components/querying/query-bar/query-bar.constants";
 export type {
+  AnyQueryCatalog,
+  AttributeCatalog,
   QueryAttribute,
   QueryBarIcons,
   QueryBarInputStripProperties,
@@ -46,6 +56,7 @@ export type {
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export {
+  isAttributeCatalog,
   nameOf,
   setSlice,
   toQueryInput,

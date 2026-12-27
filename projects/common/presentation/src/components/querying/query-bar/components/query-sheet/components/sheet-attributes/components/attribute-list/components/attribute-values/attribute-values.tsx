@@ -2,10 +2,9 @@ import { cn } from "cn";
 
 import { Button } from "../../../../../../../../../../ui/button";
 import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
+import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
 import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
-import { LimitedRow } from "../../../../../../../attribute-menu/components/limited-row/limited-row";
-import { ValuePanel } from "../../../../../../../attribute-menu/components/value-panel/value-panel";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 import { SheetChip } from "../sheet-chip/sheet-chip";
 
@@ -18,7 +17,7 @@ import type { ReactNode } from "react";
 /** The open attribute's row, and what writes it. */
 export interface AttributeValuesProperties extends Pick<
   SheetListing,
-  "actions" | "onChange" | "onOpen" | "timeZone" | "toIcon" | "view"
+  "actions" | "onChange" | "onOpen" | "renderValuePanel" | "toIcon" | "view"
 > {
   className?: string | undefined;
   row: AttributeRowModel;
@@ -33,7 +32,7 @@ export function AttributeValues(
   properties: Readonly<AttributeValuesProperties>,
 ): ReactNode {
   const { actions, className = "mb-2", onChange, onOpen } = properties;
-  const { row, timeZone, toIcon, view } = properties;
+  const { renderValuePanel, row, toIcon, view } = properties;
   const { either, failed, index, limits, loading, query } = view;
   const { attribute, path } = row;
   const { slug } = attribute;
@@ -59,17 +58,16 @@ export function AttributeValues(
       className={className}
       data-testid="attribute-values"
     >
-      {isTyped ? (
-        <ValuePanel
-          attribute={attribute}
-          className={cn("flex flex-col rounded-lg border", TOUCH_SIZED)}
-          either={either}
-          limits={limits}
-          onChange={onChange}
-          query={query}
-          timeZone={timeZone}
-        />
-      ) : null}
+      {isTyped
+        ? renderValuePanel({
+            attribute,
+            className: cn("flex flex-col rounded-lg border", TOUCH_SIZED),
+            either,
+            limits,
+            onChange,
+            query,
+          })
+        : null}
       {isFailed ? (
         <Button
           className="min-h-11"
@@ -99,7 +97,7 @@ export function AttributeValues(
           role="group"
         >
           {values.map((value) => (
-            <LimitedRow
+            <AttributeRow
               key={value.attribute.slug}
               row={value}
               view={view}
@@ -113,7 +111,7 @@ export function AttributeValues(
                   row={limited}
                 />
               )}
-            </LimitedRow>
+            </AttributeRow>
           ))}
         </div>
       ) : null}

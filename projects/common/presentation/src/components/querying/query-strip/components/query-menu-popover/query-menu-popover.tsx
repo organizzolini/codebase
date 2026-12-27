@@ -7,6 +7,7 @@ import {
 } from "../../../../ui/popover";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { useStripMenu } from "../../hooks/use-strip-menu/use-strip-menu";
+import { StripMenuContext } from "../../hooks/use-strip-menu/use-strip-menu.constants";
 
 import type { QueryMenuModel } from "../../query-strip.types";
 import type { ReactElement, ReactNode } from "react";
@@ -17,8 +18,11 @@ import type { ReactElement, ReactNode } from "react";
 export interface QueryMenuPopoverProperties {
   className?: string | undefined;
   closeOnPick: boolean;
+  /** Opens it in place of its own state, told through `onOpenChange`. */
+  isOpen?: boolean | undefined;
   menu?: QueryMenuModel | undefined;
   onOpen?: (() => void) | undefined;
+  onOpenChange?: ((isOpen: boolean) => void) | undefined;
   /**
    * Drawn in place of the menu; it may close the popover.
    */
@@ -39,9 +43,11 @@ export function QueryMenuPopover(
     properties;
 
   // 🪝 Hooks
-  const { onOpenChange, open } = useStripMenu();
+  const own = useStripMenu();
 
   // 🏗 Setup
+  const open = properties.isOpen ?? own.open;
+  const onOpenChange = properties.onOpenChange ?? own.onOpenChange;
 
   // 💪 Handlers
   const close = (): void => {
@@ -77,10 +83,15 @@ export function QueryMenuPopover(
         aria-label={`${title} menu`}
         className={cn(
           "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0",
+          // The attribute menu is as wide as the columns it draws.
+          "has-data-[slot=attribute-menu]:w-fit has-data-[slot=attribute-menu]:max-w-[min(32rem,calc(100vw-2rem))]",
           className,
         )}
       >
-        {panel?.(close)}
+        {panel === undefined ? null : (
+          // A panel's own menus must not close the one they are drawn in.
+          <StripMenuContext value={undefined}>{panel(close)}</StripMenuContext>
+        )}
         {panel === undefined && menu !== undefined ? (
           <QueryMenuTree
             {...menu}

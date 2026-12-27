@@ -3,11 +3,8 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
-import {
-  clearPlaces,
-  isOpenAt,
-  setOpenAt,
-} from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { isOpenAt } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { CLUSTER_ID_PREFIX } from "../../../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.constants";
 import { useGroupBlock } from "../../../../../use-group-block/use-group-block";
 
@@ -17,6 +14,9 @@ import type {
   UseOpenBlocksProperties,
   UseOpenBlocksResult,
 } from "./use-open-blocks.types";
+
+const { clearPlaces, setOpenAt } = renderHook(() => useOpenPlaces()).result
+  .current;
 
 const MEMBERS = [
   createRecord("a", "2026-03-04T10:00:00Z", "2026-03-04T10:05:00Z"),

@@ -224,6 +224,8 @@ describe(AttributesService, () => {
   it("allows what each attribute's kind does", () => {
     for (const slug of CATEGORIES) {
       expect(rowOf(slug)).toMatchObject({
+        groupingSteps: [],
+        implies: [],
         isDiscrete: true,
         isFilterable: true,
         isGroupable: true,

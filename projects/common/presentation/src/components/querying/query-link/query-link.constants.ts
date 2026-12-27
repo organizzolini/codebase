@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import {
+  ALTERNATIVE_SCORED_OPERATORS,
+  SCORED_OPERATORS,
+} from "../query-bar/query-bar.constants";
+
 import type {
   QueryFilterCondition,
   QueryFilterRule,
@@ -98,6 +103,12 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
   );
 
 // 🔑 Public Constants
+
+/** The operators that score, so that relevance sorts. */
+export const SCORING_OPERATORS: ReadonlySet<string> = new Set([
+  ...SCORED_OPERATORS,
+  ...ALTERNATIVE_SCORED_OPERATORS,
+]);
 
 /** The most of the link `open` takes: proxies stop near 8 KB. */
 export const OPEN_MAXIMUM_LENGTH = 6000;

@@ -1,12 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 
-import {
-  groupPageOptions,
-  toGroupPagesOptions,
-} from "../../../../calendar-group-reads.utilities";
-import { findGroupPages } from "../../../../group-pages-api.utilities";
-import { readOpened } from "../../use-group-levels.utilities";
+import { useGroupPageOptions } from "../use-group-page-options/use-group-page-options";
+import { useGroupPageWalk } from "../use-group-page-walk/use-group-page-walk";
 
 import type { GroupTree } from "../use-group-level-store/calendar-group-tree.types";
 import type { UseOpenGroupReadsResult } from "../use-open-group-reads/use-open-group-reads.types";
@@ -26,6 +22,8 @@ export function useExpandAllRead(
 ): UseExpandAllReadResult {
   // 🪝 Hooks
   const client = useQueryClient();
+  const { groupPageOptions, toGroupPagesOptions } = useGroupPageOptions();
+  const { findGroupPages, readOpened } = useGroupPageWalk();
   const {
     error,
     mutateAsync: readEveryLevel,
@@ -70,7 +68,7 @@ export function useExpandAllRead(
         return [];
       }
     },
-    [readEveryLevel, tree],
+    [readEveryLevel, readOpened, tree],
   );
 
   const retry = useCallback((): void => {

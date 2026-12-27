@@ -1,15 +1,12 @@
-import { use, useMemo } from "react";
-
-import { toPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { PENDING_GROUP_COUNT } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import { LayoutGroupPlaceholder } from "../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
-import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
-import { isCounted, toBandView } from "../../calendar-month-grid.utilities";
+
+import { useBandGroups } from "./hooks/use-band-groups/use-band-groups";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { BandKind } from "../../../../layout-calendar.types";
@@ -72,49 +69,14 @@ export function CalendarPeriodBand(
   } = properties;
 
   // 🪝 Hooks
-  const {
-    colorOf,
-    expanded,
-    failed,
-    grouping,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
-  const groups = useMemo(() => {
-    const wanted = leftOut === undefined ? [span] : [span, leftOut];
-
-    // The groups read may count another layout's spans, until this one's land.
-    if (grouping.levels[0] && (loaded === null || !isCounted(spans, wanted))) {
-      return null;
-    }
-
-    return toPlacedGroups(
-      loaded ?? [],
-      toBandView({
-        colorOf,
-        colors: groupColors,
-        expanded,
-        failed,
-        kind,
-        leftOut,
-        span,
-        spans,
-        timeZone,
-      }),
-    );
-  }, [
-    colorOf,
-    expanded,
-    failed,
+  const { groups } = useBandGroups({
     groupColors,
-    grouping,
     kind,
     leftOut,
-    loaded,
     span,
-    spans,
     timeZone,
-  ]);
+  });
+  const { toPlace } = useOpenPlaces();
   const place = toPlace(kind, span.first);
   // A span nothing runs through draws no bar, so it has nothing to open.
   const { changeMode } = usePlaceMode({

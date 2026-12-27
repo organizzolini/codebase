@@ -2,12 +2,13 @@ import type {
   AttributesQuery,
   DictionaryLemmasQuery,
 } from "../../graphql/generated/operations";
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type {
+  AttributeCatalog,
+  QuerySearchWay,
+  QueryState,
+} from "@codebase/presentation";
 
 // 🏷️ Types
-
-/** One root, attribute or value, as the API lists it. */
-export type ApiAttribute = ApiAttributes["attributes"][number];
 
 /** Everything a query can name, as the API lists it. */
 export type ApiAttributes = AttributesQuery["attributes"];
@@ -26,7 +27,9 @@ export interface CatalogOptions {
 }
 
 /** The query bar's catalog, knowing the dictionary's default columns. */
-export interface DictionaryCatalog extends QueryCatalog {
+export interface DictionaryCatalog extends AttributeCatalog {
   /** What a query that names no selection selects. */
   defaultSelecting: NonNullable<QueryState["selecting"]>;
+  /** What the search box searches. */
+  search: readonly QuerySearchWay[];
 }

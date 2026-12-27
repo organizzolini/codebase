@@ -1,3 +1,4 @@
+import type { DictionaryFiltering } from "../dictionary-filtering/dictionary-filtering.types";
 import type { QuerySqlHeading } from "@codebase/persistence";
 
 // 🏷️ Types
@@ -6,6 +7,8 @@ import type { QuerySqlHeading } from "@codebase/persistence";
 export interface DictionaryRequest {
   /** The headings the grouping keeps, at any level. */
   chosen: QuerySqlHeading[];
+  /** The filter, each `ANY` on a root as its attributes'. */
+  filtering: DictionaryFiltering | undefined;
   /** Attribute slugs grouped by, from the top down. */
   levels: string[];
   pagination: { page: number; size: number };

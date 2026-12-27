@@ -29,15 +29,19 @@ export function listChoices(
   const choices: FacetChoice[] = [];
   const rules = query.filtering?.rules ?? [];
   const rule = rules[at];
-  const attribute = index.attributes.get(rule?.field ?? "");
+  const field = rule?.field ?? "";
+  // A step's ranges are only ever any of, or none of.
+  const attribute = index.ranged.has(field)
+    ? { operators: ["IS"] }
+    : index.attributes.get(field);
 
   if (strip !== "filter" || !rule || !attribute) return choices;
 
-  const isPicked = rule.operator === "ANY" || !index.inputs.has(attribute.slug);
+  const isPicked = rule.operator === "ANY" || !index.inputs.has(field);
   const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
   const comparisons = isPicked
     ? toPickingComparisons(attribute, rule)
-    : listComparisons(attribute, rule).comparisons;
+    : listComparisons(index.attributes.get(field) ?? {}, rule).comparisons;
 
   for (const comparison of comparisons) {
     const { label, value } = comparison;
@@ -135,7 +139,7 @@ function toCompared(
  * no value; all of needs records that hold several.
  */
 function toPickingComparisons(
-  { isMultivalued, operators }: Attribute,
+  { isMultivalued, operators }: Pick<Attribute, "isMultivalued" | "operators">,
   { operator: held }: QueryFilterRule,
 ): Omit<AttributeComparison, "isRanged">[] {
   const listed = new Set(operators ?? ["IS"]);

@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **border**:
-- **discrete**: Picked from a set of options, as an attribute filtered by its values is.
+- **comb**: A named meander pattern whose lines run out like the teeth of a comb.
 - **filterable**: Said of an attribute the Filter strip offers.
 - **fire**:
 - **gallery**:
@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingress**: A tunnel route into the cluster: `ingress_rules` sends the public host's paths to the API or the web.
 - **ink**:
 - **meander**:
+- **multivalued**: Said of an attribute a meander may hold several values of.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **radius**:
 - **screenshot**: A still of the page, committed for a reviewer to see.

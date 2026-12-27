@@ -17,10 +17,14 @@ export function focusColumn(
   if (ifLost === true && document.activeElement !== document.body) return;
 
   for (let at = level; at >= 0; at--) {
-    const column = root?.querySelector(`[data-level="${at}"]`);
+    const column = root?.querySelector<HTMLElement>(`[data-level="${at}"]`);
+    // A typed column's inputs come before any rows beneath them.
+    const row =
+      column?.dataset["typed"] === undefined
+        ? column?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')
+        : null;
     const target =
-      column?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]') ??
-      column?.querySelector<HTMLElement>("select, input, button");
+      row ?? column?.querySelector<HTMLElement>("select, input, button");
 
     if (target) {
       target.focus();
@@ -62,16 +66,21 @@ export function leaveOnKey(
   focusColumn(root, { level: 1 });
 }
 
-/** The path open for a slug: it and what is above it, as far as it opens. */
+/** The path open for a slug or step: it and what is above it, as far as it opens. */
 export function toOpenPath(
-  { attributes }: AttributeIndex,
+  { attributes, steps }: AttributeIndex,
   strip: AttributeStrip,
-  slug: string | undefined,
+  field = "",
 ): string[] {
   const path: string[] = [];
+  // A filter names an attribute before a step of the same slug.
+  const own =
+    strip === "filter" && attributes.has(field)
+      ? field
+      : (steps.get(field) ?? field);
 
   for (
-    let node = attributes.get(slug ?? "");
+    let node = attributes.get(own);
     node;
     node = attributes.get(node.parents?.[0]?.slug ?? "")
   ) {

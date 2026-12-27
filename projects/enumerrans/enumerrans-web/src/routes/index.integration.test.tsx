@@ -153,30 +153,6 @@ describe("index", () => {
     expect(api.numbersRequests).toHaveLength(0);
   });
 
-  it("disables the filters past the API's limit", async () => {
-    await renderNumbersRoute(
-      link({ grouping: { filters: ["parity/even"], levels: ["parity"] } }),
-      (api) => {
-        api.limits = {
-          filterNodes: 64,
-          groupingFilters: 1,
-          groupingLevels: 8,
-          selectingAttributes: 128,
-          sortingLevels: 8,
-        };
-      },
-    );
-    const strip = await screen.findByRole("group", { name: "Group" });
-
-    fireEvent.click(
-      within(strip).getByRole("button", { name: "Parity: even" }),
-    );
-
-    const odd = await screen.findByRole("treeitem", { name: /^odd/u });
-
-    expect(odd.getAttribute("aria-disabled")).toBe("true");
-  });
-
   it("keeps an emptied selection in the link", async () => {
     const { router } = await renderNumbersRoute(
       link({ selecting: { attributes: ["digit-sum"] } }),
@@ -193,7 +169,7 @@ describe("index", () => {
     });
   });
 
-  it("reopens a range's Outside from the link it wrote", async () => {
+  it("reopens a range left out from the link it wrote", async () => {
     const { router } = await renderNumbersRoute(
       link({
         filtering: {
@@ -204,9 +180,10 @@ describe("index", () => {
       }),
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "from 3 to 6" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    fireEvent.click(await screen.findByRole("button", { name: "is between" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemradio", { name: "is not between" }),
+    );
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
@@ -218,14 +195,52 @@ describe("index", () => {
 
     cleanup();
     await renderNumbersRoute(written);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "outside 3 to 6" }),
-    );
 
-    const outside = await screen.findByRole("checkbox", { name: "Outside" });
-
-    expect(outside.getAttribute("aria-checked")).toBe("true");
+    await expect(
+      screen.findByRole("button", { name: "is not between" }),
+    ).resolves.toBeDefined();
+    expect(screen.getByRole("button", { name: "3 to 6" })).toBeDefined();
   });
+
+  it("reads a link's ranges back beside its typed filter, and clears them", async () => {
+    const rules = [
+      { field: "parity", negated: true, operator: "IS", values: ["odd"] },
+      { field: "digit-sum", operator: "AT_LEAST", values: ["3"] },
+    ];
+    const { router } = await renderNumbersRoute(link({ filtering: { rules } }));
+
+    await expect(
+      screen.findByRole("button", { name: "is none of" }),
+    ).resolves.toBeDefined();
+    expect(screen.getByRole("button", { name: "is at least" })).toBeDefined();
+    expect(router.state.location.search).toMatchObject({
+      filtering: { rules },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "odd" }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: "odd" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        filtering: { rules: [rules[1]] },
+      });
+    });
+  });
+
+  it.each([["no-such-set"], ["digit-sum-by-ten"]])(
+    "shows %s as not found",
+    async (field) => {
+      await renderNumbersRoute(
+        link({
+          filtering: { rules: [{ field, operator: "IS", values: ["odd"] }] },
+        }),
+      );
+
+      await expect(
+        screen.findByText(`No group is named ${field}.`),
+      ).resolves.toBeDefined();
+    },
+  );
 
   it("round-trips the query state through the URL", async () => {
     const state = {

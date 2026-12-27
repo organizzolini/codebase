@@ -18,6 +18,7 @@ import {
   ANALYTICAL_QUERY_THREADS,
   CATEGORY_OPERATORS,
   NUMBER_OPERATORS,
+  SORTING_MAXIMUM_ATTRIBUTES,
 } from "../../meanderaw-api.constants";
 
 import { ATTRIBUTES_SORT, ATTRIBUTES_SQL } from "./attributes.constants";
@@ -66,9 +67,9 @@ export class AttributesService {
     return {
       count,
       defaultFilter: this.defaultFilter(row, values),
-      groupingSteps: null,
+      groupingSteps: [],
       icon: row.icon,
-      implies: null,
+      implies: [],
       isDisabled: count === 0,
       isDiscrete: row.value_type === AttributeValueType.CATEGORY,
       isFilterable: row.is_filterable,
@@ -77,10 +78,7 @@ export class AttributesService {
       isGroupingDefault: row.is_group_default,
       isGroupingRequired: false,
       // A meander holds several of a category's values, one of a number's.
-      isMultivalued:
-        row.value_type === null
-          ? null
-          : row.value_type === AttributeValueType.CATEGORY,
+      isMultivalued: row.value_type === AttributeValueType.CATEGORY,
       isNumeric: row.value_type === AttributeValueType.NUMBER,
       isSelectable: row.is_selectable,
       isSelectingDefault: row.is_selected_default,
@@ -135,6 +133,7 @@ export class AttributesService {
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
+        sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
         sortingLevels: SORTING_MAXIMUM_LEVELS,
       },
       metrics: [],

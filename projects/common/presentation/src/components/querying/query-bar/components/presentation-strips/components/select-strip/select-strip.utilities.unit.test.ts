@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { toAttributeTree } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
-import { CATALOG } from "../../../../query-bar.fixtures";
+import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
-import { toSelectMenu } from "./select-strip.utilities";
+import { toOptionChoices, toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 
@@ -16,7 +16,10 @@ function menuOf(
 ): ReturnType<typeof toSelectMenu> {
   const { rows } = toAttributeTree(catalog.attributes, "select", "attribute:");
 
-  return toSelectMenu(catalog, selecting, rows);
+  return toSelectMenu(
+    { catalog, onChange: () => {}, value: { ...EMPTY_QUERY, selecting } },
+    toOptionChoices(catalog.attributes, rows),
+  );
 }
 
 describe("select-strip.utilities", () => {

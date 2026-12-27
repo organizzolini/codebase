@@ -10,7 +10,10 @@ import {
 import { createElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../attribute-menu/attribute-menu.fixtures";
 
 import { QuerySheet } from "./query-sheet";
 
@@ -88,6 +91,7 @@ function show(options: Options = {}): {
       createElement("input", { "aria-label": "Page box" }),
       createElement(QuerySheet, {
         attributes: ATTRIBUTES,
+        renderValuePanel: renderSampleValuePanel,
         variant: "bottom",
         ...rest,
         onChange: (next: QueryState) => {
@@ -356,7 +360,9 @@ describe(QuerySheet, () => {
       fireEvent.click(
         within(screen.getByRole("list", { name: "Picked" })).getByRole(
           "button",
-          { name: "status: open" },
+          {
+            name: "status: open",
+          },
         ),
       );
 
@@ -835,13 +841,17 @@ describe(QuerySheet, () => {
       expect(
         within(screen.getByRole("group", { name: "color" })).getByRole(
           "checkbox",
-          { name: "gold" },
+          {
+            name: "gold",
+          },
         ),
       ).toBeDefined();
       expect(
         within(screen.getByRole("group", { name: "finish" })).getByRole(
           "checkbox",
-          { name: "gold" },
+          {
+            name: "gold",
+          },
         ),
       ).toBeDefined();
       expect(button("color: is any of")).toBeDefined();

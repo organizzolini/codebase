@@ -138,6 +138,16 @@ describe(useMeandersQuery, () => {
     expect(result.current.depth).toBe(0);
   });
 
+  it("nests a root by every attribute the API expands it to", () => {
+    // Unseen, under Pieces, is held by no meander and still a level.
+    const { result } = renderQuery({
+      ...VALUE,
+      grouping: { levels: ["pieces", "size"] },
+    });
+
+    expect(result.current.depth).toBe(3);
+  });
+
   it("offers no view where the page groups by nothing", () => {
     const catalog = {
       ...CATALOG,
