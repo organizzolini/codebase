@@ -10,6 +10,7 @@ import { maximumDate, minimumDate } from "../input/input.constants";
 import {
   BOUNDARY_PROBE_OFFSETS_MINUTES,
   LIMIT_EXTENSION_DAYS,
+  PROBE_GRID_MINUTES,
   SPEED_SAFETY_FACTOR,
 } from "./boundary-search.constants";
 
@@ -65,6 +66,29 @@ export class BoundarySearchService {
   /** An event's identity: its minute and its tags, in any order. */
   private eventKey(event: DetectedCalendarEvent): string {
     return [event.start.valueOf(), ...event.tags.toSorted()].join("\u001F");
+  }
+
+  /**
+   * The next minute to probe, on a grid counted from the epoch rather than from
+   * the walk's start, so walks over the same bodies read the same minutes and
+   * the ephemeris remembers them. It is never past the leap or one step.
+   */
+  private getNextProbe(args: {
+    direction: -1 | 1;
+    inside: number;
+    leapMinutes: number;
+    stepMinutes: number;
+  }): number {
+    const { direction, inside, leapMinutes, stepMinutes } = args;
+    // Half the leap at most, so rounding down to the grid gives up under half.
+    const gridMinutes =
+      PROBE_GRID_MINUTES.find(
+        (grid) => grid >= stepMinutes && grid * 2 <= leapMinutes,
+      ) ?? stepMinutes;
+    const reach = Math.max(leapMinutes, gridMinutes) * MILLISECONDS_PER_MINUTE;
+    const grid = gridMinutes * MILLISECONDS_PER_MINUTE;
+
+    return direction * Math.floor((direction * inside + reach) / grid) * grid;
   }
 
   /**
@@ -137,15 +161,13 @@ export class BoundarySearchService {
     let measured = read(from);
 
     while (direction * (end - inside) > 0) {
-      const leap = leapMinutes?.(moment.utc(inside), measured) ?? 0;
-      const step =
-        direction *
-        Math.max(stepMinutes, Math.floor(leap)) *
-        MILLISECONDS_PER_MINUTE;
-      const probe =
-        direction === 1
-          ? Math.min(inside + step, end)
-          : Math.max(inside + step, end);
+      const next = this.getNextProbe({
+        direction,
+        inside,
+        leapMinutes: leapMinutes?.(moment.utc(inside), measured) ?? 0,
+        stepMinutes,
+      });
+      const probe = direction === 1 ? Math.min(next, end) : Math.max(next, end);
       const probed = moment.utc(probe);
       measured = read(probed);
       if (!isInside(probed, measured)) {

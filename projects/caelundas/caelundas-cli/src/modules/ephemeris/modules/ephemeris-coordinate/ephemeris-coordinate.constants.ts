@@ -69,3 +69,6 @@ export const deepSkyPositionByPoint: Record<DeepSkyPoint, DeepSkyPosition> = {
 
 /** Orbits remembered at once: about a day's minutes for every planet. */
 export const ORBIT_CACHE_LIMIT = 20_000;
+
+/** Single readings remembered at once: what the searches of one window make, in some 50 MB. */
+export const COORDINATES_CACHE_LIMIT = 300_000;

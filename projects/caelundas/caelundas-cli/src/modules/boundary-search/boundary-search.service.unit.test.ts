@@ -131,6 +131,30 @@ describe(BoundarySearchService, () => {
     expect(minutes).toHaveLength(new Set(minutes).size);
   });
 
+  it("probes the same minutes from two starts, landing leaps on a shared grid", async () => {
+    const { instance } = await buildTestingModule(BoundarySearchService);
+    const probesFrom = (from: Moment): number[] => {
+      const probes: number[] = [];
+      instance.find({
+        direction: 1,
+        from,
+        isInside: (minute) => {
+          probes.push(minute.valueOf());
+          return true;
+        },
+        leapMinutes: () => 3000,
+        limit: at(20_000),
+        stepMinutes: 60,
+      });
+      return probes.filter((probe) => probe !== from.valueOf());
+    };
+
+    const probes = probesFrom(at(7));
+
+    expect(probes.length).toBeGreaterThan(3);
+    expect(probesFrom(at(431))).toStrictEqual(probes);
+  });
+
   describe("leaping by body speed", () => {
     const DAY = 1440;
     const SPEED = 1.76;

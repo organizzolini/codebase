@@ -16,6 +16,7 @@ import { DAYS_PER_CENTURY, JULIAN_DAY_J2000 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
 
 import {
+  COORDINATES_CACHE_LIMIT,
   deepSkyPositionByPoint,
   ORBIT_CACHE_LIMIT,
 } from "./ephemeris-coordinate.constants";
@@ -45,6 +46,12 @@ export class EphemerisCoordinateService {
   ) {}
 
   // 🔐 Private Fields
+
+  /** Coordinates read one minute at a time, by body and minute. */
+  private readonly coordinatesCache = new Map<
+    string,
+    { latitude: number; longitude: number }
+  >();
 
   /**
    * `nod_aps_ut` answers by planet, method and minute, shared by the points of
@@ -111,6 +118,27 @@ export class EphemerisCoordinateService {
       point,
       julianDayEphemerisTime,
     );
+  }
+
+  /** A body's or point's ecliptic coordinates at one minute. */
+  private computeCoordinates(
+    body: Body,
+    minute: Moment,
+  ): { latitude: number; longitude: number } {
+    const { julianDayEphemerisTime, julianDayUniversalTime } =
+      this.ephemerisTimeService.dateToJulianDays(minute);
+    if (this.ephemerisConstantsService.isCalculatedPoint(body)) {
+      return this.computeCalculatedPointCoordinate(
+        body,
+        julianDayEphemerisTime,
+        julianDayUniversalTime,
+      );
+    }
+    const { latitude, longitude } = this.computeBodyCoordinates(
+      body,
+      julianDayEphemerisTime,
+    );
+    return { latitude, longitude };
   }
 
   /**
@@ -239,26 +267,14 @@ export class EphemerisCoordinateService {
     const { body, end, start } = args;
     const ephemeris: CoordinateEphemeris = {};
     for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
-      const compute = (): { latitude: number; longitude: number } => {
-        const { julianDayEphemerisTime, julianDayUniversalTime } =
-          this.ephemerisTimeService.dateToJulianDays(date);
-        if (this.ephemerisConstantsService.isCalculatedPoint(body)) {
-          return this.computeCalculatedPointCoordinate(
-            body,
-            julianDayEphemerisTime,
-            julianDayUniversalTime,
-          );
-        }
-        const { latitude, longitude } = this.computeBodyCoordinates(
-          body,
-          julianDayEphemerisTime,
-        );
-        return { latitude, longitude };
-      };
-      Object.defineProperty(ephemeris, date.toISOString(), {
-        enumerable: true,
-        get: _.once(compute),
-      });
+      Object.defineProperty(
+        ephemeris,
+        this.ephemerisTimeService.toEphemerisTimestamp(date),
+        {
+          enumerable: true,
+          get: _.once(() => this.computeCoordinates(body, date)),
+        },
+      );
     }
     return ephemeris;
   }
@@ -302,6 +318,27 @@ export class EphemerisCoordinateService {
     longitude: number;
   } {
     return this.computeBodyCoordinates(body, julianDayEphemerisTime);
+  }
+
+  /**
+   * A body's ecliptic coordinates at one minute, remembered, since the searches
+   * of one body's many pairs and zones probe the same minutes.
+   */
+  public getCoordinatesAt(
+    body: Body,
+    minute: Moment,
+  ): { latitude: number; longitude: number } {
+    const key = `${body}:${String(minute.valueOf())}`;
+    const remembered = this.coordinatesCache.get(key);
+    if (remembered !== undefined) {
+      return remembered;
+    }
+    const coordinates = this.computeCoordinates(body, minute);
+    if (this.coordinatesCache.size >= COORDINATES_CACHE_LIMIT) {
+      this.coordinatesCache.clear();
+    }
+    this.coordinatesCache.set(key, coordinates);
+    return coordinates;
   }
 
   /**
