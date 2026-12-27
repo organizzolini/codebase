@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { runPageClock } from "../../../../../testing/browser/page-clock";
 import {
   clickSky,
   findPoint,
@@ -38,8 +39,9 @@ import { useSkyfieldPlayback } from "./hooks/use-skyfield-explorer/hooks/use-sky
 
 const { getSkyfieldPlayback } = renderHook(() => useSkyfieldPlayback()).result
   .current;
-const { getSkyfieldDrawing } = renderHook(() => useSkyfieldStore()).result
-  .current;
+const { getSkyfieldCameraPose, getSkyfieldDrawing } = renderHook(() =>
+  useSkyfieldStore(),
+).result.current;
 
 vi.mock(import("../../../../router"), async (importOriginal) => {
   const original = await importOriginal();
@@ -75,6 +77,19 @@ function readMars(): number {
 /** The sidereal angle the sky is drawn at. */
 function readSidereal(): number | undefined {
   return getSkyfieldDrawing()?.scene.sky.localSiderealDegrees;
+}
+
+/** Presses Zoom in, waits for the view to pass a zoom, and gives where it stops. */
+async function zoomIn(from: number): Promise<number> {
+  fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+  // The press reaches the view once the link has it, a moment later.
+  await waitFor(() => {
+    expect(getSkyfieldCameraPose()?.zoom).toBeGreaterThan(from);
+  });
+
+  const { zoom } = await settleCamera();
+
+  return zoom;
 }
 
 describe("skyfield focus", () => {
@@ -223,14 +238,14 @@ describe("skyfield focus", () => {
 
     // A day a second, over the seven days of the range.
     for (const day of ["2026-03-06", "2026-03-08", "2026-03-10"]) {
-      await vi.waitFor(
-        () => {
-          expect(getSkyfieldPlayback().currentTimeMs).toBeGreaterThan(
-            Date.parse(day),
-          );
-        },
-        { interval: 50, timeout: 10_000 },
-      );
+      const isBefore = (): boolean =>
+        getSkyfieldPlayback().currentTimeMs <= Date.parse(day);
+
+      for (let look = 0; look < 50 && isBefore(); look += 1) {
+        await runPageClock(100);
+      }
+
+      expect(isBefore()).toBe(false);
 
       expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(2);
     }
@@ -274,16 +289,7 @@ describe("skyfield focus", () => {
     await expect(settleCamera()).resolves.toStrictEqual(followed);
 
     // The zoom control still works on a view that has nothing to follow.
-    let zoom = followed.zoom;
-
-    for (let press = 0; press < 2; press += 1) {
-      fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
-
-      const next = await settleCamera();
-
-      expect(next.zoom).toBeGreaterThan(zoom);
-      zoom = next.zoom;
-    }
+    await zoomIn(await zoomIn(followed.zoom));
 
     await act(async () => {
       await navigateCalendarRoute(`${later}&skyfield.focus=body:mars`);

@@ -199,6 +199,11 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
+A test never sleeps. It calls `installPageClock` from `testing/browser/page-clock.ts`
+before it renders, then `runPageClock(milliseconds)` where it would have waited: that
+runs the page's timers and animation frames ahead and waits for any request they sent.
+Between calls the clock keeps real time, so `findBy*` and `waitFor` work as usual.
+
 The layouts' route tests live in `src/components/layouts/layouts.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
