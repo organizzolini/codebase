@@ -11,8 +11,8 @@ import type { Language, Tokenizer } from "./languages.types";
 /**
  * Chooses the tokenizer for a file by its extension.
  *
- * The registry every language joins: a new language is a module with a
- * tokenizer, injected here and mapped to its extensions, and nothing outside
+ * The registry every language joins: a new one is a grammar the lexical
+ * scanner reads, or a module with a tokenizer injected here. Nothing outside
  * this package changes.
  */
 @Injectable()
