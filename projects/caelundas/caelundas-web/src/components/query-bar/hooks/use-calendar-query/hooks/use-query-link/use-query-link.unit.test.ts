@@ -146,6 +146,18 @@ describe(useQueryLink, () => {
         }),
       ).toBeUndefined();
     });
+
+    it("takes one level named like two for no view's grouping", () => {
+      const view = VIEWS.find(
+        ({ search }) => (search.grouping?.levels.length ?? 0) > 1,
+      );
+      const joined = view?.search.grouping?.levels.join(",") ?? "";
+
+      expect(viewOf({ ...view?.search })).toBe(view?.id);
+      expect(
+        viewOf({ ...view?.search, grouping: { levels: [joined] } }),
+      ).toBeUndefined();
+    });
   });
 
   describe(toCalendarQuery, () => {

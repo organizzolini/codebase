@@ -10,6 +10,7 @@ import { DEFAULT_COLUMN_IDS } from "../../../../../layouts/components/layout-sec
 import { DEFAULT_SORT, ROOT_PREFIX } from "../../../../query-string.constants";
 import {
   defaultGroup,
+  isDefaultGroup,
   readSelectedColumns,
   readSelectedMetrics,
 } from "../../../../query-string.utilities";
@@ -175,8 +176,7 @@ function dropHiddenSorts(
   columns: readonly string[],
   catalog: Readonly<MetricCatalog>,
 ): SortLevelInput[] {
-  const keys = restrictSortKeys(columns);
-
+  const keys = new Set(["group", "count", ...columns]);
   const shown: SortLevelInput[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
@@ -185,7 +185,7 @@ function dropHiddenSorts(
     // whatever of its attributes the table shows.
     if (
       isMetricName(catalog, sort.field) ||
-      keys.includes(sort.field) ||
+      keys.has(sort.field) ||
       sort.field.startsWith(ROOT_PREFIX)
     ) {
       shown.push(sort);
@@ -234,11 +234,6 @@ function isResultChanged(
     JSON.stringify(next.sorting) !== JSON.stringify(sorted) ||
     JSON.stringify(next.grouping) !== JSON.stringify(previous.grouping)
   );
-}
-
-/** The sorts the columns allow: Attribute order, Count, and each column's own. */
-function restrictSortKeys(columns: readonly string[]): readonly string[] {
-  return ["group", "count", ...columns];
 }
 
 /**
@@ -344,9 +339,10 @@ function toStatedGrouping(
   standard: LevelsGrouping,
 ): LevelsGrouping | undefined {
   const { levels = [] } = grouping ?? {};
-  const isDefault = JSON.stringify(levels) === JSON.stringify(standard.levels);
+  const isStandard =
+    levels.length === 0 || isDefaultGroup({ levels }, standard);
 
-  return levels.length === 0 || isDefault ? undefined : { levels };
+  return isStandard ? undefined : { levels };
 }
 
 /** The link with the strips' grouping and sort, its page kept while they and the rules are. */
@@ -452,8 +448,7 @@ function toViewKey({
     levels.push([field, order]);
   }
 
-  // An absent list of levels and an empty one both read as none.
-  return JSON.stringify([rules, String([grouping?.levels]), levels]);
+  return JSON.stringify([rules, grouping?.levels ?? [], levels]);
 }
 
 /** The parameters a link stands for, a part it names nothing of left out rather than undefined. */
