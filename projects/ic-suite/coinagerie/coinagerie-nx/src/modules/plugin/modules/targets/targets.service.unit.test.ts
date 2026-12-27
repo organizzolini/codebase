@@ -2,11 +2,10 @@ import { ConfigurationService } from "@coinagerie/input";
 import { logger } from "@nx/devkit";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, TaskOutputsService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
-import { IgnoredFilesService } from "../ignored-files/ignored-files.service";
 
 import { TargetsService } from "./targets.service";
 
@@ -17,7 +16,7 @@ const CONFIGURATION_PATH = "configuration/coinagerie.config.mjs";
 
 /** What the TargetsService is built with. */
 const DEPENDENCIES = {
-  providers: [ConfigurationService, ExecutionService, IgnoredFilesService],
+  providers: [ConfigurationService, ExecutionService, TaskOutputsService],
 };
 
 describe(TargetsService, () => {
@@ -58,6 +57,7 @@ describe(TargetsService, () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     workspace?.remove();
     workspace = undefined;
   });
@@ -118,6 +118,23 @@ describe(TargetsService, () => {
       await expect(measureOf(source)).resolves.toHaveProperty("cache", true);
     },
   );
+
+  it("warns, and caches no measure, when git cannot say what it ignores", async () => {
+    vi.spyOn(TaskOutputsService.prototype, "listIgnored").mockReturnValue({
+      files: new Set(["packages/alpha/words.md"]),
+      problem: "spawn git ENOENT",
+    });
+    const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);
+
+    const measure = await measureOf(
+      'export default { outputs: [{ path: "words.md", type: "markdown" }] };',
+    );
+
+    expect(measure?.cache).toBe(false);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining("spawn git ENOENT"),
+    );
+  });
 
   it("warns, and declares no output, where a configuration cannot be read", async () => {
     const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);

@@ -11,7 +11,7 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
-          // processes is inlined, bringing semver and zod.
+          // processes is inlined, bringing ignore, semver and zod.
           // @golevelup/ts-vitest: a devDependency used only in test files, which
           // are outside the build dependency check's scope.
           // vitest: referenced via tsconfig "types" array; it's a devDependency and
@@ -20,6 +20,7 @@ export default [
             "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
+            "ignore",
             "reflect-metadata",
             "semver",
             "vitest",

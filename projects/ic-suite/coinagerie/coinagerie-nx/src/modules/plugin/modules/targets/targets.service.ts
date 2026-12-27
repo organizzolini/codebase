@@ -4,9 +4,10 @@ import { ConfigurationService } from "@coinagerie/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
 
+import { TaskOutputsService } from "@codebase/processes";
+
 import { COINAGERIE_NX_PLUGIN_NAME } from "../../../options/options.constants";
 import { PROJECT_FILES_INPUT } from "../../plugin.constants";
-import { IgnoredFilesService } from "../ignored-files/ignored-files.service";
 
 import type { CoinageriePluginOptions } from "../../../options/options.types";
 import type {
@@ -14,6 +15,7 @@ import type {
   BuildTargetsArguments,
   InferredTargets,
 } from "../../plugin.types";
+import type { TaskOutput } from "@codebase/processes";
 
 /**
  * Builds the targets inferred onto a project: what each runs, hashes, and writes.
@@ -24,7 +26,7 @@ export class TargetsService {
 
   constructor(
     private readonly configurationService: ConfigurationService,
-    private readonly ignoredFilesService: IgnoredFilesService,
+    private readonly taskOutputsService: TaskOutputsService,
   ) {}
 
   // 🔐 Private Fields
@@ -86,20 +88,30 @@ export class TargetsService {
     };
   }
 
-  /** An output as a path from the workspace root. */
-  private locateOutput(output: string, projectRoot: string): string {
-    return path.posix.normalize(
-      output
-        .replace("{projectRoot}", projectRoot)
-        .replace("{workspaceRoot}", "."),
+  /** The glossaries git or Nx ignores: every one, said why, when git cannot say. */
+  private listIgnored(
+    glossaries: readonly string[],
+    workspaceRoot: string,
+  ): ReadonlySet<string> {
+    const { files, problem } = this.taskOutputsService.listIgnored(
+      glossaries,
+      workspaceRoot,
     );
+
+    if (problem !== undefined) {
+      logger.warn(
+        `🪙 Cached no coinagerie measure, as git could not say which glossaries it ignores: ${problem}`,
+      );
+    }
+
+    return files;
   }
 
   /** The glossaries a project's configuration names, as Nx outputs; none if unreadable. */
   private async readOutputs(
     projectRoot: string,
     { pluginOptions, workspaceRoot }: BuildTargetsArguments,
-  ): Promise<string[]> {
+  ): Promise<TaskOutput[]> {
     const directory = path.join(workspaceRoot, projectRoot);
 
     try {
@@ -109,8 +121,13 @@ export class TargetsService {
         workingDirectory: directory,
       });
 
-      return files.flatMap((file) =>
-        this.toOutput(file, { directory, workspaceRoot }),
+      return files.flatMap(
+        (file) =>
+          this.taskOutputsService.toOutput({
+            file,
+            projectRoot,
+            workspaceRoot,
+          }) ?? [],
       );
     } catch (error) {
       logger.warn(
@@ -119,27 +136,6 @@ export class TargetsService {
 
       return [];
     }
-  }
-
-  /** A file as an output of its project or workspace; none outside both. */
-  private toOutput(
-    file: string,
-    roots: { directory: string; workspaceRoot: string },
-  ): string[] {
-    const within = (root: string): string | undefined => {
-      const relative = path.relative(root, file).replaceAll("\\", "/");
-
-      return relative.startsWith("../") ? undefined : relative;
-    };
-    const inProject = within(roots.directory);
-
-    if (inProject !== undefined) {
-      return [`{projectRoot}/${inProject}`];
-    }
-
-    const inWorkspace = within(roots.workspaceRoot);
-
-    return inWorkspace === undefined ? [] : [`{workspaceRoot}/${inWorkspace}`];
   }
 
   // 🌎 Public Methods
@@ -153,27 +149,25 @@ export class TargetsService {
     const { pluginOptions, projectRoots, workspaceProject, workspaceRoot } =
       args;
     const projects = await Promise.all(
-      projectRoots.map(async (projectRoot) => {
-        const outputs = await this.readOutputs(projectRoot, args);
-        const glossaries = outputs.map((output) =>
-          this.locateOutput(output, projectRoot),
-        );
-
-        return { glossaries, outputs, projectRoot };
-      }),
+      projectRoots.map(async (projectRoot) => ({
+        glossaries: await this.readOutputs(projectRoot, args),
+        projectRoot,
+      })),
     );
-    const ignored = this.ignoredFilesService.list(
-      projects.flatMap(({ glossaries }) => glossaries),
+    const ignored = this.listIgnored(
+      projects.flatMap(({ glossaries }) =>
+        glossaries.map((glossary) => glossary.path),
+      ),
       workspaceRoot,
     );
 
     const targets = new Map(
-      projects.map(({ glossaries, outputs, projectRoot }) => [
+      projects.map(({ glossaries, projectRoot }) => [
         projectRoot,
         this.buildProjectTargets({
-          isCached: !glossaries.some((glossary) => ignored.has(glossary)),
+          isCached: !glossaries.some((glossary) => ignored.has(glossary.path)),
           isWorkspace: projectRoot === workspaceProject,
-          outputs,
+          outputs: glossaries.map(({ output }) => output),
           pluginOptions,
           projectRoot,
         }),

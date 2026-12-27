@@ -1,13 +1,16 @@
 import { ConfigurationService } from "@coinagerie/input";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, WorkspaceProjectService } from "@codebase/processes";
+import {
+  ExecutionService,
+  TaskOutputsService,
+  WorkspaceProjectService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../testing/fake-workspace";
 import { OptionsService } from "../options/options.service";
 
-import { IgnoredFilesService } from "./modules/ignored-files/ignored-files.service";
 import { TargetsService } from "./modules/targets/targets.service";
 import { PluginService } from "./plugin.service";
 
@@ -19,9 +22,9 @@ const DEPENDENCIES = {
   providers: [
     ConfigurationService,
     ExecutionService,
-    IgnoredFilesService,
     OptionsService,
     TargetsService,
+    TaskOutputsService,
     WorkspaceProjectService,
   ],
 } satisfies TestingModuleOptions;
