@@ -1,8 +1,6 @@
-import { readdirSync } from "node:fs";
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import {
   PYTHON_FILE_EXTENSION,
   PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
@@ -20,31 +18,13 @@ import type { PythonProject } from "../../python.types";
 export class PythonProjectService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly projectFilesService: ProjectFilesService) {}
 
   // 🔐 Private Fields
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Recursively lists every `.py` file beneath a directory, depth first. */
-  private listSourceFilesInDirectory(directory: string): string[] {
-    const sourceFileNames: string[] = [];
-
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const entryPath = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        if (PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES.has(entry.name)) continue;
-        sourceFileNames.push(...this.listSourceFilesInDirectory(entryPath));
-      } else if (entry.name.endsWith(PYTHON_FILE_EXTENSION)) {
-        sourceFileNames.push(entryPath);
-      }
-    }
-
-    return sourceFileNames;
-  }
 
   // 🌎 Public Methods
 
@@ -73,8 +53,10 @@ export class PythonProjectService {
 
   /** Lists a project's own source files, absolute and sorted. */
   listSourceFileNames(project: PythonProject): string[] {
-    return this.listSourceFilesInDirectory(project.absoluteRoot).toSorted(
-      (first, second) => first.localeCompare(second),
-    );
+    return this.projectFilesService.listFiles({
+      directory: project.absoluteRoot,
+      excludedNames: PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
+      suffix: PYTHON_FILE_EXTENSION,
+    });
   }
 }

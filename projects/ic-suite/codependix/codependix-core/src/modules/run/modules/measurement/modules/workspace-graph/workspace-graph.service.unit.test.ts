@@ -2,17 +2,19 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NeighborhoodService } from "../neighborhood/neighborhood.service";
+import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 
 import { WorkspaceGraphService } from "./workspace-graph.service";
 
-import type { NxProject } from "../neighborhood/neighborhood.types";
-import type { ProjectGraph } from "@nx/devkit";
+import type {
+  NxProject,
+  NxProjectGraph,
+} from "../../../../../neighborhood/neighborhood.types";
 
 /** Builds a project graph from a name-to-dependency-names map. */
 function buildGraph(
   dependencies: Record<string, [string, string][]>,
-): ProjectGraph {
+): NxProjectGraph {
   const names = new Set([
     ...Object.keys(dependencies),
     ...Object.values(dependencies).flatMap((edges) =>

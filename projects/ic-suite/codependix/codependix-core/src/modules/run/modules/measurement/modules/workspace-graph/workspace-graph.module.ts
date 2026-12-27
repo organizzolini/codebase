@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { NeighborhoodModule } from "../neighborhood/neighborhood.module";
+import { NeighborhoodModule } from "../../../../../neighborhood/neighborhood.module";
 
 import { WorkspaceGraphService } from "./workspace-graph.service";
 

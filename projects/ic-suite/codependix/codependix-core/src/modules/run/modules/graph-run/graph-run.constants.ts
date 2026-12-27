@@ -1,17 +1,11 @@
 import type { GraphTypePassOutcome } from "./graph-run.types";
-import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
+import type { ProjectRunFailure } from "@codependix/interface";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
 /** A pass's outcome when a toggle disabled it; frozen and shared. */
-export const EMPTY_GRAPH_RUN_OUTCOME: GraphRunOutcome = Object.freeze({
-  failures: [],
-  results: [],
-});
-
-/** A disabled pass's outcome: `EMPTY_GRAPH_RUN_OUTCOME` plus `workspaceEntry`. */
 export const EMPTY_GRAPH_TYPE_PASS_OUTCOME: GraphTypePassOutcome =
   Object.freeze({
     failures: [],

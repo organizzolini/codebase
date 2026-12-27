@@ -8,6 +8,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MainModule } from "../../../testing/codependix-nestjs-modules.module";
+import { ProjectFilesService } from "../project-files/project-files.service";
 
 import { NestjsProjectService } from "./nestjs-project.service";
 
@@ -73,8 +74,10 @@ describe(NestjsProjectService, () => {
   let service: NestjsProjectService;
 
   beforeAll(async () => {
-    ({ instance: service, logger } =
-      await buildTestingModule(NestjsProjectService));
+    ({ instance: service, logger } = await buildTestingModule(
+      NestjsProjectService,
+      { providers: [ProjectFilesService] },
+    ));
   });
 
   beforeEach(() => {
@@ -87,13 +90,17 @@ describe(NestjsProjectService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(NestjsProjectService);
+    const { instance } = await buildTestingModule(NestjsProjectService, {
+      providers: [ProjectFilesService],
+    });
 
     expect(instance).toBeInstanceOf(NestjsProjectService);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(NestjsProjectService);
+    await expectLoggerContext(NestjsProjectService, {
+      providers: [ProjectFilesService],
+    });
   });
 
   describe("isNestjsProject", () => {

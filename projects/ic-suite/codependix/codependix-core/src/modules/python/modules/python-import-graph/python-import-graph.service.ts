@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import {
   PYTHON_FILE_EXTENSION,
   PYTHON_PACKAGE_INIT_FILE_NAME,
@@ -13,10 +14,7 @@ import { PythonImportParserService } from "./modules/python-import-parser/python
 
 import type { PythonProject } from "../../python.types";
 import type { PythonImportSpecifier } from "./modules/python-import-parser/python-import-parser.types";
-import type {
-  PythonImportGraph,
-  PythonImportGraphEdge,
-} from "@codependix/interface";
+import type { PythonImportGraph } from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -30,6 +28,7 @@ export class PythonImportGraphService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly projectFilesService: ProjectFilesService,
     private readonly pythonImportParserService: PythonImportParserService,
     private readonly pythonProjectService: PythonProjectService,
   ) {}
@@ -49,62 +48,6 @@ export class PythonImportGraphService {
     }
 
     return result;
-  }
-
-  /** Collects every internal import edge one source file declares. */
-  private collectEdgesForFile(args: {
-    ownedFileNames: ReadonlySet<string>;
-    project: PythonProject;
-    sourceFileName: string;
-  }): PythonImportGraphEdge[] {
-    const { ownedFileNames, project, sourceFileName } = args;
-    const specifiers = this.pythonImportParserService.parseImportSpecifiers(
-      readFileSync(sourceFileName, "utf8"),
-    );
-    const edges: PythonImportGraphEdge[] = [];
-
-    for (const specifier of specifiers) {
-      const targetFileName = this.resolveSpecifierPath({
-        containingFileName: sourceFileName,
-        project,
-        specifier,
-      });
-
-      if (targetFileName === undefined) continue;
-      if (!ownedFileNames.has(targetFileName)) continue;
-      if (targetFileName === sourceFileName) continue;
-
-      edges.push({
-        source: this.toRelativePath(project, sourceFileName),
-        target: this.toRelativePath(project, targetFileName),
-      });
-    }
-
-    return edges;
-  }
-
-  /** Sorts edges by source then target so a rendered diagram never churns. */
-  private compareEdges(
-    first: PythonImportGraphEdge,
-    second: PythonImportGraphEdge,
-  ): number {
-    return (
-      first.source.localeCompare(second.source) ||
-      first.target.localeCompare(second.target)
-    );
-  }
-
-  /** Drops duplicate edges, keeping the sorted order they were built in. */
-  private dedupeEdges(edges: PythonImportGraphEdge[]): PythonImportGraphEdge[] {
-    const byKey = new Map<string, PythonImportGraphEdge>();
-
-    for (const edge of edges) {
-      byKey.set(`${edge.source}->${edge.target}`, edge);
-    }
-
-    return [...byKey.values()].toSorted((first, second) =>
-      this.compareEdges(first, second),
-    );
   }
 
   /**
@@ -139,43 +82,27 @@ export class PythonImportGraphService {
     return existsSync(packageFile) ? packageFile : undefined;
   }
 
-  /** Expresses an absolute file path relative to its project, POSIX-style. */
-  private toRelativePath(
-    project: PythonProject,
-    absoluteFileName: string,
-  ): string {
-    return path
-      .relative(project.absoluteRoot, absoluteFileName)
-      .split(path.sep)
-      .join("/");
-  }
-
   // 🌎 Public Methods
 
   /** Builds a Python project's internal file-level import Graph. */
   buildGraph(project: PythonProject): PythonImportGraph {
     const sourceFileNames =
       this.pythonProjectService.listSourceFileNames(project);
-    const ownedFileNames = new Set(sourceFileNames);
-    const edges = this.dedupeEdges(
-      sourceFileNames.flatMap((sourceFileName) =>
-        this.collectEdgesForFile({ ownedFileNames, project, sourceFileName }),
-      ),
-    );
-    const connectedFileNames = new Set(
-      edges.flatMap((edge) => [edge.source, edge.target]),
-    );
-    const fileNames = sourceFileNames
-      .map((fileName) => this.toRelativePath(project, fileName))
-      .toSorted((first, second) => first.localeCompare(second));
 
-    return {
-      edges,
-      fileNames,
-      isolatedFileNames: fileNames.filter(
-        (fileName) => !connectedFileNames.has(fileName),
-      ),
-      projectName: project.name,
-    };
+    return this.projectFilesService.buildImportGraph({
+      findTargets: (sourceFileName) =>
+        this.pythonImportParserService
+          .parseImportSpecifiers(readFileSync(sourceFileName, "utf8"))
+          .map((specifier) =>
+            this.resolveSpecifierPath({
+              containingFileName: sourceFileName,
+              project,
+              specifier,
+            }),
+          ),
+      ownedFileNames: new Set(sourceFileNames),
+      project,
+      sourceFileNames,
+    });
   }
 }

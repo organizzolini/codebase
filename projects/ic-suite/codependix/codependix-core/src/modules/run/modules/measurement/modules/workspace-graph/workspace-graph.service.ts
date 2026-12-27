@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import { NeighborhoodService } from "../neighborhood/neighborhood.service";
+import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 
 import type {
   NxProject,
   NxProjectGraph,
-} from "../neighborhood/neighborhood.types";
+} from "../../../../../neighborhood/neighborhood.types";
 import type { WorkspaceGraph } from "@codependix/interface";
 
 /**

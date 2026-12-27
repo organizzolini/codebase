@@ -1,4 +1,3 @@
-import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -6,6 +5,8 @@ import { Injectable } from "@nestjs/common";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
+
+import { ProjectFilesService } from "../project-files/project-files.service";
 
 import { SyntheticRootModule } from "./nestjs-project-synthetic.module";
 import {
@@ -38,7 +39,10 @@ import type {
 export class NestjsProjectService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly projectFilesService: ProjectFilesService,
+  ) {
     this.logger.setContext(NestjsProjectService.name);
   }
 
@@ -52,9 +56,7 @@ export class NestjsProjectService {
   private async buildSyntheticRootModule(
     project: NestjsProject,
   ): Promise<DynamicModule> {
-    const moduleFiles = this.findModuleFiles(
-      path.join(project.absoluteRoot, "src"),
-    );
+    const moduleFiles = this.findModuleFiles(project);
     const loadedClasses: Type<unknown>[] = [];
 
     // One file at a time: modules that share an import, as a container's
@@ -109,23 +111,12 @@ export class NestjsProjectService {
     return explored;
   }
 
-  /** Finds every module definition file beneath a directory. */
-  private findModuleFiles(directory: string): string[] {
-    if (!existsSync(directory)) return [];
-
-    const moduleFiles: string[] = [];
-
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      const target = path.join(directory, entry.name);
-
-      if (entry.isDirectory()) {
-        moduleFiles.push(...this.findModuleFiles(target));
-      } else if (entry.name.endsWith(NESTJS_PROJECT_MODULE_FILE_SUFFIX)) {
-        moduleFiles.push(target);
-      }
-    }
-
-    return moduleFiles.toSorted((first, second) => first.localeCompare(second));
+  /** Finds every module definition file in a project's sources. */
+  private findModuleFiles(project: NestjsProject): string[] {
+    return this.projectFilesService.listFiles({
+      directory: path.join(project.absoluteRoot, "src"),
+      suffix: NESTJS_PROJECT_MODULE_FILE_SUFFIX,
+    });
   }
 
   /**
@@ -257,9 +248,7 @@ export class NestjsProjectService {
   public async listModuleClasses(
     project: NestjsProject,
   ): Promise<Map<Type<unknown>, string>> {
-    const moduleFiles = this.findModuleFiles(
-      path.join(project.absoluteRoot, "src"),
-    );
+    const moduleFiles = this.findModuleFiles(project);
 
     if (
       project.rootModuleFile !== undefined &&
