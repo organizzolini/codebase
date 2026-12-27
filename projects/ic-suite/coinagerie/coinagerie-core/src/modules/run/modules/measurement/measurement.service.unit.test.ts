@@ -2,6 +2,7 @@ import { ConfigurationModule } from "@coinagerie/input";
 import { DeliveryModule } from "@coinagerie/output";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ProjectMovesModule } from "@codebase/processes";
 import { createFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -18,6 +19,7 @@ const DEPENDENCIES = {
     ConfigurationModule,
     DeliveryModule,
     DiscoveryModule,
+    ProjectMovesModule,
     VocabularyModule,
   ],
 } satisfies TestingModuleOptions;
@@ -132,7 +134,14 @@ describe(MeasurementService, () => {
       workingDirectory: root,
     });
 
+    const none = await service.measure({
+      directories: [],
+      projectConfigurationPath: "configuration/coinagerie.config.ts",
+      workingDirectory: root,
+    });
+
     expect(all.projects.map(({ name }) => name)).toContain(".");
+    expect(none.projects).toStrictEqual([]);
     expect(chosen.projects.map(({ name }) => name)).toStrictEqual([
       "@fixture/named",
     ]);

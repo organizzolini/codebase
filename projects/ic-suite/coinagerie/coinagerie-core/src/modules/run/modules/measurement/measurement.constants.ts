@@ -1,14 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { z } from "zod";
-
 // 🔐 Private Constants
-
-const manifestSchema = z.object({ name: z.string().min(1) });
-
-/** The files that name a project, the first that does winning. */
-const MANIFEST_NAMES = ["project.json", "package.json"] as const;
 
 /** What a scaffolding template writes where a name goes. */
 const PLACEHOLDER = "{{";
@@ -39,24 +31,4 @@ export const projectOf = (
   if (!rooted.endsWith(suffix) || file.includes(PLACEHOLDER)) return undefined;
 
   return rooted.slice(1, -suffix.length) || ".";
-};
-
-/** A project's name as its manifest gives it, else its folder. */
-export const nameProject = (
-  workspaceRoot: string,
-  directory: string,
-): string => {
-  for (const manifest of MANIFEST_NAMES) {
-    const file = path.join(workspaceRoot, directory, manifest);
-
-    if (!existsSync(file)) continue;
-
-    const parsed = manifestSchema.safeParse(
-      JSON.parse(readFileSync(file, "utf8")),
-    );
-
-    if (parsed.success) return parsed.data.name;
-  }
-
-  return directory;
 };

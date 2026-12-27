@@ -2,6 +2,8 @@ import { ConfigurationModule } from "@coinagerie/input";
 import { DeliveryModule } from "@coinagerie/output";
 import { Module } from "@nestjs/common";
 
+import { ProjectMovesModule } from "@codebase/processes";
+
 import { DiscoveryModule } from "../../../vocabulary/modules/discovery/discovery.module";
 import { VocabularyModule } from "../../../vocabulary/vocabulary.module";
 
@@ -17,6 +19,7 @@ import { MeasurementService } from "./measurement.service";
     ConfigurationModule,
     DeliveryModule,
     DiscoveryModule,
+    ProjectMovesModule,
     VocabularyModule,
   ],
   providers: [MeasurementService],

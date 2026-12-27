@@ -108,6 +108,7 @@ packages installed. Each ref is measured with its own configuration.
 A word moved to a project you did not name reads as deleted. A project that kept
 its name is followed to a new folder, and one renamed is followed to the folder
 over half of its files moved to; any other is a project deleted and one created.
+Naming the folder a project left compares it where it is now.
 
 ## Start
 

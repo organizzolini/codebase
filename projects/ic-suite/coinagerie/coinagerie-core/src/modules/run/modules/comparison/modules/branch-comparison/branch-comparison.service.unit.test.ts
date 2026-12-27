@@ -273,6 +273,39 @@ describe(BranchComparisonService, () => {
     }
   });
 
+  it("leaves the project that left a folder unread when the new one there is compared alone", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      "app/words.json": "[]",
+    });
+    repository.move("app", "moved");
+    repository.write({
+      "moved/words.json": "{}",
+      ...boilerplateProject("app", { nest: 1 }, "fresh"),
+    });
+
+    const comparison = await repository.compare({ directories: ["app"] });
+
+    expect(names(comparison.created)).toStrictEqual(["nest", "source"]);
+    expect(comparison.deleted).toStrictEqual([]);
+  });
+
+  it.each([[["app"]], [["app", "moved"]], [["./app/"]]])(
+    "follows a moved project named by its old folder, as %j",
+    async (directories) => {
+      const repository = await comparedRepository(APP);
+      repository.move("app", "moved");
+      repository.write({
+        "moved/source.ts": "const gather = 1;\nconst nest = 2;\n",
+      });
+
+      const comparison = await repository.compare({ directories });
+
+      expect(names(comparison.created)).toStrictEqual(["nest"]);
+      expect(comparison.deleted).toStrictEqual([]);
+    },
+  );
+
   it("compares a workspace below the git root, a moved folder by its old path", async () => {
     const repository = await comparedRepository({
       ...projectFiles("workspace/app", {
@@ -285,21 +318,23 @@ describe(BranchComparisonService, () => {
       "workspace/moved/source.ts": "const gather = 1;\nconst nest = 2;\n",
     });
 
-    const comparison = await repository.compare({
-      directories: ["moved"],
-      workingDirectory: path.join(repository.root, "workspace"),
-    });
+    for (const directory of ["moved", "app"]) {
+      const comparison = await repository.compare({
+        directories: [directory],
+        workingDirectory: path.join(repository.root, "workspace"),
+      });
 
-    expect(comparison).toStrictEqual({
-      ...NOTHING,
-      created: [
-        {
-          alsoIn: [],
-          listings: [{ definition: "", projects: ["app"] }],
-          word: "nest",
-        },
-      ],
-    });
+      expect(comparison).toStrictEqual({
+        ...NOTHING,
+        created: [
+          {
+            alsoIn: [],
+            listings: [{ definition: "", projects: ["app"] }],
+            word: "nest",
+          },
+        ],
+      });
+    }
   });
 
   it("compares only the folders named, a moved one under its old path", async () => {

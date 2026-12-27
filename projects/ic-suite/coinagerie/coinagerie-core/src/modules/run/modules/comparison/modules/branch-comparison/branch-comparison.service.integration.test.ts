@@ -81,7 +81,6 @@ async function measureFolder(root: string): Promise<SideOutcome> {
   writeFileSync(
     request,
     JSON.stringify({
-      directories: [],
       projectConfigurationPath: PROJECT_CONFIGURATION,
       workspaceRoot: root,
     }),

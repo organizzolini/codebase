@@ -1,4 +1,4 @@
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -61,7 +61,7 @@ export class BranchComparisonService {
   private async askSides(
     branch: Branch,
     args: CompareReferencesArguments,
-    directories: Record<Side, readonly string[]>,
+    directories: Partial<Record<Side, readonly string[]>>,
   ): Promise<ExchangeResults<SideOutcome>> {
     const folder = path.relative(branch.root, args.workingDirectory);
 
@@ -82,27 +82,38 @@ export class BranchComparisonService {
   }
 
   /**
-   * The named folders as each side holds them, a moved one under its old
-   * path, and those projects left.
+   * The named folders as each side holds them, a moved project's named by
+   * either of its folders, and those projects left.
    */
   private directoriesBySide(
+    branch: Branch,
     moves: ReadonlyMap<string, string>,
     {
       directories = [],
       formerDirectories = [],
+      projectConfigurationPath,
       workingDirectory,
     }: CompareReferencesArguments,
   ): ComparedDirectories {
-    const backwards = new Map(
-      [...moves].map(([before, after]) => [after, before]),
+    const workspaceRoot = path.join(
+      branch.after.directory,
+      path.relative(branch.root, workingDirectory),
     );
-    const after = directories.map((directory) =>
-      nameFolder(workingDirectory, directory),
-    );
+    const after = directories.map((directory) => {
+      const named = nameFolder(workingDirectory, directory);
+
+      return existsSync(
+        path.join(workspaceRoot, named, projectConfigurationPath),
+      )
+        ? named
+        : (moves.get(named) ?? named);
+    });
 
     return {
       after,
-      before: after.map((directory) => backwards.get(directory) ?? directory),
+      before: after.map((directory) =>
+        this.projectMovesService.findFolderBefore(directory, moves),
+      ),
       former: formerDirectories.map((directory) =>
         nameFolder(workingDirectory, directory),
       ),
@@ -115,12 +126,22 @@ export class BranchComparisonService {
     args: CompareReferencesArguments,
     moves: ReadonlyMap<string, string>,
   ): Promise<Record<Side, CoinagerieMeasurement>> {
-    const directories = this.directoriesBySide(moves, args);
+    const directories = this.directoriesBySide(branch, moves, args);
     const { after, before, former } = directories;
-    const outcomes = await this.askSides(branch, args, {
-      after: [...after, ...former],
-      before: [...before, ...former],
-    });
+    const isEveryProject = after.length === 0 && former.length === 0;
+    const outcomes = await this.askSides(
+      branch,
+      args,
+      isEveryProject
+        ? {}
+        : {
+            after: [...after, ...former],
+            before: [
+              ...before.filter((directory) => directory !== undefined),
+              ...former,
+            ],
+          },
+    );
     const sides = this.sidesService.readSides(outcomes, (outcome) =>
       "measurement" in outcome ? outcome.measurement : undefined,
     );

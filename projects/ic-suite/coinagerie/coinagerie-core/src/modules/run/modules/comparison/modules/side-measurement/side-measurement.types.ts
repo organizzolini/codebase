@@ -12,8 +12,8 @@ export type SideOutcome =
 
 /** What one side is asked to measure. */
 export interface SideRequest {
-  /** Project folders to measure. Every project of the side when empty. */
-  readonly directories: readonly string[];
+  /** Project folders to measure. Every project of the side when undefined. */
+  readonly directories?: readonly string[] | undefined;
   readonly projectConfigurationPath: string;
   /** Whether to list the glossaries of the projects not measured. */
   readonly shouldListOthers?: boolean | undefined;
