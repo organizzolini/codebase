@@ -4,7 +4,7 @@ The full quality suite, run on this machine. **CI runs it on every pull request,
 
 ## What the Five Targets Cover
 
-Each target is an aggregator that hangs its tools off `dependsOn`, so one invocation builds one task graph. CI runs the first four in its Static leg and `guard-code` in its Guard leg.
+Each target is an aggregator that hangs its tools off `dependsOn`, so one invocation builds one task graph. CI runs `lint-code` in its Lint leg, `typecheck-code`, `format-code` and `deprecate-code` in its Static leg, and `guard-code` in its Guard leg, less `coinagerie-measure` and `conformetry-validate`, which have a leg each.
 
 | Target           | Runs                                                                                                                                           |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
