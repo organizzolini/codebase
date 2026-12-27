@@ -3,7 +3,7 @@
 /**
  * Which places a layout draws its read groups in.
  */
-export type DrawnPlaces = "all-day" | "month" | "year";
+export type DrawnPlaces = "all-day" | "month" | "week" | "year";
 
 /**
  * What one id of the open groups says.

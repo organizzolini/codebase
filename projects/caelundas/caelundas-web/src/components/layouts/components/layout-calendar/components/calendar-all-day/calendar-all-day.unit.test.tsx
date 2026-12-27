@@ -19,10 +19,11 @@ import type { ReactNode } from "react";
 
 const DAY = new Date("2026-03-03T00:00:00Z");
 const NEXT = new Date("2026-03-04T00:00:00Z");
-// The spans of 3 and 4 March, the days the groups below were counted for.
+// The spans of 3 and 4 March, the days the groups below were counted for, then of both together.
 const SPANS = [
   { first: "2026-03-02", last: "2026-03-04" },
   { first: "2026-03-03", last: "2026-03-05" },
+  { first: "2026-03-02", last: "2026-03-05" },
 ];
 
 const FLAT = { levels: ["id"] };
@@ -47,6 +48,11 @@ function group(
 }
 
 const GROUPS = [group("Aspect"), group("Sign")];
+// One event runs through both days and another through the first alone.
+const SHARED = [
+  createLoadedGroup("Aspect", { spanCounts: [2, 1, 1] }),
+  createLoadedGroup("Sign", { spanCounts: [1, 1, 1] }),
+];
 const NESTED = [
   group("Aspect", {
     children: [group("Fire", { level: 1 }), group("Earth", { level: 1 })],
@@ -100,10 +106,15 @@ function renderNested(mode: AllDayMode): void {
 }
 
 /** The row keeping the state its button sets, as the link does. */
-function Stepped(): ReactNode {
+function Stepped({ days = [DAY] }: Readonly<{ days?: Date[] }>): ReactNode {
   const [mode, setMode] = useState<AllDayMode>("grouped");
 
-  return ui({ mode, onModeChange: setMode });
+  return ui({
+    days,
+    groups: days.length > 1 ? SHARED : GROUPS,
+    mode,
+    onModeChange: setMode,
+  });
 }
 
 /** The all-day row under the layout's shared groups, which it opens through. */
@@ -140,7 +151,7 @@ describe(CalendarAllDay, () => {
     render(
       <CalendarAllDay
         className="calendar-all-day"
-        days={[]}
+        days={[DAY]}
         groupColors={undefined}
         mode="grouped"
         onModeChange={vi.fn<(mode: AllDayMode) => void>()}
@@ -233,11 +244,9 @@ describe(CalendarAllDay, () => {
   );
 
   it("draws placeholders for a day the groups read did not count", () => {
-    render(
-      ui({ days: [NEXT, new Date("2026-03-05T00:00:00Z")], mode: "grouped" }),
-    );
+    render(ui({ days: [new Date("2026-03-05T00:00:00Z")], mode: "grouped" }));
 
-    expect(readPlaceholders()).toStrictEqual([undefined, 3]);
+    expect(readPlaceholders()).toStrictEqual([3]);
   });
 
   it("draws nothing to wait for with no grouping", () => {
@@ -426,5 +435,103 @@ describe(CalendarAllDay, () => {
     );
 
     expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
+  });
+
+  describe("the All week row", () => {
+    const DAYS = [DAY, NEXT];
+
+    it("draws what runs through every day once, above columns that leave it out", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+
+      const week = screen.getByRole("group", { name: "All week" });
+
+      expect(
+        within(week)
+          .getAllByTestId("calendar-group-pill")
+          .map((pill) => pill.ariaLabel),
+      ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+      // Three in all: the two above, and the first day's own.
+      expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(3);
+    });
+
+    it("is absent when nothing runs through the week, and for a day alone", () => {
+      const { rerender } = render(ui({ days: DAYS, mode: "grouped" }));
+
+      expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
+
+      rerender(ui({ groups: SHARED, mode: "grouped" }));
+
+      expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
+    });
+
+    it("draws placeholders while the groups first load", () => {
+      render(ui({ days: DAYS, groups: null, mode: "grouped" }));
+
+      expect(
+        within(screen.getByRole("group", { name: "All week" })).getByTestId(
+          "layout-group-placeholder",
+        ).children,
+      ).toHaveLength(3);
+    });
+
+    it("opens a group in its own row alone", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+
+      const [week, day] = screen.getAllByRole("button", {
+        name: "Aspect, 1 events",
+      });
+
+      fireEvent.click(week as Element);
+
+      expect(week?.getAttribute("aria-expanded")).toBe("true");
+      expect(day?.getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("has a button named for the week, and the days' row one named for its days", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+
+      expect(
+        screen
+          .getAllByTestId("calendar-all-day-control")
+          .map((control) => control.textContent),
+      ).toStrictEqual(["W10", "Mar 3-4"]);
+    });
+
+    it("changes the state of its own row alone from its button", () => {
+      render(<Stepped days={DAYS} />);
+      fireEvent.click(screen.getByRole("button", { name: /^W10: Name/u }));
+
+      expect(screen.getByRole("button", { name: /^W10: Card/u })).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: /^Mar 3-4: Name/u }),
+      ).toBeDefined();
+      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4: Name/u }));
+
+      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "true"]);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4: Card/u }));
+
+      expect(screen.getByRole("button", { name: /^W10: Card/u })).toBeDefined();
+    });
+
+    it("sets both rows from either button's menu", () => {
+      render(<Stepped days={DAYS} />);
+      fireEvent.contextMenu(screen.getByRole("button", { name: /^W10: /u }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Icon" }));
+
+      expect(screen.getByRole("button", { name: /^W10: Icon/u })).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: /^Mar 3-4: Icon/u }),
+      ).toBeDefined();
+    });
+
+    it("opens as cards with the columns when the row arrives expanded", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "expanded" }));
+
+      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "true"]);
+      expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
+    });
   });
 });

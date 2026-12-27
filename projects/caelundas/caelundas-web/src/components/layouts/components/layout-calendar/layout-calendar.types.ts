@@ -15,36 +15,6 @@ import type { DateRangeNavigation } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What an all-day column draws the loaded groups with.
- */
-export interface AllDayColumnView extends Pick<
-  DayGroupsView,
-  "colorOf" | "colors" | "expanded" | "failed" | "timeZone"
-> {
-  day: string;
-  /** Which of each group's span counts is the column's day. */
-  spanIndex: number;
-}
-
-/**
- * What a bar's groups are drawn with.
- */
-export interface BandGroupsView extends Pick<
-  DayGroupsView,
-  "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
-> {
-  kind: BandKind;
-  /**
-   * A span whose events another bar draws: a week's with its month.
-   */
-  leftOut?: EventSpan | undefined;
-  /**
-   * The period whose events through all of it the bar draws.
-   */
-  span: EventSpan;
-}
-
-/**
  * The periods a bar spans: the month layout's, then the year's.
  */
 export type BandKind = "half" | "month" | "quarter" | "week" | "year";
@@ -166,4 +136,25 @@ export interface LayoutCalendarGeometry {
   classNames: Record<string, string>;
   contentClassName: string | undefined;
   scrollMode: "contained" | "page";
+}
+
+/**
+ * What a bar's, or an all-day column's, groups are drawn with.
+ */
+export interface SpanGroupsView extends Pick<
+  DayGroupsView,
+  "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
+> {
+  /**
+   * A span whose events another bar draws: a week's with its month, a day's with its week.
+   */
+  leftOut?: EventSpan | undefined;
+  /**
+   * Where its groups open, as `toPlace` names it.
+   */
+  place: string;
+  /**
+   * The period whose events through all of it are drawn.
+   */
+  span: EventSpan;
 }

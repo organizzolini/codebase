@@ -121,7 +121,7 @@ describe(LayoutCalendar, () => {
       screen.getByTestId("calendar-all-day").matches("[data-mode=grouped]"),
     ).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: /^W\d+: Name/u }));
+    fireEvent.click(screen.getByRole("button", { name: /^Mar 1-7: Name/u }));
 
     expect(onAllDayModeChange).toHaveBeenCalledWith("expanded");
   });
