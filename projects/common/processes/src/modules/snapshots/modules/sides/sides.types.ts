@@ -51,13 +51,6 @@ export interface OutputsArguments<Output> {
   scrub: (text: string) => string;
 }
 
-/** What reading one side's output takes. */
-export interface ReadArguments<Output> {
-  folder: string;
-  schema: z.ZodType<Output>;
-  side: Side;
-}
-
 /** What writing the request files takes. */
 export interface RequestArguments {
   /** An undefined body writes nothing. */

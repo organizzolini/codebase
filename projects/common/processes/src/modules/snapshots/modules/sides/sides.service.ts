@@ -35,7 +35,6 @@ import type {
   ExchangeArguments,
   ExchangeResults,
   OutputsArguments,
-  ReadArguments,
   RequestArguments,
   Side,
   SideFailure,
@@ -141,17 +140,6 @@ export class SidesService {
     return `${stdout}${head && `${head}\n`}`;
   }
 
-  /** A side's output file, checked. */
-  private readOutput<Output>({
-    folder,
-    schema,
-    side,
-  }: ReadArguments<Output>): Output {
-    const file = path.join(folder, `${side}.output.json`);
-
-    return schema.parse(JSON.parse(readFileSync(file, "utf8")));
-  }
-
   /** Each started side's output, or one error naming every side without. */
   private readOutputs<Output>({
     bodies,
@@ -170,7 +158,9 @@ export class SidesService {
             typeof outputSchema === "function"
               ? outputSchema(branch[side], side)
               : outputSchema;
-          value = this.readOutput({ folder, schema, side });
+          const file = path.join(folder, `${side}.output.json`);
+
+          value = schema.parse(JSON.parse(readFileSync(file, "utf8")));
         }
       } catch (error: unknown) {
         unread.push([side, scrub(String(error))]);
@@ -186,42 +176,29 @@ export class SidesService {
     return outputs;
   }
 
-  /** Throws once both have ended, if either did not exit 0. */
-  private requireSuccess(results: SideResults): SideResults {
-    const sides: SideFailure[] = [
-      ["before", results.before],
-      ["after", results.after],
-    ];
-    const failures = sides.filter(([, { status }]) => status !== 0);
+  /** Passes both sides' logs on, then throws if either failed. */
+  private settle(results: SideResults, scrub: (text: string) => string): void {
+    const failures: SideFailure[] = [];
+
+    for (const side of ["before", "after"] as const) {
+      const result = {
+        ...results[side],
+        stderr: scrub(results[side].stderr),
+        stdout: scrub(results[side].stdout),
+      };
+      const isFailed = result.status !== 0;
+
+      // A failed side's line of the error holds the rest.
+      process.stderr.write(
+        isFailed ? this.leftOut(result) : `${result.stdout}${result.stderr}`,
+      );
+
+      if (isFailed) failures.push([side, result]);
+    }
 
     if (failures.length > 0) {
       throw new SidesFailedError(failures);
     }
-
-    return results;
-  }
-
-  /** Passes both sides' logs on, then throws if either failed. */
-  private settle(
-    results: SideResults,
-    scrub: (text: string) => string,
-  ): SideResults {
-    const scrubbed = this.forEachSide((side) => ({
-      ...results[side],
-      stderr: scrub(results[side].stderr),
-      stdout: scrub(results[side].stdout),
-    }));
-
-    for (const result of [scrubbed.before, scrubbed.after]) {
-      // A failed side's line of the error holds the rest.
-      process.stderr.write(
-        result.status === 0
-          ? `${result.stdout}${result.stderr}`
-          : this.leftOut(result),
-      );
-    }
-
-    return this.requireSuccess(scrubbed);
   }
 
   /** Runs both sides at once, from this process's folder, and waits for both. */

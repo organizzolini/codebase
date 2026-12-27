@@ -442,7 +442,7 @@ describe(SidesService, () => {
 
     const written = vi.mocked(process.stderr.write);
     const { service } = await build();
-    const marker = `${"x".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead\n`;
+    const marker = `${"~".repeat(5000)}\nFATAL ERROR: heap\n----- Native stack trace -----\n 1: 0xdead\n`;
     const error = await failureOf(
       service.exchange({
         ...exchange((side) =>
@@ -455,7 +455,7 @@ describe(SidesService, () => {
     expect(relayed).toContain("before printed\nbefore warned");
     expect(relayed).not.toContain("FATAL ERROR");
     expect(relayed).not.toContain("0xdead");
-    expect(relayed.split("x").length + error.message.split("x").length).toBe(
+    expect(relayed.split("~").length + error.message.split("~").length).toBe(
       5002,
     );
   });
@@ -477,9 +477,12 @@ describe(SidesService, () => {
     expect(leftovers()).toStrictEqual([]);
   });
 
+  const OUT_OF_MEMORY =
+    ": it probably ran out of memory; NODE_OPTIONS=--max-old-space-size=<megabytes> sets its heap";
+
   it.each([
-    { memory: ": it probably ran out of memory", signal: "SIGKILL" },
-    { memory: ": it probably ran out of memory", signal: "SIGABRT" },
+    { memory: OUT_OF_MEMORY, signal: "SIGKILL" },
+    { memory: OUT_OF_MEMORY, signal: "SIGABRT" },
     { memory: "", signal: "SIGTERM" },
   ])(
     "says a side was killed by $signal, without the native stack",

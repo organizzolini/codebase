@@ -119,7 +119,7 @@ export class SidesFailedError extends Error {
     ...[side, signal, stderr]: [Side, NodeJS.Signals, string]
   ): string {
     const memory = OUT_OF_MEMORY_SIGNALS.has(signal)
-      ? ": it probably ran out of memory"
+      ? ": it probably ran out of memory; NODE_OPTIONS=--max-old-space-size=<megabytes> sets its heap"
       : "";
     const [logged = ""] = stderr.split(NATIVE_STACK_MARKER);
     const tail = logged.trim().slice(-STDERR_TAIL_CHARACTERS);

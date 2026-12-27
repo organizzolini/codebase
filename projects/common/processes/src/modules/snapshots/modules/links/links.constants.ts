@@ -10,6 +10,9 @@ export const DEPENDENCY_FIELDS = [
   "peerDependencies",
 ] as const;
 
+/** Begins a range naming a folder, relative to the manifest's own. */
+export const FOLDER_RANGE = /^(file|link|portal):/;
+
 /** Entries of `node_modules` shared with the checkout; caches never are. */
 export const SHARED_ENTRIES = [".bin", ".modules.yaml", ".pnpm"];
 
@@ -33,7 +36,7 @@ export class NotInstalledError extends Error {
     super(
       isPnp
         ? `${directory} uses Yarn Plug'n'Play, which is not supported: a comparison needs a node_modules folder.`
-        : `No node_modules folder in ${directory} or above it: install the packages first.`,
+        : `No node_modules folder in ${directory} or above it holds packages: install them first.`,
     );
     this.name = "NotInstalledError";
   }

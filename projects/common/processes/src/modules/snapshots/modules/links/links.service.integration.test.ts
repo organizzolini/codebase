@@ -445,6 +445,95 @@ describe(LinksService, () => {
     ).toBe(path.join(directory, "packages/core"));
   });
 
+  it.each([
+    ["^18.0.0", "18.3.1", "18.0.0"],
+    ["*", "18.3.1", undefined],
+    ["*", undefined, "18.0.0"],
+  ])(
+    "keeps an installed package satisfying `%s` at %s over a fixture at %s",
+    async (range, installed, fixture) => {
+      expect.hasAssertions();
+
+      const { directory, root } = createHoistedWorkspace("", {
+        "packages/app/package.json": manifest("app", {
+          own: range,
+          react: range,
+        }),
+        "test/fixtures/own/package.json": manifest("own", {}, fixture),
+        "test/fixtures/react/package.json": manifest("react", {}, fixture),
+      });
+      const places = {
+        own: "packages/app/node_modules/own",
+        react: "node_modules/react",
+      };
+      writeFileTree(root, {
+        [`${places.own}/package.json`]: manifest("own", {}, installed),
+        [`${places.react}/package.json`]: manifest("react", {}, installed),
+      });
+      await link({ directory, root });
+
+      expect(
+        Object.keys(places).map((name) =>
+          realpathSync(path.join(directory, "packages/app/node_modules", name)),
+        ),
+      ).toStrictEqual(Object.values(places).map((at) => path.join(root, at)));
+    },
+  );
+
+  it.each(["file:", "link:", "portal:"])(
+    "links a `%s` dependency to the folder it names in the snapshot",
+    async (protocol) => {
+      expect.hasAssertions();
+
+      const { directory, root } = createHoistedWorkspace("", {
+        "packages/app/package.json": manifest("app", {
+          external: `${protocol}../../../outside`,
+          library: `${protocol}../moved`,
+          tarball: `${protocol}../core.tgz`,
+        }),
+        "packages/core.tgz": "",
+        "packages/moved/package.json": manifest("library", {}, "2.0.0"),
+      });
+      await link({ directory, root });
+      const installed = path.join(directory, "packages/app/node_modules");
+
+      expect(readdirSync(installed).toSorted()).toStrictEqual([
+        "external",
+        "library",
+      ]);
+      expect(realpathSync(path.join(installed, "library"))).toBe(
+        path.join(directory, "packages/moved"),
+      );
+      expect(realpathSync(path.join(installed, "external"))).toBe(
+        path.join(root, "node_modules/external"),
+      );
+    },
+  );
+
+  it("links a prerelease only where its range names one, as npm does", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createHoistedWorkspace("", {
+      "packages/app/package.json": manifest("app", {
+        library: "^1.2.0-beta.0",
+      }),
+      "packages/library/package.json": manifest("library", {}, "1.2.0-beta.1"),
+      "packages/other/package.json": manifest("other", { library: "^1.0.0" }),
+    });
+    await link({ directory, root });
+
+    expect(
+      ["app", "other"].map((name) =>
+        realpathSync(
+          path.join(directory, "packages", name, "node_modules/library"),
+        ),
+      ),
+    ).toStrictEqual([
+      path.join(directory, "packages/library"),
+      path.join(root, "node_modules/library"),
+    ]);
+  });
+
   it.each(["frontend", "frontend/packages/app"])(
     "links the packages of a workspace in a subfolder, run from %s",
     async (folder) => {
@@ -532,6 +621,49 @@ describe(LinksService, () => {
       /Plug'n'Play, which is not supported/,
     );
   });
+
+  it("refuses a Plug'n'Play workspace run from a package holding caches alone", async () => {
+    expect.hasAssertions();
+
+    const root = realpathSync(createTemporaryDirectory("links-checkout"));
+    const directory = realpathSync(createTemporaryDirectory("links-snapshot"));
+    writeFileTree(root, {
+      "packages/app/node_modules/.vite/entry": "",
+      [PNP_FILE]: "",
+    });
+
+    await expect(
+      link({
+        directory,
+        root,
+        workingDirectory: path.join(root, "packages/app"),
+      }),
+    ).rejects.toThrow(/Plug'n'Play, which is not supported/);
+  });
+
+  it.each(["packages/app", "."])(
+    "links what is installed beside a leftover Plug'n'Play file, run from %s",
+    async (folder) => {
+      expect.hasAssertions();
+
+      const { directory, root } = createHoistedWorkspace("", {
+        "package.json": manifest("root"),
+      });
+      writeFileTree(root, {
+        "packages/app/node_modules/.vite/entry": "",
+        [PNP_FILE]: "",
+      });
+      await link({
+        directory,
+        root,
+        workingDirectory: path.join(root, folder),
+      });
+
+      expect(realpathSync(path.join(directory, "node_modules/external"))).toBe(
+        path.join(root, "node_modules/external"),
+      );
+    },
+  );
 
   it("links packages installed below a Plug'n'Play workspace", async () => {
     expect.hasAssertions();
