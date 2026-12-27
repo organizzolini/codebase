@@ -25,6 +25,9 @@ import type {
   ProjectMetrics,
 } from "@codometer/interface";
 
+/** For tests that run git, or start a process for each side, which loads its TypeScript from source. */
+export const PROCESSES = { timeout: 30_000 };
+
 /** A budget of three words, breached by every comment longer than that. */
 const budget = (language: string): object => ({
   comment: { language, maximumWords: 3 },

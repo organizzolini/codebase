@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  PROCESSES,
   projectConfiguration,
   projectOf,
   reportedRepository,
@@ -18,9 +19,6 @@ const NOT_CHECKED_OUT =
   "is in what was compared but not in the checkout, so the project was not measured. Check out the commit `--head` names, or without it add this file to the sparse checkout.";
 
 const EDITED = "// one two three four five\nexport const one = 11;\n";
-
-/** For a test that starts a process for each side, which loads its TypeScript from source. */
-const PROCESSES = { timeout: 30_000 };
 
 describe("the change report of a real branch", () => {
   it("measures only the touched project, on both sides", async () => {

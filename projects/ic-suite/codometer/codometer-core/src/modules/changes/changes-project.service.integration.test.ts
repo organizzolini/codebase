@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  PROCESSES,
   reportedRepository,
   topConfiguration,
   TWO_PROJECTS,
@@ -27,7 +28,7 @@ function boilerplate(name: string): string {
   )}\n`;
 }
 
-describe("the change report of one project", () => {
+describe("the change report of one project", PROCESSES, () => {
   it("reports and measures only that project", async () => {
     expect.hasAssertions();
 
