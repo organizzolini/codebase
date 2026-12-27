@@ -34,19 +34,27 @@ const createNodes: CreateNodes = [
       workspaceRoot: context.workspaceRoot,
     });
 
-    return projectConfigurationFiles
-      .map((projectConfigurationFile): CreateNodesResultArray[number] => {
+    const seenRoots = new Set<string>();
+
+    return projectConfigurationFiles.flatMap(
+      (projectConfigurationFile): CreateNodesResultArray => {
         const projectRoot = path.dirname(projectConfigurationFile);
         const targets = targetsByProjectRoot.get(projectRoot);
 
+        if (targets === undefined || seenRoots.has(projectRoot)) {
+          return [];
+        }
+
+        seenRoots.add(projectRoot);
+
         return [
-          projectConfigurationFile,
-          targets === undefined
-            ? {}
-            : { projects: { [projectRoot]: { targets } } },
+          [
+            projectConfigurationFile,
+            { projects: { [projectRoot]: { targets } } },
+          ],
         ];
-      })
-      .filter(([, result]) => Object.keys(result).length > 0);
+      },
+    );
   },
 ];
 

@@ -179,20 +179,17 @@ export class PluginService {
     workspaceRoot: string;
   }): InferredProject[] {
     const { projectTsconfigPath } = args.pluginOptions;
-    const roots = args.projectConfigurationFiles.map((file) =>
-      path.dirname(file),
-    );
+    const files = args.projectConfigurationFiles;
+    const roots = new Set(files.map((file) => path.dirname(file)));
     const workspaceProject = this.workspaceProjectService.find({
       configurationPath: args.pluginOptions.configurationPath,
-      isProject: (folder) =>
-        existsSync(path.join(args.workspaceRoot, folder, PROJECT_FILENAME)),
       workspaceRoot: args.workspaceRoot,
     });
 
-    return roots.flatMap((root) => {
+    return [...roots].flatMap((root) => {
       const isWorkspace = root === workspaceProject;
       // The workspace root's own program is every other project's files.
-      const holdsProgram =
+      const hasProgram =
         root !== WORKSPACE_PROJECT_ROOT &&
         this.holdsProgram({
           projectRoot: root,
@@ -200,12 +197,16 @@ export class PluginService {
           workspaceRoot: args.workspaceRoot,
         });
       const isCovered =
-        holdsProgram &&
+        hasProgram &&
         !this.isExcludedProject({
           fileFilter: args.fileFilter,
           projectRoot: root,
           projectTsconfigPath,
         });
+
+      // A `package.json` alone gives a project no lookups of its own.
+      const holdsProgram =
+        hasProgram && files.includes(path.posix.join(root, PROJECT_FILENAME));
 
       return holdsProgram || isWorkspace
         ? [{ holdsProgram, isCovered, isWorkspace, root }]
@@ -290,7 +291,7 @@ export class PluginService {
   }
 
   /**
-   * Infers targets onto every project holding a `projectTsconfigPath`, and onto
+   * Infers targets onto every `project.json` project holding a `projectTsconfigPath`, and onto
    * the workspace configuration's project.
    */
   public async inferTargets(

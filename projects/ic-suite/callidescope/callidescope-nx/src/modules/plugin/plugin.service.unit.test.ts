@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -258,34 +258,121 @@ describe(PluginService, () => {
       `{workspaceRoot}/${CONFIGURATION_PATH}`,
     ];
 
+    /** Makes `files`, from the workspace root, the only ones there are. */
+    function holdOnly(files: readonly string[]): void {
+      const paths = new Set(files.map((file) => `/workspace/${file}`));
+
+      vi.mocked(existsSync).mockImplementation((file) =>
+        paths.has(String(file)),
+      );
+    }
+
+    it("refuses a workspace configuration that names no file", async () => {
+      expect.hasAssertions();
+
+      vi.mocked(statSync).mockReturnValue(undefined);
+
+      await expect(
+        service.inferTargets({
+          options: {
+            configurationPath: CONFIGURATION_PATH,
+            projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+            projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+          },
+          projectConfigurationFiles: ["packages/alpha/project.json"],
+          workspaceRoot: "/workspace",
+        }),
+      ).rejects.toThrow(
+        `"${CONFIGURATION_PATH}", which is not a file of the workspace`,
+      );
+    });
+
     it.each([
-      ["names no file", undefined, "which is not a file of the workspace"],
-      [
-        "no project holds",
-        { isFile: () => true },
-        "which no project this plugin gives targets to holds",
-      ],
+      ["at the root, without a root project", "callidescope.config.ts"],
+      ["in a plain folder", CONFIGURATION_PATH],
     ])(
-      "refuses a workspace configuration that %s",
-      async (_case, status, reason) => {
+      "infers the projects' own targets alone for a configuration %s",
+      async (_place, configurationPath) => {
         expect.hasAssertions();
 
-        vi.mocked(existsSync).mockReturnValue(false);
-        vi.mocked(statSync).mockReturnValue(
-          status && createMock<Stats>(status),
+        holdOnly([
+          "packages/alpha/project.json",
+          `packages/alpha/${PROJECT_TSCONFIG_PATH}`,
+        ]);
+
+        const targets = await service.inferTargets({
+          options: {
+            configurationPath,
+            projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+            projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+          },
+          projectConfigurationFiles: ["packages/alpha/project.json"],
+          workspaceRoot: "/workspace",
+        });
+        const alpha = targets.get("packages/alpha");
+
+        expect([...targets.keys()]).toStrictEqual(["packages/alpha"]);
+        expect(alpha?.["callidescope-compare"]?.options).toHaveProperty(
+          "projectDirectory",
+          "packages/alpha",
+        );
+        expect(alpha?.["callidescope-measure"]?.cache).toBe(true);
+      },
+    );
+
+    it.each([
+      [
+        "without a program",
+        [],
+        ["callidescope-compare", "callidescope-measure"],
+        false,
+      ],
+      [
+        "with a program",
+        [`tools/${PROJECT_TSCONFIG_PATH}`],
+        ["callidescope-compare", "callidescope-measure"],
+        undefined,
+      ],
+    ])(
+      "gives a package.json project holding the configuration, %s, the workspace's targets",
+      async (_case, programs, names, covered) => {
+        expect.hasAssertions();
+
+        holdOnly([
+          "packages/alpha/project.json",
+          "tools/package.json",
+          "fixtures/package.json",
+          ...programs,
+        ]);
+        vi.mocked(readFileSync).mockImplementation((file) =>
+          String(file).endsWith("tools/package.json") ||
+          String(file).endsWith("fixtures/package.json")
+            ? '{"name":"tools"}'
+            : "{}",
         );
 
-        await expect(
-          service.inferTargets({
-            options: {
-              configurationPath: CONFIGURATION_PATH,
-              projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
-              projectTsconfigPath: PROJECT_TSCONFIG_PATH,
-            },
-            projectConfigurationFiles: ["packages/alpha/project.json"],
-            workspaceRoot: "/workspace",
-          }),
-        ).rejects.toThrow(`"${CONFIGURATION_PATH}", ${reason}`);
+        const targets = await service.inferTargets({
+          options: {
+            configurationPath: "tools/callidescope.config.ts",
+            projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+            projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+          },
+          projectConfigurationFiles: [
+            "packages/alpha/project.json",
+            "tools/package.json",
+            "fixtures/package.json",
+          ],
+          workspaceRoot: "/workspace",
+        });
+        const tools = targets.get("tools");
+
+        // A `package.json` alone gives a project no targets of its own.
+        expect(targets.has("fixtures")).toBe(false);
+        expect(Object.keys(tools ?? {})).toStrictEqual(names);
+        expect(tools?.["callidescope-measure"]?.cache).toBe(false);
+        expect(tools?.["callidescope-measure"]?.options["covered"]).toBe(
+          covered,
+        );
       },
     );
 
