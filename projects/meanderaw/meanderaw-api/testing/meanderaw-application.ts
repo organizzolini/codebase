@@ -2,6 +2,7 @@ import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
 import { GraphQLModule } from "@nestjs/graphql";
 import { z } from "zod";
 
+import { CorsService } from "@codebase/interface";
 import {
   MEANDERAW_DATABASE_ENTITIES,
   MEANDERAW_DATABASE_MIGRATIONS,
@@ -17,7 +18,6 @@ import {
   environmentSchema,
   singleScanRule,
 } from "../src/meanderaw-api.constants";
-import { CorsService } from "../src/modules/cors/cors.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { INestApplication, Type } from "@nestjs/common";

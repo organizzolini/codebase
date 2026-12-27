@@ -30,7 +30,6 @@ src/
   meanderaw-api.constants.ts  # environmentSchema
   modules/
     attributes/               # `attributes`: every attribute with its count, and the limits
-    cors/                     # The CORS options the bootstrap enables
     meanders-query/           # `meanders`: a page of meanders by their attributes
       modules/
         meanders-check/       #   refuses a filter no statement answers
