@@ -7,6 +7,7 @@ import {
 } from "@codebase/processes";
 
 import { ComparisonModule } from "../../comparison.module";
+import { FileMovesModule } from "../file-moves/file-moves.module";
 
 import { BranchComparisonService } from "./branch-comparison.service";
 
@@ -16,7 +17,13 @@ import { BranchComparisonService } from "./branch-comparison.service";
 @Module({
   controllers: [],
   exports: [BranchComparisonService],
-  imports: [ComparisonModule, ProjectMovesModule, SidesModule, SnapshotsModule],
+  imports: [
+    FileMovesModule,
+    ComparisonModule,
+    ProjectMovesModule,
+    SidesModule,
+    SnapshotsModule,
+  ],
   providers: [BranchComparisonService],
 })
 export class BranchComparisonModule {}

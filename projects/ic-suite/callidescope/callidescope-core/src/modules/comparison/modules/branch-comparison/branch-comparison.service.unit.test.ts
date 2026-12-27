@@ -8,6 +8,7 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonModule } from "../../comparison.module";
+import { FileMovesModule } from "../file-moves/file-moves.module";
 
 import { BranchComparisonService } from "./branch-comparison.service";
 
@@ -16,6 +17,7 @@ describe(BranchComparisonService, () => {
     const { instance } = await buildTestingModule(BranchComparisonService, {
       imports: [
         ComparisonModule,
+        FileMovesModule,
         ProjectMovesModule,
         SidesModule,
         SnapshotsModule,

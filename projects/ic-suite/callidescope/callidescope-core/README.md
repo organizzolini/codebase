@@ -48,7 +48,10 @@ const comparison = await branchComparisonService.compareReferences({
 Without a `head`, the after side is the working tree. Both sides are measured
 with the after side's configuration and ignore files, so only the code differs.
 A stack is named by its entry point's `<file>#<name>`, and a renamed file is
-followed, in declared entry-point addresses too. A stack that moved is reported
+followed, in declared entry-point addresses too. A project that moved is
+followed as well, with files too rewritten for git to call renamed: it is the
+one that kept its name, or the one over half its files moved to. Naming either
+of its folders compares it. A stack that moved is reported
 as its cause: the last callable on its path, there on both sides, whose depth
 moved the same way. A cycle of calls names one of its members. A project that
 cannot be read fails the comparison, naming the project and the side. A declared
@@ -71,12 +74,12 @@ deepest path of that node kind; each breadth is the largest number of that kind
 present among siblings at one level. The other node kind and fragments do not
 add to these counts.
 
-| Limit | Measures |
-| --- | --- |
-| `maximumComponentDepth` | Component layers on the deepest component path, including the addressed root |
-| `maximumComponentBreadth` | Component occurrences among siblings at one level |
-| `maximumDomDepth` | DOM element layers on the deepest DOM path |
-| `maximumDomBreadth` | DOM element occurrences among siblings at one level |
+| Limit                     | Measures                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| `maximumComponentDepth`   | Component layers on the deepest component path, including the addressed root |
+| `maximumComponentBreadth` | Component occurrences among siblings at one level                            |
+| `maximumDomDepth`         | DOM element layers on the deepest DOM path                                   |
+| `maximumDomBreadth`       | DOM element occurrences among siblings at one level                          |
 
 A threshold finding is emitted only when its configured limit is exceeded.
 Mutually exclusive JSX alternatives are examined separately; their breadths

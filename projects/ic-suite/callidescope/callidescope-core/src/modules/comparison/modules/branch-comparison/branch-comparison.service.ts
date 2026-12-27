@@ -11,6 +11,7 @@ import {
 } from "@codebase/processes";
 
 import { ComparisonService } from "../../comparison.service";
+import { FileMovesService } from "../file-moves/file-moves.service";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
 import {
@@ -36,6 +37,7 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
+    private readonly fileMovesService: FileMovesService,
     private readonly projectMovesService: ProjectMovesService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
@@ -49,12 +51,14 @@ export class BranchComparisonService {
 
   /** Both sides measured at once, each asked for its own workspace root. */
   private async measureSides(args: {
-    /** Each renamed file's path after, to the one it had before. */
-    addressRenames: readonly (readonly [string, string])[];
     branch: Branch;
     configurationPath: string;
     directories: readonly string[];
     folder: string;
+    /** Each project's folder before the branch, to the one it has after. */
+    moves: ReadonlyMap<string, string>;
+    /** Each moved file's path before, to the one it has after. */
+    renames: ReadonlyMap<string, string>;
   }): Promise<Record<Side, ComparedSide>> {
     const { branch, directories, folder } = args;
     const configurationRoot = path.join(branch.after.directory, folder);
@@ -65,13 +69,18 @@ export class BranchComparisonService {
       outputSchema: sideOutcomeSchema,
       prefix: SIDE_PREFIX,
       requestFor: ({ directory }, side): SideRequest => ({
-        addressRenames: side === "before" ? args.addressRenames : [],
+        addressRenames:
+          side === "before"
+            ? [...args.renames].map(([from, to]) => [to, from])
+            : [],
         configurationPath: path.join(
           branch.after.directory,
           args.configurationPath,
         ),
         configurationRoot,
         directories,
+        projectMoves: [...args.moves],
+        side,
         workspaceRoot: path.join(directory, folder),
       }),
       // Resolved by the package's own name, so source and build both find it.
@@ -119,12 +128,16 @@ export class BranchComparisonService {
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);
-      const renames = this.projectMovesService.listRenames(
+      const moves = this.projectMovesService.pairProjects({
         branch,
         workingDirectory,
-      );
+      });
+      const renames = this.fileMovesService.list({
+        branch,
+        projectMoves: moves,
+        workingDirectory,
+      });
       const sides = await this.measureSides({
-        addressRenames: [...renames].map(([from, to]) => [to, from]),
         branch,
         configurationPath: path.relative(
           branch.root,
@@ -132,6 +145,8 @@ export class BranchComparisonService {
         ),
         directories: args.directories,
         folder,
+        moves,
+        renames,
       });
 
       return this.comparisonService.compare({ ...sides, renames });
