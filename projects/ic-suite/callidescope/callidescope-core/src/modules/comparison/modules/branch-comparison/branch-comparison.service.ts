@@ -5,7 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
-  SIDE_NAMES,
+  ProjectMovesService,
   SidesService,
   SnapshotsService,
 } from "@codebase/processes";
@@ -18,17 +18,13 @@ import {
   SIDE_NODE_FLAGS,
   SIDE_PREFIX,
   SIDE_SCRIPT,
-  UnmeasuredSideError,
 } from "./branch-comparison.constants";
 
 import type { ComparedSide } from "../../comparison.types";
-import type {
-  SideOutcome,
-  SideRequest,
-} from "../side-measurement/side-measurement.types";
+import type { SideRequest } from "../side-measurement/side-measurement.types";
 import type { CompareReferencesArguments } from "./branch-comparison.types";
 import type { CallidescopeComparison } from "@callidescope/interface";
-import type { Branch, ExchangeResults, Side } from "@codebase/processes";
+import type { Branch, Side } from "@codebase/processes";
 
 /**
  * Compares the call stacks of two refs: both are written out, each is measured
@@ -40,6 +36,7 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
+    private readonly projectMovesService: ProjectMovesService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
   ) {}
@@ -50,7 +47,7 @@ export class BranchComparisonService {
 
   // 🔏 Private Methods
 
-  /** Measures both sides at once, each asked for its own workspace root. */
+  /** Both sides measured at once, each asked for its own workspace root. */
   private async measureSides(args: {
     /** Each renamed file's path after, to the one it had before. */
     addressRenames: readonly (readonly [string, string])[];
@@ -58,11 +55,11 @@ export class BranchComparisonService {
     configurationPath: string;
     directories: readonly string[];
     folder: string;
-  }): Promise<ExchangeResults<SideOutcome>> {
+  }): Promise<Record<Side, ComparedSide>> {
     const { branch, directories, folder } = args;
     const configurationRoot = path.join(branch.after.directory, folder);
 
-    return this.sidesService.exchange({
+    const outcomes = await this.sidesService.exchange({
       branch,
       nodeFlags: SIDE_NODE_FLAGS,
       outputSchema: sideOutcomeSchema,
@@ -80,45 +77,24 @@ export class BranchComparisonService {
       // Resolved by the package's own name, so source and build both find it.
       script: createRequire(import.meta.url).resolve(SIDE_SCRIPT),
     });
+    const sides = this.sidesService.readSides(outcomes, (outcome) =>
+      "callStacks" in outcome ? outcome : undefined,
+    );
+    this.requireProjects(sides);
+
+    return sides;
   }
 
-  /** Both sides as measured, or one error naming what could not be read. */
-  private readStacks(
-    outcomes: ExchangeResults<SideOutcome>,
-  ): Record<Side, ComparedSide> {
-    const failures: string[] = [];
-    const absent: (readonly string[])[] = [];
-    const read = (side: Side): ComparedSide | undefined => {
-      const outcome = outcomes[side];
+  /** Refuses a named or configured directory neither side holds a project at. */
+  private requireProjects({
+    after,
+    before,
+  }: Record<Side, { readonly absent: readonly string[] }>): void {
+    const missing = before.absent.filter((directory) =>
+      after.absent.includes(directory),
+    );
 
-      if (outcome !== undefined && "callStacks" in outcome) {
-        absent.push(outcome.absent);
-
-        return outcome;
-      }
-
-      failures.push(
-        `❌ ${SIDE_NAMES[side]} could not be measured: ${String(outcome?.failure)}`,
-      );
-
-      return undefined;
-    };
-    const before = read("before");
-    const after = read("after");
-
-    if (before === undefined || after === undefined) {
-      throw new UnmeasuredSideError(failures);
-    }
-
-    // Named or configured: each side lists those it holds no project at.
-    const [first = [], second = []] = absent;
-    const missing = first.filter((directory) => second.includes(directory));
-
-    if (missing.length > 0) {
-      throw new MissingComparedProjectError(missing);
-    }
-
-    return { after, before };
+    if (missing.length > 0) throw new MissingComparedProjectError(missing);
   }
 
   // 🌎 Public Methods
@@ -143,15 +119,12 @@ export class BranchComparisonService {
 
       // Where the workspace sits in the repository, which each side repeats.
       const folder = path.relative(branch.root, workingDirectory);
-      const renames = [...branch.renames].map(
-        ([from, to]) =>
-          [
-            path.posix.relative(folder, from),
-            path.posix.relative(folder, to),
-          ] as const,
+      const renames = this.projectMovesService.listRenames(
+        branch,
+        workingDirectory,
       );
-      const outcomes = await this.measureSides({
-        addressRenames: renames.map(([from, to]) => [to, from]),
+      const sides = await this.measureSides({
+        addressRenames: [...renames].map(([from, to]) => [to, from]),
         branch,
         configurationPath: path.relative(
           branch.root,
@@ -160,13 +133,8 @@ export class BranchComparisonService {
         directories: args.directories,
         folder,
       });
-      const { after, before } = this.readStacks(outcomes);
 
-      return this.comparisonService.compare({
-        after,
-        before,
-        renames: new Map(renames),
-      });
+      return this.comparisonService.compare({ ...sides, renames });
     } finally {
       this.snapshotsService.remove(branch);
     }
