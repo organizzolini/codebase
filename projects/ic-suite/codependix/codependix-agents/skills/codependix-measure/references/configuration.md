@@ -124,9 +124,11 @@ run and are refused when the configuration never declared it; `--projects` and
 `include` never reaches the boundary gate or the whole-workspace exports, which
 is why a configuration without it exports no project while `--check boundaries`
 stays green. `exclude` does: an excluded project's NestJS modules and files are
-never read, by any command, on either side of `compare`. That is the way out for
-a project that cannot be loaded. It stays in the Nx project graph, whose rules
-still judge it.
+in no graph and never imported, by any command, on either side of `compare`.
+That is the way out for a project that cannot be loaded. No NestJS or file rule
+judges it any more, so `measure` names, in one line, each project that a level
+with rules would otherwise have judged. It stays in the Nx project graph, whose
+rules still judge it.
 
 ## The whole-workspace graph
 

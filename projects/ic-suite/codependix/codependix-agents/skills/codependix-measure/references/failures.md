@@ -79,7 +79,8 @@ initialization`: a boot failure, not an `acyclic` finding.
 project's files. Fix the reason in that file. A project that cannot be loaded
 outside its own environment can be named in `exclude`, which leaves it out of
 every graph but the Nx one, on both sides of a comparison: use it for that, not
-to hide a broken rule.
+to hide a broken rule. No rule but those of the Nx level judges it then, which
+`measure` says in one line naming each such project.
 
 The failure is charged to the project whose container failed, and names the
 owner of the failing class when it differs; repair goes to the owner. An
@@ -95,8 +96,14 @@ Other reasons it may give:
 - **"Cannot find module" for an installed package of nothing but types:** a
   CommonJS project imports it for a decorated class. Each file is compiled
   alone, which cannot tell a type from a value: write `import type`.
-- **"needs Node.js 22.15 or newer, or 23.5 or newer":** older versions cannot
-  import the modules at all. Every other level still works there.
+- **"needs Node.js 22.15 or newer in the 22 line, or 24 or newer":** older
+  versions cannot import the modules at all. Every other level still works
+  there.
+- **"Cannot read properties of undefined (reading 'exports')":** early releases
+  of Node.js 22 and 24, 22.15.0 and 24.0.0 among them, fail so when an ES module
+  project imports a CommonJS package that requires NestJS 12. Update Node.js.
+- **"it references …, which does not exist":** a tsconfig names another
+  under `references` that is gone. Correct the path, or drop the entry.
 
 **Importing a file runs it.** `NestFactory` and `CommandFactory` start nothing
 while codependix imports a project, so a `main.ts` that calls them is harmless,
@@ -105,6 +112,10 @@ level of a file, or in a function called there, does run: a plain server started
 there does start, until the command ends. What a file prints with `console.log`
 lands on standard output, before the command's own JSON or Markdown: take the
 result from `--json-output` or `--markdown-output` then.
+
+`Ignored a rejection that a project's code did not handle` is a warning, not a
+failure: a promise the named project's code left alone failed, such as a
+connection to a database that is not there. The project was read all the same.
 
 Not fixes: starting or seeding a database, or a TypeScript loader in
 `NODE_OPTIONS`. codependix compiles the project's own modules itself, decorators

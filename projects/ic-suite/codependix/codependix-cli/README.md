@@ -17,7 +17,7 @@ declares — see [`@codependix/core`](../codependix-core/README.md).
 pnpm add --filter <project> --save-dev @codependix/cli
 ```
 
-It needs Node.js 22.15 or newer in the 22 line, or 23.5 or newer. NestJS modules
+It needs Node.js 22.15 or newer in the 22 line, or 24 or newer. NestJS modules
 written in TypeScript are imported as they are, decorators included, under the
 project's own tsconfig, in CommonJS and ES module projects alike: no build,
 loader, or `NODE_OPTIONS` is needed.
@@ -26,8 +26,10 @@ Importing a module file runs it. `NestFactory` and `CommandFactory` start
 nothing meanwhile, so a file that starts an application is safe to read.
 Anything else a file does at its top level, or in a function it calls there,
 happens: a plain server started there starts, though the command still finishes
-and exits, and a `console.log` there prints to standard output. Name a project
-in `exclude` to leave its files alone.
+and exits, and a `console.log` there prints to standard output. A rejection
+that nothing there handles is logged as a warning. Name a project in `exclude`
+to leave its files alone: no rule but those of `nxProjects` judges it then, and
+`measure` logs its name.
 
 NestJS and Python projects are found by what they contain: a dependency on
 NestJS, or a `pyproject.toml`, or `.py` files without TypeScript. An Nx tag,
