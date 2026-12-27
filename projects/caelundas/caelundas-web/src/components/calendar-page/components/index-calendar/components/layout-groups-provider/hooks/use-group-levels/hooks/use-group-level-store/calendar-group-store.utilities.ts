@@ -1,4 +1,3 @@
-import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 import {
   listHoldingCounts,
   toGroupId,
@@ -7,7 +6,6 @@ import {
 import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventSpan,
-  GroupBatchRead,
   GroupNodeRead,
   GroupPageRead,
   LevelsGrouping,
@@ -139,22 +137,6 @@ export function mergeEvents(
 }
 
 /**
- * The store with the levels of every read made since added.
- */
-export function mergeLevels(
-  store: GroupLevelsStore,
-  reads: readonly Pick<GroupBatchRead, "levels">[],
-): GroupLevelsStore {
-  let next = store;
-
-  for (const { levels } of reads) {
-    next = mergePages(next, levels);
-  }
-
-  return next;
-}
-
-/**
  * The store with pages added: a later page of a level follows those kept, an older one changes nothing, and events keep their groups.
  */
 export function mergePages(
@@ -185,26 +167,6 @@ export function mergePages(
   }
 
   return { ...store, events, levels };
-}
-
-/** The open ids a complete level still holds; a level with unread pages keeps its ids, which may sit on those. */
-export function pruneOpenIds(
-  open: ReadonlySet<string>,
-  levels: GroupLevelsStore["levels"],
-): string[] {
-  let kept = [...open];
-
-  for (const [parent, level] of levels) {
-    if (level.page.total === level.nodes.length) {
-      kept = pruneOpenChildren(
-        kept,
-        parent,
-        level.nodes.map((node) => node.id),
-      );
-    }
-  }
-
-  return kept;
 }
 
 /**

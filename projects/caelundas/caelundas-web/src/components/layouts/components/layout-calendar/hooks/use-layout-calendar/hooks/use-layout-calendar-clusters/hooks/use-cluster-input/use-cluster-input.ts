@@ -2,13 +2,15 @@ import { useMemo } from "react";
 
 import { listLevelKeys } from "../../../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { EMPTY_ATTRIBUTE_INDEX } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
-import { readGroupKeys } from "../../../../../../../../event-group-keys.utilities";
-import { formatTimeKey } from "../../../../../use-layout-calendar-groups/event-group-time.utilities";
+import { useEventGroupKeys } from "../../../../../use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
+import { useEventGroupTime } from "../../../../../use-layout-calendar-groups/hooks/use-event-group-time/use-event-group-time";
 import { NO_GROUP } from "../../calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { AttributeIndex } from "../../../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
+import type { UseEventGroupKeysResult } from "../../../../../use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys.types";
+import type { UseEventGroupTimeResult } from "../../../../../use-layout-calendar-groups/hooks/use-event-group-time/use-event-group-time.types";
 import type {
   UseClusterInputOptions,
   UseClusterInputResult,
@@ -35,6 +37,8 @@ export function useClusterInput(
   } = options;
 
   // 🪝 Hooks
+  const { readGroupKeys } = useEventGroupKeys();
+  const { formatTimeKey } = useEventGroupTime();
 
   // 🏗 Setup
   const level = useMemo(() => listLevelKeys(grouping)[0], [grouping]);
@@ -67,8 +71,14 @@ export function useClusterInput(
       (event: CalendarEventRecord): CalendarGroupReference =>
         level === undefined
           ? NO_GROUP
-          : readFirstGroup(event, { attributes, level, ranks }),
-    [level, ranks, attributes],
+          : readFirstGroup(event, {
+              attributes,
+              formatTimeKey,
+              level,
+              ranks,
+              readGroupKeys,
+            }),
+    [level, ranks, attributes, formatTimeKey, readGroupKeys],
   );
 
   // 💪 Handlers
@@ -110,11 +120,13 @@ function readFirstGroup(
   event: CalendarEventRecord,
   context: Readonly<{
     attributes: AttributeIndex;
+    formatTimeKey: UseEventGroupTimeResult["formatTimeKey"];
     level: readonly string[];
     ranks: ReadonlyMap<null | string, number>;
+    readGroupKeys: UseEventGroupKeysResult["readGroupKeys"];
   }>,
 ): CalendarGroupReference {
-  const { attributes, level, ranks } = context;
+  const { attributes, formatTimeKey, level, ranks, readGroupKeys } = context;
   const attributeNames = new Map<string, string>();
 
   for (const attribute of event.attributes) {

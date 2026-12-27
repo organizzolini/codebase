@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { FILES_BY_COMPOSITE_SYMBOL } from "../../use-event-icons.constants";
+
 import { useSymbolIcons } from "./use-symbol-icons";
 
 const { findSymbolFiles, readSymbol, toIcons } = renderHook(() =>
@@ -95,6 +97,33 @@ describe(useSymbolIcons, () => {
       expect(toIcons(["venus-icon.svg"])).toMatchObject([
         { file: "venus-icon.svg" },
       ]);
+    });
+  });
+
+  describe("toNamedFiles", () => {
+    const readFiles = (
+      symbol: string,
+      name: string,
+    ): readonly (string | undefined)[] =>
+      findSymbolFiles([symbol], 0, { leading: false, name }).files;
+
+    it("reads a shared symbol by the event's name, in any case", () => {
+      const files = ["quintuple-stellium-icon.svg"];
+
+      expect(readFiles("⭐", "Sun quintuple stellium")).toStrictEqual(files);
+      expect(readFiles("⭐", "5 Body")).toStrictEqual(files);
+    });
+
+    it("keeps the files given when the name or the symbol says nothing", () => {
+      expect(readFiles("⭐", "Quintuple")).toStrictEqual([
+        "pentagram-icon.svg",
+      ]);
+      expect(readFiles("♀", "Venus stellium")).toStrictEqual([
+        "venus-icon.svg",
+      ]);
+      expect(readFiles("🐉", "Venus stellium")).toBe(
+        FILES_BY_COMPOSITE_SYMBOL["🐉"],
+      );
     });
   });
 });
