@@ -22,6 +22,9 @@ export type {
   ResolveForProjectArguments,
   SelectionProbe,
 } from "./modules/configuration/configuration.types";
+export { ModuleClassesModule } from "./modules/nestjs-source/modules/module-classes/module-classes.module";
+export { ModuleClassesService } from "./modules/nestjs-source/modules/module-classes/module-classes.service";
+export { ModuleDeclarationsService } from "./modules/nestjs-source/modules/module-declarations/module-declarations.service";
 export { NestjsSourceModule } from "./modules/nestjs-source/nestjs-source.module";
 export { NestjsSourceService } from "./modules/nestjs-source/nestjs-source.service";
 export type {
@@ -43,11 +46,14 @@ export { PythonModule } from "./modules/python/python.module";
 export { PythonService } from "./modules/python/python.service";
 export type { PythonProject } from "./modules/python/python.types";
 export { TypescriptImportGraphService } from "./modules/typescript/modules/typescript-import-graph/typescript-import-graph.service";
+export { InertFactoriesService } from "./modules/typescript/modules/typescript-loader/modules/inert-factories/inert-factories.service";
+export { TypescriptCompilerService } from "./modules/typescript/modules/typescript-loader/modules/typescript-compiler/typescript-compiler.service";
 export { TypescriptLoaderService } from "./modules/typescript/modules/typescript-loader/typescript-loader.service";
 export { TypescriptProjectService } from "./modules/typescript/modules/typescript-project/typescript-project.service";
 export { TypescriptModule } from "./modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/typescript/typescript.service";
 export type {
+  ImportFile,
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./modules/typescript/typescript.types";

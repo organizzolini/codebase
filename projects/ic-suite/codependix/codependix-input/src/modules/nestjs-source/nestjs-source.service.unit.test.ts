@@ -5,9 +5,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ProjectFilesModule } from "../project-files/project-files.module";
 import { ProjectFilesService } from "../project-files/project-files.service";
+import { TypescriptModule } from "../typescript/typescript.module";
+import { TypescriptService } from "../typescript/typescript.service";
 
-import { ApplicationStartError } from "./nestjs-source.constants";
+import { ModuleDeclarationsModule } from "./modules/module-declarations/module-declarations.module";
+import { ModuleDeclarationsService } from "./modules/module-declarations/module-declarations.service";
 import { NestjsSourceService } from "./nestjs-source.service";
 
 import type { ModuleSource } from "./nestjs-source.types";
@@ -28,13 +32,17 @@ describe(NestjsSourceService, () => {
   beforeEach(async () => {
     root = createTemporaryDirectory("codependix-nestjs-source");
     ({ instance: service } = await buildTestingModule(NestjsSourceService, {
-      providers: [ProjectFilesService],
+      imports: [ModuleDeclarationsModule, ProjectFilesModule, TypescriptModule],
     }));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NestjsSourceService, {
-      mocks: [ProjectFilesService],
+      mocks: [
+        ModuleDeclarationsService,
+        ProjectFilesService,
+        TypescriptService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(NestjsSourceService);
@@ -66,22 +74,47 @@ describe(NestjsSourceService, () => {
       ).toBe(false);
     });
 
-    it("takes a project whose own manifest lists NestJS", () => {
-      const files = {
-        "packages/web/package.json": JSON.stringify({
-          devDependencies: { "@nestjs/common": "*" },
-        }),
-      };
+    it.each(["dependencies", "optionalDependencies", "peerDependencies"])(
+      "takes a project whose own manifest lists NestJS under %s",
+      (kind) => {
+        const files = {
+          "packages/web/package.json": JSON.stringify({
+            [kind]: { "@nestjs/common": "*" },
+          }),
+        };
 
-      expect(detect(files)).toBe(true);
-      // Remembered, so a project is read once in a run.
-      expect(detect({ "packages/web/package.json": "{}" })).toBe(true);
-    });
+        expect(detect(files)).toBe(true);
+        // Remembered, so a project is read once in a run.
+        expect(detect({ "packages/web/package.json": "{}" })).toBe(true);
+      },
+    );
+
+    it.each([
+      ["imports it", 'import { Get } from "@nestjs/common";', true],
+      ["imports none", "export {};", false],
+    ])(
+      "asks of a project that lists NestJS for development whether its source %s",
+      (_what, source, expected) => {
+        expect(
+          detect({
+            "packages/web/package.json": JSON.stringify({
+              devDependencies: { "@nestjs/common": "*" },
+            }),
+            "packages/web/src/index.ts": source,
+          }),
+        ).toBe(expected);
+      },
+    );
 
     it.each([
       ["imports it", 'import { Get } from "@nestjs/common";', true],
       ["requires it", 'const { Get } = require("@nestjs/common");', true],
       ["imports none", 'import { x } from "nestjs";', false],
+      [
+        "imports it only in a comment",
+        '// import { Get } from "@nestjs/common";\n',
+        false,
+      ],
     ])(
       "asks of a project under a root manifest listing NestJS whether its source %s",
       (_what, source, expected) => {
@@ -137,6 +170,7 @@ describe(NestjsSourceService, () => {
         name: "web",
         rootModuleFile: undefined,
         sourceFolder: undefined,
+        tsconfigPath: path.join(root, "tsconfig.json"),
         ...project,
       });
 
@@ -186,24 +220,63 @@ describe(NestjsSourceService, () => {
       expect(list(files, { sourceFolder: "src" })).toStrictEqual({});
     });
 
-    it("refuses a library's file that starts an application, and skips an application's", () => {
+    it("reads JavaScript, but not what TypeScript beside it was compiled to", () => {
+      expect(
+        list({
+          "src/a.module.js": "exports.AModule = class {};\n",
+          "src/a.module.ts": moduleFile("AModule"),
+          "src/b.module.js": "exports.BModule = class {};\n",
+          "src/c.js": moduleFile("C"),
+          "src/d.jsx": moduleFile("D"),
+          "src/d.tsx": moduleFile("D"),
+          "src/e.js": moduleFile("E"),
+          "src/e.tsx": moduleFile("E"),
+        }),
+      ).toStrictEqual({
+        "src/a.module.ts": ["AModule"],
+        "src/b.module.js": [],
+        "src/c.js": ["C"],
+        "src/d.tsx": ["D"],
+        "src/e.tsx": ["E"],
+      });
+    });
+
+    it("lists a file that starts an application like any other", () => {
       const files = {
         "src/app.ts": moduleFile("App"),
         "src/main.ts": `${moduleFile("Main")}NestFactory.create(Main);\n`,
       };
 
-      expect(() => list(files)).toThrow(ApplicationStartError);
-      expect(
-        list(files, { rootModuleFile: path.join(root, "src/app.ts") }),
-      ).toStrictEqual({
-        "src/app.ts": ["App"],
-      });
-      expect(
-        list(files, { rootModuleFile: path.join(root, "src/main.ts") }),
-      ).toStrictEqual({
+      expect(list(files)).toStrictEqual({
         "src/app.ts": ["App"],
         "src/main.ts": ["Main"],
       });
     });
+
+    it("lists the root module's file wherever and whatever it is", () => {
+      expect(
+        list(
+          { "bootstrap/root.ts": "export {};\n", "src/app.ts": "" },
+          { rootModuleFile: path.join(root, "bootstrap/root.ts") },
+        ),
+      ).toStrictEqual({ "bootstrap/root.ts": [] });
+    });
+  });
+
+  it("says why a project has no module", () => {
+    const project = {
+      absoluteRoot: root,
+      name: "web",
+      rootModuleFile: undefined,
+      sourceFolder: "source",
+      tsconfigPath: path.join(root, "tsconfig.json"),
+    };
+
+    expect(service.explainMissingModules(project)).toBe(
+      `no such folder: ${path.join(root, "source")}`,
+    );
+    expect(
+      service.explainMissingModules({ ...project, sourceFolder: undefined }),
+    ).toBe(`no exported module found in ${root}`);
   });
 });

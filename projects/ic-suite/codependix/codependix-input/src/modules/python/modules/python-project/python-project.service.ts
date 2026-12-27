@@ -4,6 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { ProjectFilesService } from "../../../project-files/project-files.service";
+import { TYPESCRIPT_SOURCE } from "../../../typescript/typescript.constants";
 import {
   PYTHON_FILE_NAME,
   PYTHON_MANIFEST_FILE_NAME,
@@ -20,7 +21,8 @@ import type { PythonProject } from "../../python.types";
 /**
  * Discovers the workspace's Python projects and lists each one's source files.
  *
- * A project is one by its `language:python` tag, its `pyproject.toml`, or any `.py` file of its own.
+ * A project is one by its `language:python` tag or its `pyproject.toml`; one that holds no
+ * TypeScript is also one by any `.py` file of its own.
  */
 @Injectable()
 export class PythonProjectService {
@@ -37,15 +39,26 @@ export class PythonProjectService {
 
   // 🔏 Private Methods
 
-  /** Whether a project declares itself a Python one, or has a Python file. */
+  /** Whether a project declares itself a Python one, or has Python files and no TypeScript. */
   private holdsPython(project: PythonProject): boolean {
     const held =
       this.detected.get(project.absoluteRoot) ??
       (existsSync(path.join(project.absoluteRoot, PYTHON_MANIFEST_FILE_NAME)) ||
-        this.listSourceFileNames(project).length > 0);
+        (this.listFiles(project, PYTHON_FILE_NAME).length > 0 &&
+          this.listFiles(project, TYPESCRIPT_SOURCE).length === 0));
     this.detected.set(project.absoluteRoot, held);
 
     return held;
+  }
+
+  /** A project's own files of one kind, absolute and sorted. */
+  private listFiles(project: PythonProject, pattern: RegExp): string[] {
+    return this.projectFilesService.listFiles({
+      directory: project.absoluteRoot,
+      excludedNames: PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
+      nestedRoots: project.nestedRoots,
+      pattern,
+    });
   }
 
   // 🌎 Public Methods
@@ -70,11 +83,6 @@ export class PythonProjectService {
 
   /** Lists a project's own source files, absolute and sorted. */
   listSourceFileNames(project: PythonProject): string[] {
-    return this.projectFilesService.listFiles({
-      directory: project.absoluteRoot,
-      excludedNames: PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
-      nestedRoots: project.nestedRoots,
-      pattern: PYTHON_FILE_NAME,
-    });
+    return this.listFiles(project, PYTHON_FILE_NAME);
   }
 }

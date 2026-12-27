@@ -4,7 +4,7 @@ import path from "node:path";
 import ts from "typescript";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { createTemporaryDirectory } from "@codebase/testing";
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TypescriptProjectConfigurationError } from "../../typescript.constants";
@@ -62,6 +62,17 @@ describe(TypescriptProjectService, () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
+
+  /** Each program's own files, told from the project's folder. */
+  function listRootFiles(project: TypescriptProject): string[][] {
+    return service
+      .buildProgram(project)
+      .programs.map(({ program }) =>
+        program
+          .getRootFileNames()
+          .map((fileName) => path.relative(project.absoluteRoot, fileName)),
+      );
+  }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TypescriptProjectService);
@@ -126,10 +137,7 @@ describe(TypescriptProjectService, () => {
     await writeFile(path.join(nested, "index.ts"), "export {};\n", "utf8");
 
     const listed = (nestedRoots: string[]): string[] =>
-      service
-        .buildProgram({ ...project, nestedRoots })
-        .program.getRootFileNames()
-        .map((fileName) => path.relative(project.absoluteRoot, fileName));
+      listRootFiles({ ...project, nestedRoots }).flat();
 
     expect(listed([])).toHaveLength(2);
     expect(listed([nested])).toStrictEqual([path.join("src", "index.ts")]);
@@ -140,8 +148,58 @@ describe(TypescriptProjectService, () => {
 
     const projectProgram = service.buildProgram(project);
 
-    expect(projectProgram.program.getRootFileNames()).toHaveLength(1);
+    expect(projectProgram.programs).toHaveLength(1);
     expect(projectProgram.project).toBe(project);
+  });
+
+  it("follows a tsconfig without files into those it references", async () => {
+    const project = await buildProject({
+      configuration: JSON.stringify({
+        files: [],
+        references: [
+          { path: "../../other" },
+          { path: "./tsconfig.solution.json" },
+        ],
+      }),
+      name: "solution",
+      sources: { "src/index.spec.ts": "", "src/index.ts": "" },
+    });
+    writeFileTree(project.absoluteRoot, {
+      "configuration/tsconfig.lib.json": JSON.stringify({
+        compilerOptions: { noLib: true },
+        exclude: ["../src/**/*.spec.ts"],
+        include: ["../src/**/*.ts"],
+      }),
+      "configuration/tsconfig.solution.json": JSON.stringify({
+        files: [],
+        references: [
+          { path: "./tsconfig.lib.json" },
+          { path: "./tsconfig.spec.json" },
+          { path: "./tsconfig.json" },
+        ],
+      }),
+      "configuration/tsconfig.spec.json": JSON.stringify({
+        compilerOptions: { noLib: true },
+        include: ["../src/**/*.ts"],
+      }),
+    });
+
+    expect(listRootFiles(project)).toStrictEqual([
+      [path.join("src", "index.ts")],
+      [path.join("src", "index.spec.ts")],
+    ]);
+  });
+
+  it("builds an empty program for a solution of other projects alone", async () => {
+    const project = await buildProject({
+      configuration: JSON.stringify({
+        files: [],
+        references: [{ path: "../../other" }],
+      }),
+      name: "root",
+    });
+
+    expect(listRootFiles(project)).toStrictEqual([[]]);
   });
 
   it("throws when a tsconfig cannot be read", async () => {

@@ -1134,6 +1134,28 @@ describe(ConfigurationService, () => {
       ).toBe(true);
     });
 
+    describe("isProjectExcluded", () => {
+      it("matches a name or a root, whatever the command line named", () => {
+        const configuration = {
+          exclude: ["widgets", "tools/*"],
+        };
+
+        for (const [projectName, projectRoot, expected] of [
+          ["widgets", "libraries/widgets", true],
+          ["hammer", "tools/hammer", true],
+          ["gadgets", "libraries/gadgets", false],
+        ] as const) {
+          expect(
+            service.isProjectExcluded({
+              configuration,
+              projectName,
+              projectRoot,
+            }),
+          ).toBe(expected);
+        }
+      });
+    });
+
     describe("isProjectIncluded", () => {
       it("replaces what include selected with what the command line named", () => {
         const configuration = buildConfiguration({ projects: "widgets" });

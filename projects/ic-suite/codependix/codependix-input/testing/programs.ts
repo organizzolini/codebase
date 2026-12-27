@@ -72,5 +72,5 @@ export function buildFixtureProgram(
     ),
   });
 
-  return { host, options, program, project: FIXTURE_PROJECT };
+  return { programs: [{ host, options, program }], project: FIXTURE_PROJECT };
 }

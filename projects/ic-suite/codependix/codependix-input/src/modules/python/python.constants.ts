@@ -22,7 +22,10 @@ export const PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES = new Set([
   ".ruff_cache",
   ".venv",
   "__pycache__",
+  "build",
+  "dist",
   "node_modules",
+  "venv",
 ]);
 
 /** Nx tag that marks a project as Python, whatever its files. */

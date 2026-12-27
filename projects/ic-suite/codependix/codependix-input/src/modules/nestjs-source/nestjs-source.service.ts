@@ -5,17 +5,18 @@ import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
 import { ProjectFilesService } from "../project-files/project-files.service";
+import { TypescriptService } from "../typescript/typescript.service";
 
+import { ModuleDeclarationsService } from "./modules/module-declarations/module-declarations.service";
 import {
-  APPLICATION_START,
-  ApplicationStartError,
   DEFAULT_SOURCE_FOLDER,
   EXCLUDED_FOLDER_NAMES,
+  isListed,
+  JAVASCRIPT_EXTENSION,
   manifestSchema,
-  MODULE_FILE_SUFFIX,
+  MODULE_FILE,
   MODULE_SOURCE_FILE,
-  NESTJS_COMMON,
-  NESTJS_IMPORT,
+  NESTJS_PACKAGES,
   NESTJS_PROJECT_TAG,
 } from "./nestjs-source.constants";
 
@@ -24,7 +25,11 @@ import type {
   ProjectFolder,
   TaggedProject,
 } from "../project-files/project-files.types";
-import type { ModuleFile, ModuleSource } from "./nestjs-source.types";
+import type {
+  ModuleFile,
+  ModuleSource,
+  NestjsListing,
+} from "./nestjs-source.types";
 
 /**
  * Tells which projects are NestJS ones and which files declare their modules, by reading source
@@ -34,7 +39,11 @@ import type { ModuleFile, ModuleSource } from "./nestjs-source.types";
 export class NestjsSourceService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly projectFilesService: ProjectFilesService) {}
+  constructor(
+    private readonly moduleDeclarationsService: ModuleDeclarationsService,
+    private readonly projectFilesService: ProjectFilesService,
+    private readonly typescriptService: TypescriptService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -45,111 +54,105 @@ export class NestjsSourceService {
 
   // 🔏 Private Methods
 
-  /** The names `@Module` goes by in a file, as its imports from NestJS say. */
-  private findDecoratorNames(sourceFile: ts.SourceFile): Set<string> {
-    const names = sourceFile.statements.flatMap((statement) => {
-      if (
-        !ts.isImportDeclaration(statement) ||
-        !ts.isStringLiteral(statement.moduleSpecifier) ||
-        statement.moduleSpecifier.text !== NESTJS_COMMON
-      ) {
-        return [];
-      }
-
-      const bindings = statement.importClause?.namedBindings;
-
-      if (bindings === undefined) return [];
-      if (ts.isNamespaceImport(bindings)) {
-        return [`${bindings.name.text}.Module`];
-      }
-
-      return bindings.elements
-        .filter(
-          ({ name, propertyName }) => (propertyName ?? name).text === "Module",
-        )
-        .map(({ name }) => name.text);
-    });
-
-    return new Set(names);
-  }
-
-  /** Whether a project, or a manifest above it that its source relies on, has NestJS. */
+  /**
+   * Whether a project is one by its own manifest, or by a manifest above it or its development
+   * dependencies together with an import of NestJS in its source.
+   */
   private holdsNestjs(
     project: ProjectFolder,
     workingDirectory: string,
   ): boolean {
-    if (this.listsNestjs(project.absoluteRoot)) return true;
+    const own = this.readListing(project.absoluteRoot);
+    if (own === "runtime") return true;
+
+    let isAvailable = own === "development";
 
     for (
       let folder = project.absoluteRoot;
-      folder !== workingDirectory && folder !== path.dirname(folder);
+      !isAvailable &&
+      folder !== workingDirectory &&
+      folder !== path.dirname(folder);
     ) {
       folder = path.dirname(folder);
-
-      if (this.listsNestjs(folder)) return this.importsNestjs(project);
+      isAvailable = this.readListing(folder) !== "none";
     }
 
-    return false;
+    return isAvailable && this.importsNestjs(project);
   }
 
-  /** Whether any source file of a project imports NestJS. */
+  /** Whether any source file of a project imports NestJS; its text or a comment does not count. */
   private importsNestjs(project: ProjectFolder): boolean {
     return this.listSources(project, project.absoluteRoot).some((fileName) =>
-      NESTJS_IMPORT.test(readFileSync(fileName, "utf8")),
+      ts
+        .preProcessFile(readFileSync(fileName, "utf8"), true, true)
+        .importedFiles.some((imported) =>
+          NESTJS_PACKAGES.includes(imported.fileName),
+        ),
     );
   }
 
-  /** Whether a folder's manifest depends on NestJS. */
-  private listsNestjs(folder: string): boolean {
-    const { config } = ts.readConfigFile(
-      path.join(folder, "package.json"),
-      (file) => ts.sys.readFile(file),
-    ) as { config?: unknown };
-    const { data } = manifestSchema.safeParse(config);
-
-    return Object.values(data ?? {}).some(
-      (names) => NESTJS_COMMON in names || "@nestjs/core" in names,
-    );
-  }
-
-  /** The TypeScript files beneath one folder of a project. */
+  /** The source files beneath one folder of a project, without the output of any beside it. */
   private listSources(
     { nestedRoots }: ProjectFolder,
     directory: string,
   ): string[] {
-    return this.projectFilesService.listFiles({
+    const files = this.projectFilesService.listFiles({
       directory,
       excludedNames: EXCLUDED_FOLDER_NAMES,
       nestedRoots,
       pattern: MODULE_SOURCE_FILE,
     });
+    const listed = new Set(files);
+
+    return files.filter((fileName) => {
+      const source = fileName.replace(JAVASCRIPT_EXTENSION, ".$1ts$2");
+
+      return (
+        source === fileName || !(listed.has(source) || listed.has(`${source}x`))
+      );
+    });
   }
 
-  /** Reads one file's module classes, without importing it. */
-  private readModules(fileName: string, text: string): string[] {
-    if (!text.includes(NESTJS_COMMON)) return [];
+  /** How a folder's manifest lists NestJS. */
+  private readListing(folder: string): NestjsListing {
+    const { config } = ts.readConfigFile(
+      path.join(folder, "package.json"),
+      (file) => ts.sys.readFile(file),
+    ) as { config?: unknown };
+    const { data } = manifestSchema.safeParse(config);
+    const { devDependencies = {}, ...others } = data ?? {};
 
-    const sourceFile = ts.createSourceFile(
-      fileName,
-      text,
-      ts.ScriptTarget.Latest,
+    if (Object.values(others).some((names) => isListed(names)))
+      return "runtime";
+
+    return isListed(devDependencies) ? "development" : "none";
+  }
+
+  /** The folder a project's modules are read from. */
+  private readSourceFolder({
+    absoluteRoot,
+    sourceFolder,
+  }: ModuleSource): string {
+    const folder = path.join(
+      absoluteRoot,
+      sourceFolder ?? DEFAULT_SOURCE_FOLDER,
     );
-    const decorators = this.findDecoratorNames(sourceFile);
 
-    return sourceFile.statements
-      .filter((node) => ts.isClassDeclaration(node))
-      .flatMap((node) =>
-        (ts.getDecorators(node) ?? []).some(
-          ({ expression }) =>
-            ts.isCallExpression(expression) &&
-            decorators.has(expression.expression.getText(sourceFile)),
-        )
-          ? [node.name?.text ?? "default"]
-          : [],
-      );
+    return sourceFolder === undefined && !existsSync(folder)
+      ? absoluteRoot
+      : folder;
   }
 
   // 🌎 Public Methods
+
+  /** Why a project has no module, as a log line says it. */
+  public explainMissingModules(project: ModuleSource): string {
+    const folder = this.readSourceFolder(project);
+
+    return existsSync(folder)
+      ? `no exported module found in ${folder}`
+      : `no such folder: ${folder}`;
+  }
 
   /** Whether a project is a NestJS one, by its tag or by what it contains. */
   public isNestjsProject(
@@ -167,37 +170,33 @@ export class NestjsSourceService {
     return held;
   }
 
-  /**
-   * The files declaring a project's modules, sorted, its root module's included. A file that starts
-   * an application is skipped in one with a root module, and refused in a library.
-   */
+  /** The files declaring a project's modules, sorted, its root module's included. */
   public listModuleFiles(project: ModuleSource): ModuleFile[] {
-    const { absoluteRoot, rootModuleFile, sourceFolder } = project;
-    const folder = path.join(
-      absoluteRoot,
-      sourceFolder ?? DEFAULT_SOURCE_FOLDER,
+    const { rootModuleFile } = project;
+    const files = new Set(
+      this.listSources(project, this.readSourceFolder(project)),
     );
-    const found = this.listSources(
-      project,
-      sourceFolder === undefined && !existsSync(folder) ? absoluteRoot : folder,
-    );
-    const files = new Set(found);
     if (rootModuleFile !== undefined) files.add(rootModuleFile);
 
-    return [...files].flatMap((fileName) => {
-      const text = readFileSync(fileName, "utf8");
-      const file = {
+    const options = this.typescriptService.readOptions(project);
+    const moduleFiles: ModuleFile[] = [];
+
+    for (const fileName of files) {
+      const isModuleFile = MODULE_FILE.test(fileName);
+      const moduleNames = this.moduleDeclarationsService.findModules(
         fileName,
-        isModuleFile: fileName.endsWith(MODULE_FILE_SUFFIX),
-        moduleNames: this.readModules(fileName, text),
-      };
+        options,
+      );
 
-      if (file.isModuleFile || fileName === rootModuleFile) return [file];
-      if (file.moduleNames.length === 0) return [];
-      if (!APPLICATION_START.test(text)) return [file];
-      if (rootModuleFile === undefined) throw new ApplicationStartError(file);
+      if (
+        isModuleFile ||
+        moduleNames.length > 0 ||
+        fileName === rootModuleFile
+      ) {
+        moduleFiles.push({ fileName, isModuleFile, moduleNames });
+      }
+    }
 
-      return [];
-    });
+    return moduleFiles;
   }
 }

@@ -76,7 +76,22 @@ describe(PythonProjectService, () => {
     it.each([
       ["a pyproject.toml", { "pyproject.toml": "" }, 1],
       ["a Python file", { "scripts/run.py": "" }, 1],
-      ["neither", { ".venv/lib/site.py": "", "src/index.ts": "" }, 0],
+      ["a stray Python file", { "run.py": "", "src/index.ts": "" }, 0],
+      [
+        "a pyproject.toml beside TypeScript",
+        { "pyproject.toml": "", "src/index.ts": "" },
+        1,
+      ],
+      [
+        "installed or built Python alone",
+        {
+          ".venv/lib/a.py": "",
+          "build/b.py": "",
+          "dist/c.py": "",
+          "venv/lib/d.py": "",
+        },
+        0,
+      ],
     ])(
       "takes an untagged project with %s by its contents",
       async (_what, files, count) => {

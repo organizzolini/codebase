@@ -5,7 +5,10 @@ import { ProjectFilesService } from "../../../project-files/project-files.servic
 import { DECLARATION_FILE_EXTENSION } from "../../typescript.constants";
 import { TypescriptProjectService } from "../typescript-project/typescript-project.service";
 
-import type { TypescriptProjectProgram } from "../../typescript.types";
+import type {
+  TypescriptProgram,
+  TypescriptProjectProgram,
+} from "../../typescript.types";
 import type { TypescriptImportGraph } from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -33,14 +36,14 @@ export class TypescriptImportGraphService {
 
   /** Every file one source file's import declarations lead to. */
   private findTargets(
-    projectProgram: TypescriptProjectProgram,
+    typescriptProgram: TypescriptProgram | undefined,
     sourceFileName: string,
   ): (string | undefined)[] {
-    const sourceFile = projectProgram.program.getSourceFile(sourceFileName);
+    const sourceFile = typescriptProgram?.program.getSourceFile(sourceFileName);
 
     /* v8 ignore next -- sourceFileName always comes from this same program's
        own root file names, so the program always has a source file for it */
-    if (sourceFile === undefined) return [];
+    if (sourceFile === undefined || typescriptProgram === undefined) return [];
 
     return sourceFile.statements.flatMap((statement) =>
       ts.isImportDeclaration(statement) &&
@@ -50,8 +53,8 @@ export class TypescriptImportGraphService {
         ? [
             this.resolveImportTarget({
               containingFileName: sourceFileName,
-              projectProgram,
               specifier: statement.moduleSpecifier.text,
+              typescriptProgram,
             }),
           ]
         : [],
@@ -61,15 +64,15 @@ export class TypescriptImportGraphService {
   /** Resolves an import specifier to a real, absolute file path. */
   private resolveImportTarget(args: {
     containingFileName: string;
-    projectProgram: TypescriptProjectProgram;
     specifier: string;
+    typescriptProgram: TypescriptProgram;
   }): string | undefined {
-    const { containingFileName, projectProgram, specifier } = args;
+    const { containingFileName, specifier, typescriptProgram } = args;
     const resolution = ts.resolveModuleName(
       specifier,
       containingFileName,
-      projectProgram.options,
-      projectProgram.host,
+      typescriptProgram.options,
+      typescriptProgram.host,
     );
     const resolvedFileName = resolution.resolvedModule?.resolvedFileName;
 
@@ -78,26 +81,32 @@ export class TypescriptImportGraphService {
       : this.typescriptProjectService.toRealPath(resolvedFileName);
   }
 
-  /** Resolves the real, absolute file names a program owns. */
-  private resolveOwnedFileNames(
+  /** The real, absolute path of every file a project owns, with its program. */
+  private resolveOwnedFiles(
     projectProgram: TypescriptProjectProgram,
-  ): Set<string> {
-    return new Set(
-      projectProgram.program
-        .getRootFileNames()
-        .map((fileName) => this.typescriptProjectService.toRealPath(fileName)),
+  ): Map<string, TypescriptProgram> {
+    return new Map(
+      projectProgram.programs.flatMap((typescriptProgram) =>
+        typescriptProgram.program
+          .getRootFileNames()
+          .map((fileName) => [
+            this.typescriptProjectService.toRealPath(fileName),
+            typescriptProgram,
+          ]),
+      ),
     );
   }
 
   // 🌎 Public Methods
 
-  /** Builds a project's internal file-level import Graph from its program. */
+  /** Builds a project's internal file-level import Graph from its programs. */
   buildGraph(projectProgram: TypescriptProjectProgram): TypescriptImportGraph {
-    const ownedFileNames = this.resolveOwnedFileNames(projectProgram);
+    const ownedFiles = this.resolveOwnedFiles(projectProgram);
+    const ownedFileNames = new Set(ownedFiles.keys());
 
     return this.projectFilesService.buildImportGraph({
       findTargets: (sourceFileName) =>
-        this.findTargets(projectProgram, sourceFileName),
+        this.findTargets(ownedFiles.get(sourceFileName), sourceFileName),
       ownedFileNames,
       project: projectProgram.project,
       // A declaration file may be imported, but is no source of its own.

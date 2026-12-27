@@ -8,12 +8,13 @@ import { TypescriptProjectConfigurationError } from "../../typescript.constants"
 
 import type { ProjectFolder } from "../../../project-files/project-files.types";
 import type {
+  TypescriptConfiguration,
   TypescriptProject,
   TypescriptProjectProgram,
 } from "../../typescript.types";
 
 /**
- * Discovers the workspace's TypeScript projects and builds a `ts.Program` for each one.
+ * Discovers the workspace's TypeScript projects and builds the `ts.Program`s of each one.
  *
  * Any project with a tsconfig at the configured path is a candidate, since no Nx tag is read.
  * The compiler options come from that file, so module resolution matches `tsc`.
@@ -30,55 +31,92 @@ export class TypescriptProjectService {
 
   // 🔏 Private Methods
 
-  /**
-   * Reads one project's compiler options, following the `extends` chain. The file name is
-   * passed so diagnostics point at the right file.
-   */
-  private parseConfiguration(project: TypescriptProject): ts.ParsedCommandLine {
-    const sourceFile = ts.readJsonConfigFile(project.tsconfigPath, (fileName) =>
-      ts.sys.readFile(fileName),
-    );
-    const parsed = ts.parseJsonSourceFileConfigFileContent(
-      sourceFile,
-      ts.sys,
-      path.dirname(project.tsconfigPath),
-      undefined,
-      project.tsconfigPath,
-    );
-
-    if (parsed.errors.length > 0) {
-      throw new TypescriptProjectConfigurationError({
-        configurationPath: project.tsconfigPath,
-        messages: parsed.errors.map((diagnostic) =>
-          ts.flattenDiagnosticMessageText(diagnostic.messageText, " "),
-        ),
-      });
+  /** Whether a file is beneath any of a list of folders. */
+  private isBeneath(fileName: string, folders: readonly string[]): boolean {
+    for (const folder of folders) {
+      if (path.normalize(fileName).startsWith(path.join(folder, path.sep))) {
+        return true;
+      }
     }
 
-    return parsed;
+    return false;
+  }
+
+  /** The configurations referenced from within a project's folder. */
+  private listReferences(
+    { absoluteRoot, nestedRoots = [] }: TypescriptProject,
+    references: readonly ts.ProjectReference[] = [],
+  ): string[] {
+    const listed: string[] = [];
+
+    for (const reference of references) {
+      const referenced = ts.resolveProjectReferencePath(reference);
+
+      if (
+        this.isBeneath(referenced, [absoluteRoot]) &&
+        !this.isBeneath(referenced, nestedRoots)
+      ) {
+        listed.push(referenced);
+      }
+    }
+
+    return listed;
+  }
+
+  /**
+   * Reads one configuration, following the `extends` chain. The file name is
+   * passed so diagnostics point at the right file.
+   */
+  private parseConfiguration(tsconfigPath: string): ts.ParsedCommandLine {
+    const sourceFile = ts.readJsonConfigFile(tsconfigPath, (fileName) =>
+      ts.sys.readFile(fileName),
+    );
+
+    return ts.parseJsonSourceFileConfigFileContent(
+      sourceFile,
+      ts.sys,
+      path.dirname(tsconfigPath),
+      undefined,
+      tsconfigPath,
+    );
   }
 
   // 🌎 Public Methods
 
   /**
-   * Builds one project's program, keeping the host and options alongside it. Files of the projects beneath are left out, whatever its tsconfig includes.
+   * Builds a program for each of a project's configurations, keeping the host and options alongside.
+   * Files of the projects beneath are left out, whatever a tsconfig includes.
    */
   buildProgram(project: TypescriptProject): TypescriptProjectProgram {
-    const parsed = this.parseConfiguration(project);
     const { nestedRoots = [] } = project;
-    const host = ts.createCompilerHost(parsed.options, true);
-    const program = ts.createProgram({
-      host,
-      options: parsed.options,
-      rootNames: parsed.fileNames.filter(
-        (fileName) =>
-          !nestedRoots.some((root) =>
-            path.normalize(fileName).startsWith(path.join(root, path.sep)),
-          ),
-      ),
-    });
+    const listed = new Set<string>();
+    const programs = this.readConfigurations(project).map(
+      ({ errors, fileNames, options, tsconfigPath }) => {
+        if (errors.length > 0) {
+          throw new TypescriptProjectConfigurationError({
+            configurationPath: tsconfigPath,
+            messages: errors.map((diagnostic) =>
+              ts.flattenDiagnosticMessageText(diagnostic.messageText, " "),
+            ),
+          });
+        }
 
-    return { host, options: parsed.options, program, project };
+        const rootNames = fileNames.filter(
+          (fileName) =>
+            !listed.has(fileName) && !this.isBeneath(fileName, nestedRoots),
+        );
+        for (const fileName of rootNames) listed.add(fileName);
+        const host = ts.createCompilerHost(options, true);
+
+        return {
+          host,
+          options,
+          program: ts.createProgram({ host, options, rootNames }),
+        };
+      },
+    );
+
+    return { programs, project };
   }
 
   /** Describes a project, given the path of its tsconfig under its folder. */
@@ -107,6 +145,38 @@ export class TypescriptProjectService {
         existsSync(path.join(project.absoluteRoot, projectTsconfigPath)),
       )
       .map((project) => this.describeProject(project, projectTsconfigPath));
+  }
+
+  /**
+   * A project's configuration, or those it references where it names no file, as Nx writes a
+   * `tsconfig.json`. One outside the project's folder belongs to another project.
+   */
+  readConfigurations(project: TypescriptProject): TypescriptConfiguration[] {
+    const paths = new Set([project.tsconfigPath]);
+    const configurations: TypescriptConfiguration[] = [];
+
+    // Grows as it is read: a referenced configuration may reference others.
+    for (const tsconfigPath of paths) {
+      const configuration = this.parseConfiguration(tsconfigPath);
+      const { errors, fileNames, options, projectReferences } = configuration;
+
+      if (fileNames.length === 0 && errors.length === 0) {
+        for (const referenced of this.listReferences(
+          project,
+          projectReferences,
+        )) {
+          paths.add(referenced);
+        }
+      }
+
+      configurations.push({ errors, fileNames, options, tsconfigPath });
+    }
+
+    const holding = configurations.filter(
+      ({ errors, fileNames }) => errors.length + fileNames.length > 0,
+    );
+
+    return holding.length === 0 ? configurations.slice(0, 1) : holding;
   }
 
   /** Resolves a path through symlinks, which is how pnpm workspaces link. */

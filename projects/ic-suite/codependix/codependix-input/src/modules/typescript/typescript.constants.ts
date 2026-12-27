@@ -2,8 +2,14 @@
 
 // 🔑 Public Constants
 
+/** A line that a decorator starts, which Node cannot run. */
+export const DECORATOR_LINE = /^\s*@[$\w]/mu;
+
 /** Extension a program's root files carry when they are declaration-only. */
 export const DECLARATION_FILE_EXTENSION = ".d.ts";
+
+/** A TypeScript file that holds code, unlike a declaration. */
+export const TYPESCRIPT_SOURCE = /(?<!\.d)\.[cm]?tsx?$/u;
 
 // 🚨 Errors
 

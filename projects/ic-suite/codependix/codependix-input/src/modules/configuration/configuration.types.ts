@@ -20,6 +20,14 @@ export interface CodependixSelectionArguments {
   tags?: string | undefined;
 }
 
+/** A project, and the patterns that may exclude it. */
+export interface ExcludedProjectArguments extends Pick<
+  ProjectSelectionArguments,
+  "projectName" | "projectRoot"
+> {
+  configuration: Pick<ResolvedCodependixConfiguration, "exclude">;
+}
+
 /** Arguments accepted when loading a configuration file. */
 export interface LoadConfigurationArguments {
   /** The main configuration file, resolved against the cwd alone. */

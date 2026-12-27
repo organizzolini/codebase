@@ -1,12 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
 import { TypescriptImportGraphService } from "./modules/typescript-import-graph/typescript-import-graph.service";
+import { TypescriptCompilerService } from "./modules/typescript-loader/modules/typescript-compiler/typescript-compiler.service";
 import { TypescriptLoaderService } from "./modules/typescript-loader/typescript-loader.service";
 import { TypescriptProjectService } from "./modules/typescript-project/typescript-project.service";
 
 import type { ProjectFolder } from "../project-files/project-files.types";
-import type { ImportFileArguments } from "./modules/typescript-loader/typescript-loader.types";
 import type {
+  ImportFile,
+  ProjectOptions,
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./typescript.types";
@@ -24,6 +26,7 @@ export class TypescriptService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly typescriptCompilerService: TypescriptCompilerService,
     private readonly typescriptImportGraphService: TypescriptImportGraphService,
     private readonly typescriptLoaderService: TypescriptLoaderService,
     private readonly typescriptProjectService: TypescriptProjectService,
@@ -61,10 +64,25 @@ export class TypescriptService {
     );
   }
 
-  /** Imports one TypeScript file and all it leads to, decorators included. */
-  async importFile(
-    args: ImportFileArguments,
-  ): Promise<Record<string, unknown>> {
-    return this.typescriptLoaderService.importFile(args);
+  /** Runs what imports a project's files, decorators included, starting no application. */
+  async loadProject<Result>(
+    project: TypescriptProject,
+    action: (importFile: ImportFile) => Promise<Result>,
+  ): Promise<Result> {
+    return this.typescriptLoaderService.loadProject(project, action);
+  }
+
+  /** The compiler options of a project's configurations, which say where its imports lead. */
+  readOptions(project: TypescriptProject): ProjectOptions {
+    return this.typescriptCompilerService.readOptions(project);
+  }
+
+  /** The workspace's own file an import leads to, under a project's options. */
+  resolveImport(
+    specifier: string,
+    importer: string,
+    options: ProjectOptions,
+  ): string | undefined {
+    return this.typescriptCompilerService.resolve(specifier, importer, options);
   }
 }

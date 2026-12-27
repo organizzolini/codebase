@@ -91,7 +91,7 @@ export interface CodependixConfiguration {
    * Names `codependix measure --write` when unset.
    */
   description?: string | undefined;
-  /** Project names or roots excluded from every graph, as globs. */
+  /** Project names or roots whose modules and files are never read, as globs. */
   exclude?: string[] | undefined;
   /** Project names or roots participating in graph export, as globs. */
   include?: string[] | undefined;
@@ -119,7 +119,7 @@ export interface CodependixConfiguration {
   projectTsconfigPath: string;
   /**
    * Export configuration for the Workspace Graph, exported once for the whole
-   * repository. Unaffected by `include`/`exclude`; a `--projects`/`--tags` run never writes or checks it.
+   * repository. Unaffected by `include`; a `--projects`/`--tags` run never writes or checks it.
    */
   workspace?: CodependixWorkspaceConfiguration | undefined;
 }

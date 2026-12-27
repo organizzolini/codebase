@@ -1,11 +1,19 @@
+import nodeModule from "node:module";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { TypescriptProjectService } from "../typescript-project/typescript-project.service";
+
+import { InertFactoriesService } from "./modules/inert-factories/inert-factories.service";
+import { TypescriptCompilerService } from "./modules/typescript-compiler/typescript-compiler.service";
 import { TypescriptLoaderService } from "./typescript-loader.service";
+
+import type { TypescriptProject } from "../../typescript.types";
 
 /** A decorator, and a class whose constructor it reads the type of. */
 const DECORATED = `import { Dependency } from "./dependency";
@@ -30,11 +38,18 @@ describe(TypescriptLoaderService, () => {
   let service: TypescriptLoaderService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(TypescriptLoaderService));
+    ({ instance: service } = await buildTestingModule(TypescriptLoaderService, {
+      providers: [
+        InertFactoriesService,
+        TypescriptCompilerService,
+        TypescriptProjectService,
+      ],
+    }));
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   /** Writes a project and imports its entry. */
@@ -52,15 +67,23 @@ describe(TypescriptLoaderService, () => {
         : { "tsconfig.json": JSON.stringify(tsconfig) }),
     });
 
-    return service.importFile({
-      fileName: path.join(root, ENTRY),
+    return service.loadProject(describeProject(root), async (importFile) =>
+      importFile(path.join(root, ENTRY)),
+    );
+  }
+
+  /** The project of a folder. */
+  function describeProject(root: string): TypescriptProject {
+    return {
+      absoluteRoot: root,
+      name: "example",
       tsconfigPath: path.join(root, "tsconfig.json"),
-    });
+    };
   }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TypescriptLoaderService, {
-      mocks: [],
+      mocks: [InertFactoriesService, TypescriptCompilerService],
     });
 
     expect(instance).toBeInstanceOf(TypescriptLoaderService);
@@ -139,6 +162,240 @@ describe(TypescriptLoaderService, () => {
     });
 
     expect(loaded["default"]).toHaveProperty("name", "Compiled");
+  });
+
+  it("drops an import of nothing but types from an ES module, as tsc does", async () => {
+    expect.hasAssertions();
+
+    const loaded = await load({
+      "decorated.ts": `import { Dependency, type Named } from "./index";
+import { Installed } from "types-alone";
+
+Reflect.metadata ??= () => () => undefined;
+const Marked = (target: object): void => { (target as { marked: boolean }).marked = true; };
+
+@Marked
+export class Decorated {
+  constructor(readonly dependency: Dependency, readonly named: Named, readonly installed: Installed) {}
+}
+`,
+      "dependency.ts": "export interface Dependency { name: string }\n",
+      "index.ts":
+        'export { Dependency } from "./dependency";\nexport interface Named { name: string }\n',
+      "node_modules/types-alone/index.d.ts":
+        "export interface Installed { name: string }\n",
+      "node_modules/types-alone/package.json":
+        '{ "name": "types-alone", "types": "index.d.ts" }',
+      "package.json": '{ "type": "module" }',
+    });
+
+    expect(loaded["Decorated"]).toHaveProperty("marked", true);
+  });
+
+  it("reports an ES module that cannot be linked at all", async () => {
+    await expect(
+      load({
+        "decorated.ts": 'export { missing } from "./dependency";\n',
+        "dependency.ts": DEPENDENCY,
+        "package.json": '{ "type": "module" }',
+      }),
+    ).rejects.toThrow("missing");
+  });
+
+  it.each(["module", "commonjs"])(
+    "imports JavaScript with decorators, and without extensions, of a %s package",
+    async (type) => {
+      expect.hasAssertions();
+
+      const loaded = await load({
+        "decorated.js": `import { dependency } from "./dependency";
+
+const Marked = (target) => { target.marked = dependency; };
+
+@Marked
+export class Decorated {}
+`,
+        "dependency.js":
+          type === "module"
+            ? "export const dependency = 1;\n"
+            : "exports.dependency = 1;\n",
+        [ENTRY]: 'export * from "../../decorated.js";\n',
+        "package.json": JSON.stringify({ type }),
+      });
+
+      expect(loaded["Decorated"]).toHaveProperty("marked", 1);
+    },
+  );
+
+  it.each(["preserve", "react-native", "react"])(
+    "imports a view of a project whose jsx is %s",
+    async (jsx) => {
+      expect.hasAssertions();
+
+      const loaded = await load(
+        {
+          "decorated.ts": 'export { view } from "./view";\n',
+          "view.tsx": "export const view = () => <p>Hello</p>;\n",
+        },
+        { compilerOptions: { jsx } },
+      );
+
+      expect(loaded["view"]).toBeTypeOf("function");
+    },
+  );
+
+  it("reads each file's options from the configuration that names it", async () => {
+    expect.hasAssertions();
+
+    const loaded = await load(
+      {
+        "decorated.ts": 'export { aliased } from "@alias/aliased";\n',
+        "library/aliased.ts": "export const aliased = 1;\n",
+        "tsconfig.lib.json": JSON.stringify({
+          compilerOptions: { paths: { "@alias/*": ["./library/*"] } },
+          include: ["**/*.ts"],
+        }),
+        "tsconfig.other.json": JSON.stringify({ include: ["library/*.ts"] }),
+      },
+      {
+        files: [],
+        references: [
+          { path: "./tsconfig.other.json" },
+          { path: "./tsconfig.lib.json" },
+        ],
+      },
+    );
+
+    expect(loaded["aliased"]).toBe(1);
+  });
+
+  /** A NestJS whose factories record what they start. */
+  const FACTORIES = {
+    "node_modules/@nestjs/core/index.js":
+      "exports.NestFactory = { create: async (name) => { globalThis.started.push(name); return { listen: async () => {} }; } };\n",
+    "node_modules/@nestjs/core/package.json": '{ "name": "@nestjs/core" }',
+    "node_modules/nest-commander/index.js":
+      "exports.CommandFactory = class { static async run(name) { globalThis.started.push(name); } };\n",
+    "node_modules/nest-commander/package.json": '{ "name": "nest-commander" }',
+  };
+
+  it.each(["module", "commonjs"])(
+    "starts no application of a %s package, whatever a file calls it by",
+    async (type) => {
+      const started: string[] = [];
+      vi.stubGlobal("started", started);
+
+      const loaded = await load({
+        ...FACTORIES,
+        "decorated.ts": `import { NestFactory as Factory } from "@nestjs/core";
+import { CommandFactory } from "nest-commander";
+
+const start = async (): Promise<void> => {
+  await Promise.resolve();
+  const application = await Factory.create("late");
+  await application.listen();
+  (globalThis as unknown as { started: string[] }).started.push("listening");
+};
+void start();
+void CommandFactory.run("command");
+export const value = 1;
+`,
+        "package.json": JSON.stringify({ type }),
+      });
+      await setTimeout(150);
+
+      expect(loaded["value"]).toBe(1);
+      expect(started).toStrictEqual([]);
+    },
+  );
+
+  it("goes past an application awaited at the top level, starting none", async () => {
+    const started: string[] = [];
+    vi.stubGlobal("started", started);
+
+    const loaded = await load({
+      ...FACTORIES,
+      "decorated.ts": `import { NestFactory } from "@nestjs/core";
+
+const application = await NestFactory.create("awaited");
+await application.listen(application.get("port"));
+export const url = \`\${application}\`;
+export const routes = [...new application.Router()];
+`,
+      "package.json": '{ "type": "module" }',
+    });
+
+    expect(loaded).toMatchObject({ routes: [], url: "" });
+    expect(started).toStrictEqual([]);
+  });
+
+  it("leaves the factories to everything but the import", async () => {
+    const started: string[] = [];
+    vi.stubGlobal("started", started);
+
+    const loaded = await load({
+      ...FACTORIES,
+      "decorated.ts":
+        'import { NestFactory } from "@nestjs/core";\nexport const start = () => NestFactory.create("own");\n',
+      "package.json": "{}",
+    });
+    const { start } = loaded;
+    expect.assert(typeof start === "function");
+    await Reflect.apply(start, undefined, []);
+
+    expect(started).toStrictEqual(["own"]);
+  });
+
+  it("names the project, the file and the way out when one cannot be loaded", async () => {
+    await expect(
+      load({
+        "decorated.ts": 'throw new Error("cannot load\\nmore");\n',
+        "package.json": "{}",
+      }),
+    ).rejects.toThrow(
+      /^Could not load example, at node_modules\/entry\/index\.mjs: cannot load\. Name the project in `exclude`/u,
+    );
+    await expect(
+      service.loadProject(
+        describeProject(createTemporaryDirectory("codependix-loader")),
+        async () => {
+          await Promise.resolve();
+          throw new Error("no container");
+        },
+      ),
+    ).rejects.toThrow("Could not load example: no container.");
+  });
+
+  it("fails a process that ends while a project is loaded", async () => {
+    const write = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    const exitCode = process.exitCode;
+
+    await service.loadProject(
+      describeProject(createTemporaryDirectory("codependix-loader")),
+      async () => {
+        process.listeners("exit").at(-1)?.(0);
+        await Promise.resolve();
+      },
+    );
+
+    expect(write).toHaveBeenCalledWith(
+      expect.stringContaining("Stopped while loading example"),
+    );
+    expect(process.exitCode).toBe(1);
+
+    process.exitCode = exitCode;
+  });
+
+  it("says which Node.js loads a project on one that does not", async () => {
+    vi.spyOn(
+      nodeModule as { registerHooks: unknown },
+      "registerHooks",
+      "get",
+    ).mockReturnValue(undefined);
+
+    await expect(load({ "decorated.ts": DECORATED })).rejects.toThrow(
+      "needs Node.js 22.15 or newer",
+    );
   });
 
   it("stops compiling once the import is over, a failed one included", async () => {

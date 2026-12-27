@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import type { ModuleFile } from "./nestjs-source.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -24,35 +22,35 @@ export const EXCLUDED_FOLDER_NAMES: ReadonlySet<string> = new Set([
 ]);
 
 /** What NestJS's own generators name a module's file. */
-export const MODULE_FILE_SUFFIX = ".module.ts";
+export const MODULE_FILE = /\.module\.[cm]?[jt]s$/u;
 
-/** A TypeScript file that is neither a declaration nor a test. */
+/** A source file that is neither a declaration nor a test. */
 export const MODULE_SOURCE_FILE =
-  /^(?!.*(?:\.d|[.-](?:spec|test))\.[cm]?tsx?$).*\.[cm]?tsx?$/u;
+  /^(?!.*(?:\.d|[.-](?:spec|test))\.[cm]?[jt]sx?$).*\.[cm]?[jt]sx?$/u;
+
+/** The end of a JavaScript file's name, which a compiler may have written beside its source. */
+export const JAVASCRIPT_EXTENSION = /\.([cm]?)js(x?)$/u;
 
 /** The package that declares `@Module`. */
 export const NESTJS_COMMON = "@nestjs/common";
 
-/** Text of a file that imports NestJS. */
-export const NESTJS_IMPORT =
-  /(?:from|require\()\s*["']@nestjs\/(?:common|core)["']/u;
-
-/** Text of a file that starts an application, as `main.ts` does. */
-export const APPLICATION_START = /\b(?:Command|Nest)Factory\s*\./u;
+/** The packages that only a NestJS project imports. */
+export const NESTJS_PACKAGES: readonly string[] = [
+  NESTJS_COMMON,
+  "@nestjs/core",
+];
 
 /** The dependencies of a manifest, by the kind it lists them under. */
 export const manifestSchema = z.object({
   dependencies: z.record(z.string(), z.unknown()).default({}),
   devDependencies: z.record(z.string(), z.unknown()).default({}),
+  optionalDependencies: z.record(z.string(), z.unknown()).default({}),
   peerDependencies: z.record(z.string(), z.unknown()).default({}),
 });
 
-/** Refuses a library's module whose file starts an application when imported. */
-export class ApplicationStartError extends Error {
-  constructor({ fileName, moduleNames }: ModuleFile) {
-    super(
-      `${fileName} declares ${moduleNames.join(", ")} and starts an application when imported, so its modules cannot be read. Move them to a file of their own.`,
-    );
-    this.name = "ApplicationStartError";
-  }
-}
+/** Whether a manifest's dependencies list NestJS. */
+export const isListed = (names: object): boolean =>
+  NESTJS_PACKAGES.some((name) => name in names);
+
+/** The end of a declaration that takes a package it requires, named in full. */
+export const REQUIRED = /=\s*require\(\s*["'`]([^"'`]+)["'`]\s*\)$/u;
