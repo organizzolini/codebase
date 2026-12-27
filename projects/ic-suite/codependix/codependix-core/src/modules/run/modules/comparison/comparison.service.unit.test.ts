@@ -151,7 +151,7 @@ describe(ComparisonService, () => {
   it.each([
     ["renamed in its folder", "packages/old", "packages/old"],
     ["moved with its folder", "packages/old", "libraries/new"],
-    ["renamed at the workspace root", "", ""],
+    ["renamed at the workspace root", ".", "."],
   ])("matches a project %s by its folder", (_case, from, to) => {
     const comparison = service.compare({
       after: measurementOf({ nxProjects: { edges: edgesOf(["new>a"]) } }, [
@@ -162,7 +162,7 @@ describe(ComparisonService, () => {
         projectAt("a"),
         projectAt("old", from),
       ]),
-      moves: new Map([[from || ".", to || "."]]),
+      moves: new Map([[from, to]]),
       renames: new Map(),
     });
 

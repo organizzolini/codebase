@@ -11,6 +11,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  FileMovesService,
   ProjectMovesService,
   SidesService,
   SnapshotsService,
@@ -18,7 +19,10 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { comparedRepository } from "../../../../../../../testing/branch-repository";
-import { moduleSource } from "../../../../../../../testing/measured-workspace";
+import {
+  moduleSource,
+  workspaceFiles,
+} from "../../../../../../../testing/measured-workspace";
 import { ComparisonService } from "../../comparison.service";
 
 import { SIDE_PREFIX } from "./branch-comparison.constants";
@@ -125,6 +129,7 @@ describe(BranchComparisonService, REPOSITORY, () => {
     const { instance } = await buildTestingModule(BranchComparisonService, {
       mocks: [
         ComparisonService,
+        FileMovesService,
         ProjectMovesService,
         SidesService,
         SnapshotsService,
@@ -372,6 +377,83 @@ describe(BranchComparisonService, REPOSITORY, () => {
     const comparison = await repository.compare({ projects: "packages/lib" });
 
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("compares alone a new project in the folder another left", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.git("mv", "packages/lib", "packages/library");
+    repository.write(
+      workspaceFiles({ other: { ...LIBRARY, root: "packages/lib" } }),
+    );
+
+    const comparison = await repository.compare({ projects: "other" });
+
+    expect(comparison.projects).toStrictEqual({
+      created: ["other"],
+      deleted: [],
+    });
+    expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
+  });
+
+  it("shows nothing of two projects that swap folders", async () => {
+    const repository = await comparedRepository({
+      lib: LIBRARY,
+      other: { files: { ...LIBRARY.files, "src/second.ts": LINES } },
+    });
+    repository.git("mv", "packages/lib", "packages/swapped");
+    repository.git("mv", "packages/other", "packages/lib");
+    repository.git("mv", "packages/swapped", "packages/other");
+
+    for (const projects of [undefined, "lib"]) {
+      const comparison = await repository.compare({ projects });
+
+      expect(countChanges(comparison)).toBe(0);
+      expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+    }
+  });
+
+  it("follows a moved project's files past those of the project now in its folder", async () => {
+    const repository = await comparedRepository({ lib: LIBRARY });
+    repository.git("mv", "packages/lib", "packages/library");
+    repository.write(
+      workspaceFiles({ other: { ...LIBRARY, root: "packages/lib" } }),
+    );
+
+    const { graphs } = await repository.compare();
+
+    expect(graphs.fileImports.deleted).toStrictEqual([]);
+    expect(
+      graphs.fileImports.created.map(({ source }) => source),
+    ).toStrictEqual([{ name: "packages/lib/src/first.ts", project: "other" }]);
+  });
+
+  it("compares a project at the workspace root, without the files of those beneath it", async () => {
+    const repository = await comparedRepository({
+      lib: LIBRARY,
+      whole: { ...LIBRARY, root: "." },
+    });
+    // The root's own configuration reaches every file of the workspace.
+    repository.write({
+      "packages/lib/src/third.ts": 'import "./second";\n',
+      "src/third.ts": 'import "./second";\n',
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, noResolve: true, target: "es2022" },
+        include: ["**/src/*.ts"],
+      }),
+    });
+
+    for (const projects of [".", "whole"]) {
+      const comparison = await repository.compare({ projects });
+
+      expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+      expect(comparison.graphs.fileImports.created).toStrictEqual([
+        {
+          source: { name: "src/third.ts", project: "whole" },
+          target: { name: "src/second.ts", project: "whole" },
+        },
+      ]);
+      expect(comparison.projectFiles["whole"]?.root).toBe(".");
+    }
   });
 
   // Why a workspace comparison takes affected projects, not only changed ones.

@@ -41,6 +41,26 @@ describe(ProjectFilesService, () => {
     ]);
   });
 
+  it("enters no folder of another project", () => {
+    const directory = createTemporaryDirectory("project-files");
+    writeFileTree(directory, {
+      "a.py": "",
+      "packages/b/c.py": "",
+      "packages/d.py": "",
+    });
+
+    expect(
+      service.listFiles({
+        directory,
+        nestedRoots: [path.join(directory, "packages/b")],
+        suffix: ".py",
+      }),
+    ).toStrictEqual([
+      path.join(directory, "a.py"),
+      path.join(directory, "packages/d.py"),
+    ]);
+  });
+
   it("lists nothing beneath a missing folder", () => {
     expect(
       service.listFiles({

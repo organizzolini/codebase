@@ -37,7 +37,7 @@ export interface GraphRunContext {
     string,
     CodependixProjectConfiguration | undefined
   >;
-  /** Every project the graph knows, apart from the workspace root. */
+  /** Every project the graph knows, the workspace root's included. */
   projects: NxProject[];
   /**
    * Narrowed projects: judged by the boundary gate and drawn in the Workspace

@@ -168,14 +168,13 @@ export class ComparisonService {
     moves,
     renames,
   }: CompareArguments): CodependixMeasurement {
-    // A measurement gives the workspace root's project no folder.
     const byRoot = new Map(
-      after.projects.map(({ name, root }) => [root || ".", name]),
+      after.projects.map(({ name, root }) => [root, name]),
     );
     const names = new Map(
       before.projects.map(({ name, root }) => [
         name,
-        byRoot.get(moves.get(root || ".") ?? "") ?? name,
+        byRoot.get(moves.get(root) ?? "") ?? name,
       ]),
     );
     const renameGraph = (graph: CodependixGraphType): MeasuredGraph => {

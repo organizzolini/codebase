@@ -132,23 +132,31 @@ describe(NestjsProjectService, () => {
       const absoluteRoot = "/workspace/applications/caelundas";
 
       expect(
-        service.describeProject(absoluteRoot, "caelundas", {
-          export: "CaelundasModule",
-          file: "src/caelundas.module.ts",
-        }),
+        service.describeProject(
+          {
+            absoluteRoot,
+            name: "caelundas",
+            nestedRoots: ["/workspace/nested"],
+          },
+          {
+            export: "CaelundasModule",
+            file: "src/caelundas.module.ts",
+          },
+        ),
       ).toStrictEqual({
         absoluteRoot,
         name: "caelundas",
+        nestedRoots: ["/workspace/nested"],
         rootModuleExport: "CaelundasModule",
         rootModuleFile: path.join(absoluteRoot, "src/caelundas.module.ts"),
       });
     });
 
     it("leaves the root module undefined for a project the configuration does not name", () => {
-      const project = service.describeProject(
-        "/workspace/packages/logging",
-        "logger",
-      );
+      const project = service.describeProject({
+        absoluteRoot: "/workspace/packages/logging",
+        name: "logger",
+      });
 
       expect(project.rootModuleFile).toBeUndefined();
       expect(project.rootModuleExport).toBeUndefined();
@@ -184,11 +192,13 @@ describe(NestjsProjectService, () => {
           {
             absoluteRoot: "/workspace/packages/logging",
             name: "logger",
+            nestedRoots: [],
             tags: ["framework:nestjs"],
           },
           {
             absoluteRoot: "/workspace/applications/caelundas",
             name: "caelundas",
+            nestedRoots: ["/workspace/nested"],
             tags: ["framework:nestjs"],
           },
         ],
@@ -201,12 +211,14 @@ describe(NestjsProjectService, () => {
         {
           absoluteRoot: "/workspace/packages/logging",
           name: "logger",
+          nestedRoots: [],
           rootModuleExport: undefined,
           rootModuleFile: undefined,
         },
         {
           absoluteRoot: "/workspace/applications/caelundas",
           name: "caelundas",
+          nestedRoots: ["/workspace/nested"],
           rootModuleExport: "MainModule",
           rootModuleFile: path.join(
             "/workspace/applications/caelundas",

@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { ConfigurationService } from "@codependix/input";
 import {
   DeliveryService,
@@ -13,6 +11,7 @@ import {
 import { Injectable } from "@nestjs/common";
 
 import { MeasurementService } from "../../../measurement/measurement.service";
+import { describeRoot } from "../../../run-context/run-context.constants";
 import {
   describeProjectFailure,
   FILE_IMPORTS_GRAPH_TYPE,
@@ -111,10 +110,7 @@ export class ProjectGraphsService {
       graphType,
       projectConfiguration: context.projectConfigurations.get(project.name),
       projectName: project.name,
-      projectRoot: path.relative(
-        context.workingDirectory,
-        project.absoluteRoot,
-      ),
+      projectRoot: describeRoot(context.workingDirectory, project),
       projectTags: context.projects.find(
         (candidate) => candidate.name === project.name,
       )?.tags,

@@ -71,14 +71,18 @@ describe(TypescriptProjectService, () => {
 
   it("describes a project by its root, Nx name, and configured tsconfig path", () => {
     const described = service.describeProject(
-      "/workspace/packages/example",
-      "example",
+      {
+        absoluteRoot: "/workspace/packages/example",
+        name: "example",
+        nestedRoots: ["/workspace/nested"],
+      },
       PROJECT_TSCONFIG_PATH,
     );
 
     expect(described).toStrictEqual({
       absoluteRoot: "/workspace/packages/example",
       name: "example",
+      nestedRoots: ["/workspace/nested"],
       tsconfigPath: path.join(
         "/workspace/packages/example",
         PROJECT_TSCONFIG_PATH,
@@ -113,6 +117,22 @@ describe(TypescriptProjectService, () => {
         "tsconfig.json",
       ),
     ).toStrictEqual([]);
+  });
+
+  it("leaves the files of the projects beneath out of a program", async () => {
+    const project = await buildProject({ name: "example" });
+    const nested = path.join(project.absoluteRoot, "src/nested");
+    await mkdir(nested);
+    await writeFile(path.join(nested, "index.ts"), "export {};\n", "utf8");
+
+    const listed = (nestedRoots: string[]): string[] =>
+      service
+        .buildProgram({ ...project, nestedRoots })
+        .program.getRootFileNames()
+        .map((fileName) => path.relative(project.absoluteRoot, fileName));
+
+    expect(listed([])).toHaveLength(2);
+    expect(listed([nested])).toStrictEqual([path.join("src", "index.ts")]);
   });
 
   it("builds a program from a project's tsconfig", async () => {

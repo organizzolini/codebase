@@ -34,7 +34,8 @@ export class ProjectFilesService {
           return entry.name.endsWith(args.suffix) ? [target] : [];
         }
 
-        return args.excludedNames?.has(entry.name) === true
+        return args.excludedNames?.has(entry.name) === true ||
+          args.nestedRoots?.includes(target) === true
           ? []
           : this.walk({ ...args, directory: target });
       },

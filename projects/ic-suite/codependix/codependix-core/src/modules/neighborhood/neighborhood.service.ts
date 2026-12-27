@@ -47,7 +47,7 @@ export class NeighborhoodService {
 
   // 🌎 Public Methods
 
-  /** One project's neighborhood among the projects, which leave out the workspace root. */
+  /** One project's neighborhood among the projects given. */
   buildNeighborhood(
     graph: NxProjectGraph,
     projects: NxProject[],
@@ -136,15 +136,25 @@ export class NeighborhoodService {
     return parsed;
   }
 
-  /** Lists every project the graph knows, apart from the workspace root. */
+  /** Lists every project the graph knows, the workspace root's included. */
   readProjects(graph: NxProjectGraph, workspaceRoot: string): NxProject[] {
+    const roots = Object.values(graph.nodes).map((node) =>
+      path.join(workspaceRoot, node.data.root),
+    );
+
     return Object.entries(graph.nodes)
-      .filter(([, node]) => node.data.root !== ".")
-      .map(([name, node]) => ({
-        absoluteRoot: path.join(workspaceRoot, node.data.root),
-        name,
-        tags: node.data.tags ?? [],
-      }))
+      .map(([name, node]) => {
+        const absoluteRoot = path.join(workspaceRoot, node.data.root);
+
+        return {
+          absoluteRoot,
+          name,
+          nestedRoots: roots.filter((root) =>
+            root.startsWith(path.join(absoluteRoot, path.sep)),
+          ),
+          tags: node.data.tags ?? [],
+        };
+      })
       .toSorted((first, second) => first.name.localeCompare(second.name));
   }
 

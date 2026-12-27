@@ -18,6 +18,7 @@ import {
   NESTJS_PROJECT_TAG,
 } from "./nestjs-project.constants";
 
+import type { ProjectFolder } from "../project-files/project-files.types";
 import type {
   NestjsExploredModule,
   NestjsProject,
@@ -115,6 +116,7 @@ export class NestjsProjectService {
   private findModuleFiles(project: NestjsProject): string[] {
     return this.projectFilesService.listFiles({
       directory: path.join(project.absoluteRoot, "src"),
+      nestedRoots: project.nestedRoots,
       suffix: NESTJS_PROJECT_MODULE_FILE_SUFFIX,
     });
   }
@@ -164,13 +166,13 @@ export class NestjsProjectService {
 
   /** Describes a project, noting whether it bootstraps a root module. */
   describeProject(
-    absoluteRoot: string,
-    name: string,
+    { absoluteRoot, name, nestedRoots }: ProjectFolder,
     rootModule?: NestjsRootModule,
   ): NestjsProject {
     return {
       absoluteRoot,
       name,
+      nestedRoots,
       rootModuleExport: rootModule?.export,
       rootModuleFile:
         rootModule === undefined
@@ -183,17 +185,13 @@ export class NestjsProjectService {
    * Keeps the Nx projects tagged `framework:nestjs`, in input order, and describes each one.
    */
   discoverProjects(
-    projects: { absoluteRoot: string; name: string; tags: string[] }[],
+    projects: (ProjectFolder & { tags: string[] })[],
     rootModules: Readonly<Record<string, NestjsRootModule>>,
   ): NestjsProject[] {
     return projects
       .filter((project) => this.isNestjsProject(project))
       .map((project) =>
-        this.describeProject(
-          project.absoluteRoot,
-          project.name,
-          rootModules[project.name],
-        ),
+        this.describeProject(project, rootModules[project.name]),
       );
   }
 

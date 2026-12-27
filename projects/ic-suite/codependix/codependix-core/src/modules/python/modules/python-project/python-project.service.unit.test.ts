@@ -52,18 +52,6 @@ describe(PythonProjectService, () => {
     expect(instance).toBeInstanceOf(PythonProjectService);
   });
 
-  it("describes a project by its root and Nx name", () => {
-    expect(
-      service.describeProject(
-        "/workspace/applications/affirmancy",
-        "affirmancy",
-      ),
-    ).toStrictEqual({
-      absoluteRoot: "/workspace/applications/affirmancy",
-      name: "affirmancy",
-    });
-  });
-
   describe("isPythonProject", () => {
     it("reports true when a project's tags include language:python", () => {
       expect(
@@ -102,13 +90,17 @@ describe(PythonProjectService, () => {
 
     it("describes each discovered project", () => {
       const discovered = service.discoverProjects([
-        buildTaggedProject("affirmancy", ["language:python"]),
+        {
+          ...buildTaggedProject("affirmancy", ["language:python"]),
+          nestedRoots: ["/workspace/nested"],
+        },
       ]);
 
       expect(discovered).toStrictEqual([
         {
           absoluteRoot: "/workspace/applications/affirmancy",
           name: "affirmancy",
+          nestedRoots: ["/workspace/nested"],
         },
       ]);
     });

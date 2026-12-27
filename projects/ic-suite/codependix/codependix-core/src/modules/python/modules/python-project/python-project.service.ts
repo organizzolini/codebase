@@ -7,6 +7,7 @@ import {
   PYTHON_PROJECT_TAG,
 } from "../../python.constants";
 
+import type { ProjectFolder } from "../../../project-files/project-files.types";
 import type { PythonProject } from "../../python.types";
 
 /**
@@ -28,22 +29,19 @@ export class PythonProjectService {
 
   // 🌎 Public Methods
 
-  /** Describes a project by its directory and Nx project name. */
-  describeProject(absoluteRoot: string, name: string): PythonProject {
-    return { absoluteRoot, name };
-  }
-
   /**
    * Keeps the Nx projects tagged `language:python`, in input order, and describes each one.
    */
   discoverProjects(
-    projects: { absoluteRoot: string; name: string; tags: string[] }[],
+    projects: (ProjectFolder & { tags: string[] })[],
   ): PythonProject[] {
     return projects
       .filter((project) => this.isPythonProject(project))
-      .map((project) =>
-        this.describeProject(project.absoluteRoot, project.name),
-      );
+      .map(({ absoluteRoot, name, nestedRoots }) => ({
+        absoluteRoot,
+        name,
+        nestedRoots,
+      }));
   }
 
   /** Reports whether a project's Nx tags mark it as a Python project. */
@@ -56,6 +54,7 @@ export class PythonProjectService {
     return this.projectFilesService.listFiles({
       directory: project.absoluteRoot,
       excludedNames: PYTHON_PROJECT_EXCLUDED_DIRECTORY_NAMES,
+      nestedRoots: project.nestedRoots,
       suffix: PYTHON_FILE_EXTENSION,
     });
   }

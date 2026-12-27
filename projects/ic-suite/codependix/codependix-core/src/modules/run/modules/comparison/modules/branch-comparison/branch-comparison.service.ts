@@ -5,6 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
+  FileMovesService,
   ProjectMovesService,
   SidesService,
   SnapshotsService,
@@ -43,6 +44,7 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
+    private readonly fileMovesService: FileMovesService,
     private readonly projectMovesService: ProjectMovesService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
@@ -59,7 +61,7 @@ export class BranchComparisonService {
     branch: Branch,
     args: CompareReferencesArguments,
     asked: Pick<SideRequest, "selection"> & {
-      directories: Record<Side, readonly string[]>;
+      directories?: Record<Side, readonly string[] | undefined>;
     },
   ): Promise<ExchangeResults<SideOutcome>> {
     const folder = path.relative(branch.root, args.workingDirectory);
@@ -89,7 +91,7 @@ export class BranchComparisonService {
 
         return {
           configurationPath: after,
-          directories: asked.directories[side],
+          directories: asked.directories?.[side],
           ownConfigurationPath:
             side === "before" && own !== undefined
               ? path.join(directory, own)
@@ -122,8 +124,9 @@ export class BranchComparisonService {
     moves: ReadonlyMap<string, string>,
   ): Promise<Record<Side, CodependixMeasurement>> {
     const after = await this.selectDirectories(branch, args, moves);
-    const backwards = new Map([...moves].map(([from, to]) => [to, from]));
-    const before = after.map((root) => backwards.get(root) ?? root);
+    const before = after?.flatMap(
+      (root) => this.projectMovesService.findFolderBefore(root, moves) ?? [],
+    );
     const outcomes = await this.askSides(branch, args, {
       directories: { after, before },
     });
@@ -134,23 +137,22 @@ export class BranchComparisonService {
   }
 
   /**
-   * The folders `--projects` and `--tags` name on either side, under the head's paths; none for no selection. Both sides then cover them all.
+   * The folders `--projects` and `--tags` name on either side, under the head's paths; undefined for no selection. Both sides then cover them all.
    */
   private async selectDirectories(
     branch: Branch,
     args: CompareReferencesArguments,
     moves: ReadonlyMap<string, string>,
-  ): Promise<string[]> {
+  ): Promise<string[] | undefined> {
     const { formerDirectories = [], tags } = args;
     const projects = [
       ...(args.projects === undefined ? [] : [args.projects]),
       ...formerDirectories,
     ];
 
-    if (projects.length === 0 && tags === undefined) return [];
+    if (projects.length === 0 && tags === undefined) return undefined;
 
     const outcomes = await this.askSides(branch, args, {
-      directories: { after: [], before: [] },
       selection: { projects: projects.join(","), tags },
     });
     const matches = this.sidesService.readSides(outcomes, (outcome) =>
@@ -191,7 +193,11 @@ export class BranchComparisonService {
       return this.comparisonService.compare({
         ...sides,
         moves,
-        renames: this.projectMovesService.listRenames(branch, workingDirectory),
+        renames: this.fileMovesService.list({
+          branch,
+          projectMoves: moves,
+          workingDirectory,
+        }),
       });
     } finally {
       this.snapshotsService.remove(branch);

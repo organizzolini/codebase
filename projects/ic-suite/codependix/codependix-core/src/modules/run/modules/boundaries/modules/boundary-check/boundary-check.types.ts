@@ -34,7 +34,7 @@ export interface BoundaryCheckContext {
    */
   readonly enabledGraphTypes: ReadonlySet<CodependixGraphType>;
   readonly graph: NxProjectGraph;
-  /** Every project the graph knows, apart from the workspace root. */
+  /** Every project the graph knows, the workspace root's included. */
   readonly projects: NxProject[];
   /**
    * Narrowed projects: a finding fails only when charged to one of these.

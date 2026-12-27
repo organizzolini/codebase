@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   installedVersion,
@@ -112,6 +113,59 @@ describe("the codependix plugin installed from a registry", () => {
 
     expect(result.exitCode).not.toBe(0);
     expect(result.stdout + result.stderr).toContain("a-is-a-leaf");
+  });
+
+  // The layout the README shows, whose configuration the root project holds.
+  it("judges a project at the workspace root without those beneath it", async () => {
+    const root = await registry.runner.createWorkspace({
+      dependencies: {
+        nx: installedVersion(WORKSPACE_ROOT, "nx"),
+        typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
+      },
+      packages: ["@codependix/nx"],
+    });
+    const configurationPath = "configuration/ic-suite/codependix.config.ts";
+    const cycle = (folder: string): Record<string, string> => ({
+      [`${folder}/first.ts`]: 'import "./second";\n',
+      [`${folder}/second.ts`]: 'import "./first";\n',
+    });
+    root.registerPlugin("@codependix/nx", {
+      configurationPath,
+      projectConfigurationPath: "codependix.config.ts",
+      projectTsconfigPath: "tsconfig.json",
+    });
+    writeFileTree(root.directory, {
+      [configurationPath]: `export default ${JSON.stringify({
+        boundaries: {
+          fileImports: {
+            typescript: [{ kind: "acyclic", name: "no-file-cycles" }],
+          },
+        },
+        projectConfigurationPath: "codependix.config.ts",
+        projectTsconfigPath: "tsconfig.json",
+      })};\n`,
+      "packages/a/project.json": JSON.stringify({ name: "a" }),
+      "project.json": JSON.stringify({ name: "whole" }),
+      "tsconfig.json": JSON.stringify({ compilerOptions: { noLib: true } }),
+      ...cycle("packages/a"),
+    });
+    const measureAll = async (): Promise<CommandResult> =>
+      root
+        .command("nx", ["run-many", "-t", "codependix-measure"])
+        .withEnvironment({ NX_DAEMON: "false" })
+        .withTimeout(240_000)
+        .run();
+
+    const passed = await measureAll();
+
+    expect(passed.stdout).toContain("- whole\n");
+    expect(passed.exitCode).toBe(0);
+
+    writeFileTree(root.directory, cycle("src"));
+    const failed = await measureAll();
+
+    expect(failed.exitCode).not.toBe(0);
+    expect(failed.stdout + failed.stderr).toContain("src/first.ts");
   });
 
   it("declares every package its published code imports", () => {
