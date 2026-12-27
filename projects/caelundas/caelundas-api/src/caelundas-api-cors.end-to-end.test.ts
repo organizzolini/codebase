@@ -4,10 +4,9 @@ import { Test } from "@nestjs/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { HealthModule } from "../health/health.module";
+import { CorsModule, CorsService } from "@codebase/interface";
 
-import { CorsModule } from "./cors.module";
-import { CorsService } from "./cors.service";
+import { HealthModule } from "./modules/health/health.module";
 
 import type { INestApplication } from "@nestjs/common";
 import type { Server } from "node:http";
