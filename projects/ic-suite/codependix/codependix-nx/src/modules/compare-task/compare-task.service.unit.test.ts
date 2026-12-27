@@ -1,4 +1,7 @@
-import { BranchComparisonService } from "@codependix/core";
+import {
+  BranchComparisonService,
+  NothingComparedError,
+} from "@codependix/core";
 import { ComparisonReportService } from "@codependix/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -115,4 +118,53 @@ describe(CompareTaskService, () => {
     });
     expect(branchComparisonService.compareReferences).not.toHaveBeenCalled();
   });
+
+  // Such as a deleted fixture's `package.json`.
+  it("delivers nothing when a deleted folder alone was compared and held no project", async () => {
+    const output = captureOutput();
+    affectedProjectsService.list.mockReturnValue({
+      base: "main",
+      directories: [],
+      formerDirectories: ["fixtures/plain"],
+    });
+    branchComparisonService.compareReferences.mockRejectedValue(
+      new NothingComparedError(),
+    );
+
+    await service.runExecutor({
+      context,
+      options: { configuration: CONFIGURATION },
+    });
+
+    expect(output.stdout()).toBe("No affected projects to compare.\n");
+    expect(
+      comparisonDeliveryService.deliverNothing,
+    ).toHaveBeenCalledExactlyOnceWith({
+      maximumCharacters: undefined,
+      output: undefined,
+    });
+    expect(comparisonDeliveryService.deliver).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { error: new NothingComparedError(), projectDirectory: "packages/alpha" },
+    { error: new Error("unreadable"), projectDirectory: undefined },
+  ])(
+    "fails when comparing $projectDirectory ends in $error.name",
+    async ({ error, projectDirectory }) => {
+      affectedProjectsService.list.mockReturnValue({
+        base: "main",
+        directories: [],
+        formerDirectories: ["packages/gone"],
+      });
+      branchComparisonService.compareReferences.mockRejectedValue(error);
+
+      await expect(
+        service.runExecutor({
+          context,
+          options: { configuration: CONFIGURATION, projectDirectory },
+        }),
+      ).rejects.toBe(error);
+    },
+  );
 });

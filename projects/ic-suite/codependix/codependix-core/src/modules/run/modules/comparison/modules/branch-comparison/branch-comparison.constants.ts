@@ -36,6 +36,18 @@ export class MissingComparedProjectError extends Error {
   }
 }
 
+/** Neither side holds a project, which would read as no change. */
+export class NothingComparedError extends Error {
+  // 🏗 Dependency Injection
+
+  constructor() {
+    super(
+      "❌ neither side holds a project to compare, so nothing was measured. A project is one Nx finds, by its project.json or package.json.",
+    );
+    this.name = "NothingComparedError";
+  }
+}
+
 /** Points Nx at one side alone, dropping every inherited `NX_` variable. */
 export const isolateNxEnvironment = (
   environment: NodeJS.ProcessEnv,

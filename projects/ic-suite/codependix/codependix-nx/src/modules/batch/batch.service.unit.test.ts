@@ -29,7 +29,12 @@ function buildRun(
 ): MeasureRun {
   return {
     ...cleanRun(projects),
-    boundaryOutcome: { failures: [], violations },
+    boundaryOutcome: {
+      failures: [],
+      judgedLevels: ["nxProjects"],
+      unjudgedLevels: [],
+      violations,
+    },
   };
 }
 

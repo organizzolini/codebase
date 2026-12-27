@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { TRANSPILER_GLOBAL_KEY } from "./gate.constants";
-import type { BoundaryCheckOutcome } from "@codependix/output";
+import type { BoundaryFindings } from "@codependix/output";
 
 /** Arguments for building the run options one gate hands the codependix run. */
 export interface BuildRunOptionsArguments extends GateSelection {
@@ -15,7 +15,7 @@ export interface BuildRunOptionsArguments extends GateSelection {
 /** Arguments for describing what a boundary pass found, judged for some projects. */
 export interface DescribeFindingsArguments {
   readonly judgedProjects: readonly string[];
-  readonly outcome: BoundaryCheckOutcome;
+  readonly outcome: BoundaryFindings;
 }
 
 /** Options the measure executor accepts. */
@@ -63,7 +63,7 @@ export interface RunGateArguments {
 
 /** A run's boundary findings, or why it gave none. */
 export type RunReview =
-  | { readonly outcome: BoundaryCheckOutcome }
+  | { readonly outcome: BoundaryFindings }
   | { readonly problem: string };
 
 /** `globalThis`, widened with the slot the transpiler state lives in. */

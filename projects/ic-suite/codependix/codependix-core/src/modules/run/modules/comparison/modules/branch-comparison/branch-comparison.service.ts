@@ -16,6 +16,7 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 
 import {
   isolateNxEnvironment,
+  NothingComparedError,
   refuseEmptySelection,
   SIDE_PREFIX,
   SIDE_SCRIPT,
@@ -125,9 +126,15 @@ export class BranchComparisonService {
       directories: await this.selectDirectories(branch, args, moves),
     });
 
-    return this.sidesService.readSides(outcomes, (outcome) =>
+    const sides = this.sidesService.readSides(outcomes, (outcome) =>
       "measurement" in outcome ? outcome.measurement : undefined,
     );
+
+    if (sides.after.projects.length + sides.before.projects.length === 0) {
+      throw new NothingComparedError();
+    }
+
+    return sides;
   }
 
   /**

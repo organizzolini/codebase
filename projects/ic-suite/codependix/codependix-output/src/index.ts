@@ -6,6 +6,7 @@ export { BoundaryReportService } from "./modules/boundary-report/boundary-report
 export type {
   BoundaryCheckFailure,
   BoundaryCheckOutcome,
+  BoundaryFindings,
   BoundaryReportArguments,
   BoundaryViolation,
   JudgedBoundaryFinding,

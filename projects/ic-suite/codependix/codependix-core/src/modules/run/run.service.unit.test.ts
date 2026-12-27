@@ -43,6 +43,8 @@ const VIOLATION: JudgedBoundaryFinding<BoundaryViolation> = {
 
 const FAILING_OUTCOME: BoundaryCheckOutcome = {
   failures: [],
+  judgedLevels: ["nxProjects"],
+  unjudgedLevels: [],
   violations: [VIOLATION],
 };
 
@@ -164,6 +166,8 @@ describe(RunService, () => {
     });
     vi.mocked(boundaryCheckService.judgeBoundaries).mockResolvedValue({
       failures: [],
+      judgedLevels: ["nxProjects"],
+      unjudgedLevels: [],
       violations: [],
     });
     vi.mocked(configurationService.requireConfigurationPath).mockReturnValue(
@@ -391,6 +395,8 @@ describe(RunService, () => {
       expect(run.exportRun).toBeUndefined();
       expect(run.boundaryOutcome).toStrictEqual({
         failures: [],
+        judgedLevels: ["nxProjects"],
+        unjudgedLevels: [],
         violations: [],
       });
     });

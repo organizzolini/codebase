@@ -5,11 +5,13 @@ import { BoundariesService } from "../../boundaries.service";
 
 import {
   BOUNDARY_LEVEL_ORDER,
+  describeMissingProject,
   WORKSPACE_SCOPE,
 } from "./boundary-check.constants";
 import { BoundaryFailureService } from "./modules/boundary-failure/boundary-failure.service";
 import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.service";
 
+import type { NxProject } from "../../../../../neighborhood/neighborhood.types";
 import type { Measured } from "../../../measurement/measurement.types";
 import type { BoundaryGraph } from "../../boundaries.types";
 import type {
@@ -73,28 +75,31 @@ export class BoundaryCheckService {
     }));
   }
 
+  /** The levels at which some project was judged, or at which none was. */
+  private listLevels(
+    outcomes: readonly BoundaryLevelOutcome[],
+    isJudged: boolean,
+  ): CodependixBoundaryLevel[] {
+    return outcomes
+      .filter((outcome) => outcome.isJudged === isJudged)
+      .map(({ level }) => level);
+  }
+
   /** Judges every project's file-level import graph in one language. */
   private async runFileImportsLevel(
     args: LevelCheckArguments,
     level: FileImportsLevel,
   ): Promise<BoundaryLevelOutcome> {
     const { context } = args;
-    const projects: Measured<{ name: string }, FileImportGraph>[] =
-      level === "python"
-        ? this.measurementService.listPythonProjects(
-            context,
-            context.buildProjects,
-          )
-        : this.measurementService.listTypescriptProjects(
-            context,
-            context.buildProjects,
-          );
-
-    return this.runProjectLevel({
+    return this.runProjectLevel<Measured<{ name: string }, FileImportGraph>>({
       buildGraph: (project) =>
         this.boundaryGraphService.buildFileImportsGraph(project.read(), level),
+      level,
       levelArguments: args,
-      projects,
+      listProjects: (projects) =>
+        level === "python"
+          ? this.measurementService.listPythonProjects(context, projects)
+          : this.measurementService.listTypescriptProjects(context, projects),
     });
   }
 
@@ -121,11 +126,10 @@ export class BoundaryCheckService {
 
         return this.boundaryGraphService.buildNestjsGraph(graph);
       },
+      level: "nestjsModules",
       levelArguments: args,
-      projects: this.measurementService.listNestjsProjects(
-        args.context,
-        args.context.buildProjects,
-      ),
+      listProjects: (projects: NxProject[]) =>
+        this.measurementService.listNestjsProjects(args.context, projects),
     });
   }
 
@@ -149,6 +153,8 @@ export class BoundaryCheckService {
 
       return {
         failures: [],
+        isJudged: true,
+        level,
         violations: this.boundariesService.evaluate({ graph, rules }),
       };
     } catch (error) {
@@ -162,6 +168,8 @@ export class BoundaryCheckService {
             workspaceProjects: context.projects,
           }),
         ],
+        isJudged: true,
+        level,
         violations: [],
       };
     }
@@ -169,18 +177,32 @@ export class BoundaryCheckService {
 
   /**
    * Judges each build-set project at one level, isolating failures per project so one raise
-   * does not stop the rest.
+   * does not stop the rest. A level no project of the whole workspace has a graph at fails.
    */
   private async runProjectLevel<Project extends { name: string }>(args: {
     buildGraph: (project: Project) => BoundaryGraph | Promise<BoundaryGraph>;
+    level: Exclude<CodependixBoundaryLevel, "nxProjects">;
     levelArguments: LevelCheckArguments;
-    projects: readonly Project[];
+    listProjects: (projects: NxProject[]) => readonly Project[];
   }): Promise<BoundaryLevelOutcome> {
-    const { context, level, rules } = args.levelArguments;
+    const { level, listProjects } = args;
+    const { context, rules } = args.levelArguments;
+    const projects = listProjects(context.buildProjects);
     const failures: BoundaryCheckFailure[] = [];
     const violations: BoundaryViolation[] = [];
 
-    for (const project of args.projects) {
+    if (projects.length === 0 && listProjects(context.projects).length === 0) {
+      failures.push({
+        error: describeMissingProject(
+          level,
+          context.configuration.projectTsconfigPath,
+        ),
+        level,
+        projects: context.selectedProjects.map((project) => project.name),
+      });
+    }
+
+    for (const project of projects) {
       try {
         const graph = await args.buildGraph(project);
 
@@ -198,7 +220,7 @@ export class BoundaryCheckService {
       }
     }
 
-    return { failures, violations };
+    return { failures, isJudged: projects.length > 0, level, violations };
   }
 
   // 🌎 Public Methods
@@ -229,6 +251,8 @@ export class BoundaryCheckService {
         outcomes.flatMap((outcome) => outcome.failures),
         context,
       ),
+      judgedLevels: this.listLevels(outcomes, true),
+      unjudgedLevels: this.listLevels(outcomes, false),
       violations: this.judge(
         outcomes.flatMap((outcome) => outcome.violations),
         context,

@@ -62,6 +62,9 @@ implicit edge.
 - **A level with no rules is never built.** `nestjsModules` rules boot every
   container; `fileImports.typescript` rules build a `ts.Program` per project.
   Declare only the levels you gate.
+- **A level with rules needs a project to judge.** When no project of the
+  workspace has a graph at that level, every judged project fails. When only
+  the selection lacks one, the run passes and warns, naming the level.
 
 **Write rules that already hold.** A rule that arrives red is a backlog, not a
 gate. Verify a candidate against the whole workspace before committing it.

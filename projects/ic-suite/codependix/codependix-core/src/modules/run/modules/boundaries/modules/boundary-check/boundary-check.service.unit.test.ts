@@ -219,7 +219,12 @@ describe(BoundaryCheckService, () => {
   it("builds no graph at all when no rule is declared", async () => {
     const outcome = await service.judgeBoundaries(buildContext());
 
-    expect(outcome).toStrictEqual({ failures: [], violations: [] });
+    expect(outcome).toStrictEqual({
+      failures: [],
+      judgedLevels: [],
+      unjudgedLevels: [],
+      violations: [],
+    });
     expect(workspaceGraphService.buildWorkspaceGraph).not.toHaveBeenCalled();
     expect(nestjsProjectService.discoverProjects).not.toHaveBeenCalled();
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
@@ -476,8 +481,61 @@ describe(BoundaryCheckService, () => {
     ]);
   });
 
+  // As a selection matching nothing is refused: a rule for a kind of project
+  // the workspace never has is a mistake no other run would show.
+  it.each([
+    [
+      "nestjsModules",
+      { nestjsModules: RULE_LIST },
+      "nestjsModules declares rules, but no project of the workspace is a NestJS project, so none was judged.",
+    ],
+    [
+      "typescript",
+      { fileImports: { typescript: RULE_LIST } },
+      "typescript declares rules, but no project of the workspace has a configuration/tsconfig.json, so none was judged.",
+    ],
+    [
+      "python",
+      { fileImports: { python: RULE_LIST } },
+      "python declares rules, but no project of the workspace is a Python project, so none was judged.",
+    ],
+  ])(
+    "fails every judged project when no project of the workspace has a %s graph",
+    async (level, boundaries, error) => {
+      const outcome = await service.judgeBoundaries(buildContext(boundaries));
+
+      expect(outcome).toStrictEqual({
+        failures: [{ error, level, projects: ["a"], verdict: "fail" }],
+        judgedLevels: [],
+        unjudgedLevels: [level],
+        violations: [],
+      });
+    },
+  );
+
+  it("passes a selection none of whose projects has a level's graph, naming the level", async () => {
+    vi.mocked(pythonService.discoverProjects).mockImplementation((projects) =>
+      projects.filter(({ name }) => name === "b"),
+    );
+
+    const outcome = await service.judgeBoundaries({
+      ...buildContext({
+        fileImports: { python: RULE_LIST },
+        nxProjects: RULE_LIST,
+      }),
+      projects: [...PROJECTS, DEPENDENCY],
+    });
+
+    expect(outcome).toStrictEqual({
+      failures: [],
+      judgedLevels: ["nxProjects"],
+      unjudgedLevels: ["python"],
+      violations: [],
+    });
+  });
+
   it("judges every level a rule was declared for, in one run", async () => {
-    await service.judgeBoundaries(
+    const outcome = await service.judgeBoundaries(
       buildContext({
         fileImports: { python: [RULE], typescript: [RULE] },
         nestjsModules: [RULE],
@@ -486,9 +544,12 @@ describe(BoundaryCheckService, () => {
     );
 
     expect(workspaceGraphService.buildWorkspaceGraph).toHaveBeenCalledTimes(1);
-    expect(nestjsProjectService.discoverProjects).toHaveBeenCalledTimes(1);
-    expect(typescriptService.discoverProjects).toHaveBeenCalledTimes(1);
-    expect(pythonService.discoverProjects).toHaveBeenCalledTimes(1);
+    expect([...outcome.judgedLevels, ...outcome.unjudgedLevels]).toStrictEqual([
+      "nxProjects",
+      "nestjsModules",
+      "typescript",
+      "python",
+    ]);
   });
 
   // boundaries.fileImports nests by language: a rule declared for one
@@ -498,7 +559,10 @@ describe(BoundaryCheckService, () => {
       buildContext({ fileImports: { typescript: RULE_LIST } }),
     );
 
-    expect(typescriptService.discoverProjects).toHaveBeenCalledTimes(1);
+    expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
+      PROJECTS,
+      "configuration/tsconfig.json",
+    );
     expect(pythonService.discoverProjects).not.toHaveBeenCalled();
   });
 
@@ -507,7 +571,7 @@ describe(BoundaryCheckService, () => {
       buildContext({ fileImports: { python: RULE_LIST } }),
     );
 
-    expect(pythonService.discoverProjects).toHaveBeenCalledTimes(1);
+    expect(pythonService.discoverProjects).toHaveBeenCalledWith(PROJECTS);
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
   });
 
@@ -560,7 +624,12 @@ describe(BoundaryCheckService, () => {
       ),
     );
 
-    expect(outcome).toStrictEqual({ failures: [], violations: [] });
+    expect(outcome).toStrictEqual({
+      failures: [],
+      judgedLevels: [],
+      unjudgedLevels: [],
+      violations: [],
+    });
     expect(evaluatedGraphs).toStrictEqual([]);
   });
 

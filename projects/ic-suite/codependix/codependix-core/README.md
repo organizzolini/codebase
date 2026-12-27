@@ -180,7 +180,8 @@ result as markdown.
 - `projects` and `tags` select as `measure`'s do, on each side, and a project
   either side selects is compared on both. They limit what is compared to the Nx
   edges touching those projects, their own containers' module edges, and their
-  own file imports. An entry neither side matches is refused.
+  own file imports. An entry neither side matches is refused, and so is a
+  comparison in which neither side holds a project.
 - A NestJS or file import from a project that was not selected into one that was is
   not listed, since only a changed source file changes an import.
 - A project without the after side's `projectTsconfigPath` file shows no file

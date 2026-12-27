@@ -331,7 +331,12 @@ describe(GateService, () => {
 
       const run: MeasureRun = {
         ...cleanRun(["alpha"]),
-        boundaryOutcome: { failures: [], violations: [violation(["alpha"])] },
+        boundaryOutcome: {
+          failures: [],
+          judgedLevels: ["nxProjects"],
+          unjudgedLevels: [],
+          violations: [violation(["alpha"])],
+        },
       };
 
       expect(service.judgeRun(run).success).toBe(false);

@@ -47,6 +47,9 @@ export interface BoundaryCheckContext {
 /** What every level found, charged but not yet judged. */
 export interface BoundaryLevelOutcome {
   readonly failures: BoundaryCheckFailure[];
+  /** Whether the build set held a project to judge. */
+  readonly isJudged: boolean;
+  readonly level: CodependixBoundaryLevel;
   readonly violations: BoundaryViolation[];
 }
 

@@ -44,6 +44,8 @@ describe(CombinedOutputService, () => {
           verdict: "fail",
         },
       ],
+      judgedLevels: ["nxProjects"],
+      unjudgedLevels: [],
       violations: [
         {
           cycle: ["x", "y", "x"],

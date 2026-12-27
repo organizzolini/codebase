@@ -234,7 +234,17 @@ charged `projects`, and a `verdict` of `fail` or `note`) and `failures`
 code belongs to another project, and a `verdict`). A `note` is a finding that
 lives in a dependency of a judged project and does not fail the run. The
 Markdown lists the same findings under each project they are charged to, a
-note marked as not failing.
+note marked as not failing. `unjudgedLevels` is there only when a level has
+rules but none of the covered projects has a graph at it.
+
+A run that judged nothing never says that every boundary holds:
+
+| What is missing                                          | What happens                                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Any project: Nx finds none                               | `measure`, `path` and `compare` fail                                   |
+| A project a level's rules apply to, in all the workspace | `measure` fails, naming the level                                      |
+| Such a project among those a selection covers            | `measure` passes with a warning naming the unjudged levels             |
+| Rules: none is declared                                  | `measure` passes with a warning that it judged no boundary             |
 
 Who a finding is charged to is worked through, with the report each case
 prints, in four examples:

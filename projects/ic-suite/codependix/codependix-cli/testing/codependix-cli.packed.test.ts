@@ -11,11 +11,15 @@ import {
 } from "@codebase/testing/end-to-end";
 
 import type { CommandResult } from "@codebase/testing/end-to-end";
+import type { CodependixBoundariesConfiguration } from "@codependix/interface";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 
 /** Each project, and the projects the first commit has it depend on. */
 const PROJECTS = { a: ["b"], b: ["c"], c: [] };
+
+/** A second commit that changes no project. */
+const NOTES = { "notes.md": "None yet.\n" };
 
 describe("the packed codependix command", () => {
   const packed = usePackedSandbox({
@@ -47,26 +51,26 @@ describe("the packed codependix command", () => {
     };
   }
 
-  /** An Nx workspace with no plugins in a subfolder of its repository, whose second commit makes a cycle. */
-  function writeRepository(): string {
+  /**
+   * An Nx workspace with no plugins in a subfolder of its repository, holding what each of two commits writes.
+   */
+  function writeRepository(
+    first: Record<string, string>,
+    second: Record<string, string> = NOTES,
+    boundaries: CodependixBoundariesConfiguration = {},
+  ): string {
     const root = createTemporaryDirectory("codependix-packed-repository");
     const directory = path.join(root, "workspace");
 
     writeFileTree(directory, {
       ".gitignore": "node_modules\n.nx\n",
       "codependix.config.json": JSON.stringify({
-        boundaries: {
-          nxProjects: [{ kind: "acyclic", name: "no-cycles" }],
-        },
+        boundaries,
         projectConfigurationPath: "codependix.config.json",
         projectTsconfigPath: "tsconfig.json",
       }),
       "nx.json": "{}",
-      ...Object.fromEntries(
-        Object.entries(PROJECTS).flatMap(([name, dependencies]) =>
-          Object.entries(projectFiles(name, dependencies)),
-        ),
-      ),
+      ...first,
     });
     // Git's own variables, set under a hook, would point at this checkout.
     const environment = Object.fromEntries(
@@ -95,12 +99,25 @@ describe("the packed codependix command", () => {
       "refs/remotes/origin/HEAD",
       "refs/remotes/origin/trunk",
     );
-    writeFileTree(directory, projectFiles("c", ["a"]));
+    writeFileTree(directory, second);
     commit("second");
     // A comparison needs installed packages, which both sides link to.
     writeFileTree(directory, { "node_modules/installed/index.js": "" });
 
     return directory;
+  }
+
+  /** Three projects whose second commit makes a cycle a rule forbids. */
+  function writeCycle(): string {
+    const files = Object.entries(PROJECTS).flatMap(([name, dependencies]) =>
+      Object.entries(projectFiles(name, dependencies)),
+    );
+
+    return writeRepository(
+      Object.fromEntries(files),
+      projectFiles("c", ["a"]),
+      { nxProjects: [{ kind: "acyclic", name: "no-cycles" }] },
+    );
   }
 
   /** Runs the installed binary from `directory`, which is outside the sandbox. */
@@ -150,7 +167,7 @@ describe("the packed codependix command", () => {
   it("prints JSON alone on standard output while output logs", async () => {
     expect.hasAssertions();
 
-    const directory = writeRepository();
+    const directory = writeCycle();
     const result = await codependix(directory, [
       "measure",
       "--projects",
@@ -168,7 +185,7 @@ describe("the packed codependix command", () => {
   it("measures, compares and finds a path in a workspace below its repository's root", async () => {
     expect.hasAssertions();
 
-    const directory = writeRepository();
+    const directory = writeCycle();
     const measured = await codependix(directory, ["measure"]);
 
     expect(measured.exitCode).toBe(1);
@@ -197,6 +214,61 @@ describe("the packed codependix command", () => {
 
     expect(found.exitCode).toBe(0);
     expect(found.stdout).toContain("`a` → `b` → `c`");
+  });
+
+  it("never passes rules it had no project to judge on", async () => {
+    expect.hasAssertions();
+
+    const rules = [{ kind: "acyclic" as const, name: "no-cycles" }];
+    const files = {
+      ...projectFiles("a", []),
+      "packages/b/project.json": JSON.stringify({ name: "b" }),
+    };
+    const python = writeRepository(files, undefined, {
+      fileImports: { python: rules },
+    });
+    const failed = await codependix(python, ["measure"]);
+
+    expect(failed.exitCode).toBe(1);
+    expect(failed.stderr).toContain(
+      "python declares rules, but no project of the workspace is a Python project",
+    );
+    expect(failed.stderr).not.toContain("Verified");
+
+    const typescript = writeRepository(files, undefined, {
+      fileImports: { typescript: rules },
+    });
+    const partial = await codependix(typescript, [
+      "measure",
+      "--projects",
+      "b",
+    ]);
+
+    expect(partial.exitCode).toBe(0);
+    expect(partial.stderr).toContain("Judged no codependix boundary");
+    expect(partial.stderr).not.toContain("Verified");
+  });
+
+  it("refuses a repository in which Nx finds no project", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository({});
+
+    for (const command of [
+      ["measure"],
+      ["measure", "--write"],
+      ["path", "a", "b"],
+    ]) {
+      const result = await codependix(directory, command);
+
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain("Nx found no project in");
+    }
+
+    const compared = await codependix(directory, ["compare"]);
+
+    expect(compared.exitCode).toBe(1);
+    expect(compared.stderr).toContain("neither side holds a project");
   });
 
   it("types a configuration imported from its interface package", async () => {

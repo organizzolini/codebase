@@ -89,13 +89,24 @@ providers. The published binary and the Nx gate register a decorator-preserving
 loader themselves; a hand-rolled invocation must too, and the workspace root's
 `tsconfig.json` must emit decorator metadata.
 
+## Rules, but no project to judge
+
+"declares rules, but no project of the workspace …, so none was judged" fails
+every judged project: no project is a NestJS or Python project, or has the file
+`projectTsconfigPath` names. Correct that path or the project's setup, or remove
+the level's rules.
+
 ## A green run that judged less than expected
 
 A `--projects` or `--tags` list naming one project that exists beside one that
 does not still runs and judges only the matches, logging
 `🕸️ Ignored selection entries that matched no project` on stderr. Read stderr
 after a green run from a typed list and fix the spelling. A selection matching
-nothing at all is refused.
+nothing at all is refused, as is a workspace where Nx finds no project.
+
+`🕸️ Verified codependix boundaries at some levels alone` names the `unjudged`
+levels, which have rules but no graph among the selected projects.
+`🕸️ Judged no codependix boundary` means no rule applied at all.
 
 ## A comparison that failed
 
@@ -105,6 +116,7 @@ history, or name another `--base`. A side that could not be measured is named:
 `measure` takes no ref, so check that ref out and run `measure` there.
 `compare` uses the after side's configuration on both sides. An argument, a `--projects` entry
 neither ref matches, and an `--output` in a missing folder are refused first.
+"neither side holds a project" means Nx finds none on either ref.
 
 ## A rejected command line
 

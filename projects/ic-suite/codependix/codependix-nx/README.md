@@ -142,6 +142,10 @@ context afterwards, a failed run included. No child process is spawned and
 `@codependix/cli` is never loaded. The run's findings come back as values, not
 parsed output, and the task passes only when none is charged to its project.
 
+A project with no graph at a level passes that level's rules, silently: it has
+nothing to break them with. When no project of the workspace has one, every gate
+fails, since the rules would otherwise never be judged.
+
 **A dependency's broken boundary is that dependency's gate's business.** The
 graphs are built over the project and everything it depends on, so a cycle
 reaching into a dependency is still seen — but only a finding charged to the

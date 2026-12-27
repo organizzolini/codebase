@@ -10,5 +10,6 @@ The words this project uses, regenerated with this project's `coinagerie-measure
 - **metatype**: NestJS's name for the class behind a module in its container, which tells two modules of one class name apart.
 - **neighborhood**:
 - **qualifier**: Separator slash joining a project name to a module class name, so each node id is unique across the workspace graph.
+- **unjudged**: A boundary level that has rules and, among the projects a run covers, none with a graph to judge them on, listed in `unjudgedLevels`.
 
 <!-- coinagerie:end -->

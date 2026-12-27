@@ -449,20 +449,25 @@ describe(RunContextService, () => {
       );
     });
 
-    // No selection at all is not an empty one: it selects every project, and
-    // a workspace with none has nothing to refuse.
-    it("builds an empty workspace when nothing was selected", async () => {
-      vi.mocked(neighborhoodService.readProjects).mockReturnValue([]);
+    // With no project, every rule would hold and every graph would be empty.
+    it.each(["check", "write"] as const)(
+      "refuses to %s a workspace holding no project",
+      async (mode) => {
+        vi.mocked(neighborhoodService.readProjects).mockReturnValue([]);
 
-      const context = await service.build({
-        configuration: CONFIG,
-        mode: "check",
-        options: {},
-        workingDirectory: "/workspace",
-      });
+        const built = service.build({
+          configuration: CONFIG,
+          mode,
+          options: {},
+          workingDirectory: "/workspace",
+        });
 
-      expect(context.selectedProjects).toStrictEqual([]);
-    });
+        await expect(built).rejects.toThrow(InputError);
+        await expect(built).rejects.toThrow(
+          "Nx found no project in /workspace, so there is nothing to judge or draw.",
+        );
+      },
+    );
   });
 
   // 🔎 A selection matching only in part

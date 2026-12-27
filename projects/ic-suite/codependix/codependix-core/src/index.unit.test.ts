@@ -22,6 +22,7 @@ describe("codependix-core index", () => {
       "NeighborhoodService",
       "NestjsModulesWorkspaceGraphService",
       "NestjsProjectService",
+      "NothingComparedError",
       "PathQueryService",
       "RunContextService",
       "RunModule",
