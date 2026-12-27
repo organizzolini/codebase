@@ -1,25 +1,19 @@
 // 🛠️ Utilities
 
 import {
-  EMPTY_SCOPE_REPORT,
-  NOT_COVERED_REPORT,
-} from "../../modules/plugin/plugin.constants";
-import {
   resolveMeasureTaskService,
-  resolveOptionsService,
   resolvePluginService,
-  resolveScopeService,
 } from "../../plugin-context.utilities";
 
-import type {
-  RunCheckBatchTask,
-  RunTraceResult,
-} from "../../modules/plugin/plugin.types";
 import type {
   MeasureBatchExecutorArguments,
   MeasureBatchTaskResult,
   MeasureExecutorOptions,
-} from "./executor.types";
+} from "../../modules/measure-task/measure-task.types";
+import type {
+  RunCheckBatchTask,
+  RunTraceResult,
+} from "../../modules/plugin/plugin.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /** One task: one to check with the others, or one already answered. */
@@ -139,44 +133,20 @@ async function resolveTask(args: {
 }): Promise<ResolvedTask> {
   try {
     const measureTaskService = await resolveMeasureTaskService();
-
-    if (
-      args.options.covered === false &&
-      measureTaskService.namesNoProject(args.options)
-    ) {
-      return {
-        answer: { success: true, terminalOutput: NOT_COVERED_REPORT },
-        taskId: args.taskId,
-      };
-    }
-
-    const optionsService = await resolveOptionsService();
-    const scopeService = await resolveScopeService();
-    const scope = await scopeService.resolveScope({
+    const selection = await measureTaskService.selectCheck({
       context: { ...args.context, projectName: args.projectName },
-      label: "measure",
       options: args.options,
     });
 
-    // A check with nothing to point a trace at has no verdict to record, so it
-    // fails rather than passes, as the single executor does and for the same
-    // reason.
-    if (scope.directories.length === 0) {
-      return {
-        answer: { success: false, terminalOutput: EMPTY_SCOPE_REPORT },
-        taskId: args.taskId,
-      };
+    if ("answer" in selection) {
+      return { answer: selection.answer, taskId: args.taskId };
     }
 
+    const { configurationPath, ...check } = selection;
+
     return {
-      configurationPath: optionsService.readConfiguration(
-        args.options.configuration,
-      ),
-      task: {
-        directories: scope.directories,
-        id: args.taskId,
-        judgedProjectNames: scope.selectedDirectories,
-      },
+      configurationPath,
+      task: { ...check, id: args.taskId },
       taskId: args.taskId,
     };
   } catch (error) {
@@ -201,11 +171,10 @@ async function writeTasks(
     let result: MeasureBatchTaskResult;
 
     try {
-      const written = await measureTaskService.publishReports({
+      result = await measureTaskService.publishReports({
         context: { ...context, projectName },
         options,
       });
-      result = { success: written.ok, terminalOutput: written.report };
     } catch (error) {
       result = readFailure(error);
     }

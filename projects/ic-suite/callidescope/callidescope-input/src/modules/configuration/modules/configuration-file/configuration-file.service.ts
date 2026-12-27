@@ -67,7 +67,7 @@ export class ConfigurationFileService {
       return this.loadJsonConfiguration(args);
     }
 
-    // The Nx daemon outlives an edit, so a cached module would be read stale.
+    // The Nx daemon outlives an edit. This rereads TypeScript; native `.js` and JSON stay cached.
     const jiti = createJiti(fileURLToPath(import.meta.url), {
       moduleCache: false,
     });

@@ -2,7 +2,7 @@
 
 import { resolveCompareTaskService } from "../../plugin-context.utilities";
 
-import type { CompareExecutorOptions } from "./executor.types";
+import type { CompareExecutorOptions } from "../../modules/compare-task/compare-task.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**

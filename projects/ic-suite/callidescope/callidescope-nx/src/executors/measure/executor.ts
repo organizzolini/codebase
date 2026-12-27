@@ -2,7 +2,7 @@
 
 import { resolveMeasureTaskService } from "../../plugin-context.utilities";
 
-import type { MeasureExecutorOptions } from "./executor.types";
+import type { MeasureExecutorOptions } from "../../modules/measure-task/measure-task.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /**

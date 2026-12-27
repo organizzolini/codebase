@@ -13,10 +13,10 @@ import { ScopeService } from "../../modules/scope/scope.service";
 
 import measureBatchExecutor from "./batch-executor";
 
+import type { MeasureExecutorOptions } from "../../modules/measure-task/measure-task.types";
 import type { PublishService } from "../../modules/plugin/modules/publish/publish.service";
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
-import type { MeasureExecutorOptions } from "./executor.types";
 import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
@@ -43,12 +43,8 @@ vi.mock("../../plugin-context.utilities", () => ({
         new ScopeService(optionsService, pluginService),
       ),
     ),
-  resolveOptionsService: async (): Promise<OptionsService> =>
-    await Promise.resolve(optionsService),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
-  resolveScopeService: async (): Promise<ScopeService> =>
-    await Promise.resolve(new ScopeService(optionsService, pluginService)),
 }));
 
 /** Batch context: no project, since a batch holds many. */

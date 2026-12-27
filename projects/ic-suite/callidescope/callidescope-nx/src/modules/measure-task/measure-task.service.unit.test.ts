@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
 import { PublishService } from "../plugin/modules/publish/publish.service";
+import { NOT_COVERED_REPORT } from "../plugin/plugin.constants";
 import { PluginService } from "../plugin/plugin.service";
 import { ScopeService } from "../scope/scope.service";
 
@@ -16,6 +17,16 @@ import type { ExecutorContext } from "@nx/devkit";
 const CONFIGURATION = "configuration/callidescope.config.ts";
 
 const context = createMock<ExecutorContext>({ root: "/workspace" });
+
+const SCOPE = {
+  directories: ["packages/alpha"],
+  knownNames: [],
+  knownTags: [],
+  projectNames: [],
+  selectedDirectories: ["packages/alpha"],
+  unknownNames: [],
+  unmatchedTags: [],
+};
 
 describe(MeasureTaskService, () => {
   let publishService: DeepMocked<PublishService>;
@@ -51,12 +62,38 @@ describe(MeasureTaskService, () => {
     expect(instance).toBeInstanceOf(MeasureTaskService);
   });
 
-  it("names no project only when neither projects nor tags are given", () => {
-    const options = { configuration: CONFIGURATION };
+  it.each([{ projects: ["a"] }, { tags: ["t"] }])(
+    "checks an excluded project's target when it names %o",
+    async (named) => {
+      scopeService.resolveScope.mockResolvedValue(SCOPE);
 
-    expect(service.namesNoProject(options)).toBe(true);
-    expect(service.namesNoProject({ ...options, projects: ["a"] })).toBe(false);
-    expect(service.namesNoProject({ ...options, tags: ["t"] })).toBe(false);
+      await expect(
+        service.selectCheck({
+          context,
+          options: {
+            configuration: CONFIGURATION,
+            covered: false,
+            ...named,
+          },
+        }),
+      ).resolves.toStrictEqual({
+        configurationPath: CONFIGURATION,
+        directories: ["packages/alpha"],
+        judgedProjectNames: ["packages/alpha"],
+      });
+    },
+  );
+
+  it("passes an excluded project without reading it", async () => {
+    await expect(
+      service.selectCheck({
+        context,
+        options: { configuration: CONFIGURATION, covered: false },
+      }),
+    ).resolves.toStrictEqual({
+      answer: { success: true, terminalOutput: NOT_COVERED_REPORT },
+    });
+    expect(scopeService.resolveScope).not.toHaveBeenCalled();
   });
 
   it("publishes the whole workspace without reading a scope", async () => {
@@ -75,13 +112,8 @@ describe(MeasureTaskService, () => {
 
   it("publishes nothing for a selection holding no directory", async () => {
     scopeService.resolveScope.mockResolvedValue({
+      ...SCOPE,
       directories: [],
-      knownNames: [],
-      knownTags: [],
-      projectNames: [],
-      selectedDirectories: [],
-      unknownNames: [],
-      unmatchedTags: [],
     });
 
     await expect(
@@ -89,7 +121,7 @@ describe(MeasureTaskService, () => {
         context,
         options: { configuration: CONFIGURATION, write: true },
       }),
-    ).resolves.toStrictEqual({ ok: true, report: "" });
+    ).resolves.toStrictEqual({ success: true, terminalOutput: "" });
     expect(publishService.publish).not.toHaveBeenCalled();
   });
 });

@@ -9,8 +9,11 @@ import {
 import { PluginService } from "../plugin/plugin.service";
 import { ScopeService } from "../scope/scope.service";
 
-import type { MeasureExecutorOptions } from "../../executors/measure/executor.types";
-import type { RunTraceResult } from "../plugin/plugin.types";
+import type {
+  CheckSelection,
+  MeasureBatchTaskResult,
+  MeasureExecutorOptions,
+} from "./measure-task.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 /** Checks what a measure task selects, or writes its reports. */
@@ -31,15 +34,34 @@ export class MeasureTaskService {
 
   // 🔏 Private Methods
 
-  // 🌎 Public Methods
+  /** Traces one project's selection and judges it, unless it is already answered. */
+  private async checkProject(args: {
+    context: ExecutorContext;
+    options: MeasureExecutorOptions;
+  }): Promise<MeasureBatchTaskResult> {
+    const selection = await this.selectCheck(args);
+
+    if ("answer" in selection) {
+      return selection.answer;
+    }
+
+    const result = await this.pluginService.runCheck({
+      ...selection,
+      workspaceRoot: args.context.root,
+    });
+
+    return { success: result.ok, terminalOutput: result.report };
+  }
 
   /** Whether the run names no project of its own to read. */
-  public namesNoProject(options: MeasureExecutorOptions): boolean {
+  private namesNoProject(options: MeasureExecutorOptions): boolean {
     return (
       this.optionsService.readStringList(options.projects).length === 0 &&
       this.optionsService.readStringList(options.tags).length === 0
     );
   }
+
+  // 🌎 Public Methods
 
   /**
    * Writes one task's reports: every project's for the workspace's own target, unless projects are named.
@@ -47,7 +69,7 @@ export class MeasureTaskService {
   public async publishReports(args: {
     context: ExecutorContext;
     options: MeasureExecutorOptions;
-  }): Promise<RunTraceResult> {
+  }): Promise<MeasureBatchTaskResult> {
     const { context, options } = args;
     const isWorkspace =
       options.workspace === true && this.namesNoProject(options);
@@ -61,10 +83,10 @@ export class MeasureTaskService {
 
     // No directory would read as every directory.
     if (scope?.directories.length === 0) {
-      return { ok: true, report: "" };
+      return { success: true, terminalOutput: "" };
     }
 
-    return this.publishService.publish({
+    const written = await this.publishService.publish({
       configurationPath: this.optionsService.readConfiguration(
         options.configuration,
       ),
@@ -77,27 +99,42 @@ export class MeasureTaskService {
             },
       workspaceRoot: context.root,
     });
+
+    return { success: written.ok, terminalOutput: written.report };
   }
 
-  /** Fails a run whose call stacks break their limits, or writes its reports, printing either. */
+  /**
+   * Fails a run whose call stacks break their limits, or writes its reports. What it found is
+   * printed either way: it is the product, and tells a green check from one that never ran.
+   */
   public async runExecutor(args: {
     context: ExecutorContext;
     options: MeasureExecutorOptions;
   }): Promise<{ success: boolean }> {
+    const result =
+      args.options.write === true
+        ? await this.publishReports(args)
+        : await this.checkProject(args);
+
+    process.stdout.write(`${result.terminalOutput}\n`);
+
+    return { success: result.success };
+  }
+
+  /**
+   * What a check has to trace, or its answer already: an excluded project passes, and a
+   * selection holding no directory fails, since nothing read is no pass.
+   */
+  public async selectCheck(args: {
+    context: ExecutorContext;
+    options: MeasureExecutorOptions;
+  }): Promise<CheckSelection> {
     const { context, options } = args;
 
-    if (options.write === true) {
-      const written = await this.publishReports(args);
-
-      process.stdout.write(`${written.report}\n`);
-
-      return { success: written.ok };
-    }
-
     if (options.covered === false && this.namesNoProject(options)) {
-      process.stdout.write(`${NOT_COVERED_REPORT}\n`);
-
-      return { success: true };
+      return {
+        answer: { success: true, terminalOutput: NOT_COVERED_REPORT },
+      };
     }
 
     const scope = await this.scopeService.resolveScope({
@@ -106,28 +143,18 @@ export class MeasureTaskService {
       options,
     });
 
-    // With nothing to trace there is no verdict, so this records a failure rather than a pass.
-    // A green task here would call the project clean without having read it.
     if (scope.directories.length === 0) {
-      process.stdout.write(`${EMPTY_SCOPE_REPORT}\n`);
-
-      return { success: false };
+      return {
+        answer: { success: false, terminalOutput: EMPTY_SCOPE_REPORT },
+      };
     }
 
-    const result = await this.pluginService.runCheck({
+    return {
       configurationPath: this.optionsService.readConfiguration(
         options.configuration,
       ),
       directories: scope.directories,
       judgedProjectNames: scope.selectedDirectories,
-      workspaceRoot: context.root,
-    });
-
-    // The findings are the executor's product rather than a log line, so they go to stdout
-    // verbatim, passed or not: a report saying nothing was found tells a green check from one
-    // that never ran.
-    process.stdout.write(`${result.report}\n`);
-
-    return { success: result.ok };
+    };
   }
 }
