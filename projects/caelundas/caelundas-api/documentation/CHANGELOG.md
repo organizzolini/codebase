@@ -1,3 +1,9 @@
+## 0.0.94 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,lexico,meanderaw:** ✨ use the new query menus on three sites ([#4176](https://github.com/organizzolini/codebase/pull/4176), [#4039](https://github.com/organizzolini/codebase/issues/4039), [#4040](https://github.com/organizzolini/codebase/issues/4040), [#4041](https://github.com/organizzolini/codebase/issues/4041), [#4042](https://github.com/organizzolini/codebase/issues/4042))
+
 ## 0.0.93 (2026-12-26)
 
 ### 🧱 Updated Dependencies

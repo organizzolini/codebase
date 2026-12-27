@@ -1,3 +1,9 @@
+## 0.0.7 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,lexico,meanderaw:** ✨ use the new query menus on three sites ([#4176](https://github.com/organizzolini/codebase/pull/4176), [#4039](https://github.com/organizzolini/codebase/issues/4039), [#4040](https://github.com/organizzolini/codebase/issues/4040), [#4041](https://github.com/organizzolini/codebase/issues/4041), [#4042](https://github.com/organizzolini/codebase/issues/4042))
+
 ## 0.0.6 (2026-12-26)
 
 This was a version bump only for meanderaw-web to align it with other projects, there were no code changes.
