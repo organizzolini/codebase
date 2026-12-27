@@ -91,12 +91,13 @@ export function useQueryLink(): UseQueryLinkResult {
       });
       const view = findMatchingView(
         toMatchedViews(listKnownViews(fields)),
-        query,
+        // A sort of no levels is none.
+        { ...query, sorting: toStatedLevels(sorting?.levels) },
       );
 
       return view === undefined ? query : { ...query, viewing: { view } };
     },
-    [findMatchingView, toShownDisplay],
+    [findMatchingView, toShownDisplay, toStatedLevels],
   );
   // Metrics stay, a hidden column's sort goes, and the first page returns.
   const toColumnsSearch = useCallback<UseQueryLinkResult["toColumnsSearch"]>(

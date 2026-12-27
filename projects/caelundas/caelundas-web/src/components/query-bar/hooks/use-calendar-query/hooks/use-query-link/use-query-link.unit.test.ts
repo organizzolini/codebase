@@ -133,6 +133,10 @@ describe(useQueryLink, () => {
       expect(viewOf(read)).toBe(view.id);
     });
 
+    it("takes an empty sort for none", () => {
+      expect(viewOf({ sorting: { levels: [] } })).toBe("all-events");
+    });
+
     it("takes an alternative for no view's rules", () => {
       const [signs] = VIEWS;
       const rules = signs?.search.filtering?.rules ?? [];

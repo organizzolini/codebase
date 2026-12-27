@@ -449,6 +449,19 @@ describe("query-link utilities", () => {
       );
     });
 
+    it("keeps its place in the link where there is no default", () => {
+      const next: QueryState = {
+        display: [],
+        grouping,
+        layout: "grid",
+        open: { kind: 1 },
+      };
+
+      expect(
+        Object.keys(toChosen(next, value, { selecting: { attributes: [] } })),
+      ).toStrictEqual(["display", "grouping", "layout", "open", "selecting"]);
+    });
+
     it("writes the default's removal, unless the view changes", () => {
       expect(toChosen(value, value, defaults).grouping).toStrictEqual({
         levels: [],
