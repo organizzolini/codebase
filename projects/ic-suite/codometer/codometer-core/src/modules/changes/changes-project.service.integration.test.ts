@@ -96,6 +96,25 @@ describe("the change report of one project", () => {
     ).toContainEqual(["deleted", "alpha/src/gone.module.ts"]);
   });
 
+  it("reports a moved project the same by its old folder as by its new one", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "alpha/src/gone.module.ts": "export const gone = 1;\n",
+    });
+    repository.move("alpha", "delta");
+    repository.remove("delta/src/gone.module.ts");
+    repository.write({ "delta/src/a.module.ts": "export const a = 1;\n" });
+    const byNew = await repository.report({ project: "delta" });
+    const byOld = await repository.report({ project: "alpha" });
+
+    expect(byNew.metrics.map(({ project }) => project)).toStrictEqual([
+      "delta",
+    ]);
+    expect(byOld).toStrictEqual(byNew);
+  });
+
   it("measures nothing before for a new project with a deleted one's boilerplate", async () => {
     expect.hasAssertions();
 

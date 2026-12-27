@@ -13,7 +13,7 @@ import type {
   Project,
   ProjectPair,
 } from "./projects.types";
-import type { Snapshot } from "@codebase/processes";
+import type { Branch, Snapshot } from "@codebase/processes";
 
 /**
  * Finds the projects of a tree, and which one holds a file.
@@ -29,6 +29,16 @@ export class ProjectsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Each project's folder before the branch, to its folder now. */
+  private listMoves(branch: Branch, marker: string): Map<string, string> {
+    return this.projectMoves.pairProjects({
+      branch,
+      projectOf: (file) =>
+        path.matchesGlob(file, marker) ? path.posix.dirname(file) : undefined,
+      workingDirectory: branch.root,
+    });
+  }
 
   // 🌎 Public Methods
 
@@ -70,6 +80,17 @@ export class ProjectsService {
         this.locate(sides.before, file.before)?.root === rootBefore);
   }
 
+  /** Where the project a folder names is now: a folder no project is in may name one that left it. */
+  findFolderNow({ branch, marker, root }: HoldsFileArguments): string {
+    const isProject = this.list(branch.after, marker).some(
+      (project) => project.root === root,
+    );
+
+    return isProject
+      ? root
+      : (this.listMoves(branch, marker).get(root) ?? root);
+  }
+
   /** A project for each folder holding a file the marker matches. */
   list({ paths }: Snapshot, marker: string): Project[] {
     const roots = paths
@@ -95,28 +116,21 @@ export class ProjectsService {
 
   /** Pairs each project of the after side with its folder before, if it had one. */
   pair({ branch, marker, sides }: PairArguments): ProjectPair[] {
-    const moves = this.projectMoves.pairProjects({
-      branch,
-      projectOf: (file) =>
-        path.matchesGlob(file, marker) ? path.posix.dirname(file) : undefined,
-      workingDirectory: branch.root,
-    });
-    const movedFrom = new Map([...moves].map(([from, to]) => [to, from]));
+    const moves = this.listMoves(branch, marker);
     const marked = new Set(
       this.list(branch.after, marker).map(({ root }) => root),
     );
     // A folder asked for that no marker makes a project now is where it was.
     const stayed = new Set(
-      sides.before
-        .map(({ root }) => root)
-        .filter((root) => !moves.has(root) && !marked.has(root)),
+      sides.before.map(({ root }) => root).filter((root) => !marked.has(root)),
     );
 
-    return sides.after.map((project) => ({
-      after: project,
-      before:
-        movedFrom.get(project.root) ??
-        (stayed.has(project.root) ? project.root : undefined),
-    }));
+    return sides.after.map((project) => {
+      const before = this.projectMoves.findFolderBefore(project.root, moves);
+      const isPaired =
+        before !== undefined && (moves.has(before) || stayed.has(before));
+
+      return { after: project, before: isPaired ? before : undefined };
+    });
   }
 }
