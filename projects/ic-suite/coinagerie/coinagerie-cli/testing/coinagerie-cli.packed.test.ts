@@ -119,6 +119,15 @@ describe("the packed coinagerie command", () => {
     expect(undeclared).toStrictEqual([]);
   });
 
+  it("prints JSON alone on standard output", async () => {
+    expect.hasAssertions();
+
+    const result = await measure(writeProject(), ["--format", "json"]);
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.stringify(JSON.parse(result.stdout))).toContain("orbit");
+  });
+
   it("lists its commands under --help", async () => {
     expect.hasAssertions();
 
