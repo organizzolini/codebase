@@ -41,7 +41,6 @@ both the flag and the variable.
 | `AFFIRMANCY_TYPE`     | `--type`     | `generate-affirmations`            |
 | `AFFIRMANCY_SUBJECT`  | `--subject`  | `generate-affirmations`, `threads` |
 | `AFFIRMANCY_GRAMMAR`  | `--grammar`  | `generate-affirmations`            |
-| `AFFIRMANCY_KIND`     | `--kind`     | `threads`                          |
 | `AFFIRMANCY_LIMIT`    | `--limit`    | `threads`                          |
 | `AFFIRMANCY_FORMAT`   | `--format`   | `thread`                           |
 | `AFFIRMANCY_MESSAGES` | `--messages` | `thread`                           |
@@ -106,7 +105,7 @@ exhausts its attempts is not a failure: it is reported, and the thread succeeds.
 
 ```bash
 nx run affirmancy-cli:start:threads
-nx run affirmancy-cli:start:threads --args="--kind reference --subject fehu --limit 5"
+nx run affirmancy-cli:start:threads --args="--subject fehu --limit 5"
 ```
 
 `threads` lists earlier threads, newest first, from the LangGraph checkpoints. It needs only
@@ -114,7 +113,6 @@ Postgres, not OpenRouter or SearxNG.
 
 | Flag                   | Meaning                                                              |
 | ---------------------- | -------------------------------------------------------------------- |
-| `-k, --kind <kind>`    | Only threads of this kind: `affirmations` or `reference`.            |
 | `-s, --subject <slug>` | Only threads of the subject with this slug.                          |
 | `-l, --limit <count>`  | How many threads at most (a whole number of at least 1; default 20). |
 

@@ -15,7 +15,6 @@ import {
   threadStateSchema,
 } from "./threads.constants";
 
-import type { ThreadKind } from "../research-graph/research-graph.types";
 import type {
   LoadedThread,
   ThreadDocument,
@@ -91,16 +90,13 @@ export class ThreadsService {
     return verdict.valid ? "ok" : (verdict.reason ?? "rejected");
   }
 
-  /** The texts a thread wrote, titled by what its kind calls them. */
-  private documentsOf(kind: ThreadKind, state: ThreadState): ThreadDocument[] {
-    const titles: [string, string | undefined][] =
-      kind === "affirmations"
-        ? [
-            ["Source analysis", state.sourceAnalysis],
-            ["Reference document", state.document],
-            ["Document analysis", state.documentAnalysis],
-          ]
-        : [["Reference document", state.document]];
+  /** The texts a thread wrote, titled, in the order it wrote them. */
+  private documentsOf(state: ThreadState): ThreadDocument[] {
+    const titles: [string, string | undefined][] = [
+      ["Source analysis", state.sourceAnalysis],
+      ["Reference document", state.document],
+      ["Document analysis", state.documentAnalysis],
+    ];
 
     return titles.flatMap(([title, text]) =>
       text === undefined ? [] : [{ text, title }],
@@ -348,7 +344,6 @@ export class ThreadsService {
 
   /** The threads matching the filters, newest first. */
   async listThreads({
-    kind,
     limit,
     subjectSlug,
   }: ThreadListOptions): Promise<ThreadRow[]> {
@@ -356,7 +351,6 @@ export class ThreadsService {
       limit,
       metadata: {
         application: THREAD_APPLICATION,
-        ...(kind === undefined ? {} : { kind }),
         ...(subjectSlug === undefined ? {} : { subjectSlug }),
       },
     });
@@ -397,7 +391,7 @@ export class ThreadsService {
 
     return {
       ...row,
-      documents: this.documentsOf(metadata.kind, state),
+      documents: this.documentsOf(state),
       grammars: this.grammarsOf(state),
       ...this.threadViewExtrasOf(thread, state, steps),
       subjectId: metadata.subjectId,

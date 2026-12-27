@@ -14,7 +14,7 @@ const PROVIDERS = [PromptService];
 
 const METADATA = {
   application: "affirmancy",
-  kind: "reference",
+  kind: "affirmations",
   subjectId: "subject-1",
   subjectSlug: "head",
   subjectType: "color",
@@ -65,7 +65,6 @@ function threadOf(overrides: Partial<ThreadDetails> = {}): ThreadDetails {
 
 const AFFIRMATIONS_METADATA = {
   ...METADATA,
-  kind: "affirmations",
   subjectSlug: "fehu",
   subjectType: "rune",
 };
@@ -134,7 +133,7 @@ describe(ThreadsService, () => {
   });
 
   describe("listThreads", () => {
-    it("filters the threads by application, kind and subject, and keeps affirmancy threads", async () => {
+    it("filters the threads by application and subject, and keeps affirmancy threads", async () => {
       expect.hasAssertions();
 
       const { service, threads } = await build();
@@ -145,7 +144,6 @@ describe(ThreadsService, () => {
       ]);
 
       const rows = await service.listThreads({
-        kind: "reference",
         limit: 5,
         subjectSlug: "head",
       });
@@ -154,15 +152,14 @@ describe(ThreadsService, () => {
         limit: 5,
         metadata: {
           application: "affirmancy",
-          kind: "reference",
           subjectSlug: "head",
         },
       });
       expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({ kind: "reference", totalTokens: 3 });
+      expect(rows[0]).toMatchObject({ kind: "affirmations", totalTokens: 3 });
     });
 
-    it("filters by application alone when no kind or subject is given", async () => {
+    it("filters by application alone when no subject is given", async () => {
       expect.hasAssertions();
 
       const { service, threads } = await build();
@@ -189,7 +186,6 @@ describe(ThreadsService, () => {
         summaryOf({
           metadata: {
             ...METADATA,
-            kind: "affirmations",
             subjectSlug: "fehu",
             subjectType: "rune",
           },
@@ -213,7 +209,7 @@ describe(ThreadsService, () => {
         [
           "THREAD ID                             KIND          SUBJECT     STATUS     STARTED               STEPS  TOKENS",
           "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11  affirmations  rune/fehu   completed  2026-12-02T10:00:00Z     12    6860",
-          "9d3c2b1a-0000-4000-8000-000000000001  reference     color/head  failed     2026-12-02T10:00:00Z      1      15",
+          "9d3c2b1a-0000-4000-8000-000000000001  affirmations  color/head  failed     2026-12-02T10:00:00Z      1      15",
         ].join("\n"),
       );
     });
@@ -245,7 +241,7 @@ describe(ThreadsService, () => {
         documents: [{ text: "text", title: "Reference document" }],
         errorMessage: "boom",
         grammars: [],
-        kind: "reference",
+        kind: "affirmations",
         sources: "pages",
         startedAt: new Date("2026-12-02T10:00:00Z"),
         status: "failed",
@@ -334,7 +330,7 @@ describe(ThreadsService, () => {
       const text = await service.renderThread("thread-1", { format: "json" });
 
       expect(JSON.parse(text)).toMatchObject({
-        kind: "reference",
+        kind: "affirmations",
         threadId: "thread-1",
         tokenUsage: CALL.usage,
       });
@@ -397,7 +393,7 @@ describe(ThreadsService, () => {
 
         threads.listThreads.mockResolvedValue([
           summaryOf({
-            metadata: { ...METADATA, kind: "affirmations" },
+            metadata: METADATA,
             stepCount: 4,
             values: {
               tokenUsage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
@@ -469,13 +465,13 @@ describe(ThreadsService, () => {
         ]);
       });
 
-      it("titles the document of a reference thread, and skips what is not written yet", async () => {
+      it("skips what is not written yet", async () => {
         expect.hasAssertions();
 
-        const written = await viewOf({ values });
+        const partial = await viewOf({ values: { document: "the document" } });
         const empty = await viewOf({ values: {} });
 
-        expect(written.documents).toStrictEqual([
+        expect(partial.documents).toStrictEqual([
           { text: "the document", title: "Reference document" },
         ]);
         expect(empty.documents).toStrictEqual([]);
