@@ -16,7 +16,8 @@ import type { DetectorFamily } from "../../../src/modules/perfective/perfective.
 import type { ReferenceFixture } from "../../reference/reference-fixtures.types";
 
 /**
- * Registers one reference case per fixture in one shard of the list, so tests spread across cores. Fixtures of one window stay together and share its sweep; each shard takes every `shards`-th window.
+ * Registers one shard's reference cases. Fixtures of one window stay together
+ * and share its sweep; each shard takes every `shards`-th window.
  */
 export function describeReferenceShard(shard: number, shards: number): void {
   const windows = groupByWindow(referenceFixtureNames).filter(
@@ -48,8 +49,8 @@ export function describeReferenceShard(shard: number, shards: number): void {
 }
 
 /**
- * Whether a fixture expects a span: one with an end, or one that began before
- * the window. The rest are instants, which the perfective pass alone finds.
+ * Whether a fixture expects a span: an event with an end, or one that began
+ * before the window.
  */
 function expectsSpans({ events, window }: ReferenceFixture): boolean {
   const { start } = inputSchema.parse(window);

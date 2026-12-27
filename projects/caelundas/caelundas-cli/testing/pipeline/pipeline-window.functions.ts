@@ -27,8 +27,8 @@ const PIPELINE_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
 const sweeps = new Map<string, Promise<PipelineWindow>>();
 
 /**
- * The one detection application of this process, so windows near each other
- * share the ephemeris it remembers. It holds nothing open, so nothing closes it.
+ * This process's one detection application, so windows share the ephemeris it
+ * remembers. It holds nothing open to close.
  */
 const application: {
   context?: Promise<INestApplicationContext>;

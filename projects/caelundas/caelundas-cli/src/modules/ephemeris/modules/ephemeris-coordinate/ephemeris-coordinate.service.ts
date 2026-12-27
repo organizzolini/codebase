@@ -91,35 +91,6 @@ export class EphemerisCoordinateService {
     };
   }
 
-  /**
-   * Computes a calculated point coordinate (a node, apsis, focus, or fixed point).
-   * Dispatches to the appropriate computation based on point.
-   */
-  private computeCalculatedPointCoordinate(
-    point: CalculatedPoint,
-    julianDayEphemerisTime: number,
-    julianDayUniversalTime: number,
-  ): { latitude: number; longitude: number } {
-    if (point === "lunar perigee") {
-      return this.computeLunarPerigeeCoordinate(julianDayUniversalTime);
-    }
-    if (this.isDeepSkyPoint(point)) {
-      return this.computeDeepSkyCoordinate(point, julianDayEphemerisTime);
-    }
-    const source = orbitalPointSourceByCalculatedPoint[point];
-    if (source !== undefined) {
-      return this.computeOrbitalPointCoordinate(
-        point,
-        source,
-        julianDayUniversalTime,
-      );
-    }
-    return this.computeRegularCalculatedPointCoordinate(
-      point,
-      julianDayEphemerisTime,
-    );
-  }
-
   /** A body's or point's ecliptic coordinates at one minute. */
   private computeCoordinates(
     body: Body,
@@ -127,18 +98,31 @@ export class EphemerisCoordinateService {
   ): { latitude: number; longitude: number } {
     const { julianDayEphemerisTime, julianDayUniversalTime } =
       this.ephemerisTimeService.dateToJulianDays(minute);
-    if (this.ephemerisConstantsService.isCalculatedPoint(body)) {
-      return this.computeCalculatedPointCoordinate(
+    if (!this.ephemerisConstantsService.isCalculatedPoint(body)) {
+      const { latitude, longitude } = this.computeBodyCoordinates(
         body,
         julianDayEphemerisTime,
+      );
+      return { latitude, longitude };
+    }
+    if (body === "lunar perigee") {
+      return this.computeLunarPerigeeCoordinate(julianDayUniversalTime);
+    }
+    if (this.isDeepSkyPoint(body)) {
+      return this.computeDeepSkyCoordinate(body, julianDayEphemerisTime);
+    }
+    const source = orbitalPointSourceByCalculatedPoint[body];
+    if (source !== undefined) {
+      return this.computeOrbitalPointCoordinate(
+        body,
+        source,
         julianDayUniversalTime,
       );
     }
-    const { latitude, longitude } = this.computeBodyCoordinates(
+    return this.computeRegularCalculatedPointCoordinate(
       body,
       julianDayEphemerisTime,
     );
-    return { latitude, longitude };
   }
 
   /**

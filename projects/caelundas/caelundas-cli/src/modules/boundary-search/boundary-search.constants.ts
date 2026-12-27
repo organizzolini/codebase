@@ -13,5 +13,5 @@ export const BOUNDARY_PROBE_OFFSETS_MINUTES = [0, 1, -1, 2, -2] as const;
  */
 export const LIMIT_EXTENSION_DAYS = 800;
 
-/** Minutes between the grid points a leap may land on, widest first: a day, six hours, an hour. */
+/** Minutes between the grid points leaps land on, widest first. */
 export const PROBE_GRID_MINUTES = [1440, 360, 60] as const;

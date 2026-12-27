@@ -61,10 +61,7 @@ export const allEphemerisNeeds: EphemerisNeeds = {
   illuminationBodies,
 };
 
-/**
- * Minutes `EphemerisTimeService` keeps the Julian days and timestamp of: a
- * swept day and its margins, which every body reads in turn.
- */
+/** Minutes `EphemerisTimeService` remembers: a swept day and its margins. */
 export const MINUTE_CACHE_LIMIT = 2048;
 /** Kilometers in one astronomical unit (IAU 2012). */
 export const KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;

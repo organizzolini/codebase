@@ -69,9 +69,8 @@ export class BoundarySearchService {
   }
 
   /**
-   * The next minute to probe, on a grid counted from the epoch rather than from
-   * the walk's start, so walks over the same bodies read the same minutes and
-   * the ephemeris remembers them. It is never past the leap or one step.
+   * The next minute to probe, on a grid shared by every walk, so the ephemeris
+   * remembers it. Never past the leap or one step.
    */
   private getNextProbe(args: {
     direction: -1 | 1;
@@ -80,15 +79,17 @@ export class BoundarySearchService {
     stepMinutes: number;
   }): number {
     const { direction, inside, leapMinutes, stepMinutes } = args;
-    // Half the leap at most, so rounding down to the grid gives up under half.
     const gridMinutes =
       PROBE_GRID_MINUTES.find(
         (grid) => grid >= stepMinutes && grid * 2 <= leapMinutes,
       ) ?? stepMinutes;
     const reach = Math.max(leapMinutes, gridMinutes) * MILLISECONDS_PER_MINUTE;
     const grid = gridMinutes * MILLISECONDS_PER_MINUTE;
+    // Old zone offsets carry seconds, which every minute of a sweep then has.
+    const seconds = moment.utc(inside).seconds() * 1000;
+    const ahead = direction * (inside - seconds) + reach;
 
-    return direction * Math.floor((direction * inside + reach) / grid) * grid;
+    return direction * Math.floor(ahead / grid) * grid + seconds;
   }
 
   /**
@@ -104,7 +105,10 @@ export class BoundarySearchService {
     let { inside, outside } = bracket;
 
     while (Math.abs(outside - inside) > resolution) {
-      const half = Math.trunc((outside - inside) / 2 / MILLISECONDS_PER_MINUTE);
+      // A limit off the walk's seconds can leave a gap of one to two minutes.
+      const half =
+        Math.trunc((outside - inside) / 2 / MILLISECONDS_PER_MINUTE) ||
+        Math.sign(outside - inside);
       const middle = inside + half * MILLISECONDS_PER_MINUTE;
       const minute = moment.utc(middle);
       if (isInside(minute, measure?.(minute) ?? Number.NaN)) {
