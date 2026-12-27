@@ -7,6 +7,7 @@ import type {
   BuildImportGraphArguments,
   FileImportGraph,
   ListFilesArguments,
+  ProjectFolder,
 } from "./project-files.types";
 
 /**
@@ -23,6 +24,43 @@ export class ProjectFilesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The imports between a project's own files, each once and sorted. */
+  private findEdges({
+    findTargets,
+    ownedFileNames,
+    project,
+    sourceFileNames,
+  }: BuildImportGraphArguments): FileImportGraph["edges"] {
+    const edges = new Map<string, FileImportGraph["edges"][number]>();
+
+    for (const sourceFileName of sourceFileNames) {
+      for (const targetFileName of findTargets(sourceFileName)) {
+        if (targetFileName === undefined) continue;
+        if (!ownedFileNames.has(targetFileName)) continue;
+        if (targetFileName === sourceFileName) continue;
+
+        const source = this.toProjectPath(project, sourceFileName);
+        const target = this.toProjectPath(project, targetFileName);
+        edges.set(`${source}->${target}`, { source, target });
+      }
+    }
+
+    // Sorted, so a rendered diagram never churns.
+    return [...edges.values()].toSorted(
+      (first, second) =>
+        first.source.localeCompare(second.source) ||
+        first.target.localeCompare(second.target),
+    );
+  }
+
+  /** A file as told from its project's folder, with forward slashes. */
+  private toProjectPath(project: ProjectFolder, fileName: string): string {
+    return path
+      .relative(project.absoluteRoot, fileName)
+      .split(path.sep)
+      .join("/");
+  }
 
   /** Every file beneath a folder that the arguments ask for, unsorted. */
   private walk(args: ListFilesArguments): string[] {
@@ -45,41 +83,19 @@ export class ProjectFilesService {
   // 🌎 Public Methods
 
   /** The imports between a project's own files, each once, told from its folder. */
-  buildImportGraph({
-    findTargets,
-    ownedFileNames,
-    project,
-    sourceFileNames,
-  }: BuildImportGraphArguments): FileImportGraph {
-    const relative = (fileName: string): string =>
-      path.relative(project.absoluteRoot, fileName).split(path.sep).join("/");
-    const edges = new Map<string, FileImportGraph["edges"][number]>();
+  buildImportGraph(args: BuildImportGraphArguments): FileImportGraph {
+    const { project, sourceFileNames } = args;
+    const edges = this.findEdges(args);
     const connected = new Set<string>();
 
-    for (const sourceFileName of sourceFileNames) {
-      for (const targetFileName of findTargets(sourceFileName)) {
-        if (targetFileName === undefined) continue;
-        if (!ownedFileNames.has(targetFileName)) continue;
-        if (targetFileName === sourceFileName) continue;
-
-        const source = relative(sourceFileName);
-        const target = relative(targetFileName);
-        edges.set(`${source}->${target}`, { source, target });
-        connected.add(source).add(target);
-      }
-    }
+    for (const edge of edges) connected.add(edge.source).add(edge.target);
 
     const fileNames = sourceFileNames
-      .map((fileName) => relative(fileName))
+      .map((fileName) => this.toProjectPath(project, fileName))
       .toSorted((first, second) => first.localeCompare(second));
 
     return {
-      // Sorted, so a rendered diagram never churns.
-      edges: [...edges.values()].toSorted(
-        (first, second) =>
-          first.source.localeCompare(second.source) ||
-          first.target.localeCompare(second.target),
-      ),
+      edges,
       fileNames,
       isolatedFileNames: fileNames.filter(
         (fileName) => !connected.has(fileName),

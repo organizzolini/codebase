@@ -5,7 +5,7 @@ import { fence, table } from "../document";
 import { resolveExample } from "../paths";
 
 import type { ExampleDocument } from "../render.types";
-import type { PythonProject } from "@codependix/core";
+import type { PythonProject } from "@codependix/input";
 import type { PythonImportGraph } from "@codependix/interface";
 
 // 🏷️ Types

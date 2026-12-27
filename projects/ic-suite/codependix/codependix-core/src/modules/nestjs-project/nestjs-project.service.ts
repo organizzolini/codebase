@@ -1,12 +1,11 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { ProjectFilesService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ProjectFilesService } from "../project-files/project-files.service";
 
 import { SyntheticRootModule } from "./nestjs-project-synthetic.module";
 import {
@@ -18,12 +17,12 @@ import {
   NESTJS_PROJECT_TAG,
 } from "./nestjs-project.constants";
 
-import type { ProjectFolder } from "../project-files/project-files.types";
 import type {
   NestjsExploredModule,
   NestjsProject,
   NestjsRootModule,
 } from "./nestjs-project.types";
+import type { ProjectFolder } from "@codependix/input";
 import type {
   DynamicModule,
   INestApplicationContext,

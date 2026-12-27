@@ -1,4 +1,4 @@
-import type { ProjectFolder } from "../project-files/project-files.types";
+import type { ProjectFolder } from "@codependix/input";
 import type { Type } from "@nestjs/common";
 
 // 🏷️ Types

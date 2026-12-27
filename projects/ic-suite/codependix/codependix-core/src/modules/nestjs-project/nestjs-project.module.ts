@@ -1,8 +1,7 @@
+import { ProjectFilesModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProjectFilesModule } from "../project-files/project-files.module";
 
 import { NestjsProjectService } from "./nestjs-project.service";
 

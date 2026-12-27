@@ -10,12 +10,6 @@ export type {
   NestjsProject,
   NestjsRootModule,
 } from "./modules/nestjs-project/nestjs-project.types";
-export { ProjectFilesService } from "./modules/project-files/project-files.service";
-export { PythonImportParserService } from "./modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service";
-export { PythonImportGraphService } from "./modules/python/modules/python-import-graph/python-import-graph.service";
-export { PythonProjectService } from "./modules/python/modules/python-project/python-project.service";
-export { PythonService } from "./modules/python/python.service";
-export type { PythonProject } from "./modules/python/python.types";
 // 📤 Exports
 export { BoundariesService } from "./modules/run/modules/boundaries/boundaries.service";
 export type {

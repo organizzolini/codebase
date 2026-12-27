@@ -10,7 +10,6 @@ import {
 import { BoundaryFailureService } from "./modules/boundary-failure/boundary-failure.service";
 import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.service";
 
-import type { FileImportGraph } from "../../../../../project-files/project-files.types";
 import type { Measured } from "../../../measurement/measurement.types";
 import type { BoundaryGraph } from "../../boundaries.types";
 import type {
@@ -19,6 +18,7 @@ import type {
   FileImportsLevel,
   LevelCheckArguments,
 } from "./boundary-check.types";
+import type { FileImportGraph } from "@codependix/input";
 import type {
   BoundaryVerdict,
   CodependixBoundaryLevel,

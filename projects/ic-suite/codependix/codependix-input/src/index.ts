@@ -19,3 +19,15 @@ export type {
   ResolveForProjectArguments,
   SelectionProbe,
 } from "./modules/configuration/configuration.types";
+export { ProjectFilesModule } from "./modules/project-files/project-files.module";
+export { ProjectFilesService } from "./modules/project-files/project-files.service";
+export type {
+  FileImportGraph,
+  ProjectFolder,
+} from "./modules/project-files/project-files.types";
+export { PythonImportParserService } from "./modules/python/modules/python-import-graph/modules/python-import-parser/python-import-parser.service";
+export { PythonImportGraphService } from "./modules/python/modules/python-import-graph/python-import-graph.service";
+export { PythonProjectService } from "./modules/python/modules/python-project/python-project.service";
+export { PythonModule } from "./modules/python/python.module";
+export { PythonService } from "./modules/python/python.service";
+export type { PythonProject } from "./modules/python/python.types";

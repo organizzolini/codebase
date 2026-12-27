@@ -12,18 +12,21 @@ import {
   NestjsModulesWorkspaceGraphService,
   NestjsProjectService,
   PathQueryService,
-  ProjectFilesService,
-  PythonImportGraphService,
-  PythonImportParserService,
-  PythonProjectService,
-  PythonService,
   RunContextService,
   TypescriptImportGraphService,
   TypescriptProjectService,
   TypescriptService,
   WorkspaceGraphService,
 } from "@codependix/core";
-import { ConfigurationModule, ConfigurationService } from "@codependix/input";
+import {
+  ConfigurationModule,
+  ConfigurationService,
+  ProjectFilesService,
+  PythonImportGraphService,
+  PythonImportParserService,
+  PythonProjectService,
+  PythonService,
+} from "@codependix/input";
 import {
   AnchorsService,
   BoundaryOutcomeReportService,

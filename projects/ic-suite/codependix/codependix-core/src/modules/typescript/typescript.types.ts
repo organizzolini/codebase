@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ProjectFolder } from "../project-files/project-files.types";
+import type { ProjectFolder } from "@codependix/input";
 import type ts from "typescript";
 
 /** A project with a tsconfig at the configured path. */

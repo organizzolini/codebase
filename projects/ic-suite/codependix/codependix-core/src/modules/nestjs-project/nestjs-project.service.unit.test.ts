@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { ProjectFilesService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,7 +9,6 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MainModule } from "../../../testing/codependix-nestjs-modules.module";
-import { ProjectFilesService } from "../project-files/project-files.service";
 
 import { NestjsProjectService } from "./nestjs-project.service";
 
