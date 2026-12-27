@@ -18,7 +18,7 @@
       "sourceType": "local"
     },
     "codependix-measure": {
-      "computedHash": "c386dcad1cb0e5682bc9a5a9f38de12bd823a579a6cba74f1741814fb981c8b1",
+      "computedHash": "b28c662c9bcc3f89c2b98a598a2f8ced078ae37502273600a0c4f1f0d8eb5810",
       "source": "./projects/ic-suite/codependix/codependix-agents/skills/codependix-measure",
       "sourceType": "local"
     },
@@ -38,7 +38,7 @@
       "sourceType": "local"
     },
     "coinagerie-define": {
-      "computedHash": "df1d1b16449395556f667fc85827563814b2e9d8bb7c926758e313ae9df79646",
+      "computedHash": "2f87e6ce2d83130fef2ba92644db72f40f4065ae419bb3bd3c5762e0b941ede0",
       "source": "./projects/ic-suite/coinagerie/coinagerie-agents/skills/coinagerie-define",
       "sourceType": "local"
     },
