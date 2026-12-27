@@ -38,7 +38,7 @@ try {
 - A version range (`*`, `^1.0.0`): the package installed from outside the repository when it satisfies the range, so a fixture of the same name never replaces it. Else the side's own package whose version satisfies it, else what is installed. As in npm, a prerelease such as `1.2.0-beta.1` does not satisfy `^1.0.0`.
 - `npm:`, `catalog:`: only what its installed link leads to.
 
-`DeletionsService.list({ base, head, workingDirectory })` names the files a branch deleted, for a caller that takes its projects from the checked-out files.
+`FileChangesService.list({ base, head, workingDirectory })` names the files a branch added, deleted and modified, for a caller that takes its projects from the checked-out files.
 
 `ProjectMovesService.pairProjects({ branch, workingDirectory })` says which project folder before the branch became which after it: one that kept its name, or whose files mostly moved there. `findFolderBefore(folder, moves)` then says which folder a project had before, if any, and `FileMovesService.list({ branch, projectMoves, workingDirectory })` where each file went.
 

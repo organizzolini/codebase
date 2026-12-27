@@ -2,13 +2,13 @@ import { Module } from "@nestjs/common";
 
 import { SnapshotsModule } from "../../snapshots.module";
 
-import { DeletionsService } from "./deletions.service";
+import { FileChangesService } from "./file-changes.service";
 
 /** Provides the files a branch deleted, for a comparison of many projects. */
 @Module({
   controllers: [],
-  exports: [DeletionsService],
+  exports: [FileChangesService],
   imports: [SnapshotsModule],
-  providers: [DeletionsService],
+  providers: [FileChangesService],
 })
-export class DeletionsModule {}
+export class FileChangesModule {}

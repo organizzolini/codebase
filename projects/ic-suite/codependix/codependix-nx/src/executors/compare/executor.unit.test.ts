@@ -5,7 +5,7 @@ import { BranchComparisonService } from "@codependix/core";
 import { ComparisonReportService } from "@codependix/output";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DeletionsService, NxService } from "@codebase/processes";
+import { FileChangesService, NxService } from "@codebase/processes";
 import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 
 import compareExecutor from "./executor";
@@ -62,9 +62,11 @@ describe(compareExecutor, () => {
     vi.spyOn(NxService.prototype, "listAffected").mockReturnValue(
       affected.map((directory) => ({ directory, name: directory })),
     );
-    vi.spyOn(DeletionsService.prototype, "list").mockReturnValue({
+    vi.spyOn(FileChangesService.prototype, "list").mockReturnValue({
+      added: [],
       base: "origin/main",
       deleted,
+      modified: [],
     });
   };
 
@@ -119,7 +121,7 @@ describe(compareExecutor, () => {
       context,
     );
 
-    expect(DeletionsService.prototype.list).toHaveBeenCalledWith(
+    expect(FileChangesService.prototype.list).toHaveBeenCalledWith(
       expect.objectContaining({ base: expected }),
     );
     expect(compare).toHaveBeenLastCalledWith(

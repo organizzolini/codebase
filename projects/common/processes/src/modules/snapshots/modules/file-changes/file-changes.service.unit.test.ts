@@ -4,14 +4,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SnapshotsService } from "../../snapshots.service";
 
-import { DeletionsService } from "./deletions.service";
+import { FileChangesService } from "./file-changes.service";
 
-describe(DeletionsService, () => {
+describe(FileChangesService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(DeletionsService, {
+    const { instance } = await buildTestingModule(FileChangesService, {
       mocks: [SnapshotsService],
     });
 
-    expect(instance).toBeInstanceOf(DeletionsService);
+    expect(instance).toBeInstanceOf(FileChangesService);
   });
 });

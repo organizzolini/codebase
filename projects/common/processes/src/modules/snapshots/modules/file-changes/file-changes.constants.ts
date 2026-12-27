@@ -2,15 +2,22 @@
 
 // 🔑 Public Constants
 
-/** `diff` arguments that list deleted files under the folder, before the refs. */
-export const DELETION_ARGUMENTS = [
+/** `diff` arguments that list files with their statuses, before the refs. */
+export const FILE_CHANGE_ARGUMENTS = [
   "diff",
-  "--name-only",
-  "--diff-filter=D",
+  "--name-status",
   "--no-renames",
   "--relative",
   "--ignore-submodules=none",
   "--no-ext-diff",
+  "-z",
+];
+
+/** Arguments that list the files git neither tracks nor ignores. */
+export const UNTRACKED_ARGUMENTS = [
+  "ls-files",
+  "--others",
+  "--exclude-standard",
   "-z",
 ];
 

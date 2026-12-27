@@ -42,15 +42,15 @@ export type {
   DeliverReportArguments,
   ReadDestinationArguments,
 } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.types";
-export { HeadNotCheckedOutError } from "./modules/snapshots/modules/deletions/deletions.constants";
-export { DeletionsModule } from "./modules/snapshots/modules/deletions/deletions.module";
-export { DeletionsService } from "./modules/snapshots/modules/deletions/deletions.service";
-export type {
-  Deletions,
-  ListDeletionsArguments,
-} from "./modules/snapshots/modules/deletions/deletions.types";
 export { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
 export { EntriesService } from "./modules/snapshots/modules/entries/entries.service";
+export { HeadNotCheckedOutError } from "./modules/snapshots/modules/file-changes/file-changes.constants";
+export { FileChangesModule } from "./modules/snapshots/modules/file-changes/file-changes.module";
+export { FileChangesService } from "./modules/snapshots/modules/file-changes/file-changes.service";
+export type {
+  FileChanges,
+  ListFileChangesArguments,
+} from "./modules/snapshots/modules/file-changes/file-changes.types";
 export { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
 export { FileMovesService } from "./modules/snapshots/modules/file-moves/file-moves.service";
 export { NotInstalledError } from "./modules/snapshots/modules/links/links.constants";

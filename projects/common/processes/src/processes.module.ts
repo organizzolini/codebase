@@ -9,8 +9,8 @@ import { NxExecutorModule } from "./modules/nx/modules/nx-executor/nx-executor.m
 import { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/workspace-project.module";
 import { NxModule } from "./modules/nx/nx.module";
 import { ComparisonDeliveryModule } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.module";
-import { DeletionsModule } from "./modules/snapshots/modules/deletions/deletions.module";
 import { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
+import { FileChangesModule } from "./modules/snapshots/modules/file-changes/file-changes.module";
 import { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
 import { LinksModule } from "./modules/snapshots/modules/links/links.module";
 import { ProjectMovesModule } from "./modules/snapshots/modules/project-moves/project-moves.module";
@@ -35,7 +35,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     GithubModule,
     HelmModule,
     SnapshotsModule,
-    DeletionsModule,
+    FileChangesModule,
     EntriesModule,
     FileMovesModule,
     LinksModule,
@@ -55,7 +55,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     GithubModule,
     HelmModule,
     SnapshotsModule,
-    DeletionsModule,
+    FileChangesModule,
     EntriesModule,
     FileMovesModule,
     LinksModule,

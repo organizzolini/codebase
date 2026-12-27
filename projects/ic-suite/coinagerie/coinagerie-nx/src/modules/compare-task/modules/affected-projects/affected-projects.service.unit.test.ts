@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { DeletionsService, NxService } from "@codebase/processes";
+import { FileChangesService, NxService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AffectedProjectsService } from "./affected-projects.service";
 
-const MODULE_OPTIONS = { mocks: [DeletionsService, NxService] };
+const MODULE_OPTIONS = { mocks: [FileChangesService, NxService] };
 
 describe(AffectedProjectsService, () => {
   it("resolves with its dependencies", async () => {
@@ -22,9 +22,11 @@ describe(AffectedProjectsService, () => {
       AffectedProjectsService,
       MODULE_OPTIONS,
     );
-    mock(DeletionsService).list.mockReturnValue({
+    mock(FileChangesService).list.mockReturnValue({
+      added: [],
       base: "origin/main",
       deleted: ["b/words.config.ts", "a/words.config.ts"],
+      modified: [],
     });
     mock(NxService).listAffected.mockReturnValue([
       { directory: "d", name: "d" },

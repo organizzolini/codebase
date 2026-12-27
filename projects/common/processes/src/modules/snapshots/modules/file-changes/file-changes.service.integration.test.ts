@@ -16,21 +16,21 @@ import {
 import { HeadNotCheckedOutError } from "../../../../index";
 import { SnapshotsModule } from "../../snapshots.module";
 
-import { DeletionsService } from "./deletions.service";
+import { FileChangesService } from "./file-changes.service";
 
-import type { Deletions } from "./deletions.types";
+import type { FileChanges } from "./file-changes.types";
 
 /** The service, over real git. */
-async function build(): Promise<DeletionsService> {
-  const { instance } = await buildTestingModule(DeletionsService, {
+async function build(): Promise<FileChangesService> {
+  const { instance } = await buildTestingModule(FileChangesService, {
     imports: [SnapshotsModule],
   });
 
   return instance;
 }
 
-describe(`${DeletionsService.name} over a real repository`, () => {
-  it("lists committed and uncommitted deletions, a renamed file by its old path", async () => {
+describe(`${FileChangesService.name} over a real repository`, () => {
+  it("lists committed, uncommitted and untracked changes, a renamed file by both paths", async () => {
     const root = createRepository({
       "moved.ts": LINES,
       "one/committed.ts": "one\n",
@@ -42,11 +42,19 @@ describe(`${DeletionsService.name} over a real repository`, () => {
     renameSync(path.join(root, "moved.ts"), path.join(root, "there.ts"));
     commit(root);
     rmSync(path.join(root, "uncommitted.ts"));
-    const service: DeletionsService = await build();
+    writeFileTree(root, {
+      ".gitignore": "ignored.ts\n",
+      "ignored.ts": "ignored\n",
+      "one/kept.ts": "changed\n",
+      "one/new.ts": "new\n",
+    });
+    const service: FileChangesService = await build();
 
     expect(service.list({ workingDirectory: root })).toStrictEqual({
+      added: ["there.ts", ".gitignore", "one/new.ts"],
       base: "main",
       deleted: ["moved.ts", "one/committed.ts", "uncommitted.ts"],
+      modified: ["one/kept.ts"],
     });
   });
 
@@ -62,7 +70,7 @@ describe(`${DeletionsService.name} over a real repository`, () => {
     commit(root);
     rmSync(path.join(root, "one/kept.ts"));
     writeFileTree(root, { "one/new.ts": "four\n" });
-    const service: DeletionsService = await build();
+    const service: FileChangesService = await build();
 
     expect(
       service.list({
@@ -71,8 +79,10 @@ describe(`${DeletionsService.name} over a real repository`, () => {
         workingDirectory: path.join(root, "one"),
       }),
     ).toStrictEqual({
+      added: [],
       base: "main",
       deleted: ["committed.ts"],
+      modified: [],
     });
   });
 
@@ -82,8 +92,8 @@ describe(`${DeletionsService.name} over a real repository`, () => {
     writeFileTree(root, { "b.txt": "b\n" });
     commit(root);
     git(root, "switch", "main");
-    const service: DeletionsService = await build();
-    const list = (): Deletions =>
+    const service: FileChangesService = await build();
+    const list = (): FileChanges =>
       service.list({ head: "elsewhere", workingDirectory: root });
 
     expect(list).toThrow(HeadNotCheckedOutError);

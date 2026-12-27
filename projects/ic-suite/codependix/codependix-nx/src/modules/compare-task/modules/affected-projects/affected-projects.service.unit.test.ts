@@ -2,8 +2,8 @@ import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  DeletionsModule,
-  DeletionsService,
+  FileChangesModule,
+  FileChangesService,
   HeadNotCheckedOutError,
   NxModule,
   NxService,
@@ -14,14 +14,14 @@ import { AffectedProjectsService } from "./affected-projects.service";
 
 describe(AffectedProjectsService, () => {
   const nxService = createMock<NxService>();
-  const deletionsService = createMock<DeletionsService>();
+  const fileChangesService = createMock<FileChangesService>();
   let service: AffectedProjectsService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(AffectedProjectsService, {
       providers: [
         { provide: NxService, useValue: nxService },
-        { provide: DeletionsService, useValue: deletionsService },
+        { provide: FileChangesService, useValue: fileChangesService },
       ],
     }));
   });
@@ -32,7 +32,8 @@ describe(AffectedProjectsService, () => {
       { directory: "packages/library", name: "lib" },
       { directory: "packages/app", name: "app" },
     ]);
-    deletionsService.list.mockReturnValue({
+    fileChangesService.list.mockReturnValue({
+      added: [],
       base: "origin/main",
       deleted: [
         "packages/lib/src/index.ts",
@@ -40,12 +41,13 @@ describe(AffectedProjectsService, () => {
         "packages/gone/project.json",
         "project.json",
       ],
+      modified: [],
     });
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AffectedProjectsService, {
-      imports: [DeletionsModule, NxModule],
+      imports: [FileChangesModule, NxModule],
     });
 
     expect(instance).toBeInstanceOf(AffectedProjectsService);
@@ -67,7 +69,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, whose projects it cannot list", () => {
-    deletionsService.list.mockImplementationOnce(() => {
+    fileChangesService.list.mockImplementationOnce(() => {
       throw new HeadNotCheckedOutError("other");
     });
 
