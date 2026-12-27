@@ -190,34 +190,6 @@ export class TripleAspectsDetectorService {
   }
 
   /**
-   * Enumerates unique ordered body triplets.
-   */
-  private getUniqueBodyTriplets(bodies: Body[]): [Body, Body, Body][] {
-    const triplets: [Body, Body, Body][] = [];
-    for (let index = 0; index < bodies.length; index++) {
-      for (
-        let secondIndex = index + 1;
-        secondIndex < bodies.length;
-        secondIndex++
-      ) {
-        for (
-          let thirdIndex = secondIndex + 1;
-          thirdIndex < bodies.length;
-          thirdIndex++
-        ) {
-          const body1 = bodies[index];
-          const body2 = bodies[secondIndex];
-          const body3 = bodies[thirdIndex];
-          if (body1 && body2 && body3) {
-            triplets.push([body1, body2, body3]);
-          }
-        }
-      }
-    }
-    return triplets;
-  }
-
-  /**
    * Indexes aspect edges by aspect type for efficient pattern checks.
    */
   private groupAspectsByType<T extends AspectBodies>(
@@ -325,7 +297,7 @@ export class TripleAspectsDetectorService {
   // 🌎 Public Methods
 
   /**
-   * Detects grand trines by evaluating all unique body triplets connected by trines.
+   * Detects grand trines by evaluating every three bodies connected by trines.
    */
   composeGrandTrines(args: {
     currentAspectBodies: AspectBodies[];
@@ -339,19 +311,10 @@ export class TripleAspectsDetectorService {
     );
     const trines = this.groupAspectsByType(unionEdges).get("trine") || [];
 
-    const bodiesInTrines = new Set<Body>();
-    for (const trine of trines) {
-      bodiesInTrines.add(trine.bodies[0]);
-      bodiesInTrines.add(trine.bodies[1]);
-    }
-
-    const bodiesArray = this.aspectGraphService.canonicalBodyOrder([
-      ...bodiesInTrines,
-    ]);
     const events: DetectedCalendarEvent[] = [];
 
-    for (const [body1, body2, body3] of this.getUniqueBodyTriplets(
-      bodiesArray,
+    for (const [body1, body2, body3] of this.aspectGraphService.findTriangles(
+      trines,
     )) {
       const event = this.checkGrandTrineTriplet({
         body1,

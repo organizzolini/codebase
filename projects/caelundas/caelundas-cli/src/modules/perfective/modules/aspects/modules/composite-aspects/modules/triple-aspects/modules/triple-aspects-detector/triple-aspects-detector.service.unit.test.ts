@@ -35,9 +35,6 @@ describe(TripleAspectsDetectorService, () => {
       previousAspectBodies: AspectBodies[];
       unionEdges: AspectBodies[];
     }) => unknown;
-    getUniqueBodyTriplets: (
-      bodies: ("mars" | "moon" | "sun" | undefined)[],
-    ) => unknown;
     groupAspectsByType: (edges: AspectBodies[]) => Map<Aspect, AspectBodies[]>;
   };
 
@@ -88,16 +85,6 @@ describe(TripleAspectsDetectorService, () => {
       expect(grouped.size).toBe(2);
       expect(grouped.get("conjunct")?.length).toBe(2);
       expect(grouped.get("trine")?.length).toBe(1);
-    });
-
-    it("skips sparse triplets when one body entry is undefined", () => {
-      const triplets = privateService.getUniqueBodyTriplets([
-        "sun",
-        undefined,
-        "moon",
-      ]);
-
-      expect(triplets).toStrictEqual([]);
     });
   });
 
