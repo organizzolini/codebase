@@ -21,8 +21,7 @@ export class CorsService {
 
   /**
    * CORS options for the allowed origins: `*` allows all, an empty list
-   * none, otherwise only the listed ones. `maxAge` is how many seconds a
-   * browser keeps a preflight's answer.
+   * none. `maxAge` is a preflight's lifetime in seconds.
    */
   public getOptions(
     origins: string[],
