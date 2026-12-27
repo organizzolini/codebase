@@ -318,7 +318,8 @@ npx @callidescope/cli compare --config configuration/ic-suite/callidescope.confi
 
 Both refs are written out and measured, each with the same project
 configuration, and only what changed is printed as markdown: stacks created and
-deleted, and each callable whose depth or breadth moved. Nothing changed prints
+deleted, and each callable whose depth or breadth moved. A project that moved is
+followed, whichever of its folders `--directories` names. Nothing changed prints
 one sentence. It exits `0` whatever changed, and fails only when it cannot
 compare. The workspace must be in a git repository with its packages installed.
 A positional argument, and an `--output` in a folder that does not exist, are
