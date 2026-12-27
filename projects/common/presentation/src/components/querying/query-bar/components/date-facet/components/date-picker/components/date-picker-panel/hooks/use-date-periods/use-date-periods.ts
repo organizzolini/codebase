@@ -4,21 +4,59 @@ import {
   MODE_MONTHS,
   MODE_RANKS,
   MONTH_LABELS,
-} from "./date-picker-panel.constants";
+} from "../../date-picker-panel.constants";
 
 import type {
   DatePickerMode,
   DateRangeValue,
   GridMode,
   PeriodCell,
-} from "../../date-picker.types";
+} from "../../../../date-picker.types";
+import type { UseDatePeriodsResult } from "./use-date-periods.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Reads, writes and steps through the days and periods the date picker draws.
+ */
+export function useDatePeriods(): UseDatePeriodsResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
+    countRangeDays,
+    formatGridCursor,
+    formatMonthCursor,
+    formatRange,
+    getGridCursor,
+    getMonthCursor,
+    getPeriod,
+    getRangeMode,
+    getSmallestHint,
+    getToday,
+    listOfferedModes,
+    listPeriodCells,
+    listWeekCells,
+    resolveMode,
+    shiftGridCursor,
+    shiftMonthCursor,
+    toLocalDate,
+    toLocalDay,
+  };
+}
+
+// 🔏 Private Functions
 
 /**
  * How many days a range holds, both ends included.
  */
-export function countRangeDays(range: DateRangeValue): number {
+function countRangeDays(range: DateRangeValue): number {
   // A date alone parses as UTC midnight, so no clock change shortens a day.
   return (
     Math.round(
@@ -30,14 +68,14 @@ export function countRangeDays(range: DateRangeValue): number {
 /**
  * What the grid's header says of its cursor.
  */
-export function formatGridCursor(mode: GridMode, cursor: number): string {
+function formatGridCursor(mode: GridMode, cursor: number): string {
   return mode === "year" ? `${cursor} – ${cursor + 11}` : String(cursor);
 }
 
 /**
  * What a month cursor's header says: the month and year.
  */
-export function formatMonthCursor(cursor: string): string {
+function formatMonthCursor(cursor: string): string {
   const [year = "", month = "1"] = cursor.split("-");
 
   return `${MONTH_LABELS[Number(month) - 1] ?? ""} ${year}`;
@@ -46,14 +84,29 @@ export function formatMonthCursor(cursor: string): string {
 /**
  * Reads a range as one day or `from – to`, the form range titles take.
  */
-export function formatRange(range: DateRangeValue): string {
+function formatRange(range: DateRangeValue): string {
   return range.from === range.to ? range.from : `${range.from} – ${range.to}`;
+}
+
+/**
+ * A week as a compact range: `Nov 22 – 28`, or `Nov 29 – Dec 5` across months.
+ */
+function formatWeekLabel(range: DateRangeValue): string {
+  const [, fromMonth = "1", fromDate = "1"] = range.from.split("-");
+  const [, toMonth = "1", toDate = "1"] = range.to.split("-");
+  const from = `${MONTH_LABELS[Number(fromMonth) - 1] ?? ""} ${Number(fromDate)}`;
+
+  if (fromMonth === toMonth) {
+    return `${from} – ${Number(toDate)}`;
+  }
+
+  return `${from} – ${MONTH_LABELS[Number(toMonth) - 1] ?? ""} ${Number(toDate)}`;
 }
 
 /**
  * The cursor a grid opens at for a range: its year, or the first year of the twelve holding it.
  */
-export function getGridCursor(mode: GridMode, range: DateRangeValue): number {
+function getGridCursor(mode: GridMode, range: DateRangeValue): number {
   const year = Number(range.from.slice(0, 4));
 
   return mode === "year" ? year - (year % 12) : year;
@@ -62,14 +115,14 @@ export function getGridCursor(mode: GridMode, range: DateRangeValue): number {
 /**
  * The first of the month a range starts in, where the week grid opens.
  */
-export function getMonthCursor(range: DateRangeValue): string {
+function getMonthCursor(range: DateRangeValue): string {
   return `${range.from.slice(0, "YYYY-MM".length)}-01`;
 }
 
 /**
  * The span of a mode that holds a day, moved a number of spans along.
  */
-export function getPeriod(
+function getPeriod(
   mode: DatePickerMode,
   day: string,
   offset = 0,
@@ -111,7 +164,7 @@ export function getPeriod(
 /**
  * The finest mode whose span the range is, or the day mode for a range that is none of them.
  */
-export function getRangeMode(range: DateRangeValue): DatePickerMode {
+function getRangeMode(range: DateRangeValue): DatePickerMode {
   for (const { id } of DATE_PICKER_MODES) {
     const span = getPeriod(id, range.from);
 
@@ -126,7 +179,7 @@ export function getRangeMode(range: DateRangeValue): DatePickerMode {
 /**
  * What a longer span than the smallest period says: only its start shows.
  */
-export function getSmallestHint(
+function getSmallestHint(
   smallest: DatePickerMode | undefined,
   mode: DatePickerMode,
 ): string | undefined {
@@ -140,7 +193,7 @@ export function getSmallestHint(
 /**
  * Today's `YYYY-MM-DD` day in a zone.
  */
-export function getToday(timeZone: string): string {
+function getToday(timeZone: string): string {
   // Canadian English writes dates in ISO order.
   return new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
 }
@@ -148,7 +201,7 @@ export function getToday(timeZone: string): string {
 /**
  * The modes offered: none smaller than the smallest period.
  */
-export function listOfferedModes(smallest?: DatePickerMode): DatePickerMode[] {
+function listOfferedModes(smallest?: DatePickerMode): DatePickerMode[] {
   const minimum = MODE_RANKS[smallest ?? "day"];
   const modes: DatePickerMode[] = [];
 
@@ -164,7 +217,7 @@ export function listOfferedModes(smallest?: DatePickerMode): DatePickerMode[] {
 /**
  * The cells of the month or year grid at a cursor: the year, or the first year of twelve.
  */
-export function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
+function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
   const cells: PeriodCell[] = [];
 
   if (mode === "year") {
@@ -193,7 +246,7 @@ export function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
 /**
  * The weeks, Sunday to Saturday, that touch the month a cursor opens: one pill each.
  */
-export function listWeekCells(cursor: string): PeriodCell[] {
+function listWeekCells(cursor: string): PeriodCell[] {
   const last = getPeriod("month", cursor).to;
   const cells: PeriodCell[] = [];
   let week = getPeriod("week", cursor);
@@ -209,7 +262,7 @@ export function listWeekCells(cursor: string): PeriodCell[] {
 /**
  * The mode kept: the one asked for, or the smallest offered.
  */
-export function resolveMode(
+function resolveMode(
   mode: DatePickerMode,
   smallest?: DatePickerMode,
 ): DatePickerMode {
@@ -221,7 +274,7 @@ export function resolveMode(
 /**
  * Where the arrows move a grid's cursor: a year, or twelve.
  */
-export function shiftGridCursor(
+function shiftGridCursor(
   mode: GridMode,
   cursor: number,
   direction: -1 | 1,
@@ -232,14 +285,14 @@ export function shiftGridCursor(
 /**
  * Where the arrows move the week grid's cursor: a month.
  */
-export function shiftMonthCursor(cursor: string, direction: -1 | 1): string {
+function shiftMonthCursor(cursor: string, direction: -1 | 1): string {
   return getPeriod("month", cursor, direction).from;
 }
 
 /**
  * A `YYYY-MM-DD` day as the picker's calendar draws it, at local midnight.
  */
-export function toLocalDate(day: string): Date {
+function toLocalDate(day: string): Date {
   const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
 
   return new Date(year, month - 1, date);
@@ -248,26 +301,9 @@ export function toLocalDate(day: string): Date {
 /**
  * The `YYYY-MM-DD` day of a date the picker's calendar handed back.
  */
-export function toLocalDay(date: Date): string {
+function toLocalDay(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
 
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-// 🔏 Private Functions
-
-/**
- * A week as a compact range: `Nov 22 – 28`, or `Nov 29 – Dec 5` across months.
- */
-function formatWeekLabel(range: DateRangeValue): string {
-  const [, fromMonth = "1", fromDate = "1"] = range.from.split("-");
-  const [, toMonth = "1", toDate = "1"] = range.to.split("-");
-  const from = `${MONTH_LABELS[Number(fromMonth) - 1] ?? ""} ${Number(fromDate)}`;
-
-  if (fromMonth === toMonth) {
-    return `${from} – ${Number(toDate)}`;
-  }
-
-  return `${from} – ${MONTH_LABELS[Number(toMonth) - 1] ?? ""} ${Number(toDate)}`;
 }

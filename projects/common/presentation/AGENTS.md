@@ -187,7 +187,7 @@ cycle, are ignored. In the Group menu a nested attribute takes the place of a
 parent's option of the same slug, which the level's own menu still picks. A Group
 menu row reads as partial when anything beneath it is picked.
 
-**Date range.** `toDateFacet` makes a strip's facet of the days shown, from a
+**Date range.** `useDateFacet().toDateFacet` makes a strip's facet of the days shown, from a
 `FilterDateRange`: back, the range button, forward, and Today while
 `navigation.isToday` is not set. With a `picker`, the range button opens the date
 picker, by day, week, month or year, none smaller than `smallest`; every pick

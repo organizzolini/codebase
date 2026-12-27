@@ -1,18 +1,37 @@
 import {
   toPathKey,
   withOpen,
-} from "../../../../../query-link/query-link.utilities";
+} from "../../../../../../../query-link/query-link.utilities";
 
 import type {
   QueryHeading,
   QueryResultsShared,
-} from "../../../../query-results.types";
-import type { HeadingEntry } from "./heading-list.types";
+} from "../../../../../../query-results.types";
+import type { HeadingEntry } from "../../heading-list.types";
+import type { UseHeadingEntriesResult } from "./use-heading-entries.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Lists the headings a level draws.
+ */
+export function useHeadingEntries(): UseHeadingEntriesResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { toHeadingEntries };
+}
+
+// 🔏 Private Functions
 
 /** Each heading with its path, whether it is open, and what toggles it. */
-export function toHeadingEntries(
+function toHeadingEntries(
   headings: readonly QueryHeading[] | undefined,
   level: Pick<QueryResultsShared<never>, "onChange" | "value"> & {
     path: readonly string[];
@@ -40,5 +59,3 @@ export function toHeadingEntries(
 
   return entries;
 }
-
-// 🔏 Private Functions

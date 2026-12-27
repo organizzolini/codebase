@@ -1,6 +1,6 @@
 import { Button } from "../../../../../../../../ui/button";
 import { toRows } from "../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
-import { listPaths } from "../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
+import { useAttributePaths } from "../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
 import { AttributeSection } from "./components/attribute-section/attribute-section";
 
@@ -24,11 +24,12 @@ export function AttributeList(
   properties: Readonly<AttributeListProperties>,
 ): ReactNode {
   const { className = "flex flex-col", onGo, view, ...rest } = properties;
-  const roots = toRows(view, listPaths(view, []), []);
 
   // 🪝 Hooks
+  const { listPaths } = useAttributePaths();
 
   // 🏗 Setup
+  const roots = toRows(view, listPaths(view, []), []);
 
   // 💪 Handlers
 

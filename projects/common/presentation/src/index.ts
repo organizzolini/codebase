@@ -25,7 +25,8 @@ export type {
   DateRangeNavigation,
   FilterDateRange,
 } from "./components/querying/query-bar/components/date-facet/date-facet.types";
-export { toDateFacet } from "./components/querying/query-bar/components/date-facet/date-facet.utilities";
+export * from "./components/querying/query-bar/components/date-facet/hooks/use-date-facet/use-date-facet";
+export type * from "./components/querying/query-bar/components/date-facet/hooks/use-date-facet/use-date-facet.types";
 export * from "./components/querying/query-bar/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
@@ -103,14 +104,13 @@ export {
   toLevelOptions,
   toRowsOptions,
 } from "./components/querying/query-results/hooks/use-query-read/use-query-read.utilities";
+export * from "./components/querying/query-results/hooks/use-result-format/use-result-format";
+export type * from "./components/querying/query-results/hooks/use-result-format/use-result-format.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";
 export type * from "./components/querying/query-results/query-results.types";
-export {
-  formatValue,
-  toError,
-} from "./components/querying/query-results/query-results.utilities";
+export { toError } from "./components/querying/query-results/query-results.utilities";
 export * from "./components/querying/query-strip/query-strip";
 export type {
   QueryFacetModel,

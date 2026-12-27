@@ -1,6 +1,10 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { toHeadingEntries } from "./heading-list.utilities";
+import { useHeadingEntries } from "./use-heading-entries";
+
+const { toHeadingEntries } = renderHook(() => useHeadingEntries()).result
+  .current;
 
 describe(toHeadingEntries, () => {
   const heading = {

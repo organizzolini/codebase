@@ -118,4 +118,44 @@ describe(useAttributeOptions, () => {
 
     expect(signals[0]?.aborted).toBe(true);
   });
+
+  it("keeps each asked attribute's options or failure, by its slug", async () => {
+    const error = new Error("Down.");
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      attributes: ["color", "shape", "size"].map((slug) => ({
+        discrete: {},
+        name: slug,
+        slug,
+        strips: ["group"],
+      })),
+    };
+    const { result } = renderHook(
+      () =>
+        useAttributeOptions("items", catalog, async (slug) => {
+          if (slug === "color") return OPTIONS;
+          if (slug === "shape") throw error;
+
+          return new Promise<QueryCatalogOption[]>(() => {});
+        }),
+      { wrapper: withClient() },
+    );
+
+    act(() => {
+      result.current.loadOptions("color");
+      result.current.loadOptions("shape");
+      result.current.loadOptions("size");
+    });
+
+    await waitFor(() => {
+      expect(result.current.failures).toStrictEqual({ shape: error });
+    });
+    await waitFor(() => {
+      expect(
+        result.current.catalog.attributes.map(
+          (attribute) => attribute.discrete?.options,
+        ),
+      ).toStrictEqual([OPTIONS, undefined, undefined]);
+    });
+  });
 });

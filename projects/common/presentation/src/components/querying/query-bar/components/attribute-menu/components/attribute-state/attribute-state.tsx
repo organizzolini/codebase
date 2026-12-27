@@ -4,7 +4,8 @@ import {
   toggleLevel,
   toPlaces,
 } from "../../attribute-menu.utilities";
-import { listMatches } from "../attribute-results/attribute-results.utilities";
+
+import { useAttributeMatches } from "./hooks/use-attribute-matches/use-attribute-matches";
 
 import type {
   QueryCatalogLimits,
@@ -16,6 +17,7 @@ import type {
   AttributeStrip,
   AttributeView,
 } from "../../attribute-menu.types";
+import type { UseAttributeMatchesResult } from "./hooks/use-attribute-matches/use-attribute-matches.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -39,7 +41,7 @@ export interface AttributeStateProperties {
 
 /** What a menu draws from. */
 export interface AttributeStateValue {
-  found: ReturnType<typeof listMatches>;
+  found: ReturnType<UseAttributeMatchesResult["listMatches"]>;
   ids: readonly string[];
   onTick: (row: AttributeRowModel) => void;
   view: AttributeView;
@@ -56,6 +58,7 @@ export function AttributeState(
   const { either, idPrefix, index, onChange, query, strip } = properties;
 
   // 🪝 Hooks
+  const { listMatches } = useAttributeMatches();
 
   // 🏗 Setup
   const view: AttributeView = {

@@ -1,6 +1,6 @@
 import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
 import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
-import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
+import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 import { AttributeEntry } from "../attribute-entry/attribute-entry";
 import { SheetRow } from "../sheet-row/sheet-row";
 
@@ -26,11 +26,12 @@ export function AttributeSection(
 ): ReactNode {
   const { className, root, ...listing } = properties;
   const { actions, toIcon, view } = listing;
-  const attributes = toRows(view, listPaths(view, root.path), []);
 
   // 🪝 Hooks
+  const { listPaths } = useAttributePaths();
 
   // 🏗 Setup
+  const attributes = toRows(view, listPaths(view, root.path), []);
 
   // 💪 Handlers
 

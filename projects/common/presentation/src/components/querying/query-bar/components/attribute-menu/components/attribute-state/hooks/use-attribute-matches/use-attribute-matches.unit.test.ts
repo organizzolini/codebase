@@ -1,12 +1,15 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { QUERY_MENU_MATCH_LIMIT } from "../../../../../query-menu-tree/query-menu-tree.constants";
-import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+import { QUERY_MENU_MATCH_LIMIT } from "../../../../../../../query-menu-tree/query-menu-tree.constants";
+import { SAMPLE_ATTRIBUTES } from "../../../../attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-index/attribute-index.utilities";
 
-import { listMatches } from "./attribute-results.utilities";
+import { useAttributeMatches } from "./use-attribute-matches";
 
-import type { AttributeView } from "../../attribute-menu.types";
+import type { AttributeView } from "../../../../attribute-menu.types";
+
+const { listMatches } = renderHook(() => useAttributeMatches()).result.current;
 
 // 🔐 Private Constants
 

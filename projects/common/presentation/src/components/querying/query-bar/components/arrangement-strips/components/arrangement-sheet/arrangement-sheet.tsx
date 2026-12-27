@@ -3,9 +3,9 @@ import { CUSTOM_VIEW } from "../../../../query-bar.constants";
 import { toSharedChoices } from "../../../presentation-strips/components/select-strip/select-strip.utilities";
 import { toShownView } from "../../../presentation-strips/components/view-strip/view-strip.utilities";
 
-import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
+import { useSheetEntries } from "./hooks/use-sheet-entries/use-sheet-entries";
 
 import type { QueryMenuOptions } from "../../../../../query-strip/query-strip.types";
 import type { AttributeCatalog } from "../../../../query-bar.types";
@@ -46,6 +46,7 @@ export function ArrangementSheet(
   const { catalog, className, total, value, variant } = properties;
 
   // 🪝 Hooks
+  const { toCloseLabel, toSheetEntries } = useSheetEntries();
 
   // 🏗 Setup
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);

@@ -1,6 +1,9 @@
+import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
+import { useDatePeriods } from "./use-date-periods";
+
+const {
   countRangeDays,
   formatGridCursor,
   formatMonthCursor,
@@ -19,7 +22,7 @@ import {
   shiftMonthCursor,
   toLocalDate,
   toLocalDay,
-} from "./date-picker-panel.utilities";
+} = renderHook(() => useDatePeriods()).result.current;
 
 // A Tuesday, so weeks, months and years all start before it.
 const TODAY = "2026-11-24";

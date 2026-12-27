@@ -1,9 +1,28 @@
-import type { AttributeView } from "../../attribute-menu.types";
+import type { AttributeView } from "../../../../attribute-menu.types";
+import type { UseAttributePathsResult } from "./use-attribute-paths.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Lists the paths through an attribute tree.
+ */
+export function useAttributePaths(): UseAttributePathsResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { listPaths };
+}
+
+// 🔏 Private Functions
 
 /** The roots, or a path's children, that the strip lists. */
-export function listPaths(
+function listPaths(
   { index, strip }: AttributeView,
   path: readonly string[],
 ): { path: string[] }[] {
@@ -18,5 +37,3 @@ export function listPaths(
 
   return paths;
 }
-
-// 🔏 Private Functions

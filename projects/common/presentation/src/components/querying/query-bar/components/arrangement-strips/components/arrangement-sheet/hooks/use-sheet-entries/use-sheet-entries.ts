@@ -1,17 +1,39 @@
-import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
-import { CUSTOM_VIEW } from "../../../../query-bar.constants";
-import { nameOf } from "../../../../query-bar.utilities";
+import { COUNT_FORMAT } from "../../../../../../../query-pager/query-pager.constants";
+import { CUSTOM_VIEW } from "../../../../../../query-bar.constants";
+import { nameOf } from "../../../../../../query-bar.utilities";
 
-import type { AttributeCatalog, QueryState } from "../../../../query-bar.types";
-import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
-import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
-import type { SheetSettingName } from "./arrangement-sheet.types";
+import type {
+  AttributeCatalog,
+  QueryState,
+} from "../../../../../../query-bar.types";
+import type { SelectChoices } from "../../../../../presentation-strips/components/select-strip/select-strip.types";
+import type { QuerySheetEntry } from "../../../../../query-sheet/query-sheet.types";
+import type { SheetSettingName } from "../../arrangement-sheet.types";
+import type { UseSheetEntriesResult } from "./use-sheet-entries.types";
 import type { ReactNode } from "react";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Words the sheet's closing button and lists its rows.
+ */
+export function useSheetEntries(): UseSheetEntriesResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { toCloseLabel, toSheetEntries };
+}
+
+// 🔏 Private Functions
 
 /** The words of the button that closes the sheet: how much there is to see. */
-export function toCloseLabel(
+function toCloseLabel(
   { grouping, viewing }: QueryState,
   total: number | undefined,
 ): string | undefined {
@@ -31,7 +53,7 @@ export function toCloseLabel(
  * The strips behind the sheet's fourth button that the catalog offers, each
  * with its setting.
  */
-export function toSheetEntries(
+function toSheetEntries(
   {
     catalog,
     choices,
@@ -81,5 +103,3 @@ export function toSheetEntries(
 
   return entries;
 }
-
-// 🔏 Private Functions

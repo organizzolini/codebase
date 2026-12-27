@@ -1,6 +1,9 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { toLevelEnd } from "./level-footer.utilities";
+import { useLevelEnd } from "./use-level-end";
+
+const { toLevelEnd } = renderHook(() => useLevelEnd()).result.current;
 
 const LEVEL = {
   error: undefined,

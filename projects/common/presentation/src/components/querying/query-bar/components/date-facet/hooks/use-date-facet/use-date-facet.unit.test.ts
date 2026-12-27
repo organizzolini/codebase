@@ -1,8 +1,11 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { toDateFacet } from "./date-facet.utilities";
+import { useDateFacet } from "./use-date-facet";
 
-import type { FilterDateRange } from "./date-facet.types";
+import type { FilterDateRange } from "../../date-facet.types";
+
+const { toDateFacet } = renderHook(() => useDateFacet()).result.current;
 
 const RANGE: FilterDateRange = {
   navigation: {

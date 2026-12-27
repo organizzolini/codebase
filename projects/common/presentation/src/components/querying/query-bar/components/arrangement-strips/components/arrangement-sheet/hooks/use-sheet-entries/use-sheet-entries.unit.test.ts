@@ -1,12 +1,19 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
-import { toSharedChoices } from "../../../presentation-strips/components/select-strip/select-strip.utilities";
+import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
+import { toSharedChoices } from "../../../../../presentation-strips/components/select-strip/select-strip.utilities";
 
-import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
+import { useSheetEntries } from "./use-sheet-entries";
 
-import type { AttributeCatalog, QueryState } from "../../../../query-bar.types";
+import type {
+  AttributeCatalog,
+  QueryState,
+} from "../../../../../../query-bar.types";
 import type { ReactNode } from "react";
+
+const { toCloseLabel, toSheetEntries } = renderHook(() => useSheetEntries())
+  .result.current;
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const NOTHING: AttributeCatalog = {

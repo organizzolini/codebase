@@ -1,10 +1,13 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
+import { CATALOG, EMPTY_QUERY } from "../../../../query-bar.fixtures";
 
-import { toPager } from "./page-strip.utilities";
+import { usePager } from "./use-pager";
 
-import type { QueryState } from "../../query-bar.types";
+import type { QueryState } from "../../../../query-bar.types";
+
+const { toPager } = renderHook(() => usePager()).result.current;
 
 describe("page-strip utilities", () => {
   describe(toPager, () => {

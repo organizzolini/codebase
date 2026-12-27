@@ -1,11 +1,14 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+import { SAMPLE_ATTRIBUTES } from "../../../../attribute-menu.fixtures";
+import { indexAttributes } from "../../../attribute-index/attribute-index.utilities";
 
-import { listPaths } from "./attribute-tree.utilities";
+import { useAttributePaths } from "./use-attribute-paths";
 
-import type { AttributeView } from "../../attribute-menu.types";
+import type { AttributeView } from "../../../../attribute-menu.types";
+
+const { listPaths } = renderHook(() => useAttributePaths()).result.current;
 
 // 🔐 Private Constants
 

@@ -4,7 +4,7 @@ import { Button } from "../../../../../../../../../../ui/button";
 import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
 import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
 import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
-import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
+import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 import { SheetChip } from "../sheet-chip/sheet-chip";
 
@@ -37,14 +37,14 @@ export function AttributeValues(
   const { attribute, path } = row;
   const { slug } = attribute;
   const isTyped = index.inputs.has(slug);
-  const values = isTyped ? [] : toRows(view, listPaths(view, path), []);
   const isLoading = loading.has(slug);
   const isFailed = failed.has(slug) && !isLoading;
-  const isListed = !isTyped && !isFailed && !isLoading && values.length > 0;
-
   // 🪝 Hooks
+  const { listPaths } = useAttributePaths();
 
   // 🏗 Setup
+  const values = isTyped ? [] : toRows(view, listPaths(view, path), []);
+  const isListed = !isTyped && !isFailed && !isLoading && values.length > 0;
 
   // 💪 Handlers
 

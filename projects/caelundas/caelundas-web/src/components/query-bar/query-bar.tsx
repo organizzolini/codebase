@@ -6,7 +6,7 @@ import {
   FilterStrip,
   GroupStrip,
   SortStrip,
-  toDateFacet,
+  useDateFacet,
 } from "@codebase/presentation";
 
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
@@ -54,6 +54,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const { className, date, facets, layout, page } = properties;
 
   // 🪝 Hooks
+  const { toDateFacet } = useDateFacet();
   const query = useCalendarQuery({ facets, layout });
   const { catalog, filterCatalog } = useCalendarCatalog({
     facets,

@@ -1,14 +1,36 @@
-import { QUERY_MENU_MATCH_LIMIT } from "../../../../../query-menu-tree/query-menu-tree.constants";
+import { QUERY_MENU_MATCH_LIMIT } from "../../../../../../../query-menu-tree/query-menu-tree.constants";
 
-import type { Attribute, AttributeView } from "../../attribute-menu.types";
+import type {
+  Attribute,
+  AttributeView,
+} from "../../../../attribute-menu.types";
+import type { UseAttributeMatchesResult } from "./use-attribute-matches.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Lists the attributes and values a menu search matches.
+ */
+export function useAttributeMatches(): UseAttributeMatchesResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { listMatches };
+}
+
+// 🔏 Private Functions
 
 /**
  * Every listed node whose name holds the text, in menu order, with the names
  * above it. Cut where a menu search is.
  */
-export function listMatches(
+function listMatches(
   view: AttributeView,
   text: string,
 ): { isCut: boolean; paths: { path: string[]; trail: string }[] } {
@@ -33,8 +55,6 @@ export function listMatches(
 
   return { isCut: false, paths };
 }
-
-// 🔏 Private Functions
 
 /** Every node a strip lists, depth first, with those above it. */
 function toListed({

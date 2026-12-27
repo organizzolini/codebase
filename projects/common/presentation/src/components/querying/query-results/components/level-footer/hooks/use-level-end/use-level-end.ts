@@ -1,7 +1,27 @@
-// 🌎 Public Functions
+import type { UseLevelEndResult } from "./use-level-end.types";
+
+// 🧩 Hook
+
+/**
+ * Reads how a level's rows end.
+ */
+export function useLevelEnd(): UseLevelEndResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { toLevelEnd };
+}
+
+// 🔏 Private Functions
 
 /** What ends a level: its own pager, a status in place of rows, or neither. */
-export function toLevelEnd(level: {
+function toLevelEnd(level: {
   error: Error | undefined;
   isLoading?: boolean;
   page: number;
@@ -25,5 +45,3 @@ export function toLevelEnd(level: {
     skipped,
   };
 }
-
-// 🔏 Private Functions

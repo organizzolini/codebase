@@ -1,12 +1,31 @@
-import { setSlice, toDefaultPageSize } from "../../query-bar.utilities";
+import { setSlice, toDefaultPageSize } from "../../../../query-bar.utilities";
 
-import type { QueryPagerProperties } from "../../../query-pager/query-pager";
-import type { AnyCatalogStripProperties } from "../../query-bar.types";
+import type { QueryPagerProperties } from "../../../../../query-pager/query-pager";
+import type { AnyCatalogStripProperties } from "../../../../query-bar.types";
+import type { UsePagerResult } from "./use-pager.types";
 
-// 🌎 Public Functions
+// 🧩 Hook
+
+/**
+ * Works out the pager of a query's pages.
+ */
+export function usePager(): UsePagerResult {
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return { toPager };
+}
+
+// 🔏 Private Functions
 
 /** What pages the results: the page and size shown, and how to move. */
-export function toPager({
+function toPager({
   catalog,
   onChange,
   total,
@@ -32,5 +51,3 @@ export function toPager({
     total,
   };
 }
-
-// 🔏 Private Functions
