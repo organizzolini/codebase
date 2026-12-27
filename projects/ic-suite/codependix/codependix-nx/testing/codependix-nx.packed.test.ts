@@ -169,6 +169,7 @@ describe("the codependix plugin installed from a registry", () => {
       })};\n`,
       "packages/a/project.json": JSON.stringify({ name: "a" }),
       "project.json": JSON.stringify({ name: "whole" }),
+      "src/index.ts": "export {};\n",
       "tsconfig.json": JSON.stringify({ compilerOptions: { noLib: true } }),
       ...cycle("packages/a"),
     });
@@ -230,7 +231,13 @@ describe("the codependix plugin installed from a registry", () => {
       "packages/looped/package.json": JSON.stringify({ name: "looped" }),
       "packages/looped/src/first.ts": 'import "./second";\n',
       "packages/looped/src/second.ts": 'import "./first";\n',
-      "packages/looped/tsconfig.json": "{}",
+      // As Nx writes one: it names no file, only the configuration that does.
+      "packages/looped/tsconfig.json": JSON.stringify({
+        files: [],
+        include: [],
+        references: [{ path: "./tsconfig.lib.json" }],
+      }),
+      "packages/looped/tsconfig.lib.json": JSON.stringify({ include: ["src"] }),
       "packages/tools/codependix.config.json": JSON.stringify({
         boundaries: {
           fileImports: {
@@ -248,6 +255,9 @@ describe("the codependix plugin installed from a registry", () => {
     expect(measured.exitCode).not.toBe(0);
     expect(measured.stdout).toContain("for 3 projects");
     expect(measured.stdout + measured.stderr).toContain("no-file-cycles");
+    expect(measured.stdout).toContain(
+      "Judged nothing at typescript, where there is no graph for tools.",
+    );
 
     commitAll(directory);
     fs.rmSync(path.join(directory, "packages/gone"), { recursive: true });

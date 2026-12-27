@@ -27,6 +27,9 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
+  "engines": {
+    "node": "^22.15.0 || >=23.5.0"
+  },
   "executors": "./executors.json",
   "exports": {
     ".": {

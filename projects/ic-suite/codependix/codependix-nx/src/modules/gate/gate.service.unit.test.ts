@@ -334,6 +334,7 @@ describe(GateService, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [{ level: "nxProjects", projects: ["alpha"] }],
           unjudgedLevels: [],
           violations: [violation(["alpha"])],
         },
@@ -341,6 +342,49 @@ describe(GateService, () => {
 
       expect(service.judgeRun(run).success).toBe(false);
       expect(service.judgeRun(cleanRun(["alpha"])).success).toBe(true);
+    });
+
+    it("passes a run that judged nothing at some level, naming it", () => {
+      expect.hasAssertions();
+
+      const run = cleanRun(["alpha", "beta"]);
+      const { boundaryOutcome } = run;
+
+      expect(
+        service.judgeRun({
+          ...run,
+          boundaryOutcome: boundaryOutcome && {
+            ...boundaryOutcome,
+            judgedProjects: [{ level: "python", projects: [] }],
+          },
+        }),
+      ).toStrictEqual({
+        success: true,
+        terminalOutput:
+          "Judged nothing at python, where there is no graph for alpha, beta.",
+      });
+    });
+
+    it("says so when no rule was judged", () => {
+      expect.hasAssertions();
+
+      const run = cleanRun(["alpha"]);
+      const { boundaryOutcome } = run;
+
+      expect(
+        service.judgeRun({
+          ...run,
+          boundaryOutcome: boundaryOutcome && {
+            ...boundaryOutcome,
+            judgedLevels: [],
+            judgedProjects: [],
+          },
+        }),
+      ).toStrictEqual({
+        success: true,
+        terminalOutput:
+          "Judged no codependix boundary: the configuration declares no rule.",
+      });
     });
 
     it("says which selection entries matched no project", () => {

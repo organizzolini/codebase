@@ -10,6 +10,7 @@ import { PluginService } from "../plugin/plugin.service";
 
 import {
   BOUNDARIES_CHECK,
+  NO_RULE_JUDGED,
   UNCACHEABLE_SELECTION_MESSAGE,
 } from "./gate.constants";
 
@@ -19,11 +20,13 @@ import type {
   GateOptions,
   GateSelection,
   GateVerdict,
+  NoteUnjudgedArguments,
   RunGateArguments,
   RunReview,
 } from "./gate.types";
 import type { MeasureRun } from "@codependix/core";
 import type { MeasureCommandOptions } from "@codependix/interface";
+import type { BoundaryCheckOutcome } from "@codependix/output";
 
 /**
  * Prepares the run behind one gate, `--check boundaries` over the projects it judges, and judges
@@ -62,6 +65,20 @@ export class GateService {
     }
 
     return undefined;
+  }
+
+  /** Judges what a run found for its projects, saying where it held nothing. */
+  private judgeOutcome(
+    run: MeasureRun,
+    outcome: BoundaryCheckOutcome,
+  ): GateVerdict {
+    const projects = run.selectedProjects.map(({ name }) => name);
+
+    return this.noteUnjudged({
+      outcome,
+      projects,
+      verdict: this.describeFindings({ judgedProjects: projects, outcome }),
+    });
   }
 
   /** A `write` fails when it wrote no export, or one could not be written. */
@@ -171,11 +188,7 @@ export class GateService {
       return { success: false, terminalOutput: review.problem };
     }
 
-    const verdict = this.describeFindings({
-      judgedProjects: run.selectedProjects.map(({ name }) => name),
-      outcome: review.outcome,
-    });
-    return this.noteUnmatched(run, verdict);
+    return this.noteUnmatched(run, this.judgeOutcome(run, review.outcome));
   }
 
   /** Whether a selection names exactly the project the target belongs to. */
@@ -188,6 +201,43 @@ export class GateService {
       args.selection.projects.length === 1 &&
       args.selection.projects[0] === args.projectName
     );
+  }
+
+  /**
+   * Says at which levels with rules no project had a graph, or that no rule was judged.
+   * A failed level says why itself.
+   */
+  public noteUnjudged({
+    outcome,
+    projects,
+    verdict,
+  }: NoteUnjudgedArguments): GateVerdict {
+    const holds = (names: readonly string[]): boolean =>
+      projects.some((name) => names.includes(name));
+    const failed = new Set(
+      outcome.failures
+        .filter((failure) => holds(failure.projects))
+        .map(({ level }) => level),
+    );
+    const levels = outcome.judgedProjects
+      .filter(
+        ({ level, projects: judged }) => !failed.has(level) && !holds(judged),
+      )
+      .map(({ level }) => level);
+
+    const notes = [
+      ...(outcome.judgedProjects.length === 0 ? [NO_RULE_JUDGED] : []),
+      ...(levels.length === 0
+        ? []
+        : [
+            `Judged nothing at ${levels.join(", ")}, where there is no graph for ${projects.join(", ")}.`,
+          ]),
+    ];
+
+    return {
+      ...verdict,
+      terminalOutput: [...notes, verdict.terminalOutput].join("\n").trim(),
+    };
   }
 
   /**

@@ -27,6 +27,7 @@ export function cleanRun(projects: readonly string[]): MeasureRun {
     boundaryOutcome: {
       failures: [],
       judgedLevels: ["nxProjects"],
+      judgedProjects: [{ level: "nxProjects", projects }],
       unjudgedLevels: [],
       violations: [],
     },
@@ -84,6 +85,7 @@ export function judge(options: MeasureCommandOptions): MeasureRun {
     boundaryOutcome: {
       failures: [],
       judgedLevels: ["nxProjects"],
+      judgedProjects: [{ level: "nxProjects", projects }],
       unjudgedLevels: [],
       violations: projects
         .filter((project) => project.includes("bad"))

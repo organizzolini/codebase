@@ -63,7 +63,7 @@ export default async function measureBatchExecutor(
     await runContext.close();
   }
 
-  printFailures(results);
+  printOutput(results);
 
   return results;
 }
@@ -112,11 +112,11 @@ function planBatch(args: {
 }
 
 /**
- * Prints each failed task's findings under its id, since Nx does not print batch output.
+ * Prints what each task found or could not judge under its id, since Nx does not print batch output.
  */
-function printFailures(results: Record<string, GateVerdict>): void {
+function printOutput(results: Record<string, GateVerdict>): void {
   for (const [taskId, result] of Object.entries(results)) {
-    if (!result.success) {
+    if (result.terminalOutput !== "") {
       process.stdout.write(`\n> ${taskId}\n${result.terminalOutput}\n`);
     }
   }

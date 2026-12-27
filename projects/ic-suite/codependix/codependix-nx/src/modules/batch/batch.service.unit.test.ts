@@ -32,6 +32,7 @@ function buildRun(
     boundaryOutcome: {
       failures: [],
       judgedLevels: ["nxProjects"],
+      judgedProjects: [{ level: "nxProjects", projects }],
       unjudgedLevels: [],
       violations,
     },
@@ -242,6 +243,50 @@ describe(BatchService, () => {
         { success: true, terminalOutput: "" },
         { success: true, terminalOutput: "" },
       ]);
+    });
+
+    it("says at which levels a passing or failing task's own project had no graph", () => {
+      const run = buildRun(["alpha", "beta"], [violation(["beta"])]);
+      const { runs } = service.planRuns({
+        tasks: [buildTask("alpha"), buildTask("beta")],
+        workspaceRoot: "/workspace",
+      });
+      const [planned] = runs;
+      const { boundaryOutcome } = run;
+      if (planned === undefined || boundaryOutcome === undefined) {
+        throw new Error("expected one run that judged boundaries");
+      }
+
+      const verdicts = service.settleRun({
+        planned,
+        run: {
+          ...run,
+          boundaryOutcome: {
+            ...boundaryOutcome,
+            failures: [
+              {
+                error: "boom",
+                level: "python",
+                projects: ["alpha"],
+                verdict: "fail",
+              },
+            ],
+            judgedProjects: [
+              { level: "nestjsModules", projects: [] },
+              { level: "nxProjects", projects: ["alpha", "beta"] },
+              { level: "python", projects: ["alpha"] },
+            ],
+          },
+        },
+      });
+
+      expect(verdicts["alpha:codependix-measure"]?.success).toBe(false);
+      expect(verdicts["alpha:codependix-measure"]?.terminalOutput).toContain(
+        "Judged nothing at nestjsModules, where there is no graph for alpha.\n",
+      );
+      expect(verdicts["beta:codependix-measure"]?.terminalOutput).toContain(
+        "Judged nothing at nestjsModules, python, where there is no graph for beta.\n",
+      );
     });
 
     it("fails only the task a finding is charged to, with its own report", () => {

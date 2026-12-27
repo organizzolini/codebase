@@ -1,6 +1,9 @@
 // 🏷️ Types
 
-import type { BoundaryFindings } from "@codependix/output";
+import type {
+  BoundaryCheckOutcome,
+  BoundaryFindings,
+} from "@codependix/output";
 
 /** Arguments for building the run options one gate hands the codependix run. */
 export interface BuildRunOptionsArguments extends GateSelection {
@@ -45,6 +48,13 @@ export interface GateVerdict {
   readonly terminalOutput: string;
 }
 
+/** Arguments for saying at which levels some projects held nothing to judge. */
+export interface NoteUnjudgedArguments {
+  readonly outcome: BoundaryCheckOutcome;
+  readonly projects: readonly string[];
+  readonly verdict: GateVerdict;
+}
+
 /** Arguments for one gate run. */
 export interface RunGateArguments {
   /** Whether Nx caches the target this gate runs as. */
@@ -57,5 +67,5 @@ export interface RunGateArguments {
 
 /** A run's boundary findings, or why it gave none. */
 export type RunReview =
-  | { readonly outcome: BoundaryFindings }
+  | { readonly outcome: BoundaryCheckOutcome }
   | { readonly problem: string };
