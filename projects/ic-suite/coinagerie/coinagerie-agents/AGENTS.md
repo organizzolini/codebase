@@ -63,3 +63,11 @@ pnpm exec nx run coinagerie-agents:test-code
 
 Coverage is empty by nature here — there is no source to instrument — so the
 two tests are what protect the shipped output.
+
+## The corpus test is shared
+
+`testing/skills.unit.test.ts` only names this package's `skills/` directory. Its
+checks are `describeShippedSkills` in
+[`@codebase/testing`](../../../common/testing/README.md), which every agent
+package calls, so a rule about shipped skills changes in one place. The import
+never reaches a consumer: `skills add` copies a skill's directory, not its tests.

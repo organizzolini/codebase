@@ -91,12 +91,10 @@ pnpm exec nx run codependix-agents:test-code
 Coverage is empty by nature here — there is no source to instrument — so the
 corpus test is what protects the shipped output.
 
-## Why the corpus test is copied, not shared
+## The corpus test is shared
 
-`testing/skills.unit.test.ts` is identical, byte for byte, to the ones in
-[`conformetry-agents`](../../conformetry/conformetry-agents/testing/skills.unit.test.ts) and
-[`codometer-agents`](../../codometer/codometer-agents/testing/skills.unit.test.ts). That is
-deliberate rather than an oversight, and
-[`codometer-agents/AGENTS.md`](../../codometer/codometer-agents/AGENTS.md) is where the
-reasoning lives — this package takes another copy on the same terms. Do not
-extract it into a shared package without changing that decision there first.
+`testing/skills.unit.test.ts` only names this package's `skills/` directory. Its
+checks are `describeShippedSkills` in
+[`@codebase/testing`](../../../common/testing/README.md), which every agent
+package calls, so a rule about shipped skills changes in one place. The import
+never reaches a consumer: `skills add` copies a skill's directory, not its tests.
