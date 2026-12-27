@@ -13,10 +13,9 @@ import {
 } from "./attributes.constants";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
 import { AttributeExpressionsService } from "./modules/attribute-expressions/attribute-expressions.service";
-import { TileCrossingComponentDeltaCountAttributeService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-attribute/tile-crossing-component-delta-count-attribute.service";
+import { ConnectivityService } from "./modules/path-utilities/modules/connectivity/connectivity.service";
 
 import type {
-  AttributeContext,
   AttributeEvaluator,
   AttributeKey,
   AttributeMetadata,
@@ -44,14 +43,14 @@ export class AttributesService implements OnApplicationBootstrap {
   constructor(
     @Inject(CodeService)
     private readonly codeService: CodeService,
+    @Inject(ConnectivityService)
+    private readonly connectivityService: ConnectivityService,
     @Inject(AttributeContextService)
     private readonly contextService: AttributeContextService,
     @Inject(DiscoveryService)
     private readonly discoveryService: DiscoveryService,
     @Inject(AttributeExpressionsService)
     private readonly expressionsService: AttributeExpressionsService,
-    @Inject(TileCrossingComponentDeltaCountAttributeService)
-    private readonly tileCrossingComponentDeltaCountService: TileCrossingComponentDeltaCountAttributeService,
   ) {
     this.combined = new Map(
       expressionsService.metadata().map((metadata) => [metadata.key, metadata]),
@@ -119,14 +118,6 @@ export class AttributesService implements OnApplicationBootstrap {
     return ATTRIBUTE_KEYS.flatMap((key) =>
       this.evaluatorFor(key, byKey.get(key)),
     );
-  }
-
-  /** One evaluator's value for a context, keyed by its attribute. */
-  private entry(
-    evaluator: AttributeEvaluator,
-    context: AttributeContext,
-  ): [string, AttributeValue] {
-    return [evaluator.metadata.key, evaluator.compute(context)];
   }
 
   /** The evaluator a key needs: none when a tree defines it, else one. */
@@ -224,7 +215,10 @@ export class AttributesService implements OnApplicationBootstrap {
   public compute(code: Code | CodeObject): Attributes {
     const context = this.contextService.create(code);
     const measured = Object.fromEntries(
-      this.evaluators().map((evaluator) => this.entry(evaluator, context)),
+      this.evaluators().map((evaluator) => [
+        evaluator.metadata.key,
+        evaluator.compute(context),
+      ]),
     );
     const values = Object.assign(
       measured,
@@ -304,8 +298,8 @@ export class AttributesService implements OnApplicationBootstrap {
    * Tile-crossing component delta of the Code as filed, not its repeating unit: the canonical-rotation scorer compares cuts, so it needs their width.
    */
   public tileCrossingComponentDeltaCount(code: Code | CodeObject): number {
-    return this.tileCrossingComponentDeltaCountService.compute(
-      this.contextService.createUnreduced(code),
+    return this.connectivityService.tileCrossingComponentDelta(
+      this.contextService.createUnreduced(code).matrix,
     );
   }
 }

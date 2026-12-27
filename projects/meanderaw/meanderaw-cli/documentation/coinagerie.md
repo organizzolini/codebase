@@ -7,6 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **analytical**: Of the DuckLake copies of the meanders, which the site reads and one scheduled job refreshes.
 - **arcade**: A pattern attribute for a unit with no cross or bare dot, defined by an expression tree.
 - **arm**: One arm of a letter's ink, a stroke end the letter utilities count and sum through LetterUtilitiesService.reduce.
+- **band**: The unit read as repeating, its last column joined to its first, as against a lone tile whose last column ends it.
 - **border**: An edge of the unit's grid, which the top and bottom border touch-count attributes check for ink touching it.
 - **br**: Bottom-right corner digit of the 2x2 window that EmbeddedUCountAttributeService reads when counting embedded U shapes.
 - **comb**: A pattern attribute named for a comb-shaped ink layout, defined by an expression tree.
@@ -40,11 +41,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **rotation**: A cyclic column shift of a Code's repeating unit. Every rotation draws the same band; the canonical rotation is the one stored.
 - **six**: The margin by which a boxes unit's longest one-way turn exceeds its inflections, which one comparison attribute names.
 - **south**: The bottom side of a lattice point or unit, one of the four compass sides the Code bits and edge flags name.
-- **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the inflection test counts.
+- **square**: Adjective for a square-shaped unit or wave in the test fixtures, such as a square wave whose turns the path count tests count.
 - **strand**: A maximal run of ink through degree-two points, which the strand pattern attributes describe.
 - **submatrix**: A folder of attribute evaluators that read one sub-window of a Code's unit, such as point, letter, or rectangle.
 - **swirl**: A pattern attribute for a unit whose strands wind one way, defined by an expression tree.
-- **tile**: A square cell of the lattice with its four direction bits, handled by TileService and TileCrossingComponentDeltaCountAttributeModule.
+- **tile**: A square cell of the lattice with its four direction bits, handled by `TileService`. In the tile-crossing counts of `PATH_COUNTS`, it is instead the whole repeating unit.
 - **trait**: The field whose values are the yes-or-no attributes that are neither patterns nor comparisons, such as `reducible` (`FLAG_FIELDS`).
 - **under**: Beneath a field, as every pattern is a value of `pattern` and every comparison of `comparison`.
 - **unplaced**: A flag with no field, or an attribute no root lists, which is refused (`UnplacedAttributeError`).

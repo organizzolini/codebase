@@ -66,7 +66,9 @@ label. An Attribute is either _measured_ from the drawing, or
 _combined_ from other Attributes, `rows` and constants. A combined one is an expression tree
 under `modules/attribute-expressions/`, its only definition, which
 `AttributeExpressionsService` evaluates; never write it an evaluator too. A measured letter is an entry in `LETTERS`, a count of single
-points is one in `POINT_COUNTS`, and any other has its own evaluator service. A tree reads the
+points is one in `POINT_COUNTS`, and a count read by following the ink is one in `PATH_COUNTS`, which
+`PathCountAttributesService` measures. A service that already does the finding, such as
+`RectangleUtilitiesService`, lists its own `evaluators`, and any other attribute has its own service. A tree reads the
 repeating unit's width as `unitColumns`, a measured attribute of its own, since a meander's
 `columns` is the width it is filed at. A _pattern attribute_ is a combined boolean such as
 `isWhirl`, whose metadata says `field: "pattern"`. A meander can hold several patterns or

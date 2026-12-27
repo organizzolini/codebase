@@ -15,8 +15,9 @@ import { AttributesService } from "./attributes.service";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
 import { AttributeExpressionsService } from "./modules/attribute-expressions/attribute-expressions.service";
 import { CombinedAttributesService } from "./modules/attribute-expressions/modules/combined-attributes/combined-attributes.service";
-import { TileCrossingComponentDeltaCountAttributeService } from "./modules/path-utilities/modules/tile-crossing-component-delta-count-attribute/tile-crossing-component-delta-count-attribute.service";
+import { ConnectivityService } from "./modules/path-utilities/modules/connectivity/connectivity.service";
 
+import type { Matrix } from "@codebase/meanderaw-core";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { ModuleMetadata } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
@@ -48,10 +49,10 @@ function collaborators(
     CombinedAttributesService,
     { provide: DiscoveryService, useValue: { getProviders } },
     {
-      provide: TileCrossingComponentDeltaCountAttributeService,
+      provide: ConnectivityService,
       useValue: {
-        compute: (context: { readonly columns: number }): number =>
-          context.columns * 10,
+        tileCrossingComponentDelta: ([row]: Matrix): number =>
+          (row?.length ?? 0) * 10,
       },
     },
   ];
