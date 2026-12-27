@@ -116,16 +116,15 @@ export class DeclinationAspectsService {
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, minute } = args;
-    const [previous, current, next] = [-1, 0, 1].map((offset) =>
+    const declinationsAt = (offset: number): Map<Body, number> =>
       this.getDeclinations({
         bodies: physicalBodies,
         coordinateEphemerisByBody,
         minute: minute.clone().add(offset, "minutes"),
-      }),
-    );
-    if (!previous || !current || !next) {
-      return [];
-    }
+      });
+    const previous = declinationsAt(-1);
+    const current = declinationsAt(0);
+    const next = declinationsAt(1);
 
     return this.pairs.flatMap((pair) =>
       declinationAspects.flatMap((aspect) => {

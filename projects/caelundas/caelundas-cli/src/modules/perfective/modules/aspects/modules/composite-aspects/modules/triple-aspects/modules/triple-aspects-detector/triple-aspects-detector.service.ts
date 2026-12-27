@@ -47,7 +47,6 @@ export class TripleAspectsDetectorService {
     currentAspectBodies: AspectBodies[];
     minute: Moment;
     previousAspectBodies: AspectBodies[];
-    trines: AspectBodies[];
   }): DetectedCalendarEvent | null {
     const {
       body1,
@@ -56,12 +55,7 @@ export class TripleAspectsDetectorService {
       currentAspectBodies,
       minute,
       previousAspectBodies,
-      trines,
     } = args;
-
-    if (!this.isGrandTrine({ body1, body2, body3, edges: trines })) {
-      return null;
-    }
 
     const result =
       this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots({
@@ -323,7 +317,6 @@ export class TripleAspectsDetectorService {
         currentAspectBodies,
         minute,
         previousAspectBodies,
-        trines,
       });
       if (event) {
         events.push(event);

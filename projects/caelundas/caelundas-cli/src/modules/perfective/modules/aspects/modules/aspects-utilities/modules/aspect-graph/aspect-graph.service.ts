@@ -72,13 +72,13 @@ export class AspectGraphService {
       later.set(first, (later.get(first) ?? new Set()).add(second));
     }
 
-    return this.canonicalBodyOrder([...later.keys()]).flatMap((first) => {
-      const neighbors = later.get(first) ?? new Set<Body>();
+    return bodies.flatMap((first) => {
+      const neighbors = this.canonicalBodyOrder([...(later.get(first) ?? [])]);
 
-      return this.canonicalBodyOrder([...neighbors]).flatMap((second) =>
-        this.canonicalBodyOrder(
-          [...neighbors].filter((body) => later.get(second)?.has(body)),
-        ).map((third): [Body, Body, Body] => [first, second, third]),
+      return neighbors.flatMap((second) =>
+        neighbors
+          .filter((body) => later.get(second)?.has(body))
+          .map((third): [Body, Body, Body] => [first, second, third]),
       );
     });
   }
