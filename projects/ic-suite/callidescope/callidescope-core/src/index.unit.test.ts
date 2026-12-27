@@ -17,6 +17,7 @@ describe("callidescope-core index", () => {
         "LimitsModule",
         "LimitsService",
         "NOTHING_CHANGED",
+        "NothingComparedError",
         "ProgramConfigurationError",
         "RunModule",
         "RunService",

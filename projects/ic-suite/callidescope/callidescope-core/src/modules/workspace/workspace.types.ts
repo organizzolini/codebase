@@ -27,10 +27,10 @@ export interface DiscoverProjectsArguments {
   readonly directories: readonly string[];
   /** Judges each project by its tsconfig, so an excluded one is never read, not even to be refused. */
   readonly fileFilter?: FileFilter | undefined;
-  /** Whether a scan enters folders whose name starts with a dot. */
-  readonly includeHiddenFolders?: boolean | undefined;
   /** Where each project keeps its tsconfig, relative to the project root. Required; nothing is searched for. */
   readonly projectTsconfigPath: string;
+  /** Whether a scan stays out of folders whose name starts with a dot. Defaults to true. */
+  readonly skipsHiddenFolders?: boolean | undefined;
   readonly workspaceRoot: string;
 }
 

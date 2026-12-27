@@ -97,17 +97,6 @@ export class WorkspaceService {
     );
   }
 
-  /** True for a folder a whole-workspace scan never enters. */
-  private isSkippedFolder(
-    folderName: string,
-    { includeHiddenFolders = false }: DiscoverProjectsArguments,
-  ): boolean {
-    return (
-      SKIPPED_FOLDER_NAMES.has(folderName) ||
-      (folderName.startsWith(".") && !includeHiddenFolders)
-    );
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -174,6 +163,19 @@ export class WorkspaceService {
    */
   public isClosureDestination(project: WorkspaceProject): boolean {
     return project.root !== "" && !project.isExcluded;
+  }
+
+  /** True for a folder a whole-workspace scan never enters. */
+  public isSkippedFolder(
+    folderName: string,
+    {
+      skipsHiddenFolders = true,
+    }: Pick<DiscoverProjectsArguments, "skipsHiddenFolders">,
+  ): boolean {
+    return (
+      SKIPPED_FOLDER_NAMES.has(folderName) ||
+      (folderName.startsWith(".") && skipsHiddenFolders)
+    );
   }
 
   /** True when a path names a test file, or lies in a folder that holds tests. */

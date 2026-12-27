@@ -40,7 +40,7 @@
     },
     "workspace": {
       "default": false,
-      "description": "Write every project's reports and the workspace's, unless projects or tags are named.",
+      "description": "Check every project, or write each one's reports and the workspace's, unless projects or tags are named.",
       "type": "boolean"
     },
     "write": {

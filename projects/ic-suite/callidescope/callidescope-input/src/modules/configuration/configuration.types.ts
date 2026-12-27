@@ -89,12 +89,13 @@ export interface ResolvedCallidescopeConfiguration {
   exclude: string[];
   excludeCallees: string[];
   excludeFrom: string[];
-  includeHiddenFolders: boolean;
   limits: ResolvedCallidescopeLimits;
   /** Where each traced project keeps its own configuration, as authored. No default, so `undefined` is refused when projects are read. */
   projectConfigurationPath?: string | undefined;
   /** Where each traced project keeps its TypeScript configuration, as authored. No default, so `undefined` is refused when projects are discovered. */
   projectTsconfigPath?: string | undefined;
+  /** Whether the search for projects stays out of folders whose name starts with a dot. */
+  skipsHiddenFolders: boolean;
   testFolders: string[];
   write: ResolvedCallidescopeWriteConfiguration;
 }

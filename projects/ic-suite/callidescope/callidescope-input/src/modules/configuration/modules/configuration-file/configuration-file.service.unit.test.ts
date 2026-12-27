@@ -70,9 +70,11 @@ describe(ConfigurationFileService, () => {
 
     expect(configuration.exclude).toStrictEqual([
       "**/node_modules/**",
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
     ]);
-    expect(configuration.includeHiddenFolders).toBe(false);
+    expect(configuration.skipsHiddenFolders).toBe(true);
     expect(configuration.testFolders).toStrictEqual(["testing"]);
     expect(configuration.excludeFrom).toStrictEqual([]);
     expect(configuration.excludeCallees).toStrictEqual([]);
@@ -290,7 +292,6 @@ describe(ConfigurationFileService, () => {
     const configuration = service.resolveConfiguration({
       defaultExclude: [],
       exclude: ["**/fixtures/**"],
-      includeHiddenFolders: true,
       testFolders: [],
     });
 
@@ -298,8 +299,31 @@ describe(ConfigurationFileService, () => {
       "**/node_modules/**",
       "**/fixtures/**",
     ]);
-    expect(configuration.includeHiddenFolders).toBe(true);
+    expect(configuration.skipsHiddenFolders).toBe(false);
     expect(configuration.testFolders).toStrictEqual([]);
+  });
+
+  it("keeps the search for projects out of hidden folders by a default exclusion alone", () => {
+    expect(DEFAULT_EXCLUDE_GLOBS).toContain("**/.*/**");
+
+    const kept = service.resolveConfiguration({
+      defaultExclude: ["**/.*/**", "**/generated/**"],
+    });
+
+    // A project's own tsconfig may still name files in such a folder.
+    expect(kept.exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/generated/**",
+    ]);
+    expect(kept.skipsHiddenFolders).toBe(true);
+
+    const authored = service.resolveConfiguration({
+      defaultExclude: [],
+      exclude: ["**/.*/**"],
+    });
+
+    expect(authored.exclude).toContain("**/.*/**");
+    expect(authored.skipsHiddenFolders).toBe(false);
   });
 
   it("does not duplicate an exclusion the defaults already hold", () => {

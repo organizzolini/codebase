@@ -50,6 +50,8 @@ export interface CallidescopeMeasurement extends AnalyzeOutcome {
 /** Everything one walk of the workspace produced, before any analysis. */
 export interface DiscoveredWorkspace extends ProjectDeclarations {
   readonly collection: CallableCollection;
+  /** Whether a root holding a program was left out, as other projects lie beneath. */
+  readonly isRootLeftOut: boolean;
   /** Every project the walk reached, its dependency closure included. */
   readonly projectNames: string[];
   /**

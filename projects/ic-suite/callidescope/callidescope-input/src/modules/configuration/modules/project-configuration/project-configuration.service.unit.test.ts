@@ -13,10 +13,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import {
-  DEFAULT_EXCLUDE_GLOBS,
-  DEFAULT_MAXIMUM_DEPTH,
-} from "../../configuration.constants";
+import { DEFAULT_MAXIMUM_DEPTH } from "../../configuration.constants";
 import { ConfigurationFileService } from "../configuration-file/configuration-file.service";
 
 import { ProjectConfigurationService } from "./project-configuration.service";
@@ -339,7 +336,9 @@ describe(ProjectConfigurationService, () => {
     expect(loaded?.authored.excludeFrom).toBeUndefined();
     expect(loaded?.configuration.exclude).toStrictEqual([
       "**/node_modules/**",
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
     ]);
   });
 
@@ -737,7 +736,6 @@ describe(ProjectConfigurationService, () => {
   it.each([
     ["defaultExclude", { defaultExclude: [] }],
     ["directories", { directories: ["packages/other"] }],
-    ["includeHiddenFolders", { includeHiddenFolders: true }],
     ["testFolders", { testFolders: ["support"] }],
     ["write.json", { write: { json: { path: "report.json" } } }],
     ["excludeFrom", { excludeFrom: [".callidescopeignore"] }],

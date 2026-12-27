@@ -10,7 +10,6 @@ import { InferredProjectsService } from "./inferred-projects.service";
 
 import type { CallidescopePluginOptions } from "../../../options/options.types";
 import type { InferredProject } from "../../plugin.types";
-import type { TracedProjects, WorkspaceProject } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
@@ -46,19 +45,16 @@ describe(InferredProjectsService, () => {
   function read(args: {
     isUnreadable?: boolean;
     projects: string[];
-    traced?: string[];
+    tracesRoot?: boolean;
     tsconfigs: string[];
     workspace?: string;
   }): InferredProject[] {
     workspaceProjectService.find.mockReturnValue(args.workspace);
     workspaceProjectService.findProjects.mockReturnValue(args.projects);
-    tracedProjectsService.select.mockReturnValue(
-      createMock<TracedProjects>({
-        startingProjects: (args.traced ?? []).map((root) =>
-          createMock<WorkspaceProject>({ root }),
-        ),
-      }),
+    tracedProjectsService.searchesFolder.mockImplementation(
+      ({ folder }) => folder === "." || !folder.startsWith("."),
     );
+    tracedProjectsService.tracesRoot.mockReturnValue(args.tracesRoot ?? false);
 
     return service.read({
       configuration:
@@ -84,39 +80,51 @@ describe(InferredProjectsService, () => {
   });
 
   it("covers each project with a program that no exclusion names", () => {
-    const project = { holdsProgram: true, isWorkspace: false };
+    const project = {
+      checksWorkspace: false,
+      holdsProgram: true,
+      isWorkspace: false,
+    };
 
     expect(
       read({
-        projects: ["packages/alpha", "excluded/beta", "packages/empty"],
-        tsconfigs: ["packages/alpha", "excluded/beta"],
+        projects: [
+          "packages/alpha",
+          "excluded/beta",
+          ".hidden",
+          "packages/empty",
+        ],
+        tsconfigs: ["packages/alpha", "excluded/beta", ".hidden"],
       }),
     ).toStrictEqual([
       { ...project, isCovered: true, root: "packages/alpha" },
       { ...project, isCovered: false, root: "excluded/beta" },
+      { ...project, isCovered: false, root: ".hidden" },
     ]);
-    expect(tracedProjectsService.select).not.toHaveBeenCalled();
+    expect(tracedProjectsService.tracesRoot).not.toHaveBeenCalled();
   });
 
   it.each([
     {
       expected: { holdsProgram: true, isCovered: true },
       shape: "a run traces",
-      traced: [""],
+      tracesRoot: true,
       tsconfigs: ["."],
     },
     {
       expected: { holdsProgram: false, isCovered: false },
       shape: "above the projects a run traces",
-      traced: ["packages/alpha"],
-      tsconfigs: ["."],
+      tsconfigs: [".", "packages/alpha"],
     },
     {
-      // Its check then fails, as the command does.
-      expected: { holdsProgram: false, isCovered: true },
-      shape: "of a workspace a run traces nothing of",
-      traced: [],
-      tsconfigs: [],
+      // No other project's check would say what the command does.
+      expected: {
+        checksWorkspace: true,
+        holdsProgram: false,
+        isCovered: false,
+      },
+      shape: "above a program that is no project's",
+      tsconfigs: [".", "packages/alpha/test"],
     },
     {
       expected: { holdsProgram: true, isCovered: true },
@@ -124,20 +132,53 @@ describe(InferredProjectsService, () => {
       shape: "whose configuration cannot load",
       tsconfigs: ["."],
     },
+    {
+      expected: {
+        checksWorkspace: true,
+        holdsProgram: false,
+        isCovered: false,
+      },
+      isUnreadable: true,
+      shape: "without a program whose configuration cannot load",
+      tsconfigs: ["packages/alpha"],
+    },
   ])("judges a root $shape", ({ expected, shape: _shape, ...layout }) => {
-    expect(read({ ...layout, projects: ["."], workspace: "." })).toStrictEqual([
-      { ...expected, isWorkspace: true, root: "." },
-    ]);
-  });
-
-  it("infers nothing onto a root that is not traced and holds no configuration", () => {
     expect(
       read({
-        projects: ["."],
-        traced: ["packages/alpha"],
-        tsconfigs: ["."],
+        ...layout,
+        projects: [".", "packages/alpha"],
+        workspace: ".",
+      }).find((project) => project.root === "."),
+    ).toStrictEqual({
+      checksWorkspace: false,
+      isWorkspace: true,
+      root: ".",
+      ...expected,
+    });
+  });
+
+  it("has the project holding the configuration check the workspace, where no project is covered", () => {
+    expect(
+      read({
+        projects: [".", "excluded/beta", "tools"],
+        tsconfigs: [".", "excluded/beta"],
         workspace: "tools",
       }),
-    ).toStrictEqual([]);
+    ).toStrictEqual([
+      {
+        checksWorkspace: false,
+        holdsProgram: true,
+        isCovered: false,
+        isWorkspace: false,
+        root: "excluded/beta",
+      },
+      {
+        checksWorkspace: true,
+        holdsProgram: false,
+        isCovered: false,
+        isWorkspace: true,
+        root: "tools",
+      },
+    ]);
   });
 });

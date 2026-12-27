@@ -86,7 +86,6 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
-    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: DEFAULT_MAXIMUM_DEPTH,
@@ -97,6 +96,7 @@ function buildConfiguration(
     },
     projectConfigurationPath: "callidescope.config.ts",
     projectTsconfigPath: "tsconfig.json",
+    skipsHiddenFolders: true,
     testFolders: ["testing"],
     write: {
       json: undefined,

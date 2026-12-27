@@ -49,7 +49,6 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
-    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 6,
@@ -58,6 +57,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
     testFolders: ["testing"],
     write: {
       json: undefined,

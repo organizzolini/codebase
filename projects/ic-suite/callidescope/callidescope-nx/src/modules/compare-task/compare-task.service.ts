@@ -1,4 +1,8 @@
-import { BranchComparisonService, NOTHING_CHANGED } from "@callidescope/core";
+import {
+  BranchComparisonService,
+  NOTHING_CHANGED,
+  NothingComparedError,
+} from "@callidescope/core";
 import { ComparisonReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
@@ -13,6 +17,7 @@ import type {
   CompareTaskArguments,
   ComparisonSelection,
 } from "./compare-task.types";
+import type { CallidescopeComparison } from "@callidescope/interface";
 
 /** Compares what one run of the compare executor selects, and delivers the report. */
 @Injectable()
@@ -33,21 +38,33 @@ export class CompareTaskService {
 
   // 🔏 Private Methods
 
-  /** Renders how the selected directories' call stacks changed. */
-  private async renderSelection(args: {
-    maximumCharacters: number | undefined;
-    selection: ComparisonSelection;
-    workingDirectory: string;
-  }): Promise<string | undefined> {
-    const comparison = await this.branchComparisonService.compareReferences({
-      ...args.selection,
-      workingDirectory: args.workingDirectory,
-    });
+  /**
+   * How the selected directories' call stacks changed, or nothing when a workspace's run
+   * finds no project to compare.
+   */
+  private async compareSelection(
+    selection: ComparisonSelection,
+    workingDirectory: string,
+  ): Promise<CallidescopeComparison | undefined> {
+    const { directories, optionalDirectories } = selection;
 
-    return this.comparisonReportService.render({
-      comparison,
-      maximumCharacters: args.maximumCharacters,
-    });
+    // No directory would read as every directory.
+    if (directories.length === 0 && !optionalDirectories?.length) {
+      return undefined;
+    }
+
+    try {
+      return await this.branchComparisonService.compareReferences({
+        ...selection,
+        workingDirectory,
+      });
+    } catch (error: unknown) {
+      if (error instanceof NothingComparedError && optionalDirectories) {
+        return undefined;
+      }
+
+      throw error;
+    }
   }
 
   /** What one run compares: its target's project, or every affected one. */
@@ -93,19 +110,20 @@ export class CompareTaskService {
     const destination = this.comparisonDeliveryService.readDestination(
       args.options,
     );
-    const selection = await this.selectComparison(args);
+    const comparison = await this.compareSelection(
+      await this.selectComparison(args),
+      args.context.root,
+    );
 
-    // No directory would read as every directory.
-    if (selection.directories.length === 0) {
+    if (comparison === undefined) {
       process.stdout.write(NO_AFFECTED_PROJECTS);
       await this.comparisonDeliveryService.deliverNothing(destination);
     } else {
       await this.comparisonDeliveryService.deliver({
         destination,
-        markdown: await this.renderSelection({
+        markdown: this.comparisonReportService.render({
+          comparison,
           maximumCharacters: destination.maximumCharacters,
-          selection,
-          workingDirectory: args.context.root,
         }),
         nothingChanged: NOTHING_CHANGED,
       });

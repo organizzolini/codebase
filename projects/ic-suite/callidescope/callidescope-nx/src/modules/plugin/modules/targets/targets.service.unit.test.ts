@@ -32,6 +32,7 @@ describe(TargetsService, () => {
     const targets = service.buildCallStackTargets({
       pluginOptions: OPTIONS,
       project: {
+        checksWorkspace: false,
         holdsProgram: true,
         isCovered: true,
         isWorkspace: false,

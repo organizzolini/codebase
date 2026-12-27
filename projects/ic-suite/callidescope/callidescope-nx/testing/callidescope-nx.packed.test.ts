@@ -51,6 +51,7 @@ describe("the callidescope plugin installed from a registry", () => {
   const registry = usePackedRegistry({
     localScopes: ["@callidescope"],
     packages: [
+      "@callidescope/cli",
       "@callidescope/input",
       "@callidescope/interface",
       "@callidescope/core",
@@ -70,7 +71,7 @@ describe("the callidescope plugin installed from a registry", () => {
         nx: installedVersion(WORKSPACE_ROOT, "nx"),
         typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
       },
-      packages: ["@callidescope/nx"],
+      packages: ["@callidescope/cli", "@callidescope/nx"],
     });
     created.registerPlugin("@callidescope/nx", {
       configurationPath,
@@ -164,6 +165,39 @@ describe("the callidescope plugin installed from a registry", () => {
       .withEnvironment({ NX_DAEMON: "false" })
       .withTimeout(240_000)
       .run();
+  }
+
+  /** Runs a command of the tool over a workspace configured in `tools/`. */
+  async function runCommand(
+    args: string[],
+    consumer: ConsumerWorkspace,
+  ): Promise<CommandResult> {
+    return consumer
+      .command("callidescope", [
+        ...args,
+        "--config",
+        "tools/callidescope.config.json",
+      ])
+      .withTimeout(240_000)
+      .run();
+  }
+
+  /** A workspace whose configuration lies in a project of its own, `tools`. */
+  async function createToolsWorkspace(): Promise<ConsumerWorkspace> {
+    const created = await createWorkspace("tools/callidescope.config.json");
+    const configuration = path.join(created.directory, "nx.json");
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
+        defaultBase: "release",
+      }),
+    );
+    writeFileTree(created.directory, {
+      "tools/project.json": JSON.stringify({ name: "tools" }),
+    });
+
+    return created;
   }
 
   beforeAll(async () => {
@@ -283,6 +317,75 @@ describe("the callidescope plugin installed from a registry", () => {
 
     expect(skipped.exitCode).toBe(0);
     expect(skipped.stdout).toContain("Nothing to check");
+  }, 1_200_000);
+
+  it("compares as the command does, once a single root becomes several projects", async () => {
+    expect.hasAssertions();
+
+    const single = await createToolsWorkspace();
+    const { directory } = single;
+    const manifest = path.join(directory, "package.json");
+    const root = JSON.stringify({
+      ...(JSON.parse(fs.readFileSync(manifest, "utf8")) as object),
+      name: "single",
+      nx: {},
+    });
+    writeProject(".", 6, { "package.json": root }, directory);
+    await commitRelease(directory);
+
+    // The root keeps its tsconfig, and its code is gone or in a package.
+    fs.rmSync(path.join(directory, "src"), { recursive: true });
+    fs.rmSync(path.join(directory, "callidescope.config.js"));
+    writeProject(
+      "packages/moved",
+      6,
+      { "project.json": JSON.stringify({ name: "moved" }) },
+      directory,
+    );
+
+    for (const [source, expected] of [
+      [CHAIN, "No call stacks changed."],
+      ["export function other(): void {}\n", "deleted | <code>first</code>"],
+    ] as const) {
+      writeFileTree(directory, { "packages/moved/src/index.ts": source });
+      const command = await runCommand(
+        ["compare", "--base", "origin/release"],
+        single,
+      );
+      const target = await runTarget("tools:callidescope-compare", single);
+      const report = command.stdout.trim();
+
+      expect([command.exitCode, target.exitCode]).toStrictEqual([0, 0]);
+      expect(report).toContain(expected);
+      expect(target.stdout).toContain(report);
+    }
+  }, 1_200_000);
+
+  it("fails where the command fails, when no project of Nx's is covered", async () => {
+    expect.hasAssertions();
+
+    const bare = await createToolsWorkspace();
+    const run = async (): Promise<CommandResult[]> => [
+      await runCommand(["measure"], bare),
+      await runTarget("tools:callidescope-measure", bare),
+    ];
+
+    for (const { exitCode, stderr, stdout } of await run()) {
+      expect(exitCode).not.toBe(0);
+      expect(stdout + stderr).not.toContain("Nothing to check");
+    }
+
+    // A program that is no project of Nx's, over its limit.
+    writeProject("test", 1, {}, bare.directory);
+
+    for (const { exitCode, stderr, stdout } of await run()) {
+      expect(exitCode).not.toBe(0);
+      expect(stdout + stderr).toContain("depth limit");
+    }
+
+    writeProject("test", 6, {}, bare.directory);
+
+    for (const { exitCode } of await run()) expect(exitCode).toBe(0);
   }, 1_200_000);
 
   it("reports every affected project since nx.json's defaultBase", async () => {

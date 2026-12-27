@@ -210,7 +210,6 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
-    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 2,
@@ -221,6 +220,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     },
     projectConfigurationPath: PROJECT_CONFIGURATION,
     projectTsconfigPath: "tsconfig.json",
+    skipsHiddenFolders: true,
     testFolders: ["testing"],
     write: {
       json: undefined,

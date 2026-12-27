@@ -15,6 +15,7 @@ import {
 import { CallableAddressService } from "../callables/modules/callable-address/callable-address.service";
 import { SignaturesService } from "../signatures/signatures.service";
 
+import { ROOT_LEFT_OUT } from "./callidescope.constants";
 import { CallidescopeService } from "./callidescope.service";
 import { EntriesService } from "./modules/entries/entries.service";
 import { GraphService } from "./modules/graph/graph.service";
@@ -82,7 +83,6 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
-    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 2,
@@ -91,6 +91,7 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
     testFolders: ["testing"],
     write: {
       json: undefined,
@@ -105,6 +106,8 @@ function buildConfiguration(
 function buildSubject(args: {
   entryPointsService?: EntriesService;
   fixture: FixtureServices;
+  isRootLeftOut?: boolean;
+  logger?: LoggerService;
   projectLimits: ProjectLimitsLookup;
 }): CallidescopeService {
   const declarations = createMock<ConfigurationService>({
@@ -168,10 +171,12 @@ function buildSubject(args: {
     createMock<TracedProjectsService>({
       select: () => ({
         fileFilter: { isExcluded: () => false },
+        isRootLeftOut: args.isRootLeftOut ?? false,
         startingProjects: [FIXTURE_PROJECT],
         workspaceProjects: [FIXTURE_PROJECT],
       }),
     }),
+    args.logger ?? createMock<LoggerService>(),
   );
 }
 
@@ -180,6 +185,8 @@ async function measure(args: {
   configuration?: ResolvedCallidescopeConfiguration;
   entryPointsService?: EntriesService;
   files: Record<string, string>;
+  isRootLeftOut?: boolean;
+  logger?: LoggerService;
   projectLimits?: ProjectLimitsLookup;
 }): Promise<CallidescopeMeasurement> {
   const projectProgram = buildFixtureProgram(args.files);
@@ -200,13 +207,11 @@ async function measure(args: {
   });
 
   return buildSubject({
+    ...args,
     fixture,
     projectLimits:
       args.projectLimits ??
       resolveLimits({ workspaceConfiguration: configuration }),
-    ...(args.entryPointsService
-      ? { entryPointsService: args.entryPointsService }
-      : {}),
   }).measure({
     configuration,
     configurationPath: "callidescope.config.ts",
@@ -253,6 +258,22 @@ describe(CallidescopeService, () => {
 
     expect(instance).toBeInstanceOf(CallidescopeService);
   });
+
+  it.each([true, false])(
+    "says in one line that a root was left out: %s",
+    async (isRootLeftOut) => {
+      const logger = createMock<LoggerService>();
+      await measure({
+        files: { "src/index.ts": "export function entry(): void {}\n" },
+        isRootLeftOut,
+        logger,
+      });
+
+      expect(logger.info.mock.calls.map(([message]) => message)).toStrictEqual(
+        isRootLeftOut ? [ROOT_LEFT_OUT] : [],
+      );
+    },
+  );
 
   it("reports a stack deeper than the configured limit", async () => {
     expect.hasAssertions();

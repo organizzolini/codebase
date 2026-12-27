@@ -39,10 +39,10 @@ decorators in use are missing.
 ## Keeping code out of a run
 
 - **`exclude`**: globs, additive to `node_modules` and `defaultExclude`.
-- **`defaultExclude`**: workspace-only; `.nx`, `coverage`, and `dist` when
-  omitted, and `[]` turns them off.
-- **`includeHiddenFolders`**: workspace-only; `true` also looks for projects in
-  folders whose name starts with a dot.
+- **`defaultExclude`**: workspace-only; `.nx`, `coverage`, `dist`, and projects
+  in folders whose name starts with a dot (`**/.*/**`) when omitted. `[]` turns
+  them off. Files a project's own tsconfig includes from such a folder are
+  traced either way.
 - **`testFolders`**: workspace-only; folder names whose files are tests,
   `["testing"]` when omitted.
 - **`excludeFrom`**: gitignore-syntax files, workspace-only. The home for a

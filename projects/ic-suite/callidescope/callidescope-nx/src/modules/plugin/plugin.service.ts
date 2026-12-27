@@ -88,11 +88,13 @@ export class PluginService {
    * reason. A check fails unread projects.
    */
   private renderVerdict(args: {
-    judgedProjectNames: readonly string[];
+    judgedProjectNames: readonly string[] | undefined;
     outcome: CallidescopeMeasurement;
   }): RunTraceResult {
     const verdict = this.verdictService.judge({
-      judgedProjectNames: args.judgedProjectNames,
+      judgedProjectNames: args.judgedProjectNames ?? [
+        ...args.outcome.startingProjectRoots.keys(),
+      ],
       projectLimits: args.outcome.projectLimits,
       result: args.outcome.result,
     });
@@ -284,7 +286,10 @@ export class PluginService {
 
     const planned = await this.runService.plan({
       configurationPath: args.configurationPath,
-      directories: [...new Set(args.tasks.flatMap((task) => task.directories))],
+      // A task naming none reads every project, those of the others included.
+      directories: args.tasks.some((task) => task.directories.length === 0)
+        ? []
+        : [...new Set(args.tasks.flatMap((task) => task.directories))],
       workspaceRoot: args.workspaceRoot,
     });
 

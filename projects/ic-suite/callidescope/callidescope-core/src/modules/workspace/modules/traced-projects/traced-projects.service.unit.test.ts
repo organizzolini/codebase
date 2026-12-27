@@ -110,10 +110,10 @@ describe(TracedProjectsService, () => {
 
   it("traces a root it is pointed at", () => {
     const args = argumentsFor(["tsconfig.json", "packages/a/tsconfig.json"]);
+    const found = service.select({ ...args, directories: ["."] });
 
-    expect(
-      names(service.select({ ...args, directories: ["."] })),
-    ).toStrictEqual(["."]);
+    expect(names(found)).toStrictEqual(["."]);
+    expect(found.isRootLeftOut).toBe(false);
   });
 
   it("starts from no excluded project, and still lists it", () => {
@@ -151,10 +151,52 @@ describe(TracedProjectsService, () => {
         service.select(
           argumentsFor(files, {
             defaultExclude: [],
-            includeHiddenFolders: true,
           }),
         ),
       ),
     ).toStrictEqual([".hidden/a", "packages/dist", "packages/output"]);
   });
+
+  it("applies an exclusion below a hidden folder too", () => {
+    const files = [".tools/dist/tsconfig.json", "packages/a/tsconfig.json"];
+
+    expect(
+      names(
+        service.select(argumentsFor(files, { defaultExclude: ["**/dist/**"] })),
+      ),
+    ).toStrictEqual(["packages/a"]);
+  });
+
+  it.each([
+    [".", true],
+    ["packages/a", true],
+    [".hidden/a", false],
+    ["packages/a/.storybook", false],
+    ["node_modules/a", false],
+  ])("says whether a search enters %s: %s", (root, expected) => {
+    const { configuration } = argumentsFor([]);
+
+    expect(service.searchesFolder({ configuration, folder: root })).toBe(
+      expected,
+    );
+  });
+
+  it.each([
+    ["above another project", ["tsconfig.json", "a/tsconfig.json"], true],
+    ["alone", ["tsconfig.json"], false],
+    ["without a program", ["a/tsconfig.json"], false],
+    [
+      "the configuration excludes",
+      ["tsconfig.json", "a/tsconfig.json"],
+      false,
+      { exclude: ["tsconfig.json"] },
+    ],
+  ])(
+    "says whether a root %s is left out",
+    (_case, files, expected, configuration: CallidescopeConfiguration = {}) => {
+      expect(
+        service.select(argumentsFor(files, configuration)).isRootLeftOut,
+      ).toBe(expected);
+    },
+  );
 });

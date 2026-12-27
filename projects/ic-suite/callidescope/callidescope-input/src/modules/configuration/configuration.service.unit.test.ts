@@ -46,7 +46,6 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
-    includeHiddenFolders: false,
     limits: {
       maximumCallableDepth: 6,
       maximumComponentBreadth: undefined,
@@ -54,6 +53,7 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    skipsHiddenFolders: true,
     testFolders: [],
     write: {
       json: undefined,

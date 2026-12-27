@@ -5340,20 +5340,52 @@
           "breadth": 2,
           "callees": [
             {
-              "displayName": "ConfigurationFileMissingError.constructor",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.constants.ts#568"
+              "displayName": "WorkspaceProjectService.locate",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1927"
             },
             {
-              "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#898"
+              "displayName": "PackageJsonPluginMissingError.constructor",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.constants.ts#1025"
             }
           ],
-          "displayName": "WorkspaceProjectService.find",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2157",
+          "displayName": "WorkspaceProjectService.loadPackageJsonPlugin",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1719",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 77
+            "line": 64
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "workspaceRoot",
+                "type": "string"
+              }
+            ],
+            "returnType": "PackageJsonPlugin",
+            "text": "(workspaceRoot: string): PackageJsonPlugin"
+          }
+        },
+        {
+          "breadth": 2,
+          "callees": [
+            {
+              "displayName": "ConfigurationFileMissingError.constructor",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.constants.ts#671"
+            },
+            {
+              "displayName": "WorkspaceProjectService.buildProjectCheck",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#946"
+            }
+          ],
+          "displayName": "WorkspaceProjectService.find",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2785",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+            "line": 94
           },
           "signature": {
             "parameters": [
@@ -5373,19 +5405,19 @@
           "callees": [
             {
               "displayName": "WorkspaceProjectService.map(…)",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3075"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3703"
             },
             {
               "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#898"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#946"
             }
           ],
           "displayName": "WorkspaceProjectService.findProjects",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2963",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3591",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 106
+            "line": 123
           },
           "signature": {
             "parameters": [
@@ -6353,15 +6385,15 @@
           "callees": [
             {
               "displayName": "WorkspaceProjectService.loadPackageJsonPlugin",
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1686"
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1719"
             }
           ],
           "displayName": "WorkspaceProjectService.buildProjectCheck",
-          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#898",
+          "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#946",
           "location": {
             "column": 3,
             "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-            "line": 39
+            "line": 41
           },
           "signature": {
             "parameters": [
@@ -9364,6 +9396,226 @@
           "entryPointKind": "exported",
           "frames": [
             {
+              "displayName": "WorkspaceProjectService.find",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The deepest project holding the workspace configuration, `.` for the root's, if one does. Asks the disk, as Nx may name only some projects.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2785",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 94
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "FindWorkspaceProjectArguments"
+                  }
+                ],
+                "returnType": "string | undefined",
+                "text": "({ configurationPath, workspaceRoot, }: FindWorkspaceProjectArguments): string | undefined"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.buildProjectCheck",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#946",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 41
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "(projectRoot: string) => boolean",
+                "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.loadPackageJsonPlugin",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Nx's own reader of package globs, which no version of Nx promises to keep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1719",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 64
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "PackageJsonPlugin",
+                "text": "(workspaceRoot: string): PackageJsonPlugin"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.locate",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1927",
+              "isCycle": false,
+              "location": {
+                "column": 20,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 67
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string",
+                "text": "(file: string): string"
+              }
+            }
+          ],
+          "isLowerBound": true
+        },
+        {
+          "depth": 4,
+          "entryPointKind": "exported",
+          "frames": [
+            {
+              "displayName": "WorkspaceProjectService.findProjects",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "The folders of the matched manifests that are Nx projects. A target on another, such as a fixture's, would add a project.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#3591",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 123
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "__0",
+                    "type": "FindProjectsArguments"
+                  }
+                ],
+                "returnType": "string[]",
+                "text": "({ files, workspaceRoot }: FindProjectsArguments): string[]"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.buildProjectCheck",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#946",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 41
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "(projectRoot: string) => boolean",
+                "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.loadPackageJsonPlugin",
+              "documentation": {
+                "isDeprecated": false,
+                "summary": "Nx's own reader of package globs, which no version of Nx promises to keep.",
+                "tags": []
+              },
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1719",
+              "isCycle": false,
+              "location": {
+                "column": 3,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 64
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "workspaceRoot",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "PackageJsonPlugin",
+                "text": "(workspaceRoot: string): PackageJsonPlugin"
+              }
+            },
+            {
+              "displayName": "WorkspaceProjectService.locate",
+              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1927",
+              "isCycle": false,
+              "location": {
+                "column": 20,
+                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
+                "line": 67
+              },
+              "signature": {
+                "parameters": [
+                  {
+                    "isOptional": false,
+                    "isRest": false,
+                    "name": "file",
+                    "type": "string"
+                  }
+                ],
+                "returnType": "string",
+                "text": "(file: string): string"
+              }
+            }
+          ],
+          "isLowerBound": true
+        },
+        {
+          "depth": 4,
+          "entryPointKind": "exported",
+          "frames": [
+            {
               "displayName": "SnapshotsService.git",
               "documentation": {
                 "isDeprecated": false,
@@ -9970,182 +10222,6 @@
             }
           ],
           "isLowerBound": false
-        },
-        {
-          "depth": 3,
-          "entryPointKind": "exported",
-          "frames": [
-            {
-              "displayName": "WorkspaceProjectService.find",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "The deepest project holding the workspace configuration, `.` for the root's, if one does. Asks the disk, as Nx may name only some projects.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2157",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 77
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "__0",
-                    "type": "FindWorkspaceProjectArguments"
-                  }
-                ],
-                "returnType": "string | undefined",
-                "text": "({ configurationPath, workspaceRoot, }: FindWorkspaceProjectArguments): string | undefined"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#898",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 39
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "(projectRoot: string) => boolean",
-                "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.loadPackageJsonPlugin",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Nx's own reader of package globs, from the workspace's Nx, else the one beside this code.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1686",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 62
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "PackageJsonPlugin",
-                "text": "(workspaceRoot: string): PackageJsonPlugin"
-              }
-            }
-          ],
-          "isLowerBound": true
-        },
-        {
-          "depth": 3,
-          "entryPointKind": "exported",
-          "frames": [
-            {
-              "displayName": "WorkspaceProjectService.findProjects",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "The folders of the matched manifests that are Nx projects. A target on another, such as a fixture's, would add a project.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#2963",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 106
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "__0",
-                    "type": "FindProjectsArguments"
-                  }
-                ],
-                "returnType": "string[]",
-                "text": "({ files, workspaceRoot }: FindProjectsArguments): string[]"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.buildProjectCheck",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's own plugin takes for a package of the workspace.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#898",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 39
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "(projectRoot: string) => boolean",
-                "text": "(workspaceRoot: string): (projectRoot: string) => boolean"
-              }
-            },
-            {
-              "displayName": "WorkspaceProjectService.loadPackageJsonPlugin",
-              "documentation": {
-                "isDeprecated": false,
-                "summary": "Nx's own reader of package globs, from the workspace's Nx, else the one beside this code.",
-                "tags": []
-              },
-              "id": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts#1686",
-              "isCycle": false,
-              "location": {
-                "column": 3,
-                "filePath": "projects/common/processes/src/modules/nx/modules/workspace-project/workspace-project.service.ts",
-                "line": 62
-              },
-              "signature": {
-                "parameters": [
-                  {
-                    "isOptional": false,
-                    "isRest": false,
-                    "name": "workspaceRoot",
-                    "type": "string"
-                  }
-                ],
-                "returnType": "PackageJsonPlugin",
-                "text": "(workspaceRoot: string): PackageJsonPlugin"
-              }
-            }
-          ],
-          "isLowerBound": true
         },
         {
           "depth": 3,
@@ -11871,14 +11947,14 @@
         }
       ],
       "summary": {
-        "callableCount": 222,
+        "callableCount": 224,
         "cyclicComponentCount": 0,
-        "edgeCount": 246,
+        "edgeCount": 249,
         "entryPointCount": 42,
         "fileCount": 69,
         "maximumDepth": 8,
         "projectCount": 1,
-        "unresolvedCallCount": 29
+        "unresolvedCallCount": 30
       }
     },
     {
@@ -14498,12 +14574,12 @@
                 "summary": "Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7848",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 243
+                "line": 252
               },
               "signature": {
                 "parameters": [
@@ -14522,15 +14598,15 @@
               "displayName": "ConfigurationFileService.resolveDefaultExclude",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced.",
+                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced. The one for hidden folders bars no file, so it is told apart.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3506",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3599",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 115
+                "line": 118
               },
               "signature": {
                 "parameters": [
@@ -14541,8 +14617,8 @@
                     "type": "readonly string[]"
                   }
                 ],
-                "returnType": "string[]",
-                "text": "(defaultExclude?: readonly string[]): string[]"
+                "returnType": "Pick<ResolvedCallidescopeConfiguration, \"defaultExclude\" | \"skipsHiddenFolders\">",
+                "text": "(defaultExclude?: readonly string[]): Pick<ResolvedCallidescopeConfiguration, \"defaultExclude\" | \"skipsHiddenFolders\">"
               }
             }
           ],
@@ -15848,31 +15924,31 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveDefaultExclude",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3506"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3599"
             },
             {
               "displayName": "ConfigurationFileService.resolveEntryPoints",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3823"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#4132"
             },
             {
               "displayName": "ConfigurationFileService.resolveLimits",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#4757"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#5066"
             },
             {
               "displayName": "ConfigurationFileService.resolveJsonOutput",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#4371"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#4680"
             },
             {
               "displayName": "ConfigurationFileService.resolveMarkdownDestination",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#5429"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#5738"
             }
           ],
           "displayName": "ConfigurationFileService.resolveConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7848",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 243
+            "line": 252
           },
           "signature": {
             "parameters": [
@@ -15892,7 +15968,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveConfigurationPath",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3143"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166"
             },
             {
               "displayName": "UnknownConfigurationFileTypeError.constructor",
@@ -15900,19 +15976,19 @@
             },
             {
               "displayName": "ConfigurationFileService.loadConfigurationModule",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#1809"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#1832"
             },
             {
               "displayName": "ConfigurationFileService.resolveConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7848"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfigurationFile",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 215
+            "line": 224
           },
           "signature": {
             "parameters": [
@@ -16857,11 +16933,11 @@
             }
           ],
           "displayName": "flatMap(…)",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5393",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5649",
           "location": {
             "column": 5,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts",
-            "line": 167
+            "line": 174
           },
           "signature": {
             "parameters": [
@@ -16881,15 +16957,15 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadJsonConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#2721"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#2744"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfigurationModule",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#1809",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#1832",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 64
+            "line": 65
           },
           "signature": {
             "parameters": [
@@ -16913,11 +16989,11 @@
             }
           ],
           "displayName": "ConfigurationFileService.resolveConfigurationPath",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3143",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 104
+            "line": 105
           },
           "signature": {
             "parameters": [
@@ -16937,15 +17013,15 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310"
             }
           ],
           "displayName": "ConfigurationFileService.loadConfiguration",
-          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6627",
+          "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6936",
           "location": {
             "column": 3,
             "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-            "line": 203
+            "line": 212
           },
           "signature": {
             "parameters": [
@@ -17475,7 +17551,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.configurationFileExists",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6380"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6689"
             }
           ],
           "displayName": "ConfigurationService.configurationFileExists",
@@ -17531,7 +17607,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.loadConfigurationFile",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310"
             }
           ],
           "displayName": "ConfigurationService.loadConfigurationFile",
@@ -17869,7 +17945,7 @@
           "callees": [
             {
               "displayName": "ConfigurationFileService.resolveConfiguration",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7848"
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157"
             }
           ],
           "displayName": "ConfigurationService.resolveConfiguration",
@@ -18104,12 +18180,12 @@
                 "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 215
+                "line": 224
               },
               "signature": {
                 "parameters": [
@@ -18131,12 +18207,12 @@
                 "summary": "Resolves a configuration path against the working directory, and nothing else.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3143",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 104
+                "line": 105
               },
               "signature": {
                 "parameters": [
@@ -18507,12 +18583,12 @@
                 "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 215
+                "line": 224
               },
               "signature": {
                 "parameters": [
@@ -18534,12 +18610,12 @@
                 "summary": "Resolves a configuration path against the working directory, and nothing else.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3143",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 104
+                "line": 105
               },
               "signature": {
                 "parameters": [
@@ -19038,12 +19114,12 @@
                 "summary": "Whether a file exists at exactly this path. Nothing is searched for.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6380",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6689",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 196
+                "line": 205
               },
               "signature": {
                 "parameters": [
@@ -19373,12 +19449,12 @@
                 "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 215
+                "line": 224
               },
               "signature": {
                 "parameters": [
@@ -19400,12 +19476,12 @@
                 "summary": "Resolves a configuration path against the working directory, and nothing else.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3143",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 104
+                "line": 105
               },
               "signature": {
                 "parameters": [
@@ -19571,12 +19647,12 @@
                 "summary": "Loads and validates a configuration file. The path is required and must exist, so a typo fails rather than tracing with defaults.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6627",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6936",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 203
+                "line": 212
               },
               "signature": {
                 "parameters": [
@@ -19598,12 +19674,12 @@
                 "summary": "Loads a configuration, returning the authored object and the file it came from. Its path lets a caller skip the run's own file.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7001",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7310",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 215
+                "line": 224
               },
               "signature": {
                 "parameters": [
@@ -19625,12 +19701,12 @@
                 "summary": "Resolves a configuration path against the working directory, and nothing else.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3143",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3166",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 104
+                "line": 105
               },
               "signature": {
                 "parameters": [
@@ -20091,12 +20167,12 @@
                 "summary": "Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#7848",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#8157",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 243
+                "line": 252
               },
               "signature": {
                 "parameters": [
@@ -20115,15 +20191,15 @@
               "displayName": "ConfigurationFileService.resolveDefaultExclude",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced.",
+                "summary": "The globs every exclusion starts from: dependencies, and the defaults unless replaced. The one for hidden folders bars no file, so it is told apart.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3506",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#3599",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 115
+                "line": 118
               },
               "signature": {
                 "parameters": [
@@ -20134,8 +20210,8 @@
                     "type": "readonly string[]"
                   }
                 ],
-                "returnType": "string[]",
-                "text": "(defaultExclude?: readonly string[]): string[]"
+                "returnType": "Pick<ResolvedCallidescopeConfiguration, \"defaultExclude\" | \"skipsHiddenFolders\">",
+                "text": "(defaultExclude?: readonly string[]): Pick<ResolvedCallidescopeConfiguration, \"defaultExclude\" | \"skipsHiddenFolders\">"
               }
             }
           ],
@@ -20147,12 +20223,12 @@
           "frames": [
             {
               "displayName": "flatMap(…)",
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5393",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts#5649",
               "isCycle": false,
               "location": {
                 "column": 5,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.constants.ts",
-                "line": 167
+                "line": 174
               },
               "signature": {
                 "parameters": [
@@ -20391,12 +20467,12 @@
                 "summary": "Whether a file exists at exactly this path. Nothing is searched for.",
                 "tags": []
               },
-              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6380",
+              "id": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts#6689",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts",
-                "line": 196
+                "line": 205
               },
               "signature": {
                 "parameters": [
@@ -20659,14 +20735,14 @@
     }
   ],
   "summary": {
-    "callableCount": 481,
+    "callableCount": 483,
     "cyclicComponentCount": 3,
-    "edgeCount": 469,
+    "edgeCount": 472,
     "entryPointCount": 189,
     "fileCount": 207,
     "maximumDepth": 8,
     "projectCount": 9,
-    "unresolvedCallCount": 58
+    "unresolvedCallCount": 59
   },
   "wideCallables": [
     {

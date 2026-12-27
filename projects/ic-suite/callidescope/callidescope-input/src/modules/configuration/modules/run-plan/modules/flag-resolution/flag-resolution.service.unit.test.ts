@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DEFAULT_EXCLUDE_GLOBS } from "../../../../configuration.constants";
 import { ConfigurationFileService } from "../../../configuration-file/configuration-file.service";
 
 import { FlagResolutionService } from "./flag-resolution.service";
@@ -182,7 +181,9 @@ describe(FlagResolutionService, () => {
         expect(resolved.errors).toStrictEqual([]);
         expect(resolved.configuration.exclude).toStrictEqual([
           "**/node_modules/**",
-          ...DEFAULT_EXCLUDE_GLOBS,
+          "**/.nx/**",
+          "**/coverage/**",
+          "**/dist/**",
           "src/**",
         ]);
       },
@@ -343,7 +344,9 @@ describe(FlagResolutionService, () => {
 
     expect(resolved.configuration.exclude).toStrictEqual([
       "**/node_modules/**",
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
       "src/**",
     ]);
   });
@@ -370,7 +373,9 @@ describe(FlagResolutionService, () => {
 
     expect(resolved.configuration.exclude).toStrictEqual([
       "**/node_modules/**",
-      ...DEFAULT_EXCLUDE_GLOBS,
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
       "src/**",
     ]);
   });

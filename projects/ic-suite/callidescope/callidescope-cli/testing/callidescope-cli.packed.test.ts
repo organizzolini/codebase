@@ -391,6 +391,61 @@ describe("the packed callidescope command", () => {
     ).resolves.toStrictEqual({ "apps/web": [1, 4], "libs/output": [2, 3] });
   });
 
+  it("keeps to visible folders in its search for projects, and reads what a tsconfig names", async () => {
+    expect.hasAssertions();
+
+    const files = {
+      ".tools/a/callidescope.config.js": PROJECT_CONFIGURATION,
+      ".tools/a/index.ts": CHAIN,
+      ".tools/a/tsconfig.json": TSCONFIG,
+      ".tools/dist/index.ts": CHAIN,
+      ".tools/dist/tsconfig.json": TSCONFIG,
+      "app/.hidden/main.ts": CHAIN,
+      "app/.hidden/tsconfig.json": TSCONFIG,
+      "app/callidescope.config.js": PROJECT_CONFIGURATION,
+      "app/tsconfig.json": JSON.stringify({
+        ...(JSON.parse(TSCONFIG) as object),
+        include: [".hidden/*.ts"],
+      }),
+    };
+    const app = { app: [1, 3] };
+
+    await expect(measureProjects(writeLayout(files))).resolves.toStrictEqual(
+      app,
+    );
+
+    const { "app/.hidden/tsconfig.json": _nested, ...flat } = files;
+
+    await expect(
+      measureProjects(writeLayout(flat, { defaultExclude: ["**/dist/**"] })),
+    ).resolves.toStrictEqual({ ...app, ".tools/a": [1, 3] });
+  });
+
+  it("fails to compare a workspace without a project, and names a root it leaves out", async () => {
+    expect.hasAssertions();
+
+    const directory = writeLayout({ ".gitignore": "node_modules\n" });
+    commit(directory);
+    writeFileTree(directory, { "node_modules/installed/index.js": "" });
+    const compared = await callidescope(directory, ["compare"]);
+
+    expect(compared.exitCode).toBe(1);
+    expect(compared.stderr).toContain("neither side holds a project");
+
+    writeFileTree(directory, {
+      "nested/callidescope.config.js": PROJECT_CONFIGURATION,
+      "nested/index.ts": CHAIN,
+      "nested/tsconfig.json": TSCONFIG,
+      "tsconfig.json": TSCONFIG,
+    });
+    const measured = await callidescope(directory, ["measure"]);
+
+    expect(measured.exitCode).toBe(0);
+    expect(measured.stdout + measured.stderr).toContain(
+      "Skipped the workspace root",
+    );
+  });
+
   it("says what is missing when no packages are installed", async () => {
     expect.hasAssertions();
 

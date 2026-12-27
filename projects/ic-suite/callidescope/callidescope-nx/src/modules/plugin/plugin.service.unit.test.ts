@@ -166,6 +166,9 @@ describe(PluginService, () => {
     configurationService.requireProjectTsconfigPath.mockImplementation(
       (value: string | undefined): string => value ?? "",
     );
+    configurationService.resolveDirectories.mockImplementation(({ named }) => [
+      ...(named ?? []),
+    ]);
     vi.mocked(existsSync).mockReturnValue(true);
     vi.mocked(statSync).mockReturnValue(
       createMock<Stats>({ isFile: () => true }),
@@ -176,9 +179,9 @@ describe(PluginService, () => {
       configuration: createMock<ResolvedCallidescopeConfiguration>({
         exclude: [],
         excludeFrom: [],
-        includeHiddenFolders: false,
         projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
         projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+        skipsHiddenFolders: true,
       }),
       path: "/workspace/callidescope.config.ts",
     });
@@ -198,6 +201,9 @@ describe(PluginService, () => {
    * Stubs one trace outcome, typed rather than cast. Findings are answered twice: as the run's
    * and as the scope's.
    */
+  /** The projects each stubbed trace starts from. */
+  const STARTED = ["packages/alpha", "packages/beta"];
+
   function stubOutcome(args: {
     callableCount: number;
     deepStacks: DeepStackFinding[];
@@ -217,6 +223,7 @@ describe(PluginService, () => {
           }),
           wideCallables: args.wideCallables,
         }),
+        startingProjectRoots: new Map(STARTED.map((name) => [name, name])),
       }),
     );
     projectReportsService.findOwnedFindings.mockReturnValue({
@@ -363,6 +370,7 @@ describe(PluginService, () => {
 
         holdOnly([
           "packages/alpha/project.json",
+          `packages/alpha/${PROJECT_TSCONFIG_PATH}`,
           "package.json",
           "tools/package.json",
           "fixtures/package.json",
@@ -631,7 +639,7 @@ describe(PluginService, () => {
       });
     });
 
-    it("lets the check of an excluded workspace project pass unread", async () => {
+    it("has the workspace project check every project where none is covered", async () => {
       expect.hasAssertions();
 
       vi.mocked(existsSync).mockImplementation(
@@ -656,7 +664,7 @@ describe(PluginService, () => {
         targets.get("configuration")?.["callidescope-measure"]?.options,
       ).toStrictEqual({
         configuration: CONFIGURATION_PATH,
-        covered: false,
+        workspace: true,
       });
     });
 
@@ -810,9 +818,9 @@ describe(PluginService, () => {
         configuration: createMock<ResolvedCallidescopeConfiguration>({
           exclude: [],
           excludeFrom: [],
-          includeHiddenFolders: false,
           projectConfigurationPath: "limits/callidescope.config.ts",
           projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+          skipsHiddenFolders: true,
         }),
         path: "/workspace/callidescope.config.ts",
       });
@@ -863,9 +871,9 @@ describe(PluginService, () => {
           configuration: createMock<ResolvedCallidescopeConfiguration>({
             exclude: [],
             excludeFrom: [],
-            includeHiddenFolders: false,
             projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
             projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+            skipsHiddenFolders: true,
             ...declaration,
           }),
           path: "/workspace/callidescope.config.ts",
@@ -1108,6 +1116,45 @@ describe(PluginService, () => {
           workspaceRoot: "/workspace",
         }),
       ).resolves.toMatchObject({ ok: true });
+    });
+
+    it("judges every project a whole run starts from", async () => {
+      expect.hasAssertions();
+
+      stubGate();
+
+      const whole = {
+        directories: [],
+        judgedProjectNames: undefined,
+      };
+      await service.runCheck({
+        ...whole,
+        configurationPath: CONFIGURATION_PATH,
+        workspaceRoot: "/workspace",
+      });
+      await service.runCheckBatch({
+        configurationPath: CONFIGURATION_PATH,
+        tasks: [
+          { ...whole, id: "tools:callidescope-measure" },
+          {
+            directories: ["packages/alpha"],
+            id: "alpha:callidescope-measure",
+            judgedProjectNames: ["packages/alpha"],
+          },
+        ],
+        workspaceRoot: "/workspace",
+      });
+
+      // No directory is every directory, which a batch's others must not narrow.
+      for (const [traced] of callidescopeService.measure.mock.calls) {
+        expect(traced.directories).toStrictEqual([]);
+      }
+
+      expect(
+        projectReportsService.findUnreadProjects.mock.calls.map(
+          ([{ projectNames }]) => projectNames,
+        ),
+      ).toStrictEqual([STARTED, STARTED, ["packages/alpha"]]);
     });
 
     it("logs the workspace it traces and what the analysis found", async () => {

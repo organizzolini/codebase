@@ -60,6 +60,7 @@ describe(compareExecutor, () => {
     affectedProjectsService.list.mockResolvedValue({
       base: "origin/main",
       directories: ["packages/alpha", "packages/beta"],
+      optionalDirectories: [],
     });
   });
 
@@ -118,6 +119,7 @@ describe(compareExecutor, () => {
     affectedProjectsService.list.mockResolvedValue({
       base: "main",
       directories: [],
+      optionalDirectories: [],
     });
 
     await expect(

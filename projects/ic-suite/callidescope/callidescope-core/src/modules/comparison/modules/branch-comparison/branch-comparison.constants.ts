@@ -17,3 +17,13 @@ export class MissingComparedProjectError extends Error {
     this.name = "MissingComparedProjectError";
   }
 }
+
+/** Raised when neither side traces a project, which would read as no change. */
+export class NothingComparedError extends Error {
+  constructor() {
+    super(
+      "❌ neither side holds a project to compare, so nothing was measured. A project is a folder with a file at projectTsconfigPath that no exclusion names.",
+    );
+    this.name = "NothingComparedError";
+  }
+}

@@ -87,32 +87,36 @@ export class InferredProjectsService {
   }
 
   /**
-   * Whether the workspace root is checked. It is where nothing at all is traced too, so that
-   * its check fails.
+   * Whether the workspace configuration has a run trace a project holding a program. The root
+   * is traced for its own files alone, or not at all.
    */
-  private coversRoot(args: {
-    configuration: ResolvedCallidescopeConfiguration | undefined;
-    pluginOptions: CallidescopePluginOptions;
-    workspaceRoot: string;
-  }): boolean {
-    const { configuration, workspaceRoot } = args;
+  private coversProject(
+    args: ReadInferredProjectsArguments & {
+      readonly fileFilter: FileFilter;
+      readonly root: string;
+    },
+  ): boolean {
+    const { configuration, pluginOptions, root, workspaceRoot } = args;
 
     // One that cannot load covers every project, whose check then says why.
     if (configuration === undefined) {
       return true;
     }
 
-    const { startingProjects } = this.tracedProjectsService.select({
-      configuration,
-      configurationPath: args.pluginOptions.configurationPath,
-      directories: [],
-      workspaceRoot,
-    });
-
-    return (
-      startingProjects.length === 0 ||
-      startingProjects.some((project) => project.root === "")
-    );
+    return root === WORKSPACE_PROJECT_ROOT
+      ? this.tracedProjectsService.tracesRoot({
+          configuration,
+          configurationPath: pluginOptions.configurationPath,
+          workspaceRoot,
+        })
+      : this.tracedProjectsService.searchesFolder({
+          configuration,
+          folder: root,
+        }) &&
+          !args.fileFilter.isExcluded(
+            // As the configuration's globs name it, in POSIX form.
+            path.posix.join(root, pluginOptions.projectTsconfigPath),
+          );
   }
 
   /** Whether a project's directory holds a TypeScript program to trace. */
@@ -123,20 +127,6 @@ export class InferredProjectsService {
   }): boolean {
     return existsSync(
       path.join(args.workspaceRoot, args.projectRoot, args.projectTsconfigPath),
-    );
-  }
-
-  /**
-   * Whether the workspace configuration excludes this project, judged by its tsconfig
-   * path in POSIX form.
-   */
-  private isExcludedProject(args: {
-    fileFilter: FileFilter;
-    projectRoot: string;
-    projectTsconfigPath: string;
-  }): boolean {
-    return args.fileFilter.isExcluded(
-      path.posix.join(args.projectRoot, args.projectTsconfigPath),
     );
   }
 
@@ -155,29 +145,34 @@ export class InferredProjectsService {
       workspaceRoot: args.workspaceRoot,
     });
 
-    return roots.flatMap((root) => {
-      const isWorkspace = root === workspaceProject;
+    const projects = roots.map((root) => {
       const hasProgram = this.holdsProgram({
         projectRoot: root,
         projectTsconfigPath,
         workspaceRoot: args.workspaceRoot,
       });
+      const isCovered =
+        hasProgram && this.coversProject({ ...args, fileFilter, root });
 
-      const isRoot = root === WORKSPACE_PROJECT_ROOT;
-      const isCovered = isRoot
-        ? (hasProgram || isWorkspace) && this.coversRoot(args)
-        : hasProgram &&
-          !this.isExcludedProject({
-            fileFilter,
-            projectRoot: root,
-            projectTsconfigPath,
-          });
-      // An untraced root's program is the other projects' files.
-      const holdsProgram = hasProgram && (!isRoot || isCovered);
-
-      return holdsProgram || isWorkspace
-        ? [{ holdsProgram, isCovered, isWorkspace, root }]
-        : [];
+      return {
+        // An untraced root's program is the other projects' files.
+        holdsProgram: root === WORKSPACE_PROJECT_ROOT ? isCovered : hasProgram,
+        isCovered,
+        isWorkspace: root === workspaceProject,
+        root,
+      };
     });
+    // Whether some check would fail where a run of the command does.
+    const isChecked =
+      args.configuration !== undefined &&
+      projects.some((project) => project.isCovered);
+
+    return projects
+      .filter((project) => project.holdsProgram || project.isWorkspace)
+      .map((project) => ({
+        ...project,
+        checksWorkspace:
+          project.isWorkspace && !project.isCovered && !isChecked,
+      }));
   }
 }

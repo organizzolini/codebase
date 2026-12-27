@@ -82,6 +82,24 @@ describe(FileFilterService, () => {
     expect(filter.isExcluded("packages/example/src/api.ts")).toBe(false);
   });
 
+  it.each([
+    ["**/dist/**", ".tools/dist/index.ts", true],
+    ["**/dist/**", "a/.storybook/dist/index.ts", true],
+    ["**/.*/**", ".a/.b/index.ts", true],
+    ["**/{.a,b}/**", ".c/.a/index.ts", true],
+    ["src/[.]a/*", "src/.a/index.ts", true],
+    ["**/dist/**", ".tools/distant/index.ts", false],
+    ["**/.*/**", "src/a.b/index.ts", false],
+  ])("matches %s against %s: %s", (glob, file, expected) => {
+    const filter = subject.buildFileFilter({
+      exclude: [glob],
+      excludeFrom: [],
+      workspaceRoot: "/workspace",
+    });
+
+    expect(filter.isExcluded(file)).toBe(expected);
+  });
+
   it("warns and continues when an ignore file is missing", () => {
     const root = createTemporaryDirectory("callidescope-ignore");
     const filter = subject.buildFileFilter({

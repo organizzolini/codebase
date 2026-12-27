@@ -311,23 +311,23 @@ describe(WorkspaceService, () => {
       "packages/output",
       "templates/{{name}}",
     ]);
-    const discover = (includeHiddenFolders: boolean): string[] =>
+    const discover = (skipsHiddenFolders: boolean): string[] =>
       subject
         .discoverProjects({
           directories: [],
-          includeHiddenFolders,
           projectTsconfigPath: "tsconfig.json",
+          skipsHiddenFolders,
           workspaceRoot: root,
         })
         .map((project) => project.name);
 
-    expect(discover(false)).toStrictEqual([
+    expect(discover(true)).toStrictEqual([
       "build/tool",
       "packages/library",
       "packages/output",
       "templates/{{name}}",
     ]);
-    expect(discover(true)).toStrictEqual([
+    expect(discover(false)).toStrictEqual([
       ".hidden/tool",
       "build/tool",
       "packages/library",

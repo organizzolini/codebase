@@ -9,6 +9,7 @@ import type {
   TracedProjects,
   TracedProjectsArguments,
 } from "./traced-projects.types";
+import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /**
  * Decides which projects a run traces, from its configuration.
@@ -33,31 +34,44 @@ export class TracedProjectsService {
   // 🔏 Private Methods
 
   /**
-   * Leaves out a root that only holds other projects. Having its own configuration is what
-   * makes it one of them.
+   * Whether the root only holds other projects. Having its own configuration is what makes
+   * it one of them.
    */
-  private excludeContainingRoot(
-    projects: WorkspaceProject[],
+  private isContainingRoot(
+    projects: readonly WorkspaceProject[],
     args: TracedProjectsArguments,
-  ): WorkspaceProject[] {
-    const isContainer =
-      projects.some((project) => project.root !== "" && !project.isExcluded) &&
+  ): boolean {
+    const traced = projects.filter((project) => !project.isExcluded);
+
+    return (
+      traced.some((project) => project.root === "") &&
+      traced.some((project) => project.root !== "") &&
       !this.configurationService.hasProjectConfiguration({
         project: "",
         projectConfigurationPath: args.configuration.projectConfigurationPath,
         projectConfigurationRoot: args.projectConfigurationRoot,
         workspaceConfigurationPath: args.configurationPath,
         workspaceRoot: args.workspaceRoot,
-      });
-
-    return isContainer
-      ? projects.map((project) =>
-          project.root === "" ? { ...project, isExcluded: true } : project,
-        )
-      : projects;
+      })
+    );
   }
 
   // 🌎 Public Methods
+
+  /** Whether the search for projects enters a folder, `.` being the workspace root. */
+  public searchesFolder(args: {
+    configuration: ResolvedCallidescopeConfiguration;
+    folder: string;
+  }): boolean {
+    return (
+      args.folder === "." ||
+      !args.folder
+        .split("/")
+        .some((name) =>
+          this.workspaceService.isSkippedFolder(name, args.configuration),
+        )
+    );
+  }
 
   /** Finds the projects a run starts from, and every one of the workspace. */
   public select(
@@ -71,17 +85,23 @@ export class TracedProjectsService {
     });
     const shared = {
       fileFilter,
-      includeHiddenFolders: configuration.includeHiddenFolders,
       projectTsconfigPath: this.configurationService.requireProjectTsconfigPath(
         configuration.projectTsconfigPath,
         `The projectTsconfigPath setting of ${args.configurationPath}`,
       ),
+      skipsHiddenFolders: configuration.skipsHiddenFolders,
       workspaceRoot,
     };
-    const workspaceProjects = this.excludeContainingRoot(
-      this.workspaceService.discoverProjects({ ...shared, directories: [] }),
-      args,
-    );
+    const discovered = this.workspaceService.discoverProjects({
+      ...shared,
+      directories: [],
+    });
+    const isRootContaining = this.isContainingRoot(discovered, args);
+    const workspaceProjects = isRootContaining
+      ? discovered.map((project) =>
+          project.root === "" ? { ...project, isExcluded: true } : project,
+        )
+      : discovered;
     // A run naming no directory asked for every project, which is found already.
     const named =
       args.directories.length === 0
@@ -93,6 +113,7 @@ export class TracedProjectsService {
 
     return {
       fileFilter,
+      isRootLeftOut: isRootContaining && args.directories.length === 0,
       startingProjects: named.filter((project) => !project.isExcluded),
       workspaceProjects,
     };

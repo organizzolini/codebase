@@ -161,9 +161,12 @@ or run `@callidescope/cli`.
 
 | Run on that project          | Covers                                                                        |
 | ---------------------------- | ----------------------------------------------------------------------------- |
-| `callidescope-measure:check` | That project alone, like any other                                            |
+| `callidescope-measure:check` | That project alone; every project where no Nx project is checked              |
 | `callidescope-measure:write` | Every project's reports, and the workspace's report, diagram, and JSON        |
 | `callidescope-compare`       | Every project the branch affects or deletes, in one run; says so when none is |
+
+The workspace root is compared on each side of the branch that traces it, so code
+that moves from a single root project into packages reads as moved.
 
 Its projects come from the checked-out files, so it refuses a `--head` that is
 not the checked-out commit, before measuring anything: check that commit out and
@@ -244,14 +247,17 @@ read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file,
 A project is what **Nx itself** takes for one: a folder with a `project.json`, or
 with a `package.json` the workspace's package globs match. Any other manifest,
 such as a fixture's, gets no targets and adds no project. At the workspace root
-Nx takes a `package.json` for a project only when it has an `nx` key.
+Nx takes a `package.json` for a project only when it has an `nx` key. A project
+only another plugin infers, outside the package globs, gets no targets either.
+Give such a folder a `project.json`, or the root `"nx": {}` in its `package.json`.
 
 A project with **no tsconfig at `projectTsconfigPath`** gets no targets, unless it
 holds the workspace configuration. Nor does a **workspace root above other
 projects** with no callidescope configuration of its own, since no run traces it;
 a single project at the root gets all four. Holding the workspace configuration,
-either has a `measure:check` that says there is nothing to check. In a workspace
-where nothing at all is traced, the root's fails, as the command does. A project the configuration **excludes** — `exclude` or
+either has a `measure:check` that says there is nothing to check, as long as
+another Nx project is checked. Where none is, that check reads every project the
+command would, and fails where the command fails. A project the configuration **excludes** — `exclude` or
 `excludeFrom` in the workspace file — gets `depth` and `breadth` alone: its own
 code is never traced, so a check there would own no finding at all and report
 green for code it never read.

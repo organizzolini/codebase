@@ -322,6 +322,7 @@ deleted, and each callable whose depth or breadth moved. A project that moved is
 followed, whichever of its folders `--directories` names. Nothing changed prints
 one sentence. It exits `0` whatever changed, and fails only when it cannot
 compare. The workspace must be in a git repository with its packages installed.
+A comparison where neither side holds a project fails, since it measured nothing.
 A positional argument, and an `--output` in a folder that does not exist, are
 refused before anything is compared.
 

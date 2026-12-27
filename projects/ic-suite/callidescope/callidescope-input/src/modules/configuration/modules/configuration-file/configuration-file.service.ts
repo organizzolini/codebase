@@ -23,6 +23,7 @@ import {
   DEFAULT_RUN_HEADING,
   DEFAULT_TEST_FOLDERS,
   DEPENDENCY_EXCLUDE_GLOBS,
+  HIDDEN_FOLDERS_GLOB,
   SUPPORTED_CONFIGURATION_EXTENSIONS,
 } from "../../configuration.constants";
 
@@ -111,11 +112,19 @@ export class ConfigurationFileService {
     return absolutePath;
   }
 
-  /** The globs every exclusion starts from: dependencies, and the defaults unless replaced. */
+  /**
+   * The globs every exclusion starts from: dependencies, and the defaults unless replaced. The one for hidden folders bars no file, so it is told apart.
+   */
   private resolveDefaultExclude(
     defaultExclude: readonly string[] = DEFAULT_EXCLUDE_GLOBS,
-  ): string[] {
-    return [...new Set([...DEPENDENCY_EXCLUDE_GLOBS, ...defaultExclude])];
+  ): Pick<
+    ResolvedCallidescopeConfiguration,
+    "defaultExclude" | "skipsHiddenFolders"
+  > {
+    const globs = new Set([...DEPENDENCY_EXCLUDE_GLOBS, ...defaultExclude]);
+    const skipsHiddenFolders = globs.delete(HIDDEN_FOLDERS_GLOB);
+
+    return { defaultExclude: [...globs], skipsHiddenFolders };
   }
 
   /**
@@ -243,7 +252,7 @@ export class ConfigurationFileService {
   public resolveConfiguration(
     configuration: CallidescopeConfiguration,
   ): ResolvedCallidescopeConfiguration {
-    const defaultExclude = this.resolveDefaultExclude(
+    const { defaultExclude, skipsHiddenFolders } = this.resolveDefaultExclude(
       configuration.defaultExclude,
     );
 
@@ -257,10 +266,10 @@ export class ConfigurationFileService {
       ],
       excludeCallees: configuration.excludeCallees ?? [],
       excludeFrom: configuration.excludeFrom ?? [],
-      includeHiddenFolders: configuration.includeHiddenFolders ?? false,
       limits: this.resolveLimits(configuration.limits),
       projectConfigurationPath: configuration.projectConfigurationPath,
       projectTsconfigPath: configuration.projectTsconfigPath,
+      skipsHiddenFolders,
       testFolders: configuration.testFolders ?? [...DEFAULT_TEST_FOLDERS],
       write: {
         json: this.resolveJsonOutput(configuration.write),

@@ -146,15 +146,18 @@ own noise does not have to restate them. Every default can be changed in the
 workspace configuration, except `node_modules`, the dependency cache, which is
 never traced.
 
-| Option                 | Default                                         | Meaning                                                            |
-| ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------ |
-| `defaultExclude`       | `["**/.nx/**", "**/coverage/**", "**/dist/**"]` | Globs excluded beside `exclude`. `[]` turns every one of them off  |
-| `includeHiddenFolders` | `false`                                         | Look for projects in folders whose name starts with a dot, too     |
-| `testFolders`          | `["testing"]`                                   | Folder names whose files are tests. `[]` leaves that to file names |
+| Option           | Default                                                     | Meaning                                                            |
+| ---------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| `defaultExclude` | `["**/.*/**", "**/.nx/**", "**/coverage/**", "**/dist/**"]` | Globs excluded beside `exclude`. `[]` turns every one of them off  |
+| `testFolders`    | `["testing"]`                                               | Folder names whose files are tests. `[]` leaves that to file names |
 
-All three belong to the workspace configuration; a project's own file may not set
+Both belong to the workspace configuration; a project's own file may not set
 them. A folder named `output` is source like any other: exclude it when a tool
 writes generated code there.
+
+`**/.*/**` keeps projects in folders whose name starts with a dot out of a run.
+In `defaultExclude` it bars projects, not files: a `.storybook` folder that a
+project's own tsconfig includes is traced. In `exclude` it bars the files too.
 
 `excludeFrom` names gitignore-syntax files, which is how a long exclusion list
 stays out of the configuration file itself.

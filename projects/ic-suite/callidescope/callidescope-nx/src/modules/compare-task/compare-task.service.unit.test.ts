@@ -1,4 +1,7 @@
-import { BranchComparisonService } from "@callidescope/core";
+import {
+  BranchComparisonService,
+  NothingComparedError,
+} from "@callidescope/core";
 import { ComparisonReportService } from "@callidescope/output";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -105,6 +108,7 @@ describe(CompareTaskService, () => {
     affectedProjectsService.list.mockResolvedValue({
       base: expected,
       directories: ["packages/alpha"],
+      optionalDirectories: ["."],
     });
 
     for (const projectDirectory of [undefined, "packages/alpha"]) {
@@ -124,26 +128,77 @@ describe(CompareTaskService, () => {
     expect(branchComparisonService.compareReferences).toHaveBeenLastCalledWith(
       expect.objectContaining({ base: expected }),
     );
+    expect(branchComparisonService.compareReferences).toHaveBeenCalledWith(
+      expect.objectContaining({
+        directories: ["packages/alpha"],
+        optionalDirectories: ["."],
+      }),
+    );
   });
 
-  it("delivers nothing when no project is affected", async () => {
-    captureOutput();
-    affectedProjectsService.list.mockResolvedValue({
-      base: "main",
-      directories: [],
-    });
+  it.each([
+    {
+      compares: false,
+      optionalDirectories: [],
+      title: "no project is affected",
+    },
+    {
+      compares: true,
+      optionalDirectories: ["."],
+      title: "neither side traces what may be",
+    },
+  ])(
+    "delivers nothing when $title",
+    async ({ compares, optionalDirectories }) => {
+      const output = captureOutput();
+      affectedProjectsService.list.mockResolvedValue({
+        base: "main",
+        directories: [],
+        optionalDirectories,
+      });
+      branchComparisonService.compareReferences.mockRejectedValue(
+        new NothingComparedError(),
+      );
 
-    await service.runExecutor({
-      context,
-      options: { configuration: CONFIGURATION },
-    });
+      await expect(
+        service.runExecutor({
+          context,
+          options: { configuration: CONFIGURATION },
+        }),
+      ).resolves.toStrictEqual({ success: true });
 
-    expect(
-      comparisonDeliveryService.deliverNothing,
-    ).toHaveBeenCalledExactlyOnceWith({
-      maximumCharacters: undefined,
-      output: undefined,
-    });
-    expect(branchComparisonService.compareReferences).not.toHaveBeenCalled();
-  });
+      expect(output.stdout()).toBe("No affected projects to compare.\n");
+      expect(
+        comparisonDeliveryService.deliverNothing,
+      ).toHaveBeenCalledExactlyOnceWith({
+        maximumCharacters: undefined,
+        output: undefined,
+      });
+      expect(branchComparisonService.compareReferences).toHaveBeenCalledTimes(
+        compares ? 1 : 0,
+      );
+    },
+  );
+
+  it.each([
+    { error: new NothingComparedError(), projectDirectory: "packages/alpha" },
+    { error: new Error("unreadable"), projectDirectory: undefined },
+  ])(
+    "fails when comparing $projectDirectory ends in $error.name",
+    async ({ error, projectDirectory }) => {
+      affectedProjectsService.list.mockResolvedValue({
+        base: "main",
+        directories: ["packages/alpha"],
+        optionalDirectories: [],
+      });
+      branchComparisonService.compareReferences.mockRejectedValue(error);
+
+      await expect(
+        service.runExecutor({
+          context,
+          options: { configuration: CONFIGURATION, projectDirectory },
+        }),
+      ).rejects.toBe(error);
+    },
+  );
 });

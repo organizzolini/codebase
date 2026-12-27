@@ -108,8 +108,16 @@ export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
 /** Excluded whatever a configuration says: installed packages are no project's own code. */
 export const DEPENDENCY_EXCLUDE_GLOBS = ["**/node_modules/**"] as const;
 
-/** Caches and generated folders left out unless `defaultExclude` replaces them. */
+/**
+ * Keeps the search for projects out of folders whose name starts with a dot.
+ *
+ * Among the default exclusions it bars projects alone: a project's own tsconfig may name files there, such as `.storybook`.
+ */
+export const HIDDEN_FOLDERS_GLOB = "**/.*/**";
+
+/** Hidden, cache and generated folders, left out unless `defaultExclude` replaces them. */
 export const DEFAULT_EXCLUDE_GLOBS = [
+  HIDDEN_FOLDERS_GLOB,
   "**/.nx/**",
   "**/coverage/**",
   "**/dist/**",
@@ -138,7 +146,6 @@ export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
   exclude: "permitted",
   excludeCallees: "forbidden",
   excludeFrom: "forbidden",
-  includeHiddenFolders: "forbidden",
   limits: "permitted",
   projectConfigurationPath: "forbidden",
   projectTsconfigPath: "forbidden",
@@ -212,7 +219,6 @@ export const callidescopeConfigurationSchema: z.ZodType<CallidescopeConfiguratio
     excludeFrom: z.array(z.string()).optional(),
     /** Renamed to `excludeCallees`. */
     ignoreCallees: z.never().optional(),
-    includeHiddenFolders: z.boolean().optional(),
     limits: limitsSchema,
     /** Renamed to `write`. */
     output: z.never().optional(),

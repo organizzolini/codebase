@@ -16,12 +16,16 @@ import { sideOutcomeSchema } from "../side-measurement/side-measurement.constant
 
 import {
   MissingComparedProjectError,
+  NothingComparedError,
   SIDE_PREFIX,
   SIDE_SCRIPT,
 } from "./branch-comparison.constants";
 
 import type { ComparedSide } from "../../comparison.types";
-import type { SideRequest } from "../side-measurement/side-measurement.types";
+import type {
+  MeasuredSide,
+  SideRequest,
+} from "../side-measurement/side-measurement.types";
 import type { CompareReferencesArguments } from "./branch-comparison.types";
 import type { CallidescopeComparison } from "@callidescope/interface";
 import type { Branch, Moves, Side } from "@codebase/processes";
@@ -56,10 +60,12 @@ export class BranchComparisonService {
     folder: string;
     /** Each project's folder before the branch, to the one it has after. */
     moves: Moves;
+    optionalDirectories: readonly string[];
     /** Each moved file's path before, to the one it has after. */
     renames: Moves;
   }): Promise<Record<Side, ComparedSide>> {
-    const { branch, directories, folder } = args;
+    const { branch, folder, optionalDirectories } = args;
+    const directories = [...args.directories, ...optionalDirectories];
     const configurationRoot = path.join(branch.after.directory, folder);
 
     const outcomes = await this.sidesService.exchange({
@@ -89,21 +95,32 @@ export class BranchComparisonService {
     const sides = this.sidesService.readSides(outcomes, (outcome) =>
       "callStacks" in outcome ? outcome : undefined,
     );
-    this.requireProjects(sides);
+    this.requireProjects(sides, args.optionalDirectories);
 
     return sides;
   }
 
-  /** Refuses a named or configured directory neither side holds a project at. */
-  private requireProjects({
-    after,
-    before,
-  }: Record<Side, { readonly absent: readonly string[] }>): void {
-    const missing = before.absent.filter((directory) =>
-      after.absent.includes(directory),
+  /**
+   * Refuses a named or configured directory neither side holds a project at, and sides
+   * without any project, which would read as no change.
+   */
+  private requireProjects(
+    { after, before }: Record<Side, MeasuredSide>,
+    optionalDirectories: readonly string[],
+  ): void {
+    const missing = before.absent.filter(
+      (directory) =>
+        after.absent.includes(directory) &&
+        !optionalDirectories.includes(directory),
     );
 
     if (missing.length > 0) throw new MissingComparedProjectError(missing);
+
+    if (
+      [after, before].every((side) => side.callStacks.projectNames.length === 0)
+    ) {
+      throw new NothingComparedError();
+    }
   }
 
   // 🌎 Public Methods
@@ -144,6 +161,7 @@ export class BranchComparisonService {
         directories: args.directories,
         folder,
         moves,
+        optionalDirectories: args.optionalDirectories ?? [],
         renames,
       });
 

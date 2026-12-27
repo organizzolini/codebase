@@ -6,6 +6,8 @@ export interface AffectedProjects {
   base: string;
   /** Project directories, sorted: those affected, and those deleted. */
   directories: string[];
+  /** The workspace root, when a side of the branch may trace it. */
+  optionalDirectories: string[];
 }
 
 /** Arguments for listing the projects a branch affects. */

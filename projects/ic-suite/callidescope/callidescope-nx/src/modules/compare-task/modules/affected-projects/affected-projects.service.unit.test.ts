@@ -14,7 +14,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AffectedProjectsService } from "./affected-projects.service";
 
-import type { TracedProjects, WorkspaceProject } from "@callidescope/core";
 import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 
@@ -59,6 +58,8 @@ describe(AffectedProjectsService, () => {
     built
       .mock(ConfigurationService)
       .requireProjectTsconfigPath.mockImplementation(String);
+    built.mock(TracedProjectsService).searchesFolder.mockReturnValue(true);
+    built.mock(TracedProjectsService).tracesRoot.mockReturnValue(true);
     vi.mocked(existsSync).mockImplementation(
       (file) => !String(file).includes("unreadable"),
     );
@@ -93,6 +94,7 @@ describe(AffectedProjectsService, () => {
     ).resolves.toStrictEqual({
       base: "origin/main",
       directories: [],
+      optionalDirectories: [],
     });
     expect(built.mock(DeletionsService).list).toHaveBeenCalledWith({
       base: undefined,
@@ -132,74 +134,44 @@ describe(AffectedProjectsService, () => {
     });
   });
 
-  // Each root is traced on one side at least, or on neither.
+  // The comparison leaves a root out of each side that does not trace it.
   it.each([
-    { affected: ["."], compared: true, roots: [""], shape: "alone" },
+    { affected: ["."], asked: true, isTraced: true, shape: "affected" },
+    { asked: false, isTraced: true, shape: "traced and not affected" },
+    // Nx names no project whose files are those of others now.
+    { asked: true, isTraced: false, shape: "no longer traced, perhaps" },
     {
-      affected: ["."],
-      compared: false,
-      roots: ["", "a"],
-      shape: "above others",
-    },
-    {
-      affected: ["."],
-      compared: true,
-      ownConfiguration: true,
-      roots: ["", "a"],
-      shape: "above others, with its own configuration",
-    },
-    {
-      affected: ["."],
-      compared: true,
-      deleted: ["callidescope.config.ts"],
-      roots: ["a"],
-      shape: "that lost its own configuration",
-    },
-    {
-      compared: true,
+      asked: true,
       deleted: ["tsconfig.json"],
-      roots: [],
+      isTraced: false,
       shape: "that lost its program",
     },
-    {
-      compared: false,
-      deleted: ["tsconfig.json"],
-      roots: ["a"],
-      shape: "above others that lost its program",
-    },
-    {
-      affected: ["."],
-      compared: false,
-      isExcluded: true,
-      roots: [],
-      shape: "the configuration excludes",
-    },
+    { asked: false, isTraced: false, shape: "without a program" },
   ])(
-    "covers a root $shape: $compared",
-    async ({
-      affected = [],
-      compared,
-      deleted = [],
-      isExcluded = false,
-      ownConfiguration = false,
-      roots,
-    }) => {
+    "asks about a root $shape: $asked",
+    async ({ affected = [], asked, deleted = [], isTraced, shape }) => {
       stubBranch(affected, deleted);
-      built
-        .mock(ConfigurationService)
-        .hasProjectConfiguration.mockReturnValue(ownConfiguration);
-      built.mock(TracedProjectsService).select.mockReturnValue(
-        createMock<TracedProjects>({
-          fileFilter: { isExcluded: () => isExcluded },
-          startingProjects: roots.map((root) =>
-            createMock<WorkspaceProject>({ root }),
-          ),
-        }),
+      vi.mocked(existsSync).mockReturnValue(
+        shape === "without a program" ? false : deleted.length === 0,
       );
+      built.mock(TracedProjectsService).tracesRoot.mockReturnValue(isTraced);
 
-      await expect(built.instance.list(ARGUMENTS)).resolves.toMatchObject({
-        directories: compared ? ["."] : [],
+      await expect(built.instance.list(ARGUMENTS)).resolves.toStrictEqual({
+        base: "origin/main",
+        directories: [],
+        optionalDirectories: asked ? ["."] : [],
       });
     },
   );
+
+  it("leaves out a deleted program that no search for projects entered", async () => {
+    stubBranch([], ["a/.storybook/tsconfig.json", "a/tsconfig.json"]);
+    built
+      .mock(TracedProjectsService)
+      .searchesFolder.mockImplementation(({ folder }) => folder === "a");
+
+    await expect(built.instance.list(ARGUMENTS)).resolves.toMatchObject({
+      directories: ["a"],
+    });
+  });
 });

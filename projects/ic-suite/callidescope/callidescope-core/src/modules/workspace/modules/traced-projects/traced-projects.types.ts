@@ -6,6 +6,8 @@ import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 /** The projects of one run, and the exclusions they were found under. */
 export interface TracedProjects {
   readonly fileFilter: FileFilter;
+  /** Whether a run of every project leaves out a root holding a program, as others lie beneath. */
+  readonly isRootLeftOut: boolean;
   /** The projects a run was pointed at: the named ones, or every traced one. */
   readonly startingProjects: WorkspaceProject[];
   /** Every project of the workspace, those left untraced included. */

@@ -83,7 +83,11 @@ export class TargetsService {
         ],
         options: {
           configuration,
-          ...(project.isCovered ? {} : { covered: false }),
+          ...(project.checksWorkspace
+            ? { workspace: true }
+            : project.isCovered
+              ? {}
+              : { covered: false }),
         },
         // Nx drops an output whose option is unset, as each is for a check,
         // which therefore restores no report over a newer one.

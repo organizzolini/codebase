@@ -56,6 +56,7 @@ export type {
   TracedRunArguments,
 } from "./modules/callidescope/modules/run/run.types";
 export { NOTHING_CHANGED } from "./modules/comparison/comparison.constants";
+export { NothingComparedError } from "./modules/comparison/modules/branch-comparison/branch-comparison.constants";
 export { BranchComparisonModule } from "./modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/comparison/modules/branch-comparison/branch-comparison.types";

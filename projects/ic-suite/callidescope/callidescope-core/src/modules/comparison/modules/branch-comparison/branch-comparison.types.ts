@@ -10,6 +10,8 @@ export interface CompareReferencesArguments {
   readonly directories: readonly string[];
   /** The ref of the after side; the working tree when undefined. */
   readonly head?: string | undefined;
+  /** Compared beside `directories` on each side that traces them; on neither side is no error. */
+  readonly optionalDirectories?: readonly string[] | undefined;
   /** The workspace root, anywhere inside a repository. */
   readonly workingDirectory: string;
 }

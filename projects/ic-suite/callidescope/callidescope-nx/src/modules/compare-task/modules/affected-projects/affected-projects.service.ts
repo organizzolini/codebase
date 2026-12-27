@@ -36,58 +36,57 @@ export class AffectedProjectsService {
   // 🔏 Private Methods
 
   /**
-   * Whether a side of the branch traces the workspace root: it has a configuration of its
-   * own, or no other project beside it.
+   * Whether a side of the branch may trace the workspace root, for the comparison to settle.
+   * Nx names no root whose files became those of projects beneath it.
    */
   private comparesRoot(args: {
+    affected: readonly string[];
     configuration: ResolvedCallidescopeConfiguration;
     configurationPath: string;
     deleted: readonly string[];
     programPath: string;
     workspaceRoot: string;
   }): boolean {
-    const { configuration, configurationPath, deleted, workspaceRoot } = args;
-    const { projectConfigurationPath } = configuration;
-    const { fileFilter, startingProjects } = this.tracedProjectsService.select({
-      configuration,
-      configurationPath,
-      directories: [],
-      workspaceRoot,
-    });
+    const { configuration, configurationPath, workspaceRoot } = args;
 
     return (
-      !fileFilter.isExcluded(args.programPath) &&
-      (startingProjects.every((project) => project.root === "") ||
-        (projectConfigurationPath !== undefined &&
-          deleted.includes(projectConfigurationPath)) ||
-        this.configurationService.hasProjectConfiguration({
-          project: "",
-          projectConfigurationPath,
-          workspaceConfigurationPath: configurationPath,
-          workspaceRoot,
-        }))
+      args.deleted.includes(args.programPath) ||
+      (existsSync(path.join(workspaceRoot, args.programPath)) &&
+        (args.affected.includes(WORKSPACE_PROJECT_ROOT) ||
+          !this.tracedProjectsService.tracesRoot({
+            configuration,
+            configurationPath,
+            workspaceRoot,
+          })))
     );
   }
 
-  /** The directories holding a program on a side of the branch, the affected and the deleted. */
+  /**
+   * The directories holding a program on a side of the branch, the affected and the deleted,
+   * but the root.
+   */
   private findProjects(args: {
     affected: readonly string[];
+    configuration: ResolvedCallidescopeConfiguration;
     deleted: readonly string[];
     programPath: string;
     workspaceRoot: string;
-  }): Set<string> {
-    const suffix = `/${args.programPath}`;
+  }): string[] {
+    const { configuration, programPath, workspaceRoot } = args;
+    const suffix = `/${programPath}`;
+    const deleted = args.deleted
+      .filter((file) => file.endsWith(suffix))
+      .map((file) => file.slice(0, -suffix.length))
+      .filter((folder) =>
+        this.tracedProjectsService.searchesFolder({ configuration, folder }),
+      );
+    const affected = args.affected.filter(
+      (directory) =>
+        directory !== WORKSPACE_PROJECT_ROOT &&
+        existsSync(path.join(workspaceRoot, directory, programPath)),
+    );
 
-    return new Set([
-      ...args.affected.filter((directory) =>
-        existsSync(path.join(args.workspaceRoot, directory, args.programPath)),
-      ),
-      ...args.deleted
-        // The root's own has no folder before it.
-        .map((file) => `/${file}`)
-        .filter((file) => file.endsWith(suffix))
-        .map((file) => file.slice(1, -suffix.length) || WORKSPACE_PROJECT_ROOT),
-    ]);
+    return [...new Set([...affected, ...deleted])].toSorted();
   }
 
   // 🌎 Public Methods
@@ -119,26 +118,20 @@ export class AffectedProjectsService {
       configuration.projectTsconfigPath,
       "the workspace configuration",
     );
-    const directories = this.findProjects({
+    const branch = {
       affected: affected.map((project) => project.directory),
+      configuration,
       deleted,
       programPath,
       workspaceRoot,
-    });
+    };
 
-    if (
-      directories.has(WORKSPACE_PROJECT_ROOT) &&
-      !this.comparesRoot({
-        configuration,
-        configurationPath,
-        deleted,
-        programPath,
-        workspaceRoot,
-      })
-    ) {
-      directories.delete(WORKSPACE_PROJECT_ROOT);
-    }
-
-    return { base, directories: [...directories].toSorted() };
+    return {
+      base,
+      directories: this.findProjects(branch),
+      optionalDirectories: this.comparesRoot({ ...branch, configurationPath })
+        ? [WORKSPACE_PROJECT_ROOT]
+        : [],
+    };
   }
 }
