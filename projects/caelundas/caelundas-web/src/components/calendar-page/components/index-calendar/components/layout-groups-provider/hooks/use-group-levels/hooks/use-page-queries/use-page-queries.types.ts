@@ -1,32 +1,32 @@
-import type { GroupTree } from "../use-group-level-store/calendar-group-tree.types";
 import type { UseGroupPageOptionsResult } from "../use-group-page-options/use-group-page-options.types";
 import type { AskedParent } from "../use-open-group-reads/use-open-group-reads.types";
-import type { QueryClient } from "@tanstack/react-query";
 
 // 🏷️ Types
 
 /**
- * Turns the pages asked for into queries.
+ * The queries of the asked pages, and the parent of each.
  */
-export interface UsePageQueriesResult {
+export interface PageQueries {
+  parents: string[];
+  queries: (ReturnType<UseGroupPageOptionsResult["groupPageOptions"]> & {
+    enabled: boolean;
+  })[];
+}
+
+/**
+ * The asked pages as queries, the same until what is asked changes.
+ */
+export interface UsePageQueriesResult extends PageQueries {
   /**
    * How one page of groups is read.
    */
   groupPageOptions: UseGroupPageOptionsResult["groupPageOptions"];
-  /**
-   * The queries of the asked pages, and the parent of each.
-   */
-  listPageQueries: (
-    client: QueryClient,
-    tree: GroupTree | null,
-    wanted: Readonly<{
-      asked: ReadonlyMap<string, AskedParent>;
-      open: ReadonlySet<string>;
-    }>,
-  ) => {
-    parents: string[];
-    queries: (ReturnType<UseGroupPageOptionsResult["groupPageOptions"]> & {
-      enabled: boolean;
-    })[];
-  };
+}
+
+/**
+ * The pages asked for, by parent, and the groups open.
+ */
+export interface WantedPages {
+  asked: ReadonlyMap<string, AskedParent>;
+  open: ReadonlySet<string>;
 }

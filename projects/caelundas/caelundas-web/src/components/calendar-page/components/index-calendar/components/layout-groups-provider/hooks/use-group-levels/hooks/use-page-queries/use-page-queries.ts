@@ -1,61 +1,64 @@
-import { useCallback } from "react";
+import { useMemo } from "react";
 
 import { toGroupId } from "../../../../../calendar-providers/hooks/use-open-query/open-places.utilities";
 import { TOP_LEVEL } from "../use-group-level-store/calendar-group-tree.constants";
 import { useGroupPageOptions } from "../use-group-page-options/use-group-page-options";
 
 import type { GroupTree } from "../use-group-level-store/calendar-group-tree.types";
-import type { UseGroupPageOptionsResult } from "../use-group-page-options/use-group-page-options.types";
 import type {
   AskedParent,
   PageRead,
 } from "../use-open-group-reads/use-open-group-reads.types";
-import type { UsePageQueriesResult } from "./use-page-queries.types";
+import type {
+  PageQueries,
+  UsePageQueriesResult,
+  WantedPages,
+} from "./use-page-queries.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🧩 Hook
 
 /**
  * Lists the queries of the asked pages; a closed group keeps what it has, and drops a read still running.
  */
-export function usePageQueries(): UsePageQueriesResult {
+export function usePageQueries(
+  client: QueryClient,
+  tree: GroupTree | null,
+  wanted: Readonly<WantedPages>,
+): UsePageQueriesResult {
+  const { asked, open } = wanted;
+
   // 🪝 Hooks
   const { groupPageOptions } = useGroupPageOptions();
 
   // 🏗 Setup
-  const listPageQueries = useCallback<UsePageQueriesResult["listPageQueries"]>(
-    (client, tree, { asked, open }) => {
-      const parents: string[] = [];
-      const queries: (ReturnType<
-        UseGroupPageOptionsResult["groupPageOptions"]
-      > & {
-        enabled: boolean;
-      })[] = [];
+  // The same lists until what is asked changes: new ones on every render had the timeline redraw without end.
+  const { parents, queries } = useMemo((): PageQueries => {
+    const listed: PageQueries = { parents: [], queries: [] };
 
-      if (tree === null) {
-        return { parents, queries };
+    if (tree === null) {
+      return listed;
+    }
+
+    for (const read of listPageReads(tree, open, asked)) {
+      const options = groupPageOptions(client, tree, read);
+      const status = client.getQueryState(options.queryKey)?.status;
+
+      if (read.isOpen || status !== "pending") {
+        listed.parents.push(read.parent);
+        listed.queries.push({ ...options, enabled: read.isOpen });
       }
+    }
 
-      for (const read of listPageReads(tree, open, asked)) {
-        const options = groupPageOptions(client, tree, read);
-        const status = client.getQueryState(options.queryKey)?.status;
-
-        if (read.isOpen || status !== "pending") {
-          parents.push(read.parent);
-          queries.push({ ...options, enabled: read.isOpen });
-        }
-      }
-
-      return { parents, queries };
-    },
-    [groupPageOptions],
-  );
+    return listed;
+  }, [asked, client, groupPageOptions, open, tree]);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { groupPageOptions, listPageQueries };
+  return { groupPageOptions, parents, queries };
 }
 
 // 🔏 Private Functions
