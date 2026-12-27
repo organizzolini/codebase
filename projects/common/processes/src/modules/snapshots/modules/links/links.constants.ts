@@ -14,7 +14,7 @@ export const DEPENDENCY_FIELDS = [
 export const FOLDER_RANGE = /^(file|link|portal):/;
 
 /** Entries of `node_modules` shared with the checkout; caches never are. */
-export const SHARED_ENTRIES = [".bin", ".modules.yaml", ".pnpm"];
+export const SHARED_ENTRIES = [".bin", ".modules.yaml"];
 
 /** Folders that hold no package of a snapshot. */
 export const SKIPPED_FOLDERS = new Set([".git", "node_modules"]);

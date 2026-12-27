@@ -30,10 +30,11 @@ try {
 }
 ```
 
-`prepare` links from the nearest `node_modules` at or above `workingDirectory` that holds a package, at the same place in each side. With none it throws `NotInstalledError`. Yarn Plug'n'Play fills none, so it is not supported. What a dependency links to depends on its range:
+`prepare` links from the nearest `node_modules` at or above `workingDirectory` that holds a package or pnpm's store, at the same place in each side. With none it throws `NotInstalledError`. Yarn Plug'n'Play fills none, so it is not supported. What a dependency links to is the first of these that applies:
 
-- `workspace:`: the side's own package of that name.
 - `file:`, `link:`, `portal:`: the folder it names, when the side holds it.
+- A link in the dependent's own `node_modules` to a folder the side holds: that folder, whatever the range.
+- `workspace:`: the side's own package of that name.
 - A version range (`*`, `^1.0.0`): the package installed from outside the repository when it satisfies the range, so a fixture of the same name never replaces it. Else the side's own package whose version satisfies it, else what is installed. As in npm, a prerelease such as `1.2.0-beta.1` does not satisfy `^1.0.0`.
 - `npm:`, `catalog:`: only what its installed link leads to.
 

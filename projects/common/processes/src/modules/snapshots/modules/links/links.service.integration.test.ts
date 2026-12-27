@@ -480,6 +480,77 @@ describe(LinksService, () => {
     },
   );
 
+  it.each([
+    { name: "core", range: "^1.0.0", title: "too new", version: "2.0.0" },
+    { name: "core", range: "^1.0.0", title: "unversioned", version: undefined },
+    {
+      name: "alias",
+      range: "workspace:core@*",
+      title: "aliased",
+      version: "2.0.0",
+    },
+  ])(
+    "follows a package's own link to a workspace package, $title, over a package of the name",
+    async ({ name, range, version }) => {
+      expect.hasAssertions();
+
+      const { directory, root } = createHoistedWorkspace("", {
+        "fixtures/named/package.json": manifest(name, {}, "1.0.0"),
+        "packages/app/package.json": manifest("app", { [name]: range }),
+        "packages/core/package.json": manifest("core", {}, version),
+      });
+      symlink(root, `packages/app/node_modules/${name}`, "packages/core");
+      await link({ directory, root });
+
+      expect(
+        realpathSync(path.join(directory, "packages/app/node_modules", name)),
+      ).toBe(path.join(directory, "packages/core"));
+    },
+  );
+
+  it("leaves a link found only at the root to the version asked for", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createHoistedWorkspace("", {
+      "fixtures/core/package.json": manifest("core", {}, "1.0.0"),
+      "packages/app/package.json": manifest("app", { core: "^1.0.0" }),
+      "packages/core/package.json": manifest("core", {}, "2.0.0"),
+    });
+    await link({ directory, root });
+
+    expect(
+      realpathSync(path.join(directory, "packages/app/node_modules/core")),
+    ).toBe(path.join(directory, "fixtures/core"));
+  });
+
+  it.each([".", "projects/app"])(
+    "links a pnpm workspace whose root depends on nothing, run from %s",
+    async (folder) => {
+      expect.hasAssertions();
+
+      const { directory, root } = createWorkspace();
+
+      for (const name of readdirSync(path.join(root, "node_modules"))) {
+        if (![".modules.yaml", ".pnpm"].includes(name)) {
+          rmSync(path.join(root, "node_modules", name), { recursive: true });
+        }
+      }
+
+      const workingDirectory = path.join(root, folder);
+      await link({ directory, root, workingDirectory });
+
+      expect(
+        realpathSync(
+          path.join(directory, "projects/app/node_modules/external"),
+        ),
+      ).toBe(path.join(root, stored("external")));
+      expect(readdirSync(path.join(directory, "node_modules"))).toStrictEqual([
+        ".modules.yaml",
+        ".pnpm",
+      ]);
+    },
+  );
+
   it.each(["file:", "link:", "portal:"])(
     "links a `%s` dependency to the folder it names in the snapshot",
     async (protocol) => {

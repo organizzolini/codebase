@@ -103,7 +103,7 @@ export class LinksService {
   /** The folders at or above one that packages are installed in, nearest first. */
   private findHosts(workingDirectory: string): [string, ...string[]] {
     const folders = this.listAncestors(realpathSync(workingDirectory));
-    // Tools keep caches in a `node_modules` that holds no package.
+    // A `node_modules` of caches alone is a tool's, not an installer's.
     const [nearest, ...others] = folders.filter(
       (folder) =>
         this.listInstalled(path.join(folder, "node_modules")).length > 0,
@@ -119,13 +119,12 @@ export class LinksService {
     return [nearest, ...others];
   }
 
-  /** What the packages installed for a folder hold of a name. */
+  /** What the folders packages are installed in hold of a name. */
   private findInstalled(
     workspace: Workspace,
-    folder: string,
     name: string,
   ): string | undefined {
-    return [path.join(workspace.checkout, folder), ...workspace.hosts]
+    return workspace.hosts
       .flatMap((host) =>
         ["", ".pnpm/node_modules"].map((store) =>
           path.join(host, "node_modules", store, name),
@@ -156,7 +155,7 @@ export class LinksService {
       : [];
   }
 
-  /** The names of the packages installed in a `node_modules` folder, if any. */
+  /** What is installed in a `node_modules` folder: packages, and pnpm's store, which a root without dependencies holds alone. */
   private listInstalled(modules: string, scope = ""): string[] {
     const folder = path.join(modules, scope);
     const entries = existsSync(folder)
@@ -166,7 +165,7 @@ export class LinksService {
     return entries.flatMap((entry) => {
       const name = path.posix.join(scope, entry.name);
 
-      if (entry.name.startsWith(".")) {
+      if (entry.name.startsWith(".") && entry.name !== ".pnpm") {
         return [];
       }
 
@@ -225,7 +224,7 @@ export class LinksService {
   }
 
   /**
-   * What a dependency links to: the folder it names, else an installed package from elsewhere that satisfies it, else the snapshot's.
+   * The folder a dependency names or its own link leads to, else an outside package satisfying it, else the snapshot's.
    */
   private resolveDependency(
     workspace: Workspace,
@@ -246,7 +245,15 @@ export class LinksService {
       if (this.isInside(own, snapshot) && existsSync(own)) return own;
     }
 
-    const installed = this.findInstalled(workspace, folder, name);
+    const linked = this.resolveTarget(
+      workspace,
+      path.join(workspace.checkout, folder, "node_modules", name),
+    );
+
+    // The installer's own answer for this package, whatever its name or version.
+    if (this.isInside(linked ?? "", snapshot)) return linked;
+
+    const installed = linked ?? this.findInstalled(workspace, name);
 
     if (
       installed !== undefined &&
@@ -264,7 +271,9 @@ export class LinksService {
       .map((manifest) => path.join(snapshot, manifest.folder));
 
     // A name alone may be a fixture's, so an installed link chooses first.
-    return copies.find((copy) => copy === installed) ?? copies[0] ?? installed;
+    return copies.includes(installed ?? "")
+      ? installed
+      : (copies[0] ?? installed);
   }
 
   /**

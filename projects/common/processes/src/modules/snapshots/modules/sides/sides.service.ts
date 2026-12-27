@@ -209,7 +209,7 @@ export class SidesService {
       start: SideStart | undefined,
     ): Promise<ExecutionResult> =>
       start === undefined
-        ? { ...NOTHING_RAN }
+        ? NOTHING_RAN
         : this.executionService.executeAsync(start.command, {
             env: start.environment,
             replaceEnvironment: true,
@@ -259,10 +259,6 @@ export class SidesService {
       after: requestFor(branch.after, "after"),
       before: requestFor(branch.before, "before"),
     };
-
-    if (bodies.after === undefined && bodies.before === undefined) {
-      return { after: undefined, before: undefined };
-    }
 
     const folder = this.scratchService.create(prefix);
     const scrub = this.withoutFolder(folder);
