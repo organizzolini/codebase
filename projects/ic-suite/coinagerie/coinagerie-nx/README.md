@@ -53,7 +53,9 @@ other than the one checked out is refused there. List that configuration in
 `inputs`, so that a change to it affects every project.
 
 `--base` defaults to `defaultBase` in `nx.json`, else origin's default branch,
-else `main`.
+else `main`. A local branch of the name wins over
+origin's, even one behind it: `"defaultBase": "origin/main"` or `--base` avoids
+a stale one.
 
 With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
 read again, but an edited `.js`, `.cjs`, `.mjs` or `.json` one, or `.json` file it imports, needs

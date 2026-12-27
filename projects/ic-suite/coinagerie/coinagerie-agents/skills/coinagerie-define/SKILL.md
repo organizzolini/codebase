@@ -98,12 +98,14 @@ moved to a project you did not name then reads as deleted, so compare
 everything when moves matter.
 
 `--base` defaults to origin's default branch, else `main`; in the Nx target,
-to `defaultBase` in `nx.json` first.
+to `defaultBase` in `nx.json` first. A local branch wins over origin's of
+that name, even a stale one: name `origin/main` to avoid that.
 
 It needs a git repository with packages installed. Packages come from the
 nearest `node_modules` at or above the working directory; Yarn Plug'n'Play is
-not supported. Each side's heap is 30% of the memory there is:
-`NODE_OPTIONS=--max-old-space-size=<megabytes>` sets another. Each ref is
+not supported. Each side's heap is 30% of the memory there is, not counting what
+other programs use: `NODE_OPTIONS=--max-old-space-size=<megabytes>` sets a
+smaller one. Each ref is
 measured with its own configuration, and both with the packages installed now.
 
 ### Reading the comparison

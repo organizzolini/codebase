@@ -87,7 +87,7 @@ describe("the packed coinagerie command", () => {
     });
     commit("second");
     // A comparison needs installed packages, which both sides link to.
-    fs.mkdirSync(path.join(directory, "node_modules"));
+    writeFileTree(directory, { "node_modules/installed/index.js": "" });
 
     return directory;
   }
