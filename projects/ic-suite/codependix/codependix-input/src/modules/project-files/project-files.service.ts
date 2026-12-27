@@ -54,6 +54,17 @@ export class ProjectFilesService {
     );
   }
 
+  /** Whether a folder is the project's own, and not one of those excluded. */
+  private isEntered(
+    folder: string,
+    { excludedNames, nestedRoots }: ListFilesArguments,
+  ): boolean {
+    return (
+      excludedNames?.has(path.basename(folder)) !== true &&
+      nestedRoots?.includes(folder) !== true
+    );
+  }
+
   /** A file as told from its project's folder, with forward slashes. */
   private toProjectPath(project: ProjectFolder, fileName: string): string {
     return path
@@ -88,22 +99,18 @@ export class ProjectFilesService {
 
   /** The files beneath a folder, absolute and sorted; none where it is missing. */
   listFiles(args: ListFilesArguments): string[] {
-    const { directory, excludedNames, nestedRoots, pattern } = args;
     const files: string[] = [];
-    const folders = existsSync(directory) ? [directory] : [];
+    const folders = existsSync(args.directory) ? [args.directory] : [];
 
     // Grows as it is read: each folder adds those beneath it.
     for (const folder of folders) {
       for (const entry of readdirSync(folder, { withFileTypes: true })) {
         const target = path.join(folder, entry.name);
 
-        if (!entry.isDirectory()) {
-          if (pattern.test(entry.name)) files.push(target);
-        } else if (
-          excludedNames?.has(entry.name) !== true &&
-          nestedRoots?.includes(target) !== true
-        ) {
-          folders.push(target);
+        if (entry.isDirectory()) {
+          if (this.isEntered(target, args)) folders.push(target);
+        } else if (args.pattern.test(entry.name)) {
+          files.push(target);
         }
       }
     }
