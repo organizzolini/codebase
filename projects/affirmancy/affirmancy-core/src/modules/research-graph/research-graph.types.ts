@@ -2,7 +2,7 @@ import type { PromptSubject } from "../prompt/prompt.types";
 import type {
   RESEARCH_STATE,
   THREAD_APPLICATION,
-  THREAD_KINDS,
+  THREAD_KIND,
 } from "./research-graph.constants";
 import type { SubjectType } from "@codebase/affirmancy-db";
 import type { ThreadStart } from "@codebase/inference";
@@ -27,8 +27,8 @@ export interface ResearchThreadStart {
 /** What a node returns to merge into the state. */
 export type ResearchUpdate = typeof RESEARCH_STATE.Update;
 
-/** Which graph a thread was of. */
-export type ThreadKind = (typeof THREAD_KINDS)[number];
+/** The kind stamped on a thread's metadata. */
+export type ThreadKind = typeof THREAD_KIND;
 
 /** What a thread is about, saved on each of its checkpoints. */
 export interface ThreadMetadata {

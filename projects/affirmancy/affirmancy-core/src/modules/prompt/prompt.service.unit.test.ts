@@ -41,17 +41,6 @@ describe(PromptService, () => {
     );
   });
 
-  it("renders the affirmations document prompt over search results", async () => {
-    const service = await buildService();
-
-    expect(
-      service.affirmationsGenerateDocumentFromSources({
-        sources: "SOURCES TEXT",
-        subject: SUBJECT,
-      }),
-    ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateDocumentFromSources);
-  });
-
   it("renders the affirmations source analysis prompt", async () => {
     const service = await buildService();
 

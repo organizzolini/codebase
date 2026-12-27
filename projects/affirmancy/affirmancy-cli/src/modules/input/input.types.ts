@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { COMMAND_FLAGS } from "../../affirmancy-cli.constants";
-import type { ThreadKind, ThreadViewFormat } from "@codebase/affirmancy-core";
+import type { ThreadViewFormat } from "@codebase/affirmancy-core";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 
 /** The flags `generate-affirmations` was given on the command line. */
@@ -67,9 +67,6 @@ export interface ThreadInput {
 
 /** The flags `threads` was given on the command line. */
 export interface ThreadsFlags {
-  /** Only threads of this kind, as given. */
-  readonly kind?: string;
-
   /** How many threads at most, as given. */
   readonly limit?: string;
 
@@ -79,9 +76,6 @@ export interface ThreadsFlags {
 
 /** What `threads` works from once every input is resolved. */
 export interface ThreadsInput {
-  /** Only threads of this kind. */
-  readonly kind?: ThreadKind;
-
   /** How many threads at most. */
   readonly limit: number;
 
