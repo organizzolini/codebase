@@ -143,6 +143,26 @@ export class NestjsProjectService {
     return explored;
   }
 
+  /** Imports a project's files, warning of each rejection that its code leaves unhandled. */
+  private async loadProject<Result>(
+    project: NestjsProject,
+    action: (importFile: ImportFile) => Promise<Result>,
+  ): Promise<Result> {
+    return this.typescriptService.loadProject(project, action, (reason) => {
+      const message = reason instanceof Error ? reason.message : String(reason);
+
+      this.logger.warn(
+        "🫨 Ignored a rejection that a project's code did not handle",
+        undefined,
+        {
+          project: project.name,
+          // The lines after the first list what required the file.
+          reason: message.split("\n")[0],
+        },
+      );
+    });
+  }
+
   // 🌎 Public Methods
 
   /** Describes a project, noting whether it bootstraps a root module. */
@@ -195,7 +215,7 @@ export class NestjsProjectService {
   ): Promise<NestjsExploredModule[]> {
     // Its files stay loadable until the container has every module, since
     // asynchronous `imports` may import more of them.
-    return this.typescriptService.loadProject(project, async (importFile) =>
+    return this.loadProject(project, async (importFile) =>
       this.bootProject(project, importFile),
     );
   }
@@ -204,7 +224,7 @@ export class NestjsProjectService {
   public async listModuleClasses(
     project: NestjsProject,
   ): Promise<Map<Type<unknown>, string>> {
-    return this.typescriptService.loadProject(project, async (importFile) =>
+    return this.loadProject(project, async (importFile) =>
       this.moduleClassesService.listModuleClasses(project, importFile),
     );
   }

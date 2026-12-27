@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { setTimeout } from "node:timers/promises";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -18,6 +18,10 @@ describe(InertFactoriesService, () => {
 
   beforeEach(async () => {
     ({ instance: service } = await buildTestingModule(InertFactoriesService));
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("resolves with its dependencies", async () => {
@@ -48,11 +52,14 @@ describe(InertFactoriesService, () => {
 
     return waiting === undefined
       ? NestFactory.create()
-      : service.run({ waiting }, async () => {
-          const created = await NestFactory.create();
+      : service.run(
+          { onRejection: vi.fn<(reason: unknown) => void>(), waiting },
+          async () => {
+            const created = await NestFactory.create();
 
-          return created;
-        });
+            return created;
+          },
+        );
   }
 
   it("lets a start go on with a stand-in only while its import is unfinished", async () => {
@@ -75,6 +82,53 @@ describe(InertFactoriesService, () => {
 
     expect(settled).toHaveBeenCalledExactlyOnceWith(STAND_IN);
     expect(create(fileName)).toBe("started");
+  });
+
+  it("replaces the copies a folder finds before anything imports them", async () => {
+    const root = createTemporaryDirectory("codependix-factories");
+    writeFileTree(root, {
+      "node_modules/@nestjs/core/index.js":
+        "exports.NestFactory = { create: () => 'started' };",
+      "node_modules/@nestjs/core/package.json": '{ "name": "@nestjs/core" }',
+      "node_modules/nest-commander/index.js": "throw new Error('broken');",
+      "node_modules/nest-commander/package.json":
+        '{ "name": "nest-commander" }',
+    });
+
+    await service.prepare(root);
+    await service.prepare(createTemporaryDirectory("codependix-factories"));
+    const fileName = path.join(root, "node_modules/@nestjs/core/index.js");
+
+    expect(create(fileName)).toBe("started");
+    await expect(create(fileName, new Set())).resolves.toBe(STAND_IN);
+  });
+
+  it("tells of every rejection of an import, however late, and no other", async () => {
+    const onRejection = vi.fn<(reason: unknown) => void>();
+    const listenerCount = vi.spyOn(process, "listenerCount");
+    const late = new Error("late");
+
+    const fail = async (): Promise<void> => {
+      await setTimeout(20);
+      throw late;
+    };
+
+    await service.run({ onRejection, waiting: new Set() }, async () => {
+      void fail();
+      await Promise.resolve();
+    });
+    await setTimeout(50);
+
+    expect(onRejection).toHaveBeenCalledExactlyOnceWith(late);
+
+    const listener = process.listeners("unhandledRejection").at(-1);
+
+    expect(() => listener?.(late, Promise.resolve())).not.toThrow();
+
+    listenerCount.mockReturnValue(1);
+
+    expect(() => listener?.(late, Promise.resolve())).toThrow(late);
+    expect(() => listener?.("late", Promise.resolve())).toThrow("late");
   });
 
   it("leaves another package, and one whose factory is not there, alone", async () => {

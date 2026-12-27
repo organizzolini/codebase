@@ -10,6 +10,14 @@ export interface ImportedSpecifier {
   readonly specifier: string;
 }
 
+/** How far the import under way has come. */
+export interface ImportProgress {
+  /** Whether its first module is loaded, which hears of the start. */
+  hasLoaded: boolean;
+  /** Whether code runs, or ran, that importing again would run again. */
+  hasStarted: boolean;
+}
+
 /** What a file exports, by name. */
 export type LoadedFile = Readonly<Record<string, unknown>> & {
   readonly default?: Readonly<Record<string, unknown>>;

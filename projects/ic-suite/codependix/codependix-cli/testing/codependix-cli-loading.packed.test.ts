@@ -105,6 +105,25 @@ ${after}`;
     return path.join(directory, "node_modules", NODE_PACKAGE, "bin/node");
   }
 
+  /** Measures a workspace with one version of Node. */
+  async function measureWith(
+    node: string,
+    directory: string,
+  ): Promise<Awaited<ReturnType<typeof codependix>>> {
+    return packed
+      .command(node, [
+        path.join(
+          packed.directory,
+          "node_modules/@codependix/cli/dist/src/codependix-cli.main.js",
+        ),
+        "measure",
+        "--config",
+        path.join(directory, "codependix.config.json"),
+      ])
+      .inDirectory(directory)
+      .run();
+  }
+
   it("loads CommonJS and ES module projects on this Node and the lowest it claims", async () => {
     expect.hasAssertions();
 
@@ -140,23 +159,61 @@ export class Reader {
     installNestjs(directory);
 
     for (const node of [process.execPath, lowest]) {
-      const result = await packed
-        .command(node, [
-          path.join(
-            packed.directory,
-            "node_modules/@codependix/cli/dist/src/codependix-cli.main.js",
-          ),
-          "measure",
-          "--config",
-          path.join(directory, "codependix.config.json"),
-        ])
-        .inDirectory(directory)
-        .run();
+      const result = await measureWith(node, directory);
 
       expect(result.exitCode).toBe(1);
       expect(result.stderr).not.toContain("Could not load");
       expect(result.stderr).toContain("nestjsModules common: app-alone");
       expect(result.stderr).toContain("nestjsModules modern: app-alone");
+    }
+  });
+
+  it("runs an ES module project once, whatever it throws, and warns of a rejection", async () => {
+    expect.hasAssertions();
+
+    const lowest = await installLowestNode();
+    const directory = writeRepository(
+      {
+        ...nestjsProject(
+          "parsing",
+          {
+            "app.module.ts": `import { appendFileSync } from "node:fs";
+appendFileSync("ran", "x");
+JSON.parse("");
+`,
+          },
+          { type: "module" },
+        ),
+        ...nestjsProject(
+          "rejecting",
+          {
+            "app.module.ts": appModule(
+              "./users.module.js",
+              'void Promise.reject(new Error("no database"));\n',
+            ),
+            "users.module.ts": USERS,
+          },
+          { type: "module" },
+        ),
+      },
+      undefined,
+      RULES,
+    );
+    installNestjs(directory);
+
+    for (const node of [process.execPath, lowest]) {
+      fs.rmSync(path.join(directory, "ran"), { force: true });
+      const result = await measureWith(node, directory);
+
+      expect(result.exitCode).toBe(1);
+      expect(result.stderr).toContain(
+        "Could not load parsing, at src/app.module.ts: Unexpected end of JSON input",
+      );
+      expect(result.stderr).toContain("nestjsModules rejecting: app-alone");
+      expect(result.stderr).toMatch(
+        /did not handle.*"project":"rejecting","reason":"no database"/u,
+      );
+      expect(fs.readFileSync(path.join(directory, "ran"), "utf8")).toBe("x");
     }
   });
 
@@ -290,6 +347,9 @@ createServer().listen(0);
     const measured = await codependix(directory, ["measure"]);
 
     expect(measured.stderr).not.toContain("Could not load");
+    expect(measured.stderr).toMatch(
+      /Judged no project that `exclude` names.*"projects":\["broken"\]/u,
+    );
     expect(measured.stderr).toContain("nestjsModules web: app-alone");
 
     const compared = await codependix(directory, ["compare"]);

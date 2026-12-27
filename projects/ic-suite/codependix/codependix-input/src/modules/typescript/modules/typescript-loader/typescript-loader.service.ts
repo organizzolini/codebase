@@ -10,9 +10,11 @@ import { InertFactoriesService } from "./modules/inert-factories/inert-factories
 import { TypescriptCompilerService } from "./modules/typescript-compiler/typescript-compiler.service";
 import {
   describeExit,
+  describeStart,
   MODULE_NOT_FOUND,
   PROGRAM_QUERY,
   ProjectLoadError,
+  START_LISTENER,
   UnsupportedNodeError,
 } from "./typescript-loader.constants";
 
@@ -21,8 +23,10 @@ import type {
   ProjectOptions,
   TypescriptProject,
 } from "../../typescript.types";
+import type { OnRejection } from "./modules/inert-factories/inert-factories.types";
 import type {
   ImportedSpecifier,
+  ImportProgress,
   LoadedFile,
   LoadingProject,
 } from "./typescript-loader.types";
@@ -55,12 +59,40 @@ export class TypescriptLoaderService {
   /** The ES modules compiled for the import under way. */
   private readonly linking = new Set<string>();
 
+  /** How many imports were given a listener, each of which Node must run anew. */
+  private listenerCount = 0;
+
   /** What a program compiled each file to, for those that could not be linked without. */
   private readonly programFiles = new Map<string, string>();
+
+  /** How far the import under way has come. */
+  private progress: ImportProgress = { hasLoaded: false, hasStarted: false };
+
+  /** What a program compiled each file to that running code imports, whose URL stays the same. */
+  private readonly requiredFiles = new Map<string, string>();
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Compiles one ES module: as a program at once where importing it again would run code twice. */
+  private compileModule(fileName: string, options: ProjectOptions): string {
+    if (this.progress.hasStarted && !this.requiredFiles.has(fileName)) {
+      const compiled = this.typescriptCompilerService.compileProgram(
+        [fileName],
+        options,
+      );
+
+      for (const [compiledName, source] of compiled) {
+        this.requiredFiles.set(compiledName, source);
+      }
+    }
+
+    return (
+      this.requiredFiles.get(fileName) ??
+      this.typescriptCompilerService.compile(fileName, options)
+    );
+  }
 
   /** The project's own file an import leads to, if any. */
   private findOwn({
@@ -77,7 +109,7 @@ export class TypescriptLoaderService {
 
   /**
    * Imports one file. ES modules that import a type as if it were a value cannot be linked, so they
-   * are compiled again as a program, which drops it. None of them has run by then.
+   * are compiled again as a program, which drops it, unless anything has run by then.
    */
   private async importFile(
     fileName: string,
@@ -89,6 +121,7 @@ export class TypescriptLoaderService {
       .relative(loading.absoluteRoot, fileName)
       .replaceAll("\\", "/");
     this.linking.clear();
+    this.progress = { hasLoaded: false, hasStarted: false };
 
     try {
       // A CommonJS host turns `import()` into `require()`, which takes no file URL;
@@ -135,9 +168,10 @@ export class TypescriptLoaderService {
     return loaded.default?.["__esModule"] === true ? loaded.default : loaded;
   }
 
-  /** Whether an import failed before any of its new ES modules ran. */
+  /** Whether an import failed before any of its code ran, which can fail in the same way. */
   private isLinkFailure(error: unknown): boolean {
     return (
+      !this.progress.hasStarted &&
       this.linking.size > 0 &&
       (error instanceof SyntaxError ||
         (error instanceof Error &&
@@ -170,7 +204,34 @@ export class TypescriptLoaderService {
       shortCircuit: true,
       source:
         this.programFiles.get(fileName) ??
-        this.typescriptCompilerService.compile(fileName, options),
+        (isModule
+          ? this.compileModule(fileName, options)
+          : this.typescriptCompilerService.compile(fileName, options)),
+    };
+  }
+
+  /** Has the first module of an import tell when its code starts to run. */
+  private markStart(loaded: LoadFunctionOutput): LoadFunctionOutput {
+    if (this.progress.hasLoaded) return loaded;
+
+    this.progress.hasLoaded = true;
+
+    // Any other kind of module is run as it is loaded.
+    if (loaded.format !== "module") {
+      this.progress.hasStarted = true;
+
+      return loaded;
+    }
+
+    this.listenerCount += 1;
+    const source =
+      typeof loaded.source === "string"
+        ? loaded.source
+        : new TextDecoder().decode(loaded.source);
+
+    return {
+      ...loaded,
+      source: `${describeStart(this.listenerCount)}${source.replace(/^#!/u, "//")}`,
     };
   }
 
@@ -191,10 +252,12 @@ export class TypescriptLoaderService {
       load: (url, context, nextLoad) => {
         const fileName = this.readFileName(url);
 
-        return fileName !== undefined &&
-          this.typescriptCompilerService.isCompiled(fileName)
-          ? this.loadSource(fileName, context, options)
-          : nextLoad(url, context);
+        return this.markStart(
+          fileName !== undefined &&
+            this.typescriptCompilerService.isCompiled(fileName)
+            ? this.loadSource(fileName, context, options)
+            : nextLoad(url, context),
+        );
       },
       resolve: (specifier, context, nextResolve) => {
         const resolved = this.resolveImport(
@@ -241,17 +304,26 @@ export class TypescriptLoaderService {
   }
 
   /** Reads a project's options, and has its files compiled under them. */
-  private startLoading(project: TypescriptProject): {
+  private async startLoading(
+    project: TypescriptProject,
+    onRejection: OnRejection,
+  ): Promise<{
     readonly hooks: ModuleHooks;
     readonly loading: LoadingProject;
-  } {
+  }> {
     const options = this.typescriptCompilerService.readOptions(project);
+
+    await this.inertFactoriesService.prepare(project.absoluteRoot);
+    Reflect.set(globalThis, START_LISTENER, () => {
+      this.progress.hasStarted = true;
+    });
 
     return {
       hooks: this.registerHooks(options),
       loading: {
         absoluteRoot: project.absoluteRoot,
         fileName: undefined,
+        onRejection,
         options,
         projectName: project.name,
         waiting: new Set(),
@@ -269,7 +341,12 @@ export class TypescriptLoaderService {
   /** An ES module that requires a CommonJS file, and exports what that does. */
   private wrapCommonjs(fileName: string): string {
     const file = JSON.stringify(fileName);
+    const { progress } = this;
+    const { hasStarted } = progress;
+    // It runs here, and again when it is required again, unless it finishes.
+    progress.hasStarted = true;
     const loaded = nodeModule.createRequire(fileName)(fileName) as unknown;
+    progress.hasStarted = hasStarted;
     const names = Object.keys(loaded ?? {}).filter(
       (name) => name !== "default" && name !== "__esModule",
     );
@@ -289,13 +366,15 @@ export class TypescriptLoaderService {
 
   /**
    * Runs what imports a project's files and builds its container, compiling each file under the
-   * project's compiler options. A failure names the project and the file.
+   * project's compiler options. A failure names the project and the file, and a rejection that
+   * nothing in the project handles is told of.
    */
   public async loadProject<Result>(
     project: TypescriptProject,
     action: (importFile: ImportFile) => Promise<Result>,
+    onRejection: OnRejection,
   ): Promise<Result> {
-    const { hooks, loading } = this.startLoading(project);
+    const { hooks, loading } = await this.startLoading(project, onRejection);
     // The project's code may end the process, which must never pass for a success.
     const reportExit = (): void => {
       process.stderr.write(describeExit(loading));

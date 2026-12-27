@@ -31,11 +31,16 @@ const LOADER = {
     loadProject: async <Result>(
       _project: NestjsProject,
       load: (importFile: ImportFile) => Promise<Result>,
-    ): Promise<Result> =>
-      load(
+      onRejection: (reason: unknown) => void,
+    ): Promise<Result> => {
+      onRejection(new Error("no database\nmore"));
+      onRejection("no reason");
+
+      return load(
         async (fileName) =>
           (await import(fileName)) as Readonly<Record<string, unknown>>,
-      ),
+      );
+    },
   },
 };
 
@@ -355,6 +360,20 @@ describe(NestjsProjectService, () => {
           project: "codependix-nestjs-modules",
         },
       );
+    });
+
+    it("warns of each rejection the project's code leaves unhandled", async () => {
+      mockApplicationContext();
+
+      await service.exploreProject(buildProject(undefined));
+
+      for (const reason of ["no database", "no reason"]) {
+        expect(logger.warn).toHaveBeenCalledWith(
+          "🫨 Ignored a rejection that a project's code did not handle",
+          undefined,
+          { project: "codependix-nestjs-modules", reason },
+        );
+      }
     });
 
     it("builds the container in preview mode so nothing is instantiated", async () => {

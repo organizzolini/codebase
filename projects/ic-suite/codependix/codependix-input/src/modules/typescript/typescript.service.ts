@@ -64,12 +64,20 @@ export class TypescriptService {
     );
   }
 
-  /** Runs what imports a project's files, decorators included, starting no application. */
+  /**
+   * Runs what imports a project's files, decorators included, starting no application. It tells of
+   * each rejection that nothing in the project handles.
+   */
   async loadProject<Result>(
     project: TypescriptProject,
     action: (importFile: ImportFile) => Promise<Result>,
+    onRejection: (reason: unknown) => void,
   ): Promise<Result> {
-    return this.typescriptLoaderService.loadProject(project, action);
+    return this.typescriptLoaderService.loadProject(
+      project,
+      action,
+      onRejection,
+    );
   }
 
   /** The compiler options of a project's configurations, which say where its imports lead. */

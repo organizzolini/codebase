@@ -10,6 +10,16 @@ export const SUPPORTED_NODE = "22.15 or newer, or 23.5 or newer";
 /** Marks the URL of a file imported anew, once a program has compiled it. */
 export const PROGRAM_QUERY = "?program";
 
+/** Name of the global function that the first statement of an import calls. */
+export const START_LISTENER = "codependixImportStarted";
+
+/**
+ * Goes before the source of the first module of an import, on its first line. Dependencies run in
+ * order, so this one runs before all others, and only once every one of them is linked.
+ */
+export const describeStart = (count: number): string =>
+  `import "data:text/javascript,globalThis.${START_LISTENER}?.()//${String(count)}";`;
+
 /** Code of the error for an import that leads nowhere. */
 export const MODULE_NOT_FOUND = "ERR_MODULE_NOT_FOUND";
 

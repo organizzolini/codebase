@@ -123,10 +123,15 @@ describe(TypescriptService, () => {
     const action = vi.fn<() => Promise<string>>();
     vi.mocked(typescriptLoaderService.loadProject).mockResolvedValue("loaded");
 
-    await expect(service.loadProject(project, action)).resolves.toBe("loaded");
+    const onRejection = vi.fn<(reason: unknown) => void>();
+
+    await expect(
+      service.loadProject(project, action, onRejection),
+    ).resolves.toBe("loaded");
     expect(typescriptLoaderService.loadProject).toHaveBeenCalledWith(
       project,
       action,
+      onRejection,
     );
   });
 

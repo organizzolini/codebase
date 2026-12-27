@@ -1,5 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createRequire } from "node:module";
+import path from "node:path";
+import { setImmediate } from "node:timers/promises";
+import { pathToFileURL } from "node:url";
 
 import { Injectable } from "@nestjs/common";
 
@@ -27,6 +30,9 @@ export class InertFactoriesService {
   /** The import that the running code belongs to, if any. */
   private readonly imports = new AsyncLocalStorage<InertImport>();
 
+  /** Whether rejections are heard of yet; a project's may come long after its import. */
+  private isListening = false;
+
   /** The factories already replaced; a workspace may install several copies. */
   private readonly replaced = new WeakSet<object>();
 
@@ -47,7 +53,39 @@ export class InertFactoriesService {
     });
   }
 
+  /** Tells the import a rejection belongs to of it. Any other ends the process, as without this. */
+  private reportRejection(reason: unknown): void {
+    const current = this.imports.getStore();
+
+    if (current !== undefined) {
+      current.onRejection(reason);
+    } else if (process.listenerCount("unhandledRejection") === 1) {
+      throw reason instanceof Error ? reason : new Error(String(reason));
+    }
+  }
+
   // 🌎 Public Methods
+
+  /**
+   * Makes the factories a folder's code would find inert before any of it runs, since several
+   * versions of Node.js run no hook for what an installed CommonJS file requires.
+   */
+  public async prepare(folder: string): Promise<void> {
+    const { resolve } = createRequire(path.join(folder, "package.json"));
+
+    for (const specifier of Object.keys(FACTORIES)) {
+      try {
+        const fileName = resolve(specifier);
+        // Imported first: some versions cannot require ES modules in a cycle until they have run.
+        await import(
+          process.platform === "win32" ? pathToFileURL(fileName).href : fileName
+        );
+        this.replace(specifier, fileName);
+      } catch {
+        // Not installed, or broken, which whatever imports it will say.
+      }
+    }
+  }
 
   /** Makes the factory of a package inert during an import, given the file an import of it leads to. */
   public replace(specifier: string, fileName: string): void {
@@ -86,6 +124,19 @@ export class InertFactoriesService {
     current: InertImport,
     action: () => Promise<Result>,
   ): Promise<Result> {
-    return this.imports.run(current, action);
+    if (!this.isListening) {
+      this.isListening = true;
+      process.on("unhandledRejection", (reason) => {
+        this.reportRejection(reason);
+      });
+    }
+
+    return this.imports.run(current, async () => {
+      const result = await action();
+      // Node tells of a rejection only once everything that is ready has run.
+      await setImmediate();
+
+      return result;
+    });
   }
 }

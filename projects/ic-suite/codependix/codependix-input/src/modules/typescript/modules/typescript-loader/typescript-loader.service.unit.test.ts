@@ -34,6 +34,9 @@ const ENTRY = "node_modules/entry/index.mjs";
 
 const ENTRY_SOURCE = 'export * from "../../decorated.ts";\n';
 
+/** How long a test may take that compiles a program, in milliseconds. */
+const PROGRAM_TIMEOUT = 60_000;
+
 describe(TypescriptLoaderService, () => {
   let service: TypescriptLoaderService;
 
@@ -56,6 +59,7 @@ describe(TypescriptLoaderService, () => {
   async function load(
     files: Record<string, string>,
     tsconfig?: object,
+    onRejection: (reason: unknown) => void = vi.fn<(reason: unknown) => void>(),
   ): Promise<Record<string, unknown>> {
     const root = createTemporaryDirectory("codependix-loader");
 
@@ -67,8 +71,10 @@ describe(TypescriptLoaderService, () => {
         : { "tsconfig.json": JSON.stringify(tsconfig) }),
     });
 
-    return service.loadProject(describeProject(root), async (importFile) =>
-      importFile(path.join(root, ENTRY)),
+    return service.loadProject(
+      describeProject(root),
+      async (importFile) => importFile(path.join(root, ENTRY)),
+      onRejection,
     );
   }
 
@@ -346,6 +352,106 @@ export const routes = [...new application.Router()];
     expect(started).toStrictEqual(["own"]);
   });
 
+  it.each([
+    ["what it runs", 'JSON.parse("");', "Unexpected end of JSON input"],
+    [
+      "an import it makes as it runs",
+      "await import(String('./missing.js'));",
+      "missing.js",
+    ],
+    [
+      "a CommonJS file it imports",
+      'import "./legacy/index.js";',
+      "Unexpected end of JSON input",
+    ],
+    [
+      "a compiled CommonJS file it imports",
+      'import "./compiled.cjs";',
+      "Unexpected end of JSON input",
+    ],
+  ])(
+    "runs an ES module once, and gives the error of %s",
+    async (_kind, statement, message) => {
+      const ran: string[] = [];
+      vi.stubGlobal("ran", ran);
+      const broken = 'globalThis.ran.push("broken");\nJSON.parse("");\n';
+
+      await expect(
+        load({
+          "compiled.cts": broken.replace("globalThis", "(globalThis as any)"),
+          "decorated.ts": `import "./first.js";\n(globalThis as any).ran.push("own");\n${statement}\nexport const value = 1;\n`,
+          "first.js": '#!/usr/bin/env node\nglobalThis.ran.push("first");\n',
+          "legacy/index.js": broken,
+          "legacy/package.json": "{}",
+          "package.json": '{ "type": "module" }',
+        }),
+      ).rejects.toThrow(message);
+      expect(new Set(ran).size).toBe(ran.length);
+      expect(ran.length).toBeGreaterThan(0);
+    },
+  );
+
+  it(
+    "compiles again when only a finished CommonJS file has run",
+    async () => {
+      const ran: string[] = [];
+      vi.stubGlobal("ran", ran);
+
+      const loaded = await load({
+        "common.cts": '(globalThis as any).ran.push("common");\n',
+        "decorated.ts":
+          'import "./common.cjs";\nimport { Shape } from "./shape.js";\nexport { Shape };\nexport const value = 1;\n',
+        "package.json": '{ "type": "module" }',
+        "shape.ts": "export interface Shape { side: number }\n",
+      });
+
+      expect(loaded["value"]).toBe(1);
+      expect(ran).toStrictEqual(["common"]);
+    },
+    PROGRAM_TIMEOUT,
+  );
+
+  it.each([
+    ["a CommonJS file", "commonjs", 'import "./library/index";'],
+    ["a running ES module", "module", 'await import("./library/index.js");'],
+  ])(
+    "drops an import of nothing but types from what %s leads to",
+    async (_kind, type, statement) => {
+      const ran: string[] = [];
+      vi.stubGlobal("ran", ran);
+
+      const loaded = await load({
+        "decorated.ts": `(globalThis as any).ran.push("own");\n${statement}\nexport const value = 1;\n`,
+        "library/index.ts":
+          'import { Shape } from "./shape.js";\nexport { Shape };\n(globalThis as any).ran.push("library");\n',
+        "library/package.json": '{ "type": "module" }',
+        "library/shape.ts": "export interface Shape { side: number }\n",
+        "package.json": JSON.stringify({ type }),
+      });
+
+      expect(loaded["value"]).toBe(1);
+      expect(ran.toSorted()).toStrictEqual(["library", "own"]);
+    },
+    PROGRAM_TIMEOUT,
+  );
+
+  it("tells of a rejection that nothing handles, and reads on", async () => {
+    const reasons: unknown[] = [];
+
+    const loaded = await load(
+      {
+        "decorated.ts":
+          'void Promise.reject(new Error("no database"));\nexport const value = 1;\n',
+        "package.json": '{ "type": "module" }',
+      },
+      undefined,
+      (reason) => reasons.push(reason),
+    );
+
+    expect(loaded["value"]).toBe(1);
+    expect(reasons).toStrictEqual([new Error("no database")]);
+  });
+
   it("names the project, the file and the way out when one cannot be loaded", async () => {
     await expect(
       load({
@@ -362,6 +468,7 @@ export const routes = [...new application.Router()];
           await Promise.resolve();
           throw new Error("no container");
         },
+        vi.fn<(reason: unknown) => void>(),
       ),
     ).rejects.toThrow("Could not load example: no container.");
   });
@@ -376,6 +483,7 @@ export const routes = [...new application.Router()];
         process.listeners("exit").at(-1)?.(0);
         await Promise.resolve();
       },
+      vi.fn<(reason: unknown) => void>(),
     );
 
     expect(write).toHaveBeenCalledWith(
