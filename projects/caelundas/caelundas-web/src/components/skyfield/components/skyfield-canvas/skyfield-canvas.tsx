@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
 
-import { publishSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { useSkyfieldBodies } from "./hooks/use-skyfield-bodies/use-skyfield-bodies";
 import { useSkyfieldPaint } from "./hooks/use-skyfield-paint/use-skyfield-paint";
@@ -35,6 +35,7 @@ export function SkyfieldCanvas(
   const { almanac, highlight, symbols } = scene;
 
   // 🪝 Hooks
+  const { publishSkyfieldProjection } = useSkyfieldStore();
   const { view } = useSkyfieldView({ frame, scene });
   const { wheelShapes } = useSkyfieldWheel({ options, symbols, view });
   const { bodyShapes } = useSkyfieldBodies({
@@ -64,13 +65,13 @@ export function SkyfieldCanvas(
     if (canvas) {
       publishSkyfieldProjection({ canvas, view, wheelShapes });
     }
-  }, [canvasReference, wheelShapes, view]);
+  }, [canvasReference, publishSkyfieldProjection, wheelShapes, view]);
 
   useLayoutEffect(
     () => () => {
       publishSkyfieldProjection();
     },
-    [],
+    [publishSkyfieldProjection],
   );
 
   // 🏁 Early Returns

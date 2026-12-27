@@ -1,6 +1,7 @@
 import {
   act,
   fireEvent,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -31,9 +32,14 @@ import {
   readLinkSearch,
 } from "../../../../../testing/render-route";
 import { CalendarFrame } from "../../../calendar-frame/calendar-frame";
-import { getSkyfieldDrawing } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../hooks/use-skyfield-store/use-skyfield-store";
 
-import { getSkyfieldPlayback } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { useSkyfieldPlayback } from "./hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+
+const { getSkyfieldPlayback } = renderHook(() => useSkyfieldPlayback()).result
+  .current;
+const { getSkyfieldDrawing } = renderHook(() => useSkyfieldStore()).result
+  .current;
 
 vi.mock(import("../../../../router"), async (importOriginal) => {
   const original = await importOriginal();

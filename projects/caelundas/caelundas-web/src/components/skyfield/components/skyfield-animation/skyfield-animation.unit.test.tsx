@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { installRecordingContext } from "../../../../../testing/browser/recording-context";
@@ -7,9 +7,12 @@ import {
   createSkyfieldOptions,
   createSkyfieldScene,
 } from "../../../../../testing/browser/skyfield-scene";
-import { publishSkyfieldDrawing } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../hooks/use-skyfield-store/use-skyfield-store";
 
 import { SkyfieldAnimation } from "./skyfield-animation";
+
+const { publishSkyfieldDrawing } = renderHook(() => useSkyfieldStore()).result
+  .current;
 
 describe(SkyfieldAnimation, () => {
   afterEach(() => {

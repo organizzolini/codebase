@@ -1,18 +1,12 @@
 import { useRouterState } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import {
-  getSkyfieldCameraPose,
-  publishLiveSkyfieldCamera,
-} from "../use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldParameters } from "../use-skyfield-parameters/use-skyfield-parameters";
+import { useSkyfieldStore } from "../use-skyfield-store/use-skyfield-store";
 
-import {
-  formatSkyfieldTarget,
-  parseSkyfieldTarget,
-  toPoseSearch,
-  toTargetSearch,
-} from "./skyfield-target.utilities";
+import { useSkyfieldTargetLinks } from "./hooks/use-skyfield-target-links/use-skyfield-target-links";
+import { parseSkyfieldTarget } from "./skyfield-target.utilities";
 
 import type {
   SkyfieldTarget,
@@ -33,6 +27,10 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
     structuralSharing: true,
   });
   const { change } = useSkyfieldParameters();
+  const { getSkyfieldCameraPose, publishLiveSkyfieldCamera } =
+    useSkyfieldStore();
+  const { formatSkyfieldTarget, toTargetSearch } = useSkyfieldTargetLinks();
+  const { toPoseSearch } = useSkyfieldGeometry();
 
   // 🏗 Setup
 
@@ -40,8 +38,11 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
   const clear = useCallback((): void => {
     const pose = getSkyfieldCameraPose();
 
-    change({ "skyfield.focus": undefined, ...(pose && toPoseSearch(pose)) });
-  }, [change]);
+    change({
+      "skyfield.focus": undefined,
+      ...(pose && toPoseSearch(pose)),
+    });
+  }, [change, getSkyfieldCameraPose, toPoseSearch]);
   const focus = useCallback(
     (next: SkyfieldTarget): void => {
       const pose = getSkyfieldCameraPose();
@@ -57,7 +58,14 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
 
       change(toTargetSearch(next));
     },
-    [change, target],
+    [
+      change,
+      formatSkyfieldTarget,
+      getSkyfieldCameraPose,
+      publishLiveSkyfieldCamera,
+      target,
+      toTargetSearch,
+    ],
   );
 
   // ♻️ Lifecycle
