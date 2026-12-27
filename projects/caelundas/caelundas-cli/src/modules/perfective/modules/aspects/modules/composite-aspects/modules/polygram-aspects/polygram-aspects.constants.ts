@@ -10,7 +10,7 @@ import type { Polygram } from "./polygram-aspects.types";
 // 🔑 Public Constants
 
 /** Every star pattern, its positions in order around the zodiac. */
-export const POLYGRAMS: readonly Polygram[] = [
+export const POLYGRAM_ASPECTS: readonly Polygram[] = [
   // ⭐ Five bodies 72° apart
   {
     aspectTag: "Quintuple Aspect",

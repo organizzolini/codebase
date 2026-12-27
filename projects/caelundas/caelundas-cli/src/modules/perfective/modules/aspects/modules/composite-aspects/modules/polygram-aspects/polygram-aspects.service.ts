@@ -8,7 +8,7 @@ import { PHASE_WORD_PATTERN } from "../../../../aspects.constants";
 import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
-import { POLYGRAMS } from "./polygram-aspects.constants";
+import { POLYGRAM_ASPECTS } from "./polygram-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
 import type { CompositeAspectDetectorArguments } from "../../../../aspects.types";
@@ -71,7 +71,7 @@ export class PolygramAspectsService {
 
   /** The stars that formed or dissolved between two snapshots of the aspects. */
   detect(args: CompositeAspectDetectorArguments): DetectedCalendarEvent[] {
-    return POLYGRAMS.flatMap((polygram) =>
+    return POLYGRAM_ASPECTS.flatMap((polygram) =>
       this.compoundShapesService
         .detect({ ...args, shapes: [polygram.shape] })
         .map((boundary) => this.buildBoundaryEvent(polygram, boundary)),
@@ -80,7 +80,7 @@ export class PolygramAspectsService {
 
   /** Spans from each star's forming to its dissolving. */
   detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] {
-    return POLYGRAMS.flatMap(({ aspectTag }) =>
+    return POLYGRAM_ASPECTS.flatMap(({ aspectTag }) =>
       Object.entries(
         _.groupBy(
           events.filter((event) => event.tags.includes(aspectTag)),

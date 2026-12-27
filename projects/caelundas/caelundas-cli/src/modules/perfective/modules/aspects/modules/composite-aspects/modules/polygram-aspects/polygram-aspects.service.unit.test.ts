@@ -8,7 +8,7 @@ import { ProgressiveUtilitiesService } from "../../../../../../../progressive-ut
 import { AspectEventFormattingModule } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.module";
 import { CompoundShapesModule } from "../compound-shapes/compound-shapes.module";
 
-import { POLYGRAMS } from "./polygram-aspects.constants";
+import { POLYGRAM_ASPECTS } from "./polygram-aspects.constants";
 import { PolygramAspectsService } from "./polygram-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
@@ -127,8 +127,8 @@ describe(PolygramAspectsService, () => {
   ])(
     "titles a $name the same whatever order its aspects are in",
     ({ event, index }) => {
-      const edges = POLYGRAMS.slice(index, index + 1).flatMap((polygram) =>
-        edgesOf(polygram),
+      const edges = POLYGRAM_ASPECTS.slice(index, index + 1).flatMap(
+        (polygram) => edgesOf(polygram),
       );
       const reversed = edges
         .toReversed()
@@ -144,7 +144,9 @@ describe(PolygramAspectsService, () => {
   );
 
   describe.each(
-    POLYGRAMS.map((polygram) => [polygram.shape.name, polygram] as const),
+    POLYGRAM_ASPECTS.map(
+      (polygram) => [polygram.shape.name, polygram] as const,
+    ),
   )("for a %s", (_name, polygram) => {
     const edges = edgesOf(polygram);
     const phasesOf = (events: DetectedCalendarEvent[]): string[] =>

@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { angleByAspect, aspects } from "../../../../aspects.constants";
 import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { POLYGRAMS } from "../polygram-aspects/polygram-aspects.constants";
+import { POLYGRAM_ASPECTS } from "../polygram-aspects/polygram-aspects.constants";
 import { QUADRUPLE_SHAPES } from "../quadruple-aspects/quadruple-aspects.constants";
 import { TRIPLE_SHAPES } from "../triple-aspects/triple-aspects.constants";
 
@@ -20,7 +20,7 @@ import type { CompoundShape } from "./compound-shapes.types";
 const SHAPES: readonly CompoundShape<string>[] = [
   ...TRIPLE_SHAPES,
   ...QUADRUPLE_SHAPES,
-  ...POLYGRAMS.map(({ shape }) => shape),
+  ...POLYGRAM_ASPECTS.map(({ shape }) => shape),
 ];
 
 /** Each shape's positions as exact longitudes, in degrees. */
