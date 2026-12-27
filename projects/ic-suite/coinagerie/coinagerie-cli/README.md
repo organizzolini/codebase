@@ -118,10 +118,13 @@ a stale `main`.
 
 Packages come from the nearest `node_modules` at or above the folder the command
 runs in that holds any. Yarn Plug'n'Play fills none, so it is not supported. A
-dependency on a package of the repository uses that ref's own copy:
+dependency on a package of the repository uses that ref's own copy, the first of
+these that applies:
 
-- `workspace:` always means the repository's package of that name.
 - `file:`, `link:` and `portal:` mean the folder they name.
+- A link from the dependent's own `node_modules` to a folder of the repository
+  means that folder, whatever the range.
+- Otherwise `workspace:` always means the repository's package of that name.
 - A version range means the package installed from outside the repository when it
   satisfies the range, else the repository's package of that name whose version
   does. As in npm, `^1.0.0` is not satisfied by a prerelease such as

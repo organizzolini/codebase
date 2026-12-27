@@ -87,7 +87,10 @@ describe("the packed coinagerie command", () => {
     });
     commit("second");
     // A comparison needs installed packages, which both sides link to.
-    writeFileTree(directory, { "node_modules/installed/index.js": "" });
+    // As pnpm leaves a root that depends on nothing: its store alone.
+    writeFileTree(directory, {
+      "node_modules/.pnpm/installed@1.0.0/node_modules/installed/index.js": "",
+    });
 
     return directory;
   }
