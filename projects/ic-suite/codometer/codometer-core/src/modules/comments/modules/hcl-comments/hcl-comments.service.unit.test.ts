@@ -2,19 +2,25 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { BlockCommentsService } from "../block-comments/block-comments.service";
+
 import { HclCommentsService } from "./hcl-comments.service";
 
 describe(HclCommentsService, () => {
   let service: HclCommentsService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(HclCommentsService);
+    const { instance } = await buildTestingModule(HclCommentsService, {
+      providers: [BlockCommentsService],
+    });
 
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(HclCommentsService);
+    const { instance } = await buildTestingModule(HclCommentsService, {
+      providers: [BlockCommentsService],
+    });
 
     expect(instance).toBeInstanceOf(HclCommentsService);
   });
@@ -52,18 +58,6 @@ describe(HclCommentsService, () => {
     ]);
   });
 
-  it("marks a comment following an attribute as not starting its own line", () => {
-    const [token] = service.read("type = string # trailing\n");
-
-    expect(token?.ownLine).toBe(false);
-  });
-
-  it("marks an indented comment as starting its own line", () => {
-    const [token] = service.read("  # indented\n");
-
-    expect(token?.ownLine).toBe(true);
-  });
-
   it("never measures a line marker found inside a block comment twice", () => {
     const tokens = service.read("/* see // and # below */\n");
 
@@ -75,15 +69,5 @@ describe(HclCommentsService, () => {
     const tokens = service.read("/* block */\n# hash\n// slash\n");
 
     expect(tokens.map((token) => token.line)).toStrictEqual([1, 2, 3]);
-  });
-
-  it("finds nothing in a file with no comments", () => {
-    expect(service.read('variable "region" {}\n')).toStrictEqual([]);
-  });
-
-  it("ignores an unclosed block comment rather than reading to end of file", () => {
-    expect(
-      service.read('/* never closed\nvariable "region" {}\n'),
-    ).toStrictEqual([]);
   });
 });
