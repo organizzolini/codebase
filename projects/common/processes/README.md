@@ -33,7 +33,7 @@ try {
 }
 ```
 
-`ProjectMovesService.pairProjects({ branch, workingDirectory })` says which project folder before the branch became which after it: one that kept its name, or whose files mostly moved there.
+`ProjectMovesService.pairProjects({ branch, workingDirectory })` says which project folder before the branch became which after it: one that kept its name, or whose files mostly moved there. `findFolderBefore(folder, moves)` then says which folder a project had before, if any, and `FileMovesService.list({ branch, projectMoves, workingDirectory })` where each file went.
 
 `SidesService.exchange` runs a Node script for each side at once, giving each a request file and reading its output file. Its callbacks get the side's snapshot and its name, `before` or `after`. `nodeFlags` adds Node flags to each side, such as a heap limit; this process's own flags win, and an option `NODE_OPTIONS` sets is left out. Sides start without the variables a git hook sets, such as `GIT_DIR`; `environmentFor` then makes each side's variables from the rest, and may remove any. A `.ts` script gets SWC's ESM loader, resolved from the working folder, when this process names none.
 

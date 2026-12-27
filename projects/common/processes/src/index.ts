@@ -44,6 +44,8 @@ export type {
 } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.types";
 export { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
 export { EntriesService } from "./modules/snapshots/modules/entries/entries.service";
+export { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
+export { FileMovesService } from "./modules/snapshots/modules/file-moves/file-moves.service";
 export { NotInstalledError } from "./modules/snapshots/modules/links/links.constants";
 export { LinksModule } from "./modules/snapshots/modules/links/links.module";
 export { LinksService } from "./modules/snapshots/modules/links/links.service";

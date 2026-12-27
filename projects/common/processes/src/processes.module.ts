@@ -10,6 +10,7 @@ import { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/w
 import { NxModule } from "./modules/nx/nx.module";
 import { ComparisonDeliveryModule } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.module";
 import { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
+import { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
 import { LinksModule } from "./modules/snapshots/modules/links/links.module";
 import { ProjectMovesModule } from "./modules/snapshots/modules/project-moves/project-moves.module";
 import { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
@@ -34,6 +35,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     HelmModule,
     SnapshotsModule,
     EntriesModule,
+    FileMovesModule,
     LinksModule,
     ProjectMovesModule,
     ScratchModule,
@@ -52,6 +54,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     HelmModule,
     SnapshotsModule,
     EntriesModule,
+    FileMovesModule,
     LinksModule,
     ProjectMovesModule,
     ScratchModule,

@@ -148,6 +148,63 @@ describe(ProjectMovesService, () => {
     ).toStrictEqual([["b", "b"]]);
   });
 
+  it.each([
+    { from: "a", what: "a folder listed first" },
+    { from: "z", what: "a folder listed last" },
+  ])(
+    "leaves a project renamed in place its folder when $what is merged into it",
+    ({ from }) => {
+      expect(
+        pair(
+          {
+            ...project(from, "alpha", ["a.ts", "b.ts"]),
+            ...project("m", "other", ["c.ts"]),
+          },
+          project("m", "united", ["a.ts", "b.ts", "c.ts"]),
+          { [`${from}/a.ts`]: "m/a.ts", [`${from}/b.ts`]: "m/b.ts" },
+        ),
+      ).toStrictEqual([["m", "m"]]);
+    },
+  );
+
+  it("follows two names that swapped folders, whose files git sees staying", () => {
+    expect(
+      pair(
+        { ...project("x", "a", ["i.ts"]), ...project("y", "b", ["i.ts"]) },
+        { ...project("x", "b", ["i.ts"]), ...project("y", "a", ["i.ts"]) },
+      ),
+    ).toStrictEqual([
+      ["x", "y"],
+      ["y", "x"],
+    ]);
+  });
+
+  it("follows a split project to where its name stayed, not most of its files", () => {
+    expect(
+      pair(
+        project("a", "a", ["a.ts", "b.ts", "c.ts", "d.ts"]),
+        {
+          ...project("a", "a", ["a.ts"]),
+          ...project("c", "c", ["b.ts", "c.ts", "d.ts"]),
+        },
+        { "a/b.ts": "c/b.ts", "a/c.ts": "c/c.ts", "a/d.ts": "c/d.ts" },
+      ),
+    ).toStrictEqual([["a", "a"]]);
+  });
+
+  it("finds the folder a project had before, and none for one in a folder another left", () => {
+    const moves = new Map([
+      ["lib", "moved"],
+      ["stayed", "stayed"],
+    ]);
+
+    expect(
+      ["moved", "stayed", "lib", "unpaired"].map((folder) =>
+        service.findFolderBefore(folder, moves),
+      ),
+    ).toStrictEqual(["lib", "stayed", undefined, "unpaired"]);
+  });
+
   it("follows the files of the one of two namesakes that moved", () => {
     const moved = ["a.ts", "b.ts"];
 
@@ -193,6 +250,17 @@ describe(ProjectMovesService, () => {
     expect(pair(manifests("old"), manifests("new"))).toStrictEqual([
       ["old", "new"],
     ]);
+  });
+
+  it("reads the name a folder's manifests give, if one does", () => {
+    const directory = createTemporaryDirectory("project-names");
+    writeFileTree(directory, {
+      "named/package.json": '{"name":"lib"}',
+      "other/package.json": "{}",
+    });
+
+    expect(service.readName(path.join(directory, "named"))).toBe("lib");
+    expect(service.readName(path.join(directory, "other"))).toBeUndefined();
   });
 
   it("takes the projects a caller's marker makes, a nameless one by its folder", () => {

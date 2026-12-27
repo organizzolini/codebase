@@ -83,25 +83,21 @@ export class ProjectMovesService {
     return (location) => path.posix.relative(folder, location) || ".";
   }
 
-  /** The name a folder's manifests give. A fixture's may not parse. */
-  private readName(folder: string): string | undefined {
-    for (const manifest of MANIFEST_NAMES) {
-      try {
-        const content: unknown = JSON.parse(
-          readFileSync(path.join(folder, manifest), "utf8"),
-        );
-        const parsed = manifestSchema.safeParse(content);
+  // 🌎 Public Methods
 
-        if (parsed.success) return parsed.data.name;
-      } catch {
-        // No such manifest, or none that can be read: the next may name it.
-      }
+  /**
+   * The folder a project had before the branch, given its folder now. None when another project left that folder and nothing moved in.
+   */
+  findFolderBefore(
+    folder: string,
+    moves: ReadonlyMap<string, string>,
+  ): string | undefined {
+    for (const [before, after] of moves) {
+      if (after === folder) return before;
     }
 
-    return undefined;
+    return moves.has(folder) ? undefined : folder;
   }
-
-  // 🌎 Public Methods
 
   /** Git's renames, from the path before to the path after. */
   listRenames(branch: Branch, workingDirectory: string): Map<string, string> {
@@ -155,5 +151,23 @@ export class ProjectMovesService {
     }
 
     return pairs;
+  }
+
+  /** The name a folder's manifests give. A fixture's may not parse. */
+  readName(folder: string): string | undefined {
+    for (const manifest of MANIFEST_NAMES) {
+      try {
+        const content: unknown = JSON.parse(
+          readFileSync(path.join(folder, manifest), "utf8"),
+        );
+        const parsed = manifestSchema.safeParse(content);
+
+        if (parsed.success) return parsed.data.name;
+      } catch {
+        // No such manifest, or none that can be read: the next may name it.
+      }
+    }
+
+    return undefined;
   }
 }

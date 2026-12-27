@@ -29,10 +29,14 @@ export const likenessOf = (
   after: PlacedProject,
   hasMoved: boolean,
 ): number => {
-  const isNamed = before.name === after.name;
+  const isSameFolder = before.root === after.root;
+  // Two nameless projects are alike only in one folder.
+  const isNamed =
+    before.name === after.name && (before.name !== undefined || isSameFolder);
 
-  // A name kept in its folder is surest, then a kept name, then moved files.
-  if (isNamed && before.root === after.root) return 4;
+  // A folder alone proves nothing: another project may have taken it.
+  if (!isNamed && !hasMoved) return 0;
 
-  return (isNamed && before.name !== undefined ? 2 : 0) + (hasMoved ? 1 : 0);
+  // A kept name is surest, then the same folder, then where files moved.
+  return (isNamed ? 4 : 0) + (isSameFolder ? 2 : 0) + (hasMoved ? 1 : 0);
 };
