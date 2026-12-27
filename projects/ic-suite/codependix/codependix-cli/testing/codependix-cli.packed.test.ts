@@ -166,12 +166,17 @@ export class UsersModule {}
   async function codependix(
     directory: string,
     args: readonly string[],
+    environment: Record<string, string> = {},
   ): Promise<CommandResult> {
-    return packed.run(directory, [
-      ...args,
-      "--config",
-      path.join(directory, "codependix.config.json"),
-    ]);
+    return packed
+      .command(path.join(packed.directory, "node_modules/.bin/codependix"), [
+        ...args,
+        "--config",
+        path.join(directory, "codependix.config.json"),
+      ])
+      .inDirectory(directory)
+      .withEnvironment(environment)
+      .run();
   }
 
   it("declares every package its published code imports", () => {
@@ -360,9 +365,15 @@ export class Users {}
     );
     installNestjs(directory);
 
-    const result = await codependix(directory, ["measure"]);
+    const result = await codependix(
+      directory,
+      ["measure", "--format", "json"],
+      { LOG_LEVEL: "debug" },
+    );
 
     expect(result.exitCode).toBe(1);
+    expect(JSON.parse(result.stdout)).toHaveProperty("boundaries");
+    expect(result.stderr).toContain("Booted a project's container");
     expect(result.stderr).toContain("application-alone");
     expect(result.stderr).toContain("no-cycles");
   });
