@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { listRows } from "../../query-menu-tree.utilities";
 
@@ -7,28 +7,21 @@ import { useQueryMenuOpen } from "./use-query-menu-open";
 
 import type { QueryMenuNode } from "../../query-menu-tree.types";
 
+const LEAF = [{ label: "D", value: "d" }];
+
 const ITEMS: readonly QueryMenuNode[] = [
-  { defaultOpen: true, label: "A", lazy: true, value: "a" },
+  { children: LEAF, defaultOpen: true, label: "A", value: "a" },
   {
-    children: [{ defaultOpen: true, label: "A", lazy: true, value: "a" }],
+    children: [{ children: LEAF, defaultOpen: true, label: "A", value: "a" }],
     label: "B",
     value: "b",
   },
-  { label: "C", lazy: true, value: "c" },
+  { children: LEAF, label: "C", value: "c" },
 ];
 
 describe(useQueryMenuOpen, () => {
-  it("starts with the default branches open, loading each lazy value once", () => {
-    const onExpand = vi.fn<(value: string) => void>();
-    const { result } = renderHook(() => useQueryMenuOpen(ITEMS, onExpand));
-
-    expect(result.current.open).toStrictEqual(["a", "b\u001Fa"]);
-    expect(onExpand).toHaveBeenCalledExactlyOnceWith("a");
-  });
-
-  it("opens a row by its key, loading a lazy one, and closes it", () => {
-    const onExpand = vi.fn<(value: string) => void>();
-    const { result } = renderHook(() => useQueryMenuOpen(ITEMS, onExpand));
+  it("opens a row by its key, and closes it", () => {
+    const { result } = renderHook(() => useQueryMenuOpen(ITEMS));
     const toggle = (): void => {
       const row = listRows(ITEMS, {
         open: result.current.open,
@@ -42,36 +35,33 @@ describe(useQueryMenuOpen, () => {
       });
     };
 
+    expect(result.current.open).toStrictEqual(["a", "b\u001Fa"]);
+
     toggle();
 
     expect(result.current.open).toContain("c");
-    expect(onExpand).toHaveBeenLastCalledWith("c");
 
     toggle();
 
     expect(result.current.open).not.toContain("c");
-    expect(onExpand).toHaveBeenCalledTimes(2);
   });
 
-  it("opens defaults that arrive later, loading a lazy one once", () => {
-    const onExpand = vi.fn<(value: string) => void>();
+  it("opens defaults that arrive later", () => {
     const { rerender, result } = renderHook(
-      (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items, onExpand),
+      (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items),
       { initialProps: [] as readonly QueryMenuNode[] },
     );
 
     expect(result.current.open).toStrictEqual([]);
 
     rerender(ITEMS);
-    rerender([...ITEMS]);
 
     expect(result.current.open).toStrictEqual(["a", "b\u001Fa"]);
-    expect(onExpand).toHaveBeenCalledExactlyOnceWith("a");
   });
 
   it("keeps a default the reader closed closed as items change", () => {
     const { rerender, result } = renderHook(
-      (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items, undefined),
+      (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items),
       { initialProps: ITEMS },
     );
     const [first] = listRows(ITEMS, {
@@ -91,11 +81,7 @@ describe(useQueryMenuOpen, () => {
 
   it("starts with the branches leading to a pick open", () => {
     const { result } = renderHook(() =>
-      useQueryMenuOpen(
-        [{ children: [{ label: "D", value: "d" }], label: "B", value: "b" }],
-        undefined,
-        ["d"],
-      ),
+      useQueryMenuOpen([{ children: LEAF, label: "B", value: "b" }], ["d"]),
     );
 
     expect(result.current.open).toStrictEqual(["b"]);

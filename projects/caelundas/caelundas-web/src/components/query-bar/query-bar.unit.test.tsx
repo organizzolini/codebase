@@ -7,7 +7,13 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
+import {
+  attributeRow,
+  DERIVED_ATTRIBUTE_ROWS,
+  facet,
+  facetValue,
+  ROOT_ROW,
+} from "../../../testing/calendar/calendar-builders";
 import {
   createSearchWrapper,
   renderWithSearch,
@@ -16,6 +22,20 @@ import {
 import { QueryBar } from "./query-bar";
 
 import type { QueryBarProperties } from "./query-bar";
+
+const ATTRIBUTES = [
+  ROOT_ROW,
+  attributeRow({ isGroupingDefault: true, name: "Type", slug: "type" }),
+  attributeRow({
+    isSelectable: false,
+    name: "Aspect",
+    operators: [],
+    parents: [{ order: 1, slug: "type" }],
+    slug: "aspect",
+    valueType: null,
+  }),
+  ...DERIVED_ATTRIBUTE_ROWS,
+];
 
 const FACETS = [
   facet({
@@ -52,6 +72,7 @@ async function renderBar(
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(
     <QueryBar
+      attributes={ATTRIBUTES}
       facets={FACETS}
       layout="timeline"
       {...properties}
@@ -60,17 +81,13 @@ async function renderBar(
   );
 }
 
-async function renderFolded(
-  fold: string[],
-): ReturnType<typeof renderWithSearch> {
-  return renderBar(
-    { layout: "table" },
-    { filtering: { rules: [] }, folded: fold },
-  );
-}
-
 function row(name: RegExp): HTMLElement {
   return screen.getByRole("treeitem", { name });
+}
+
+/** The one rule of a duration's ticked units. */
+function units(...values: string[]): unknown {
+  return { field: "duration", operator: "IS", values };
 }
 
 describe(QueryBar, () => {
@@ -79,6 +96,7 @@ describe(QueryBar, () => {
 
     render(
       <QueryBar
+        attributes={ATTRIBUTES}
         className="query-bar"
         facets={FACETS}
         layout="timeline"
@@ -212,7 +230,7 @@ describe(QueryBar, () => {
     ]);
   });
 
-  it("words the sort menu's search, and opens its attribute order and Metrics", async () => {
+  it("opens the Sort menu on the attributes' roots, the other sorts under Results", async () => {
     await renderBar({ layout: "table" });
 
     fireEvent.click(
@@ -222,13 +240,55 @@ describe(QueryBar, () => {
     );
 
     await expect(
-      screen.findByPlaceholderText("Sort by..."),
+      screen.findByRole("treeitem", { name: /^Results/u }),
     ).resolves.toBeDefined();
-    expect(
-      screen
-        .getByRole("treeitem", { name: /^Metrics/u })
-        .getAttribute("aria-expanded"),
-    ).toBe("true");
+    expect(screen.getByRole("treeitem", { name: /^Event/u })).toBeDefined();
+    expect(screen.queryByRole("treeitem", { name: /^Count/u })).toBeNull();
+  });
+
+  it("ticks a duration's units into one rule, beside its typed minutes", async () => {
+    const typed = { field: "duration", operator: "AT_LEAST", values: ["60"] };
+    const { getSearch } = await renderBar(
+      { layout: "table" },
+      { filtering: { rules: [typed] } },
+    );
+
+    fireEvent.click(
+      within(screen.getByTestId("filter-strip")).getByRole("button", {
+        name: "Filter",
+      }),
+    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: /^Event/u }));
+    fireEvent.click(screen.getByRole("treeitem", { name: /^Duration/u }));
+    fireEvent.click(row(/^Hours/u));
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        typed,
+        units("duration-hour"),
+      ]);
+    });
+    fireEvent.click(row(/^Days/u));
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        typed,
+        units("duration-hour", "duration-day"),
+      ]);
+    });
+
+    expect(screen.getByLabelText<HTMLInputElement>("Value").value).toBe("60");
+
+    fireEvent.click(row(/^Hours/u));
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        typed,
+        units("duration-day"),
+      ]);
+    });
+    fireEvent.click(row(/^Days/u));
+
+    await waitFor(() => {
+      expect(getSearch().filtering?.rules).toStrictEqual([typed]);
+    });
   });
 
   describe("display", () => {
@@ -346,51 +406,6 @@ describe(QueryBar, () => {
       expect(
         row(/^Compare to previous period/u).getAttribute("aria-disabled"),
       ).not.toBe("true");
-    });
-  });
-
-  describe("folding", () => {
-    it("folds the strips the link names, and no others", async () => {
-      await renderFolded(["select", "sort"]);
-
-      expect(
-        within(screen.getByTestId("select-strip")).getAllByRole("button"),
-      ).toHaveLength(2);
-      expect(
-        within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: /1 facet,/u,
-        }),
-      ).toBeDefined();
-      expect(
-        within(screen.getByTestId("group-strip")).queryByTestId(
-          "strip-fold-button",
-        ),
-      ).toBeNull();
-    });
-
-    it("writes a strip folded from a facet's menu beside the ones already folded", async () => {
-      const { getSearch } = await renderFolded(["select"]);
-
-      fireEvent.click(
-        within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: "Attribute order options",
-        }),
-      );
-      fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
-
-      await waitFor(() => {
-        expect(getSearch().folded).toStrictEqual(["select", "sort"]);
-      });
-    });
-
-    it("writes the link without a strip once it is unfolded, and drops it when none is left", async () => {
-      const { getSearch } = await renderFolded(["select"]);
-
-      fireEvent.click(screen.getByRole("button", { name: /3 facets,/u }));
-
-      await waitFor(() => {
-        expect(getSearch().folded).toBeUndefined();
-      });
     });
   });
 });

@@ -625,7 +625,7 @@ describe(useSkyfieldAlmanac, () => {
       scanSkyfieldCalendarEvents(events, NOON, {
         filter: [
           filterRule("body", "IS", ["body-venus"]),
-          filterRule("hour", "GT", [3]),
+          filterRule("hour", "GREATER_THAN", [3]),
         ],
       });
 

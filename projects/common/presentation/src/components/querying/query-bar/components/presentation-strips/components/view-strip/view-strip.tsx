@@ -13,7 +13,7 @@ import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
-  AnyCatalogStripProperties,
+  QueryBarStripProperties,
   QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** The strip's properties, and where a view's row links. */
-export interface ViewStripProperties extends AnyCatalogStripProperties {
+export interface ViewStripProperties extends QueryBarStripProperties {
   /**
    * The link to the query picking a view sets; none leaves its row plain.
    */

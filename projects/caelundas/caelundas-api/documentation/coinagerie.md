@@ -30,7 +30,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
-- **discrete**: Picked from a set of separate values or keys, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filter-rule.entities.ts` holds `is_any_of` and `is_none_of`.
 - **divide**:
 - **division**:
 - **draco**:
@@ -96,7 +95,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sky**: The night sky as coordinate data, in right ascension hours and declination degrees, that the skyfield query's `sky` field serves for a client to project and draw. Built by `SkyfieldSkyService` in `skyfield-sky.service.ts`.
 - **skyfield**: The real stars behind the calendar, served as coordinates by the skyfield query and drawn by the web app.
 - **solar**: Of the Sun, as in the constants for the longitudes of perihelion and aphelion in `skyfield-wheel.constants.ts`.
-- **solstice**: Either of the two points in the year when the Sun reaches its highest or lowest declination, used as a fixture attribute key.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **subdivision**:

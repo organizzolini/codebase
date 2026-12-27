@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../query-bar/components/attribute-menu/attribute-menu.fixtures";
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import {
   CATALOG,
   EMPTY_QUERY,
@@ -29,8 +30,8 @@ import {
   withRequiredFilters,
 } from "./query-link.utilities";
 
+import type { Attribute } from "../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
-  AttributeCatalog,
   QueryCatalog,
   QueryFilterNode,
   QueryFilterRule,
@@ -49,6 +50,16 @@ const EMPTY: QueryCatalog = {
 };
 
 const NOTHING_OPEN: QueryState = { display: [], layout: "grid" };
+
+/** An attribute as an API sends one, with what a test gives it. */
+function toSample(slug: string, facts: Partial<Attribute> = {}): Attribute {
+  return {
+    ...BARE_ATTRIBUTE,
+    name: slug,
+    slug,
+    ...facts,
+  };
+}
 
 /** A query as a router writes it into a link, one parameter per part. */
 function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
@@ -121,6 +132,12 @@ describe("query-link utilities", () => {
       expect(query.pagination).toBeUndefined();
     });
 
+    it("reads no folded strip from a link", () => {
+      expect(readQuery({ folded: ["sort"] }, OPTIONS)).not.toHaveProperty(
+        "folded",
+      );
+    });
+
     it("keeps a layout it knows and replaces one it does not", () => {
       expect(readQuery({ layout: "rows" }, OPTIONS).layout).toBe("rows");
       expect(readQuery({ layout: "globe" }, OPTIONS).layout).toBe("grid");
@@ -150,8 +167,7 @@ describe("query-link utilities", () => {
             { field: "title", operator: "CONTAINS", values: [] },
           ],
         },
-        folded: ["sort", "group"],
-        grouping: { filters: ["color/red"], levels: ["color"] },
+        grouping: { levels: ["color"] },
         layout: "rows",
         open: { "color/red>shape/round": 3 },
         pagination: { page: 2, size: 25 },
@@ -420,14 +436,7 @@ describe("query-link utilities", () => {
       };
       const catalog: QueryCatalog = {
         ...EMPTY,
-        attributes: [
-          {
-            name: "Color",
-            required: { rule: any },
-            slug: "color",
-            strips: ["filter"],
-          },
-        ],
+        attributes: [toSample("color", { isFilteringRequired: true })],
       };
       const { required } = findRequired([any], catalog);
       const other: QueryFilterRule = { ...any, operator: "IS", values: ["a"] };
@@ -470,16 +479,9 @@ describe("query-link utilities", () => {
       ["STARTS_WITH", true],
       ["IS", false],
     ])("says whether text taking %s can be ranked", (operator, scores) => {
-      expect(
-        canScore([
-          {
-            continuous: { kind: "text", operators: [operator] },
-            name: "Title",
-            slug: "title",
-            strips: ["filter"],
-          },
-        ]),
-      ).toBe(scores);
+      expect(canScore([toSample("title", { operators: [operator] })])).toBe(
+        scores,
+      );
     });
   });
 
@@ -487,9 +489,9 @@ describe("query-link utilities", () => {
     const catalog: QueryCatalog = {
       ...EMPTY,
       attributes: [
-        { name: "Narrow", slug: "narrow", strips: ["filter"] },
-        { name: "Nest", slug: "nest", strips: ["group"] },
-        { name: "Shown", slug: "shown", strips: ["select", "sort"] },
+        toSample("narrow", { isFilterable: true }),
+        toSample("nest", { isGroupable: true }),
+        toSample("shown", { isSelectable: true, isSortable: true }),
       ],
       metrics: [{ name: "Mean", slug: "mean" }],
       sorts: [{ name: "Count", slug: "count" }],
@@ -501,12 +503,10 @@ describe("query-link utilities", () => {
         ...catalog,
         attributes: [
           ...catalog.attributes,
-          {
-            continuous: { kind: "text", operators: ["CONTAINS", "MEANS"] },
-            name: "Title",
-            slug: "title",
-            strips: ["filter"],
-          },
+          toSample("title", {
+            isFilterable: true,
+            operators: ["CONTAINS", "MEANS"],
+          }),
         ],
       };
 
@@ -516,7 +516,7 @@ describe("query-link utilities", () => {
           filtering: {
             rules: [{ field: "narrow", operator: "IS", values: ["a"] }],
           },
-          grouping: { filters: ["nest/a"], levels: ["nest"] },
+          grouping: { levels: ["nest"] },
           selecting: { attributes: ["shown"], metrics: ["mean"] },
           sorting: {
             levels: [
@@ -529,31 +529,11 @@ describe("query-link utilities", () => {
       ).toBeUndefined();
     });
 
-    it("knows a selected attribute no strip offers, which names a pick", () => {
-      const named: QueryCatalog = {
-        ...catalog,
-        attributes: [{ name: "Mars", slug: "mars", strips: [] }],
-      };
-      const selecting = { attributes: ["mars"] };
-
-      expect(findUnknownSlug(named, { ...query, selecting })).toBeUndefined();
-    });
-
     it.each([
       ["no text attribute", []],
       [
         "no scored operator",
-        [
-          {
-            continuous: {
-              kind: "text" as const,
-              operators: ["IS" as const],
-            },
-            name: "Title",
-            slug: "title",
-            strips: ["filter" as const],
-          },
-        ],
+        [toSample("title", { isFilterable: true, operators: ["IS"] })],
       ],
     ])("does not know relevance with %s", (_what, added) => {
       expect(
@@ -857,7 +837,7 @@ describe("query-link utilities", () => {
   });
 
   describe("a catalog of attributes", () => {
-    const catalog: AttributeCatalog = {
+    const catalog: QueryCatalog = {
       attributes: SAMPLE_ATTRIBUTES.map((attribute) =>
         attribute.slug === "status"
           ? {
@@ -947,9 +927,10 @@ describe("query-link utilities", () => {
   });
 
   describe("a link's ready-made ranges", () => {
-    const catalog: AttributeCatalog = {
+    const catalog: QueryCatalog = {
       attributes: [
         {
+          ...BARE_ATTRIBUTE,
           groupingSteps: [
             {
               buckets: [{ name: "0–9", slug: "0" }],
@@ -958,11 +939,8 @@ describe("query-link utilities", () => {
             },
             { name: "Plain", slug: "size-plain" },
           ],
-          isDisabled: false,
           isFilterable: true,
-          isFilteringRequired: false,
           name: "Size",
-          note: "",
           slug: "size",
           valueType: "NUMBER",
         },

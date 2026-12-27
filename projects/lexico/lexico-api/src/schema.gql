@@ -30,58 +30,52 @@ type Attribute {
   """How many items hold it; null when they are not counted."""
   count: Int
 
-  """What a required filter on it starts as."""
+  """What a required filter on it starts as; null when none does."""
   defaultFilter: AttributeDefaultFilter
 
   """The sizes to group dates or numbers by."""
-  groupingSteps: [AttributeGroupingStep!]
+  groupingSteps: [AttributeGroupingStep!]!
 
-  """Its lucide icon slug."""
+  """Its lucide icon slug; null when it has none."""
   icon: String
 
   """The values that also hold wherever this one does."""
-  implies: [String!]
+  implies: [String!]!
 
   """Whether menus show it but let nothing pick it."""
   isDisabled: Boolean!
 
-  """Whether it has a set of options."""
-  isDiscrete: Boolean!
-
   """Whether a filter may name it."""
-  isFilterable: Boolean
+  isFilterable: Boolean!
 
   """Whether a filter must keep it."""
   isFilteringRequired: Boolean!
 
   """Whether items may group by it."""
-  isGroupable: Boolean
+  isGroupable: Boolean!
 
   """Whether items group by it unpicked."""
   isGroupingDefault: Boolean!
 
   """Whether a grouping must keep it."""
-  isGroupingRequired: Boolean
+  isGroupingRequired: Boolean!
 
   """Whether one item may hold several of its values."""
-  isMultivalued: Boolean
-
-  """Whether its values are numbers."""
-  isNumeric: Boolean!
+  isMultivalued: Boolean!
 
   """Whether it may be selected."""
-  isSelectable: Boolean
+  isSelectable: Boolean!
 
   """Whether it is selected unpicked."""
   isSelectingDefault: Boolean!
 
   """Whether items may sort by it."""
-  isSortable: Boolean
+  isSortable: Boolean!
 
   """Whether items sort by it unpicked."""
   isSortingDefault: Boolean!
 
-  """Where it is explained."""
+  """Where it is explained; null when nowhere."""
   link: String
   name: String!
   note: String!
@@ -89,23 +83,17 @@ type Attribute {
   """The operators a filter on it may use."""
   operators: [ConditionOperator!]!
 
-  """The slug of the field it is a value of; null for a field."""
-  parent: String
-
   """What it is directly under; a root has none."""
-  parents: [AttributeParent!]
+  parents: [AttributeParent!]!
 
-  """The heading a field is listed under."""
+  """The heading it is listed under; null when none."""
   section: String
   slug: String!
 
-  """The strips that offer it."""
-  strips: [QueryStrip!]!
-
-  """The number it stands for, if it stands for one."""
+  """The number it stands for; null when none."""
   value: Float
 
-  """The kind of values it holds."""
+  """The kind of values it holds; null on a root or a value."""
   valueType: AttributeValueType
 }
 
@@ -232,9 +220,6 @@ type CatalogLimits {
   """
   filterNodes: Int!
 
-  """Filters narrowing a grouping."""
-  groupingFilters: Int!
-
   """Levels in a grouping."""
   groupingLevels: Int!
 
@@ -276,58 +261,52 @@ type DictionaryAttribute {
   """How many items hold it; null when they are not counted."""
   count: Int
 
-  """What a required filter on it starts as."""
+  """What a required filter on it starts as; null when none does."""
   defaultFilter: AttributeDefaultFilter
 
   """The sizes to group dates or numbers by."""
-  groupingSteps: [AttributeGroupingStep!]
+  groupingSteps: [AttributeGroupingStep!]!
 
-  """Its lucide icon slug."""
+  """Its lucide icon slug; null when it has none."""
   icon: String
 
   """The values that also hold wherever this one does."""
-  implies: [String!]
+  implies: [String!]!
 
   """Whether menus show it but let nothing pick it."""
   isDisabled: Boolean!
 
-  """Whether it has a set of options."""
-  isDiscrete: Boolean!
-
   """Whether a filter may name it."""
-  isFilterable: Boolean
+  isFilterable: Boolean!
 
   """Whether a filter must keep it."""
   isFilteringRequired: Boolean!
 
   """Whether items may group by it."""
-  isGroupable: Boolean
+  isGroupable: Boolean!
 
   """Whether items group by it unpicked."""
   isGroupingDefault: Boolean!
 
   """Whether a grouping must keep it."""
-  isGroupingRequired: Boolean
+  isGroupingRequired: Boolean!
 
   """Whether one item may hold several of its values."""
-  isMultivalued: Boolean
-
-  """Whether its values are numbers."""
-  isNumeric: Boolean!
+  isMultivalued: Boolean!
 
   """Whether it may be selected."""
-  isSelectable: Boolean
+  isSelectable: Boolean!
 
   """Whether it is selected unpicked."""
   isSelectingDefault: Boolean!
 
   """Whether items may sort by it."""
-  isSortable: Boolean
+  isSortable: Boolean!
 
   """Whether items sort by it unpicked."""
   isSortingDefault: Boolean!
 
-  """Where it is explained."""
+  """Where it is explained; null when nowhere."""
   link: String
   name: String!
   note: String!
@@ -335,26 +314,20 @@ type DictionaryAttribute {
   """The operators a filter on it may use."""
   operators: [ConditionOperator!]!
 
-  """The slug of the field it is a value of; null for a field."""
-  parent: String
-
   """What it is directly under; a root has none."""
-  parents: [AttributeParent!]
+  parents: [AttributeParent!]!
 
   """How the search box looks in it; null when it does not."""
   searchOperator: ConditionOperator
 
-  """The heading a field is listed under."""
+  """The heading it is listed under; null when none."""
   section: String
   slug: String!
 
-  """The strips that offer it."""
-  strips: [QueryStrip!]!
-
-  """The number it stands for, if it stands for one."""
+  """The number it stands for; null when none."""
   value: Float
 
-  """The kind of values it holds."""
+  """The kind of values it holds; null on a root or a value."""
   valueType: AttributeValueType
 }
 
@@ -473,11 +446,6 @@ type GerundForm implements Form {
 }
 
 input GroupingInput {
-  """
-  Filter slugs to keep as headings, as group/filter; a level naming none keeps all.
-  """
-  filters: [String!]
-
   """Group slugs, outermost first; at most 8."""
   levels: [String!]!
 }
@@ -1118,14 +1086,6 @@ input QueryInput {
   selecting: SelectingInput
   sorting: SortingInput
   viewing: ViewingInput
-}
-
-"""A strip of the query bar that offers an attribute."""
-enum QueryStrip {
-  FILTER
-  GROUP
-  SELECT
-  SORT
 }
 
 """Classification of where and how a search match was found."""

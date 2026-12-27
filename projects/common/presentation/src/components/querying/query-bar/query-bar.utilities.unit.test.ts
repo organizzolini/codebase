@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import * as shared from "../../../index";
 
@@ -7,13 +7,12 @@ import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
   hasScoredRule,
-  isAttributeCatalog,
   listNamedAttributes,
   listUnloaded,
   nameOf,
   setSlice,
   toChanges,
-  toFold,
+  toChosenBeside,
   toQueryInput,
   toRankedQuery,
 } from "./query-bar.utilities";
@@ -39,7 +38,7 @@ interface InterfaceFilterNodeInput {
 
 interface InterfaceQueryInput {
   filtering?: null | { root: InterfaceFilterNodeInput };
-  grouping?: null | { filters?: null | string[]; levels: string[] };
+  grouping?: null | { levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
   selecting?: null | { attributes: string[] };
@@ -50,18 +49,6 @@ interface InterfaceQueryInput {
 }
 
 describe("query-bar utilities", () => {
-  describe(isAttributeCatalog, () => {
-    it("tells the shared attribute shape from the old one", () => {
-      const empty = { displays: [], layouts: [], views: [] };
-
-      expect(
-        isAttributeCatalog({ ...empty, attributes: SAMPLE_ATTRIBUTES }),
-      ).toBe(true);
-      expect(isAttributeCatalog(CATALOG)).toBe(false);
-      expect(isAttributeCatalog({ ...empty, attributes: [] })).toBe(false);
-    });
-  });
-
   describe(nameOf, () => {
     it("names the option, else falls back to the slug", () => {
       const options = [{ name: "Table", slug: "table" }];
@@ -193,7 +180,7 @@ describe("query-bar utilities", () => {
       ["CONTAINS", "IS", true],
       ["IS", "STARTS_WITH", true],
       ["IS", "ANY", false],
-      ["GTE", "IS", false],
+      ["AT_LEAST", "IS", false],
     ])("reads %s or %s as %s", (first, second, scored) => {
       const rules = [first, second].map((operator, index) => ({
         either: "or-1",
@@ -293,6 +280,20 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("sorting");
     });
 
+    it("orders a grouped query with a search, unsent", () => {
+      const grouped = {
+        ...EMPTY_QUERY,
+        filtering: { rules: [matches] },
+        grouping: { levels: ["parity"] },
+      };
+
+      expect(toQueryInput(grouped)).toMatchObject({
+        filtering: { root: { and: [{ condition: { operator: "MATCHES" } }] } },
+        grouping: { levels: ["parity"] },
+      });
+      expect(toQueryInput(grouped)).not.toHaveProperty("sorting");
+    });
+
     it("is left to the API while it is only the default", () => {
       expect(
         toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [matches] } }),
@@ -367,17 +368,21 @@ describe("query-bar utilities", () => {
     });
 
     it("leaves out the ones it is told to skip", () => {
+      const rules: QueryFilterRule[] = [
+        { field: "color", operator: "IS", values: ["red"] },
+        { field: "size", operator: "IS", values: ["4"] },
+      ];
+
       expect(
-        listNamedAttributes(
-          { ...EMPTY_QUERY, grouping: { lists: [["color/red", "size/4"]] } },
-          ["color"],
-        ),
+        listNamedAttributes({ ...EMPTY_QUERY, filtering: { rules } }, [
+          "color",
+        ]),
       ).toStrictEqual(["size"]);
     });
   });
 
   describe(listUnloaded, () => {
-    it("lists the shared categories with nothing beneath them", () => {
+    it("lists the categories with nothing beneath them", () => {
       const unloaded = listUnloaded({
         ...CATALOG,
         attributes: SAMPLE_ATTRIBUTES,
@@ -386,23 +391,6 @@ describe("query-bar utilities", () => {
       expect(unloaded.has("red")).toBe(true);
       expect(unloaded.has("color")).toBe(false);
       expect(unloaded.has("label")).toBe(false);
-    });
-
-    it("lists the old options still to be read", () => {
-      const unloaded = listUnloaded({
-        ...CATALOG,
-        attributes: [
-          { discrete: {}, name: "Tag", slug: "tag", strips: ["filter"] },
-          {
-            discrete: { options: [] },
-            name: "Kind",
-            slug: "kind",
-            strips: ["filter"],
-          },
-        ],
-      });
-
-      expect([...unloaded]).toStrictEqual(["tag"]);
     });
   });
 
@@ -543,17 +531,14 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("filtering");
     });
 
-    it("sends the group filters, and never the opened headings", () => {
+    it("sends the group levels, and never the opened headings", () => {
       const input = toQueryInput({
         ...EMPTY_QUERY,
-        grouping: { filters: ["parity/even"], levels: ["parity"] },
+        grouping: { levels: ["parity"] },
         open: { even: 2 },
       });
 
-      expect(input.grouping).toStrictEqual({
-        filters: ["parity/even"],
-        levels: ["parity"],
-      });
+      expect(input.grouping).toStrictEqual({ levels: ["parity"] });
       expect(input).not.toHaveProperty("open");
     });
 
@@ -569,28 +554,6 @@ describe("query-bar utilities", () => {
         keyof InterfaceQueryInput
       >();
       expectTypeOf(toQueryInput(FULL_QUERY)).toExtend<InterfaceQueryInput>();
-    });
-  });
-
-  describe(toFold, () => {
-    it("folds and unfolds one strip, leaving the others and the page", () => {
-      const onChange = vi.fn<(next: typeof FULL_QUERY) => void>();
-      const value = { ...FULL_QUERY, folded: ["group" as const] };
-      const fold = toFold({ onChange, value }, "sort");
-
-      expect(fold.isFolded).toBe(false);
-      expect(toFold({ onChange, value }, "group").isFolded).toBe(true);
-
-      fold.onFold();
-
-      expect(onChange).toHaveBeenLastCalledWith({
-        ...value,
-        folded: ["group", "sort"],
-      });
-
-      toFold({ onChange, value }, "group").onUnfold();
-
-      expect(onChange).toHaveBeenLastCalledWith({ ...value, folded: [] });
     });
   });
 
@@ -629,20 +592,6 @@ describe("query-bar utilities", () => {
       values,
     });
 
-    // A request has no negative comparison: it sends the positive under `not`.
-    it.each<[string, QueryFilterRule, number]>([
-      ["does not equal", rule(["1"], "NEQ"), 4],
-      ["is not between", rule(["1", "2"], "NOT_BETWEEN"), 3],
-      ["negated does not equal", { ...rule(["1"], "NEQ"), negated: true }, 3],
-      [
-        "negated is not between",
-        { ...rule(["1", "2"], "NOT_BETWEEN"), negated: true },
-        2,
-      ],
-    ])("counts the not of %s", (_name, one, count) => {
-      expect(countFilterNodes([one])).toBe(count);
-    });
-
     // Each value counts, so no condition is sent more values than the cap.
     it.each<[string, QueryFilterRule[], number]>([
       ["no rules", [], 0],
@@ -672,35 +621,29 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe("comparison rules", () => {
-    const query = (
-      operator: "EQ" | "NOT_BETWEEN",
-      values: string[],
-    ): QueryState => ({
-      ...EMPTY_QUERY,
-      filtering: { rules: [{ field: "hour", operator, values }] },
+  describe(toChosenBeside, () => {
+    const standing = { field: "number", order: "ASCENDING" } as const;
+    const digits = { field: "digits", order: "DESCENDING" } as const;
+    const sets = [["number", "name"]];
+
+    it("keeps what stands before a default written last", () => {
+      expect(toChosenBeside([digits, standing], standing, sets)).toStrictEqual([
+        digits,
+      ]);
+      expect(toChosenBeside([digits], standing, sets)).toStrictEqual([digits]);
     });
 
-    it("sends nothing while a comparison has no value", () => {
-      expect(toQueryInput(query("EQ", []))).not.toHaveProperty("filtering");
-    });
-
-    it("refuses to send a worded comparison, which no node holds", () => {
-      expect(() => toQueryInput(query("EQ", ["9"]))).toThrow(
-        "No filter node compares hour.",
-      );
-    });
-
-    it.each([
-      ["EQ", 3],
-      ["NOT_BETWEEN", 3],
-    ] as const)("counts %s as %i nodes", (operator, count) => {
+    it("gives none once the default is chosen ahead of another", () => {
       expect(
-        countFilterNodes(
-          query(operator, ["1", "2"].slice(0, operator === "EQ" ? 1 : 2))
-            .filtering?.rules ?? [],
-        ),
-      ).toBe(count);
+        toChosenBeside([standing, digits], standing, sets),
+      ).toBeUndefined();
+    });
+
+    it("gives none once a sort of its set replaces it, or no set holds it", () => {
+      const name = { field: "name", order: "ASCENDING" } as const;
+
+      expect(toChosenBeside([name], standing, sets)).toBeUndefined();
+      expect(toChosenBeside([digits], standing, [])).toBeUndefined();
     });
   });
 });

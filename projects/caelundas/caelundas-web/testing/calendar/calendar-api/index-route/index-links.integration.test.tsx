@@ -10,20 +10,24 @@ import {
   filterLink,
   filterRule,
   monthParameter,
+  monthRule,
   selectingParameter,
   sortingParameter,
 } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
 import { FIXTURE_ATTRIBUTES } from "../../calendar-fixture";
 import {
+  attributeRowElement,
   BUILDER_TEST,
   BUILDER_WAIT,
   findDisplayRow,
   findMonthEvent,
   findToolbar,
-  getFieldRow,
+  openAttributeRow,
+  openStripMenu,
   queryMonthEvent,
   queryMonthEvents,
+  tickAttributeRow,
 } from "../../calendar-page";
 import { isCalendarEventsEventPageCall, readServedApi } from "../calendar-api";
 
@@ -41,6 +45,34 @@ vi.mock(import("../../../../src/router"), async (importOriginal) => {
 // run, and a cold CI runner can be over three times slower: past the
 // project's 15 seconds.
 vi.setConfig({ testTimeout: 45_000 });
+
+/** Types a range into the Filter menu's panel of an event's field, and applies it. */
+async function applyRange(
+  field: string,
+  [from, to]: readonly [string, string],
+): Promise<{
+  menu: HTMLElement;
+  router: ReturnType<typeof getRenderedRouter>;
+}> {
+  setViewportWidth(1280);
+  await renderCalendarRoute(`/?${monthParameter("2026-03-01")}`);
+  await openStripMenu("Filter");
+  await openAttributeRow("root-event");
+  await openAttributeRow(field);
+  const menu = screen.getByTestId("attribute-menu");
+  fireEvent.change(within(menu).getByRole("combobox", { name: "Comparison" }), {
+    target: { value: "BETWEEN" },
+  });
+  fireEvent.change(within(menu).getByRole("spinbutton", { name: /From/u }), {
+    target: { value: from },
+  });
+  fireEvent.change(within(menu).getByRole("spinbutton", { name: /To/u }), {
+    target: { value: to },
+  });
+  fireEvent.click(within(menu).getByRole("button", { name: "Apply" }));
+
+  return { menu, router: getRenderedRouter() };
+}
 
 /**
  * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the pill.
@@ -185,10 +217,10 @@ describe("index", () => {
     );
 
     await expect(
-      screen.findByPlaceholderText("Filter by..."),
+      screen.findByPlaceholderText("Filter by…"),
     ).resolves.toBeDefined();
     await waitFor(() => {
-      expect(getFieldRow("Body")).toBeDefined();
+      expect(attributeRowElement("root-event")).toBeDefined();
     });
   });
 
@@ -202,16 +234,9 @@ describe("index", () => {
           name: /^Filter(,|$)/u,
         }),
       );
-      const body = await waitFor(() => getFieldRow("Body"), BUILDER_WAIT);
-
-      fireEvent.keyDown(body, { key: "ArrowRight" });
-      fireEvent.click(
-        await screen.findByRole(
-          "treeitem",
-          { name: /^Mercury/u },
-          BUILDER_WAIT,
-        ),
-      );
+      await openAttributeRow("root-event");
+      await openAttributeRow("body");
+      await tickAttributeRow("body-mercury");
 
       // The month's groups are read under the new filter before any is opened, since opening one writes the link and would race the filter's own write.
       await waitFor(() => {
@@ -253,9 +278,7 @@ describe("index", () => {
         within(pills).getAllByText(/^(Body|Sign|Simple Aspect)$/u),
       ).toHaveLength(3);
 
-      fireEvent.click(
-        within(pills).getByRole("button", { name: "Sign options" }),
-      );
+      fireEvent.click(within(pills).getByRole("button", { name: "Sign" }));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Remove" }, BUILDER_WAIT),
       );
@@ -288,12 +311,15 @@ describe("index", () => {
       ]),
     );
 
-    const pills = await screen.findByTestId("filter-strip", {}, BUILDER_WAIT);
+    fireEvent.click(
+      await screen.findByRole("button", { name: /^Filter/u }, BUILDER_WAIT),
+    );
+    const pills = await screen.findByRole("list", { name: "Picked" });
 
-    await expect(
-      within(pills).findByText("Body", {}, BUILDER_WAIT),
-    ).resolves.toBeDefined();
-    expect(within(pills).getByRole("button", { name: "Filter" })).toBeDefined();
+    expect(within(pills).getByRole("button", { name: "Body" })).toBeDefined();
+    expect(screen.getByRole("button", { name: /^Filter/u }).textContent).toBe(
+      "Filter1",
+    );
   });
 
   it("turns the colors off and on again from the Display menu", async () => {
@@ -396,9 +422,12 @@ describe("index", () => {
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
 
-    await within(strip).findByText("Start / Month", {}, BUILDER_WAIT);
+    await within(strip).findByRole("button", { name: "Start" }, BUILDER_WAIT);
 
-    expect(within(strip).getByText("End / Month")).toBeDefined();
+    expect(within(strip).getByRole("button", { name: "End" })).toBeDefined();
+    expect(
+      within(strip).getAllByRole("button", { name: "Month" }),
+    ).toHaveLength(2);
   });
 
   it("keeps the layout a first load names once the page has settled", async () => {
@@ -536,8 +565,10 @@ describe("index", () => {
 
     fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
-    await screen.findByRole("treeitem", { name: /^Mars/u });
+    await screen.findAllByRole("treeitem", { name: /^Body/u });
 
+    // A level is a whole attribute, never one of its values.
+    expect(screen.queryByRole("treeitem", { name: /^Mars/u })).toBeNull();
     expect(screen.queryByText(/Start · Month/u)).toBeNull();
   });
 
@@ -591,14 +622,7 @@ describe("index", () => {
 
   it("shows the refusal of an absent attribute in group, sort or select", async () => {
     const staleGroup = encodeURIComponent(
-      JSON.stringify({
-        filters: [
-          "sign/sign-aries",
-          "sign/sign-taurus",
-          "body/body_south-lunar-node",
-        ],
-        levels: ["sign", "body"],
-      }),
+      JSON.stringify({ levels: ["sign", "body"] }),
     );
     const staleSort = sortingParameter([
       { field: "sign", order: "ASCENDING" },
@@ -726,4 +750,129 @@ describe("index", () => {
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
     ).toHaveLength(3);
   });
+
+  it("reads a link's roots written out, drawing and keeping them as made", async () => {
+    const grouping = { levels: ["root-event"] };
+    const sorting = {
+      levels: [{ field: "root-event", order: "DESCENDING" as const }],
+    };
+    const except = filterRule("root-event", "ANY", ["body-sun"]);
+
+    setViewportWidth(1280);
+    await renderCalendarRoute(
+      `/?layout=table&${filteringParameter([except, monthRule("2026-03-01")])}&grouping=${encodeURIComponent(JSON.stringify(grouping))}&${sortingParameter(sorting.levels)}`,
+    );
+    const router = getRenderedRouter();
+    const strip = await screen.findByRole(
+      "group",
+      { name: "Group" },
+      BUILDER_WAIT,
+    );
+
+    await expect(
+      within(strip).findByRole("button", { name: /^Event \(\d+\)$/u }),
+    ).resolves.toBeDefined();
+    expect(
+      within(screen.getByRole("group", { name: "Sort" })).getByRole("button", {
+        name: /^Sorted by Event \(\d+\), descending$/u,
+      }),
+    ).toBeDefined();
+
+    const calls = await waitFor(() => {
+      const made = readServedApi().requests.calendarEvents.filter(
+        ({ grouping: levels }) => levels !== undefined,
+      );
+
+      expect(made).not.toHaveLength(0);
+
+      return made;
+    }, BUILDER_WAIT);
+
+    for (const { filtering, grouping: levels = [], sorting: sorts } of calls) {
+      const sent = [
+        ...levels.flat(),
+        ...(sorts ?? []).map(({ field }) => field),
+      ];
+
+      // Start's first step comes first, and the columns shown sort.
+      expect(sent).toContain("century");
+      expect(sent).toContain("start");
+      expect(sent.filter((field) => field.startsWith("root-"))).toHaveLength(0);
+      expect(sorts?.length ?? 0).toBeLessThanOrEqual(8);
+      // A filter's root goes as it is.
+      expect(JSON.stringify(filtering)).toContain('"root-event"');
+    }
+
+    expect(router.state.location.search.grouping).toStrictEqual(grouping);
+    expect(router.state.location.search.sorting).toStrictEqual(sorting);
+    expect(router.state.location.search.filtering?.rules).toContainEqual(
+      except,
+    );
+
+    // A column's sort starts from the link's, writing out the root it is in.
+    const heading = await waitFor(() => {
+      const found = screen
+        .getAllByTestId("table-header-cell")
+        .find((cell) => cell.textContent === "Start");
+
+      if (!found) throw new Error("No Start column.");
+
+      return found;
+    });
+    fireEvent.contextMenu(within(heading).getByText("Start"));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Sort ascending" }),
+    );
+
+    await waitFor(() => {
+      const levels = router.state.location.search.sorting?.levels;
+
+      expect(levels?.[0]).toStrictEqual({
+        field: "start",
+        order: "ASCENDING",
+      });
+      expect(levels?.slice(1).map(({ field }) => field)).toContain("end");
+    });
+
+    expect(router.state.location.search.grouping).toStrictEqual(grouping);
+  });
+
+  it.each([
+    ["hour", "9", ""],
+    ["hour", "9", "24"],
+    ["hour", "1.5", "5"],
+    ["duration", "", "5"],
+    ["duration", "1.5", "90"],
+  ])(
+    "draws the page after %s between %j and %j is typed",
+    async (field, from, to) => {
+      const { router } = await applyRange(field, [from, to]);
+
+      await waitFor(() => {
+        expect(router.state.location.search.filtering?.rules).toContainEqual(
+          filterRule(field, "BETWEEN", [from, to]),
+        );
+      });
+      await waitFor(() => {
+        expect(
+          document.querySelector("section")?.getAttribute("aria-busy"),
+        ).toBe("false");
+      }, BUILDER_WAIT);
+
+      expect(screen.queryByTestId("layout-error")).toBeNull();
+    },
+  );
+
+  it.each(["hour", "duration"])(
+    "writes no reversed %s, saying why",
+    async (field) => {
+      const { menu, router } = await applyRange(field, ["9", "4"]);
+
+      await expect(within(menu).findByRole("alert")).resolves.toBeDefined();
+      expect(
+        JSON.stringify(router.state.location.search.filtering),
+      ).not.toContain(field);
+      expect(screen.queryByTestId("layout-error")).toBeNull();
+    },
+  );
 });

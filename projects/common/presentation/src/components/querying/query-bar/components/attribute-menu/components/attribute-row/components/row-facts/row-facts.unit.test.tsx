@@ -1,17 +1,17 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
+
 import { RowFacts } from "./row-facts";
 
 import type { AttributeRowModel } from "../../../../attribute-menu.types";
 
 const ROW: AttributeRowModel = {
   attribute: {
+    ...BARE_ATTRIBUTE,
     count: 7,
-    isDisabled: false,
-    isFilteringRequired: false,
     name: "Color",
-    note: "",
     slug: "color",
   },
   beneath: "1/3",

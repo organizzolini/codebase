@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { TRAILING_NUMBER_PATTERN } from "../../../attributes/attributes.constants";
 import {
   CALENDAR_FIELDS,
   COMPARISONS,
   DURATION_SQL,
   END_HOUR_SQL,
-  HOURS,
   NUMBER_PATTERN,
   OPEN_DAYS,
   TIME_PERIOD_IDS,
@@ -47,6 +47,27 @@ export class EventFilterMapService {
 
   // 🔏 Private Methods
 
+  /** Some value of the attribute, or itself, but none of the keys. */
+  private compileAny(
+    condition: QuerySqlCondition,
+    attributes: AttributeSource & { nodes: readonly AttributeNode[] },
+    binder: QuerySqlBinder,
+  ): string {
+    const { values } = condition;
+    const keys = attributes.nodes.map(({ key }) => key);
+
+    // Dropped unsaid, a foreign exception would hide less than asked.
+    if (!values.every((value) => keys.includes(value))) {
+      throw this.refuse(condition, "takes its own values as exceptions");
+    }
+
+    const held = this.compileCarried(keys, attributes, binder);
+
+    return values.length === 0
+      ? held
+      : `(${held} and not ${this.compileCarried(values, attributes, binder)})`;
+  }
+
   /**
    * An attribute's links: `is` carries any of the keys, `all-of` each, and
    * `any` some value of the attribute but none of the keys.
@@ -82,12 +103,7 @@ export class EventFilterMapService {
 
     if (operator !== "any") throw this.refuseOperator(condition);
 
-    const keys = nodes.map(({ key }) => key);
-    const held = this.compileCarried(keys, attributes, binder);
-
-    return values.length === 0
-      ? held
-      : `(${held} and not ${this.compileCarried(values, attributes, binder)})`;
+    return this.compileAny(condition, { ...attributes, nodes }, binder);
   }
 
   /** The events carrying any of the attributes, or one beneath them. */
@@ -149,6 +165,10 @@ export class EventFilterMapService {
     binder: QuerySqlBinder,
   ): string {
     const { operator, values } = condition;
+
+    if (operator === "any" || operator === "all-of") {
+      return this.compileAttribute(condition, attributes, binder);
+    }
 
     if (operator !== "is") {
       return this.compileComparison(DURATION_SQL, condition, binder);
@@ -216,19 +236,11 @@ export class EventFilterMapService {
         : this.compileTimeKeys(condition, binder);
     }
 
-    // Both ends: whole hours of a day.
-    if (operator === "between" && values.every((value) => value !== "")) {
-      const range = this.eventFilterValuesService.readIntegerRange(
-        values,
-        HOURS,
-      );
+    // No bounds: an hour past a day's matches nothing.
+    const [from, to] = values;
 
-      if (range === null) {
-        throw this.refuse(
-          condition,
-          "takes a comparison, or between over two whole hours from 0 to 23 in order",
-        );
-      }
+    if (operator === "between" && from && to && Number(from) > Number(to)) {
+      throw this.refuse(condition, "takes two numbers in order");
     }
 
     return this.compileComparison("e.start_local_hour", condition, binder);
@@ -294,6 +306,13 @@ export class EventFilterMapService {
     binder: QuerySqlBinder,
   ): string {
     const { operator, values } = condition;
+
+    // Every event starts on a weekday, so `any` only hides the exceptions.
+    if (operator === "any") {
+      return values.length === 0
+        ? "true"
+        : `not ${this.compileWeekday({ ...condition, operator: "is" }, binder)}`;
+    }
 
     if (operator !== "is") throw this.refuseOperator(condition);
 
@@ -391,7 +410,7 @@ export class EventFilterMapService {
     }
 
     const numbers = nodes.flatMap(({ key, name }) => {
-      const digits = /\d+$/u.exec(name)?.[0];
+      const digits = TRAILING_NUMBER_PATTERN.exec(name)?.[0];
 
       return digits === undefined ? [] : [[key, Number(digits)] as const];
     });

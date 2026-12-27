@@ -75,14 +75,6 @@ describe(QueryRootsService, () => {
 
       expect(service.expandRoots(levels, ATTRIBUTES)).toStrictEqual(expected);
     });
-
-    it("treats an attribute without parents listed as having none", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.expandRoots(["bare"], [{ parents: null, slug: "bare" }]),
-      ).toStrictEqual(["bare"]);
-    });
   });
 
   describe("expandRootFilters", () => {

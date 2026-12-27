@@ -4,7 +4,6 @@ import { Button } from "../../ui/button";
 import { ButtonGroup } from "../../ui/button-group";
 import { toCallerMenu } from "../query-menu-nodes/query-menu-nodes.utilities";
 
-import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryMenuPopover } from "./components/query-menu-popover/query-menu-popover";
 import { useFacetKeys } from "./hooks/use-facet-keys/use-facet-keys";
@@ -17,10 +16,8 @@ import {
 import { observeStripLines } from "./query-strip.utilities";
 
 import type {
-  QueryFacetModel,
   QueryMenuOptions,
   QueryStripAdditions,
-  QueryStripFold,
   QueryStripModel,
   RenderStripInPlace,
 } from "./query-strip.types";
@@ -28,7 +25,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** A strip's model and its fold. */
+/** A strip's model, and what its caller adds. */
 export interface QueryStripProperties {
   /**
    * The caller's own facets, drawn before and after the model's.
@@ -39,10 +36,6 @@ export interface QueryStripProperties {
    */
   caller?: Parameters<typeof toCallerMenu>[1] | undefined;
   className?: string | undefined;
-  /**
-   * How the strip folds; it does not when absent.
-   */
-  fold?: QueryStripFold | undefined;
   /**
    * How every menu of the strip searches and opens.
    */
@@ -55,7 +48,7 @@ export interface QueryStripProperties {
 // 🧩 Component
 
 /**
- * Renders a strip: an opener with its menu, joined to a button per facet or, once folded, to their count.
+ * Renders a strip: an opener with its menu, joined to a button per facet.
  */
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
@@ -64,7 +57,6 @@ export function QueryStrip(
     added,
     caller,
     className = "contents",
-    fold,
     menus,
     model,
     renderInPlace,
@@ -80,13 +72,9 @@ export function QueryStrip(
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
   const { keys } = useFacetKeys(given.map((facet) => facet.key));
-  const { facets, ref: facetsRef } = useRemovalFocus(given);
+  const { facets, ref: facetsReference } = useRemovalFocus(given);
 
   // 🏗 Setup
-  const counted = facets.filter((facet) => facet.pinned !== true);
-  // The fold in effect: none unless folded with a facet to count.
-  const folded =
-    fold?.isFolded === true && counted.length > 0 ? fold : undefined;
   const isAttached = facets.length > 0 || Boolean(extra);
   const opened =
     caller === undefined || menu === undefined
@@ -123,7 +111,7 @@ export function QueryStrip(
     >
       <StripMenuContext value={{ openId, setOpenId }}>
         <div
-          ref={facetsRef}
+          ref={facetsReference}
           className={QUERY_STRIP_CLASS_NAME}
           data-attached={isAttached ? "" : undefined}
         >
@@ -157,38 +145,17 @@ export function QueryStrip(
                 />
               </div>
             </ButtonGroup>
-            {folded === undefined ? null : (
-              <QueryFacetFoldedButton
-                names={counted.map((facet) => facet.label)}
-                onUnfold={folded.onUnfold}
-                title={title}
-              />
-            )}
           </div>
-          {facets.map((facet, index) =>
-            folded === undefined || facet.pinned === true ? (
-              <QueryFacet
-                key={keys[index]}
-                facet={withFold(facet, fold)}
-                menus={menus}
-              />
-            ) : null,
-          )}
-          {folded === undefined ? extra : null}
+          {facets.map((facet, index) => (
+            <QueryFacet
+              key={keys[index]}
+              facet={facet}
+              menus={menus}
+            />
+          ))}
+          {extra}
         </div>
       </StripMenuContext>
     </div>
   );
-}
-
-// 🔏 Private Functions
-
-/** The facet, its ellipsis able to fold the strip when the strip folds. */
-function withFold(
-  facet: QueryFacetModel,
-  fold: QueryStripFold | undefined,
-): QueryFacetModel {
-  return facet.options === undefined
-    ? facet
-    : { ...facet, options: { onFold: fold?.onFold, ...facet.options } };
 }

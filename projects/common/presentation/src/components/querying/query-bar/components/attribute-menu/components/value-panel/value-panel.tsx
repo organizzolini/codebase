@@ -5,12 +5,13 @@ import {
   countFilterNodes,
   toFilterLimitReason,
 } from "../../../../query-bar.utilities";
-import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/components/bounds-form/bounds-form";
-import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
+import { isPickedRule } from "../attribute-index/attribute-index.utilities";
 
+import { BoundsForm } from "./components/bounds-form/bounds-form";
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
 import { OptionGroups } from "./components/option-groups/option-groups";
+import { TextPanel } from "./components/text-panel/text-panel";
 import {
   listComparisons,
   toEnds,
@@ -41,7 +42,7 @@ type Write = (
 // 🧩 Component
 
 /**
- * Renders a comparison and the inputs for a number, duration, text or date, over any ready-made ranges.
+ * Renders a comparison and the inputs for a number, duration, text or date, over its own values and any ready-made ranges.
  */
 export function ValuePanel(
   properties: Readonly<ValuePanelProperties>,
@@ -56,7 +57,10 @@ export function ValuePanel(
   } = properties;
   const { name, slug } = attribute;
   const rule = query.filtering?.rules.find(
-    (held) => held.field === slug && held.either === either,
+    (held) =>
+      held.field === slug &&
+      held.either === either &&
+      !isPickedRule(properties.index, held),
   );
 
   // 🪝 Hooks
@@ -159,9 +163,11 @@ export function ValuePanel(
       <OptionGroups
         attribute={attribute}
         either={either}
+        index={properties.index}
         limits={limits}
         onChange={onChange}
         query={query}
+        toIcon={properties.toIcon}
       />
     </div>
   );
@@ -285,7 +291,6 @@ function NumberInputs({
           setTyped([back[0] ?? "", back[1] ?? ""]);
         }
       }}
-      testId="number-inputs"
     />
   );
 }

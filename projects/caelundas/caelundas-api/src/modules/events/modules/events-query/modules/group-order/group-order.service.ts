@@ -1,10 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
+import { WEEKDAY_NAMES } from "../../../../../attributes/attributes.constants";
 import { NaturalOrderService } from "../../../../../attributes/modules/natural-order/natural-order.service";
-import {
-  OTHER_GROUP_LABEL,
-  WEEKDAY_NAMES,
-} from "../../../grouping/grouping.constants";
+import { OTHER_GROUP_LABEL } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { NO_PLACE } from "../../../sorting/sorting.constants";
 

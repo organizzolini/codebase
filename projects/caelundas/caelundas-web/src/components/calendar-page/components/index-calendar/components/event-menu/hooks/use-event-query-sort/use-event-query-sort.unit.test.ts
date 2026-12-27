@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createQueryValue,
+  lastWritten,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
 
@@ -58,9 +59,12 @@ describe(useEventQuerySort, () => {
 
     start?.onSelect();
 
-    expect(query.onSortChange).toHaveBeenCalledWith([
-      { field: "group", order: "ASCENDING" },
-      { field: "start", order: "ASCENDING" },
+    expect(lastWritten(query.onSortChange, [])).toStrictEqual([
+      "start",
+      [
+        { field: "group", order: "ASCENDING" },
+        { field: "start", order: "ASCENDING" },
+      ],
     ]);
   });
 
@@ -74,8 +78,9 @@ describe(useEventQuerySort, () => {
 
     duration?.onSelect();
 
-    expect(query.onSortChange).toHaveBeenCalledWith([
-      { field: "duration", order: "DESCENDING" },
+    expect(lastWritten(query.onSortChange, query.sort ?? [])).toStrictEqual([
+      "duration",
+      [{ field: "duration", order: "DESCENDING" }],
     ]);
   });
 
@@ -89,9 +94,12 @@ describe(useEventQuerySort, () => {
 
     body?.onSelect();
 
-    expect(query.onSortChange).toHaveBeenCalledWith([
-      { field: "end", order: "ASCENDING" },
-      { field: "body", order: "ASCENDING" },
+    expect(lastWritten(query.onSortChange, query.sort ?? [])).toStrictEqual([
+      "body",
+      [
+        { field: "end", order: "ASCENDING" },
+        { field: "body", order: "ASCENDING" },
+      ],
     ]);
   });
 });

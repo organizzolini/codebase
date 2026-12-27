@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   listDefaultOpen,
   listLeaves,
-  listRelations,
   listRows,
   nestRows,
   pressInputOrLink,
@@ -29,7 +28,7 @@ const PARITY: QueryMenuNode = {
 const ITEMS: readonly QueryMenuNode[] = [
   PARITY,
   { label: "Prime", note: "Only itself", value: "prime" },
-  { label: "Later", lazy: true, value: "later" },
+  { children: [], label: "Later", value: "later" },
 ];
 
 describe("query-menu-tree utilities", () => {
@@ -42,10 +41,7 @@ describe("query-menu-tree utilities", () => {
       expect(listLeaves({ label: "A", value: "a" })).toHaveLength(1);
     });
 
-    it("lists no option for a branch still to load or one that holds none", () => {
-      expect(
-        listLeaves({ label: "Later", lazy: true, value: "later" }),
-      ).toStrictEqual([]);
+    it("lists no option for a branch that holds none", () => {
       expect(
         listLeaves({ children: [], label: "Empty", value: "empty" }),
       ).toStrictEqual([]);
@@ -223,12 +219,6 @@ describe("query-menu-tree utilities", () => {
       ]);
     });
 
-    it("does not list a branch still to load when searching its name", () => {
-      expect(listRows(ITEMS, { open: [], query: "later" }).rows).toStrictEqual(
-        [],
-      );
-    });
-
     it("lists only the leaves matching the search, flat, whatever is open", () => {
       expect(
         listRows(ITEMS, { open: [], query: "ITSELF" }).rows.map(
@@ -289,25 +279,6 @@ describe("query-menu-tree utilities", () => {
     it("adds a value, or removes it when present", () => {
       expect(toggleValue(["a"], "b")).toStrictEqual(["a", "b"]);
       expect(toggleValue(["a", "b"], "a")).toStrictEqual(["b"]);
-    });
-  });
-
-  describe(listRelations, () => {
-    it("never takes a solo row in bulk", () => {
-      const relations = listRelations({
-        children: [
-          { label: "Two", value: "two" },
-          { label: "Text", solo: true, value: "text:parity" },
-        ],
-        label: "Parity",
-        value: "parity",
-      });
-
-      expect(relations).toStrictEqual({
-        children: ["two"],
-        descendants: ["two"],
-        leaves: ["two"],
-      });
     });
   });
 

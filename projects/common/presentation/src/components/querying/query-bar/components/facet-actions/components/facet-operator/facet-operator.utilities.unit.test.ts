@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
@@ -140,7 +141,10 @@ describe(listChoices, () => {
     });
     expect(
       choose({ ...rule, operator: "AT_LEAST", values: ["5"] }, "is between"),
-    ).toStrictEqual({ ...rule, values: ["5", ""] });
+    ).toStrictEqual({
+      ...rule,
+      values: ["5", ""],
+    });
   });
 
   it("offers any value and no value to a typed attribute that lists them", () => {
@@ -239,7 +243,10 @@ describe(listChoices, () => {
     const [between] = listChoices(
       typed,
       filtered({ ...rule, operator: "AT_MOST" }),
-      { at: 0, strip: "filter" },
+      {
+        at: 0,
+        strip: "filter",
+      },
     );
 
     expect(between?.next.filtering?.rules[0]?.values).toStrictEqual(["", "5"]);
@@ -270,13 +277,10 @@ describe(listChoices, () => {
     });
   });
 
-  it("offers a group's steps, replacing the level and dropping its filters", () => {
+  it("offers a group's steps, replacing the level", () => {
     const query: QueryState = {
       ...EMPTY,
-      grouping: {
-        filters: ["weight-by-ten/1", "color/red"],
-        levels: ["weight-by-ten", "color"],
-      },
+      grouping: { levels: ["weight-by-ten", "color"] },
     };
     const steps = listChoices(index, query, { at: 0, strip: "group" });
 
@@ -286,7 +290,6 @@ describe(listChoices, () => {
     ]);
     expect(steps[0]?.next).toBe(query);
     expect(steps[1]?.next.grouping).toStrictEqual({
-      filters: ["color/red"],
       levels: ["weight-by-hundred", "color"],
     });
     expect(listChoices(index, query, { at: 1, strip: "group" })).toStrictEqual(
@@ -309,5 +312,59 @@ describe(listChoices, () => {
       "any value",
       "no value",
     ]);
+  });
+
+  it("offers a typed attribute filtered by its values what picks them", () => {
+    const valued = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      {
+        ...BARE_ATTRIBUTE,
+        name: "heavy",
+        parents: [{ order: 1, slug: "weight" }],
+        slug: "heavy",
+      },
+    ]);
+    const query = filtered({
+      field: "weight",
+      operator: "IS",
+      values: ["heavy"],
+    });
+
+    expect(
+      listChoices(valued, query, { at: 0, strip: "filter" }).map(
+        ({ label }) => label,
+      ),
+    ).toStrictEqual(["is any of", "is none of"]);
+  });
+
+  it("offers no any value on a typed attribute's picked values, the panel's to ask", () => {
+    const valued = indexAttributes([
+      ...SAMPLE_ATTRIBUTES.map((attribute) =>
+        attribute.slug === "weight"
+          ? {
+              ...attribute,
+              isMultivalued: true,
+              operators: ["IS", "ALL_OF", "ANY"],
+            }
+          : attribute,
+      ),
+      {
+        ...BARE_ATTRIBUTE,
+        name: "heavy",
+        parents: [{ order: 1, slug: "weight" }],
+        slug: "heavy",
+      },
+    ]);
+    const query = filtered({
+      field: "weight",
+      operator: "IS",
+      values: ["heavy"],
+    });
+
+    expect(
+      listChoices(valued, query, { at: 0, strip: "filter" }).map(
+        ({ label }) => label,
+      ),
+    ).toStrictEqual(["is any of", "is none of", "is all of"]);
   });
 });

@@ -16,6 +16,7 @@ import { SheetRest } from "./components/sheet-rest/sheet-rest";
 import { useSheetView } from "./hooks/use-sheet-view/use-sheet-view";
 import { countPicked } from "./query-sheet.utilities";
 
+import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type {
   QuerySheetBinding,
   QuerySheetEntry,
@@ -41,6 +42,8 @@ export interface QuerySheetProperties extends QuerySheetBinding {
   closeLabel?: ReactNode;
   /** The rest, listed behind the fourth button; none draws no button. */
   entries?: readonly QuerySheetEntry[] | undefined;
+  /** The buttons drawn; all three without it. */
+  strips?: readonly AttributeStrip[] | undefined;
   /** A phone's bar below a sheet, or buttons beside a drawer the page is used past. */
   variant: "bottom" | "side";
 }
@@ -57,6 +60,7 @@ export function QuerySheet(
     className = "",
     closeLabel = "Close",
     entries = [],
+    strips,
     variant,
     ...binding
   } = properties;
@@ -68,7 +72,7 @@ export function QuerySheet(
   const opener = useReference<HTMLElement | null>(null);
 
   // 🏗 Setup
-  const counts = countPicked(query);
+  const shared = { counts: countPicked(query), strips };
   const isBottom = variant === "bottom";
 
   // 💪 Handlers
@@ -94,7 +98,7 @@ export function QuerySheet(
       data-testid="query-sheet"
     >
       <SheetBar
-        counts={counts}
+        {...shared}
         entries={entries}
         held={view?.menu}
         onPick={(menu, button) => {
@@ -122,15 +126,14 @@ export function QuerySheet(
         >
           <DrawerTitle className="sr-only">Query</DrawerTitle>
           {view === undefined ? null : view.menu === "rest" ? (
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
-              <SheetRest
-                entries={entries}
-                entry={view.entry}
-                onEntry={(entry) => {
-                  setView({ entry, menu: "rest" });
-                }}
-              />
-            </div>
+            <SheetRest
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 *:shrink-0"
+              entries={entries}
+              entry={view.entry}
+              onEntry={(entry) => {
+                setView({ entry, menu: "rest" });
+              }}
+            />
           ) : (
             <div
               className="flex min-h-0 flex-1 flex-col"
@@ -145,7 +148,7 @@ export function QuerySheet(
             >
               <SheetButtons
                 className="bg-muted/50 m-2 grid shrink-0 grid-cols-3 gap-1 rounded-lg border p-1"
-                counts={counts}
+                {...shared}
                 current={view.menu}
                 onPick={(menu) => {
                   turnTo({ menu });

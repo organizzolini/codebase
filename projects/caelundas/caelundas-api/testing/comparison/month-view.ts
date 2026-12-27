@@ -204,16 +204,6 @@ function toViewFiltering(...further: unknown[]): unknown {
   return { root: { and: [...asked, ...further] } };
 }
 
-/** A grouping by one of the view's attributes, over the values it picks. */
-function toViewGrouping(field: string, ...levels: string[]): unknown {
-  return {
-    filters: GROUP_ATTRIBUTES.map((key) => toExternalKey(key))
-      .filter((key) => key.startsWith(`${field}-`))
-      .map((key) => `${field}/${key}`),
-    levels: [field, ...levels],
-  };
-}
-
 /** The first and last day of each week the view lists events of. */
 const WEEKS = [
   ["2026-11-29", "2026-12-05"],
@@ -286,7 +276,7 @@ export function monthViewRequests(): RecordedRequest[] {
       metrics: ["events"],
       query: {
         filtering: toViewFiltering(),
-        grouping: toViewGrouping(field, ...levels),
+        grouping: { levels: [field, ...levels] },
         pagination,
         sorting,
       },

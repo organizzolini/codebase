@@ -1,13 +1,15 @@
 import { Input } from "../../../../ui/input";
 import { SEARCH_EITHER, VALUE_MAXIMUM_LENGTH } from "../../query-bar.constants";
-import { countFilterNodes, setSlice } from "../../query-bar.utilities";
-import { toEditedValues } from "../arrangement-strips/components/filter-strip/components/text-panel/text-panel.utilities";
-import { toFilterLimit } from "../arrangement-strips/components/filter-strip/filter-strip.utilities";
+import {
+  countFilterNodes,
+  setSlice,
+  toFilterLimitReason,
+} from "../../query-bar.utilities";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 
 import type {
-  AnyCatalogStripProperties,
+  QueryBarStripProperties,
   QueryFilterRule,
   QuerySearchWay,
 } from "../../query-bar.types";
@@ -16,7 +18,7 @@ import type { ReactNode, SubmitEvent } from "react";
 // 🔖 Type
 
 /** The query, and every way the box searches. */
-export interface SearchBoxProperties extends AnyCatalogStripProperties {
+export interface SearchBoxProperties extends QueryBarStripProperties {
   ways: readonly QuerySearchWay[];
 }
 
@@ -71,9 +73,7 @@ export function SearchBox(
   const typedRules = toSearchRules(search, text);
   const isOver = typedRules !== rules && countFilterNodes(typedRules) > maximum;
   const blocked =
-    text.trim() !== "" && isOver
-      ? toFilterLimit(maximum)(() => rules)?.reason
-      : undefined;
+    text.trim() !== "" && isOver ? toFilterLimitReason(maximum) : undefined;
 
   // 💪 Handlers
   const handleSubmit = (event: SubmitEvent): void => {
@@ -144,6 +144,22 @@ function listWritten(
       ({ either, field }) => either === SEARCH_EITHER && fields.has(field),
     ),
   );
+}
+
+/**
+ * A rule's values with its first one edited: blank ones are skipped, the rest
+ * kept, and a blank edit removes only the first.
+ */
+function toEditedValues(values: readonly string[], typed: string): string[] {
+  const written: string[] = [];
+
+  for (const value of values) {
+    if (value.trim() !== "") written.push(value);
+  }
+
+  const [, ...others] = written;
+
+  return typed.trim() === "" ? others : [typed, ...others];
 }
 
 /** The rules after a search, or the same ones when it changes nothing. */

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
 import {
   renderSampleValuePanel,
   SAMPLE_ATTRIBUTES,
@@ -31,10 +32,8 @@ describe(AttributeSection, () => {
         renderValuePanel={renderSampleValuePanel}
         root={{
           attribute: {
-            isDisabled: false,
-            isFilteringRequired: false,
+            ...BARE_ATTRIBUTE,
             name: "look",
-            note: "",
             slug: "look",
           },
           beneath: undefined,

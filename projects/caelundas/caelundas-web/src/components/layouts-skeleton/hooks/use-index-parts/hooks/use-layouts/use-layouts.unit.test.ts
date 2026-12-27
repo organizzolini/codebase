@@ -95,8 +95,8 @@ describe(useLayouts, () => {
   });
 
   describe(getLayoutClassName, () => {
-    it("fills the viewport less one strip on a phone", () => {
-      expect(getLayoutClassName(true)).toContain("min-h-[calc(100dvh-3rem)]");
+    it("fills the viewport less the query bar's room on a phone", () => {
+      expect(getLayoutClassName(true)).toContain("min-h-[calc(100dvh-6rem)]");
     });
 
     it("takes the room left elsewhere", () => {

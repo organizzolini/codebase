@@ -1,3 +1,10 @@
+import {
+  pickedSlugs,
+  toggleFilter,
+} from "../../../../attribute-menu.utilities";
+import { toRows } from "../../../attribute-row/attribute-row.utilities";
+import { listPaths } from "../../../attribute-tree/attribute-tree.utilities";
+
 import { OptionGroup } from "./components/option-group/option-group";
 import { useOptionGroups } from "./hooks/use-option-groups/use-option-groups";
 
@@ -5,39 +12,79 @@ import type {
   QueryCatalogLimits,
   QueryState,
 } from "../../../../../../query-bar.types";
-import type { Attribute } from "../../../../attribute-menu.types";
+import type {
+  Attribute,
+  AttributeIndex,
+  AttributeView,
+} from "../../../../attribute-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The attribute whose ranges are ticked, the query, and what writes it. */
+/** The attribute ticked under, the query and what writes it. */
 export interface OptionGroupsProperties {
   attribute: Attribute;
   className?: string | undefined;
   /** The filter edited; none edits those that must all match. */
   either?: string | undefined;
+  index: AttributeIndex;
   limits?: QueryCatalogLimits | undefined;
   onChange: (query: QueryState) => void;
   query: QueryState;
+  /** The icon a value's slug stands for. */
+  toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders each grouping step's ready-made ranges as rows to tick, under its name, which opens and shuts it where there are several.
+ * Renders an attribute's own values, then each step's ready-made ranges, as rows to tick in named groups that open and shut.
  */
 export function OptionGroups(
   properties: Readonly<OptionGroupsProperties>,
 ): ReactNode {
   const { attribute, className = "flex flex-col", either } = properties;
-  const { limits, onChange, query } = properties;
+  const { index, limits, onChange, query, toIcon } = properties;
+  // The values are rows of the menu's own, ticked as its tree ticks them.
+  const view: AttributeView = {
+    either,
+    failed: new Set(),
+    index,
+    limits,
+    loading: new Set(),
+    picked: pickedSlugs(index, query, { either, strip: "filter" }),
+    places: new Map(),
+    query,
+    strip: "filter",
+  };
+  const path = [
+    ...attribute.parents.slice(0, 1).map((parent) => parent.slug),
+    attribute.slug,
+  ];
 
   // 🪝 Hooks
-  const { groups } = useOptionGroups({ attribute, either, onChange, query });
+  const { groups } = useOptionGroups({
+    attribute,
+    either,
+    onChange,
+    query,
+    values: {
+      // 💪 Handlers
+      onTick: (slug) => {
+        const next = toggleFilter(index, query, {
+          either,
+          path: [...path, slug],
+        });
+
+        if (next !== query) onChange(next);
+      },
+      rows: toRows(view, listPaths(view, path), []),
+      toIcon,
+      view,
+    },
+  });
 
   // 🏗 Setup
-
-  // 💪 Handlers
 
   // ♻️ Lifecycle
 

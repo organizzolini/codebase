@@ -28,10 +28,7 @@ export interface FilterTreeLimits {
 /** A query as the resolver receives it after validation. */
 export interface QueryInputValue {
   filtering?: null | undefined | { root: FilterNodeValue };
-  grouping?:
-    | null
-    | undefined
-    | { filters?: null | string[] | undefined; levels: string[] };
+  grouping?: null | undefined | { levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[] | undefined;
   selecting?: null | undefined | { attributes: string[] };
@@ -44,7 +41,6 @@ export interface QueryInputValue {
 
 /** The most a query may ask of one API. */
 export interface QueryLimits {
-  groupingFilters: number;
   groupingLevels: number;
   pageSize: number;
   pathLength: number;

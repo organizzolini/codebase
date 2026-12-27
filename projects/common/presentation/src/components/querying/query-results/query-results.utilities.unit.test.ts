@@ -121,11 +121,6 @@ describe("query-results utilities", () => {
       ],
       ["no filter", { filtering: undefined }, true],
       ["another group", { grouping: { levels: ["shape"] } }, true],
-      [
-        "a chosen heading",
-        { grouping: { filters: ["color/red"], levels: ["color"] } },
-        true,
-      ],
       ["another attribute", { selecting: { attributes: ["color"] } }, true],
       [
         "a metric",
@@ -145,7 +140,6 @@ describe("query-results utilities", () => {
       ["another view", { viewing: { view: "second" } }, true],
       ["another layout", { layout: "table" }, false],
       ["an opened heading", { open: { "color/red": 2 } }, false],
-      ["a folded strip", { folded: ["select"] }, false],
       ["another display", { display: ["large"] }, false],
     ])("reads rows again for %s: %j %s", async (_name, change, isAgain) => {
       const next = { ...QUERY, ...change };

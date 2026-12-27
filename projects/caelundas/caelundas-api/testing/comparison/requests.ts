@@ -38,7 +38,6 @@ const GROUPINGS = [
   "sign",
   "body",
   "simple-aspect",
-  "direction_retrograde",
   "temporality",
 ].map((entry) => [entry]);
 

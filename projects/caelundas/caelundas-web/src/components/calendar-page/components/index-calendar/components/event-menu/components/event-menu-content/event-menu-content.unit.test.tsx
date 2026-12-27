@@ -5,6 +5,7 @@ import { ContextMenu } from "@codebase/presentation";
 
 import {
   createQueryValue,
+  lastWritten,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
 import { filterRule } from "../../../../../../../../../testing/event-filters";
@@ -71,8 +72,9 @@ describe(EventMenuContent, () => {
       ),
     );
 
-    expect(query.onSortChange).toHaveBeenCalledWith([
-      { field: "body", order: "DESCENDING" },
+    expect(lastWritten(query.onSortChange, query.sort ?? [])).toStrictEqual([
+      "body",
+      [{ field: "body", order: "DESCENDING" }],
     ]);
   });
 
@@ -95,25 +97,5 @@ describe(EventMenuContent, () => {
     expect(query.onFilterChange).toHaveBeenCalledWith([
       filterRule("body", "IS", ["body-mars"]),
     ]);
-  });
-
-  it("counts grouped values outside the event on the field's row", async () => {
-    const query = createQueryValue({
-      grouping: { levels: ["body-sun"] },
-      isDefaultGrouping: false,
-    });
-
-    render(
-      <ContextMenu open>
-        <EventMenuContent
-          event={QUERY_EVENT}
-          query={query}
-        />
-      </ContextMenu>,
-    );
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Group by" }));
-
-    await expect(screen.findByText("1/2")).resolves.toBeDefined();
   });
 });

@@ -92,8 +92,14 @@ function toItems(
   properties: Readonly<QueryActionsProperties>,
   { earlier, later, only, own, removed }: Changes,
 ): (FacetMenuItem | undefined)[] {
-  const { at, index, isSheet, onChange, onCollapseAll } = properties;
-  const { onExpandAll, onOnly, onOr, onRemove, query, strip } = properties;
+  const { at, index, isSheet, onChange } = properties;
+  const onCollapseAll =
+    properties.canCollapse?.(at) === false
+      ? undefined
+      : properties.onCollapseAll;
+  const { onOnly, onOr, onRemove, query, strip } = properties;
+  const onExpandAll =
+    properties.canExpand?.(at) === false ? undefined : properties.onExpandAll;
   // An action that would change nothing has no handler.
   const to = (next: QueryState): (() => void) | undefined =>
     next === own

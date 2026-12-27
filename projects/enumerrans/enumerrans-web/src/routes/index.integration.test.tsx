@@ -56,9 +56,9 @@ describe("index", () => {
     });
   });
 
-  it("keeps open and folded in the link, replacing history as headings open", async () => {
+  it("keeps open headings in the link, replacing history as they open", async () => {
     const { api, router } = await renderNumbersRoute(
-      link({ folded: ["sort"], grouping: { levels: ["parity"] } }),
+      link({ grouping: { levels: ["parity"] } }),
     );
     const even = await screen.findByRole("button", { name: /^even /u });
     const entries = router.history.length;
@@ -66,7 +66,6 @@ describe("index", () => {
     fireEvent.click(even);
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        folded: ["sort"],
         open: { "parity/even": 1 },
       });
     });

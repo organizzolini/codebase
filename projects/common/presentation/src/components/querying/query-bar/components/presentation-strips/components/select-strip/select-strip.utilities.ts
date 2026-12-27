@@ -1,44 +1,23 @@
-import {
-  toNodes,
-  toPlainWhenFlat,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
-import {
-  findOption,
-  isAttributeCatalog,
-  listOffered,
-} from "../../../../query-bar.utilities";
+import { toNodes } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { findOption } from "../../../../query-bar.utilities";
 import { toChildren } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { toReferences } from "../../../attribute-menu/components/attribute-row/attribute-row.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 
 import type {
-  AnyCatalogStripProperties,
-  AnyQueryCatalog,
-  QueryAttribute,
-  QueryAttributeRow,
+  QueryBarStripProperties,
+  QueryCatalog,
   QueryCatalogNodeOption,
-  QueryPickLook,
 } from "../../../../query-bar.types";
 import type {
+  PickLook,
   SelectChoices,
-  SelectLists,
   SelectMenu,
+  SelectRow,
 } from "./select-strip.types";
 
 // 🌎 Public Functions
-
-/** What an old catalog offers, its rows already nested by parents. */
-export function toOptionChoices(
-  attributes: readonly QueryAttribute[],
-  rows: readonly QueryAttributeRow[],
-): SelectChoices {
-  const offered = listOffered(attributes, "select");
-  // An attribute no strip offers is there to name a pick.
-  const named = attributes.filter(({ strips }) => strips.length === 0);
-
-  return { isShared: false, named, offered, tree: rows };
-}
 
 /** The menu of what can be selected; metrics only when the catalog holds some. */
 export function toSelectMenu(
@@ -46,20 +25,18 @@ export function toSelectMenu(
     catalog,
     onChange,
     value,
-  }: Readonly<
-    Pick<AnyCatalogStripProperties, "catalog" | "onChange" | "value">
-  >,
+  }: Readonly<Pick<QueryBarStripProperties, "catalog" | "onChange" | "value">>,
   choices: SelectChoices,
 ): SelectMenu {
   const { attributes = [], metrics = [] } = value.selecting ?? {};
   const { headings, rows } = toRows(choices.tree);
 
   for (const [heading, members] of headings) {
-    heading.node = toPlainWhenFlat({
+    heading.node = {
       children: toNodes(members, ATTRIBUTE_PREFIX),
       label: heading.name,
       value: `heading:${heading.name}`,
-    });
+    };
   }
 
   const items = toNodes(rows, ATTRIBUTE_PREFIX);
@@ -68,7 +45,7 @@ export function toSelectMenu(
     limits: { selectingAttributes: maximum } = {},
     metrics: options = [],
   } = catalog;
-  const measured = new Map<string, QueryPickLook>();
+  const measured = new Map<string, PickLook>();
 
   for (const slug of metrics) {
     measured.set(
@@ -78,14 +55,12 @@ export function toSelectMenu(
   }
 
   if (options.length > 0) {
-    items.push(
-      toPlainWhenFlat({
-        children: toNodes(options, METRIC_PREFIX),
-        label: "Metrics",
-        note: "Worked out for each group.",
-        value: "metrics",
-      }),
-    );
+    items.push({
+      children: toNodes(options, METRIC_PREFIX),
+      label: "Metrics",
+      note: "Worked out for each group.",
+      value: "metrics",
+    });
   }
 
   const chosen = [...sections.values(), measured];
@@ -145,70 +120,68 @@ export function toSelectMenu(
 }
 
 /**
- * The shared shape's selectable, under their root's name. One not itself
- * selectable is a branch picking its values.
+ * The selectable, under their root's name. One not itself selectable is a
+ * branch picking its values.
  */
-export function toSharedChoices(
-  catalog: AnyQueryCatalog,
-): SelectChoices | undefined {
-  if (!isAttributeCatalog(catalog)) return undefined;
-
+export function toSharedChoices(catalog: QueryCatalog): SelectChoices {
   const children = toChildren(catalog.attributes);
-  const lists: SelectLists = { offered: [], tree: [] };
+  const lists: SelectChoices = { offered: [], tree: [] };
 
   for (const root of catalog.attributes) {
-    if (root.parents?.length) continue;
+    if (root.parents.length > 0) continue;
 
     const beneath = children.get(root.slug);
-    const select = beneath && { heading: root.name };
+    const heading = beneath && root.name;
 
     for (const attribute of beneath ?? [root]) {
-      const nested: QueryAttributeRow[] = [];
+      const nested: SelectRow[] = [];
 
       for (const value of (beneath && children.get(attribute.slug)) ?? []) {
-        if (value.isSelectable !== true) continue;
+        if (!value.isSelectable) continue;
 
         nested.push({
           disabled: value.isDisabled,
+          heading,
+          icon: catalog.toIcon?.(value),
           links: toReferences(value),
           name: value.name,
           note: value.note,
-          select,
           slug: value.slug,
         });
       }
 
       addChoice(lists, {
-        isSelectable: attribute.isSelectable === true,
+        isSelectable: attribute.isSelectable,
         nested,
         row: {
           disabled: attribute.isDisabled,
+          heading,
+          icon: catalog.toIcon?.(attribute),
           links: toReferences(attribute),
           name: attribute.name,
           note: attribute.note,
-          select,
           slug: attribute.slug,
         },
       });
     }
   }
 
-  return { isShared: true, named: [], ...lists };
+  return lists;
 }
 
 // 🔏 Private Functions
 
 /** Lists one attribute, with its selectable values beneath it. */
 function addChoice(
-  { offered, tree }: SelectLists,
+  { offered, tree }: SelectChoices,
   {
     isSelectable,
     nested,
     row,
   }: {
     isSelectable: boolean;
-    nested: QueryAttributeRow[];
-    row: QueryAttributeRow;
+    nested: SelectRow[];
+    row: SelectRow;
   },
 ): void {
   if (isSelectable) offered.push(row);
@@ -237,7 +210,7 @@ function addChoice(
  * The menu's options as first met: one standing for each heading, over its
  * members, and the rest at the top.
  */
-function toRows(attributes: readonly QueryAttributeRow[]): {
+function toRows(attributes: readonly SelectRow[]): {
   headings: Map<QueryCatalogNodeOption, QueryCatalogNodeOption[]>;
   rows: QueryCatalogNodeOption[];
 } {
@@ -246,7 +219,7 @@ function toRows(attributes: readonly QueryAttributeRow[]): {
   const rows: QueryCatalogNodeOption[] = [];
 
   for (const attribute of attributes) {
-    const name = attribute.select?.heading;
+    const name = attribute.heading;
 
     if (name === undefined) {
       rows.push(attribute);
@@ -271,20 +244,18 @@ function toRows(attributes: readonly QueryAttributeRow[]): {
  * attribute's heading comes. One not offered has no heading.
  */
 function toSections(
-  { named, offered }: SelectChoices,
+  { offered }: SelectChoices,
   selected: readonly string[],
 ): {
   ranks: Map<string, number>;
-  sections: Map<string | undefined, Map<string, QueryPickLook>>;
+  sections: Map<string | undefined, Map<string, PickLook>>;
 } {
-  const found = new Map<string, QueryAttributeRow>();
+  const found = new Map<string, SelectRow>();
   const ranks = new Map<string, number>();
-  const sections = new Map<string | undefined, Map<string, QueryPickLook>>();
-
-  for (const attribute of named) found.set(attribute.slug, attribute);
+  const sections = new Map<string | undefined, Map<string, PickLook>>();
 
   for (const attribute of offered) {
-    const heading = attribute.select?.heading;
+    const heading = attribute.heading;
 
     if (!sections.has(heading)) sections.set(heading, new Map());
 
@@ -294,8 +265,8 @@ function toSections(
 
   for (const slug of selected) {
     const attribute = found.get(slug);
-    const heading = attribute?.select?.heading;
-    const chosen = sections.get(heading) ?? new Map<string, QueryPickLook>();
+    const heading = attribute?.heading;
+    const chosen = sections.get(heading) ?? new Map<string, PickLook>();
 
     sections.set(
       heading,

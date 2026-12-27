@@ -171,7 +171,6 @@ function toViewKey({
   return JSON.stringify([
     toRuleKeys(filtering?.rules),
     grouping?.levels ?? [],
-    grouping?.filters ?? [],
     sorting?.levels.map(({ field, order }) => [field, order]) ?? [],
   ]);
 }

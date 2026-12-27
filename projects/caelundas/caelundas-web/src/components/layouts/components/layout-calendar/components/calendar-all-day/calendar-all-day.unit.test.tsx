@@ -25,7 +25,7 @@ const SPANS = [
   { first: "2026-03-03", last: "2026-03-05" },
 ];
 
-const FLAT = { filters: ["id/id-Aspect", "id/id-Sign"], levels: ["id"] };
+const FLAT = { levels: ["id"] };
 
 /** A group of one event running through both days, read unless said otherwise. */
 function group(

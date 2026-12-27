@@ -24,6 +24,8 @@ export interface SheetButtonsProperties {
   /** Tabs of an open sheet, else buttons that open it. */
   isTabs?: boolean | undefined;
   onPick: (strip: AttributeStrip, button: HTMLElement) => void;
+  /** The strips drawn; all three without it. */
+  strips?: readonly AttributeStrip[] | undefined;
 }
 
 // 🧩 Component
@@ -35,6 +37,7 @@ export function SheetButtons(
   properties: Readonly<SheetButtonsProperties>,
 ): ReactNode {
   const { className = "contents", counts, current, isTabs } = properties;
+  const { strips } = properties;
 
   // 🪝 Hooks
 
@@ -52,26 +55,28 @@ export function SheetButtons(
       className={className}
       data-testid="sheet-buttons"
     >
-      {NAMES.map(([strip, name]) => (
-        <Button
-          key={strip}
-          aria-expanded={isTabs ? undefined : current === strip}
-          aria-haspopup={isTabs ? undefined : "dialog"}
-          aria-pressed={isTabs ? current === strip : undefined}
-          className={cn("min-h-11 gap-2", current === strip && "bg-accent")}
-          onClick={(event: MouseEvent<HTMLButtonElement>) => {
-            properties.onPick(strip, event.currentTarget);
-          }}
-          variant="ghost"
-        >
-          {name}
-          {counts[strip] === 0 ? null : (
-            <span className="bg-primary text-primary-foreground min-w-5 rounded px-1 text-xs tabular-nums">
-              {counts[strip]}
-            </span>
-          )}
-        </Button>
-      ))}
+      {NAMES.filter(([strip]) => strips?.includes(strip) ?? true).map(
+        ([strip, name]) => (
+          <Button
+            key={strip}
+            aria-expanded={isTabs ? undefined : current === strip}
+            aria-haspopup={isTabs ? undefined : "dialog"}
+            aria-pressed={isTabs ? current === strip : undefined}
+            className={cn("min-h-11 gap-2", current === strip && "bg-accent")}
+            onClick={(event: MouseEvent<HTMLButtonElement>) => {
+              properties.onPick(strip, event.currentTarget);
+            }}
+            variant="ghost"
+          >
+            {name}
+            {counts[strip] === 0 ? null : (
+              <span className="bg-primary text-primary-foreground min-w-5 rounded px-1 text-xs tabular-nums">
+                {counts[strip]}
+              </span>
+            )}
+          </Button>
+        ),
+      )}
     </div>
   );
 }

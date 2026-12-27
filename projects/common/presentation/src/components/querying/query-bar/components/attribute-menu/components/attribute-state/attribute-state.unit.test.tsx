@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
@@ -34,10 +35,8 @@ describe(AttributeState, () => {
             onClick={() => {
               onTick({
                 attribute: INDEX.attributes.get("look") ?? {
-                  isDisabled: false,
-                  isFilteringRequired: false,
+                  ...BARE_ATTRIBUTE,
                   name: "look",
-                  note: "",
                   slug: "look",
                 },
                 beneath: undefined,
@@ -69,10 +68,9 @@ describe(AttributeState, () => {
     const onChange = vi.fn<(query: QueryState) => void>();
     const row = {
       attribute: {
+        ...BARE_ATTRIBUTE,
         isDisabled: true,
-        isFilteringRequired: false,
         name: "texture",
-        note: "",
         slug: "texture",
       },
       beneath: undefined,

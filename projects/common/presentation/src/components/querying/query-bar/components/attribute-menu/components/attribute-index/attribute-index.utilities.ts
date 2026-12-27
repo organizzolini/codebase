@@ -1,3 +1,4 @@
+import type { QueryFilterRule } from "../../../../query-bar.types";
 import type {
   Attribute,
   AttributeIndex,
@@ -43,7 +44,7 @@ export function expandLevels(
       const isTaken =
         strip === "sort" ? isSortable : isGroupable || isGroupingRequired;
 
-      for (const link of (isTaken && attribute.parents) || []) {
+      for (const link of isTaken ? attribute.parents : []) {
         if (link.slug !== level) continue;
 
         // A stepped attribute is grouped by its first step.
@@ -79,7 +80,7 @@ export function indexAttributes(
     const { parents, slug, valueType } = attribute;
     bySlug.set(slug, attribute);
 
-    if (!parents?.length) roots.push(attribute);
+    if (parents.length === 0) roots.push(attribute);
 
     if ((valueType ?? "CATEGORY") !== "CATEGORY") inputs.add(slug);
 
@@ -108,6 +109,65 @@ export function indexAttributes(
   };
 }
 
+/**
+ * Whether a filter's values are picked: any typed attribute's are typed, unless
+ * they are all values it holds.
+ */
+export function isPickedRule(
+  { attributes, inputs }: AttributeIndex,
+  { field, values }: QueryFilterRule,
+): boolean {
+  if (!inputs.has(field)) return true;
+
+  // A loop rather than callbacks keeps the call stacks shallow.
+  for (const value of values) {
+    let isHeld = false;
+
+    for (const parent of attributes.get(value)?.parents ?? []) {
+      isHeld ||= parent.slug === field;
+    }
+
+    if (!isHeld) return false;
+  }
+
+  return values.length > 0;
+}
+
+/**
+ * The levels, writing out any root that holds an attribute or its step, so that
+ * a change to it leaves the root's others.
+ */
+export function splitLevels(
+  attributes: readonly Attribute[],
+  levels: readonly string[],
+  { field, strip = "group" }: { field: string; strip?: "group" | "sort" },
+): string[] {
+  const steps = new Map<string, string>();
+
+  for (const attribute of attributes) {
+    for (const step of attribute.groupingSteps ?? []) {
+      steps.set(step.slug, attribute.slug);
+    }
+  }
+
+  const split = steps.get(field) ?? field;
+  const next = new Set<string>();
+
+  for (const level of levels) {
+    const members = expandLevels(attributes, [level], strip);
+    let isHolding = false;
+
+    for (const member of members) {
+      isHolding ||= (steps.get(member) ?? member) === split;
+    }
+
+    // Anything but a root stands for itself.
+    for (const slug of isHolding ? members : [level]) next.add(slug);
+  }
+
+  return [...next];
+}
+
 /** Each parent's children, in the order of their link to it. */
 export function toChildren(
   attributes: readonly Attribute[],
@@ -116,7 +176,7 @@ export function toChildren(
   const orders = new Map<string, number[]>();
 
   for (const child of attributes) {
-    for (const { order, slug } of child.parents ?? []) {
+    for (const { order, slug } of child.parents) {
       const siblings = children.get(slug) ?? [];
       const held = orders.get(slug) ?? [];
       let at = held.length;
@@ -172,7 +232,7 @@ function toDeepestFirst(
   const roots = new Set<string>();
 
   for (const { parents, slug } of attributes) {
-    if (!parents?.length) roots.add(slug);
+    if (parents.length === 0) roots.add(slug);
   }
 
   // 0 is a root, 1 an attribute and 2 a value.
@@ -182,9 +242,9 @@ function toDeepestFirst(
 
   for (const attribute of attributes) {
     const { parents } = attribute;
-    let depth = parents?.length ? 2 : 0;
+    let depth = parents.length > 0 ? 2 : 0;
 
-    for (const { slug } of parents ?? []) {
+    for (const { slug } of parents) {
       if (roots.has(slug)) depth = 1;
     }
 
@@ -205,20 +265,20 @@ function toOffered(
   const roots = new Set<string>();
 
   for (const { parents, slug } of attributes) {
-    if (!parents?.length) roots.add(slug);
+    if (parents.length === 0) roots.add(slug);
   }
 
   for (const attribute of attributes) {
     const { isFilteringRequired, isGroupingRequired, parents, slug } =
       attribute;
     const strips = [
-      [filter, attribute.isFilterable === true || isFilteringRequired],
-      [group, attribute.isGroupable === true || isGroupingRequired === true],
-      [sort, attribute.isSortable === true],
+      [filter, attribute.isFilterable || isFilteringRequired],
+      [group, attribute.isGroupable || isGroupingRequired],
+      [sort, attribute.isSortable],
     ] as const;
     const held = [slug];
 
-    for (const parent of parents ?? []) {
+    for (const parent of parents) {
       if (roots.has(parent.slug)) held.push(parent.slug);
     }
 

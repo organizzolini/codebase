@@ -48,15 +48,14 @@ const sorted = (...fields: string[]): QueryState => ({
 
 describe("facet actions", () => {
   describe(moveLevel, () => {
-    it("swaps a group level with its neighbor, keeping headings' filters", () => {
-      const query: QueryState = {
-        ...EMPTY,
-        grouping: { filters: ["color/red"], levels: ["color", "shape"] },
-      };
-
+    it("swaps a group level with its neighbor", () => {
       expect(
-        moveLevel(query, { at: 0, step: 1, strip: "group" }).grouping,
-      ).toStrictEqual({ filters: ["color/red"], levels: ["shape", "color"] });
+        moveLevel(grouped("color", "shape"), {
+          at: 0,
+          step: 1,
+          strip: "group",
+        }),
+      ).toStrictEqual(grouped("shape", "color"));
     });
 
     it("swaps a sort level, keeping each order", () => {
@@ -75,18 +74,13 @@ describe("facet actions", () => {
   });
 
   describe(keepOnly, () => {
-    it("keeps one group level and the required ones, dropping others' filters", () => {
-      const query: QueryState = {
-        ...EMPTY,
-        grouping: {
-          filters: ["color/red", "shape/round"],
-          levels: ["color", "kind", "shape"],
-        },
-      };
-
+    it("keeps one group level and the required ones", () => {
       expect(
-        keepOnly(index, query, { at: 2, strip: "group" }).grouping,
-      ).toStrictEqual({ filters: ["shape/round"], levels: ["kind", "shape"] });
+        keepOnly(index, grouped("color", "kind", "shape"), {
+          at: 2,
+          strip: "group",
+        }),
+      ).toStrictEqual(grouped("kind", "shape"));
     });
 
     it("keeps a root holding a required level", () => {

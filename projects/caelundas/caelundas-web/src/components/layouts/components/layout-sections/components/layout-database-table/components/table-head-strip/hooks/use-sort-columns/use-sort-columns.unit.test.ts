@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { lastWritten } from "../../../../../../../../../../../testing/calendar/calendar-event-query";
+
 import { useSortColumns } from "./use-sort-columns";
 
 import type { TableColumn } from "../../../../layout-database-table.types";
@@ -69,8 +71,9 @@ describe(useSortColumns, () => {
 
     actions.onSort?.("ASCENDING");
 
-    expect(onSortChange).toHaveBeenCalledWith([
-      { field: "name", order: "ASCENDING" },
+    expect(lastWritten(onSortChange, [])).toStrictEqual([
+      "name",
+      [{ field: "name", order: "ASCENDING" }],
     ]);
   });
 });

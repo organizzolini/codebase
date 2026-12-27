@@ -1,9 +1,8 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { hasBox, isUnloaded } from "../../../../query-menu-tree.utilities";
+import { hasBox } from "../../../../query-menu-tree.utilities";
 import { QueryOptionBox } from "../query-option-box/query-option-box";
-import { QueryOptionEllipsis } from "../query-option-ellipsis/query-option-ellipsis";
 import { QueryOptionLink } from "../query-option-link/query-option-link";
 
 import { QueryOptionButtons } from "./components/query-option-buttons/query-option-buttons";
@@ -15,7 +14,6 @@ import type {
   QueryMenuRow,
   QueryOptionTree,
 } from "../../../../query-menu-tree.types";
-import type { UseQueryOptionEllipsisResult } from "../../hooks/use-query-option-ellipsis/use-query-option-ellipsis.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,7 +25,6 @@ export interface QueryOptionLineProperties {
   counts: string | undefined;
   isBlocked: boolean;
   labelId: string;
-  menu: UseQueryOptionEllipsisResult;
   /** The element a linked row is drawn inside. */
   render: QueryMenuRow["node"]["render"];
   row: QueryMenuRow;
@@ -37,12 +34,12 @@ export interface QueryOptionLineProperties {
 // 🧩 Component
 
 /**
- * Renders a row's own line: its mark, icon, name, note, input, trailing text or count, links and ellipsis menu.
+ * Renders a row's own line: its mark, icon, name, note, input, trailing text or count, and links.
  */
 export function QueryOptionLine(
   properties: Readonly<QueryOptionLineProperties>,
 ): ReactNode {
-  const { checked, className, counts, isBlocked, labelId, menu } = properties;
+  const { checked, className, counts, isBlocked, labelId } = properties;
   const { render, row, tree } = properties;
   const { node } = row;
 
@@ -142,14 +139,6 @@ export function QueryOptionLine(
           {toLinks(node.links, "pe-2")}
         </>
       )}
-      {menu.ellipsis === undefined ? null : (
-        <QueryOptionEllipsis
-          ellipsis={menu.ellipsis}
-          node={node}
-          onOpenChange={menu.setOpen}
-          open={menu.isOpen}
-        />
-      )}
     </div>
   );
 }
@@ -188,7 +177,7 @@ function toMark(
   tree: QueryOptionTree,
 ): ReactNode {
   const { multiple } = tree;
-  const isOff = isUnloaded(row.node) || tree.isCapped?.(row) === true;
+  const isOff = tree.isCapped?.(row) === true;
   const box = (
     <QueryOptionBox
       checked={checked}

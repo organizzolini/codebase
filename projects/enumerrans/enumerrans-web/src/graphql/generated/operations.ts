@@ -54,8 +54,6 @@ export type FilteringInput = {
 };
 
 export type GroupingInput = {
-  /** Filter slugs to keep as headings, as group/filter; a level naming none keeps all. */
-  filters?: Array<string> | null | undefined;
   /** Group slugs, outermost first; at most 8. */
   levels: Array<string>;
 };
@@ -108,7 +106,7 @@ export type ViewingInput = {
 export type AttributesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttributesQuery = { attributes: { attributes: Array<{ count: number | null, isDisabled: boolean, isFilterable: boolean | null, isFilteringRequired: boolean, isGroupable: boolean | null, isMultivalued: boolean | null, isSelectable: boolean | null, isSelectingDefault: boolean, isSortable: boolean | null, name: string, note: string, oeis: Array<string>, operators: Array<ConditionOperator>, slug: string, valueType: AttributeValueType | null, groupingSteps: Array<{ name: string, slug: string, buckets: Array<{ name: string, slug: string }> }> | null, parents: Array<{ order: number, slug: string }> | null }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingLevels: number }, metrics: Array<{ name: string, note: string, slug: string }> } };
+export type AttributesQuery = { attributes: { attributes: Array<{ count: number | null, isDisabled: boolean, isFilterable: boolean, isFilteringRequired: boolean, isGroupable: boolean, isMultivalued: boolean, isSelectable: boolean, isSelectingDefault: boolean, isSortable: boolean, name: string, note: string, oeis: Array<string>, operators: Array<ConditionOperator>, slug: string, valueType: AttributeValueType | null, groupingSteps: Array<{ name: string, slug: string, buckets: Array<{ name: string, slug: string }> }>, parents: Array<{ order: number, slug: string }> }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingLevels: number }, metrics: Array<{ name: string, note: string, slug: string }> } };
 
 export type LevelQueryVariables = Exact<{
   metrics?: Array<string> | string | null | undefined;

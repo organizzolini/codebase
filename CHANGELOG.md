@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.17.0](https://github.com/organizzolini/codebase/compare/v8.16.0...v8.17.0) (2026-12-27)
+
+### ✨ Features
+
+* **presentation,caelundas,interface:** ✨ draw every site's query menus from its attributes alone ([#4205](https://github.com/organizzolini/codebase/issues/4205)) ([7e21070](https://github.com/organizzolini/codebase/commit/7e21070fd648b20c9a43bf44126ccd8bc61407c9)), closes [#3998](https://github.com/organizzolini/codebase/issues/3998) [#4045](https://github.com/organizzolini/codebase/issues/4045), references [#4176](https://github.com/organizzolini/codebase/issues/4176) [#3998](https://github.com/organizzolini/codebase/issues/3998) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4204](https://github.com/organizzolini/codebase/issues/4204) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4176](https://github.com/organizzolini/codebase/issues/4176)
+
+## [8.16.0](https://github.com/organizzolini/codebase/compare/v8.15.0...v8.16.0) (2026-12-27)
+
+### ✨ Features
+
+* **presentation,lexico,meanderaw:** ✨ use the new query menus on three sites ([#4176](https://github.com/organizzolini/codebase/issues/4176)) ([4ec2ce7](https://github.com/organizzolini/codebase/commit/4ec2ce7d06843b3d1786f00f18f5a5380c53edf0)), closes [#4039](https://github.com/organizzolini/codebase/issues/4039) [#4040](https://github.com/organizzolini/codebase/issues/4040) [#4041](https://github.com/organizzolini/codebase/issues/4041) [#4042](https://github.com/organizzolini/codebase/issues/4042), references [#3998](https://github.com/organizzolini/codebase/issues/3998) [#4171](https://github.com/organizzolini/codebase/issues/4171) [#3998](https://github.com/organizzolini/codebase/issues/3998) [#3984](https://github.com/organizzolini/codebase/issues/3984) [#4171](https://github.com/organizzolini/codebase/issues/4171)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ move the layout and calendar page utilities into hooks ([#4204](https://github.com/organizzolini/codebase/issues/4204)) ([f1048d7](https://github.com/organizzolini/codebase/commit/f1048d71ff34909be83e8d6acdb24ff4635858e9)), closes [#4203](https://github.com/organizzolini/codebase/issues/4203)
+
 ## [8.15.0](https://github.com/organizzolini/codebase/compare/v8.14.1...v8.15.0) (2026-12-26)
 
 ### ✨ Features

@@ -4,6 +4,7 @@ import type {
   FacetFieldsFragment,
   LevelsGrouping,
   PendingContents,
+  SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
@@ -103,7 +104,7 @@ export interface TableLayoutProperties {
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: DateRangeNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  onSortChange?: SortWrite | undefined;
   sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;
   /**

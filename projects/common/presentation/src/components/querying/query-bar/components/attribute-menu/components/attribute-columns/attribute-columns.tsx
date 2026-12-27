@@ -108,9 +108,11 @@ export function AttributeColumns(
               properties.renderValuePanel({
                 attribute: parent,
                 either,
+                index,
                 limits,
                 onChange,
                 query,
+                toIcon: properties.toIcon,
               })
             ) : (
               <AttributeTree
