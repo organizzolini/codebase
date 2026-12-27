@@ -37,7 +37,11 @@ export function useOpenGroupReads(
   // 🏗 Setup
   // Another query starts over, with only its open groups asked.
   const asked = kept.key === key ? kept.asked : NONE_ASKED;
-  const { parents, queries } = listPageQueries(client, tree, { asked, open });
+  // Listed anew, `failed` would change on every render, and the timeline would redraw without end.
+  const { parents, queries } = useMemo(
+    () => listPageQueries(client, tree, { asked, open }),
+    [asked, client, listPageQueries, open, tree],
+  );
 
   const { errors, reads } = useQueries({ combine: combineReads, queries });
   // After the levels read since, whose counts say where a group has events; what is new renders again at once.
