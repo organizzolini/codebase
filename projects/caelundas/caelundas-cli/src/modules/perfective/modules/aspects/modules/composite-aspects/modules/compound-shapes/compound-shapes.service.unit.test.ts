@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { angleByAspect, aspects } from "../../../../aspects.constants";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { POLYGRAMS } from "../polygram-aspects/polygram-aspects.constants";
 import { QUADRUPLE_SHAPES } from "../quadruple-aspects/quadruple-aspects.constants";
 import { TRIPLE_SHAPES } from "../triple-aspects/triple-aspects.constants";
 
@@ -15,10 +16,11 @@ import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
 import type { AspectBodies } from "../../../../aspects.types";
 import type { CompoundShape } from "./compound-shapes.types";
 
-/** Every declared shape, triple and quadruple. */
+/** Every declared shape, whichever family declares it. */
 const SHAPES: readonly CompoundShape<string>[] = [
   ...TRIPLE_SHAPES,
   ...QUADRUPLE_SHAPES,
+  ...POLYGRAMS.map(({ shape }) => shape),
 ];
 
 /** Each shape's positions as exact longitudes, in degrees. */
@@ -27,11 +29,25 @@ const LAYOUTS: Readonly<Record<string, readonly number[]>> = {
   butterfly: [0, 90, 210, 300],
   cradle: [0, 60, 120, 180],
   hammer: [0, 90, 225],
+  hexagram: [0, 60, 120, 180, 240, 300],
   hourglass: [0, 45, 180, 225],
   "mystic rectangle": [0, 60, 180, 240],
+  pentagram: [0, 72, 144, 216, 288],
 };
 
-const BODIES: readonly Body[] = ["sun", "moon", "mars", "venus"];
+/** Smaller declared shapes a larger one always holds. */
+const CONTAINED: Readonly<Record<string, readonly string[]>> = {
+  hexagram: ["cradle", "mystic rectangle"],
+};
+
+const BODIES: readonly Body[] = [
+  "sun",
+  "moon",
+  "mars",
+  "venus",
+  "jupiter",
+  "saturn",
+];
 
 /** Every exact aspect among bodies placed at `longitudes`, in either order. */
 function exactEdges(longitudes: readonly number[]): AspectBodies[] {
@@ -129,14 +145,14 @@ describe(CompoundShapesService, () => {
     );
 
     it.each(SHAPES.map((shape) => [shape.name] as const))(
-      "finds no other declared shape in the %s's layout",
+      "finds only the %s, and any shape it is built from, in its layout",
       (name) => {
         const edges = exactEdges(LAYOUTS[name] ?? []);
         const matched = SHAPES.filter(
           (shape) => service.matchShape(shape, edges).length > 0,
         ).map((shape) => shape.name);
 
-        expect(matched).toStrictEqual([name]);
+        expect(matched).toStrictEqual([...(CONTAINED[name] ?? []), name]);
       },
     );
   });

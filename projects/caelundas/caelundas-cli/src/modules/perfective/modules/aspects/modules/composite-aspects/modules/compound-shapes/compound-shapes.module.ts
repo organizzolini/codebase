@@ -6,7 +6,7 @@ import { CompoundPhaseModule } from "../../../aspects-utilities/modules/compound
 import { CompoundShapesService } from "./compound-shapes.service";
 
 /**
- * Compound shapes module: matches patterns declared as positions joined by aspects, for the triple and quadruple families.
+ * Compound shapes module: matches patterns declared as positions joined by aspects.
  */
 @Module({
   controllers: [],

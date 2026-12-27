@@ -29,13 +29,10 @@ import { ProgressiveAspectService } from "./modules/aspects-utilities/modules/pr
 import { ProgressiveCompoundEventService } from "./modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
 import { CompoundShapesService } from "./modules/composite-aspects/modules/compound-shapes/compound-shapes.service";
+import { PolygramAspectsService } from "./modules/composite-aspects/modules/polygram-aspects/polygram-aspects.service";
 import { QuadrupleAspectsBaseService } from "./modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-base/quadruple-aspects-base.service";
 import { QuadrupleAspectsComposerService } from "./modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
 import { QuadrupleAspectsService } from "./modules/composite-aspects/modules/quadruple-aspects/quadruple-aspects.service";
-import { QuintupleAspectsComposerService } from "./modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects-composer.service";
-import { QuintupleAspectsService } from "./modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects.service";
-import { SextupleAspectsComposerService } from "./modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects-composer.service";
-import { SextupleAspectsService } from "./modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects.service";
 import { StelliumService } from "./modules/composite-aspects/modules/stellium/stellium.service";
 import { TripleAspectsComposerService } from "./modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-composer/triple-aspects-composer.service";
 import { TripleAspectsDetectorService } from "./modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service";
@@ -95,10 +92,7 @@ describe(AspectsService, () => {
       QuadrupleAspectsService,
       QuadrupleAspectsBaseService,
       QuadrupleAspectsComposerService,
-      QuintupleAspectsService,
-      QuintupleAspectsComposerService,
-      SextupleAspectsService,
-      SextupleAspectsComposerService,
+      PolygramAspectsService,
       SimpleAspectsService,
       StelliumService,
       SweepScheduleService,
@@ -109,22 +103,19 @@ describe(AspectsService, () => {
         inject: [
           TripleAspectsService,
           QuadrupleAspectsService,
-          QuintupleAspectsService,
-          SextupleAspectsService,
+          PolygramAspectsService,
           StelliumService,
         ],
         provide: COMPOSITE_ASPECT_DETECTORS_TOKEN,
         useFactory: (
           tripleAspectsService: TripleAspectsService,
           quadrupleAspectsService: QuadrupleAspectsService,
-          quintupleAspectsService: QuintupleAspectsService,
-          sextupleAspectsService: SextupleAspectsService,
+          polygramAspectsService: PolygramAspectsService,
           stelliumService: StelliumService,
         ) => [
           tripleAspectsService,
           quadrupleAspectsService,
-          quintupleAspectsService,
-          sextupleAspectsService,
+          polygramAspectsService,
           stelliumService,
         ],
       },
@@ -132,22 +123,19 @@ describe(AspectsService, () => {
         inject: [
           TripleAspectsService,
           QuadrupleAspectsService,
-          QuintupleAspectsService,
-          SextupleAspectsService,
+          PolygramAspectsService,
           StelliumService,
         ],
         provide: COMPOSITE_PROGRESSIVE_ASPECT_DETECTORS_TOKEN,
         useFactory: (
           tripleAspectsService: TripleAspectsService,
           quadrupleAspectsService: QuadrupleAspectsService,
-          quintupleAspectsService: QuintupleAspectsService,
-          sextupleAspectsService: SextupleAspectsService,
+          polygramAspectsService: PolygramAspectsService,
           stelliumService: StelliumService,
         ) => [
           tripleAspectsService,
           quadrupleAspectsService,
-          quintupleAspectsService,
-          sextupleAspectsService,
+          polygramAspectsService,
           stelliumService,
         ],
       },

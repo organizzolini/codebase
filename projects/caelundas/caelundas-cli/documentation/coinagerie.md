@@ -110,8 +110,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **haumea**: The trans-Neptunian dwarf planet Haumea, tracked as a body in the ephemeris and the attribute tree.
 - **hebe**: The main-belt minor planet Hebe, tracked as a body with its own symbol.
 - **hexadecan**: One of sixteen equal solar longitude thresholds in the annual solar cycle, each producing its own named calendar event.
-- **hexagon**: Six-body compound pattern of six trines and six sextiles, detected as a valid arrangement of sextuple aspects.
-- **hexagram**: Six-body Star of David pattern, drawn from two interlocked triangles, that the sextuple-aspects service validates.
+- **hexagram**: Six-body Star of David pattern of six trines and six sextiles, declared as a polygram shape.
 - **hipparco**: Stem of Hipparcos, the star survey whose catalog number keys the stars table as hipparcos_number and ends each constellation edge.
 - **hor**: Constellation abbreviation for Horologium in the skyfield seed data, one of its non-zodiac constellations.
 - **horizon**: The observer's visible boundary of sky, where altitude zero sits, used to define rise, set, and twilight thresholds.
@@ -200,6 +199,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
 - **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
+- **polygram**: Star pattern whose aspects draw a many-pointed figure, a pentagram or a hexagram, detected by the polygram-aspects module.
 - **portion**: The part of a sign a stay covers, the Sign Portion field: Whole, a decan, or the first or second half.
 - **precess**: Carry a deep-sky point's J2000 position forward to the ecliptic of date.
 - **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.
@@ -211,7 +211,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quarter**: Moon phase at 90 or 270 degrees of elongation from the Sun, the first and last quarter phases.
 - **quincunx**: Aspect of 150 degrees between two bodies, listed with the semi-sextile and semi-square in the caelundas constants.
 - **quintile**: Aspect of 72 degrees, a fifth-harmonic angle listed in the caelundas aspect angle table.
-- **quintuple**: Compound aspect of five bodies, detected by the quintuple aspect composer from sets of pairwise aspects.
+- **quintuple**: Compound aspect of five bodies, the family tag a pentagram carries.
 - **ra**: Right ascension column in the skyfield star catalog, the equatorial coordinate that positions each star.
 - **radial**: Describes motion along the line from Earth to a body, whose sign change marks each lunar or solar apsis.
 - **radius**: Apparent angular size of the Sun or Moon's disc, which the daily-cycle timing accounts for at rise and set.
@@ -237,7 +237,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sesquiquadrate**: Minor aspect at exactly 135 degrees between two bodies, grouped with quincunx and the semi-aspects as a minor aspect type.
 - **sexagesimal**: Describes degrees, minutes and seconds, which the deep-sky constants convert to decimal degrees.
 - **sextile**: Major aspect at 60 degrees of separation, one of the five major aspects alongside conjunct, opposite, square, and trine.
-- **sextuple**: Compound pattern of six bodies, such as a hexagram, that the sextuple-aspects module detects from its hexagon arrangement.
+- **sextuple**: Compound aspect of six bodies, the family tag a hexagram carries.
 - **shadow**: Umbra or penumbra cone that Earth or the Moon casts, whose geometry decides eclipse type and the totality of each eclipse.
 - **shapley**: The Shapley Attractor, a supercluster in Centaurus tracked as a deep-sky point.
 - **sixteenth**:
