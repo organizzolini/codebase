@@ -14,7 +14,7 @@ import type {
 
 export type { CodependixPluginOptions } from "./modules/plugin/plugin.types";
 
-/** Infers the targets of each non-root project, reading options once. */
+/** Infers the targets of each project, reading options once. */
 const createNodes: CreateNodes = [
   PROJECT_CONFIGURATION_GLOB,
   async (

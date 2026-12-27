@@ -1,9 +1,11 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { logger } from "@nx/devkit";
+
+import { WorkspaceProjectService } from "@codebase/processes";
 
 import { TargetsService } from "./modules/targets/targets.service";
 import { ToolInputsService } from "./modules/tool-inputs/tool-inputs.service";
@@ -44,6 +46,7 @@ export class PluginService {
     private readonly targetsService: TargetsService,
     private readonly toolInputsService: ToolInputsService,
     private readonly tsconfigInputsService: TsconfigInputsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
   ) {}
 
   // 🔐 Private Fields
@@ -51,16 +54,6 @@ export class PluginService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The deepest project holding the workspace configuration, which stands for the workspace. */
-  private findWorkspaceProject(args: {
-    configurationPath: string;
-    projectRoots: readonly string[];
-  }): string | undefined {
-    return args.projectRoots
-      .filter((root) => args.configurationPath.startsWith(`${root}/`))
-      .toSorted((first, second) => second.length - first.length)[0];
-  }
 
   /** Narrows an untrusted value to an array without widening it to `any`. */
   private isUnknownArray(value: unknown): value is unknown[] {
@@ -116,11 +109,12 @@ export class PluginService {
   }
 
   /**
-   * The project roots among the files Nx matched: each `project.json`'s
-   * directory, the workspace root excepted.
+   * The project roots among the files Nx matched, the workspace root only
+   * where it stands for the workspace.
    */
   private selectProjectRoots(
     projectConfigurationFiles: readonly string[],
+    workspaceProject: string,
   ): string[] {
     return projectConfigurationFiles
       .filter(
@@ -129,7 +123,11 @@ export class PluginService {
           PROJECT_CONFIGURATION_FILENAME,
       )
       .map((projectConfigurationFile) => path.dirname(projectConfigurationFile))
-      .filter((projectRoot) => projectRoot !== WORKSPACE_PROJECT_ROOT);
+      .filter(
+        (projectRoot) =>
+          projectRoot !== WORKSPACE_PROJECT_ROOT ||
+          projectRoot === workspaceProject,
+      );
   }
 
   /** The registration's options, refusing the renamed one. */
@@ -158,13 +156,18 @@ export class PluginService {
       options: args.options,
     });
     const cacheInputs = this.resolveCacheInputs(args);
+    const workspaceProject = this.workspaceProjectService.find({
+      configurationPath: pluginOptions.configurationPath,
+      isProject: (folder) =>
+        existsSync(
+          path.join(args.workspaceRoot, folder, PROJECT_CONFIGURATION_FILENAME),
+        ),
+      workspaceRoot: args.workspaceRoot,
+    });
     const projectRoots = this.selectProjectRoots(
       args.projectConfigurationFiles,
+      workspaceProject,
     );
-    const workspaceProject = this.findWorkspaceProject({
-      configurationPath: pluginOptions.configurationPath,
-      projectRoots,
-    });
 
     return new Map(
       await Promise.all(
@@ -245,7 +248,7 @@ export class PluginService {
       compareTargetName:
         this.readString({ key: "compareTargetName", record }) ??
         DEFAULT_COMPARE_TARGET_NAME,
-      configurationPath,
+      configurationPath: path.posix.normalize(configurationPath),
       measureTargetName:
         this.readString({ key: "measureTargetName", record }) ??
         DEFAULT_MEASURE_TARGET_NAME,

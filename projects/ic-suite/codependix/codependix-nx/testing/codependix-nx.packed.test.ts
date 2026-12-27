@@ -63,7 +63,7 @@ describe("the codependix plugin installed from a registry", () => {
       packages: ["@codependix/nx"],
     });
     workspace.registerPlugin("@codependix/nx", {
-      configurationPath: "codependix.config.json",
+      configurationPath: "packages/tools/codependix.config.json",
       projectConfigurationPath: "configuration/codependix.config.json",
       projectTsconfigPath: "tsconfig.json",
     });
@@ -75,8 +75,9 @@ describe("the codependix plugin installed from a registry", () => {
         compilerOptions: { module: "esnext", target: "es2022" },
       }),
     );
+    writeProject("tools", []);
     fs.writeFileSync(
-      path.join(workspace.directory, "codependix.config.json"),
+      path.join(workspace.directory, "packages/tools/codependix.config.json"),
       JSON.stringify({
         boundaries: {
           nxProjects: [

@@ -85,8 +85,9 @@ no aggregator may depend on it: run its `check` by name.
 
 ### The workspace's own project
 
-The deepest project whose folder holds `configurationPath` stands for the
-workspace. Its `codependix-measure:write` publishes every project's graphs and
+The deepest project whose folder holds `configurationPath`, the root's
+`project.json` included, stands for the workspace. A path that names no file, or
+that no project holds, fails the graph, naming the path. Its `codependix-measure:write` publishes every project's graphs and
 the workspace's, and is never cached; its `check` judges that project alone.
 Its `codependix-compare` covers every project the branch affects, and every one
 it deleted, moved or renamed, in one run, and says so when there is none.

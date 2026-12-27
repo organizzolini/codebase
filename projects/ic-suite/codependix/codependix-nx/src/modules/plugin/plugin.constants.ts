@@ -59,7 +59,7 @@ export const NX_CONFIGURATION_FILENAME = "nx.json";
  */
 export const EXECUTOR_OPTION_SURFACE = "`configuration` executor option";
 
-/** Workspace root project, skipped: its closure is the whole workspace. */
+/** The workspace root's project, whose closure is the whole workspace. */
 export const WORKSPACE_PROJECT_ROOT = ".";
 
 /** The package whose code decides every gate's verdict. */
