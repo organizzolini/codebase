@@ -29,10 +29,7 @@ export type {
   NxExecutorRun,
   NxTool,
 } from "./modules/nx/modules/nx-executor/nx-executor.types";
-export {
-  ConfigurationFileMissingError,
-  ConfigurationProjectMissingError,
-} from "./modules/nx/modules/workspace-project/workspace-project.constants";
+export { ConfigurationFileMissingError } from "./modules/nx/modules/workspace-project/workspace-project.constants";
 export { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/workspace-project.module";
 export { WorkspaceProjectService } from "./modules/nx/modules/workspace-project/workspace-project.service";
 export { NxModule } from "./modules/nx/nx.module";

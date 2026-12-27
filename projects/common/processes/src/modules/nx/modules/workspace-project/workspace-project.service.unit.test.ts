@@ -12,19 +12,30 @@ describe(WorkspaceProjectService, () => {
     ({ instance: service } = await buildTestingModule(WorkspaceProjectService));
   });
 
-  /** The project found when only `projects` are folders of one. */
-  function find(configurationPath: string, ...projects: string[]): string {
+  /** A workspace holding the two files a configuration path can name. */
+  function createWorkspace(manifests: Record<string, string>): string {
     const workspaceRoot = createTemporaryDirectory("workspace-project");
     writeFileTree(workspaceRoot, {
       "shared.ts": "",
       "tools/suite/shared.ts": "",
+      ...manifests,
     });
 
-    return service.find({
-      configurationPath,
-      isProject: (folder) => projects.includes(folder),
-      workspaceRoot,
-    });
+    return workspaceRoot;
+  }
+
+  /** The project found when `projects` are folders holding a `project.json`. */
+  function find(
+    configurationPath: string,
+    ...projects: string[]
+  ): string | undefined {
+    const workspaceRoot = createWorkspace(
+      Object.fromEntries(
+        projects.map((folder) => [`${folder}/project.json`, "{}"]),
+      ),
+    );
+
+    return service.find({ configurationPath, workspaceRoot });
   }
 
   it("resolves with its dependencies", async () => {
@@ -43,11 +54,15 @@ describe(WorkspaceProjectService, () => {
     },
   );
 
-  it("finds the root project, and refuses a file no project holds", () => {
+  it.each([
+    ["a configuration at the root without a root project", "shared.ts"],
+    ["a configuration in a plain folder", "tools/suite/shared.ts"],
+  ])("finds no project for %s", (_case, configurationPath) => {
+    expect(find(configurationPath, "packages/alpha")).toBeUndefined();
+  });
+
+  it("finds the root project", () => {
     expect(find("shared.ts", ".", "tools")).toBe(".");
-    expect(() => find("shared.ts", "tools")).toThrow(
-      'configurationPath names "shared.ts", which no project this plugin gives targets to holds',
-    );
   });
 
   it.each(["typo.ts", "tools", "../outside.ts"])(
@@ -58,4 +73,34 @@ describe(WorkspaceProjectService, () => {
       );
     },
   );
+
+  it.each([
+    ["a project.json", { "tools/project.json": "{}" }, true],
+    [
+      "a package.json naming a package",
+      { "tools/package.json": '{"name":"tools"}' },
+      true,
+    ],
+    ["an unnamed package.json", { "tools/package.json": "{}" }, false],
+    [
+      "a package.json with an empty name",
+      { "tools/package.json": '{"name":""}' },
+      false,
+    ],
+    ["a package.json that is no JSON", { "tools/package.json": "{" }, false],
+    ["a package.json that is no object", { "tools/package.json": "1" }, false],
+    ["no manifest", {}, false],
+  ])("reads a folder holding %s", (_case, manifests, expected) => {
+    const workspaceRoot = createWorkspace(manifests);
+
+    expect(service.isProject({ projectRoot: "tools", workspaceRoot })).toBe(
+      expected,
+    );
+    expect(
+      service.find({
+        configurationPath: "tools/suite/shared.ts",
+        workspaceRoot,
+      }),
+    ).toBe(expected ? "tools" : undefined);
+  });
 });

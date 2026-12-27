@@ -4,7 +4,12 @@
 export interface FindWorkspaceProjectArguments {
   /** From the workspace root, however it is spelled. */
   configurationPath: string;
-  /** Whether a folder, from the workspace root, is a project. */
-  isProject: (folder: string) => boolean;
+  workspaceRoot: string;
+}
+
+/** What judging whether a folder is a project reads. */
+export interface IsProjectArguments {
+  /** From the workspace root. */
+  projectRoot: string;
   workspaceRoot: string;
 }
