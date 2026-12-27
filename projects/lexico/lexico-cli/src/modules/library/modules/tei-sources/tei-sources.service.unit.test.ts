@@ -316,6 +316,31 @@ describe(TeiSourcesService, () => {
       expect(logger.error).toHaveBeenCalledTimes(1);
     });
 
+    it("warns of a file it cannot read, and goes on", async () => {
+      const library = emptyLibrary();
+      librarySources.listPaths.mockResolvedValueOnce(["a.xml", "b.xml"]);
+      librarySources.readContent
+        .mockRejectedValueOnce(new Error("bad file"))
+        .mockResolvedValueOnce(vergil("</titleStmt>"));
+
+      await service.load({
+        corpus,
+        library,
+        readAttributes: () => ({}),
+        readTexts: ({ title, titleSlug }) => [
+          { content: "arma", path: titleSlug, title },
+        ],
+      });
+
+      expect([...library.unreadable]).toStrictEqual(["a.xml"]);
+      expect([...library.texts.keys()]).toStrictEqual(["vergil/aeneid"]);
+      expect(logger.warn).toHaveBeenCalledWith(
+        "📜 Failed processing",
+        undefined,
+        { reason: "Error: bad file", xmlPath: "a.xml" },
+      );
+    });
+
     it("logs how far it is", async () => {
       await load(vergil("</titleStmt>"));
 

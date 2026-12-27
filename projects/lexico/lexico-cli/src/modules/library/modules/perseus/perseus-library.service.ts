@@ -8,7 +8,6 @@ import { PERSEUS_CORPUS } from "./perseus.constants";
 
 import type { LoadedLibrary } from "../../library.types";
 import type { TeiFile, TeiText } from "../tei-sources/tei-sources.types";
-import type { PerseusMarkdownFile } from "./perseus.types";
 
 /**
  * Service for ingesting Perseus DL Latin texts.
@@ -38,20 +37,16 @@ export class PerseusLibraryService {
 
   /** One text for each part of the file that holds paragraphs. */
   private splitTexts({ $, title, titleSlug }: TeiFile): TeiText[] {
-    const filesToWrite: PerseusMarkdownFile[] = [];
+    const texts: TeiText[] = [];
     this.perseusLibraryTextExtractionProvider.extractTextNodes({
       $,
       $element: $("body"),
       currentPath: [titleSlug],
       currentTitle: title,
-      filesToWrite,
       rawTitle: title,
+      texts,
     });
-    return filesToWrite.map((file) => ({
-      content: file.content,
-      path: file.relativePath.slice(0, -".md".length),
-      title: file.title,
-    }));
+    return texts;
   }
 
   // 🌎 Public Methods
