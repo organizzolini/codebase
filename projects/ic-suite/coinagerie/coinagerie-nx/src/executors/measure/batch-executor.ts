@@ -28,7 +28,7 @@ export default async function measureBatchExecutor(
 
     for (const { mode, projectConfigurationPath, tasks } of groups) {
       const outcome = await runService
-        .batch({
+        .measureDirectories({
           directories: tasks.map(({ directory }) => directory),
           mode,
           projectConfigurationPath,

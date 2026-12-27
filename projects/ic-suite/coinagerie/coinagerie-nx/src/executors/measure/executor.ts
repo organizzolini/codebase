@@ -24,7 +24,7 @@ export default async function measureExecutor(
     const task = measureTaskService.resolveTask({ context, options });
     const outcome = await runContext
       .get(RunService)
-      .batch({
+      .measureDirectories({
         directories: [task.directory],
         mode: options.write === true ? "write" : "check",
         projectConfigurationPath: options.projectConfigurationPath,

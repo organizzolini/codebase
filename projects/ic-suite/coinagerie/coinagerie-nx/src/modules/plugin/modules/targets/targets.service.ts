@@ -6,8 +6,10 @@ import { logger } from "@nx/devkit";
 
 import { COINAGERIE_NX_PLUGIN_NAME } from "../../../options/options.constants";
 import { PROJECT_FILES_INPUT } from "../../plugin.constants";
+import { IgnoredFilesService } from "../ignored-files/ignored-files.service";
 
 import type {
+  BuildProjectTargetsArguments,
   BuildTargetsArguments,
   InferredTargets,
 } from "../../plugin.types";
@@ -19,7 +21,10 @@ import type {
 export class TargetsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly configurationService: ConfigurationService) {}
+  constructor(
+    private readonly configurationService: ConfigurationService,
+    private readonly ignoredFilesService: IgnoredFilesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -27,12 +32,60 @@ export class TargetsService {
 
   // 🔏 Private Methods
 
-  /** The glossaries a project's configuration names, as Nx outputs; none if unreadable. */
-  private async readOutputs({
+  /**
+   * The measure and compare targets of one project. Measure's `write` updates
+   * the glossaries its outputs name, and is cached only where all are hashed.
+   */
+  private buildProjectTargets({
+    isCached,
+    isWorkspace,
+    outputs,
     pluginOptions,
     projectRoot,
-    workspaceRoot,
-  }: BuildTargetsArguments): Promise<string[]> {
+  }: BuildProjectTargetsArguments): InferredTargets {
+    const { projectConfigurationPath } = pluginOptions;
+
+    return {
+      [pluginOptions.compareTargetName]: {
+        cache: false,
+        executor: `${COINAGERIE_NX_PLUGIN_NAME}:compare`,
+        options: {
+          projectConfigurationPath,
+          ...(isWorkspace ? {} : { projectDirectory: projectRoot }),
+        },
+      },
+      [pluginOptions.measureTargetName]: {
+        cache: isCached,
+        configurations: { check: {}, write: { write: true } },
+        defaultConfiguration: "check",
+        executor: `${COINAGERIE_NX_PLUGIN_NAME}:measure`,
+        inputs: [
+          `{projectRoot}/${projectConfigurationPath}`,
+          PROJECT_FILES_INPUT,
+          ...pluginOptions.inputs,
+          // A restored output must be hashed; the project's files already are.
+          ...outputs.filter((output) => output.startsWith("{workspaceRoot}/")),
+        ],
+        options: { projectConfigurationPath },
+        outputs,
+      },
+    };
+  }
+
+  /** An output as a path from the workspace root. */
+  private locateOutput(output: string, projectRoot: string): string {
+    return path.posix.normalize(
+      output
+        .replace("{projectRoot}", projectRoot)
+        .replace("{workspaceRoot}", "."),
+    );
+  }
+
+  /** The glossaries a project's configuration names, as Nx outputs; none if unreadable. */
+  private async readOutputs(
+    projectRoot: string,
+    { pluginOptions, workspaceRoot }: BuildTargetsArguments,
+  ): Promise<string[]> {
     const directory = path.join(workspaceRoot, projectRoot);
 
     try {
@@ -78,40 +131,39 @@ export class TargetsService {
   // 🌎 Public Methods
 
   /**
-   * The measure and compare targets of one project. Measure's `write` updates
-   * the glossaries its outputs name.
+   * Each project's measure and compare targets. A measure whose glossary git ignores is not cached, as Nx would restore an old one unseen.
    */
   public async buildTargets(
     args: BuildTargetsArguments,
-  ): Promise<InferredTargets> {
-    const { isWorkspace, pluginOptions, projectRoot } = args;
-    const { projectConfigurationPath } = pluginOptions;
-    const outputs = await this.readOutputs(args);
+  ): Promise<Map<string, InferredTargets>> {
+    const { pluginOptions, projectRoots, workspaceProject, workspaceRoot } =
+      args;
+    const projects = await Promise.all(
+      projectRoots.map(async (projectRoot) => {
+        const outputs = await this.readOutputs(projectRoot, args);
+        const glossaries = outputs.map((output) =>
+          this.locateOutput(output, projectRoot),
+        );
 
-    return {
-      [pluginOptions.compareTargetName]: {
-        cache: false,
-        executor: `${COINAGERIE_NX_PLUGIN_NAME}:compare`,
-        options: {
-          projectConfigurationPath,
-          ...(isWorkspace ? {} : { projectDirectory: projectRoot }),
-        },
-      },
-      [pluginOptions.measureTargetName]: {
-        cache: true,
-        configurations: { check: {}, write: { write: true } },
-        defaultConfiguration: "check",
-        executor: `${COINAGERIE_NX_PLUGIN_NAME}:measure`,
-        inputs: [
-          `{projectRoot}/${projectConfigurationPath}`,
-          PROJECT_FILES_INPUT,
-          ...pluginOptions.inputs,
-          // A restored output must be hashed; the project's files already are.
-          ...outputs.filter((output) => output.startsWith("{workspaceRoot}/")),
-        ],
-        options: { projectConfigurationPath },
-        outputs,
-      },
-    };
+        return { glossaries, outputs, projectRoot };
+      }),
+    );
+    const ignored = this.ignoredFilesService.list(
+      projects.flatMap(({ glossaries }) => glossaries),
+      workspaceRoot,
+    );
+
+    return new Map(
+      projects.map(({ glossaries, outputs, projectRoot }) => [
+        projectRoot,
+        this.buildProjectTargets({
+          isCached: !glossaries.some((glossary) => ignored.has(glossary)),
+          isWorkspace: projectRoot === workspaceProject,
+          outputs,
+          pluginOptions,
+          projectRoot,
+        }),
+      ]),
+    );
   }
 }

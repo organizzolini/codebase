@@ -1,11 +1,13 @@
 import { ConfigurationService } from "@coinagerie/input";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, WorkspaceProjectService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../testing/fake-workspace";
 import { OptionsService } from "../options/options.service";
 
+import { IgnoredFilesService } from "./modules/ignored-files/ignored-files.service";
 import { TargetsService } from "./modules/targets/targets.service";
 import { PluginService } from "./plugin.service";
 
@@ -14,7 +16,14 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the PluginService is built with. */
 const DEPENDENCIES = {
-  providers: [ConfigurationService, OptionsService, TargetsService],
+  providers: [
+    ConfigurationService,
+    ExecutionService,
+    IgnoredFilesService,
+    OptionsService,
+    TargetsService,
+    WorkspaceProjectService,
+  ],
 } satisfies TestingModuleOptions;
 
 /** The registration every case runs with. */
@@ -247,6 +256,7 @@ describe(PluginService, () => {
       const { root } = build({
         "tools/coinagerie.config.ts": CONFIGURATION,
         "tools/project.json": "{}",
+        "tools/shared/base/coinagerie.config.ts": "",
         "tools/shared/coinagerie.config.ts": CONFIGURATION,
         "tools/shared/project.json": "{}",
       });
@@ -269,6 +279,97 @@ describe(PluginService, () => {
       expect(targets.get("tools/shared")?.["coinagerie-measure"]).toMatchObject(
         { cache: true, outputs: ["{projectRoot}/GLOSSARY.md"] },
       );
+    });
+
+    it.each([
+      ["written with a leading ./", "./tools/shared.ts", "tools"],
+      ["at the workspace root", "shared.ts", "."],
+    ])(
+      "finds the project of a workspace configuration %s",
+      async (_place, configurationPath, project) => {
+        expect.hasAssertions();
+
+        const { root } = build({
+          "coinagerie.config.ts": "",
+          "project.json": "{}",
+          "shared.ts": "",
+          "tools/coinagerie.config.ts": "",
+          "tools/project.json": "{}",
+          "tools/shared.ts": "",
+        });
+        const targets = await service.inferTargets({
+          options: { ...OPTIONS, configurationPath },
+          projectFiles: ["project.json", "tools/project.json"],
+          workspaceRoot: root,
+        });
+
+        expect(
+          targets.get(project)?.["coinagerie-compare"]?.options,
+        ).not.toHaveProperty("projectDirectory");
+      },
+    );
+
+    it.each([
+      ["names no file", "typo.ts", "is not a file of the workspace"],
+      ["no project holds", "shared.ts", "no project this plugin gives"],
+    ])(
+      "refuses a workspace configuration that %s",
+      async (_case, configurationPath, reason) => {
+        expect.hasAssertions();
+
+        const { root } = build({
+          "packages/alpha/coinagerie.config.ts": "",
+          "packages/alpha/project.json": "{}",
+          "shared.ts": "",
+        });
+
+        await expect(
+          service.inferTargets({
+            options: { ...OPTIONS, configurationPath },
+            projectFiles: ["packages/alpha/project.json"],
+            workspaceRoot: root,
+          }),
+        ).rejects.toThrow(`"${configurationPath}", which ${reason}`);
+      },
+    );
+
+    it("leaves uncached only the measure whose glossary git ignores, asking git once", async () => {
+      expect.hasAssertions();
+
+      const { root } = build({
+        ".gitignore": "ignored.md\n",
+        "packages/alpha/coinagerie.config.ts": CONFIGURATION.replace(
+          "GLOSSARY.md",
+          "ignored.md",
+        ),
+        "packages/alpha/project.json": "{}",
+        "packages/beta/coinagerie.config.ts": CONFIGURATION,
+        "packages/beta/project.json": "{}",
+      });
+      const execute = vi.spyOn(ExecutionService.prototype, "execute");
+
+      const targets = await service.inferTargets({
+        options: OPTIONS,
+        projectFiles: [
+          "packages/alpha/project.json",
+          "packages/beta/project.json",
+        ],
+        workspaceRoot: root,
+      });
+
+      expect(execute).toHaveBeenCalledTimes(1);
+      expect(
+        targets.get("packages/alpha")?.["coinagerie-measure"],
+      ).toMatchObject({
+        cache: false,
+        outputs: ["{projectRoot}/ignored.md"],
+      });
+      expect(
+        targets.get("packages/beta")?.["coinagerie-measure"],
+      ).toMatchObject({
+        cache: true,
+        outputs: ["{projectRoot}/GLOSSARY.md"],
+      });
     });
 
     it("names the configured configuration and every file the project holds as cache inputs", async () => {

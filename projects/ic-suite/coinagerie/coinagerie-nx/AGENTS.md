@@ -7,4 +7,4 @@ Nx plugin that infers `coinagerie-measure` and `coinagerie-compare` for every pr
 - `compare-task/` — One run of the `compare` executor (`CompareTaskService`); its `modules/affected-projects` lists what a workspace comparison covers (`AffectedProjectsService`).
 - `measure-task/` — Turns the tasks Nx hands the `measure` executor into runs, and each run's verdicts into task results (`MeasureTaskService`).
 - `options/` — Narrows the unvalidated options object Nx hands a plugin from `nx.json` (`OptionsService`).
-- `plugin/` — Target inference behind one injectable (`PluginService`), its targets built by `modules/targets` (`TargetsService`).
+- `plugin/` — Target inference behind one injectable (`PluginService`), its targets built by `modules/targets` (`TargetsService`), which leaves a measure uncached when `modules/ignored-files` (`IgnoredFilesService`) finds git ignores its glossary.

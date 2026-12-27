@@ -8,11 +8,23 @@ import type { PLUGIN_CONTEXT_GLOBAL_KEY } from "./plugin.constants";
 import type { INestApplicationContext } from "@nestjs/common";
 
 /** Arguments for building the targets of one project. */
-export interface BuildTargetsArguments {
+export interface BuildProjectTargetsArguments {
+  /** Whether Nx can hash every glossary the project keeps. */
+  readonly isCached: boolean;
   /** Whether the project stands for the workspace. */
   readonly isWorkspace: boolean;
+  /** The project's glossaries, as Nx outputs. */
+  readonly outputs: string[];
   readonly pluginOptions: CoinageriePluginOptions;
   readonly projectRoot: string;
+}
+
+/** Arguments for building the targets of every project. */
+export interface BuildTargetsArguments {
+  readonly pluginOptions: CoinageriePluginOptions;
+  readonly projectRoots: readonly string[];
+  /** The project standing for the workspace, if one does. */
+  readonly workspaceProject: string | undefined;
   readonly workspaceRoot: string;
 }
 

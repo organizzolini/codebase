@@ -51,7 +51,7 @@ describe(measureExecutor, () => {
     await expect(
       measureExecutor(OPTIONS, contextFor("a")),
     ).resolves.toStrictEqual({ success: true });
-    expect(spies.batch).toHaveBeenCalledExactlyOnceWith({
+    expect(spies.measureDirectories).toHaveBeenCalledExactlyOnceWith({
       directories: ["packages/a"],
       mode: "check",
       projectConfigurationPath: "coinagerie.config.ts",
@@ -93,7 +93,7 @@ describe(measureExecutor, () => {
   it("fails a project whose run rejected with no error, naming what it rejected with", async () => {
     expect.hasAssertions();
 
-    spies.batch.mockRejectedValueOnce("plain failure");
+    spies.measureDirectories.mockRejectedValueOnce("plain failure");
 
     await expect(
       measureExecutor(OPTIONS, contextFor("a")),
@@ -117,7 +117,7 @@ describe(measureExecutor, () => {
     await expect(measureExecutor(legacy, contextFor("a"))).rejects.toThrow(
       'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
     );
-    expect(spies.batch).not.toHaveBeenCalled();
+    expect(spies.measureDirectories).not.toHaveBeenCalled();
     expect(spies.closed()).toBe(1);
   });
 

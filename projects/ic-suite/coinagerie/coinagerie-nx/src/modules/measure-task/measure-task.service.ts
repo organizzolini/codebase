@@ -10,7 +10,7 @@ import type {
   MeasureTask,
   MeasureTaskGroup,
 } from "./measure-task.types";
-import type { BatchVerdict } from "@coinagerie/core";
+import type { DirectoryVerdict } from "@coinagerie/core";
 
 /** Turns the tasks Nx hands the measure executor into runs, and each run's verdicts into task results. */
 @Injectable()
@@ -106,7 +106,7 @@ export class MeasureTaskService {
 
   /** Reads each task's result from its run's outcome. A failed run or a missing verdict never passes. */
   public settle(args: {
-    outcome: BatchVerdict[] | Error;
+    outcome: DirectoryVerdict[] | Error;
     tasks: readonly MeasureTask[];
   }): Record<string, MeasureBatchTaskResult> {
     const results: Record<string, MeasureBatchTaskResult> = {};

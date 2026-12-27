@@ -78,7 +78,7 @@ describe(measureBatchExecutor, () => {
       },
       "c:coinagerie-measure": { success: true, terminalOutput: "" },
     });
-    expect(spies.batch).toHaveBeenCalledExactlyOnceWith({
+    expect(spies.measureDirectories).toHaveBeenCalledExactlyOnceWith({
       directories: ["packages/a", "packages/bad-b", "packages/c"],
       mode: "check",
       projectConfigurationPath: "coinagerie.config.ts",
@@ -122,7 +122,7 @@ describe(measureBatchExecutor, () => {
 
     expect(results["a:coinagerie-measure"]?.terminalOutput).toBe("wrote");
     expect(results["b:coinagerie-measure"]?.terminalOutput).toBe("");
-    expect(spies.batch).toHaveBeenCalledTimes(2);
+    expect(spies.measureDirectories).toHaveBeenCalledTimes(2);
     expect(spies.opened()).toBe(1);
     expect(spies.closed()).toBe(1);
   });
@@ -160,7 +160,7 @@ describe(measureBatchExecutor, () => {
   it("fails every task of a group whose run rejected with no error, naming what it rejected with", async () => {
     expect.hasAssertions();
 
-    spies.batch.mockRejectedValueOnce("plain failure");
+    spies.measureDirectories.mockRejectedValueOnce("plain failure");
 
     const results = await measureBatchExecutor(...buildArguments(["a"]));
 
@@ -196,7 +196,7 @@ describe(measureBatchExecutor, () => {
     ).rejects.toThrow(
       'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
     );
-    expect(spies.batch).not.toHaveBeenCalled();
+    expect(spies.measureDirectories).not.toHaveBeenCalled();
     expect(spies.closed()).toBe(1);
   });
 
@@ -206,7 +206,7 @@ describe(measureBatchExecutor, () => {
     await expect(
       measureBatchExecutor(...buildArguments([])),
     ).resolves.toStrictEqual({});
-    expect(spies.batch).not.toHaveBeenCalled();
+    expect(spies.measureDirectories).not.toHaveBeenCalled();
     expect(spies.closed()).toBe(1);
   });
 });

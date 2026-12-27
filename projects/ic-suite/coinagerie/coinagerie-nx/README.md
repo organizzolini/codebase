@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@coinagerie/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/nx)
 
-An Nx plugin that infers coinagerie measure and compare targets for every project that holds a coinagerie configuration at a configured path.
+**Check a glossary per project, and compare its words between branches, as Nx targets.**
 
 ```bash
 npm install --save-dev @coinagerie/nx
@@ -10,8 +10,7 @@ npm install --save-dev @coinagerie/nx
 
 ## Usage
 
-An Nx plugin that gives every project holding a coinagerie configuration two
-targets of its own, so `nx affected` measures only where something it reads has
+Every project holding a coinagerie configuration gets two targets of its own, so `nx affected` measures only where something it reads has
 changed. The `coinagerie` command works without it, and the plugin does not need
 it: both run in-process.
 
@@ -42,7 +41,9 @@ searched for, and a registration without the option fails the graph with
 | `coinagerie-compare` | none                       | Reports how the words changed since a base ref; passes, never cached |
 
 `write` declares each glossary the project's configuration names as an output;
-one kept outside the project is a cache input of the measure too.
+one kept outside the project is a cache input of the measure too. A project
+with a glossary git ignores gets a measure that is never cached: Nx does not
+hash an ignored file, so a cached run could restore an old one over a newer one.
 `coinagerie-compare` takes `--base`, `--head`, `--output`, and
 `--maximumCharacters`, as `coinagerie compare` does. In the project holding
 `configurationPath`, it covers every project `nx affected` names, and every one
@@ -51,7 +52,8 @@ other than the one checked out is refused there. List that configuration in
 `inputs`, so that a change to it affects every project.
 
 With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
-read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
+read again, but an edited `.js`, `.cjs`, `.mjs` or `.json` one, or `.json` file it imports, needs
+`nx reset`.
 
 ```bash
 nx run <project>:coinagerie-measure                          # check the glossaries
@@ -66,6 +68,10 @@ nx run <project>:coinagerie-compare --base=origin/main       # what the branch c
 | `measureTargetName`        | `coinagerie-measure` | Name of the inferred measure target                        |
 | `compareTargetName`        | `coinagerie-compare` | Name of the inferred compare target                        |
 | `inputs`                   | none                 | Extra cache inputs added to every measure target (below)   |
+
+The project holding `configurationPath`, the deepest if several do, is one with
+targets of its own, and may be the workspace root's. A path that names no file,
+or that no such project holds, fails the graph, naming the path.
 
 `checkTargetName` was renamed to `measureTargetName`: setting it fails, naming
 the new one.
