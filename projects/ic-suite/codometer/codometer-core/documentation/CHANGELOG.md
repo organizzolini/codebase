@@ -1,3 +1,15 @@
+## 0.0.159 (2026-12-27)
+
+### 💅 Refactors
+
+- **codometer:** ♻️ share one comment reader between hcl and sql ([#4218](https://github.com/organizzolini/codebase/pull/4218), [#4211](https://github.com/organizzolini/codebase/issues/4211))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.155
+- Updated codometer-output to 0.0.160
+- Updated codometer-input to 0.0.158
+
 ## 0.0.158 (2026-12-26)
 
 ### 🧱 Updated Dependencies

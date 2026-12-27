@@ -1,3 +1,9 @@
+## 0.0.155 (2026-12-27)
+
+### 💅 Refactors
+
+- **codometer:** ♻️ share one comment reader between hcl and sql ([#4218](https://github.com/organizzolini/codebase/pull/4218), [#4211](https://github.com/organizzolini/codebase/issues/4211))
+
 ## 0.0.154 (2026-12-26)
 
 This was a version bump only for codometer-interface to align it with other projects, there were no code changes.
