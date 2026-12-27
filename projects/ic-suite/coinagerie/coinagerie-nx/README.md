@@ -50,6 +50,9 @@ that lost its configuration; no affected project says so and passes. A head
 other than the one checked out is refused there. List that configuration in
 `inputs`, so that a change to it affects every project.
 
+With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
+read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
+
 ```bash
 nx run <project>:coinagerie-measure                          # check the glossaries
 nx run <project>:coinagerie-measure:write                    # rewrite them

@@ -10,7 +10,7 @@ import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 
 import compareExecutor from "./executor";
 
-import type { CompareExecutorOptions } from "./executor.types";
+import type { CompareExecutorOptions } from "../../modules/compare-task/compare-task.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { CoinagerieComparison } from "@coinagerie/interface";
 import type { ExecutorContext } from "@nx/devkit";

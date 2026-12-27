@@ -141,7 +141,7 @@ export class ConfigurationService {
   }
 
   /**
-   * Imports and validates a configuration file. Every failure names it. Reading outputs alone skips `exclude.words` and rereads files, for a long-lived host.
+   * Imports and validates a configuration file. Every failure names it. Reading outputs alone skips `exclude.words` and rereads TypeScript, for a long-lived host.
    */
   private async read(
     configurationPath: string,

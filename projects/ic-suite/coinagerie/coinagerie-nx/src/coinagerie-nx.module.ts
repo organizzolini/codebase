@@ -1,10 +1,7 @@
-import { BranchComparisonModule, RunModule } from "@coinagerie/core";
-import { ComparisonReportModule } from "@coinagerie/output";
+import { RunModule } from "@coinagerie/core";
 import { Module } from "@nestjs/common";
 
-import { ComparisonDeliveryModule } from "@codebase/processes";
-
-import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
+import { CompareTaskModule } from "./modules/compare-task/compare-task.module";
 import { MeasureTaskModule } from "./modules/measure-task/measure-task.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
@@ -17,24 +14,8 @@ import { PluginModule } from "./modules/plugin/plugin.module";
  */
 @Module({
   controllers: [],
-  exports: [
-    AffectedProjectsModule,
-    BranchComparisonModule,
-    ComparisonDeliveryModule,
-    ComparisonReportModule,
-    MeasureTaskModule,
-    PluginModule,
-    RunModule,
-  ],
-  imports: [
-    AffectedProjectsModule,
-    BranchComparisonModule,
-    ComparisonDeliveryModule,
-    ComparisonReportModule,
-    MeasureTaskModule,
-    PluginModule,
-    RunModule,
-  ],
+  exports: [CompareTaskModule, MeasureTaskModule, PluginModule, RunModule],
+  imports: [CompareTaskModule, MeasureTaskModule, PluginModule, RunModule],
   providers: [],
 })
 export class MainModule {}
