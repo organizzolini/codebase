@@ -5,8 +5,6 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { StepSummaryService } from "../step-summary/step-summary.service";
-
 import { IssueReportService } from "./issue-report.service";
 import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
 import { IssueAssigningService } from "./modules/issue-assigning/issue-assigning.service";
@@ -14,6 +12,7 @@ import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
 import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
 import { IssueHierarchyService } from "./modules/issue-hierarchy/issue-hierarchy.service";
 import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
+import { StepSummaryService } from "./modules/step-summary/step-summary.service";
 
 import type { IssueOutcome, IssuePlan } from "./issue.types";
 

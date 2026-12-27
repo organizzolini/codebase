@@ -4,11 +4,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hierarchy.service";
+import { StepSummaryService } from "../issue/modules/step-summary/step-summary.service";
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
 import { USAGE_LINES } from "../pull-request/pull-request.constants";
-import { StepSummaryService } from "../step-summary/step-summary.service";
 
 import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestSweepService } from "./modules/pull-request-sweep/pull-request-sweep.service";

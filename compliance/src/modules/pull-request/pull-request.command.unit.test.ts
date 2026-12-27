@@ -12,7 +12,7 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit } from "@codebase/testing";
 import { bootModule, buildTestingModule } from "@codebase/testing/nestjs";
 
-import { StepSummaryService } from "../step-summary/step-summary.service";
+import { StepSummaryService } from "../issue/modules/step-summary/step-summary.service";
 
 import { PullRequestContextService } from "./modules/pull-request-context/pull-request-context.service";
 import { PullRequestLabelVocabularyService } from "./modules/pull-request-labels/pull-request-label-vocabulary.service";

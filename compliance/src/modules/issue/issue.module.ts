@@ -2,8 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { StepSummaryModule } from "../step-summary/step-summary.module";
-
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
 import { IssueAssigningModule } from "./modules/issue-assigning/issue-assigning.module";
@@ -12,6 +10,7 @@ import { IssueFieldsModule } from "./modules/issue-fields/issue-fields.module";
 import { IssueHierarchyModule } from "./modules/issue-hierarchy/issue-hierarchy.module";
 import { IssueLabelsModule } from "./modules/issue-labels/issue-labels.module";
 import { IssueMetadataModule } from "./modules/issue-metadata/issue-metadata.module";
+import { StepSummaryModule } from "./modules/step-summary/step-summary.module";
 
 /** Provides the issue compliance command and the services behind it. */
 @Module({

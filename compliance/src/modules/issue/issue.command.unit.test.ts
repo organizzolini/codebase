@@ -14,8 +14,6 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { StepSummaryService } from "../step-summary/step-summary.service";
-
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
 import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
@@ -24,6 +22,7 @@ import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
 import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
 import { IssueHierarchyService } from "./modules/issue-hierarchy/issue-hierarchy.service";
 import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
+import { StepSummaryService } from "./modules/step-summary/step-summary.service";
 
 import type { IssuePlan } from "./issue.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";

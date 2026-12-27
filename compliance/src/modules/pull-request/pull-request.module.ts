@@ -3,7 +3,7 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { GithubCliModule } from "../github-cli/github-cli.module";
-import { StepSummaryModule } from "../step-summary/step-summary.module";
+import { StepSummaryModule } from "../issue/modules/step-summary/step-summary.module";
 
 import { PullRequestContextModule } from "./modules/pull-request-context/pull-request-context.module";
 import { PullRequestLabelsModule } from "./modules/pull-request-labels/pull-request-labels.module";

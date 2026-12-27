@@ -14,10 +14,10 @@ import { bootModule, buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GithubCliService } from "../github-cli/github-cli.service";
 import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hierarchy.service";
+import { StepSummaryService } from "../issue/modules/step-summary/step-summary.service";
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
-import { StepSummaryService } from "../step-summary/step-summary.service";
 
 import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestSweepService } from "./modules/pull-request-sweep/pull-request-sweep.service";
