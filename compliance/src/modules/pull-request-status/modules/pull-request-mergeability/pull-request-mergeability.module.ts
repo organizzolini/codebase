@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { ProcessesModule } from "@codebase/processes";
 
-import { PullRequestGithubModule } from "../../../pull-request/modules/pull-request-github/pull-request-github.module";
+import { GithubCliModule } from "../../../github-cli/github-cli.module";
 
 import { PullRequestMergeabilityService } from "./pull-request-mergeability.service";
 
@@ -10,7 +10,7 @@ import { PullRequestMergeabilityService } from "./pull-request-mergeability.serv
 @Module({
   controllers: [],
   exports: [PullRequestMergeabilityService],
-  imports: [ProcessesModule, PullRequestGithubModule],
+  imports: [ProcessesModule, GithubCliModule],
   providers: [PullRequestMergeabilityService],
 })
 export class PullRequestMergeabilityModule {}

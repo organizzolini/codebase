@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "@codebase/processes";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import {
   DEFAULT_ISSUE_ASSIGNEE,
   openIssueSummariesSchema,
@@ -12,37 +13,31 @@ import {
   OPEN_ISSUE_FIELDS_QUERY,
   openIssueFieldsSchema,
 } from "../issue-fields/issue-fields.constants";
-import { GITHUB_CLI_BINARY } from "../issue-metadata/issue-metadata.constants";
 
 import {
   OPEN_ISSUES_ENDPOINT,
   OPEN_ISSUES_QUERY,
 } from "./issue-github.constants";
 
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { ListUnassignedOpenIssueNumbersResult } from "../issue-assigning/issue-assignees.types";
 import type {
   IssueFieldNamesResult,
   OpenIssueFieldNamesResult,
 } from "../issue-fields/issue-fields.types";
 import type {
-  GithubCliResult,
   IssueSummary,
   ListIssuesResult,
 } from "../issue-metadata/issue-metadata.types";
 
-/**
- * Runs the `gh` command-line client and reports what it produced.
- *
- * Uses `gh` rather than an HTTP client: it resolves the repository and token
- * from the checkout, so every caller authenticates alike.
- *
- * Nothing here throws. A missing or rate-limited `gh` is reported, not raised.
- */
+/** Reads and edits issues through the `gh` command-line client. */
 @Injectable()
-export class IssueGithubService {
+export class IssueGithubService extends GithubCliService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly executionService: ExecutionService) {}
+  constructor(executionService: ExecutionService) {
+    super(executionService);
+  }
 
   // 🔐 Private Fields
 
@@ -105,24 +100,6 @@ export class IssueGithubService {
       "--add-assignee",
       DEFAULT_ISSUE_ASSIGNEE,
     ]);
-  }
-
-  /**
-   * Whatever `gh` said about why it could not do the thing.
-   *
-   * Both streams, since `gh` varies which one carries the reason.
-   */
-  public describeFailure(result: GithubCliResult): string {
-    const output = [result.standardError, result.standardOutput.trim()]
-      .filter((part) => part !== "")
-      .join(" ");
-
-    return output === "" ? "no output" : output;
-  }
-
-  /** Whether the `gh` binary can be executed at all. */
-  public isAvailable(): boolean {
-    return this.run(["--version"]).available;
   }
 
   /** Lists all open issues with their number, title, body, labels, and fields. */
@@ -238,30 +215,5 @@ export class IssueGithubService {
         success: false,
       };
     }
-  }
-
-  /** Invokes `gh` with these arguments, capturing each stream on its own. */
-  public run(commandArguments: readonly string[]): GithubCliResult {
-    const completion = this.executionService.execute([
-      GITHUB_CLI_BINARY,
-      ...commandArguments,
-    ]);
-
-    // A system error code means `gh` never ran; a signal death carries none.
-    if (completion.failure?.code !== undefined) {
-      return {
-        available: false,
-        standardError: completion.failure.message,
-        standardOutput: "",
-        succeeded: false,
-      };
-    }
-
-    return {
-      available: true,
-      standardError: completion.stderr.trim(),
-      standardOutput: completion.stdout,
-      succeeded: completion.status === 0,
-    };
   }
 }

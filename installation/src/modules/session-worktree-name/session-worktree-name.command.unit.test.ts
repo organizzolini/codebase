@@ -4,6 +4,7 @@ import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import {
   captureExitCode,
   captureOutput,
@@ -12,11 +13,10 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SessionWorktreeNameGitService } from "./modules/session-worktree-name-git/session-worktree-name-git.service";
 import { SessionWorktreeNameCommand } from "./session-worktree-name.command";
 import { SessionWorktreeNameService } from "./session-worktree-name.service";
 
-import type { GitResult } from "./session-worktree-name.types";
+import type { Command, ExecutionResult } from "@codebase/processes";
 
 const WORKTREE_DIRECTIVE =
   "🚨 Invoke the using-git-worktrees skill to configure a compliant isolated workspace.";
@@ -35,7 +35,7 @@ interface FakeCheckout {
 
 /** The command's real service, over a mocked `git`. */
 const moduleOptions = {
-  mocks: [SessionWorktreeNameGitService],
+  mocks: [ExecutionService],
   providers: [SessionWorktreeNameService],
 };
 
@@ -50,31 +50,33 @@ describe(SessionWorktreeNameCommand, () => {
   const answerGit = (
     checkout: FakeCheckout,
     args: readonly string[],
-  ): GitResult => {
+  ): ExecutionResult => {
     if (checkout.missing === true) {
-      return { available: false, status: 1, stdout: "" };
+      return { status: 1, stderr: "", stdout: "", timedOut: false };
     }
     if (args.includes("check-ignore")) {
       return {
-        available: true,
         status: checkout.ignored === true ? 0 : 1,
+        stderr: "",
         stdout: "",
+        timedOut: false,
       };
     }
     if (args.includes("--show-superproject-working-tree")) {
       return {
-        available: true,
         status: 0,
+        stderr: "",
         stdout: checkout.superproject ?? "",
+        timedOut: false,
       };
     }
     if (checkout.gitDirectories === undefined) {
-      return { available: true, status: 128, stdout: "" };
+      return { status: 128, stderr: "", stdout: "", timedOut: false };
     }
     const answer = args.includes("--git-common-dir")
       ? checkout.gitDirectories.common
       : checkout.gitDirectories.own;
-    return { available: true, status: 0, stdout: `${answer}\n` };
+    return { status: 0, stderr: "", stdout: `${answer}\n`, timedOut: false };
   };
 
   /** Builds the command over the real service and a fake `git`. */
@@ -86,9 +88,9 @@ describe(SessionWorktreeNameCommand, () => {
       moduleOptions,
     );
 
-    mock(SessionWorktreeNameGitService).run.mockImplementation(
-      (args: readonly string[]): GitResult => {
-        gitCalls.push([...args]);
+    mock(ExecutionService).execute.mockImplementation(
+      ([, ...args]: Command): ExecutionResult => {
+        gitCalls.push(args);
         return answerGit(checkout, args);
       },
     );

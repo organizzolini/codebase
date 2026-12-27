@@ -12,22 +12,22 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PullRequestGithubService } from "../pull-request/modules/pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../github-cli/github-cli.service";
 
 import { OrganizationProjectCommand } from "./organization-project.command";
 import { ORGANIZATION_PROJECT_ITEM_LIMIT } from "./organization-project.constants";
 
-import type { GithubCliResult } from "../pull-request/modules/pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../github-cli/github-cli.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What OrganizationProjectCommand is built with. */
 const DEPENDENCIES = {
-  mocks: [PullRequestGithubService],
+  mocks: [GithubCliService],
 } satisfies TestingModuleOptions;
 
 describe(OrganizationProjectCommand, () => {
   let command: OrganizationProjectCommand;
-  let githubService: PullRequestGithubService;
+  let githubService: GithubCliService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(
@@ -36,7 +36,7 @@ describe(OrganizationProjectCommand, () => {
     );
 
     command = built.instance;
-    githubService = built.mock(PullRequestGithubService);
+    githubService = built.mock(GithubCliService);
   });
 
   beforeEach(() => {
