@@ -6,7 +6,7 @@
 | --- | --- |
 | Callables | 483 |
 | Files | 207 |
-| Calls traced | 472 |
+| Calls traced | 473 |
 | Call stacks | 189 |
 | Deepest stack | 8 |
 | Stacks through recursion | 3 |

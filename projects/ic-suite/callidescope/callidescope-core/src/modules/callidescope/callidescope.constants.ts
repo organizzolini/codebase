@@ -15,7 +15,7 @@ export const INCLUDE_CONSTRUCTOR_EDGES = true;
 
 /** Logged when a run of every project leaves out the root's program. */
 export const ROOT_LEFT_OUT =
-  "🔬 Skipped the workspace root, which other projects lie beneath: give it a configuration of its own to trace it too";
+  "🔬 Skipped the workspace root, which other projects lie beneath: give it a configuration of its own, in another file than the workspace one, to trace it too";
 
 /** Reads a refusal the reader can fix into a rejection; a tool fault is nothing. */
 export const readRejection = (error: unknown): RunRejection | undefined => {

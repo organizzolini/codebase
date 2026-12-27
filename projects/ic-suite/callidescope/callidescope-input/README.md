@@ -157,7 +157,8 @@ writes generated code there.
 
 `**/.*/**` keeps projects in folders whose name starts with a dot out of a run.
 In `defaultExclude` it bars projects, not files: a `.storybook` folder that a
-project's own tsconfig includes is traced. In `exclude` it bars the files too.
+project's own tsconfig includes is traced, apart from what another glob matches,
+such as `.storybook/dist/`. In `exclude` it bars the files too.
 
 `excludeFrom` names gitignore-syntax files, which is how a long exclusion list
 stays out of the configuration file itself.

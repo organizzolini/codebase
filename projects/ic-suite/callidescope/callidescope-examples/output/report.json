@@ -4521,19 +4521,19 @@
             },
             {
               "displayName": "HeadNotCheckedOutError.constructor",
-              "id": "projects/common/processes/src/modules/snapshots/modules/deletions/deletions.constants.ts#455"
+              "id": "projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.constants.ts#604"
             },
             {
-              "displayName": "DeletionsService.filter(…)",
-              "id": "projects/common/processes/src/modules/snapshots/modules/deletions/deletions.service.ts#1514"
+              "displayName": "FileChangesService.filter(…)",
+              "id": "projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts#2193"
             }
           ],
-          "displayName": "DeletionsService.list",
-          "id": "projects/common/processes/src/modules/snapshots/modules/deletions/deletions.service.ts#730",
+          "displayName": "FileChangesService.list",
+          "id": "projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts#747",
           "location": {
             "column": 3,
-            "filePath": "projects/common/processes/src/modules/snapshots/modules/deletions/deletions.service.ts",
-            "line": 30
+            "filePath": "projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts",
+            "line": 34
           },
           "signature": {
             "parameters": [
@@ -4541,11 +4541,11 @@
                 "isOptional": false,
                 "isRest": false,
                 "name": "args",
-                "type": "ListDeletionsArguments"
+                "type": "ListFileChangesArguments"
               }
             ],
-            "returnType": "Deletions",
-            "text": "(args: ListDeletionsArguments): Deletions"
+            "returnType": "FileChanges",
+            "text": "(args: ListFileChangesArguments): FileChanges"
           }
         },
         {
@@ -6440,6 +6440,40 @@
           "breadth": 1,
           "callees": [
             {
+              "displayName": "EntriesService.readTarget",
+              "id": "projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts#503"
+            }
+          ],
+          "displayName": "EntriesService.readEntry",
+          "id": "projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts#888",
+          "location": {
+            "column": 3,
+            "filePath": "projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts",
+            "line": 43
+          },
+          "signature": {
+            "parameters": [
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "directory",
+                "type": "string"
+              },
+              {
+                "isOptional": false,
+                "isRest": false,
+                "name": "filePath",
+                "type": "string"
+              }
+            ],
+            "returnType": "string | Buffer<ArrayBufferLike> | undefined",
+            "text": "(directory: string, filePath: string): Buffer | string | undefined"
+          }
+        },
+        {
+          "breadth": 1,
+          "callees": [
+            {
               "displayName": "LinksService.createFolder",
               "id": "projects/common/processes/src/modules/snapshots/modules/links/links.service.ts#1011"
             }
@@ -6908,40 +6942,6 @@
             ],
             "returnType": "string",
             "text": "(root: string, head: string, scratch: string): string"
-          }
-        },
-        {
-          "breadth": 1,
-          "callees": [
-            {
-              "displayName": "EntriesService.readTarget",
-              "id": "projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts#503"
-            }
-          ],
-          "displayName": "EntriesService.readEntry",
-          "id": "projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts#888",
-          "location": {
-            "column": 3,
-            "filePath": "projects/common/processes/src/modules/snapshots/modules/entries/entries.service.ts",
-            "line": 43
-          },
-          "signature": {
-            "parameters": [
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "directory",
-                "type": "string"
-              },
-              {
-                "isOptional": false,
-                "isRest": false,
-                "name": "filePath",
-                "type": "string"
-              }
-            ],
-            "returnType": "string | Buffer<ArrayBufferLike> | undefined",
-            "text": "(directory: string, filePath: string): Buffer | string | undefined"
           }
         },
         {
@@ -7660,18 +7660,18 @@
           "entryPointKind": "exported",
           "frames": [
             {
-              "displayName": "DeletionsService.list",
+              "displayName": "FileChangesService.list",
               "documentation": {
                 "isDeprecated": false,
-                "summary": "The base ref and files deleted since the branch left it, renamed ones included. Refuses a head that is not checked out.",
+                "summary": "The base ref and the files changed since, a renamed one deleted and added. Refuses a head not checked out.",
                 "tags": []
               },
-              "id": "projects/common/processes/src/modules/snapshots/modules/deletions/deletions.service.ts#730",
+              "id": "projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts#747",
               "isCycle": false,
               "location": {
                 "column": 3,
-                "filePath": "projects/common/processes/src/modules/snapshots/modules/deletions/deletions.service.ts",
-                "line": 30
+                "filePath": "projects/common/processes/src/modules/snapshots/modules/file-changes/file-changes.service.ts",
+                "line": 34
               },
               "signature": {
                 "parameters": [
@@ -7679,11 +7679,11 @@
                     "isOptional": false,
                     "isRest": false,
                     "name": "args",
-                    "type": "ListDeletionsArguments"
+                    "type": "ListFileChangesArguments"
                   }
                 ],
-                "returnType": "Deletions",
-                "text": "(args: ListDeletionsArguments): Deletions"
+                "returnType": "FileChanges",
+                "text": "(args: ListFileChangesArguments): FileChanges"
               }
             },
             {
@@ -11949,7 +11949,7 @@
       "summary": {
         "callableCount": 224,
         "cyclicComponentCount": 0,
-        "edgeCount": 249,
+        "edgeCount": 250,
         "entryPointCount": 42,
         "fileCount": 69,
         "maximumDepth": 8,
@@ -20737,7 +20737,7 @@
   "summary": {
     "callableCount": 483,
     "cyclicComponentCount": 3,
-    "edgeCount": 472,
+    "edgeCount": 473,
     "entryPointCount": 189,
     "fileCount": 207,
     "maximumDepth": 8,
