@@ -1,9 +1,9 @@
 // 🏷️ Types
 
-import type { CollectOptions } from "@coinagerie/core";
+import type { MeasureOptions } from "@coinagerie/core";
 
 /** The flags the `measure` command reads. */
-export interface MeasureCommandOptions extends CollectOptions {
+export interface MeasureCommandOptions extends MeasureOptions {
   /** Required with directories: each one's configuration, relative to it. */
   readonly projectConfigurationPath?: string | undefined;
 }

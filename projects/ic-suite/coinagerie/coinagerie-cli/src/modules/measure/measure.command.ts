@@ -1,4 +1,4 @@
-import { COLLECT_FORMATS, RunService } from "@coinagerie/core";
+import { MEASURE_FORMATS, RunService } from "@coinagerie/core";
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
@@ -7,7 +7,7 @@ import { LoggerService } from "@codebase/observability";
 import { findDirectoriesRefusal } from "./measure.constants";
 
 import type { MeasureCommandOptions } from "./measure.types";
-import type { BatchVerdict, CollectResult } from "@coinagerie/core";
+import type { DirectoryVerdict, MeasureResult } from "@coinagerie/core";
 
 /**
  * The `measure` command: collects the vocabulary, then checks, writes, or prints it.
@@ -18,7 +18,7 @@ import type { BatchVerdict, CollectResult } from "@coinagerie/core";
 @Command({
   arguments: "[directories...]",
   description:
-    "Check or write the glossaries of the working directory, or of each directory named",
+    "Check, write, or print the glossary words of the working directory, or of each directory named",
   name: "measure",
 })
 @Injectable()
@@ -39,25 +39,6 @@ export class MeasureCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** Logs what one run found, prints its words, and sets the exit code. */
-  private deliver({ entries, failed, printed }: CollectResult): void {
-    for (const { context, level, message } of entries) {
-      if (level === "error") {
-        this.logger.error(message, undefined, context);
-      } else {
-        this.logger.info(message, undefined, context);
-      }
-    }
-
-    if (printed !== undefined) {
-      process.stdout.write(printed);
-    }
-
-    if (failed) {
-      process.exitCode = 1;
-    }
-  }
-
   /** Refuses a run over directories that cannot go ahead, saying why. */
   private refuseDirectories(
     directories: readonly string[],
@@ -75,8 +56,27 @@ export class MeasureCommand extends CommandRunner {
     return true;
   }
 
+  /** Logs what one run found, prints its words, and sets the exit code. */
+  private reportResult({ entries, failed, printed }: MeasureResult): void {
+    for (const { context, level, message } of entries) {
+      if (level === "error") {
+        this.logger.error(message, undefined, context);
+      } else {
+        this.logger.info(message, undefined, context);
+      }
+    }
+
+    if (printed !== undefined) {
+      process.stdout.write(printed);
+    }
+
+    if (failed) {
+      process.exitCode = 1;
+    }
+  }
+
   /** Prints every directory's verdict, failing when any did. */
-  private report(verdicts: readonly BatchVerdict[]): void {
+  private reportVerdicts(verdicts: readonly DirectoryVerdict[]): void {
     process.stdout.write(`${JSON.stringify(verdicts)}\n`);
     process.exitCode = verdicts.every(({ ok }) => ok) ? 0 : 1;
   }
@@ -125,7 +125,7 @@ export class MeasureCommand extends CommandRunner {
 
   /** Reads `--format`, which prints the words instead of checking them. */
   @Option({
-    description: `Print the words to standard output as ${COLLECT_FORMATS.join(" or ")}, instead of checking; not with --check or --write`,
+    description: `Print the words to standard output as ${MEASURE_FORMATS.join(" or ")}, instead of checking; not with --check or --write`,
     flags: "-f, --format <format>",
   })
   public parseFormat(value: string): string {
@@ -190,10 +190,12 @@ export class MeasureCommand extends CommandRunner {
     const { projectConfigurationPath, ...single } = options;
 
     if (directories.length === 0 && projectConfigurationPath === undefined) {
-      this.deliver(await this.runService.collect(single, process.cwd()));
+      this.reportResult(
+        await this.runService.measureDirectory(single, process.cwd()),
+      );
     } else if (!this.refuseDirectories(directories, options)) {
-      this.report(
-        await this.runService.batch({
+      this.reportVerdicts(
+        await this.runService.measureDirectories({
           directories,
           mode: options.write === true ? "write" : "check",
           projectConfigurationPath: String(projectConfigurationPath),

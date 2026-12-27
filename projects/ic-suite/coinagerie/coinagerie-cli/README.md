@@ -29,63 +29,6 @@ coinagerie measure --config path/to/coinagerie.config.ts --format markdown  # pr
 `--check` is the default and may be named. `--write` never writes a definition:
 a new word is added bare.
 
-Name directories to check or write several projects at once, each with the
-configuration at the same path inside it. It prints a JSON array of verdicts and
-exits 1 when any failed:
-
-```bash
-coinagerie measure packages/a packages/b --project-configuration-path coinagerie.config.ts
-```
-
-`compare` reports the words created, deleted, moved, and redefined since the
-branch left `main` (else `origin/main`, or `--base <ref>`), in every project
-holding a configuration at that path, or in the directories named:
-
-```bash
-coinagerie compare --project-configuration-path coinagerie.config.ts
-```
-
-```text
-## 🪙 Coinagerie
-
-**Words:** 1 moved · 1 redefined · 1 created (1 undefined) · 2 deleted
-
-### Moved
-
-- **timeout**: `widgets` → `gadgets`
-  - before: A wait.
-  - after: _undefined_
-
-### Redefined
-
-- **price** in `gadgets`:
-  - before: A cost.
-  - after: What a buyer pays.
-
-### Created
-
-- `widgets` (undefined): **color**
-
-### Deleted
-
-- `widgets`: **gadget**
-- `gadgets`: **widget**
-```
-
-It reads the working tree unless `--head <ref>` names a ref, and writes no
-glossary. It exits 0 whatever changed, printing `No words changed.` for no
-change, and exits 1 only when it cannot compare. It needs a git repository with
-packages installed. Each ref is measured with its own configuration.
-
-| Flag                       | Does                                                         |
-| -------------------------- | ------------------------------------------------------------ |
-| `--base <ref>`             | compares from where the branch left this ref                 |
-| `--head <ref>`             | compares this ref instead of the working tree                |
-| `--output <file>`          | writes the report to a file, left empty when nothing changed |
-| `--maximum-characters <n>` | shortens the report, saying how many words it left out       |
-
-A word moved to a project you did not name reads as deleted.
-
 `--config` is required: coinagerie never searches for or assumes a
 configuration file, and a `measure` of one project without it exits 1. The folder the configuration
 file sits in is the root the run scans:
@@ -106,6 +49,65 @@ export default {
 
 Every `.gitignore` git would honor is honored, and the files a run writes are
 never scanned. A glossary block that cannot be fully parsed is never written.
+
+Name directories to check or write several projects at once, each with the
+configuration at the same path inside it. It prints a JSON array of verdicts and
+exits 1 when any failed:
+
+```bash
+coinagerie measure packages/a packages/b --project-configuration-path coinagerie.config.ts
+```
+
+`compare` reports the words created, deleted, moved, and redefined since the
+branch left `main` (else `origin/main`, or `--base <ref>`), in every project
+holding a configuration at that path, or in the directories named:
+
+```bash
+coinagerie compare --project-configuration-path coinagerie.config.ts
+```
+
+```text
+## 🪙 Coinagerie
+
+**Words:** 1 moved (1 undefined) · 1 redefined · 1 created (1 undefined) · 2 deleted
+
+### Moved
+
+- **timeout**: <code>widgets</code> → <code>gadgets</code>
+  - before: A wait.
+  - after: _undefined_
+
+### Redefined
+
+- **price** in <code>gadgets</code>:
+  - before: A cost.
+  - after: What a buyer pays.
+
+### Created
+
+- <code>widgets</code> (undefined): **color**
+
+### Deleted
+
+- <code>widgets</code>: **gadget**
+- <code>gadgets</code>: **widget**
+```
+
+It reads the working tree unless `--head <ref>` names a ref, and writes no
+glossary. It exits 0 whatever changed, printing `No words changed.` for no
+change, and exits 1 only when it cannot compare. It needs a git repository with
+packages installed. Each ref is measured with its own configuration.
+
+| Flag                       | Does                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| `--base <ref>`             | compares from where the branch left this ref                 |
+| `--head <ref>`             | compares this ref instead of the working tree                |
+| `--output <file>`          | writes the report to a file, left empty when nothing changed |
+| `--maximum-characters <n>` | shortens the report, saying how many words it left out       |
+
+A word moved to a project you did not name reads as deleted. A project that kept
+its name is followed to a new folder, and one renamed is followed to the folder
+over half of its files moved to; any other is a project deleted and one created.
 
 ## Start
 

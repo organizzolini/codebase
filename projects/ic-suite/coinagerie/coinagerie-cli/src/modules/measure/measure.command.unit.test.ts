@@ -13,21 +13,23 @@ import type {
   BuiltTestingModule,
   TestingModuleOptions,
 } from "@codebase/testing/nestjs";
-import type { CollectResult } from "@coinagerie/core";
+import type { MeasureResult } from "@coinagerie/core";
 
-const collect = vi.fn<RunService["collect"]>();
-const batch = vi.fn<RunService["batch"]>();
+const measureDirectory = vi.fn<RunService["measureDirectory"]>();
+const measureDirectories = vi.fn<RunService["measureDirectories"]>();
 
 /** What the MeasureCommand is built with. */
 const DEPENDENCIES = {
-  providers: [{ provide: RunService, useValue: { batch, collect } }],
+  providers: [
+    { provide: RunService, useValue: { measureDirectories, measureDirectory } },
+  ],
 } satisfies TestingModuleOptions;
 
 /** The flag a run over several directories names. */
 const PROJECT = { projectConfigurationPath: "coinagerie.config.ts" };
 
 /** A run that passed with nothing to say. */
-const PASSED: CollectResult = {
+const PASSED: MeasureResult = {
   entries: [],
   failed: false,
   printed: undefined,
@@ -47,8 +49,8 @@ describe(MeasureCommand, () => {
   });
 
   beforeEach(() => {
-    batch.mockReset();
-    collect.mockReset();
+    measureDirectories.mockReset();
+    measureDirectory.mockReset();
     logger.error.mockClear();
     readExitCode = captureExitCode();
     output = captureOutput();
@@ -56,8 +58,8 @@ describe(MeasureCommand, () => {
 
   /** The reason the command line was refused for. */
   function expectRejection(reason: string): void {
-    expect(batch).not.toHaveBeenCalled();
-    expect(collect).not.toHaveBeenCalled();
+    expect(measureDirectories).not.toHaveBeenCalled();
+    expect(measureDirectory).not.toHaveBeenCalled();
     expect(output.stdout()).toBe("");
     expect(readExitCode()).toBe(1);
     expect(logger.error).toHaveBeenCalledExactlyOnceWith(
@@ -99,7 +101,7 @@ describe(MeasureCommand, () => {
   });
 
   it("measures the working directory when no directory is named", async () => {
-    collect.mockResolvedValue({
+    measureDirectory.mockResolvedValue({
       entries: [
         { context: { path: "A.md" }, level: "info", message: "🪙 Wrote it" },
       ],
@@ -109,11 +111,11 @@ describe(MeasureCommand, () => {
 
     await command.run([], { config: "coinagerie.config.ts" });
 
-    expect(collect).toHaveBeenCalledExactlyOnceWith(
+    expect(measureDirectory).toHaveBeenCalledExactlyOnceWith(
       { config: "coinagerie.config.ts" },
       process.cwd(),
     );
-    expect(batch).not.toHaveBeenCalled();
+    expect(measureDirectories).not.toHaveBeenCalled();
     expect(output.stdout()).toBe("- **a**:\n");
     expect(logger.info).toHaveBeenCalledWith("🪙 Wrote it", undefined, {
       path: "A.md",
@@ -122,7 +124,7 @@ describe(MeasureCommand, () => {
   });
 
   it("prints nothing and fails the exit code when the run failed", async () => {
-    collect.mockResolvedValue({
+    measureDirectory.mockResolvedValue({
       entries: [{ context: { reason: "x" }, level: "error", message: "🪙 No" }],
       failed: true,
       printed: undefined,
@@ -130,7 +132,7 @@ describe(MeasureCommand, () => {
 
     await command.run([]);
 
-    expect(collect).toHaveBeenCalledExactlyOnceWith({}, process.cwd());
+    expect(measureDirectory).toHaveBeenCalledExactlyOnceWith({}, process.cwd());
     expect(output.stdout()).toBe("");
     expect(logger.error).toHaveBeenCalledExactlyOnceWith("🪙 No", undefined, {
       reason: "x",
@@ -143,28 +145,32 @@ describe(MeasureCommand, () => {
       { directory: "packages/a", ok: true, report: "" },
       { directory: "packages/b", ok: false, report: "missing: argv" },
     ];
-    batch.mockResolvedValue(verdicts);
+    measureDirectories.mockResolvedValue(verdicts);
 
     await command.run(["packages/a", "packages/b"], PROJECT);
 
-    expect(batch).toHaveBeenCalledExactlyOnceWith({
+    expect(measureDirectories).toHaveBeenCalledExactlyOnceWith({
       directories: ["packages/a", "packages/b"],
       mode: "check",
       projectConfigurationPath: "coinagerie.config.ts",
       workspaceRoot: process.cwd(),
     });
-    expect(collect).not.toHaveBeenCalled();
+    expect(measureDirectory).not.toHaveBeenCalled();
     expect(JSON.parse(output.stdout())).toStrictEqual(verdicts);
     expect(readExitCode()).toBe(1);
   });
 
   it("passes when every directory did, and writes when told to", async () => {
-    batch.mockResolvedValue([{ directory: "a", ok: true, report: "" }]);
-    collect.mockResolvedValue(PASSED);
+    measureDirectories.mockResolvedValue([
+      { directory: "a", ok: true, report: "" },
+    ]);
+    measureDirectory.mockResolvedValue(PASSED);
 
     await command.run(["a"], { ...PROJECT, write: true });
 
-    expect(batch.mock.calls.at(0)?.at(0)).toMatchObject({ mode: "write" });
+    expect(measureDirectories.mock.calls.at(0)?.at(0)).toMatchObject({
+      mode: "write",
+    });
     expect(readExitCode()).toBe(0);
   });
 
