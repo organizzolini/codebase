@@ -29,6 +29,13 @@ export type {
   NxExecutorRun,
   NxTool,
 } from "./modules/nx/modules/nx-executor/nx-executor.types";
+export { TaskOutputsModule } from "./modules/nx/modules/task-outputs/task-outputs.module";
+export { TaskOutputsService } from "./modules/nx/modules/task-outputs/task-outputs.service";
+export type {
+  DescribeOutputArguments,
+  IgnoredFiles,
+  TaskOutput,
+} from "./modules/nx/modules/task-outputs/task-outputs.types";
 export { ConfigurationFileMissingError } from "./modules/nx/modules/workspace-project/workspace-project.constants";
 export { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/workspace-project.module";
 export { WorkspaceProjectService } from "./modules/nx/modules/workspace-project/workspace-project.service";

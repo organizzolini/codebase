@@ -2,6 +2,7 @@
   "dependencies": {
     "@codebase/testing": "workspace:*",
     "@nestjs/common": "catalog:",
+    "ignore": "catalog:",
     "semver": "catalog:",
     "tslib": "catalog:",
     "zod": "catalog:"

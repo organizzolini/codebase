@@ -58,6 +58,8 @@ const { after, before } = await sidesService.exchange({
 
 `WorkspaceProjectService.find({ configurationPath, workspaceRoot })` finds the deepest project holding a configuration, for an Nx plugin whose target there covers the workspace. It returns `undefined` when none does, and throws, naming the path, when the path names no file. `findProjects({ files, workspaceRoot })` keeps the folders of the manifests a plugin matched that Nx itself takes for projects: those with a `project.json`, those whose `package.json` the workspace's package globs match, and the root when its `package.json` has an `nx` key. A target on any other folder would add a project or break the graph.
 
+`TaskOutputsService.toOutput({ file, projectRoot, workspaceRoot })` words a file a task writes as an Nx output (`{projectRoot}/…` or `{workspaceRoot}/…`), or gives nothing for one outside the workspace. `listIgnored(files, workspaceRoot)` names those git or a `.nxignore` ignores: Nx hashes none of them, so a task that edits one must not be cached.
+
 `NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts. Every command runs the Nx installed in the workspace with `node`, so none assumes a package manager.
 
 ## Test

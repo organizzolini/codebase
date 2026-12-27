@@ -2281,6 +2281,9 @@ importers:
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.7.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      ignore:
+        specifier: 'catalog:'
+        version: 7.0.18
       semver:
         specifier: 'catalog:'
         version: 7.8.6

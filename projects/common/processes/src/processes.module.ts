@@ -6,6 +6,7 @@ import { GithubModule } from "./modules/github/github.module";
 import { HelmModule } from "./modules/helm/helm.module";
 import { LocatorModule } from "./modules/locator/locator.module";
 import { NxExecutorModule } from "./modules/nx/modules/nx-executor/nx-executor.module";
+import { TaskOutputsModule } from "./modules/nx/modules/task-outputs/task-outputs.module";
 import { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/workspace-project.module";
 import { NxModule } from "./modules/nx/nx.module";
 import { ComparisonDeliveryModule } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.module";
@@ -30,6 +31,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     LocatorModule,
     NxModule,
     NxExecutorModule,
+    TaskOutputsModule,
     WorkspaceProjectModule,
     GitModule,
     GithubModule,
@@ -50,6 +52,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     LocatorModule,
     NxModule,
     NxExecutorModule,
+    TaskOutputsModule,
     WorkspaceProjectModule,
     GitModule,
     GithubModule,
