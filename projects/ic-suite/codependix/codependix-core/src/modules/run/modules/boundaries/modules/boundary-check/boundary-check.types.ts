@@ -65,6 +65,12 @@ export interface CollectFailureArguments {
   readonly workspaceProjects: readonly NxProject[];
 }
 
+/** The levels whose graphs are file imports, one for each language. */
+export type FileImportsLevel = Exclude<
+  CodependixBoundaryLevel,
+  CodependixGraphType
+>;
+
 /** Arguments accepted when judging one graph level against its rules. */
 export interface LevelCheckArguments {
   readonly context: BoundaryCheckContext;

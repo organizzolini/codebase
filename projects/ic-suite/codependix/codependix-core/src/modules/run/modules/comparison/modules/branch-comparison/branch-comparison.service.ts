@@ -28,7 +28,7 @@ import type {
   SideRequest,
 } from "../side-measurement/side-measurement.types";
 import type { CompareReferencesArguments } from "./branch-comparison.types";
-import type { Branch, ExchangeResults, Side } from "@codebase/processes";
+import type { Branch, ExchangeResults, Moves, Side } from "@codebase/processes";
 import type {
   CodependixComparison,
   CodependixMeasurement,
@@ -61,7 +61,7 @@ export class BranchComparisonService {
     branch: Branch,
     args: CompareReferencesArguments,
     asked: Pick<SideRequest, "selection"> & {
-      directories?: Record<Side, readonly string[] | undefined>;
+      directories: Partial<Record<Side, readonly string[]>>;
     },
   ): Promise<ExchangeResults<SideOutcome>> {
     const folder = path.relative(branch.root, args.workingDirectory);
@@ -91,7 +91,7 @@ export class BranchComparisonService {
 
         return {
           configurationPath: after,
-          directories: asked.directories?.[side],
+          directories: asked.directories[side],
           ownConfigurationPath:
             side === "before" && own !== undefined
               ? path.join(directory, own)
@@ -121,14 +121,10 @@ export class BranchComparisonService {
   private async measureSides(
     branch: Branch,
     args: CompareReferencesArguments,
-    moves: ReadonlyMap<string, string>,
+    moves: Moves,
   ): Promise<Record<Side, CodependixMeasurement>> {
-    const after = await this.selectDirectories(branch, args, moves);
-    const before = after?.flatMap(
-      (root) => this.projectMovesService.findFolderBefore(root, moves) ?? [],
-    );
     const outcomes = await this.askSides(branch, args, {
-      directories: { after, before },
+      directories: await this.selectDirectories(branch, args, moves),
     });
 
     return this.sidesService.readSides(outcomes, (outcome) =>
@@ -137,29 +133,38 @@ export class BranchComparisonService {
   }
 
   /**
-   * The folders `--projects` and `--tags` name on either side, under the head's paths; undefined for no selection. Both sides then cover them all.
+   * The folders each side covers: those `--projects` and `--tags` name on either, where that side has them. None given covers every project.
    */
   private async selectDirectories(
     branch: Branch,
     args: CompareReferencesArguments,
-    moves: ReadonlyMap<string, string>,
-  ): Promise<string[] | undefined> {
+    moves: Moves,
+  ): Promise<Partial<Record<Side, string[]>>> {
     const { formerDirectories = [], tags } = args;
     const projects = [
       ...(args.projects === undefined ? [] : [args.projects]),
       ...formerDirectories,
     ];
 
-    if (projects.length === 0 && tags === undefined) return undefined;
+    if (projects.length === 0 && tags === undefined) return {};
 
     const outcomes = await this.askSides(branch, args, {
+      directories: {},
       selection: { projects: projects.join(","), tags },
     });
     const matches = this.sidesService.readSides(outcomes, (outcome) =>
       "matches" in outcome ? outcome.matches : undefined,
     );
 
-    return unionMatches(matches, moves, formerDirectories);
+    const { after, before } = unionMatches(matches, moves, formerDirectories);
+    const former = after.map((root) =>
+      this.projectMovesService.findFolderBefore(root, moves),
+    );
+
+    return {
+      after,
+      before: [...before, ...former.filter((root) => root !== undefined)],
+    };
   }
 
   // 🌎 Public Methods

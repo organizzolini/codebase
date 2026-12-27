@@ -112,6 +112,11 @@ no module instead of silently selecting all of them. A selector stating no
 field at all is refused by the configuration schema, since it reads exactly
 like a typo.
 
+A project at the workspace root has the path `.`: `**` and `.` match it, while
+`*`, `**/*`, and `packages/**` do not. As globs normally work, `*` and `**` skip
+every name that starts with a dot, so a rule for files in `.github/` names that
+folder.
+
 ## The two halves, and the one seam between them
 
 `src/modules/run/modules/boundaries/` evaluates rules and knows nothing about workspaces: a
@@ -133,6 +138,15 @@ means building a `ts.Program` per project. A workspace declaring only Nx rules
 pays for neither. Each level also isolates one project's failure to that
 project, so a container that will not boot is collected as a
 `BoundaryCheckFailure` while every other project is still judged.
+
+A project at the workspace root leaves out the files of every project beneath
+it, whatever its tsconfig includes. A project beneath it with no tsconfig at
+`projectTsconfigPath` is then not judged at the TypeScript level at all. Any
+other project keeps every file its own tsconfig includes, those of a project
+nested in it too.
+
+The root is one more project in the Nx graph. When it depends on another
+project, that one's Neighborhood lists it as a dependent.
 
 Nothing here depends on `@codependix/cli` — the host calls in, never the
 reverse — and a rule in `configuration/ic-suite/codependix.config.ts` says so, so the

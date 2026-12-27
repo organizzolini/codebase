@@ -162,7 +162,7 @@ describe(NeighborhoodService, () => {
         {
           absoluteRoot: path.join("/workspace", "packages/logging"),
           name: "logger",
-          nestedRoots: [],
+          nestedRoots: undefined,
           tags: [],
         },
       ]);
@@ -209,7 +209,7 @@ describe(NeighborhoodService, () => {
       ).toStrictEqual([[]]);
     });
 
-    it("reports the workspace root project, and which folders beneath it are others'", () => {
+    it("reports the workspace root project, and that only it leaves out those of the projects beneath it", () => {
       const graph = buildGraph(
         {},
         {
@@ -236,11 +236,11 @@ describe(NeighborhoodService, () => {
         },
         {
           absoluteRoot: "/workspace/packages/logging",
-          nestedRoots: ["/workspace/packages/logging/plugin"],
+          nestedRoots: undefined,
         },
         {
           absoluteRoot: "/workspace/packages/logging/plugin",
-          nestedRoots: [],
+          nestedRoots: undefined,
         },
       ]);
     });

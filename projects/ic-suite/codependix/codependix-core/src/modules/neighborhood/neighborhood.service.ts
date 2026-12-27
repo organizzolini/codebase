@@ -136,7 +136,7 @@ export class NeighborhoodService {
     return parsed;
   }
 
-  /** Lists every project the graph knows, the workspace root's included. */
+  /** Lists every project the graph knows. Only the workspace root's leaves out the files of those beneath it. */
   readProjects(graph: NxProjectGraph, workspaceRoot: string): NxProject[] {
     const roots = Object.values(graph.nodes).map((node) =>
       path.join(workspaceRoot, node.data.root),
@@ -149,9 +149,10 @@ export class NeighborhoodService {
         return {
           absoluteRoot,
           name,
-          nestedRoots: roots.filter((root) =>
-            root.startsWith(path.join(absoluteRoot, path.sep)),
-          ),
+          nestedRoots:
+            node.data.root === "."
+              ? roots.filter((root) => root !== absoluteRoot)
+              : undefined,
           tags: node.data.tags ?? [],
         };
       })

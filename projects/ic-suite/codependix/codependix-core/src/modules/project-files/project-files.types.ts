@@ -33,6 +33,6 @@ export interface ListFilesArguments {
 export interface ProjectFolder {
   readonly absoluteRoot: string;
   readonly name: string;
-  /** Absolute paths of the projects beneath it, whose files are not its own. */
+  /** For the workspace root's project, the absolute paths of all others. */
   readonly nestedRoots?: readonly string[] | undefined;
 }

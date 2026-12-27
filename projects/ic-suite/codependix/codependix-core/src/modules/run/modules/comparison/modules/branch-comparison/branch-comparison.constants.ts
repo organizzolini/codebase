@@ -4,7 +4,7 @@ import type {
   ProjectSelection,
   SelectionMatch,
 } from "../side-measurement/side-measurement.types";
-import type { Side } from "@codebase/processes";
+import type { Moves, Side } from "@codebase/processes";
 
 // 🔐 Private Constants
 
@@ -75,20 +75,14 @@ export const refuseEmptySelection = ({
 };
 
 /**
- * The folders both sides' matches name, the before side's under their new paths. An optional entry may match none.
+ * The folders each side covers: those its own matches name, and on the after side where those of the before went. An optional entry may match none.
  */
 export const unionMatches = (
   matches: Record<Side, readonly SelectionMatch[]>,
-  moves: ReadonlyMap<string, string>,
+  moves: Moves,
   optional: readonly string[] = [],
-): string[] => {
-  const matched = [
-    ...matches.after,
-    ...matches.before.map(({ entry, roots }) => ({
-      entry,
-      roots: roots.map((root) => moves.get(root) ?? root),
-    })),
-  ];
+): Record<Side, string[]> => {
+  const matched = [...matches.after, ...matches.before];
   const isNamed = (name: string): boolean =>
     optional.includes(name) ||
     matched.some(({ entry, roots }) => entry === name && roots.length > 0);
@@ -98,5 +92,20 @@ export const unionMatches = (
 
   if (unmatched.size > 0) throw new MissingComparedProjectError([...unmatched]);
 
-  return [...new Set(matched.flatMap((match) => match.roots))];
+  // A folder's own name asks for the project there now, not the deleted one.
+  const before = matches.before.flatMap(({ entry, roots }) =>
+    roots.filter(
+      (root) => root !== entry || !moves.has(root) || moves.get(root),
+    ),
+  );
+
+  return {
+    after: [
+      ...matches.after.flatMap(({ roots }) => roots),
+      ...before.flatMap((root) =>
+        moves.has(root) ? (moves.get(root) ?? []) : root,
+      ),
+    ],
+    before,
+  };
 };

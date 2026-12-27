@@ -73,10 +73,13 @@ it from the working directory.
 ## Usage
 
 Two targets are inferred onto every project described by a `project.json`,
-except the workspace root, whose dependency closure is the whole workspace. A
-project Nx infers from a `package.json` alone gets neither until it is given a
-`project.json` as well. The [workspace's own project](#the-workspaces-own-project)
-gets both either way.
+except the workspace root. A project Nx infers from a `package.json` alone gets
+neither until it is given a `project.json` as well. The
+[workspace's own project](#the-workspaces-own-project) gets both either way.
+
+So a project at the root has no target when the workspace configuration sits in
+another project, and `nx run-many` does not judge it. The `codependix` command
+line does.
 
 | Target               | What it does                                                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |

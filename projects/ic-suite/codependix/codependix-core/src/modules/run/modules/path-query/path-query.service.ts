@@ -20,38 +20,6 @@ export class PathQueryService {
 
   // 🔏 Private Methods
 
-  /** Builds an adjacency map from directed edges with sorted targets. */
-  private buildAdjacency(
-    edges: readonly { source: string; target: string }[],
-  ): Map<string, string[]> {
-    const adjacency = new Map<string, string[]>();
-
-    for (const edge of edges) {
-      const targets = adjacency.get(edge.source) ?? [];
-      targets.push(edge.target);
-      adjacency.set(edge.source, targets);
-    }
-
-    for (const [source, targets] of adjacency) {
-      adjacency.set(source, targets.toSorted());
-    }
-
-    return adjacency;
-  }
-
-  /** Checks whether a node is present in the graph's node list or edges. */
-  private isKnownNode(
-    node: string,
-    nodes: readonly string[] | undefined,
-    edges: readonly { source: string; target: string }[],
-  ): boolean {
-    if (nodes?.includes(node) === true) {
-      return true;
-    }
-
-    return edges.some((edge) => edge.source === node || edge.target === node);
-  }
-
   /** Queries the file-imports workspace graph for a path between two files. */
   private queryFileImports(args: PathQueryArguments): null | string[] {
     const graph = this.measurementService.measureFileImports(
@@ -60,10 +28,9 @@ export class PathQueryService {
     );
 
     return this.findShortestPath({
+      ...args,
       edges: graph.edges,
-      from: args.from,
       nodes: graph.fileNames,
-      to: args.to,
     });
   }
 
@@ -77,10 +44,9 @@ export class PathQueryService {
     );
 
     return this.findShortestPath({
+      ...args,
       edges: graph.edges,
-      from: args.from,
       nodes: graph.moduleNames,
-      to: args.to,
     });
   }
 
@@ -92,10 +58,9 @@ export class PathQueryService {
     );
 
     return this.findShortestPath({
+      ...args,
       edges: workspaceGraph.edges,
-      from: args.from,
       nodes: workspaceGraph.projectNames,
-      to: args.to,
     });
   }
 
@@ -103,26 +68,25 @@ export class PathQueryService {
   private searchBfs(
     from: string,
     to: string,
-    adjacency: Map<string, string[]>,
+    edges: readonly { source: string; target: string }[],
   ): null | string[] {
-    const queue: [string, string[]][] = [[from, [from]]];
-    const visited = new Set<string>([from]);
-    let currentEntry = queue.shift();
+    const outgoing = new Map<string, string[]>();
 
-    while (currentEntry !== undefined) {
-      const [current, path] = currentEntry;
-      if (current === to) {
-        return path;
+    for (const { source, target } of edges) {
+      outgoing.set(source, [...(outgoing.get(source) ?? []), target]);
+    }
+
+    // Walked as it grows: a map keeps each node in the order it was reached.
+    const paths = new Map([[from, [from]]]);
+
+    for (const [current, path] of paths) {
+      if (current === to) return path;
+
+      const targets = outgoing.get(current) ?? [];
+
+      for (const neighbor of targets.toSorted()) {
+        if (!paths.has(neighbor)) paths.set(neighbor, [...path, neighbor]);
       }
-
-      for (const neighbor of adjacency.get(current) ?? []) {
-        if (!visited.has(neighbor)) {
-          visited.add(neighbor);
-          queue.push([neighbor, [...path, neighbor]]);
-        }
-      }
-
-      currentEntry = queue.shift();
     }
 
     return null;
@@ -137,20 +101,15 @@ export class PathQueryService {
     nodes?: readonly string[] | undefined;
     to: string;
   }): null | string[] {
-    const { edges, from, nodes, to } = args;
+    const { edges, from, nodes = [], to } = args;
+    const known = new Set([
+      ...nodes,
+      ...edges.flatMap(({ source, target }) => [source, target]),
+    ]);
 
-    if (
-      !this.isKnownNode(from, nodes, edges) ||
-      !this.isKnownNode(to, nodes, edges)
-    ) {
-      return null;
-    }
+    if (!known.has(from) || !known.has(to)) return null;
 
-    if (from === to) {
-      return [from];
-    }
-
-    return this.searchBfs(from, to, this.buildAdjacency(edges));
+    return this.searchBfs(from, to, edges);
   }
 
   // 🌎 Public Methods

@@ -13,7 +13,11 @@ import { createBuiltGraphs } from "../../../../../measurement/measurement.consta
 import { MeasurementService } from "../../../../../measurement/measurement.service";
 import { describeRoot } from "../../../../../run-context/run-context.constants";
 import { RunContextService } from "../../../../../run-context/run-context.service";
-import { compareNodes, identifyNode } from "../../../../comparison.constants";
+import {
+  compareEdges,
+  compareNodes,
+  identifyNode,
+} from "../../../../comparison.constants";
 
 import { ModuleImportsService } from "./modules/module-imports/module-imports.service";
 import { describeError, nodeOfProject } from "./side-graphs.constants";
@@ -130,11 +134,7 @@ export class SideGraphsService {
           .map(([, node]) => node)
           .toSorted(compareNodes),
       ),
-      edges: [...unique.values()].toSorted(
-        (first, second) =>
-          compareNodes(first.source, second.source) ||
-          compareNodes(first.target, second.target),
-      ),
+      edges: [...unique.values()].toSorted(compareEdges),
     };
   }
 

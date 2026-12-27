@@ -140,12 +140,17 @@ function measureInThisProcess(
   });
 }
 
-/** The projects at the root and under `packages/`, as each `project.json` says. */
+/** The projects at the root and anywhere under `packages/`, as each `project.json` says. */
 function readProjects(root: string): Record<string, FixtureProject> {
   const packages = path.join(root, "packages");
 
   return Object.fromEntries(
-    [root, ...readdirSync(packages).map((name) => path.join(packages, name))]
+    [
+      root,
+      ...readdirSync(packages, { encoding: "utf8", recursive: true }).map(
+        (name) => path.join(packages, name),
+      ),
+    ]
       .map((folder) => path.join(folder, "project.json"))
       .filter((manifest) => existsSync(manifest))
       .map((manifest) => {
