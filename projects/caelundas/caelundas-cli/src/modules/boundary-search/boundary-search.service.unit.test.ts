@@ -466,11 +466,13 @@ describe(BoundarySearchService, () => {
     it("walks past the first limit to name the boundary, then clips it to the limit", async () => {
       const { instance } = await buildTestingModule(BoundarySearchService);
       const flipBefore = "1899-12-30T12:00:00.000Z";
-      const flipBeforeMilliseconds = Date.parse(flipBefore);
+      // Ending just after the window spares a walk to the range's far limit.
+      const isHeld = (minute: Moment): boolean =>
+        minute.isBetween(flipBefore, "1900-02-01T00:00:00Z", "minute", "[)");
 
       const events = instance.findEdgeEvents({
         detectAt: flipsAt(flipBefore),
-        stateAt: (minute) => Number(minute.valueOf() >= flipBeforeMilliseconds),
+        stateAt: isHeld,
         stepMinutes: 360,
         window: firstWindow,
       });
@@ -484,11 +486,13 @@ describe(BoundarySearchService, () => {
     it("walks past the last limit to name the boundary, then clips it to the limit", async () => {
       const { instance } = await buildTestingModule(BoundarySearchService);
       const flipAfter = "2101-01-03T06:30:00.000Z";
-      const flipAfterMilliseconds = Date.parse(flipAfter);
+      // Starting just before the window spares a walk to the range's far limit.
+      const isHeld = (minute: Moment): boolean =>
+        minute.isBetween("2100-12-01T00:00:00Z", flipAfter, "minute", "[)");
 
       const events = instance.findEdgeEvents({
         detectAt: flipsAt(flipAfter),
-        stateAt: (minute) => Number(minute.valueOf() >= flipAfterMilliseconds),
+        stateAt: isHeld,
         stepMinutes: 360,
         window: lastWindow,
       });

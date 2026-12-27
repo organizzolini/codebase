@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { AspectEventFormattingService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { StelliumService } from "../../src/modules/perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.service";
 import { ProgressiveUtilitiesService } from "../../src/modules/progressive-utilities/progressive-utilities.service";
 
@@ -24,7 +24,7 @@ describe("stelliumService maximal conjunction cliques", () => {
       providers: [
         EphemerisConstantsService,
         AspectGraphService,
-        ProgressiveCompoundEventService,
+        AspectEventFormattingService,
         ProgressiveUtilitiesService,
       ],
     });

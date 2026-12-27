@@ -8,8 +8,8 @@ import {
   aspectBodies as quadrupleAspectBodies,
 } from "../../../../../../aspects.constants";
 import { symbolByQuadrupleAspect } from "../../../../../../symbol-aspects.constants";
+import { AspectEventFormattingService } from "../../../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 import { QUADRUPLE_ASPECT_NAMES } from "../../quadruple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
@@ -30,7 +30,7 @@ export class QuadrupleAspectsBaseService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly aspectPhaseEmojiService: AspectPhaseEmojiService,
+    private readonly aspectEventFormattingService: AspectEventFormattingService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
@@ -74,7 +74,9 @@ export class QuadrupleAspectsBaseService {
       ),
       end: dissolvingEvent.start,
       start: formingEvent.start,
-      summary: this.aspectPhaseEmojiService.spanTitle(formingEvent.summary),
+      summary: this.aspectEventFormattingService.spanTitle(
+        formingEvent.summary,
+      ),
       tags,
     };
   }
