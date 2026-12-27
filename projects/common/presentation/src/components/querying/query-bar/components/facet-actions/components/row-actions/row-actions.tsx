@@ -55,7 +55,11 @@ export function RowActions(
     group: query.grouping?.levels.map((level) => steps.has(level)),
     sort: query.sorting?.levels.map(({ field }) => field === slug),
   };
-  const at = places[strip]?.indexOf(true) ?? -1;
+  const found = places[strip] ?? [];
+  const first = found.indexOf(true);
+  // Actions on one of several filters would not say which, so none are drawn.
+  const isShared = strip === "filter" && first !== found.lastIndexOf(true);
+  const at = isShared ? -1 : first;
 
   // 💪 Handlers
 

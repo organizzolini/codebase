@@ -109,7 +109,7 @@ function toConditionRule(
     const [held, opposite] = COMPARISONS[operator] ?? [operator, operator];
 
     return {
-      field: field === "duration" ? "duration-minutes" : field,
+      field,
       operator: negated ? opposite : held,
       values,
     };

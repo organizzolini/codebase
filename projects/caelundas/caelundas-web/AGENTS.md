@@ -250,7 +250,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
-  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event A Group level
+  also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event.
+  A Group level
   never narrows the events: those with no value at it show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The clustering of crowded hours in the day and week views is always on. A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
   (`src/components/layouts/components/layout-database-metrics/`): `DURATION` is minutes

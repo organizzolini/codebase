@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 
+import { splitLevels } from "@codebase/presentation";
+
 import {
-  expandSort,
-  splitGrouping,
-  splitSort,
+  expandQuery,
   toLayoutAttributes,
 } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -20,14 +20,20 @@ import {
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
 import type {
+  AttributeFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
+import type {
   GroupingWrite,
+  LevelsGrouping,
   SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
+import type { LayoutContext } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
 } from "./use-index-calendar.types";
-import type { QueryFilterRule } from "@codebase/presentation";
+import type { Attribute, QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -106,4 +112,44 @@ export function useIndexCalendar(
     ...handlers,
     sort,
   };
+}
+
+// 🔏 Private Functions
+
+/** A link's sort as a layout's reads take it: each root written out. */
+function expandSort(
+  sorting: undefined | { levels: readonly SortLevelInput[] },
+  rows: readonly AttributeFieldsFragment[],
+  context: Readonly<LayoutContext>,
+): SortLevelInput[] | undefined {
+  return expandQuery({ sorting }, toLayoutAttributes(rows, context)).sorting
+    ?.levels;
+}
+
+/** The link's grouping with any root holding the pick written out, for a writer to change. */
+function splitGrouping(
+  { levels, ...grouping }: Readonly<LevelsGrouping>,
+  field: string,
+  attributes: readonly Attribute[],
+): LevelsGrouping {
+  return { ...grouping, levels: splitLevels(attributes, levels, { field }) };
+}
+
+/** The link's sort with any root holding the pick written out, its order kept by each. */
+function splitSort(
+  sort: readonly SortLevelInput[],
+  field: string,
+  attributes: readonly Attribute[],
+): SortLevelInput[] {
+  const split = new Map<string, SortLevelInput>();
+
+  for (const { field: level, order } of sort) {
+    const slugs = splitLevels(attributes, [level], { field, strip: "sort" });
+
+    for (const slug of slugs) {
+      if (!split.has(slug)) split.set(slug, { field: slug, order });
+    }
+  }
+
+  return [...split.values()];
 }

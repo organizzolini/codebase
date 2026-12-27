@@ -62,7 +62,6 @@ const PERIOD_LEVELS = ["day", "end-day", "month", "end-month"] as const;
 const CALENDAR_FIELD_IDS = new Set([
   "date",
   "duration",
-  "duration-minutes",
   "hour",
   "text",
   "weekday",
@@ -707,7 +706,7 @@ function matchesFilterItem(
     const found = `${event.name} ${event.note}`.toLowerCase().includes(needle);
 
     held = operator === "NOT_CONTAINS" ? !found : found;
-  } else if (field === "duration-minutes") {
+  } else if (field === "duration" && !isAttributeOperator) {
     const minutes = Math.round(
       (new Date(event.end).getTime() - new Date(event.start).getTime()) /
         60_000,

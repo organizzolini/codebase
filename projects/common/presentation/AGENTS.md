@@ -228,7 +228,8 @@ attribute's `operators` list (absent: between for numbers and days, is for
 text), negatives by `negated`, either end of a between open. A number, text or
 date that lists `ANY` also offers any value and no value, which take no input.
 Give `renderRowEnd` a `RowActions` for the "⋮" of a picked row, which Tab reaches
-from the active row. A date filter is `BETWEEN` two `YYYY-MM-DD` days, which the
+from the active row. A row of several filters (typed and ticked, or two
+steps' ranges) draws none; each facet keeps its own. A date filter is `BETWEEN` two `YYYY-MM-DD` days, which the
 link keeps as it does two numbers, never one of each. Its columns are `tree`s
 with one tab stop each. `ValuePanel` and `AttributeResults` assume no columns,
 for a sheet to draw. A typed attribute's inputs are not drawn inside: the caller's
@@ -264,7 +265,7 @@ Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`
 rule on the attribute, never read as `ANY` when all are ticked. A typed filter of
 the same attribute stands beside it (`isPickedRule` tells them apart): the inputs
 never show or edit the one, nor the ticks the other, and any value is the
-inputs'. A catalog that wants no such list leaves the values out. A
+inputs', so a ticked filter's facet offers none. A catalog that wants no such list leaves the values out. A
 `groupingSteps` item may carry `buckets`, which are ticked after the values. A
 step's ticks are one `IS` rule whose `field` is the step's slug, apart from any
 rule of the attribute. Bucket slugs repeat across steps, so find one through its

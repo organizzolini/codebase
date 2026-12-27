@@ -336,4 +336,35 @@ describe(listChoices, () => {
       ),
     ).toStrictEqual(["is any of", "is none of"]);
   });
+
+  it("offers no any value on a typed attribute's picked values, the panel's to ask", () => {
+    const valued = indexAttributes([
+      ...SAMPLE_ATTRIBUTES.map((attribute) =>
+        attribute.slug === "weight"
+          ? {
+              ...attribute,
+              isMultivalued: true,
+              operators: ["IS", "ALL_OF", "ANY"],
+            }
+          : attribute,
+      ),
+      {
+        ...BARE_ATTRIBUTE,
+        name: "heavy",
+        parents: [{ order: 1, slug: "weight" }],
+        slug: "heavy",
+      },
+    ]);
+    const query = filtered({
+      field: "weight",
+      operator: "IS",
+      values: ["heavy"],
+    });
+
+    expect(
+      listChoices(valued, query, { at: 0, strip: "filter" }).map(
+        ({ label }) => label,
+      ),
+    ).toStrictEqual(["is any of", "is none of", "is all of"]);
+  });
 });

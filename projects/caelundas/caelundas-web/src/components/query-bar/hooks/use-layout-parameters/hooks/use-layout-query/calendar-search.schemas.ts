@@ -61,7 +61,7 @@ const COUNTED: ReadonlySet<string> = new Set(["date", "duration", "hour"]);
 const FIELD_OPERATORS: Readonly<Record<string, readonly string[]>> = {
   date: ["BETWEEN"],
   duration: [...PICKING, ...COMPARISONS],
-  hour: ["ANY", "IS", ...COMPARISONS],
+  hour: ["IS", ...COMPARISONS],
   text: ["CONTAINS"],
   weekday: ["ANY", "IS"],
 };

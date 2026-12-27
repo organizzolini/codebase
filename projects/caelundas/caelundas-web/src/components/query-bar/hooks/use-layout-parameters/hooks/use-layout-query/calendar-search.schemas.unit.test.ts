@@ -356,6 +356,10 @@ describe("calendar search schemas", () => {
         name: "a blank hour",
       },
       {
+        filter: [filterRule("hour", "ANY", [])],
+        name: "any hour, which the API takes none of",
+      },
+      {
         filter: [filterRule("duration", "AT_LEAST", ["0x10"])],
         name: "a hexadecimal duration",
       },

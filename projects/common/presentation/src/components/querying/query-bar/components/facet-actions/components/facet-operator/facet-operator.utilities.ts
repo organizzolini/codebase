@@ -41,7 +41,7 @@ export function listChoices(
   const isPicked = rule.operator === "ANY" || isPickedRule(index, rule);
   const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
   const comparisons = isPicked
-    ? toPickingComparisons(attribute, rule)
+    ? toPickingComparisons(attribute, rule, index.inputs.has(field))
     : listComparisons(index.attributes.get(field) ?? {}, rule).comparisons;
 
   for (const comparison of comparisons) {
@@ -123,12 +123,13 @@ function toCompared(
 }
 
 /**
- * The comparisons over picked values. A whole filter offers only any value and
- * no value; all of needs records that hold several.
+ * The comparisons over picked values. A whole filter offers any value and no
+ * value, a typed attribute's picks neither; all of needs several.
  */
 function toPickingComparisons(
   { isMultivalued, operators }: Pick<Attribute, "isMultivalued" | "operators">,
   { operator: held }: QueryFilterRule,
+  isTyped: boolean,
 ): Omit<AttributeComparison, "isRanged">[] {
   const listed = new Set(operators ?? ["IS"]);
   const offered =
@@ -139,7 +140,7 @@ function toPickingComparisons(
           ...(listed.has("ALL_OF") && isMultivalued
             ? (["ALL_OF"] as const)
             : []),
-          ...(listed.has("ANY") ? (["ANY"] as const) : []),
+          ...(listed.has("ANY") && !isTyped ? (["ANY"] as const) : []),
         ] as const);
   const comparisons: Omit<AttributeComparison, "isRanged">[] = [];
 

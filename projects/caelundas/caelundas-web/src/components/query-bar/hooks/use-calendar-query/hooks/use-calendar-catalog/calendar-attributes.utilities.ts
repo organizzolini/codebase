@@ -1,6 +1,10 @@
+/**
+ * Utilities because the calendar route's loader calls them (`calendar-loader.utilities`), where no hook can run.
+ */
+
 import { createElement } from "react";
 
-import { expandLevels, splitLevels } from "@codebase/presentation";
+import { expandLevels } from "@codebase/presentation";
 
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { getSelectedColumnIds } from "../../../../../calendar-frame/events-api.utilities";
@@ -49,44 +53,6 @@ export function expandQuery(
     grouping: grouped,
     sorting: sorted.length > 0 ? { levels: sorted } : undefined,
   };
-}
-
-/** A link's sort as a layout's reads take it: each root written out. */
-export function expandSort(
-  sorting: undefined | { levels: readonly SortLevelInput[] },
-  rows: readonly AttributeFieldsFragment[],
-  context: Readonly<LayoutContext>,
-): SortLevelInput[] | undefined {
-  return expandQuery({ sorting }, toLayoutAttributes(rows, context)).sorting
-    ?.levels;
-}
-
-/** The link's grouping with any root holding the pick written out, for a writer to change. */
-export function splitGrouping(
-  { levels, ...grouping }: Readonly<LevelsGrouping>,
-  field: string,
-  attributes: readonly Attribute[],
-): LevelsGrouping {
-  return { ...grouping, levels: splitLevels(attributes, levels, { field }) };
-}
-
-/** The link's sort with any root holding the pick written out, its order kept by each. */
-export function splitSort(
-  sort: readonly SortLevelInput[],
-  field: string,
-  attributes: readonly Attribute[],
-): SortLevelInput[] {
-  const split = new Map<string, SortLevelInput>();
-
-  for (const { field: level, order } of sort) {
-    const slugs = splitLevels(attributes, [level], { field, strip: "sort" });
-
-    for (const slug of slugs) {
-      if (!split.has(slug)) split.set(slug, { field: slug, order });
-    }
-  }
-
-  return [...split.values()];
 }
 
 /** The icon an attribute or sort stands for: its sort's, else its glyph. */

@@ -230,28 +230,59 @@ describe(RowActions, () => {
     });
   });
 
-  it("keeps no claim on the focus after a Remove that leaves a filter", async () => {
+  it.each([
+    [
+      "typed and ticked",
+      [
+        { field: "weight", operator: "AT_LEAST", values: ["5"] },
+        { field: "weight", operator: "IS", values: ["heavy"] },
+      ],
+      "weight",
+    ],
+    [
+      "two range sets",
+      [
+        { field: "weight-by-ten", operator: "IS", values: ["10"] },
+        { field: "weight-by-hundred", operator: "IS", values: ["0"] },
+      ],
+      "weight",
+    ],
+  ] as const)("draws no button on a row filtered %s", (_label, rules, slug) => {
+    render(
+      <Harness
+        initial={{ ...EMPTY, filtering: { rules: [RED, ...rules] } }}
+        strip="filter"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "color options" })).toBeDefined();
+    expect(
+      screen.queryByRole("button", { name: `${slug} options` }),
+    ).toBeNull();
+  });
+
+  it("keeps no claim on the focus after a Remove that leaves a level", async () => {
     render(
       <Harness
         initial={{
           ...EMPTY,
-          filtering: { rules: [RED, { ...RED, values: ["blue"] }] },
+          grouping: { levels: ["weight-by-ten", "weight-by-hundred"] },
         }}
-        strip="filter"
+        strip="group"
       />,
     );
-    await openActions("color");
+    await openActions("weight");
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove" }));
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
-    // The other rule goes by other means, long after.
+    // The other level goes by other means, long after.
     const elsewhere = screen.getByRole("button", { name: "Clear" });
     elsewhere.focus();
     fireEvent.click(elsewhere);
 
-    expect(screen.queryByRole("button", { name: "color options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "weight options" })).toBeNull();
     expect(document.activeElement).toBe(elsewhere);
   });
 

@@ -284,7 +284,7 @@ describe("the query bar", () => {
               values: ["duration-hour"],
             },
             {
-              field: "duration-minutes",
+              field: "duration",
               operator: "GTE",
               values: ["60"],
             },
