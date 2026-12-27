@@ -33,13 +33,3 @@ export const BUILD_TARGET_NAME = "build";
 
 /** Global cache key; a module cache splits on plugin reloads. */
 export const PLUGIN_CONTEXT_GLOBAL_KEY = "__codometerPluginContext";
-
-/** Raised when `configurationPath` names no file, which would silently drop a target. */
-export class ConfigurationFileMissingError extends Error {
-  constructor(configurationPath: string) {
-    super(
-      `The @codometer/nx plugin option configurationPath names "${configurationPath}", which is not a file of the workspace.`,
-    );
-    this.name = "ConfigurationFileMissingError";
-  }
-}

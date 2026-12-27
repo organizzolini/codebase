@@ -11,11 +11,14 @@ export default [
       "@nx/dependency-checks": [
         "error",
         {
+          // processes is inlined, bringing zod.
           ignoredDependencies: [
+            "@codebase/processes",
             "@codebase/testing",
             "@golevelup/ts-vitest",
             "reflect-metadata",
             "vitest",
+            "zod",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
         },

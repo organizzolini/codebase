@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
+import { WorkspaceProjectService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../testing/fake-workspace";
@@ -13,7 +14,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What the PluginService is built with. */
 const DEPENDENCIES = {
-  providers: [OptionsService],
+  providers: [OptionsService, WorkspaceProjectService],
 } satisfies TestingModuleOptions;
 
 /** The registration every case runs with. */
@@ -216,6 +217,7 @@ describe(PluginService, () => {
         "packages/alpha/codometer.config.ts": "",
         "packages/alpha/configuration/codometer.config.ts": "",
         "packages/alpha/project.json": "{}",
+        "project.json": "{}",
         "tools/codometer.ts": "",
       });
 
@@ -446,13 +448,44 @@ describe(PluginService, () => {
       expect(targets.get(".")).toHaveProperty("codometer-measure");
     });
 
+    it("fails the graph when no project holds the configuration", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        infer(
+          {
+            "alpha/project.json": "{}",
+            "tools/shared/codometer.workspace.ts": "",
+          },
+          ["alpha/project.json"],
+        ),
+      ).toThrow(
+        '"tools/shared/codometer.workspace.ts", which no project this plugin gives targets to holds',
+      );
+    });
+
+    it("finds its project though Nx names the plugin only others", () => {
+      expect.hasAssertions();
+
+      const targets = infer(
+        {
+          "package.json": '{"name":"root"}',
+          "tools/project.json": "{}",
+          "tools/shared/codometer.workspace.ts": "",
+        },
+        ["package.json"],
+      );
+
+      expect([...targets.keys()]).toStrictEqual(["tools"]);
+    });
+
     it("fails the graph when the configuration path names no file", () => {
       expect.hasAssertions();
 
       expect(() =>
         infer({ "tools/project.json": "{}" }, ["tools/project.json"]),
       ).toThrow(
-        'The @codometer/nx plugin option configurationPath names "tools/shared/codometer.workspace.ts", which is not a file of the workspace.',
+        'The plugin option configurationPath names "tools/shared/codometer.workspace.ts", which is not a file of the workspace.',
       );
     });
   });

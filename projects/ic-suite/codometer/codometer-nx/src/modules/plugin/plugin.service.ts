@@ -1,13 +1,14 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+
+import { WorkspaceProjectService } from "@codebase/processes";
 
 import { OptionsService } from "../options/options.service";
 
 import {
   BUILD_TARGET_NAME,
-  ConfigurationFileMissingError,
   MEASURE_BUILD_MARKDOWN_PATH,
   MEASURE_BUILD_REPORT_PATH,
   MEASURE_INPUT,
@@ -20,7 +21,6 @@ import type {
   InferredTarget,
   InferredTargets,
   InferTargetsArguments,
-  WorkspaceProjectArguments,
   WorkspaceTargetArguments,
 } from "./plugin.types";
 
@@ -35,7 +35,10 @@ import type {
 export class PluginService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly optionsService: OptionsService) {}
+  constructor(
+    private readonly optionsService: OptionsService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -46,24 +49,20 @@ export class PluginService {
   /** Puts the whole repository's compare target on the project holding its configuration. */
   private addWorkspaceTarget(
     targetsByProjectRoot: Map<string, InferredTargets>,
-    {
-      configurationPath,
-      projectRoots,
-      workspaceRoot,
-    }: WorkspaceTargetArguments,
+    { configurationPath, workspaceRoot }: WorkspaceTargetArguments,
     { compareTargetName }: CodometerPluginOptions,
   ): void {
-    const workspaceProject = this.findWorkspaceProject(projectRoots, {
+    const workspaceProject = this.workspaceProjectService.find({
       configurationPath,
+      isProject: (projectRoot) =>
+        this.isProject({ projectRoot, workspaceRoot }),
       workspaceRoot,
     });
 
-    if (workspaceProject !== undefined) {
-      targetsByProjectRoot.set(workspaceProject, {
-        ...targetsByProjectRoot.get(workspaceProject),
-        [compareTargetName]: this.buildCompareTarget(configurationPath),
-      });
-    }
+    targetsByProjectRoot.set(workspaceProject, {
+      ...targetsByProjectRoot.get(workspaceProject),
+      [compareTargetName]: this.buildCompareTarget(configurationPath),
+    });
   }
 
   /**
@@ -166,26 +165,6 @@ export class PluginService {
     ].filter((projectRoot) => this.isProject({ projectRoot, workspaceRoot }));
   }
 
-  /**
-   * The deepest project holding the workspace configuration, which compares the whole repository.
-   */
-  private findWorkspaceProject(
-    projectRoots: readonly string[],
-    { configurationPath, workspaceRoot }: WorkspaceProjectArguments,
-  ): string | undefined {
-    const configuration = path.join(workspaceRoot, configurationPath);
-
-    if (!statSync(configuration, { throwIfNoEntry: false })?.isFile()) {
-      throw new ConfigurationFileMissingError(configurationPath);
-    }
-
-    return projectRoots
-      .filter(
-        (root) => root === "." || configurationPath.startsWith(`${root}/`),
-      )
-      .toSorted((left, right) => right.length - left.length)[0];
-  }
-
   /** The measure targets, and compare's own, of each project holding a configuration. */
   private inferProjectTargets(
     projectRoots: readonly string[],
@@ -254,9 +233,8 @@ export class PluginService {
     );
     const { configurationPath } = pluginOptions;
     const { workspaceRoot } = args;
-    const projectRoots = this.findProjects(args);
     const targetsByProjectRoot = this.inferProjectTargets(
-      projectRoots,
+      this.findProjects(args),
       workspaceRoot,
       pluginOptions,
     );
@@ -264,7 +242,7 @@ export class PluginService {
     if (configurationPath !== undefined) {
       this.addWorkspaceTarget(
         targetsByProjectRoot,
-        { configurationPath, projectRoots, workspaceRoot },
+        { configurationPath, workspaceRoot },
         pluginOptions,
       );
     }

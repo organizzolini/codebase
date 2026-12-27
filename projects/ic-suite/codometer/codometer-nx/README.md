@@ -63,7 +63,8 @@ line's `--base`, `--head`, `--output`, `--markdown`, `--baseline`,
 reports only that project, with the files and declarations that moved into or out
 of it. The project holding `configurationPath`, the deepest if several do,
 reports the whole repository, deleted projects included, and needs no
-configuration of its own. Without `configurationPath`, there is no compare
+configuration of its own. A path that names no file, or that no project holds,
+fails the graph, naming the path. Without `configurationPath`, there is no compare
 target.
 
 `--base` defaults to `main`, else `origin/main`; without `--head` the working
@@ -72,14 +73,14 @@ and both use the packages installed in the checkout now, so a branch that change
 dependencies has its base measured against the new versions. When nothing
 changed, `--output` writes an empty file.
 
-| Option                     | Default                   | Meaning                                                                       |
-| -------------------------- | ------------------------- | ----------------------------------------------------------------------------- |
-| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root                            |
-| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root; it must exist |
-| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                                |
-| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                              |
-| `compareTargetName`        | `codometer-compare`       | Name of the change report target                                              |
-| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)                      |
+| Option                     | Default                   | Meaning                                                                                |
+| -------------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
+| `projectConfigurationPath` | required                  | Each project's configuration, relative to its root                                     |
+| `configurationPath`        | none                      | The configuration declaring `changes`, from the workspace root; a project must hold it |
+| `measureTargetName`        | `codometer-measure`       | Name of the source-only target                                                         |
+| `measureBuildTargetName`   | `codometer-measure-build` | Name of the build measure target                                                       |
+| `compareTargetName`        | `codometer-compare`       | Name of the change report target                                                       |
+| `inputs`                   | none                      | Extra cache inputs added to both measure targets (below)                               |
 
 The `limitTargetName` and `weighTargetName` options were renamed to
 `measureTargetName` and `measureBuildTargetName`; setting an old one fails,
