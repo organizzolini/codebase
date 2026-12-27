@@ -7,7 +7,7 @@ import type { CommentToken } from "../../comments.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * Reads SQL's `--` and block comments, finding them where `SqlService` already does.
+ * Reads SQL's `--` and block comments.
  */
 @Injectable()
 /* v8 ignore stop */

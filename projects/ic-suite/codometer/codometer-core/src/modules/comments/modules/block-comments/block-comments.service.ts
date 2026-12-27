@@ -94,7 +94,7 @@ export class BlockCommentsService {
   // 🌎 Public Methods
 
   /**
-   * Reads every block comment and every match of the line patterns, in order. A line marker inside a block is dropped rather than measured twice.
+   * Reads every block comment and every match of the line patterns, in order. A line marker inside a block is dropped, not measured twice.
    */
   read(content: string, linePatterns: readonly RegExp[]): CommentToken[] {
     const blocks = this.readBlocks(content);
