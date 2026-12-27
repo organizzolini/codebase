@@ -57,7 +57,16 @@ export class FileMovesService {
       branch,
       workingDirectory,
     );
-    const taken = new Set(moves.values());
+    // Git lists a file edited in place as renamed to itself, which says
+    // nothing of a project that left: another's file may be there now.
+    const taken = new Set(
+      [...moves]
+        .filter(
+          ([from, to]) =>
+            from !== to || this.followProject(from, projectMoves) === from,
+        )
+        .map(([, to]) => to),
+    );
     const present = new Set(
       branch.after.paths.map((file) => path.posix.relative(folder, file)),
     );
@@ -68,7 +77,7 @@ export class FileMovesService {
 
       if (
         followed !== file &&
-        !moves.has(file) &&
+        (moves.get(file) ?? file) === file &&
         present.has(followed) &&
         !taken.has(followed)
       ) {

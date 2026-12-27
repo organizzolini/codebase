@@ -68,4 +68,34 @@ describe(FileMovesService, () => {
       "lib/rewritten.ts": "moved/rewritten.ts",
     });
   });
+
+  // Git lists a file edited in place as renamed to itself.
+  it("takes an edited file along with a project that swapped its folder", async () => {
+    const { instance: service } = await buildTestingModule(FileMovesService, {
+      imports: [ProjectMovesModule],
+    });
+    const paths = ["kept/e.ts", "lib/a.ts", "other/a.ts"];
+
+    const moves = service.list({
+      branch: {
+        after: { directory: "/after", paths },
+        before: { directory: "/before", paths: [...paths, "gone/e.ts"] },
+        files: [],
+        renames: new Map(paths.map((file) => [file, file])),
+        root: "/repository",
+      },
+      projectMoves: new Map([
+        ["gone", "kept"],
+        ["lib", "other"],
+        ["other", "lib"],
+      ]),
+      workingDirectory: "/repository",
+    });
+
+    expect(Object.fromEntries(moves)).toStrictEqual({
+      "kept/e.ts": "kept/e.ts",
+      "lib/a.ts": "other/a.ts",
+      "other/a.ts": "lib/a.ts",
+    });
+  });
 });
