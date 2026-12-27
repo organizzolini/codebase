@@ -150,6 +150,7 @@ locals {
     "🔬 Callidescope Measure",
     "🕸️ Codependix Measure",
     "⏲️ Codometer Measure",
+    "🪙 Coinagerie Measure",
     "⏲️ Codometer Compare",
     "🔬 Callidescope Compare",
     "🕸️ Codependix Compare",
