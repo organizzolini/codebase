@@ -6,7 +6,11 @@ import { ComparisonReportService } from "@coinagerie/output";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FileChangesService, NxService } from "@codebase/processes";
-import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
+import {
+  captureOutput,
+  useTemporaryDirectory,
+  writeFileTree,
+} from "@codebase/testing";
 
 import compareExecutor from "./executor";
 
@@ -117,6 +121,8 @@ describe(compareExecutor, () => {
   });
 
   it("compares every affected project, and the folders that lost a configuration", async () => {
+    const root = fixtureRoot();
+    writeFileTree(root, { "packages/app/coinagerie.config.ts": "" });
     affect(
       ["packages/app"],
       [
@@ -127,7 +133,7 @@ describe(compareExecutor, () => {
       ],
     );
 
-    await run({ ...OPTIONS, head: "HEAD" });
+    await run({ ...OPTIONS, head: "HEAD" }, { ...CONTEXT, root });
 
     expect(listAffected).toHaveBeenCalledExactlyOnceWith({
       base: "origin/main",
@@ -140,7 +146,7 @@ describe(compareExecutor, () => {
       formerDirectories: [".", "packages/gone"],
       head: "HEAD",
       projectConfigurationPath: "coinagerie.config.ts",
-      workingDirectory: "/workspace",
+      workingDirectory: root,
     });
   });
 

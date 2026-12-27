@@ -61,16 +61,41 @@ describe("the coinagerie plugin installed from a registry", () => {
       .run();
   }
 
+  /** Runs git in the workspace, as a user of its own. */
+  async function git(...args: readonly string[]): Promise<CommandResult> {
+    return workspace
+      .command("git", [
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        ...args,
+      ])
+      .run();
+  }
+
   beforeAll(async () => {
     workspace = await registry.runner.createWorkspace({
       dependencies: { nx: installedVersion(WORKSPACE_ROOT, "nx") },
       packages: ["@coinagerie/nx"],
     });
     workspace.registerPlugin("@coinagerie/nx", {
+      configurationPath: "tools/coinagerie.workspace.mjs",
       projectConfigurationPath: "coinagerie.config.mjs",
     });
     writeProject("documented");
     writeProject("undocumented");
+    fs.mkdirSync(path.join(workspace.directory, "tools"));
+    fs.writeFileSync(
+      path.join(workspace.directory, "tools/project.json"),
+      JSON.stringify({ name: "tools" }),
+    );
+    fs.writeFileSync(
+      path.join(workspace.directory, "tools/coinagerie.workspace.mjs"),
+      "export default {};\n",
+    );
   });
 
   it("passes the check of a project whose glossary covers its words", async () => {
@@ -99,18 +124,6 @@ describe("the coinagerie plugin installed from a registry", () => {
   it("reports how a branch changed a project's words since nx.json's defaultBase", async () => {
     expect.hasAssertions();
 
-    const git = async (...args: readonly string[]): Promise<CommandResult> =>
-      workspace
-        .command("git", [
-          "-c",
-          "user.name=Test",
-          "-c",
-          "user.email=test@example.com",
-          "-c",
-          "commit.gpgsign=false",
-          ...args,
-        ])
-        .run();
     fs.writeFileSync(
       path.join(workspace.directory, ".gitignore"),
       "node_modules\n.nx\n",
@@ -138,6 +151,19 @@ describe("the coinagerie plugin installed from a registry", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("**gibbous**");
   });
+
+  it("compares a workspace that lost a project, from one with no configuration of its own", async () => {
+    expect.hasAssertions();
+
+    fs.rmSync(path.join(workspace.directory, "packages/undocumented"), {
+      recursive: true,
+    });
+
+    const result = await runTarget("tools:coinagerie-compare");
+
+    expect(result).toMatchObject({ exitCode: 0 });
+    expect(result.stdout).toContain("undocumented");
+  }, 900_000);
 
   it("declares every package its published code imports", () => {
     // pnpm links only the plugin at the root; its packages sit in its store.

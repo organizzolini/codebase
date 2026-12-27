@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -52,7 +53,13 @@ export class AffectedProjectsService {
 
     return {
       base,
-      directories: affected.map(({ directory }) => directory).toSorted(),
+      directories: affected
+        .map(({ directory }) => directory)
+        // The project standing for the workspace may have no configuration of its own.
+        .filter((directory) =>
+          existsSync(path.join(args.workspaceRoot, directory, configuration)),
+        )
+        .toSorted(),
       formerDirectories: deleted
         .flatMap((file) => this.toFormerDirectory(file, configuration))
         .toSorted(),
