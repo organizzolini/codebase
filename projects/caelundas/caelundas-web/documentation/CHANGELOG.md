@@ -1,3 +1,9 @@
+## 0.0.104 (2026-12-27)
+
+### 🚀 Features
+
+- **caelundas:** ✨ draw week-long events once in an all week row ([#4232](https://github.com/organizzolini/codebase/pull/4232), [#4229](https://github.com/organizzolini/codebase/issues/4229))
+
 ## 0.0.103 (2026-12-27)
 
 ### 🩹 Fixes

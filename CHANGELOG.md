@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.18.0](https://github.com/organizzolini/codebase/compare/v8.17.2...v8.18.0) (2026-12-27)
+
+### ✨ Features
+
+* **caelundas:** ✨ draw week-long events once in an all week row ([#4232](https://github.com/organizzolini/codebase/issues/4232)) ([61cd5b4](https://github.com/organizzolini/codebase/commit/61cd5b42848ca7fdd18aee3c1f8d16596a6c3d99)), closes [#4229](https://github.com/organizzolini/codebase/issues/4229)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from faster caelundas tests ([#4254](https://github.com/organizzolini/codebase/issues/4254)) ([eed72ee](https://github.com/organizzolini/codebase/commit/eed72eebccb2420688b3edcad0deb73f48fa4eb1)), closes [#4253](https://github.com/organizzolini/codebase/issues/4253), references [#4246](https://github.com/organizzolini/codebase/issues/4246) [#4244](https://github.com/organizzolini/codebase/issues/4244) [#4246](https://github.com/organizzolini/codebase/issues/4246) [#4248](https://github.com/organizzolini/codebase/issues/4248)
+
 ## [8.17.2](https://github.com/organizzolini/codebase/compare/v8.17.1...v8.17.2) (2026-12-27)
 
 ### 🐛 Bug Fixes
