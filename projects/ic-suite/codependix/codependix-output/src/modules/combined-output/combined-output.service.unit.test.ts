@@ -45,6 +45,7 @@ describe(CombinedOutputService, () => {
         },
       ],
       judgedLevels: ["nxProjects"],
+      judgedProjects: [],
       unjudgedLevels: [],
       violations: [
         {

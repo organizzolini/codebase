@@ -12,8 +12,10 @@ import {
   NEIGHBORHOOD_UNCONNECTED,
   NESTJS_MODULES_WORKSPACE_GRAPH_MERMAID_HEADER,
   NESTJS_MODULES_WORKSPACE_GRAPH_UNCONNECTED,
+  PYTHON_DIAGRAM_LABEL,
   PYTHON_IMPORT_GRAPH_MERMAID_HEADER,
   PYTHON_IMPORT_GRAPH_UNCONNECTED,
+  TYPESCRIPT_DIAGRAM_LABEL,
   TYPESCRIPT_IMPORT_GRAPH_MERMAID_HEADER,
   TYPESCRIPT_IMPORT_GRAPH_UNCONNECTED,
   WORKSPACE_GRAPH_MERMAID_HEADER,
@@ -113,7 +115,7 @@ export class MermaidService {
 
   // 🌎 Public Methods
 
-  /** Renders a project's file imports, one diagram for each language it holds. */
+  /** Renders a project's file imports, one diagram for each language it holds, named where it holds two. */
   renderFileImports({
     python,
     typescript,
@@ -121,12 +123,18 @@ export class MermaidService {
     python: PythonImportGraph | undefined;
     typescript: TypescriptImportGraph | undefined;
   }): string {
-    return [
-      ...(typescript === undefined
-        ? []
-        : [this.renderTypescriptImportGraph(typescript)]),
-      ...(python === undefined ? [] : [this.renderPythonImportGraph(python)]),
-    ].join("\n\n");
+    const pythonDiagram = python && this.renderPythonImportGraph(python);
+    const typescriptDiagram =
+      typescript && this.renderTypescriptImportGraph(typescript);
+
+    return pythonDiagram === undefined || typescriptDiagram === undefined
+      ? (typescriptDiagram ?? pythonDiagram ?? "")
+      : [
+          TYPESCRIPT_DIAGRAM_LABEL,
+          typescriptDiagram,
+          PYTHON_DIAGRAM_LABEL,
+          pythonDiagram,
+        ].join("\n\n");
   }
 
   /** Renders the whole-workspace file-level import graph as a mermaid diagram. */

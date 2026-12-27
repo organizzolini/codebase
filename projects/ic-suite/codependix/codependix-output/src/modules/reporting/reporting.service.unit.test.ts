@@ -533,6 +533,7 @@ describe(ReportingService, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [VIOLATION],
         },
@@ -548,6 +549,7 @@ describe(ReportingService, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -599,6 +601,7 @@ describe(ReportingService, () => {
           unjudged: ["python"],
         },
         judgedLevels: ["nxProjects" as const],
+        judgedProjects: [],
         unjudgedLevels: ["python" as const],
       },
       {
@@ -608,6 +611,7 @@ describe(ReportingService, () => {
           unjudged: [],
         },
         judgedLevels: [],
+        judgedProjects: [],
         unjudgedLevels: [],
       },
     ])(
@@ -617,6 +621,7 @@ describe(ReportingService, () => {
           boundaryOutcome: {
             failures: [],
             judgedLevels,
+            judgedProjects: [],
             unjudgedLevels,
             violations: [],
           },
@@ -639,6 +644,7 @@ describe(ReportingService, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },

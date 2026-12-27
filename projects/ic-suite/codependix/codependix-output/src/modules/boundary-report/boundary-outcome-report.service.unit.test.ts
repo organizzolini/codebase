@@ -46,6 +46,7 @@ function buildViolation(
 const NO_FINDINGS: BoundaryCheckOutcome = {
   failures: [],
   judgedLevels: ["nxProjects"],
+  judgedProjects: [],
   unjudgedLevels: [],
   violations: [],
 };
@@ -104,6 +105,7 @@ describe(BoundaryOutcomeReportService, () => {
         outcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [
             buildViolation({
@@ -137,6 +139,7 @@ describe(BoundaryOutcomeReportService, () => {
         outcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [buildViolation()],
         },
@@ -154,6 +157,7 @@ describe(BoundaryOutcomeReportService, () => {
             buildFailure({ projects: ["lexico-api"] }),
           ],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -182,6 +186,7 @@ describe(BoundaryOutcomeReportService, () => {
         outcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [buildViolation({ projects: ["a"], verdict: "note" })],
         },
@@ -252,6 +257,7 @@ describe(BoundaryOutcomeReportService, () => {
           outcome: {
             failures: [buildFailure({ error })],
             judgedLevels: ["nxProjects"],
+            judgedProjects: [],
             unjudgedLevels: [],
             violations: [],
           },
@@ -300,6 +306,7 @@ describe(BoundaryOutcomeReportService, () => {
         outcome: {
           failures: [buildFailure({ error: "a\nb --> c" })],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -321,6 +328,7 @@ describe(BoundaryOutcomeReportService, () => {
               }),
             ],
             judgedLevels: ["nxProjects"],
+            judgedProjects: [],
             unjudgedLevels: [],
             violations: [buildViolation({ projects: ["b"] })],
           },
@@ -371,6 +379,7 @@ describe(BoundaryOutcomeReportService, () => {
           outcome: {
             failures: [],
             judgedLevels: ["nxProjects"],
+            judgedProjects: [],
             unjudgedLevels: [],
             violations: [
               buildViolation({
@@ -405,6 +414,7 @@ describe(BoundaryOutcomeReportService, () => {
           outcome: {
             failures: [],
             judgedLevels: ["nxProjects"],
+            judgedProjects: [],
             unjudgedLevels: [],
             violations: [buildViolation({ projects: ["a"], verdict: "note" })],
           },
@@ -435,6 +445,7 @@ describe(BoundaryOutcomeReportService, () => {
               }),
             ],
             judgedLevels: ["nxProjects"],
+            judgedProjects: [],
             unjudgedLevels: [],
             violations: [buildViolation({ projects: ["lexico-cli"] })],
           },

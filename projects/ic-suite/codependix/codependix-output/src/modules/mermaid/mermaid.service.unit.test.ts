@@ -360,7 +360,7 @@ describe(MermaidService, () => {
         python: graph("py"),
         typescript: graph("ts"),
       }),
-    ).toBe(`${typescript}\n\n${python}`);
+    ).toBe(`**TypeScript**\n\n${typescript}\n\n**Python**\n\n${python}`);
     expect(
       service.renderFileImports({ python: graph("py"), typescript: undefined }),
     ).toBe(python);
