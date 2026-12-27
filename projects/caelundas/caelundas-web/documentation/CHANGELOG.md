@@ -1,3 +1,9 @@
+## 0.0.102 (2026-12-27)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ move the skyfield utilities into hooks ([#4225](https://github.com/organizzolini/codebase/pull/4225), [#4224](https://github.com/organizzolini/codebase/issues/4224))
+
 ## 0.0.101 (2026-12-27)
 
 ### 🚀 Features
