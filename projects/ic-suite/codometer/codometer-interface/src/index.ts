@@ -8,6 +8,7 @@ export {
   CODOMETER_SYMBOL_MODIFIERS,
   ConfigurationFileNotFoundError,
   ConfigurationPathRequiredError,
+  EMPTY_CODE_STATISTICS_RESULT,
   InvalidConfigurationError,
   InvalidLimitValueError,
   REPORT_FAILURE_KINDS,
