@@ -41,6 +41,15 @@ Register it in `nx.json`:
 }
 ```
 
+The file at `configurationPath` must exist. In a new workspace this is enough:
+
+```ts
+export default {
+  projectConfigurationPath: "codependix.config.ts",
+  projectTsconfigPath: "tsconfig.json",
+};
+```
+
 | Option                     | Meaning                                                                                                                                                                                                                         |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `configurationPath`        | **Required.** Where the codependix configuration lives. Registering the plugin without it fails inference, naming the option; there is no default path                                                                          |
@@ -66,7 +75,8 @@ it from the working directory.
 Two targets are inferred onto every project described by a `project.json`,
 except the workspace root, whose dependency closure is the whole workspace. A
 project Nx infers from a `package.json` alone gets neither until it is given a
-`project.json` as well.
+`project.json` as well. The [workspace's own project](#the-workspaces-own-project)
+gets both either way.
 
 | Target               | What it does                                                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,14 +96,19 @@ no aggregator may depend on it: run its `check` by name.
 ### The workspace's own project
 
 The deepest project whose folder holds `configurationPath`, the root's
-`project.json` included, stands for the workspace. A path that names no file, or
-that no project holds, fails the graph, naming the path. Its `codependix-measure:write` publishes every project's graphs and
-the workspace's, and is never cached; its `check` judges that project alone.
-Its `codependix-compare` covers every project the branch affects, and every one
-it deleted, moved or renamed, in one run, and says so when there is none.
-Affected, not only changed, because a dependent's module graph can move when a
-dependency's file does. It refuses a `--head` that is not checked out, since Nx
-reads the projects from the checked-out files.
+`project.json` included, stands for the workspace. A path that names no file
+fails the graph, naming the path. Its `codependix-measure:write` publishes every
+project's graphs and the workspace's, and is never cached; its `check` judges
+that project alone. Its `codependix-compare` covers every project the branch
+affects, and every one it deleted, moved or renamed, in one run, and says so
+when there is none. Affected, not only changed, because a dependent's module
+graph can move when a dependency's file does. It refuses a `--head` that is not
+checked out, since Nx reads the projects from the checked-out files.
+
+A configuration outside every project, with no `project.json` or named
+`package.json` in its folder or above, leaves every project its own targets and
+infers none for the workspace: for those, add a `project.json` beside the file,
+or run `@codependix/cli`.
 
 ### `compare`
 

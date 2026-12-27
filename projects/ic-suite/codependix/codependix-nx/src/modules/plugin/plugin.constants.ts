@@ -10,10 +10,10 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   logger: false,
 };
 
-/** Glob for `createNodes`; static, so it names only the project file. */
-export const PROJECT_CONFIGURATION_GLOB = "**/project.json";
+/** Glob for `createNodes`. A `package.json` project may hold the configuration. */
+export const PROJECT_CONFIGURATION_GLOB = "**/{project.json,package.json}";
 
-/** Basename that marks a matched file as an actual project description. */
+/** Basename that gives a project targets of its own. */
 export const PROJECT_CONFIGURATION_FILENAME = "project.json";
 
 /** `globalThis` key for the NestJS context, shared across reloads. */

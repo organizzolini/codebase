@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigurationService } from "@codependix/input";
@@ -109,25 +109,25 @@ export class PluginService {
   }
 
   /**
-   * The project roots among the files Nx matched, the workspace root only
-   * where it stands for the workspace.
+   * The `project.json` projects Nx matched, the root excepted, and the one standing for the
+   * workspace, however it is declared.
    */
   private selectProjectRoots(
     projectConfigurationFiles: readonly string[],
-    workspaceProject: string,
+    workspaceProject: string | undefined,
   ): string[] {
-    return projectConfigurationFiles
-      .filter(
-        (projectConfigurationFile) =>
-          path.basename(projectConfigurationFile) ===
-          PROJECT_CONFIGURATION_FILENAME,
-      )
-      .map((projectConfigurationFile) => path.dirname(projectConfigurationFile))
-      .filter(
-        (projectRoot) =>
-          projectRoot !== WORKSPACE_PROJECT_ROOT ||
-          projectRoot === workspaceProject,
-      );
+    const roots = new Set(
+      projectConfigurationFiles.map((file) => path.dirname(file)),
+    );
+
+    return [...roots].filter(
+      (root) =>
+        root === workspaceProject ||
+        (root !== WORKSPACE_PROJECT_ROOT &&
+          projectConfigurationFiles.includes(
+            path.posix.join(root, PROJECT_CONFIGURATION_FILENAME),
+          )),
+    );
   }
 
   /** The registration's options, refusing the renamed one. */
@@ -148,7 +148,7 @@ export class PluginService {
 
   // 🌎 Public Methods
 
-  /** Builds the targets of every project Nx matched, keyed by project root. */
+  /** Builds the targets of every `project.json` project and of the workspace's, keyed by root. */
   public async inferTargets(
     args: InferTargetsArguments,
   ): Promise<Map<string, InferredTargets>> {
@@ -158,10 +158,6 @@ export class PluginService {
     const cacheInputs = this.resolveCacheInputs(args);
     const workspaceProject = this.workspaceProjectService.find({
       configurationPath: pluginOptions.configurationPath,
-      isProject: (folder) =>
-        existsSync(
-          path.join(args.workspaceRoot, folder, PROJECT_CONFIGURATION_FILENAME),
-        ),
       workspaceRoot: args.workspaceRoot,
     });
     const projectRoots = this.selectProjectRoots(

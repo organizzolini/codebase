@@ -30,21 +30,27 @@ const createNodes: CreateNodes = [
       workspaceRoot: context.workspaceRoot,
     });
 
-    // One pass that drops a file inference gave no targets, rather than a
-    // map then a filter, which would put this callback past its breadth.
+    const seenRoots = new Set<string>();
+
+    // One pass that drops a file inference gave no targets, and a project's
+    // second manifest, keeping this callback within its breadth.
     return projectConfigurationFiles.flatMap(
       (projectConfigurationFile): CreateNodesResultArray => {
         const projectRoot = path.dirname(projectConfigurationFile);
         const targets = targetsByProjectRoot.get(projectRoot);
 
-        return targets === undefined
-          ? []
-          : [
-              [
-                projectConfigurationFile,
-                { projects: { [projectRoot]: { targets } } },
-              ],
-            ];
+        if (targets === undefined || seenRoots.has(projectRoot)) {
+          return [];
+        }
+
+        seenRoots.add(projectRoot);
+
+        return [
+          [
+            projectConfigurationFile,
+            { projects: { [projectRoot]: { targets } } },
+          ],
+        ];
       },
     );
   },
