@@ -28,7 +28,7 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": "^22.15.0 || >=23.5.0"
+    "node": "^22.15.0 || >=24.0.0"
   },
   "executors": "./executors.json",
   "exports": {

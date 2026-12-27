@@ -23,7 +23,7 @@ shell. This package is the one place in the toolchain that depends on
 npm install --save-dev @codependix/nx
 ```
 
-It needs Node.js 22.15 or newer in the 22 line, or 23.5 or newer.
+It needs Node.js 22.15 or newer in the 22 line, or 24 or newer.
 
 Register it in `nx.json`:
 

@@ -5,7 +5,7 @@ import type { ProjectLoadFailure } from "./typescript-loader.types";
 // 🔑 Public Constants
 
 /** The versions of Node.js that can load a project, as each manifest's `engines` says. */
-export const SUPPORTED_NODE = "22.15 or newer, or 23.5 or newer";
+export const SUPPORTED_NODE = "22.15 or newer in the 22 line, or 24 or newer";
 
 /** Marks the URL of a file imported anew, once a program has compiled it. */
 export const PROGRAM_QUERY = "?program";
