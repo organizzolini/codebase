@@ -176,7 +176,7 @@ function dropHiddenSorts(
   columns: readonly string[],
   catalog: Readonly<MetricCatalog>,
 ): SortLevelInput[] {
-  const keys = new Set(["group", "count", ...columns]);
+  const keys = new Set(["count", "group", ...columns]);
   const shown: SortLevelInput[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
@@ -333,18 +333,6 @@ function toSortSearch(
     : { levels };
 }
 
-/** The link's grouping: none for no level, or for the default. */
-function toStatedGrouping(
-  grouping: QueryState["grouping"],
-  standard: LevelsGrouping,
-): LevelsGrouping | undefined {
-  const { levels = [] } = grouping ?? {};
-  const isStandard =
-    levels.length === 0 || isDefaultGroup({ levels }, standard);
-
-  return isStandard ? undefined : { levels };
-}
-
 /** The link with the strips' grouping and sort, its page kept while they and the rules are. */
 function toStatedSearch(
   search: CalendarSearch,
@@ -363,7 +351,11 @@ function toStatedSearch(
     toFirstPage: UseDateRulesResult["toFirstPage"];
   }>,
 ): CalendarSearch {
-  const grouping = toStatedGrouping(state.grouping, defaultGroup(fields));
+  const { levels = [] } = state.grouping ?? {};
+  // None for no level, or for the default.
+  const isStandard =
+    levels.length === 0 || isDefaultGroup({ levels }, defaultGroup(fields));
+  const grouping = isStandard ? undefined : { levels };
   const sorting = toSortSearch(state.sorting?.levels);
   const isChanged = isResultChanged(
     previous,
@@ -429,14 +421,14 @@ function toStripFilter(
 
 /** What a view is matched by, however its parts are spelled: absent and `negated: false` read as none. */
 function toViewKey({
-  filtering,
-  grouping,
-  sorting,
+  filtering = { rules: [] },
+  grouping = { levels: [] },
+  sorting = { levels: [] },
 }: Readonly<ViewSearch>): string {
   const rules: unknown[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
-  for (const rule of filtering?.rules ?? []) {
+  for (const rule of filtering.rules) {
     const { either, field, negated, operator, values } = rule;
 
     rules.push([either, field, negated === true, operator, values]);
@@ -444,11 +436,11 @@ function toViewKey({
 
   const levels: unknown[] = [];
 
-  for (const { field, order } of sorting?.levels ?? []) {
+  for (const { field, order } of sorting.levels) {
     levels.push([field, order]);
   }
 
-  return JSON.stringify([rules, grouping?.levels ?? [], levels]);
+  return JSON.stringify([rules, grouping.levels, levels]);
 }
 
 /** The parameters a link stands for, a part it names nothing of left out rather than undefined. */
