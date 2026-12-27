@@ -648,9 +648,17 @@ The two sides are measured at once, each in its own process. Both use the
 packages installed in the checkout now, so a branch that changes dependencies
 has its base measured against the new versions.
 
+Without `--base`, the comparison starts where the branch left origin's default
+branch (`origin/HEAD`, which `git remote set-head origin --auto` records), else
+`main`. A branch that only origin has can be named without `origin/`.
+
+Each side has a heap of 30% of the memory there is,
+a container's limit included. To choose another, set
+`NODE_OPTIONS=--max-old-space-size=<megabytes>`, which each gets.
+
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
-| `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted                              |
+| `--base <ref>`             | Where the branch left: origin's default branch, else `main`, when omitted                    |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit, instead of the working tree        |
 | `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
 | `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |

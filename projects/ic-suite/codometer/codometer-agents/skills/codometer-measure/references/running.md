@@ -140,7 +140,7 @@ has its base measured against the new versions.
 
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
-| `--base <ref>`             | Where the branch left: `main`, else `origin/main`, when omitted           |
+| `--base <ref>`             | Where the branch left: origin's default branch, else `main`, when omitted |
 | `--head <ref>`             | Compare this ref, which should be the checked-out commit                  |
 | `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
 | `-d, --directory <path>`   | Where the comparison runs                                                 |

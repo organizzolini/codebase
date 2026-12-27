@@ -29,7 +29,7 @@ export interface BranchReport {
 
 /** What `report` reads. */
 export interface ReportChangesArguments {
-  /** The ref the branch left: `main`, else `origin/main`, when undefined. */
+  /** The ref the branch left; origin's default, else `main`, when undefined. */
   base?: string | undefined;
   /** Holds the reports of an earlier build, for bundle sizes; undefined without one. */
   baselineDirectory: string | undefined;

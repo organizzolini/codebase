@@ -133,7 +133,7 @@ describe("the packed codometer command", () => {
     expect(report.targets[0]?.metrics.length).toBeGreaterThan(0);
   });
 
-  it("compares a branch with its base, starting ./side to measure it", async () => {
+  it("compares a branch with origin's default one, starting ./side to measure it", async () => {
     expect.hasAssertions();
 
     const project = createTemporaryDirectory("codometer-packed-compare");
@@ -147,7 +147,7 @@ describe("the packed codometer command", () => {
       });
     };
 
-    git("init", "--initial-branch", "main");
+    git("init", "--initial-branch", "trunk");
     git("config", "user.name", "Test");
     git("config", "user.email", "test@example.com");
     git("config", "commit.gpgsign", "false");
@@ -175,7 +175,14 @@ describe("the packed codometer command", () => {
       }),
     );
     git("add", "--all");
-    git("commit", "--message", "main");
+    git("commit", "--message", "trunk");
+    // As a clone has it, with a default branch that is not `main`.
+    git("update-ref", "refs/remotes/origin/trunk", "HEAD");
+    git(
+      "symbolic-ref",
+      "refs/remotes/origin/HEAD",
+      "refs/remotes/origin/trunk",
+    );
     fs.writeFileSync(
       path.join(project, "app.module.ts"),
       "export class AppModule {}\n",

@@ -92,8 +92,17 @@ describe("the codometer plugin installed from a registry", () => {
       path.join(workspace.directory, ".gitignore"),
       "node_modules/\n.nx/\n",
     );
+    // The workspace's own base, which this checkout has of origin alone.
+    const configuration = path.join(workspace.directory, "nx.json");
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
+        defaultBase: "release",
+      }),
+    );
     for (const args of [
-      ["init", "--initial-branch=main"],
+      ["init", "--initial-branch=work"],
       ["add", "--all"],
       [
         "-c",
@@ -103,8 +112,9 @@ describe("the codometer plugin installed from a registry", () => {
         "-c",
         "commit.gpgsign=false",
         "commit",
-        "--message=main",
+        "--message=release",
       ],
+      ["update-ref", "refs/remotes/origin/release", "HEAD"],
     ]) {
       const result = await workspace.command("git", args).run();
 
@@ -164,16 +174,14 @@ describe("the codometer plugin installed from a registry", () => {
     expect(result.stdout + result.stderr).toContain("linesOfCode");
   });
 
-  it("reports what a branch changed, of one project and of the workspace", async () => {
+  it("reports what a branch changed since nx.json's defaultBase, of one project and of the workspace", async () => {
     expect.hasAssertions();
 
     // The side script has to resolve from the installed packages.
     const project = await runTarget("roomy:codometer-compare", [
-      "--base=main",
       "--output=roomy.md",
     ]);
     const whole = await runTarget("tools:codometer-compare", [
-      "--base=main",
       "--output=workspace.md",
     ]);
     const read = (file: string): string =>

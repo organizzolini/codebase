@@ -165,7 +165,7 @@ exactly what this repository's own `codometer-measure-build` Nx target runs per 
 
 The second is the report a reviewer reads: `codometer compare` lists what the
 branch created, updated, deleted and moved since it left `--base`, which is
-`main`, else `origin/main`, when left off. It requires `--config`, and that
+origin's default branch, else `main`, when left off. It requires `--config`, and that
 configuration must declare `changes`: see
 [changes](examples/changes/README.md). Add `--baseline <base-reports>` to compare
 each project's bundle sizes with a saved `codometer-report.json`. The join key

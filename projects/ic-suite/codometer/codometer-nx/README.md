@@ -88,7 +88,8 @@ A configuration outside every project, with no `project.json` or named
 infers none for the whole repository. For that one, add a `project.json` beside
 the file, or run `codometer compare` from `@codometer/cli`.
 
-`--base` defaults to `main`, else `origin/main`; without `--head` the working
+`--base` defaults to `defaultBase` in `nx.json`, else origin's default branch,
+else `main`; without `--head` the working
 tree is compared. The two sides are measured at once, each in its own process,
 and both use the packages installed in the checkout now, so a branch that changes
 dependencies has its base measured against the new versions. When nothing
