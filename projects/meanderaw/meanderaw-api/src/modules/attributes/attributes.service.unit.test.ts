@@ -9,7 +9,7 @@ import { AttributesService } from "./attributes.service";
 /** The latest snapshot, which `AnalyticalIngestService.readSnapshot` reads. */
 const snapshot = vi.fn<() => Promise<[{ snapshot: string }]>>();
 /** The analytical statement, by its SQL. */
-const statement = vi.fn<() => unknown[]>();
+const statement = vi.fn<() => Promise<unknown[]> | unknown[]>();
 
 /** Builds the service over a session answering the statement. */
 const build = async (attributes: unknown[]): Promise<AttributesService> => {
@@ -327,5 +327,33 @@ describe(AttributesService, () => {
     await expect(service.findAll()).resolves.toMatchObject({
       attributes: [{ slug: "lone" }],
     });
+  });
+
+  it("keeps the second build when the first one fails", async () => {
+    expect.hasAssertions();
+
+    const service = await build([ROW]);
+    let failFirst: (error: Error) => void = () => undefined;
+    statement.mockReturnValueOnce(
+      new Promise<unknown[]>((_resolve, reject) => {
+        failFirst = reject;
+      }),
+    );
+    const failing = service.findAll();
+    await vi.waitFor(() => {
+      expect(statement).toHaveBeenCalledTimes(1);
+    });
+
+    snapshot.mockResolvedValue([{ snapshot: "2" }]);
+    const building = service.findAll();
+    await vi.waitFor(() => {
+      expect(snapshot).toHaveBeenCalledTimes(2);
+    });
+    failFirst(new Error("lost"));
+
+    await expect(failing).rejects.toThrow("lost");
+    const second = await building;
+    await expect(service.findAll()).resolves.toBe(second);
+    expect(statement).toHaveBeenCalledTimes(2);
   });
 });
