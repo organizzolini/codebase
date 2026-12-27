@@ -12,7 +12,7 @@ import type {
 /**
  * What playback reaches the sky's details with.
  */
-export type PlaybackTools = Pick<UseSkyfieldGeometryResult, "clampNumber"> &
+export type DetailsSync = Pick<UseSkyfieldGeometryResult, "clampNumber"> &
   Pick<UseSkyfieldStoreResult, "getSkyfieldDetails" | "publishSkyfieldDetails">;
 
 /**
@@ -22,10 +22,7 @@ export interface UseSkyfieldPlaybackResult {
   /**
    * Moves the clock on within the buffer.
    */
-  advanceSkyfieldPlayback: (
-    tools: Readonly<PlaybackTools>,
-    elapsedSeconds: number,
-  ) => void;
+  advanceSkyfieldPlayback: (elapsedSeconds: number) => void;
   /**
    * Drops the buffered keyframes.
    */
@@ -62,17 +59,13 @@ export interface UseSkyfieldPlaybackResult {
     activeMs: number,
   ) => boolean;
   /**
-   * What the controls read and publish with.
-   */
-  playbackTools: PlaybackTools;
-  /**
    * Has listeners draw without waiting.
    */
   releaseSkyfieldPlaybackFrames: () => void;
   /**
    * Returns to the range start, paused.
    */
-  resetSkyfieldPlayback: (tools: Readonly<PlaybackTools>) => void;
+  resetSkyfieldPlayback: () => void;
   /**
    * Sets the range and resets.
    */
@@ -98,7 +91,7 @@ export interface UseSkyfieldPlaybackResult {
   /**
    * Plays or pauses.
    */
-  toggleSkyfieldPlayback: (tools: Readonly<PlaybackTools>) => void;
+  toggleSkyfieldPlayback: () => void;
   /**
    * Turns looping on or off.
    */

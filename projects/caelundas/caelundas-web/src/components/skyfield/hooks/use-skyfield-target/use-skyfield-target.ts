@@ -29,9 +29,8 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
   const { change } = useSkyfieldParameters();
   const { getSkyfieldCameraPose, publishLiveSkyfieldCamera } =
     useSkyfieldStore();
-  const { formatSkyfieldTarget, toPoseSearch, toTargetSearch } =
-    useSkyfieldTargetLinks();
-  const { roundAngle, wrapLongitude } = useSkyfieldGeometry();
+  const { formatSkyfieldTarget, toTargetSearch } = useSkyfieldTargetLinks();
+  const { toPoseSearch } = useSkyfieldGeometry();
 
   // 🏗 Setup
 
@@ -41,9 +40,9 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
 
     change({
       "skyfield.focus": undefined,
-      ...(pose && toPoseSearch({ roundAngle, wrapLongitude }, pose)),
+      ...(pose && toPoseSearch(pose)),
     });
-  }, [change, getSkyfieldCameraPose, roundAngle, toPoseSearch, wrapLongitude]);
+  }, [change, getSkyfieldCameraPose, toPoseSearch]);
   const focus = useCallback(
     (next: SkyfieldTarget): void => {
       const pose = getSkyfieldCameraPose();

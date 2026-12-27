@@ -6,7 +6,7 @@ import type { SkyfieldMotionState } from "../../../../use-skyfield-camera.types"
 /**
  * The projection bodies are eased with.
  */
-export type EasingTools = Pick<
+export type EasingProjection = Pick<
   UseSkyfieldProjectionResult,
   | "computeBackdropView"
   | "createPlaneFrame"
@@ -25,19 +25,11 @@ export interface UseSkyfieldEasingResult {
   /**
    * Turns the backdrop about the pole.
    */
-  driftSidereal: (
-    computeBackdropView: UseSkyfieldProjectionResult["computeBackdropView"],
-    motion: SkyfieldMotionState,
-    seconds: number,
-  ) => boolean;
+  driftSidereal: (motion: SkyfieldMotionState, seconds: number) => boolean;
   /**
    * Eases the camera and sky one step.
    */
-  easeMotion: (
-    tools: Readonly<EasingTools>,
-    motion: SkyfieldMotionState,
-    seconds: number,
-  ) => boolean;
+  easeMotion: (motion: SkyfieldMotionState, seconds: number) => boolean;
   /**
    * Whether reduced motion is preferred.
    */

@@ -12,7 +12,7 @@ import type { UseSkyfieldMarksResult } from "../../../../../skyfield-canvas/hook
 /**
  * What a card is formatted with.
  */
-export type CardTools = Pick<UseSkyfieldGeometryResult, "clampCardPosition"> &
+export type CardReads = Pick<UseSkyfieldGeometryResult, "clampCardPosition"> &
   Pick<UseSkyfieldRingsResult, "resolveSkyfieldOutline"> &
   Pick<UseSkyfieldStoreResult, "getSkyfieldAlmanac">;
 

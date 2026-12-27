@@ -21,7 +21,6 @@ const {
   clearSkyfieldPlaybackKeyframes,
   getSkyfieldPlayback,
   getSkyfieldPlaybackBracket,
-  playbackTools,
   setSkyfieldPlaybackRange,
   toggleSkyfieldPlayback,
 } = renderHook(() => useSkyfieldPlayback()).result.current;
@@ -281,7 +280,7 @@ describe(useSkyfieldQueue, () => {
     const start = Date.parse("2026-12-01T00:00:00.000Z");
 
     setSkyfieldPlaybackRange(start, start + 86_400_000 * 5);
-    toggleSkyfieldPlayback(playbackTools);
+    toggleSkyfieldPlayback();
     publishSkyfieldDetails({
       bodies: [
         {

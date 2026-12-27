@@ -19,9 +19,6 @@ const {
 
 const {
   clearSkyfieldPlaybackKeyframes,
-  getSkyfieldPlaybackBracket,
-  getSkyfieldPlaybackClockMs,
-  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
@@ -30,12 +27,10 @@ const { publishSkyfieldCameraPose, publishSkyfieldDrawing } = renderHook(() =>
   useSkyfieldStore(),
 ).result.current;
 
-const reads = { getSkyfieldPlaybackBracket, getSkyfieldPlaybackClockMs };
-
 describe(useSkyfieldMotionTargets, () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
     publishSkyfieldDrawing();
     publishSkyfieldCameraPose();
@@ -57,14 +52,14 @@ describe(useSkyfieldMotionTargets, () => {
     const dome = createMotionState({ interactive: true });
     const backdrop = createMotionState({});
 
-    expect(sampleAndApplyPlaybackFrame(reads, dome)).toBe(false);
+    expect(sampleAndApplyPlaybackFrame(dome)).toBe(false);
 
     setSkyfieldPlaybackRange(1000, 2000);
     storeSkyfieldPlaybackKeyframe({ bodies: [SUN], timeMs: 1000 });
     storeSkyfieldPlaybackKeyframe({ bodies: [SUN], timeMs: 2000 });
 
-    expect(sampleAndApplyPlaybackFrame(reads, backdrop)).toBe(false);
-    expect(sampleAndApplyPlaybackFrame(reads, dome)).toBe(true);
+    expect(sampleAndApplyPlaybackFrame(backdrop)).toBe(false);
+    expect(sampleAndApplyPlaybackFrame(dome)).toBe(true);
     expect(dome.currentBodies.get("sun")).toStrictEqual([2, 10]);
   });
 

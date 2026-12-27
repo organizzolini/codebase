@@ -12,10 +12,7 @@ import type { UseSkyfieldMotionTargetsResult } from "../use-skyfield-motion-targ
 /**
  * What a frame is eased, framed and published with.
  */
-export type LoopTools = Pick<
-  UseSkyfieldFramingResult,
-  "frameSkyfieldTarget" | "framingTools"
-> &
+export type LoopSteps = Pick<UseSkyfieldFramingResult, "frameSkyfieldTarget"> &
   Pick<UseSkyfieldGeometryResult, "clampNumber"> &
   Pick<
     UseSkyfieldMotionTargetsResult,
@@ -34,8 +31,6 @@ export type LoopTools = Pick<
     | "computePolarView"
     | "computeTuningView"
     | "createPlaneFrame"
-    | "projectSkyPoint"
-    | "unprojectScreenPoint"
   > &
   Pick<
     UseSkyfieldStoreResult,

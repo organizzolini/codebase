@@ -22,17 +22,9 @@ export interface PanDelta {
 }
 
 /**
- * What a preview is scheduled with.
- */
-export interface PreviewContext extends ZoomContext {
-  /** Whether the view was panned. */
-  panned: boolean;
-}
-
-/**
  * What gestures are worked out with.
  */
-export type PreviewTools = Pick<
+export type PreviewCamera = Pick<
   UseSkyfieldGeometryResult,
   "clampNumber" | "roundAngle" | "wrapLongitude"
 > &
@@ -43,6 +35,14 @@ export type PreviewTools = Pick<
     | "getSkyfieldProjection"
     | "publishLiveSkyfieldCamera"
   >;
+
+/**
+ * What a preview is scheduled with.
+ */
+export interface PreviewContext extends ZoomContext {
+  /** Whether the view was panned. */
+  panned: boolean;
+}
 
 /**
  * What a gesture is previewed with.

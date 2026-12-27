@@ -18,7 +18,7 @@ import type {
   UseSkyfieldViewResult,
   ViewPlane,
   Viewport,
-  ViewTools,
+  ViewProjection,
 } from "./use-skyfield-view.types";
 
 // 🧩 Hook
@@ -67,7 +67,7 @@ export function useSkyfieldView(
 
 /** The Moon's angle east of the Sun, when both are in the sky. */
 function computeMoonPhase(
-  computeEclipticLongitude: ViewTools["computeEclipticLongitude"],
+  computeEclipticLongitude: ViewProjection["computeEclipticLongitude"],
   bodies: readonly SkyfieldSceneBody[],
 ): number | undefined {
   const sun = bodies.find((body) => body.slug === "sun");
@@ -114,7 +114,7 @@ function meetsCanvas(
  * none, an eclipse, joins the Sun to the Moon.
  */
 function projectChords<Row extends object>(
-  computeEclipticLongitude: ViewTools["computeEclipticLongitude"],
+  computeEclipticLongitude: ViewProjection["computeEclipticLongitude"],
   bodies: readonly SkyfieldMarked<SkyfieldSceneBody>[],
   rows: readonly (Row & { bodyASlug?: string; bodyBSlug?: string })[],
 ): SkyfieldChord<Row>[] {
@@ -211,7 +211,7 @@ function projectMarks<
 
 /** The whole sky as it falls on the screen. */
 function projectSkyfield(
-  tools: Readonly<ViewTools>,
+  projection: Readonly<ViewProjection>,
   {
     almanac,
     bodies,
@@ -219,9 +219,9 @@ function projectSkyfield(
   }: Readonly<Pick<SkyfieldScene, "almanac" | "bodies" | "sky">>,
   frame: SkyfieldFrame,
 ): SkyfieldView {
-  const { computeEclipticLongitude, projectCoordinates } = tools;
+  const { computeEclipticLongitude, projectCoordinates } = projection;
   const plane = { frame, projectCoordinates };
-  const edge = tools.projectSkyPoint(frame, [0, -45]);
+  const edge = projection.projectSkyPoint(frame, [0, -45]);
   const placed = projectMarks(plane, bodies, "point");
   const arc = sky.activeSeasonArc;
 

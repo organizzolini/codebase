@@ -15,12 +15,8 @@ import type {
   SkyfieldTarget,
 } from "../../use-skyfield-target.types";
 
-const {
-  frameSkyfieldTarget,
-  framingTools,
-  listTargetBodySlugs,
-  locateSkyfieldTarget,
-} = renderHook(() => useSkyfieldFraming()).result.current;
+const { frameSkyfieldTarget, listTargetBodySlugs, locateSkyfieldTarget } =
+  renderHook(() => useSkyfieldFraming()).result.current;
 const { eclipticToEquatorial } = renderHook(() => useSkyfieldGeometry()).result
   .current;
 const {
@@ -52,7 +48,7 @@ function expectInside(
   context: Readonly<SkyfieldFramingContext>,
 ): void {
   const pose = frame(target, context);
-  const points = locateSkyfieldTarget(framingTools, target, context) ?? [];
+  const points = locateSkyfieldTarget(target, context) ?? [];
 
   expect(points.length).toBeGreaterThan(0);
   expect(Object.values(pose).every((value) => Number.isFinite(value))).toBe(
@@ -73,7 +69,7 @@ function frame(
   target: SkyfieldTarget,
   context: Readonly<SkyfieldFramingContext>,
 ): SkyfieldCameraPose {
-  const pose = frameSkyfieldTarget(framingTools, target, context);
+  const pose = frameSkyfieldTarget(target, context);
 
   if (pose === undefined) {
     throw new Error("The target is not on the sky.");
@@ -170,7 +166,6 @@ describe(useSkyfieldFraming, () => {
 
     expect(result.current).toStrictEqual({
       frameSkyfieldTarget: expect.any(Function) as unknown,
-      framingTools: expect.any(Object) as unknown,
       listTargetBodySlugs: expect.any(Function) as unknown,
       locateSkyfieldTarget: expect.any(Function) as unknown,
     });
@@ -281,9 +276,9 @@ describe(useSkyfieldFraming, () => {
         viewport: { height: 800, width: 400 },
       });
       const pose = frame(PAIR, context);
-      const [first, second] = (
-        locateSkyfieldTarget(framingTools, PAIR, context) ?? []
-      ).map((point) => toScreen(pose, point, context));
+      const [first, second] = (locateSkyfieldTarget(PAIR, context) ?? []).map(
+        (point) => toScreen(pose, point, context),
+      );
 
       // Level with each other, the worst case for a narrow window.
       expect(first?.y).toBeCloseTo(second?.y ?? Number.NaN, 6);
@@ -296,9 +291,7 @@ describe(useSkyfieldFraming, () => {
       const spring: SkyfieldTarget = { kind: "season", slug: "spring" };
       const pose = frame(spring, context);
 
-      expect(locateSkyfieldTarget(framingTools, spring, context)).toHaveLength(
-        19,
-      );
+      expect(locateSkyfieldTarget(spring, context)).toHaveLength(19);
       expectInside(spring, context);
 
       for (const longitude of [0, 90]) {
@@ -372,12 +365,8 @@ describe(useSkyfieldFraming, () => {
     ] as const)("finds nothing to frame for an absent %o", (target) => {
       const context = makeContext({ bodies });
 
-      expect(
-        locateSkyfieldTarget(framingTools, target, context),
-      ).toBeUndefined();
-      expect(
-        frameSkyfieldTarget(framingTools, target, context),
-      ).toBeUndefined();
+      expect(locateSkyfieldTarget(target, context)).toBeUndefined();
+      expect(frameSkyfieldTarget(target, context)).toBeUndefined();
     });
 
     it("finds a constellation by its normalized name", () => {
@@ -387,7 +376,6 @@ describe(useSkyfieldFraming, () => {
 
       expect(
         locateSkyfieldTarget(
-          framingTools,
           { kind: "constellation", slug: "ursa_major" },
           context,
         ),

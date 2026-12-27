@@ -1,14 +1,9 @@
-import { useMemo } from "react";
-
 import { useSkyfieldTarget } from "../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target";
 import { CENTER_ALTITUDE_OFFSET_DEGREES } from "../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 import { useSkyfieldControls } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import {
-  buildSkyfieldFocusMenu,
-  markHiddenSkyfieldRows,
-} from "./hooks/use-skyfield-focus/skyfield-focus-menu.utilities";
+import { useSkyfieldFocusMenu } from "./hooks/use-skyfield-focus-menu/use-skyfield-focus-menu";
 import { useSkyfieldFocus } from "./hooks/use-skyfield-focus/use-skyfield-focus";
 import { useSkyfieldNavigation } from "./hooks/use-skyfield-navigation/use-skyfield-navigation";
 import { useSkyfieldStripSources } from "./hooks/use-skyfield-strip-sources/use-skyfield-strip-sources";
@@ -26,25 +21,13 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
   const targeting = useSkyfieldTarget();
-  const { almanac, loaded, playback, tools } = useSkyfieldStripSources();
-  // Memoized, as hundreds of rows need no rebuild while the camera moves.
-  const { details, items } = useMemo(() => {
-    // No figure is drawn while the lines are off.
-    const drawn = settings.lines
-      ? loaded
-      : { ...loaded, drawnConstellations: new Set<string>() };
-    const context = {
-      almanac,
-      details: drawn,
-      target: targeting.target,
-      tools,
-    };
-
-    return {
-      details: drawn,
-      items: markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context),
-    };
-  }, [almanac, loaded, settings.lines, targeting.target, tools]);
+  const { almanac, loaded, playback } = useSkyfieldStripSources();
+  const { details, items } = useSkyfieldFocusMenu({
+    almanac,
+    lines: settings.lines,
+    loaded,
+    target: targeting.target,
+  });
   const { focus } = useSkyfieldFocus({
     ...targeting,
     almanac,

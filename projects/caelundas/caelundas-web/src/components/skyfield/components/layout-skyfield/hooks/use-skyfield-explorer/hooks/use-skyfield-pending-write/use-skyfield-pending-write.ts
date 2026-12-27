@@ -29,8 +29,8 @@ export function useSkyfieldPendingWrite(
 ): UseSkyfieldPendingWriteResult {
   // 🪝 Hooks
   const { change } = useSkyfieldParameters();
-  const { formatSkyfieldTarget, toPoseSearch } = useSkyfieldTargetLinks();
-  const { roundAngle, wrapLongitude } = useSkyfieldGeometry();
+  const { formatSkyfieldTarget } = useSkyfieldTargetLinks();
+  const { toPoseSearch } = useSkyfieldGeometry();
   const { subscribeLiveSkyfieldCamera } = useSkyfieldStore();
   const focusKey = target && formatSkyfieldTarget(target);
   const stateReference = useReference<SkyfieldExplorerState>({
@@ -51,10 +51,7 @@ export function useSkyfieldPendingWrite(
   // 💪 Handlers
   const writeViewPosition = useCallback(
     (position: Readonly<SkyfieldViewPosition>, panned: boolean): void => {
-      const search = toPoseSearch(
-        { roundAngle, wrapLongitude },
-        toCameraPose(position),
-      );
+      const search = toPoseSearch(toCameraPose(position));
 
       // This release is our own, not a change to drop a later gesture for.
       if (panned) {
@@ -64,7 +61,7 @@ export function useSkyfieldPendingWrite(
       // A zoom alone keeps the focus; anything naming the view releases it.
       change(panned ? search : { "skyfield.vFov": search["skyfield.vFov"] });
     },
-    [change, roundAngle, toPoseSearch, wrapLongitude],
+    [change, toPoseSearch],
   );
 
   // ♻️ Lifecycle

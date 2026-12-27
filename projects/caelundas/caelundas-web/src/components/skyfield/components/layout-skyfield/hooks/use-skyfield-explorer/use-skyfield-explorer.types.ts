@@ -10,7 +10,7 @@ import type { PointerEvent, RefObject as ReferenceObject } from "react";
 // 🏷️ Types
 
 /** What the surface's handlers use from other hooks. */
-export interface ExplorerTools {
+export interface GestureMoves {
   cancelPendingWrite: UseSkyfieldPendingWriteResult["cancelPendingWrite"];
   formatSkyfieldTarget: UseSkyfieldTargetLinksResult["formatSkyfieldTarget"];
   preview: SkyfieldGesturePreview;

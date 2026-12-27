@@ -4,7 +4,6 @@ import { useSkyfieldProjection } from "../../../../../../../skyfield-canvas/hook
 import { STAR_PIXELS } from "../../../use-skyfield-hover/use-skyfield-hover.constants";
 
 import type { SkyfieldConstellationDetail } from "../../../../../../../../hooks/use-skyfield/skyfield.types";
-import type { SkyfieldLabelBox } from "../../../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type { UseSkyfieldProjectionResult } from "../../../../../../../skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection.types";
 import type {
   ScreenPoint,
@@ -30,7 +29,7 @@ export function useSkyfieldHitItems(): UseSkyfieldHitItemsResult {
 
   // 💪 Handlers
   const listSkyfieldHitItems = useMemo(
-    () => createHitList(isOnCanvas),
+    () => hitListOn(isOnCanvas),
     [isOnCanvas],
   );
 
@@ -45,14 +44,6 @@ export function useSkyfieldHitItems(): UseSkyfieldHitItemsResult {
 
 // 🔏 Private Functions
 
-/** The hit list over one canvas test. */
-function createHitList(
-  isOnCanvas: UseSkyfieldProjectionResult["isOnCanvas"],
-): UseSkyfieldHitItemsResult["listSkyfieldHitItems"] {
-  return (view, labels, options) =>
-    listHitItems(isOnCanvas, view, { labels, options });
-}
-
 /** The constellation a figure's key names, by designation or name. */
 function findConstellation(
   constellations: readonly SkyfieldConstellationDetail[],
@@ -66,6 +57,39 @@ function findConstellation(
   }
 
   return undefined;
+}
+
+/** Everything a pointer can land on, over one canvas test. */
+function hitListOn(
+  isOnCanvas: UseSkyfieldProjectionResult["isOnCanvas"],
+): UseSkyfieldHitItemsResult["listSkyfieldHitItems"] {
+  return (view, labels, options) => {
+    const items: SkyfieldHitItem[] = [];
+
+    for (const { point, row } of view.bodies) {
+      items.push({ kind: "body", point, slug: row.slug });
+    }
+
+    items.push(...labels);
+
+    const { points, rows } = view.stars;
+
+    for (const [index, star] of rows.entries()) {
+      const x = points[2 * index] ?? Number.NaN;
+      const point = { x, y: points[2 * index + 1] ?? Number.NaN };
+
+      if (
+        !Number.isNaN(x) &&
+        isOnCanvas(view.frame.viewport, point, STAR_PIXELS)
+      ) {
+        items.push({ kind: "star", point, star });
+      }
+    }
+
+    items.push(...listChordItems(view), ...listFigureItems(view, options));
+
+    return items;
+  };
 }
 
 /** The aspect chords, then each eclipse's from the Sun to the Moon. */
@@ -154,48 +178,6 @@ function listFigureItems(
       polylines: found,
     });
   }
-
-  return items;
-}
-
-/**
- * Everything a pointer can land on, each kind in draw order: bodies, labels,
- * the stars near enough the screen, aspects, eclipses and figures.
- */
-function listHitItems(
-  isOnCanvas: UseSkyfieldProjectionResult["isOnCanvas"],
-  view: SkyfieldView,
-  {
-    labels,
-    options,
-  }: Readonly<{
-    labels: readonly SkyfieldLabelBox[];
-    options: Readonly<SkyfieldHitOptions>;
-  }>,
-): readonly SkyfieldHitItem[] {
-  const items: SkyfieldHitItem[] = [];
-
-  for (const { point, row } of view.bodies) {
-    items.push({ kind: "body", point, slug: row.slug });
-  }
-
-  items.push(...labels);
-
-  const { points, rows } = view.stars;
-
-  for (const [index, star] of rows.entries()) {
-    const x = points[2 * index] ?? Number.NaN;
-    const point = { x, y: points[2 * index + 1] ?? Number.NaN };
-
-    if (
-      !Number.isNaN(x) &&
-      isOnCanvas(view.frame.viewport, point, STAR_PIXELS)
-    ) {
-      items.push({ kind: "star", point, star });
-    }
-  }
-
-  items.push(...listChordItems(view), ...listFigureItems(view, options));
 
   return items;
 }

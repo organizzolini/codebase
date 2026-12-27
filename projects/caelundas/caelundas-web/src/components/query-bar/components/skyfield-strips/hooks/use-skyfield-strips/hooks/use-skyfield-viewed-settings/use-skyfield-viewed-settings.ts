@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 import { useSkyfieldGeometry } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldStore } from "../../../../../../../skyfield/hooks/use-skyfield-store/use-skyfield-store";
@@ -28,23 +28,17 @@ export function useSkyfieldViewedSettings(
   // 🪝 Hooks
   const { roundAngle, wrapLongitude } = useSkyfieldGeometry();
   const { subscribeSkyfieldCameraPose } = useSkyfieldStore();
-  const getDisplayedSkyfieldCameraPose = useCallback(
-    (): SkyfieldCameraPose | undefined =>
-      readDisplayedCameraPose(wrapLongitude),
-    [wrapLongitude],
-  );
-  const subscribe = useMemo(
-    () =>
-      createPoseSubscription({
-        getDisplayedSkyfieldCameraPose,
-        subscribeSkyfieldCameraPose,
-      }),
-    [getDisplayedSkyfieldCameraPose, subscribeSkyfieldCameraPose],
-  );
+  // Inline closure: a callback's own frame would pass the call depth limit.
+  const subscribe = useMemo(() => {
+    const camera = { subscribeSkyfieldCameraPose, wrapLongitude };
+
+    return (listener: () => void): (() => void) =>
+      subscribeThrottledCameraPose(listener, camera);
+  }, [subscribeSkyfieldCameraPose, wrapLongitude]);
   // A moving camera redraws at most ten times a second, ending where it stops.
   const pose = useSyncExternalStore<SkyfieldCameraPose | undefined>(
     subscribe,
-    () => (focused ? getDisplayedSkyfieldCameraPose() : undefined),
+    () => (focused ? readDisplayedCameraPose(wrapLongitude) : undefined),
     readServerPose,
   );
 
@@ -72,13 +66,6 @@ export function useSkyfieldViewedSettings(
 }
 
 // 🔏 Private Functions
-
-/** The throttled camera subscription, the same while its parts are. */
-function createPoseSubscription(
-  tools: Parameters<typeof subscribeThrottledCameraPose>[1],
-): (listener: () => void) => () => void {
-  return (listener) => subscribeThrottledCameraPose(listener, tools);
-}
 
 /** The camera's pose rounded for display, the same object until a rounded value changes. */
 function readDisplayedCameraPose(
@@ -110,18 +97,18 @@ function readServerPose(): undefined {}
 function subscribeThrottledCameraPose(
   listener: () => void,
   {
-    getDisplayedSkyfieldCameraPose,
     subscribeSkyfieldCameraPose,
+    wrapLongitude,
   }: Readonly<{
-    getDisplayedSkyfieldCameraPose: () => SkyfieldCameraPose | undefined;
     subscribeSkyfieldCameraPose: UseSkyfieldStoreResult["subscribeSkyfieldCameraPose"];
+    wrapLongitude: (degrees: number) => number;
   }>,
 ): () => void {
-  let shown = getDisplayedSkyfieldCameraPose();
+  let shown = readDisplayedCameraPose(wrapLongitude);
   let missed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const redraw = (): void => {
-    shown = getDisplayedSkyfieldCameraPose();
+    shown = readDisplayedCameraPose(wrapLongitude);
     missed = false;
     listener();
     timer = setTimeout(() => {
@@ -135,7 +122,7 @@ function subscribeThrottledCameraPose(
   const unsubscribe = subscribeSkyfieldCameraPose(() => {
     if (timer !== undefined) {
       missed = true;
-    } else if (getDisplayedSkyfieldCameraPose() !== shown) {
+    } else if (readDisplayedCameraPose(wrapLongitude) !== shown) {
       redraw();
     }
   });

@@ -17,7 +17,6 @@ const { renderMotionFrame } = renderHook(() => useSkyfieldMotionLoop()).result
   .current;
 const {
   clearSkyfieldPlaybackKeyframes,
-  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
 } = renderHook(() => useSkyfieldPlayback()).result.current;
@@ -37,7 +36,7 @@ function draw(motion: SkyfieldMotionState): SkyfieldDrawn | undefined {
 describe(useSkyfieldMotionLoop, () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
     publishSkyfieldDrawing();
     publishSkyfieldCameraPose();

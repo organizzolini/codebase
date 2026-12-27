@@ -1,3 +1,6 @@
+import { useMemo } from "react";
+
+import { useSkyfieldProjection } from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
 import { RADIANS_PER_DEGREE } from "../../../../../../components/skyfield-canvas/skyfield-canvas.constants";
 import { REDUCED_MOTION_QUERY } from "../../../../../use-skyfield/skyfield.constants";
 import {
@@ -17,7 +20,7 @@ import type {
   SkyfieldMotionState,
 } from "../../../../use-skyfield-camera.types";
 import type {
-  EasingTools,
+  EasingProjection,
   UseSkyfieldEasingResult,
 } from "./use-skyfield-easing.types";
 
@@ -28,6 +31,33 @@ import type {
  */
 export function useSkyfieldEasing(): UseSkyfieldEasingResult {
   // 🪝 Hooks
+  const {
+    computeBackdropView,
+    createPlaneFrame,
+    projectSkyPoint,
+    unprojectScreenPoint,
+  } = useSkyfieldProjection();
+  // Inline closures: a factory call here would pass the call depth limit.
+  const steps = useMemo(() => {
+    const projection = {
+      computeBackdropView,
+      createPlaneFrame,
+      projectSkyPoint,
+      unprojectScreenPoint,
+    };
+
+    return {
+      driftSidereal: (motion: SkyfieldMotionState, seconds: number): boolean =>
+        driftBackdrop(projection.computeBackdropView, motion, seconds),
+      easeMotion: (motion: SkyfieldMotionState, seconds: number): boolean =>
+        easeView(projection, motion, seconds),
+    };
+  }, [
+    computeBackdropView,
+    createPlaneFrame,
+    projectSkyPoint,
+    unprojectScreenPoint,
+  ]);
 
   // 🏗 Setup
 
@@ -37,9 +67,8 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
 
   // 🎁 Result
   return {
+    ...steps,
     advanceTransition,
-    driftSidereal,
-    easeMotion,
     prefersReducedMotion,
     shortestAngleDelta,
   };
@@ -49,7 +78,7 @@ export function useSkyfieldEasing(): UseSkyfieldEasingResult {
 
 /** Advances bodies one damped step across the plane and reports whether all have settled. */
 function advanceBodies(
-  tools: Readonly<EasingTools>,
+  projection: Readonly<EasingProjection>,
   motion: SkyfieldMotionState,
   alpha: number,
 ): boolean {
@@ -60,11 +89,11 @@ function advanceBodies(
     return settled;
   }
 
-  const plane = tools.createPlaneFrame(viewport);
+  const plane = projection.createPlaneFrame(viewport);
 
   for (const [slug, goal] of motion.targetBodies) {
     const from = motion.currentBodies.get(slug) ?? goal;
-    const next = stepBody(tools, plane, { alpha, from, goal });
+    const next = stepBody(projection, plane, { alpha, from, goal });
 
     settled &&= next === undefined;
     motion.currentBodies.set(slug, next ?? goal);
@@ -111,8 +140,8 @@ function advanceTransition(motion: SkyfieldMotionState, now: number): void {
 }
 
 /** Turns the backdrop about the pole at the link's speed, saying whether it stays still instead. */
-function driftSidereal(
-  computeBackdropView: EasingTools["computeBackdropView"],
+function driftBackdrop(
+  computeBackdropView: EasingProjection["computeBackdropView"],
   motion: SkyfieldMotionState,
   seconds: number,
 ): boolean {
@@ -149,14 +178,14 @@ function driftSidereal(
 }
 
 /** Eases the camera and the sky one damped step, saying whether both have arrived. */
-function easeMotion(
-  tools: Readonly<EasingTools>,
+function easeView(
+  projection: Readonly<EasingProjection>,
   motion: SkyfieldMotionState,
   seconds: number,
 ): boolean {
   const alpha = 1 - Math.exp(-BODY_MOTION_DAMPING_RATE * seconds);
   const siderealDone = advanceSidereal(motion, alpha);
-  const bodiesDone = advanceBodies(tools, motion, alpha);
+  const bodiesDone = advanceBodies(projection, motion, alpha);
   const next = interpolateCamera(
     motion.camera,
     motion.targetCamera,
@@ -220,7 +249,7 @@ function shortestAngleDelta(from: number, to: number): number {
 
 /** Where a body stands after one damped step, or nothing once it has arrived. */
 function stepBody(
-  { projectSkyPoint, unprojectScreenPoint }: Readonly<EasingTools>,
+  { projectSkyPoint, unprojectScreenPoint }: Readonly<EasingProjection>,
   plane: SkyfieldFrame,
   step: Readonly<{ alpha: number; from: SkyPoint; goal: SkyPoint }>,
 ): SkyPoint | undefined {

@@ -17,7 +17,6 @@ import type {
   SkyfieldMark,
   SkyfieldMarkText,
   SkyfieldPath,
-  SkyfieldShape,
   SkyfieldStroke,
 } from "../../../use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
@@ -27,7 +26,7 @@ import type {
   Viewport,
 } from "../../../use-skyfield-view/use-skyfield-view.types";
 import type {
-  PaintTools,
+  Painting,
   UseSkyfieldPainterResult,
 } from "./use-skyfield-painter.types";
 
@@ -45,7 +44,7 @@ export function useSkyfieldPainter(): UseSkyfieldPainterResult {
 
   // 💪 Handlers
   const paintSkyfieldCanvas = useMemo(
-    () => createPainter({ isOnCanvas, loadSkyfieldIcon, tintSkyfieldIcon }),
+    () => canvasPainter({ isOnCanvas, loadSkyfieldIcon, tintSkyfieldIcon }),
     [isOnCanvas, loadSkyfieldIcon, tintSkyfieldIcon],
   );
 
@@ -59,12 +58,41 @@ export function useSkyfieldPainter(): UseSkyfieldPainterResult {
 
 // 🔏 Private Functions
 
-/** The painter over one set of tools. */
-function createPainter(
-  tools: Readonly<PaintTools>,
+/** Sizes a canvas to the window and draws the shapes, then the tuning view's marks. */
+function canvasPainter(
+  painting: Readonly<Painting>,
 ): UseSkyfieldPainterResult["paintSkyfieldCanvas"] {
   return (canvas, shapes, frame) => {
-    paintCanvas({ canvas, frame, tools }, shapes);
+    const context = prepareCanvas(canvas, frame.viewport);
+
+    if (context === null) {
+      return;
+    }
+
+    for (const shape of shapes) {
+      switch (shape.kind) {
+        case "dots": {
+          paintDots(context, shape);
+          break;
+        }
+        case "glows": {
+          paintGlows(context, shape);
+          break;
+        }
+        case "mark": {
+          paintMark(context, shape, { painting, viewport: frame.viewport });
+          break;
+        }
+        case "path": {
+          paintPath(context, shape);
+          break;
+        }
+      }
+    }
+
+    if (frame.tuning) {
+      paintTuning(context, frame, frame.tuning);
+    }
   };
 }
 
@@ -155,51 +183,6 @@ function fillPath(
   }
 }
 
-/** Sizes a canvas to the window and draws the shapes, then the tuning view's marks. */
-function paintCanvas(
-  {
-    canvas,
-    frame,
-    tools,
-  }: Readonly<{
-    canvas: HTMLCanvasElement;
-    frame: SkyfieldFrame;
-    tools: Readonly<PaintTools>;
-  }>,
-  shapes: readonly SkyfieldShape[],
-): void {
-  const context = prepareCanvas(canvas, frame.viewport);
-
-  if (context === null) {
-    return;
-  }
-
-  for (const shape of shapes) {
-    switch (shape.kind) {
-      case "dots": {
-        paintDots(context, shape);
-        break;
-      }
-      case "glows": {
-        paintGlows(context, shape);
-        break;
-      }
-      case "mark": {
-        paintMark(context, shape, { tools, viewport: frame.viewport });
-        break;
-      }
-      case "path": {
-        paintPath(context, shape);
-        break;
-      }
-    }
-  }
-
-  if (frame.tuning) {
-    paintTuning(context, frame, frame.tuning);
-  }
-}
-
 /** One color's dots, filled as one path. */
 function paintDots(
   context: CanvasRenderingContext2D,
@@ -244,13 +227,13 @@ function paintMark(
   context: CanvasRenderingContext2D,
   mark: SkyfieldMark,
   {
-    tools,
+    painting,
     viewport,
-  }: Readonly<{ tools: Readonly<PaintTools>; viewport: Viewport }>,
+  }: Readonly<{ painting: Readonly<Painting>; viewport: Viewport }>,
 ): void {
   const { alpha, icons, point, scale } = mark;
   // Farther than any mark reaches from its point.
-  if (!tools.isOnCanvas(viewport, point, 200 * scale)) {
+  if (!painting.isOnCanvas(viewport, point, 200 * scale)) {
     return;
   }
 
@@ -264,8 +247,8 @@ function paintMark(
   const { a } = context.getTransform();
 
   for (const { color, size, url, x, y } of icons) {
-    const image = tools.loadSkyfieldIcon(url);
-    const tinted = image && tools.tintSkyfieldIcon(image, color, size * a);
+    const image = painting.loadSkyfieldIcon(url);
+    const tinted = image && painting.tintSkyfieldIcon(image, color, size * a);
 
     if (tinted) {
       context.drawImage(tinted, x, y, size, size);

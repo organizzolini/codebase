@@ -1,8 +1,9 @@
 import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
-import { createElement } from "react";
+import { createElement, useMemo } from "react";
 
 import { AttributeLead } from "../../../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import { normalizeSlug } from "../../../../../../../skyfield/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   SKYFIELD_APSIDES,
@@ -11,16 +12,11 @@ import {
 } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.constants";
 import {
   CONSTELLATIONS,
-  EMPTY_SKYFIELD_ALMANAC,
-  EMPTY_SKYFIELD_DETAILS,
   SKYFIELD_BODIES,
   ZODIAC_SIGNS,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
-
-import {
-  HIDDEN_DESCRIPTIONS,
-  SKYFIELD_TARGET_ICONS,
-} from "./use-skyfield-focus.constants";
+import { SKYFIELD_TARGET_ICONS } from "../use-skyfield-focus/use-skyfield-focus.constants";
+import { useSkyfieldHiddenRows } from "../use-skyfield-hidden-rows/use-skyfield-hidden-rows";
 
 import type { SkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
@@ -30,89 +26,69 @@ import type {
   SkyfieldNamedStar,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
 import type {
-  FocusMenuTools,
-  SkyfieldHiddenReason,
-} from "./use-skyfield-focus.types";
+  FocusMenuLinks,
+  UseSkyfieldFocusMenuParameters,
+  UseSkyfieldFocusMenuResult,
+} from "./use-skyfield-focus-menu.types";
 import type { QueryMenuNode } from "@codebase/presentation";
 
-// 🌎 Public Functions
+// 🧩 Hook
 
-/** The Focus menu: every target, in branches, each row valued as the link writes it. */
-export function buildSkyfieldFocusMenu(
-  context: Readonly<{
-    almanac: Readonly<SkyfieldAlmanacSnapshot>;
-    details: Readonly<SkyfieldDetailsSnapshot>;
-    target: SkyfieldTarget | undefined;
-    tools: Readonly<FocusMenuTools>;
-  }>,
-): QueryMenuNode[] {
-  const { almanac, details, target, tools } = context;
-  const focused = target && tools.formatSkyfieldTarget(target);
+/**
+ * Builds the Focus menu's rows from what the sky has loaded, hidden ones marked.
+ */
+export function useSkyfieldFocusMenu(
+  parameters: Readonly<UseSkyfieldFocusMenuParameters>,
+): UseSkyfieldFocusMenuResult {
+  const { almanac, lines, loaded, target } = parameters;
 
-  return [
-    { label: SKYFIELD_TARGET_NAMES.sky.whole, value: "sky:whole" },
-    buildBodiesBranch(details, tools),
-    buildSignsBranch(tools),
-    buildConstellationsBranch(details, { focused, tools }),
-    ...buildStarsBranch(details.namedStars, { target, tools }),
-    ...buildAspectsBranch(almanac, { focused, tools }),
-    ...buildEclipsesBranch(almanac, { target, tools }),
-    buildSeasonsBranch(tools),
-  ];
-}
+  // 🪝 Hooks
+  const { formatSkyfieldTarget, nameSkyfieldTarget } = useSkyfieldTargetLinks();
+  const { markHiddenSkyfieldRows } = useSkyfieldHiddenRows();
+  // Memoized, as hundreds of rows need no rebuild while the camera moves.
+  const { details, items } = useMemo(() => {
+    // No figure is drawn while the lines are off.
+    const drawn = lines
+      ? loaded
+      : { ...loaded, drawnConstellations: new Set<string>() };
+    const context = { almanac, details: drawn, target };
+    const links = { formatSkyfieldTarget, nameSkyfieldTarget };
 
-/** Why a target is unseen once loaded: the filter, else the drawn sky. */
-export function findSkyfieldHiddenReason(
-  target: SkyfieldTarget | undefined,
-  {
+    const focused = target && formatSkyfieldTarget(target);
+    // Written here: a function of its own would pass the call depth limit.
+    const rows: QueryMenuNode[] = [
+      { label: SKYFIELD_TARGET_NAMES.sky.whole, value: "sky:whole" },
+      buildBodiesBranch(drawn, links),
+      buildSignsBranch(links),
+      buildConstellationsBranch(drawn, { focused, links }),
+      ...buildStarsBranch(drawn.namedStars, { links, target }),
+      ...buildAspectsBranch(almanac, { focused, links }),
+      ...buildEclipsesBranch(almanac, { links, target }),
+      buildSeasonsBranch(links),
+    ];
+
+    return { details: drawn, items: markHiddenSkyfieldRows(rows, context) };
+  }, [
     almanac,
+    formatSkyfieldTarget,
+    lines,
+    loaded,
+    markHiddenSkyfieldRows,
+    nameSkyfieldTarget,
+    target,
+  ]);
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🎁 Result
+  return {
     details,
-    tools,
-  }: Readonly<{
-    almanac: Readonly<SkyfieldAlmanacSnapshot>;
-    details: Readonly<SkyfieldDetailsSnapshot>;
-    tools: Readonly<Pick<FocusMenuTools, "listTargetBodySlugs">>;
-  }>,
-): SkyfieldHiddenReason | undefined {
-  // The kinds made of no bodies are always there.
-  const slugs = tools.listTargetBodySlugs(target);
-
-  // A loop rather than a predicate keeps the call stacks shallow.
-  for (const slug of almanac === EMPTY_SKYFIELD_ALMANAC ? [] : slugs) {
-    if (!almanac.bodies.includes(slug)) {
-      return "filter";
-    }
-  }
-
-  return isMissingFromSky(target, slugs, details) ? "sky" : undefined;
-}
-
-/** Says why each hidden row cannot be picked; the focused one still can. */
-export function markHiddenSkyfieldRows(
-  items: QueryMenuNode[],
-  context: Parameters<typeof buildSkyfieldFocusMenu>[0],
-): QueryMenuNode[] {
-  const { target, tools } = context;
-  const focused = target && tools.formatSkyfieldTarget(target);
-  // A queue, not recursion, to keep the call stacks shallow.
-  const rows = [...items];
-
-  for (const row of rows) {
-    rows.push(...(row.children ?? []));
-
-    const listed = parseSkyfieldTarget(row.value);
-    const descriptions = listed && HIDDEN_DESCRIPTIONS[listed.kind];
-    // Only the kinds with something to say are asked why.
-    const reason = descriptions && findSkyfieldHiddenReason(listed, context);
-    const description = reason && descriptions[reason];
-
-    if (description !== undefined) {
-      row.note = description;
-      row.disabled = row.value !== focused;
-    }
-  }
-
-  return items;
+    items,
+  };
 }
 
 // 🔏 Private Functions
@@ -124,10 +100,10 @@ function buildAspectsBranch(
   almanac: Readonly<SkyfieldAlmanacSnapshot>,
   {
     focused,
-    tools,
+    links,
   }: Readonly<{
     focused: string | undefined;
-    tools: Readonly<FocusMenuTools>;
+    links: Readonly<FocusMenuLinks>;
   }>,
 ): QueryMenuNode[] {
   const rows = new Map<string, QueryMenuNode>();
@@ -139,7 +115,7 @@ function buildAspectsBranch(
       continue;
     }
 
-    const value = tools.formatSkyfieldTarget(listed);
+    const value = links.formatSkyfieldTarget(listed);
     const names: (string | undefined)[] = [];
 
     // A pattern's name leaves its bodies out, so the note says them.
@@ -149,7 +125,7 @@ function buildAspectsBranch(
 
     rows.set(value, {
       ...(names.length > 0 && { note: names.join(", ") }),
-      label: tools.nameSkyfieldTarget(listed),
+      label: links.nameSkyfieldTarget(listed),
       value,
     });
   }
@@ -172,10 +148,14 @@ function buildAspectsBranch(
 /** Builds the Bodies folder. */
 function buildBodiesBranch(
   details: Readonly<SkyfieldDetailsSnapshot>,
-  tools: Readonly<FocusMenuTools>,
+  links: Readonly<FocusMenuLinks>,
 ): QueryMenuNode {
-  const bySlug = new Map(details.bodies.map((body) => [body.slug, body]));
+  const bySlug = new Map<string, SkyfieldDetailsSnapshot["bodies"][number]>();
   const children: QueryMenuNode[] = [];
+
+  for (const detail of details.bodies) {
+    bySlug.set(detail.slug, detail);
+  }
 
   for (const body of SKYFIELD_BODIES) {
     const detail = bySlug.get(body.slug);
@@ -187,7 +167,7 @@ function buildBodiesBranch(
         detail === undefined
           ? "Center in view"
           : `${detail.signDegrees.toFixed(0)}° ${detail.signName} · center in view`,
-      value: tools.formatSkyfieldTarget({ kind: "body", slug: body.slug }),
+      value: links.formatSkyfieldTarget({ kind: "body", slug: body.slug }),
     });
   }
 
@@ -205,15 +185,16 @@ function buildConstellationsBranch(
   details: Readonly<SkyfieldDetailsSnapshot>,
   {
     focused,
-    tools,
+    links,
   }: Readonly<{
     focused: string | undefined;
-    tools: Readonly<FocusMenuTools>;
+    links: Readonly<FocusMenuLinks>;
   }>,
 ): QueryMenuNode {
-  const byName = new Map(
-    details.constellations.map((entry) => [entry.name, entry]),
-  );
+  const byName = new Map<
+    string,
+    SkyfieldDetailsSnapshot["constellations"][number]
+  >();
   const buckets: Record<ConstellationRegion, QueryMenuNode[]> = {
     equatorial: [],
     northern: [],
@@ -222,9 +203,13 @@ function buildConstellationsBranch(
     zodiac: [],
   };
 
+  for (const detail of details.constellations) {
+    byName.set(detail.name, detail);
+  }
+
   for (const entry of CONSTELLATIONS) {
     const detail = byName.get(entry.name);
-    const value = tools.formatSkyfieldTarget({
+    const value = links.formatSkyfieldTarget({
       kind: "constellation",
       slug: normalizeSlug(entry.name),
     });
@@ -299,11 +284,11 @@ function buildConstellationsBranch(
 function buildEclipsesBranch(
   almanac: Readonly<SkyfieldAlmanacSnapshot>,
   {
+    links,
     target,
-    tools,
   }: Readonly<{
+    links: Readonly<FocusMenuLinks>;
     target: SkyfieldTarget | undefined;
-    tools: Readonly<FocusMenuTools>;
   }>,
 ): QueryMenuNode[] {
   const kinds = new Set<"lunar" | "solar">();
@@ -320,7 +305,7 @@ function buildEclipsesBranch(
   for (const slug of kinds) {
     children.push({
       label: SKYFIELD_TARGET_NAMES.eclipse[slug],
-      value: tools.formatSkyfieldTarget({ kind: "eclipse", slug }),
+      value: links.formatSkyfieldTarget({ kind: "eclipse", slug }),
     });
   }
 
@@ -340,7 +325,7 @@ function buildEclipsesBranch(
 }
 
 /** Builds the Seasons folder: seasons, the eight divisions and Earth's apsides. */
-function buildSeasonsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
+function buildSeasonsBranch(links: Readonly<FocusMenuLinks>): QueryMenuNode {
   const seasons: QueryMenuNode[] = [];
   const divisions: QueryMenuNode[] = [];
 
@@ -351,14 +336,14 @@ function buildSeasonsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
       seasons.push({
         label: seasonName,
         note: `${String(longitudeDegrees)}°–${String(longitudeDegrees + 90)}° ecliptic`,
-        value: tools.formatSkyfieldTarget({ kind: "season", slug }),
+        value: links.formatSkyfieldTarget({ kind: "season", slug }),
       });
     }
 
     divisions.push({
       label: name,
       note: `${String(longitudeDegrees)}° ecliptic`,
-      value: tools.formatSkyfieldTarget({ kind: "division", slug }),
+      value: links.formatSkyfieldTarget({ kind: "division", slug }),
     });
   }
 
@@ -366,7 +351,7 @@ function buildSeasonsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
     divisions.push({
       label: SKYFIELD_APSIDES[slug].name,
       note: `${String(SKYFIELD_APSIDES[slug].longitudeDegrees)}° ecliptic`,
-      value: tools.formatSkyfieldTarget({ kind: "apsis", slug }),
+      value: links.formatSkyfieldTarget({ kind: "apsis", slug }),
     });
   }
 
@@ -382,7 +367,7 @@ function buildSeasonsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
 }
 
 /** Builds the Zodiac signs folder. */
-function buildSignsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
+function buildSignsBranch(links: Readonly<FocusMenuLinks>): QueryMenuNode {
   const children: QueryMenuNode[] = [];
 
   for (const sign of ZODIAC_SIGNS) {
@@ -390,7 +375,7 @@ function buildSignsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
       icon: createElement(AttributeLead, { label: sign.name }),
       label: sign.name,
       note: `${String(sign.midpointLongitude - 15)}°–${String(sign.midpointLongitude + 15)}° ecliptic · center in view`,
-      value: tools.formatSkyfieldTarget({ kind: "sign", slug: sign.slug }),
+      value: links.formatSkyfieldTarget({ kind: "sign", slug: sign.slug }),
     });
   }
 
@@ -407,11 +392,11 @@ function buildSignsBranch(tools: Readonly<FocusMenuTools>): QueryMenuNode {
 function buildStarsBranch(
   namedStars: readonly SkyfieldNamedStar[],
   {
+    links,
     target,
-    tools,
   }: Readonly<{
+    links: Readonly<FocusMenuLinks>;
     target: SkyfieldTarget | undefined;
-    tools: Readonly<FocusMenuTools>;
   }>,
 ): QueryMenuNode[] {
   const names = new Map<number, null | string | undefined>();
@@ -430,8 +415,8 @@ function buildStarsBranch(
     const star: SkyfieldTarget = { hipparcosNumber, kind: "star" };
 
     children.push({
-      label: tools.nameSkyfieldTarget(star, name),
-      value: tools.formatSkyfieldTarget(star),
+      label: links.nameSkyfieldTarget(star, name),
+      value: links.formatSkyfieldTarget(star),
     });
   }
 
@@ -459,35 +444,6 @@ function isFilteredOut(
     details.constellations.length > 0 &&
     (detail === undefined || detail.stars.length === 0)
   );
-}
-
-/** Whether the committed sky leaves out what the target draws. */
-function isMissingFromSky(
-  target: SkyfieldTarget | undefined,
-  bodySlugs: readonly string[],
-  details: Readonly<SkyfieldDetailsSnapshot>,
-): boolean {
-  // Playback's bodies alone carry the empty sets on, until a sky is committed.
-  if (details.drawnStars === EMPTY_SKYFIELD_DETAILS.drawnStars) {
-    return false;
-  }
-
-  if (target?.kind === "constellation") {
-    return !details.drawnConstellations.has(target.slug);
-  }
-
-  if (target?.kind === "star") {
-    return !details.drawnStars.has(target.hipparcosNumber);
-  }
-
-  // Listed but not drawn: the API cannot place every body.
-  const missing = new Set(bodySlugs);
-
-  for (const { slug } of details.bodies) {
-    missing.delete(slug);
-  }
-
-  return missing.size > 0;
 }
 
 /** The aspects and patterns the almanac holds now, as the link writes them. */

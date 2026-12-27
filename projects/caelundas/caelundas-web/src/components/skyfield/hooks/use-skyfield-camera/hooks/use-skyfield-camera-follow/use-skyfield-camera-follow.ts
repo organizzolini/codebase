@@ -8,7 +8,6 @@ import {
   MINIMUM_ZOOM,
 } from "../../use-skyfield-camera.constants";
 import { useSkyfieldEasing } from "../use-skyfield-motion/hooks/use-skyfield-easing/use-skyfield-easing";
-import { useSkyfieldMotionLoop } from "../use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop";
 
 import type { UseSkyfieldGeometryResult } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
 import type {
@@ -29,7 +28,13 @@ import type {
 export function useSkyfieldCameraFollow(
   parameters: Readonly<SkyfieldFollowParameters>,
 ): UseSkyfieldCameraFollowResult {
-  const { motionReference, target } = parameters;
+  const {
+    createPlaybackListener,
+    motionReference,
+    renderMotionFrame,
+    startMotionLoop,
+    target,
+  } = parameters;
 
   // 🪝 Hooks
   const { clampNumber } = useSkyfieldGeometry();
@@ -37,8 +42,6 @@ export function useSkyfieldCameraFollow(
     useSkyfieldStore();
   const { subscribeSkyfieldPlaybackFrame } = useSkyfieldPlayback();
   const { prefersReducedMotion } = useSkyfieldEasing();
-  const { createPlaybackListener, renderMotionFrame, startMotionLoop } =
-    useSkyfieldMotionLoop();
 
   // 🏗 Setup
 

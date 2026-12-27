@@ -20,7 +20,6 @@ const { computeSiderealDegrees } = renderHook(() => useSkyfieldGeometry())
   .result.current;
 const {
   advanceSkyfieldPlayback,
-  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   toggleSkyfieldPlayback,
@@ -84,7 +83,7 @@ async function renderSky(
 describe(useSkyfield, () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
     vi.restoreAllMocks();
   });
 
@@ -610,7 +609,7 @@ describe(useSkyfield, () => {
     });
 
     act(() => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     });
 
     await waitFor(() => {
@@ -622,8 +621,8 @@ describe(useSkyfield, () => {
     expect(result.current.sky?.sky.localSiderealDegrees).toBe(0);
 
     act(() => {
-      advanceSkyfieldPlayback(playbackTools, 0.5);
-      toggleSkyfieldPlayback(playbackTools);
+      advanceSkyfieldPlayback(0.5);
+      toggleSkyfieldPlayback();
     });
 
     await waitFor(() => {

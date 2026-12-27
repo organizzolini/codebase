@@ -8,7 +8,7 @@ import {
   createSkyfieldScene,
   createSkyfieldView,
 } from "../../../../../../../../../testing/browser/skyfield-scene";
-import { useSkyfieldWheelShapes } from "../../../../../skyfield-canvas/hooks/use-skyfield-wheel/hooks/use-skyfield-wheel-shapes/use-skyfield-wheel-shapes";
+import { useSkyfieldWheel } from "../../../../../skyfield-canvas/hooks/use-skyfield-wheel/use-skyfield-wheel";
 
 import { useSkyfieldHitIndex } from "./use-skyfield-hit-index";
 
@@ -17,13 +17,6 @@ import type {
   SkyfieldShape,
 } from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type { SkyfieldView } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
-
-const {
-  shapeHexadecansAndApsides,
-  shapeSeasons,
-  shapeSignLabels,
-  shapeTicksArcAndSpokes,
-} = renderHook(() => useSkyfieldWheelShapes()).result.current;
 
 const scene = createSkyfieldScene({
   seasonLabels: [
@@ -58,6 +51,18 @@ const options = createSkyfieldOptions({
 
 const view = createSkyfieldView(scene);
 
+/** What the wheel draws for a view, signs first. */
+function drawWheel(drawn: SkyfieldView): readonly SkyfieldShape[] {
+  return renderHook(() =>
+    useSkyfieldWheel({ options, symbols: "emojis", view: drawn }),
+  ).result.current.wheelShapes;
+}
+
+/** Whether a shape is a zodiac sign's glyph. */
+function isSign(shape: SkyfieldShape): boolean {
+  return shape.kind === "mark" && shape.key?.startsWith("sign:") === true;
+}
+
 /** The boxes the hit index measures for a wheel's marks. */
 function measureLabels(
   wheelShapes: readonly SkyfieldShape[],
@@ -75,11 +80,7 @@ function measureLabels(
 
 /** The whole wheel inside the signs, bottom first. */
 function shapeWheel(drawn: SkyfieldView): SkyfieldShape[] {
-  return [
-    ...shapeTicksArcAndSpokes(drawn, "emojis"),
-    ...shapeSeasons(drawn),
-    ...shapeHexadecansAndApsides(drawn),
-  ];
+  return drawWheel(drawn).filter((shape) => !isSign(shape));
 }
 
 describe(useSkyfieldHitIndex, () => {
@@ -193,10 +194,7 @@ describe(useSkyfieldHitIndex, () => {
     it("boxes each label about its words", () => {
       installRecordingContext();
 
-      const boxes = measureLabels([
-        ...shapeSignLabels(view, options, "emojis"),
-        ...shapeWheel(view),
-      ]);
+      const boxes = measureLabels([...drawWheel(view)]);
       const season = boxes.find(({ key }) => key === "season:spring");
 
       expect(boxes.map(({ key }) => key)).toHaveLength(4);

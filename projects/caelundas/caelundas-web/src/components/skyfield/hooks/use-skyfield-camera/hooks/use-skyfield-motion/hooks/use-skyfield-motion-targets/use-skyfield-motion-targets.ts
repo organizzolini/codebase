@@ -1,9 +1,13 @@
+import { useMemo } from "react";
+
+import { useSkyfieldPlayback } from "../../../../../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+
 import type { SkyPoint } from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldTarget } from "../../../../../use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldBodyDetail } from "../../../../../use-skyfield/skyfield.types";
 import type { SkyfieldMotionState } from "../../../../use-skyfield-camera.types";
 import type {
-  SampleTools,
+  SampleReads,
   UseSkyfieldMotionTargetsResult,
 } from "./use-skyfield-motion-targets.types";
 
@@ -14,10 +18,21 @@ import type {
  */
 export function useSkyfieldMotionTargets(): UseSkyfieldMotionTargetsResult {
   // 🪝 Hooks
+  const { getSkyfieldPlaybackBracket, getSkyfieldPlaybackClockMs } =
+    useSkyfieldPlayback();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  // Inline closure: a callback's own frame would pass the call depth limit.
+  const sampling = useMemo(() => {
+    const clock = { getSkyfieldPlaybackBracket, getSkyfieldPlaybackClockMs };
+
+    return {
+      sampleAndApplyPlaybackFrame: (motion: SkyfieldMotionState): boolean =>
+        sampleFrame(clock, motion),
+    };
+  }, [getSkyfieldPlaybackBracket, getSkyfieldPlaybackClockMs]);
 
   // ♻️ Lifecycle
 
@@ -26,7 +41,7 @@ export function useSkyfieldMotionTargets(): UseSkyfieldMotionTargetsResult {
     followedTarget,
     readBodyTargets,
     resetMotionState,
-    sampleAndApplyPlaybackFrame,
+    ...sampling,
     shouldLockSidereal,
   };
 }
@@ -121,11 +136,11 @@ function resetMotionState(motion: SkyfieldMotionState): void {
 }
 
 /** Samples linearly interpolated body positions between two playback keyframes. */
-function sampleAndApplyPlaybackFrame(
+function sampleFrame(
   {
     getSkyfieldPlaybackBracket,
     getSkyfieldPlaybackClockMs,
-  }: Readonly<SampleTools>,
+  }: Readonly<SampleReads>,
   motion: SkyfieldMotionState,
 ): boolean {
   const clockMs = getSkyfieldPlaybackClockMs();

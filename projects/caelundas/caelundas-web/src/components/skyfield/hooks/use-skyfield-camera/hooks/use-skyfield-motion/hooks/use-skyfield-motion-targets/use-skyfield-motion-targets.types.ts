@@ -9,7 +9,7 @@ import type { SkyfieldMotionState } from "../../../../use-skyfield-camera.types"
 /**
  * What playback's clock is read with.
  */
-export type SampleTools = Pick<
+export type SampleReads = Pick<
   UseSkyfieldPlaybackResult,
   "getSkyfieldPlaybackBracket" | "getSkyfieldPlaybackClockMs"
 >;
@@ -37,10 +37,7 @@ export interface UseSkyfieldMotionTargetsResult {
   /**
    * Applies the clock's body positions.
    */
-  sampleAndApplyPlaybackFrame: (
-    tools: Readonly<SampleTools>,
-    motion: SkyfieldMotionState,
-  ) => boolean;
+  sampleAndApplyPlaybackFrame: (motion: SkyfieldMotionState) => boolean;
   /**
    * Whether the dome keeps its orientation.
    */

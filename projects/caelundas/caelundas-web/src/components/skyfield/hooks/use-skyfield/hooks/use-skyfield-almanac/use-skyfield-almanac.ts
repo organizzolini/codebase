@@ -17,13 +17,9 @@ import {
 import { useSkyfieldAlmanacRecords } from "./hooks/use-skyfield-almanac-records/use-skyfield-almanac-records";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type { SkyfieldAlmanacScanState } from "../../skyfield.types";
 import type {
-  SkyfieldAlmanacScanOptions,
-  SkyfieldAlmanacScanState,
-  SkyfieldAlmanacSnapshot,
-} from "../../skyfield.types";
-import type {
-  ScanTools,
+  ScanRecords,
   UseSkyfieldAlmanacResult,
 } from "./use-skyfield-almanac.types";
 import type { QueryFilterRule } from "@codebase/presentation";
@@ -49,7 +45,7 @@ export function useSkyfieldAlmanac(): UseSkyfieldAlmanacResult {
   // 💪 Handlers
   const scanSkyfieldCalendarEvents = useMemo(
     () =>
-      createScanner({
+      eventScanner({
         addAllowedBodySlugs,
         isEventActiveAt,
         recordAspectChords,
@@ -77,12 +73,49 @@ export function useSkyfieldAlmanac(): UseSkyfieldAlmanacResult {
 
 // 🔏 Private Functions
 
-/** The scanner over one set of recorders. */
-function createScanner(
-  tools: Readonly<ScanTools>,
-): UseSkyfieldAlmanacResult["scanSkyfieldCalendarEvents"] {
-  return (events, timeMs, options) =>
-    scanEvents(tools, { events, timeMs }, options);
+/** Extracts active celestial bodies, overlays, aspects, eclipses, signs, and wheel divisions from `calendarEvents`. */
+function eventScanner({
+  addAllowedBodySlugs,
+  isEventActiveAt,
+  recordAspectChords,
+  recordBodyEvents,
+  recordLuminaryEvents,
+  recordSignAndWheelAttributes,
+}: Readonly<ScanRecords>): UseSkyfieldAlmanacResult["scanSkyfieldCalendarEvents"] {
+  return (events, timeMs, { filter, focusBodySlugs = [] } = {}) => {
+    const activeMs = timeMs > 0 ? timeMs : Date.now();
+    const state = initializeScanState(filter);
+
+    // Keep every non-daily body in the loaded window plotted continuously (including through solar conjunctions).
+    for (const event of events) {
+      const bodySlugs = extractBodySlugs(event);
+
+      if (bodySlugs === undefined) {
+        continue;
+      }
+
+      addAllowedBodySlugs(state, bodySlugs);
+
+      if (isEventActiveAt(event, activeMs)) {
+        recordBodyEvents(state, event, { activeMs, bodySlugs });
+        recordLuminaryEvents(state, event);
+        recordSignAndWheelAttributes(state, event);
+        recordAspectChords(state, event, bodySlugs);
+      }
+    }
+
+    // Last, so a body already plotted keeps its place and the request its key.
+    addAllowedBodySlugs(state, focusBodySlugs);
+
+    return {
+      aspects: [...state.aspects.values()],
+      bodies: [...state.bodySlugs],
+      bodyEvents: state.bodyEvents,
+      eclipses: state.eclipses,
+      signs: [...state.signSlugs],
+      wheel: [...state.wheelTokens],
+    };
+  };
 }
 
 /** Expands a body, or body type, class or polarity, attribute key into concrete skyfield body slugs. */
@@ -163,59 +196,6 @@ function initializeScanState(
   }
 
   return state;
-}
-
-/** Extracts active celestial bodies, overlays, aspects, eclipses, signs, and wheel divisions from `calendarEvents`. */
-function scanEvents(
-  {
-    addAllowedBodySlugs,
-    isEventActiveAt,
-    recordAspectChords,
-    recordBodyEvents,
-    recordLuminaryEvents,
-    recordSignAndWheelAttributes,
-  }: Readonly<ScanTools>,
-  {
-    events,
-    timeMs,
-  }: Readonly<{
-    events: readonly CalendarEventRecord[];
-    timeMs: number;
-  }>,
-  { filter, focusBodySlugs = [] }: Readonly<SkyfieldAlmanacScanOptions> = {},
-): SkyfieldAlmanacSnapshot {
-  const activeMs = timeMs > 0 ? timeMs : Date.now();
-  const state = initializeScanState(filter);
-
-  // Keep every non-daily body in the loaded window plotted continuously (including through solar conjunctions).
-  for (const event of events) {
-    const bodySlugs = extractBodySlugs(event);
-
-    if (bodySlugs === undefined) {
-      continue;
-    }
-
-    addAllowedBodySlugs(state, bodySlugs);
-
-    if (isEventActiveAt(event, activeMs)) {
-      recordBodyEvents(state, event, { activeMs, bodySlugs });
-      recordLuminaryEvents(state, event);
-      recordSignAndWheelAttributes(state, event);
-      recordAspectChords(state, event, bodySlugs);
-    }
-  }
-
-  // Last, so a body already plotted keeps its place and the request its key.
-  addAllowedBodySlugs(state, focusBodySlugs);
-
-  return {
-    aspects: [...state.aspects.values()],
-    bodies: [...state.bodySlugs],
-    bodyEvents: state.bodyEvents,
-    eclipses: state.eclipses,
-    signs: [...state.signSlugs],
-    wheel: [...state.wheelTokens],
-  };
 }
 
 /** Seeds eclipse, lunar, synodic, or Wheel of the Year reference layers from a filter key. */

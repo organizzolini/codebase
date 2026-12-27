@@ -4,8 +4,6 @@ import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/component
 import { useSkyfieldStore } from "../../../use-skyfield-store/use-skyfield-store";
 import { REDUCED_MOTION_QUERY } from "../../../use-skyfield/skyfield.constants";
 
-import { useSkyfieldMotionLoop } from "./hooks/use-skyfield-motion-loop/use-skyfield-motion-loop";
-
 import type {
   SkyfieldCameraState,
   SkyfieldMotionState,
@@ -23,10 +21,9 @@ import type {
 export function useSkyfieldMotion(
   properties: Readonly<UseSkyfieldMotionProperties>,
 ): UseSkyfieldMotionResult {
-  const { target } = properties;
+  const { startMotionLoop, target } = properties;
 
   // 🪝 Hooks
-  const { startMotionLoop } = useSkyfieldMotionLoop();
   const { publishSkyfieldDrawing } = useSkyfieldStore();
   const motionReference = useReference<SkyfieldMotionState>(
     createInitialMotionState(target),

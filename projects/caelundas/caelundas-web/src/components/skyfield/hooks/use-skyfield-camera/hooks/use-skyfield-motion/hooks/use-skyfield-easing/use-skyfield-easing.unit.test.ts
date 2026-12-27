@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { createMotionState } from "../../../../../../../../../testing/browser/skyfield-motion";
 import { createSkyfieldOptions } from "../../../../../../../../../testing/browser/skyfield-scene";
 import { setReducedMotion } from "../../../../../../../../../testing/browser/viewport";
-import { useSkyfieldProjection } from "../../../../../../components/skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
 import { useSkyfieldStore } from "../../../../../use-skyfield-store/use-skyfield-store";
 import { useSkyfieldMotionLoop } from "../use-skyfield-motion-loop/use-skyfield-motion-loop";
 
@@ -16,8 +15,6 @@ import type {
 } from "../../../../use-skyfield-camera.types";
 
 const { driftSidereal } = renderHook(() => useSkyfieldEasing()).result.current;
-const { computeBackdropView } = renderHook(() => useSkyfieldProjection()).result
-  .current;
 const { renderMotionFrame } = renderHook(() => useSkyfieldMotionLoop()).result
   .current;
 const { getSkyfieldDrawing } = renderHook(() => useSkyfieldStore()).result
@@ -48,7 +45,7 @@ describe(useSkyfieldEasing, () => {
       const motion = createMotionState({ pixelsPerSecond: 3 });
       const { pole } = draw(motion)?.frame ?? { pole: { y: Number.NaN } };
 
-      expect(driftSidereal(computeBackdropView, motion, 2)).toBe(false);
+      expect(driftSidereal(motion, 2)).toBe(false);
       expect(motion.currentSidereal).toBeCloseTo(
         120 + ((2 * 3) / (300 - pole.y)) * (180 / Math.PI),
         9,
@@ -64,7 +61,7 @@ describe(useSkyfieldEasing, () => {
     ])("stays still %s", (_case, options) => {
       const motion = createMotionState(options);
 
-      expect(driftSidereal(computeBackdropView, motion, 1)).toBe(true);
+      expect(driftSidereal(motion, 1)).toBe(true);
       expect(motion.currentSidereal).toBe(120);
     });
 
@@ -73,15 +70,13 @@ describe(useSkyfieldEasing, () => {
 
       motion.options = createSkyfieldOptions();
 
-      expect(driftSidereal(computeBackdropView, motion, 1)).toBe(true);
+      expect(driftSidereal(motion, 1)).toBe(true);
     });
 
     it("stays still under reduced motion", () => {
       setReducedMotion(true);
 
-      expect(driftSidereal(computeBackdropView, createMotionState({}), 1)).toBe(
-        true,
-      );
+      expect(driftSidereal(createMotionState({}), 1)).toBe(true);
     });
   });
 });

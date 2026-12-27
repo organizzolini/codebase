@@ -1,20 +1,12 @@
 import { parseLayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_ASPECT_STYLES } from "../../../../components/layout-skyfield/layout-skyfield.constants";
-import {
-  CENTER_ALTITUDE_OFFSET_DEGREES,
-  DEFAULT_OBSERVER,
-  DEFAULT_OPTIONS,
-} from "../../../use-skyfield/skyfield.constants";
+import { DEFAULT_OPTIONS } from "../../../use-skyfield/skyfield.constants";
 import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
 import { SKYFIELD_TARGET_NAMES } from "../../use-skyfield-target.constants";
 
 import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
-import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "../../use-skyfield-target.types";
-import type {
-  PoseTools,
-  UseSkyfieldTargetLinksResult,
-} from "./use-skyfield-target-links.types";
+import type { UseSkyfieldTargetLinksResult } from "./use-skyfield-target-links.types";
 
 // 🧩 Hook
 
@@ -36,7 +28,6 @@ export function useSkyfieldTargetLinks(): UseSkyfieldTargetLinksResult {
     mergeSkyfieldChange,
     nameSkyfieldTarget,
     toLayoutViewSearch,
-    toPoseSearch,
     toTargetSearch,
   };
 }
@@ -67,18 +58,15 @@ function isFocused(
 /**
  * The link after a change: while focused, a pan releases the focus where the view is, and a zoom is always written.
  */
-function mergeSkyfieldChange(
-  tools: Readonly<PoseTools>,
-  {
-    next,
-    pose,
-    previous,
-  }: Readonly<{
-    next: Readonly<Partial<SkyfieldParameters>>;
-    pose: Readonly<SkyfieldCameraPose> | undefined;
-    previous: Readonly<Partial<SkyfieldParameters> & { layout?: unknown }>;
-  }>,
-): Partial<SkyfieldParameters> {
+function mergeSkyfieldChange({
+  next,
+  previous,
+  released,
+}: Readonly<{
+  next: Readonly<Partial<SkyfieldParameters>>;
+  previous: Readonly<Partial<SkyfieldParameters> & { layout?: unknown }>;
+  released: Readonly<Partial<SkyfieldParameters>> | undefined;
+}>): Partial<SkyfieldParameters> {
   const merged = { ...previous, ...next };
 
   if (!isFocused(previous) || "skyfield.focus" in next) {
@@ -88,7 +76,7 @@ function mergeSkyfieldChange(
   if ("skyfield.altBottom" in next || "skyfield.lon" in next) {
     return {
       ...previous,
-      ...(pose && toPoseSearch(tools, pose)),
+      ...released,
       ...next,
       "skyfield.focus": undefined,
     };
@@ -142,30 +130,6 @@ function toLayoutViewSearch(
   return enters === (parseLayoutName(from) === "skyfield")
     ? {}
     : toTargetSearch(enters ? { kind: "sky", slug: "whole" } : undefined);
-}
-
-/** Writes a camera pose as link keys, leaving a default out. */
-function toPoseSearch(
-  { roundAngle, wrapLongitude }: Readonly<PoseTools>,
-  pose: Readonly<SkyfieldCameraPose>,
-): Partial<SkyfieldParameters> {
-  const altBottom = roundAngle(
-    pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES,
-  );
-  const lon = wrapLongitude(pose.longitudeDegrees);
-  const vFov = roundAngle(
-    DEFAULT_OPTIONS.verticalFieldOfViewDegrees / pose.zoom,
-  );
-
-  return {
-    "skyfield.altBottom":
-      altBottom === DEFAULT_OPTIONS.bottomAltitudeDegrees
-        ? undefined
-        : altBottom,
-    "skyfield.lon": lon === DEFAULT_OBSERVER.longitudeDegrees ? undefined : lon,
-    "skyfield.vFov":
-      vFov === DEFAULT_OPTIONS.verticalFieldOfViewDegrees ? undefined : vFov,
-  };
 }
 
 /** Writes a target as link keys, or none, leaving the view to it. */

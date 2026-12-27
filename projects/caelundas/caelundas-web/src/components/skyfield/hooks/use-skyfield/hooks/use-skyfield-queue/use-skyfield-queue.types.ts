@@ -24,7 +24,7 @@ export interface PrimaryRequest {
 /**
  * What fetched frames are buffered and published with.
  */
-export type QueueTools = Pick<
+export type QueueStores = Pick<
   UseSkyfieldPlaybackResult,
   | "clearSkyfieldPlaybackKeyframes"
   | "getPlaybackKeyframeStepMs"

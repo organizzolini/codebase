@@ -11,7 +11,7 @@ import type { UseSkyfieldAlmanacRecordsResult } from "./hooks/use-skyfield-alman
 /**
  * What events are scanned with.
  */
-export type ScanTools = Pick<UseSkyfieldPlaybackResult, "isEventActiveAt"> &
+export type ScanRecords = Pick<UseSkyfieldPlaybackResult, "isEventActiveAt"> &
   UseSkyfieldAlmanacRecordsResult;
 
 /**

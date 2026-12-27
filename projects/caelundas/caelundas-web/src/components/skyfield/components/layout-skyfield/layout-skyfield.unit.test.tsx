@@ -28,7 +28,6 @@ import type {
 
 const {
   getSkyfieldPlaybackClockMs,
-  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   subscribeSkyfieldPlaybackFrame,
@@ -40,7 +39,7 @@ const { publishSkyfieldDetails, publishSkyfieldProjection } = renderHook(() =>
 
 describe(LayoutSkyfield, () => {
   afterEach(() => {
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
     publishSkyfieldProjection();
     vi.useRealTimers();
   });
@@ -97,7 +96,7 @@ describe(LayoutSkyfield, () => {
     vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
 
     act(() => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     });
 
     act(() => {
@@ -194,7 +193,7 @@ describe(LayoutSkyfield, () => {
     vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
     setSkyfieldPlaybackRange(0, 86_400_000);
     act(() => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     });
     act(() => {
       frameCallback?.(performance.now() + 50);

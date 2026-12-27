@@ -16,7 +16,6 @@ const {
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
   isEventActiveAt,
-  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   setSkyfieldPlaybackSpeed,
@@ -82,7 +81,6 @@ describe(useSkyfieldPlayback, () => {
       getSkyfieldPlaybackBracket: expect.any(Function) as unknown,
       getSkyfieldPlaybackClockMs: expect.any(Function) as unknown,
       isEventActiveAt: expect.any(Function) as unknown,
-      playbackTools: expect.any(Object) as unknown,
       releaseSkyfieldPlaybackFrames: expect.any(Function) as unknown,
       resetSkyfieldPlayback: expect.any(Function) as unknown,
       setSkyfieldPlaybackRange: expect.any(Function) as unknown,
@@ -151,7 +149,7 @@ describe(useSkyfieldPlayback, () => {
     });
 
     // Advance while paused is a no-op
-    advanceSkyfieldPlayback(playbackTools, 1);
+    advanceSkyfieldPlayback(1);
 
     expect(getSkyfieldPlaybackClockMs()).toBe(start);
 
@@ -165,11 +163,11 @@ describe(useSkyfieldPlayback, () => {
       drawnStars,
       namedStars: [],
     });
-    toggleSkyfieldPlayback(playbackTools);
+    toggleSkyfieldPlayback();
     // Ensure UI sync throttle (>100ms) fires during active playback
     const nowSpy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 250);
 
-    advanceSkyfieldPlayback(playbackTools, 0.25);
+    advanceSkyfieldPlayback(0.25);
     nowSpy.mockRestore();
 
     expect(getSkyfieldPlaybackClockMs()).toBe(start + DAY_STEP / 2);
@@ -180,7 +178,7 @@ describe(useSkyfieldPlayback, () => {
     expect(getSkyfieldDetails().drawnStars).toBe(drawnStars);
     expect(getSkyfieldDetails().drawnConstellations).toBe(drawnConstellations);
 
-    advanceSkyfieldPlayback(playbackTools, 0.25);
+    advanceSkyfieldPlayback(0.25);
 
     // Advances to end of first contiguous bracket, NOT past the gap to `end`
     expect(getSkyfieldPlaybackClockMs()).toBe(start + DAY_STEP);
@@ -189,7 +187,7 @@ describe(useSkyfieldPlayback, () => {
     );
 
     // Attempting to advance across the gap stalls safely instead of jumping across months
-    advanceSkyfieldPlayback(playbackTools, 1);
+    advanceSkyfieldPlayback(1);
 
     expect(getSkyfieldPlaybackClockMs()).toBe(start + DAY_STEP);
 
@@ -211,7 +209,7 @@ describe(useSkyfieldPlayback, () => {
     });
 
     // Pausing and resetting syncs live body details to rangeStart, keeping the stars
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
 
     expect(getSkyfieldDetails().namedStars).toStrictEqual(namedStars);
 
@@ -226,7 +224,7 @@ describe(useSkyfieldPlayback, () => {
       bodies: [makeMoon(355, 23.5)],
       timeMs: start,
     });
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
 
     expect(
       getSkyfieldDetails().bodies[0]?.eclipticLongitudeDegrees,
@@ -236,11 +234,11 @@ describe(useSkyfieldPlayback, () => {
       bodies: [],
       timeMs: start + DAY_STEP,
     });
-    toggleSkyfieldPlayback(playbackTools);
+    toggleSkyfieldPlayback();
 
     const lateNow = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 500);
 
-    advanceSkyfieldPlayback(playbackTools, 0.25);
+    advanceSkyfieldPlayback(0.25);
     lateNow.mockRestore();
 
     expect(
@@ -267,8 +265,8 @@ describe(useSkyfieldPlayback, () => {
 
     expect(getSkyfieldPlayback().loop).toBe(true);
 
-    toggleSkyfieldPlayback(playbackTools);
-    advanceSkyfieldPlayback(playbackTools, 2);
+    toggleSkyfieldPlayback();
+    advanceSkyfieldPlayback(2);
 
     expect(getSkyfieldPlayback().playing).toBe(true);
     expect(getSkyfieldPlayback().currentTimeMs).toBe(start);
@@ -284,12 +282,12 @@ describe(useSkyfieldPlayback, () => {
       bodies: [makeMoon(20, 2)],
       timeMs: end,
     });
-    advanceSkyfieldPlayback(playbackTools, 2);
+    advanceSkyfieldPlayback(2);
 
     expect(getSkyfieldPlayback().playing).toBe(false);
     expect(getSkyfieldPlayback().currentTimeMs).toBe(end);
 
-    toggleSkyfieldPlayback(playbackTools);
+    toggleSkyfieldPlayback();
 
     expect(getSkyfieldPlayback().playing).toBe(true);
     expect(getSkyfieldPlayback().currentTimeMs).toBe(start);

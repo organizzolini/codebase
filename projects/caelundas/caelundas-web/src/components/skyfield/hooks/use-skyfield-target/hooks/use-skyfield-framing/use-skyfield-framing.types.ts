@@ -15,7 +15,7 @@ import type {
 /**
  * What a target is framed with.
  */
-export type FramingTools = Pick<
+export type FramingProjection = Pick<
   UseSkyfieldGeometryResult,
   "clampNumber" | "eclipticToEquatorial"
 > &
@@ -29,14 +29,9 @@ export interface UseSkyfieldFramingResult {
    * The pose centering a target on the sky.
    */
   frameSkyfieldTarget: (
-    tools: Readonly<FramingTools>,
     target: SkyfieldTarget,
     context: SkyfieldFramingContext,
   ) => SkyfieldCameraPose | undefined;
-  /**
-   * What a target is framed with.
-   */
-  framingTools: FramingTools;
   /**
    * The bodies a target is made of.
    */
@@ -47,7 +42,6 @@ export interface UseSkyfieldFramingResult {
    * A target's points on the plane.
    */
   locateSkyfieldTarget: (
-    tools: Readonly<FramingTools>,
     target: SkyfieldTarget,
     context: SkyfieldLocateContext,
   ) => readonly SkyfieldBodyPoint[] | undefined;

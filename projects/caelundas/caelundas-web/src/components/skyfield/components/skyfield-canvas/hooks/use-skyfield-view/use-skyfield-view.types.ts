@@ -116,7 +116,7 @@ export interface UseSkyfieldViewResult {
 /** A frame, and how sky coordinates fall on it. */
 export interface ViewPlane {
   frame: SkyfieldFrame;
-  projectCoordinates: ViewTools["projectCoordinates"];
+  projectCoordinates: ViewProjection["projectCoordinates"];
 }
 
 /** The window the sky is drawn in, in CSS pixels. */
@@ -126,7 +126,7 @@ export interface Viewport {
 }
 
 /** The projection a view is made with. */
-export type ViewTools = Pick<
+export type ViewProjection = Pick<
   UseSkyfieldProjectionResult,
   "computeEclipticLongitude" | "projectCoordinates" | "projectSkyPoint"
 >;

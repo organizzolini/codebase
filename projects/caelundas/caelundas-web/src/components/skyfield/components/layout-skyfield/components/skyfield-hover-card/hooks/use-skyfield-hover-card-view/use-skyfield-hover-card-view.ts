@@ -13,7 +13,7 @@ import type {
   SkyfieldHoverCardView,
 } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
-  CardTools,
+  CardReads,
   UseSkyfieldHoverCardViewResult,
 } from "./use-skyfield-hover-card-view.types";
 
@@ -56,14 +56,14 @@ export function useSkyfieldHoverCardView(): UseSkyfieldHoverCardViewResult {
 
 /** Formats a body hover card view, including active `calendarEvents` badges for that body. */
 function formatBodyCard(
-  tools: Readonly<CardTools>,
+  reads: Readonly<CardReads>,
   body: Readonly<SkyfieldBodyDetail>,
   position: Readonly<{ left: number; top: number }>,
 ): SkyfieldHoverCardView {
   const activeEvents =
-    body.events ?? tools.getSkyfieldAlmanac().bodyEvents.get(body.slug);
+    body.events ?? reads.getSkyfieldAlmanac().bodyEvents.get(body.slug);
   const chips = (activeEvents ?? []).map((entry) => entry.name);
-  const { dignity, stage } = tools.resolveSkyfieldOutline(activeEvents ?? []);
+  const { dignity, stage } = reads.resolveSkyfieldOutline(activeEvents ?? []);
 
   return {
     attributes: [
@@ -94,13 +94,13 @@ function formatBodyCard(
 
 /** Builds structured display lines for a hovered body, star, or constellation. */
 function formatCard(
-  tools: Readonly<CardTools>,
+  reads: Readonly<CardReads>,
   target: Readonly<SkyfieldHoverCardTarget>,
 ): SkyfieldHoverCardView | undefined {
-  const position = tools.clampCardPosition(target.x ?? 0, target.y ?? 0);
+  const position = reads.clampCardPosition(target.x ?? 0, target.y ?? 0);
 
   if (target.body !== undefined) {
-    return formatBodyCard(tools, target.body, position);
+    return formatBodyCard(reads, target.body, position);
   }
 
   if (target.star !== undefined) {

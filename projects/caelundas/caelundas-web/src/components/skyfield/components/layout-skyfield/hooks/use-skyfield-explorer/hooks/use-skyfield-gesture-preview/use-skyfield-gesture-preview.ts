@@ -22,8 +22,8 @@ import type {
 import type { UseSkyfieldPendingWriteResult } from "../use-skyfield-pending-write/use-skyfield-pending-write.types";
 import type {
   PanDelta,
+  PreviewCamera,
   PreviewContext,
-  PreviewTools,
   SkyfieldGesturePreview,
   UseSkyfieldGesturePreviewResult,
   ZoomContext,
@@ -45,7 +45,7 @@ export function useSkyfieldGesturePreview(
     publishLiveSkyfieldCamera,
   } = useSkyfieldStore();
   const preview: SkyfieldGesturePreview = useMemo(() => {
-    const tools = {
+    const camera = {
       clampNumber,
       getSkyfieldCameraPose,
       getSkyfieldProjection,
@@ -60,21 +60,21 @@ export function useSkyfieldGesturePreview(
         current: Readonly<SkyfieldViewPosition>,
         delta: Readonly<PanDelta>,
         surface: HTMLDivElement | null,
-      ) => panPosition(tools, current, { delta, surface }),
+      ) => panPosition(camera, current, { delta, surface }),
       hasPendingPan,
       previewZoom: (
         fieldOfViewDegrees: number,
         context: Readonly<ZoomContext>,
       ) => {
-        zoomPreview(tools, fieldOfViewDegrees, context);
+        zoomPreview(camera, fieldOfViewDegrees, context);
       },
       readGestureStart: (state: Readonly<SkyfieldExplorerState>) =>
-        gestureStart(tools, state),
+        gestureStart(camera, state),
       schedulePreview: (
         position: Readonly<SkyfieldViewPosition>,
         context: Readonly<PreviewContext>,
       ) => {
-        startPreview(tools, position, context);
+        startPreview(camera, position, context);
       },
     };
   }, [
@@ -101,7 +101,7 @@ export function useSkyfieldGesturePreview(
 
 /** A field of view rounded for the link and kept within the zoom limits. */
 function clampFieldOfView(
-  { clampNumber, roundAngle }: Readonly<PreviewTools>,
+  { clampNumber, roundAngle }: Readonly<PreviewCamera>,
   degrees: number,
 ): number {
   return clampNumber(
@@ -113,24 +113,24 @@ function clampFieldOfView(
 
 /** Where a gesture moves from: an unwritten pan, else the pose on screen. */
 function gestureStart(
-  tools: Readonly<PreviewTools>,
+  camera: Readonly<PreviewCamera>,
   state: Readonly<SkyfieldExplorerState>,
 ): SkyfieldViewPosition {
-  const pose = tools.getSkyfieldCameraPose();
+  const pose = camera.getSkyfieldCameraPose();
 
   if (pose === undefined || hasPendingPan(state)) {
     return state.pending;
   }
 
   return {
-    bottomAltitudeDegrees: tools.clampNumber(
-      tools.roundAngle(pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES),
+    bottomAltitudeDegrees: camera.clampNumber(
+      camera.roundAngle(pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES),
       MINIMUM_ALTITUDE_OFFSET_DEGREES,
       MAXIMUM_ALTITUDE_OFFSET_DEGREES,
     ),
-    longitudeDegrees: tools.wrapLongitude(pose.longitudeDegrees),
+    longitudeDegrees: camera.wrapLongitude(pose.longitudeDegrees),
     verticalFieldOfViewDegrees: clampFieldOfView(
-      tools,
+      camera,
       DEFAULT_OPTIONS.verticalFieldOfViewDegrees / pose.zoom,
     ),
   };
@@ -148,7 +148,7 @@ function panPosition(
     getSkyfieldProjection,
     roundAngle,
     wrapLongitude,
-  }: Readonly<PreviewTools>,
+  }: Readonly<PreviewCamera>,
   current: Readonly<SkyfieldViewPosition>,
   {
     delta,
@@ -185,7 +185,7 @@ function panPosition(
 
 /** Publishes a 60fps live camera preview and schedules a debounced URL commit. */
 function startPreview(
-  { publishLiveSkyfieldCamera, toCameraPose }: Readonly<PreviewTools>,
+  { publishLiveSkyfieldCamera, toCameraPose }: Readonly<PreviewCamera>,
   position: Readonly<SkyfieldViewPosition>,
   context: Readonly<PreviewContext>,
 ): void {
@@ -206,17 +206,17 @@ function startPreview(
 
 /** Previews a zoom about the center, which keeps the focus. */
 function zoomPreview(
-  tools: Readonly<PreviewTools>,
+  camera: Readonly<PreviewCamera>,
   fieldOfViewDegrees: number,
   context: Readonly<ZoomContext>,
 ): void {
   const { state } = context;
 
   startPreview(
-    tools,
+    camera,
     {
-      ...gestureStart(tools, state),
-      verticalFieldOfViewDegrees: clampFieldOfView(tools, fieldOfViewDegrees),
+      ...gestureStart(camera, state),
+      verticalFieldOfViewDegrees: clampFieldOfView(camera, fieldOfViewDegrees),
     },
     { ...context, panned: hasPendingPan(state) },
   );

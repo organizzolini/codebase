@@ -19,7 +19,7 @@ import type {
   SkyfieldPlaybackState,
 } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
-  PlaybackTools,
+  DetailsSync,
   UseSkyfieldPlaybackResult,
 } from "./use-skyfield-playback.types";
 
@@ -34,10 +34,26 @@ export function useSkyfieldPlayback(): UseSkyfieldPlaybackResult {
   const { getSkyfieldDetails, publishSkyfieldDetails } = useSkyfieldStore();
 
   // 🏗 Setup
-  const playbackTools = useMemo(
-    () => ({ clampNumber, getSkyfieldDetails, publishSkyfieldDetails }),
-    [clampNumber, getSkyfieldDetails, publishSkyfieldDetails],
-  );
+  // Inline closures: a factory call here would pass the call depth limit.
+  const clockControls = useMemo(() => {
+    const sync = {
+      clampNumber,
+      getSkyfieldDetails,
+      publishSkyfieldDetails,
+    };
+
+    return {
+      advanceSkyfieldPlayback: (elapsedSeconds: number): void => {
+        advancePlayback(sync, elapsedSeconds);
+      },
+      resetSkyfieldPlayback: (): void => {
+        resetPlayback(sync);
+      },
+      toggleSkyfieldPlayback: (): void => {
+        togglePlayback(sync);
+      },
+    };
+  }, [clampNumber, getSkyfieldDetails, publishSkyfieldDetails]);
 
   // 💪 Handlers
 
@@ -45,7 +61,7 @@ export function useSkyfieldPlayback(): UseSkyfieldPlaybackResult {
 
   // 🎁 Result
   return {
-    advanceSkyfieldPlayback,
+    ...clockControls,
     clearSkyfieldPlaybackKeyframes,
     getEmptySkyfieldPlayback,
     getPlaybackKeyframeStepMs,
@@ -53,15 +69,12 @@ export function useSkyfieldPlayback(): UseSkyfieldPlaybackResult {
     getSkyfieldPlaybackBracket,
     getSkyfieldPlaybackClockMs,
     isEventActiveAt,
-    playbackTools,
     releaseSkyfieldPlaybackFrames,
-    resetSkyfieldPlayback,
     setSkyfieldPlaybackRange,
     setSkyfieldPlaybackSpeed,
     storeSkyfieldPlaybackKeyframe,
     subscribeSkyfieldPlayback,
     subscribeSkyfieldPlaybackFrame,
-    toggleSkyfieldPlayback,
     toggleSkyfieldPlaybackLoop,
   };
 }
@@ -69,8 +82,8 @@ export function useSkyfieldPlayback(): UseSkyfieldPlaybackResult {
 // 🔏 Private Functions
 
 /** Advances Skyfield playback by `elapsedSeconds` at constant speed, clamping to contiguous buffered keyframes. */
-function advanceSkyfieldPlayback(
-  tools: Readonly<PlaybackTools>,
+function advancePlayback(
+  sync: Readonly<DetailsSync>,
   elapsedSeconds: number,
 ): void {
   const state = SKYFIELD_DETAILS_STORE.playback;
@@ -94,12 +107,12 @@ function advanceSkyfieldPlayback(
   const nextMs = Math.min(ceiling, clockMs + elapsedSeconds * speed * 60_000);
 
   if (nextMs >= state.rangeEndMs) {
-    finishPlaybackRange(state, tools);
+    finishPlaybackRange(state, sync);
 
     return;
   }
 
-  commitPlaybackClock({ state, tools }, nextMs, elapsedSeconds);
+  commitPlaybackClock({ state, sync }, nextMs, elapsedSeconds);
 }
 
 /** Clears buffered playback keyframes (called when filters, range, or visual layers change). */
@@ -111,10 +124,10 @@ function clearSkyfieldPlaybackKeyframes(): void {
 function commitPlaybackClock(
   {
     state,
-    tools,
+    sync,
   }: Readonly<{
     state: Readonly<SkyfieldPlaybackState>;
-    tools: Readonly<PlaybackTools>;
+    sync: Readonly<DetailsSync>;
   }>,
   nextMs: number,
   elapsedSeconds: number,
@@ -128,7 +141,7 @@ function commitPlaybackClock(
 
   if (elapsedMs >= UI_SYNC_INTERVAL_MILLISECONDS) {
     SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = now;
-    syncLiveBodyDetails(tools, nextMs);
+    syncLiveBodyDetails(sync, nextMs);
     // Flushed, so the almanac this dates is in place before the frame draws.
     flushSync(() => {
       setPlayback({ ...state, currentTimeMs: nextMs });
@@ -141,7 +154,7 @@ function commitPlaybackClock(
 /** Handles reaching the end of the playback range (stopping or looping cleanly from range start). */
 function finishPlaybackRange(
   state: Readonly<SkyfieldPlaybackState>,
-  tools: Readonly<PlaybackTools>,
+  sync: Readonly<DetailsSync>,
 ): void {
   const targetMs = state.loop ? state.rangeStartMs : state.rangeEndMs;
 
@@ -151,7 +164,7 @@ function finishPlaybackRange(
 
   SKYFIELD_DETAILS_STORE.playbackClockMs = targetMs;
   SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = Date.now();
-  syncLiveBodyDetails(tools, targetMs);
+  syncLiveBodyDetails(sync, targetMs);
   setPlayback({ ...state, currentTimeMs: targetMs, playing: state.loop });
   notifyPlaybackFrames(0);
 }
@@ -216,7 +229,7 @@ function interpolateBodyDetails(
     before: SkyfieldPlaybackKeyframe;
   }>,
   timeMs: number,
-  clampNumber: PlaybackTools["clampNumber"],
+  clampNumber: DetailsSync["clampNumber"],
 ): SkyfieldBodyDetail[] {
   const span = bracket.after.timeMs - bracket.before.timeMs;
   const fraction =
@@ -319,13 +332,13 @@ function releaseSkyfieldPlaybackFrames(): void {
 }
 
 /** Resets Skyfield playback to the start of the active date range and pauses. */
-function resetSkyfieldPlayback(tools: Readonly<PlaybackTools>): void {
+function resetPlayback(sync: Readonly<DetailsSync>): void {
   const state = SKYFIELD_DETAILS_STORE.playback;
 
   retainRangeStartKeyframe(state.rangeStartMs);
   SKYFIELD_DETAILS_STORE.playbackClockMs = state.rangeStartMs;
   SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = Date.now();
-  syncLiveBodyDetails(tools, state.rangeStartMs);
+  syncLiveBodyDetails(sync, state.rangeStartMs);
   setPlayback({
     ...state,
     currentTimeMs: state.rangeStartMs,
@@ -440,7 +453,7 @@ function syncLiveBodyDetails(
     clampNumber,
     getSkyfieldDetails,
     publishSkyfieldDetails,
-  }: Readonly<PlaybackTools>,
+  }: Readonly<DetailsSync>,
   timeMs: number,
 ): void {
   const bracket = getSkyfieldPlaybackBracket(timeMs);
@@ -456,7 +469,7 @@ function syncLiveBodyDetails(
 }
 
 /** Toggles Skyfield playback between playing and paused (restarting from start if at end). */
-function toggleSkyfieldPlayback(tools: Readonly<PlaybackTools>): void {
+function togglePlayback(sync: Readonly<DetailsSync>): void {
   const state = SKYFIELD_DETAILS_STORE.playback;
   const restart =
     !state.playing &&
@@ -471,7 +484,7 @@ function toggleSkyfieldPlayback(tools: Readonly<PlaybackTools>): void {
 
   SKYFIELD_DETAILS_STORE.playbackClockMs = currentTimeMs;
   SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = Date.now();
-  syncLiveBodyDetails(tools, currentTimeMs);
+  syncLiveBodyDetails(sync, currentTimeMs);
   // Pausing, so what waited for a frame is drawn now.
   releaseSkyfieldPlaybackFrames();
   setPlayback({

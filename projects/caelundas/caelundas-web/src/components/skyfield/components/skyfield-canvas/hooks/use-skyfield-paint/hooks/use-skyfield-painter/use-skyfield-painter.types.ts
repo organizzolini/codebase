@@ -8,7 +8,7 @@ import type { UseSkyfieldIconsResult } from "../use-skyfield-icons/use-skyfield-
 /**
  * What a mark is painted with.
  */
-export type PaintTools = Pick<
+export type Painting = Pick<
   UseSkyfieldIconsResult,
   "loadSkyfieldIcon" | "tintSkyfieldIcon"
 > &

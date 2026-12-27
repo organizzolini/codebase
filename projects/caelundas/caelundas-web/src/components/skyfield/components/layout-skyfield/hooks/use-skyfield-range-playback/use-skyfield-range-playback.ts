@@ -20,7 +20,6 @@ export function useSkyfieldRangePlayback(
   // 🪝 Hooks
   const {
     advanceSkyfieldPlayback,
-    playbackTools,
     releaseSkyfieldPlaybackFrames,
     setSkyfieldPlaybackRange,
   } = useSkyfieldPlayback();
@@ -49,7 +48,7 @@ export function useSkyfieldRangePlayback(
         );
 
         previous = now;
-        advanceSkyfieldPlayback(playbackTools, deltaSeconds);
+        advanceSkyfieldPlayback(deltaSeconds);
         frameId = requestAnimationFrame(tick);
       };
 
@@ -61,12 +60,7 @@ export function useSkyfieldRangePlayback(
       // Left while playing, no frame is coming.
       releaseSkyfieldPlaybackFrames();
     };
-  }, [
-    advanceSkyfieldPlayback,
-    playing,
-    playbackTools,
-    releaseSkyfieldPlaybackFrames,
-  ]);
+  }, [advanceSkyfieldPlayback, playing, releaseSkyfieldPlaybackFrames]);
 
   // 🎁 Result
   return {};

@@ -3,7 +3,6 @@ import type {
   SkyfieldDetailsSnapshot,
   SkyfieldPlaybackState,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
-import type { FocusMenuTools } from "../use-skyfield-focus/use-skyfield-focus.types";
 
 // 🏷️ Types
 
@@ -23,8 +22,4 @@ export interface UseSkyfieldStripSourcesResult {
    * Range playback's state.
    */
   playback: SkyfieldPlaybackState;
-  /**
-   * How targets are named and read.
-   */
-  tools: FocusMenuTools;
 }

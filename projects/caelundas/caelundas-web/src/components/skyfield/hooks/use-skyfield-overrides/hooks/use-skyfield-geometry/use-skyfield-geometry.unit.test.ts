@@ -13,6 +13,7 @@ describe(useSkyfieldGeometry, () => {
       computeSiderealDegrees: expect.any(Function),
       eclipticToEquatorial: expect.any(Function),
       roundAngle: expect.any(Function),
+      toPoseSearch: expect.any(Function),
       wrapLongitude: expect.any(Function),
     });
   });
@@ -23,6 +24,7 @@ describe(useSkyfieldGeometry, () => {
     computeSiderealDegrees,
     eclipticToEquatorial,
     roundAngle,
+    toPoseSearch,
     wrapLongitude,
   } = renderHook(() => useSkyfieldGeometry()).result.current;
 
@@ -88,5 +90,31 @@ describe(useSkyfieldGeometry, () => {
     expect(wrapLongitude(190)).toBe(-170);
     expect(wrapLongitude(-180)).toBe(180);
     expect(wrapLongitude(-0.01)).toBe(0);
+  });
+
+  describe("toPoseSearch", () => {
+    const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+
+    it("writes a pose as link keys", () => {
+      expect(toPoseSearch(pose)).toStrictEqual({
+        "skyfield.altBottom": -25,
+        "skyfield.lon": 10,
+        "skyfield.vFov": 45,
+      });
+    });
+
+    it("leaves a default out of the link", () => {
+      expect(
+        toPoseSearch({
+          altitudeDegrees: 45,
+          longitudeDegrees: -74,
+          zoom: 1,
+        }),
+      ).toStrictEqual({
+        "skyfield.altBottom": undefined,
+        "skyfield.lon": undefined,
+        "skyfield.vFov": undefined,
+      });
+    });
   });
 });

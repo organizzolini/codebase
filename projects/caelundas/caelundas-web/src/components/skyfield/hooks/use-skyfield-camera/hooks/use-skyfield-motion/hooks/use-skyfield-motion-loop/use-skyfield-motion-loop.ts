@@ -29,7 +29,7 @@ import type {
   SkyfieldMotionState,
 } from "../../../../use-skyfield-camera.types";
 import type {
-  LoopTools,
+  LoopSteps,
   UseSkyfieldMotionLoopResult,
 } from "./use-skyfield-motion-loop.types";
 
@@ -49,15 +49,13 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
   } = useSkyfieldEasing();
   const { followedTarget, sampleAndApplyPlaybackFrame } =
     useSkyfieldMotionTargets();
-  const { frameSkyfieldTarget, framingTools } = useSkyfieldFraming();
+  const { frameSkyfieldTarget } = useSkyfieldFraming();
   const {
     blendFrames,
     computeBackdropView,
     computePolarView,
     computeTuningView,
     createPlaneFrame,
-    projectSkyPoint,
-    unprojectScreenPoint,
   } = useSkyfieldProjection();
   const {
     getSkyfieldPlayback,
@@ -72,7 +70,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
     publishSkyfieldDrawing,
   } = useSkyfieldStore();
   const loop = useMemo(() => {
-    const tools = {
+    const steps = {
       advanceTransition,
       blendFrames,
       clampNumber,
@@ -85,22 +83,19 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
       findSkyfieldStar,
       followedTarget,
       frameSkyfieldTarget,
-      framingTools,
       getSkyfieldDetails,
       getSkyfieldPlayback,
       getSkyfieldPlaybackBracket,
       getSkyfieldPlaybackClockMs,
       prefersReducedMotion,
-      projectSkyPoint,
       publishSkyfieldCameraPose,
       publishSkyfieldDrawing,
       sampleAndApplyPlaybackFrame,
       shortestAngleDelta,
-      unprojectScreenPoint,
     };
-    const renderMotionFrame = createFrameRenderer(tools);
-    const startMotionLoop = createLoopStarter(tools, renderMotionFrame);
-    const createPlaybackListener = createListenerFactory(tools, {
+    const renderMotionFrame = createFrameRenderer(steps);
+    const startMotionLoop = createLoopStarter(steps, renderMotionFrame);
+    const createPlaybackListener = createListenerFactory(steps, {
       renderMotionFrame,
       startMotionLoop,
     });
@@ -119,18 +114,15 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
     findSkyfieldStar,
     followedTarget,
     frameSkyfieldTarget,
-    framingTools,
     getSkyfieldDetails,
     getSkyfieldPlayback,
     getSkyfieldPlaybackBracket,
     getSkyfieldPlaybackClockMs,
-    projectSkyPoint,
     prefersReducedMotion,
     publishSkyfieldCameraPose,
     publishSkyfieldDrawing,
     sampleAndApplyPlaybackFrame,
     shortestAngleDelta,
-    unprojectScreenPoint,
   ]);
 
   // 🏗 Setup
@@ -147,7 +139,7 @@ export function useSkyfieldMotionLoop(): UseSkyfieldMotionLoopResult {
 
 /** Makes the framed pose the camera's goal, moving with it during playback; unframed holds position. */
 function applyFramedPose(
-  tools: Readonly<LoopTools>,
+  steps: Readonly<LoopSteps>,
   motion: SkyfieldMotionState,
   framed: SkyfieldCameraPose | undefined,
 ): void {
@@ -159,7 +151,7 @@ function applyFramedPose(
     };
     motion.followPose = undefined;
 
-    if (tools.prefersReducedMotion()) {
+    if (steps.prefersReducedMotion()) {
       motion.camera = motion.targetCamera;
     }
 
@@ -171,18 +163,18 @@ function applyFramedPose(
     active: true,
     zoom:
       motion.focusZoom ??
-      tools.clampNumber(framed.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM),
+      steps.clampNumber(framed.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM),
   };
 
-  if (tools.prefersReducedMotion()) {
+  if (steps.prefersReducedMotion()) {
     motion.camera = goal;
   } else if (
     motion.followPose !== undefined &&
-    tools.getSkyfieldPlayback().playing
+    steps.getSkyfieldPlayback().playing
   ) {
     motion.camera = shiftCamera(
       { camera: motion.camera, from: motion.followPose, to: goal },
-      tools.shortestAngleDelta,
+      steps.shortestAngleDelta,
     );
   }
 
@@ -192,7 +184,7 @@ function applyFramedPose(
 
 /** Publishes the current camera, sidereal turn and bodies for the canvas. */
 function createFrameRenderer(
-  tools: Readonly<LoopTools>,
+  steps: Readonly<LoopSteps>,
 ): UseSkyfieldMotionLoopResult["renderMotionFrame"] {
   return (motion, fromPlayback = false): void => {
     const ready = readDrawable(motion, fromPlayback);
@@ -203,7 +195,7 @@ function createFrameRenderer(
     }
 
     if (ready === undefined) {
-      tools.publishSkyfieldDrawing();
+      steps.publishSkyfieldDrawing();
 
       return;
     }
@@ -214,15 +206,15 @@ function createFrameRenderer(
     const siderealDegrees =
       motion.currentSidereal ?? sky.sky.localSiderealDegrees;
     const view = options.interactive
-      ? tools.computePolarView(motion.camera, viewport, { siderealDegrees })
-      : tools.computeBackdropView({ ...options, siderealDegrees }, viewport);
+      ? steps.computePolarView(motion.camera, viewport, { siderealDegrees })
+      : steps.computeBackdropView({ ...options, siderealDegrees }, viewport);
     const { background, frame } = options.debug
-      ? tools.computeTuningView(view, gradient)
+      ? steps.computeTuningView(view, gradient)
       : { background: gradient, frame: view };
 
-    tools.publishSkyfieldDrawing({
+    steps.publishSkyfieldDrawing({
       background,
-      frame: tools.blendFrames(motion.transition, frame),
+      frame: steps.blendFrames(motion.transition, frame),
       options,
       scene: {
         almanac: motion.almanac,
@@ -236,7 +228,7 @@ function createFrameRenderer(
     if (options.interactive) {
       const { altitudeDegrees, longitudeDegrees, zoom } = motion.camera;
 
-      tools.publishSkyfieldCameraPose({
+      steps.publishSkyfieldCameraPose({
         altitudeDegrees,
         longitudeDegrees,
         zoom,
@@ -247,7 +239,7 @@ function createFrameRenderer(
 
 /** Draws each playback frame whole, easing the camera in the same paint. */
 function createListenerFactory(
-  tools: Readonly<LoopTools>,
+  steps: Readonly<LoopSteps>,
   {
     renderMotionFrame,
     startMotionLoop,
@@ -256,7 +248,7 @@ function createListenerFactory(
   >,
 ): UseSkyfieldMotionLoopResult["createPlaybackListener"] {
   return (motion) => (elapsedSeconds) => {
-    if (!tools.sampleAndApplyPlaybackFrame(tools, motion)) {
+    if (!steps.sampleAndApplyPlaybackFrame(motion)) {
       // Released from waiting, so drawn even with nothing to sample.
       if (elapsedSeconds === undefined) {
         renderMotionFrame(motion);
@@ -265,23 +257,18 @@ function createListenerFactory(
       return;
     }
 
-    const followed = readFollowed(tools, motion);
+    const followed = readFollowed(steps, motion);
 
     if (followed !== undefined) {
       applyFramedPose(
-        tools,
+        steps,
         motion,
-        tools.frameSkyfieldTarget(
-          tools.framingTools,
-          followed.focus,
-          followed.context,
-        ),
+        steps.frameSkyfieldTarget(followed.focus, followed.context),
       );
     }
 
     // A keyframe arriving is no frame: it takes no time and waits its turn.
-    const settled = tools.easeMotion(
-      tools,
+    const settled = steps.easeMotion(
       motion,
       Math.min(0.05, elapsedSeconds ?? 0),
     );
@@ -296,7 +283,7 @@ function createListenerFactory(
 
 /** Runs the one animation loop: easing until all settles in the Skyfield layout, drifting behind the others, and gliding between the two. */
 function createLoopStarter(
-  tools: Readonly<LoopTools>,
+  steps: Readonly<LoopSteps>,
   renderMotionFrame: UseSkyfieldMotionLoopResult["renderMotionFrame"],
 ): UseSkyfieldMotionLoopResult["startMotionLoop"] {
   return (motion): void => {
@@ -309,7 +296,7 @@ function createLoopStarter(
     const step = (now: number): void => {
       const elapsed = (now - lastTimestamp) / 1000;
 
-      tools.advanceTransition(motion, now);
+      steps.advanceTransition(motion, now);
 
       const drift = motion.options?.interactive === false && motion.options;
 
@@ -321,28 +308,20 @@ function createLoopStarter(
 
       lastTimestamp = now;
 
-      const followed = readFollowed(tools, motion);
+      const followed = readFollowed(steps, motion);
 
       // No shared helper: another call would pass the call depth limit.
       if (followed !== undefined) {
         applyFramedPose(
-          tools,
+          steps,
           motion,
-          tools.frameSkyfieldTarget(
-            tools.framingTools,
-            followed.focus,
-            followed.context,
-          ),
+          steps.frameSkyfieldTarget(followed.focus, followed.context),
         );
       }
 
       const settled = drift
-        ? tools.driftSidereal(tools.computeBackdropView, motion, elapsed)
-        : tools.easeMotion(
-            tools,
-            motion,
-            Math.min(0.05, Math.max(0.001, elapsed)),
-          );
+        ? steps.driftSidereal(motion, elapsed)
+        : steps.easeMotion(motion, Math.min(0.05, Math.max(0.001, elapsed)));
 
       renderMotionFrame(motion);
       motion.frameId =
@@ -404,10 +383,10 @@ function readDrawable(
 
 /** The followed target, if any, and the drawn sky that frames it. */
 function readFollowed(
-  tools: Readonly<LoopTools>,
+  steps: Readonly<LoopSteps>,
   motion: Readonly<SkyfieldMotionState>,
 ): undefined | { context: SkyfieldFramingContext; focus: SkyfieldTarget } {
-  const focus = tools.followedTarget(motion);
+  const focus = steps.followedTarget(motion);
   const { sky, viewport } = motion;
 
   if (
@@ -421,9 +400,9 @@ function readFollowed(
   return {
     context: {
       bodies: motion.currentBodies,
-      constellations: tools.getSkyfieldDetails().constellations,
-      findStar: tools.findSkyfieldStar,
-      plane: tools.createPlaneFrame(viewport),
+      constellations: steps.getSkyfieldDetails().constellations,
+      findStar: steps.findSkyfieldStar,
+      plane: steps.createPlaneFrame(viewport),
       siderealDegrees: motion.currentSidereal ?? sky.sky.localSiderealDegrees,
       viewport,
     },
@@ -442,7 +421,7 @@ function shiftCamera(
     from: Readonly<SkyfieldCameraState>;
     to: Readonly<SkyfieldCameraState>;
   }>,
-  shortestAngleDelta: LoopTools["shortestAngleDelta"],
+  shortestAngleDelta: LoopSteps["shortestAngleDelta"],
 ): SkyfieldCameraState {
   return {
     active: camera.active,

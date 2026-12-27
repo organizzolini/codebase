@@ -6,14 +6,9 @@ import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
 
 import { useSkyfieldTargetLinks } from "./use-skyfield-target-links";
 
-const {
-  mergeSkyfieldChange,
-  nameSkyfieldTarget,
-  toLayoutViewSearch,
-  toPoseSearch,
-} = renderHook(() => useSkyfieldTargetLinks()).result.current;
-
-const tools = renderHook(() => useSkyfieldGeometry()).result.current;
+const { mergeSkyfieldChange, nameSkyfieldTarget, toLayoutViewSearch } =
+  renderHook(() => useSkyfieldTargetLinks()).result.current;
+const { toPoseSearch } = renderHook(() => useSkyfieldGeometry()).result.current;
 
 const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
 
@@ -26,7 +21,6 @@ describe(useSkyfieldTargetLinks, () => {
       mergeSkyfieldChange: expect.any(Function) as unknown,
       nameSkyfieldTarget: expect.any(Function) as unknown,
       toLayoutViewSearch: expect.any(Function) as unknown,
-      toPoseSearch: expect.any(Function) as unknown,
       toTargetSearch: expect.any(Function) as unknown,
     });
   });
@@ -93,39 +87,15 @@ describe(useSkyfieldTargetLinks, () => {
     expect(nameSkyfieldTarget(sirius, null)).toBe("HIP 32349");
   });
 
-  describe("toPoseSearch", () => {
-    it("writes a pose as link keys", () => {
-      expect(toPoseSearch(tools, pose)).toStrictEqual({
-        "skyfield.altBottom": -25,
-        "skyfield.lon": 10,
-        "skyfield.vFov": 45,
-      });
-    });
-
-    it("leaves a default out of the link", () => {
-      expect(
-        toPoseSearch(tools, {
-          altitudeDegrees: 45,
-          longitudeDegrees: -74,
-          zoom: 1,
-        }),
-      ).toStrictEqual({
-        "skyfield.altBottom": undefined,
-        "skyfield.lon": undefined,
-        "skyfield.vFov": undefined,
-      });
-    });
-  });
-
   describe("mergeSkyfieldChange", () => {
     const focused = { layout: "skyfield", "skyfield.focus": "body:mars" };
 
     it("releases the focus on a pan, keeping the view", () => {
       expect(
-        mergeSkyfieldChange(tools, {
+        mergeSkyfieldChange({
           next: { "skyfield.lon": 15 },
-          pose,
           previous: focused,
+          released: toPoseSearch(pose),
         }),
       ).toStrictEqual({
         layout: "skyfield",
@@ -138,10 +108,10 @@ describe(useSkyfieldTargetLinks, () => {
 
     it("releases the focus on a pan with no pose to keep", () => {
       expect(
-        mergeSkyfieldChange(tools, {
+        mergeSkyfieldChange({
           next: { "skyfield.altBottom": 5 },
-          pose: undefined,
           previous: focused,
+          released: undefined,
         }),
       ).toStrictEqual({
         layout: "skyfield",
@@ -152,10 +122,10 @@ describe(useSkyfieldTargetLinks, () => {
 
     it("keeps the focus on a zoom", () => {
       expect(
-        mergeSkyfieldChange(tools, {
+        mergeSkyfieldChange({
           next: { "skyfield.vFov": 60 },
-          pose,
           previous: focused,
+          released: toPoseSearch(pose),
         }),
       ).toStrictEqual({
         ...focused,
@@ -165,10 +135,10 @@ describe(useSkyfieldTargetLinks, () => {
 
     it("writes the default zoom while focused", () => {
       expect(
-        mergeSkyfieldChange(tools, {
+        mergeSkyfieldChange({
           next: { "skyfield.vFov": undefined },
-          pose,
           previous: focused,
+          released: toPoseSearch(pose),
         }),
       ).toStrictEqual({
         ...focused,
@@ -178,10 +148,10 @@ describe(useSkyfieldTargetLinks, () => {
 
     it("keeps the focus on any other change", () => {
       expect(
-        mergeSkyfieldChange(tools, {
+        mergeSkyfieldChange({
           next: { "skyfield.stars": false },
-          pose,
           previous: focused,
+          released: toPoseSearch(pose),
         }),
       ).toStrictEqual({
         ...focused,
@@ -197,10 +167,10 @@ describe(useSkyfieldTargetLinks, () => {
       };
 
       expect(
-        mergeSkyfieldChange(tools, {
+        mergeSkyfieldChange({
           next,
-          pose,
           previous: focused,
+          released: toPoseSearch(pose),
         }),
       ).toStrictEqual({
         layout: "skyfield",
@@ -217,7 +187,7 @@ describe(useSkyfieldTargetLinks, () => {
       const next = { "skyfield.lon": 15, "skyfield.vFov": undefined };
 
       expect(
-        mergeSkyfieldChange(tools, { next, pose, previous }),
+        mergeSkyfieldChange({ next, previous, released: toPoseSearch(pose) }),
       ).toStrictEqual({
         ...previous,
         ...next,

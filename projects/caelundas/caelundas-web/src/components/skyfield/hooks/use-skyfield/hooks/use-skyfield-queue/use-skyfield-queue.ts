@@ -22,7 +22,7 @@ import type {
 } from "../../use-skyfield.types";
 import type {
   PrimaryRequest,
-  QueueTools,
+  QueueStores,
   UseSkyfieldQueueResult,
 } from "./use-skyfield-queue.types";
 
@@ -43,9 +43,9 @@ export function useSkyfieldQueue(): UseSkyfieldQueueResult {
   // 🏗 Setup
 
   // 💪 Handlers
-  const actions = useMemo(
+  const queue = useMemo(
     () =>
-      createQueueActions({
+      createQueue({
         clearSkyfieldPlaybackKeyframes,
         getPlaybackKeyframeStepMs,
         publishSkyfieldDetails,
@@ -64,7 +64,7 @@ export function useSkyfieldQueue(): UseSkyfieldQueueResult {
   // 🎁 Result
   return {
     carrySkyfield,
-    ...actions,
+    ...queue,
     keepSkyfield,
   };
 }
@@ -73,7 +73,7 @@ export function useSkyfieldQueue(): UseSkyfieldQueueResult {
 
 /** Buffers a loaded skyfield frame into the playback interpolation store when timed. */
 function bufferPlaybackFrame(
-  { storeSkyfieldPlaybackKeyframe }: Readonly<QueueTools>,
+  { storeSkyfieldPlaybackKeyframe }: Readonly<QueueStores>,
   request: Readonly<SkyfieldQueueItem>,
   skyfield: SkyfieldQuery["skyfield"],
 ): void {
@@ -120,7 +120,7 @@ function commitSkyfieldFrame(
   context: Readonly<{
     commitSky: (sky: SkyfieldCommitted) => void;
     state: SkyfieldRequestState;
-    tools: Readonly<QueueTools>;
+    stores: Readonly<QueueStores>;
   }>,
 ): void {
   context.state.lastCommittedTime = request.input.time ?? undefined;
@@ -142,7 +142,7 @@ function commitSkyfieldFrame(
       drawnConstellations.add(normalizeSlug(name));
     }
 
-    context.tools.publishSkyfieldDetails({
+    context.stores.publishSkyfieldDetails({
       bodies,
       constellations,
       drawnConstellations,
@@ -152,9 +152,9 @@ function commitSkyfieldFrame(
   }
 }
 
-/** The queue's actions over one set of stores. */
-function createQueueActions(
-  tools: Readonly<QueueTools>,
+/** The queue over one set of stores. */
+function createQueue(
+  stores: Readonly<QueueStores>,
 ): Pick<
   UseSkyfieldQueueResult,
   | "drainSkyfieldQueue"
@@ -163,23 +163,23 @@ function createQueueActions(
 > {
   return {
     drainSkyfieldQueue: async (state, commitSky) => {
-      await drainQueue(tools, state, commitSky);
+      await drainQueue(stores, state, commitSky);
     },
     enqueueLookaheadKeyframes: (state, baseInput, playback) => {
-      enqueueLookahead(tools.getPlaybackKeyframeStepMs, state, {
+      enqueueLookahead(stores.getPlaybackKeyframeStepMs, state, {
         baseInput,
         playback,
       });
     },
     enqueuePrimarySkyfieldRequest: (state, context) => {
-      enqueuePrimary(tools.clearSkyfieldPlaybackKeyframes, state, context);
+      enqueuePrimary(stores.clearSkyfieldPlaybackKeyframes, state, context);
     },
   };
 }
 
 /** Drains queued skyfield queries one at a time, discarding any response from a superseded generation. */
 async function drainQueue(
-  tools: Readonly<QueueTools>,
+  stores: Readonly<QueueStores>,
   state: SkyfieldRequestState,
   commitSky: (sky: SkyfieldCommitted) => void,
 ): Promise<void> {
@@ -203,10 +203,10 @@ async function drainQueue(
     const skyfield = await fetchSkyfieldFrame(request);
 
     if (skyfield !== null && isCurrentRequest(request, state)) {
-      bufferPlaybackFrame(tools, request, skyfield);
+      bufferPlaybackFrame(stores, request, skyfield);
 
       if (request.commitSky) {
-        commitSkyfieldFrame(request, skyfield, { commitSky, state, tools });
+        commitSkyfieldFrame(request, skyfield, { commitSky, state, stores });
       }
     }
   }
@@ -216,7 +216,7 @@ async function drainQueue(
 
 /** Enqueues up to twelve lightweight ephemeris keyframes (current bracket + lookahead) during playback. */
 function enqueueLookahead(
-  getPlaybackKeyframeStepMs: QueueTools["getPlaybackKeyframeStepMs"],
+  getPlaybackKeyframeStepMs: QueueStores["getPlaybackKeyframeStepMs"],
   state: SkyfieldRequestState,
   {
     baseInput,
@@ -267,7 +267,7 @@ function enqueueLookahead(
 
 /** Enqueues a full sky update when base inputs or paused time change, advancing generation on supersession. */
 function enqueuePrimary(
-  clearSkyfieldPlaybackKeyframes: QueueTools["clearSkyfieldPlaybackKeyframes"],
+  clearSkyfieldPlaybackKeyframes: QueueStores["clearSkyfieldPlaybackKeyframes"],
   state: SkyfieldRequestState,
   context: Readonly<PrimaryRequest>,
 ): void {

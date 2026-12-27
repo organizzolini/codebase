@@ -8,7 +8,7 @@ import { useSkyfieldPinch } from "../use-skyfield-pinch/use-skyfield-pinch";
 
 import type { useSkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target";
 import type {
-  ExplorerTools,
+  GestureMoves,
   SkyfieldExplorerState,
   WriteSkyfieldViewPosition,
 } from "../../use-skyfield-explorer.types";
@@ -44,7 +44,7 @@ export function useSkyfieldSurfaceGestures(
   const [dragging, setDragging] = useState(false);
 
   // 🏗 Setup
-  const tools = useMemo(
+  const moves = useMemo(
     () => ({
       cancelPendingWrite,
       formatSkyfieldTarget,
@@ -57,15 +57,15 @@ export function useSkyfieldSurfaceGestures(
     () =>
       createPointerHandlers({
         hover,
+        moves,
         pinch,
         setDragging,
         state: stateReference.current,
         surfaceReference,
         targeting,
-        tools,
         writeViewPosition,
       }),
-    [hover, pinch, targeting, tools, writeViewPosition],
+    [hover, pinch, targeting, moves, writeViewPosition],
   );
 
   // 💪 Handlers
@@ -106,9 +106,9 @@ export function useSkyfieldSurfaceGestures(
     const listener = (event: WheelEvent): void => {
       handleWheelGesture(event, {
         hover,
+        moves,
         state: stateReference.current,
         surface,
-        tools,
         writeViewPosition,
       });
     };
@@ -123,7 +123,7 @@ export function useSkyfieldSurfaceGestures(
     settings.bottomAltitudeDegrees,
     settings.longitudeDegrees,
     settings.verticalFieldOfViewDegrees,
-    tools,
+    moves,
     writeViewPosition,
   ]);
 
@@ -138,12 +138,12 @@ function clickTarget(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
+    moves: Readonly<GestureMoves>;
     state: SkyfieldExplorerState;
     targeting: ReturnType<typeof useSkyfieldTarget>;
-    tools: Readonly<ExplorerTools>;
   }>,
 ): void {
-  const { hover, state, targeting, tools } = context;
+  const { hover, moves, state, targeting } = context;
   const found = hover.readTarget(event.clientX, event.clientY);
 
   if (found === undefined) {
@@ -152,12 +152,12 @@ function clickTarget(
 
   // A scroll not yet written has already let go, so this focuses again.
   const focused =
-    !tools.preview.hasPendingPan(state) &&
+    !moves.preview.hasPendingPan(state) &&
     targeting.target !== undefined &&
-    tools.formatSkyfieldTarget(found) ===
-      tools.formatSkyfieldTarget(targeting.target);
+    moves.formatSkyfieldTarget(found) ===
+      moves.formatSkyfieldTarget(targeting.target);
 
-  tools.cancelPendingWrite(state);
+  moves.cancelPendingWrite(state);
 
   if (focused) {
     targeting.clear();
@@ -170,22 +170,22 @@ function clickTarget(
 function createPointerHandlers(
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
+    moves: Readonly<GestureMoves>;
     pinch: ReturnType<typeof useSkyfieldPinch>;
     setDragging: (value: boolean) => void;
     state: SkyfieldExplorerState;
     surfaceReference: { current: HTMLDivElement | null };
     targeting: ReturnType<typeof useSkyfieldTarget>;
-    tools: Readonly<ExplorerTools>;
     writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): UseSkyfieldSurfaceGesturesResult["handlers"] {
   const {
     hover,
+    moves,
     pinch,
     state,
     surfaceReference,
     targeting,
-    tools,
     writeViewPosition,
   } = context;
 
@@ -200,7 +200,7 @@ function createPointerHandlers(
       const still = finishPointerDrag(event, context)?.moved === false;
 
       if (still && !secondFinger && !state.dismissing) {
-        clickTarget(event, { hover, state, targeting, tools });
+        clickTarget(event, { hover, moves, state, targeting });
       }
     },
     onPointerDown: (event) => {
@@ -212,7 +212,7 @@ function createPointerHandlers(
 
       const pinching = pinch.press(
         event,
-        () => tools.preview.readGestureStart(state).verticalFieldOfViewDegrees,
+        () => moves.preview.readGestureStart(state).verticalFieldOfViewDegrees,
       );
 
       if (pinching) {
@@ -232,15 +232,15 @@ function createPointerHandlers(
     },
     onPointerMove: (event) => {
       const pinching = pinch.move(event, (degrees) => {
-        tools.preview.previewZoom(degrees, { state, writeViewPosition });
+        moves.preview.previewZoom(degrees, { state, writeViewPosition });
       });
 
       if (!pinching) {
         handlePointerMove(event, {
           hover,
+          moves,
           state,
           surface: surfaceReference.current,
-          tools,
           writeViewPosition,
         });
       }
@@ -252,16 +252,16 @@ function createPointerHandlers(
 function finishPointerDrag(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
+    moves: Readonly<GestureMoves>;
     pinch: ReturnType<typeof useSkyfieldPinch>;
     setDragging: (value: boolean) => void;
     state: SkyfieldExplorerState;
-    tools: Readonly<ExplorerTools>;
     writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): SkyfieldExplorerState["dragOrigin"] {
-  const { pinch, setDragging, state, tools, writeViewPosition } = context;
+  const { moves, pinch, setDragging, state, writeViewPosition } = context;
   const pinching = pinch.lift(event, () => {
-    tools.writePending(state, writeViewPosition);
+    moves.writePending(state, writeViewPosition);
   });
   const origin = state.dragOrigin;
 
@@ -273,7 +273,7 @@ function finishPointerDrag(
   setDragging(false);
 
   if (origin.moved) {
-    tools.writePending(state, writeViewPosition);
+    moves.writePending(state, writeViewPosition);
   }
 
   return origin;
@@ -284,14 +284,14 @@ function handlePointerMove(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
+    moves: Readonly<GestureMoves>;
     state: SkyfieldExplorerState;
     surface: HTMLDivElement | null;
-    tools: Readonly<ExplorerTools>;
     writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): void {
-  const { hover, state, surface, tools, writeViewPosition } = context;
-  const { preview } = tools;
+  const { hover, moves, state, surface, writeViewPosition } = context;
+  const { preview } = moves;
   const origin = state.dragOrigin;
 
   if (origin?.pointerId !== event.pointerId) {
@@ -327,14 +327,14 @@ function handleWheelGesture(
   event: WheelEvent,
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
+    moves: Readonly<GestureMoves>;
     state: SkyfieldExplorerState;
     surface: HTMLDivElement | null;
-    tools: Readonly<ExplorerTools>;
     writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): void {
-  const { hover, state, surface, tools, writeViewPosition } = context;
-  const { preview } = tools;
+  const { hover, moves, state, surface, writeViewPosition } = context;
+  const { preview } = moves;
 
   event.preventDefault();
   hover.clearHover();

@@ -58,7 +58,6 @@ export function useSkyfieldNavigation(
   // 🪝 Hooks
   const { clampNumber, roundAngle, wrapLongitude } = useSkyfieldGeometry();
   const {
-    playbackTools,
     resetSkyfieldPlayback,
     setSkyfieldPlaybackSpeed,
     toggleSkyfieldPlayback,
@@ -67,7 +66,6 @@ export function useSkyfieldNavigation(
 
   // 🏗 Setup
   const playbackStrip = buildPlaybackStrip(parameters.playback, {
-    playbackTools,
     resetSkyfieldPlayback,
     setSkyfieldPlaybackSpeed,
     toggleSkyfieldPlayback,
@@ -205,7 +203,6 @@ function buildLongitudeStrip(context: Readonly<StripContext>): QueryStripModel {
 function buildPlaybackStrip(
   playback: Readonly<SkyfieldPlaybackState>,
   {
-    playbackTools,
     resetSkyfieldPlayback,
     setSkyfieldPlaybackSpeed,
     toggleSkyfieldPlayback,
@@ -262,10 +259,10 @@ function buildPlaybackStrip(
       playback.currentTimeMs <= playback.rangeStartMs
         ? undefined
         : () => {
-            resetSkyfieldPlayback(playbackTools);
+            resetSkyfieldPlayback();
           },
     onPrevious: () => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     },
     previousIcon: playback.playing ? Pause : Play,
     previousLabel: playback.playing ? "Pause playback" : "Play range",

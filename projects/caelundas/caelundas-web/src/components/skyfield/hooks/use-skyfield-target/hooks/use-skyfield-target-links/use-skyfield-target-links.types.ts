@@ -1,17 +1,7 @@
-import type { UseSkyfieldGeometryResult } from "../../../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry.types";
 import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
-import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "../../use-skyfield-target.types";
 
 // 🏷️ Types
-
-/**
- * What a pose is written as link keys with.
- */
-export type PoseTools = Pick<
-  UseSkyfieldGeometryResult,
-  "roundAngle" | "wrapLongitude"
->;
 
 /**
  * What useSkyfieldTargetLinks returns.
@@ -25,11 +15,11 @@ export interface UseSkyfieldTargetLinksResult {
    * The link after a change.
    */
   mergeSkyfieldChange: (
-    tools: Readonly<PoseTools>,
     change: Readonly<{
       next: Readonly<Partial<SkyfieldParameters>>;
-      pose: Readonly<SkyfieldCameraPose> | undefined;
       previous: Readonly<Partial<SkyfieldParameters> & { layout?: unknown }>;
+      /** The keys of the view a pan releases to. */
+      released: Readonly<Partial<SkyfieldParameters>> | undefined;
     }>,
   ) => Partial<SkyfieldParameters>;
   /**
@@ -45,13 +35,6 @@ export interface UseSkyfieldTargetLinksResult {
   toLayoutViewSearch: (
     from: unknown,
     to: unknown,
-  ) => Partial<SkyfieldParameters>;
-  /**
-   * A camera pose as link keys.
-   */
-  toPoseSearch: (
-    tools: Readonly<PoseTools>,
-    pose: Readonly<SkyfieldCameraPose>,
   ) => Partial<SkyfieldParameters>;
   /**
    * A target as link keys, or none.

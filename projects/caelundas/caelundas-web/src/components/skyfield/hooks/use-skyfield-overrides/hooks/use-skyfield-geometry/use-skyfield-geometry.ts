@@ -1,4 +1,7 @@
 import {
+  CENTER_ALTITUDE_OFFSET_DEGREES,
+  DEFAULT_OBSERVER,
+  DEFAULT_OPTIONS,
   EPOCH_MILLISECONDS,
   EPOCH_SIDEREAL_DEGREES,
   MILLISECONDS_PER_MINUTE,
@@ -6,6 +9,8 @@ import {
   SIDEREAL_DEGREES_PER_MINUTE,
 } from "../../../use-skyfield/skyfield.constants";
 
+import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
 import type { UseSkyfieldGeometryResult } from "./use-skyfield-geometry.types";
 
 // 🧩 Hook
@@ -29,6 +34,7 @@ export function useSkyfieldGeometry(): UseSkyfieldGeometryResult {
     computeSiderealDegrees,
     eclipticToEquatorial,
     roundAngle,
+    toPoseSearch,
     wrapLongitude,
   };
 }
@@ -97,6 +103,29 @@ function roundAngle(value: number): number {
   const rounded = Math.round(value * 10) / 10;
 
   return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** Writes a camera pose as link keys, leaving a default out. */
+function toPoseSearch(
+  pose: Readonly<SkyfieldCameraPose>,
+): Partial<SkyfieldParameters> {
+  const altBottom = roundAngle(
+    pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES,
+  );
+  const lon = wrapLongitude(pose.longitudeDegrees);
+  const vFov = roundAngle(
+    DEFAULT_OPTIONS.verticalFieldOfViewDegrees / pose.zoom,
+  );
+
+  return {
+    "skyfield.altBottom":
+      altBottom === DEFAULT_OPTIONS.bottomAltitudeDegrees
+        ? undefined
+        : altBottom,
+    "skyfield.lon": lon === DEFAULT_OBSERVER.longitudeDegrees ? undefined : lon,
+    "skyfield.vFov":
+      vFov === DEFAULT_OPTIONS.verticalFieldOfViewDegrees ? undefined : vFov,
+  };
 }
 
 /** Wraps an observer longitude into `(-180, 180]`, rounded to one decimal place. */

@@ -20,7 +20,7 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
   const navigate = useNavigate({ from: "/" });
   const { getSkyfieldCameraPose } = useSkyfieldStore();
   const { mergeSkyfieldChange } = useSkyfieldTargetLinks();
-  const { roundAngle, wrapLongitude } = useSkyfieldGeometry();
+  const { toPoseSearch } = useSkyfieldGeometry();
 
   // 🏗 Setup
 
@@ -29,24 +29,18 @@ export function useSkyfieldParameters(): UseSkyfieldParametersResult {
     (next: Partial<SkyfieldParameters>): void => {
       void navigate({
         replace: true,
-        search: (previous) =>
-          mergeSkyfieldChange(
-            { roundAngle, wrapLongitude },
-            {
-              next,
-              pose: getSkyfieldCameraPose(),
-              previous: omitOldSkyKeys(previous),
-            },
-          ),
+        search: (previous) => {
+          const pose = getSkyfieldCameraPose();
+
+          return mergeSkyfieldChange({
+            next,
+            previous: omitOldSkyKeys(previous),
+            released: pose && toPoseSearch(pose),
+          });
+        },
       });
     },
-    [
-      getSkyfieldCameraPose,
-      mergeSkyfieldChange,
-      navigate,
-      roundAngle,
-      wrapLongitude,
-    ],
+    [getSkyfieldCameraPose, mergeSkyfieldChange, navigate, toPoseSearch],
   );
 
   // ♻️ Lifecycle

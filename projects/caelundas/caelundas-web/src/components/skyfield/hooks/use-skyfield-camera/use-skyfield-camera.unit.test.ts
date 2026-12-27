@@ -20,7 +20,6 @@ import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
 const {
   advanceSkyfieldPlayback,
   clearSkyfieldPlaybackKeyframes,
-  playbackTools,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
@@ -184,12 +183,12 @@ function playBodies(
         timeMs: PLAYBACK_START + day * DAY,
       });
     }
-    toggleSkyfieldPlayback(playbackTools);
+    toggleSkyfieldPlayback();
   });
 
   return () => {
     act(() => {
-      advanceSkyfieldPlayback(playbackTools, 1 / 30);
+      advanceSkyfieldPlayback(1 / 30);
     });
   };
 }
@@ -237,7 +236,7 @@ describe(useSkyfieldCamera, () => {
     });
     router.navigate.mockClear();
     setSkyfieldPlaybackRange(0, 0);
-    resetSkyfieldPlayback(playbackTools);
+    resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -272,6 +271,7 @@ describe(useSkyfieldCamera, () => {
       rotationDegrees: -120,
       zoom: 0.4,
     });
+    expect(getSkyfieldDrawing()?.scene.symbols).toBe("glyphs");
 
     // Live camera preview updates immediately
     act(() => {
@@ -496,8 +496,8 @@ describe(useSkyfieldCamera, () => {
         bodies: [buildBody("sun", 6, 0)],
         timeMs: mid,
       });
-      toggleSkyfieldPlayback(playbackTools);
-      advanceSkyfieldPlayback(playbackTools, 0.5);
+      toggleSkyfieldPlayback();
+      advanceSkyfieldPlayback(0.5);
     });
 
     expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
@@ -510,7 +510,7 @@ describe(useSkyfieldCamera, () => {
     draw(buildSky({ sun: [100, 200] }, { lst: 280 }));
     // Playing, the next playback frame draws it.
     act(() => {
-      advanceSkyfieldPlayback(playbackTools, 0);
+      advanceSkyfieldPlayback(0);
     });
 
     expect(
@@ -520,7 +520,7 @@ describe(useSkyfieldCamera, () => {
 
     // Paused, every change is drawn at once.
     act(() => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     });
 
     // Reduced motion snaps the camera without scheduling frames
@@ -791,7 +791,7 @@ describe(useSkyfieldCamera, () => {
     expect(offCenter("venus")).toBeLessThan(1);
 
     act(() => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     });
 
     expect(run()).toBe(0);
@@ -986,7 +986,7 @@ describe(useSkyfieldCamera, () => {
     });
     published = 0;
     act(() => {
-      advanceSkyfieldPlayback(playbackTools, 1 / 30);
+      advanceSkyfieldPlayback(1 / 30);
     });
 
     expect(published).toBe(1);
@@ -1005,7 +1005,7 @@ describe(useSkyfieldCamera, () => {
     expect(published).toBe(0);
 
     act(() => {
-      toggleSkyfieldPlayback(playbackTools);
+      toggleSkyfieldPlayback();
     });
 
     expect(published).toBeGreaterThan(0);

@@ -11,7 +11,6 @@ import type { QueryStripModel } from "@codebase/presentation";
 /** The playback controls the Play strip presses. */
 export type PlaybackControls = Pick<
   UseSkyfieldPlaybackResult,
-  | "playbackTools"
   | "resetSkyfieldPlayback"
   | "setSkyfieldPlaybackSpeed"
   | "toggleSkyfieldPlayback"

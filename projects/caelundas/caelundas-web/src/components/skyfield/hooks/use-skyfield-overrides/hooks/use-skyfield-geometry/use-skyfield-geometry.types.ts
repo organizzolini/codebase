@@ -1,3 +1,6 @@
+import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
+
 // 🏷️ Types
 
 /**
@@ -27,6 +30,12 @@ export interface UseSkyfieldGeometryResult {
    * Rounds an angle to one decimal place.
    */
   roundAngle: (value: number) => number;
+  /**
+   * A camera pose as link keys.
+   */
+  toPoseSearch: (
+    pose: Readonly<SkyfieldCameraPose>,
+  ) => Partial<SkyfieldParameters>;
   /**
    * Wraps a longitude into (-180, 180].
    */

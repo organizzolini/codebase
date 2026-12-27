@@ -1,36 +1,20 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useSkyfieldFraming } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-framing/use-skyfield-framing";
-import { useSkyfieldTargetLinks } from "../../../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { parseSkyfieldTarget } from "../../../../../../../skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.constants";
 
-import {
-  buildSkyfieldFocusMenu,
-  findSkyfieldHiddenReason,
-  markHiddenSkyfieldRows,
-} from "./skyfield-focus-menu.utilities";
+import { useSkyfieldFocusMenu } from "./use-skyfield-focus-menu";
 
 import type {
   SkyfieldAlmanacAspect,
   SkyfieldDetailsSnapshot,
 } from "../../../../../../../skyfield/hooks/use-skyfield/skyfield.types";
+import type { UseSkyfieldFocusMenuParameters } from "./use-skyfield-focus-menu.types";
 import type { QueryMenuNode } from "@codebase/presentation";
-
-const { listTargetBodySlugs } = renderHook(() => useSkyfieldFraming()).result
-  .current;
-const { formatSkyfieldTarget, nameSkyfieldTarget } = renderHook(() =>
-  useSkyfieldTargetLinks(),
-).result.current;
-const tools = {
-  formatSkyfieldTarget,
-  listTargetBodySlugs,
-  nameSkyfieldTarget,
-};
 
 /** A plotted body of the loaded details. */
 function body(slug: string): SkyfieldDetailsSnapshot["bodies"][number] {
@@ -94,17 +78,22 @@ function constellation(
 /** The menu for what is focused. */
 function menu(
   focus?: string,
-  overrides: Partial<Parameters<typeof buildSkyfieldFocusMenu>[0]> = {},
+  overrides: Readonly<{
+    almanac?: UseSkyfieldFocusMenuParameters["almanac"];
+    details?: SkyfieldDetailsSnapshot;
+  }> = {},
 ): QueryMenuNode[] {
-  const context = {
-    almanac: EMPTY_SKYFIELD_ALMANAC,
-    details: EMPTY_SKYFIELD_DETAILS,
+  const { almanac = EMPTY_SKYFIELD_ALMANAC, details = EMPTY_SKYFIELD_DETAILS } =
+    overrides;
+  const parameters = {
+    almanac,
+    lines: true,
+    loaded: details,
     target: parseSkyfieldTarget(focus),
-    tools,
-    ...overrides,
   };
 
-  return markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context);
+  return renderHook(() => useSkyfieldFocusMenu(parameters)).result.current
+    .items;
 }
 
 /** Every row below a branch, nested ones too. */
@@ -141,70 +130,31 @@ const LYRA: SkyfieldDetailsSnapshot = {
   ],
 };
 
-describe("skyfield-focus-menu.utilities", () => {
-  describe(findSkyfieldHiddenReason, () => {
-    // The almanac lists Ceres too, which the sky cannot draw.
-    const almanac = {
-      ...EMPTY_SKYFIELD_ALMANAC,
-      bodies: ["sun", "venus", "ceres", "north_lunar_node", "lunar_apogee"],
-    };
-    const loaded = { almanac, details: LYRA, tools };
-    const unloaded = {
+describe(useSkyfieldFocusMenu, () => {
+  it("returns its result", () => {
+    const parameters = {
       almanac: EMPTY_SKYFIELD_ALMANAC,
-      details: EMPTY_SKYFIELD_DETAILS,
-      tools,
+      lines: false,
+      loaded: LYRA,
+      target: undefined,
     };
+    const { rerender, result } = renderHook(() =>
+      useSkyfieldFocusMenu(parameters),
+    );
+    const { items } = result.current;
 
-    it.each([
-      ["body:sun", undefined],
-      ["body:mars", "filter"],
-      ["body:ceres", "sky"],
-      ["body:north_lunar_node", undefined],
-      ["body:lunar_apogee", undefined],
-      ["aspect:trine:ceres:sun", "sky"],
-      ["aspect:trine:ceres:mars", "filter"],
-      ["aspect:trine:lunar_apogee:north_lunar_node", undefined],
-      ["aspect:trine:sun:venus", undefined],
-      ["aspect:trine:mars:venus", "filter"],
-      ["eclipse:solar", "filter"],
-      ["constellation:lyra", undefined],
-      ["constellation:orion", "sky"],
-      ["star:677", undefined],
-      ["star:32349", "sky"],
-      ["sign:leo", undefined],
-      ["season:spring", undefined],
-      ["division:beltane", undefined],
-      ["apsis:aphelion", undefined],
-      ["sky:whole", undefined],
-    ])("says why %s is hidden: %s, once loaded", (written, reason) => {
-      const target = parseSkyfieldTarget(written);
+    rerender();
 
-      expect(target).toBeDefined();
-      expect(findSkyfieldHiddenReason(target, loaded)).toBe(reason);
-      expect(findSkyfieldHiddenReason(target, unloaded)).toBeUndefined();
+    // No figure is drawn while the lines are off.
+    expect(result.current).toStrictEqual({
+      details: { ...LYRA, drawnConstellations: new Set() },
+      items,
     });
-
-    it("marks nothing while playback has only filled in the bodies", () => {
-      const details = { ...EMPTY_SKYFIELD_DETAILS, bodies: [] };
-
-      for (const written of [
-        "body:sun",
-        "body:ceres",
-        "constellation:lyra",
-        "star:677",
-      ]) {
-        expect(
-          findSkyfieldHiddenReason(parseSkyfieldTarget(written), {
-            almanac,
-            details,
-            tools,
-          }),
-        ).toBeUndefined();
-      }
-    });
+    expect(items[0]?.value).toBe("sky:whole");
+    expect(result.current.items).toBe(items);
   });
 
-  describe(buildSkyfieldFocusMenu, () => {
+  describe("buildSkyfieldFocusMenu", () => {
     it("orders the branches, leaving out empty stars, aspects and eclipses", () => {
       const labels = (details?: SkyfieldDetailsSnapshot): string[] =>
         menu(undefined, details && { details }).map((item) => item.label);

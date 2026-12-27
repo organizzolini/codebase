@@ -2,13 +2,19 @@ import type {
   SkyfieldLinkCamera,
   SkyfieldMotionState,
 } from "../../use-skyfield-camera.types";
+import type { UseSkyfieldMotionLoopResult } from "../use-skyfield-motion/hooks/use-skyfield-motion-loop/use-skyfield-motion-loop.types";
 
 // 🏷️ Types
 
 /**
  * What the camera follows.
  */
-export interface SkyfieldFollowParameters {
+export interface SkyfieldFollowParameters extends Readonly<
+  Pick<
+    UseSkyfieldMotionLoopResult,
+    "createPlaybackListener" | "renderMotionFrame" | "startMotionLoop"
+  >
+> {
   /**
    * The motion being drawn.
    */

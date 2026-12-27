@@ -30,7 +30,7 @@ import type {
   SkyfieldTarget,
 } from "../../use-skyfield-target.types";
 import type {
-  FramingTools,
+  FramingProjection,
   UseSkyfieldFramingResult,
 } from "./use-skyfield-framing.types";
 
@@ -45,15 +45,33 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
   const { projectSkyPoint, unprojectScreenPoint } = useSkyfieldProjection();
 
   // 🏗 Setup
-  const framingTools = useMemo(
-    () => ({
+  // Inline closures: a factory call here would pass the call depth limit.
+  const framing = useMemo(() => {
+    const projection = {
       clampNumber,
       eclipticToEquatorial,
       projectSkyPoint,
       unprojectScreenPoint,
-    }),
-    [clampNumber, eclipticToEquatorial, projectSkyPoint, unprojectScreenPoint],
-  );
+    };
+
+    return {
+      frameSkyfieldTarget: (
+        target: SkyfieldTarget,
+        context: SkyfieldFramingContext,
+      ): SkyfieldCameraPose | undefined =>
+        frameTarget(projection, target, context),
+      locateSkyfieldTarget: (
+        target: SkyfieldTarget,
+        context: SkyfieldLocateContext,
+      ): readonly SkyfieldBodyPoint[] | undefined =>
+        locateTarget(projection, target, context),
+    };
+  }, [
+    clampNumber,
+    eclipticToEquatorial,
+    projectSkyPoint,
+    unprojectScreenPoint,
+  ]);
 
   // 💪 Handlers
 
@@ -61,22 +79,20 @@ export function useSkyfieldFraming(): UseSkyfieldFramingResult {
 
   // 🎁 Result
   return {
-    frameSkyfieldTarget,
-    framingTools,
+    ...framing,
     listTargetBodySlugs,
-    locateSkyfieldTarget,
   };
 }
 
 // 🔏 Private Functions
 
 /** The camera pose centering a target, or nothing when it is not on the sky. */
-function frameSkyfieldTarget(
-  tools: Readonly<FramingTools>,
+function frameTarget(
+  projection: Readonly<FramingProjection>,
   target: SkyfieldTarget,
   context: SkyfieldFramingContext,
 ): SkyfieldCameraPose | undefined {
-  const points = locateSkyfieldTarget(tools, target, context);
+  const points = locateTarget(projection, target, context);
 
   if (points === undefined) {
     return undefined;
@@ -86,7 +102,7 @@ function frameSkyfieldTarget(
     x: middle(points.map((point) => point.x)),
     y: middle(points.map((point) => point.y)),
   };
-  const middlePoint = tools.unprojectScreenPoint(context.plane, center);
+  const middlePoint = projection.unprojectScreenPoint(context.plane, center);
 
   if (middlePoint === undefined) {
     return undefined;
@@ -100,7 +116,7 @@ function frameSkyfieldTarget(
     context.siderealDegrees;
 
   return {
-    altitudeDegrees: tools.clampNumber(
+    altitudeDegrees: projection.clampNumber(
       declinationDegrees,
       MINIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
       MAXIMUM_ALTITUDE_OFFSET_DEGREES + CENTER_ALTITUDE_OFFSET_DEGREES,
@@ -109,7 +125,7 @@ function frameSkyfieldTarget(
     longitudeDegrees: ((((longitude + 180) % 360) + 360) % 360) - 180,
     zoom: zoomFor(target, {
       center,
-      clampNumber: tools.clampNumber,
+      clampNumber: projection.clampNumber,
       context,
       points,
     }),
@@ -151,7 +167,7 @@ function listEclipticLongitudes(target: SkyfieldTarget): readonly number[] {
 function listFixedPoints(
   target: SkyfieldTarget,
   context: SkyfieldLocateContext,
-  eclipticToEquatorial: FramingTools["eclipticToEquatorial"],
+  eclipticToEquatorial: FramingProjection["eclipticToEquatorial"],
 ): readonly SkyfieldEquatorialPoint[] {
   if (target.kind === "star") {
     const star = context.findStar(target.hipparcosNumber);
@@ -188,8 +204,8 @@ function listTargetBodySlugs(
 }
 
 /** A target's points on the sky's plane, or nothing unless all of it is there. */
-function locateSkyfieldTarget(
-  tools: Readonly<FramingTools>,
+function locateTarget(
+  projection: Readonly<FramingProjection>,
   target: SkyfieldTarget,
   context: SkyfieldLocateContext,
 ): readonly SkyfieldBodyPoint[] | undefined {
@@ -205,7 +221,7 @@ function locateSkyfieldTarget(
 
           return body === undefined ? [] : [body];
         })
-      : listFixedPoints(target, context, tools.eclipticToEquatorial).map(
+      : listFixedPoints(target, context, projection.eclipticToEquatorial).map(
           ({ declinationDegrees, rightAscensionHours }): SkyPoint => [
             rightAscensionHours,
             declinationDegrees,
@@ -214,7 +230,7 @@ function locateSkyfieldTarget(
   const points: SkyfieldBodyPoint[] = [];
 
   for (const place of sky) {
-    const point = tools.projectSkyPoint(context.plane, place);
+    const point = projection.projectSkyPoint(context.plane, place);
 
     if (point !== undefined) {
       points.push(point);
@@ -241,7 +257,7 @@ function zoomFor(
     points,
   }: Readonly<{
     center: SkyfieldBodyPoint;
-    clampNumber: FramingTools["clampNumber"];
+    clampNumber: FramingProjection["clampNumber"];
     context: SkyfieldFramingContext;
     points: readonly SkyfieldBodyPoint[];
   }>,
