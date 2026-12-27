@@ -1,3 +1,4 @@
+import { TracedProjectsModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
@@ -9,7 +10,12 @@ import { AffectedProjectsService } from "./affected-projects.service";
 @Module({
   controllers: [],
   exports: [AffectedProjectsService],
-  imports: [ConfigurationModule, NxModule, DeletionsModule],
+  imports: [
+    ConfigurationModule,
+    NxModule,
+    DeletionsModule,
+    TracedProjectsModule,
+  ],
   providers: [AffectedProjectsService],
 })
 export class AffectedProjectsModule {}

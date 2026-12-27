@@ -21,12 +21,12 @@ are small numbers, and that is the point. A package low in the call graph
 measures small numbers; every limit picked for the packages above it is picked
 for their code, and every one of them leaves a leaf with no limit that binds:
 
-| A limit the leaf could be held to | Written in | The leaf's four frames |
-| --------------------------------- | ---------- | ---------------------- |
-| 3 | [`configuration/ic-suite/callidescope.config.ts`](configuration/ic-suite/callidescope.config.ts), its own | a finding |
-| 5 | [`../../configuration/callidescope.config.ts`](../../../configuration/callidescope.config.ts), the package around it | silent |
-| 6 | [`../../callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts), the run's default | silent |
-| 17 | [`configuration/ic-suite/callidescope.config.ts`](../../../../../../../configuration/ic-suite/callidescope.config.ts), this repository's ratchet | silent |
+| A limit the leaf could be held to | Written in                                                                                                                                       | The leaf's four frames |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| 3                                 | [`configuration/ic-suite/callidescope.config.ts`](configuration/ic-suite/callidescope.config.ts), its own                                        | a finding              |
+| 5                                 | [`../../configuration/callidescope.config.ts`](../../../configuration/callidescope.config.ts), the package around it                             | silent                 |
+| 6                                 | [`../../callidescope.workspace.config.ts`](../../../callidescope.workspace.config.ts), the run's default                                         | silent                 |
+| 17                                | [`configuration/ic-suite/callidescope.config.ts`](../../../../../../../configuration/ic-suite/callidescope.config.ts), this repository's ratchet | silent                 |
 
 That last row is the real workspace, and the number is pinned by the single
 deepest stack anywhere in it. The motivating measurement behind all of this was
@@ -134,16 +134,14 @@ a project file has been read at all.
 
 Every other project this run measures arrives through the dependency closure,
 the way [`dependency-closure`](../../resolution/dependency-closure/README.md) describes. This
-one is named in the run's `--directories` instead, and the reason is a
-collision between two tools rather than anything about callidescope: a closure
-**destination** must hold a `package.json`, and a `package.json` at this root
-would make Nx infer a project of its own from it — after which any relative
+one is named in the run's `--directories` instead, because a run publishes only
+into the projects it is **named** at, and the section above is one of its
+reports.
+
+It holds no `package.json`, which callidescope never asks of a project. One here
+could make Nx infer a project of its own from it — after which any relative
 import between this directory and its parent package crosses an inferred
 project boundary and fails `@nx/enforce-module-boundaries`.
-
-Naming a directory is the other way it becomes a project a run measures, and it
-costs this fixture nothing: a starting project is traced in full, and the
-closure rules only ever refuse a destination.
 
 ## Next
 

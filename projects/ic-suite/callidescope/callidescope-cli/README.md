@@ -82,7 +82,7 @@ The flags of `measure`:
 | `-d, --directories`           | Comma-separated project directories to trace, each holding a tsconfig at the configuration's `projectTsconfigPath`. The projects their imports reach are traced too. Every such directory under the working directory when omitted |
 | `--entry-point-addresses`     | Comma-separated `path#name` roots, overriding `entryPoints.addresses`                                                                                                                                                              |
 | `--entry-point-decorators`    | Comma-separated decorator names, overriding `entryPoints.decorators`                                                                                                                                                               |
-| `--exclude`                   | Comma-separated globs, overriding an authored `exclude`. The tool's own default globs are kept, exactly as they are under a configured `exclude`                                                                                   |
+| `--exclude`                   | Comma-separated globs, overriding an authored `exclude`. The globs of `defaultExclude` are kept, exactly as they are under a configured `exclude`                                                                                  |
 | `--exclude-callees`           | Comma-separated callee patterns, overriding `excludeCallees`                                                                                                                                                                       |
 | `-f, --format`                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten                                                                                                          |
 | `--include-exports`           | `true` or `false`, overriding `entryPoints.includeExports`. The bare flag means `true`                                                                                                                                             |
@@ -457,24 +457,31 @@ runs downward too, so a dependent contributes no frames below anything the run
 measures — and leaving it out is what stops an edit in a dependent from moving
 the scoped project's numbers.
 
-**A project root holding no `package.json`.** A manifest is what makes a
-directory something another project can depend _on_. A root holding only a
-`tsconfig.json` is where a repository keeps shared settings, and shared settings
-are read by every project rather than depended on by any. Without this rule one
-such directory drags the whole workspace in: each package's `tsconfig.json`
-includes its own tooling configuration files, each of those imports out of the
-shared directory, and that directory's program then reaches every toolchain the
-repository configures.
+**A project the run excludes.** A project whose tsconfig the workspace
+configuration's `exclude` or `excludeFrom` matches is traced by no run. Exclude a
+folder of shared settings this way: each package's tsconfig includes its own
+tooling configuration files, each of those imports out of the shared folder, and
+that folder's program then reaches every toolchain the repository configures.
+What makes a folder a project is its tsconfig at `projectTsconfigPath` alone, so
+a library with only a `project.json`, or no manifest at all, is followed into.
 
 **The workspace root.** A project whose root contains every other project cannot
 be a meaningful dependency of any of them, whatever else it holds.
 
-Both rules refuse a _destination_ only. Naming a directory is the caller saying
-it should be traced, and a run naming no directory names every project — so
-either kind is still traced in full when asked for directly, and a
-whole-workspace run's findings are exactly what they were. What the rules cost
-is that a call into a refused directory resolves to no frame, the way every call
-out of a package did before closures existed.
+A call into either resolves to no frame, the way every call out of a package did
+before closures existed.
+
+### The workspace root
+
+A single project at the root is measured like any other. Every report, limit
+listing, comparison, and error names it `.`.
+
+A root with other projects beneath it is measured only when it has a
+configuration of its own at `projectConfigurationPath`, and then for its own
+files alone: a file belongs to the deepest project holding it. Without one, a
+whole-workspace run leaves the root out, whatever its tsconfig includes. The
+file `--config` names is the workspace's, so it does not count as the root's own.
+Projects the configuration excludes do not count as beneath it.
 
 ### Numbers that do not move with the scope
 
@@ -645,8 +652,8 @@ rather than method signatures. A nominal-only index finds none of them.
 
 Only classes in the files the calling project compiles are candidates, so a port
 call does not reach an adapter that project never imports.
-A call into the workspace root's own files, or into a project with no
-`package.json`, is not followed from another project.
+A call into the workspace root's own files, or into an excluded project, is not
+followed from another project.
 
 ## Recursion
 

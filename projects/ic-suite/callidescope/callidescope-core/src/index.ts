@@ -62,6 +62,12 @@ export type { CompareReferencesArguments } from "./modules/comparison/modules/br
 export { ProgramConfigurationError } from "./modules/program/program.constants";
 export type { ProjectProgram } from "./modules/program/program.types";
 export { FileFilterService } from "./modules/workspace/file-filter.service";
+export { TracedProjectsModule } from "./modules/workspace/modules/traced-projects/traced-projects.module";
+export { TracedProjectsService } from "./modules/workspace/modules/traced-projects/traced-projects.service";
+export type {
+  TracedProjects,
+  TracedProjectsArguments,
+} from "./modules/workspace/modules/traced-projects/traced-projects.types";
 export { WorkspaceModule } from "./modules/workspace/workspace.module";
 export type {
   BuildExclusionsArguments,

@@ -25,8 +25,10 @@ export interface DiscoverProjectsArguments {
    * when empty.
    */
   readonly directories: readonly string[];
-  /** Judges each project by its tsconfig, so excluded projects are never read, not even to be refused. */
+  /** Judges each project by its tsconfig, so an excluded one is never read, not even to be refused. */
   readonly fileFilter?: FileFilter | undefined;
+  /** Whether a scan enters folders whose name starts with a dot. */
+  readonly includeHiddenFolders?: boolean | undefined;
   /** Where each project keeps its tsconfig, relative to the project root. Required; nothing is searched for. */
   readonly projectTsconfigPath: string;
   readonly workspaceRoot: string;
@@ -57,9 +59,9 @@ export interface WalkImportedProjectClosureArguments {
 export interface WorkspaceProject {
   /** Absolute path to the project's tsconfig. */
   readonly configurationPath: string;
-  /** Whether the project's root holds a `package.json`, read once at discovery. Consulted per path, so it is data, not a filesystem read. */
-  readonly hasPackageManifest: boolean;
-  /** Same as `root`: the project's own directory is its identity. */
+  /** Left untraced, and listed so its files fall to no project around it. */
+  readonly isExcluded: boolean;
+  /** Same as `root`, and `.` for the workspace root, which has no other name. */
   readonly name: string;
   /** Workspace-relative project root, POSIX separators. */
   readonly root: string;

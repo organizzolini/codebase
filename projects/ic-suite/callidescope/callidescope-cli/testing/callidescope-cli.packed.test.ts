@@ -246,6 +246,151 @@ describe("the packed callidescope command", () => {
     expect(deeper.exitCode).toBe(0);
   });
 
+  /** Three stacked calls. */
+  const CHAIN =
+    "export function one(): void {\n  two();\n}\n\nfunction two(): void {\n  three();\n}\n\nfunction three(): void {}\n";
+
+  /** A tsconfig that takes in everything below it. */
+  const TSCONFIG = JSON.stringify({
+    compilerOptions: { noLib: true, target: "es2022" },
+    include: ["**/*.ts"],
+  });
+
+  /** Writes a workspace whose configuration is no project's own. */
+  function writeLayout(
+    files: Record<string, string>,
+    configuration: Record<string, unknown> = {},
+  ): string {
+    return createFileTree(
+      {
+        "callidescope.config.json": JSON.stringify({
+          limits: { maximumCallableDepth: 6 },
+          projectConfigurationPath: "callidescope.config.js",
+          projectTsconfigPath: "tsconfig.json",
+          write: { json: { path: "report.json" } },
+          ...configuration,
+        }),
+        ...files,
+      },
+      { label: "callidescope-packed-layout" },
+    );
+  }
+
+  /** The files and deepest stack a run measures of each project, by name. */
+  async function measureProjects(
+    directory: string,
+  ): Promise<Record<string, [files: number, depth: number]>> {
+    const result = await callidescope(directory, ["measure", "--write"]);
+
+    expect(result).toMatchObject({ exitCode: 0 });
+
+    const report = fs.readFileSync(path.join(directory, "report.json"), "utf8");
+    const { projects } = JSON.parse(report) as {
+      projects: {
+        projectName: string;
+        summary: { fileCount: number; maximumDepth: number };
+      }[];
+    };
+
+    return Object.fromEntries(
+      projects.map(({ projectName, summary }) => [
+        projectName,
+        [summary.fileCount, summary.maximumDepth],
+      ]),
+    );
+  }
+
+  it("measures, compares and lists a single project at the root, named by a dot", async () => {
+    expect.hasAssertions();
+
+    const directory = writeLayout({
+      ".gitignore": "node_modules\n",
+      "callidescope.config.js": PROJECT_CONFIGURATION,
+      "src/index.ts": CHAIN,
+      "tsconfig.json": TSCONFIG,
+    });
+    commit(directory);
+    writeFileTree(directory, {
+      "node_modules/installed/index.js": "",
+      "src/index.ts": CHAIN.replace(
+        "three(): void {}",
+        "three(): void {\n  four();\n}\n\nfunction four(): void {}",
+      ),
+    });
+
+    await expect(measureProjects(directory)).resolves.toStrictEqual({
+      ".": [1, 4],
+    });
+
+    const listed = await callidescope(directory, ["limits"]);
+
+    expect(listed.stdout).toContain("| . |");
+
+    const compared = await callidescope(directory, ["compare"]);
+
+    expect(compared.exitCode).toBe(0);
+    expect(compared.stdout).toContain("**Call stacks:** 1 deeper");
+
+    fs.rmSync(path.join(directory, "callidescope.config.js"));
+    const refused = await callidescope(directory, ["measure"]);
+
+    expect(refused.exitCode).toBe(1);
+    expect(refused.stderr).toContain(
+      ". is traced but has no callidescope configuration",
+    );
+  });
+
+  it("traces a root above other projects only when it has a configuration, for its own files", async () => {
+    expect.hasAssertions();
+
+    const nested = { "packages/nested": [1, 3] };
+    const directory = writeLayout({
+      "packages/nested/callidescope.config.js": PROJECT_CONFIGURATION,
+      "packages/nested/index.ts": CHAIN,
+      "packages/nested/tsconfig.json": TSCONFIG,
+      "tools/index.ts":
+        "export function tool(): void {\n  own();\n}\n\nfunction own(): void {}\n",
+      "tsconfig.json": TSCONFIG,
+    });
+
+    await expect(measureProjects(directory)).resolves.toStrictEqual(nested);
+
+    writeFileTree(directory, {
+      "callidescope.config.js": PROJECT_CONFIGURATION,
+    });
+
+    await expect(measureProjects(directory)).resolves.toStrictEqual({
+      ...nested,
+      ".": [1, 2],
+    });
+  });
+
+  it("follows a call into a library with no package.json, in a folder a default no longer hides", async () => {
+    expect.hasAssertions();
+
+    const files = {
+      "apps/web/callidescope.config.js": PROJECT_CONFIGURATION,
+      "apps/web/index.ts":
+        'import { one } from "../../libs/output/testing/index";\n\nexport function start(): void {\n  one();\n}\n',
+      "apps/web/tsconfig.json": TSCONFIG,
+      "libs/output/callidescope.config.js": PROJECT_CONFIGURATION,
+      "libs/output/coverage/index.ts": CHAIN,
+      "libs/output/project.json": JSON.stringify({ name: "output" }),
+      "libs/output/testing/index.ts": CHAIN,
+      "libs/output/tsconfig.json": TSCONFIG,
+    };
+
+    // By default a `testing` folder is tests, so the call into it is no stack.
+    await expect(measureProjects(writeLayout(files))).resolves.toMatchObject({
+      "apps/web": [1, 0],
+    });
+    await expect(
+      measureProjects(
+        writeLayout(files, { defaultExclude: [], testFolders: [] }),
+      ),
+    ).resolves.toStrictEqual({ "apps/web": [1, 4], "libs/output": [2, 3] });
+  });
+
   it("says what is missing when no packages are installed", async () => {
     expect.hasAssertions();
 

@@ -54,6 +54,8 @@ export interface CollectCallablesArguments {
   /** Each project's own answer on tests, keyed by project name. A project absent here is judged by `includeTests`. */
   readonly includeTestsByProject: ReadonlyMap<string, boolean>;
   readonly ownerByFilePath: ReadonlyMap<string, ProjectProgram>;
+  /** Folder names whose files count as tests. */
+  readonly testFolders: readonly string[];
   readonly workspaceRoot: string;
 }
 

@@ -606,7 +606,7 @@ describe("callidescope examples (integration)", () => {
           project: "projects/ic-suite/callidescope/callidescope-input",
         },
         {
-          displayName: "ConfigurationFileService.resolveEntryPoints",
+          displayName: "ConfigurationFileService.resolveDefaultExclude",
           project: "projects/ic-suite/callidescope/callidescope-input",
         },
       ]);

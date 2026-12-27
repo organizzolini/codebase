@@ -405,7 +405,7 @@ describe(measureBatchExecutor, () => {
     expect(pluginService.runCheckBatch).not.toHaveBeenCalled();
   });
 
-  it("answers an excluded project's check without reading it", async () => {
+  it("says an excluded project's check has nothing to read, without reading it", async () => {
     const results = await measureBatchExecutor(
       buildTaskGraph(["configuration"]),
       buildOptions(["configuration"], { covered: false }),
@@ -419,6 +419,8 @@ describe(measureBatchExecutor, () => {
         terminalOutput: NOT_COVERED_REPORT,
       },
     });
+    // Nx prints nothing of a passing batch.
+    expect(output.stdout()).toContain(NOT_COVERED_REPORT);
     expect(pluginService.runCheckBatch).not.toHaveBeenCalled();
   });
 });

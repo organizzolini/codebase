@@ -10,11 +10,8 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
   logger: false,
 };
 
-/** Glob `createNodes` matches, fixed before Nx reads options. A `package.json` project may hold the configuration. */
+/** Glob `createNodes` matches, fixed before Nx reads options. Either file may declare a project. */
 export const PROJECT_CONFIGURATION_GLOB = "**/{project.json,package.json}";
-
-/** The file that gives a project targets of its own. */
-export const PROJECT_FILENAME = "project.json";
 
 /**
  * Raised when the registration and the workspace configuration name different project configuration paths.
@@ -63,9 +60,9 @@ export const EMPTY_TRACE_REPORT = [
   "matching everything the project holds.",
 ].join("\n");
 
-/** A check of an excluded project standing for the workspace. */
+/** A check of an untraced project standing for the workspace. */
 export const NOT_COVERED_REPORT =
-  "Nothing to check: the workspace configuration excludes this project.";
+  "Nothing to check: this project has no code of its own to trace. It holds no tsconfig at `projectTsconfigPath`, the workspace configuration excludes it, or it is a root above other projects with no callidescope configuration of its own.";
 
 /** Printed when a workspace comparison has no project to cover. */
 export const NO_AFFECTED_PROJECTS = "No affected projects to compare.\n";

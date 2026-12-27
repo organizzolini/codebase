@@ -2,23 +2,17 @@
 
 // 🔑 Public Constants
 
-/** Directories a project scan skips: dependency caches and generated output. */
-export const EXCLUDED_SCAN_DIRECTORY_NAMES = [
-  "node_modules",
+/** Folders no scan enters: git's own, and installed packages. */
+export const SKIPPED_FOLDER_NAMES: ReadonlySet<string> = new Set([
   ".git",
-  ".nx",
-  ".conformetry",
-  "dist",
-  "build",
-  "coverage",
-  "out",
-] as const;
+  "node_modules",
+]);
 
-/** Project root marker; a lone tsconfig is shared settings. */
+/** The manifest whose `exports` root a project's call stacks. */
 export const PACKAGE_MANIFEST_NAME = "package.json";
 
-/** Test scaffolding directory; reports must not count its files. */
-export const TEST_DIRECTORY_SEGMENT = "testing";
+/** How a report names the project at the workspace root. */
+export const ROOT_PROJECT_NAME = ".";
 
 /** Matches a test file, whatever tier it declares. */
 export const TEST_FILE_PATTERN =

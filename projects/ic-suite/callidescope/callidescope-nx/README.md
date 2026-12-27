@@ -69,8 +69,8 @@ naming `measureTargetName`.
 
 ## Usage
 
-Targets are inferred onto every project holding a tsconfig at `projectTsconfigPath`, so
-selection is Nx's job rather than a flag of this package's own:
+Targets are inferred onto every Nx project holding a tsconfig at `projectTsconfigPath`,
+whether a `project.json` or a `package.json` declares it, so selection is Nx's job rather than a flag of this package's own:
 
 ```bash
 nx run callidescope-nx:callidescope-measure                      # one project, with its dependencies
@@ -150,11 +150,11 @@ nx run callidescope-core:callidescope-compare --base=origin/main --output=compar
 ### The workspace's own project
 
 The project holding the workspace configuration — the deepest one whose root
-contains `configurationPath`, the workspace root's `project.json` included —
+contains `configurationPath`, the workspace root's included —
 stands for the whole workspace in two ways. A path that names no file fails the
 graph, naming the path.
 
-A configuration outside every project, with no `project.json` or named
+A configuration outside every project, with no `project.json` or workspace
 `package.json` in its folder or above, leaves every project its own targets and
 infers none for the workspace. For those, add a `project.json` beside the file,
 or run `@callidescope/cli`.
@@ -241,9 +241,17 @@ in the registration's `inputs`. An edit to one left out replays a cached pass.
 With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
 read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
 
-The **workspace-root project**, any project declared by a `package.json` alone,
-and any with **no tsconfig at `projectTsconfigPath`** get no targets, unless they
-hold the workspace configuration. A project the configuration **excludes** — `exclude` or
+A project is what **Nx itself** takes for one: a folder with a `project.json`, or
+with a `package.json` the workspace's package globs match. Any other manifest,
+such as a fixture's, gets no targets and adds no project. At the workspace root
+Nx takes a `package.json` for a project only when it has an `nx` key.
+
+A project with **no tsconfig at `projectTsconfigPath`** gets no targets, unless it
+holds the workspace configuration. Nor does a **workspace root above other
+projects** with no callidescope configuration of its own, since no run traces it;
+a single project at the root gets all four. Holding the workspace configuration,
+either has a `measure:check` that says there is nothing to check. In a workspace
+where nothing at all is traced, the root's fails, as the command does. A project the configuration **excludes** — `exclude` or
 `excludeFrom` in the workspace file — gets `depth` and `breadth` alone: its own
 code is never traced, so a check there would own no finding at all and report
 green for code it never read.

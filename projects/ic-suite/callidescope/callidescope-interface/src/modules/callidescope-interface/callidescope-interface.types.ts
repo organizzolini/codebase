@@ -100,19 +100,26 @@ export interface CallidescopeComparison {
 
 /** The shape of a `callidescope.config.ts` default export. */
 export interface CallidescopeConfiguration {
+  /** Replaces the globs left untraced by default: `.nx`, `coverage` and `dist` folders. `node_modules` always stays out. */
+  defaultExclude?: string[] | undefined;
   /** Project directories to trace, defaulting to every directory holding a file at `projectTsconfigPath`. Narrowing it speeds a run. */
   directories?: string[] | undefined;
   entryPoints?: CallidescopeEntryPoints | undefined;
+  /** Globs to leave untraced, added to `defaultExclude`. */
   exclude?: string[] | undefined;
   /** Globs matching a callable's `Type.member` name; matches are dropped from depth and breadth. Meant for cross-cutting callables like loggers. */
   excludeCallees?: string[] | undefined;
   /** Gitignore-syntax files listing paths to leave untraced. */
   excludeFrom?: string[] | undefined;
+  /** Look for projects in folders whose name starts with a dot. Defaults to false. */
+  includeHiddenFolders?: boolean | undefined;
   limits?: CallidescopeLimits | undefined;
   /** Where each traced project keeps its own configuration, relative to the project root. Required of a workspace configuration, with no default and no search. */
   projectConfigurationPath?: string | undefined;
   /** Where each traced project keeps its TypeScript configuration, relative to the project root. Required of a workspace configuration, with no default and no search. */
   projectTsconfigPath?: string | undefined;
+  /** Folder names whose files count as tests. Defaults to `testing`. */
+  testFolders?: string[] | undefined;
   write?: CallidescopeWriteConfiguration | undefined;
 }
 

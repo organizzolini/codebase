@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -6,6 +6,7 @@ import {
   CallidescopeService,
   FileFilterService,
   RunService,
+  TracedProjectsService,
 } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { ConfigurationFileNotFoundError } from "@callidescope/interface";
@@ -24,6 +25,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { OptionsService } from "../options/options.service";
 import { ProjectsService } from "../projects/projects.service";
 
+import { InferredProjectsService } from "./modules/inferred-projects/inferred-projects.service";
 import { ReportOutputsService } from "./modules/report-outputs/report-outputs.service";
 import { TargetsService } from "./modules/targets/targets.service";
 import { VerdictService } from "./modules/verdict/verdict.service";
@@ -121,11 +123,16 @@ describe(PluginService, () => {
         { provide: ConfigurationService, useValue: configurationService },
         { provide: FileFilterService, useValue: fileFilterService },
         { provide: MarkdownReportService, useValue: markdownReportService },
+        InferredProjectsService,
         OptionsService,
         { provide: ProjectReportsService, useValue: projectReportsService },
         { provide: ProjectsService, useValue: projectsService },
         { provide: ReportOutputsService, useValue: reportOutputsService },
         TargetsService,
+        {
+          provide: TracedProjectsService,
+          useValue: createMock<TracedProjectsService>(),
+        },
         // The real one, over the mocked `ConfigurationService` beside it: what
         // configuration a run resolves is the thing several cases below pin,
         // and a stub of it would pin the stub instead.
@@ -169,6 +176,7 @@ describe(PluginService, () => {
       configuration: createMock<ResolvedCallidescopeConfiguration>({
         exclude: [],
         excludeFrom: [],
+        includeHiddenFolders: false,
         projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
         projectTsconfigPath: PROJECT_TSCONFIG_PATH,
       }),
@@ -229,13 +237,12 @@ describe(PluginService, () => {
         AddressService,
         CallidescopeService,
         ConfigurationService,
-        FileFilterService,
+        InferredProjectsService,
         MarkdownReportService,
         OutputJsonService,
         ProjectReportsService,
         ProjectsService,
         ReportOutputsService,
-        WorkspaceProjectService,
         WriteDestinationsService,
       ],
       providers: [
@@ -257,6 +264,17 @@ describe(PluginService, () => {
       "^default",
       `{workspaceRoot}/${CONFIGURATION_PATH}`,
     ];
+
+    /** Has Nx take `tools`, by its manifest, for a project holding the configuration. */
+    function stubTools(): void {
+      const prototype = WorkspaceProjectService.prototype;
+
+      vi.spyOn(prototype, "find").mockReturnValueOnce("tools");
+      vi.spyOn(prototype, "findProjects").mockReturnValueOnce([
+        "packages/alpha",
+        "tools",
+      ]);
+    }
 
     /** Makes `files`, from the workspace root, the only ones there are. */
     function holdOnly(files: readonly string[]): void {
@@ -330,7 +348,12 @@ describe(PluginService, () => {
       [
         "with a program",
         [`tools/${PROJECT_TSCONFIG_PATH}`],
-        ["callidescope-compare", "callidescope-measure"],
+        [
+          "callidescope-breadth",
+          "callidescope-depth",
+          "callidescope-compare",
+          "callidescope-measure",
+        ],
         undefined,
       ],
     ])(
@@ -340,16 +363,13 @@ describe(PluginService, () => {
 
         holdOnly([
           "packages/alpha/project.json",
+          "package.json",
           "tools/package.json",
           "fixtures/package.json",
+          `fixtures/${PROJECT_TSCONFIG_PATH}`,
           ...programs,
         ]);
-        vi.mocked(readFileSync).mockImplementation((file) =>
-          String(file).endsWith("tools/package.json") ||
-          String(file).endsWith("fixtures/package.json")
-            ? '{"name":"tools"}'
-            : "{}",
-        );
+        stubTools();
 
         const targets = await service.inferTargets({
           options: {
@@ -366,7 +386,7 @@ describe(PluginService, () => {
         });
         const tools = targets.get("tools");
 
-        // A `package.json` alone gives a project no targets of its own.
+        // A stray manifest would add a project, were it given a target.
         expect(targets.has("fixtures")).toBe(false);
         expect(Object.keys(tools ?? {})).toStrictEqual(names);
         expect(tools?.["callidescope-measure"]?.cache).toBe(false);
@@ -589,7 +609,6 @@ describe(PluginService, () => {
         projectConfigurationFiles: [
           "configuration/project.json",
           "packages/alpha/project.json",
-          "project.json",
         ],
         workspaceRoot: "/workspace",
       });
@@ -610,7 +629,6 @@ describe(PluginService, () => {
         inputs: [...INPUTS, `{projectRoot}/${PROJECT_CONFIGURATION_PATH}`],
         options: { configuration: CONFIGURATION_PATH },
       });
-      expect(targets.has(".")).toBe(false);
     });
 
     it("lets the check of an excluded workspace project pass unread", async () => {
@@ -762,25 +780,6 @@ describe(PluginService, () => {
       });
     });
 
-    it("skips a workspace-root project that does not hold the configuration", async () => {
-      expect.hasAssertions();
-
-      const targets = await service.inferTargets({
-        options: {
-          configurationPath: CONFIGURATION_PATH,
-          projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
-          projectTsconfigPath: PROJECT_TSCONFIG_PATH,
-        },
-        projectConfigurationFiles: [
-          "project.json",
-          "configuration/project.json",
-        ],
-        workspaceRoot: "/workspace",
-      });
-
-      expect([...targets.keys()]).toStrictEqual(["configuration"]);
-    });
-
     it("skips a project with no TypeScript program of its own", async () => {
       expect.hasAssertions();
 
@@ -811,6 +810,7 @@ describe(PluginService, () => {
         configuration: createMock<ResolvedCallidescopeConfiguration>({
           exclude: [],
           excludeFrom: [],
+          includeHiddenFolders: false,
           projectConfigurationPath: "limits/callidescope.config.ts",
           projectTsconfigPath: PROJECT_TSCONFIG_PATH,
         }),
@@ -863,6 +863,7 @@ describe(PluginService, () => {
           configuration: createMock<ResolvedCallidescopeConfiguration>({
             exclude: [],
             excludeFrom: [],
+            includeHiddenFolders: false,
             projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
             projectTsconfigPath: PROJECT_TSCONFIG_PATH,
             ...declaration,
@@ -995,6 +996,32 @@ describe(PluginService, () => {
         // the directory holding the project's `tsconfig.json`.
         selectedDirectories: ["packages/alpha"],
       });
+    });
+
+    it.each([
+      ["leaves out a root only depended on", "beta", ["packages/beta"]],
+      ["traces a root it was named", "root", [".", "packages/beta"]],
+    ])("%s", async (_case, projectName, directories) => {
+      expect.hasAssertions();
+
+      vi.spyOn(projectsService, "readProjectGraph").mockResolvedValue({
+        dependencies: {
+          beta: [{ source: "beta", target: "root", type: "static" }],
+          root: [{ source: "root", target: "beta", type: "static" }],
+        },
+        nodes: {
+          beta: { data: { root: "packages/beta" }, name: "beta", type: "lib" },
+          root: { data: { root: "." }, name: "root", type: "lib" },
+        },
+      });
+
+      await expect(
+        service.resolveTraceScope({
+          projectNames: [projectName],
+          tags: [],
+          withDependencies: true,
+        }),
+      ).resolves.toMatchObject({ directories });
     });
 
     it("leaves the selection alone when asked not to widen it", async () => {

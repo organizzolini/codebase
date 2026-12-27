@@ -17,6 +17,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { FileFilterService } from "../../../workspace/file-filter.service";
+import { TracedProjectsService } from "../../../workspace/modules/traced-projects/traced-projects.service";
 import { WorkspaceService } from "../../../workspace/workspace.service";
 
 import { LimitsService } from "./limits.service";
@@ -73,6 +74,7 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -84,6 +86,7 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
+    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: DEFAULT_MAXIMUM_DEPTH,
@@ -94,6 +97,7 @@ function buildConfiguration(
     },
     projectConfigurationPath: "callidescope.config.ts",
     projectTsconfigPath: "tsconfig.json",
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -178,7 +182,7 @@ describe(LimitsService, () => {
     workspaceService.discoverProjects.mockReturnValue(
       projects.map((project) => ({
         configurationPath: path.join(process.cwd(), project, "tsconfig.json"),
-        hasPackageManifest: true,
+        isExcluded: false,
         name: project,
         root: project,
       })),
@@ -196,6 +200,7 @@ describe(LimitsService, () => {
       imports: [ConfigurationModule],
       providers: [
         { provide: FileFilterService, useValue: fileFilterService },
+        TracedProjectsService,
         { provide: WorkspaceService, useValue: workspaceService },
       ],
     });
@@ -273,7 +278,7 @@ describe(LimitsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LimitsService, {
       imports: [ConfigurationModule],
-      mocks: [FileFilterService, WorkspaceService],
+      mocks: [TracedProjectsService],
     });
 
     expect(instance).toBeInstanceOf(LimitsService);

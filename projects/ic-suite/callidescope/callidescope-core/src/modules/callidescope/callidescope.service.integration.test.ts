@@ -198,6 +198,7 @@ function addUnreadableProject(workspaceRoot: string): void {
 /** Builds a resolved configuration for the fixture workspace. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -209,6 +210,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
+    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 2,
@@ -219,6 +221,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     },
     projectConfigurationPath: PROJECT_CONFIGURATION,
     projectTsconfigPath: "tsconfig.json",
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -288,11 +291,8 @@ function buildLayeredWorkspace(workspaceRoot: string): string {
     },
     workspaceRoot,
   });
-  // No manifest: a directory of shared settings, which every project reaches
-  // into and none depends on.
   writeProject({
     name: "settings",
-    omitManifest: true,
     sources: {
       "src/index.ts": "export const SETTINGS = { label: 'fixture' };\n",
     },
@@ -406,20 +406,15 @@ function readStackDepth(args: {
     )?.depth;
 }
 
-/**
- * Writes one project with the fixture compiler options. `omitManifest` skips its
- * `package.json`, marking shared settings nothing depends on.
- */
+/** Writes one project with the fixture compiler options, and no `package.json` of its own. */
 function writeProject(args: {
   name: string;
-  omitManifest?: boolean;
   sources: Record<string, string>;
   workspaceRoot: string;
 }): void {
   const root = path.join(args.workspaceRoot, "packages", args.name);
 
   writeFileTree(root, {
-    ...(args.omitManifest === true ? {} : { "package.json": "{}" }),
     "tsconfig.json": JSON.stringify({
       compilerOptions: {
         experimentalDecorators: true,
@@ -979,6 +974,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       expect(scoped.projectNames).toStrictEqual([
         path.join("packages", "application"),
         path.join("packages", "library"),
+        path.join("packages", "settings"),
       ]);
     });
 
@@ -1026,23 +1022,6 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       expect(
         scoped.result.projects.map((report) => report.projectName),
       ).not.toContain(path.join("packages", "unrelated"));
-    });
-
-    it("leaves a project root holding no package.json out of the closure", () => {
-      // The scoped project really does import it and the compiler really does
-      // read it — but a directory of shared settings is not a dependency, and
-      // admitting one is how a scoped run ends up compiling the workspace.
-      expect(scoped.projectNames).not.toContain(
-        path.join("packages", "settings"),
-      );
-    });
-
-    it("still traces a project root holding no package.json when unscoped", () => {
-      // The asymmetry the rule turns on: refused as a destination, traced as
-      // a starting project, so a whole-workspace run still reports on it.
-      expect(unscoped.projectNames).toContain(
-        path.join("packages", "settings"),
-      );
     });
 
     it("measures the same depth as the run that traced everything", () => {
@@ -1221,13 +1200,14 @@ describe(`${CallidescopeService.name} (integration)`, () => {
   async function readReports(
     workspaceRoot: string,
     names: readonly string[],
+    overrides: Partial<ResolvedCallidescopeConfiguration> = {},
   ): Promise<Map<string, ProjectReport>> {
     // A service of its own, as a run of its own would have.
     const { instance } = await buildTestingModule(CallidescopeService, {
       imports: [...RUN_MODULES],
     });
     const outcome = await instance.measure({
-      configuration: buildConfiguration(),
+      configuration: { ...buildConfiguration(), ...overrides },
       configurationPath: WORKSPACE_CONFIGURATION_PATH,
       directories: names.map((name) => path.join("packages", name)),
       workspaceRoot,
@@ -1244,8 +1224,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       const workspaceRoot = makeWorkspaceRoot("callidescope-beside");
 
       for (const [name, sources] of Object.entries(projects)) {
-        const omitManifest = name.includes("/");
-        writeProject({ name, omitManifest, sources, workspaceRoot });
+        writeProject({ name, sources, workspaceRoot });
       }
 
       const names = Object.keys(projects).filter((name) => !name.includes("/"));
@@ -1273,7 +1252,7 @@ describe(`${CallidescopeService.name} (integration)`, () => {
     },
   );
 
-  it("follows no call into the root's own files or a project with no package.json", async () => {
+  it("follows a call into a project with no package.json, and none into the root or an excluded one", async () => {
     const workspaceRoot = makeWorkspaceRoot("callidescope-unfollowed");
     writeFileTree(workspaceRoot, {
       "tools/tool.ts": "export function tool(): void {}\n",
@@ -1287,31 +1266,112 @@ describe(`${CallidescopeService.name} (integration)`, () => {
       name: "application",
       sources: {
         "src/index.ts": `
-          import { helper } from "../../settings/src/helper";
+          import { helper } from "../../library/src/helper";
+          import { shared } from "../../settings/src/shared";
           import { tool } from "../../../tools/tool";
 
-          export function start(): void { helper(); tool(); own(); }
-          function own(): void {}
+          export function start(): void { helper(); shared(); tool(); }
         `,
       },
       workspaceRoot,
     });
     writeProject({
+      name: "library",
+      sources: {
+        "src/helper.ts":
+          "export function helper(): void { deeper(); }\nfunction deeper(): void {}\n",
+      },
+      workspaceRoot,
+    });
+    writeProject({
       name: "settings",
-      omitManifest: true,
-      sources: { "src/helper.ts": "export function helper(): void {}\n" },
+      sources: { "src/shared.ts": "export function shared(): void {}\n" },
       workspaceRoot,
     });
 
     for (const names of [["application"], []]) {
-      const reports = await readReports(workspaceRoot, names);
+      const reports = await readReports(workspaceRoot, names, {
+        exclude: ["packages/settings/**"],
+      });
 
       expect(
         reports.get(path.join("packages", "application"))?.summary,
       ).toMatchObject({
         edgeCount: 1,
-        maximumDepth: 2,
+        maximumDepth: 3,
       });
     }
   });
+
+  // 🌳 A project at the workspace root
+
+  /** Writes a root project whose tsconfig takes in every file below it. */
+  function writeRoot(): string {
+    const workspaceRoot = makeWorkspaceRoot("callidescope-root");
+    writeFileTree(workspaceRoot, {
+      "src/index.ts":
+        "export function start(): void { own(); }\nfunction own(): void {}\n",
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, target: "es2022" },
+        include: ["**/*.ts"],
+      }),
+    });
+
+    return workspaceRoot;
+  }
+
+  /** A project below the root, whose one callable is its own. */
+  const NESTED_PROJECT = {
+    name: "nested",
+    sources: { "src/index.ts": "export function nested(): void {}\n" },
+  };
+
+  it("traces the one project at the root, and names it by a dot", async () => {
+    const workspaceRoot = writeRoot();
+    writeProjectConfiguration({ projectRoot: workspaceRoot });
+
+    const reports = await readReports(workspaceRoot, []);
+
+    expect([...reports.keys()]).toStrictEqual(["."]);
+    expect(reports.get(".")?.summary).toMatchObject({
+      callableCount: 2,
+      maximumDepth: 2,
+    });
+  });
+
+  it("names a root without a configuration by a dot, in refusing it", async () => {
+    await expect(readReports(writeRoot(), [])).rejects.toThrow(
+      /^\. is traced but has no callidescope configuration/,
+    );
+  });
+
+  it("traces no root above other projects that has no configuration of its own", async () => {
+    const workspaceRoot = writeRoot();
+    writeProject({ ...NESTED_PROJECT, workspaceRoot });
+
+    const reports = await readReports(workspaceRoot, []);
+
+    expect([...reports.keys()]).toStrictEqual([
+      path.join("packages", "nested"),
+    ]);
+  });
+
+  it.each([
+    ["traced", []],
+    ["excluded by its tsconfig alone", ["packages/nested/tsconfig.json"]],
+  ])(
+    "traces a root with its own configuration for its own files alone, beside a project %s",
+    async (_case, exclude) => {
+      const workspaceRoot = writeRoot();
+      writeProjectConfiguration({ projectRoot: workspaceRoot });
+      writeProject({ ...NESTED_PROJECT, workspaceRoot });
+
+      const reports = await readReports(workspaceRoot, [], { exclude });
+
+      expect(reports.get(".")?.summary).toMatchObject({
+        callableCount: 2,
+        fileCount: 1,
+      });
+    },
+  );
 });

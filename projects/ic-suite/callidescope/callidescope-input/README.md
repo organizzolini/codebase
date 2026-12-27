@@ -117,8 +117,8 @@ exported function, and each public method of an exported class or function held
 by an exported object, is a root even when something calls it. Re-exports are
 followed, but only to callables of the same project. A project without
 `exports` exports nothing; `main`, `types`, and `publishConfig` are not read.
-Files the project's tsconfig leaves out, and test files (`testing/` included)
-unless `includeTests`, are never traced.
+Files the project's tsconfig leaves out, and test files (those in
+[`testFolders`](#test-files) included) unless `includeTests`, are never traced.
 
 `addresses` takes the same `<file>#<qualified-name>` form the `depth` and
 `breadth` commands accept and every stack frame prints, so an address can be
@@ -141,12 +141,29 @@ orphan is either dead code or a rule that needs adding.
 
 ## Exclusions
 
-`exclude` globs are **additive** to the built-in defaults (`node_modules`,
-`dist`, `coverage`, `output`, `.nx`, `.conformetry`), so a configuration naming
-its own noise does not have to restate them.
+`exclude` globs are **additive** to the defaults, so a configuration naming its
+own noise does not have to restate them. Every default can be changed in the
+workspace configuration, except `node_modules`, the dependency cache, which is
+never traced.
+
+| Option                 | Default                                         | Meaning                                                            |
+| ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------ |
+| `defaultExclude`       | `["**/.nx/**", "**/coverage/**", "**/dist/**"]` | Globs excluded beside `exclude`. `[]` turns every one of them off  |
+| `includeHiddenFolders` | `false`                                         | Look for projects in folders whose name starts with a dot, too     |
+| `testFolders`          | `["testing"]`                                   | Folder names whose files are tests. `[]` leaves that to file names |
+
+All three belong to the workspace configuration; a project's own file may not set
+them. A folder named `output` is source like any other: exclude it when a tool
+writes generated code there.
 
 `excludeFrom` names gitignore-syntax files, which is how a long exclusion list
 stays out of the configuration file itself.
+
+### Test files
+
+A JavaScript or TypeScript file whose name ends in `.test` or `.spec` before its
+extension, or that is in one of the `testFolders`, is a test, and is traced only
+under `includeTests`.
 
 ### An exclusion drops the callables, not the file
 

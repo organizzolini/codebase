@@ -5,6 +5,7 @@ import { Module } from "@nestjs/common";
 import { CallablesModule } from "../callables/callables.module";
 import { ClassesModule } from "../classes/classes.module";
 import { ProgramModule } from "../program/program.module";
+import { TracedProjectsModule } from "../workspace/modules/traced-projects/traced-projects.module";
 import { WorkspaceModule } from "../workspace/workspace.module";
 
 import { CallidescopeService } from "./callidescope.service";
@@ -29,6 +30,7 @@ import { ReportBuilderModule } from "./modules/report-builder/report-builder.mod
     ProgramModule,
     ProjectReportsModule,
     ReportBuilderModule,
+    TracedProjectsModule,
     WorkspaceModule,
   ],
   providers: [CallidescopeService],

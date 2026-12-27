@@ -3,7 +3,9 @@ import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { writeFileTree } from "@codebase/testing";
 import {
+  createCommand,
   findUndeclaredImports,
   installedVersion,
   usePackedRegistry,
@@ -59,66 +61,134 @@ describe("the callidescope plugin installed from a registry", () => {
   });
   let workspace: ConsumerWorkspace;
 
-  /** Writes a project holding `CHAIN` and the depth limit it is held to. */
-  function writeProject(name: string, maximumDepth: number): void {
-    const project = path.join(workspace.directory, "packages", name);
-
-    fs.mkdirSync(path.join(project, "src"), { recursive: true });
-    fs.writeFileSync(
-      path.join(project, "project.json"),
-      JSON.stringify({ name, projectType: "library" }),
-    );
-    fs.writeFileSync(
-      path.join(project, "tsconfig.json"),
-      JSON.stringify({
-        compilerOptions: { noLib: true, target: "es2022" },
-        include: ["src/**/*.ts"],
-      }),
-    );
-    fs.writeFileSync(path.join(project, "src/index.ts"), CHAIN);
-    fs.writeFileSync(
-      path.join(project, "callidescope.config.js"),
-      projectConfiguration(maximumDepth),
-    );
-  }
-
-  /** Runs `nx run <target>` with the daemon off and room for a cold start. */
-  async function runTarget(target: string): Promise<CommandResult> {
-    return workspace
-      .command("nx", ["run", target, "--skipNxCache"])
-      .withEnvironment({ NX_DAEMON: "false" })
-      .withTimeout(240_000)
-      .run();
-  }
-
-  beforeAll(async () => {
-    workspace = await registry.runner.createWorkspace({
+  /** Installs the plugin into a workspace of its own, configured at a path. */
+  async function createWorkspace(
+    configurationPath: string,
+  ): Promise<ConsumerWorkspace> {
+    const created = await registry.runner.createWorkspace({
       dependencies: {
         nx: installedVersion(WORKSPACE_ROOT, "nx"),
         typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
       },
       packages: ["@callidescope/nx"],
     });
-    workspace.registerPlugin("@callidescope/nx", {
-      configurationPath: "tools/callidescope.config.json",
+    created.registerPlugin("@callidescope/nx", {
+      configurationPath,
       projectConfigurationPath: "callidescope.config.js",
       projectTsconfigPath: "tsconfig.json",
     });
-    fs.mkdirSync(path.join(workspace.directory, "tools"));
-    fs.writeFileSync(
-      path.join(workspace.directory, "tools/project.json"),
-      JSON.stringify({ name: "tools" }),
-    );
-    fs.writeFileSync(
-      path.join(workspace.directory, "tools/callidescope.config.json"),
-      JSON.stringify({
+    writeFileTree(created.directory, {
+      ".gitignore": "node_modules\n.nx\n",
+      [configurationPath]: JSON.stringify({
         limits: { maximumCallableDepth: 6 },
         projectConfigurationPath: "callidescope.config.js",
         projectTsconfigPath: "tsconfig.json",
       }),
+    });
+
+    return created;
+  }
+
+  /** Writes a project holding `CHAIN` and the depth limit it is held to. */
+  function writeProject(
+    folder: string,
+    maximumDepth: number,
+    manifest: Record<string, string>,
+    root = workspace.directory,
+  ): void {
+    writeFileTree(path.join(root, folder), {
+      ...manifest,
+      "callidescope.config.js": projectConfiguration(maximumDepth),
+      "src/index.ts": CHAIN,
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: { noLib: true, target: "es2022" },
+        include: ["**/*.ts"],
+      }),
+    });
+  }
+
+  /** Makes everything the workspace holds what `origin/release` holds. */
+  async function commitRelease(directory: string): Promise<void> {
+    for (const args of [
+      ["init", "--initial-branch=work"],
+      ["add", "--all"],
+      [
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.com",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "--message=release",
+      ],
+      ["update-ref", "refs/remotes/origin/release", "HEAD"],
+    ]) {
+      const result = await createCommand("git", [
+        "-C",
+        directory,
+        ...args,
+      ]).run();
+
+      expect(result).toMatchObject({ exitCode: 0 });
+    }
+  }
+
+  /** Names the base a comparison is made with, and deepens a chain. */
+  function addCall(directory: string, folder: string): void {
+    // The workspace's own base, which this checkout has of origin alone.
+    const configuration = path.join(directory, "nx.json");
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
+        defaultBase: "release",
+      }),
     );
-    writeProject("healthy", 6);
-    writeProject("broken", 1);
+    fs.writeFileSync(
+      path.join(directory, folder, "src/index.ts"),
+      CHAIN.replace(
+        "third(): void {}",
+        "third(): void {\n  fourth();\n}\n\nfunction fourth(): void {}",
+      ),
+    );
+  }
+
+  /** Runs `nx run <target>` with the daemon off and room for a cold start. */
+  async function runTarget(
+    target: string,
+    consumer = workspace,
+  ): Promise<CommandResult> {
+    return consumer
+      .command("nx", ["run", target, "--skipNxCache", "--outputStyle=static"])
+      .withEnvironment({ NX_DAEMON: "false" })
+      .withTimeout(240_000)
+      .run();
+  }
+
+  beforeAll(async () => {
+    workspace = await createWorkspace("tools/callidescope.config.json");
+    writeFileTree(workspace.directory, {
+      "tools/project.json": JSON.stringify({ name: "tools" }),
+    });
+    fs.appendFileSync(
+      path.join(workspace.directory, "pnpm-workspace.yaml"),
+      '\npackages:\n  - "members/*"\n',
+    );
+    for (const [name, maximumDepth] of [
+      ["healthy", 6],
+      ["broken", 1],
+    ] as const) {
+      writeProject(`packages/${name}`, maximumDepth, {
+        "project.json": JSON.stringify({ name, projectType: "library" }),
+      });
+    }
+    writeProject("members/member", 1, {
+      "package.json": JSON.stringify({ name: "@acme/member" }),
+    });
+    writeProject("fixtures/stray", 1, {
+      "package.json": JSON.stringify({ name: "@acme/stray" }),
+    });
   });
 
   it("passes the check of a project within its depth limit", async () => {
@@ -140,50 +210,86 @@ describe("the callidescope plugin installed from a registry", () => {
     );
   });
 
+  it("checks a package of the workspace with no project.json, and leaves out a stray manifest", async () => {
+    expect.hasAssertions();
+
+    const listed = await workspace
+      .command("nx", ["show", "projects", "--json"])
+      .withEnvironment({ NX_DAEMON: "false" })
+      .withTimeout(240_000)
+      .run();
+
+    expect(listed.stdout).toContain("@acme/member");
+    expect(listed.stdout).not.toContain("stray");
+
+    const checked = await runTarget("@acme/member:callidescope-measure");
+
+    expect(checked.exitCode).not.toBe(0);
+    expect(checked.stdout + checked.stderr).toContain(
+      "Call stacks over the depth limit (1)",
+    );
+  });
+
+  it("checks and compares a single project at the root, until it only holds others", async () => {
+    expect.hasAssertions();
+
+    const single = await createWorkspace("callidescope.workspace.json");
+    const manifest = path.join(single.directory, "package.json");
+    const root = JSON.stringify({
+      ...(JSON.parse(fs.readFileSync(manifest, "utf8")) as object),
+      name: "single",
+      nx: {},
+    });
+    const measure = async (): Promise<CommandResult> =>
+      runTarget("single:callidescope-measure", single);
+
+    writeProject(".", 6, { "package.json": root }, single.directory);
+    await commitRelease(single.directory);
+
+    await expect(measure()).resolves.toMatchObject({ exitCode: 0 });
+
+    addCall(single.directory, ".");
+    const compared = await runTarget("single:callidescope-compare", single);
+
+    expect(compared.exitCode).toBe(0);
+    expect(compared.stdout).toContain("**Call stacks:** 1 deeper");
+
+    writeFileTree(single.directory, {
+      "callidescope.config.js": projectConfiguration(1),
+    });
+    const breached = await measure();
+
+    expect(breached.exitCode).not.toBe(0);
+    expect(breached.stdout + breached.stderr).toContain(
+      "Call stacks over the depth limit (1)",
+    );
+
+    // The command refuses a traced project with no configuration, so this does.
+    fs.rmSync(path.join(single.directory, "callidescope.config.js"));
+    const refused = await measure();
+
+    expect(refused.exitCode).not.toBe(0);
+    expect(refused.stdout + refused.stderr).toContain(
+      ". is traced but has no callidescope configuration",
+    );
+
+    writeProject(
+      "packages/nested",
+      6,
+      { "project.json": JSON.stringify({ name: "nested" }) },
+      single.directory,
+    );
+    const skipped = await measure();
+
+    expect(skipped.exitCode).toBe(0);
+    expect(skipped.stdout).toContain("Nothing to check");
+  }, 1_200_000);
+
   it("reports every affected project since nx.json's defaultBase", async () => {
     expect.hasAssertions();
 
-    // The workspace's own base, which this checkout has of origin alone.
-    const configuration = path.join(workspace.directory, "nx.json");
-    fs.writeFileSync(
-      configuration,
-      JSON.stringify({
-        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
-        defaultBase: "release",
-      }),
-    );
-    fs.writeFileSync(
-      path.join(workspace.directory, ".gitignore"),
-      "node_modules\n.nx\n",
-    );
-
-    for (const args of [
-      ["init", "--initial-branch=work"],
-      ["add", "--all"],
-      [
-        "-c",
-        "user.name=test",
-        "-c",
-        "user.email=test@example.com",
-        "-c",
-        "commit.gpgsign=false",
-        "commit",
-        "--message=release",
-      ],
-      ["update-ref", "refs/remotes/origin/release", "HEAD"],
-    ]) {
-      const result = await workspace.command("git", args).run();
-
-      expect(result).toMatchObject({ exitCode: 0 });
-    }
-
-    fs.writeFileSync(
-      path.join(workspace.directory, "packages/healthy/src/index.ts"),
-      CHAIN.replace(
-        "third(): void {}",
-        "third(): void {\n  fourth();\n}\n\nfunction fourth(): void {}",
-      ),
-    );
+    await commitRelease(workspace.directory);
+    addCall(workspace.directory, "packages/healthy");
     const result = await runTarget("tools:callidescope-compare");
 
     expect(result.exitCode).toBe(0);

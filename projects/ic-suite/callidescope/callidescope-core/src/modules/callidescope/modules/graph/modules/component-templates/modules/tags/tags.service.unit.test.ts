@@ -168,7 +168,7 @@ function buildProjectProgram(jsx: ts.JsxEmit): ProjectProgram {
     program,
     project: {
       configurationPath: `${FIXTURE_ROOT}/tsconfig.json`,
-      hasPackageManifest: true,
+      isExcluded: false,
       name: "example",
       root: ".",
     },

@@ -21,7 +21,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 /** A project whose own configuration file excludes some of its files. */
 const DECLARING_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/declaring",
   root: "packages/declaring",
 };
@@ -29,7 +29,7 @@ const DECLARING_PROJECT: WorkspaceProject = {
 /** Its sibling, which declares nothing and must be left alone. */
 const SIBLING_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/sibling",
   root: "packages/sibling",
 };
@@ -37,7 +37,7 @@ const SIBLING_PROJECT: WorkspaceProject = {
 /** A project nested inside the declaring one, which owns its own files. */
 const NESTED_PROJECT: WorkspaceProject = {
   configurationPath: "",
-  hasPackageManifest: true,
+  isExcluded: false,
   name: "packages/declaring/nested",
   root: "packages/declaring/nested",
 };
@@ -94,7 +94,9 @@ describe(FileFilterService, () => {
     expect(subjectLogger.warn).toHaveBeenCalledWith(
       "🔬 Skipped a missing ignore file",
       undefined,
-      { ignoreFile: "configuration/ic-suite/.callidescopeignore" },
+      {
+        ignoreFile: "configuration/ic-suite/.callidescopeignore",
+      },
     );
   });
 

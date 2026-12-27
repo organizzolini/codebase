@@ -63,6 +63,7 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -74,6 +75,7 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
+    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 6,
@@ -82,6 +84,7 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -545,7 +548,9 @@ describe(MeasureCommand, () => {
     expect(logger.error).toHaveBeenCalledWith(
       "🔬 Rejected the command line",
       undefined,
-      { reason: buildArgumentMessage("deep") },
+      {
+        reason: buildArgumentMessage("deep"),
+      },
     );
   });
 
@@ -555,7 +560,10 @@ describe(MeasureCommand, () => {
     expect(logger.debug).toHaveBeenCalledWith(
       "🔬 Starting a call-stack trace",
       undefined,
-      { format: undefined, workspaceRoot: process.cwd() },
+      {
+        format: undefined,
+        workspaceRoot: process.cwd(),
+      },
     );
   });
 
@@ -565,7 +573,9 @@ describe(MeasureCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Tracing a workspace",
       undefined,
-      { workspaceRoot: process.cwd() },
+      {
+        workspaceRoot: process.cwd(),
+      },
     );
   });
 
@@ -594,7 +604,11 @@ describe(MeasureCommand, () => {
     expect(logger.info).toHaveBeenCalledWith(
       "🔬 Finished a call-stack trace",
       undefined,
-      { deepStackCount: 1, staleReportCount: 0, wideCallableCount: 0 },
+      {
+        deepStackCount: 1,
+        staleReportCount: 0,
+        wideCallableCount: 0,
+      },
     );
   });
 
@@ -687,6 +701,7 @@ describe(MeasureCommand, () => {
 
     stubConfiguration(
       buildConfiguration({
+        testFolders: ["testing"],
         write: {
           json: undefined,
           markdown: { ...destination, path: "REPORT.md" },
@@ -709,6 +724,7 @@ describe(MeasureCommand, () => {
   it("prints the report before it writes any destination", async () => {
     stubConfiguration(
       buildConfiguration({
+        testFolders: ["testing"],
         write: {
           json: undefined,
           markdown: buildDestination("REPORT.md"),
@@ -742,6 +758,7 @@ describe(MeasureCommand, () => {
 
     stubConfiguration(
       buildConfiguration({
+        testFolders: ["testing"],
         write: {
           json: undefined,
           markdown: { ...destination, path: "REPORT.md" },
@@ -1351,7 +1368,9 @@ describe(MeasureCommand, () => {
       1,
       "🔬 Tracing a workspace",
       undefined,
-      { workspaceRoot: process.cwd() },
+      {
+        workspaceRoot: process.cwd(),
+      },
     );
     expect(logger.info).toHaveBeenNthCalledWith(
       2,
@@ -1546,6 +1565,7 @@ describe(MeasureCommand, () => {
   it("prefers the markdown path a flag names while keeping every other property", async () => {
     stubConfiguration(
       buildConfiguration({
+        testFolders: ["testing"],
         write: {
           json: undefined,
           markdown: {
@@ -1638,6 +1658,7 @@ describe(MeasureCommand, () => {
   it("fails when a configured markdown block is stale in check mode", async () => {
     stubConfiguration(
       buildConfiguration({
+        testFolders: ["testing"],
         write: {
           json: undefined,
           markdown: {

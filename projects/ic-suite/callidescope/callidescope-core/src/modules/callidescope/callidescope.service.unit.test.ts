@@ -36,6 +36,7 @@ import { StronglyConnectedComponentsService } from "./modules/graph/modules/stro
 import { ReportBuilderService } from "./modules/report-builder/report-builder.service";
 
 import type { FixtureServices } from "../../../testing/programs";
+import type { TracedProjectsService } from "../workspace/modules/traced-projects/traced-projects.service";
 import type { CallidescopeMeasurement } from "./callidescope.types";
 import type { CallStacksService } from "./modules/call-stacks/call-stacks.service";
 import type { PackageExportsService } from "./modules/entries/modules/package-exports/package-exports.service";
@@ -69,6 +70,7 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -80,6 +82,7 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
+    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 2,
@@ -88,6 +91,7 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -104,7 +108,6 @@ function buildSubject(args: {
   projectLimits: ProjectLimitsLookup;
 }): CallidescopeService {
   const declarations = createMock<ConfigurationService>({
-    requireProjectTsconfigPath: () => "tsconfig.json",
     resolveLimits: () => args.projectLimits,
   });
   declarations.loadProjectConfigurations.mockResolvedValue([]);
@@ -162,7 +165,13 @@ function buildSubject(args: {
       ),
       new SignaturesService(),
     ),
-    args.fixture.workspace,
+    createMock<TracedProjectsService>({
+      select: () => ({
+        fileFilter: { isExcluded: () => false },
+        startingProjects: [FIXTURE_PROJECT],
+        workspaceProjects: [FIXTURE_PROJECT],
+      }),
+    }),
   );
 }
 
@@ -177,13 +186,9 @@ async function measure(args: {
   const fixture = buildFixtureServices({ projectProgram });
   const configuration = args.configuration ?? buildConfiguration();
   const fileFilter = { isExcluded: (): boolean => false };
-  vi.spyOn(fixture.fileFilter, "buildFileFilter").mockReturnValue(fileFilter);
   vi.spyOn(fixture.fileFilter, "buildProjectFileFilter").mockReturnValue(
     fileFilter,
   );
-  vi.spyOn(fixture.workspace, "discoverProjects").mockReturnValue([
-    FIXTURE_PROJECT,
-  ]);
   vi.spyOn(fixture.programService, "buildPrograms").mockReturnValue({
     ownerByFilePath: new Map(
       [...projectProgram.ownedFilePaths].map((filePath) => [

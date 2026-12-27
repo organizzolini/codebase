@@ -68,7 +68,12 @@ describe(ConfigurationFileService, () => {
   it("applies every default to an empty configuration", () => {
     const configuration = service.resolveConfiguration({});
 
-    expect(configuration.exclude).toStrictEqual([...DEFAULT_EXCLUDE_GLOBS]);
+    expect(configuration.exclude).toStrictEqual([
+      "**/node_modules/**",
+      ...DEFAULT_EXCLUDE_GLOBS,
+    ]);
+    expect(configuration.includeHiddenFolders).toBe(false);
+    expect(configuration.testFolders).toStrictEqual(["testing"]);
     expect(configuration.excludeFrom).toStrictEqual([]);
     expect(configuration.excludeCallees).toStrictEqual([]);
     expect(configuration.directories).toStrictEqual([]);
@@ -269,6 +274,32 @@ describe(ConfigurationFileService, () => {
 
     expect(configuration.exclude).toContain("**/fixtures/**");
     expect(configuration.exclude).toContain("**/node_modules/**");
+  });
+
+  it("excludes no folder by default but caches and generated output", () => {
+    // `output` and the like name source folders in other repositories.
+    expect(service.resolveConfiguration({}).exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/.nx/**",
+      "**/coverage/**",
+      "**/dist/**",
+    ]);
+  });
+
+  it("turns off every default exclusion but installed packages", () => {
+    const configuration = service.resolveConfiguration({
+      defaultExclude: [],
+      exclude: ["**/fixtures/**"],
+      includeHiddenFolders: true,
+      testFolders: [],
+    });
+
+    expect(configuration.exclude).toStrictEqual([
+      "**/node_modules/**",
+      "**/fixtures/**",
+    ]);
+    expect(configuration.includeHiddenFolders).toBe(true);
+    expect(configuration.testFolders).toStrictEqual([]);
   });
 
   it("does not duplicate an exclusion the defaults already hold", () => {

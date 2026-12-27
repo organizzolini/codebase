@@ -34,6 +34,7 @@ function buildConfiguration(
   overrides: Partial<ResolvedCallidescopeConfiguration> = {},
 ): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: ["packages/one"],
     entryPoints: {
       addresses: [],
@@ -45,6 +46,7 @@ function buildConfiguration(
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
+    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 6,
@@ -53,6 +55,7 @@ function buildConfiguration(
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    testFolders: ["testing"],
     write: { json: undefined, markdown: undefined, mermaid: undefined },
     ...overrides,
   };

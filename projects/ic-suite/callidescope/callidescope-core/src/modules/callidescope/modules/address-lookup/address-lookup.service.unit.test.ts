@@ -24,6 +24,7 @@ import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 /** Builds a resolved configuration with the defaults this suite assumes. */
 function buildConfiguration(): ResolvedCallidescopeConfiguration {
   return {
+    defaultExclude: [],
     directories: [],
     entryPoints: {
       addresses: [],
@@ -35,6 +36,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
     exclude: [],
     excludeCallees: [],
     excludeFrom: [],
+    includeHiddenFolders: false,
     limits: {
       maximumCallableBreadth: undefined,
       maximumCallableDepth: 6,
@@ -43,6 +45,7 @@ function buildConfiguration(): ResolvedCallidescopeConfiguration {
       maximumDomBreadth: undefined,
       maximumDomDepth: undefined,
     },
+    testFolders: ["testing"],
     write: {
       json: undefined,
       markdown: undefined,
@@ -159,7 +162,10 @@ describe(AddressLookupService, () => {
     });
     expect(
       service.resolve({ address: "a.ts#Foo.bar", workspace }),
-    ).toStrictEqual({ id: "a#0", kind: "resolved" });
+    ).toStrictEqual({
+      id: "a#0",
+      kind: "resolved",
+    });
     expect(callableAddressService.resolve).toHaveBeenCalledWith({
       address: "a.ts#Foo.bar",
       callablesById: located.callablesById,
@@ -344,7 +350,10 @@ describe(AddressLookupService, () => {
 
     expect(
       service.renderDepth({ addresses: ["a.ts#Foo.bar"], workspace }),
-    ).toStrictEqual({ failed: false, report: "depth report" });
+    ).toStrictEqual({
+      failed: false,
+      report: "depth report",
+    });
     expect(addressReportService.renderDepthReports).toHaveBeenCalledWith({
       format: "json",
       reports: [

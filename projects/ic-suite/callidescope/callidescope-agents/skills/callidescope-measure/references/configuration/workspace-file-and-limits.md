@@ -16,8 +16,9 @@ export default {
 ```
 
 Top-level keys: `directories`, `entryPoints`, `exclude`, `excludeCallees`,
-`excludeFrom`, `limits`, `write`, `projectConfigurationPath`, and
-`projectTsconfigPath` (the last two are workspace-only and match the Nx
+`limits`, `write`, and the workspace-only `defaultExclude`, `excludeFrom`,
+`includeHiddenFolders`, `testFolders`, `projectConfigurationPath`, and
+`projectTsconfigPath` (the last two match the Nx
 plugin's options). The file also exports `projectDefaults` for project files to
 spread. Retired names (`ignoreCallees`, `output`) and unknown `limits` names
 are refused, not ignored.

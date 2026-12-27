@@ -6,7 +6,7 @@ import { CallablesService } from "../callables/callables.service";
 import { ExternalService } from "../classes/modules/external/external.service";
 import { ProgramService } from "../program/program.service";
 import { FileFilterService } from "../workspace/file-filter.service";
-import { WorkspaceService } from "../workspace/workspace.service";
+import { TracedProjectsService } from "../workspace/modules/traced-projects/traced-projects.service";
 
 import { INCLUDE_CONSTRUCTOR_EDGES } from "./callidescope.constants";
 import { CallStacksService } from "./modules/call-stacks/call-stacks.service";
@@ -66,7 +66,7 @@ export class CallidescopeService {
     private readonly configurationService: ConfigurationService,
     private readonly projectReportsService: ProjectReportsService,
     private readonly reportBuilderService: ReportBuilderService,
-    private readonly workspaceService: WorkspaceService,
+    private readonly tracedProjectsService: TracedProjectsService,
   ) {}
 
   // 🔐 Private Fields
@@ -233,6 +233,7 @@ export class CallidescopeService {
         ]),
       ),
       ownerByFilePath: programSet.ownerByFilePath,
+      testFolders: args.configuration.testFolders,
       workspaceRoot: args.workspaceRoot,
     });
 
@@ -260,33 +261,8 @@ export class CallidescopeService {
     projects: WorkspaceProject[];
     startingProjects: WorkspaceProject[];
   } {
-    const fileFilter = this.fileFilterService.buildFileFilter({
-      exclude: args.configuration.exclude,
-      excludeFrom: args.configuration.excludeFrom,
-      workspaceRoot: args.workspaceRoot,
-    });
-    const projectTsconfigPath =
-      this.configurationService.requireProjectTsconfigPath(
-        args.configuration.projectTsconfigPath,
-        `The projectTsconfigPath setting of ${args.configurationPath}`,
-      );
-    const startingProjects = this.workspaceService.discoverProjects({
-      directories: args.directories,
-      fileFilter,
-      projectTsconfigPath,
-      workspaceRoot: args.workspaceRoot,
-    });
-    // A run naming no directory already asked for every project, so the walk
-    // that would find them again is the one it just did.
-    const workspaceProjects =
-      args.directories.length === 0
-        ? startingProjects
-        : this.workspaceService.discoverProjects({
-            directories: [],
-            fileFilter,
-            projectTsconfigPath,
-            workspaceRoot: args.workspaceRoot,
-          });
+    const { fileFilter, startingProjects, workspaceProjects } =
+      this.tracedProjectsService.select(args);
     const programSet = this.programService.buildPrograms({
       startingProjects,
       workspaceProjects,
@@ -347,14 +323,12 @@ export class CallidescopeService {
       ),
       excludeByProject: new Map(
         loaded
-          .filter(
-            (projectConfiguration) =>
-              projectConfiguration.configuration.exclude.length > 0,
+          // As authored: the defaults are the workspace configuration's to change.
+          .map(
+            ({ authored, project }) =>
+              [project, authored.exclude ?? []] as const,
           )
-          .map((projectConfiguration) => [
-            projectConfiguration.project,
-            projectConfiguration.configuration.exclude,
-          ]),
+          .filter(([, exclude]) => exclude.length > 0),
       ),
       projectLimits: this.configurationService.resolveLimits({
         limitOverrides: args.limitOverrides,

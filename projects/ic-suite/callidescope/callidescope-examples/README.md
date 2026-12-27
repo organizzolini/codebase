@@ -127,11 +127,10 @@ one and the import that reaches it.
 That is what the closure buys, and it is measurable: the fixture's stack is
 depth 5 as traced, and depth 2 when the same fixtures are traced again with
 `projects/ic-suite/callidescope/callidescope-input` excluded. Two rules keep the
-reached set from growing further — a project root holding no `package.json` is
-not a destination, and neither is the workspace root — and the example's guide
-works through both, including the shared
-[`configuration/`](../../../../configuration) directory this package's program
-really reads and the closure deliberately refuses.
+reached set from growing further — an excluded project is not a destination, and
+neither is the workspace root — and the example's guide works through both,
+including the shared [`configuration/`](../../../../configuration) directory this
+package's program really reads and this run's configuration excludes.
 
 ### The cap on structural matching
 
@@ -635,12 +634,12 @@ What this project is judged against, as declared in its own `callidescope.config
    ↳ Whether a configuration allows a stack as deep as the one asked about.
   └─> DependencyClosureService.readDepthLimit(configuration: CallidescopeConfiguration): number [projects/ic-suite/callidescope/callidescope-examples/examples/resolution/dependency-closure/dependency-closure.ts:20]
      ↳ Reads the depth limit the dependency's own defaulting settles on.
-    └─> ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:152]
+    └─> ConfigurationService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/configuration.service.ts:160]
        ↳ Fills in every field a configuration file may leave out.
-      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:238]
+      └─> ConfigurationFileService.resolveConfiguration(configuration: CallidescopeConfiguration): ResolvedCallidescopeConfiguration [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:243]
          ↳ Fills in every field a configuration may leave out. Also used by hosts that assemble a configuration object themselves.
-        └─> ConfigurationFileService.resolveEntryPoints(…): ResolvedCallidescopeEntryPoints [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:112]
-           ↳ Applies defaults to the entry-point rules. Defaulting the authored object once keeps one branch per option.
+        └─> ConfigurationFileService.resolveDefaultExclude(defaultExclude?: readonly string[]): string[] [projects/ic-suite/callidescope/callidescope-input/src/modules/configuration/modules/configuration-file/configuration-file.service.ts:115]
+           ↳ The globs every exclusion starts from: dependencies, and the defaults unless replaced.
 ```
 
 **7. `FrameAnnotationsService.legacyRender`** — depth 4 · orphan-root

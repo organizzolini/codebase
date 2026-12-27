@@ -4,13 +4,13 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 379 |
-| Files | 182 |
-| Calls traced | 355 |
-| Call stacks | 153 |
+| Callables | 481 |
+| Files | 207 |
+| Calls traced | 469 |
+| Call stacks | 189 |
 | Deepest stack | 8 |
 | Stacks through recursion | 3 |
-| Unfollowable calls | 44 |
+| Unfollowable calls | 58 |
 
 ## Projects
 
@@ -19,11 +19,11 @@
 | `projects/ic-suite/callidescope/callidescope-examples` | 8 | 5 | -3 | 2 |
 | `projects/common/observability` | 6 | 4 | -2 | 2 |
 | `projects/ic-suite/callidescope/callidescope-examples/examples/limits/gated-leaf` | 4 | 3 | -1 | 3 |
-| `projects/ic-suite/callidescope/callidescope-input` | 7 | 8 | 1 | 7 |
+| `projects/ic-suite/callidescope/callidescope-input` | 7 | 8 | 1 | 8 |
 | `projects/ic-suite/codependix/codependix-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/codometer/codometer-interface` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-interface` | 0 | 1 | 1 | 0 |
-| `projects/common/processes` | 7 | 17 | 10 | 7 |
+| `projects/common/processes` | 8 | 17 | 9 | 7 |
 | `projects/ic-suite/callidescope/callidescope-interface` | 0 | 17 | 17 | 0 |
 
 ## Depth headroom

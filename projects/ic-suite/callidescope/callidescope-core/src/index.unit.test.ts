@@ -20,6 +20,8 @@ describe("callidescope-core index", () => {
         "ProgramConfigurationError",
         "RunModule",
         "RunService",
+        "TracedProjectsModule",
+        "TracedProjectsService",
         "WorkspaceModule",
       ].toSorted(),
     );

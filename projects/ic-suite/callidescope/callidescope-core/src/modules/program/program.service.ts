@@ -74,7 +74,9 @@ export class ProgramService {
     const filePaths = new Set(
       projects.flatMap((project) => [
         ...(programByName.get(project.name)?.ownedFilePaths ??
-          this.readOwnedFilePaths(this.parseConfiguration(project))),
+          (project.isExcluded
+            ? []
+            : this.readOwnedFilePaths(this.parseConfiguration(project)))),
       ]),
     );
     const ownerByFilePath = new Map<string, ProjectProgram>();
