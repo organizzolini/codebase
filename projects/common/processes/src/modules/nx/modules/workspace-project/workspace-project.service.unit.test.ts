@@ -74,33 +74,69 @@ describe(WorkspaceProjectService, () => {
     },
   );
 
+  const workspaces = '{"name":"acme","workspaces":["tools"]}';
+
   it.each([
     ["a project.json", { "tools/project.json": "{}" }, true],
     [
-      "a package.json naming a package",
-      { "tools/package.json": '{"name":"tools"}' },
+      "a package.json of an npm workspace",
+      { "package.json": workspaces, "tools/package.json": '{"name":"tools"}' },
       true,
     ],
-    ["an unnamed package.json", { "tools/package.json": "{}" }, false],
     [
-      "a package.json with an empty name",
-      { "tools/package.json": '{"name":""}' },
+      "an unnamed package.json of an npm workspace",
+      { "package.json": workspaces, "tools/package.json": "{}" },
+      true,
+    ],
+    [
+      "a package.json of a pnpm workspace",
+      {
+        "package.json": "{}",
+        "pnpm-workspace.yaml": "packages:\n  - tools\n",
+        "tools/package.json": "{}",
+      },
+      true,
+    ],
+    [
+      "a package.json the workspace leaves out",
+      {
+        "package.json": '{"workspaces":["packages/*"]}',
+        "tools/package.json": '{"name":"tools"}',
+      },
       false,
     ],
-    ["a package.json that is no JSON", { "tools/package.json": "{" }, false],
-    ["a package.json that is no object", { "tools/package.json": "1" }, false],
-    ["no manifest", {}, false],
+    [
+      "a package.json without a workspace",
+      { "tools/package.json": '{"name":"tools"}' },
+      false,
+    ],
+    ["no manifest", { "package.json": workspaces }, false],
   ])("reads a folder holding %s", (_case, manifests, expected) => {
     const workspaceRoot = createWorkspace(manifests);
 
-    expect(service.isProject({ projectRoot: "tools", workspaceRoot })).toBe(
-      expected,
-    );
+    expect(
+      service.findProjects({
+        files: ["tools/package.json", "tools/project.json"],
+        workspaceRoot,
+      }),
+    ).toStrictEqual(expected ? ["tools"] : []);
     expect(
       service.find({
         configurationPath: "tools/suite/shared.ts",
         workspaceRoot,
       }),
     ).toBe(expected ? "tools" : undefined);
+  });
+
+  it.each([
+    ["an nx key", '{"nx":{}}', ["."]],
+    ["a name alone", '{"name":"root"}', []],
+  ])("reads a root package.json with %s", (_case, manifest, expected) => {
+    expect(
+      service.findProjects({
+        files: ["package.json"],
+        workspaceRoot: createWorkspace({ "package.json": manifest }),
+      }),
+    ).toStrictEqual(expected);
   });
 });

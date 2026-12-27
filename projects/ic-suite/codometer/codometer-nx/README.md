@@ -50,9 +50,12 @@ export default {
 };
 ```
 
-A project gets the targets when it has a `project.json` or named `package.json`
-and a file at `projectConfigurationPath`, relative to its root. Nothing else is
-searched for, and a registration without the option fails the graph with
+A project gets the targets when it has a file at `projectConfigurationPath`,
+relative to its root. A project is what Nx takes for one: a folder with a
+`project.json`, a package the workspace's package globs match (`workspaces`,
+`pnpm-workspace.yaml` or `lerna.json`), or the root when its `package.json` has
+an `nx` key. Any other `package.json`, such as a fixture's, gets none. Nothing
+else is searched for, and a registration without the option fails the graph with
 `projectConfigurationPath is required`.
 
 | Target                    | Runs             | Needs   | Writes                                                  |
@@ -83,8 +86,8 @@ reports the whole repository, deleted projects included, and needs no
 configuration of its own. A path that names no file fails the graph, naming the
 path. Without `configurationPath`, there is no compare target.
 
-A configuration outside every project, with no `project.json` or named
-`package.json` in its folder or above, leaves every project its own targets and
+A configuration outside every project, with none that Nx knows in its folder or
+above, leaves every project its own targets and
 infers none for the whole repository. For that one, add a `project.json` beside
 the file, or run `codometer compare` from `@codometer/cli`.
 

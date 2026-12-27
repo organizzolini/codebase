@@ -108,8 +108,8 @@ when there is none. Affected, not only changed, because a dependent's module
 graph can move when a dependency's file does. It refuses a `--head` that is not
 checked out, since Nx reads the projects from the checked-out files.
 
-A configuration outside every project, with no `project.json` or named
-`package.json` in its folder or above, leaves every project its own targets and
+A configuration outside every project, with none that Nx knows in its folder or
+above, leaves every project its own targets and
 infers none for the workspace: for those, add a `project.json` beside the file,
 or run `@codependix/cli`.
 

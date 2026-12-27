@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -6,16 +7,18 @@ import { Injectable } from "@nestjs/common";
 import {
   ConfigurationFileMissingError,
   PACKAGE_JSON_FILENAME,
+  PACKAGE_JSON_PLUGIN,
   PROJECT_JSON_FILENAME,
 } from "./workspace-project.constants";
 
 import type {
+  FindProjectsArguments,
   FindWorkspaceProjectArguments,
-  IsProjectArguments,
+  PackageJsonPlugin,
 } from "./workspace-project.types";
 
 /**
- * Finds the project that stands for the workspace, for every Nx plugin that infers a target covering it all.
+ * Finds the projects an Nx plugin may infer targets onto, and the one that stands for the workspace.
  */
 @Injectable()
 export class WorkspaceProjectService {
@@ -29,21 +32,41 @@ export class WorkspaceProjectService {
 
   // 🔏 Private Methods
 
-  /** Whether a `package.json` names a package, which is what makes it a project. */
-  private isNamedPackage(manifestPath: string): boolean {
-    try {
-      const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
+  /**
+   * Judges a folder as Nx does: by its `project.json`, or by a `package.json` that Nx's
+   * own plugin takes for a package of the workspace.
+   */
+  private buildProjectCheck(
+    workspaceRoot: string,
+  ): (projectRoot: string) => boolean {
+    const { buildPackageJsonPatterns, buildPackageJsonWorkspacesMatcher } =
+      this.loadPackageJsonPlugin(workspaceRoot);
+    const isWorkspacePackage = buildPackageJsonWorkspacesMatcher(
+      buildPackageJsonPatterns(workspaceRoot),
+    );
+
+    return (projectRoot) => {
+      const manifest = path.posix.join(projectRoot, PACKAGE_JSON_FILENAME);
 
       return (
-        typeof manifest === "object" &&
-        manifest !== null &&
-        "name" in manifest &&
-        typeof manifest.name === "string" &&
-        manifest.name !== ""
+        existsSync(
+          path.join(workspaceRoot, projectRoot, PROJECT_JSON_FILENAME),
+        ) ||
+        (existsSync(path.join(workspaceRoot, manifest)) &&
+          isWorkspacePackage(manifest))
       );
-    } catch {
-      return false;
-    }
+    };
+  }
+
+  /** Nx's own reader of package globs, from the workspace's Nx, else the one beside this code. */
+  private loadPackageJsonPlugin(workspaceRoot: string): PackageJsonPlugin {
+    const require = createRequire(import.meta.url);
+
+    return require(
+      require.resolve(PACKAGE_JSON_PLUGIN, {
+        paths: [workspaceRoot, import.meta.dirname],
+      }),
+    ) as PackageJsonPlugin;
   }
 
   // 🌎 Public Methods
@@ -65,24 +88,24 @@ export class WorkspaceProjectService {
       throw new ConfigurationFileMissingError(configurationPath);
     }
 
+    const isProject = this.buildProjectCheck(workspaceRoot);
+
     do {
       folder = path.posix.dirname(folder);
 
-      if (this.isProject({ projectRoot: folder, workspaceRoot })) return folder;
+      if (isProject(folder)) return folder;
     } while (folder !== ".");
 
     return undefined;
   }
 
   /**
-   * Whether a folder is an Nx project. A `package.json` counts only if it names a package; an unnamed one would break the graph.
+   * The folders of the matched manifests that are Nx projects. A target on another, such as a
+   * fixture's, would add a project.
    */
-  isProject({ projectRoot, workspaceRoot }: IsProjectArguments): boolean {
-    const folder = path.join(workspaceRoot, projectRoot);
+  findProjects({ files, workspaceRoot }: FindProjectsArguments): string[] {
+    const folders = new Set(files.map((file) => path.posix.dirname(file)));
 
-    return (
-      existsSync(path.join(folder, PROJECT_JSON_FILENAME)) ||
-      this.isNamedPackage(path.join(folder, PACKAGE_JSON_FILENAME))
-    );
+    return [...folders].filter(this.buildProjectCheck(workspaceRoot));
   }
 }

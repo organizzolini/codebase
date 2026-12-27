@@ -56,7 +56,7 @@ const { after, before } = await sidesService.exchange({
 
 `ComparisonDeliveryService` delivers a comparison's report: `readDestination` checks the `--output` file and `--maximum-characters` limit before anything is compared, and `deliver` writes or prints the report, or the caller's `nothingChanged` sentence.
 
-`WorkspaceProjectService.find({ configurationPath, workspaceRoot })` finds the deepest project holding a configuration, for an Nx plugin whose target there covers the workspace. It returns `undefined` when none does, and throws, naming the path, when the path names no file.
+`WorkspaceProjectService.find({ configurationPath, workspaceRoot })` finds the deepest project holding a configuration, for an Nx plugin whose target there covers the workspace. It returns `undefined` when none does, and throws, naming the path, when the path names no file. `findProjects({ files, workspaceRoot })` keeps the folders of the manifests a plugin matched that Nx itself takes for projects: those with a `project.json`, those whose `package.json` the workspace's package globs match, and the root when its `package.json` has an `nx` key. A target on any other folder would add a project or break the graph.
 
 `NxService.listAffected({ base, head, target })` names the projects, with their folders, whose `target` task `nx affected` would run. Without `head`, uncommitted work counts. Every command runs the Nx installed in the workspace with `node`, so none assumes a package manager.
 

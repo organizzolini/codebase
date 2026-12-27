@@ -67,6 +67,7 @@ describe(PluginService, () => {
       expect.hasAssertions();
 
       const { root } = build({
+        "package.json": '{"workspaces":["packages/*"]}',
         "packages/alpha/coinagerie.config.ts": "",
         "packages/alpha/project.json": "{}",
         "packages/beta/coinagerie.config.ts": "",
@@ -120,7 +121,7 @@ describe(PluginService, () => {
 
       const { root } = build({
         "coinagerie.config.ts": "",
-        "package.json": '{"name":"root"}',
+        "package.json": '{"nx":{}}',
       });
 
       const inferred = await service.inferTargets({
@@ -136,7 +137,8 @@ describe(PluginService, () => {
 
       const { root } = build({
         "fixtures/sample/coinagerie.config.ts": "",
-        "fixtures/sample/package.json": "{}",
+        "fixtures/sample/package.json": '{"name":"sample"}',
+        "package.json": '{"workspaces":["packages/*"]}',
       });
 
       const inferred = await service.inferTargets({
@@ -146,31 +148,6 @@ describe(PluginService, () => {
       });
       expect(inferred.size).toBe(0);
     });
-
-    it.each([
-      ["a package.json without a name", "{}"],
-      ["a package.json that is not JSON", "not json"],
-      ["a package.json holding a non-object", "7"],
-      ["a package.json with a blank name", '{"name":""}'],
-    ])(
-      "gives no target to a folder holding only %s",
-      async (_description, manifest) => {
-        expect.hasAssertions();
-
-        const { root } = build({
-          "packages/alpha/coinagerie.config.ts": "",
-          "packages/alpha/package.json": manifest,
-        });
-
-        const inferred = await service.inferTargets({
-          options: OPTIONS,
-          projectFiles: ["packages/alpha/package.json"],
-          workspaceRoot: root,
-        });
-
-        expect(inferred.size).toBe(0);
-      },
-    );
 
     it("gives a project holding two manifests one set of targets", async () => {
       expect.hasAssertions();
@@ -363,6 +340,7 @@ describe(PluginService, () => {
 
         const { root } = build({
           [`tools/${manifest}`]: contents,
+          "package.json": '{"workspaces":["tools"]}',
           "packages/alpha/coinagerie.config.ts": "",
           "packages/alpha/project.json": "{}",
           "tools/shared.ts": "",

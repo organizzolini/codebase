@@ -1,5 +1,12 @@
 // 🏷️ Types
 
+/** What picking the projects among matched manifests reads. */
+export interface FindProjectsArguments {
+  /** Every `project.json` and `package.json` Nx matched, from the workspace root. */
+  files: readonly string[];
+  workspaceRoot: string;
+}
+
 /** What finding a workspace configuration's project reads. */
 export interface FindWorkspaceProjectArguments {
   /** From the workspace root, however it is spelled. */
@@ -7,9 +14,13 @@ export interface FindWorkspaceProjectArguments {
   workspaceRoot: string;
 }
 
-/** What judging whether a folder is a project reads. */
-export interface IsProjectArguments {
-  /** From the workspace root. */
-  projectRoot: string;
-  workspaceRoot: string;
+/** What this module calls of Nx's own `package.json` plugin. */
+export interface PackageJsonPlugin {
+  buildPackageJsonPatterns: (workspaceRoot: string) => PackageJsonPatterns;
+  buildPackageJsonWorkspacesMatcher: (
+    patterns: PackageJsonPatterns,
+  ) => (manifestPath: string) => boolean;
 }
+
+/** The package globs of a workspace, handed back to Nx unread. */
+type PackageJsonPatterns = Readonly<Record<string, unknown>>;

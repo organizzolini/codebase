@@ -5,8 +5,11 @@
 /** The file that makes a folder an Nx project on its own. */
 export const PROJECT_JSON_FILENAME = "project.json";
 
-/** The manifest that, naming a package, makes a folder a project. */
+/** The manifest that makes a package of the workspace a project. */
 export const PACKAGE_JSON_FILENAME = "package.json";
+
+/** The plugin of Nx that decides which packages are projects. */
+export const PACKAGE_JSON_PLUGIN = "nx/src/plugins/package-json";
 
 // 🚨 Errors
 

@@ -389,18 +389,8 @@ describe(PluginService, () => {
     it("gives a package.json project holding the configuration the workspace's targets", async () => {
       expect.hasAssertions();
 
-      vi.mocked(existsSync).mockImplementation((file) =>
-        [
-          "/workspace/fixtures/package.json",
-          "/workspace/packages/alpha/project.json",
-          "/workspace/tools/package.json",
-        ].includes(String(file)),
-      );
-      vi.mocked(readFileSync).mockImplementation((file) =>
-        String(file).endsWith("tools/package.json") ||
-        String(file).endsWith("fixtures/package.json")
-          ? '{"name":"tools"}'
-          : "{}",
+      vi.spyOn(WorkspaceProjectService.prototype, "find").mockReturnValueOnce(
+        "tools",
       );
 
       const targets = await service.inferTargets({

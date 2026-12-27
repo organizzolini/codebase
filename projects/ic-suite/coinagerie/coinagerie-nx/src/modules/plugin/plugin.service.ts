@@ -47,22 +47,16 @@ export class PluginService {
   }: InferTargetsArguments): Promise<Map<string, InferredTargets>> {
     const pluginOptions = this.optionsService.resolvePluginOptions(options);
     const { configurationPath, projectConfigurationPath } = pluginOptions;
-    const folders = new Set(
-      projectFiles.map((file) => path.posix.dirname(file)),
-    );
 
     return await this.targetsService.buildTargets({
       pluginOptions,
-      projectRoots: [...folders].filter(
-        (projectRoot) =>
+      projectRoots: this.workspaceProjectService
+        .findProjects({ files: projectFiles, workspaceRoot })
+        .filter((projectRoot) =>
           existsSync(
             path.join(workspaceRoot, projectRoot, projectConfigurationPath),
-          ) &&
-          this.workspaceProjectService.isProject({
-            projectRoot,
-            workspaceRoot,
-          }),
-      ),
+          ),
+        ),
       workspaceProject:
         configurationPath === undefined
           ? undefined

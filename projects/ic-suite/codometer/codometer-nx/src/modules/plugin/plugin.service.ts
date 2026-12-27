@@ -155,18 +155,6 @@ export class PluginService {
     };
   }
 
-  /** The folders among the matched files that are Nx projects. */
-  private findProjects({
-    projectFiles,
-    workspaceRoot,
-  }: InferTargetsArguments): string[] {
-    return [
-      ...new Set(projectFiles.map((file) => path.posix.dirname(file))),
-    ].filter((projectRoot) =>
-      this.workspaceProjectService.isProject({ projectRoot, workspaceRoot }),
-    );
-  }
-
   /** The measure targets, and compare's own, of each project holding a configuration. */
   private inferProjectTargets(
     projectRoots: readonly string[],
@@ -204,7 +192,10 @@ export class PluginService {
     const { configurationPath } = pluginOptions;
     const { workspaceRoot } = args;
     const targetsByProjectRoot = this.inferProjectTargets(
-      this.findProjects(args),
+      this.workspaceProjectService.findProjects({
+        files: args.projectFiles,
+        workspaceRoot,
+      }),
       workspaceRoot,
       pluginOptions,
     );

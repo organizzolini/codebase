@@ -30,9 +30,12 @@ Register it in `nx.json`:
 }
 ```
 
-A project gets the targets when it has a `project.json` or named `package.json`
-and a file at `projectConfigurationPath`, relative to its root. Nothing else is
-searched for, and a registration without the option fails the graph with
+A project gets the targets when it has a file at `projectConfigurationPath`,
+relative to its root. A project is what Nx takes for one: a folder with a
+`project.json`, a package the workspace's package globs match (`workspaces`,
+`pnpm-workspace.yaml` or `lerna.json`), or the root when its `package.json` has
+an `nx` key. Any other `package.json`, such as a fixture's, gets none. Nothing
+else is searched for, and a registration without the option fails the graph with
 `projectConfigurationPath is required`.
 
 | Target               | Configurations             | What it does                                                         |
@@ -79,8 +82,8 @@ The project holding `configurationPath`, the deepest if several do, needs no
 configuration of its own and may be the workspace root's. A path that names no
 file fails the graph, naming the path.
 
-A configuration outside every project, with no `project.json` or named
-`package.json` in its folder or above, leaves every project its own targets and
+A configuration outside every project, with none that Nx knows in its folder or
+above, leaves every project its own targets and
 infers no workspace comparison: for one, add a `project.json` beside the file,
 or run `coinagerie compare` from `@coinagerie/cli`.
 
