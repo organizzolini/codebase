@@ -171,6 +171,16 @@ describe("lint executors", () => {
         expect(commands()[0]).toContain("projects/a");
       });
 
+      it("fails one project when its tool does", async () => {
+        expect.hasAssertions();
+
+        executeAsync.mockResolvedValue(printed(1, finding));
+
+        await expect(executor(OPTIONS, CONTEXT)).resolves.toStrictEqual({
+          success: false,
+        });
+      });
+
       it("fails only the project its tool's batch output charges", async () => {
         expect.hasAssertions();
 
@@ -193,10 +203,10 @@ describe("lint executors", () => {
       it("reads a clean exit's output only when its tool can exit 0 with findings", async () => {
         expect.hasAssertions();
 
-        executeAsync.mockResolvedValue(printed(0, "unreadable"));
+        executeAsync.mockResolvedValue(printed(0, finding));
         const results = await batchExecutor(...batchOf(OPTIONS));
 
-        expect(results["a:lint"]?.success).toBe(judgesCleanExit !== true);
+        expect(results["b:lint"]?.success).toBe(judgesCleanExit !== true);
       });
     },
   );
