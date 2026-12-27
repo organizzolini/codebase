@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import type {
   ProjectDefinition,
   RedefinedDefinition,
@@ -7,9 +5,6 @@ import type {
 import type { RedefinedWord, WordListing } from "@coinagerie/interface";
 
 // 🔐 Private Constants
-
-/** The files marking a folder as a project. */
-const MANIFEST_NAMES = ["project.json", "package.json"] as const;
 
 // 🔑 Public Constants
 
@@ -23,20 +18,6 @@ export const compareKeys = (first: string, second: string): number =>
 /** A definition as compared and shown: white space collapsed. */
 export const collapse = (definition: string): string =>
   definition.replaceAll(/\s+/gu, " ").trim();
-
-/** A project's folder after the renames its manifest went through. */
-export const followProject = (
-  root: string,
-  renames: ReadonlyMap<string, string>,
-): string => {
-  for (const manifest of MANIFEST_NAMES) {
-    const moved = renames.get(path.posix.join(root, manifest));
-
-    if (moved !== undefined) return path.posix.dirname(moved);
-  }
-
-  return root;
-};
 
 /** The projects of each definition, in the order first met. */
 export const listByDefinition = (

@@ -4,7 +4,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonService } from "./comparison.service";
 
-import type { CoinagerieMeasurement } from "@coinagerie/interface";
+import type {
+  CoinagerieComparison,
+  CoinagerieMeasurement,
+} from "@coinagerie/interface";
 
 /** A measurement of projects, each at `packages/<name>` unless said. */
 function measurement(
@@ -20,6 +23,23 @@ function measurement(
   };
 }
 
+/** Each project of both sides, none having moved. */
+function stay({
+  after,
+  before,
+}: {
+  after: CoinagerieMeasurement;
+  before: CoinagerieMeasurement;
+}): Map<string, string> {
+  const roots = new Set(after.projects.map(({ root }) => root));
+
+  return new Map(
+    before.projects.flatMap(({ root }) =>
+      roots.has(root) ? [[root, root]] : [],
+    ),
+  );
+}
+
 const NOTHING = { created: [], deleted: [], moved: [], redefined: [] };
 
 describe(ComparisonService, () => {
@@ -28,6 +48,11 @@ describe(ComparisonService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(ComparisonService));
   });
+
+  /** What two measurements differ in, no project having moved. */
+  function compare(sides: Parameters<typeof stay>[0]): CoinagerieComparison {
+    return service.compare({ ...sides, moves: stay(sides) });
+  }
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ComparisonService);
@@ -38,9 +63,7 @@ describe(ComparisonService, () => {
   it("finds nothing between a measurement and itself", () => {
     const side = measurement({ app: { gather: "To collect." }, lib: {} });
 
-    expect(service.compare({ after: side, before: side })).toStrictEqual(
-      NOTHING,
-    );
+    expect(compare({ after: side, before: side })).toStrictEqual(NOTHING);
   });
 
   it("moves a word that left three projects for one, listing each definition", () => {
@@ -57,7 +80,7 @@ describe(ComparisonService, () => {
       lib: {},
     });
 
-    expect(service.compare({ after, before })).toStrictEqual({
+    expect(compare({ after, before })).toStrictEqual({
       ...NOTHING,
       moved: [
         {
@@ -86,7 +109,7 @@ describe(ComparisonService, () => {
       lib: { parse: "New." },
     });
 
-    const comparison = service.compare({ after, before });
+    const comparison = compare({ after, before });
 
     expect(comparison.moved.map(({ word }) => word)).toStrictEqual(["parse"]);
     expect(comparison.redefined).toStrictEqual([
@@ -101,7 +124,7 @@ describe(ComparisonService, () => {
       lib: { token: "A piece." },
     });
 
-    expect(service.compare({ after, before }).created).toStrictEqual([
+    expect(compare({ after, before }).created).toStrictEqual([
       {
         alsoIn: [],
         listings: [{ definition: "", projects: ["app"] }],
@@ -132,7 +155,7 @@ describe(ComparisonService, () => {
     };
 
     expect(
-      service.compare({ after, before }).created.map(({ alsoIn }) => alsoIn),
+      compare({ after, before }).created.map(({ alsoIn }) => alsoIn),
     ).toStrictEqual([["api", "lib", "zoo"]]);
   });
 
@@ -140,7 +163,7 @@ describe(ComparisonService, () => {
     const before = measurement({ old: { gone: "" } });
     const after = measurement({ fresh: { fresh: "" } });
 
-    const comparison = service.compare({ after, before });
+    const comparison = compare({ after, before });
 
     expect(comparison.deleted).toStrictEqual([
       { listings: [{ definition: "", projects: ["old"] }], word: "gone" },
@@ -158,7 +181,7 @@ describe(ComparisonService, () => {
       lib: { leaf: "New.", node: "A vertex." },
     });
 
-    expect(service.compare({ after, before }).redefined).toStrictEqual([
+    expect(compare({ after, before }).redefined).toStrictEqual([
       { after: "", before: "Gone.", projects: ["app"], word: "leaf" },
       { after: "New.", before: "Old.", projects: ["lib"], word: "leaf" },
       {
@@ -174,7 +197,7 @@ describe(ComparisonService, () => {
     const before = measurement({ app: { node: "A  vertex,\n  of a graph. " } });
     const after = measurement({ app: { node: "A vertex, of a graph." } });
 
-    expect(service.compare({ after, before })).toStrictEqual(NOTHING);
+    expect(compare({ after, before })).toStrictEqual(NOTHING);
   });
 
   it("treats `constructor` and `__proto__` as words", () => {
@@ -193,31 +216,44 @@ describe(ComparisonService, () => {
     };
 
     expect(
-      service.compare({ after, before }).created.map(({ word }) => word),
+      compare({ after, before }).created.map(({ word }) => word),
     ).toStrictEqual(["__proto__", "constructor"]);
   });
 
-  it.each([
-    ["its manifest's rename", "packages/app/project.json"],
-    ["its package manifest's rename", "packages/app/package.json"],
-  ])("matches a moved and renamed project through %s", (_case, manifest) => {
-    const before = measurement({ app: { node: "" } });
+  it("compares a moved and renamed project with what it was", () => {
+    const before = measurement({ app: { gone: "", node: "" } });
     const after = measurement(
       { graph: { node: "" } },
       { graph: "libraries/graph" },
     );
-    const renames = new Map([
-      [manifest, manifest.replace("packages/app", "libraries/graph")],
-    ]);
+    const moves = new Map([["packages/app", "libraries/graph"]]);
 
-    expect(service.compare({ after, before, renames })).toStrictEqual(NOTHING);
+    expect(service.compare({ after, before, moves })).toStrictEqual({
+      ...NOTHING,
+      deleted: [
+        { listings: [{ definition: "", projects: ["graph"] }], word: "gone" },
+      ],
+    });
   });
 
-  it("matches by name a project moved without git seeing its manifest", () => {
+  it("leaves out a project that moved to a folder not measured", () => {
     const before = measurement({ app: { node: "" } });
-    const after = measurement({ app: { node: "" } }, { app: "libraries/app" });
+    const after = measurement(
+      { fresh: { nest: "" } },
+      { fresh: "packages/app" },
+    );
+    const moves = new Map([["packages/app", "libraries/app"]]);
 
-    expect(service.compare({ after, before })).toStrictEqual(NOTHING);
+    expect(service.compare({ after, before, moves })).toStrictEqual({
+      ...NOTHING,
+      created: [
+        {
+          alsoIn: [],
+          listings: [{ definition: "", projects: ["fresh"] }],
+          word: "nest",
+        },
+      ],
+    });
   });
 
   it("reports a deleted project's words when another moves into its folder", () => {
@@ -229,8 +265,9 @@ describe(ComparisonService, () => {
       { kept: { node: "" } },
       { kept: "packages/home" },
     );
+    const moves = new Map([["packages/kept", "packages/home"]]);
 
-    expect(service.compare({ after, before })).toStrictEqual({
+    expect(service.compare({ after, before, moves })).toStrictEqual({
       ...NOTHING,
       deleted: [
         { listings: [{ definition: "", projects: ["gone"] }], word: "stale" },
@@ -247,16 +284,14 @@ describe(ComparisonService, () => {
     };
     const one = { projects: twins.projects.slice(1) };
 
-    expect(service.compare({ after: twins, before: twins })).toStrictEqual(
-      NOTHING,
-    );
-    expect(service.compare({ after: one, before: twins })).toStrictEqual({
+    expect(compare({ after: twins, before: twins })).toStrictEqual(NOTHING);
+    expect(compare({ after: one, before: twins })).toStrictEqual({
       ...NOTHING,
       deleted: [
         { listings: [{ definition: "", projects: ["twin"] }], word: "gather" },
       ],
     });
-    expect(service.compare({ after: twins, before: one })).toStrictEqual({
+    expect(compare({ after: twins, before: one })).toStrictEqual({
       ...NOTHING,
       created: [
         {

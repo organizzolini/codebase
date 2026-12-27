@@ -5,12 +5,12 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
-  SIDE_NAMES,
+  ProjectMovesService,
   SidesService,
   SnapshotsService,
 } from "@codebase/processes";
 
-import { followProject } from "../../comparison.constants";
+import { projectOf } from "../../../measurement/measurement.constants";
 import { ComparisonService } from "../../comparison.service";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
@@ -20,7 +20,6 @@ import {
   NoComparedProjectError,
   SIDE_PREFIX,
   SIDE_SCRIPT,
-  UnmeasuredSideError,
 } from "./branch-comparison.constants";
 
 import type {
@@ -47,6 +46,7 @@ export class BranchComparisonService {
 
   constructor(
     private readonly comparisonService: ComparisonService,
+    private readonly projectMovesService: ProjectMovesService,
     private readonly sidesService: SidesService,
     private readonly snapshotsService: SnapshotsService,
   ) {}
@@ -81,36 +81,12 @@ export class BranchComparisonService {
     });
   }
 
-  /** Makes both written sides runnable, then measures and compares them. */
-  private async compareBranch(
-    branch: Branch,
-    args: CompareReferencesArguments,
-  ): Promise<CoinagerieComparison> {
-    for (const { directory } of [branch.before, branch.after]) {
-      this.snapshotsService.prepare({ directory, root: branch.root });
-    }
-
-    const renames = this.renamesFrom(branch, args.workingDirectory);
-    const { after, before, former } = this.directoriesBySide(renames, args);
-    const outcomes = await this.askSides(branch, args, {
-      after: [...after, ...former],
-      before: [...before, ...former],
-    });
-    const sides = this.requireProjects(
-      this.readSides(outcomes),
-      { after, before, former },
-      args.projectConfigurationPath,
-    );
-
-    return this.comparisonService.compare({ ...sides, renames });
-  }
-
   /**
    * The named folders as each side holds them, a moved one under its old
    * path, and those projects left.
    */
   private directoriesBySide(
-    renames: ReadonlyMap<string, string>,
+    moves: ReadonlyMap<string, string>,
     {
       directories = [],
       formerDirectories = [],
@@ -118,7 +94,7 @@ export class BranchComparisonService {
     }: CompareReferencesArguments,
   ): ComparedDirectories {
     const backwards = new Map(
-      [...renames].map(([before, after]) => [after, before]),
+      [...moves].map(([before, after]) => [after, before]),
     );
     const after = directories.map((directory) =>
       nameFolder(workingDirectory, directory),
@@ -126,56 +102,32 @@ export class BranchComparisonService {
 
     return {
       after,
-      before: after.map((directory) => followProject(directory, backwards)),
+      before: after.map((directory) => backwards.get(directory) ?? directory),
       former: formerDirectories.map((directory) =>
         nameFolder(workingDirectory, directory),
       ),
     };
   }
 
-  /** What each side measured, or one error naming what could not be read. */
-  private readSides(
-    outcomes: ExchangeResults<SideOutcome>,
-  ): Record<Side, CoinagerieMeasurement> {
-    const failures: string[] = [];
-    const read = (side: Side): CoinagerieMeasurement | undefined => {
-      const outcome = outcomes[side];
-
-      if (outcome !== undefined && "measurement" in outcome) {
-        return outcome.measurement;
-      }
-
-      failures.push(
-        `❌ ${SIDE_NAMES[side]} could not be measured: ${String(outcome?.failure)}`,
-      );
-
-      return undefined;
-    };
-    const before = read("before");
-    const after = read("after");
-
-    if (before === undefined || after === undefined) {
-      throw new UnmeasuredSideError(failures);
-    }
-
-    return { after, before };
-  }
-
-  /** Git's renames as told from the working directory's place. */
-  private renamesFrom(
+  /** The words of each side, over the folders named or every project. */
+  private async measureSides(
     branch: Branch,
-    workingDirectory: string,
-  ): Map<string, string> {
-    const folder = path.relative(branch.root, workingDirectory);
-    const fromFolder = (file: string): string =>
-      path.relative(folder, file).replaceAll("\\", "/");
-
-    return new Map(
-      [...branch.renames].map(([before, after]) => [
-        fromFolder(before),
-        fromFolder(after),
-      ]),
+    args: CompareReferencesArguments,
+    moves: ReadonlyMap<string, string>,
+  ): Promise<Record<Side, CoinagerieMeasurement>> {
+    const directories = this.directoriesBySide(moves, args);
+    const { after, before, former } = directories;
+    const outcomes = await this.askSides(branch, args, {
+      after: [...after, ...former],
+      before: [...before, ...former],
+    });
+    const sides = this.sidesService.readSides(outcomes, (outcome) =>
+      "measurement" in outcome ? outcome.measurement : undefined,
     );
+
+    this.requireProjects(sides, directories, args.projectConfigurationPath);
+
+    return sides;
   }
 
   /** Refuses a named folder, or a configuration path, that neither side holds a project at. */
@@ -183,7 +135,7 @@ export class BranchComparisonService {
     sides: Record<Side, CoinagerieMeasurement>,
     directories: ComparedDirectories,
     projectConfigurationPath: string,
-  ): Record<Side, CoinagerieMeasurement> {
+  ): void {
     const roots = {
       after: new Set(sides.after.projects.map(({ root }) => root)),
       before: new Set(sides.before.projects.map(({ root }) => root)),
@@ -206,8 +158,6 @@ export class BranchComparisonService {
     ) {
       throw new NoComparedProjectError(projectConfigurationPath);
     }
-
-    return sides;
   }
 
   // 🌎 Public Methods
@@ -217,6 +167,7 @@ export class BranchComparisonService {
     args: CompareReferencesArguments,
   ): Promise<CoinagerieComparison> {
     const workingDirectory = realpathSync(args.workingDirectory);
+    const located = { ...args, workingDirectory };
     const branch = this.snapshotsService.open({
       base: args.base,
       head: args.head,
@@ -225,7 +176,18 @@ export class BranchComparisonService {
     });
 
     try {
-      return await this.compareBranch(branch, { ...args, workingDirectory });
+      for (const { directory } of [branch.before, branch.after]) {
+        this.snapshotsService.prepare({ directory, root: branch.root });
+      }
+
+      const moves = this.projectMovesService.pairProjects({
+        branch,
+        projectOf: (file) => projectOf(file, args.projectConfigurationPath),
+        workingDirectory,
+      });
+      const sides = await this.measureSides(branch, located, moves);
+
+      return this.comparisonService.compare({ ...sides, moves });
     } finally {
       this.snapshotsService.remove(branch);
     }

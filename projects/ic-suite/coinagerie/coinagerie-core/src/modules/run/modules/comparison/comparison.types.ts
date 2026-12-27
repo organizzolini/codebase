@@ -6,8 +6,8 @@ import type { CoinagerieMeasurement } from "@coinagerie/interface";
 export interface CompareArguments {
   readonly after: CoinagerieMeasurement;
   readonly before: CoinagerieMeasurement;
-  /** Git's renames, from the path before to the path after. */
-  readonly renames?: ReadonlyMap<string, string> | undefined;
+  /** Each project's folder before to its folder after; a deleted one has none. */
+  readonly moves: ReadonlyMap<string, string>;
 }
 
 /** One project's words on each side; empty where it is absent. */

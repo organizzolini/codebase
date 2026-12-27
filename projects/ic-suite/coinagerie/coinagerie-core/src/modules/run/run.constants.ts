@@ -3,7 +3,7 @@
 // 🔑 Public Constants
 
 /** The formats `--format` names; the first is the default. */
-export const COLLECT_FORMATS: readonly string[] = ["markdown", "json"];
+export const MEASURE_FORMATS: readonly string[] = ["markdown", "json"];
 
 /** Why `--check` and `--write` cannot both be asked for. */
 export const findModeConflict = (flags: {
@@ -14,5 +14,5 @@ export const findModeConflict = (flags: {
     ? "--check and --write cannot be combined"
     : undefined;
 
-/** Prefix opening every batch report line, matching the `coinagerie` command. */
+/** Prefix opening each directory's report line, matching the `coinagerie` command. */
 export const REPORT_MARK = "🪙";

@@ -8,7 +8,7 @@ describe("coinagerie-core index", () => {
       [
         "BranchComparisonModule",
         "BranchComparisonService",
-        "COLLECT_FORMATS",
+        "MEASURE_FORMATS",
         "ComparisonModule",
         "ComparisonService",
         "findModeConflict",

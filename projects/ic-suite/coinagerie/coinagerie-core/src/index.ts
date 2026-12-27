@@ -12,18 +12,18 @@ export { MeasurementModule } from "./modules/run/modules/measurement/measurement
 export { MeasurementService } from "./modules/run/modules/measurement/measurement.service";
 export type { MeasureArguments } from "./modules/run/modules/measurement/measurement.types";
 
-export { COLLECT_FORMATS, findModeConflict } from "./modules/run/run.constants";
+export { findModeConflict, MEASURE_FORMATS } from "./modules/run/run.constants";
 
 export { RunModule } from "./modules/run/run.module";
 
 export { RunService } from "./modules/run/run.service";
 
 export type {
-  BatchArguments,
-  BatchVerdict,
   CheckMode,
   CheckVerdict,
-  CollectEntry,
-  CollectOptions,
-  CollectResult,
+  DirectoryVerdict,
+  MeasureDirectoriesArguments,
+  MeasureEntry,
+  MeasureOptions,
+  MeasureResult,
 } from "./modules/run/run.types";

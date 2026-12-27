@@ -44,11 +44,3 @@ export class NoComparedProjectError extends Error {
     this.name = "NoComparedProjectError";
   }
 }
-
-/** A side that could not be measured. */
-export class UnmeasuredSideError extends Error {
-  constructor(failures: readonly string[]) {
-    super(failures.join("\n"));
-    this.name = "UnmeasuredSideError";
-  }
-}

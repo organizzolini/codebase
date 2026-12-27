@@ -36,11 +36,11 @@ language, splits names into words, and folds surface forms into one headword.
 `RunService` is the whole run behind `coinagerie measure`: it takes the working
 directory as an argument, loads the configuration, collects the vocabulary, and
 prints, checks, or writes the glossary, returning the verdict and the notices
-its host should log. `batch` judges or rewrites many projects in turn, one
+its host should log. `measureDirectories` checks or rewrites many projects in turn, one
 verdict apiece, for the Nx plugin; a project that cannot be read fails with the
-reason, never throwing, so one failure does not sink the others. Both paths
-judge through one private method. A refusal is an entry with `failed: true`
-(`collect`) or a verdict with `ok: false` (`batch`).
+reason, never throwing, so one failure does not sink the others. Both go through
+one private `checkOrWrite`. A refusal is an entry with `failed: true`
+(`measureDirectory`) or a verdict with `ok: false` (`measureDirectories`).
 
 ## Comparing two refs
 
@@ -63,8 +63,10 @@ result as markdown.
   naming the side and the project.
 - A configuration path no project holds on either side is an error, so a
   mistyped one never reads as nothing changed.
-- A moved project folder or a renamed project is followed through git's
-  renames of its `project.json` or `package.json`, and reports nothing.
+- A project is followed to another folder when its name stayed, or when over half
+  of its files moved there. Any other is one project deleted and one created,
+  though git may see its manifest as renamed.
+- Comparing one project finds the same one before the branch as comparing them all.
 - Definitions are compared with their white space collapsed.
 - A created word's "also in" names every project that had it on both sides,
   and every project not compared whose committed glossary lists it.

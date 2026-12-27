@@ -3,7 +3,6 @@ import { Injectable } from "@nestjs/common";
 import {
   collapse,
   compareKeys,
-  followProject,
   listByDefinition,
   listRedefinitions,
 } from "./comparison.constants";
@@ -18,7 +17,6 @@ import type {
   CoinagerieMeasurement,
   CreatedWord,
   DeletedWord,
-  MeasuredProject,
   MovedWord,
   RedefinedWord,
 } from "@coinagerie/interface";
@@ -133,68 +131,29 @@ export class ComparisonService {
   }
 
   /**
-   * The projects of both sides, a pair under the after side's name. Each is in
-   * one entry, so none takes another's words.
+   * The projects of both sides, a pair under the after side's name, less
+   * any that moved to a folder not measured.
    */
-  private matchProjects(args: CompareArguments): ComparedProject[] {
-    const none = new Map<string, string>();
-    const pairs = this.pairByFolder(args);
-    const paired = new Set(pairs.values());
-    const gone: ComparedProject[] = [];
-
-    for (const project of args.before.projects) {
-      if (paired.has(project)) continue;
-
-      const namesake = args.after.projects.find(
-        (other) => other.name === project.name && !pairs.has(other),
-      );
-
-      if (namesake) pairs.set(namesake, project);
-      else
-        gone.push({ after: none, before: project.words, name: project.name });
-    }
-
-    return [
-      ...args.after.projects.map((project) => ({
-        after: project.words,
-        before: pairs.get(project)?.words ?? none,
-        name: project.name,
-      })),
-      ...gone,
-    ];
-  }
-
-  /**
-   * Each after project with the before one its folder held, followed through
-   * git's renames. A folder is not taken from a namesake elsewhere.
-   */
-  private pairByFolder({
+  private matchProjects({
     after,
     before,
-    renames = new Map(),
-  }: CompareArguments): Map<MeasuredProject, MeasuredProject> {
-    const folders = new Map(
-      after.projects.map((project) => [project.root, project]),
+    moves,
+  }: CompareArguments): ComparedProject[] {
+    const none = new Map<string, string>();
+    const former = new Map(
+      before.projects.map(({ root, words }) => [moves.get(root), words]),
     );
-    const names = new Set(before.projects.map(({ name }) => name));
-    const pairs = new Map<MeasuredProject, MeasuredProject>();
 
-    for (const project of before.projects) {
-      const folder = followProject(project.root, renames);
-      const held = folders.get(folder);
-
-      if (
-        held &&
-        !pairs.has(held) &&
-        (folder !== project.root ||
-          held.name === project.name ||
-          !names.has(held.name))
-      ) {
-        pairs.set(held, project);
-      }
-    }
-
-    return pairs;
+    return [
+      ...after.projects.map(({ name, root, words }) => ({
+        after: words,
+        before: former.get(root) ?? none,
+        name,
+      })),
+      ...before.projects
+        .filter(({ root }) => !moves.has(root))
+        .map(({ name, words }) => ({ after: none, before: words, name })),
+    ];
   }
 
   // 🌎 Public Methods

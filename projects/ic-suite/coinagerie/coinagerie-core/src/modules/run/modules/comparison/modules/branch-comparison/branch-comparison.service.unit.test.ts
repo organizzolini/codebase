@@ -11,6 +11,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ProjectMovesModule,
   SidesModule,
   SidesService,
   SnapshotsModule,
@@ -40,6 +41,28 @@ const SHARED_EXCLUSIONS = projectFiles("app", {
   exclusions: "../../shared.js",
 });
 
+/** A project whose manifest reads as every other's, one file for each word. */
+function boilerplateProject(
+  root: string,
+  words: Record<string, number>,
+  name = root,
+): Record<string, string> {
+  return {
+    ...projectFiles(root, { code: "", name }),
+    ...Object.fromEntries(
+      Object.entries(words).map(([word, value]) => [
+        `${root}/${word}.ts`,
+        `const ${word} = ${String(value)};\n`,
+      ]),
+    ),
+    [`${root}/project.json`]: JSON.stringify(
+      { name, projectType: "library", sourceRoot: "source", tags: ["shared"] },
+      undefined,
+      2,
+    ),
+  };
+}
+
 /** The names of the words a list holds. */
 function names(entries: readonly { word: string }[]): string[] {
   return entries.map(({ word }) => word);
@@ -57,7 +80,12 @@ describe(BranchComparisonService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(BranchComparisonService, {
-      imports: [ComparisonModule, SidesModule, SnapshotsModule],
+      imports: [
+        ComparisonModule,
+        ProjectMovesModule,
+        SidesModule,
+        SnapshotsModule,
+      ],
     });
 
     expect(instance).toBeInstanceOf(BranchComparisonService);
@@ -190,6 +218,59 @@ describe(BranchComparisonService, () => {
     repository.write({ "lib/project.json": JSON.stringify({ name: "other" }) });
 
     await expect(repository.compare()).resolves.toStrictEqual(NOTHING);
+  });
+
+  it("keeps apart a deleted project and a new one with its boilerplate", async () => {
+    const repository = await comparedRepository({
+      ...APP,
+      ...boilerplateProject("old", { leaf: 1, pebble: 2, zebra: 3 }),
+    });
+    repository.remove("old");
+    repository.write(boilerplateProject("new", { leaf: 4, nest: 5 }));
+
+    const comparison = await repository.compare();
+
+    expect(names(comparison.moved)).toStrictEqual(["leaf", "source"]);
+    expect(comparison.deleted).toStrictEqual([
+      { listings: [{ definition: "", projects: ["old"] }], word: "pebble" },
+      { listings: [{ definition: "", projects: ["old"] }], word: "zebra" },
+    ]);
+  });
+
+  it("finds a project moved under a rewritten manifest by its name, alone as among all", async () => {
+    const repository = await comparedRepository(APP);
+    repository.remove("app");
+    repository.write({
+      ...projectFiles("moved", {
+        code: "const gather = 1;\n",
+        glossary: { gather: "To collect." },
+        name: "app",
+      }),
+      "moved/project.json": JSON.stringify({
+        description: "Nothing of the manifest before is left but its name.",
+        name: "app",
+        targets: { build: { command: "true" }, start: { command: "true" } },
+      }),
+    });
+
+    await expect(repository.compare()).resolves.toStrictEqual(NOTHING);
+    await expect(
+      repository.compare({ directories: ["moved"] }),
+    ).resolves.toStrictEqual(NOTHING);
+  });
+
+  it("compares a new project in a folder another left as it compares them all", async () => {
+    const repository = await comparedRepository(APP);
+    repository.move("app", "moved");
+    repository.write(boilerplateProject("app", { nest: 1 }, "fresh"));
+
+    for (const directories of [[], ["app"]]) {
+      const comparison = await repository.compare({ directories });
+
+      expect(names(comparison.created)).toStrictEqual(["nest", "source"]);
+      expect(comparison.deleted).toStrictEqual([]);
+      expect(comparison.moved).toStrictEqual([]);
+    }
   });
 
   it("compares a workspace below the git root, a moved folder by its old path", async () => {
