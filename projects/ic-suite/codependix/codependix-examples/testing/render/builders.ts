@@ -18,12 +18,16 @@ import {
 import {
   ConfigurationModule,
   ConfigurationService,
+  InertFactoriesService,
+  ModuleClassesService,
+  ModuleDeclarationsService,
   NestjsSourceService,
   ProjectFilesService,
   PythonImportGraphService,
   PythonImportParserService,
   PythonProjectService,
   PythonService,
+  TypescriptCompilerService,
   TypescriptImportGraphService,
   TypescriptLoaderService,
   TypescriptProjectService,
@@ -77,20 +81,37 @@ export const moduleGraphService = new ModuleGraphService();
 /** Discovers TypeScript projects and builds each one's `ts.Program`. */
 export const typescriptProjectService = new TypescriptProjectService();
 
+/** Compiles the files of a project that is being loaded. */
+const typescriptCompilerService = new TypescriptCompilerService(
+  typescriptProjectService,
+);
+
 /** Builds and renders a project's TypeScript file-level import graph. */
 export const typescriptService = new TypescriptService(
+  typescriptCompilerService,
   new TypescriptImportGraphService(
     projectFilesService,
     typescriptProjectService,
   ),
-  new TypescriptLoaderService(),
+  new TypescriptLoaderService(
+    new InertFactoriesService(),
+    typescriptCompilerService,
+  ),
   typescriptProjectService,
+);
+
+/** Finds the module files of a NestJS project. */
+const nestjsSourceService = new NestjsSourceService(
+  new ModuleDeclarationsService(typescriptService),
+  projectFilesService,
+  typescriptService,
 );
 
 /** Explores a NestJS project's container in preview mode. */
 export const nestjsProjectService = new NestjsProjectService(
   logger,
-  new NestjsSourceService(projectFilesService),
+  new ModuleClassesService(nestjsSourceService),
+  nestjsSourceService,
   typescriptService,
 );
 
@@ -175,7 +196,9 @@ export const nestjsModulesWorkspaceGraphService =
 
 /** Measures each graph once, for every pass. */
 export const measurementService = new MeasurementService(
+  await getConfigurationService(),
   fileImportsWorkspaceGraphService,
+  logger,
   moduleGraphService,
   neighborhoodService,
   nestjsModulesWorkspaceGraphService,
