@@ -34,8 +34,10 @@ A project gets the targets when it has a file at `projectConfigurationPath`,
 relative to its root. A project is what Nx takes for one: a folder with a
 `project.json`, a package the workspace's package globs match (`workspaces`,
 `pnpm-workspace.yaml` or `lerna.json`), or the root when its `package.json` has
-an `nx` key. Any other `package.json`, such as a fixture's, gets none. Nothing
-else is searched for, and a registration without the option fails the graph with
+an `nx` key. Any other `package.json`, such as a fixture's, gets none, nor does a
+project only another plugin infers, outside those globs. Give such a folder a
+`project.json`, or the root `"nx": {}` in its `package.json`. Nothing else is
+searched for, and a registration without the option fails the graph with
 `projectConfigurationPath is required`.
 
 | Target               | Configurations             | What it does                                                         |
