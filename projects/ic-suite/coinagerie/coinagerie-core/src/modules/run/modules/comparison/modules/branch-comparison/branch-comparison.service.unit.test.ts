@@ -73,7 +73,10 @@ function sharedFile(words: string[]): Record<string, string> {
   return { "shared.ts": `export const words = ${JSON.stringify(words)};\n` };
 }
 
-describe(BranchComparisonService, () => {
+/** Each case writes a repository and both its snapshots to disk. */
+const REPOSITORY = { timeout: 30_000 };
+
+describe(BranchComparisonService, REPOSITORY, () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
