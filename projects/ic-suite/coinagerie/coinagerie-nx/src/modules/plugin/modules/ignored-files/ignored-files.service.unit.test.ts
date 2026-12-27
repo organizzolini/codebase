@@ -2,7 +2,7 @@ import { logger } from "@nx/devkit";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
-import { createTemporaryDirectory } from "@codebase/testing";
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeWorkspace } from "../../../../../testing/fake-workspace";
@@ -59,6 +59,36 @@ describe(IgnoredFilesService, () => {
     expect(service.list(["lib/words.md"], workspace.root).size).toBe(0);
   });
 
+  it("lists what the `.nxignore` of any folder matches too, one a deeper one takes back included", () => {
+    workspace = createFakeWorkspace({
+      ".gitignore": "both.md\n",
+      ".nxignore": "*.local.md\n/words.md\nbuilt/\nboth.md\n",
+      "app/.nxignore": "/words.md\n!kept.local.md\n",
+    });
+
+    expect([
+      ...service.list(
+        [
+          "both.md",
+          "app/words.md",
+          "app/a.local.md",
+          "app/kept.local.md",
+          "app/built/words.md",
+          "lib/words.md",
+          "words.md",
+        ],
+        workspace.root,
+      ),
+    ]).toStrictEqual([
+      "both.md",
+      "app/words.md",
+      "app/a.local.md",
+      "app/kept.local.md",
+      "app/built/words.md",
+      "words.md",
+    ]);
+  });
+
   it("asks nothing for no files", () => {
     const execute = vi.spyOn(ExecutionService.prototype, "execute");
 
@@ -66,13 +96,14 @@ describe(IgnoredFilesService, () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
-  it("lists nothing outside a repository", () => {
+  it("lists only what Nx ignores outside a repository", () => {
     const warn = vi.spyOn(logger, "warn").mockReturnValue(undefined);
+    const folder = createTemporaryDirectory("no-repository");
+    writeFileTree(folder, { ".nxignore": "ignored.md\n" });
 
-    expect(
-      service.list(["words.md"], createTemporaryDirectory("no-repository"))
-        .size,
-    ).toBe(0);
+    expect([...service.list(["words.md", "ignored.md"], folder)]).toStrictEqual(
+      ["ignored.md"],
+    );
     expect(warn).not.toHaveBeenCalled();
   });
 

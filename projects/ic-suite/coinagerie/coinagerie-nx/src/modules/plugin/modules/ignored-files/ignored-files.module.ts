@@ -4,7 +4,7 @@ import { ExecutionModule } from "@codebase/processes";
 
 import { IgnoredFilesService } from "./ignored-files.service";
 
-/** Provides which files git ignores. */
+/** Provides which files git or Nx ignores. */
 @Module({
   controllers: [],
   exports: [IgnoredFilesService],

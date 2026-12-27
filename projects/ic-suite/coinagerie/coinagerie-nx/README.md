@@ -42,8 +42,9 @@ searched for, and a registration without the option fails the graph with
 
 `write` declares each glossary the project's configuration names as an output;
 one kept outside the project is a cache input of the measure too. A project
-with a glossary git ignores gets a measure that is never cached: Nx does not
-hash an ignored file, so a cached run could restore an old one over a newer one.
+with a glossary that a `.gitignore` or `.nxignore` matches gets a measure that is
+never cached: Nx does not hash an ignored file, so a cached run could restore an
+old one over a newer one.
 `coinagerie-compare` takes `--base`, `--head`, `--output`, and
 `--maximumCharacters`, as `coinagerie compare` does. In the project holding
 `configurationPath`, it covers every project `nx affected` names, and every one

@@ -103,15 +103,17 @@ describe(TargetsService, () => {
   });
 
   it.each([
-    ["in the project", "documentation/words.md", "words.md"],
-    ["elsewhere in the workspace", "../words.json", "packages/words.json"],
+    ["git", "in the project", "documentation/words.md", "words.md"],
+    ["git", "in the workspace", "../words.json", "packages/words.json"],
+    ["nx", "in the project", "documentation/words.md", "words.md"],
+    ["nx", "in the workspace", "../words.json", "packages/words.json"],
   ])(
-    "caches no measure of a glossary git ignores %s",
-    async (_place, glossary, ignored) => {
+    "caches no measure of a glossary %s ignores %s",
+    async (tool, _place, glossary, ignored) => {
       const source = `export default { outputs: [{ path: "${glossary}", type: "json" }] };`;
 
       await expect(
-        measureOf(source, { ".gitignore": `${ignored}\n` }),
+        measureOf(source, { [`.${tool}ignore`]: `${ignored}\n` }),
       ).resolves.toHaveProperty("cache", false);
       await expect(measureOf(source)).resolves.toHaveProperty("cache", true);
     },

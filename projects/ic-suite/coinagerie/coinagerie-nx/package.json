@@ -11,6 +11,7 @@
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
+    "ignore": "catalog:",
     "reflect-metadata": "catalog:",
     "zod": "catalog:"
   },

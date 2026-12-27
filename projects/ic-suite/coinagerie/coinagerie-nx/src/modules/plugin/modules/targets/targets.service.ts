@@ -145,7 +145,7 @@ export class TargetsService {
   // 🌎 Public Methods
 
   /**
-   * Each project's targets, and the workspace's compare. A measure whose glossary git ignores is uncached: Nx would restore an old one unseen.
+   * Each project's targets, and the workspace's compare. A measure whose glossary git or Nx ignores is uncached: Nx would restore an old one unseen.
    */
   public async buildTargets(
     args: BuildTargetsArguments,
