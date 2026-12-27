@@ -9,8 +9,7 @@
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
-    "reflect-metadata": "catalog:",
-    "zod": "catalog:"
+    "reflect-metadata": "catalog:"
   },
   "description": "Nx plugin that infers codometer-measure, codometer-measure-build and codometer-compare targets",
   "devDependencies": {
