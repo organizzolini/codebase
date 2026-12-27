@@ -13,7 +13,7 @@ import type {
   Project,
   ProjectPair,
 } from "./projects.types";
-import type { Branch, Snapshot } from "@codebase/processes";
+import type { Branch, Moves, Snapshot } from "@codebase/processes";
 
 /**
  * Finds the projects of a tree, and which one holds a file.
@@ -31,7 +31,7 @@ export class ProjectsService {
   // 🔏 Private Methods
 
   /** Each project's folder before the branch, to its folder now. */
-  private listMoves(branch: Branch, marker: string): Map<string, string> {
+  private listMoves(branch: Branch, marker: string): Moves {
     return this.projectMoves.pairProjects({
       branch,
       projectOf: (file) =>
@@ -117,20 +117,15 @@ export class ProjectsService {
   /** Pairs each project of the after side with its folder before, if it had one. */
   pair({ branch, marker, sides }: PairArguments): ProjectPair[] {
     const moves = this.listMoves(branch, marker);
-    const marked = new Set(
-      this.list(branch.after, marker).map(({ root }) => root),
-    );
-    // A folder asked for that no marker makes a project now is where it was.
-    const stayed = new Set(
-      sides.before.map(({ root }) => root).filter((root) => !marked.has(root)),
-    );
+    const held = new Set(sides.before.map(({ root }) => root));
 
     return sides.after.map((project) => {
       const before = this.projectMoves.findFolderBefore(project.root, moves);
-      const isPaired =
-        before !== undefined && (moves.has(before) || stayed.has(before));
 
-      return { after: project, before: isPaired ? before : undefined };
+      return {
+        after: project,
+        before: before !== undefined && held.has(before) ? before : undefined,
+      };
     });
   }
 }
