@@ -52,6 +52,9 @@ that lost its configuration; no affected project says so and passes. A head
 other than the one checked out is refused there. List that configuration in
 `inputs`, so that a change to it affects every project.
 
+`--base` defaults to `defaultBase` in `nx.json`, else origin's default branch,
+else `main`.
+
 With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
 read again, but an edited `.js`, `.cjs`, `.mjs` or `.json` one, or `.json` file it imports, needs
 `nx reset`.

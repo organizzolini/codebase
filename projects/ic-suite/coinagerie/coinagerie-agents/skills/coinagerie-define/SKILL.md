@@ -80,8 +80,8 @@ should not be listed: see [failures](references/failures.md) and
 coinagerie compare --project-configuration-path coinagerie.config.ts
 ```
 
-It reports the words that differ between the point where the branch left `main`
-(else `origin/main`) and the working tree, uncommitted files included. A
+It reports the words that differ between the point where the branch left its
+base and the working tree, uncommitted files included. A
 **project** is any folder holding a configuration at that path. It writes no
 glossary and exits 0 whatever changed; with no change it prints
 `No words changed.`
@@ -97,9 +97,14 @@ Name directories after `compare` to look at those projects only. A word that
 moved to a project you did not name then reads as deleted, so compare
 everything when moves matter.
 
-It needs a git repository with packages installed (a `node_modules` folder).
-Each ref is measured with its own configuration, and both with the packages
-installed now.
+`--base` defaults to origin's default branch, else `main`; in the Nx target,
+to `defaultBase` in `nx.json` first.
+
+It needs a git repository with packages installed. Packages come from the
+nearest `node_modules` at or above the working directory; Yarn Plug'n'Play is
+not supported. Each side's heap is 30% of the memory there is:
+`NODE_OPTIONS=--max-old-space-size=<megabytes>` sets another. Each ref is
+measured with its own configuration, and both with the packages installed now.
 
 ### Reading the comparison
 

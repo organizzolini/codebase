@@ -197,9 +197,7 @@ export class BranchComparisonService {
     });
 
     try {
-      for (const { directory } of [branch.before, branch.after]) {
-        this.snapshotsService.prepare({ directory, root: branch.root });
-      }
+      this.snapshotsService.prepare({ branch, workingDirectory });
 
       const moves = this.projectMovesService.pairProjects({
         branch,

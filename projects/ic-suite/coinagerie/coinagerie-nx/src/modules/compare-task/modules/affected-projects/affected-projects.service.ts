@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { NxService, SnapshotsService } from "@codebase/processes";
+import { DeletionsService, NxService } from "@codebase/processes";
 
 import type {
   AffectedProjects,
@@ -18,7 +18,7 @@ export class AffectedProjectsService {
 
   constructor(
     private readonly nxService: NxService,
-    private readonly snapshotsService: SnapshotsService,
+    private readonly deletionsService: DeletionsService,
   ) {}
 
   // 🔐 Private Fields
@@ -38,7 +38,7 @@ export class AffectedProjectsService {
 
   /** Affected project folders, and those that lost a configuration, since the base. */
   public list(args: ListAffectedProjectsArguments): AffectedProjects {
-    const { base, deleted } = this.snapshotsService.listDeletions({
+    const { base, deleted } = this.deletionsService.list({
       base: args.base,
       head: args.head,
       workingDirectory: args.workspaceRoot,

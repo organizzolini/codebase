@@ -59,7 +59,7 @@ coinagerie measure packages/a packages/b --project-configuration-path coinagerie
 ```
 
 `compare` reports the words created, deleted, moved, and redefined since the
-branch left `main` (else `origin/main`, or `--base <ref>`), in every project
+branch left its base, in every project
 holding a configuration at that path, or in the directories named:
 
 ```bash
@@ -109,6 +109,19 @@ A word moved to a project you did not name reads as deleted. A project that kept
 its name is followed to a new folder, and one renamed is followed to the folder
 over half of its files moved to; any other is a project deleted and one created.
 Naming the folder a project left compares it where it is now.
+
+Without `--base`, the comparison starts where the branch left origin's default
+branch (`origin/HEAD`, which `git remote set-head origin --auto` records), else
+`main`. A branch that only origin has can be named without `origin/`.
+
+Packages come from the nearest `node_modules` at or above the folder the command
+runs in. A dependency that a package of the repository satisfies, by name and
+version, uses that ref's own copy. Yarn Plug'n'Play has no `node_modules`, so it
+is not supported.
+
+Both refs are measured at once, each with a heap of 30% of the memory there is,
+a container's limit included. To choose another, set
+`NODE_OPTIONS=--max-old-space-size=<megabytes>`, which each gets.
 
 ## Start
 

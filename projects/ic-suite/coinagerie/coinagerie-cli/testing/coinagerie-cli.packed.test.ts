@@ -4,11 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  createFileTree,
-  createTemporaryDirectory,
-  writeFileTree,
-} from "@codebase/testing";
+import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import {
   findUndeclaredImports,
   usePackedSandbox,
@@ -48,23 +44,23 @@ describe("the packed coinagerie command", () => {
     return directory;
   }
 
-  /** A two-commit repository, whose second commit adds a word to its one project. */
+  /** A workspace in a subfolder of its repository, whose second commit adds a word to its one project. */
   function writeRepository(): string {
-    const directory = createFileTree(
-      {
-        ".gitignore": "node_modules\n",
-        "app/coinagerie.config.mjs":
-          'export default { exclude: { paths: ["coinagerie.config.mjs"] } };\n',
-        "app/orbit.ts": "export const orbit = 1;\n",
-      },
-      { label: "coinagerie-packed-repository" },
-    );
+    const root = createTemporaryDirectory("coinagerie-packed-repository");
+    const directory = path.join(root, "workspace");
+
+    writeFileTree(directory, {
+      ".gitignore": "node_modules\n",
+      "app/coinagerie.config.mjs":
+        'export default { exclude: { paths: ["coinagerie.config.mjs"] } };\n',
+      "app/orbit.ts": "export const orbit = 1;\n",
+    });
     // Git's own variables, set under a hook, would point at this checkout.
     const environment = Object.fromEntries(
       Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
     );
     const git = (...args: string[]): void => {
-      execFileSync("git", ["-C", directory, ...args], {
+      execFileSync("git", ["-C", root, ...args], {
         env: environment,
         stdio: "pipe",
       });
@@ -74,11 +70,18 @@ describe("the packed coinagerie command", () => {
       git("commit", "--quiet", "--message", message);
     };
 
-    git("init", "--initial-branch", "main");
+    git("init", "--initial-branch", "trunk");
     git("config", "user.name", "Test");
     git("config", "user.email", "test@example.com");
     git("config", "commit.gpgsign", "false");
     commit("first");
+    // As a clone has it, with a default branch that is not `main`.
+    git("update-ref", "refs/remotes/origin/trunk", "HEAD");
+    git(
+      "symbolic-ref",
+      "refs/remotes/origin/HEAD",
+      "refs/remotes/origin/trunk",
+    );
     writeFileTree(directory, {
       "app/comet.ts": "export const comet = 1;\n",
     });
@@ -179,24 +182,19 @@ describe("the packed coinagerie command", () => {
     expect(stale.stderr).toContain("comet");
   });
 
-  it("compares two commits of a repository outside the workspace", async () => {
+  it("compares a workspace below its repository's root with origin's default branch", async () => {
     expect.hasAssertions();
 
     const directory = writeRepository();
-    const compare = async (
-      base: string,
-      ...flags: string[]
-    ): Promise<CommandResult> =>
+    const compare = async (...flags: string[]): Promise<CommandResult> =>
       packed.run(directory, [
         "compare",
-        "--base",
-        base,
         "--project-configuration-path",
         "coinagerie.config.mjs",
         ...flags,
       ]);
 
-    const changed = await compare("HEAD~1");
+    const changed = await compare();
 
     expect(changed.exitCode).toBe(0);
     expect(changed.stdout).toMatch(
@@ -205,12 +203,12 @@ describe("the packed coinagerie command", () => {
     expect(changed.stdout).toContain("**comet**");
 
     // An --output naming no file prints, as without it.
-    const bare = await compare("HEAD~1", "--output");
+    const bare = await compare("--output");
 
     expect(bare.exitCode).toBe(0);
     expect(bare.stdout).toBe(changed.stdout);
 
-    const unchanged = await compare("HEAD");
+    const unchanged = await compare("--base", "HEAD");
 
     expect(unchanged.exitCode).toBe(0);
     expect(unchanged.stdout).toBe("No words changed.");

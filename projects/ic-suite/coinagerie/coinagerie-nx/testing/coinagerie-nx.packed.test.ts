@@ -96,7 +96,7 @@ describe("the coinagerie plugin installed from a registry", () => {
     expect(result.stdout + result.stderr).toContain("orbit");
   });
 
-  it("reports how a branch changed a project's words", async () => {
+  it("reports how a branch changed a project's words since nx.json's defaultBase", async () => {
     expect.hasAssertions();
 
     const git = async (...args: readonly string[]): Promise<CommandResult> =>
@@ -115,17 +115,25 @@ describe("the coinagerie plugin installed from a registry", () => {
       path.join(workspace.directory, ".gitignore"),
       "node_modules\n.nx\n",
     );
-    await git("init", "--initial-branch", "main");
+    // The workspace's own base, which this checkout has of origin alone.
+    const configuration = path.join(workspace.directory, "nx.json");
+    fs.writeFileSync(
+      configuration,
+      JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(configuration, "utf8")) as object),
+        defaultBase: "release",
+      }),
+    );
+    await git("init", "--initial-branch", "work");
     await git("add", "--all");
-    await git("commit", "--message", "main");
+    await git("commit", "--message", "release");
+    await git("update-ref", "refs/remotes/origin/release", "HEAD");
     fs.writeFileSync(
       path.join(workspace.directory, "packages/documented/src/moon.ts"),
       "export const gibbous = 1;\n",
     );
 
-    const result = await runTarget("documented:coinagerie-compare", [
-      "--base=main",
-    ]);
+    const result = await runTarget("documented:coinagerie-compare");
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain("**gibbous**");

@@ -16,6 +16,7 @@ import type { ExecutorContext } from "@nx/devkit";
 const CONFIGURATION = "coinagerie.config.ts";
 
 const context = createMock<ExecutorContext>({
+  nxJsonConfiguration: {},
   root: "/workspace",
   targetName: "coinagerie-compare",
 });

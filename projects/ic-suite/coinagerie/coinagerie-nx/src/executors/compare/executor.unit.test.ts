@@ -5,7 +5,7 @@ import { BranchComparisonService } from "@coinagerie/core";
 import { ComparisonReportService } from "@coinagerie/output";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NxService, SnapshotsService } from "@codebase/processes";
+import { DeletionsService, NxService } from "@codebase/processes";
 import { captureOutput, useTemporaryDirectory } from "@codebase/testing";
 
 import compareExecutor from "./executor";
@@ -47,7 +47,7 @@ describe(compareExecutor, () => {
     listAffected.mockReturnValue(
       affected.map((directory) => ({ directory, name: directory })),
     );
-    vi.spyOn(SnapshotsService.prototype, "listDeletions").mockReturnValue({
+    vi.spyOn(DeletionsService.prototype, "list").mockReturnValue({
       base: "origin/main",
       deleted,
     });
@@ -55,7 +55,8 @@ describe(compareExecutor, () => {
 
   const run = async (
     options: CompareExecutorOptions,
-  ): Promise<{ success: boolean }> => compareExecutor(options, CONTEXT);
+    context = CONTEXT,
+  ): Promise<{ success: boolean }> => compareExecutor(options, context);
 
   beforeEach(() => {
     output = captureOutput();
@@ -83,6 +84,34 @@ describe(compareExecutor, () => {
     });
     expect(listAffected).not.toHaveBeenCalled();
     expect(output.stdout()).toContain("No words changed.");
+  });
+
+  it.each([
+    { expected: "develop", options: {}, title: "the workspace's own" },
+    {
+      expected: "release",
+      options: { base: "release" },
+      title: "the one named",
+    },
+  ])("compares with $title base", async ({ expected, options }) => {
+    affect(["packages/app"], []);
+    const context = {
+      ...CONTEXT,
+      nxJsonConfiguration: { defaultBase: "develop" },
+    };
+
+    await run({ ...OPTIONS, ...options }, context);
+    await run(
+      { ...OPTIONS, ...options, projectDirectory: "packages/alpha" },
+      context,
+    );
+
+    expect(DeletionsService.prototype.list).toHaveBeenCalledWith(
+      expect.objectContaining({ base: expected }),
+    );
+    expect(compare).toHaveBeenLastCalledWith(
+      expect.objectContaining({ base: expected }),
+    );
   });
 
   it("compares every affected project, and the folders that lost a configuration", async () => {
