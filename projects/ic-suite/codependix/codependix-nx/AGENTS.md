@@ -4,7 +4,8 @@
 NestJS application context
 
 **Purpose**: Infers `codependix-measure` and `codependix-compare` onto every
-`project.json` project but the workspace root, and onto the project holding the
+project but the workspace root, whichever of `project.json` and `package.json`
+declares it, and onto the project holding the
 workspace configuration when one does. `nx affected -t
 codependix-measure` checks codependix boundaries per project and fails the task
 named after the project whose boundary broke.
@@ -51,7 +52,7 @@ what `codependix compare` does: `BranchComparisonService`, `ComparisonReportServ
 `ComparisonDeliveryService` of `@codebase/processes`. Without `projectDirectory`, the workspace
 project's case, `AffectedProjectsService` lists what to cover: **affected**
 projects, since a dependent's NestJS graph can move when a dependency's file
-does, plus the folders a `project.json` was deleted from. `@codebase/processes`
+does, plus the folders a `project.json` or `package.json` was deleted from. `@codebase/processes`
 is bundled into the published build.
 
 ## Modules

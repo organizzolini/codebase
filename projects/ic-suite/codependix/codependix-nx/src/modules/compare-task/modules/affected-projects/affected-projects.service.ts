@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { FileChangesService, NxService } from "@codebase/processes";
 
-import { PROJECT_MANIFEST_SUFFIX } from "./affected-projects.constants";
+import { PROJECT_FILE_FOLDER } from "./affected-projects.constants";
 
 import type {
   AffectedProjects,
@@ -47,10 +47,13 @@ export class AffectedProjectsService {
     return {
       base,
       directories: affected.map(({ directory }) => directory).toSorted(),
-      formerDirectories: deleted
-        .filter((file) => file.endsWith(PROJECT_MANIFEST_SUFFIX))
-        .map((file) => file.slice(0, -PROJECT_MANIFEST_SUFFIX.length))
-        .toSorted(),
+      formerDirectories: [
+        ...new Set(
+          deleted.flatMap(
+            (file) => PROJECT_FILE_FOLDER.exec(file)?.groups?.["folder"] ?? [],
+          ),
+        ),
+      ].toSorted(),
     };
   }
 }

@@ -2,8 +2,9 @@
 
 // 🔑 Public Constants
 
-/** Its deletion marks a removed or moved project's folder. */
-export const PROJECT_MANIFEST_SUFFIX = "/project.json";
+/** Captures the folder of a file that may declare a project. */
+export const PROJECT_FILE_FOLDER =
+  /^(?<folder>.+)\/(?:package|project)\.json$/u;
 
 /** Printed when a workspace comparison has no project to cover. */
 export const NO_AFFECTED_PROJECTS = "No affected projects to compare.\n";

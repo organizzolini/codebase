@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -44,6 +45,28 @@ describe("the codependix plugin installed from a registry", () => {
         projectType: "library",
       }),
     );
+  }
+
+  /** Makes a repository of a folder, whose one commit is on `main`. */
+  function commitAll(directory: string): void {
+    // Git's own variables, set under a hook, would point at this checkout.
+    const environment = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+    );
+
+    for (const args of [
+      ["init", "--quiet", "--initial-branch", "main"],
+      ["config", "user.name", "Test"],
+      ["config", "user.email", "test@example.com"],
+      ["config", "commit.gpgsign", "false"],
+      ["add", "--all"],
+      ["commit", "--quiet", "--message", "first"],
+    ]) {
+      execFileSync("git", ["-C", directory, ...args], {
+        env: environment,
+        stdio: "pipe",
+      });
+    }
   }
 
   /** Runs `nx run <target>` with the daemon off and room for a cold start. */
@@ -166,6 +189,73 @@ describe("the codependix plugin installed from a registry", () => {
 
     expect(failed.exitCode).not.toBe(0);
     expect(failed.stdout + failed.stderr).toContain("src/first.ts");
+  });
+
+  // An npm or Yarn workspace, where nothing but a `package.json` declares a project.
+  it("judges a project that only a package.json declares, and compares one deleted", async () => {
+    expect.hasAssertions();
+
+    const packages = await registry.runner.createWorkspace({
+      dependencies: {
+        nx: installedVersion(WORKSPACE_ROOT, "nx"),
+        typescript: installedVersion(WORKSPACE_ROOT, "typescript"),
+      },
+      packages: ["@codependix/nx"],
+    });
+    const { directory } = packages;
+    const manifestPath = path.join(directory, "package.json");
+    const run = async (...args: string[]): Promise<CommandResult> =>
+      packages
+        .command("nx", args)
+        .withEnvironment({ NX_DAEMON: "false" })
+        .withTimeout(240_000)
+        .run();
+
+    packages.registerPlugin("@codependix/nx", {
+      configurationPath: "packages/tools/codependix.config.json",
+      projectConfigurationPath: "codependix.config.json",
+      projectTsconfigPath: "tsconfig.json",
+    });
+    writeFileTree(directory, {
+      ".gitignore": "node_modules\n.nx\n",
+      "fixtures/package.json": JSON.stringify({ name: "fixture" }),
+      "package.json": JSON.stringify({
+        ...(JSON.parse(fs.readFileSync(manifestPath, "utf8")) as object),
+        workspaces: ["packages/*"],
+      }),
+      "packages/gone/package.json": JSON.stringify({ name: "gone" }),
+      "packages/gone/src/first.ts": 'import "./second";\n',
+      "packages/gone/src/second.ts": "export {};\n",
+      "packages/gone/tsconfig.json": "{}",
+      "packages/looped/package.json": JSON.stringify({ name: "looped" }),
+      "packages/looped/src/first.ts": 'import "./second";\n',
+      "packages/looped/src/second.ts": 'import "./first";\n',
+      "packages/looped/tsconfig.json": "{}",
+      "packages/tools/codependix.config.json": JSON.stringify({
+        boundaries: {
+          fileImports: {
+            typescript: [{ kind: "acyclic", name: "no-file-cycles" }],
+          },
+        },
+        projectConfigurationPath: "codependix.config.json",
+        projectTsconfigPath: "tsconfig.json",
+      }),
+      "packages/tools/package.json": JSON.stringify({ name: "tools" }),
+    });
+
+    const measured = await run("run-many", "-t", "codependix-measure");
+
+    expect(measured.exitCode).not.toBe(0);
+    expect(measured.stdout).toContain("for 3 projects");
+    expect(measured.stdout + measured.stderr).toContain("no-file-cycles");
+
+    commitAll(directory);
+    fs.rmSync(path.join(directory, "packages/gone"), { recursive: true });
+
+    const compared = await run("run", "tools:codependix-compare");
+
+    expect(compared.stdout).toContain("Deleted project: 1 file import");
+    expect(compared.exitCode).toBe(0);
   });
 
   it("declares every package its published code imports", () => {

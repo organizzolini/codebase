@@ -386,12 +386,20 @@ describe(PluginService, () => {
       },
     );
 
-    it("gives a package.json project holding the configuration the workspace's targets", async () => {
+    it("gives a project that only a package.json declares its targets", async () => {
       expect.hasAssertions();
 
-      vi.spyOn(WorkspaceProjectService.prototype, "find").mockReturnValueOnce(
-        "tools",
-      );
+      const { prototype } = WorkspaceProjectService;
+      const findProjects = vi
+        .spyOn(prototype, "findProjects")
+        .mockReturnValueOnce([".", "packages/alpha", "tools"]);
+      vi.spyOn(prototype, "find").mockReturnValueOnce("tools");
+      const files = [
+        "package.json",
+        "packages/alpha/package.json",
+        "tools/package.json",
+        "fixtures/package.json",
+      ];
 
       const targets = await service.inferTargets({
         logger,
@@ -400,16 +408,18 @@ describe(PluginService, () => {
           projectConfigurationPath: "codependix.config.ts",
           projectTsconfigPath: "configuration/tsconfig.json",
         },
-        projectConfigurationFiles: [
-          "packages/alpha/project.json",
-          "tools/package.json",
-          "fixtures/package.json",
-        ],
+        projectConfigurationFiles: files,
         workspaceRoot: "/workspace",
       });
 
-      // A `package.json` alone gives a project no targets of its own.
+      expect(findProjects).toHaveBeenCalledExactlyOnceWith({
+        files,
+        workspaceRoot: "/workspace",
+      });
       expect([...targets.keys()]).toStrictEqual(["packages/alpha", "tools"]);
+      expect(
+        targets.get("packages/alpha")?.["codependix-compare"]?.options,
+      ).toStrictEqual({ projectDirectory: "packages/alpha" });
       expect(targets.get("tools")?.["codependix-measure"]?.cache).toBe(false);
       expect(
         targets.get("tools")?.["codependix-compare"]?.options,
@@ -435,24 +445,6 @@ describe(PluginService, () => {
       expect(measure?.inputs).toContain(
         "{workspaceRoot}/tools/codependix.config.ts",
       );
-    });
-
-    it("infers nothing from a matched codependix configuration file", async () => {
-      expect.hasAssertions();
-
-      // The glob matches it only so that editing it re-runs inference.
-      const targets = await service.inferTargets({
-        logger,
-        options: {
-          configurationPath: "codependix.config.ts",
-          projectConfigurationPath: "codependix.config.ts",
-          projectTsconfigPath: "configuration/tsconfig.json",
-        },
-        projectConfigurationFiles: ["packages/alpha/codependix.config.ts"],
-        workspaceRoot: "/workspace",
-      });
-
-      expect(targets.size).toBe(0);
     });
 
     it("names the gate and its configuration input after the registration", async () => {

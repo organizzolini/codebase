@@ -18,7 +18,6 @@ import {
   NX_CONFIGURATION_FILENAME,
   OptionRenamedError,
   PLUGIN_OPTION_SURFACE,
-  PROJECT_CONFIGURATION_FILENAME,
   PROJECT_PATH_OPTION_SURFACE,
   PROJECT_TSCONFIG_OPTION_SURFACE,
   WORKSPACE_PROJECT_ROOT,
@@ -108,26 +107,27 @@ export class PluginService {
     ];
   }
 
-  /**
-   * The `project.json` projects Nx matched, the root excepted, and the one standing for the
-   * workspace, however it is declared.
-   */
-  private selectProjectRoots(
-    projectConfigurationFiles: readonly string[],
-    workspaceProject: string | undefined,
-  ): string[] {
-    const roots = new Set(
-      projectConfigurationFiles.map((file) => path.dirname(file)),
-    );
+  /** The projects given targets, and the one of them standing for the workspace. */
+  private selectProjects(
+    args: InferTargetsArguments,
+    configurationPath: string,
+  ): { projectRoots: string[]; workspaceProject: string | undefined } {
+    const { projectConfigurationFiles: files, workspaceRoot } = args;
+    const workspaceProject = this.workspaceProjectService.find({
+      configurationPath,
+      workspaceRoot,
+    });
 
-    return [...roots].filter(
-      (root) =>
-        root === workspaceProject ||
-        (root !== WORKSPACE_PROJECT_ROOT &&
-          projectConfigurationFiles.includes(
-            path.posix.join(root, PROJECT_CONFIGURATION_FILENAME),
-          )),
-    );
+    return {
+      projectRoots: this.workspaceProjectService
+        .findProjects({ files, workspaceRoot })
+        // The root's project is left out, unless it stands for the workspace.
+        .filter(
+          (root) =>
+            root === workspaceProject || root !== WORKSPACE_PROJECT_ROOT,
+        ),
+      workspaceProject,
+    };
   }
 
   /** The registration's options, refusing the renamed one. */
@@ -148,7 +148,7 @@ export class PluginService {
 
   // 🌎 Public Methods
 
-  /** Builds the targets of every `project.json` project and of the workspace's, keyed by root. */
+  /** Builds the targets of every project but the root's, and of the workspace's, keyed by root. */
   public async inferTargets(
     args: InferTargetsArguments,
   ): Promise<Map<string, InferredTargets>> {
@@ -156,13 +156,9 @@ export class PluginService {
       options: args.options,
     });
     const cacheInputs = this.resolveCacheInputs(args);
-    const workspaceProject = this.workspaceProjectService.find({
-      configurationPath: pluginOptions.configurationPath,
-      workspaceRoot: args.workspaceRoot,
-    });
-    const projectRoots = this.selectProjectRoots(
-      args.projectConfigurationFiles,
-      workspaceProject,
+    const { projectRoots, workspaceProject } = this.selectProjects(
+      args,
+      pluginOptions.configurationPath,
     );
 
     return new Map(

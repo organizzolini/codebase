@@ -38,7 +38,10 @@ describe(AffectedProjectsService, () => {
       deleted: [
         "packages/lib/src/index.ts",
         "packages/lib/project.json",
+        "packages/gone/package.json",
         "packages/gone/project.json",
+        "packages/left/package.json",
+        "package.json",
         "project.json",
       ],
       modified: [],
@@ -53,13 +56,13 @@ describe(AffectedProjectsService, () => {
     expect(instance).toBeInstanceOf(AffectedProjectsService);
   });
 
-  it("lists the affected folders, and those a project file left", () => {
+  it("lists the affected folders, and those whose project.json or package.json was deleted", () => {
     expect(
       service.list({ target: "compare", workspaceRoot: "/workspace" }),
     ).toStrictEqual({
       base: "origin/main",
       directories: ["packages/app", "packages/library"],
-      formerDirectories: ["packages/gone", "packages/lib"],
+      formerDirectories: ["packages/gone", "packages/left", "packages/lib"],
     });
     expect(nxService.listAffected).toHaveBeenCalledWith({
       base: "origin/main",

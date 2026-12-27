@@ -3,8 +3,8 @@
 Running the gate is in [running.md](running.md#the-per-project-gate).
 
 The `@codependix/nx` plugin infers `codependix-measure` and `codependix-compare`
-for every project with a `project.json` except the workspace root (a
-`package.json`-only project gets neither). Register it once in `nx.json`:
+for every project except the workspace root, declared by a `project.json` or a
+`package.json`. Register it once in `nx.json`:
 
 ```json
 {
