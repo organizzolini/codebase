@@ -9,6 +9,7 @@ import {
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { ProjectMovesModule, ProjectMovesService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -54,6 +55,7 @@ describe(SideMeasurementService, () => {
       providers: [
         { provide: CallidescopeService, useValue: callidescopeService },
         { provide: ConfigurationService, useValue: configurationService },
+        ProjectMovesService,
       ],
     });
     const service: SideMeasurementService = instance;
@@ -99,7 +101,7 @@ describe(SideMeasurementService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SideMeasurementService, {
-      imports: [CallidescopeModule, ConfigurationModule],
+      imports: [CallidescopeModule, ConfigurationModule, ProjectMovesModule],
     });
 
     expect(instance).toBeInstanceOf(SideMeasurementService);

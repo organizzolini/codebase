@@ -1,13 +1,13 @@
 import { Module } from "@nestjs/common";
 
 import {
+  FileMovesModule,
   ProjectMovesModule,
   SidesModule,
   SnapshotsModule,
 } from "@codebase/processes";
 
 import { ComparisonModule } from "../../comparison.module";
-import { FileMovesModule } from "../file-moves/file-moves.module";
 
 import { BranchComparisonService } from "./branch-comparison.service";
 

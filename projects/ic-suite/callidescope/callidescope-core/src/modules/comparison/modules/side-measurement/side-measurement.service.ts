@@ -4,6 +4,8 @@ import path from "node:path";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
+import { ProjectMovesService } from "@codebase/processes";
+
 import { CallidescopeService } from "../../../callidescope/callidescope.service";
 
 import {
@@ -25,6 +27,7 @@ export class SideMeasurementService {
   constructor(
     private readonly callidescopeService: CallidescopeService,
     private readonly configurationService: ConfigurationService,
+    private readonly projectMovesService: ProjectMovesService,
   ) {}
 
   // 🔐 Private Fields
@@ -52,7 +55,6 @@ export class SideMeasurementService {
     projectTsconfigPath: string | undefined,
   ): { absent: string[]; present: string[] } {
     const moves = new Map(request.projectMoves);
-    const former = new Map([...moves].map(([from, to]) => [to, from]));
     const isProject = (root: string, folder: string): boolean =>
       projectTsconfigPath === undefined ||
       existsSync(path.join(root, folder, projectTsconfigPath));
@@ -64,10 +66,10 @@ export class SideMeasurementService {
       const folder = isProject(request.configurationRoot, named)
         ? named
         : (moves.get(named) ?? named);
-      // Another project may have held the folder before, and left it.
-      const before =
-        former.get(folder) ?? (moves.has(folder) ? undefined : folder);
-      const own = request.side === "after" ? folder : before;
+      const own =
+        request.side === "after"
+          ? folder
+          : this.projectMovesService.findFolderBefore(folder, moves);
 
       if (own !== undefined && isProject(request.workspaceRoot, own)) {
         present.add(own);

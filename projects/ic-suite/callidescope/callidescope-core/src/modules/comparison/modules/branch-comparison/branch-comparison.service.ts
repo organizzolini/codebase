@@ -5,13 +5,13 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import {
+  FileMovesService,
   ProjectMovesService,
   SidesService,
   SnapshotsService,
 } from "@codebase/processes";
 
 import { ComparisonService } from "../../comparison.service";
-import { FileMovesService } from "../file-moves/file-moves.service";
 import { sideOutcomeSchema } from "../side-measurement/side-measurement.constants";
 
 import {
