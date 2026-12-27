@@ -44,6 +44,13 @@ describe(StepSummaryService, () => {
     expect(instance).toBeInstanceOf(StepSummaryService);
   });
 
+  it("only echoes the report when there is no step summary", () => {
+    service.publish(["a", "b"]);
+
+    expect(console.info).toHaveBeenCalledTimes(2);
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
   it("echoes and mirrors the report into the step summary", () => {
     const summary = path.join(createTemporaryDirectory("report"), "summary.md");
     overrideEnvironment({ GITHUB_STEP_SUMMARY: summary });

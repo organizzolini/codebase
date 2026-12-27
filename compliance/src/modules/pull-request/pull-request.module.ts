@@ -2,7 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { GithubCliModule } from "../github-cli/github-cli.module";
 import { StepSummaryModule } from "../issue/modules/step-summary/step-summary.module";
 
 import { PullRequestContextModule } from "./modules/pull-request-context/pull-request-context.module";
@@ -15,11 +14,10 @@ import { PullRequestCommand } from "./pull-request.command";
 /** Provides the pull-request compliance command and the services behind it. */
 @Module({
   controllers: [],
-  exports: [PullRequestCommand, GithubCliModule, PullRequestReportService],
+  exports: [PullRequestCommand, PullRequestReportService],
   imports: [
     LoggerModule,
     PullRequestContextModule,
-    GithubCliModule,
     PullRequestLabelsModule,
     PullRequestLinkedIssuesModule,
     PullRequestValidationModule,
