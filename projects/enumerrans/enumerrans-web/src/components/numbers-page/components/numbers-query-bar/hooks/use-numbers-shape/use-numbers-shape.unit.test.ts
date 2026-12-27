@@ -1,7 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ApiError, useQuerySlices } from "@codebase/presentation";
+import {
+  ApiError,
+  useQueryCatalog,
+  useQuerySlices,
+} from "@codebase/presentation";
 
 import { toRow } from "../../../../../../../testing/api/tag-graph";
 import { CATALOG } from "../../../../../../../testing/numbers-catalog";
@@ -11,9 +15,15 @@ import { useNumbersShape } from "./use-numbers-shape";
 import type { NumbersCatalog } from "../../../../numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 
-const { toShown, toUnknownError: toUnknownErrorWith } = renderHook(() =>
-  useNumbersShape(),
+const { toShown: toShownWith, toUnknownError: toUnknownErrorWith } = renderHook(
+  () => useNumbersShape(),
 ).result.current;
+const { nameOf } = renderHook(() => useQueryCatalog()).result.current;
+
+const toShown = (
+  catalog: NumbersCatalog,
+  value: QueryState,
+): ReturnType<typeof toShownWith> => toShownWith(catalog, value, nameOf);
 const { findUnknownSlug } = renderHook(() => useQuerySlices()).result.current;
 
 const toUnknownError = (
@@ -24,13 +34,14 @@ const toUnknownError = (
 const toQueryDefaults = (
   catalog: NumbersCatalog,
   value: QueryState,
-): ReturnType<typeof toShown>["defaults"] => toShown(catalog, value).defaults;
+): ReturnType<typeof toShownWith>["defaults"] =>
+  toShown(catalog, value).defaults;
 
 /** The columns of a selection, and what heads them. */
 const toSelected = (
   catalog: NumbersCatalog,
   attributes: readonly string[],
-): ReturnType<typeof toShown> =>
+): ReturnType<typeof toShownWith> =>
   toShown(catalog, {
     display: [],
     layout: "list",

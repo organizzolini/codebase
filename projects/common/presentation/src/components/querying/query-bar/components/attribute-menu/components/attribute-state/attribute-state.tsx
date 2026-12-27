@@ -55,7 +55,7 @@ export function AttributeState(
 
   // 🪝 Hooks
   const { listMatches } = useAttributeMatches();
-  const { pickedSlugs, toggleFilter, toPlaces } = useAttributePicks();
+  const { pickedSlugs, toggleFilter, toLevels, toPlaces } = useAttributePicks();
   const { toggleLevel } = useLevelToggle();
 
   // 🏗 Setup
@@ -78,7 +78,7 @@ export function AttributeState(
     const next =
       strip === "filter"
         ? toggleFilter(index, query, { either, path })
-        : toggleLevel(index, query, { path, strip });
+        : toggleLevel(index, query, { path, strip, toLevels });
 
     if (next !== query) onChange(next);
   };

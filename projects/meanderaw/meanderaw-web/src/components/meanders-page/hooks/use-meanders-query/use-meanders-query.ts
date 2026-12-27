@@ -1,5 +1,6 @@
 import {
   useOpenPaths,
+  useQueryCatalog,
   useQuerySlices,
   useResults,
 } from "@codebase/presentation";
@@ -30,15 +31,14 @@ export function useMeandersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseMeandersQueryResult {
   // 🪝 Hooks
+  const { findOption, nameOf } = useQueryCatalog();
   const { readRepeats, toDisplay } = useRepeats();
   const { findUnknownSlug, toChosen, withRequiredFilters } = useQuerySlices();
   const { toResultsShape, toUnknownError } = useResultsShape();
   const { toViews } = useMeandersViews();
+  const linkCatalog = { ...catalog, views: toViews(catalog, value) };
   // A link naming only a view takes its filter from the view.
-  const linked = withRequiredFilters(value, {
-    ...catalog,
-    views: toViews(catalog, value),
-  });
+  const linked = withRequiredFilters(value, linkCatalog, findOption);
   const shown = {
     ...linked,
     grouping: linked.grouping ?? catalog.defaults.grouping,
@@ -54,7 +54,7 @@ export function useMeandersQuery(
 
   // 🏗 Setup
   const repeats = readRepeats(shown.display);
-  const { depth, headers } = toResultsShape(catalog, shown);
+  const { depth, headers } = toResultsShape(catalog, shown, nameOf);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.
@@ -116,11 +116,7 @@ export function useMeandersQuery(
     selected: shown.selecting.attributes,
     shown,
     total,
-    unknownError: toUnknownError(
-      { ...catalog, views: toViews(catalog, value) },
-      value,
-      findUnknownSlug,
-    ),
+    unknownError: toUnknownError(linkCatalog, value, findUnknownSlug),
   };
 }
 

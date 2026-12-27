@@ -5,6 +5,7 @@ import type { UseResultsShapeResult } from "./use-results-shape.types";
 import type {
   QueryCatalogOption,
   QueryState,
+  UseQueryCatalogResult,
   UseQuerySlicesResult,
 } from "@codebase/presentation";
 
@@ -38,6 +39,7 @@ function toResultsShape(
     grouping: NonNullable<QueryState["grouping"]>;
     selecting: NonNullable<QueryState["selecting"]>;
   },
+  nameOf: UseQueryCatalogResult["nameOf"],
 ): { depth: number; headers: QueryCatalogOption[] } {
   const grouped = expandLevels(attributes, grouping.levels);
 
@@ -47,8 +49,7 @@ function toResultsShape(
       { name: "Code", slug: "code" },
       { name: "Drawing", slug: "drawing" },
       ...selecting.attributes.map((slug) => ({
-        name:
-          attributes.find((attribute) => attribute.slug === slug)?.name ?? slug,
+        name: nameOf(attributes, slug),
         slug,
       })),
     ],

@@ -1,7 +1,4 @@
-import {
-  SEARCH_EITHER,
-  VALUE_OPTIONAL_OPERATORS,
-} from "../../../../query-bar.constants";
+import { SEARCH_EITHER } from "../../../../query-bar.constants";
 
 import type {
   QueryFilterRule,
@@ -9,6 +6,7 @@ import type {
   QueryState,
 } from "../../../../query-bar.types";
 import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
+import type { UseAttributePicksResult } from "../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks.types";
 import type { FacetPlace } from "../../facet-actions.types";
 import type { UseFacetEditsResult } from "./use-facet-edits.types";
 
@@ -148,7 +146,11 @@ function keepFilter(
 function keepOnly(
   index: AttributeIndex,
   query: QueryState,
-  { at, strip }: FacetPlace,
+  {
+    at,
+    strip,
+    toLevels,
+  }: FacetPlace & { toLevels: UseAttributePicksResult["toLevels"] },
 ): QueryState {
   if (strip === "filter") return keepFilter(index, query, at);
 
@@ -171,7 +173,15 @@ function keepOnly(
 /** The query with a level one place earlier or later, else itself. */
 function moveLevel(
   query: QueryState,
-  { at, step, strip }: FacetPlace & { step: -1 | 1 },
+  {
+    at,
+    step,
+    strip,
+    toLevels,
+  }: FacetPlace & {
+    step: -1 | 1;
+    toLevels: UseAttributePicksResult["toLevels"];
+  },
 ): QueryState {
   if (strip === "filter") return query;
 
@@ -194,7 +204,15 @@ function moveLevel(
 function removeFacet(
   index: AttributeIndex,
   query: QueryState,
-  { at, strip }: FacetPlace,
+  {
+    at,
+    keepRequired,
+    strip,
+    toLevels,
+  }: FacetPlace & {
+    keepRequired: UseAttributePicksResult["keepRequired"];
+    toLevels: UseAttributePicksResult["toLevels"];
+  },
 ): QueryState {
   if (strip === "filter") {
     const rules = query.filtering?.rules ?? [];
@@ -207,20 +225,12 @@ function removeFacet(
     const isRequired =
       rule.either === undefined &&
       index.attributes.get(rule.field)?.isFilteringRequired === true;
-    // Required, and no other finished rule of its field meets it.
-    const isNeeded =
-      isRequired &&
-      !rest.some(
-        ({ either, field, operator, values }) =>
-          field === rule.field &&
-          either === undefined &&
-          (VALUE_OPTIONAL_OPERATORS.has(operator) ||
-            values.join("").trim() !== ""),
-      );
+    const kept = keepRequired(rest, rules, new Set(isRequired ? [rule] : []));
 
-    return isNeeded
-      ? query
-      : tidyFilters({ ...query, filtering: { rules: rest } });
+    // Longer, or the old rules, once the required one is put back.
+    return kept.length === rest.length
+      ? tidyFilters({ ...query, filtering: { rules: rest } })
+      : query;
   }
 
   const levels = toLevels(query, strip);
@@ -279,22 +289,6 @@ function tidyFilters(query: QueryState): QueryState {
   }
 
   return isSame ? query : { ...query, filtering: { rules: next } };
-}
-
-/** A query's grouping or sorting levels, shaped alike. */
-function toLevels(
-  { grouping, sorting }: QueryState,
-  strip: "group" | "sort",
-): readonly QuerySortLevel[] {
-  if (strip === "sort") return sorting?.levels ?? [];
-
-  const levels: QuerySortLevel[] = [];
-
-  for (const field of grouping?.levels ?? []) {
-    levels.push({ field, order: "ASCENDING" });
-  }
-
-  return levels;
 }
 
 /** The query with these levels. */

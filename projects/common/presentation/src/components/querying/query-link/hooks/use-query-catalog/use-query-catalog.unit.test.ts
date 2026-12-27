@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import * as shared from "../../../../../index";
 import { SAMPLE_ATTRIBUTES } from "../../../query-bar/components/attribute-menu/attribute-menu.fixtures";
@@ -11,6 +11,7 @@ import {
   FULL_QUERY,
 } from "../../../query-bar/query-bar.fixtures";
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
+import { useQuerySlices } from "../use-query-slices/use-query-slices";
 
 import { useQueryCatalog } from "./use-query-catalog";
 
@@ -29,7 +30,14 @@ const {
   setSlice,
   toRankedQuery,
 } = renderHook(() => useQueryCatalog()).result.current;
-const { toDrawing } = renderHook(() => useAttributeStrip()).result.current;
+const { canScore } = renderHook(() => useQuerySlices()).result.current;
+
+const toDrawing = (
+  catalog: Parameters<typeof toDrawingWith>[0],
+  value: Parameters<typeof toDrawingWith>[1],
+): ReturnType<typeof toDrawingWith> => toDrawingWith(catalog, value, canScore);
+const { toDrawing: toDrawingWith } = renderHook(() => useAttributeStrip())
+  .result.current;
 
 describe("query-bar utilities", () => {
   describe(nameOf, () => {
@@ -343,31 +351,6 @@ describe("query-bar utilities", () => {
 
       expect(toChosenBeside([name], standing, sets)).toBeUndefined();
       expect(toChosenBeside([digits], standing, [])).toBeUndefined();
-    });
-  });
-
-  describe("page-strip utilities", () => {
-    const { toPager } = renderHook(() => useQueryCatalog()).result.current;
-
-    describe("toPager", () => {
-      it("starts at the first page of the default size and names a move", () => {
-        const onChange = vi.fn<(next: QueryState) => void>();
-        const pager = toPager({
-          catalog: CATALOG,
-          onChange,
-          total: 120,
-          value: EMPTY_QUERY,
-        });
-
-        expect(pager).toMatchObject({ page: 1, size: 50, total: 120 });
-
-        pager.onChange({ page: 2, size: 50 });
-
-        expect(onChange).toHaveBeenCalledExactlyOnceWith({
-          ...EMPTY_QUERY,
-          pagination: { page: 2, size: 50 },
-        });
-      });
     });
   });
 

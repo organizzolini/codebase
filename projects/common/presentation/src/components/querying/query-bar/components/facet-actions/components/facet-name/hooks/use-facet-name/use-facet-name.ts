@@ -10,6 +10,7 @@ import type {
   Attribute,
   AttributeIndex,
 } from "../../../../../attribute-menu/attribute-menu.types";
+import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseValueComparisonsResult } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.types";
 import type { FacetName, FacetPlace } from "../../../../facet-actions.types";
 import type { UseFacetNameResult } from "./use-facet-name.types";
@@ -40,9 +41,11 @@ function toFacetName(
   query: QueryState,
   {
     at,
+    isPickedRule,
     listComparisons,
     strip,
   }: FacetPlace & {
+    isPickedRule: UseAttributeIndexResult["isPickedRule"];
     listComparisons: UseValueComparisonsResult["listComparisons"];
   },
 ): FacetName {
@@ -64,13 +67,7 @@ function toFacetName(
     const isPicked =
       attribute === undefined
         ? PICKING_OPERATORS.has(rule.operator)
-        : !index.inputs.has(rule.field) ||
-          (rule.values.length > 0 &&
-            rule.values.every((value) =>
-              index.children
-                .get(rule.field)
-                ?.some((child) => child.slug === value),
-            ));
+        : isPickedRule(index, rule);
 
     if (rule.operator === "ANY" || isPicked) {
       ({ operator, values } = toPicked(index, rule));

@@ -1,4 +1,5 @@
 import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
+import type { UseMenuKeysResult } from "../../../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys.types";
 import type {
   QueryCatalogNodeOption,
   QueryCatalogOption,
@@ -14,6 +15,7 @@ export interface UseShownViewResult {
     value: QueryState,
     views: readonly QueryCatalogOption[],
     linking: Readonly<{
+      isModified: UseMenuKeysResult["isModified"];
       required: ReadonlySet<QueryFilterRule>;
       setSlice: UseQueryCatalogResult["setSlice"];
       toHref: ((next: QueryState) => string | undefined) | undefined;
@@ -22,7 +24,10 @@ export interface UseShownViewResult {
   toShownView: (
     views: readonly QueryCatalogOption[],
     value: QueryState,
-    required: ReadonlySet<QueryFilterRule>,
+    shown: Readonly<{
+      findOption: UseQueryCatalogResult["findOption"];
+      required: ReadonlySet<QueryFilterRule>;
+    }>,
   ) => string | undefined;
   toViewed: (
     value: QueryState,

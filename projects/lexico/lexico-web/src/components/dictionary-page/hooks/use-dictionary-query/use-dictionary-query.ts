@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 import {
   useOpenPaths,
+  useQueryCatalog,
   useQuerySlices,
   useResults,
 } from "@codebase/presentation";
@@ -31,6 +32,7 @@ export function useDictionaryQuery(
   const { catalog, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
   const { findUnknownSlug, toChosen } = useQuerySlices();
   const { toResultsShape, toShownQuery, toUnknownError } = useResultsShape();
   const shown = toShownQuery(catalog, value);
@@ -46,7 +48,7 @@ export function useDictionaryQuery(
   // 🏗 Setup
   const search = findSearch(catalog, value);
   const columns = shown.selecting.attributes;
-  const { depth, headers } = toResultsShape(catalog, shown);
+  const { depth, headers } = toResultsShape(catalog, shown, nameOf);
   const unknownError = toUnknownError(catalog, value, findUnknownSlug);
 
   // 💪 Handlers

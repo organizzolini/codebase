@@ -1,5 +1,3 @@
-import { useCallback } from "react";
-
 import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useAttributePicks } from "../../../../hooks/use-attribute-picks/use-attribute-picks";
 import { useLevelToggle } from "../../../../hooks/use-level-toggle/use-level-toggle";
@@ -18,40 +16,40 @@ import type { UseBlockedRowResult } from "./use-blocked-row.types";
 export function useBlockedRow(): UseBlockedRowResult {
   // 🪝 Hooks
   const { countFilterNodes, toCaps, toOverReason } = useQueryCatalog();
-  const { toggleFilter } = useAttributePicks();
+  const { toggleFilter, toLevels } = useAttributePicks();
   const { toggleLevel } = useLevelToggle();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toBlockedRow = useCallback(
-    (row: AttributeRowModel, view: AttributeView): AttributeRowModel => {
-      const { box, isDisabled, path } = row;
-      const { either, index, limits, query, strip } = view;
-      let { blocked } = row;
-      const { maximum, reach } = toCaps(limits, strip);
+  const toBlockedRow = (
+    row: AttributeRowModel,
+    view: AttributeView,
+  ): AttributeRowModel => {
+    const { box, isDisabled, path } = row;
+    const { either, index, limits, query, strip } = view;
+    let { blocked } = row;
+    const { maximum, reach } = toCaps(limits, strip);
 
-      if (
-        blocked === undefined &&
-        box !== undefined &&
-        !isDisabled &&
-        (maximum ?? reach) !== undefined
-      ) {
-        const next =
-          strip === "filter"
-            ? toggleFilter(index, query, { either, path })
-            : toggleLevel(index, query, { path, strip });
+    if (
+      blocked === undefined &&
+      box !== undefined &&
+      !isDisabled &&
+      (maximum ?? reach) !== undefined
+    ) {
+      const next =
+        strip === "filter"
+          ? toggleFilter(index, query, { either, path })
+          : toggleLevel(index, query, { path, strip, toLevels });
 
-        blocked = toOverReason({ index, maximum, query, reach, strip }, next, [
-          countFilterNodes(next.filtering?.rules ?? []),
-          countFilterNodes(query.filtering?.rules ?? []),
-        ]);
-      }
+      blocked = toOverReason({ index, maximum, query, reach, strip }, next, [
+        countFilterNodes(next.filtering?.rules ?? []),
+        countFilterNodes(query.filtering?.rules ?? []),
+      ]);
+    }
 
-      return { ...row, blocked };
-    },
-    [countFilterNodes, toCaps, toggleFilter, toggleLevel, toOverReason],
-  );
+    return { ...row, blocked };
+  };
 
   // ♻️ Lifecycle
 

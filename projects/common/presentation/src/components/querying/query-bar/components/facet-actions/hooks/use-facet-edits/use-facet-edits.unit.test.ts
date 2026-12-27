@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { readQuery } from "../../../../../query-link/query-link.utilities";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useAttributePicks } from "../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
 
 import { useFacetEdits } from "./use-facet-edits";
 
@@ -13,12 +14,37 @@ const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
 const {
   joinWithOr,
-  keepOnly,
-  moveLevel,
-  removeFacet,
+  keepOnly: keepOnlyWith,
+  moveLevel: moveLevelWith,
+  removeFacet: removeFacetWith,
   reverseLevel,
   tidyFilters,
 } = renderHook(() => useFacetEdits()).result.current;
+const { keepRequired, toLevels } = renderHook(() => useAttributePicks()).result
+  .current;
+
+const removeFacet = (
+  index: Parameters<typeof removeFacetWith>[0],
+  query: Parameters<typeof removeFacetWith>[1],
+  place: Omit<
+    Parameters<typeof removeFacetWith>[2],
+    "keepRequired" | "toLevels"
+  >,
+): ReturnType<typeof removeFacetWith> =>
+  removeFacetWith(index, query, { ...place, keepRequired, toLevels });
+
+const moveLevel = (
+  query: Parameters<typeof moveLevelWith>[0],
+  move: Omit<Parameters<typeof moveLevelWith>[1], "toLevels">,
+): ReturnType<typeof moveLevelWith> =>
+  moveLevelWith(query, { ...move, toLevels });
+
+const keepOnly = (
+  index: Parameters<typeof keepOnlyWith>[0],
+  query: Parameters<typeof keepOnlyWith>[1],
+  place: Omit<Parameters<typeof keepOnlyWith>[2], "toLevels">,
+): ReturnType<typeof keepOnlyWith> =>
+  keepOnlyWith(index, query, { ...place, toLevels });
 
 const index = indexAttributes(SAMPLE_ATTRIBUTES);
 const EMPTY: QueryState = { display: [], layout: "table" };

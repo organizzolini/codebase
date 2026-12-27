@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from "react";
 
 import { useMenuKeys } from "../use-menu-keys/use-menu-keys";
 import { useMenuRows } from "../use-menu-rows/use-menu-rows";
+import { useMenuValues } from "../use-menu-values/use-menu-values";
 
 import type {
   QueryMenuKeyAction,
@@ -26,6 +27,7 @@ export function useQueryMenuHighlight(
   const { isCapped, leads, onMove, onPress } = options;
 
   // 🪝 Hooks
+  const { hasBox } = useMenuValues();
   const { pressInputOrLink, readKey } = useMenuKeys();
   const { toRowId } = useMenuRows();
   const idPrefix = useId();
@@ -56,7 +58,7 @@ export function useQueryMenuHighlight(
     let action = index === -1 ? toEndMove(key, reachable) : undefined;
 
     if (index !== -1 && isRowKey(key, event.currentTarget)) {
-      action = readKey(key, reachable, index);
+      action = readKey(key, reachable, { at: index, hasBox });
     }
 
     if (action === undefined || isBoxKey(event)) {

@@ -1,4 +1,5 @@
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
+import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
@@ -28,7 +29,11 @@ export interface UseAttributeStripResult {
     },
     handlers: Readonly<CollapseHandlers>,
   ) => CollapseHandlers;
-  toDrawing: (catalog: QueryCatalog, value: QueryState) => QueryDrawing;
+  toDrawing: (
+    catalog: QueryCatalog,
+    value: QueryState,
+    canScore: UseQuerySlicesResult["canScore"],
+  ) => QueryDrawing;
   toEditedAt: (
     rules: readonly QueryFilterRule[],
     edited: Readonly<EditedFilter>,

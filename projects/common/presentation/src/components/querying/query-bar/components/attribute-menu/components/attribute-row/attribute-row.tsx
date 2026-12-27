@@ -3,17 +3,17 @@ import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
-import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useSelectMenu } from "../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 
 import { RowFacts } from "./components/row-facts/row-facts";
 import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
 import { useBlockedRow } from "./hooks/use-blocked-row/use-blocked-row";
 
+import type { UseSelectMenuResult } from "../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu.types";
 import type {
   AttributeRowModel,
   AttributeView,
 } from "../../attribute-menu.types";
-import type { UseAttributeIndexResult } from "../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
@@ -59,7 +59,7 @@ export function AttributeRow(
   const { box, isDisabled } = properties.row;
 
   // 🪝 Hooks
-  const { toReferences } = useAttributeIndex();
+  const { toReferences } = useSelectMenu();
   const { toRowHandlers } = useAttributeRows();
   const { toBlockedRow } = useBlockedRow();
   const baseId = useId();
@@ -145,7 +145,7 @@ export function AttributeRow(
           {icon}
         </span>
       )}
-      {makeToText(toReferences)(row, baseId, tabIndex)}
+      {toText(row, { baseId, tabIndex }, toReferences)}
       {end ? <span data-slot="attribute-end">{end}</span> : null}
       {opens ? (
         <ChevronRight
@@ -160,61 +160,57 @@ export function AttributeRow(
 // 🔏 Private Functions
 
 /** A row's name and facts, path and note, why it is blocked and its link. */
-function makeToText(
-  toReferences: UseAttributeIndexResult["toReferences"],
-): (row: AttributeRowModel, baseId: string, tabIndex: number) => ReactNode {
-  return (
-    row: AttributeRowModel,
-    baseId: string,
-    tabIndex: number,
-  ): ReactNode => {
-    const { attribute, blocked, trail } = row;
-    const { name, note } = attribute;
+function toText(
+  row: AttributeRowModel,
+  { baseId, tabIndex }: Readonly<{ baseId: string; tabIndex: number }>,
+  toReferences: UseSelectMenuResult["toReferences"],
+): ReactNode {
+  const { attribute, blocked, trail } = row;
+  const { name, note } = attribute;
 
-    return (
-      <span className="flex min-w-0 flex-1 flex-col">
-        {/* The facts share the name's line, which leaves the note its width. */}
-        <span className="flex flex-wrap items-center gap-x-1">
-          <span
-            className="min-w-0 break-words"
-            id={`${baseId}-name`}
-          >
-            {name}
-          </span>
-          <RowFacts
-            className="ms-auto"
-            id={`${baseId}-facts`}
-            row={row}
-          />
-        </span>
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      {/* The facts share the name's line, which leaves the note its width. */}
+      <span className="flex flex-wrap items-center gap-x-1">
         <span
-          className="text-muted-foreground text-xs break-words"
-          id={`${baseId}-about`}
+          className="min-w-0 break-words"
+          id={`${baseId}-name`}
         >
-          {[trail, note].filter(Boolean).join(". ")}
+          {name}
         </span>
-        {blocked === undefined ? null : (
-          <span
-            className="text-muted-foreground text-xs"
-            id={`${baseId}-blocked`}
-          >
-            {blocked}
-          </span>
-        )}
-        {toReferences(attribute).map(({ href, label, spoken }) => (
-          <a
-            key={href}
-            aria-label={spoken}
-            className="text-primary w-fit text-xs underline-offset-4 hover:underline"
-            href={href}
-            rel="noreferrer"
-            tabIndex={tabIndex}
-            target="_blank"
-          >
-            {label}
-          </a>
-        ))}
+        <RowFacts
+          className="ms-auto"
+          id={`${baseId}-facts`}
+          row={row}
+        />
       </span>
-    );
-  };
+      <span
+        className="text-muted-foreground text-xs break-words"
+        id={`${baseId}-about`}
+      >
+        {[trail, note].filter(Boolean).join(". ")}
+      </span>
+      {blocked === undefined ? null : (
+        <span
+          className="text-muted-foreground text-xs"
+          id={`${baseId}-blocked`}
+        >
+          {blocked}
+        </span>
+      )}
+      {toReferences(attribute).map(({ href, label, spoken }) => (
+        <a
+          key={href}
+          aria-label={spoken}
+          className="text-primary w-fit text-xs underline-offset-4 hover:underline"
+          href={href}
+          rel="noreferrer"
+          tabIndex={tabIndex}
+          target="_blank"
+        >
+          {label}
+        </a>
+      ))}
+    </span>
+  );
 }

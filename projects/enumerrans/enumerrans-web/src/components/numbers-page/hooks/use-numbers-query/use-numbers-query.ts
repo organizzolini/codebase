@@ -1,5 +1,6 @@
 import {
   useOpenPaths,
+  useQueryCatalog,
   useQuerySlices,
   useResults,
 } from "@codebase/presentation";
@@ -24,9 +25,10 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
   const { findUnknownSlug, toChosen } = useQuerySlices();
   const { toShown, toUnknownError } = useNumbersShape();
-  const { columns, defaults, headers, shown } = toShown(catalog, value);
+  const { columns, defaults, headers, shown } = toShown(catalog, value, nameOf);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,

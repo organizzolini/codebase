@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "../../../../../../../../../../ui/button";
+import { useAttributeIndex } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { useValueComparisons } from "../../../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { useFacetName } from "../../../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 import { FacetOperator } from "../../../../../../../facet-actions/components/facet-operator/facet-operator";
@@ -59,11 +60,13 @@ export function PickedFacet(
   const { className, index, onChange, pick, query } = properties;
   const { limits, onCollapseAll, onExpandAll, onOr, onValues } = properties;
   const { onRemove, strip } = properties;
+  const { isPickedRule } = useAttributeIndex();
   const { toFacetName } = useFacetName();
   const { listComparisons } = useValueComparisons();
   const { at, either, field } = pick;
   const { name, operator, values } = toFacetName(index, query, {
     at,
+    isPickedRule,
     listComparisons,
     strip,
   });

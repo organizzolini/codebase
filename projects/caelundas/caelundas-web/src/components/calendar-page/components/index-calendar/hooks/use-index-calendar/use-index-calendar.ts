@@ -103,7 +103,7 @@ export function useIndexCalendar(
         onChange({ ...value, sorting: next && { levels: next } });
       }) satisfies SortWrite,
     }),
-    [attributes, fields, onChange, opening, value],
+    [attributes, fields, onChange, opening, splitLevels, value],
   );
 
   // ♻️ Lifecycle

@@ -2,14 +2,23 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useMenuRows } from "../use-menu-rows/use-menu-rows";
+import { useMenuValues } from "../use-menu-values/use-menu-values";
 
 import { useMenuKeys } from "./use-menu-keys";
 
 import type { QueryMenuNode } from "../../query-menu-tree.types";
 
 const { listRows } = renderHook(() => useMenuRows()).result.current;
-const { pressInputOrLink, readKey } = renderHook(() => useMenuKeys()).result
-  .current;
+const { pressInputOrLink, readKey: readKeyWith } = renderHook(() =>
+  useMenuKeys(),
+).result.current;
+const { hasBox } = renderHook(() => useMenuValues()).result.current;
+
+const readKey = (
+  key: Parameters<typeof readKeyWith>[0],
+  rows: Parameters<typeof readKeyWith>[1],
+  at: number,
+): ReturnType<typeof readKeyWith> => readKeyWith(key, rows, { at, hasBox });
 
 const PARITY: QueryMenuNode = {
   children: [

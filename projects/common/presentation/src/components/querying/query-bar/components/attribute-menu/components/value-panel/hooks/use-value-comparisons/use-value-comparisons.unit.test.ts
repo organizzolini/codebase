@@ -11,9 +11,19 @@ import type {
 } from "../../../../../../query-bar.types";
 import type { AttributeComparison } from "../../../../attribute-menu.types";
 
-const { findTypedRule, listComparisons, toEnds } = renderHook(() =>
-  useValueComparisons(),
-).result.current;
+const {
+  findTypedRule: findTypedRuleWith,
+  listComparisons,
+  toEnds,
+} = renderHook(() => useValueComparisons()).result.current;
+const { isPickedRule } = renderHook(() => useAttributeIndex()).result.current;
+
+const findTypedRule = (
+  index: Parameters<typeof findTypedRuleWith>[0],
+  query: Parameters<typeof findTypedRuleWith>[1],
+  typed: Omit<Parameters<typeof findTypedRuleWith>[2], "isPickedRule">,
+): ReturnType<typeof findTypedRuleWith> =>
+  findTypedRuleWith(index, query, { ...typed, isPickedRule });
 
 // 🔐 Private Constants
 

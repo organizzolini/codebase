@@ -1,4 +1,6 @@
+import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "../../arrangement-sheet.types";
@@ -15,13 +17,15 @@ export interface UseSheetEntriesResult {
   toSheetEntries: (
     options: Readonly<{
       catalog: QueryCatalog;
-      /** What the Select strip offers, by `toSharedChoices`. */
+      /** What the Select strip offers, by `useSelectMenu`. */
       choices: SelectChoices | undefined;
       /** The strips the page does not draw. */
       hidden?: readonly string[] | undefined;
+      nameOf: UseQueryCatalogResult["nameOf"];
       value: QueryState;
       view: string;
     }>,
     render: (setting: SheetSettingName) => ReactNode,
   ) => QuerySheetEntry[];
+  toStrips: (hidden: readonly string[]) => AttributeStrip[];
 }

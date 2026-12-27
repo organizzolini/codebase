@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { useMenuKeys } from "../../../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys";
 import {
   EMPTY_QUERY,
   FULL_QUERY,
@@ -19,9 +20,26 @@ import type {
 } from "../../../../../../query-bar.types";
 
 const { findRequired } = renderHook(() => useQuerySlices()).result.current;
-const { toLinkedViews, toShownView, toViewed } = renderHook(() =>
-  useShownView(),
-).result.current;
+const {
+  toLinkedViews: toLinkedViewsWith,
+  toShownView: toShownViewWith,
+  toViewed,
+} = renderHook(() => useShownView()).result.current;
+const { isModified } = renderHook(() => useMenuKeys()).result.current;
+
+const toLinkedViews = (
+  value: Parameters<typeof toLinkedViewsWith>[0],
+  views: Parameters<typeof toLinkedViewsWith>[1],
+  linking: Omit<Parameters<typeof toLinkedViewsWith>[2], "isModified">,
+): ReturnType<typeof toLinkedViewsWith> =>
+  toLinkedViewsWith(value, views, { ...linking, isModified });
+
+const toShownView = (
+  views: Parameters<typeof toShownViewWith>[0],
+  value: Parameters<typeof toShownViewWith>[1],
+  required: Parameters<typeof toShownViewWith>[2]["required"],
+): ReturnType<typeof toShownViewWith> =>
+  toShownViewWith(views, value, { findOption, required });
 
 // 🔐 Private Constants
 
@@ -57,7 +75,8 @@ const VIEWED: QueryState = {
   ...VIEW.query,
   viewing: { view: "overview" },
 };
-const { setSlice } = renderHook(() => useQueryCatalog()).result.current;
+const { findOption, setSlice } = renderHook(() => useQueryCatalog()).result
+  .current;
 
 describe("view strip utilities", () => {
   describe("toShownView", () => {

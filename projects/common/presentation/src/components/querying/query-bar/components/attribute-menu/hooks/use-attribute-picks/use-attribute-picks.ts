@@ -20,7 +20,7 @@ import type { UseAttributePicksResult } from "./use-attribute-picks.types";
 // 🧩 Hook
 
 /**
- * Reads which values, places and levels the query has picked.
+ * Reads what the query picks, and writes ticks and typed rules, keeping required filters.
  */
 export function useAttributePicks(): UseAttributePicksResult {
   // 🪝 Hooks
@@ -32,7 +32,14 @@ export function useAttributePicks(): UseAttributePicksResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { pickedSlugs, toggleFilter, toLevels, toPlaces, toWrittenQuery };
+  return {
+    keepRequired,
+    pickedSlugs,
+    toggleFilter,
+    toLevels,
+    toPlaces,
+    toWrittenQuery,
+  };
 }
 
 // 🔏 Private Functions

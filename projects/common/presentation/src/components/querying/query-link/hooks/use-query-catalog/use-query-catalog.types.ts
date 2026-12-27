@@ -3,7 +3,6 @@ import type {
   AttributeStrip,
 } from "../../../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
-  QueryBarStripProperties,
   QueryCatalog,
   QueryCatalogLimits,
   QueryCatalogOption,
@@ -11,7 +10,6 @@ import type {
   QuerySliceKey,
   QueryState,
 } from "../../../query-bar/query-bar.types";
-import type { QueryPagerProperties } from "../../../query-pager/query-pager";
 
 // 🏷️ Types
 
@@ -55,8 +53,5 @@ export interface UseQueryCatalogResult {
     next: QueryState,
     counts: readonly [number, number],
   ) => string | undefined;
-  toPager: (
-    options: Readonly<QueryBarStripProperties & { total?: number | undefined }>,
-  ) => Omit<QueryPagerProperties, "className">;
   toRankedQuery: (next: QueryState) => QueryState;
 }

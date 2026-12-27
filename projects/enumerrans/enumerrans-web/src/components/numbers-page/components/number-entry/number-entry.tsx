@@ -104,7 +104,7 @@ export function NumberEntry(
         <CardContent className="flex flex-col gap-1 text-sm tabular-nums">
           <NumberFields
             attributes={attributes}
-            className="flex flex-col gap-1"
+            className="contents"
             fields={row.fields}
             order={columns.fields}
           />

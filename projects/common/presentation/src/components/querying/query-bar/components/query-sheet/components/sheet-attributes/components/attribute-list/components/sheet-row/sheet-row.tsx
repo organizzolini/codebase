@@ -3,11 +3,11 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
-import { useAttributeIndex } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { RowFacts } from "../../../../../../../attribute-menu/components/attribute-row/components/row-facts/row-facts";
+import { useSelectMenu } from "../../../../../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
-import type { UseAttributeIndexResult } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
+import type { UseSelectMenuResult } from "../../../../../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -41,7 +41,7 @@ export function SheetRow(properties: Readonly<SheetRowProperties>): ReactNode {
   const Chevron = isOpen ? ChevronUp : ChevronDown;
 
   // 🪝 Hooks
-  const { toReferences } = useAttributeIndex();
+  const { toReferences } = useSelectMenu();
   const baseId = useId();
 
   // 🏗 Setup
@@ -183,7 +183,7 @@ function toLink({
   href,
   label,
   spoken,
-}: ReturnType<UseAttributeIndexResult["toReferences"]>[number]): ReactNode {
+}: ReturnType<UseSelectMenuResult["toReferences"]>[number]): ReactNode {
   return (
     <a
       key={href}

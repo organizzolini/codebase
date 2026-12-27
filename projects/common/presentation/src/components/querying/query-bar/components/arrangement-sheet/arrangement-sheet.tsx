@@ -1,6 +1,8 @@
+import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../query-link/hooks/use-query-slices/use-query-slices";
-import { ARRANGEMENT_STRIPS, CUSTOM_VIEW } from "../../query-bar.constants";
+import { CUSTOM_VIEW } from "../../query-bar.constants";
 import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useSelectMenu } from "../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 import { useShownView } from "../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
 
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
@@ -65,19 +67,23 @@ export function ArrangementSheet(
   const { displayRows, hidden = [] } = properties;
 
   // 🪝 Hooks
+  const { toChildren } = useAttributeIndex();
+  const { findOption, nameOf } = useQueryCatalog();
   const { findRequired } = useQuerySlices();
-  const { toCloseLabel, toSheetEntries } = useSheetEntries();
+  const { toCloseLabel, toSheetEntries, toStrips } = useSheetEntries();
   const { toShownView } = useShownView();
-  const { toSharedChoices } = useAttributeIndex();
+  const { toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);
-  const view = toShownView(catalog.views, value, required) ?? CUSTOM_VIEW.slug;
+  const view =
+    toShownView(catalog.views, value, { findOption, required }) ??
+    CUSTOM_VIEW.slug;
   const { menus, onChange } = properties;
   const bound = { catalog, menus, onChange, total, value };
-  const choices = toSharedChoices(catalog);
+  const choices = toSharedChoices(catalog, toChildren);
   const listed = toSheetEntries(
-    { catalog, choices, hidden, value, view },
+    { catalog, choices, hidden, nameOf, value, view },
     (setting) => (
       <SheetSetting
         {...bound}
@@ -111,7 +117,7 @@ export function ArrangementSheet(
       onExpandAll={properties.onExpandAll}
       onLoadOptions={properties.onLoadOptions}
       renderValuePanel={properties.renderValuePanel}
-      strips={ARRANGEMENT_STRIPS.filter((strip) => !hidden.includes(strip))}
+      strips={toStrips(hidden)}
       value={value}
       variant={variant}
     />

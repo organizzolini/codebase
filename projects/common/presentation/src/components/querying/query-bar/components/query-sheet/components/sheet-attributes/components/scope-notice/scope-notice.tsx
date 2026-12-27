@@ -1,4 +1,5 @@
 import { Button } from "../../../../../../../../ui/button";
+import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { useFacetName } from "../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 
@@ -32,6 +33,7 @@ export function ScopeNotice(
     onEnd,
     query,
   } = properties;
+  const { isPickedRule } = useAttributeIndex();
   const { toFacetName } = useFacetName();
   const { listComparisons } = useValueComparisons();
   const names: string[] = [];
@@ -41,6 +43,7 @@ export function ScopeNotice(
       names.push(
         toFacetName(index, query, {
           at,
+          isPickedRule,
           listComparisons,
           strip: "filter",
         }).name,

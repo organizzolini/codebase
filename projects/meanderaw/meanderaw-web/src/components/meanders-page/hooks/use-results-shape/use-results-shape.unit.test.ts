@@ -1,7 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ApiError, useQuerySlices } from "@codebase/presentation";
+import {
+  ApiError,
+  useQueryCatalog,
+  useQuerySlices,
+} from "@codebase/presentation";
 
 import {
   API_ATTRIBUTES,
@@ -32,6 +36,8 @@ const toUnknownError = (
   );
 
 const CATALOG = toQueryCatalog(API_ATTRIBUTES);
+
+const { nameOf } = renderHook(() => useQueryCatalog()).result.current;
 
 describe(useResultsShape, () => {
   it("returns its result", () => {
@@ -83,10 +89,14 @@ describe(useResultsShape, () => {
       });
 
       expect(
-        toResultsShape(catalog, {
-          grouping: { levels: ["size"] },
-          selecting: { attributes: [] },
-        }).depth,
+        toResultsShape(
+          catalog,
+          {
+            grouping: { levels: ["size"] },
+            selecting: { attributes: [] },
+          },
+          nameOf,
+        ).depth,
       ).toBe(2);
     });
   });

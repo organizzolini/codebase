@@ -13,6 +13,7 @@ import type {
   AttributeComparison,
   AttributeIndex,
 } from "../../../../../attribute-menu/attribute-menu.types";
+import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseValueComparisonsResult } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.types";
 import type { FacetChoice, FacetPlace } from "../../../../facet-actions.types";
 import type { UseOperatorChoicesResult } from "./use-operator-choices.types";
@@ -46,9 +47,11 @@ function listChoices(
   query: QueryState,
   {
     at,
+    isPickedRule,
     listComparisons,
     strip,
   }: FacetPlace & {
+    isPickedRule: UseAttributeIndexResult["isPickedRule"];
     listComparisons: UseValueComparisonsResult["listComparisons"];
   },
 ): FacetChoice[] {
@@ -65,13 +68,7 @@ function listChoices(
 
   if (strip !== "filter" || !rule || !attribute) return choices;
 
-  const isPicked =
-    rule.operator === "ANY" ||
-    !index.inputs.has(rule.field) ||
-    (rule.values.length > 0 &&
-      rule.values.every((value) =>
-        index.children.get(rule.field)?.some(({ slug }) => slug === value),
-      ));
+  const isPicked = rule.operator === "ANY" || isPickedRule(index, rule);
   const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
   const comparisons = isPicked
     ? toPickingComparisons(attribute, rule, index.inputs.has(field))

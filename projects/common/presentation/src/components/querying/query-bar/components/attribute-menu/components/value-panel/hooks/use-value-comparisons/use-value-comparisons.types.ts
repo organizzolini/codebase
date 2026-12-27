@@ -7,6 +7,7 @@ import type {
   AttributeComparison,
   AttributeIndex,
 } from "../../../../attribute-menu.types";
+import type { UseAttributeIndexResult } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 
 // 🏷️ Types
 
@@ -15,7 +16,11 @@ export interface UseValueComparisonsResult {
   findTypedRule: (
     index: AttributeIndex,
     query: QueryState,
-    place: Readonly<{ either: string | undefined; slug: string }>,
+    place: Readonly<{
+      either: string | undefined;
+      isPickedRule: UseAttributeIndexResult["isPickedRule"];
+      slug: string;
+    }>,
   ) => QueryFilterRule | undefined;
   listComparisons: (
     options: Pick<Attribute, "operators" | "valueType">,

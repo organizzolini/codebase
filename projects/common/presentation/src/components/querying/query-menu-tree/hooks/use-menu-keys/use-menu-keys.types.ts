@@ -3,6 +3,7 @@ import type {
   QueryMenuKeyAction,
   QueryMenuRow,
 } from "../../query-menu-tree.types";
+import type { UseMenuValuesResult } from "../use-menu-values/use-menu-values.types";
 
 // 🏷️ Types
 
@@ -17,6 +18,6 @@ export interface UseMenuKeysResult {
   readKey: (
     key: string,
     rows: readonly QueryMenuRow[],
-    index: number,
+    row: Readonly<{ at: number; hasBox: UseMenuValuesResult["hasBox"] }>,
   ) => QueryMenuKeyAction | undefined;
 }

@@ -10,7 +10,7 @@ import type { QueryClient } from "@tanstack/react-query";
 // 🧩 Hook
 
 /**
- * Reads the totals held and scrolls back once read.
+ * Scrolls a heading back into view once the reads are done.
  */
 export function useHeldReads(): UseHeldReadsResult {
   // 🪝 Hooks

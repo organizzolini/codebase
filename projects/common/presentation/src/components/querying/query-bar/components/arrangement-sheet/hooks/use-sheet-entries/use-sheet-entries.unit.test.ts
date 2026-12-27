@@ -1,18 +1,30 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useSelectMenu } from "../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 
 import { useSheetEntries } from "./use-sheet-entries";
 
 import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
-const { toSharedChoices } = renderHook(() => useAttributeIndex()).result
-  .current;
-const { toCloseLabel, toSheetEntries } = renderHook(() => useSheetEntries())
-  .result.current;
+const { toSharedChoices } = renderHook(() => useSelectMenu()).result.current;
+const {
+  toCloseLabel,
+  toSheetEntries: toSheetEntriesWith,
+  toStrips,
+} = renderHook(() => useSheetEntries()).result.current;
+const { nameOf } = renderHook(() => useQueryCatalog()).result.current;
+const { toChildren } = renderHook(() => useAttributeIndex()).result.current;
+
+const toSheetEntries = (
+  listed: Omit<Parameters<typeof toSheetEntriesWith>[0], "nameOf">,
+  render: Parameters<typeof toSheetEntriesWith>[1],
+): ReturnType<typeof toSheetEntriesWith> =>
+  toSheetEntriesWith({ ...listed, nameOf }, render);
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const NOTHING: QueryCatalog = {
@@ -30,7 +42,7 @@ function listed(
   value: QueryState,
   view = "custom",
 ): [string, unknown][] {
-  const choices = toSharedChoices(catalog);
+  const choices = toSharedChoices(catalog, toChildren);
 
   return toSheetEntries({ catalog, choices, value, view }, draw).map(
     (entry): [string, unknown] => [entry.label, entry.value],
@@ -118,6 +130,12 @@ describe("arrangement-sheet utilities", () => {
         ["Select", "Default"],
         ["Page", "Page 1"],
       ]);
+    });
+  });
+  describe("toStrips", () => {
+    it("draws every attribute strip but those the page hides", () => {
+      expect(toStrips([])).toStrictEqual(["group", "sort", "filter"]);
+      expect(toStrips(["group", "page"])).toStrictEqual(["sort", "filter"]);
     });
   });
 });

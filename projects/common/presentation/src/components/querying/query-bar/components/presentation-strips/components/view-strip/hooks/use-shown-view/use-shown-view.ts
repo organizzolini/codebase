@@ -1,6 +1,7 @@
 import { createElement } from "react";
 
 import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
+import type { UseMenuKeysResult } from "../../../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys.types";
 import type {
   QueryCatalogNodeOption,
   QueryCatalogOption,
@@ -66,17 +67,16 @@ function toFiltering(
 }
 
 /** A row's link: the browser's on a modified click, else only a pick. */
-function toLink(href: string): ReactElement {
+function toLink(
+  href: string,
+  isModified: UseMenuKeysResult["isModified"],
+): ReactElement {
   // The row draws its content inside, so none is written here.
   return createElement("a", {
     href,
     onClick: (event: MouseEvent) => {
-      const { altKey, ctrlKey, metaKey, shiftKey } = event;
-
       // A modified click is the browser's, to open the link elsewhere.
-      if (!altKey && !ctrlKey && !metaKey && !shiftKey) {
-        event.preventDefault();
-      }
+      if (!isModified(event)) event.preventDefault();
     },
   });
 }
@@ -86,10 +86,12 @@ function toLinkedViews(
   value: QueryState,
   views: readonly QueryCatalogOption[],
   {
+    isModified,
     required,
     setSlice,
     toHref,
   }: Readonly<{
+    isModified: UseMenuKeysResult["isModified"];
     required: ReadonlySet<QueryFilterRule>;
     setSlice: UseQueryCatalogResult["setSlice"];
     toHref: ((next: QueryState) => string | undefined) | undefined;
@@ -104,6 +106,7 @@ function toLinkedViews(
         : {
             ...option,
             children: toLinkedViews(value, option.children, {
+              isModified,
               required,
               setSlice,
               toHref,
@@ -122,7 +125,7 @@ function toLinkedViews(
             ...view,
             node: {
               label: view.name,
-              render: toLink(href),
+              render: toLink(href, isModified),
               value: view.slug,
             },
           },
@@ -136,16 +139,16 @@ function toLinkedViews(
 function toShownView(
   views: readonly QueryCatalogOption[],
   value: QueryState,
-  required: ReadonlySet<QueryFilterRule>,
+  {
+    findOption,
+    required,
+  }: Readonly<{
+    findOption: UseQueryCatalogResult["findOption"];
+    required: ReadonlySet<QueryFilterRule>;
+  }>,
 ): string | undefined {
   const picked = value.viewing?.view;
-  const offered = [...views];
-  let query: QueryCatalogOption["query"];
-
-  for (const option of offered) {
-    if (option.slug === picked) query ??= option.query;
-    offered.push(...(option.children ?? []));
-  }
+  const query = findOption(views, picked ?? "")?.query;
 
   if (query === undefined) {
     return picked;

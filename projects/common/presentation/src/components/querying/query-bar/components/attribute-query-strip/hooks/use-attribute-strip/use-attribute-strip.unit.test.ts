@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
@@ -16,9 +17,12 @@ import type {
 } from "../../../../query-bar.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 
-const { toDrawing, toEditedAt, toFacets, toWritten } = renderHook(() =>
-  useAttributeStrip(),
-).result.current;
+const {
+  toDrawing: toDrawingWith,
+  toEditedAt,
+  toFacets,
+  toWritten,
+} = renderHook(() => useAttributeStrip()).result.current;
 
 const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,
@@ -48,6 +52,12 @@ const round: QueryFilterRule = {
 const { setSlice } = renderHook(() => useQueryCatalog()).result.current;
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
+const { canScore } = renderHook(() => useQuerySlices()).result.current;
+
+const toDrawing = (
+  catalog: Parameters<typeof toDrawingWith>[0],
+  value: Parameters<typeof toDrawingWith>[1],
+): ReturnType<typeof toDrawingWith> => toDrawingWith(catalog, value, canScore);
 
 /** The places a strip's facets are drawn in. */
 const toFacetOrder = (strip: "filter" | "group", query: QueryState): number[] =>

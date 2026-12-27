@@ -2,13 +2,14 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
+import { useSelectMenu } from "../../../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
 import { SAMPLE_ATTRIBUTES } from "../../../../attribute-menu.fixtures";
 
 import { useAttributeIndex } from "./use-attribute-index";
 
-const { indexAttributes, splitLevels, toReferences } = renderHook(() =>
-  useAttributeIndex(),
-).result.current;
+const { indexAttributes, splitLevels } = renderHook(() => useAttributeIndex())
+  .result.current;
+const { toReferences } = renderHook(() => useSelectMenu()).result.current;
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 

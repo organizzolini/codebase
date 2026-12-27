@@ -9,6 +9,7 @@ import {
 } from "../../../../../../ui/dropdown-menu";
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useStripMenu } from "../../../../../query-strip/hooks/use-strip-menu/use-strip-menu";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { useValueComparisons } from "../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 
 import { useOperatorChoices } from "./hooks/use-operator-choices/use-operator-choices";
@@ -46,10 +47,12 @@ export interface FacetOperatorProperties extends FacetPlace {
 export function FacetOperator(
   properties: Readonly<FacetOperatorProperties>,
 ): ReactNode {
-  const { at, className, index, isSheet, onChange, query, strip } = properties;
-  const { limits, trigger } = properties;
+  const { at, className, index, isSheet, limits, onChange, query, strip } =
+    properties;
+  const { trigger } = properties;
 
   // 🪝 Hooks
+  const { isPickedRule } = useAttributeIndex();
   const { countFilterNodes } = useQueryCatalog();
   const { listChoices } = useOperatorChoices();
   const { listComparisons } = useValueComparisons();
@@ -58,11 +61,10 @@ export function FacetOperator(
   // 🏗 Setup
   const choices = listChoices(index, query, {
     at,
+    isPickedRule,
     listComparisons,
     strip,
   });
-  const held = choices.find((choice) => choice.isHeld)?.value ?? "";
-
   const maximum = limits?.filterNodes ?? Infinity;
   const now = countFilterNodes(query.filtering?.rules ?? []);
   const over = new Set<string>();
@@ -93,7 +95,9 @@ export function FacetOperator(
       >
         <DropdownMenuTrigger render={trigger} />
         <DropdownMenuContent className={cn("w-auto", className)}>
-          <DropdownMenuRadioGroup value={held}>
+          <DropdownMenuRadioGroup
+            value={choices.find((choice) => choice.isHeld)?.value ?? ""}
+          >
             {choices.map(({ label, next, value }) => (
               <DropdownMenuRadioItem
                 key={value}

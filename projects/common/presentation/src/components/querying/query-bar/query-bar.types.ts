@@ -225,12 +225,6 @@ export type QueryOperator =
   | "SIMILAR_TO"
   | "STARTS_WITH";
 
-/** The values a change adds and takes away, each once. */
-export interface QueryPickChanges {
-  added: readonly string[];
-  removed: readonly string[];
-}
-
 /** One way a search looks: an attribute, and how its text compares. */
 export type QuerySearchWay = Pick<QueryFilterRule, "field" | "operator">;
 

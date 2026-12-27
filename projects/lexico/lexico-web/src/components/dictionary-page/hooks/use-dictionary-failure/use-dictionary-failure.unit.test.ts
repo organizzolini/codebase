@@ -1,5 +1,4 @@
 import { renderHook } from "@testing-library/react";
-/* cspell:words rosarum */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@codebase/presentation";

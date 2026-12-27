@@ -15,8 +15,8 @@ import type {
 import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
 import type { FacetPlace } from "../../../../facet-actions.types";
 
-const { indexAttributes } = renderHook(() => useAttributeIndex()).result
-  .current;
+const { indexAttributes, isPickedRule } = renderHook(() => useAttributeIndex())
+  .result.current;
 const { listChoices: listChoicesWith } = renderHook(() => useOperatorChoices())
   .result.current;
 const { listComparisons } = renderHook(() => useValueComparisons()).result
@@ -27,7 +27,7 @@ const listChoices = (
   query: Parameters<typeof listChoicesWith>[1],
   place: FacetPlace,
 ): ReturnType<typeof listChoicesWith> =>
-  listChoicesWith(index, query, { ...place, listComparisons });
+  listChoicesWith(index, query, { ...place, isPickedRule, listComparisons });
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const FACTS: Readonly<Record<string, Partial<Attribute>>> = {

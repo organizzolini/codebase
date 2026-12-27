@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useMenuNodes } from "../../../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
 import { CATALOG, EMPTY_QUERY } from "../../../../../../query-bar.fixtures";
@@ -13,17 +14,21 @@ import type {
   QueryState,
 } from "../../../../../../query-bar.types";
 
-const { toSelectMenu: toSelectMenuWith } = renderHook(() => useSelectMenu())
-  .result.current;
+const { toSelectMenu: toSelectMenuWith, toSharedChoices } = renderHook(() =>
+  useSelectMenu(),
+).result.current;
 const { toNodes } = renderHook(() => useMenuNodes()).result.current;
-const { toSharedChoices } = renderHook(() => useAttributeIndex()).result
-  .current;
+const { findOption } = renderHook(() => useQueryCatalog()).result.current;
+const { toChildren } = renderHook(() => useAttributeIndex()).result.current;
 
 const toSelectMenu = (
-  options: Omit<Parameters<typeof toSelectMenuWith>[0], "toNodes">,
+  options: Omit<
+    Parameters<typeof toSelectMenuWith>[0],
+    "findOption" | "toNodes"
+  >,
   choices: Parameters<typeof toSelectMenuWith>[1],
 ): ReturnType<typeof toSelectMenuWith> =>
-  toSelectMenuWith({ ...options, toNodes }, choices);
+  toSelectMenuWith({ ...options, findOption, toNodes }, choices);
 
 // 🔐 Private Functions
 
@@ -34,7 +39,7 @@ function menuOf(
 ): ReturnType<typeof toSelectMenu> {
   return toSelectMenu(
     { catalog, onChange: () => {}, value: { ...EMPTY_QUERY, selecting } },
-    toSharedChoices(catalog),
+    toSharedChoices(catalog, toChildren),
   );
 }
 

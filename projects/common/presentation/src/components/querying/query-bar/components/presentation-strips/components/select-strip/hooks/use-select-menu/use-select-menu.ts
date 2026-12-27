@@ -1,11 +1,14 @@
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "../../select-strip.constants";
 
+import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { UseMenuNodesResult } from "../../../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.types";
 import type {
   QueryBarStripProperties,
+  QueryCatalog,
   QueryCatalogNodeOption,
-  QueryCatalogOption,
 } from "../../../../../../query-bar.types";
+import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
+import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type {
   PickLook,
   SelectChoices,
@@ -24,30 +27,64 @@ export function useSelectMenu(): UseSelectMenuResult {
 
   // 🏗 Setup
 
-  // 💪 Handlers
-
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toSelectMenu };
+  return { toReferences, toSelectMenu, toSharedChoices };
 }
 
 // 🔏 Private Functions
 
-/** The option with a slug, at any depth. */
-function findOption(
-  options: readonly QueryCatalogOption[],
-  slug: string,
-): QueryCatalogOption | undefined {
-  const pending = [...options];
+/** Lists one attribute, with its selectable values beneath it. */
+function addChoice(
+  { offered, tree }: SelectChoices,
+  {
+    isSelectable,
+    nested,
+    row,
+  }: {
+    isSelectable: boolean;
+    nested: SelectRow[];
+    row: SelectRow;
+  },
+): void {
+  if (isSelectable) offered.push(row);
+  else if (nested.length === 0) return;
 
-  for (const option of pending) {
-    if (option.slug === slug) return option;
+  offered.push(...nested);
 
-    pending.push(...(option.children ?? []));
+  if (nested.length === 0) {
+    tree.push(row);
+
+    return;
   }
 
-  return undefined;
+  // Its own box picks itself, else its values.
+  const value = `${ATTRIBUTE_PREFIX}${row.slug}`;
+  const node = { label: row.name, nests: true, value };
+
+  tree.push({
+    ...row,
+    children: nested,
+    ...(isSelectable ? { node } : { picksLeaves: true }),
+  });
+}
+
+/** An attribute's references, `link` first, each with what names it aloud. */
+function toReferences({
+  link,
+  links = [],
+  name,
+}: Attribute): { href: string; label: string; spoken: string }[] {
+  const references = link
+    ? [{ href: link, label: "Learn more", spoken: `Learn more about ${name}` }]
+    : [];
+
+  for (const { href, label } of links) {
+    references.push({ href, label, spoken: `${label}, ${name}` });
+  }
+
+  return references;
 }
 
 /**
@@ -125,11 +162,13 @@ function toSections(
 function toSelectMenu(
   {
     catalog,
+    findOption,
     onChange,
     toNodes,
     value,
   }: Readonly<
     Pick<QueryBarStripProperties, "catalog" | "onChange" | "value"> & {
+      findOption: UseQueryCatalogResult["findOption"];
       toNodes: UseMenuNodesResult["toNodes"];
     }
   >,
@@ -224,4 +263,54 @@ function toSelectMenu(
     onValueChange,
     values,
   };
+}
+
+/** The selectable, under their root's name. One not itself selectable is a branch picking its values. */
+function toSharedChoices(
+  catalog: QueryCatalog,
+  toChildren: UseAttributeIndexResult["toChildren"],
+): SelectChoices {
+  const children = toChildren(catalog.attributes);
+  const lists: SelectChoices = { offered: [], tree: [] };
+
+  for (const root of catalog.attributes) {
+    if (root.parents.length > 0) continue;
+
+    const beneath = children.get(root.slug);
+    const heading = beneath && root.name;
+
+    for (const attribute of beneath ?? [root]) {
+      const nested: SelectRow[] = [];
+
+      for (const value of (beneath && children.get(attribute.slug)) ?? []) {
+        if (!value.isSelectable) continue;
+
+        nested.push({
+          disabled: value.isDisabled,
+          heading,
+          icon: catalog.toIcon?.(value),
+          links: toReferences(value),
+          name: value.name,
+          note: value.note,
+          slug: value.slug,
+        });
+      }
+
+      addChoice(lists, {
+        isSelectable: attribute.isSelectable,
+        nested,
+        row: {
+          disabled: attribute.isDisabled,
+          heading,
+          icon: catalog.toIcon?.(attribute),
+          links: toReferences(attribute),
+          name: attribute.name,
+          note: attribute.note,
+          slug: attribute.slug,
+        },
+      });
+    }
+  }
+
+  return lists;
 }

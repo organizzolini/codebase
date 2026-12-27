@@ -11,11 +11,20 @@ import { useAttributePicks } from "./use-attribute-picks";
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../attribute-menu.types";
 
-const { pickedSlugs, toggleFilter } = renderHook(() => useAttributePicks())
+const { pickedSlugs, toggleFilter, toLevels } = renderHook(() =>
+  useAttributePicks(),
+).result.current;
+const { toggleLevel: toggleLevelWith } = renderHook(() => useLevelToggle())
   .result.current;
-const { toggleLevel } = renderHook(() => useLevelToggle()).result.current;
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
+
+const toggleLevel = (
+  index: Parameters<typeof toggleLevelWith>[0],
+  query: Parameters<typeof toggleLevelWith>[1],
+  at: Omit<Parameters<typeof toggleLevelWith>[2], "toLevels">,
+): ReturnType<typeof toggleLevelWith> =>
+  toggleLevelWith(index, query, { ...at, toLevels });
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 

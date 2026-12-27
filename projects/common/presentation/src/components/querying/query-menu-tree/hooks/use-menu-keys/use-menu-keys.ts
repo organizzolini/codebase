@@ -5,6 +5,7 @@ import type {
   QueryMenuKeyAction,
   QueryMenuRow,
 } from "../../query-menu-tree.types";
+import type { UseMenuValuesResult } from "../use-menu-values/use-menu-values.types";
 import type { UseMenuKeysResult } from "./use-menu-keys.types";
 
 // 🧩 Hook
@@ -100,7 +101,10 @@ function pressInputOrLink(
 function readKey(
   key: string,
   rows: readonly QueryMenuRow[],
-  index: number,
+  {
+    at: index,
+    hasBox,
+  }: Readonly<{ at: number; hasBox: UseMenuValuesResult["hasBox"] }>,
 ): QueryMenuKeyAction | undefined {
   const row = rows[index];
 
@@ -115,11 +119,7 @@ function readKey(
     return { key: target, kind: "move" };
   }
 
-  const { checkable, input } = row.node;
-  const hasBox =
-    input === undefined && (checkable === true || checkable === "leaves");
-
-  if (key === " " && row.isBranch && hasBox) {
+  if (key === " " && row.isBranch && hasBox(row.node, true)) {
     return { kind: "check" };
   }
 

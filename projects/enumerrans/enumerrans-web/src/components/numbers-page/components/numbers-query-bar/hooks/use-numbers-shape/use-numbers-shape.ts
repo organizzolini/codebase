@@ -9,6 +9,7 @@ import type { UseNumbersShapeResult } from "./use-numbers-shape.types";
 import type {
   QueryCatalogOption,
   QueryState,
+  UseQueryCatalogResult,
   UseQuerySlicesResult,
 } from "@codebase/presentation";
 
@@ -80,6 +81,7 @@ function toQueryDefaults(
 function toShown(
   catalog: NumbersCatalog,
   value: QueryState,
+  nameOf: UseQueryCatalogResult["nameOf"],
 ): {
   columns: Columns;
   defaults: QueryDefaults;
@@ -98,7 +100,7 @@ function toShown(
   return {
     columns,
     defaults,
-    headers: toTableColumns(catalog, columns),
+    headers: toTableColumns(catalog, columns, nameOf),
     shown,
   };
 }
@@ -107,13 +109,12 @@ function toShown(
 function toTableColumns(
   catalog: NumbersCatalog,
   { fields, tags }: Columns,
+  nameOf: UseQueryCatalogResult["nameOf"],
 ): QueryCatalogOption[] {
   return [
     { name: "Number", slug: "number" },
     ...fields.map((slug) => ({
-      name:
-        catalog.attributes.find((attribute) => attribute.slug === slug)?.name ??
-        slug,
+      name: nameOf(catalog.attributes, slug),
       slug,
     })),
     ...(tags.length > 0 ? [{ name: "Tags", slug: "tags" }] : []),

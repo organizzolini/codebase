@@ -15,8 +15,8 @@ import type {
 import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
 import type { FacetPlace } from "../../../../facet-actions.types";
 
-const { indexAttributes } = renderHook(() => useAttributeIndex()).result
-  .current;
+const { indexAttributes, isPickedRule } = renderHook(() => useAttributeIndex())
+  .result.current;
 const { toFacetName: toFacetNameWith } = renderHook(() => useFacetName()).result
   .current;
 const { listComparisons } = renderHook(() => useValueComparisons()).result
@@ -27,7 +27,7 @@ const toFacetName = (
   query: Parameters<typeof toFacetNameWith>[1],
   place: FacetPlace,
 ): ReturnType<typeof toFacetNameWith> =>
-  toFacetNameWith(index, query, { ...place, listComparisons });
+  toFacetNameWith(index, query, { ...place, isPickedRule, listComparisons });
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const DAY: Attribute = {

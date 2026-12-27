@@ -1,4 +1,3 @@
-import { SCORING_OPERATORS } from "../../../../../query-link/query-link.constants";
 import {
   RELEVANCE_DEFAULT,
   RELEVANCE_SORT,
@@ -7,6 +6,7 @@ import { hasScoredRule, listSortLevels } from "../../../../query-bar.utilities";
 import { expandLevels } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
+import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
@@ -118,13 +118,15 @@ function toCollapseHandlers(
 }
 
 /** What is drawn of a query: the standing default sort among its levels. */
-function toDrawing(catalog: QueryCatalog, value: QueryState): QueryDrawing {
+function toDrawing(
+  catalog: QueryCatalog,
+  value: QueryState,
+  canScore: UseQuerySlicesResult["canScore"],
+): QueryDrawing {
   const { defaultSort, exclusiveSorts = [] } = catalog;
   const isScored =
     catalog.isRanked !== false &&
-    catalog.attributes.some(({ operators }) =>
-      operators?.some((operator) => SCORING_OPERATORS.has(operator)),
-    ) &&
+    canScore(catalog.attributes) &&
     hasScoredRule(value);
   const written = value.sorting?.levels ?? [];
   const levels = listSortLevels(written, isScored);

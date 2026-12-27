@@ -2,6 +2,7 @@ import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type {
   ApiError,
   QueryState,
+  UseQueryCatalogResult,
   UseQuerySlicesResult,
 } from "@codebase/presentation";
 
@@ -13,6 +14,7 @@ export interface UseResultsShapeResult {
   toResultsShape: (
     options: DictionaryCatalog,
     shown: QueryState & { selecting: NonNullable<QueryState["selecting"]> },
+    nameOf: UseQueryCatalogResult["nameOf"],
   ) => {
     depth: number;
     headers: { name: string; slug: string }[];

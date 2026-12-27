@@ -2,7 +2,11 @@ import { ApiError, expandLevels } from "@codebase/presentation";
 
 import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type { UseResultsShapeResult } from "./use-results-shape.types";
-import type { QueryState, UseQuerySlicesResult } from "@codebase/presentation";
+import type {
+  QueryState,
+  UseQueryCatalogResult,
+  UseQuerySlicesResult,
+} from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -28,6 +32,7 @@ export function useResultsShape(): UseResultsShapeResult {
 function toResultsShape(
   { attributes }: DictionaryCatalog,
   { grouping, selecting }: ReturnType<typeof toShownQuery>,
+  nameOf: UseQueryCatalogResult["nameOf"],
 ): {
   depth: number;
   headers: { name: string; slug: string }[];
@@ -38,8 +43,7 @@ function toResultsShape(
     headers: [
       { name: "Lemma", slug: "lemma" },
       ...selecting.attributes.map((slug) => ({
-        name:
-          attributes.find((attribute) => attribute.slug === slug)?.name ?? slug,
+        name: nameOf(attributes, slug),
         slug,
       })),
     ],

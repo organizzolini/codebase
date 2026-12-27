@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
 import { useAttributeStrip } from "../use-attribute-strip/use-attribute-strip";
 
@@ -8,9 +9,16 @@ import { useMenuAttributes } from "./use-menu-attributes";
 
 import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 
-const { toDrawing } = renderHook(() => useAttributeStrip()).result.current;
+const { toDrawing: toDrawingWith } = renderHook(() => useAttributeStrip())
+  .result.current;
 const { toMenuAttributes } = renderHook(() => useMenuAttributes()).result
   .current;
+const { canScore } = renderHook(() => useQuerySlices()).result.current;
+
+const toDrawing = (
+  catalog: Parameters<typeof toDrawingWith>[0],
+  value: Parameters<typeof toDrawingWith>[1],
+): ReturnType<typeof toDrawingWith> => toDrawingWith(catalog, value, canScore);
 
 const CATALOG: QueryCatalog = {
   attributes: SAMPLE_ATTRIBUTES,

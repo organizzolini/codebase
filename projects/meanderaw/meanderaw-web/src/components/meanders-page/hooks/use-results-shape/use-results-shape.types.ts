@@ -3,6 +3,7 @@ import type {
   ApiError,
   QueryCatalogOption,
   QueryState,
+  UseQueryCatalogResult,
   UseQuerySlicesResult,
 } from "@codebase/presentation";
 
@@ -17,6 +18,7 @@ export interface UseResultsShapeResult {
       grouping: NonNullable<QueryState["grouping"]>;
       selecting: NonNullable<QueryState["selecting"]>;
     },
+    nameOf: UseQueryCatalogResult["nameOf"],
   ) => { depth: number; headers: QueryCatalogOption[] };
   /** Makes the unknown error. */
   toUnknownError: (

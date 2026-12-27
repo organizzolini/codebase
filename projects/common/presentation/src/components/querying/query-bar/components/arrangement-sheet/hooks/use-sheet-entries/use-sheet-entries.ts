@@ -1,11 +1,12 @@
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
-import { CUSTOM_VIEW } from "../../../../query-bar.constants";
+import {
+  ARRANGEMENT_STRIPS,
+  CUSTOM_VIEW,
+} from "../../../../query-bar.constants";
 
-import type {
-  QueryCatalog,
-  QueryCatalogOption,
-  QueryState,
-} from "../../../../query-bar.types";
+import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
+import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "../../arrangement-sheet.types";
@@ -15,7 +16,7 @@ import type { ReactNode } from "react";
 // 🧩 Hook
 
 /**
- * Words the sheet's closing button and lists its rows.
+ * Words the sheet's closing button and lists its strips and rows.
  */
 export function useSheetEntries(): UseSheetEntriesResult {
   // 🪝 Hooks
@@ -27,23 +28,10 @@ export function useSheetEntries(): UseSheetEntriesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toCloseLabel, toSheetEntries };
+  return { toCloseLabel, toSheetEntries, toStrips };
 }
 
 // 🔏 Private Functions
-
-/** The name of the option with a slug, at any depth, else the slug itself. */
-function nameOf(options: readonly QueryCatalogOption[], slug: string): string {
-  const pending = [...options];
-
-  for (const option of pending) {
-    if (option.slug === slug) return option.name;
-
-    pending.push(...(option.children ?? []));
-  }
-
-  return slug;
-}
 
 /** The words of the button that closes the sheet: how much there is to see. */
 function toCloseLabel(
@@ -71,14 +59,16 @@ function toSheetEntries(
     catalog,
     choices,
     hidden = [],
+    nameOf,
     value,
     view,
   }: Readonly<{
     catalog: QueryCatalog;
-    /** What the Select strip offers, by `toSharedChoices`. */
+    /** What the Select strip offers, by `useSelectMenu`. */
     choices: SelectChoices | undefined;
     /** The strips the page does not draw. */
     hidden?: readonly string[] | undefined;
+    nameOf: UseQueryCatalogResult["nameOf"];
     value: QueryState;
     view: string;
   }>,
@@ -118,4 +108,9 @@ function toSheetEntries(
   }
 
   return entries;
+}
+
+/** The attribute strips the sheet draws: all but those the page hides. */
+function toStrips(hidden: readonly string[]): AttributeStrip[] {
+  return ARRANGEMENT_STRIPS.filter((strip) => !hidden.includes(strip));
 }

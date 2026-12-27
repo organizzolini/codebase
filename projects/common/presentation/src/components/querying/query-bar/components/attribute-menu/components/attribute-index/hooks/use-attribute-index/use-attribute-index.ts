@@ -1,11 +1,6 @@
-import { ATTRIBUTE_PREFIX } from "../../../../../presentation-strips/components/select-strip/select-strip.constants";
 import { expandLevels } from "../../attribute-index.utilities";
 
-import type { QueryCatalog } from "../../../../../../query-bar.types";
-import type {
-  SelectChoices,
-  SelectRow,
-} from "../../../../../presentation-strips/components/select-strip/select-strip.types";
+import type { QueryFilterRule } from "../../../../../../query-bar.types";
 import type {
   Attribute,
   AttributeIndex,
@@ -29,45 +24,10 @@ export function useAttributeIndex(): UseAttributeIndexResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { indexAttributes, splitLevels, toReferences, toSharedChoices };
+  return { indexAttributes, isPickedRule, splitLevels, toChildren };
 }
 
 // 🔏 Private Functions
-
-/** Lists one attribute, with its selectable values beneath it. */
-function addChoice(
-  { offered, tree }: SelectChoices,
-  {
-    isSelectable,
-    nested,
-    row,
-  }: {
-    isSelectable: boolean;
-    nested: SelectRow[];
-    row: SelectRow;
-  },
-): void {
-  if (isSelectable) offered.push(row);
-  else if (nested.length === 0) return;
-
-  offered.push(...nested);
-
-  if (nested.length === 0) {
-    tree.push(row);
-
-    return;
-  }
-
-  // Its own box picks itself, else its values.
-  const value = `${ATTRIBUTE_PREFIX}${row.slug}`;
-  const node = { label: row.name, nests: true, value };
-
-  tree.push({
-    ...row,
-    children: nested,
-    ...(isSelectable ? { node } : { picksLeaves: true }),
-  });
-}
 
 /** Looks the attributes up once, for every row and tick that follows. */
 function indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex {
@@ -107,6 +67,30 @@ function indexAttributes(attributes: readonly MenuAttribute[]): AttributeIndex {
     roots,
     steps,
   };
+}
+
+/**
+ * Whether a filter's values are picked: any typed attribute's are typed, unless
+ * they are all values it holds.
+ */
+function isPickedRule(
+  { attributes, inputs }: AttributeIndex,
+  { field, values }: QueryFilterRule,
+): boolean {
+  if (!inputs.has(field)) return true;
+
+  // A loop rather than callbacks keeps the call stacks shallow.
+  for (const value of values) {
+    let isHeld = false;
+
+    for (const parent of attributes.get(value)?.parents ?? []) {
+      isHeld ||= parent.slug === field;
+    }
+
+    if (!isHeld) return false;
+  }
+
+  return values.length > 0;
 }
 
 /**
@@ -277,71 +261,4 @@ function toRanged(attributes: readonly Attribute[]): Map<string, string> {
   for (const { slug } of attributes) ranged.delete(slug);
 
   return ranged;
-}
-
-/** An attribute's references, `link` first, each with what names it aloud. */
-function toReferences({
-  link,
-  links = [],
-  name,
-}: Attribute): { href: string; label: string; spoken: string }[] {
-  const references = link
-    ? [{ href: link, label: "Learn more", spoken: `Learn more about ${name}` }]
-    : [];
-
-  for (const { href, label } of links) {
-    references.push({ href, label, spoken: `${label}, ${name}` });
-  }
-
-  return references;
-}
-
-/**
- * The selectable, under their root's name. One not itself selectable is a
- * branch picking its values.
- */
-function toSharedChoices(catalog: QueryCatalog): SelectChoices {
-  const children = toChildren(catalog.attributes);
-  const lists: SelectChoices = { offered: [], tree: [] };
-
-  for (const root of catalog.attributes) {
-    if (root.parents.length > 0) continue;
-
-    const beneath = children.get(root.slug);
-    const heading = beneath && root.name;
-
-    for (const attribute of beneath ?? [root]) {
-      const nested: SelectRow[] = [];
-
-      for (const value of (beneath && children.get(attribute.slug)) ?? []) {
-        if (!value.isSelectable) continue;
-
-        nested.push({
-          disabled: value.isDisabled,
-          heading,
-          icon: catalog.toIcon?.(value),
-          links: toReferences(value),
-          name: value.name,
-          note: value.note,
-          slug: value.slug,
-        });
-      }
-
-      addChoice(lists, {
-        isSelectable: attribute.isSelectable,
-        nested,
-        row: {
-          disabled: attribute.isDisabled,
-          heading,
-          icon: catalog.toIcon?.(attribute),
-          links: toReferences(attribute),
-          name: attribute.name,
-          note: attribute.note,
-          slug: attribute.slug,
-        },
-      });
-    }
-  }
-
-  return lists;
 }

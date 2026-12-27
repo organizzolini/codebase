@@ -3,6 +3,7 @@ import type {
   AttributeIndex,
   AttributeLevel,
 } from "../../attribute-menu.types";
+import type { UseAttributePicksResult } from "../use-attribute-picks/use-attribute-picks.types";
 import type { UseLevelToggleResult } from "./use-level-toggle.types";
 
 // 🧩 Hook
@@ -32,7 +33,15 @@ export function useLevelToggle(): UseLevelToggleResult {
 function toggleLevel(
   index: AttributeIndex,
   query: QueryState,
-  { path, strip }: { path: readonly string[]; strip: "group" | "sort" },
+  {
+    path,
+    strip,
+    toLevels,
+  }: {
+    path: readonly string[];
+    strip: "group" | "sort";
+    toLevels: UseAttributePicksResult["toLevels"];
+  },
 ): QueryState {
   const slug = path.at(-1) ?? "";
   const covered = index.covered[strip].get(slug);
@@ -107,22 +116,6 @@ function toLevelMembers(
   }
 
   return { isDisabled, levels: found, picked };
-}
-
-/** A query's grouping or sorting levels, shaped alike. */
-function toLevels(
-  { grouping, sorting }: QueryState,
-  strip: "group" | "sort",
-): readonly QuerySortLevel[] {
-  if (strip === "sort") return sorting?.levels ?? [];
-
-  const levels: QuerySortLevel[] = [];
-
-  for (const field of grouping?.levels ?? []) {
-    levels.push({ field, order: "ASCENDING" });
-  }
-
-  return levels;
 }
 
 /**

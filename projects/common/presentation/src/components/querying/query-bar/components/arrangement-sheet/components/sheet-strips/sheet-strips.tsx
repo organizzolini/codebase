@@ -1,4 +1,5 @@
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { useAttributeStrip } from "../../../attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
 import { useMenuAttributes } from "../../../attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes";
 import { QuerySheet } from "../../../query-sheet/query-sheet";
@@ -51,12 +52,13 @@ export function SheetStrips(
     properties;
 
   // 🪝 Hooks
+  const { canScore } = useQuerySlices();
   const { setSlice } = useQueryCatalog();
   const { toCollapseHandlers, toDrawing, toWritten } = useAttributeStrip();
   const { toMenuAttributes } = useMenuAttributes();
 
   // 🏗 Setup
-  const drawing = toDrawing(catalog, value);
+  const drawing = toDrawing(catalog, value, canScore);
   const attributes = toMenuAttributes(catalog, drawing);
 
   // 💪 Handlers

@@ -17,12 +17,13 @@ import type {
   AttributeComparison,
   AttributeIndex,
 } from "../../../../attribute-menu.types";
+import type { UseAttributeIndexResult } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseValueComparisonsResult } from "./use-value-comparisons.types";
 
 // 🧩 Hook
 
 /**
- * Lists an attribute's comparisons and writes its typed values.
+ * Lists an attribute's comparisons, finds the rule typing its value and fills each box.
  */
 export function useValueComparisons(): UseValueComparisonsResult {
   // 🪝 Hooks
@@ -41,21 +42,24 @@ export function useValueComparisons(): UseValueComparisonsResult {
 
 /** The rule typing an attribute's value, in the filter named. */
 function findTypedRule(
-  { children, inputs }: AttributeIndex,
+  index: AttributeIndex,
   query: QueryState,
-  { either, slug }: Readonly<{ either: string | undefined; slug: string }>,
+  {
+    either,
+    isPickedRule,
+    slug,
+  }: Readonly<{
+    either: string | undefined;
+    isPickedRule: UseAttributeIndexResult["isPickedRule"];
+    slug: string;
+  }>,
 ): QueryFilterRule | undefined {
   // A rule of its values alone picks them, rather than typing one.
-  const held = new Set<string>();
-
-  for (const child of children.get(slug) ?? []) held.add(child.slug);
-
   return query.filtering?.rules.find(
-    ({ either: joined, field, values }) =>
-      field === slug &&
-      joined === either &&
-      inputs.has(field) &&
-      (values.length === 0 || values.some((value) => !held.has(value))),
+    (rule) =>
+      rule.field === slug &&
+      rule.either === either &&
+      !isPickedRule(index, rule),
   );
 }
 

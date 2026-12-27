@@ -14,15 +14,11 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../../../query-bar/query-bar.types";
-import type { HeadingEntry } from "../../../query-results/components/heading-level/components/heading-list/heading-list.types";
-import type {
-  QueryHeading,
-  QueryResultsShared,
-} from "../../../query-results/query-results.types";
 import type {
   QueryChosenDefaults,
   QueryUnknownSlug,
 } from "../../query-link.types";
+import type { UseQueryCatalogResult } from "../use-query-catalog/use-query-catalog.types";
 import type { UseQuerySlicesResult } from "./use-query-slices.types";
 
 // 🧩 Hook
@@ -41,10 +37,11 @@ export function useQuerySlices(): UseQuerySlicesResult {
 
   // 🎁 Result
   return {
+    canScore,
     findRequired,
     findUnknownSlug,
     toChosen,
-    toHeadingEntries,
+    withOpen,
     withRequiredFilters,
   };
 }
@@ -221,36 +218,6 @@ function toChosenSorting(
     : undefined;
 }
 
-/** Each heading with its path, whether it is open, and what toggles it. */
-function toHeadingEntries(
-  headings: readonly QueryHeading[] | undefined,
-  level: Pick<QueryResultsShared<never>, "onChange" | "value"> & {
-    path: readonly string[];
-  },
-): HeadingEntry[] {
-  const { onChange, path, value } = level;
-  const entries: HeadingEntry[] = [];
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const heading of headings ?? []) {
-    const opened = [...path, heading.filter];
-
-    entries.push({
-      heading,
-      isOpen: value.open?.[toPathKey(opened)] !== undefined,
-      onOpenChange: (isOpen: boolean): void => {
-        onChange(withOpen(value, opened, isOpen), {
-          replace: true,
-          resetScroll: false,
-        });
-      },
-      path: opened,
-    });
-  }
-
-  return entries;
-}
-
 /** What each strip offers: its attributes, and for sorting the extra sorts. */
 function toOffered({
   attributes,
@@ -335,16 +302,12 @@ function withOpen(
 function withRequiredFilters(
   state: QueryState,
   catalog: QueryCatalog,
+  findOption: UseQueryCatalogResult["findOption"],
 ): QueryState {
-  const views = [...catalog.views];
-  let viewed: QueryCatalogOption | undefined;
-
-  for (const view of state.filtering === undefined ? views : []) {
-    if (view.slug === state.viewing?.view) viewed ??= view;
-    views.push(...(view.children ?? []));
-  }
-
-  const { filtering = viewed?.query?.filtering } = state;
+  const {
+    filtering = findOption(catalog.views, state.viewing?.view ?? "")?.query
+      ?.filtering,
+  } = state;
   const rules = filtering?.rules ?? [];
   const met = new Set<string>();
   const missing: QueryFilterRule[] = [];

@@ -7,6 +7,7 @@ import type {
   ApiError,
   QueryCatalogOption,
   QueryState,
+  UseQueryCatalogResult,
   UseQuerySlicesResult,
 } from "@codebase/presentation";
 
@@ -18,6 +19,7 @@ export interface UseNumbersShapeResult {
   toShown: (
     catalog: NumbersCatalog,
     value: QueryState,
+    nameOf: UseQueryCatalogResult["nameOf"],
   ) => {
     columns: Columns;
     defaults: QueryDefaults;

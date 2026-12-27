@@ -3,10 +3,7 @@ import {
   FOLDER_PREFIX,
 } from "../../../query-bar/query-bar.constants";
 
-import type {
-  QueryCatalogNodeOption,
-  QueryPickChanges,
-} from "../../../query-bar/query-bar.types";
+import type { QueryCatalogNodeOption } from "../../../query-bar/query-bar.types";
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { UseMenuNodesResult } from "./use-menu-nodes.types";
@@ -72,8 +69,7 @@ function toCallerMenu(
   return {
     items: [...catalog.items, ...toCallerNodes(caller.items)],
     onValueChange: (next) => {
-      const { added, removed } = toChanges(value, next);
-      const toggled = splitCallerValues([...added, ...removed]);
+      const toggled = splitCallerValues(toChanges(value, next));
 
       if (toggled.own.length > 0) {
         caller.onPick?.(toggled.own);
@@ -103,31 +99,30 @@ function toCallerNodes(items: readonly QueryMenuNode[]): QueryMenuNode[] {
   return nodes;
 }
 
-/** What a new set of picks adds to the previous one, and takes away. */
+/** What a new set of picks adds to the previous one, then what it takes away. */
 function toChanges(
   previous: readonly string[],
   next: readonly string[],
-): QueryPickChanges {
+): string[] {
   const before = new Set(previous);
   const after = new Set(next);
 
-  const added: string[] = [];
-  const removed: string[] = [];
+  const toggled: string[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const value of after) {
     if (!before.has(value)) {
-      added.push(value);
+      toggled.push(value);
     }
   }
 
   for (const value of before) {
     if (!after.has(value)) {
-      removed.push(value);
+      toggled.push(value);
     }
   }
 
-  return { added, removed };
+  return toggled;
 }
 
 /** The nodes less others' picks and emptied folders. A pick that nests free rows stays as their folder. */

@@ -3,6 +3,7 @@ import { Eye } from "lucide-react";
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useMenuKeys } from "../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
 
@@ -43,6 +44,7 @@ export function ViewStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { isModified } = useMenuKeys();
   const { findOption, setSlice } = useQueryCatalog();
   const { findRequired } = useQuerySlices();
   const { toLinkedViews, toShownView, toViewed } = useShownView();
@@ -51,12 +53,19 @@ export function ViewStrip(
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);
-  const view = toShownView(catalog.views, value, required) ?? CUSTOM_VIEW.slug;
+  const view =
+    toShownView(catalog.views, value, { findOption, required }) ??
+    CUSTOM_VIEW.slug;
   const shown = findOption(views, view);
   const menu: QueryMenuModel = {
     items: toNodes([
       CUSTOM_VIEW,
-      ...toLinkedViews(value, catalog.views, { required, setSlice, toHref }),
+      ...toLinkedViews(value, catalog.views, {
+        isModified,
+        required,
+        setSlice,
+        toHref,
+      }),
     ]),
     multiple: false,
     onValueChange: toSingle((next) => {

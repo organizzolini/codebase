@@ -1,5 +1,4 @@
 import { renderHook } from "@testing-library/react";
-/* cspell:words operaque */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useLexemeWords } from "./use-lexeme-words";

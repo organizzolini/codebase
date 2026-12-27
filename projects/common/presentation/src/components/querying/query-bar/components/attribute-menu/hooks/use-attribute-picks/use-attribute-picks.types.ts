@@ -13,6 +13,11 @@ import type {
 
 /** What the query has picked. */
 export interface UseAttributePicksResult {
+  keepRequired: (
+    next: readonly QueryFilterRule[],
+    previous: readonly QueryFilterRule[],
+    required: ReadonlySet<QueryFilterRule>,
+  ) => readonly QueryFilterRule[];
   pickedSlugs: (
     index: AttributeIndex,
     query: QueryState,

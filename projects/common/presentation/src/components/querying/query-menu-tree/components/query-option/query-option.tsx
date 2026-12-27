@@ -66,9 +66,11 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
-      {...makeToAttributes(hasBox, toRowId)(row, checked, {
+      {...toAttributes(row, checked, {
+        hasBox,
         multiple: tree.multiple,
         prefix: tree.idPrefix ?? labelId,
+        toRowId,
       })}
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
@@ -114,25 +116,26 @@ export function QueryOption(
 // 🔏 Private Functions
 
 /** A row's id, and whether it opens as a branch or is checked. */
-function makeToAttributes(
-  hasBox: UseMenuValuesResult["hasBox"],
-  toRowId: UseMenuRowsResult["toRowId"],
-): (
+function toAttributes(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
-  { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
-) => Record<string, boolean | string> {
-  return (
-    row: QueryMenuRow,
-    checked: "mixed" | boolean,
-    { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
-  ): Record<string, boolean | string> => {
-    const isCheckable = row.isBranch
-      ? hasBox(row.node, multiple)
-      : row.node.input === undefined;
-    const box = multiple && isCheckable ? { "aria-checked": checked } : {};
-    const own = { id: toRowId(prefix, row.key), ...box };
+  {
+    hasBox,
+    multiple,
+    prefix,
+    toRowId,
+  }: Readonly<{
+    hasBox: UseMenuValuesResult["hasBox"];
+    multiple: boolean;
+    prefix: string;
+    toRowId: UseMenuRowsResult["toRowId"];
+  }>,
+): Record<string, boolean | string> {
+  const isCheckable = row.isBranch
+    ? hasBox(row.node, multiple)
+    : row.node.input === undefined;
+  const box = multiple && isCheckable ? { "aria-checked": checked } : {};
+  const own = { id: toRowId(prefix, row.key), ...box };
 
-    return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
-  };
+  return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
 }
