@@ -1,6 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import { DEFAULT_OPTIONS } from "../use-skyfield/skyfield.constants";
@@ -105,7 +104,7 @@ function readTargetCamera(
   );
 
   return {
-    active: parseLayoutName(search["layout"]) === "skyfield",
+    active: search["layout"] === "skyfield",
     altitudeDegrees:
       overrides.bottomAltitudeDegrees + DEFAULT_CENTER_ALTITUDE_OFFSET,
     focus: typeof focus === "string" ? focus : undefined,

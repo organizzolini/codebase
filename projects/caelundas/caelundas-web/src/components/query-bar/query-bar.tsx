@@ -13,7 +13,6 @@ import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
-import { toSymbolsFacet } from "./hooks/use-calendar-query/use-calendar-query.utilities";
 import { useGroupCapabilities } from "./hooks/use-group-capabilities/use-group-capabilities";
 import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
 import { DISPLAY_MENUS } from "./query-string.constants";
@@ -112,7 +111,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             <DisplayStrip
               catalog={offered}
               className="contents"
-              facets={{ after: [toSymbolsFacet(query)] }}
+              facets={{ after: [query.symbolsFacet] }}
               items={sky.items}
               menus={DISPLAY_MENUS}
               onChange={handleChange}

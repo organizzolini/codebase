@@ -1,7 +1,5 @@
 import { DAYS_PER_WEEK } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
-import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
-import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
 
 import {
   BUFFER_DAYS,
@@ -207,6 +205,91 @@ export function getRangeDays(
 }
 
 /**
+ * The timeline's axis days at a scale, from Sunday for weeks.
+ */
+export function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
+
+  if (scale === "day") {
+    return { end: new Date(day.getTime() + DAY_MILLISECONDS), start: day };
+  }
+
+  if (scale === "week") {
+    const sunday = new Date(
+      day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,
+    );
+
+    return {
+      end: new Date(sunday.getTime() + WEEK_DAYS * DAY_MILLISECONDS),
+      start: sunday,
+    };
+  }
+
+  if (scale === "month") {
+    return {
+      end: new Date(Date.UTC(year, month + 1, 1)),
+      start: new Date(Date.UTC(year, month, 1)),
+    };
+  }
+
+  return {
+    end: new Date(Date.UTC(year + 1, 0, 1)),
+    start: new Date(Date.UTC(year, 0, 1)),
+  };
+}
+
+/**
+ * The days a layout shows, from UTC midnight to UTC midnight.
+ */
+export function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
+  // Built here rather than by the timeline's own days, to keep the call stacks shallow.
+  if (layout === "calendar-year") {
+    return {
+      end: new Date(Date.UTC(anchor.getUTCFullYear() + 1, 0, 1)),
+      start: new Date(Date.UTC(anchor.getUTCFullYear(), 0, 1)),
+    };
+  }
+
+  const day = new Date(
+    Date.UTC(
+      anchor.getUTCFullYear(),
+      anchor.getUTCMonth(),
+      anchor.getUTCDate(),
+    ),
+  );
+
+  if (layout === "calendar-month") {
+    const first = new Date(
+      Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1),
+    );
+    const next = new Date(
+      Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 1),
+    );
+
+    return {
+      end: new Date(next.getTime() + MONTH_TRAILING_DAYS * DAY_MILLISECONDS),
+      start: new Date(first.getTime() + -MONTH_LEADING_DAYS * DAY_MILLISECONDS),
+    };
+  }
+
+  if (layout === "calendar-week") {
+    // Weeks start on Sunday, as the calendar draws them.
+    const sunday = new Date(
+      day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,
+    );
+
+    return {
+      end: new Date(sunday.getTime() + WEEK_DAYS * DAY_MILLISECONDS),
+      start: sunday,
+    };
+  }
+
+  return { end: new Date(day.getTime() + DAY_MILLISECONDS), start: day };
+}
+
+/**
  * Reads a `YYYY-MM-DD` search parameter as the day the calendar shows,
  * defaulting to today's date where the page is open.
  */
@@ -221,55 +304,10 @@ export function parseCalendarDate(date: string | undefined, today: Date): Date {
 }
 
 /**
- * The days a layout shows by default around a day: its period, else the month.
- */
-export function periodDates(
-  layout: LayoutName,
-  day: string,
-  scale: TimelineScale = "month",
-): readonly [string, string] {
-  if (layout === "calendar-day") return [day, day];
-
-  // The day is given, so this reads it as `parseCalendarDate` does, at noon UTC.
-  const anchor = new Date(`${day}T12:00:00Z`);
-
-  const span =
-    layout === "calendar-month"
-      ? getGridDays(anchor)
-      : layout === "calendar-week" || layout === "calendar-year"
-        ? getVisibleDays(layout, anchor)
-        : getTimelineDays(layout === "timeline" ? scale : "month", anchor);
-
-  return toDays(span);
-}
-
-/**
  * An instant a number of whole days later, or earlier for a negative one.
  */
 export function shiftDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MILLISECONDS);
-}
-
-/**
- * The dates a layout shows of a range: a calendar's period, else the range itself, the table's, Charts' and Totals' at most 366 days.
- */
-export function snapDates(
-  layout: LayoutName,
-  dates: readonly [string, string],
-): readonly [string, string] {
-  if (
-    layout === "calendar-day" ||
-    layout === "calendar-week" ||
-    layout === "calendar-month" ||
-    layout === "calendar-year"
-  ) {
-    return periodDates(layout, framedDay(dates));
-  }
-
-  const [first, last] = dates;
-  const limit = addCalendarDays(first, MAXIMUM_DAYS - 1);
-
-  return isYearBounded(layout) && last > limit ? [first, limit] : dates;
 }
 
 /**
@@ -320,114 +358,14 @@ export function toRangeDates(
   };
 }
 
+// 🔏 Private Functions
+
 /**
  * Anchors a calendar day at noon UTC, which falls on that same day in every
  * zone from UTC-11 to UTC+11.
  */
 function anchorDay(year: number, monthIndex: number, day: number): Date {
   return new Date(Date.UTC(year, monthIndex, day, 12));
-}
-
-// 🔏 Private Functions
-
-/**
- * The weeks a month's grid draws, from UTC midnight to UTC midnight.
- */
-function getGridDays(anchor: Date): DateSpan {
-  const year = anchor.getUTCFullYear();
-  const month = anchor.getUTCMonth();
-  const first = new Date(Date.UTC(year, month, 1));
-  const last = new Date(Date.UTC(year, month + 1, 0));
-
-  return {
-    end: new Date(Date.UTC(year, month + 1, WEEK_DAYS - last.getUTCDay())),
-    start: new Date(Date.UTC(year, month, 1 - first.getUTCDay())),
-  };
-}
-
-/**
- * The timeline's axis days at a scale, from Sunday for weeks.
- */
-function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
-  const year = anchor.getUTCFullYear();
-  const month = anchor.getUTCMonth();
-  const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
-
-  if (scale === "day") {
-    return { end: new Date(day.getTime() + DAY_MILLISECONDS), start: day };
-  }
-
-  if (scale === "week") {
-    const sunday = new Date(
-      day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,
-    );
-
-    return {
-      end: new Date(sunday.getTime() + WEEK_DAYS * DAY_MILLISECONDS),
-      start: sunday,
-    };
-  }
-
-  if (scale === "month") {
-    return {
-      end: new Date(Date.UTC(year, month + 1, 1)),
-      start: new Date(Date.UTC(year, month, 1)),
-    };
-  }
-
-  return {
-    end: new Date(Date.UTC(year + 1, 0, 1)),
-    start: new Date(Date.UTC(year, 0, 1)),
-  };
-}
-
-/**
- * The days a layout shows, from UTC midnight to UTC midnight.
- */
-function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
-  // Built here rather than by the timeline's own days, to keep the call stacks shallow.
-  if (layout === "calendar-year") {
-    return {
-      end: new Date(Date.UTC(anchor.getUTCFullYear() + 1, 0, 1)),
-      start: new Date(Date.UTC(anchor.getUTCFullYear(), 0, 1)),
-    };
-  }
-
-  const day = new Date(
-    Date.UTC(
-      anchor.getUTCFullYear(),
-      anchor.getUTCMonth(),
-      anchor.getUTCDate(),
-    ),
-  );
-
-  if (layout === "calendar-month") {
-    const first = new Date(
-      Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1),
-    );
-    const next = new Date(
-      Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, 1),
-    );
-
-    return {
-      end: new Date(next.getTime() + MONTH_TRAILING_DAYS * DAY_MILLISECONDS),
-      start: new Date(first.getTime() + -MONTH_LEADING_DAYS * DAY_MILLISECONDS),
-    };
-  }
-
-  if (layout === "calendar-week") {
-    // Weeks start on Sunday, as the calendar draws them.
-    const sunday = new Date(
-      day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,
-    );
-
-    return {
-      end: new Date(sunday.getTime() + WEEK_DAYS * DAY_MILLISECONDS),
-      start: sunday,
-    };
-  }
-
-  return { end: new Date(day.getTime() + DAY_MILLISECONDS), start: day };
 }
 
 /**

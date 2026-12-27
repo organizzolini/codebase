@@ -4,12 +4,10 @@ import { SAMPLE_ROWS } from "../../../../../../../testing/calendar/calendar-buil
 
 import {
   expandQuery,
-  toAttributeIcon,
   toLayoutAttributes,
 } from "./calendar-attributes.utilities";
 
 import type { LayoutContext } from "./use-calendar-catalog.types";
-import type { Attribute } from "@codebase/presentation";
 
 const offered = (
   context: LayoutContext,
@@ -137,27 +135,6 @@ describe("the calendar's attributes", () => {
       expect(
         expandQuery({ sorting: { levels } }, []).sorting?.levels,
       ).toHaveLength(8);
-    });
-  });
-
-  describe(toAttributeIcon, () => {
-    it("draws a sort's own icon, else the attribute's, and none for a bare root", () => {
-      const attributes = toLayoutAttributes(SAMPLE_ROWS, {});
-      const toIcon = toAttributeIcon(attributes, [
-        { icon: "counted", name: "Count", slug: "count" },
-      ]);
-      const find = (wanted: string): Attribute => {
-        const found = attributes.find(({ slug }) => slug === wanted);
-
-        if (found === undefined) throw new Error(`No attribute ${wanted}.`);
-
-        return found;
-      };
-
-      expect(toIcon({ ...find("body"), slug: "count" })).toBe("counted");
-      expect(toIcon(find("body"))).toBeDefined();
-      expect(toIcon(find("body-sun"))).toBeDefined();
-      expect(toIcon({ ...find("root-body"), icon: null })).toBeUndefined();
     });
   });
 });

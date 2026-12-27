@@ -15,6 +15,10 @@ export interface UseLayoutNamesResult {
    */
   getDefaultLayout: (isWide: boolean) => LayoutName;
   /**
+   * Reads a value as a layout, or nothing.
+   */
+  parseLayoutName: (value: unknown) => LayoutName | undefined;
+  /**
    * The event calendar's view for one of the app's grid layouts.
    */
   toEventCalendarView: (view: GridLayoutName) => CalendarView;

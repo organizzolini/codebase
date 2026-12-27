@@ -10,7 +10,7 @@ import { createEventGroupFields } from "../../../../../query-bar/hooks/use-layou
 import {
   readDates,
   readDateView,
-  toFilterEdit,
+  readRules,
 } from "../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { readOpeningLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import {
@@ -152,4 +152,12 @@ function splitSort(
   }
 
   return [...split.values()];
+}
+
+/** A link's rules apart from its days, and the days, for the strips' writer. */
+function toFilterEdit(filter: readonly QueryFilterRule[]): Readonly<{
+  dates: null | readonly [string, string];
+  rules: QueryFilterRule[];
+}> {
+  return { dates: readDates(filter) ?? null, rules: readRules(filter) };
 }

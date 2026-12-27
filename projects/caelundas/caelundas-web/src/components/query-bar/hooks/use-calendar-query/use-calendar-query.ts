@@ -1,22 +1,19 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { Shapes, Smile } from "lucide-react";
+import { createElement, useMemo } from "react";
 
 import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { toColumnsSearch } from "../../components/select-strip/select-strip.utilities";
 import { PAGE_SIZES } from "../../query-string.constants";
-import {
-  defaultPage,
-  readSelectedColumns,
-  toCalendarQuery,
-  toQueryString,
-} from "../../query-string.utilities";
+import { defaultPage, readSelectedColumns } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+
+import { useQueryLink } from "./hooks/use-query-link/use-query-link";
 
 import type {
   UseCalendarQueryProperties,
   UseCalendarQueryResult,
 } from "./use-calendar-query.types";
-import type { QueryState } from "@codebase/presentation";
+import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -45,6 +42,7 @@ export function useCalendarQuery(
   });
   const { catalog: metricCatalog } = useMetricCatalog();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const { toCalendarQuery, toColumnsSearch, toQueryString } = useQueryLink();
 
   // 🏗 Setup
   const value = toCalendarQuery(search, {
@@ -119,6 +117,7 @@ export function useCalendarQuery(
     onColumnsChange,
     onPageChange,
     pagination: search.pagination ?? defaultPage(),
+    symbolsFacet: toSymbolsFacet(value, onChange),
     toSearch,
     value,
   };
@@ -134,4 +133,27 @@ function toEntry({
   viewing,
 }: QueryState): unknown[] {
   return [grouping, selecting, sorting, viewing];
+}
+
+/** The Display strip's one facet: which symbols are drawn, a press switching them. */
+function toSymbolsFacet(
+  value: QueryState,
+  onChange: UseCalendarQueryResult["onChange"],
+): QueryFacetModel {
+  const isEmojis = value.display.includes("emojis");
+
+  return {
+    icon: createElement(isEmojis ? Smile : Shapes, { "aria-hidden": "true" }),
+    key: "symbols",
+    label: isEmojis ? "Emojis" : "Glyphs",
+    onPress: () => {
+      onChange({
+        ...value,
+        display: isEmojis
+          ? value.display.filter((slug) => slug !== "emojis")
+          : [...value.display, "emojis"],
+      });
+    },
+    title: isEmojis ? "Emojis, switch to glyphs" : "Glyphs, switch to emojis",
+  };
 }

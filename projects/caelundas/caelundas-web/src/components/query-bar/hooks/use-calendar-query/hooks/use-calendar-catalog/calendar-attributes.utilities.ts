@@ -2,14 +2,9 @@
  * Utilities because the calendar route's loader calls them (`calendar-loader.utilities`), where no hook can run.
  */
 
-import { createElement } from "react";
-
 import { expandLevels } from "@codebase/presentation";
 
-import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { getSelectedColumnIds } from "../../../../../calendar-frame/events-api.utilities";
-import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
-import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
 import {
   MAXIMUM_SORTED_ATTRIBUTES,
   NAME_COLUMN,
@@ -25,10 +20,24 @@ import type {
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { LayoutContext } from "./use-calendar-catalog.types";
-import type { Attribute, QueryCatalogOption } from "@codebase/presentation";
-import type { ReactNode } from "react";
+import type { Attribute } from "@codebase/presentation";
 
 // 🌎 Public Functions
+
+/** The grouping's levels written out; none where nothing is left. */
+export function expandGrouped(
+  attributes: readonly Attribute[],
+  grouping: LevelsGrouping | undefined,
+): LevelsGrouping | undefined {
+  const levels: string[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const level of expandLevels(attributes, grouping?.levels ?? [])) {
+    if (!isRoot(attributes, level)) levels.push(level);
+  }
+
+  return grouping && levels.length > 0 ? { ...grouping, levels } : undefined;
+}
 
 /**
  * The query's levels as the site reads them: each root written out as the attributes the layout offers, and none left empty.
@@ -55,26 +64,6 @@ export function expandQuery(
   };
 }
 
-/** The icon an attribute or sort stands for: its sort's, else its glyph. */
-export function toAttributeIcon(
-  attributes: readonly Attribute[],
-  sorts: readonly QueryCatalogOption[],
-): (attribute: Attribute) => ReactNode {
-  const known = new Map<string, Attribute>();
-  const drawn = new Map<string, ReactNode>();
-
-  for (const attribute of attributes) known.set(attribute.slug, attribute);
-  for (const { icon, slug } of sorts) drawn.set(slug, icon);
-
-  return (attribute): ReactNode => {
-    if (drawn.has(attribute.slug)) return drawn.get(attribute.slug);
-
-    const parent = known.get(attribute.parents[0]?.slug ?? "");
-
-    return toGlyph(attribute, parent);
-  };
-}
-
 /**
  * The API's attributes as a layout offers them, with the table's name column.
  */
@@ -98,8 +87,14 @@ export function toLayoutAttributes(
 
     const isValue = !parent.slug.startsWith(ROOT_PREFIX);
 
+    const steps: typeof row.groupingSteps = [];
+
+    for (const step of row.groupingSteps) {
+      if (isOfferedGroup(step.slug, layout)) steps.push(step);
+    }
+
     attributes.push({
-      ...toLayoutAttribute(row, { isValue, layout, shown }),
+      ...toLayoutAttribute(row, { isValue, layout, shown, steps }),
       isSortable: isSortableOn(row, { isMetric, isTable, isValue, shown }),
     });
   }
@@ -110,21 +105,6 @@ export function toLayoutAttributes(
 }
 
 // 🔏 Private Functions
-
-/** The grouping's levels written out; none where nothing is left. */
-function expandGrouped(
-  attributes: readonly Attribute[],
-  grouping: LevelsGrouping | undefined,
-): LevelsGrouping | undefined {
-  const levels: string[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of expandLevels(attributes, grouping?.levels ?? [])) {
-    if (!isRoot(attributes, level)) levels.push(level);
-  }
-
-  return grouping && levels.length > 0 ? { ...grouping, levels } : undefined;
-}
 
 /** The sorts written out, each attribute once. */
 function expandSorted(
@@ -174,24 +154,6 @@ function isSortableOn(
   return isSortable && (!isTable || shown.has(slug));
 }
 
-/** An attribute's glyph: a root's heads its attributes, a value's is its own. */
-function toGlyph(
-  { icon, name, slug }: Attribute,
-  parent: Attribute | undefined,
-): ReactNode {
-  if (parent === undefined) {
-    return icon ? createElement(AttributeIcon, { name: icon }) : undefined;
-  }
-
-  const isValue = parent.parents.length > 0;
-
-  return createElement(AttributeLead, {
-    icon: icon ?? undefined,
-    ...(isValue && { id: slug }),
-    label: isValue ? `${parent.name}${NAME_SEPARATOR}${name}` : name,
-  });
-}
-
 /** An attribute or value of a root's, with what the layout lets it do. */
 function toLayoutAttribute(
   row: AttributeFieldsFragment,
@@ -199,20 +161,16 @@ function toLayoutAttribute(
     isValue,
     layout,
     shown,
+    steps,
   }: Readonly<{
     isValue: boolean;
     layout: LayoutName;
     shown: ReadonlySet<string>;
+    /** The grouping steps the layout offers. */
+    steps: AttributeFieldsFragment["groupingSteps"];
   }>,
 ): Attribute {
   const isTable = layout === "table";
-  const steps: typeof row.groupingSteps = [];
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const step of row.groupingSteps) {
-    if (isOfferedGroup(step.slug, layout)) steps.push(step);
-  }
-
   return {
     ...row,
     groupingSteps: steps,
