@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ProjectMovesService } from "../project-moves/project-moves.service";
 
+import type { Moves } from "../project-moves/project-moves.types";
 import type { ListFileMovesArguments } from "./file-moves.types";
 
 /**
@@ -21,65 +22,74 @@ export class FileMovesService {
 
   // 🔏 Private Methods
 
-  /** Where a file is if it kept its place in its project. */
-  private followProject(
-    file: string,
-    projectMoves: ReadonlyMap<string, string>,
-  ): string {
-    let deepest = -1;
-    let followed = file;
+  /** Where a file is if it went along with its project, or stayed with none. */
+  private followProject(file: string, projectMoves: Moves): string | undefined {
+    const holder = this.projectMovesService.findHolder(file, [
+      ...projectMoves.keys(),
+    ]);
 
-    for (const [from, to] of projectMoves) {
-      const prefix = from === "." ? "" : `${from}/`;
+    if (holder === undefined) return file;
 
-      // The deepest project holding the file is its own.
-      if (file.startsWith(prefix) && prefix.length > deepest) {
-        deepest = prefix.length;
-        followed = path.posix.join(to, file.slice(prefix.length));
-      }
-    }
+    const folder = projectMoves.get(holder);
 
-    return followed;
+    return folder && path.posix.join(folder, path.posix.relative(holder, file));
+  }
+
+  /**
+   * The places git renamed files to. One edited in place claims its own, unless its project came from another folder.
+   */
+  private listTaken(
+    renames: ReadonlyMap<string, string>,
+    projectMoves: Moves,
+  ): Set<string> {
+    const { projectMovesService } = this;
+
+    return new Set(
+      [...renames].flatMap(([from, to]) => {
+        const holder =
+          projectMovesService.findHolder(to, [...projectMoves.values()]) ?? ".";
+        const before = projectMovesService.findFolderBefore(
+          holder,
+          projectMoves,
+        );
+
+        return from !== to || before === holder ? [to] : [];
+      }),
+    );
   }
 
   // 🌎 Public Methods
 
-  /** Each moved file's path before, to the one after. A file too rewritten for git to follow goes along with its project. */
+  /**
+   * Each moved file's path before, to the one after. One git did not follow goes with its project, nowhere when that was replaced.
+   */
   list({
     branch,
     projectMoves,
     workingDirectory,
-  }: ListFileMovesArguments): Map<string, string> {
-    const folder = path
-      .relative(branch.root, workingDirectory)
-      .replaceAll("\\", "/");
-    const moves = this.projectMovesService.listRenames(
+  }: ListFileMovesArguments): Map<string, string | undefined> {
+    const relative = this.projectMovesService.pathsFrom(
       branch,
       workingDirectory,
     );
-    // Git lists a file edited in place as renamed to itself, which says
-    // nothing of a project that left: another's file may be there now.
-    const taken = new Set(
-      [...moves]
-        .filter(
-          ([from, to]) =>
-            from !== to || this.followProject(from, projectMoves) === from,
-        )
-        .map(([, to]) => to),
+    const renames = this.projectMovesService.listRenames(
+      branch,
+      workingDirectory,
     );
+    const moves = new Map<string, string | undefined>(renames);
     const present = new Set(
-      branch.after.paths.map((file) => path.posix.relative(folder, file)),
+      branch.after.paths.map((location) => relative(location)),
     );
+    const taken = this.listTaken(renames, projectMoves);
 
-    for (const location of branch.before.paths) {
-      const file = path.posix.relative(folder, location);
+    for (const file of branch.before.paths.map((each) => relative(each))) {
+      const isRenamed = (renames.get(file) ?? file) !== file;
       const followed = this.followProject(file, projectMoves);
 
       if (
-        followed !== file &&
-        (moves.get(file) ?? file) === file &&
-        present.has(followed) &&
-        !taken.has(followed)
+        !isRenamed &&
+        (followed === undefined ||
+          (followed !== file && present.has(followed) && !taken.has(followed)))
       ) {
         moves.set(file, followed);
       }

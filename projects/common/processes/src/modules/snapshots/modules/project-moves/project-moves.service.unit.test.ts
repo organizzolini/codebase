@@ -56,7 +56,9 @@ describe(ProjectMovesService, () => {
   }
 
   /** Each project's folder before to its folder after, from the root. */
-  function pair(...sides: Parameters<typeof branchOf>): [string, string][] {
+  function pair(
+    ...sides: Parameters<typeof branchOf>
+  ): [string, string | undefined][] {
     return [
       ...service.pairProjects({
         branch: branchOf(...sides),
@@ -113,6 +115,29 @@ describe(ProjectMovesService, () => {
     ).toStrictEqual([]);
   });
 
+  it("counts a file for the folder at the top it is in, not for the root around it", () => {
+    expect(
+      pair(
+        {
+          ...project("old", "old", ["a.ts", "b.ts"]),
+          ...project(".", "all", []),
+        },
+        {
+          ...project("new", "new", ["a.ts", "b.ts"]),
+          ...project(".", "all", []),
+        },
+        {
+          "old/a.ts": "new/a.ts",
+          "old/b.ts": "new/b.ts",
+          "old/project.json": "new/project.json",
+        },
+      ),
+    ).toStrictEqual([
+      [".", "."],
+      ["old", "new"],
+    ]);
+  });
+
   it("pairs a renamed project more than half of whose files moved, not half", () => {
     const before = project("old", "old", ["a.ts", "b.ts", "c.ts"]);
     const after = project("new", "new", ["a.ts", "b.ts", "c.ts"]);
@@ -134,7 +159,7 @@ describe(ProjectMovesService, () => {
       [["app", "app"]],
     );
     expect(pair(before, project("app", "new", ["c.ts", "d.ts"]))).toStrictEqual(
-      [],
+      [["app", undefined]],
     );
   });
 
@@ -192,17 +217,18 @@ describe(ProjectMovesService, () => {
     ).toStrictEqual([["a", "a"]]);
   });
 
-  it("finds the folder a project had before, and none for one in a folder another left", () => {
+  it("finds the folder a project had before, and none for one in the folder of another", () => {
     const moves = new Map([
       ["lib", "moved"],
+      ["replaced", undefined],
       ["stayed", "stayed"],
     ]);
 
     expect(
-      ["moved", "stayed", "lib", "unpaired"].map((folder) =>
+      ["moved", "stayed", "lib", "replaced", "unpaired"].map((folder) =>
         service.findFolderBefore(folder, moves),
       ),
-    ).toStrictEqual(["lib", "stayed", undefined, "unpaired"]);
+    ).toStrictEqual(["lib", "stayed", undefined, undefined, "unpaired"]);
   });
 
   it("follows the files of the one of two namesakes that moved", () => {

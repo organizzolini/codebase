@@ -52,6 +52,7 @@ export { LinksService } from "./modules/snapshots/modules/links/links.service";
 export type { LinkArguments } from "./modules/snapshots/modules/links/links.types";
 export { ProjectMovesModule } from "./modules/snapshots/modules/project-moves/project-moves.module";
 export { ProjectMovesService } from "./modules/snapshots/modules/project-moves/project-moves.service";
+export type { Moves } from "./modules/snapshots/modules/project-moves/project-moves.types";
 export { InvalidPrefixError } from "./modules/snapshots/modules/scratch/scratch.constants";
 export { ScratchModule } from "./modules/snapshots/modules/scratch/scratch.module";
 export { ScratchService } from "./modules/snapshots/modules/scratch/scratch.service";

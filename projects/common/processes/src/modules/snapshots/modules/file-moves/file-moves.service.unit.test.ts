@@ -70,32 +70,41 @@ describe(FileMovesService, () => {
   });
 
   // Git lists a file edited in place as renamed to itself.
-  it("takes an edited file along with a project that swapped its folder", async () => {
+  it("takes an edited file along with its project into a folder another left", async () => {
     const { instance: service } = await buildTestingModule(FileMovesService, {
       imports: [ProjectMovesModule],
     });
-    const paths = ["kept/e.ts", "lib/a.ts", "other/a.ts"];
+    const paths = ["kept/e.ts", "lib/a.ts", "other/a.ts", "other/nested/a.ts"];
 
     const moves = service.list({
       branch: {
         after: { directory: "/after", paths },
-        before: { directory: "/before", paths: [...paths, "gone/e.ts"] },
+        before: {
+          directory: "/before",
+          paths: [...paths, "gone/e.ts", "lib/nested/a.ts"],
+        },
         files: [],
         renames: new Map(paths.map((file) => [file, file])),
         root: "/repository",
       },
       projectMoves: new Map([
+        [".", "."],
         ["gone", "kept"],
+        ["kept", undefined],
         ["lib", "other"],
         ["other", "lib"],
+        ["other/nested", "other/nested"],
       ]),
       workingDirectory: "/repository",
     });
 
     expect(Object.fromEntries(moves)).toStrictEqual({
-      "kept/e.ts": "kept/e.ts",
+      "gone/e.ts": "kept/e.ts",
+      // The project it was in is gone, and the file there now is another's.
+      "kept/e.ts": undefined,
       "lib/a.ts": "other/a.ts",
       "other/a.ts": "lib/a.ts",
+      "other/nested/a.ts": "other/nested/a.ts",
     });
   });
 });

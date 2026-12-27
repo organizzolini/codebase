@@ -17,6 +17,10 @@ export const MANIFEST_NAMES: readonly string[] = [
 /** The part of a manifest that names its project. */
 export const manifestSchema = z.object({ name: z.string().min(1) });
 
+/** Orders the folders above one file; `.` is above them all. */
+export const depthOf = (folder: string): number =>
+  folder === "." ? 0 : folder.length;
+
 /** The folder a manifest makes a project; none for any other file. */
 export const folderOfManifest = (file: string): string | undefined =>
   MANIFEST_NAMES.includes(path.posix.basename(file))

@@ -2,11 +2,14 @@
 
 import type { Branch } from "../../snapshots.types";
 
-/** The project a file was in, and is in now. */
+/** The folders of the projects a file was and is in. */
 export interface FileMove {
-  from: PlacedProject | undefined;
-  to: PlacedProject | undefined;
+  from: string | undefined;
+  to: string | undefined;
 }
+
+/** Where each path went: undefined when another project replaced it. */
+export type Moves = ReadonlyMap<string, string | undefined>;
 
 /** What pairing the projects of a branch's two sides reads. */
 export interface PairProjectsArguments {
