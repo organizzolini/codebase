@@ -42,9 +42,10 @@ export class TypescriptProjectService {
     return false;
   }
 
-  /** The configurations referenced from within a project's folder. */
+  /** The configurations one references within a project's folder. */
   private listReferences(
     { absoluteRoot, nestedRoots = [] }: TypescriptProject,
+    configurationPath: string,
     references: readonly ts.ProjectReference[] = [],
   ): string[] {
     const listed: string[] = [];
@@ -56,6 +57,13 @@ export class TypescriptProjectService {
         this.isBeneath(referenced, [absoluteRoot]) &&
         !this.isBeneath(referenced, nestedRoots)
       ) {
+        if (!existsSync(referenced)) {
+          throw new TypescriptProjectConfigurationError({
+            configurationPath,
+            messages: [`it references ${referenced}, which does not exist`],
+          });
+        }
+
         listed.push(referenced);
       }
     }
@@ -163,6 +171,7 @@ export class TypescriptProjectService {
       if (fileNames.length === 0 && errors.length === 0) {
         for (const referenced of this.listReferences(
           project,
+          tsconfigPath,
           projectReferences,
         )) {
           paths.add(referenced);

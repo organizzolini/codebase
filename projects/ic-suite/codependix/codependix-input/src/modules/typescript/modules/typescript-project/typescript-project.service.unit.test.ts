@@ -152,6 +152,20 @@ describe(TypescriptProjectService, () => {
     expect(projectProgram.project).toBe(project);
   });
 
+  it("names a referenced tsconfig that does not exist, and the one that names it", async () => {
+    const project = await buildProject({
+      configuration: JSON.stringify({
+        files: [],
+        references: [{ path: "./tsconfig.lib.json" }],
+      }),
+      name: "missing",
+    });
+
+    expect(() => service.buildProgram(project)).toThrow(
+      `Could not read ${project.tsconfigPath}: it references ${path.join(path.dirname(project.tsconfigPath), "tsconfig.lib.json")}, which does not exist`,
+    );
+  });
+
   it("follows a tsconfig without files into those it references", async () => {
     const project = await buildProject({
       configuration: JSON.stringify({
