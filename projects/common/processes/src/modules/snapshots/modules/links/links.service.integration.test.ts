@@ -18,13 +18,15 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 // The package's surface, which callers name these from.
 import { NotInstalledError } from "../../../../index";
 
+import { PNP_FILE } from "./links.constants";
 import { LinksService } from "./links.service";
 
 /** A package's manifest. */
 const manifest = (
   name: string,
   dependencies: Record<string, string> = {},
-): string => JSON.stringify({ dependencies, name });
+  version?: string,
+): string => JSON.stringify({ dependencies, name, version });
 
 /** The folder `.pnpm` keeps an external package in. */
 const stored = (name: string): string =>
@@ -40,6 +42,35 @@ const PROJECTS = {
   }),
   "projects/core/package.json": manifest("@scope/core"),
 };
+
+/** A checkout as npm installs it: every link at `folder`'s root, ranges plain. */
+function createHoistedWorkspace(
+  folder: string,
+  snapshotFiles: Record<string, string>,
+): { directory: string; root: string } {
+  const root = realpathSync(createTemporaryDirectory("links-checkout"));
+  const directory = realpathSync(createTemporaryDirectory("links-snapshot"));
+  const place = (name: string): string => path.join(folder, name);
+
+  writeFileTree(root, {
+    [place("node_modules/external/package.json")]: manifest("external"),
+    [place("node_modules/library/package.json")]: manifest(
+      "library",
+      {},
+      "9.0.0",
+    ),
+    [place("packages/core/package.json")]: manifest("core", {}, "1.2.0"),
+  });
+  symlink(root, place("node_modules/core"), place("packages/core"));
+  writeFileTree(
+    directory,
+    Object.fromEntries(
+      Object.entries(snapshotFiles).map(([name, text]) => [place(name), text]),
+    ),
+  );
+
+  return { directory, root };
+}
 
 /** A checkout as pnpm installs it, and a snapshot of its files. */
 function createWorkspace(snapshotFiles: Record<string, string> = {}): {
@@ -76,15 +107,20 @@ function createWorkspace(snapshotFiles: Record<string, string> = {}): {
   return { directory, root };
 }
 
-/** Links a snapshot with the service. */
-async function link(workspace: {
+/** Links a snapshot with the service, from the checkout's root by default. */
+async function link({
+  directory,
+  root,
+  workingDirectory = root,
+}: {
   directory: string;
   root: string;
+  workingDirectory?: string;
 }): Promise<void> {
   const { instance } = await buildTestingModule(LinksService);
   const service: LinksService = instance;
 
-  service.link(workspace);
+  service.link({ directory, root, workingDirectory });
 }
 
 /** Every entry under a folder, with where each link points. */
@@ -352,14 +388,165 @@ describe(LinksService, () => {
     expect(list(root)).toStrictEqual(before);
   });
 
-  it("says to install when the checkout has no packages", async () => {
+  it.each(["*", "", "^1.0.0", "1.x", ">=1.1.0 <2", "workspace:^"])(
+    "links a dependency asking for `%s` to the snapshot's package satisfying it",
+    async (range) => {
+      expect.hasAssertions();
+
+      // Renamed since, so nothing the checkout installed has this name.
+      const { directory, root } = createHoistedWorkspace("", {
+        "packages/app/package.json": manifest("app", { renamed: range }),
+        "packages/core/package.json": manifest("renamed", {}, "1.2.0"),
+      });
+      await link({ directory, root });
+
+      expect(
+        realpathSync(path.join(directory, "packages/app/node_modules/renamed")),
+      ).toBe(path.join(directory, "packages/core"));
+    },
+  );
+
+  it.each([
+    ["the installed package", "^9.0.0", "node_modules/library"],
+    ["the installed package", "catalog:", "node_modules/library"],
+    ["the snapshot's", "~2.0.0", "packages/library"],
+    ["the deeper one satisfying it", "^3.0.0", "packages/fixtures/library"],
+  ])("links to %s for %s", async (_, range, expected) => {
+    expect.hasAssertions();
+
+    const { directory, root } = createHoistedWorkspace("", {
+      "packages/app/package.json": manifest("app", { library: range }),
+      "packages/fixtures/library/package.json": manifest(
+        "library",
+        {},
+        "3.0.0",
+      ),
+      "packages/library/package.json": manifest("library", {}, "2.0.1"),
+    });
+    await link({ directory, root });
+
+    expect(
+      realpathSync(path.join(directory, "packages/app/node_modules/library")),
+    ).toBe(path.join(expected.startsWith("node") ? root : directory, expected));
+  });
+
+  it("keeps the package a hoisted link names over a fixture repeating it", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createHoistedWorkspace("", {
+      "fixtures/core/package.json": manifest("core", {}, "1.2.0"),
+      "packages/app/package.json": manifest("app", { core: "^1.0.0" }),
+      "packages/core/package.json": manifest("core", {}, "1.2.0"),
+    });
+    await link({ directory, root });
+
+    expect(
+      realpathSync(path.join(directory, "packages/app/node_modules/core")),
+    ).toBe(path.join(directory, "packages/core"));
+  });
+
+  it.each(["frontend", "frontend/packages/app"])(
+    "links the packages of a workspace in a subfolder, run from %s",
+    async (folder) => {
+      expect.hasAssertions();
+
+      const { directory, root } = createHoistedWorkspace("frontend", {
+        "packages/app/package.json": manifest("app", { external: "1.0.0" }),
+        "packages/core/package.json": manifest("core", {}, "1.2.0"),
+      });
+      const workingDirectory = path.join(root, folder);
+      mkdirSync(workingDirectory, { recursive: true });
+      await link({ directory, root, workingDirectory });
+      const installed = path.join(directory, "frontend/node_modules");
+
+      expect(existsSync(path.join(directory, "node_modules"))).toBe(false);
+      expect(realpathSync(path.join(installed, "external"))).toBe(
+        path.join(root, "frontend/node_modules/external"),
+      );
+      expect(realpathSync(path.join(installed, "core"))).toBe(
+        path.join(directory, "frontend/packages/core"),
+      );
+      expect(
+        realpathSync(
+          path.join(directory, "frontend/packages/app/node_modules/external"),
+        ),
+      ).toBe(path.join(root, "frontend/node_modules/external"));
+    },
+  );
+
+  it("links nothing at a subfolder the snapshot lacks", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createHoistedWorkspace("frontend", {});
+    await link({
+      directory,
+      root,
+      workingDirectory: path.join(root, "frontend"),
+    });
+
+    expect(readdirSync(directory)).toStrictEqual([]);
+  });
+
+  it("links packages installed above the repository at the snapshot's root", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createHoistedWorkspace("", {
+      "package.json": manifest("nested"),
+    });
+    const nested = path.join(root, "nested");
+    mkdirSync(nested);
+    await link({ directory, root: nested, workingDirectory: nested });
+
+    expect(realpathSync(path.join(directory, "node_modules/external"))).toBe(
+      path.join(root, "node_modules/external"),
+    );
+  });
+
+  it("says what is missing, naming no package manager", async () => {
     expect.hasAssertions();
 
     const { directory, root } = createWorkspace();
     rmSync(path.join(root, "node_modules"), { recursive: true });
 
     await expect(link({ directory, root })).rejects.toThrow(NotInstalledError);
-    await expect(link({ directory, root })).rejects.toThrow(/pnpm install/);
+    await expect(link({ directory, root })).rejects.toThrow(
+      `No node_modules folder in ${root} or above it`,
+    );
+    await expect(link({ directory, root })).rejects.not.toThrow(
+      /pnpm|npm|yarn|Plug/i,
+    );
     expect(existsSync(path.join(directory, "node_modules"))).toBe(false);
+  });
+
+  it.each([
+    ["no node_modules", {}],
+    ["one holding only caches", { "node_modules/.cache/entry": "" }],
+  ])("says Plug'n'Play is not supported, given %s", async (_, files) => {
+    expect.hasAssertions();
+
+    const root = realpathSync(createTemporaryDirectory("links-checkout"));
+    const directory = realpathSync(createTemporaryDirectory("links-snapshot"));
+    writeFileTree(root, { [PNP_FILE]: "", ...files });
+
+    await expect(link({ directory, root })).rejects.toThrow(
+      /Plug'n'Play, which is not supported/,
+    );
+  });
+
+  it("links packages installed below a Plug'n'Play workspace", async () => {
+    expect.hasAssertions();
+
+    const { directory, root } = createWorkspace();
+    const nested = path.join(root, "nested");
+    writeFileTree(root, {
+      "nested/node_modules/own/package.json": manifest("own"),
+      [PNP_FILE]: "",
+    });
+    writeFileTree(directory, { "nested/package.json": manifest("nested") });
+    await link({ directory, root, workingDirectory: nested });
+
+    expect(realpathSync(path.join(directory, "nested/node_modules/own"))).toBe(
+      path.join(nested, "node_modules/own"),
+    );
   });
 });

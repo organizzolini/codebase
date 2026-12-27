@@ -19,18 +19,6 @@ export const CHECKOUT_ARGUMENTS = [
   "--all",
 ];
 
-/** `diff` arguments that list deleted files under the folder, before the refs. */
-export const DELETION_ARGUMENTS = [
-  "diff",
-  "--name-only",
-  "--diff-filter=D",
-  "--no-renames",
-  "--relative",
-  "--ignore-submodules=none",
-  "--no-ext-diff",
-  "-z",
-];
-
 /** `diff-tree` arguments, before the trees; user settings change nothing. */
 export const DIFF_ARGUMENTS = [
   "-c",
@@ -84,16 +72,6 @@ export const SUBMODULE_MODE = "160000";
 
 // 🚨 Errors
 
-/** Raised for a head whose projects the checked-out files may not list. */
-export class HeadNotCheckedOutError extends Error {
-  constructor(head: string) {
-    super(
-      `--head ${head} is not the checked-out commit. A workspace comparison takes its projects from the checked-out files, so it could miss one. Check ${head} out and run it again, or compare one project with that project's own compare target.`,
-    );
-    this.name = "HeadNotCheckedOutError";
-  }
-}
-
 /** Raised when two commits have no history in common, as in a shallow clone. */
 export class NoSharedCommitError extends Error {
   constructor(base: string, head: string) {
@@ -114,9 +92,9 @@ export class NotARepositoryError extends Error {
 
 /** Raised when a ref names no commit of the repository. */
 export class UnknownRevisionError extends Error {
-  constructor(reference: string) {
+  constructor(reference: string, option: "--base" | "--head") {
     super(
-      `"${reference}" names no commit of this repository. Fetch it with \`git fetch origin ${reference.replace(/^origin\//, "")}\`.`,
+      `"${reference}" names no commit of this repository. Fetch it, or name another with ${option}.`,
     );
     this.name = "UnknownRevisionError";
   }

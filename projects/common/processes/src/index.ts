@@ -42,6 +42,13 @@ export type {
   DeliverReportArguments,
   ReadDestinationArguments,
 } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.types";
+export { HeadNotCheckedOutError } from "./modules/snapshots/modules/deletions/deletions.constants";
+export { DeletionsModule } from "./modules/snapshots/modules/deletions/deletions.module";
+export { DeletionsService } from "./modules/snapshots/modules/deletions/deletions.service";
+export type {
+  Deletions,
+  ListDeletionsArguments,
+} from "./modules/snapshots/modules/deletions/deletions.types";
 export { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
 export { EntriesService } from "./modules/snapshots/modules/entries/entries.service";
 export { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
@@ -71,7 +78,6 @@ export type {
 } from "./modules/snapshots/modules/sides/sides.types";
 export {
   GIT_LOCATION_VARIABLES,
-  HeadNotCheckedOutError,
   NoSharedCommitError,
   NotARepositoryError,
   UnknownRevisionError,
@@ -82,7 +88,8 @@ export type {
   Branch,
   ChangedFile,
   CompareArguments,
-  Deletions,
+  PrepareArguments,
+  Revisions,
   Snapshot,
 } from "./modules/snapshots/snapshots.types";
 export { SupervisorModule } from "./modules/supervisor/supervisor.module";

@@ -1,4 +1,5 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -9,6 +10,8 @@ import { ScratchService } from "../scratch/scratch.service";
 
 import {
   DATA_URL_PAYLOAD,
+  HEAP_FLAG,
+  HEAP_SHARE,
   NATIVE_STACK_MARKER,
   NOTHING_RAN,
   SIDE_NAMES,
@@ -60,7 +63,7 @@ export class SidesService {
 
   // 🔏 Private Methods
 
-  /** This process's safe flags, plus a loader when a TypeScript script has none. */
+  /** This process's safe flags, plus a heap when nothing sets one and a loader when a TypeScript script has none. */
   private childFlags(script: string): string[] {
     const kept: string[] = [];
     let isValue = false;
@@ -88,38 +91,24 @@ export class SidesService {
         Buffer.from(payload, "base64").toString(),
       );
 
-    return script.endsWith(".ts") && !TYPESCRIPT_LOADER_NAME.test(named)
-      ? [...kept, ...TYPESCRIPT_LOADER]
-      : kept;
+    return [
+      ...(HEAP_FLAG.test(named) ? [] : [this.heapFlag()]),
+      ...kept,
+      ...(script.endsWith(".ts") && !TYPESCRIPT_LOADER_NAME.test(named)
+        ? TYPESCRIPT_LOADER
+        : []),
+    ];
   }
 
   /** How a side's script is started. */
-  private commandFor({
-    folder,
-    nodeFlags,
-    script,
-    side,
-  }: CommandArguments): Command {
+  private commandFor({ folder, script, side }: CommandArguments): Command {
     return [
       process.execPath,
-      ...this.flagsNotSet(nodeFlags),
       ...this.childFlags(script),
       script,
       path.join(folder, `${side}.request.json`),
       path.join(folder, `${side}.output.json`),
     ];
-  }
-
-  /** The flags asked for, less any option NODE_OPTIONS already sets. */
-  private flagsNotSet(flags: readonly string[]): string[] {
-    // Node reads `_` as `-` in a flag's name, which a space or `=` ends.
-    const set = new Set(
-      (process.env["NODE_OPTIONS"] ?? "").replaceAll("_", "-").split(/[\s=]+/),
-    );
-
-    return flags.filter(
-      (flag) => !set.has(String(flag.split("=", 1)[0]).replaceAll("_", "-")),
-    );
   }
 
   /** A value for each side, the before side's taken first. */
@@ -128,6 +117,15 @@ export class SidesService {
     const after = take("after");
 
     return { after, before };
+  }
+
+  /** Sizes a side's heap by the memory this process may use. */
+  private heapFlag(): string {
+    // A container's limit; 0 when there is none.
+    const limit = process.constrainedMemory() || Number.POSITIVE_INFINITY;
+    const memory = Math.min(os.totalmem(), limit) / 1024 ** 2;
+
+    return `--max-old-space-size=${Math.floor(memory * HEAP_SHARE)}`;
   }
 
   /** What a failed side printed that its error line leaves out. */
@@ -275,7 +273,6 @@ export class SidesService {
   async exchange<Output>({
     branch,
     environmentFor = (_snapshot, environment) => environment,
-    nodeFlags = [],
     outputSchema,
     prefix,
     requestFor,
@@ -301,7 +298,7 @@ export class SidesService {
       );
 
       return {
-        command: this.commandFor({ folder, nodeFlags, script, side }),
+        command: this.commandFor({ folder, script, side }),
         environment: environmentFor(branch[side], inherited),
       };
     };

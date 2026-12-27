@@ -23,6 +23,12 @@ export const SIDE_NAMES = {
 /** What a `data:` URL holds, in base64. */
 export const DATA_URL_PAYLOAD = /data:[^,\s"']*;base64,([A-Za-z0-9+/=]+)/g;
 
+/** A Node flag that sizes the heap, `_` read as `-`. */
+export const HEAP_FLAG = /--max[-_](old[-_]space|heap)[-_]size/;
+
+/** Each side's heap, of the memory: two leave 40% for the rest. */
+export const HEAP_SHARE = 0.3;
+
 /** A TypeScript loader, by name or by the path of one. */
 export const TYPESCRIPT_LOADER_NAME =
   /(^|[\s"'/=\\])(@swc-node[/\\]register|ts-node|tsx)($|[\s"'/\\])/;

@@ -10,7 +10,6 @@ import type { z } from "zod";
 /** What starting one side's script takes. */
 export interface CommandArguments {
   folder: string;
-  nodeFlags: readonly string[];
   script: string;
   side: Side;
 }
@@ -23,8 +22,6 @@ export interface ExchangeArguments<Output> {
     snapshot: Snapshot,
     environment: NodeJS.ProcessEnv,
   ) => NodeJS.ProcessEnv;
-  /** Node flags for each side; this process's and NODE_OPTIONS' win. */
-  nodeFlags?: readonly string[];
   /** The schema of an output file, or what gives each side's. */
   outputSchema:
     | ((snapshot: Snapshot, side: Side) => z.ZodType<Output>)

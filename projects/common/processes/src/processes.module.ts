@@ -9,6 +9,7 @@ import { NxExecutorModule } from "./modules/nx/modules/nx-executor/nx-executor.m
 import { WorkspaceProjectModule } from "./modules/nx/modules/workspace-project/workspace-project.module";
 import { NxModule } from "./modules/nx/nx.module";
 import { ComparisonDeliveryModule } from "./modules/snapshots/modules/comparison-delivery/comparison-delivery.module";
+import { DeletionsModule } from "./modules/snapshots/modules/deletions/deletions.module";
 import { EntriesModule } from "./modules/snapshots/modules/entries/entries.module";
 import { FileMovesModule } from "./modules/snapshots/modules/file-moves/file-moves.module";
 import { LinksModule } from "./modules/snapshots/modules/links/links.module";
@@ -19,7 +20,7 @@ import { SnapshotsModule } from "./modules/snapshots/snapshots.module";
 import { SupervisorModule } from "./modules/supervisor/supervisor.module";
 
 /**
- * Provides everything a project needs to run child processes: execution, supervision, location, Nx, Nx executors and plugins, the Git, GitHub and Helm commands they share, branch snapshots with their links, moves and two-sided runs, and delivery of comparisons.
+ * Provides everything a project needs to run child processes: execution, supervision, location, Nx, Nx executors and plugins, the Git, GitHub and Helm commands they share, branch snapshots with their deletions, links, moves and two-sided runs, and delivery of comparisons.
  * Exports every module, so an importer gets their services.
  */
 @Module({
@@ -34,6 +35,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     GithubModule,
     HelmModule,
     SnapshotsModule,
+    DeletionsModule,
     EntriesModule,
     FileMovesModule,
     LinksModule,
@@ -53,6 +55,7 @@ import { SupervisorModule } from "./modules/supervisor/supervisor.module";
     GithubModule,
     HelmModule,
     SnapshotsModule,
+    DeletionsModule,
     EntriesModule,
     FileMovesModule,
     LinksModule,

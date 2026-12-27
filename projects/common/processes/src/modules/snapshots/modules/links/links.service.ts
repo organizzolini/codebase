@@ -11,12 +11,14 @@ import {
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
+import { satisfies } from "semver";
 
 import {
   DEPENDENCY_FIELDS,
   NotInstalledError,
   PACKAGE_NAME,
   PLACEHOLDER,
+  PNP_FILE,
   SHARED_ENTRIES,
   SKIPPED_FOLDERS,
 } from "./links.constants";
@@ -25,7 +27,7 @@ import type { LinkArguments, Manifest, Workspace } from "./links.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * Fills a snapshot's `node_modules` folders with links, so workspace packages resolve to its own copies and others to installed ones.
+ * Fills a snapshot's `node_modules` folders with links, so packages it holds resolve to its own copies and others to installed ones.
  */
 @Injectable()
 /* v8 ignore stop */
@@ -39,6 +41,40 @@ export class LinksService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Adds a folder's installed links to its targets, but none a package of the snapshot takes the place of. */
+  private addInstalled(
+    workspace: Workspace,
+    installed: string,
+    targets: Map<string, string>,
+  ): void {
+    if (!existsSync(installed)) {
+      return;
+    }
+
+    const { snapshot } = workspace;
+
+    for (const name of this.listInstalled(installed)) {
+      const target = this.resolveTarget(workspace, path.join(installed, name));
+
+      // An installed link into the snapshot knows which package of a name was meant.
+      if (
+        target !== undefined &&
+        (this.isInside(target, snapshot) ||
+          !this.isInside(targets.get(name) ?? "", snapshot))
+      ) {
+        targets.set(name, target);
+      }
+    }
+
+    for (const name of SHARED_ENTRIES) {
+      const entry = path.join(installed, name);
+
+      if (existsSync(entry)) {
+        targets.set(name, entry);
+      }
+    }
+  }
 
   /** Makes a folder. Anything else already there, a link included, stays. */
   private createFolder(folder: string): boolean {
@@ -73,23 +109,7 @@ export class LinksService {
     }
   }
 
-  /** A folder's `workspace:` dependencies the snapshot holds, and where. */
-  private findCopies(
-    { dependencies }: Manifest,
-    packages: Map<string, string>,
-  ): Map<string, string> {
-    return new Map(
-      dependencies.flatMap(([name, range]) => {
-        const folder = packages.get(name);
-
-        return range.startsWith("workspace:") && folder !== undefined
-          ? [[name, folder] as const]
-          : [];
-      }),
-    );
-  }
-
-  /** The folders of a snapshot holding a `package.json`, and its root. */
+  /** The folders of a snapshot holding a `package.json`, its root apart. */
   private findFolders(snapshot: string, folder = ""): string[] {
     const entries = readdirSync(path.join(snapshot, folder), {
       withFileTypes: true,
@@ -107,84 +127,40 @@ export class LinksService {
     });
   }
 
-  /** Links what only the snapshot declares to the checkout's copy, if any. */
-  private linkDeclared(
-    workspace: Workspace,
-    { dependencies, folder }: Manifest,
-  ): void {
-    for (const [name, range] of dependencies) {
-      if (range.startsWith("workspace:")) {
-        continue;
-      }
+  /** The folders at or above one that packages are installed in, nearest first. */
+  private findHosts(workingDirectory: string): [string, ...string[]] {
+    const [nearest, ...others] = this.listAncestors(
+      realpathSync(workingDirectory),
+    ).filter(
+      (folder) =>
+        this.holds(folder, "node_modules") || this.holds(folder, PNP_FILE),
+    );
 
-      // The root's own, else the one pnpm hoisted.
-      const [target] = [
-        "node_modules",
-        "node_modules/.pnpm/node_modules",
-      ].flatMap(
-        (installed) =>
-          this.resolveTarget(
-            workspace,
-            path.join(workspace.checkout, installed, name),
-          ) ?? [],
-      );
-
-      if (target !== undefined) {
-        this.createLink(
-          path.join(workspace.snapshot, folder, "node_modules"),
-          name,
-          target,
-        );
-      }
+    // A `node_modules` beside that file holds caches alone.
+    if (nearest === undefined || this.holds(nearest, PNP_FILE)) {
+      throw new NotInstalledError(workingDirectory, nearest !== undefined);
     }
+
+    return [nearest, ...others];
   }
 
-  /** Recreates the installed links, but no installed copy of a `replaced` name. */
-  private linkInstalled(
-    workspace: Workspace,
-    folder: string,
-    replaced: Set<string>,
-  ): void {
-    const installed = path.join(workspace.checkout, folder, "node_modules");
-    const modules = path.join(workspace.snapshot, folder, "node_modules");
-
-    if (!existsSync(installed)) {
-      return;
-    }
-
-    for (const name of this.listInstalled(installed)) {
-      const target = this.resolveTarget(workspace, path.join(installed, name));
-
-      // The snapshot's own package of that name takes an installed copy's place.
-      if (
-        target !== undefined &&
-        (target.startsWith(workspace.snapshot + path.sep) ||
-          !replaced.has(name))
-      ) {
-        this.createLink(modules, name, target);
-      }
-    }
-
-    for (const name of SHARED_ENTRIES) {
-      if (existsSync(path.join(installed, name))) {
-        this.createLink(modules, name, path.join(installed, name));
-      }
-    }
+  /** Whether a folder holds an entry of that name. */
+  private holds(folder: string, name: string): boolean {
+    return existsSync(path.join(folder, name));
   }
 
-  /** Links each name to the snapshot's package of that name. */
-  private linkWorkspace(
-    snapshot: string,
-    folder: string,
-    copies: Map<string, string>,
-  ): void {
-    for (const [name, copy] of copies) {
-      this.createLink(
-        path.join(snapshot, folder, "node_modules"),
-        name,
-        path.join(snapshot, copy),
-      );
-    }
+  /** Whether a path is a folder or within it. */
+  private isInside(location: string, folder: string): boolean {
+    return location === folder || location.startsWith(folder + path.sep);
+  }
+
+  /** A folder and every one above it, nearest first. */
+  private listAncestors(folder: string): string[] {
+    const parent = path.dirname(folder);
+
+    return parent === folder
+      ? [folder]
+      : [folder, ...this.listAncestors(parent)];
   }
 
   /** A plain object's entries; nothing for any other value. */
@@ -225,11 +201,10 @@ export class LinksService {
         readFileSync(path.join(snapshot, folder, "package.json"), "utf8"),
       );
     } catch {
-      // No package there for pnpm either, so it declares nothing.
+      // No package to an installer either, so it declares nothing.
     }
 
     const fields = new Map(this.listEntries(content));
-    const name = fields.get("name");
     const dependencies = DEPENDENCY_FIELDS.flatMap((field) =>
       this.listEntries(fields.get(field)),
     ).flatMap<[string, string]>(([dependency, range]) =>
@@ -241,21 +216,57 @@ export class LinksService {
     return {
       dependencies,
       folder,
-      name:
-        typeof name === "string" && PACKAGE_NAME.test(name) ? name : undefined,
+      name: fields.get("name"),
+      version: String(fields.get("version")),
     };
   }
 
-  /** The snapshot's packages, shallowest first, as fixtures repeat names. */
-  private readManifests(snapshot: string): Manifest[] {
-    // The root is one whether or not it has a manifest.
-    return ["", ...this.findFolders(snapshot)]
+  /**
+   * The manifests of the snapshot, shallowest first, as fixtures repeat names. The root and `place` count with or without one.
+   */
+  private readManifests(snapshot: string, place: string): Manifest[] {
+    const folders = new Set(["", place, ...this.findFolders(snapshot)]);
+
+    return [...folders]
+      .filter((folder) => existsSync(path.join(snapshot, folder)))
       .toSorted(
         (left, right) =>
           left.split(path.sep).length - right.split(path.sep).length ||
           left.localeCompare(right),
       )
       .map((folder) => this.readManifest(snapshot, folder));
+  }
+
+  /**
+   * What each dependency links to: a package of the snapshot that satisfies its range, else the installed one.
+   */
+  private resolveDependencies(
+    workspace: Workspace,
+    { dependencies }: Manifest,
+    manifests: readonly Manifest[],
+  ): Map<string, string> {
+    return new Map(
+      dependencies.flatMap(([name, range]) => {
+        const copies = manifests
+          .filter(
+            (manifest) =>
+              manifest.name === name && this.satisfies(manifest, range),
+          )
+          .map(({ folder }) => path.join(workspace.snapshot, folder));
+        const installed = workspace.hosts
+          .flatMap((host) => [
+            path.join(host, "node_modules", name),
+            path.join(host, "node_modules/.pnpm/node_modules", name),
+          ])
+          .map((link) => this.resolveTarget(workspace, link))
+          .find((target) => target !== undefined);
+        // A name alone may be a fixture's, so an installed link chooses first.
+        const target =
+          copies.find((copy) => copy === installed) ?? copies[0] ?? installed;
+
+        return target === undefined ? [] : [[name, target] as const];
+      }),
+    );
   }
 
   /**
@@ -275,12 +286,10 @@ export class LinksService {
     }
 
     const inside = path.relative(checkout, real);
-    const segments = inside.split(path.sep);
 
     if (
-      segments[0] === ".." ||
-      path.isAbsolute(inside) ||
-      segments.includes("node_modules")
+      !this.isInside(real, checkout) ||
+      inside.split(path.sep).includes("node_modules")
     ) {
       return real;
     }
@@ -290,38 +299,48 @@ export class LinksService {
     return existsSync(own) ? own : undefined;
   }
 
+  /** Whether a package is one a range asks for, however it is written. */
+  private satisfies({ version }: Manifest, range: string): boolean {
+    return (
+      // Only a workspace's own package can answer this one.
+      range.startsWith("workspace:") ||
+      // Any version at all, a prerelease or none included.
+      ["", "*"].includes(range) ||
+      satisfies(version, range)
+    );
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Links the packages `root` installed into the snapshot at `directory`, writing nothing in `root`.
+   * Links the packages installed for `workingDirectory` into the snapshot at `directory`, writing nothing in `root`.
    */
-  link({ directory, root }: LinkArguments): void {
-    const workspace = {
-      checkout: realpathSync(root),
-      snapshot: realpathSync(directory),
-    };
+  link({ directory, root, workingDirectory }: LinkArguments): void {
+    const hosts = this.findHosts(workingDirectory);
+    const [nearest] = hosts;
+    const checkout = realpathSync(root);
+    const snapshot = realpathSync(directory);
+    const workspace = { checkout, hosts, snapshot };
+    // Packages installed above the repository are found from its root.
+    const place = this.isInside(nearest, checkout)
+      ? path.relative(checkout, nearest)
+      : "";
+    const manifests = this.readManifests(snapshot, place);
 
-    if (!existsSync(path.join(workspace.checkout, "node_modules"))) {
-      throw new NotInstalledError(root);
-    }
-
-    const manifests = this.readManifests(workspace.snapshot);
-    // Reversed, so the shallowest of a repeated name is the one kept.
-    const packages = new Map(
-      manifests
-        .toReversed()
-        .flatMap(({ folder, name }) =>
-          name === undefined ? [] : [[name, folder] as const],
-        ),
-    );
-
-    // Installed links first: a name alone may be a fixture's.
     for (const manifest of manifests) {
-      const copies = this.findCopies(manifest, packages);
+      const { folder } = manifest;
+      const targets = this.resolveDependencies(workspace, manifest, manifests);
+      const source = folder === place ? nearest : path.join(checkout, folder);
 
-      this.linkInstalled(workspace, manifest.folder, new Set(copies.keys()));
-      this.linkWorkspace(workspace.snapshot, manifest.folder, copies);
-      this.linkDeclared(workspace, manifest);
+      this.addInstalled(workspace, path.join(source, "node_modules"), targets);
+
+      for (const [name, target] of targets) {
+        this.createLink(
+          path.join(snapshot, folder, "node_modules"),
+          name,
+          target,
+        );
+      }
     }
   }
 }
