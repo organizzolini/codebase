@@ -1,13 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LexicalLanguagesService } from "./lexical-languages.service";
-import { CssModule } from "./modules/css/css.module";
-import { HclModule } from "./modules/hcl/hcl.module";
-import { JsonModule } from "./modules/json/json.module";
-import { PythonModule } from "./modules/python/python.module";
-import { ShellModule } from "./modules/shell/shell.module";
-import { SqlModule } from "./modules/sql/sql.module";
-import { TomlModule } from "./modules/toml/toml.module";
+import { ScannerModule } from "./modules/scanner/scanner.module";
 
 /**
  * Provides the lexical language tokenizers.
@@ -15,15 +9,7 @@ import { TomlModule } from "./modules/toml/toml.module";
 @Module({
   controllers: [],
   exports: [LexicalLanguagesService],
-  imports: [
-    CssModule,
-    HclModule,
-    JsonModule,
-    PythonModule,
-    ShellModule,
-    SqlModule,
-    TomlModule,
-  ],
+  imports: [ScannerModule],
   providers: [LexicalLanguagesService],
 })
 export class LexicalLanguagesModule {}
