@@ -46,7 +46,6 @@ describe(useGridViews, () => {
     const { result } = renderHook(() => useGridViews());
 
     expect(result.current).toStrictEqual({
-      findSpanIndex: expect.any(Function),
       isCounted: expect.any(Function),
       toBandView: expect.any(Function),
       toCellView: expect.any(Function),
@@ -390,14 +389,14 @@ describe(useGridViews, () => {
     const BAND: BandGroupsView = {
       ...VIEW,
       expanded: new Set(["/0:Aspect"]),
-      kind: "month",
       leftOut: undefined,
+      place: "m2026-03-01",
       span: MONTH,
     };
     const WEEK_BAND: BandGroupsView = {
       ...BAND,
-      kind: "week",
       leftOut: MONTH,
+      place: "w2026-03-08",
       span: WEEK,
     };
     const month = createRecord(

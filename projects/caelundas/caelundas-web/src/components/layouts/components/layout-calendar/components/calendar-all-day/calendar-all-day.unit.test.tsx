@@ -19,10 +19,11 @@ import type { ReactNode } from "react";
 
 const DAY = new Date("2026-03-03T00:00:00Z");
 const NEXT = new Date("2026-03-04T00:00:00Z");
-// The spans of 3 and 4 March, the days the groups below were counted for.
+// The spans of 3 and 4 March, the days the groups below were counted for, then of both together.
 const SPANS = [
   { first: "2026-03-02", last: "2026-03-04" },
   { first: "2026-03-03", last: "2026-03-05" },
+  { first: "2026-03-02", last: "2026-03-05" },
 ];
 
 const FLAT = { levels: ["id"] };
@@ -140,7 +141,7 @@ describe(CalendarAllDay, () => {
     render(
       <CalendarAllDay
         className="calendar-all-day"
-        days={[]}
+        days={[DAY]}
         groupColors={undefined}
         mode="grouped"
         onModeChange={vi.fn<(mode: AllDayMode) => void>()}
@@ -233,11 +234,9 @@ describe(CalendarAllDay, () => {
   );
 
   it("draws placeholders for a day the groups read did not count", () => {
-    render(
-      ui({ days: [NEXT, new Date("2026-03-05T00:00:00Z")], mode: "grouped" }),
-    );
+    render(ui({ days: [new Date("2026-03-05T00:00:00Z")], mode: "grouped" }));
 
-    expect(readPlaceholders()).toStrictEqual([undefined, 3]);
+    expect(readPlaceholders()).toStrictEqual([3]);
   });
 
   it("draws nothing to wait for with no grouping", () => {
@@ -426,5 +425,69 @@ describe(CalendarAllDay, () => {
     );
 
     expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
+  });
+
+  describe("the All week row", () => {
+    // One event runs through both days and another through the first alone.
+    const SHARED = [
+      createLoadedGroup("Aspect", { spanCounts: [2, 1, 1] }),
+      createLoadedGroup("Sign", { spanCounts: [1, 1, 1] }),
+    ];
+    const DAYS = [DAY, NEXT];
+
+    it("draws what runs through every day once, above columns that leave it out", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+
+      const week = screen.getByRole("group", { name: "All week" });
+
+      expect(
+        within(week)
+          .getAllByTestId("calendar-group-pill")
+          .map((pill) => pill.ariaLabel),
+      ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
+      expect(week.textContent).toContain("All week");
+      // Three in all: the two above, and the first day's own.
+      expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(3);
+    });
+
+    it("is absent when nothing runs through the week, and for a day alone", () => {
+      const { rerender } = render(ui({ days: DAYS, mode: "grouped" }));
+
+      expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
+
+      rerender(ui({ groups: SHARED, mode: "grouped" }));
+
+      expect(screen.queryByRole("group", { name: "All week" })).toBeNull();
+    });
+
+    it("draws placeholders while the groups first load", () => {
+      render(ui({ days: DAYS, groups: null, mode: "grouped" }));
+
+      expect(
+        within(screen.getByRole("group", { name: "All week" })).getByTestId(
+          "layout-group-placeholder",
+        ).children,
+      ).toHaveLength(3);
+    });
+
+    it("opens a group in its own row alone", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+
+      const [week, day] = screen.getAllByRole("button", {
+        name: "Aspect, 1 events",
+      });
+
+      fireEvent.click(week as Element);
+
+      expect(week?.getAttribute("aria-expanded")).toBe("true");
+      expect(day?.getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("opens as cards with the columns when the row arrives expanded", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "expanded" }));
+
+      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "true"]);
+      expect(opened("Sign, 1 events")).toStrictEqual(["true"]);
+    });
   });
 });

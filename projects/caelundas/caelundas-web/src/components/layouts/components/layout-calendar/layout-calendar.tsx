@@ -49,7 +49,7 @@ export function LayoutCalendar(
   // 🪝 Hooks
   const { createAttributeIndex } = useAttributeIndex();
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
-  // Each layout opens groups in the places it draws: days, months, or all-day columns.
+  // Each layout opens groups in the places it draws: days, months, or the all-day section.
   const open = useLayoutOpen(DRAWN_PLACES[layout]);
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });

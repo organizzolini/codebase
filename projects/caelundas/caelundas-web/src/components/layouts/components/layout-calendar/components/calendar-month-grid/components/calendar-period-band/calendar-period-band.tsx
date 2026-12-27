@@ -1,10 +1,9 @@
+import { useMemo } from "react";
+
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
-import { PENDING_GROUP_COUNT } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
-import { LayoutGroupPlaceholder } from "../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
+import { CalendarAllDayCell } from "../../../calendar-all-day/components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
-import { CalendarAllDayIcons } from "../../../calendar-all-day/components/calendar-all-day-icons/calendar-all-day-icons";
-import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
 
 import { useBandGroups } from "./hooks/use-band-groups/use-band-groups";
 
@@ -69,15 +68,13 @@ export function CalendarPeriodBand(
   } = properties;
 
   // 🪝 Hooks
-  const { groups } = useBandGroups({
-    groupColors,
-    kind,
-    leftOut,
-    span,
-    timeZone,
-  });
+  const { toBandGroups } = useBandGroups({ groupColors, timeZone });
   const { toPlace } = useOpenPlaces();
   const place = toPlace(kind, span.first);
+  const groups = useMemo(
+    () => toBandGroups({ leftOut, place, span }),
+    [leftOut, place, span, toBandGroups],
+  );
   // A span nothing runs through draws no bar, so it has nothing to open.
   const { changeMode } = usePlaceMode({
     mode,
@@ -117,28 +114,13 @@ export function CalendarPeriodBand(
           onModeChange={changeMode}
           onSetAll={onSetAll}
         />
-        <div className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto">
-          {groups === null ? (
-            <LayoutGroupPlaceholder
-              className="flex min-w-0 flex-wrap gap-1"
-              count={PENDING_GROUP_COUNT}
-              shape="pill"
-            />
-          ) : mode === "contracted" ? (
-            <CalendarAllDayIcons
-              groups={groups}
-              place={place}
-              timeZone={timeZone}
-            />
-          ) : (
-            <CalendarOpenGroups
-              groups={groups}
-              place={place}
-              showTime={false}
-              timeZone={timeZone}
-            />
-          )}
-        </div>
+        <CalendarAllDayCell
+          className="max-h-[30vh] min-w-0 flex-1 overflow-y-auto"
+          groups={groups}
+          mode={mode}
+          place={place}
+          timeZone={timeZone}
+        />
       </div>
     </div>
   );

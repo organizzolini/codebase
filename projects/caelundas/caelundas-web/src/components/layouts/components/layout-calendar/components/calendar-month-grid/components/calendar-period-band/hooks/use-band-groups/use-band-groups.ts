@@ -1,4 +1,4 @@
-import { use, useMemo } from "react";
+import { use, useCallback } from "react";
 
 import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
 import { usePlacedGroups } from "../../../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
@@ -12,68 +12,67 @@ import type {
 // 🧩 Hook
 
 /**
- * The groups a bar draws, or null until its spans are counted.
+ * Gives the groups a bar or an all-day column draws of those running through its span.
  */
 export function useBandGroups(
   options: Readonly<BandGroupsOptions>,
 ): UseBandGroupsResult {
-  const { groupColors, kind, leftOut, span, timeZone } = options;
+  const { groupColors, timeZone } = options;
 
   // 🪝 Hooks
-  const {
-    colorOf,
-    expanded,
-    failed,
-    grouping,
-    groups: loaded,
-    spans,
-  } = use(CalendarGroupsContext);
+  const { colorOf, expanded, failed, grouping, groups, spans } = use(
+    CalendarGroupsContext,
+  );
   const { isCounted, toBandView } = useGridViews();
   const { toPlacedGroups } = usePlacedGroups();
+
   // 🏗 Setup
-  const groups = useMemo(() => {
-    const wanted = leftOut === undefined ? [span] : [span, leftOut];
+  const toBandGroups = useCallback<UseBandGroupsResult["toBandGroups"]>(
+    ({ leftOut, place, span }) => {
+      const wanted = leftOut === undefined ? [span] : [span, leftOut];
 
-    // The groups read may count another layout's spans, until this one's land.
-    if (grouping.levels[0] && (loaded === null || !isCounted(spans, wanted))) {
-      return null;
-    }
+      // The groups read may count another layout's spans, until this one's land.
+      if (
+        grouping.levels[0] &&
+        (groups === null || !isCounted(spans, wanted))
+      ) {
+        return null;
+      }
 
-    return toPlacedGroups(
-      loaded ?? [],
-      toBandView({
-        colorOf,
-        colors: groupColors,
-        expanded,
-        failed,
-        kind,
-        leftOut,
-        span,
-        spans,
-        timeZone,
-      }),
-    );
-  }, [
-    colorOf,
-    expanded,
-    failed,
-    groupColors,
-    grouping,
-    isCounted,
-    kind,
-    leftOut,
-    loaded,
-    span,
-    spans,
-    timeZone,
-    toBandView,
-    toPlacedGroups,
-  ]);
+      return toPlacedGroups(
+        groups ?? [],
+        toBandView({
+          colorOf,
+          colors: groupColors,
+          expanded,
+          failed,
+          leftOut,
+          place,
+          span,
+          spans,
+          timeZone,
+        }),
+      );
+    },
+    [
+      colorOf,
+      expanded,
+      failed,
+      groupColors,
+      grouping,
+      groups,
+      isCounted,
+      spans,
+      timeZone,
+      toBandView,
+      toPlacedGroups,
+    ],
+  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { groups };
+  return { toBandGroups };
 }

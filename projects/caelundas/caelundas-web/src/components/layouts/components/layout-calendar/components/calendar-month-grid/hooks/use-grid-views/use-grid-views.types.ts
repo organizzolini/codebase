@@ -12,13 +12,6 @@ import type { PlacedGroupsView } from "../../../calendar-open-groups/calendar-op
  */
 export interface UseGridViewsResult {
   /**
-   * Where a span is among those counted, or -1.
-   */
-  findSpanIndex: (
-    spans: readonly EventSpan[] | undefined,
-    span: Readonly<EventSpan>,
-  ) => number;
-  /**
    * Whether the groups read counted every span wanted.
    */
   isCounted: (
@@ -26,7 +19,7 @@ export interface UseGridViewsResult {
     wanted: readonly EventSpan[],
   ) => boolean;
   /**
-   * What a bar draws of the loaded groups.
+   * What a bar, or an all-day column, draws of the loaded groups.
    */
   toBandView: (view: Readonly<BandGroupsView>) => PlacedGroupsView;
   /**

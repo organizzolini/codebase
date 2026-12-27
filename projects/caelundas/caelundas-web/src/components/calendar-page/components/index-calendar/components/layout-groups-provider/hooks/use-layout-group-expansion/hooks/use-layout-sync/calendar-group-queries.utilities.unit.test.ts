@@ -127,6 +127,8 @@ describe("calendar group queries utilities", () => {
           { first: "2026-03-04", last: "2026-03-06" },
           { first: "2026-03-05", last: "2026-03-07" },
           { first: "2026-03-06", last: "2026-03-08" },
+          // The whole week, for the All week row.
+          { first: "2026-02-28", last: "2026-03-08" },
         ],
       });
     });

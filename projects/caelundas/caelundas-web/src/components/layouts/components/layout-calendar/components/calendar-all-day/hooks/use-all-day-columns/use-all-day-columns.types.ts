@@ -1,14 +1,15 @@
-import type { AllDayColumn } from "../../calendar-all-day.types";
+import type { UseBandGroupsResult } from "../../../calendar-month-grid/components/calendar-period-band/hooks/use-band-groups/use-band-groups.types";
+import type { AllDayColumn, AllWeekRow } from "../../calendar-all-day.types";
 
 // 🏷️ Types
 
 /**
- * The all-day row's days, their zone, and the groups' colors.
+ * The all-day row's days, their zone, and what draws their groups.
  */
 export interface UseAllDayColumnsProperties {
   days: readonly Date[];
-  groupColors: ReadonlyMap<string, string> | undefined;
   timeZone: string;
+  toBandGroups: UseBandGroupsResult["toBandGroups"];
 }
 
 /**
@@ -16,4 +17,8 @@ export interface UseAllDayColumnsProperties {
  */
 export interface UseAllDayColumnsResult {
   columns: AllDayColumn[];
+  /**
+   * What runs through every day, which no column repeats; null for one day, or when nothing does.
+   */
+  week: AllWeekRow | null;
 }

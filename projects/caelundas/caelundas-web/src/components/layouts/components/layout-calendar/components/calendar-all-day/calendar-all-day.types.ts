@@ -14,10 +14,14 @@ export interface AllDayColumn {
    * Where its groups open, as `toPlace` names it.
    */
   place: string;
-  time: number;
 }
 
 /**
  * How much of the all-day row shows: slim, groups, or all.
  */
 export type AllDayMode = (typeof ALL_DAY_MODES)[number];
+
+/**
+ * What runs through the whole week: its groups, and where they open.
+ */
+export type AllWeekRow = Pick<AllDayColumn, "groups" | "place">;

@@ -15,31 +15,22 @@ import type { DateRangeNavigation } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What an all-day column draws the loaded groups with.
- */
-export interface AllDayColumnView extends Pick<
-  DayGroupsView,
-  "colorOf" | "colors" | "expanded" | "failed" | "timeZone"
-> {
-  day: string;
-  /** Which of each group's span counts is the column's day. */
-  spanIndex: number;
-}
-
-/**
- * What a bar's groups are drawn with.
+ * What a bar's, or an all-day column's, groups are drawn with.
  */
 export interface BandGroupsView extends Pick<
   DayGroupsView,
   "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
 > {
-  kind: BandKind;
   /**
-   * A span whose events another bar draws: a week's with its month.
+   * A span whose events another bar draws: a week's with its month, a day's with its week.
    */
   leftOut?: EventSpan | undefined;
   /**
-   * The period whose events through all of it the bar draws.
+   * Where its groups open, as `toPlace` names it.
+   */
+  place: string;
+  /**
+   * The period whose events through all of it are drawn.
    */
   span: EventSpan;
 }
