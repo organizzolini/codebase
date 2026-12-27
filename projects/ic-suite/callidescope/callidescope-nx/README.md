@@ -220,7 +220,7 @@ Nx does not read the workspace file, so name each file its `excludeFrom` lists
 in the registration's `inputs`. An edit to one left out replays a cached pass.
 
 With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
-read again, but an edited `.js`, `.cjs`, `.mjs` or `.json` one may need `nx reset` first.
+read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
 
 The **workspace-root project** and any project with **no tsconfig at
 `projectTsconfigPath`** get no targets, unless they hold the workspace
