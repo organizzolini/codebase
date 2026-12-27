@@ -69,9 +69,14 @@ nx run <project>:coinagerie-compare --base=origin/main       # what the branch c
 | `compareTargetName`        | `coinagerie-compare` | Name of the inferred compare target                        |
 | `inputs`                   | none                 | Extra cache inputs added to every measure target (below)   |
 
-The project holding `configurationPath`, the deepest if several do, is one with
-targets of its own, and may be the workspace root's. A path that names no file,
-or that no such project holds, fails the graph, naming the path.
+The project holding `configurationPath`, the deepest if several do, needs no
+configuration of its own and may be the workspace root's. A path that names no
+file fails the graph, naming the path.
+
+A configuration outside every project, with no `project.json` or named
+`package.json` in its folder or above, leaves every project its own targets and
+infers no workspace comparison: for one, add a `project.json` beside the file,
+or run `coinagerie compare` from `@coinagerie/cli`.
 
 `checkTargetName` was renamed to `measureTargetName`: setting it fails, naming
 the new one.

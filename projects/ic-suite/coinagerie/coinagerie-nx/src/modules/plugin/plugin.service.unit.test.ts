@@ -272,12 +272,17 @@ describe(PluginService, () => {
       // The deepest project holding the path stands for the workspace.
       expect(
         targets.get("tools/shared")?.["coinagerie-compare"]?.options,
-      ).toStrictEqual({ projectConfigurationPath: "coinagerie.config.ts" });
+      ).toStrictEqual({
+        projectConfigurationPath: "coinagerie.config.ts",
+      });
       expect(
         targets.get("tools")?.["coinagerie-compare"]?.options,
       ).toHaveProperty("projectDirectory", "tools");
       expect(targets.get("tools/shared")?.["coinagerie-measure"]).toMatchObject(
-        { cache: true, outputs: ["{projectRoot}/GLOSSARY.md"] },
+        {
+          cache: true,
+          outputs: ["{projectRoot}/GLOSSARY.md"],
+        },
       );
     });
 
@@ -309,27 +314,72 @@ describe(PluginService, () => {
       },
     );
 
+    it("refuses a workspace configuration that names no file", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.inferTargets({
+          options: { ...OPTIONS, configurationPath: "typo.ts" },
+          projectFiles: [],
+          workspaceRoot: build({}).root,
+        }),
+      ).rejects.toThrow('"typo.ts", which is not a file of the workspace');
+    });
+
     it.each([
-      ["names no file", "typo.ts", "is not a file of the workspace"],
-      ["no project holds", "shared.ts", "no project this plugin gives"],
+      ["at the root, without a root project", "shared.ts"],
+      ["in a plain folder", "configuration/shared.ts"],
     ])(
-      "refuses a workspace configuration that %s",
-      async (_case, configurationPath, reason) => {
+      "infers the projects' own targets alone for a configuration %s",
+      async (_place, configurationPath) => {
         expect.hasAssertions();
 
         const { root } = build({
+          "configuration/shared.ts": "",
           "packages/alpha/coinagerie.config.ts": "",
           "packages/alpha/project.json": "{}",
           "shared.ts": "",
         });
+        const targets = await service.inferTargets({
+          options: { ...OPTIONS, configurationPath },
+          projectFiles: ["packages/alpha/project.json"],
+          workspaceRoot: root,
+        });
 
-        await expect(
-          service.inferTargets({
-            options: { ...OPTIONS, configurationPath },
-            projectFiles: ["packages/alpha/project.json"],
-            workspaceRoot: root,
-          }),
-        ).rejects.toThrow(`"${configurationPath}", which ${reason}`);
+        expect([...targets.keys()]).toStrictEqual(["packages/alpha"]);
+        expect(
+          targets.get("packages/alpha")?.["coinagerie-compare"]?.options,
+        ).toHaveProperty("projectDirectory", "packages/alpha");
+      },
+    );
+
+    it.each([
+      ["project.json", "{}"],
+      ["package.json", '{"name":"tools"}'],
+    ])(
+      "gives a shared file's project without a configuration, declared by %s, the workspace comparison alone",
+      async (manifest, contents) => {
+        expect.hasAssertions();
+
+        const { root } = build({
+          [`tools/${manifest}`]: contents,
+          "packages/alpha/coinagerie.config.ts": "",
+          "packages/alpha/project.json": "{}",
+          "tools/shared.ts": "",
+        });
+        const targets = await service.inferTargets({
+          options: { ...OPTIONS, configurationPath: "tools/shared.ts" },
+          projectFiles: ["packages/alpha/project.json", `tools/${manifest}`],
+          workspaceRoot: root,
+        });
+
+        expect(targets.get("tools")).toStrictEqual({
+          "coinagerie-compare": {
+            cache: false,
+            executor: "@coinagerie/nx:compare",
+            options: { projectConfigurationPath: "coinagerie.config.ts" },
+          },
+        });
       },
     );
 

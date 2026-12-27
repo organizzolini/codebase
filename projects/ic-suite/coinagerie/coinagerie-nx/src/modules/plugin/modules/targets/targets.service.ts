@@ -8,6 +8,7 @@ import { COINAGERIE_NX_PLUGIN_NAME } from "../../../options/options.constants";
 import { PROJECT_FILES_INPUT } from "../../plugin.constants";
 import { IgnoredFilesService } from "../ignored-files/ignored-files.service";
 
+import type { CoinageriePluginOptions } from "../../../options/options.types";
 import type {
   BuildProjectTargetsArguments,
   BuildTargetsArguments,
@@ -32,6 +33,23 @@ export class TargetsService {
 
   // 🔏 Private Methods
 
+  /** The words changed since a base ref, of one project or of every affected one without one. */
+  private buildCompareTargets(
+    { compareTargetName, projectConfigurationPath }: CoinageriePluginOptions,
+    projectDirectory?: string,
+  ): InferredTargets {
+    return {
+      [compareTargetName]: {
+        cache: false,
+        executor: `${COINAGERIE_NX_PLUGIN_NAME}:compare`,
+        options: {
+          projectConfigurationPath,
+          ...(projectDirectory !== undefined && { projectDirectory }),
+        },
+      },
+    };
+  }
+
   /**
    * The measure and compare targets of one project. Measure's `write` updates
    * the glossaries its outputs name, and is cached only where all are hashed.
@@ -46,14 +64,10 @@ export class TargetsService {
     const { projectConfigurationPath } = pluginOptions;
 
     return {
-      [pluginOptions.compareTargetName]: {
-        cache: false,
-        executor: `${COINAGERIE_NX_PLUGIN_NAME}:compare`,
-        options: {
-          projectConfigurationPath,
-          ...(isWorkspace ? {} : { projectDirectory: projectRoot }),
-        },
-      },
+      ...this.buildCompareTargets(
+        pluginOptions,
+        isWorkspace ? undefined : projectRoot,
+      ),
       [pluginOptions.measureTargetName]: {
         cache: isCached,
         configurations: { check: {}, write: { write: true } },
@@ -131,7 +145,7 @@ export class TargetsService {
   // 🌎 Public Methods
 
   /**
-   * Each project's measure and compare targets. A measure whose glossary git ignores is not cached, as Nx would restore an old one unseen.
+   * Each project's targets, and the workspace's compare. A measure whose glossary git ignores is uncached: Nx would restore an old one unseen.
    */
   public async buildTargets(
     args: BuildTargetsArguments,
@@ -153,7 +167,7 @@ export class TargetsService {
       workspaceRoot,
     );
 
-    return new Map(
+    const targets = new Map(
       projects.map(({ glossaries, outputs, projectRoot }) => [
         projectRoot,
         this.buildProjectTargets({
@@ -165,5 +179,12 @@ export class TargetsService {
         }),
       ]),
     );
+
+    // It may hold no configuration of its own, and so nothing to measure.
+    if (workspaceProject !== undefined && !targets.has(workspaceProject)) {
+      targets.set(workspaceProject, this.buildCompareTargets(pluginOptions));
+    }
+
+    return targets;
   }
 }
