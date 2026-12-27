@@ -1,19 +1,19 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import { TracedProjectsService } from "@callidescope/core";
+import { FileFilterService, TracedProjectsService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { Injectable } from "@nestjs/common";
 
-import { DeletionsService, NxService } from "@codebase/processes";
+import { FileChangesService, NxService } from "@codebase/processes";
 
 import { WORKSPACE_PROJECT_ROOT } from "../../../options/options.constants";
 
 import type {
   AffectedProjects,
+  Branch,
   ListAffectedProjectsArguments,
 } from "./affected-projects.types";
-import type { ResolvedCallidescopeConfiguration } from "@callidescope/input";
 
 /**
  * Lists the projects a branch affects, for one comparison to cover them all. Nx names those the branch kept or added, git those it deleted.
@@ -25,7 +25,8 @@ export class AffectedProjectsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly nxService: NxService,
-    private readonly deletionsService: DeletionsService,
+    private readonly fileChangesService: FileChangesService,
+    private readonly fileFilterService: FileFilterService,
     private readonly tracedProjectsService: TracedProjectsService,
   ) {}
 
@@ -36,57 +37,87 @@ export class AffectedProjectsService {
   // 🔏 Private Methods
 
   /**
+   * Whether the branch may have changed that a run traces the root: by what the configuration
+   * excludes, by the root's own configuration, or by a project beneath it that came or went.
+   */
+  private changesRoot(branch: Branch): boolean {
+    const { changes, configuration, programPath, workspaceRoot } = branch;
+    const { exclude, excludeFrom, projectConfigurationPath } = configuration;
+    const moved = [...changes.added, ...changes.deleted];
+    const changed = new Set([...moved, ...changes.modified]);
+    const deciding = [branch.configurationPath, ...excludeFrom].map((file) =>
+      path
+        .relative(workspaceRoot, path.resolve(workspaceRoot, file))
+        .replaceAll("\\", "/"),
+    );
+
+    if (deciding.some((file) => changed.has(file))) return true;
+
+    return (
+      ((projectConfigurationPath !== undefined &&
+        moved.includes(projectConfigurationPath)) ||
+        this.findPrograms(moved, branch).length > 0) &&
+      !this.fileFilterService
+        .buildFileFilter({ exclude, excludeFrom, workspaceRoot })
+        .isExcluded(programPath)
+    );
+  }
+
+  /**
    * Whether a side of the branch may trace the workspace root, for the comparison to settle.
    * Nx names no root whose files became those of projects beneath it.
    */
-  private comparesRoot(args: {
-    affected: readonly string[];
-    configuration: ResolvedCallidescopeConfiguration;
-    configurationPath: string;
-    deleted: readonly string[];
-    programPath: string;
-    workspaceRoot: string;
-  }): boolean {
-    const { configuration, configurationPath, workspaceRoot } = args;
+  private comparesRoot(branch: Branch): boolean {
+    const { configuration, configurationPath, programPath, workspaceRoot } =
+      branch;
 
-    return (
-      args.deleted.includes(args.programPath) ||
-      (existsSync(path.join(workspaceRoot, args.programPath)) &&
-        (args.affected.includes(WORKSPACE_PROJECT_ROOT) ||
-          !this.tracedProjectsService.tracesRoot({
-            configuration,
-            configurationPath,
-            workspaceRoot,
-          })))
-    );
+    // A root that held no program is traced on neither side.
+    if (
+      !existsSync(path.join(workspaceRoot, programPath)) &&
+      !branch.changes.deleted.includes(programPath)
+    ) {
+      return false;
+    }
+
+    return this.tracedProjectsService.tracesRoot({
+      configuration,
+      configurationPath,
+      workspaceRoot,
+    })
+      ? branch.affected.includes(WORKSPACE_PROJECT_ROOT)
+      : this.changesRoot(branch);
+  }
+
+  /** The folders of the files that are a program a search for projects finds, `.` the root. */
+  private findPrograms(files: readonly string[], branch: Branch): string[] {
+    const { configuration, programPath } = branch;
+
+    return files
+      .filter((file) => `/${file}`.endsWith(`/${programPath}`))
+      .map(
+        (file) =>
+          file.slice(0, -programPath.length - 1) || WORKSPACE_PROJECT_ROOT,
+      )
+      .filter((folder) =>
+        this.tracedProjectsService.searchesFolder({ configuration, folder }),
+      );
   }
 
   /**
    * The directories holding a program on a side of the branch, the affected and the deleted,
    * but the root.
    */
-  private findProjects(args: {
-    affected: readonly string[];
-    configuration: ResolvedCallidescopeConfiguration;
-    deleted: readonly string[];
-    programPath: string;
-    workspaceRoot: string;
-  }): string[] {
-    const { configuration, programPath, workspaceRoot } = args;
-    const suffix = `/${programPath}`;
-    const deleted = args.deleted
-      .filter((file) => file.endsWith(suffix))
-      .map((file) => file.slice(0, -suffix.length))
-      .filter((folder) =>
-        this.tracedProjectsService.searchesFolder({ configuration, folder }),
-      );
-    const affected = args.affected.filter(
-      (directory) =>
-        directory !== WORKSPACE_PROJECT_ROOT &&
-        existsSync(path.join(workspaceRoot, directory, programPath)),
+  private findProjects(branch: Branch): string[] {
+    const affected = branch.affected.filter((directory) =>
+      existsSync(
+        path.join(branch.workspaceRoot, directory, branch.programPath),
+      ),
     );
+    const deleted = this.findPrograms(branch.changes.deleted, branch);
 
-    return [...new Set([...affected, ...deleted])].toSorted();
+    return [...new Set([...affected, ...deleted])]
+      .filter((directory) => directory !== WORKSPACE_PROJECT_ROOT)
+      .toSorted();
   }
 
   // 🌎 Public Methods
@@ -96,13 +127,13 @@ export class AffectedProjectsService {
     args: ListAffectedProjectsArguments,
   ): Promise<AffectedProjects> {
     const { workspaceRoot } = args;
-    const { base, deleted } = this.deletionsService.list({
+    const changes = this.fileChangesService.list({
       base: args.base,
       head: args.head,
       workingDirectory: workspaceRoot,
     });
     const affected = this.nxService.listAffected({
-      base,
+      base: changes.base,
       head: args.head,
       target: args.target,
     });
@@ -120,16 +151,17 @@ export class AffectedProjectsService {
     );
     const branch = {
       affected: affected.map((project) => project.directory),
+      changes,
       configuration,
-      deleted,
+      configurationPath,
       programPath,
       workspaceRoot,
     };
 
     return {
-      base,
+      base: changes.base,
       directories: this.findProjects(branch),
-      optionalDirectories: this.comparesRoot({ ...branch, configurationPath })
+      optionalDirectories: this.comparesRoot(branch)
         ? [WORKSPACE_PROJECT_ROOT]
         : [],
     };

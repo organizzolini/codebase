@@ -361,6 +361,54 @@ describe("the callidescope plugin installed from a registry", () => {
     }
   }, 1_200_000);
 
+  it("measures nothing for a documentation-only branch, above a root it does not trace", async () => {
+    expect.hasAssertions();
+
+    const several = await createToolsWorkspace();
+    const { directory } = several;
+    writeProject(
+      "packages/one",
+      6,
+      { "project.json": JSON.stringify({ name: "one" }) },
+      directory,
+    );
+    writeFileTree(directory, {
+      "tsconfig.json": JSON.stringify({ include: ["*.ts"] }),
+    });
+    await commitRelease(directory);
+    writeFileTree(directory, { "README.md": "Documentation.\n" });
+
+    // Git's own record: a measurement first adds the working tree to an index of its own.
+    const traced = async (name: string, args: string[]): Promise<string> => {
+      const trace = path.join(directory, "node_modules", `${name}.trace`);
+      const { exitCode, stdout } = await several
+        .command(name, args)
+        .withEnvironment({ GIT_TRACE: trace, NX_DAEMON: "false" })
+        .withTimeout(240_000)
+        .run();
+
+      expect(exitCode).toBe(0);
+
+      return stdout + fs.readFileSync(trace, "utf8");
+    };
+
+    await expect(
+      traced("callidescope", [
+        "compare",
+        "--base",
+        "origin/release",
+        "--config",
+        "tools/callidescope.config.json",
+      ]),
+    ).resolves.toContain("--intent-to-add");
+
+    const target = await traced("nx", ["run", "tools:callidescope-compare"]);
+
+    expect(target).toContain("No affected projects to compare.");
+    expect(target).toContain("--name-status");
+    expect(target).not.toContain("--intent-to-add");
+  }, 900_000);
+
   it("fails where the command fails, when no project of Nx's is covered", async () => {
     expect.hasAssertions();
 

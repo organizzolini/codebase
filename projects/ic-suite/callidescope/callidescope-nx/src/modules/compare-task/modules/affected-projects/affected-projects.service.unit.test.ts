@@ -1,12 +1,12 @@
 import { existsSync } from "node:fs";
 
-import { TracedProjectsService } from "@callidescope/core";
+import { FileFilterService, TracedProjectsService } from "@callidescope/core";
 import { ConfigurationService } from "@callidescope/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  DeletionsService,
+  FileChangesService,
   HeadNotCheckedOutError,
   NxService,
 } from "@codebase/processes";
@@ -28,7 +28,8 @@ vi.mock("node:fs", async () => {
 const MOCKS = [
   ConfigurationService,
   NxService,
-  DeletionsService,
+  FileChangesService,
+  FileFilterService,
   TracedProjectsService,
 ];
 
@@ -50,6 +51,8 @@ describe(AffectedProjectsService, () => {
     built.mock(ConfigurationService).loadConfigurationFile.mockResolvedValue({
       authored: {},
       configuration: createMock<ResolvedCallidescopeConfiguration>({
+        exclude: ["fixtures"],
+        excludeFrom: ["configuration/.callidescopeignore"],
         projectConfigurationPath: "callidescope.config.ts",
         projectTsconfigPath: "tsconfig.json",
       }),
@@ -58,6 +61,7 @@ describe(AffectedProjectsService, () => {
     built
       .mock(ConfigurationService)
       .requireProjectTsconfigPath.mockImplementation(String);
+    stubExclusion(false);
     built.mock(TracedProjectsService).searchesFolder.mockReturnValue(true);
     built.mock(TracedProjectsService).tracesRoot.mockReturnValue(true);
     vi.mocked(existsSync).mockImplementation(
@@ -65,11 +69,25 @@ describe(AffectedProjectsService, () => {
     );
   });
 
-  /** Has Nx name these directories, and git these deletions. */
-  function stubBranch(affected: string[], deleted: string[]): void {
-    built.mock(DeletionsService).list.mockReturnValue({
+  /** Has the configuration exclude the root's program, or not. */
+  function stubExclusion(isExcluded: boolean): void {
+    built.mock(FileFilterService).buildFileFilter.mockReturnValue({
+      isExcluded: () => isExcluded,
+    });
+  }
+
+  /** Has Nx name these directories, and git these files. */
+  function stubBranch(
+    affected: string[],
+    deleted: string[],
+    changes: { added?: string[]; modified?: string[] } = {},
+  ): void {
+    built.mock(FileChangesService).list.mockReturnValue({
+      added: [],
       base: "origin/main",
       deleted,
+      modified: [],
+      ...changes,
     });
     built
       .mock(NxService)
@@ -96,7 +114,7 @@ describe(AffectedProjectsService, () => {
       directories: [],
       optionalDirectories: [],
     });
-    expect(built.mock(DeletionsService).list).toHaveBeenCalledWith({
+    expect(built.mock(FileChangesService).list).toHaveBeenCalledWith({
       base: undefined,
       head: "HEAD",
       workingDirectory: "/workspace",
@@ -109,7 +127,7 @@ describe(AffectedProjectsService, () => {
   });
 
   it("refuses a head that is not checked out, before asking Nx", async () => {
-    built.mock(DeletionsService).list.mockImplementationOnce(() => {
+    built.mock(FileChangesService).list.mockImplementationOnce(() => {
       throw new HeadNotCheckedOutError("feature");
     });
 
@@ -134,35 +152,82 @@ describe(AffectedProjectsService, () => {
     });
   });
 
-  // The comparison leaves a root out of each side that does not trace it.
-  it.each([
-    { affected: ["."], asked: true, isTraced: true, shape: "affected" },
-    { asked: false, isTraced: true, shape: "traced and not affected" },
-    // Nx names no project whose files are those of others now.
-    { asked: true, isTraced: false, shape: "no longer traced, perhaps" },
-    {
-      asked: true,
-      deleted: ["tsconfig.json"],
-      isTraced: false,
-      shape: "that lost its program",
-    },
-    { asked: false, isTraced: false, shape: "without a program" },
-  ])(
-    "asks about a root $shape: $asked",
-    async ({ affected = [], asked, deleted = [], isTraced, shape }) => {
-      stubBranch(affected, deleted);
-      vi.mocked(existsSync).mockReturnValue(
-        shape === "without a program" ? false : deleted.length === 0,
-      );
-      built.mock(TracedProjectsService).tracesRoot.mockReturnValue(isTraced);
+  /** The directories asked about beside the affected ones. */
+  async function listOptional(): Promise<string[]> {
+    const { optionalDirectories } = await built.instance.list(ARGUMENTS);
 
-      await expect(built.instance.list(ARGUMENTS)).resolves.toStrictEqual({
-        base: "origin/main",
-        directories: [],
-        optionalDirectories: asked ? ["."] : [],
-      });
+    return optionalDirectories;
+  }
+
+  it.each([
+    { affected: ["."], expected: ["."] },
+    { affected: [], expected: [] },
+  ])(
+    "asks about a traced root when Nx names it: $affected",
+    async ({ affected, expected }) => {
+      stubBranch(affected, [], { added: ["packages/new/tsconfig.json"] });
+
+      await expect(listOptional()).resolves.toStrictEqual(expected);
     },
   );
+
+  // The comparison leaves a root out of each side that does not trace it.
+  it.each([
+    { asked: false, files: { modified: ["README.md"] } },
+    { asked: false, files: { modified: ["packages/a/tsconfig.json"] } },
+    { asked: false, files: { modified: ["callidescope.config.ts"] } },
+    { asked: false, files: { added: ["packages/a/callidescope.config.ts"] } },
+    { asked: true, files: { added: ["packages/a/tsconfig.json"] } },
+    { asked: true, files: { deleted: ["packages/a/tsconfig.json"] } },
+    { asked: true, files: { deleted: ["tsconfig.json"] } },
+    { asked: true, files: { added: ["callidescope.config.ts"] } },
+    { asked: true, files: { deleted: ["callidescope.config.ts"] } },
+    { asked: true, files: { modified: [ARGUMENTS.configurationPath] } },
+    {
+      asked: true,
+      files: { modified: ["configuration/.callidescopeignore"] },
+    },
+  ])(
+    "asks about an untraced root the branch may have changed: $asked for $files",
+    async ({ asked, files }) => {
+      const { deleted = [], ...changes }: Record<string, string[]> = files;
+      built.mock(TracedProjectsService).tracesRoot.mockReturnValue(false);
+
+      // Whether Nx names it changes nothing.
+      for (const affected of [[], ["."]]) {
+        stubBranch(affected, deleted, changes);
+
+        await expect(listOptional()).resolves.toStrictEqual(asked ? ["."] : []);
+      }
+    },
+  );
+
+  it("asks about an excluded root only when what excludes it changed", async () => {
+    built.mock(TracedProjectsService).tracesRoot.mockReturnValue(false);
+    stubExclusion(true);
+    stubBranch(["."], ["tsconfig.json"], {
+      added: ["packages/a/tsconfig.json"],
+    });
+
+    await expect(listOptional()).resolves.toStrictEqual([]);
+
+    stubBranch([], [], { modified: [ARGUMENTS.configurationPath] });
+
+    await expect(listOptional()).resolves.toStrictEqual(["."]);
+    expect(built.mock(FileFilterService).buildFileFilter).toHaveBeenCalledWith({
+      exclude: ["fixtures"],
+      excludeFrom: ["configuration/.callidescopeignore"],
+      workspaceRoot: "/workspace",
+    });
+  });
+
+  it("asks about no root that held a program on neither side", async () => {
+    stubBranch(["."], [], { added: ["packages/a/tsconfig.json"] });
+    built.mock(TracedProjectsService).tracesRoot.mockReturnValue(false);
+    vi.mocked(existsSync).mockReturnValue(false);
+
+    await expect(listOptional()).resolves.toStrictEqual([]);
+  });
 
   it("leaves out a deleted program that no search for projects entered", async () => {
     stubBranch([], ["a/.storybook/tsconfig.json", "a/tsconfig.json"]);

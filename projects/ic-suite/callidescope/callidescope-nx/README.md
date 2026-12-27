@@ -167,6 +167,10 @@ or run `@callidescope/cli`.
 
 The workspace root is compared on each side of the branch that traces it, so code
 that moves from a single root project into packages reads as moved.
+A root not traced now is compared only when the branch could have changed that: it
+adds or deletes a file at a `projectTsconfigPath` or at the root's own
+`projectConfigurationPath`, or edits the workspace configuration or an
+`excludeFrom` file. A root still excluded needs one of those edits.
 
 Its projects come from the checked-out files, so it refuses a `--head` that is
 not the checked-out commit, before measuring anything: check that commit out and

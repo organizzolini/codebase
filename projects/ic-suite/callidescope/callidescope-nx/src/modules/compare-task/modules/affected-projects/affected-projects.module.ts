@@ -1,8 +1,8 @@
-import { TracedProjectsModule } from "@callidescope/core";
+import { TracedProjectsModule, WorkspaceModule } from "@callidescope/core";
 import { ConfigurationModule } from "@callidescope/input";
 import { Module } from "@nestjs/common";
 
-import { DeletionsModule, NxModule } from "@codebase/processes";
+import { FileChangesModule, NxModule } from "@codebase/processes";
 
 import { AffectedProjectsService } from "./affected-projects.service";
 
@@ -13,8 +13,9 @@ import { AffectedProjectsService } from "./affected-projects.service";
   imports: [
     ConfigurationModule,
     NxModule,
-    DeletionsModule,
+    FileChangesModule,
     TracedProjectsModule,
+    WorkspaceModule,
   ],
   providers: [AffectedProjectsService],
 })
