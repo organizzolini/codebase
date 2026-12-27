@@ -4,7 +4,7 @@ import { SnapshotsModule } from "../../snapshots.module";
 
 import { FileChangesService } from "./file-changes.service";
 
-/** Provides the files a branch deleted, for a comparison of many projects. */
+/** Provides the files a branch added, deleted, and modified, for a comparison of many projects. */
 @Module({
   controllers: [],
   exports: [FileChangesService],
