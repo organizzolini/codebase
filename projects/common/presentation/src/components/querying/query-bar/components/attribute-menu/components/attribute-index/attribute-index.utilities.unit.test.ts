@@ -6,6 +6,7 @@ import {
   boxState,
   expandLevels,
   indexAttributes,
+  splitLevels,
 } from "./attribute-index.utilities";
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
@@ -82,6 +83,34 @@ describe("attribute index", () => {
         "label",
         "texture",
       ]);
+    });
+  });
+
+  describe(splitLevels, () => {
+    it.each([
+      // A root holding the pick is written out; the pick stays for the writer.
+      ["shape", ["color", "shape", "finish", "weight-by-ten", "record"]],
+      // A step is its attribute's, whichever one the root is written out as.
+      [
+        "weight-by-hundred",
+        ["color", "shape", "finish", "weight-by-ten", "record"],
+      ],
+      // A root that does not hold it stays a root.
+      ["kind", ["look", "kind", "texture"]],
+      ["nothing", ["look", "record"]],
+    ])("writes out only the roots holding %s", (field, expected) => {
+      expect(
+        splitLevels(SAMPLE_ATTRIBUTES, ["look", "record"], { field }),
+      ).toStrictEqual(expected);
+    });
+
+    it("writes out a sort's root by what it sorts", () => {
+      expect(
+        splitLevels(SAMPLE_ATTRIBUTES, ["record", "color"], {
+          field: "label",
+          strip: "sort",
+        }),
+      ).toStrictEqual(["label", "texture", "color"]);
     });
   });
 });

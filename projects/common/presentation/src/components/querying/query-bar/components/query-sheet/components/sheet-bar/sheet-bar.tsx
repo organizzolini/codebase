@@ -17,6 +17,7 @@ export interface SheetBarProperties {
   /** Which button's sheet is open. */
   held: string | undefined;
   onPick: (menu: "rest" | AttributeStrip, button: HTMLElement) => void;
+  strips?: readonly AttributeStrip[] | undefined;
   variant: "bottom" | "side";
 }
 
@@ -65,6 +66,7 @@ export function SheetBar(properties: Readonly<SheetBarProperties>): ReactNode {
           counts={counts}
           current={held}
           onPick={onPick}
+          strips={properties.strips}
         />
         {entries.length === 0 ? null : (
           <Button

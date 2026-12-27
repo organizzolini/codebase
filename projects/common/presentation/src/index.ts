@@ -1,15 +1,18 @@
 // Querying
-export * from "./components/querying/query-bar/components/arrangement-strips/components/attribute-query-strip/attribute-query-strip";
-export * from "./components/querying/query-bar/components/arrangement-strips/components/filter-strip/filter-strip";
-export * from "./components/querying/query-bar/components/arrangement-strips/components/group-strip/group-strip";
-export * from "./components/querying/query-bar/components/arrangement-strips/components/sort-strip/sort-strip";
+export * from "./components/querying/query-bar/components/arrangement-sheet/arrangement-sheet";
+export * from "./components/querying/query-bar/components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
+export * from "./components/querying/query-bar/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 export type {
   Attribute,
   RenderValuePanel,
   ValuePanelBinding,
 } from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
-export { expandLevels } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export {
+  expandLevels,
+  splitLevels,
+} from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
+export * from "./components/querying/query-bar/components/attribute-query-strip/attribute-query-strip";
 export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
 export type {
   DatePickerBinding,
@@ -26,20 +29,18 @@ export type {
   FilterDateRange,
 } from "./components/querying/query-bar/components/date-facet/date-facet.types";
 export { toDateFacet } from "./components/querying/query-bar/components/date-facet/date-facet.utilities";
-export * from "./components/querying/query-bar/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/select-strip/select-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip";
+export type { QuerySheetEntry } from "./components/querying/query-bar/components/query-sheet/query-sheet.types";
 export * from "./components/querying/query-bar/query-bar";
 export {
   DEFAULT_PAGE_SIZE,
   SEARCH_EITHER,
 } from "./components/querying/query-bar/query-bar.constants";
 export type {
-  AnyQueryCatalog,
-  AttributeCatalog,
-  QueryAttribute,
   QueryBarIcons,
   QueryBarInputStripProperties,
   QueryBarStripProperties,
@@ -48,15 +49,12 @@ export type {
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
-  QueryFoldableStrip,
   QueryInputShape,
-  QueryNumberOperator,
   QueryOperator,
   QuerySearchWay,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export {
-  isAttributeCatalog,
   nameOf,
   setSlice,
   toQueryInput,
@@ -90,10 +88,7 @@ export type {
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
-export * from "./components/querying/query-results/components/option-failures/option-failures";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
-export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
-export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
 export type {
   QueryPageRead,
   QueryReadKey,
@@ -119,7 +114,6 @@ export type {
   QueryMenuModel,
   QueryMenuOptions,
   QueryStripAdditions,
-  QueryStripFold,
   QueryStripModel,
 } from "./components/querying/query-strip/query-strip.types";
 // ReUI Components

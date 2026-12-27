@@ -23,7 +23,7 @@ describe(CalendarToolbar, () => {
   });
 
   it("draws an empty row when it has no filters", () => {
-    render(<CalendarToolbar compact />);
+    render(<CalendarToolbar />);
 
     expect(screen.getByTestId("calendar-toolbar-row").children).toHaveLength(0);
   });

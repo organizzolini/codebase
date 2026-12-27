@@ -1,10 +1,14 @@
 import { PICKING_OPERATORS } from "../../../../query-bar.constants";
+import { isPickedRule } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import { NEGATED_PREFIX } from "../../../attribute-menu/components/value-panel/value-panel.constants";
 import { listComparisons } from "../../../attribute-menu/components/value-panel/value-panel.utilities";
 import { DAY, PICKING_WORDS } from "../../facet-actions.constants";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
-import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
+import type {
+  Attribute,
+  AttributeIndex,
+} from "../../../attribute-menu/attribute-menu.types";
 import type { FacetName, FacetPlace } from "../../facet-actions.types";
 
 // 🌎 Public Functions
@@ -19,7 +23,7 @@ export function toFacetName(
   const level =
     strip === "sort"
       ? query.sorting?.levels[at]?.field
-      : query.grouping?.levels?.[at];
+      : query.grouping?.levels[at];
   const field = rule?.field ?? level ?? "";
   // A step may share its slug with an attribute, which is what a filter names.
   const slug =
@@ -33,7 +37,7 @@ export function toFacetName(
     const isPicked =
       attribute === undefined
         ? PICKING_OPERATORS.has(rule.operator)
-        : !index.inputs.has(field);
+        : isPickedRule(index, rule);
 
     if (rule.operator === "ANY" || isPicked) {
       ({ operator, values } = toPicked(index, rule));
@@ -47,12 +51,7 @@ export function toFacetName(
       values = toTyped(rule.values, attribute?.valueType);
     }
   } else if (strip === "group") {
-    const steps = attribute?.groupingSteps ?? [];
-
-    operator =
-      steps.length > 1
-        ? steps.find((step) => step.slug === field)?.name
-        : undefined;
+    operator = toStepName(attribute, field);
   }
 
   return { name: toName(index, { field, slug, strip }), operator, values };
@@ -79,7 +78,7 @@ function toName(
     if (step.slug === field) return step.name;
   }
 
-  if (!attribute || attribute.parents?.length) return name;
+  if (!attribute || attribute.parents.length > 0) return name;
 
   let count = 0;
 
@@ -121,6 +120,21 @@ function toPicked(
     operator: listed === undefined ? words : `${words} except`,
     values: listed,
   };
+}
+
+/** A level's step, where its attribute has several. */
+function toStepName(
+  attribute: Attribute | undefined,
+  field: string,
+): string | undefined {
+  const steps = attribute?.groupingSteps ?? [];
+  let name: string | undefined;
+
+  for (const step of steps) {
+    if (steps.length > 1 && step.slug === field) name = step.name;
+  }
+
+  return name;
 }
 
 /** Typed or dated values in words. A day has its year unless both ends are of this one. */

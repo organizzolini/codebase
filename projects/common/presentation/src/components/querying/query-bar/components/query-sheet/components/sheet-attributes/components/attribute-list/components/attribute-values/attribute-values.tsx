@@ -63,9 +63,11 @@ export function AttributeValues(
             attribute,
             className: cn("flex flex-col rounded-lg border", TOUCH_SIZED),
             either,
+            index,
             limits,
             onChange,
             query,
+            toIcon,
           })
         : null}
       {isFailed ? (

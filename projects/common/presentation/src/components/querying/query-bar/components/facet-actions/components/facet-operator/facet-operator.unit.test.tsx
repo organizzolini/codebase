@@ -130,7 +130,7 @@ describe(FacetOperator, () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("writes nothing for the step already held, with no filters", async () => {
+  it("writes nothing for the step already held", async () => {
     render(
       <Harness
         initial={{

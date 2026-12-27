@@ -14,7 +14,6 @@ import { DictionaryRequestsService } from "../dictionary-requests/dictionary-req
 import type { DictionaryRequest } from "../dictionary-requests/dictionary-requests.types";
 import type { DictionaryLevelRow } from "./dictionary-levels.types";
 import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";
-import type { QuerySqlHeading } from "@codebase/persistence";
 
 /**
  * Groups the lemmas a query matches under the next level's headings, in one DuckDB statement over the copies.
@@ -41,24 +40,10 @@ export class DictionaryLevelsService {
 
   // 🔏 Private Methods
 
-  /** A level's chosen headings, in menu order. */
-  private chosenOf(
-    level: string,
-    chosen: readonly QuerySqlHeading[],
-  ): string[] {
-    return this.attributesService
-      .headingOptionsOf(level)
-      .flatMap(({ slug }) =>
-        chosen.some(({ field, value }) => field === level && value === slug)
-          ? [slug]
-          : [],
-      );
-  }
-
   /** A page of one level's headings, from one statement. */
   private async rowsOf(
     level: string,
-    { chosen, filtering, pagination, path, sorts }: DictionaryRequest,
+    { filtering, pagination, path, sorts }: DictionaryRequest,
   ): Promise<DictionaryLevelRow[]> {
     const binder = new QuerySqlBinder();
     const { filter, map } = await this.filteringService.prepare(
@@ -70,7 +55,6 @@ export class DictionaryLevelsService {
       {
         field: level,
         filter,
-        headings: this.chosenOf(level, chosen),
         order: sorts.find(({ field }) => field === "count")?.order,
         page: {
           limit: pagination.size,

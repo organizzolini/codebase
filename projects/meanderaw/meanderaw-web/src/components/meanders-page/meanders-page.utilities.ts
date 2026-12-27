@@ -124,7 +124,7 @@ export function toApiQuery(
   const { grouping, sorting, viewing: _viewing, ...sent } = state;
   const input = toQueryInput({
     ...sent,
-    ...(grouping?.levels?.length ? { grouping: toSentGrouping(grouping) } : {}),
+    ...(grouping?.levels.length ? { grouping } : {}),
     ...(sorting?.levels.length ? { sorting } : {}),
   });
 
@@ -155,7 +155,7 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
   return {
     attributes: api.attributes.flatMap((row) => {
       // Only a value's parent holds a kind of value: a root holds none.
-      const kind = kinds.get(row.parents?.[0]?.slug ?? "");
+      const kind = kinds.get(row.parents[0]?.slug ?? "");
 
       if (kind === "NUMBER") return [];
 
@@ -180,7 +180,7 @@ export function toResultsShape(
     selecting: NonNullable<QueryState["selecting"]>;
   },
 ): { depth: number; headers: QueryCatalogOption[] } {
-  const grouped = expandLevels(attributes, grouping.levels ?? []);
+  const grouped = expandLevels(attributes, grouping.levels);
 
   return {
     depth: grouped.length,
@@ -218,7 +218,7 @@ export function toViewAttribute({
   attributes,
   defaults,
 }: MeandersCatalog): Attribute | undefined {
-  const [grouped] = defaults.grouping.levels ?? [];
+  const [grouped] = defaults.grouping.levels;
 
   return attributes.find(({ slug }) => slug === grouped);
 }
@@ -239,7 +239,7 @@ export function toViews(
 
   return catalog.attributes
     .flatMap((option) =>
-      (option.parents ?? [])
+      option.parents
         .filter(({ slug }) => slug === viewed)
         .map(({ order, slug }) => ({ field: slug, option, order })),
     )
@@ -299,18 +299,4 @@ function toDefaults({ attributes }: ApiAttributes): MeandersDefaults {
       })),
     },
   };
-}
-
-/** A grouping as sent: a heading's slug holds no dot, though a fraction's option does. */
-function toSentGrouping(
-  grouping: NonNullable<QueryState["grouping"]>,
-): NonNullable<QueryState["grouping"]> {
-  const { filters } = grouping;
-
-  return filters
-    ? {
-        ...grouping,
-        filters: filters.map((chosen) => chosen.replaceAll(".", "-")),
-      }
-    : grouping;
 }

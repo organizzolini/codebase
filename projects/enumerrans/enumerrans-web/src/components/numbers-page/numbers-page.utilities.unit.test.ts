@@ -372,7 +372,7 @@ describe("numbers-page utilities", () => {
             { field: "digit-sum", operator: "BETWEEN", values: ["", "9"] },
           ],
         },
-        grouping: { filters: ["parity/even"], levels: ["parity"] },
+        grouping: { levels: ["parity"] },
         layout: "table",
         pagination: { page: 2, size: 25 },
         selecting: { attributes: ["digit-sum", "prime"] },

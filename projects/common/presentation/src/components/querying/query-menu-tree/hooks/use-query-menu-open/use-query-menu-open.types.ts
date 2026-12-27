@@ -9,7 +9,7 @@ export interface UseQueryMenuOpenResult {
    */
   open: readonly string[];
   /**
-   * Opens or closes a branch, loading a lazy one as it opens.
+   * Opens or closes a branch.
    */
   toggle: (row: QueryMenuRow) => void;
 }

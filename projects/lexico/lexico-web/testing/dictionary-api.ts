@@ -77,7 +77,7 @@ function row(
     isFilterable: false,
     isFilteringRequired: false,
     isGroupable: false,
-    isMultivalued: null,
+    isMultivalued: false,
     isSelectable: false,
     isSelectingDefault: false,
     isSortable: false,

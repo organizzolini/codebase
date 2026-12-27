@@ -26,7 +26,14 @@ const WRAPPED =
 /** One pick, and what its name, operator and values do. */
 export interface PickedFacetProperties extends Pick<
   QuerySheetBinding,
-  "limits" | "onChange" | "onCollapseAll" | "onExpandAll" | "query"
+  | "canCollapse"
+  | "canExpand"
+  | "limits"
+  | "onChange"
+  | "onCollapseAll"
+  | "onExpandAll"
+  | "query"
+  | "toIcon"
 > {
   className?: string | undefined;
   index: AttributeIndex;
@@ -56,6 +63,9 @@ export function PickedFacet(
   const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
   const Arrow = isAscending ? ArrowUp : ArrowDown;
   const isGroup = strip === "group";
+  const attribute = index.attributes.get(
+    isGroup ? (index.steps.get(field) ?? field) : field,
+  );
 
   // 🪝 Hooks
 
@@ -80,6 +90,8 @@ export function PickedFacet(
       )}
       <FacetActions
         at={at}
+        canCollapse={isGroup ? properties.canCollapse : undefined}
+        canExpand={isGroup ? properties.canExpand : undefined}
         index={index}
         onChange={onChange}
         onCollapseAll={isGroup ? onCollapseAll : undefined}
@@ -97,6 +109,7 @@ export function PickedFacet(
             data-name=""
             variant="ghost"
           >
+            {attribute && properties.toIcon?.(attribute)}
             {name}
             {strip === "sort" ? (
               <>

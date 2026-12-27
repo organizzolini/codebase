@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
 import { AttributeTree } from "./attribute-tree";
@@ -28,10 +29,8 @@ const VIEW: AttributeView = {
 
 const toRow = (slug: string): AttributeRowModel => ({
   attribute: {
-    isDisabled: false,
-    isFilteringRequired: false,
+    ...BARE_ATTRIBUTE,
     name: slug,
-    note: "",
     slug,
   },
   beneath: undefined,

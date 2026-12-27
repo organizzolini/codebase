@@ -48,7 +48,7 @@ export function OptionGroup(
 ): ReactNode {
   const { className = "border-t", either, group } = properties;
   const { limits, query } = properties;
-  const { isOpen, name, onTick, onToggle, picked, rows } = group;
+  const { isOpen, name, onTick, onToggle, picked, rows, toIcon } = group;
 
   // 🪝 Hooks
 
@@ -56,8 +56,8 @@ export function OptionGroup(
   // Counted here, in a component: any deeper would pass the depth limit.
   const maximum = limits?.filterNodes ?? Infinity;
   const isFull = countFilterNodes(group.rulesWithOneMore) > maximum;
-  // The options are no attributes, so the rows look nothing up.
-  const view: AttributeView = {
+  // Ranges are no attributes, so their rows look nothing up.
+  const view: AttributeView = group.view ?? {
     either,
     failed: new Set(),
     index: indexAttributes([]),
@@ -131,6 +131,7 @@ export function OptionGroup(
               ? { ...row, blocked: toFilterLimitReason(maximum) }
               : row,
           )}
+          toIcon={toIcon}
           view={view}
         />
       ) : null}

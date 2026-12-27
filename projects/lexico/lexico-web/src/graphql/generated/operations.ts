@@ -46,58 +46,50 @@ export type Attribute = {
   __typename?: 'Attribute';
   /** How many items hold it; null when they are not counted. */
   count?: Maybe<Scalars['Int']['output']>;
-  /** What a required filter on it starts as. */
+  /** What a required filter on it starts as; null when none does. */
   defaultFilter?: Maybe<AttributeDefaultFilter>;
   /** The sizes to group dates or numbers by. */
-  groupingSteps?: Maybe<Array<AttributeGroupingStep>>;
-  /** Its lucide icon slug. */
+  groupingSteps: Array<AttributeGroupingStep>;
+  /** Its lucide icon slug; null when it has none. */
   icon?: Maybe<Scalars['String']['output']>;
   /** The values that also hold wherever this one does. */
-  implies?: Maybe<Array<Scalars['String']['output']>>;
+  implies: Array<Scalars['String']['output']>;
   /** Whether menus show it but let nothing pick it. */
   isDisabled: Scalars['Boolean']['output'];
-  /** Whether it has a set of options. */
-  isDiscrete: Scalars['Boolean']['output'];
   /** Whether a filter may name it. */
-  isFilterable?: Maybe<Scalars['Boolean']['output']>;
+  isFilterable: Scalars['Boolean']['output'];
   /** Whether a filter must keep it. */
   isFilteringRequired: Scalars['Boolean']['output'];
   /** Whether items may group by it. */
-  isGroupable?: Maybe<Scalars['Boolean']['output']>;
+  isGroupable: Scalars['Boolean']['output'];
   /** Whether items group by it unpicked. */
   isGroupingDefault: Scalars['Boolean']['output'];
   /** Whether a grouping must keep it. */
-  isGroupingRequired?: Maybe<Scalars['Boolean']['output']>;
+  isGroupingRequired: Scalars['Boolean']['output'];
   /** Whether one item may hold several of its values. */
-  isMultivalued?: Maybe<Scalars['Boolean']['output']>;
-  /** Whether its values are numbers. */
-  isNumeric: Scalars['Boolean']['output'];
+  isMultivalued: Scalars['Boolean']['output'];
   /** Whether it may be selected. */
-  isSelectable?: Maybe<Scalars['Boolean']['output']>;
+  isSelectable: Scalars['Boolean']['output'];
   /** Whether it is selected unpicked. */
   isSelectingDefault: Scalars['Boolean']['output'];
   /** Whether items may sort by it. */
-  isSortable?: Maybe<Scalars['Boolean']['output']>;
+  isSortable: Scalars['Boolean']['output'];
   /** Whether items sort by it unpicked. */
   isSortingDefault: Scalars['Boolean']['output'];
-  /** Where it is explained. */
+  /** Where it is explained; null when nowhere. */
   link?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   note: Scalars['String']['output'];
   /** The operators a filter on it may use. */
   operators: Array<ConditionOperator>;
-  /** The slug of the field it is a value of; null for a field. */
-  parent?: Maybe<Scalars['String']['output']>;
   /** What it is directly under; a root has none. */
-  parents?: Maybe<Array<AttributeParent>>;
-  /** The heading a field is listed under. */
+  parents: Array<AttributeParent>;
+  /** The heading it is listed under; null when none. */
   section?: Maybe<Scalars['String']['output']>;
   slug: Scalars['String']['output'];
-  /** The strips that offer it. */
-  strips: Array<QueryStrip>;
-  /** The number it stands for, if it stands for one. */
+  /** The number it stands for; null when none. */
   value?: Maybe<Scalars['Float']['output']>;
-  /** The kind of values it holds. */
+  /** The kind of values it holds; null on a root or a value. */
   valueType?: Maybe<AttributeValueType>;
 };
 
@@ -213,8 +205,6 @@ export type CatalogLimits = {
   __typename?: 'CatalogLimits';
   /** Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none). */
   filterNodes: Scalars['Int']['output'];
-  /** Filters narrowing a grouping. */
-  groupingFilters: Scalars['Int']['output'];
   /** Levels in a grouping. */
   groupingLevels: Scalars['Int']['output'];
   /** Attributes a selection returns. */
@@ -246,60 +236,52 @@ export type DictionaryAttribute = {
   __typename?: 'DictionaryAttribute';
   /** How many items hold it; null when they are not counted. */
   count?: Maybe<Scalars['Int']['output']>;
-  /** What a required filter on it starts as. */
+  /** What a required filter on it starts as; null when none does. */
   defaultFilter?: Maybe<AttributeDefaultFilter>;
   /** The sizes to group dates or numbers by. */
-  groupingSteps?: Maybe<Array<AttributeGroupingStep>>;
-  /** Its lucide icon slug. */
+  groupingSteps: Array<AttributeGroupingStep>;
+  /** Its lucide icon slug; null when it has none. */
   icon?: Maybe<Scalars['String']['output']>;
   /** The values that also hold wherever this one does. */
-  implies?: Maybe<Array<Scalars['String']['output']>>;
+  implies: Array<Scalars['String']['output']>;
   /** Whether menus show it but let nothing pick it. */
   isDisabled: Scalars['Boolean']['output'];
-  /** Whether it has a set of options. */
-  isDiscrete: Scalars['Boolean']['output'];
   /** Whether a filter may name it. */
-  isFilterable?: Maybe<Scalars['Boolean']['output']>;
+  isFilterable: Scalars['Boolean']['output'];
   /** Whether a filter must keep it. */
   isFilteringRequired: Scalars['Boolean']['output'];
   /** Whether items may group by it. */
-  isGroupable?: Maybe<Scalars['Boolean']['output']>;
+  isGroupable: Scalars['Boolean']['output'];
   /** Whether items group by it unpicked. */
   isGroupingDefault: Scalars['Boolean']['output'];
   /** Whether a grouping must keep it. */
-  isGroupingRequired?: Maybe<Scalars['Boolean']['output']>;
+  isGroupingRequired: Scalars['Boolean']['output'];
   /** Whether one item may hold several of its values. */
-  isMultivalued?: Maybe<Scalars['Boolean']['output']>;
-  /** Whether its values are numbers. */
-  isNumeric: Scalars['Boolean']['output'];
+  isMultivalued: Scalars['Boolean']['output'];
   /** Whether it may be selected. */
-  isSelectable?: Maybe<Scalars['Boolean']['output']>;
+  isSelectable: Scalars['Boolean']['output'];
   /** Whether it is selected unpicked. */
   isSelectingDefault: Scalars['Boolean']['output'];
   /** Whether items may sort by it. */
-  isSortable?: Maybe<Scalars['Boolean']['output']>;
+  isSortable: Scalars['Boolean']['output'];
   /** Whether items sort by it unpicked. */
   isSortingDefault: Scalars['Boolean']['output'];
-  /** Where it is explained. */
+  /** Where it is explained; null when nowhere. */
   link?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   note: Scalars['String']['output'];
   /** The operators a filter on it may use. */
   operators: Array<ConditionOperator>;
-  /** The slug of the field it is a value of; null for a field. */
-  parent?: Maybe<Scalars['String']['output']>;
   /** What it is directly under; a root has none. */
-  parents?: Maybe<Array<AttributeParent>>;
+  parents: Array<AttributeParent>;
   /** How the search box looks in it; null when it does not. */
   searchOperator?: Maybe<ConditionOperator>;
-  /** The heading a field is listed under. */
+  /** The heading it is listed under; null when none. */
   section?: Maybe<Scalars['String']['output']>;
   slug: Scalars['String']['output'];
-  /** The strips that offer it. */
-  strips: Array<QueryStrip>;
-  /** The number it stands for, if it stands for one. */
+  /** The number it stands for; null when none. */
   value?: Maybe<Scalars['Float']['output']>;
-  /** The kind of values it holds. */
+  /** The kind of values it holds; null on a root or a value. */
   valueType?: Maybe<AttributeValueType>;
 };
 
@@ -409,8 +391,6 @@ export type GerundForm = Form & {
 };
 
 export type GroupingInput = {
-  /** Filter slugs to keep as headings, as group/filter; a level naming none keeps all. */
-  filters?: InputMaybe<Array<Scalars['String']['input']>>;
   /** Group slugs, outermost first; at most 8. */
   levels: Array<Scalars['String']['input']>;
 };
@@ -996,14 +976,6 @@ export type QueryInput = {
   viewing?: InputMaybe<ViewingInput>;
 };
 
-/** A strip of the query bar that offers an attribute. */
-export enum QueryStrip {
-  Filter = 'FILTER',
-  Group = 'GROUP',
-  Select = 'SELECT',
-  Sort = 'SORT'
-}
-
 /** Classification of where and how a search match was found. */
 export enum SearchMatchSource {
   Enclitic = 'ENCLITIC',
@@ -1315,7 +1287,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type AttributesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttributesQuery = { attributes: { attributes: Array<{ isDisabled: boolean, isFilterable: boolean | null, isFilteringRequired: boolean, isGroupable: boolean | null, isMultivalued: boolean | null, isSelectable: boolean | null, isSelectingDefault: boolean, isSortable: boolean | null, isSortingDefault: boolean, name: string, note: string, operators: Array<Schema.ConditionOperator>, searchOperator: Schema.ConditionOperator | null, slug: string, valueType: Schema.AttributeValueType | null, parents: Array<{ order: number, slug: string }> | null }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingLevels: number } } };
+export type AttributesQuery = { attributes: { attributes: Array<{ isDisabled: boolean, isFilterable: boolean, isFilteringRequired: boolean, isGroupable: boolean, isMultivalued: boolean, isSelectable: boolean, isSelectingDefault: boolean, isSortable: boolean, isSortingDefault: boolean, name: string, note: string, operators: Array<Schema.ConditionOperator>, searchOperator: Schema.ConditionOperator | null, slug: string, valueType: Schema.AttributeValueType | null, parents: Array<{ order: number, slug: string }> }>, limits: { filterNodes: number, groupingLevels: number, selectingAttributes: number, sortingLevels: number } } };
 
 export type DictionaryLemmasQueryVariables = Exact<{
   query: Schema.QueryInput;

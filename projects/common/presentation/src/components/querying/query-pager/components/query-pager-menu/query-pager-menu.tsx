@@ -132,7 +132,6 @@ function toItems({
       children: pages.slice(at, at + PAGES_PER_BRANCH),
       defaultOpen: page > at && page <= at + PAGES_PER_BRANCH,
       label: toLabel(at * size + 1, Math.min(at * size + rows, total)),
-      plain: true,
       value: `from-${String(at)}`,
     });
   }

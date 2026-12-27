@@ -6,6 +6,7 @@ import type {
 import type {
   LevelsGrouping,
   MetricDirection,
+  SortWrite,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { MetricLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -85,7 +86,7 @@ export interface MetricLayoutProperties extends MetricLayoutOptions {
   /**
    * Sets the sorts the Charts' sort buttons change; the buttons are absent without it.
    */
-  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  onSortChange?: SortWrite | undefined;
   /**
    * The groups the load read for the grouped layout; none before it lands, and without a grouping.
    */

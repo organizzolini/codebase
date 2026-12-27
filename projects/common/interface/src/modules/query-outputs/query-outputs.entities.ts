@@ -1,10 +1,4 @@
-import {
-  Field,
-  Float,
-  Int,
-  ObjectType,
-  registerEnumType,
-} from "@nestjs/graphql";
+import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
 
 import { ConditionOperator } from "../query-inputs/query-inputs.entities";
 
@@ -12,33 +6,9 @@ import type { GraphQLData } from "../graphql-server/graphql-server.types";
 
 // 🧬 Entities
 
-/** A strip of the query bar that offers an attribute. */
-export const QueryStrip = {
-  FILTER: "filter",
-  GROUP: "group",
-  SELECT: "select",
-  SORT: "sort",
-} as const;
-
-/** One strip of {@link QueryStrip}. */
-export type QueryStrip = (typeof QueryStrip)[keyof typeof QueryStrip];
-
-registerEnumType(QueryStrip, {
-  description: "A strip of the query bar that offers an attribute.",
-  name: "QueryStrip",
-});
-
-// 📤 Outputs
-
 /** One thing a query can name, and what it may do with it. */
 @ObjectType("CatalogAttribute")
 export class CatalogAttribute {
-  @Field(() => Boolean, { description: "Whether it has a set of options." })
-  isDiscrete!: boolean;
-
-  @Field(() => Boolean, { description: "Whether its values are numbers." })
-  isNumeric!: boolean;
-
   @Field(() => String)
   name!: string;
 
@@ -52,9 +22,6 @@ export class CatalogAttribute {
 
   @Field(() => String)
   slug!: string;
-
-  @Field(() => [QueryStrip], { description: "The strips that offer it." })
-  strips!: QueryStrip[];
 }
 
 /** The most of each part a query may hold. */
@@ -65,9 +32,6 @@ export class CatalogLimits {
       "Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).",
   })
   filterNodes!: number;
-
-  @Field(() => Int, { description: "Filters narrowing a grouping." })
-  groupingFilters!: number;
 
   @Field(() => Int, { description: "Levels in a grouping." })
   groupingLevels!: number;

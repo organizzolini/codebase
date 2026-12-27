@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 
-import { listLevelKeys } from "../../../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { useAttributeIndex } from "../../../../../../hooks/use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useEventGroupKeys } from "../../../../../../hooks/use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
 import { useEventGroupTime } from "../../../../../../hooks/use-layout-calendar-groups/hooks/use-event-group-time/use-event-group-time";
@@ -46,7 +45,7 @@ export function useKeyedGroups(): UseKeyedGroupsResult {
       ];
 
       // Built a level at a time rather than by recursion, keeping the stack flat however deep the grouping goes.
-      for (const [level, current] of listLevelKeys(view.grouping).entries()) {
+      for (const [level, current] of view.grouping.levels.entries()) {
         const metaByEvent = new Map<CalendarEventRecord, KeyedGroupMeta[]>();
 
         for (const event of events) {

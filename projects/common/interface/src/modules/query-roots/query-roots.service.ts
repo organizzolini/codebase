@@ -34,7 +34,7 @@ export class QueryRootsService {
       const listed = new Set(
         attributes
           .filter(({ parents }) =>
-            parents?.some((parent) => parent.slug === slug),
+            parents.some((parent) => parent.slug === slug),
           )
           .map((row) => row.slug),
       );
@@ -72,13 +72,13 @@ export class QueryRootsService {
     attributes: readonly GraphQLData<Pick<Attribute, "parents" | "slug">>[],
   ): string[] {
     const isRoot = attributes.some(
-      ({ parents, slug }) => slug === level && !parents?.length,
+      ({ parents, slug }) => slug === level && parents.length === 0,
     );
     if (!isRoot) return [];
 
     return attributes
       .flatMap(({ parents, slug }) =>
-        (parents ?? [])
+        parents
           .filter((parent) => parent.slug === level)
           .map(({ order }) => ({ order, slug })),
       )

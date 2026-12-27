@@ -115,17 +115,17 @@ describe("the meanders page's utilities", () => {
   });
 
   describe(toApiQuery, () => {
-    it("writes a chosen fraction's heading as its slug, which holds no dot", () => {
-      expect(
-        toApiQuery(
-          {
-            display: [],
-            grouping: { filters: ["density/0.125"], levels: ["density"] },
-            layout: "list",
-          },
-          [],
-        ).grouping,
-      ).toStrictEqual({ filters: ["density/0-125"], levels: ["density"] });
+    it("sends a grouping's levels, and the path where one is opened", () => {
+      const state = {
+        display: [],
+        grouping: { levels: ["density"] },
+        layout: "list",
+      };
+
+      expect(toApiQuery(state, []).grouping).toStrictEqual(state.grouping);
+      expect(toApiQuery(state, ["density/0-125"]).path).toStrictEqual([
+        "density/0-125",
+      ]);
     });
   });
 

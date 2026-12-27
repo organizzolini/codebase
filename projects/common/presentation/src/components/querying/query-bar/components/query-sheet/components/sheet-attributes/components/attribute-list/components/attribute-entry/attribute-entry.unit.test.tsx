@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
 import {
   renderSampleValuePanel,
   SAMPLE_ATTRIBUTES,
@@ -29,10 +30,8 @@ const show = (opened: ReadonlySet<string>): void => {
       renderValuePanel={renderSampleValuePanel}
       row={{
         attribute: {
-          isDisabled: false,
-          isFilteringRequired: false,
+          ...BARE_ATTRIBUTE,
           name: "shape",
-          note: "",
           slug: "shape",
         },
         beneath: undefined,

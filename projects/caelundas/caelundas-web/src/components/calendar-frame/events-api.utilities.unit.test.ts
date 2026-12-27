@@ -273,22 +273,29 @@ describe("events api", () => {
   describe(toFacets, () => {
     const row = {
       count: null,
-      groupingSteps: null,
+      groupingSteps: [],
       icon: null,
+      isDisabled: false,
       isFilterable: false,
+      isFilteringRequired: false,
       isGroupable: true,
       isGroupingDefault: false,
+      isMultivalued: false,
       isSelectable: true,
+      isSelectingDefault: false,
       isSortable: true,
       note: "",
-      parents: null,
+      operators: [],
+      parents: [],
       section: null,
       valueType: null,
     };
     const step = (slug: string, name: string): { name: string; slug: string } =>
       ({ name, slug }) as const;
-    const under = (slug: string): { parents: { slug: string }[] } => ({
-      parents: [{ slug }],
+    const under = (
+      slug: string,
+    ): { parents: { order: number; slug: string }[] } => ({
+      parents: [{ order: 1, slug }],
     });
     const rows = [
       { ...row, name: "Event", slug: "root-event" },
@@ -441,9 +448,30 @@ describe("events api", () => {
           "Beginning / Day of Week",
           "calendar-check",
           "The day of the week an event starts on",
-          true,
+          false,
         ],
       ]);
+    });
+
+    it("leaves out a row only a filter takes", () => {
+      expect.hasAssertions();
+
+      const facets = toFacets([
+        { ...row, name: "Event", slug: "root-event" },
+        {
+          ...row,
+          ...under("root-event"),
+          isFilterable: true,
+          isGroupable: false,
+          isSelectable: false,
+          isSortable: false,
+          name: "Text",
+          slug: "text",
+          valueType: "TEXT" as const,
+        },
+      ]);
+
+      expect(facets).toStrictEqual([]);
     });
 
     it("keeps a stepped attribute out of the menus its column is in", () => {

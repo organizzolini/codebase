@@ -179,7 +179,6 @@ export function getCalendarReloadKey(search: Readonly<CalendarSearch>): string {
     colors: isTable ? readDisplay(read.display).colors : undefined,
     compare: isMetric ? readDisplay(read.display).compare : undefined,
     display: undefined,
-    folded: undefined,
     layout,
     open: undefined,
     pagination: isTable ? read.pagination : undefined,

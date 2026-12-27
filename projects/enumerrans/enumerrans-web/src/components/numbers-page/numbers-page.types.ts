@@ -3,7 +3,7 @@ import type {
   NumbersQuery,
 } from "../../graphql/generated/operations";
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryCatalogOption,
   QueryState,
 } from "@codebase/presentation";
@@ -23,7 +23,7 @@ export interface Columns {
 export type NumberRow = NonNullable<NumbersQuery["numbers"]["numbers"]>[number];
 
 /** The query bar's catalog, its views knowing their levels. */
-export interface NumbersCatalog extends AttributeCatalog {
+export interface NumbersCatalog extends QueryCatalog {
   /** What a query that names no selection selects. */
   defaultSelecting: NonNullable<QueryState["selecting"]>;
   /** Every slug a number's tags can be, or hold. */

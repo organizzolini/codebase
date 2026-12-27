@@ -4,7 +4,7 @@ import {
 } from "../../graphql/generated/operations";
 
 import type {
-  AttributeCatalog,
+  QueryCatalog,
   QueryCatalogOption,
   QueryOperator,
 } from "@codebase/presentation";
@@ -50,7 +50,7 @@ export const SORTS: readonly QueryCatalogOption[] = [
 export const VALUE_TYPES: Readonly<
   Record<
     AttributeValueType,
-    NonNullable<AttributeCatalog["attributes"][number]["valueType"]>
+    NonNullable<QueryCatalog["attributes"][number]["valueType"]>
   >
 > = {
   [AttributeValueType.Category]: "CATEGORY",

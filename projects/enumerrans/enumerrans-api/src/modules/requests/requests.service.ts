@@ -55,13 +55,6 @@ export class RequestsService {
         ? {
             grouping: {
               ...grouping,
-              ...(this.present(grouping.filters)
-                ? {
-                    filters: grouping.filters.map((heading) =>
-                      this.headingAt(heading),
-                    ),
-                  }
-                : {}),
               levels: this.queryRootsService
                 .expandRoots(grouping.levels, ROOT_ROWS)
                 .map((level) => this.levelOf(level)),
@@ -101,10 +94,9 @@ export class RequestsService {
     metrics: readonly string[],
   ): NumbersQueryRequest {
     const { page, size } = pagination;
-    const { filters, levels } = grouping ?? { levels: [] };
+    const { levels } = grouping ?? { levels: [] };
 
     return {
-      chosenHeadings: filters ?? [],
       // Expanded once parsed: the limits count the tree as sent.
       ...(this.present(filtering)
         ? {

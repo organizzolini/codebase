@@ -5,6 +5,7 @@ import {
 } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { isComparing } from "../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { isMetricLayout } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { readSelectedMetrics } from "../../../../../query-bar/query-string.utilities";
 import { resolveMetrics } from "../use-metric-catalog/use-metric-catalog.utilities";
 import { getSortMetric } from "../use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 
@@ -28,12 +29,13 @@ export function chooseMetrics(
   catalog: Readonly<MetricCatalog>,
   options: Readonly<ChooseMetricsOptions>,
 ): ChosenMetrics | null {
-  const { layout, linked, sort } = options;
+  const { layout, selecting, sort } = options;
 
   if (!isMetricLayout(layout)) {
     return null;
   }
 
+  const linked = readSelectedMetrics(selecting);
   const metrics = resolveMetrics(catalog, layout, linked);
   const wanted = listReadMetrics(catalog, { metrics, sort });
 

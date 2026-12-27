@@ -49,7 +49,7 @@ export function useLayouts(): UseLayoutsResult {
   }, []);
 
   /**
-   * Layout classes: phones fill the viewport less a strip, others the rest.
+   * Layout classes: phones leave the query bar room.
    */
   const getLayoutClassName = useCallback(
     (compact: boolean): string =>

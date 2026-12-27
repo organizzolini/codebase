@@ -5,7 +5,6 @@ import { ButtonGroup } from "../../../../ui/button-group";
 import { FacetOperator } from "../../../query-bar/components/facet-actions/components/facet-operator/facet-operator";
 import { FacetActions } from "../../../query-bar/components/facet-actions/facet-actions";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../query-strip.constants";
-import { QueryFacetOptionsMenu } from "../query-facet-options-menu/query-facet-options-menu";
 import { QueryMenuPopover } from "../query-menu-popover/query-menu-popover";
 
 import { QueryFacetButton } from "./components/query-facet-button/query-facet-button";
@@ -31,7 +30,7 @@ export interface QueryFacetProperties {
 // 🧩 Component
 
 /**
- * Renders one facet as joined buttons, each opening a menu, then its ellipsis. A facet with actions opens them from its name instead.
+ * Renders one facet as joined buttons, each opening a menu; one with actions opens them from its name.
  */
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
@@ -145,12 +144,6 @@ export function QueryFacet(
         facet.order === undefined ? null : <Arrow aria-hidden="true" />,
       )}
       {facet.segments?.map((segment) => toButton(segment))}
-      {facet.options === undefined || actions !== undefined ? null : (
-        <QueryFacetOptionsMenu
-          label={facet.label}
-          options={facet.options}
-        />
-      )}
     </ButtonGroup>
   );
 }

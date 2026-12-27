@@ -2,7 +2,6 @@ import { useMemo } from "react";
 
 import { useLevelIcons } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons";
 import { usePendingContents } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-pending-contents/use-pending-contents";
-import { listLevelKeys } from "../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { useEventColors } from "../../../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 
 import type {
@@ -40,9 +39,7 @@ export function useTableRows(
   const { getPendingContents } = usePendingContents();
 
   // 🏗 Setup
-  const levelsKey = listLevelKeys(grouping)
-    .map((level) => (level.length === 1 ? level[0] : ""))
-    .join("|");
+  const levelsKey = grouping.levels.join("|");
   const levelIcons = useMemo(
     () => getLevelIcons(levelsKey),
     [getLevelIcons, levelsKey],

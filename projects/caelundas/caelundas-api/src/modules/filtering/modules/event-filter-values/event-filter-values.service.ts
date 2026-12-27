@@ -48,30 +48,6 @@ export class EventFilterValuesService {
   }
 
   /**
-   * Reads a pair of whole numbers from `minimum` to `maximum` in order, or
-   * `null`.
-   */
-  public readIntegerRange(
-    values: readonly string[],
-    bounds: Readonly<{ maximum: number; minimum: number }>,
-  ): [number, number] | null {
-    const [first, second] = values;
-
-    if (values.length !== 2 || first === undefined || second === undefined) {
-      return null;
-    }
-
-    const from = this.readInteger(first);
-    const to = this.readInteger(second);
-
-    // `NaN` fails every comparison, so a value that is no integer reads as
-    // outside the bounds.
-    return from >= bounds.minimum && to <= bounds.maximum && from <= to
-      ? [from, to]
-      : null;
-  }
-
-  /**
    * Reads distinct whole numbers in bounds, in first-appearance order, or
    * `null` when one is none.
    */

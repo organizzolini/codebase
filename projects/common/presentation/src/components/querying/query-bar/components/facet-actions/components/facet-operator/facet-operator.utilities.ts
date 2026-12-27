@@ -1,3 +1,4 @@
+import { isPickedRule } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 import {
   NEGATED_PREFIX,
   UPPER_BOUNDS,
@@ -32,15 +33,15 @@ export function listChoices(
   const field = rule?.field ?? "";
   // A step's ranges are only ever any of, or none of.
   const attribute = index.ranged.has(field)
-    ? { operators: ["IS"] }
+    ? { isMultivalued: false, operators: ["IS"] }
     : index.attributes.get(field);
 
   if (strip !== "filter" || !rule || !attribute) return choices;
 
-  const isPicked = rule.operator === "ANY" || !index.inputs.has(field);
+  const isPicked = rule.operator === "ANY" || isPickedRule(index, rule);
   const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
   const comparisons = isPicked
-    ? toPickingComparisons(attribute, rule)
+    ? toPickingComparisons(attribute, rule, index.inputs.has(field))
     : listComparisons(index.attributes.get(field) ?? {}, rule).comparisons;
 
   for (const comparison of comparisons) {
@@ -58,36 +59,23 @@ export function listChoices(
 
 // 🔏 Private Functions
 
-/**
- * A group level's steps, each grouping by it in place without the old one's
- * headings' filters.
- */
+/** A group level's steps, each grouping by it in place of the old one. */
 function listSteps(
   { attributes, steps }: AttributeIndex,
   query: QueryState,
   at: number,
 ): FacetChoice[] {
-  const { filters = [], levels = [] } = query.grouping ?? {};
+  const { levels = [] } = query.grouping ?? {};
   const level = levels[at] ?? "";
   const offered =
     attributes.get(steps.get(level) ?? level)?.groupingSteps ?? [];
-  const kept: string[] = [];
-
-  for (const filter of filters) {
-    if (!filter.startsWith(`${level}/`)) kept.push(filter);
-  }
-
   const choices: FacetChoice[] = [];
 
   for (const { name, slug } of offered.length > 1 ? offered : []) {
     const isHeld = slug === level;
     const stepped = [...levels];
     stepped[at] = slug;
-    const grouping = {
-      ...(kept.length === 0 ? {} : { filters: kept }),
-      levels: stepped,
-    };
-    const next = isHeld ? query : { ...query, grouping };
+    const next = isHeld ? query : { ...query, grouping: { levels: stepped } };
 
     choices.push({ isHeld, label: name, next, value: slug });
   }
@@ -135,12 +123,13 @@ function toCompared(
 }
 
 /**
- * The comparisons over picked values. A whole filter offers only any value and
- * no value; all of needs records that hold several.
+ * The comparisons over picked values. A whole filter offers any value and no
+ * value, a typed attribute's picks neither; all of needs several.
  */
 function toPickingComparisons(
   { isMultivalued, operators }: Pick<Attribute, "isMultivalued" | "operators">,
   { operator: held }: QueryFilterRule,
+  isTyped: boolean,
 ): Omit<AttributeComparison, "isRanged">[] {
   const listed = new Set(operators ?? ["IS"]);
   const offered =
@@ -148,10 +137,10 @@ function toPickingComparisons(
       ? (["ANY"] as const)
       : ([
           ...(listed.has("IS") ? (["IS"] as const) : []),
-          ...(listed.has("ALL_OF") && isMultivalued === true
+          ...(listed.has("ALL_OF") && isMultivalued
             ? (["ALL_OF"] as const)
             : []),
-          ...(listed.has("ANY") ? (["ANY"] as const) : []),
+          ...(listed.has("ANY") && !isTyped ? (["ANY"] as const) : []),
         ] as const);
   const comparisons: Omit<AttributeComparison, "isRanged">[] = [];
 

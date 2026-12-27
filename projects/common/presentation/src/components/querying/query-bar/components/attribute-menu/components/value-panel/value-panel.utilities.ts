@@ -1,5 +1,4 @@
 import { keepRequired } from "../../../../../query-link/query-link.utilities";
-import { TEXT_OPERATORS } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel.constants";
 
 import {
   ANY_COMPARISONS,
@@ -7,6 +6,7 @@ import {
   NEGATED_PREFIX,
   NUMBER_COMPARISONS,
   NUMBER_NEGATIVES,
+  TEXT_OPERATORS,
   UPPER_BOUNDS,
 } from "./value-panel.constants";
 

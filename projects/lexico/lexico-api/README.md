@@ -54,7 +54,7 @@ attributes to group by, outermost first; a root there stands for its attributes
 that group, in order. `path` names the opened headings from the top, one
 `attribute/value` per level: `dictionaryLevel` returns the next level's
 headings, and `dictionaryLemmas` the lemmas there, as many as that heading
-counted. `grouping.filters` hides headings, never lemmas. `selecting` names the
+counted. `selecting` names the
 parts `dictionaryLemmas` returns; without it, all of them.
 
 `sorting` takes `lemma`, the default without a ranked filter and alphabetical,

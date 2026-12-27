@@ -143,4 +143,55 @@ export function toFirstPage(
     : undefined;
 }
 
+/** The link's filter after a change, its days kept unless given new ones. */
+export function toStripFilter(
+  previous: Readonly<CalendarSearch>,
+  rules: readonly QueryFilterRule[] = [],
+  {
+    dates,
+    layout,
+  }: Readonly<{
+    dates: null | readonly [string, string] | undefined;
+    layout: LayoutName;
+  }>,
+): CalendarSearch["filtering"] {
+  const link = previous.filtering?.rules;
+  const held = readLinkDays(link);
+  const before = readDates(link);
+  const drawn = readRules(link);
+  let next = held;
+
+  if (dates === null) next = undefined;
+  // Days drawn as the link's are no edit, so a word stays and a hand-made range is not snapped.
+  else if (dates !== undefined) {
+    const snapped = snapDates(layout, dates);
+    // Snapped against snapped, as a month's grid is wider than the days a word names.
+    const drawnDays = before && snapDates(layout, before);
+
+    if (String(snapped) !== String(drawnDays)) next = snapped;
+  }
+
+  if (JSON.stringify([next, rules]) === JSON.stringify([held, drawn])) {
+    return previous.filtering;
+  }
+
+  return { rules: toWrittenRules(rules, next) };
+}
+
 // 🔏 Private Functions
+
+/** The rules as the link writes them, `negated: false` omitted, then the days' rule. */
+function toWrittenRules(
+  rules: readonly QueryFilterRule[],
+  days: ReturnType<typeof readLinkDays>,
+): QueryFilterRule[] {
+  const written: QueryFilterRule[] = [];
+
+  for (const { negated, ...rule } of rules) {
+    written.push(negated === true ? { ...rule, negated } : rule);
+  }
+
+  if (days !== undefined) written.push(toDateRule(days));
+
+  return written;
+}

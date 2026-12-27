@@ -31,11 +31,6 @@ export function isModified(event: Readonly<Modifiers>): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-/** Whether a box stands for leaves that have not arrived. */
-export function isUnloaded({ checkable, children }: QueryMenuNode): boolean {
-  return checkable === "leaves" && children === undefined;
-}
-
 /** Every branch open from the start, with the key of where it sits. */
 export function listDefaultOpen(
   items: readonly QueryMenuNode[],
@@ -55,10 +50,7 @@ export function listDefaultOpen(
       continue;
     }
 
-    if (
-      node.defaultOpen === true &&
-      (node.children !== undefined || node.lazy === true)
-    ) {
+    if (node.defaultOpen === true && node.children !== undefined) {
       found.push({ key, node });
     }
 
@@ -75,8 +67,8 @@ export function listDefaultOpen(
 }
 
 /**
- * The enabled options beneath that a box picking leaves stands for, none
- * solo; `counted` adds those and checkable branches.
+ * The enabled options beneath that a box picking leaves stands for;
+ * `counted` adds checkable branches.
  */
 export function listLeaves(
   node: QueryMenuNode,
@@ -91,11 +83,10 @@ export function listLeaves(
       continue;
     }
 
-    const isBranchNode = next.children !== undefined || next.lazy === true;
+    const isBranchNode = next.children !== undefined;
 
     if (
       next.input === undefined &&
-      (counted || next.solo !== true) &&
       (!isBranchNode || (counted && next.checkable === true))
     ) {
       leaves.push(next);
@@ -133,23 +124,6 @@ export function listPickedBranches(
   }
 
   return [...found];
-}
-
-/** What each ellipsis menu item takes from beneath a branch, distinct. */
-export function listRelations(
-  node: QueryMenuNode,
-): Record<"children" | "descendants" | "leaves", string[]> {
-  const nodes = listLeaves(node, true).filter(
-    (found) => found !== node && found.solo !== true,
-  );
-
-  return {
-    children: listValues(
-      nodes.filter((found) => node.children?.includes(found)),
-    ),
-    descendants: listValues(nodes),
-    leaves: listValues(listLeaves(node)),
-  };
 }
 
 /** The rows to draw: open branches as a tree, or a search's first matches. */
@@ -379,8 +353,7 @@ function listMatches(
     }
 
     if (
-      (node.checkable === true ||
-        (node.children === undefined && node.lazy !== true)) &&
+      (node.checkable === true || node.children === undefined) &&
       hasWords &&
       (matches.get(node.value)?.isDisabled ?? true)
     ) {
@@ -417,7 +390,7 @@ function listOpenRows(
 
   for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
     const { depth, node, parent } = next;
-    const isBranch = node.children !== undefined || node.lazy === true;
+    const isBranch = node.children !== undefined;
     const isDisabled = node.disabled === true;
     const key =
       parent === undefined

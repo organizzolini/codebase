@@ -1,4 +1,4 @@
-import { useEffect, useRef as useReference, useState } from "react";
+import { useRef as useReference, useState } from "react";
 
 import {
   listDefaultOpen,
@@ -15,7 +15,6 @@ import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
  */
 export function useQueryMenuOpen(
   items: readonly QueryMenuNode[],
-  onExpand: ((value: string) => void) | undefined,
   /** Picks whose branches start open. */
   revealed: readonly string[] = [],
 ): UseQueryMenuOpenResult {
@@ -24,7 +23,6 @@ export function useQueryMenuOpen(
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(
     new Map(),
   );
-  const loaded = useReference(new Set<string>());
   // As the menu mounts: a later pick is made where the reader already is.
   // Walked once. A `useState` initializer would add a frame to the call stack.
   const leading = useReference<null | string[]>(null);
@@ -42,24 +40,10 @@ export function useQueryMenuOpen(
 
   // 💪 Handlers
   const toggle = (row: QueryMenuRow): void => {
-    if (!row.isExpanded && row.node.lazy === true) {
-      onExpand?.(row.node.value);
-    }
-
     setToggled(new Map(toggled).set(row.key, !row.isExpanded));
   };
 
   // ♻️ Lifecycle
-  // Once a value, however late it arrives and though strict mode runs twice.
-  useEffect(() => {
-    for (const { node } of defaults) {
-      if (node.lazy === true && !loaded.current.has(node.value)) {
-        loaded.current.add(node.value);
-        onExpand?.(node.value);
-      }
-    }
-  }, [defaults, loaded, onExpand]);
-
   // 🎁 Result
   return { open, toggle };
 }

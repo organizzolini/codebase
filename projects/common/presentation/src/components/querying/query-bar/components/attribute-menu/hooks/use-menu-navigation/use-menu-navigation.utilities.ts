@@ -82,7 +82,7 @@ export function toOpenPath(
   for (
     let node = attributes.get(own);
     node;
-    node = attributes.get(node.parents?.[0]?.slug ?? "")
+    node = attributes.get(node.parents[0]?.slug ?? "")
   ) {
     path.unshift(node.slug);
   }

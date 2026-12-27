@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 
 import {
-  isUnloaded,
   pressInputOrLink,
   readKey,
   toRowId,
@@ -82,10 +81,7 @@ export function useQueryMenuHighlight(
 
       if (!isHeld) {
         // Enter picks by a box that can be ticked; else it opens the branch.
-        onPress(
-          held,
-          key === "Enter" && !isCapped(held) && !isUnloaded(held.node),
-        );
+        onPress(held, key === "Enter" && !isCapped(held));
       }
     }
   };

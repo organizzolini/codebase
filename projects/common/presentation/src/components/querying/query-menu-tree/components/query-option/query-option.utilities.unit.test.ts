@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { toChecked, toCounts } from "./query-option.utilities";
+import { toCounts } from "./query-option.utilities";
 
-import type { QueryMenuNode, QueryMenuRow } from "../../query-menu-tree.types";
+import type { QueryMenuNode } from "../../query-menu-tree.types";
 
 // 🔐 Private Constants
 
@@ -20,29 +20,6 @@ const PARITY: QueryMenuNode = {
 };
 
 describe("query option utilities", () => {
-  describe(toChecked, () => {
-    it("leaves solo leaves out of a box that picks leaves", () => {
-      const row: QueryMenuRow = {
-        depth: 0,
-        isBranch: true,
-        isExpanded: false,
-        key: "minutes",
-        node: {
-          checkable: "leaves",
-          children: [
-            { label: "Total", value: "total" },
-            { label: "Range", solo: true, value: "range" },
-          ],
-          label: "Minutes",
-          value: "minutes",
-        },
-        parent: undefined,
-      };
-
-      expect(toChecked(row, ["total"], undefined)).toBe(true);
-    });
-  });
-
   describe(toCounts, () => {
     it("counts the picked leaves beneath a node, and says nothing when none are", () => {
       expect(toCounts(PARITY, ["deep", "prime"])).toBe("1/2");

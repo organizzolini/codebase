@@ -1,55 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  toAttributeTree,
   toCallerMenu,
-  toGroupRows,
-  toLoadStatus,
   toNodes,
   toReplaceMenu,
   toSingle,
 } from "./query-menu-nodes.utilities";
 
-import type {
-  QueryAttribute,
-  QueryAttributeRow,
-} from "../query-bar/query-bar.types";
-
 describe("query menu nodes", () => {
-  describe(toGroupRows, () => {
-    it("lists a group's filters beneath it, else loads them on opening", () => {
-      expect(
-        toNodes(
-          toGroupRows(
-            [
-              {
-                discrete: { options: [{ name: "Even", slug: "even" }] },
-                name: "Parity",
-                slug: "parity",
-                strips: ["group"],
-              },
-              {
-                discrete: {},
-                name: "Primes",
-                slug: "primes",
-                strips: ["group"],
-              },
-            ],
-            true,
-          ),
-        ),
-      ).toMatchObject([
-        {
-          checkable: true,
-          children: [{ label: "Even", value: "parity/even" }],
-          lazy: false,
-          value: "parity",
-        },
-        { children: undefined, lazy: true, value: "primes" },
-      ]);
-    });
-  });
-
   describe(toNodes, () => {
     it("makes a leaf per option, valued with the prefix", () => {
       expect(
@@ -68,28 +26,22 @@ describe("query menu nodes", () => {
     });
   });
 
-  describe("options with categories and children", () => {
+  describe("options with children", () => {
     const options = [
       { name: "Loose", slug: "loose" },
-      { category: "Kinds", disabled: true, name: "One", slug: "one" },
+      { disabled: true, name: "One", slug: "one" },
       {
         children: [{ name: "Deep", slug: "deep" }],
         folder: true,
         name: "Folder",
         slug: "folder",
       },
-      { category: "Kinds", name: "Two", slug: "two" },
     ];
 
-    it("lists a category open where it first appears", () => {
+    it("nests them beneath, a folder with no box", () => {
       expect(toNodes(options, "x:")).toMatchObject([
         { value: "x:loose" },
-        {
-          children: [{ disabled: true, value: "x:one" }, { value: "x:two" }],
-          defaultOpen: true,
-          label: "Kinds",
-          value: "category:x:Kinds",
-        },
+        { disabled: true, value: "x:one" },
         {
           checkable: false,
           children: [{ value: "x:deep" }],
@@ -98,51 +50,22 @@ describe("query menu nodes", () => {
       ]);
     });
 
-    it("keeps a solo option out of a branch's bulk picks", () => {
-      const [group] = toNodes([
+    it("drops a branch that picks leaves once none is free in a replace menu", () => {
+      const items = toNodes([
         {
-          children: [
-            { name: "A", slug: "a" },
-            { name: "Rest", slug: "rest", solo: true },
-          ],
-          folder: true,
+          children: [{ name: "A", slug: "a" }],
           name: "G",
+          node: { label: "G", nests: true, value: "g" },
+          picksLeaves: true,
           slug: "g",
         },
+        { name: "B", slug: "b" },
       ]);
-
-      expect(group?.children).toMatchObject([
-        { value: "a" },
-        { solo: true, value: "rest" },
-      ]);
-    });
-
-    it("keeps the ellipsis off a branch over leaves alone", () => {
-      const [group] = toNodes(
-        toGroupRows(
-          [
-            {
-              discrete: { options: [{ name: "A", slug: "a" }] },
-              name: "G",
-              slug: "g",
-              strips: ["group"],
-            },
-          ],
-          true,
-        ),
-      );
-
-      expect(group?.plain).toBe(true);
-    });
-
-    it("drops a category emptied by others' picks from a replace menu", () => {
-      const picks = { current: "loose", picked: ["loose", "one", "two"] };
+      const picks = { current: "b", picked: ["a", "b"] };
 
       expect(
-        toReplaceMenu(toNodes(options), picks, () => {}).items.map(
-          (node) => node.value,
-        ),
-      ).toStrictEqual(["loose", "folder"]);
+        toReplaceMenu(items, picks, () => {}).items.map((node) => node.value),
+      ).toStrictEqual(["b"]);
     });
   });
 
@@ -201,42 +124,6 @@ describe("query menu nodes", () => {
     expect(toReplaceMenu(items, picks, () => {}).items).toStrictEqual([
       { label: "A", nests: true, value: "a" },
     ]);
-  });
-
-  describe(toLoadStatus, () => {
-    it("says only an absent group of filters is loading or failed", () => {
-      const group: QueryAttribute = {
-        discrete: {},
-        name: "Primes",
-        slug: "primes",
-        strips: ["group"],
-      };
-
-      expect(toLoadStatus(group, [])).toBe("Loading…");
-      expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
-      expect(
-        toLoadStatus({ ...group, discrete: { options: [] } }, []),
-      ).toBeUndefined();
-      expect(toLoadStatus(undefined, [])).toBeUndefined();
-    });
-  });
-
-  describe(toAttributeTree, () => {
-    const strips = ["sort" as const];
-    const all: QueryAttributeRow[] = [
-      { name: "A", parents: ["b"], slug: "a", strips },
-      { name: "B", parents: ["a", "b", "c"], slug: "b", strips },
-    ];
-
-    it("drops an unknown parent and any closing a cycle", () => {
-      expect(toAttributeTree(all, "sort").nodes).toMatchObject([
-        { children: [{ value: "a" }], value: "b" },
-      ]);
-    });
-
-    it("leaves out a parent with nothing offered beneath it", () => {
-      expect(toAttributeTree(all, "group").rows).toStrictEqual([]);
-    });
   });
 
   describe("an option's keywords", () => {

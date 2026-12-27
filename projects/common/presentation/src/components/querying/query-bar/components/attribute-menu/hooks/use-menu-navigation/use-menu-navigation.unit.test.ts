@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../../components/attribute-index/attribute-index.utilities";
 
@@ -32,10 +33,8 @@ describe(useMenuNavigation, () => {
       result.current.show(
         {
           attribute: {
-            isDisabled: false,
-            isFilteringRequired: false,
+            ...BARE_ATTRIBUTE,
             name: "place",
-            note: "",
             slug: "place",
           },
           beneath: undefined,

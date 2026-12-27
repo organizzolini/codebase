@@ -9,7 +9,7 @@ import { AttributesService } from "./attributes.service";
 /** The latest snapshot, which `AnalyticalIngestService.readSnapshot` reads. */
 const snapshot = vi.fn<() => Promise<[{ snapshot: string }]>>();
 /** The analytical statement, by its SQL. */
-const statement = vi.fn<() => unknown[]>();
+const statement = vi.fn<() => Promise<unknown[]> | unknown[]>();
 
 /** Builds the service over a session answering the statement. */
 const build = async (attributes: unknown[]): Promise<AttributesService> => {
@@ -111,14 +111,12 @@ describe(AttributesService, () => {
           isGroupingRequired: false,
           note: "",
           operators: [],
-          parent: null,
-          strips: [],
         },
       ],
     });
   });
 
-  it("answers each flag from its column, and the strips they set", async () => {
+  it("answers each flag from its column", async () => {
     expect.hasAssertions();
 
     const service = await build([
@@ -134,7 +132,6 @@ describe(AttributesService, () => {
         isSelectable: false,
         isSortable: false,
         operators: ["is", "all-of", "any"],
-        strips: ["filter", "group"],
       },
       {
         count: 3,
@@ -143,13 +140,12 @@ describe(AttributesService, () => {
         isSelectable: true,
         isSortable: true,
         operators: [],
-        parent: "lone",
-        strips: ["select", "sort"],
+        parents: [{ slug: "lone" }],
       },
     ]);
   });
 
-  it("calls a category discrete and multivalued, a number numeric and single", async () => {
+  it("calls a category multivalued, and nothing else", async () => {
     expect.hasAssertions();
 
     const service = await build([
@@ -160,17 +156,11 @@ describe(AttributesService, () => {
     ]);
     const { attributes } = await service.findAll();
 
-    expect(
-      attributes.map(({ isDiscrete, isMultivalued, isNumeric }) => [
-        isDiscrete,
-        isMultivalued,
-        isNumeric,
-      ]),
-    ).toStrictEqual([
-      [true, true, false],
-      [false, false, true],
-      [false, false, false],
-      [false, false, false],
+    expect(attributes.map(({ isMultivalued }) => isMultivalued)).toStrictEqual([
+      true,
+      false,
+      false,
+      false,
     ]);
   });
 
@@ -284,19 +274,6 @@ describe(AttributesService, () => {
     ]);
   });
 
-  it("names a parent only for a value", async () => {
-    expect.hasAssertions();
-
-    const service = await build([ROOT, ROW, VALUE]);
-    const { attributes } = await service.findAll();
-
-    expect(attributes.map(({ parent }) => parent)).toStrictEqual([
-      null,
-      null,
-      "lone",
-    ]);
-  });
-
   it("counts nothing under a root, and never disables it", async () => {
     expect.hasAssertions();
 
@@ -350,5 +327,33 @@ describe(AttributesService, () => {
     await expect(service.findAll()).resolves.toMatchObject({
       attributes: [{ slug: "lone" }],
     });
+  });
+
+  it("keeps the second build when the first one fails", async () => {
+    expect.hasAssertions();
+
+    const service = await build([ROW]);
+    let failFirst: (error: Error) => void = () => undefined;
+    statement.mockReturnValueOnce(
+      new Promise<unknown[]>((_resolve, reject) => {
+        failFirst = reject;
+      }),
+    );
+    const failing = service.findAll();
+    await vi.waitFor(() => {
+      expect(statement).toHaveBeenCalledTimes(1);
+    });
+
+    snapshot.mockResolvedValue([{ snapshot: "2" }]);
+    const building = service.findAll();
+    await vi.waitFor(() => {
+      expect(snapshot).toHaveBeenCalledTimes(2);
+    });
+    failFirst(new Error("lost"));
+
+    await expect(failing).rejects.toThrow("lost");
+    const second = await building;
+    await expect(service.findAll()).resolves.toBe(second);
+    expect(statement).toHaveBeenCalledTimes(2);
   });
 });

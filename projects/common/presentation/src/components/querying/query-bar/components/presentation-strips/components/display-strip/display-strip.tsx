@@ -4,8 +4,8 @@ import { toNodes } from "../../../../../query-menu-nodes/query-menu-nodes.utilit
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 
 import type {
-  AnyCatalogStripProperties,
   QueryBarPickStripProperties,
+  QueryBarStripProperties,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -16,8 +16,8 @@ import type { ReactNode } from "react";
  */
 export function DisplayStrip(
   properties: Readonly<
-    AnyCatalogStripProperties &
-      Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked">
+    Pick<QueryBarPickStripProperties, "items" | "onPick" | "picked"> &
+      QueryBarStripProperties
   >,
 ): ReactNode {
   const {
