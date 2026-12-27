@@ -4,10 +4,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Callables | 483 |
+| Callables | 484 |
 | Files | 207 |
 | Calls traced | 473 |
-| Call stacks | 189 |
+| Call stacks | 190 |
 | Deepest stack | 8 |
 | Stacks through recursion | 3 |
 | Unfollowable calls | 59 |
@@ -127,9 +127,9 @@
 **5. `LoggerService.log`** — depth 6 · exported
 
 ```text
-🚀 LoggerService.log(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:245]
+🚀 LoggerService.log(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:252]
    ↳ Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.
-  └─> LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:233]
+  └─> LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:240]
      ↳ Logs an informational message at the `info` level.
     └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
        ↳ Assembles the object pino merges into the line.
@@ -161,7 +161,7 @@
 **7. `LoggerService.debug`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.debug(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:201]
+🚀 LoggerService.debug(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:208]
    ↳ Logs a debug message at the `debug` level.
   └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
      ↳ Assembles the object pino merges into the line.
@@ -176,7 +176,7 @@
 **8. `LoggerService.error`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.error(…): void [projects/common/observability/src/modules/logger/logger.service.ts:213]
+🚀 LoggerService.error(…): void [projects/common/observability/src/modules/logger/logger.service.ts:220]
    ↳ Logs at the `error` level. The second argument is a stack, the third a context string or structured data.
   └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
      ↳ Assembles the object pino merges into the line.
@@ -191,7 +191,7 @@
 **9. `LoggerService.info`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:233]
+🚀 LoggerService.info(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:240]
    ↳ Logs an informational message at the `info` level.
   └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
      ↳ Assembles the object pino merges into the line.
@@ -206,7 +206,7 @@
 **10. `LoggerService.verbose`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.verbose(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:256]
+🚀 LoggerService.verbose(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:263]
    ↳ Logs a verbose message at the `trace` level.
   └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
      ↳ Assembles the object pino merges into the line.
@@ -221,7 +221,7 @@
 **11. `LoggerService.warn`** — depth 5 · exported
 
 ```text
-🚀 LoggerService.warn(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:265]
+🚀 LoggerService.warn(message: unknown, context?: string, data?: LogData): void [projects/common/observability/src/modules/logger/logger.service.ts:272]
    ↳ Logs a warning message at the `warn` level.
   └─> LoggerService.buildBindings(…): Record<string, unknown> [projects/common/observability/src/modules/logger/logger.service.ts:121]
      ↳ Assembles the object pino merges into the line.

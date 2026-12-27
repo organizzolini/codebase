@@ -912,12 +912,12 @@
             "summary": "Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7381",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7609",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 245
+            "line": 252
           },
           "signature": {
             "parameters": [
@@ -951,12 +951,12 @@
             "summary": "Logs an informational message at the `info` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7004",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 233
+            "line": 240
           },
           "signature": {
             "parameters": [
@@ -990,7 +990,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1017,7 +1017,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1044,7 +1044,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1071,7 +1071,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1280,12 +1280,12 @@
             "summary": "Logs a debug message at the `debug` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6063",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6291",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 201
+            "line": 208
           },
           "signature": {
             "parameters": [
@@ -1319,7 +1319,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1346,7 +1346,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1373,7 +1373,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1400,7 +1400,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1437,12 +1437,12 @@
             "summary": "Logs at the `error` level. The second argument is a stack, the third a context string or structured data.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6446",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6674",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 213
+            "line": 220
           },
           "signature": {
             "parameters": [
@@ -1476,7 +1476,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1503,7 +1503,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1530,7 +1530,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1557,7 +1557,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1594,12 +1594,12 @@
             "summary": "Logs an informational message at the `info` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7004",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 233
+            "line": 240
           },
           "signature": {
             "parameters": [
@@ -1633,7 +1633,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1660,7 +1660,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1687,7 +1687,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1714,7 +1714,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1751,12 +1751,12 @@
             "summary": "Logs a verbose message at the `trace` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7764",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7992",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 256
+            "line": 263
           },
           "signature": {
             "parameters": [
@@ -1790,7 +1790,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1817,7 +1817,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1844,7 +1844,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1871,7 +1871,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1908,12 +1908,12 @@
             "summary": "Logs a warning message at the `warn` level.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8074",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8302",
           "isCycle": false,
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 265
+            "line": 272
           },
           "signature": {
             "parameters": [
@@ -1947,7 +1947,7 @@
             "summary": "Assembles the object pino merges into the line.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -1974,7 +1974,7 @@
             "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -2001,7 +2001,7 @@
             "summary": "Returns a human-readable explanation when the message format is invalid.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -2028,7 +2028,7 @@
             "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
             "tags": []
           },
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
           "isCycle": false,
           "location": {
             "column": 3,
@@ -2245,15 +2245,15 @@
           "callees": [
             {
               "displayName": "LoggerService.shouldSkipConventionalMessageValidation",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5592"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5569"
             },
             {
               "displayName": "LoggerService.getConventionalMessageViolation",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131"
             }
           ],
           "displayName": "LoggerService.assertConventionalMessage",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2277,19 +2277,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5210"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
             }
           ],
           "displayName": "LoggerService.debug",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6063",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6291",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 201
+            "line": 208
           },
           "signature": {
             "parameters": [
@@ -2321,19 +2321,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5210"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
             }
           ],
           "displayName": "LoggerService.error",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6446",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#6674",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 213
+            "line": 220
           },
           "signature": {
             "parameters": [
@@ -2365,19 +2365,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5210"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
             }
           ],
           "displayName": "LoggerService.info",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7004",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 233
+            "line": 240
           },
           "signature": {
             "parameters": [
@@ -2409,19 +2409,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5210"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
             }
           ],
           "displayName": "LoggerService.verbose",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7764",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7992",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 256
+            "line": 263
           },
           "signature": {
             "parameters": [
@@ -2453,19 +2453,19 @@
           "callees": [
             {
               "displayName": "LoggerService.parseMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5210"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5187"
             },
             {
               "displayName": "LoggerService.buildBindings",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564"
             }
           ],
           "displayName": "LoggerService.warn",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8074",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#8302",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 265
+            "line": 272
           },
           "signature": {
             "parameters": [
@@ -2525,11 +2525,11 @@
           "callees": [
             {
               "displayName": "LoggerService.assertConventionalMessage",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094"
             }
           ],
           "displayName": "LoggerService.buildBindings",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2553,11 +2553,11 @@
           "callees": [
             {
               "displayName": "LoggerService.isConventionalVerb",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881"
             }
           ],
           "displayName": "LoggerService.getConventionalMessageViolation",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
@@ -2581,15 +2581,15 @@
           "callees": [
             {
               "displayName": "LoggerService.createRootLogger",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1450"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1373"
             }
           ],
           "displayName": "LoggerService.get root",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5858",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#5811",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 194
+            "line": 192
           },
           "signature": {
             "parameters": [],
@@ -2602,15 +2602,15 @@
           "callees": [
             {
               "displayName": "LoggerService.info",
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7004"
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232"
             }
           ],
           "displayName": "LoggerService.log",
-          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7381",
+          "id": "projects/common/observability/src/modules/logger/logger.service.ts#7609",
           "location": {
             "column": 3,
             "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-            "line": 245
+            "line": 252
           },
           "signature": {
             "parameters": [
@@ -2651,12 +2651,12 @@
                 "summary": "Logs at the `info` level, as NestJS and `nest-commander` call it. Application code should call `info` instead.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7381",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7609",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 245
+                "line": 252
               },
               "signature": {
                 "parameters": [
@@ -2690,12 +2690,12 @@
                 "summary": "Logs an informational message at the `info` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7004",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 233
+                "line": 240
               },
               "signature": {
                 "parameters": [
@@ -2729,7 +2729,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2756,7 +2756,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2783,7 +2783,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2810,7 +2810,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2844,12 +2844,12 @@
                 "summary": "Logs a debug message at the `debug` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6063",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6291",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 201
+                "line": 208
               },
               "signature": {
                 "parameters": [
@@ -2883,7 +2883,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2910,7 +2910,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2937,7 +2937,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2964,7 +2964,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -2998,12 +2998,12 @@
                 "summary": "Logs at the `error` level. The second argument is a stack, the third a context string or structured data.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6446",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#6674",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 213
+                "line": 220
               },
               "signature": {
                 "parameters": [
@@ -3037,7 +3037,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3064,7 +3064,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3091,7 +3091,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3118,7 +3118,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3152,12 +3152,12 @@
                 "summary": "Logs an informational message at the `info` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7004",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7232",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 233
+                "line": 240
               },
               "signature": {
                 "parameters": [
@@ -3191,7 +3191,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3218,7 +3218,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3245,7 +3245,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3272,7 +3272,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3306,12 +3306,12 @@
                 "summary": "Logs a verbose message at the `trace` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7764",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#7992",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 256
+                "line": 263
               },
               "signature": {
                 "parameters": [
@@ -3345,7 +3345,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3372,7 +3372,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3399,7 +3399,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3426,7 +3426,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3460,12 +3460,12 @@
                 "summary": "Logs a warning message at the `warn` level.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8074",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#8302",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 265
+                "line": 272
               },
               "signature": {
                 "parameters": [
@@ -3499,7 +3499,7 @@
                 "summary": "Assembles the object pino merges into the line.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3587",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3564",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3526,7 +3526,7 @@
                 "summary": "Fails a malformed message in development only, since a throw in production would turn logging into an outage.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3117",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#3094",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3553,7 +3553,7 @@
                 "summary": "Returns a human-readable explanation when the message format is invalid.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4154",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4131",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3580,7 +3580,7 @@
                 "summary": "Whether a word is a present-progressive or past-tense verb. Only irregular pasts need listing; regular morphology covers the rest.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4904",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#4881",
               "isCycle": false,
               "location": {
                 "column": 3,
@@ -3724,12 +3724,12 @@
                 "summary": "The pino instance every logger's child is taken from.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5858",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#5811",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 194
+                "line": 192
               },
               "signature": {
                 "parameters": [],
@@ -3744,12 +3744,12 @@
                 "summary": "Build the pino instance for production or local development output.",
                 "tags": []
               },
-              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1450",
+              "id": "projects/common/observability/src/modules/logger/logger.service.ts#1373",
               "isCycle": false,
               "location": {
                 "column": 3,
                 "filePath": "projects/common/observability/src/modules/logger/logger.service.ts",
-                "line": 54
+                "line": 53
               },
               "signature": {
                 "parameters": [],
@@ -3762,7 +3762,7 @@
         }
       ],
       "summary": {
-        "callableCount": 26,
+        "callableCount": 27,
         "cyclicComponentCount": 0,
         "edgeCount": 21,
         "entryPointCount": 8,
@@ -20735,10 +20735,10 @@
     }
   ],
   "summary": {
-    "callableCount": 483,
+    "callableCount": 484,
     "cyclicComponentCount": 3,
     "edgeCount": 473,
-    "entryPointCount": 189,
+    "entryPointCount": 190,
     "fileCount": 207,
     "maximumDepth": 8,
     "projectCount": 9,
