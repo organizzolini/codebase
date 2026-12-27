@@ -507,6 +507,7 @@ const MODULE_BOUNDARIES = {
         "name:codometer-interface",
         "name:codometer-output",
         "name:observability",
+        "name:processes",
         "name:testing",
       ],
       sourceTag: "name:codometer-nx",

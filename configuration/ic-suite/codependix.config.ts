@@ -576,7 +576,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:codometer-nx"] },
         kind: "allow",
         message:
-          "The codometer Nx plugin sits beside the command line on top of `interface <- input, output <- core`, and runs core in-process, so `@nx/devkit` never reaches a package that measures a codebase. It never reaches codometer-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
+          "The codometer Nx plugin sits beside the command line on top of `interface <- input, output <- core`, runs core in-process, and finds the workspace's project through the shared processes package, so `@nx/devkit` never reaches a package that measures a codebase. It never reaches codometer-cli, nothing in the chain may depend back on it, and it reaches no other toolchain.",
         name: "codometer-nx-layer",
         to: {
           tags: [
@@ -586,6 +586,7 @@ const codependixConfiguration: CodependixConfiguration = {
             "name:codometer-interface",
             "name:codometer-output",
             "name:observability",
+            "name:processes",
             "name:testing",
           ],
         },
