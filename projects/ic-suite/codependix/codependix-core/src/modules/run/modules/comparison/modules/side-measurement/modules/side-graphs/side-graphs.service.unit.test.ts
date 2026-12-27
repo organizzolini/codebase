@@ -1,4 +1,4 @@
-import { ConfigurationService } from "@codependix/input";
+import { ConfigurationService, TypescriptService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
@@ -13,7 +13,6 @@ import {
 import { projectGraphOf } from "../../../../../../../../../testing/project-graph";
 import { NeighborhoodService } from "../../../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../../../../../typescript/typescript.service";
 import { BoundaryCyclesService } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
 import { MeasurementService } from "../../../../../measurement/measurement.service";
 import { RunContextService } from "../../../../../run-context/run-context.service";

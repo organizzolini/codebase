@@ -6,11 +6,11 @@ import ts from "typescript";
 
 import { TypescriptProjectConfigurationError } from "../../typescript.constants";
 
+import type { ProjectFolder } from "../../../project-files/project-files.types";
 import type {
   TypescriptProject,
   TypescriptProjectProgram,
 } from "../../typescript.types";
-import type { ProjectFolder } from "@codependix/input";
 
 /**
  * Discovers the workspace's TypeScript projects and builds a `ts.Program` for each one.

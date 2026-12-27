@@ -1,4 +1,4 @@
-import { PythonService } from "@codependix/input";
+import { PythonService, TypescriptService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,7 +7,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { createBuiltGraphs } from "../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";

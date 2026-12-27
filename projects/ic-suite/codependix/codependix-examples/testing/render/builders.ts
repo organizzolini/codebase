@@ -13,9 +13,6 @@ import {
   NestjsProjectService,
   PathQueryService,
   RunContextService,
-  TypescriptImportGraphService,
-  TypescriptProjectService,
-  TypescriptService,
   WorkspaceGraphService,
 } from "@codependix/core";
 import {
@@ -26,6 +23,9 @@ import {
   PythonImportParserService,
   PythonProjectService,
   PythonService,
+  TypescriptImportGraphService,
+  TypescriptProjectService,
+  TypescriptService,
 } from "@codependix/input";
 import {
   AnchorsService,

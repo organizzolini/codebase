@@ -1,10 +1,9 @@
-import { PythonModule } from "@codependix/input";
+import { PythonModule, TypescriptModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { ModuleGraphModule } from "../../../module-graph/module-graph.module";
 import { NeighborhoodModule } from "../../../neighborhood/neighborhood.module";
 import { NestjsProjectModule } from "../../../nestjs-project/nestjs-project.module";
-import { TypescriptModule } from "../../../typescript/typescript.module";
 
 import { MeasurementService } from "./measurement.service";
 import { FileImportsWorkspaceGraphModule } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.module";

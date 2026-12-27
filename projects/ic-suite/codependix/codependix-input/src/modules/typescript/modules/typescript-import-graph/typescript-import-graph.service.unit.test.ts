@@ -1,9 +1,9 @@
-import { ProjectFilesService } from "@codependix/input";
 import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { buildFixtureProgram } from "../../../../../testing/programs";
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import { TypescriptProjectService } from "../typescript-project/typescript-project.service";
 
 import { TypescriptImportGraphService } from "./typescript-import-graph.service";

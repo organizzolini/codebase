@@ -14,6 +14,10 @@ describe("codependix-input index", () => {
       "PythonModule",
       "PythonProjectService",
       "PythonService",
+      "TypescriptImportGraphService",
+      "TypescriptModule",
+      "TypescriptProjectService",
+      "TypescriptService",
       "codependixConfigurationSchema",
     ]);
   });

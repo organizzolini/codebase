@@ -1,7 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { ConfigurationService, PythonService } from "@codependix/input";
+import {
+  ConfigurationService,
+  PythonService,
+  TypescriptService,
+} from "@codependix/input";
 import {
   AnchorsService,
   DeliveryService,
@@ -16,7 +20,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { createBuiltGraphs } from "../../../measurement/measurement.constants";
 import { MeasurementService } from "../../../measurement/measurement.service";
 import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
@@ -25,8 +28,8 @@ import { WorkspaceGraphService } from "../../../measurement/modules/workspace-gr
 
 import { ProjectGraphsService } from "./project-graphs.service";
 
-import type { TypescriptProjectProgram } from "../../../../../typescript/typescript.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
+import type { TypescriptProjectProgram } from "@codependix/input";
 import type {
   Neighborhood,
   NestjsModuleGraph,

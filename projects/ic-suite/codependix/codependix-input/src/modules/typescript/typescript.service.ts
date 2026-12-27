@@ -3,11 +3,11 @@ import { Injectable } from "@nestjs/common";
 import { TypescriptImportGraphService } from "./modules/typescript-import-graph/typescript-import-graph.service";
 import { TypescriptProjectService } from "./modules/typescript-project/typescript-project.service";
 
+import type { ProjectFolder } from "../project-files/project-files.types";
 import type {
   TypescriptProject,
   TypescriptProjectProgram,
 } from "./typescript.types";
-import type { ProjectFolder } from "@codependix/input";
 import type { TypescriptImportGraph } from "@codependix/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */

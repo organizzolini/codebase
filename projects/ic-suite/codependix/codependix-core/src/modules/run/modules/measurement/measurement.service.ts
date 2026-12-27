@@ -1,10 +1,9 @@
-import { PythonService } from "@codependix/input";
+import { PythonService, TypescriptService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 
 import { ModuleGraphService } from "../../../module-graph/module-graph.service";
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../typescript/typescript.service";
 
 import { FileImportsWorkspaceGraphService } from "./modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
 import { NestjsModulesWorkspaceGraphService } from "./modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
@@ -12,13 +11,12 @@ import { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph
 
 import type { NxProject } from "../../../neighborhood/neighborhood.types";
 import type { NestjsProject } from "../../../nestjs-project/nestjs-project.types";
-import type { TypescriptProject } from "../../../typescript/typescript.types";
 import type {
   BuiltModuleGraph,
   Measured,
   MeasurementContext,
 } from "./measurement.types";
-import type { PythonProject } from "@codependix/input";
+import type { PythonProject, TypescriptProject } from "@codependix/input";
 import type {
   FileImportsWorkspaceGraph,
   Neighborhood,

@@ -26,9 +26,6 @@ describe("codependix-core index", () => {
       "RunContextService",
       "RunModule",
       "RunService",
-      "TypescriptImportGraphService",
-      "TypescriptProjectService",
-      "TypescriptService",
       "WorkspaceGraphService",
     ]);
   });

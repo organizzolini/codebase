@@ -1,7 +1,7 @@
-import { ProjectFilesService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import ts from "typescript";
 
+import { ProjectFilesService } from "../../../project-files/project-files.service";
 import { DECLARATION_FILE_EXTENSION } from "../../typescript.constants";
 import { TypescriptProjectService } from "../typescript-project/typescript-project.service";
 

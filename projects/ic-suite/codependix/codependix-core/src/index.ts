@@ -52,10 +52,3 @@ export type { GraphRunContext } from "./modules/run/modules/run-context/run-cont
 export { RunModule } from "./modules/run/run.module";
 export { RunService } from "./modules/run/run.service";
 export type { MeasureRun, PathRun } from "./modules/run/run.types";
-export { TypescriptImportGraphService } from "./modules/typescript/modules/typescript-import-graph/typescript-import-graph.service";
-export { TypescriptProjectService } from "./modules/typescript/modules/typescript-project/typescript-project.service";
-export { TypescriptService } from "./modules/typescript/typescript.service";
-export type {
-  TypescriptProject,
-  TypescriptProjectProgram,
-} from "./modules/typescript/typescript.types";

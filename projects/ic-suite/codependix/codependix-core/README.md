@@ -7,7 +7,7 @@
 One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
 - Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
-- File imports: `typescript/` builds file-level import graphs, and `@codependix/input` those of Python.
+- File imports: `@codependix/input` builds the file-level import graphs this package judges.
 - NestJS modules: `module-graph/` and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` reads the Nx project graph, and `run/modules/measurement/modules/workspace-graph/` draws it whole.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.

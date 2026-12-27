@@ -42,6 +42,9 @@
   "license": "MIT",
   "main": "src/index.ts",
   "name": "@codependix/input",
+  "peerDependencies": {
+    "typescript": "catalog:"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {
