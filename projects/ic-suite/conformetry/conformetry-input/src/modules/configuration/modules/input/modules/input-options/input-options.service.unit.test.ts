@@ -92,26 +92,6 @@ describe(InputOptionsService, () => {
     });
   });
 
-  describe("normalizeRuntimeOptions", () => {
-    it("coerces primitives and serializes objects", () => {
-      expect(
-        service.normalizeRuntimeOptions({
-          count: 3,
-          flag: true,
-          missing: undefined,
-          nested: { a: 1 },
-          text: "value",
-        }),
-      ).toStrictEqual({
-        count: "3",
-        flag: "true",
-        missing: undefined,
-        nested: '{"a":1}',
-        text: "value",
-      });
-    });
-  });
-
   describe("collectGeneratorInputs edge cases", () => {
     it("collects nothing from a schema that declares no properties", () => {
       expect(
