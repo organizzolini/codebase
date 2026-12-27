@@ -11,7 +11,10 @@ import { Injectable } from "@nestjs/common";
 
 import { PythonService } from "../../../../../python/python.service";
 import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
-import { FILE_IMPORTS_GRAPH_TYPE } from "../../graph-run.constants";
+import {
+  describeProjectFailure,
+  FILE_IMPORTS_GRAPH_TYPE,
+} from "../../graph-run.constants";
 
 import type { PythonProject } from "../../../../../python/python.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
@@ -55,17 +58,6 @@ export class PythonImportsService {
     return {
       introLine: MARKDOWN_SECTION_INTRO_LINE,
       subheading: PYTHON_IMPORTS_MARKDOWN_SUBHEADING,
-    };
-  }
-
-  /** Turns a raised error into a `ProjectRunFailure` for the given project. */
-  private collectProjectFailure(
-    projectName: string,
-    error: unknown,
-  ): ProjectRunFailure {
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      projectName,
     };
   }
 
@@ -155,7 +147,7 @@ export class PythonImportsService {
           }),
         );
       } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
+        failures.push(describeProjectFailure(project.name, error));
       }
     }
 

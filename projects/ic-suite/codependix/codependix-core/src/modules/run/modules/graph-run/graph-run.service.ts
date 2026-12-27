@@ -5,6 +5,7 @@ import { LoggerService } from "@codebase/observability";
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
 
 import {
+  describeProjectFailure,
   EMPTY_GRAPH_RUN_OUTCOME,
   EMPTY_GRAPH_TYPE_PASS_OUTCOME,
   FILE_IMPORTS_GRAPH_TYPE,
@@ -78,17 +79,6 @@ export class GraphRunService {
     return combinedGraphs;
   }
 
-  /** Turns a raised error into a `ProjectRunFailure` for the given project. */
-  private collectProjectFailure(
-    projectName: string,
-    error: unknown,
-  ): ProjectRunFailure {
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      projectName,
-    };
-  }
-
   /**
    * Runs one synchronous whole-workspace builder, pushing its delivery outcome and returning its
    * combined-output entry. `exportNestjsGraphs` is async and keeps its own `try`/`catch`.
@@ -108,7 +98,7 @@ export class GraphRunService {
       return outcome.entry;
     } catch (error) {
       args.failures.push(
-        this.collectProjectFailure(WORKSPACE_GRAPH_PROJECT_NAME, error),
+        describeProjectFailure(WORKSPACE_GRAPH_PROJECT_NAME, error),
       );
       return undefined;
     }
@@ -197,7 +187,7 @@ export class GraphRunService {
       }
     } catch (error) {
       failures.push(
-        this.collectProjectFailure(WORKSPACE_GRAPH_PROJECT_NAME, error),
+        describeProjectFailure(WORKSPACE_GRAPH_PROJECT_NAME, error),
       );
     }
 

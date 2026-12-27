@@ -9,6 +9,8 @@ import type {
 export interface CompareArguments {
   readonly after: CodependixMeasurement;
   readonly before: CodependixMeasurement;
+  /** Each project's folder before to its folder after; a deleted one has none. */
+  readonly moves: ReadonlyMap<string, string>;
   /** Git's renames, from the path before to the path after. */
   readonly renames: ReadonlyMap<string, string>;
 }

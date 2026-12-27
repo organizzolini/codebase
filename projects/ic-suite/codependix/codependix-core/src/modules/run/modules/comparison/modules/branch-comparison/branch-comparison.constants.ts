@@ -1,7 +1,5 @@
 import path from "node:path";
 
-import { followProject } from "../../comparison.constants";
-
 import type {
   ProjectSelection,
   SelectionMatch,
@@ -38,16 +36,6 @@ export class MissingComparedProjectError extends Error {
   constructor(entries: readonly string[]) {
     super(`❌ neither side holds a project matching ${entries.join(", ")}`);
     this.name = "MissingComparedProjectError";
-  }
-}
-
-/** A side that could not be measured. */
-export class UnmeasuredSideError extends Error {
-  // 🏗 Dependency Injection
-
-  constructor(failures: readonly string[]) {
-    super(failures.join("\n"));
-    this.name = "UnmeasuredSideError";
   }
 }
 
@@ -91,28 +79,26 @@ export const refuseEmptySelection = ({
  */
 export const unionMatches = (
   matches: Record<Side, readonly SelectionMatch[]>,
-  renames: ReadonlyMap<string, string>,
+  moves: ReadonlyMap<string, string>,
   optional: readonly string[] = [],
 ): string[] => {
-  const moved = matches.before.map(({ entry, roots }) => ({
-    entry,
-    roots: roots.map((root) => followProject({ name: root, root }, renames)),
-  }));
-  const named = new Map<string, string[]>();
-
-  for (const { entry, roots } of [...matches.after, ...moved]) {
-    named.set(entry, [...(named.get(entry) ?? []), ...roots]);
-  }
-
-  const unmatched = [...named].filter(
-    ([entry, roots]) => roots.length === 0 && !optional.includes(entry),
+  const matched = [
+    ...matches.after,
+    ...matches.before.map(({ entry, roots }) => ({
+      entry,
+      roots: roots.map((root) => moves.get(root || ".") ?? root),
+    })),
+  ];
+  const isNamed = (name: string): boolean =>
+    optional.includes(name) ||
+    matched.some(({ entry, roots }) => entry === name && roots.length > 0);
+  const unmatched = new Set(
+    matched.map(({ entry }) => entry).filter((entry) => !isNamed(entry)),
   );
 
-  if (unmatched.length > 0) {
-    throw new MissingComparedProjectError(unmatched.map(([entry]) => entry));
-  }
+  if (unmatched.size > 0) throw new MissingComparedProjectError([...unmatched]);
 
-  const roots = [...new Set([...named.values()].flat())];
+  const roots = [...new Set(matched.flatMap((match) => match.roots))];
 
   // No folder at all would read as every folder.
   return roots.length > 0 ? roots : [...optional];

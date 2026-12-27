@@ -20,6 +20,9 @@ function nodes(...names: string[]): ReturnType<typeof projectNode>[] {
   return names.map((name) => projectNode(name));
 }
 
+/** No project paired, each then matched by its name. */
+const NONE_MOVED = new Map<string, string>();
+
 describe(ComparisonService, () => {
   let service: ComparisonService;
 
@@ -53,6 +56,7 @@ describe(ComparisonService, () => {
       service.compare({
         after: measurement,
         before: measurement,
+        moves: NONE_MOVED,
         renames: new Map(),
       }),
     ).toStrictEqual({
@@ -74,6 +78,7 @@ describe(ComparisonService, () => {
       before: measurementOf({
         nxProjects: { edges: edgesOf(["b>c", "a>b"]) },
       }),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -90,6 +95,7 @@ describe(ComparisonService, () => {
       before: measurementOf({
         nxProjects: { edges: [{ ...edge, implicit: true }] },
       }),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -127,6 +133,7 @@ describe(ComparisonService, () => {
           ],
         },
       }),
+      moves: NONE_MOVED,
       renames: new Map([["packages/a/old.ts", "packages/a/new.ts"]]),
     });
 
@@ -142,28 +149,21 @@ describe(ComparisonService, () => {
   });
 
   it.each([
-    ["renamed in its folder", "packages/old", new Map<string, string>()],
-    [
-      "moved with its folder",
-      "libraries/new",
-      new Map([["packages/old/project.json", "libraries/new/project.json"]]),
-    ],
-    [
-      "moved with its package manifest",
-      "libraries/new",
-      new Map([["packages/old/package.json", "libraries/new/package.json"]]),
-    ],
-  ])("matches a project %s by its folder", (_case, root, renames) => {
+    ["renamed in its folder", "packages/old", "packages/old"],
+    ["moved with its folder", "packages/old", "libraries/new"],
+    ["renamed at the workspace root", "", ""],
+  ])("matches a project %s by its folder", (_case, from, to) => {
     const comparison = service.compare({
       after: measurementOf({ nxProjects: { edges: edgesOf(["new>a"]) } }, [
         projectAt("a"),
-        projectAt("new", root),
+        projectAt("new", to),
       ]),
       before: measurementOf({ nxProjects: { edges: edgesOf(["old>a"]) } }, [
         projectAt("a"),
-        projectAt("old"),
+        projectAt("old", from),
       ]),
-      renames,
+      moves: new Map([[from || ".", to || "."]]),
+      renames: new Map(),
     });
 
     expect(comparison.graphs.nxProjects.created).toStrictEqual([]);
@@ -189,6 +189,7 @@ describe(ComparisonService, () => {
         },
         [projectAt("old"), projectAt("still")],
       ),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -220,6 +221,7 @@ describe(ComparisonService, () => {
         [projectAt("app"), projectAt("lib"), projectAt("still")],
       ),
       before: measurementOf({}, [projectAt("app"), projectAt("lib")]),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -239,6 +241,7 @@ describe(ComparisonService, () => {
         projectAt("a"),
         projectAt("gone"),
       ]),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -258,6 +261,7 @@ describe(ComparisonService, () => {
       before: measurementOf({
         nxProjects: { cycles: before.map((set) => nodes(...set)) },
       }),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -276,6 +280,7 @@ describe(ComparisonService, () => {
       before: measurementOf({
         nxProjects: { cycles: [nodes("a", "b", "c")] },
       }),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -300,6 +305,7 @@ describe(ComparisonService, () => {
       before: measurementOf({
         nxProjects: { cycles: [nodes("a", "b", "c"), nodes("d", "e")] },
       }),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -324,6 +330,7 @@ describe(ComparisonService, () => {
     const { graphs } = service.compare({
       after: measurementOf({ fileImports: { cycles: [cycle("z")] } }),
       before: measurementOf({ fileImports: { cycles: [cycle("c")] } }),
+      moves: NONE_MOVED,
       renames: new Map([["packages/a/c.ts", "packages/a/z.ts"]]),
     });
 
@@ -344,6 +351,7 @@ describe(ComparisonService, () => {
     const { graphs } = service.compare({
       after: measurementOf({}, []),
       before: measurementOf({ nxProjects: { cycles: [], edges: [edge] } }, []),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -366,6 +374,7 @@ describe(ComparisonService, () => {
         { nestjsModules: { cycles: [], edges: [outside] } },
         [],
       ),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 
@@ -392,6 +401,7 @@ describe(ComparisonService, () => {
         [],
       ),
       before: measurementOf(),
+      moves: NONE_MOVED,
       renames: new Map(),
     });
 

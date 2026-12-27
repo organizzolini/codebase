@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  compareNodes,
-  followProject,
-  identifyNode,
-} from "./comparison.constants";
+import { compareNodes, identifyNode } from "./comparison.constants";
 
 import type { CompareArguments, EarlierCycle } from "./comparison.types";
 import type {
@@ -91,6 +87,11 @@ export class ComparisonService {
     };
   }
 
+  /** Both ends of each edge. */
+  private listEnds(edges: readonly MeasuredEdge[]): MeasuredNode[] {
+    return edges.flatMap(({ source, target }) => [source, target]);
+  }
+
   /** The edges of one side the other lacks, sorted by source then target. */
   private listMissing(
     edges: readonly MeasuredEdge[],
@@ -135,19 +136,13 @@ export class ComparisonService {
         ...[...fileImports.created, ...fileImports.deleted].map(
           ({ source }) => source,
         ),
-        ...[...created, ...deleted].flatMap(({ source, target }) => [
-          source,
-          target,
-        ]),
+        ...this.listEnds([...created, ...deleted]),
         ...[...cycles.created, ...cycles.deleted].flat(),
         ...cycles.changed.flatMap(({ left, members }) => [...left, ...members]),
       ].map(({ project }) => project),
     );
     const files = sides.flatMap(({ graphs }) =>
-      graphs.fileImports.edges.flatMap(({ source, target }) => [
-        source,
-        target,
-      ]),
+      this.listEnds(graphs.fileImports.edges),
     );
     // A later side's root wins, so a moved project is named where it is now.
     const roots = sides.flatMap(({ projects }) =>
@@ -167,18 +162,20 @@ export class ComparisonService {
   }
 
   /** The before measurement under the after side's paths and project names. */
-  private rename(
-    before: CodependixMeasurement,
-    after: CodependixMeasurement,
-    renames: ReadonlyMap<string, string>,
-  ): CodependixMeasurement {
+  private rename({
+    after,
+    before,
+    moves,
+    renames,
+  }: CompareArguments): CodependixMeasurement {
+    // A measurement gives the workspace root's project no folder.
     const byRoot = new Map(
-      after.projects.map(({ name, root }) => [root, name]),
+      after.projects.map(({ name, root }) => [root || ".", name]),
     );
     const names = new Map(
-      before.projects.map((project) => [
-        project.name,
-        byRoot.get(followProject(project, renames)) ?? project.name,
+      before.projects.map(({ name, root }) => [
+        name,
+        byRoot.get(moves.get(root || ".") ?? "") ?? name,
       ]),
     );
     const renameGraph = (graph: CodependixGraphType): MeasuredGraph => {
@@ -223,7 +220,7 @@ export class ComparisonService {
   /** What the after side's dependencies and cycles differ from the before's. */
   public compare(args: CompareArguments): CodependixComparison {
     const { after } = args;
-    const before = this.rename(args.before, after, args.renames);
+    const before = this.rename(args);
     const now = new Set(after.projects.map(({ name }) => name));
     const then = new Set(before.projects.map(({ name }) => name));
     const diff = (graph: CodependixGraphType): ComparedGraph =>

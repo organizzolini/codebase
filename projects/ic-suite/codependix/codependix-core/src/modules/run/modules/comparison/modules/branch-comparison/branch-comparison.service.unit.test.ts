@@ -10,7 +10,11 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { SidesService, SnapshotsService } from "@codebase/processes";
+import {
+  ProjectMovesService,
+  SidesService,
+  SnapshotsService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { comparedRepository } from "../../../../../../../testing/branch-repository";
@@ -119,7 +123,12 @@ const REPOSITORY = { timeout: 30_000 };
 describe(BranchComparisonService, REPOSITORY, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(BranchComparisonService, {
-      mocks: [ComparisonService, SidesService, SnapshotsService],
+      mocks: [
+        ComparisonService,
+        ProjectMovesService,
+        SidesService,
+        SnapshotsService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(BranchComparisonService);
@@ -238,6 +247,59 @@ describe(BranchComparisonService, REPOSITORY, () => {
 
     expect(countChanges(comparison)).toBe(0);
     expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+  });
+
+  it("keeps apart a deleted project and a new one with its boilerplate", async () => {
+    const boilerplate = (name: string): Record<string, string> => ({
+      [`packages/${name}/project.json`]: JSON.stringify(
+        {
+          implicitDependencies: ["lib"],
+          name,
+          sourceRoot: "source",
+          tags: ["scope:shared"],
+          targets: { build: {}, lint: {}, start: {} },
+        },
+        undefined,
+        2,
+      ),
+      [`packages/${name}/src/${name}.ts`]: `export const ${name} = 1;\n`,
+    });
+    const repository = await comparedRepository(PROJECTS, {
+      files: boilerplate("old"),
+    });
+    repository.remove("packages/old");
+    repository.write(boilerplate("fresh"));
+
+    for (const projects of [undefined, "old,fresh"]) {
+      const { graphs, ...comparison } = await repository.compare({ projects });
+
+      expect(comparison.projects).toStrictEqual({
+        created: ["fresh"],
+        deleted: ["old"],
+      });
+      expect(graphs.nxProjects.created).toHaveLength(1);
+      expect(graphs.nxProjects.deleted).toHaveLength(1);
+    }
+  });
+
+  it("follows by its name a project moved under a rewritten manifest", async () => {
+    const repository = await comparedRepository(PROJECTS);
+    repository.git("mv", "packages/lib", "packages/library");
+    repository.write({
+      "packages/library/project.json": JSON.stringify({
+        description: "Nothing of the manifest before is left but its name.",
+        implicitDependencies: [],
+        name: "lib",
+        tags: [],
+        targets: { build: { command: "true" }, start: { command: "true" } },
+      }),
+    });
+
+    const comparison = await repository.compare({ projects: "lib" });
+
+    expect(comparison.projects).toStrictEqual({ created: [], deleted: [] });
+    expect(comparison.graphs.fileImports.created).toStrictEqual([]);
+    expect(comparison.graphs.fileImports.deleted).toStrictEqual([]);
   });
 
   it("measures a project only one side holds on that side alone", async () => {

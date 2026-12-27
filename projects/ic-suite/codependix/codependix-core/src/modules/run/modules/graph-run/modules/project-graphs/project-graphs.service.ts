@@ -15,6 +15,7 @@ import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-proje
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
 import {
+  describeProjectFailure,
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
   NX_PROJECTS_GRAPH_TYPE,
@@ -81,17 +82,6 @@ export class ProjectGraphsService {
       dependents: neighborhood.dependents,
       edges: neighborhood.edges,
       projectName: neighborhood.projectName,
-    };
-  }
-
-  /** Turns a raised error into a `ProjectRunFailure` for the given project. */
-  private collectProjectFailure(
-    projectName: string,
-    error: unknown,
-  ): ProjectRunFailure {
-    return {
-      error: error instanceof Error ? error.message : String(error),
-      projectName,
     };
   }
 
@@ -241,7 +231,7 @@ export class ProjectGraphsService {
           }),
         );
       } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
+        failures.push(describeProjectFailure(project.name, error));
       }
     }
 
@@ -280,7 +270,7 @@ export class ProjectGraphsService {
           }),
         );
       } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
+        failures.push(describeProjectFailure(project.name, error));
       }
     }
 
@@ -318,7 +308,7 @@ export class ProjectGraphsService {
           }),
         );
       } catch (error) {
-        failures.push(this.collectProjectFailure(project.name, error));
+        failures.push(describeProjectFailure(project.name, error));
       }
     }
 

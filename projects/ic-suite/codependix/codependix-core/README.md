@@ -151,6 +151,9 @@ result as markdown.
   members count as one cycle that changed.
 - Files are followed through git's renames, so a moved file or project folder
   shows none of its imports.
+- A project is followed to another folder when its name stayed, or when over half
+  of its files moved there. Any other is one project deleted and one created,
+  though git may see its manifest as renamed.
 - Both sides are measured under the after side's configuration, and each builds
   its own Nx project graph. A configured `projectGraph` file is not read.
 - `projects` and `tags` select as `measure`'s do, on each side, and a project

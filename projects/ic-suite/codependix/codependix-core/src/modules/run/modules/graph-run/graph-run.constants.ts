@@ -1,5 +1,5 @@
 import type { GraphTypePassOutcome } from "./graph-run.types";
-import type { GraphRunOutcome } from "@codependix/interface";
+import type { GraphRunOutcome, ProjectRunFailure } from "@codependix/interface";
 
 // 🔐 Private Constants
 
@@ -30,3 +30,12 @@ export const NX_PROJECTS_GRAPH_TYPE = "nxProjects";
 
 /** Name for the Workspace Graph's result; not a real project. */
 export const WORKSPACE_GRAPH_PROJECT_NAME = "workspace";
+
+/** Turns a raised error into the failure of a project, or of the workspace. */
+export const describeProjectFailure = (
+  projectName: string,
+  error: unknown,
+): ProjectRunFailure => ({
+  error: error instanceof Error ? error.message : String(error),
+  projectName,
+});
