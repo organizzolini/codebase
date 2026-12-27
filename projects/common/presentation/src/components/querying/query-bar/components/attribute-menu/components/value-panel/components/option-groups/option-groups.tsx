@@ -1,5 +1,4 @@
 import { useAttributePicks } from "../../../../hooks/use-attribute-picks/use-attribute-picks";
-import { useFilterToggle } from "../../../../hooks/use-filter-toggle/use-filter-toggle";
 import { useAttributeRows } from "../../../attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 import { useAttributePaths } from "../../../attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
@@ -44,8 +43,7 @@ export function OptionGroups(
   const { attribute, className = "flex flex-col", either } = properties;
   const { index, limits, onChange, query, toIcon } = properties;
   const { listPaths } = useAttributePaths();
-  const { pickedSlugs } = useAttributePicks();
-  const { toggleFilter } = useFilterToggle();
+  const { pickedSlugs, toggleFilter } = useAttributePicks();
   const { toRows } = useAttributeRows();
   // The values are rows of the menu's own, ticked as its tree ticks them.
   const view: AttributeView = {

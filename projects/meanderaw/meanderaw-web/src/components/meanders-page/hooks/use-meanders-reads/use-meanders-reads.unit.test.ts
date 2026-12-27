@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
+import * as z from "zod/mini";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
 
@@ -12,8 +13,31 @@ import {
 
 import { useMeandersReads } from "./use-meanders-reads";
 
-const { readLevel, readRows, toApiQuery } = renderHook(() => useMeandersReads())
-  .result.current;
+import type { QueryInput } from "../../../../graphql/generated/operations";
+import type { QueryState } from "@codebase/presentation";
+
+const { readLevel, readRows } = renderHook(() => useMeandersReads()).result
+  .current;
+
+/** The API's query for a page, as the API receives it. */
+const toApiQuery = async (
+  state: QueryState,
+  path: readonly string[],
+): Promise<QueryInput> => {
+  let sent: unknown;
+  serveGraphqlApi(
+    meanderawApi.query(MeanderRowsDocument, ({ variables }) => {
+      sent = variables.query;
+
+      return HttpResponse.json({
+        data: { meanders: { meanders: null, pageInfo: { total: 0 } } },
+      });
+    }),
+  );
+  await readRows(state, path);
+
+  return z.custom<QueryInput>().parse(sent);
+};
 
 describe(useMeandersReads, () => {
   it("returns its result", () => {
@@ -22,28 +46,26 @@ describe(useMeandersReads, () => {
     expect(result.current).toStrictEqual({
       readLevel: expect.any(Function) as unknown,
       readRows: expect.any(Function) as unknown,
-      toApiQuery: expect.any(Function) as unknown,
     });
   });
 
-  describe(toApiQuery, () => {
-    it("sends a grouping's levels, and the path where one is opened", () => {
+  describe("toApiQuery", () => {
+    it("sends a grouping's levels, and the path where one is opened", async () => {
       const state = {
         display: [],
         grouping: { levels: ["density"] },
         layout: "list",
       };
 
-      expect(toApiQuery(state, []).grouping).toStrictEqual(state.grouping);
-      expect(toApiQuery(state, ["density/0-125"]).path).toStrictEqual([
-        "density/0-125",
-      ]);
+      await expect(
+        toApiQuery(state, []).then((sent) => sent.grouping),
+      ).resolves.toStrictEqual(state.grouping);
+      await expect(
+        toApiQuery(state, ["density/0-125"]).then((sent) => sent.path),
+      ).resolves.toStrictEqual(["density/0-125"]);
     });
-  });
-
-  describe(toApiQuery, () => {
-    it("never sends viewing, nor a slice with no levels", () => {
-      expect(
+    it("never sends viewing, nor a slice with no levels", async () => {
+      await expect(
         toApiQuery(
           {
             display: ["repeats-3"],
@@ -54,11 +76,11 @@ describe(useMeandersReads, () => {
           },
           [],
         ),
-      ).toStrictEqual({ pagination: { page: 1, size: 50 } });
+      ).resolves.toStrictEqual({ pagination: { page: 1, size: 50 } });
     });
 
-    it("names the opened heading's path", () => {
-      expect(
+    it("names the opened heading's path", async () => {
+      await expect(
         toApiQuery(
           {
             display: [],
@@ -67,7 +89,7 @@ describe(useMeandersReads, () => {
           },
           ["pattern/arcade"],
         ),
-      ).toStrictEqual({
+      ).resolves.toStrictEqual({
         grouping: { levels: ["pattern"] },
         pagination: { page: 1, size: 50 },
         path: ["pattern/arcade"],

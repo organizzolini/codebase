@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { toRequest } from "../../query-results.utilities";
+import { useLevelReads } from "../use-query-read/hooks/use-level-reads/use-level-reads";
 
 import { useHeldReads } from "./hooks/use-held-reads/use-held-reads";
 
@@ -21,7 +22,8 @@ export function useResults(
   value: QueryState,
 ): UseResultsResult {
   // 🪝 Hooks
-  const { findHeldTotal, scrollBackWhenRead } = useHeldReads();
+  const { findHeldTotal } = useLevelReads();
+  const { scrollBackWhenRead } = useHeldReads();
   const client = useQueryClient();
   const [results] = useState<QueryResultsMemory>(() => ({
     drawn: new Map(),

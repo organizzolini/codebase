@@ -1,11 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../../attribute-menu.fixtures";
 
 import { useAttributeIndex } from "./use-attribute-index";
 
-const { boxState, indexAttributes, splitLevels } = renderHook(() =>
+const { indexAttributes, splitLevels, toReferences } = renderHook(() =>
   useAttributeIndex(),
 ).result.current;
 
@@ -40,18 +41,6 @@ describe("attribute index", () => {
     });
   });
 
-  describe(boxState, () => {
-    it.each([
-      [undefined, "off"],
-      [[], "off"],
-      [["red", "blue"], "partial"],
-      [["red"], "on"],
-      [["blue"], "off"],
-    ] as const)("draws a box over %s as %s", (covered, expected) => {
-      expect(boxState(covered, new Set(["red"]))).toBe(expected);
-    });
-  });
-
   describe(splitLevels, () => {
     it.each([
       // A root holding the pick is written out; the pick stays for the writer.
@@ -77,6 +66,32 @@ describe("attribute index", () => {
           strip: "sort",
         }),
       ).toStrictEqual(["label", "texture", "color"]);
+    });
+  });
+
+  describe("toReferences", () => {
+    it("lists the link first, then the other references", () => {
+      const base = {
+        ...BARE_ATTRIBUTE,
+        name: "shape",
+        slug: "shape",
+      };
+
+      expect(toReferences(base)).toStrictEqual([]);
+      expect(
+        toReferences({
+          ...base,
+          link: "https://a.example",
+          links: [{ href: "https://b.example", label: "B1" }],
+        }),
+      ).toStrictEqual([
+        {
+          href: "https://a.example",
+          label: "Learn more",
+          spoken: "Learn more about shape",
+        },
+        { href: "https://b.example", label: "B1", spoken: "B1, shape" },
+      ]);
     });
   });
 });

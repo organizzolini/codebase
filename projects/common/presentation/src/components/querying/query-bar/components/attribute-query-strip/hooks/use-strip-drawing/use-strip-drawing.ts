@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 
 import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useValueComparisons } from "../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { useFacetName } from "../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 import { useAttributeStrip } from "../use-attribute-strip/use-attribute-strip";
 import { useMenuAttributes } from "../use-menu-attributes/use-menu-attributes";
@@ -23,6 +24,7 @@ export function useStripDrawing(): UseStripDrawingResult {
   const { toDrawing } = useAttributeStrip();
   const { toMenuAttributes } = useMenuAttributes();
   const { toFacetName } = useFacetName();
+  const { listComparisons } = useValueComparisons();
 
   // 🏗 Setup
 
@@ -47,12 +49,18 @@ export function useStripDrawing(): UseStripDrawingResult {
 
       // A loop rather than a mapping callback keeps the call stacks shallow.
       for (const at of (items[strip] ?? []).keys()) {
-        names.push(toFacetName(index, query, { at, strip }));
+        names.push(toFacetName(index, query, { at, listComparisons, strip }));
       }
 
       return { attributes, drawing, index, names, query };
     },
-    [indexAttributes, toDrawing, toFacetName, toMenuAttributes],
+    [
+      indexAttributes,
+      listComparisons,
+      toDrawing,
+      toFacetName,
+      toMenuAttributes,
+    ],
   );
 
   // ♻️ Lifecycle

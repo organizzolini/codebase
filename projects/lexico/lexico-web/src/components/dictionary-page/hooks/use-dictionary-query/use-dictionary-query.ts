@@ -31,7 +31,7 @@ export function useDictionaryQuery(
   const { catalog, onChange, value } = properties;
 
   // 🪝 Hooks
-  const { toChosen } = useQuerySlices();
+  const { findUnknownSlug, toChosen } = useQuerySlices();
   const { toResultsShape, toShownQuery, toUnknownError } = useResultsShape();
   const shown = toShownQuery(catalog, value);
   const { onTotal, results, total } = useResults(NOUN, shown);
@@ -47,7 +47,7 @@ export function useDictionaryQuery(
   const search = findSearch(catalog, value);
   const columns = shown.selecting.attributes;
   const { depth, headers } = toResultsShape(catalog, shown);
-  const unknownError = toUnknownError(catalog, value);
+  const unknownError = toUnknownError(catalog, value, findUnknownSlug);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.

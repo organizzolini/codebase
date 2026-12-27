@@ -1,7 +1,9 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../query-bar/components/attribute-menu/attribute-menu.fixtures";
+import { useAttributeIndex } from "../../../query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useFacetEdits } from "../../../query-bar/components/facet-actions/hooks/use-facet-edits/use-facet-edits";
 import { BARE_ATTRIBUTE } from "../../../query-bar/query-bar.constants";
 import {
   CATALOG,
@@ -29,15 +31,47 @@ import type { QueryReadOptions } from "../../query-link.types";
 const { countFilterNodes, toRankedQuery } = renderHook(() => useQueryCatalog())
   .result.current;
 const {
-  canScore,
   findRequired,
   findUnknownSlug,
-  isRequiredRule,
-  keepRequired,
   toChosen,
-  withOpen,
+  toHeadingEntries,
   withRequiredFilters,
 } = renderHook(() => useQuerySlices()).result.current;
+
+const { removeFacet } = renderHook(() => useFacetEdits()).result.current;
+
+/** Relevance is a sort the catalog offers only where something is scored. */
+const canScore = (attributes: QueryCatalog["attributes"]): boolean =>
+  findUnknownSlug(
+    { ...EMPTY, attributes },
+    {
+      display: [],
+      layout: "table",
+      sorting: { levels: [{ field: "relevance", order: "DESCENDING" }] },
+    },
+  ) === undefined;
+
+/** A heading's toggle, as the heading list draws it. */
+const withOpen = (
+  value: QueryState,
+  path: readonly string[],
+  isOpen: boolean,
+): QueryState => {
+  let next = value;
+  const [entry] = toHeadingEntries(
+    [{ count: 0, filter: path.at(-1) ?? "", metrics: [], name: "" }],
+    {
+      onChange: (written) => {
+        next = written;
+      },
+      path: path.slice(0, -1),
+      value,
+    },
+  );
+  entry?.onOpenChange(isOpen);
+
+  return next;
+};
 
 const OPTIONS: QueryReadOptions = { layout: "grid", layouts: ["grid", "rows"] };
 
@@ -141,13 +175,21 @@ describe("query-link utilities", () => {
       const { required } = findRequired([any], catalog);
       const other: QueryFilterRule = { ...any, operator: "IS", values: ["a"] };
 
-      expect(isRequiredRule(any, catalog)).toBe(true);
       expect(required).toStrictEqual(new Set([any]));
-      expect(keepRequired([], [any], required)).toStrictEqual([any]);
+      const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+        .current;
+      const index = indexAttributes(catalog.attributes);
+      const kept = { ...NOTHING_OPEN, filtering: { rules: [any] } };
+
+      expect(removeFacet(index, kept, { at: 0, strip: "filter" })).toBe(kept);
       // Its replacement meets the filter, so it may go.
-      expect(keepRequired([any], [other], new Set([other]))).toStrictEqual([
-        any,
-      ]);
+      expect(
+        removeFacet(
+          index,
+          { ...NOTHING_OPEN, filtering: { rules: [any, other] } },
+          { at: 1, strip: "filter" },
+        ).filtering,
+      ).toStrictEqual({ rules: [any] });
       expect(
         withRequiredFilters(
           { ...NOTHING_OPEN, filtering: { rules: [any] } },
@@ -518,7 +560,7 @@ describe("query-link utilities", () => {
       const rule = filled.filtering?.rules[0] ?? open;
 
       expect(filled.filtering?.rules).toStrictEqual([open]);
-      expect(isRequiredRule(rule, catalog)).toBe(true);
+      expect(findRequired([rule], catalog).required.has(rule)).toBe(true);
       expect(findRequired([rule], catalog).only).toContain(rule);
       expect(withRequiredFilters(filled, catalog)).toBe(filled);
     });
@@ -625,6 +667,62 @@ describe("query-link utilities", () => {
         kind: "group",
         slug: "size-by-two",
       });
+    });
+  });
+
+  describe("toHeadingEntries", () => {
+    const { toHeadingEntries } = renderHook(() => useQuerySlices()).result
+      .current;
+
+    const heading = {
+      count: 1,
+      filter: "shape/round",
+      metrics: [],
+      name: "round",
+    };
+    const value = {
+      display: [],
+      layout: "list",
+      open: { "color/blue": 1, "color/blue>shape/round": 2 },
+    };
+
+    it("names each heading's path, and whether it is open", () => {
+      const [entry] = toHeadingEntries([heading], {
+        onChange: vi.fn<() => void>(),
+        path: ["color/blue"],
+        value,
+      });
+
+      expect(entry).toMatchObject({
+        isOpen: true,
+        path: ["color/blue", "shape/round"],
+      });
+    });
+
+    it("closes a heading without adding to history or scrolling", () => {
+      const onChange = vi.fn<() => void>();
+      const [entry] = toHeadingEntries([heading], {
+        onChange,
+        path: ["color/blue"],
+        value,
+      });
+
+      entry?.onOpenChange(false);
+
+      expect(onChange).toHaveBeenCalledWith(
+        { display: [], layout: "list", open: { "color/blue": 1 } },
+        { replace: true, resetScroll: false },
+      );
+    });
+
+    it("holds nothing before a level is read", () => {
+      expect(
+        toHeadingEntries(undefined, {
+          onChange: vi.fn<() => void>(),
+          path: [],
+          value,
+        }),
+      ).toStrictEqual([]);
     });
   });
 });

@@ -1,8 +1,11 @@
 import { renderHook } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { useAttributeStrip } from "./use-attribute-strip";
 
@@ -13,7 +16,7 @@ import type {
 } from "../../../../query-bar.types";
 import type { Attribute } from "../../../attribute-menu/attribute-menu.types";
 
-const { toDrawing, toEditedAt, toFacetOrder, toWritten } = renderHook(() =>
+const { toDrawing, toEditedAt, toFacets, toWritten } = renderHook(() =>
   useAttributeStrip(),
 ).result.current;
 
@@ -41,6 +44,28 @@ const round: QueryFilterRule = {
   operator: "IS",
   values: ["round"],
 };
+
+const { setSlice } = renderHook(() => useQueryCatalog()).result.current;
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
+
+/** The places a strip's facets are drawn in. */
+const toFacetOrder = (strip: "filter" | "group", query: QueryState): number[] =>
+  toFacets({
+    catalog: CATALOG,
+    editedAt: -1,
+    names: [],
+    onValues: () => undefined,
+    query,
+    renderValues: () => createElement("span"),
+    source: {
+      index: indexAttributes(CATALOG.attributes),
+      onChange: () => undefined,
+      query,
+      strip,
+    },
+    strip,
+  }).map(({ actions }) => (actions && "at" in actions ? actions.at : -1));
 
 describe("attribute-query-strip utilities", () => {
   describe("toDrawing", () => {
@@ -122,10 +147,14 @@ describe("attribute-query-strip utilities", () => {
       const value = { ...EMPTY, ...(from && { sorting: from }) };
       const drawing = toDrawing(catalog, value);
 
-      return toWritten(value, drawing, {
-        ...drawing.query,
-        sorting: { levels: to },
-      }).sorting;
+      return toWritten(
+        value,
+        { ...drawing, setSlice },
+        {
+          ...drawing.query,
+          sorting: { levels: to },
+        },
+      ).sorting;
     };
 
     it("drops a default reversed back to how it stands", () => {
@@ -176,7 +205,9 @@ describe("attribute-query-strip utilities", () => {
         },
       };
 
-      expect(toWritten(value, drawing, next).sorting?.levels[1]).toStrictEqual({
+      expect(
+        toWritten(value, { ...drawing, setSlice }, next).sorting?.levels[1],
+      ).toStrictEqual({
         field: "relevance",
         order: "DESCENDING",
       });
@@ -190,7 +221,7 @@ describe("attribute-query-strip utilities", () => {
       const drawing = toDrawing(catalog, EMPTY);
       const { sorting: _sorting, ...next } = drawing.query;
 
-      expect(toWritten(EMPTY, drawing, next)).toBe(EMPTY);
+      expect(toWritten(EMPTY, { ...drawing, setSlice }, next)).toBe(EMPTY);
     });
   });
 });

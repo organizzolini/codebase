@@ -1,15 +1,9 @@
-import { useMemo } from "react";
-
-import { useLevelReads } from "../../../use-query-read/hooks/use-level-reads/use-level-reads";
-import { toReadKey } from "../../../use-query-read/use-query-read.utilities";
 import {
   LONGEST_WAIT,
   LOOK_INTERVAL,
   READER_EVENTS,
 } from "../../use-results.constants";
 
-import type { UseLevelReadsResult } from "../../../use-query-read/hooks/use-level-reads/use-level-reads.types";
-import type { QueryReadSettings } from "../../../use-query-read/use-query-read.types";
 import type { UseHeldReadsResult } from "./use-held-reads.types";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -20,20 +14,15 @@ import type { QueryClient } from "@tanstack/react-query";
  */
 export function useHeldReads(): UseHeldReadsResult {
   // 🪝 Hooks
-  const { findPageTotal } = useLevelReads();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const findHeldTotal = useMemo(
-    () => makeFindHeldTotal(findPageTotal),
-    [findPageTotal],
-  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { findHeldTotal, scrollBackWhenRead };
+  return { scrollBackWhenRead };
 }
 
 // 🔏 Private Functions
@@ -56,37 +45,6 @@ function hasPendingRead(client: QueryClient): boolean {
   });
 
   return reading > 0;
-}
-
-/** The total of the top level or rows a query shows, from any page held. */
-function makeFindHeldTotal(
-  findPageTotal: UseLevelReadsResult["findPageTotal"],
-): (
-  client: QueryClient,
-  settings: Readonly<Pick<QueryReadSettings, "noun" | "value">>,
-  request: string,
-) => number | undefined {
-  return (
-    client: QueryClient,
-    settings: Readonly<Pick<QueryReadSettings, "noun" | "value">>,
-    request: string,
-  ): number | undefined => {
-    const { noun, value } = settings;
-    const level = { page: 1, query: value, size: 0 };
-
-    // Only the application knows whether a view groups the query; one of the two
-    // is ever read.
-    for (const kind of ["levels", "rows"] as const) {
-      const total = findPageTotal(
-        client,
-        toReadKey({ kind, level, noun, path: [], request }),
-      );
-
-      if (total !== undefined) return total;
-    }
-
-    return undefined;
-  };
 }
 
 /**

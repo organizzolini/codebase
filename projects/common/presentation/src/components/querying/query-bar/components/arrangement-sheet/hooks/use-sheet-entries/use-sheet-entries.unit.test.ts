@@ -2,14 +2,15 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../attribute-menu/attribute-menu.fixtures";
-import { useSelectMenu } from "../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { useSheetEntries } from "./use-sheet-entries";
 
 import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
 
-const { toSharedChoices } = renderHook(() => useSelectMenu()).result.current;
+const { toSharedChoices } = renderHook(() => useAttributeIndex()).result
+  .current;
 const { toCloseLabel, toSheetEntries } = renderHook(() => useSheetEntries())
   .result.current;
 

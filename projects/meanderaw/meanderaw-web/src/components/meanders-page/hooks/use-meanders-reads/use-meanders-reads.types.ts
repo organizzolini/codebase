@@ -1,4 +1,3 @@
-import type { QueryInput } from "../../../../graphql/generated/operations";
 import type { MeanderRow } from "../../meanders-page.types";
 import type {
   QueryLevelAnswer,
@@ -22,6 +21,4 @@ export interface UseMeandersReadsResult {
     path: readonly string[],
     read?: Readonly<{ signal?: AbortSignal }>,
   ) => Promise<QueryRowsAnswer<MeanderRow>>;
-  /** Makes the api query. */
-  toApiQuery: (state: QueryState, path: readonly string[]) => QueryInput;
 }

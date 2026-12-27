@@ -1,5 +1,4 @@
 import { useAttributePicks } from "../../hooks/use-attribute-picks/use-attribute-picks";
-import { useFilterToggle } from "../../hooks/use-filter-toggle/use-filter-toggle";
 import { useLevelToggle } from "../../hooks/use-level-toggle/use-level-toggle";
 
 import { useAttributeMatches } from "./hooks/use-attribute-matches/use-attribute-matches";
@@ -56,8 +55,7 @@ export function AttributeState(
 
   // 🪝 Hooks
   const { listMatches } = useAttributeMatches();
-  const { pickedSlugs, toPlaces } = useAttributePicks();
-  const { toggleFilter } = useFilterToggle();
+  const { pickedSlugs, toggleFilter, toPlaces } = useAttributePicks();
   const { toggleLevel } = useLevelToggle();
 
   // 🏗 Setup

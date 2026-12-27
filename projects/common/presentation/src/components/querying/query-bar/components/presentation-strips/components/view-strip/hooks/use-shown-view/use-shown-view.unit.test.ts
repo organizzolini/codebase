@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useQuerySlices } from "../../../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import {
   EMPTY_QUERY,
@@ -56,6 +57,7 @@ const VIEWED: QueryState = {
   ...VIEW.query,
   viewing: { view: "overview" },
 };
+const { setSlice } = renderHook(() => useQueryCatalog()).result.current;
 
 describe("view strip utilities", () => {
   describe("toShownView", () => {
@@ -110,6 +112,7 @@ describe("view strip utilities", () => {
       const nested = { children: [VIEW], name: "All", slug: "all" };
       const [linked] = toLinkedViews(EMPTY_QUERY, [nested], {
         required: NONE,
+        setSlice,
         toHref: (next) => `?view=${next.viewing?.view ?? ""}`,
       });
 

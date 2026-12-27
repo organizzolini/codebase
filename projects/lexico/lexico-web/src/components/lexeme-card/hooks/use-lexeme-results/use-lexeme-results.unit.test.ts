@@ -2,12 +2,13 @@ import { renderHook } from "@testing-library/react";
 /* cspell:words operaque */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { matchForms } from "../../../../../testing/matched-forms";
+
 import { useLexemeResults } from "./use-lexeme-results";
 
 import type { LexemeFormRow } from "../../lexeme-card.types";
 
-const { matchForms, toLexemeForms } = renderHook(() => useLexemeResults())
-  .result.current;
+const { toLexemeForms } = renderHook(() => useLexemeResults()).result.current;
 
 const nominal = (
   word: string,
@@ -101,8 +102,6 @@ describe(useLexemeResults, () => {
     const { result } = renderHook(() => useLexemeResults());
 
     expect(result.current).toStrictEqual({
-      describeMatch: expect.any(Function) as unknown,
-      matchForms: expect.any(Function) as unknown,
       toLexemeForms: expect.any(Function) as unknown,
       toLexemeResult: expect.any(Function) as unknown,
     });

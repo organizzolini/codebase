@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { RowFacts } from "./components/row-facts/row-facts";
 import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
@@ -12,7 +13,7 @@ import type {
   AttributeRowModel,
   AttributeView,
 } from "../../attribute-menu.types";
-import type { UseAttributeRowsResult } from "./hooks/use-attribute-rows/use-attribute-rows.types";
+import type { UseAttributeIndexResult } from "../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
@@ -58,7 +59,8 @@ export function AttributeRow(
   const { box, isDisabled } = properties.row;
 
   // 🪝 Hooks
-  const { toReferences, toRowHandlers } = useAttributeRows();
+  const { toReferences } = useAttributeIndex();
+  const { toRowHandlers } = useAttributeRows();
   const { toBlockedRow } = useBlockedRow();
   const baseId = useId();
 
@@ -159,7 +161,7 @@ export function AttributeRow(
 
 /** A row's name and facts, path and note, why it is blocked and its link. */
 function makeToText(
-  toReferences: UseAttributeRowsResult["toReferences"],
+  toReferences: UseAttributeIndexResult["toReferences"],
 ): (row: AttributeRowModel, baseId: string, tabIndex: number) => ReactNode {
   return (
     row: AttributeRowModel,

@@ -56,7 +56,7 @@ export function ViewStrip(
   const menu: QueryMenuModel = {
     items: toNodes([
       CUSTOM_VIEW,
-      ...toLinkedViews(value, catalog.views, { required, toHref }),
+      ...toLinkedViews(value, catalog.views, { required, setSlice, toHref }),
     ]),
     multiple: false,
     onValueChange: toSingle((next) => {

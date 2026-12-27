@@ -1,3 +1,4 @@
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useAttributeStrip } from "../../../attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
 import { useMenuAttributes } from "../../../attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes";
 import { QuerySheet } from "../../../query-sheet/query-sheet";
@@ -50,6 +51,7 @@ export function SheetStrips(
     properties;
 
   // 🪝 Hooks
+  const { setSlice } = useQueryCatalog();
   const { toCollapseHandlers, toDrawing, toWritten } = useAttributeStrip();
   const { toMenuAttributes } = useMenuAttributes();
 
@@ -80,7 +82,7 @@ export function SheetStrips(
       limits={catalog.limits}
       locked={properties.locked}
       onChange={(next) => {
-        const written = toWritten(value, drawing, next);
+        const written = toWritten(value, { ...drawing, setSlice }, next);
 
         if (written !== value) properties.onChange(written);
       }}

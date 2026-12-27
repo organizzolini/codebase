@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "../../../../../../ui/button";
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
+import { useAttributePicks } from "../../hooks/use-attribute-picks/use-attribute-picks";
 
 import { BoundsForm } from "./components/bounds-form/bounds-form";
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
@@ -15,7 +16,11 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../../../../query-bar.types";
-import type { Attribute, ValuePanelBinding } from "../../attribute-menu.types";
+import type {
+  Attribute,
+  AttributeComparison,
+  ValuePanelBinding,
+} from "../../attribute-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -47,8 +52,8 @@ export function ValuePanel(
     onChange,
     query,
   } = properties;
-  const { findTypedRule, listComparisons, toEnds, toWrittenQuery } =
-    useValueComparisons();
+  const { toWrittenQuery } = useAttributePicks();
+  const { findTypedRule, listComparisons, toEnds } = useValueComparisons();
   const rule = findTypedRule(properties.index, query, {
     either,
     slug: attribute.slug,
@@ -72,15 +77,15 @@ export function ValuePanel(
     values: next,
   });
   const isRequired = either === undefined && attribute.isFilteringRequired;
-  const isAny = picked?.condition.operator === "ANY";
 
   // 💪 Handlers
   // Gives back what an input should hold again, when nothing may change.
   const write: Write = (typed) => {
     const next = [typed].flat();
-    const isEmpty = !isAny && next.join("").trim() === "";
-
-    const rest = isEmpty ? undefined : toRule(next);
+    const rest =
+      picked?.condition.operator !== "ANY" && next.join("").trim() === ""
+        ? undefined
+        : toRule(next);
     const written = toWrittenQuery(query, { isRequired, next: rest, rule });
     const isRefused =
       isRequired &&
@@ -133,12 +138,12 @@ export function ValuePanel(
         attribute={attribute}
         canClear={rule !== undefined && rule.operator !== "ANY" && !isRequired}
         isAddition={rule === undefined}
-        isAny={isAny}
+        isAny={picked.condition.operator === "ANY"}
         isHeld={picked.value === held}
         isRanged={picked.isRanged}
         limits={limits}
         onWrite={write}
-        probe={toRule(isAny ? [] : picked.isRanged ? ["0", "0"] : ["0"])}
+        probe={toRule(toProbe(picked))}
         query={query}
         timeZone={properties.timeZone}
         values={toEnds(values, picked, rule)}
@@ -284,6 +289,13 @@ function NumberInputs({
       }}
     />
   );
+}
+
+/** Stand-in values, to ask whether a finished rule would pass the filter's cap. */
+function toProbe({ condition, isRanged }: AttributeComparison): string[] {
+  if (condition.operator === "ANY") return [];
+
+  return isRanged ? ["0", "0"] : ["0"];
 }
 
 /**

@@ -1,10 +1,9 @@
 import { Fragment, useEffect } from "react";
 
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
 import { toPathKey } from "../../../../../query-link/query-link.utilities";
 import { LevelFooter } from "../../../level-footer/level-footer";
 import { HeadingItem } from "../heading-item/heading-item";
-
-import { useHeadingEntries } from "./hooks/use-heading-entries/use-heading-entries";
 
 import type { UseQueryReadResult } from "../../../../hooks/use-query-read/use-query-read.types";
 import type {
@@ -53,7 +52,7 @@ export function HeadingList<TRow>(
   const { drawn } = results;
 
   // 🪝 Hooks
-  const { toHeadingEntries } = useHeadingEntries();
+  const { toHeadingEntries } = useQuerySlices();
 
   // 🏗 Setup
   // A failed page draws no headings of the last one.

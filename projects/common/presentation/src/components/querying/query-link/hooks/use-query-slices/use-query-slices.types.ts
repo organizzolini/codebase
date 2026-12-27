@@ -3,6 +3,11 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../../../query-bar/query-bar.types";
+import type { HeadingEntry } from "../../../query-results/components/heading-level/components/heading-list/heading-list.types";
+import type {
+  QueryHeading,
+  QueryResultsShared,
+} from "../../../query-results/query-results.types";
 import type {
   QueryChosenDefaults,
   QueryUnknownSlug,
@@ -12,7 +17,6 @@ import type {
 
 /** The query's slices. */
 export interface UseQuerySlicesResult {
-  canScore: (attributes: QueryCatalog["attributes"]) => boolean;
   findRequired: (
     rules: readonly QueryFilterRule[],
     catalog: QueryCatalog,
@@ -21,21 +25,16 @@ export interface UseQuerySlicesResult {
     catalog: QueryCatalog,
     value: QueryState,
   ) => QueryUnknownSlug | undefined;
-  isRequiredRule: (rule: QueryFilterRule, options1: QueryCatalog) => boolean;
-  keepRequired: (
-    next: readonly QueryFilterRule[],
-    previous: readonly QueryFilterRule[],
-    required: ReadonlySet<QueryFilterRule>,
-  ) => readonly QueryFilterRule[];
   toChosen: (
     next: QueryState,
     previous: QueryState,
     defaults: Readonly<QueryChosenDefaults>,
   ) => QueryState;
-  withOpen: (
-    value: QueryState,
-    path: readonly string[],
-    isOpen: boolean,
-  ) => QueryState;
+  toHeadingEntries: (
+    headings: readonly QueryHeading[] | undefined,
+    level: Pick<QueryResultsShared<never>, "onChange" | "value"> & {
+      path: readonly string[];
+    },
+  ) => HeadingEntry[];
   withRequiredFilters: (state: QueryState, catalog: QueryCatalog) => QueryState;
 }

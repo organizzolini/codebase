@@ -6,9 +6,6 @@ import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 
 /** The builders of menu rows. */
 export interface UseMenuNodesResult {
-  splitCallerValues: (
-    values: readonly string[],
-  ) => Record<"catalog" | "own", string[]>;
   toCallerMenu: (
     catalog: Readonly<{
       items: readonly QueryMenuNode[];

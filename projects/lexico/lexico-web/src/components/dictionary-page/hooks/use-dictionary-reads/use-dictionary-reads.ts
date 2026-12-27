@@ -13,7 +13,6 @@ import { readApi } from "../../../lexeme-card/lexeme-card.utilities";
 import { findSearch } from "../../dictionary-page.utilities";
 
 import type { QueryInput } from "../../../../graphql/generated/operations";
-import type { UseLexemeResultsResult } from "../../../lexeme-card/hooks/use-lexeme-results/use-lexeme-results.types";
 import type {
   LexemeResult,
   ResultNode,
@@ -39,8 +38,19 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
 
   // 💪 Handlers
   const toLemmaResult = useCallback(
-    (lemma: ApiLemma, search: string): LexemeResult =>
-      toLemmaResultUsing(toLexemeResult, lemma, search),
+    (lemma: ApiLemma, search: string): LexemeResult => {
+      const { frequency, match } = lemma;
+      const { match: matched, ...result } = toLexemeResult(
+        toResultNode(lemma),
+        search,
+      );
+
+      return {
+        ...result,
+        ...(frequency === null ? {} : { frequency }),
+        ...(match === null || matched === undefined ? {} : { match: matched }),
+      };
+    },
     [toLexemeResult],
   );
   const toRowsReader = useCallback(
@@ -50,15 +60,30 @@ export function useDictionaryReads(): UseDictionaryReadsResult {
       query: QueryState,
       path: readonly string[],
       read?: Readonly<{ signal?: AbortSignal }>,
-    ) => Promise<QueryRowsAnswer<LexemeResult>>) =>
-      toRowsReaderUsing(toLexemeResult, catalog),
-    [toLexemeResult],
+    ) => Promise<QueryRowsAnswer<LexemeResult>>) => {
+      return async (query, path, read = {}) => {
+        const { dictionaryLemmas } = await readApi(
+          DictionaryLemmasDocument,
+          { query: toApiQuery(query, path) },
+          { signal: read.signal, timeLimit: READ_TIME_LIMIT },
+        );
+        const search = findSearch(catalog, query).toLowerCase();
+
+        return {
+          rows: dictionaryLemmas.lemmas.map((lemma) =>
+            toLemmaResult(lemma, search),
+          ),
+          total: dictionaryLemmas.pageInfo.total,
+        };
+      };
+    },
+    [toLemmaResult],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, toLemmaResult, toRowsReader };
+  return { readLevel, toRowsReader };
 }
 
 // 🔏 Private Functions
@@ -99,25 +124,6 @@ function toApiQuery(state: QueryState, path: readonly string[]): QueryInput {
   });
 }
 
-/** A lemma as a card shows it, mapped as a search result is. */
-function toLemmaResultUsing(
-  toLexemeResult: UseLexemeResultsResult["toLexemeResult"],
-  lemma: ApiLemma,
-  search: string,
-): LexemeResult {
-  const { frequency, match } = lemma;
-  const { match: matched, ...result } = toLexemeResult(
-    toResultNode(lemma),
-    search,
-  );
-
-  return {
-    ...result,
-    ...(frequency === null ? {} : { frequency }),
-    ...(match === null || matched === undefined ? {} : { match: matched }),
-  };
-}
-
 /** A lemma as the search's mapping takes a result. */
 function toResultNode(lemma: ApiLemma): ResultNode {
   const { match, pronunciation } = lemma;
@@ -131,31 +137,5 @@ function toResultNode(lemma: ApiLemma): ResultNode {
       wordForms: null,
     }),
     source: match?.source ?? "",
-  };
-}
-
-/** Reads one page of the lemmas at a path, marking what the query searches. */
-function toRowsReaderUsing(
-  toLexemeResult: UseLexemeResultsResult["toLexemeResult"],
-  catalog: Pick<DictionaryCatalog, "search">,
-): (
-  query: QueryState,
-  path: readonly string[],
-  read?: Readonly<{ signal?: AbortSignal }>,
-) => Promise<QueryRowsAnswer<LexemeResult>> {
-  return async (query, path, read = {}) => {
-    const { dictionaryLemmas } = await readApi(
-      DictionaryLemmasDocument,
-      { query: toApiQuery(query, path) },
-      { signal: read.signal, timeLimit: READ_TIME_LIMIT },
-    );
-    const search = findSearch(catalog, query).toLowerCase();
-
-    return {
-      rows: dictionaryLemmas.lemmas.map((lemma) =>
-        toLemmaResultUsing(toLexemeResult, lemma, search),
-      ),
-      total: dictionaryLemmas.pageInfo.total,
-    };
   };
 }

@@ -6,7 +6,6 @@ import { useLexemeResults } from "../../../lexeme-card/hooks/use-lexeme-results/
 import { READ_TIME_LIMIT } from "../../../lexeme-card/lexeme-card.constants";
 import { readApi } from "../../../lexeme-card/lexeme-card.utilities";
 
-import type { UseLexemeResultsResult } from "../../../lexeme-card/hooks/use-lexeme-results/use-lexeme-results.types";
 import type {
   LexemeFormRow,
   ResultNode,
@@ -26,8 +25,19 @@ export function useFormLoader(): UseFormLoaderResult {
 
   // 💪 Handlers
   const loadForms = useCallback(
-    async (id: string, signal?: AbortSignal): Promise<LexemeFormRow[]> =>
-      loadFormsUsing(toLexemeForms, id, signal),
+    async (id: string, signal?: AbortSignal): Promise<LexemeFormRow[]> => {
+      const { lexeme } = await readApi(
+        LexemeCardDocument,
+        { id },
+        { signal, timeLimit: READ_TIME_LIMIT },
+      );
+
+      if (lexeme === null) return [];
+
+      return toLexemeForms(
+        z.custom<Pick<ResultNode["lexeme"], "wordForms">>().parse(lexeme),
+      );
+    },
     [toLexemeForms],
   );
 
@@ -38,22 +48,3 @@ export function useFormLoader(): UseFormLoaderResult {
 }
 
 // 🔏 Private Functions
-
-/** A lemma's inflected forms, read when its table is first opened. */
-async function loadFormsUsing(
-  toLexemeForms: UseLexemeResultsResult["toLexemeForms"],
-  id: string,
-  signal?: AbortSignal,
-): Promise<LexemeFormRow[]> {
-  const { lexeme } = await readApi(
-    LexemeCardDocument,
-    { id },
-    { signal, timeLimit: READ_TIME_LIMIT },
-  );
-
-  if (lexeme === null) return [];
-
-  return toLexemeForms(
-    z.custom<Pick<ResultNode["lexeme"], "wordForms">>().parse(lexeme),
-  );
-}

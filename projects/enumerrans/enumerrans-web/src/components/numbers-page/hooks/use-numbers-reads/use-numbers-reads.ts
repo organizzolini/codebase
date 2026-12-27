@@ -30,7 +30,7 @@ export function useNumbersReads(): UseNumbersReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, readRows, toApiQuery };
+  return { readLevel, readRows };
 }
 
 // 🔏 Private Functions

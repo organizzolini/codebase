@@ -1,14 +1,12 @@
-/* cspell:words opusque */
-import { render, renderHook, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useLexemeResults } from "../../hooks/use-lexeme-results/use-lexeme-results";
+/* cspell:words opusque */
+import { matchForms } from "../../../../../testing/matched-forms";
 
 import { LexemeMatchedForms } from "./lexeme-matched-forms";
 
 import type { LexemeFormRow } from "../../lexeme-card.types";
-
-const { matchForms } = renderHook(() => useLexemeResults()).result.current;
 
 const nominal = (
   word: string,

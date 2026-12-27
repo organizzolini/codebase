@@ -8,6 +8,6 @@ export interface UseLevelToggleResult {
   toggleLevel: (
     index: AttributeIndex,
     query: QueryState,
-    options2: { path: readonly string[]; strip: "group" | "sort" },
+    at: { path: readonly string[]; strip: "group" | "sort" },
   ) => QueryState;
 }

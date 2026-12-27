@@ -24,7 +24,7 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
-  const { toChosen } = useQuerySlices();
+  const { findUnknownSlug, toChosen } = useQuerySlices();
   const { toShown, toUnknownError } = useNumbersShape();
   const { columns, defaults, headers, shown } = toShown(catalog, value);
   const { onTotal, results, total } = useResults("numbers", shown);
@@ -35,7 +35,7 @@ export function useNumbersQuery(
   });
 
   // 🏗 Setup
-  const unknownError = toUnknownError(catalog, value);
+  const unknownError = toUnknownError(catalog, value, findUnknownSlug);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.

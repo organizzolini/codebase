@@ -25,7 +25,6 @@ import type {
 } from "../../../../../../graphql/generated/operations";
 import type {
   GroupingWrite,
-  LevelsGrouping,
   SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { LayoutContext } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
@@ -33,11 +32,7 @@ import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
 } from "./use-index-calendar.types";
-import type {
-  Attribute,
-  QueryFilterRule,
-  UseAttributeIndexResult,
-} from "@codebase/presentation";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -50,7 +45,7 @@ export function useIndexCalendar(
   const { attributes = [], facets = [], page, query, search = {} } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
-  const { day } = readDateView(readDates(search.filtering?.rules), opening);
+  const day = readDay(search.filtering?.rules, opening);
 
   // 🪝 Hooks
   const { splitLevels } = useAttributeIndex();
@@ -87,9 +82,8 @@ export function useIndexCalendar(
           value.grouping?.levels === undefined
             ? defaultGroup(fields)
             : value.grouping;
-        const grouping = write(
-          makeSplitGrouping(splitLevels)(held, field, offered),
-        );
+        const levels = splitLevels(offered, held.levels, { field });
+        const grouping = write({ ...held, levels });
 
         onChange({ ...value, grouping });
       }) satisfies GroupingWrite,
@@ -100,7 +94,11 @@ export function useIndexCalendar(
           layout: opening,
         });
         const held = value.sorting?.levels ?? [];
-        const next = write(makeSplitSort(splitLevels)(held, field, offered));
+        const next = write(
+          splitSort(held, (level) =>
+            splitLevels(offered, [level], { field, strip: "sort" }),
+          ),
+        );
 
         onChange({ ...value, sorting: next && { levels: next } });
       }) satisfies SortWrite,
@@ -133,46 +131,26 @@ function expandSort(
     ?.levels;
 }
 
-/** The link's grouping with any root holding the pick written out, for a writer to change. */
-function makeSplitGrouping(
-  splitLevels: UseAttributeIndexResult["splitLevels"],
-): (
-  { levels, ...grouping }: Readonly<LevelsGrouping>,
-  field: string,
-  attributes: readonly Attribute[],
-) => LevelsGrouping {
-  return (
-    { levels, ...grouping }: Readonly<LevelsGrouping>,
-    field: string,
-    attributes: readonly Attribute[],
-  ): LevelsGrouping => {
-    return { ...grouping, levels: splitLevels(attributes, levels, { field }) };
-  };
+/** The day the link's date rules open a layout on. */
+function readDay(
+  rules: Parameters<typeof readDates>[0],
+  layout: Parameters<typeof readDateView>[1],
+): ReturnType<typeof readDateView>["day"] {
+  return readDateView(readDates(rules), layout).day;
 }
 
-/** The link's sort with any root holding the pick written out, its order kept by each. */
-function makeSplitSort(
-  splitLevels: UseAttributeIndexResult["splitLevels"],
-): (
+/** A sort with any root holding the pick written out, its order kept by each. */
+function splitSort(
   sort: readonly SortLevelInput[],
-  field: string,
-  attributes: readonly Attribute[],
-) => SortLevelInput[] {
-  return (
-    sort: readonly SortLevelInput[],
-    field: string,
-    attributes: readonly Attribute[],
-  ): SortLevelInput[] => {
-    const split = new Map<string, SortLevelInput>();
+  toSlugs: (level: string) => readonly string[],
+): SortLevelInput[] {
+  const split = new Map<string, SortLevelInput>();
 
-    for (const { field: level, order } of sort) {
-      const slugs = splitLevels(attributes, [level], { field, strip: "sort" });
-
-      for (const slug of slugs) {
-        if (!split.has(slug)) split.set(slug, { field: slug, order });
-      }
+  for (const { field, order } of sort) {
+    for (const slug of toSlugs(field)) {
+      if (!split.has(slug)) split.set(slug, { field: slug, order });
     }
+  }
 
-    return [...split.values()];
-  };
+  return [...split.values()];
 }

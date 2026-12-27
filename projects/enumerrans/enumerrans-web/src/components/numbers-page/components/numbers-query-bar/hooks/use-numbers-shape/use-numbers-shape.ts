@@ -1,11 +1,4 @@
-import { useCallback } from "react";
-
-import {
-  ApiError,
-  expandLevels,
-  useQueryCatalog,
-  useQuerySlices,
-} from "@codebase/presentation";
+import { ApiError, expandLevels } from "@codebase/presentation";
 
 import type {
   Columns,
@@ -16,7 +9,6 @@ import type { UseNumbersShapeResult } from "./use-numbers-shape.types";
 import type {
   QueryCatalogOption,
   QueryState,
-  UseQueryCatalogResult,
   UseQuerySlicesResult,
 } from "@codebase/presentation";
 
@@ -27,46 +19,15 @@ import type {
  */
 export function useNumbersShape(): UseNumbersShapeResult {
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
-  const { findUnknownSlug } = useQuerySlices();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toShown = useCallback(
-    (
-      catalog: NumbersCatalog,
-      value: QueryState,
-    ): {
-      columns: Columns;
-      defaults: QueryDefaults;
-      headers: QueryCatalogOption[];
-      shown: QueryState;
-    } => toShownUsing(nameOf, catalog, value),
-    [nameOf],
-  );
-  const toTableColumns = useCallback(
-    (catalog: NumbersCatalog, options1: Columns): QueryCatalogOption[] =>
-      toTableColumnsUsing(nameOf, catalog, options1),
-    [nameOf],
-  );
-  const toUnknownError = useCallback(
-    (catalog: NumbersCatalog, value: QueryState): ApiError | undefined =>
-      toUnknownErrorUsing(findUnknownSlug, catalog, value),
-    [findUnknownSlug],
-  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    toColumns,
-    toGroupingLevels,
-    toQueryDefaults,
-    toShown,
-    toTableColumns,
-    toUnknownError,
-  };
+  return { toShown, toUnknownError };
 }
 
 // 🔏 Private Functions
@@ -116,8 +77,7 @@ function toQueryDefaults(
 }
 
 /** The query drawn and read, its defaults filled in, and its columns. */
-function toShownUsing(
-  nameOf: UseQueryCatalogResult["nameOf"],
+function toShown(
   catalog: NumbersCatalog,
   value: QueryState,
 ): {
@@ -138,21 +98,22 @@ function toShownUsing(
   return {
     columns,
     defaults,
-    headers: toTableColumnsUsing(nameOf, catalog, columns),
+    headers: toTableColumns(catalog, columns),
     shown,
   };
 }
 
 /** The table's columns after the carets': the number, its fields, then any tags. */
-function toTableColumnsUsing(
-  nameOf: UseQueryCatalogResult["nameOf"],
+function toTableColumns(
   catalog: NumbersCatalog,
   { fields, tags }: Columns,
 ): QueryCatalogOption[] {
   return [
     { name: "Number", slug: "number" },
     ...fields.map((slug) => ({
-      name: nameOf(catalog.attributes, slug),
+      name:
+        catalog.attributes.find((attribute) => attribute.slug === slug)?.name ??
+        slug,
       slug,
     })),
     ...(tags.length > 0 ? [{ name: "Tags", slug: "tags" }] : []),
@@ -160,10 +121,10 @@ function toTableColumnsUsing(
 }
 
 /** A slug the query names that the catalog lacks, as the API's error. */
-function toUnknownErrorUsing(
-  findUnknownSlug: UseQuerySlicesResult["findUnknownSlug"],
+function toUnknownError(
   catalog: NumbersCatalog,
   value: QueryState,
+  findUnknownSlug: UseQuerySlicesResult["findUnknownSlug"],
 ): ApiError | undefined {
   const view = value.viewing?.view;
   const unknown =

@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ApiError } from "@codebase/presentation";
+import { ApiError, useQuerySlices } from "@codebase/presentation";
 
 import { toRow } from "../../../../../../../testing/api/tag-graph";
 import { CATALOG } from "../../../../../../../testing/numbers-catalog";
@@ -9,9 +9,33 @@ import { CATALOG } from "../../../../../../../testing/numbers-catalog";
 import { useNumbersShape } from "./use-numbers-shape";
 
 import type { NumbersCatalog } from "../../../../numbers-page.types";
+import type { QueryState } from "@codebase/presentation";
 
-const { toColumns, toQueryDefaults, toShown, toTableColumns, toUnknownError } =
-  renderHook(() => useNumbersShape()).result.current;
+const { toShown, toUnknownError: toUnknownErrorWith } = renderHook(() =>
+  useNumbersShape(),
+).result.current;
+const { findUnknownSlug } = renderHook(() => useQuerySlices()).result.current;
+
+const toUnknownError = (
+  catalog: NumbersCatalog,
+  value: QueryState,
+): ApiError | undefined => toUnknownErrorWith(catalog, value, findUnknownSlug);
+
+const toQueryDefaults = (
+  catalog: NumbersCatalog,
+  value: QueryState,
+): ReturnType<typeof toShown>["defaults"] => toShown(catalog, value).defaults;
+
+/** The columns of a selection, and what heads them. */
+const toSelected = (
+  catalog: NumbersCatalog,
+  attributes: readonly string[],
+): ReturnType<typeof toShown> =>
+  toShown(catalog, {
+    display: [],
+    layout: "list",
+    selecting: { attributes },
+  });
 
 const EMPTY: NumbersCatalog = {
   attributes: [],
@@ -27,11 +51,7 @@ describe(useNumbersShape, () => {
     const { result } = renderHook(() => useNumbersShape());
 
     expect(result.current).toStrictEqual({
-      toColumns: expect.any(Function) as unknown,
-      toGroupingLevels: expect.any(Function) as unknown,
-      toQueryDefaults: expect.any(Function) as unknown,
       toShown: expect.any(Function) as unknown,
-      toTableColumns: expect.any(Function) as unknown,
       toUnknownError: expect.any(Function) as unknown,
     });
   });
@@ -66,12 +86,11 @@ describe(useNumbersShape, () => {
     expect(toDepth(["perfection-type", "perfection"])).toBe(2);
   });
 
-  describe(toColumns, () => {
+  describe("toColumns", () => {
     it("splits a selection by the catalog's tags, an attribute too", () => {
       expect(
-        toColumns(CATALOG, {
-          attributes: ["weird", "gone", "digit-sum", "abundance"],
-        }),
+        toSelected(CATALOG, ["weird", "gone", "digit-sum", "abundance"])
+          .columns,
       ).toStrictEqual({
         fields: ["gone", "digit-sum"],
         tags: ["weird", "abundance"],
@@ -100,15 +119,17 @@ describe(useNumbersShape, () => {
 
     it("heads the number, each field, and any tags once", () => {
       expect(
-        toTableColumns(catalog, {
-          fields: ["sum", "gone"],
-          tags: ["prime", "odd"],
-        }).map(({ name }) => name),
+        toSelected({ ...catalog, tags: ["prime", "odd"] }, [
+          "sum",
+          "gone",
+          "prime",
+          "odd",
+        ]).headers.map(({ name }) => name),
       ).toStrictEqual(["Number", "Sum", "gone", "Tags"]);
     });
 
     it("heads no tags when none are selected", () => {
-      expect(toTableColumns(catalog, { fields: [], tags: [] })).toStrictEqual([
+      expect(toSelected(catalog, []).headers).toStrictEqual([
         { name: "Number", slug: "number" },
       ]);
     });

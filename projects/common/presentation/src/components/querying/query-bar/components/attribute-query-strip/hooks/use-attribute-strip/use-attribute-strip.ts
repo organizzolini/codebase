@@ -1,7 +1,4 @@
-import { useMemo } from "react";
-
-import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
-import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { SCORING_OPERATORS } from "../../../../../query-link/query-link.constants";
 import {
   RELEVANCE_DEFAULT,
   RELEVANCE_SORT,
@@ -10,7 +7,6 @@ import { hasScoredRule, listSortLevels } from "../../../../query-bar.utilities";
 import { expandLevels } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
-import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type {
   QueryFacetModel,
   QueryFacetSegmentModel,
@@ -45,125 +41,45 @@ import type { ReactElement } from "react";
  */
 export function useAttributeStrip(): UseAttributeStripResult {
   // 🪝 Hooks
-  const { canScore } = useQuerySlices();
-  const { setSlice, toChosenBeside } = useQueryCatalog();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toDrawing = useMemo(
-    () => makeToDrawing(canScore, toChosenBeside),
-    [canScore, toChosenBeside],
-  );
-  const toWritten = useMemo(
-    () => makeToWritten(setSlice, toChosenBeside),
-    [setSlice, toChosenBeside],
-  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    toCollapseHandlers,
-    toDrawing,
-    toEditedAt,
-    toFacetOrder,
-    toFacets,
-    toWritten,
-  };
+  return { toCollapseHandlers, toDrawing, toEditedAt, toFacets, toWritten };
 }
 
 // 🔏 Private Functions
 
-/** What is drawn of a query: the standing default sort among its levels. */
-function makeToDrawing(
-  canScore: UseQuerySlicesResult["canScore"],
-  toChosenBeside: UseQueryCatalogResult["toChosenBeside"],
-): (catalog: QueryCatalog, value: QueryState) => QueryDrawing {
-  return (catalog: QueryCatalog, value: QueryState): QueryDrawing => {
-    const { defaultSort, exclusiveSorts = [] } = catalog;
-    const isScored =
-      catalog.isRanked !== false &&
-      canScore(catalog.attributes) &&
-      hasScoredRule(value);
-    const written = value.sorting?.levels ?? [];
-    const levels = listSortLevels(written, isScored);
-    // Relevance orders by default while scored, whatever set holds what.
-    const fallback = isScored ? RELEVANCE_DEFAULT : defaultSort;
-    const chosen =
-      fallback &&
-      toChosenBeside(levels, fallback, isScored ? [] : exclusiveSorts);
-    const standing = chosen && fallback;
-    const drawn = standing ? [...chosen, standing] : levels;
-    const isAsWritten = !standing && drawn.length === written.length;
-    const sorted = isAsWritten
-      ? value
-      : { ...value, sorting: { levels: drawn } };
-    const standard = catalog.defaultGroup ?? [];
-    const grouped =
-      value.grouping === undefined && standard.length > 0
-        ? standard
-        : undefined;
-    const query = grouped
-      ? { ...sorted, grouping: { levels: grouped } }
-      : sorted;
-    const chosenSorts = chosen ?? levels;
+/** The levels chosen beside a default that stands, or none once it is replaced. */
+function toChosenBeside(
+  levels: readonly QuerySortLevel[],
+  { field, order }: QuerySortLevel,
+  sets: readonly (readonly string[])[],
+): QuerySortLevel[] | undefined {
+  const chosen: QuerySortLevel[] = [];
+  let exclusive: readonly string[] | undefined;
 
-    return { catalog, chosen: chosenSorts, grouped, isScored, query, standing };
-  };
-}
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const set of sets) if (set.includes(field)) exclusive ??= set;
 
-/**
- * The caller's query with what a change touched, on page one, never writing a
- * default sort where it would stand. Else itself.
- */
-function makeToWritten(
-  setSlice: UseQueryCatalogResult["setSlice"],
-  toChosenBeside: UseQueryCatalogResult["toChosenBeside"],
-): (
-  value: QueryState,
-  { catalog, grouped, isScored, query, standing }: Readonly<QueryDrawing>,
-  next: QueryState,
-) => QueryState {
-  return (
-    value: QueryState,
-    { catalog, grouped, isScored, query, standing }: Readonly<QueryDrawing>,
-    next: QueryState,
-  ): QueryState => {
-    let written = value;
+  for (const [index, level] of levels.entries()) {
+    if (level.field === field && level.order === order) {
+      // Written last it still stands; ahead of others it was chosen.
+      if (index === levels.length - 1) continue;
 
-    if (next.filtering !== query.filtering) {
-      written = setSlice(written, "filtering", next.filtering);
+      return undefined;
     }
 
-    if (next.grouping !== query.grouping) {
-      const grouping = grouped
-        ? toOwnGrouping(next.grouping, grouped)
-        : next.grouping;
+    if (!exclusive || exclusive.includes(level.field)) return undefined;
 
-      if (grouping !== value.grouping) {
-        written = setSlice(written, "grouping", grouping);
-      }
-    }
+    chosen.push(level);
+  }
 
-    if (next.sorting === query.sorting) return written;
-
-    const own = toNextLevels(next, { query, standing });
-    // Less a default that stands there anyway.
-    const fallback = isScored ? RELEVANCE_DEFAULT : catalog.defaultSort;
-    const sets = isScored ? [] : (catalog.exclusiveSorts ?? []);
-    const chosen = (fallback && toChosenBeside(own, fallback, sets)) ?? own;
-
-    if (
-      JSON.stringify(chosen) === JSON.stringify(toOwnLevels(value, standing))
-    ) {
-      return written;
-    }
-
-    const sorting = chosen.length === 0 ? undefined : { levels: chosen };
-
-    return setSlice(written, "sorting", sorting);
-  };
+  return chosen;
 }
 
 /**
@@ -199,6 +115,35 @@ function toCollapseHandlers(
     onCollapseAll: onCollapseAll && toHandler(onCollapseAll),
     onExpandAll: onExpandAll && toHandler(onExpandAll),
   };
+}
+
+/** What is drawn of a query: the standing default sort among its levels. */
+function toDrawing(catalog: QueryCatalog, value: QueryState): QueryDrawing {
+  const { defaultSort, exclusiveSorts = [] } = catalog;
+  const isScored =
+    catalog.isRanked !== false &&
+    catalog.attributes.some(({ operators }) =>
+      operators?.some((operator) => SCORING_OPERATORS.has(operator)),
+    ) &&
+    hasScoredRule(value);
+  const written = value.sorting?.levels ?? [];
+  const levels = listSortLevels(written, isScored);
+  // Relevance orders by default while scored, whatever set holds what.
+  const fallback = isScored ? RELEVANCE_DEFAULT : defaultSort;
+  const chosen =
+    fallback &&
+    toChosenBeside(levels, fallback, isScored ? [] : exclusiveSorts);
+  const standing = chosen && fallback;
+  const drawn = standing ? [...chosen, standing] : levels;
+  const isAsWritten = !standing && drawn.length === written.length;
+  const sorted = isAsWritten ? value : { ...value, sorting: { levels: drawn } };
+  const standard = catalog.defaultGroup ?? [];
+  const grouped =
+    value.grouping === undefined && standard.length > 0 ? standard : undefined;
+  const query = grouped ? { ...sorted, grouping: { levels: grouped } } : sorted;
+  const chosenSorts = chosen ?? levels;
+
+  return { catalog, chosen: chosenSorts, grouped, isScored, query, standing };
 }
 
 /** The index of the filter whose values are open, or -1 once none is. */
@@ -410,4 +355,53 @@ function toSegments(
   }
 
   return segments;
+}
+
+/**
+ * The caller's query with what a change touched, on page one, never writing a
+ * default sort where it would stand. Else itself.
+ */
+function toWritten(
+  value: QueryState,
+  {
+    catalog,
+    grouped,
+    isScored,
+    query,
+    setSlice,
+    standing,
+  }: Readonly<QueryDrawing & { setSlice: UseQueryCatalogResult["setSlice"] }>,
+  next: QueryState,
+): QueryState {
+  let written = value;
+
+  if (next.filtering !== query.filtering) {
+    written = setSlice(written, "filtering", next.filtering);
+  }
+
+  if (next.grouping !== query.grouping) {
+    const grouping = grouped
+      ? toOwnGrouping(next.grouping, grouped)
+      : next.grouping;
+
+    if (grouping !== value.grouping) {
+      written = setSlice(written, "grouping", grouping);
+    }
+  }
+
+  if (next.sorting === query.sorting) return written;
+
+  const own = toNextLevels(next, { query, standing });
+  // Less a default that stands there anyway.
+  const fallback = isScored ? RELEVANCE_DEFAULT : catalog.defaultSort;
+  const sets = isScored ? [] : (catalog.exclusiveSorts ?? []);
+  const chosen = (fallback && toChosenBeside(own, fallback, sets)) ?? own;
+
+  if (JSON.stringify(chosen) === JSON.stringify(toOwnLevels(value, standing))) {
+    return written;
+  }
+
+  const sorting = chosen.length === 0 ? undefined : { levels: chosen };
+
+  return setSlice(written, "sorting", sorting);
 }

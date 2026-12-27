@@ -5,7 +5,6 @@ import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
 import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
-import { useOptionChecks } from "./hooks/use-option-checks/use-option-checks";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
 
 import type { UseMenuRowsResult } from "../../hooks/use-menu-rows/use-menu-rows.types";
@@ -39,8 +38,7 @@ export function QueryOption(
   const { node } = row;
 
   // 🪝 Hooks
-  const { hasBox } = useMenuValues();
-  const { toChecked, toCounts } = useOptionChecks();
+  const { hasBox, toChecked, toCounts } = useMenuValues();
   const { toRowId } = useMenuRows();
   const labelId = useId();
 

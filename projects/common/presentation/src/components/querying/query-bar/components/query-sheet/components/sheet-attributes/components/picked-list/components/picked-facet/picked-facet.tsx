@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "../../../../../../../../../../ui/button";
+import { useValueComparisons } from "../../../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { useFacetName } from "../../../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 import { FacetOperator } from "../../../../../../../facet-actions/components/facet-operator/facet-operator";
 import { FacetActions } from "../../../../../../../facet-actions/facet-actions";
@@ -59,8 +60,13 @@ export function PickedFacet(
   const { limits, onCollapseAll, onExpandAll, onOr, onValues } = properties;
   const { onRemove, strip } = properties;
   const { toFacetName } = useFacetName();
+  const { listComparisons } = useValueComparisons();
   const { at, either, field } = pick;
-  const { name, operator, values } = toFacetName(index, query, { at, strip });
+  const { name, operator, values } = toFacetName(index, query, {
+    at,
+    listComparisons,
+    strip,
+  });
   const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
   const Arrow = isAscending ? ArrowUp : ArrowDown;
   const isGroup = strip === "group";

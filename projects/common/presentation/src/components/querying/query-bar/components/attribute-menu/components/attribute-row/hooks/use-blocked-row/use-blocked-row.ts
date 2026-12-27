@@ -1,9 +1,8 @@
 import { useCallback } from "react";
 
 import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
-import { useFilterToggle } from "../../../../hooks/use-filter-toggle/use-filter-toggle";
+import { useAttributePicks } from "../../../../hooks/use-attribute-picks/use-attribute-picks";
 import { useLevelToggle } from "../../../../hooks/use-level-toggle/use-level-toggle";
-import { useAttributeRows } from "../use-attribute-rows/use-attribute-rows";
 
 import type {
   AttributeRowModel,
@@ -18,9 +17,8 @@ import type { UseBlockedRowResult } from "./use-blocked-row.types";
  */
 export function useBlockedRow(): UseBlockedRowResult {
   // 🪝 Hooks
-  const { countFilterNodes } = useQueryCatalog();
-  const { toCaps, toOverReason } = useAttributeRows();
-  const { toggleFilter } = useFilterToggle();
+  const { countFilterNodes, toCaps, toOverReason } = useQueryCatalog();
+  const { toggleFilter } = useAttributePicks();
   const { toggleLevel } = useLevelToggle();
 
   // 🏗 Setup

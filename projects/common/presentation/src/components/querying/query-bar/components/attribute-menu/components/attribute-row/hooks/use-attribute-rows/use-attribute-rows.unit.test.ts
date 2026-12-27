@@ -12,9 +12,7 @@ import type { AttributeView } from "../../../../attribute-menu.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
-const { toOverReason, toReferences, toRows } = renderHook(() =>
-  useAttributeRows(),
-).result.current;
+const { toRows } = renderHook(() => useAttributeRows()).result.current;
 
 // 🔐 Private Constants
 
@@ -31,8 +29,6 @@ const VIEW: AttributeView = {
 };
 
 const EMPTY: QueryState = { display: [], layout: "table" };
-
-const GROUPED: QueryState = { ...EMPTY, grouping: { levels: ["place"] } };
 
 describe("toRows", () => {
   it("counts ticked ranges on their number and its root", () => {
@@ -131,69 +127,35 @@ describe("toRows", () => {
     ]);
   });
 
-  it("lists the link first, then the other references", () => {
-    const base = {
-      ...BARE_ATTRIBUTE,
-      name: "shape",
-      slug: "shape",
+  describe("boxState", () => {
+    const boxState = (
+      covered: readonly string[] | undefined,
+      picked: ReadonlySet<string>,
+    ): string | undefined => {
+      // With nothing covered, only a value still waited on draws a box.
+      const loading = new Set(covered === undefined ? ["color"] : []);
+      const filter = new Map(
+        covered === undefined ? [] : [["color", covered] as const],
+      );
+      const index = {
+        ...VIEW.index,
+        covered: { ...VIEW.index.covered, filter },
+      };
+      const view = { ...VIEW, index, loading, picked };
+
+      return toRows(view, [{ path: ["color"] }], [])[0]?.box;
     };
 
-    expect(toReferences(base)).toStrictEqual([]);
-    expect(
-      toReferences({
-        ...base,
-        link: "https://a.example",
-        links: [{ href: "https://b.example", label: "B1" }],
-      }),
-    ).toStrictEqual([
-      {
-        href: "https://a.example",
-        label: "Learn more",
-        spoken: "Learn more about shape",
-      },
-      { href: "https://b.example", label: "B1", spoken: "B1, shape" },
-    ]);
-  });
-
-  it("counts a sort's reach as the API does: once each, disabled too", () => {
-    const sort = { index: VIEW.index, query: EMPTY, strip: "sort" as const };
-    const sorted = (...fields: string[]): QueryState => ({
-      ...EMPTY,
-      sorting: {
-        levels: fields.map((field) => ({ field, order: "ASCENDING" })),
-      },
+    describe("states", () => {
+      it.each([
+        [undefined, "off"],
+        [[], "off"],
+        [["red", "blue"], "partial"],
+        [["red"], "on"],
+        [["blue"], "off"],
+      ] as const)("draws a box over %s as %s", (covered, expected) => {
+        expect(boxState(covered, new Set(["red"]))).toBe(expected);
+      });
     });
-
-    expect(
-      toOverReason({ ...sort, reach: 4 }, sorted("look", "color"), [0, 0]),
-    ).toBeUndefined();
-    expect(toOverReason({ ...sort, reach: 1 }, sorted("record"), [0, 0])).toBe(
-      "Sorting limit reached: attributes 1.",
-    );
-  });
-
-  it("refuses only what passes the maximum and grows", () => {
-    const { index } = VIEW;
-    const filter = {
-      index,
-      maximum: 2,
-      query: EMPTY,
-      strip: "filter" as const,
-    };
-    const group = {
-      index,
-      maximum: 0,
-      query: GROUPED,
-      strip: "group" as const,
-    };
-
-    expect(toOverReason(filter, EMPTY, [3, 1])).toBe(
-      "Filter limit reached: 2 parts.",
-    );
-    expect(toOverReason(filter, EMPTY, [3, 3])).toBeUndefined();
-    expect(toOverReason(group, GROUPED, [0, 0])).toBeUndefined();
-    expect(toOverReason({ ...group, query: EMPTY }, GROUPED, [0, 0])).toBe(
-      "Grouping limit reached: levels 0.",
-    );
   });
 });

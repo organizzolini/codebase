@@ -12,8 +12,8 @@ import type { AttributeStrip } from "../../attribute-menu.types";
 
 const { pickedSlugs } = renderHook(() => useAttributePicks()).result.current;
 const { toggleLevel } = renderHook(() => useLevelToggle()).result.current;
-const { boxState, indexAttributes } = renderHook(() => useAttributeIndex())
-  .result.current;
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 
@@ -45,6 +45,18 @@ const level = (
   query: QueryState,
   path: string,
 ): QueryState => toggleLevel(INDEX, query, { path: path.split("/"), strip });
+
+/** A box's state over what it covers. */
+const boxState = (
+  covered: readonly string[] | undefined,
+  picked: ReadonlySet<string>,
+): string => {
+  const count = (covered ?? []).filter((slug) => picked.has(slug)).length;
+
+  if (count === 0) return "off";
+
+  return count === covered?.length ? "on" : "partial";
+};
 
 const stateOf = (
   query: QueryState,

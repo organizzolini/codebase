@@ -1,11 +1,11 @@
-import { useCallback } from "react";
-
-import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
 
-import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryState,
+} from "../../../../query-bar.types";
 import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
 import type { SheetSettingName } from "../../arrangement-sheet.types";
@@ -19,26 +19,10 @@ import type { ReactNode } from "react";
  */
 export function useSheetEntries(): UseSheetEntriesResult {
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toSheetEntries = useCallback(
-    (
-      options: Readonly<{
-        catalog: QueryCatalog;
-        /** What the Select strip offers, by `toSharedChoices`. */
-        choices: SelectChoices | undefined;
-        /** The strips the page does not draw. */
-        hidden?: readonly string[] | undefined;
-        value: QueryState;
-        view: string;
-      }>,
-      render: (setting: SheetSettingName) => ReactNode,
-    ): QuerySheetEntry[] => toSheetEntriesUsing(nameOf, options, render),
-    [nameOf],
-  );
 
   // ♻️ Lifecycle
 
@@ -47,6 +31,19 @@ export function useSheetEntries(): UseSheetEntriesResult {
 }
 
 // 🔏 Private Functions
+
+/** The name of the option with a slug, at any depth, else the slug itself. */
+function nameOf(options: readonly QueryCatalogOption[], slug: string): string {
+  const pending = [...options];
+
+  for (const option of pending) {
+    if (option.slug === slug) return option.name;
+
+    pending.push(...(option.children ?? []));
+  }
+
+  return slug;
+}
 
 /** The words of the button that closes the sheet: how much there is to see. */
 function toCloseLabel(
@@ -69,8 +66,7 @@ function toCloseLabel(
  * The strips behind the sheet's fourth button that the catalog offers, each
  * with its setting.
  */
-function toSheetEntriesUsing(
-  nameOf: UseQueryCatalogResult["nameOf"],
+function toSheetEntries(
   {
     catalog,
     choices,

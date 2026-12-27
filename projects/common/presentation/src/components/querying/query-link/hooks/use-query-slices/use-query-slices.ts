@@ -1,5 +1,3 @@
-import { useCallback } from "react";
-
 import {
   PICKING_OPERATORS,
   RELEVANCE_OPTION,
@@ -8,7 +6,6 @@ import {
 } from "../../../query-bar/query-bar.constants";
 import { PATH_SEPARATOR, SCORING_OPERATORS } from "../../query-link.constants";
 import { toPathKey, withOpenPaths } from "../../query-link.utilities";
-import { useQueryCatalog } from "../use-query-catalog/use-query-catalog";
 
 import type { Attribute } from "../../../query-bar/components/attribute-menu/attribute-menu.types";
 import type {
@@ -17,11 +14,15 @@ import type {
   QueryFilterRule,
   QueryState,
 } from "../../../query-bar/query-bar.types";
+import type { HeadingEntry } from "../../../query-results/components/heading-level/components/heading-list/heading-list.types";
+import type {
+  QueryHeading,
+  QueryResultsShared,
+} from "../../../query-results/query-results.types";
 import type {
   QueryChosenDefaults,
   QueryUnknownSlug,
 } from "../../query-link.types";
-import type { UseQueryCatalogResult } from "../use-query-catalog/use-query-catalog.types";
 import type { UseQuerySlicesResult } from "./use-query-slices.types";
 
 // 🧩 Hook
@@ -31,28 +32,19 @@ import type { UseQuerySlicesResult } from "./use-query-slices.types";
  */
 export function useQuerySlices(): UseQuerySlicesResult {
   // 🪝 Hooks
-  const { findOption } = useQueryCatalog();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const withRequiredFilters = useCallback(
-    (state: QueryState, catalog: QueryCatalog): QueryState =>
-      withRequiredFiltersUsing(findOption, state, catalog),
-    [findOption],
-  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
   return {
-    canScore,
     findRequired,
     findUnknownSlug,
-    isRequiredRule,
-    keepRequired,
     toChosen,
-    withOpen,
+    toHeadingEntries,
     withRequiredFilters,
   };
 }
@@ -132,41 +124,6 @@ function isRequiredRule(
   }
 
   return false;
-}
-
-/** Changed rules with any required filter they lost put back, else `previous`. */
-function keepRequired(
-  next: readonly QueryFilterRule[],
-  previous: readonly QueryFilterRule[],
-  required: ReadonlySet<QueryFilterRule>,
-): readonly QueryFilterRule[] {
-  if (required.size === 0) return next;
-
-  const kept = [...next];
-  const met = new Set<string>();
-
-  // A required filter is met by any finished rule of it with no alternative.
-  for (const { either, field, operator, values } of next) {
-    const isUnfinished =
-      !VALUE_OPTIONAL_OPERATORS.has(operator) && values.join("").trim() === "";
-
-    if (either === undefined && !isUnfinished) met.add(field);
-  }
-
-  for (const [index, rule] of previous.entries()) {
-    if (required.has(rule) && !met.has(rule.field)) {
-      met.add(rule.field);
-      kept.splice(index, 0, rule);
-    }
-  }
-
-  let isSame = kept.length === previous.length;
-
-  for (const [index, rule] of kept.entries()) {
-    isSame &&= rule === previous[index];
-  }
-
-  return isSame ? previous : kept;
 }
 
 /** The groups the grouping names, and the attributes the rules pick or compare. */
@@ -264,6 +221,36 @@ function toChosenSorting(
     : undefined;
 }
 
+/** Each heading with its path, whether it is open, and what toggles it. */
+function toHeadingEntries(
+  headings: readonly QueryHeading[] | undefined,
+  level: Pick<QueryResultsShared<never>, "onChange" | "value"> & {
+    path: readonly string[];
+  },
+): HeadingEntry[] {
+  const { onChange, path, value } = level;
+  const entries: HeadingEntry[] = [];
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const heading of headings ?? []) {
+    const opened = [...path, heading.filter];
+
+    entries.push({
+      heading,
+      isOpen: value.open?.[toPathKey(opened)] !== undefined,
+      onOpenChange: (isOpen: boolean): void => {
+        onChange(withOpen(value, opened, isOpen), {
+          replace: true,
+          resetScroll: false,
+        });
+      },
+      path: opened,
+    });
+  }
+
+  return entries;
+}
+
 /** What each strip offers: its attributes, and for sorting the extra sorts. */
 function toOffered({
   attributes,
@@ -345,15 +332,19 @@ function withOpen(
  * The query with each required filter's default it lacks, else itself. Without
  * its own filter, it starts from its view's.
  */
-function withRequiredFiltersUsing(
-  findOption: UseQueryCatalogResult["findOption"],
+function withRequiredFilters(
   state: QueryState,
   catalog: QueryCatalog,
 ): QueryState {
-  const {
-    filtering = findOption(catalog.views, state.viewing?.view ?? "")?.query
-      ?.filtering,
-  } = state;
+  const views = [...catalog.views];
+  let viewed: QueryCatalogOption | undefined;
+
+  for (const view of state.filtering === undefined ? views : []) {
+    if (view.slug === state.viewing?.view) viewed ??= view;
+    views.push(...(view.children ?? []));
+  }
+
+  const { filtering = viewed?.query?.filtering } = state;
   const rules = filtering?.rules ?? [];
   const met = new Set<string>();
   const missing: QueryFilterRule[] = [];

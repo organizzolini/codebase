@@ -169,4 +169,34 @@ describe("query menu nodes", () => {
       expect(onCatalog).toHaveBeenCalledExactlyOnceWith(["leo"], ["leo"]);
     });
   });
+
+  describe("query menu picks", () => {
+    describe("toChanges", () => {
+      /** The rows a pick change reports: those added, then those removed. */
+      const toToggled = (
+        previous: readonly string[],
+        next: string[],
+      ): string[] => {
+        const onChange = vi.fn<(next: string[], toggled: string[]) => void>();
+        const caller = { items: [], onPick: undefined, picked: [] };
+        const menu = toCallerMenu(
+          { items: [], onChange, value: previous },
+          caller,
+        );
+        menu.onValueChange(next);
+
+        return onChange.mock.calls[0]?.[1] ?? [];
+      };
+
+      it("lists every value added and taken away, each once", () => {
+        expect(toToggled(["a", "b", "b"], ["c", "d"])).toStrictEqual([
+          "c",
+          "d",
+          "a",
+          "b",
+        ]);
+        expect(toToggled(["a"], ["a"])).toStrictEqual([]);
+      });
+    });
+  });
 });

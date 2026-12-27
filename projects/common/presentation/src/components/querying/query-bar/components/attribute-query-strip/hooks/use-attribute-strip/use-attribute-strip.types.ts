@@ -1,3 +1,4 @@
+import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
@@ -30,13 +31,14 @@ export interface UseAttributeStripResult {
   toDrawing: (catalog: QueryCatalog, value: QueryState) => QueryDrawing;
   toEditedAt: (
     rules: readonly QueryFilterRule[],
-    options1: Readonly<EditedFilter>,
+    edited: Readonly<EditedFilter>,
   ) => number;
-  toFacetOrder: (strip: AttributeStrip, options1: QueryState) => number[];
   toFacets: (options: Readonly<FacetsContext>) => QueryFacetModel[];
   toWritten: (
     value: QueryState,
-    options1: Readonly<QueryDrawing>,
+    drawing: Readonly<
+      QueryDrawing & { setSlice: UseQueryCatalogResult["setSlice"] }
+    >,
     next: QueryState,
   ) => QueryState;
 }

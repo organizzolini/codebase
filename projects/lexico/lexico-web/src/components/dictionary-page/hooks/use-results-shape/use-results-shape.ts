@@ -1,19 +1,8 @@
-import { useCallback } from "react";
-
-import {
-  ApiError,
-  expandLevels,
-  useQueryCatalog,
-  useQuerySlices,
-} from "@codebase/presentation";
+import { ApiError, expandLevels } from "@codebase/presentation";
 
 import type { DictionaryCatalog } from "../../dictionary-page.types";
 import type { UseResultsShapeResult } from "./use-results-shape.types";
-import type {
-  QueryState,
-  UseQueryCatalogResult,
-  UseQuerySlicesResult,
-} from "@codebase/presentation";
+import type { QueryState, UseQuerySlicesResult } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -22,27 +11,10 @@ import type {
  */
 export function useResultsShape(): UseResultsShapeResult {
   // 🪝 Hooks
-  const { nameOf } = useQueryCatalog();
-  const { findUnknownSlug } = useQuerySlices();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toResultsShape = useCallback(
-    (
-      options: DictionaryCatalog,
-      options1: ReturnType<typeof toShownQuery>,
-    ): {
-      depth: number;
-      headers: { name: string; slug: string }[];
-    } => toResultsShapeUsing(nameOf, options, options1),
-    [nameOf],
-  );
-  const toUnknownError = useCallback(
-    (catalog: DictionaryCatalog, value: QueryState): ApiError | undefined =>
-      toUnknownErrorUsing(findUnknownSlug, catalog, value),
-    [findUnknownSlug],
-  );
 
   // ♻️ Lifecycle
 
@@ -53,8 +25,7 @@ export function useResultsShape(): UseResultsShapeResult {
 // 🔏 Private Functions
 
 /** The table's columns after the carets', and the levels of headings. */
-function toResultsShapeUsing(
-  nameOf: UseQueryCatalogResult["nameOf"],
+function toResultsShape(
   { attributes }: DictionaryCatalog,
   { grouping, selecting }: ReturnType<typeof toShownQuery>,
 ): {
@@ -67,7 +38,8 @@ function toResultsShapeUsing(
     headers: [
       { name: "Lemma", slug: "lemma" },
       ...selecting.attributes.map((slug) => ({
-        name: nameOf(attributes, slug),
+        name:
+          attributes.find((attribute) => attribute.slug === slug)?.name ?? slug,
         slug,
       })),
     ],
@@ -83,10 +55,10 @@ function toShownQuery(
 }
 
 /** A slug the query names that the catalog lacks, as the API's error. */
-function toUnknownErrorUsing(
-  findUnknownSlug: UseQuerySlicesResult["findUnknownSlug"],
+function toUnknownError(
   catalog: DictionaryCatalog,
   value: QueryState,
+  findUnknownSlug: UseQuerySlicesResult["findUnknownSlug"],
 ): ApiError | undefined {
   const unknown = findUnknownSlug(catalog, value);
 

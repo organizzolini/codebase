@@ -1,23 +1,8 @@
-import { useMemo } from "react";
-
-import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
-import { expandLevels } from "../../../attribute-index/attribute-index.utilities";
-import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index";
-
-import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type {
-  QueryCatalogLimits,
-  QueryState,
-} from "../../../../../../query-bar.types";
-import type {
-  Attribute,
-  AttributeIndex,
   AttributeRowModel,
-  AttributeStrip,
   AttributeView,
   BoxState,
 } from "../../../../attribute-menu.types";
-import type { UseAttributeIndexResult } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseAttributeRowsResult } from "./use-attribute-rows.types";
 import type { KeyboardEvent, MouseEvent } from "react";
 
@@ -28,155 +13,31 @@ import type { KeyboardEvent, MouseEvent } from "react";
  */
 export function useAttributeRows(): UseAttributeRowsResult {
   // 🪝 Hooks
-  const { toFilterLimitReason } = useQueryCatalog();
-  const { boxState } = useAttributeIndex();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toOverReason = useMemo(
-    () => makeToOverReason(toFilterLimitReason),
-    [toFilterLimitReason],
-  );
-  const toRows = useMemo(() => makeToRows(boxState), [boxState]);
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toCaps, toOverReason, toReferences, toRowHandlers, toRows };
+  return { toRowHandlers, toRows };
 }
 
 // 🔏 Private Functions
 
-/** Why a toggled query passes a limit by growing; clears never do. */
-function makeToOverReason(
-  toFilterLimitReason: UseQueryCatalogResult["toFilterLimitReason"],
-): (
-  options: {
-    index: AttributeIndex;
-    maximum?: number | undefined;
-    query: QueryState;
-    /** The most attributes a sorting reaches, its roots expanded. */
-    reach?: number | undefined;
-    strip: AttributeStrip;
-  },
-  next: QueryState,
-  [nodes, held]: readonly [number, number],
-) => string | undefined {
-  return (
-    {
-      index,
-      maximum = Infinity,
-      query,
-      reach,
-      strip,
-    }: {
-      index: AttributeIndex;
-      maximum?: number | undefined;
-      query: QueryState;
-      /** The most attributes a sorting reaches, its roots expanded. */
-      reach?: number | undefined;
-      strip: AttributeStrip;
-    },
-    next: QueryState,
-    [nodes, held]: readonly [number, number],
-  ): string | undefined => {
-    if (strip === "filter") {
-      return nodes > maximum && nodes > held
-        ? toFilterLimitReason(maximum)
-        : undefined;
-    }
+/** How a box over some slugs is drawn, given what is picked. */
+function boxState(
+  covered: readonly string[] | undefined,
+  picked: ReadonlySet<string>,
+): BoxState {
+  let count = 0;
 
-    const attributes = [...index.attributes.values()];
-    const name = strip === "group" ? "Grouping" : "Sorting";
-    // A root in Group is as many levels in the results; in Sort it is one.
-    let count = next.sorting?.levels.length ?? 0;
-    let before = query.sorting?.levels.length ?? 0;
+  for (const slug of covered ?? []) count += picked.has(slug) ? 1 : 0;
 
-    if (strip === "group") {
-      count = expandLevels(attributes, next.grouping?.levels ?? []).length;
-      before = expandLevels(attributes, query.grouping?.levels ?? []).length;
-    }
+  if (count === 0) return "off";
 
-    if (count > maximum && count > before) {
-      return `${name} limit reached: levels ${maximum}.`;
-    }
-
-    if (reach === undefined) return undefined;
-
-    const after = expandLevels(
-      attributes,
-      (next.sorting?.levels ?? []).map(({ field }) => field),
-      "sort",
-    ).length;
-    const current = expandLevels(
-      attributes,
-      (query.sorting?.levels ?? []).map(({ field }) => field),
-      "sort",
-    ).length;
-
-    return after > reach && after > current
-      ? `Sorting limit reached: attributes ${reach}.`
-      : undefined;
-  };
-}
-
-/** Each node's row: its box, what is picked, and why it cannot be. */
-function makeToRows(
-  boxState: UseAttributeIndexResult["boxState"],
-): (
-  view: AttributeView,
-  nodes: readonly { path: readonly string[]; trail?: string }[],
-  open: readonly string[],
-) => AttributeRowModel[] {
-  return (
-    view: AttributeView,
-    nodes: readonly { path: readonly string[]; trail?: string }[],
-    open: readonly string[],
-  ): AttributeRowModel[] => {
-    // Only Filter lists values, so elsewhere only a root opens.
-    const depth = view.strip === "filter" ? 2 : 1;
-    const rows: AttributeRowModel[] = [];
-
-    for (const { path, trail } of nodes) {
-      const slug = path.at(-1) ?? "";
-      const attribute = view.index.attributes.get(slug);
-
-      if (attribute === undefined) continue;
-
-      let isDisabled = false;
-
-      for (const step of path) {
-        isDisabled ||= view.index.attributes.get(step)?.isDisabled === true;
-      }
-
-      const opens = path.length <= depth && !isDisabled;
-      const waiting = toWaiting(view, slug);
-      const isShown = isDisabled || waiting !== undefined;
-      const state = boxState(
-        view.index.covered[view.strip].get(slug),
-        view.picked,
-      );
-      const box = toBox(view, slug, { isDisabled, isShown, state });
-
-      rows.push({
-        attribute,
-        beneath: opens ? toBeneath(view, slug) : undefined,
-        blocked:
-          box === undefined || isDisabled
-            ? undefined
-            : (waiting ?? toStandingReason(view, slug)),
-        box,
-        isDisabled,
-        isExpanded: opens ? open[path.length - 1] === slug : undefined,
-        path,
-        place: view.places.get(slug),
-        trail,
-      });
-    }
-
-    return rows;
-  };
+  return count === covered?.length ? "on" : "partial";
 }
 
 /** How many are picked beneath, ranges and typed filters too, or that an input has one. */
@@ -241,38 +102,6 @@ function toBox(
   return isShown ? "off" : undefined;
 }
 
-/** What a strip's ticks may not pass: its own maximum, and a sorting's reach. */
-function toCaps(
-  limits: QueryCatalogLimits | undefined,
-  strip: AttributeStrip,
-): { maximum: number | undefined; reach: number | undefined } {
-  const maximum = {
-    filter: limits?.filterNodes,
-    group: limits?.groupingLevels,
-    sort: limits?.sortingLevels,
-  }[strip];
-  const reached = strip === "sort" ? limits?.sortingAttributes : undefined;
-
-  return { maximum, reach: reached ?? undefined };
-}
-
-/** An attribute's references, `link` first, each with what names it aloud. */
-function toReferences({
-  link,
-  links = [],
-  name,
-}: Attribute): { href: string; label: string; spoken: string }[] {
-  const references = link
-    ? [{ href: link, label: "Learn more", spoken: `Learn more about ${name}` }]
-    : [];
-
-  for (const { href, label } of links) {
-    references.push({ href, label, spoken: `${label}, ${name}` });
-  }
-
-  return references;
-}
-
 /** A row's click and keys: what ticks, what opens, the rest the caller's. */
 function toRowHandlers({
   canTick,
@@ -325,6 +154,56 @@ function toRowHandlers({
       else if (canTick) onTick();
     },
   };
+}
+
+/** Each node's row: its box, what is picked, and why it cannot be. */
+function toRows(
+  view: AttributeView,
+  nodes: readonly { path: readonly string[]; trail?: string }[],
+  open: readonly string[],
+): AttributeRowModel[] {
+  // Only Filter lists values, so elsewhere only a root opens.
+  const depth = view.strip === "filter" ? 2 : 1;
+  const rows: AttributeRowModel[] = [];
+
+  for (const { path, trail } of nodes) {
+    const slug = path.at(-1) ?? "";
+    const attribute = view.index.attributes.get(slug);
+
+    if (attribute === undefined) continue;
+
+    let isDisabled = false;
+
+    for (const step of path) {
+      isDisabled ||= view.index.attributes.get(step)?.isDisabled === true;
+    }
+
+    const opens = path.length <= depth && !isDisabled;
+    const waiting = toWaiting(view, slug);
+    const isShown = isDisabled || waiting !== undefined;
+    const state = boxState(
+      view.index.covered[view.strip].get(slug),
+      view.picked,
+    );
+    const box = toBox(view, slug, { isDisabled, isShown, state });
+
+    rows.push({
+      attribute,
+      beneath: opens ? toBeneath(view, slug) : undefined,
+      blocked:
+        box === undefined || isDisabled
+          ? undefined
+          : (waiting ?? toStandingReason(view, slug)),
+      box,
+      isDisabled,
+      isExpanded: opens ? open[path.length - 1] === slug : undefined,
+      path,
+      place: view.places.get(slug),
+      trail,
+    });
+  }
+
+  return rows;
 }
 
 /** Why a box standing for the default sort alone cannot be cleared. */

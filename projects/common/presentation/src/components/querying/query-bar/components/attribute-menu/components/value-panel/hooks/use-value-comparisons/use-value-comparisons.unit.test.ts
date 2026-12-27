@@ -11,8 +11,8 @@ import type {
 } from "../../../../../../query-bar.types";
 import type { AttributeComparison } from "../../../../attribute-menu.types";
 
-const { findTypedRule, listComparisons, toEnds, toWrittenQuery } = renderHook(
-  () => useValueComparisons(),
+const { findTypedRule, listComparisons, toEnds } = renderHook(() =>
+  useValueComparisons(),
 ).result.current;
 
 // 🔐 Private Constants
@@ -47,29 +47,6 @@ describe(listComparisons, () => {
         undefined,
       ).comparisons.map(({ value }) => value),
     ).toStrictEqual(["BETWEEN", "not:BETWEEN"]);
-  });
-
-  it("leaves any value in place when nothing replaces it", () => {
-    const rule: QueryFilterRule = {
-      field: "size",
-      operator: "ANY",
-      values: [],
-    };
-    const query = { ...EMPTY, filtering: { rules: [rule] } };
-
-    expect(
-      toWrittenQuery(query, { isRequired: false, next: undefined, rule }),
-    ).toBe(query);
-  });
-
-  it("writes no rule when there is no rule to write or remove", () => {
-    expect(
-      toWrittenQuery(EMPTY, {
-        isRequired: true,
-        next: undefined,
-        rule: undefined,
-      }),
-    ).toBe(EMPTY);
   });
 
   it("puts an upper bound at a range's far end, and takes it from there", () => {

@@ -1,14 +1,10 @@
-import { useMemo } from "react";
-
 import { INPUT_SELECTOR, LINK_SELECTOR } from "../../query-menu-tree.constants";
-import { useMenuValues } from "../use-menu-values/use-menu-values";
 
 import type {
   Modifiers,
   QueryMenuKeyAction,
   QueryMenuRow,
 } from "../../query-menu-tree.types";
-import type { UseMenuValuesResult } from "../use-menu-values/use-menu-values.types";
 import type { UseMenuKeysResult } from "./use-menu-keys.types";
 
 // 🧩 Hook
@@ -18,12 +14,10 @@ import type { UseMenuKeysResult } from "./use-menu-keys.types";
  */
 export function useMenuKeys(): UseMenuKeysResult {
   // 🪝 Hooks
-  const { hasBox } = useMenuValues();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const readKey = useMemo(() => makeReadKey(hasBox), [hasBox]);
 
   // ♻️ Lifecycle
 
@@ -76,40 +70,6 @@ function isPress(key: string, row: QueryMenuRow): boolean {
   );
 }
 
-/** What a key does on the row at an index, if anything: arrows move, Enter and Space press. */
-function makeReadKey(
-  hasBox: UseMenuValuesResult["hasBox"],
-): (
-  key: string,
-  rows: readonly QueryMenuRow[],
-  index: number,
-) => QueryMenuKeyAction | undefined {
-  return (
-    key: string,
-    rows: readonly QueryMenuRow[],
-    index: number,
-  ): QueryMenuKeyAction | undefined => {
-    const row = rows[index];
-
-    if (row === undefined) {
-      return undefined;
-    }
-
-    const target =
-      toStep(key, rows, index) ?? toBranchMove(key, row, rows[index + 1]);
-
-    if (target !== undefined) {
-      return { key: target, kind: "move" };
-    }
-
-    if (key === " " && row.isBranch && hasBox(row.node, true)) {
-      return { kind: "check" };
-    }
-
-    return isPress(key, row) ? { kind: "press" } : undefined;
-  };
-}
-
 /**
  * Focuses a row's input or follows its link, and says whether it had either.
  */
@@ -134,6 +94,36 @@ function pressInputOrLink(
   clickLink(link, event);
 
   return true;
+}
+
+/** What a key does on the row at an index, if anything: arrows move, Enter and Space press. */
+function readKey(
+  key: string,
+  rows: readonly QueryMenuRow[],
+  index: number,
+): QueryMenuKeyAction | undefined {
+  const row = rows[index];
+
+  if (row === undefined) {
+    return undefined;
+  }
+
+  const target =
+    toStep(key, rows, index) ?? toBranchMove(key, row, rows[index + 1]);
+
+  if (target !== undefined) {
+    return { key: target, kind: "move" };
+  }
+
+  const { checkable, input } = row.node;
+  const hasBox =
+    input === undefined && (checkable === true || checkable === "leaves");
+
+  if (key === " " && row.isBranch && hasBox) {
+    return { kind: "check" };
+  }
+
+  return isPress(key, row) ? { kind: "press" } : undefined;
 }
 
 /** The row Right or Left moves to: into an open branch, or out to the parent of a closed row. */

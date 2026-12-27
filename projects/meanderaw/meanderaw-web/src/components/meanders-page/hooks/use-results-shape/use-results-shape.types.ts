@@ -3,6 +3,7 @@ import type {
   ApiError,
   QueryCatalogOption,
   QueryState,
+  UseQuerySlicesResult,
 } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -12,7 +13,7 @@ export interface UseResultsShapeResult {
   /** Makes the results shape. */
   toResultsShape: (
     options: MeandersCatalog,
-    options1: {
+    shown: {
       grouping: NonNullable<QueryState["grouping"]>;
       selecting: NonNullable<QueryState["selecting"]>;
     },
@@ -21,5 +22,6 @@ export interface UseResultsShapeResult {
   toUnknownError: (
     catalog: MeandersCatalog,
     value: QueryState,
+    findUnknownSlug: UseQuerySlicesResult["findUnknownSlug"],
   ) => ApiError | undefined;
 }

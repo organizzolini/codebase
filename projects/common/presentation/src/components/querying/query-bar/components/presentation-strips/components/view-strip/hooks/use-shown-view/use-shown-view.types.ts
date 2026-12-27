@@ -1,3 +1,4 @@
+import type { UseQueryCatalogResult } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
 import type {
   QueryCatalogNodeOption,
   QueryCatalogOption,
@@ -12,8 +13,9 @@ export interface UseShownViewResult {
   toLinkedViews: (
     value: QueryState,
     views: readonly QueryCatalogOption[],
-    options2: Readonly<{
+    linking: Readonly<{
       required: ReadonlySet<QueryFilterRule>;
+      setSlice: UseQueryCatalogResult["setSlice"];
       toHref: ((next: QueryState) => string | undefined) | undefined;
     }>,
   ) => QueryCatalogNodeOption[];

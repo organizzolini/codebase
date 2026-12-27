@@ -17,7 +17,6 @@ import type { UseMeandersQueryResult } from "./use-meanders-query.types";
 import type {
   QueryNavigationOptions,
   QueryState,
-  UseQuerySlicesResult,
 } from "@codebase/presentation";
 
 // 🧩 Hook
@@ -32,7 +31,7 @@ export function useMeandersQuery(
 ): UseMeandersQueryResult {
   // 🪝 Hooks
   const { readRepeats, toDisplay } = useRepeats();
-  const { toChosen, withRequiredFilters } = useQuerySlices();
+  const { findUnknownSlug, toChosen, withRequiredFilters } = useQuerySlices();
   const { toResultsShape, toUnknownError } = useResultsShape();
   const { toViews } = useMeandersViews();
   // A link naming only a view takes its filter from the view.
@@ -64,7 +63,11 @@ export function useMeandersQuery(
     options?: QueryNavigationOptions,
   ): void => {
     changeQuery(
-      makeToChosenQuery(toChosen)(next, value, catalog.defaults),
+      toChosenQuery(
+        toChosen(next, value, catalog.defaults),
+        catalog.defaults.grouping,
+        next.viewing?.view === value.viewing?.view,
+      ),
       options,
     );
   };
@@ -113,38 +116,29 @@ export function useMeandersQuery(
     selected: shown.selecting.attributes,
     shown,
     total,
-    unknownError: toUnknownError(catalog, value),
+    unknownError: toUnknownError(
+      { ...catalog, views: toViews(catalog, value) },
+      value,
+      findUnknownSlug,
+    ),
   };
 }
 
 // 🔏 Private Functions
 
-/** A changed query less the defaults drawn with it; removing the last level stays removed. */
-function makeToChosenQuery(
-  toChosen: UseQuerySlicesResult["toChosen"],
-): (
-  next: QueryState,
-  previous: QueryState,
-  defaults: MeandersDefaults,
-) => QueryState {
-  return (
-    next: QueryState,
-    previous: QueryState,
-    defaults: MeandersDefaults,
-  ): QueryState => {
-    const { grouping, ...chosen } = toChosen(next, previous, defaults);
+/** A changed query, its default grouping left out; removing the last level stays removed. */
+function toChosenQuery(
+  { grouping, ...chosen }: QueryState,
+  standard: MeandersDefaults["grouping"],
+  isSameView: boolean,
+): QueryState {
+  if (JSON.stringify(grouping) === JSON.stringify(standard)) return chosen;
 
-    if (JSON.stringify(grouping) === JSON.stringify(defaults.grouping)) {
-      return chosen;
-    }
+  // Absent would bring the default back, unless another view asks for it.
+  const isRemoved = grouping === undefined && isSameView;
 
-    // Absent would bring the default back, unless another view asks for it.
-    const isRemoved =
-      grouping === undefined && next.viewing?.view === previous.viewing?.view;
-
-    return {
-      ...chosen,
-      ...(isRemoved ? { grouping: { levels: [] } } : grouping && { grouping }),
-    };
+  return {
+    ...chosen,
+    ...(isRemoved ? { grouping: { levels: [] } } : grouping && { grouping }),
   };
 }

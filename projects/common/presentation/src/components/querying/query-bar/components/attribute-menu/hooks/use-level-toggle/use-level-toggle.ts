@@ -1,15 +1,8 @@
-import { useMemo } from "react";
-
-import { useAttributeIndex } from "../../components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useAttributePicks } from "../use-attribute-picks/use-attribute-picks";
-
 import type { QuerySortLevel, QueryState } from "../../../../query-bar.types";
 import type {
   AttributeIndex,
   AttributeLevel,
 } from "../../attribute-menu.types";
-import type { UseAttributeIndexResult } from "../../components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
-import type { UseAttributePicksResult } from "../use-attribute-picks/use-attribute-picks.types";
 import type { UseLevelToggleResult } from "./use-level-toggle.types";
 
 // 🧩 Hook
@@ -19,16 +12,10 @@ import type { UseLevelToggleResult } from "./use-level-toggle.types";
  */
 export function useLevelToggle(): UseLevelToggleResult {
   // 🪝 Hooks
-  const { toLevels } = useAttributePicks();
-  const { boxState } = useAttributeIndex();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toggleLevel = useMemo(
-    () => makeToggleLevel(boxState, toLevels),
-    [boxState, toLevels],
-  );
 
   // ♻️ Lifecycle
 
@@ -42,51 +29,42 @@ export function useLevelToggle(): UseLevelToggleResult {
  * Ticks or clears a box in Group or Sort. Gives the query itself when nothing
  * may change.
  */
-function makeToggleLevel(
-  boxState: UseAttributeIndexResult["boxState"],
-  toLevels: UseAttributePicksResult["toLevels"],
-): (
+function toggleLevel(
   index: AttributeIndex,
   query: QueryState,
   { path, strip }: { path: readonly string[]; strip: "group" | "sort" },
-) => QueryState {
-  return (
-    index: AttributeIndex,
-    query: QueryState,
-    { path, strip }: { path: readonly string[]; strip: "group" | "sort" },
-  ): QueryState => {
-    const slug = path.at(-1) ?? "";
-    const covered = index.covered[strip].get(slug);
-    const { isDisabled, levels, picked } = toLevelMembers(index, {
-      levels: toLevels(query, strip),
-      path,
-      strip,
-    });
+): QueryState {
+  const slug = path.at(-1) ?? "";
+  const covered = index.covered[strip].get(slug);
+  const { isDisabled, levels, picked } = toLevelMembers(index, {
+    levels: toLevels(query, strip),
+    path,
+    strip,
+  });
 
-    if (covered === undefined || isDisabled) return query;
+  if (covered === undefined || isDisabled) return query;
 
-    const isOn = boxState(covered, picked) === "on";
-    // In Group, an attribute with sizes is picked as its first.
-    const step = index.attributes.get(slug)?.groupingSteps?.[0];
-    const added = strip === "group" && step ? step.slug : slug;
-    const next = toRemainingLevels(levels, {
-      added: isOn ? undefined : added,
-      removed: toRemovable(index, covered, { isOn, slug, strip }),
-    });
+  const isOn = covered.every((member) => picked.has(member));
+  // In Group, an attribute with sizes is picked as its first.
+  const step = index.attributes.get(slug)?.groupingSteps?.[0];
+  const added = strip === "group" && step ? step.slug : slug;
+  const next = toRemainingLevels(levels, {
+    added: isOn ? undefined : added,
+    removed: toRemovable(index, covered, { isOn, slug, strip }),
+  });
 
-    if (next === undefined) return query;
+  if (next === undefined) return query;
 
-    if (strip === "sort") {
-      const sorting = next.length === 0 ? undefined : { levels: next };
+  if (strip === "sort") {
+    const sorting = next.length === 0 ? undefined : { levels: next };
 
-      return { ...query, sorting };
-    }
+    return { ...query, sorting };
+  }
 
-    const grouped = Array.from(next, ({ field }) => field);
-    const grouping = grouped.length === 0 ? undefined : { levels: grouped };
+  const grouped = Array.from(next, ({ field }) => field);
+  const grouping = grouped.length === 0 ? undefined : { levels: grouped };
 
-    return { ...query, grouping };
-  };
+  return { ...query, grouping };
 }
 
 /** Each level's attributes, all that are picked, and a disabled path. */
@@ -129,6 +107,22 @@ function toLevelMembers(
   }
 
   return { isDisabled, levels: found, picked };
+}
+
+/** A query's grouping or sorting levels, shaped alike. */
+function toLevels(
+  { grouping, sorting }: QueryState,
+  strip: "group" | "sort",
+): readonly QuerySortLevel[] {
+  if (strip === "sort") return sorting?.levels ?? [];
+
+  const levels: QuerySortLevel[] = [];
+
+  for (const field of grouping?.levels ?? []) {
+    levels.push({ field, order: "ASCENDING" });
+  }
+
+  return levels;
 }
 
 /**

@@ -1,17 +1,14 @@
-import { useCallback, useMemo } from "react";
+import {
+  SEARCH_EITHER,
+  VALUE_OPTIONAL_OPERATORS,
+} from "../../../../query-bar.constants";
 
-import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
-import { SEARCH_EITHER } from "../../../../query-bar.constants";
-import { useAttributePicks } from "../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
-
-import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type {
   QueryFilterRule,
   QuerySortLevel,
   QueryState,
 } from "../../../../query-bar.types";
 import type { AttributeIndex } from "../../../attribute-menu/attribute-menu.types";
-import type { UseAttributePicksResult } from "../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks.types";
 import type { FacetPlace } from "../../facet-actions.types";
 import type { UseFacetEditsResult } from "./use-facet-edits.types";
 
@@ -22,22 +19,10 @@ import type { UseFacetEditsResult } from "./use-facet-edits.types";
  */
 export function useFacetEdits(): UseFacetEditsResult {
   // 🪝 Hooks
-  const { toLevels } = useAttributePicks();
-  const { keepRequired } = useQuerySlices();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const keepOnly = useMemo(() => makeKeepOnly(toLevels), [toLevels]);
-  const moveLevel = useCallback(
-    (query: QueryState, options1: FacetPlace & { step: -1 | 1 }): QueryState =>
-      moveLevelUsing(toLevels, query, options1),
-    [toLevels],
-  );
-  const removeFacet = useMemo(
-    () => makeRemoveFacet(keepRequired, toLevels),
-    [keepRequired, toLevels],
-  );
 
   // ♻️ Lifecycle
 
@@ -160,94 +145,31 @@ function keepFilter(
  * The query with one facet and the required ones, else itself. One part of an
  * "or" filter stays alone, as a plain filter.
  */
-function makeKeepOnly(
-  toLevels: UseAttributePicksResult["toLevels"],
-): (
+function keepOnly(
   index: AttributeIndex,
   query: QueryState,
   { at, strip }: FacetPlace,
-) => QueryState {
-  return (
-    index: AttributeIndex,
-    query: QueryState,
-    { at, strip }: FacetPlace,
-  ): QueryState => {
-    if (strip === "filter") return keepFilter(index, query, at);
+): QueryState {
+  if (strip === "filter") return keepFilter(index, query, at);
 
-    const levels = toLevels(query, strip);
-    const kept: QuerySortLevel[] = [];
+  const levels = toLevels(query, strip);
+  const kept: QuerySortLevel[] = [];
 
-    for (const [position, level] of levels.entries()) {
-      // Only a grouping has levels that stay.
-      const isKept =
-        position === at || (strip === "group" && isRequiredLevel(index, level));
+  for (const [position, level] of levels.entries()) {
+    // Only a grouping has levels that stay.
+    const isKept =
+      position === at || (strip === "group" && isRequiredLevel(index, level));
 
-      if (isKept) kept.push(level);
-    }
+    if (isKept) kept.push(level);
+  }
 
-    return kept.length === levels.length || levels[at] === undefined
-      ? query
-      : writeLevels(query, strip, kept);
-  };
-}
-
-/**
- * The query without a facet, else itself where it is required. An "or" filter
- * left with one part is plain again.
- */
-function makeRemoveFacet(
-  keepRequired: UseQuerySlicesResult["keepRequired"],
-  toLevels: UseAttributePicksResult["toLevels"],
-): (
-  index: AttributeIndex,
-  query: QueryState,
-  { at, strip }: FacetPlace,
-) => QueryState {
-  return (
-    index: AttributeIndex,
-    query: QueryState,
-    { at, strip }: FacetPlace,
-  ): QueryState => {
-    if (strip === "filter") {
-      const rules = query.filtering?.rules ?? [];
-      const rule = rules[at];
-
-      if (rule === undefined) return query;
-
-      const rest = [...rules];
-      rest.splice(at, 1);
-      const isRequired =
-        rule.either === undefined &&
-        index.attributes.get(rule.field)?.isFilteringRequired === true;
-      const kept = keepRequired(rest, rules, new Set(isRequired ? [rule] : []));
-
-      // Longer, or the old rules, once the required one is put back.
-      return kept.length === rest.length
-        ? tidyFilters({ ...query, filtering: { rules: rest } })
-        : query;
-    }
-
-    const levels = toLevels(query, strip);
-    const level = levels[at];
-
-    if (
-      level === undefined ||
-      (strip === "group" &&
-        (isRequiredLevel(index, level) || isLoneDefault(index, level)))
-    ) {
-      return query;
-    }
-
-    const rest = [...levels];
-    rest.splice(at, 1);
-
-    return writeLevels(query, strip, rest);
-  };
+  return kept.length === levels.length || levels[at] === undefined
+    ? query
+    : writeLevels(query, strip, kept);
 }
 
 /** The query with a level one place earlier or later, else itself. */
-function moveLevelUsing(
-  toLevels: UseAttributePicksResult["toLevels"],
+function moveLevel(
   query: QueryState,
   { at, step, strip }: FacetPlace & { step: -1 | 1 },
 ): QueryState {
@@ -263,6 +185,59 @@ function moveLevelUsing(
   levels[at + step] = moved;
 
   return writeLevels(query, strip, levels);
+}
+
+/**
+ * The query without a facet, else itself where it is required. An "or" filter
+ * left with one part is plain again.
+ */
+function removeFacet(
+  index: AttributeIndex,
+  query: QueryState,
+  { at, strip }: FacetPlace,
+): QueryState {
+  if (strip === "filter") {
+    const rules = query.filtering?.rules ?? [];
+    const rule = rules[at];
+
+    if (rule === undefined) return query;
+
+    const rest = [...rules];
+    rest.splice(at, 1);
+    const isRequired =
+      rule.either === undefined &&
+      index.attributes.get(rule.field)?.isFilteringRequired === true;
+    // Required, and no other finished rule of its field meets it.
+    const isNeeded =
+      isRequired &&
+      !rest.some(
+        ({ either, field, operator, values }) =>
+          field === rule.field &&
+          either === undefined &&
+          (VALUE_OPTIONAL_OPERATORS.has(operator) ||
+            values.join("").trim() !== ""),
+      );
+
+    return isNeeded
+      ? query
+      : tidyFilters({ ...query, filtering: { rules: rest } });
+  }
+
+  const levels = toLevels(query, strip);
+  const level = levels[at];
+
+  if (
+    level === undefined ||
+    (strip === "group" &&
+      (isRequiredLevel(index, level) || isLoneDefault(index, level)))
+  ) {
+    return query;
+  }
+
+  const rest = [...levels];
+  rest.splice(at, 1);
+
+  return writeLevels(query, strip, rest);
 }
 
 /** The query with one sort level ordered the other way. */
@@ -304,6 +279,22 @@ function tidyFilters(query: QueryState): QueryState {
   }
 
   return isSame ? query : { ...query, filtering: { rules: next } };
+}
+
+/** A query's grouping or sorting levels, shaped alike. */
+function toLevels(
+  { grouping, sorting }: QueryState,
+  strip: "group" | "sort",
+): readonly QuerySortLevel[] {
+  if (strip === "sort") return sorting?.levels ?? [];
+
+  const levels: QuerySortLevel[] = [];
+
+  for (const field of grouping?.levels ?? []) {
+    levels.push({ field, order: "ASCENDING" });
+  }
+
+  return levels;
 }
 
 /** The query with these levels. */

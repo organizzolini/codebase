@@ -1,6 +1,6 @@
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { QueryMenuTree } from "../../../../../query-menu-tree/query-menu-tree";
 import { QueryPager } from "../../../../../query-pager/query-pager";
-import { usePager } from "../../../presentation-strips/components/page-strip/hooks/use-pager/use-pager";
 import { PresentationStrips } from "../../../presentation-strips/presentation-strips";
 import { TOUCH_SIZED } from "../../../query-sheet/query-sheet.constants";
 
@@ -37,7 +37,7 @@ export function SheetSetting(
   } = properties;
 
   // 🪝 Hooks
-  const { toPager } = usePager();
+  const { toPager } = useQueryCatalog();
 
   // 🏗 Setup
   const renderInPlace: RenderStripInPlace = ({ menu, title }) => (

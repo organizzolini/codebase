@@ -1,8 +1,10 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import * as shared from "../../../../../index";
 import { SAMPLE_ATTRIBUTES } from "../../../query-bar/components/attribute-menu/attribute-menu.fixtures";
+import { useAttributeIndex } from "../../../query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useAttributeStrip } from "../../../query-bar/components/attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
 import {
   CATALOG,
   EMPTY_QUERY,
@@ -15,6 +17,8 @@ import { useQueryCatalog } from "./use-query-catalog";
 import type {
   QueryFilterRule,
   QueryOperator,
+  QuerySortLevel,
+  QueryState,
 } from "../../../query-bar/query-bar.types";
 
 const {
@@ -23,10 +27,9 @@ const {
   listUnloaded,
   nameOf,
   setSlice,
-  toChanges,
-  toChosenBeside,
   toRankedQuery,
 } = renderHook(() => useQueryCatalog()).result.current;
+const { toDrawing } = renderHook(() => useAttributeStrip()).result.current;
 
 describe("query-bar utilities", () => {
   describe(nameOf, () => {
@@ -234,19 +237,6 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toChanges, () => {
-    it("lists every value added and taken away, each once", () => {
-      expect(toChanges(["a", "b", "b"], ["c", "d"])).toStrictEqual({
-        added: ["c", "d"],
-        removed: ["a", "b"],
-      });
-      expect(toChanges(["a"], ["a"])).toStrictEqual({
-        added: [],
-        removed: [],
-      });
-    });
-  });
-
   it("shares setSlice with a caller that pages beside the bar", () => {
     expect(
       renderHook(() => shared.useQueryCatalog()).result.current.setSlice,
@@ -313,7 +303,24 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toChosenBeside, () => {
+  describe("toChosenBeside", () => {
+    const toChosenBeside = (
+      levels: readonly QuerySortLevel[],
+      fallback: QuerySortLevel,
+      sets: readonly (readonly string[])[],
+    ): readonly QuerySortLevel[] | undefined => {
+      const { chosen, standing: kept } = toDrawing(
+        {
+          ...CATALOG,
+          attributes: [],
+          defaultSort: fallback,
+          exclusiveSorts: sets,
+        },
+        { ...EMPTY_QUERY, sorting: { levels } },
+      );
+
+      return kept && chosen;
+    };
     const standing = { field: "number", order: "ASCENDING" } as const;
     const digits = { field: "digits", order: "DESCENDING" } as const;
     const sets = [["number", "name"]];
@@ -336,6 +343,81 @@ describe("query-bar utilities", () => {
 
       expect(toChosenBeside([name], standing, sets)).toBeUndefined();
       expect(toChosenBeside([digits], standing, [])).toBeUndefined();
+    });
+  });
+
+  describe("page-strip utilities", () => {
+    const { toPager } = renderHook(() => useQueryCatalog()).result.current;
+
+    describe("toPager", () => {
+      it("starts at the first page of the default size and names a move", () => {
+        const onChange = vi.fn<(next: QueryState) => void>();
+        const pager = toPager({
+          catalog: CATALOG,
+          onChange,
+          total: 120,
+          value: EMPTY_QUERY,
+        });
+
+        expect(pager).toMatchObject({ page: 1, size: 50, total: 120 });
+
+        pager.onChange({ page: 2, size: 50 });
+
+        expect(onChange).toHaveBeenCalledExactlyOnceWith({
+          ...EMPTY_QUERY,
+          pagination: { page: 2, size: 50 },
+        });
+      });
+    });
+  });
+
+  describe("toOverReason", () => {
+    const { toOverReason } = renderHook(() => useQueryCatalog()).result.current;
+    const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+      .current;
+    const index = indexAttributes(SAMPLE_ATTRIBUTES);
+    const EMPTY: QueryState = { display: [], layout: "table" };
+    const GROUPED: QueryState = { ...EMPTY, grouping: { levels: ["place"] } };
+
+    it("counts a sort's reach as the API does: once each, disabled too", () => {
+      const sort = { index, query: EMPTY, strip: "sort" as const };
+      const sorted = (...fields: string[]): QueryState => ({
+        ...EMPTY,
+        sorting: {
+          levels: fields.map((field) => ({ field, order: "ASCENDING" })),
+        },
+      });
+
+      expect(
+        toOverReason({ ...sort, reach: 4 }, sorted("look", "color"), [0, 0]),
+      ).toBeUndefined();
+      expect(
+        toOverReason({ ...sort, reach: 1 }, sorted("record"), [0, 0]),
+      ).toBe("Sorting limit reached: attributes 1.");
+    });
+
+    it("refuses only what passes the maximum and grows", () => {
+      const filter = {
+        index,
+        maximum: 2,
+        query: EMPTY,
+        strip: "filter" as const,
+      };
+      const group = {
+        index,
+        maximum: 0,
+        query: GROUPED,
+        strip: "group" as const,
+      };
+
+      expect(toOverReason(filter, EMPTY, [3, 1])).toBe(
+        "Filter limit reached: 2 parts.",
+      );
+      expect(toOverReason(filter, EMPTY, [3, 3])).toBeUndefined();
+      expect(toOverReason(group, GROUPED, [0, 0])).toBeUndefined();
+      expect(toOverReason({ ...group, query: EMPTY }, GROUPED, [0, 0])).toBe(
+        "Grouping limit reached: levels 0.",
+      );
     });
   });
 });

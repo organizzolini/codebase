@@ -1,7 +1,3 @@
-import { useCallback } from "react";
-
-import { useQuerySlices } from "../../../../../../../query-link/hooks/use-query-slices/use-query-slices";
-import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index";
 import {
   ANY_COMPARISONS,
   DEFAULT_OPERATORS,
@@ -12,7 +8,6 @@ import {
   UPPER_BOUNDS,
 } from "../../value-panel.constants";
 
-import type { UseQuerySlicesResult } from "../../../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 import type {
   QueryFilterRule,
   QueryState,
@@ -31,46 +26,38 @@ import type { UseValueComparisonsResult } from "./use-value-comparisons.types";
  */
 export function useValueComparisons(): UseValueComparisonsResult {
   // 🪝 Hooks
-  const { keepRequired } = useQuerySlices();
-  const { isPickedRule } = useAttributeIndex();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toWrittenQuery = useCallback(
-    (
-      query: QueryState,
-      options1: {
-        isRequired: boolean;
-        next: QueryFilterRule | undefined;
-        rule: QueryFilterRule | undefined;
-      },
-    ): QueryState => toWrittenQueryUsing(keepRequired, query, options1),
-    [keepRequired],
-  );
-
-  const findTypedRule = useCallback(
-    (
-      index: AttributeIndex,
-      query: QueryState,
-      { either, slug }: Readonly<{ either: string | undefined; slug: string }>,
-    ): QueryFilterRule | undefined =>
-      query.filtering?.rules.find(
-        (held) =>
-          held.field === slug &&
-          held.either === either &&
-          !isPickedRule(index, held),
-      ),
-    [isPickedRule],
-  );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { findTypedRule, listComparisons, toEnds, toWrittenQuery };
+  return { findTypedRule, listComparisons, toEnds };
 }
 
 // 🔏 Private Functions
+
+/** The rule typing an attribute's value, in the filter named. */
+function findTypedRule(
+  { children, inputs }: AttributeIndex,
+  query: QueryState,
+  { either, slug }: Readonly<{ either: string | undefined; slug: string }>,
+): QueryFilterRule | undefined {
+  // A rule of its values alone picks them, rather than typing one.
+  const held = new Set<string>();
+
+  for (const child of children.get(slug) ?? []) held.add(child.slug);
+
+  return query.filtering?.rules.find(
+    ({ either: joined, field, values }) =>
+      field === slug &&
+      joined === either &&
+      inputs.has(field) &&
+      (values.length === 0 || values.some((value) => !held.has(value))),
+  );
+}
 
 /** The listed comparisons, their negatives, any and no value, and the one a rule makes. */
 function listComparisons(
@@ -146,43 +133,4 @@ function toEnds(
   const wasUpper = rule !== undefined && UPPER_BOUNDS.has(rule.operator);
 
   return values.length === 1 && wasUpper ? ["", from] : values;
-}
-
-/**
- * The query with an attribute's rule replaced, added or, with none, removed. A
- * required filter is never removed.
- */
-function toWrittenQueryUsing(
-  keepRequired: UseQuerySlicesResult["keepRequired"],
-  query: QueryState,
-  {
-    isRequired,
-    next,
-    rule,
-  }: {
-    isRequired: boolean;
-    next: QueryFilterRule | undefined;
-    rule: QueryFilterRule | undefined;
-  },
-): QueryState {
-  // Nothing to write, and nothing to remove: any value stands until replaced.
-  if (next === undefined && (!rule || rule.operator === "ANY")) return query;
-
-  const rules = query.filtering?.rules ?? [];
-  const written = [...rules];
-  const at = rule === undefined ? -1 : rules.indexOf(rule);
-
-  written.splice(
-    at === -1 ? rules.length : at,
-    at === -1 ? 0 : 1,
-    ...(next === undefined ? [] : [next]),
-  );
-
-  const kept = keepRequired(
-    written,
-    rules,
-    new Set(isRequired && rule !== undefined ? [rule] : []),
-  );
-
-  return kept === rules ? query : { ...query, filtering: { rules: kept } };
 }

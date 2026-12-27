@@ -8,7 +8,7 @@ import type { ColumnFocus } from "../../use-menu-navigation.types";
 
 /** Focus between the columns. */
 export interface UseColumnFocusResult {
-  focusColumn: (root: HTMLElement | null, options1: ColumnFocus) => void;
+  focusColumn: (root: HTMLElement | null, focus: ColumnFocus) => void;
   leaveOnKey: (
     root: HTMLElement | null,
     event: KeyboardEvent,

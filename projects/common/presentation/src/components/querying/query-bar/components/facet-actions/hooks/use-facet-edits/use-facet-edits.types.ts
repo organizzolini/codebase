@@ -14,16 +14,16 @@ export interface UseFacetEditsResult {
   keepOnly: (
     index: AttributeIndex,
     query: QueryState,
-    options2: FacetPlace,
+    place: FacetPlace,
   ) => QueryState;
   moveLevel: (
     query: QueryState,
-    options1: FacetPlace & { step: -1 | 1 },
+    move: FacetPlace & { step: -1 | 1 },
   ) => QueryState;
   removeFacet: (
     index: AttributeIndex,
     query: QueryState,
-    options2: FacetPlace,
+    place: FacetPlace,
   ) => QueryState;
   reverseLevel: (query: QueryState, at: number) => QueryState;
   tidyFilters: (query: QueryState) => QueryState;

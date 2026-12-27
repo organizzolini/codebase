@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
 
+import { readApiQuery } from "../../../../../testing/api/api-query";
 import { enumerransApi } from "../../../../../testing/api/enumerrans-api";
 import { serveNumbersApi } from "../../../../../testing/api/numbers-api";
 import { CATALOG } from "../../../../../testing/numbers-catalog";
@@ -17,8 +18,8 @@ import { useNumbersReads } from "./use-numbers-reads";
 
 import type { QueryState } from "@codebase/presentation";
 
-const { readLevel, readRows, toApiQuery } = renderHook(() => useNumbersReads())
-  .result.current;
+const { readLevel, readRows } = renderHook(() => useNumbersReads()).result
+  .current;
 
 describe(useNumbersReads, () => {
   it("returns its result", () => {
@@ -27,38 +28,39 @@ describe(useNumbersReads, () => {
     expect(result.current).toStrictEqual({
       readLevel: expect.any(Function) as unknown,
       readRows: expect.any(Function) as unknown,
-      toApiQuery: expect.any(Function) as unknown,
     });
   });
 
-  describe(toApiQuery, () => {
+  describe("toApiQuery", () => {
     const state: QueryState = {
       display: ["compact"],
       grouping: { levels: ["parity"] },
       layout: "table",
     };
 
-    it("drops the layout and display, and names no path for the top", () => {
-      expect(toApiQuery([], state, [])).toStrictEqual({
+    it("drops the layout and display, and names no path for the top", async () => {
+      await expect(readApiQuery([], state, [])).resolves.toStrictEqual({
         grouping: { levels: ["parity"] },
         pagination: { page: 1, size: 50 },
       });
     });
 
-    it("leaves the metrics out of the selection, which headings ask for apart", () => {
+    it("leaves the metrics out of the selection, which headings ask for apart", async () => {
       const selecting = { attributes: ["ds"], metrics: ["mean"] };
 
-      expect(
-        toApiQuery([], { ...state, selecting }, []).selecting,
-      ).toStrictEqual({
+      await expect(
+        readApiQuery([], { ...state, selecting }, []).then(
+          (sent) => sent.selecting,
+        ),
+      ).resolves.toStrictEqual({
         attributes: ["ds"],
       });
     });
 
-    it("carries the path of the heading opened", () => {
-      expect(toApiQuery([], state, ["parity/even"]).path).toStrictEqual([
-        "parity/even",
-      ]);
+    it("carries the path of the heading opened", async () => {
+      await expect(
+        readApiQuery([], state, ["parity/even"]).then((sent) => sent.path),
+      ).resolves.toStrictEqual(["parity/even"]);
     });
   });
 
@@ -79,13 +81,16 @@ describe(useNumbersReads, () => {
         "aliquot-fates",
         { grouping: { levels: ["aliquot-fate", "aliquot-length-by-10"] } },
       ],
-    ])("asks the API for what %s sets, never for the view", (view, sets) => {
-      expect(
-        toApiQuery(VIEWS, { ...link, viewing: { view } }, []),
-      ).toStrictEqual({ ...sets, pagination });
-    });
+    ])(
+      "asks the API for what %s sets, never for the view",
+      async (view, sets) => {
+        await expect(
+          readApiQuery(VIEWS, { ...link, viewing: { view } }, []),
+        ).resolves.toStrictEqual({ ...sets, pagination });
+      },
+    );
 
-    it("keeps the link's own grouping and sort, a removed one too", () => {
+    it("keeps the link's own grouping and sort, a removed one too", async () => {
       const state: QueryState = {
         ...link,
         grouping: { levels: ["parity"] },
@@ -93,19 +98,21 @@ describe(useNumbersReads, () => {
         viewing: { view: "perfect-family" },
       };
 
-      expect(toApiQuery(VIEWS, state, [])).toStrictEqual({
+      await expect(readApiQuery(VIEWS, state, [])).resolves.toStrictEqual({
         grouping: { levels: ["parity"] },
         pagination,
         sorting: { levels: [] },
       });
     });
 
-    it("takes a view's selection where the link names none", () => {
+    it("takes a view's selection where the link names none", async () => {
       const viewing = { view: "digit-sums" };
 
-      expect(
-        toApiQuery(CATALOG.views, { ...link, viewing }, []).selecting,
-      ).toStrictEqual({ attributes: ["digit-sum"] });
+      await expect(
+        readApiQuery(CATALOG.views, { ...link, viewing }, []).then(
+          (sent) => sent.selecting,
+        ),
+      ).resolves.toStrictEqual({ attributes: ["digit-sum"] });
     });
   });
 

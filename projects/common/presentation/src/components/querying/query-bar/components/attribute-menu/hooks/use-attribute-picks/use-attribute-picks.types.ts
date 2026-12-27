@@ -5,6 +5,7 @@ import type {
 } from "../../../../query-bar.types";
 import type {
   AttributeIndex,
+  AttributePick,
   AttributeStrip,
 } from "../../attribute-menu.types";
 
@@ -15,15 +16,13 @@ export interface UseAttributePicksResult {
   pickedSlugs: (
     index: AttributeIndex,
     query: QueryState,
-    options2: { either?: string | undefined; strip: AttributeStrip },
+    within: { either?: string | undefined; strip: AttributeStrip },
   ) => ReadonlySet<string>;
-  readRules: (
+  toggleFilter: (
     index: AttributeIndex,
-    rules: readonly QueryFilterRule[],
-  ) => {
-    required: ReadonlySet<QueryFilterRule>;
-    ticks: ReadonlyMap<QueryFilterRule, readonly string[]>;
-  };
+    query: QueryState,
+    pick: Readonly<AttributePick>,
+  ) => QueryState;
   toLevels: (
     options: QueryState,
     strip: "group" | "sort",
@@ -33,4 +32,12 @@ export interface UseAttributePicksResult {
     query: QueryState,
     strip: AttributeStrip,
   ) => ReadonlyMap<string, number>;
+  toWrittenQuery: (
+    query: QueryState,
+    write: {
+      isRequired: boolean;
+      next: QueryFilterRule | undefined;
+      rule: QueryFilterRule | undefined;
+    },
+  ) => QueryState;
 }

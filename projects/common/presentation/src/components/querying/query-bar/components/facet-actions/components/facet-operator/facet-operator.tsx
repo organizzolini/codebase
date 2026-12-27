@@ -9,6 +9,7 @@ import {
 } from "../../../../../../ui/dropdown-menu";
 import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useStripMenu } from "../../../../../query-strip/hooks/use-strip-menu/use-strip-menu";
+import { useValueComparisons } from "../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 
 import { useOperatorChoices } from "./hooks/use-operator-choices/use-operator-choices";
 
@@ -51,10 +52,15 @@ export function FacetOperator(
   // 🪝 Hooks
   const { countFilterNodes } = useQueryCatalog();
   const { listChoices } = useOperatorChoices();
+  const { listComparisons } = useValueComparisons();
   const menu = useStripMenu();
 
   // 🏗 Setup
-  const choices = listChoices(index, query, { at, strip });
+  const choices = listChoices(index, query, {
+    at,
+    listComparisons,
+    strip,
+  });
   const held = choices.find((choice) => choice.isHeld)?.value ?? "";
 
   const maximum = limits?.filterNodes ?? Infinity;

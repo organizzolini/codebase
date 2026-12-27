@@ -30,7 +30,7 @@ export function useMeandersReads(): UseMeandersReadsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { readLevel, readRows, toApiQuery };
+  return { readLevel, readRows };
 }
 
 // 🔏 Private Functions

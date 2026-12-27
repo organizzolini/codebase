@@ -1,18 +1,35 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ApiError } from "@codebase/presentation";
+import { ApiError, useQuerySlices } from "@codebase/presentation";
 
 import {
   API_ATTRIBUTES,
   toApiAttribute,
 } from "../../../../../testing/meanderaw-attributes";
 import { toQueryCatalog } from "../../meanders-page.utilities";
+import { useMeandersViews } from "../use-meanders-views/use-meanders-views";
 
 import { useResultsShape } from "./use-results-shape";
 
-const { toResultsShape, toUnknownError } = renderHook(() => useResultsShape())
-  .result.current;
+import type { MeandersCatalog } from "../../meanders-page.types";
+import type { QueryState } from "@codebase/presentation";
+
+const { toResultsShape, toUnknownError: toUnknownErrorWith } = renderHook(() =>
+  useResultsShape(),
+).result.current;
+const { toViews } = renderHook(() => useMeandersViews()).result.current;
+const { findUnknownSlug } = renderHook(() => useQuerySlices()).result.current;
+
+const toUnknownError = (
+  catalog: MeandersCatalog,
+  value: QueryState,
+): ApiError | undefined =>
+  toUnknownErrorWith(
+    { ...catalog, views: toViews(catalog, value) },
+    value,
+    findUnknownSlug,
+  );
 
 const CATALOG = toQueryCatalog(API_ATTRIBUTES);
 

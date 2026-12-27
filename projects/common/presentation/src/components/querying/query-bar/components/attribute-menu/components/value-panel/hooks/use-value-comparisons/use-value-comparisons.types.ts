@@ -23,15 +23,7 @@ export interface UseValueComparisonsResult {
   ) => { comparisons: AttributeComparison[]; held: string | undefined };
   toEnds: (
     values: readonly string[],
-    options1: AttributeComparison,
+    edit: AttributeComparison,
     rule: QueryFilterRule | undefined,
   ) => readonly string[];
-  toWrittenQuery: (
-    query: QueryState,
-    options1: {
-      isRequired: boolean;
-      next: QueryFilterRule | undefined;
-      rule: QueryFilterRule | undefined;
-    },
-  ) => QueryState;
 }

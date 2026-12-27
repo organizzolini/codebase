@@ -6,9 +6,9 @@ import {
   useResultFormat,
 } from "@codebase/presentation";
 
-import { NumberLink } from "../number-link/number-link";
 import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
 
+import { NumberList } from "./components/number-list/number-list";
 import { NumberSequence } from "./components/number-sequence/number-sequence";
 
 import type {
@@ -107,13 +107,7 @@ export function NumberPage(
         className="flex flex-col gap-2"
       >
         <h2 className="font-medium">Divisors</h2>
-        <ul className="flex flex-wrap gap-1">
-          {page.divisors.map((divisor) => (
-            <li key={divisor}>
-              <NumberLink value={divisor} />
-            </li>
-          ))}
-        </ul>
+        <NumberList values={page.divisors} />
       </section>
       <section
         aria-label="Sequences"
@@ -132,13 +126,7 @@ export function NumberPage(
         className="flex flex-col gap-2"
       >
         <h2 className="font-medium">Partners</h2>
-        <ul className="flex flex-wrap gap-1">
-          {page.partners.map((partner) => (
-            <li key={partner}>
-              <NumberLink value={partner} />
-            </li>
-          ))}
-        </ul>
+        <NumberList values={page.partners} />
       </section>
     </div>
   );

@@ -24,7 +24,7 @@ export function useLexemeResults(): UseLexemeResultsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { describeMatch, matchForms, toLexemeForms, toLexemeResult };
+  return { toLexemeForms, toLexemeResult };
 }
 
 // 🔏 Private Functions

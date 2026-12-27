@@ -1,7 +1,3 @@
-import { useMemo } from "react";
-
-import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import {
   NEGATED_PREFIX,
   UPPER_BOUNDS,
@@ -17,7 +13,6 @@ import type {
   AttributeComparison,
   AttributeIndex,
 } from "../../../../../attribute-menu/attribute-menu.types";
-import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseValueComparisonsResult } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.types";
 import type { FacetChoice, FacetPlace } from "../../../../facet-actions.types";
 import type { UseOperatorChoicesResult } from "./use-operator-choices.types";
@@ -29,16 +24,10 @@ import type { UseOperatorChoicesResult } from "./use-operator-choices.types";
  */
 export function useOperatorChoices(): UseOperatorChoicesResult {
   // 🪝 Hooks
-  const { isPickedRule } = useAttributeIndex();
-  const { listComparisons } = useValueComparisons();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const listChoices = useMemo(
-    () => makeListChoices(isPickedRule, listComparisons),
-    [isPickedRule, listComparisons],
-  );
 
   // ♻️ Lifecycle
 
@@ -47,6 +36,59 @@ export function useOperatorChoices(): UseOperatorChoicesResult {
 }
 
 // 🔏 Private Functions
+
+/**
+ * What a filter can compare by, or a group level step by, each with the query
+ * it would make.
+ */
+function listChoices(
+  index: AttributeIndex,
+  query: QueryState,
+  {
+    at,
+    listComparisons,
+    strip,
+  }: FacetPlace & {
+    listComparisons: UseValueComparisonsResult["listComparisons"];
+  },
+): FacetChoice[] {
+  if (strip === "group") return listSteps(index, query, at);
+
+  const choices: FacetChoice[] = [];
+  const rules = query.filtering?.rules ?? [];
+  const rule = rules[at];
+  const field = rule?.field ?? "";
+  // A step's ranges are only ever any of, or none of.
+  const attribute = index.ranged.has(field)
+    ? { isMultivalued: false, operators: ["IS"] }
+    : index.attributes.get(field);
+
+  if (strip !== "filter" || !rule || !attribute) return choices;
+
+  const isPicked =
+    rule.operator === "ANY" ||
+    !index.inputs.has(rule.field) ||
+    (rule.values.length > 0 &&
+      rule.values.every((value) =>
+        index.children.get(rule.field)?.some(({ slug }) => slug === value),
+      ));
+  const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
+  const comparisons = isPicked
+    ? toPickingComparisons(attribute, rule, index.inputs.has(field))
+    : listComparisons(index.attributes.get(field) ?? {}, rule).comparisons;
+
+  for (const comparison of comparisons) {
+    const { label, value } = comparison;
+    const isHeld = value === held;
+    const next = isHeld
+      ? query
+      : toCompared(query, { at, rule, rules }, comparison);
+
+    choices.push({ isHeld, label, next, value });
+  }
+
+  return choices;
+}
 
 /** A group level's steps, each grouping by it in place of the old one. */
 function listSteps(
@@ -70,56 +112,6 @@ function listSteps(
   }
 
   return choices;
-}
-
-/**
- * What a filter can compare by, or a group level step by, each with the query
- * it would make.
- */
-function makeListChoices(
-  isPickedRule: UseAttributeIndexResult["isPickedRule"],
-  listComparisons: UseValueComparisonsResult["listComparisons"],
-): (
-  index: AttributeIndex,
-  query: QueryState,
-  { at, strip }: FacetPlace,
-) => FacetChoice[] {
-  return (
-    index: AttributeIndex,
-    query: QueryState,
-    { at, strip }: FacetPlace,
-  ): FacetChoice[] => {
-    if (strip === "group") return listSteps(index, query, at);
-
-    const choices: FacetChoice[] = [];
-    const rules = query.filtering?.rules ?? [];
-    const rule = rules[at];
-    const field = rule?.field ?? "";
-    // A step's ranges are only ever any of, or none of.
-    const attribute = index.ranged.has(field)
-      ? { isMultivalued: false, operators: ["IS"] }
-      : index.attributes.get(field);
-
-    if (strip !== "filter" || !rule || !attribute) return choices;
-
-    const isPicked = rule.operator === "ANY" || isPickedRule(index, rule);
-    const held = `${rule.negated === true ? NEGATED_PREFIX : ""}${rule.operator}`;
-    const comparisons = isPicked
-      ? toPickingComparisons(attribute, rule, index.inputs.has(field))
-      : listComparisons(index.attributes.get(field) ?? {}, rule).comparisons;
-
-    for (const comparison of comparisons) {
-      const { label, value } = comparison;
-      const isHeld = value === held;
-      const next = isHeld
-        ? query
-        : toCompared(query, { at, rule, rules }, comparison);
-
-      choices.push({ isHeld, label, next, value });
-    }
-
-    return choices;
-  };
 }
 
 /** The query with a filter comparing another way, keeping what still means. */

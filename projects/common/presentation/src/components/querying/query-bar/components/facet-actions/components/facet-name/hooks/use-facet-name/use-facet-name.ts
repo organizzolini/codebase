@@ -1,8 +1,4 @@
-import { useMemo } from "react";
-
 import { PICKING_OPERATORS } from "../../../../../../query-bar.constants";
-import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
-import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { NEGATED_PREFIX } from "../../../../../attribute-menu/components/value-panel/value-panel.constants";
 import { DAY, PICKING_WORDS } from "../../../../facet-actions.constants";
 
@@ -14,7 +10,6 @@ import type {
   Attribute,
   AttributeIndex,
 } from "../../../../../attribute-menu/attribute-menu.types";
-import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { UseValueComparisonsResult } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons.types";
 import type { FacetName, FacetPlace } from "../../../../facet-actions.types";
 import type { UseFacetNameResult } from "./use-facet-name.types";
@@ -26,16 +21,10 @@ import type { UseFacetNameResult } from "./use-facet-name.types";
  */
 export function useFacetName(): UseFacetNameResult {
   // 🪝 Hooks
-  const { isPickedRule } = useAttributeIndex();
-  const { listComparisons } = useValueComparisons();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const toFacetName = useMemo(
-    () => makeToFacetName(isPickedRule, listComparisons),
-    [isPickedRule, listComparisons],
-  );
 
   // ♻️ Lifecycle
 
@@ -46,56 +35,59 @@ export function useFacetName(): UseFacetNameResult {
 // 🔏 Private Functions
 
 /** A facet in words for strips, menus and sheets; what is not loaded keeps its slug. */
-function makeToFacetName(
-  isPickedRule: UseAttributeIndexResult["isPickedRule"],
-  listComparisons: UseValueComparisonsResult["listComparisons"],
-): (
+function toFacetName(
   index: AttributeIndex,
   query: QueryState,
-  { at, strip }: FacetPlace,
-) => FacetName {
-  return (
-    index: AttributeIndex,
-    query: QueryState,
-    { at, strip }: FacetPlace,
-  ): FacetName => {
-    const rule = strip === "filter" ? query.filtering?.rules[at] : undefined;
-    const level =
-      strip === "sort"
-        ? query.sorting?.levels[at]?.field
-        : query.grouping?.levels[at];
-    const field = rule?.field ?? level ?? "";
-    // A step may share its slug with an attribute, which is what a filter names.
-    const slug =
-      strip === "filter" && index.attributes.has(field)
-        ? field
-        : (index.steps.get(field) ?? field);
-    const attribute = index.attributes.get(slug);
-    let operator: string | undefined, values: string | undefined;
+  {
+    at,
+    listComparisons,
+    strip,
+  }: FacetPlace & {
+    listComparisons: UseValueComparisonsResult["listComparisons"];
+  },
+): FacetName {
+  const rule = strip === "filter" ? query.filtering?.rules[at] : undefined;
+  const level =
+    strip === "sort"
+      ? query.sorting?.levels[at]?.field
+      : query.grouping?.levels[at];
+  const field = rule?.field ?? level ?? "";
+  // A step may share its slug with an attribute, which is what a filter names.
+  const slug =
+    strip === "filter" && index.attributes.has(field)
+      ? field
+      : (index.steps.get(field) ?? field);
+  const attribute = index.attributes.get(slug);
+  let operator: string | undefined, values: string | undefined;
 
-    if (rule !== undefined) {
-      const isPicked =
-        attribute === undefined
-          ? PICKING_OPERATORS.has(rule.operator)
-          : isPickedRule(index, rule);
+  if (rule !== undefined) {
+    const isPicked =
+      attribute === undefined
+        ? PICKING_OPERATORS.has(rule.operator)
+        : !index.inputs.has(rule.field) ||
+          (rule.values.length > 0 &&
+            rule.values.every((value) =>
+              index.children
+                .get(rule.field)
+                ?.some((child) => child.slug === value),
+            ));
 
-      if (rule.operator === "ANY" || isPicked) {
-        ({ operator, values } = toPicked(index, rule));
-      } else {
-        // The rule's own comparison, listed or not, in the value panel's words.
-        const { comparisons, held } = listComparisons(
-          { operators: [rule.operator], valueType: attribute?.valueType },
-          rule,
-        );
-        operator = comparisons.find(({ value }) => value === held)?.label;
-        values = toTyped(rule.values, attribute?.valueType);
-      }
-    } else if (strip === "group") {
-      operator = toStepName(attribute, field);
+    if (rule.operator === "ANY" || isPicked) {
+      ({ operator, values } = toPicked(index, rule));
+    } else {
+      // The rule's own comparison, listed or not, in the value panel's words.
+      const { comparisons, held } = listComparisons(
+        { operators: [rule.operator], valueType: attribute?.valueType },
+        rule,
+      );
+      operator = comparisons.find(({ value }) => value === held)?.label;
+      values = toTyped(rule.values, attribute?.valueType);
     }
+  } else if (strip === "group") {
+    operator = toStepName(attribute, field);
+  }
 
-    return { name: toName(index, { field, slug, strip }), operator, values };
-  };
+  return { name: toName(index, { field, slug, strip }), operator, values };
 }
 
 /** An attribute's name, or in Filter its step's; a root's says how many it stands for. */

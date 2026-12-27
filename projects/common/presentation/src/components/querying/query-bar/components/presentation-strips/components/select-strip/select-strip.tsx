@@ -3,6 +3,7 @@ import { ListChecks } from "lucide-react";
 import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
 
@@ -22,8 +23,9 @@ export function SelectStrip(
 
   // 🪝 Hooks
   const { toListOptions } = useListOptions();
-  const { toReplaceMenu } = useMenuNodes();
-  const { toSelectMenu, toSharedChoices } = useSelectMenu();
+  const { toNodes, toReplaceMenu } = useMenuNodes();
+  const { toSelectMenu } = useSelectMenu();
+  const { toSharedChoices } = useAttributeIndex();
 
   // 🏗 Setup
   const {
@@ -32,7 +34,7 @@ export function SelectStrip(
     limit,
     onValueChange: handleChange,
     values,
-  } = toSelectMenu(properties, toSharedChoices(catalog));
+  } = toSelectMenu({ ...properties, toNodes }, toSharedChoices(catalog));
 
   // 💪 Handlers
   const facets: QueryFacetModel[] = [];
@@ -57,18 +59,18 @@ export function SelectStrip(
         handleChange,
       );
 
-      const handleReplace = (next: string): void => {
-        handleChange([
-          ...new Set(values.map((entry) => (entry === current ? next : entry))),
-        ]);
-      };
-
       facets.push({
         actions: { strip: "select" },
         icon: drawn,
         key: current,
         label: name,
-        menu: toReplaceMenu(items, { current, picked: values }, handleReplace),
+        menu: toReplaceMenu(items, { current, picked: values }, (next) => {
+          handleChange([
+            ...new Set(
+              values.map((entry) => (entry === current ? next : entry)),
+            ),
+          ]);
+        }),
         options: {
           ...listed,
           onMoveLeft: moves.onMoveLeft,

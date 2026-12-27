@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ApiError } from "@codebase/presentation";
+import { ApiError, useQuerySlices } from "@codebase/presentation";
 
 import {
   API_ATTRIBUTES,
@@ -13,11 +13,24 @@ import { useResultsShape } from "../use-results-shape/use-results-shape";
 
 import { useMeandersViews } from "./use-meanders-views";
 
+import type { MeandersCatalog } from "../../meanders-page.types";
 import type { QueryState } from "@codebase/presentation";
 
-const { toUnknownError } = renderHook(() => useResultsShape()).result.current;
-const { toViewAttribute, toViews } = renderHook(() => useMeandersViews()).result
-  .current;
+const { toUnknownError: toUnknownErrorWith } = renderHook(() =>
+  useResultsShape(),
+).result.current;
+const { findUnknownSlug } = renderHook(() => useQuerySlices()).result.current;
+
+const toUnknownError = (
+  catalog: MeandersCatalog,
+  value: QueryState,
+): ApiError | undefined =>
+  toUnknownErrorWith(
+    { ...catalog, views: toViews(catalog, value) },
+    value,
+    findUnknownSlug,
+  );
+const { toViews } = renderHook(() => useMeandersViews()).result.current;
 
 const CATALOG = toQueryCatalog(API_ATTRIBUTES);
 
@@ -26,7 +39,6 @@ describe(useMeandersViews, () => {
     const { result } = renderHook(() => useMeandersViews());
 
     expect(result.current).toStrictEqual({
-      toViewAttribute: expect.any(Function) as unknown,
       toViews: expect.any(Function) as unknown,
     });
   });
@@ -98,9 +110,11 @@ describe(useMeandersViews, () => {
     });
   });
 
-  describe(toViewAttribute, () => {
+  describe("toViewAttribute", () => {
     it("is the attribute the page groups by unpicked", () => {
-      expect(toViewAttribute(CATALOG)?.slug).toBe("pattern");
+      const [view] = toViews(CATALOG, { display: [], layout: "list" });
+
+      expect(view?.query?.filtering?.rules[0]?.field).toBe("pattern");
     });
 
     it("is none where the page groups by nothing", () => {
@@ -109,7 +123,9 @@ describe(useMeandersViews, () => {
         attributes: [toApiAttribute({ slug: "pattern" })],
       });
 
-      expect(toViewAttribute(catalog)).toBeUndefined();
+      expect(toViews(catalog, { display: [], layout: "list" })).toStrictEqual(
+        [],
+      );
       expect(
         toUnknownError(catalog, {
           display: [],

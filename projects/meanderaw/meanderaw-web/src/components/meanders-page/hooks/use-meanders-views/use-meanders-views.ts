@@ -23,7 +23,7 @@ export function useMeandersViews(): UseMeandersViewsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toViewAttribute, toViews };
+  return { toViews };
 }
 
 // 🔏 Private Functions

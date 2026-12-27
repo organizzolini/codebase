@@ -1,3 +1,4 @@
+import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { AttributeMenu } from "../attribute-menu/attribute-menu";
 import { RowActions } from "../facet-actions/components/row-actions/row-actions";
@@ -56,6 +57,7 @@ export function AttributeQueryStrip(
   const { catalog, onChange, strip, value } = properties;
   const { className = "contents" } = properties;
   const { tidyFilters } = useFacetEdits();
+  const { setSlice } = useQueryCatalog();
   const { toCollapseHandlers, toFacets, toWritten } = useAttributeStrip();
   const { drawStrip } = useStripDrawing();
 
@@ -71,7 +73,7 @@ export function AttributeQueryStrip(
 
   // 💪 Handlers
   const handleChange = (next: QueryState): void => {
-    const written = toWritten(value, drawing, next);
+    const written = toWritten(value, { ...drawing, setSlice }, next);
 
     if (written !== value) onChange(written);
   };
@@ -128,7 +130,7 @@ export function AttributeQueryStrip(
       // Leaving an "or" makes plain whatever it left alone.
       const written = isOpen
         ? value
-        : toWritten(value, drawing, tidyFilters(query));
+        : toWritten(value, { ...drawing, setSlice }, tidyFilters(query));
 
       if (written !== value) onChange(written);
     },

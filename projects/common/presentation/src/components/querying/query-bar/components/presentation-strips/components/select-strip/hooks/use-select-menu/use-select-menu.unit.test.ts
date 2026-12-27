@@ -1,8 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useMenuNodes } from "../../../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
 import { CATALOG, EMPTY_QUERY } from "../../../../../../query-bar.fixtures";
+import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { useSelectMenu } from "./use-select-menu";
 
@@ -11,8 +13,17 @@ import type {
   QueryState,
 } from "../../../../../../query-bar.types";
 
-const { toSelectMenu, toSharedChoices } = renderHook(() => useSelectMenu())
+const { toSelectMenu: toSelectMenuWith } = renderHook(() => useSelectMenu())
   .result.current;
+const { toNodes } = renderHook(() => useMenuNodes()).result.current;
+const { toSharedChoices } = renderHook(() => useAttributeIndex()).result
+  .current;
+
+const toSelectMenu = (
+  options: Omit<Parameters<typeof toSelectMenuWith>[0], "toNodes">,
+  choices: Parameters<typeof toSelectMenuWith>[1],
+): ReturnType<typeof toSelectMenuWith> =>
+  toSelectMenuWith({ ...options, toNodes }, choices);
 
 // 🔐 Private Functions
 

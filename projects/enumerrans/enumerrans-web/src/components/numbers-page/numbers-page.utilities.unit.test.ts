@@ -1,18 +1,15 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@codebase/presentation";
 
+import { readApiQuery } from "../../../testing/api/api-query";
 import { AttributesDocument } from "../../graphql/generated/operations";
 
-import { useNumbersReads } from "./hooks/use-numbers-reads/use-numbers-reads";
 import { queryApi, VIEWS } from "./numbers-page.constants";
 import { validateNumbersSearch } from "./numbers-page.utilities";
-
-const { toApiQuery } = renderHook(() => useNumbersReads()).result.current;
 
 /** Each attribute's strips, as enumerrans-api's snapshot test publishes them. */
 const STRIPS = new Map(
@@ -246,7 +243,7 @@ describe("numbers-page utilities", () => {
       expect(search.layout).toBe("table");
     });
 
-    it("carries a range turned outside from the link to the API", () => {
+    it("carries a range turned outside from the link to the API", async () => {
       const condition = {
         field: "digit-sum",
         operator: "BETWEEN",
@@ -258,7 +255,9 @@ describe("numbers-page utilities", () => {
       });
 
       expect(search.filtering).toStrictEqual({ rules: [rule] });
-      expect(toApiQuery([], search, []).filtering).toStrictEqual({
+      await expect(
+        readApiQuery([], search, []).then((sent) => sent.filtering),
+      ).resolves.toStrictEqual({
         root: { and: [{ not: { condition } }] },
       });
     });

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
 import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 
 import { useFacetName } from "./use-facet-name";
 
@@ -12,10 +13,21 @@ import type {
   QueryState,
 } from "../../../../../../query-bar.types";
 import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
+import type { FacetPlace } from "../../../../facet-actions.types";
 
 const { indexAttributes } = renderHook(() => useAttributeIndex()).result
   .current;
-const { toFacetName } = renderHook(() => useFacetName()).result.current;
+const { toFacetName: toFacetNameWith } = renderHook(() => useFacetName()).result
+  .current;
+const { listComparisons } = renderHook(() => useValueComparisons()).result
+  .current;
+
+const toFacetName = (
+  index: Parameters<typeof toFacetNameWith>[0],
+  query: Parameters<typeof toFacetNameWith>[1],
+  place: FacetPlace,
+): ReturnType<typeof toFacetNameWith> =>
+  toFacetNameWith(index, query, { ...place, listComparisons });
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const DAY: Attribute = {

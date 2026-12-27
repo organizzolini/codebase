@@ -1,3 +1,4 @@
+import { expandLevels } from "../../../query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 import {
   DEFAULT_PAGE_SIZE,
   PAGE_KEEPING_SLICES,
@@ -7,18 +8,24 @@ import {
 import {
   hasScoredRule,
   listSortLevels,
+  toDefaultPageSize,
   toSentValues,
 } from "../../../query-bar/query-bar.utilities";
 
 import type {
+  AttributeIndex,
+  AttributeStrip,
+} from "../../../query-bar/components/attribute-menu/attribute-menu.types";
+import type {
+  QueryBarStripProperties,
   QueryCatalog,
+  QueryCatalogLimits,
   QueryCatalogOption,
   QueryFilterRule,
-  QueryPickChanges,
   QuerySliceKey,
-  QuerySortLevel,
   QueryState,
 } from "../../../query-bar/query-bar.types";
+import type { QueryPagerProperties } from "../../../query-pager/query-pager";
 import type { UseQueryCatalogResult } from "./use-query-catalog.types";
 
 // 🧩 Hook
@@ -44,9 +51,10 @@ export function useQueryCatalog(): UseQueryCatalogResult {
     nameOf,
     noteFailures,
     setSlice,
-    toChanges,
-    toChosenBeside,
+    toCaps,
     toFilterLimitReason,
+    toOverReason,
+    toPager,
     toRankedQuery,
   };
 }
@@ -212,64 +220,110 @@ function setSlice<K extends QuerySliceKey>(
   return next;
 }
 
-/** What a new set of picks adds to the previous one, and takes away. */
-function toChanges(
-  previous: readonly string[],
-  next: readonly string[],
-): QueryPickChanges {
-  const before = new Set(previous);
-  const after = new Set(next);
+/** What a strip's ticks may not pass: its own maximum, and a sorting's reach. */
+function toCaps(
+  limits: QueryCatalogLimits | undefined,
+  strip: AttributeStrip,
+): { maximum: number | undefined; reach: number | undefined } {
+  const maximum = {
+    filter: limits?.filterNodes,
+    group: limits?.groupingLevels,
+    sort: limits?.sortingLevels,
+  }[strip];
+  const reached = strip === "sort" ? limits?.sortingAttributes : undefined;
 
-  const added: string[] = [];
-  const removed: string[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const value of after) {
-    if (!before.has(value)) {
-      added.push(value);
-    }
-  }
-
-  for (const value of before) {
-    if (!after.has(value)) {
-      removed.push(value);
-    }
-  }
-
-  return { added, removed };
-}
-
-/** The levels chosen beside a default that stands, or none once it is replaced. */
-function toChosenBeside(
-  levels: readonly QuerySortLevel[],
-  { field, order }: QuerySortLevel,
-  sets: readonly (readonly string[])[],
-): QuerySortLevel[] | undefined {
-  const chosen: QuerySortLevel[] = [];
-  let exclusive: readonly string[] | undefined;
-
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const set of sets) if (set.includes(field)) exclusive ??= set;
-
-  for (const [index, level] of levels.entries()) {
-    if (level.field === field && level.order === order) {
-      // Written last it still stands; ahead of others it was chosen.
-      if (index === levels.length - 1) continue;
-
-      return undefined;
-    }
-
-    if (!exclusive || exclusive.includes(level.field)) return undefined;
-
-    chosen.push(level);
-  }
-
-  return chosen;
+  return { maximum, reach: reached ?? undefined };
 }
 
 /** Why a change may not grow the filter past its cap. */
 function toFilterLimitReason(maximum: number): string {
   return `Filter limit reached: ${maximum} parts.`;
+}
+
+/** Why a toggled query passes a limit by growing; clears never do. */
+function toOverReason(
+  {
+    index,
+    maximum = Infinity,
+    query,
+    reach,
+    strip,
+  }: {
+    index: AttributeIndex;
+    maximum?: number | undefined;
+    query: QueryState;
+    /** The most attributes a sorting reaches, its roots expanded. */
+    reach?: number | undefined;
+    strip: AttributeStrip;
+  },
+  next: QueryState,
+  [nodes, held]: readonly [number, number],
+): string | undefined {
+  if (strip === "filter") {
+    return nodes > maximum && nodes > held
+      ? toFilterLimitReason(maximum)
+      : undefined;
+  }
+
+  const attributes = [...index.attributes.values()];
+  const name = strip === "group" ? "Grouping" : "Sorting";
+  // A root in Group is as many levels in the results; in Sort it is one.
+  let count = next.sorting?.levels.length ?? 0;
+  let before = query.sorting?.levels.length ?? 0;
+
+  if (strip === "group") {
+    count = expandLevels(attributes, next.grouping?.levels ?? []).length;
+    before = expandLevels(attributes, query.grouping?.levels ?? []).length;
+  }
+
+  if (count > maximum && count > before) {
+    return `${name} limit reached: levels ${maximum}.`;
+  }
+
+  if (reach === undefined) return undefined;
+
+  const after = expandLevels(
+    attributes,
+    (next.sorting?.levels ?? []).map(({ field }) => field),
+    "sort",
+  ).length;
+  const current = expandLevels(
+    attributes,
+    (query.sorting?.levels ?? []).map(({ field }) => field),
+    "sort",
+  ).length;
+
+  return after > reach && after > current
+    ? `Sorting limit reached: attributes ${reach}.`
+    : undefined;
+}
+
+/** What pages the results: the page and size shown, and how to move. */
+function toPager({
+  catalog,
+  onChange,
+  total,
+  value,
+}: Readonly<QueryBarStripProperties & { total?: number | undefined }>): Omit<
+  QueryPagerProperties,
+  "className"
+> {
+  const pagination = value.pagination ?? {
+    page: 1,
+    size: toDefaultPageSize(catalog.pageSizes),
+  };
+
+  return {
+    onChange: (next) => {
+      // Named, so a move from the default size is told from a resize.
+      onChange(setSlice({ ...value, pagination }, "pagination", next));
+    },
+    page: pagination.page,
+    size: pagination.size,
+    sizes: catalog.pageSizes,
+    title: "Page",
+    total,
+  };
 }
 
 /** The query less a relevance sort that nothing scores for. */

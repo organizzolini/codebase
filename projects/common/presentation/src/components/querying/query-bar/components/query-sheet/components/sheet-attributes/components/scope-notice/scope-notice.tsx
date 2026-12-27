@@ -1,4 +1,5 @@
 import { Button } from "../../../../../../../../ui/button";
+import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
 import { useFacetName } from "../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 
 import type { QueryState } from "../../../../../../query-bar.types";
@@ -32,11 +33,18 @@ export function ScopeNotice(
     query,
   } = properties;
   const { toFacetName } = useFacetName();
+  const { listComparisons } = useValueComparisons();
   const names: string[] = [];
 
   for (const [at, rule] of (query.filtering?.rules ?? []).entries()) {
     if (rule.either === either) {
-      names.push(toFacetName(index, query, { at, strip: "filter" }).name);
+      names.push(
+        toFacetName(index, query, {
+          at,
+          listComparisons,
+          strip: "filter",
+        }).name,
+      );
     }
   }
 
