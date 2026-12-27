@@ -4,7 +4,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { aspectBodies } from "../../aspects.constants";
 import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectCalculationSupportService } from "../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectEventFormattingService } from "../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { ProgressiveAspectService } from "../aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
 
@@ -30,7 +30,7 @@ export class SimpleAspectsService {
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly aspectEphemerisService: AspectEphemerisService,
+    private readonly aspectCalculationSupportService: AspectCalculationSupportService,
     private readonly aspectEventFormattingService: AspectEventFormattingService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
     private readonly progressiveAspectService: ProgressiveAspectService,
@@ -48,12 +48,12 @@ export class SimpleAspectsService {
   private detectForPair(pair: BodyPairMinute): DetectedCalendarEvent[] {
     const { body1, body2, minute, ...rest } = pair;
     const [body1LongitudesWindow, body2LongitudesWindow] = [
-      this.aspectEphemerisService.getLongitudesWindowForBody({
+      this.aspectCalculationSupportService.getLongitudesWindowForBody({
         ...rest,
         body: body1,
         minute,
       }),
-      this.aspectEphemerisService.getLongitudesWindowForBody({
+      this.aspectCalculationSupportService.getLongitudesWindowForBody({
         ...rest,
         body: body2,
         minute,
@@ -109,7 +109,7 @@ export class SimpleAspectsService {
         aspects,
         bodies,
         getLongitudesWindow: (window) =>
-          this.aspectEphemerisService.getLongitudesWindowForBody({
+          this.aspectCalculationSupportService.getLongitudesWindowForBody({
             ...window,
             coordinateEphemerisByBody,
           }),

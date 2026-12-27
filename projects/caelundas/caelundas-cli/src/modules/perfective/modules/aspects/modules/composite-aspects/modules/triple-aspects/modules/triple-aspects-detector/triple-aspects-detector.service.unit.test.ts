@@ -5,8 +5,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { TripleAspectsComposerService } from "../triple-aspects-composer/triple-aspects-composer.service";
 
 import { TripleAspectsDetectorService } from "./triple-aspects-detector.service";
@@ -15,7 +15,7 @@ import type { Aspect, AspectBodies } from "../../../../../../aspects.types";
 
 describe(TripleAspectsDetectorService, () => {
   let service: TripleAspectsDetectorService;
-  let compoundPhaseService: CompoundPhaseService;
+  let aspectCalculationSupportService: AspectCalculationSupportService;
   let privateService: {
     checkTSquareFocalBody: (args: {
       body1: "sun";
@@ -46,7 +46,7 @@ describe(TripleAspectsDetectorService, () => {
       EphemerisConstantsService,
       TripleAspectsComposerService,
       AspectGraphService,
-      CompoundPhaseService,
+      AspectCalculationSupportService,
       ProgressiveUtilitiesService,
     ],
   };
@@ -57,7 +57,9 @@ describe(TripleAspectsDetectorService, () => {
       testingModuleOptions,
     );
 
-    compoundPhaseService = await module.resolve(CompoundPhaseService);
+    aspectCalculationSupportService = await module.resolve(
+      AspectCalculationSupportService,
+    );
     service = instance;
     privateService = service as unknown as typeof privateService;
   });
@@ -123,7 +125,10 @@ describe(TripleAspectsDetectorService, () => {
 
     it("returns no T-Square events when phase transition cannot be determined", () => {
       const determinePhaseSpy = vi
-        .spyOn(compoundPhaseService, "determineCompoundPhaseFromSnapshots")
+        .spyOn(
+          aspectCalculationSupportService,
+          "determineCompoundPhaseFromSnapshots",
+        )
         .mockReturnValue(null);
       const currentMinute = moment.utc("2024-03-21T12:00:00.000Z");
       const currentAspectBodies: AspectBodies[] = [
@@ -199,7 +204,10 @@ describe(TripleAspectsDetectorService, () => {
 
     it("returns no Yod events when phase transition cannot be determined", () => {
       const determinePhaseSpy = vi
-        .spyOn(compoundPhaseService, "determineCompoundPhaseFromSnapshots")
+        .spyOn(
+          aspectCalculationSupportService,
+          "determineCompoundPhaseFromSnapshots",
+        )
         .mockReturnValue(null);
       const currentMinute = moment.utc("2024-03-21T12:00:00.000Z");
       const currentAspectBodies: AspectBodies[] = [
@@ -259,7 +267,10 @@ describe(TripleAspectsDetectorService, () => {
 
     it("returns no Grand Trine events when phase transition cannot be determined", () => {
       const determinePhaseSpy = vi
-        .spyOn(compoundPhaseService, "determineCompoundPhaseFromSnapshots")
+        .spyOn(
+          aspectCalculationSupportService,
+          "determineCompoundPhaseFromSnapshots",
+        )
         .mockReturnValue(null);
       const currentMinute = moment.utc("2024-03-21T12:00:00.000Z");
       const currentAspectBodies: AspectBodies[] = [

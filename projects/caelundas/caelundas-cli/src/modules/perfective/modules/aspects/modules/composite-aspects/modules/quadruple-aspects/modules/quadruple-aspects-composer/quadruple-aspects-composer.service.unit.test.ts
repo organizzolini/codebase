@@ -5,9 +5,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
+import { AspectEventFormattingService } from "../../../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
-import { CompoundPhaseService } from "../../../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { QuadrupleAspectsBaseService } from "../quadruple-aspects-base/quadruple-aspects-base.service";
 
 import { QuadrupleAspectsComposerService } from "./quadruple-aspects-composer.service";
@@ -22,10 +22,10 @@ describe(QuadrupleAspectsComposerService, () => {
   const testingModuleOptions = {
     providers: [
       EphemerisConstantsService,
-      CompoundPhaseService,
+      AspectCalculationSupportService,
       QuadrupleAspectsBaseService,
       AspectGraphService,
-      AspectPhaseEmojiService,
+      AspectEventFormattingService,
       ProgressiveUtilitiesService,
     ],
   };

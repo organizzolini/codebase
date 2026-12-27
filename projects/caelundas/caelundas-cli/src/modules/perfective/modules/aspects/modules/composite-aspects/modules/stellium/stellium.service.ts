@@ -9,8 +9,8 @@ import {
   aspectBodies as stelliumBodies,
 } from "../../../../aspects.constants";
 import { symbolByStellium } from "../../../../symbol-aspects.constants";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import {
   LARGEST_NAMED_STELLIUM,
@@ -37,7 +37,7 @@ export class StelliumService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly progressiveCompoundEventService: ProgressiveCompoundEventService,
+    private readonly aspectEventFormattingService: AspectEventFormattingService,
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
@@ -70,7 +70,7 @@ export class StelliumService {
     forming: DetectedCalendarEvent,
     dissolving: DetectedCalendarEvent,
   ): DetectedCalendarEvent {
-    return this.progressiveCompoundEventService.buildProgressiveCompoundEvent({
+    return this.aspectEventFormattingService.buildProgressiveCompoundEvent({
       descriptionCaseInsensitive: true,
       dissolving,
       forming,

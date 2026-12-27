@@ -20,13 +20,10 @@ import { AspectsService } from "./aspects.service";
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
 import { AspectScheduleService } from "./modules/aspect-schedule/aspect-schedule.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
-import { AspectEphemerisService } from "./modules/aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
+import { AspectCalculationSupportService } from "./modules/aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectEventFormattingService } from "./modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "./modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "./modules/aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
-import { CompoundPhaseService } from "./modules/aspects-utilities/modules/compound-phase/compound-phase.service";
 import { ProgressiveAspectService } from "./modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service";
-import { ProgressiveCompoundEventService } from "./modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
 import { CompoundShapesService } from "./modules/composite-aspects/modules/compound-shapes/compound-shapes.service";
 import { PolygramAspectsService } from "./modules/composite-aspects/modules/polygram-aspects/polygram-aspects.service";
@@ -80,13 +77,10 @@ describe(AspectsService, () => {
       CompoundShapesService,
       EphemerisConstantsService,
       BoundarySearchService,
-      AspectEphemerisService,
+      AspectCalculationSupportService,
       AspectEventFormattingService,
       AspectGraphService,
-      AspectPhaseEmojiService,
-      CompoundPhaseService,
       MathService,
-      ProgressiveCompoundEventService,
       ProgressiveAspectService,
       ProgressiveUtilitiesService,
       QuadrupleAspectsService,

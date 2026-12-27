@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 
 import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
 import type { Aspect, AspectBodies } from "../../../../aspects.types";
@@ -22,7 +22,7 @@ export class CompoundShapesService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly compoundPhaseService: CompoundPhaseService,
+    private readonly aspectCalculationSupportService: AspectCalculationSupportService,
   ) {}
 
   // 🔐 Private Fields
@@ -164,14 +164,16 @@ export class CompoundShapesService {
     return shapes.flatMap((shape) =>
       this.placementsOf(shape, adjacency).flatMap((placement) => {
         const result =
-          this.compoundPhaseService.determineCompoundPhaseFromSnapshots({
-            checkPatternExists: (edges) =>
-              this.holdsUpTo(this.buildAdjacency(edges), shape, placement),
-            currentAspectBodies,
-            currentMinute: minute,
-            patternBodies: placement,
-            previousAspectBodies,
-          });
+          this.aspectCalculationSupportService.determineCompoundPhaseFromSnapshots(
+            {
+              checkPatternExists: (edges) =>
+                this.holdsUpTo(this.buildAdjacency(edges), shape, placement),
+              currentAspectBodies,
+              currentMinute: minute,
+              patternBodies: placement,
+              previousAspectBodies,
+            },
+          );
 
         if (!result) {
           return [];

@@ -6,9 +6,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
-import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
@@ -83,16 +83,16 @@ describe(QuadrupleAspectsService, () => {
   let service: QuadrupleAspectsService;
   let baseService: QuadrupleAspectsBaseService;
   let composerService: QuadrupleAspectsComposerService;
-  let compoundPhaseService: CompoundPhaseService;
+  let aspectCalculationSupportService: AspectCalculationSupportService;
 
   const testingModuleOptions = {
     providers: [
       EphemerisConstantsService,
       ProgressiveUtilitiesService,
-      CompoundPhaseService,
+      AspectCalculationSupportService,
       CompoundShapesService,
       AspectGraphService,
-      AspectPhaseEmojiService,
+      AspectEventFormattingService,
       QuadrupleAspectsBaseService,
       QuadrupleAspectsComposerService,
     ],
@@ -104,7 +104,9 @@ describe(QuadrupleAspectsService, () => {
       testingModuleOptions,
     );
     baseService = await module.resolve(QuadrupleAspectsBaseService);
-    compoundPhaseService = await module.resolve(CompoundPhaseService);
+    aspectCalculationSupportService = await module.resolve(
+      AspectCalculationSupportService,
+    );
     composerService = await module.resolve(QuadrupleAspectsComposerService);
     service = instance;
   });
@@ -1036,7 +1038,10 @@ describe(QuadrupleAspectsService, () => {
 
     it("returns null when resolveKiteEvent cannot build a complete 4-body event", () => {
       const determinePhaseSpy = vi
-        .spyOn(compoundPhaseService, "determineCompoundPhaseFromSnapshots")
+        .spyOn(
+          aspectCalculationSupportService,
+          "determineCompoundPhaseFromSnapshots",
+        )
         .mockReturnValue({
           eventMinute: moment.utc("2024-03-21T12:00:00.000Z"),
           phase: "forming",

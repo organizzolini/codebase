@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { angleByAspect, aspects } from "../../../../aspects.constants";
+import { AspectCalculationSupportService } from "../../../aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 import { POLYGRAMS } from "../polygram-aspects/polygram-aspects.constants";
 import { QUADRUPLE_SHAPES } from "../quadruple-aspects/quadruple-aspects.constants";
 import { TRIPLE_SHAPES } from "../triple-aspects/triple-aspects.constants";
@@ -88,7 +88,7 @@ describe(CompoundShapesService, () => {
   let service: CompoundShapesService;
 
   const testingModuleOptions = {
-    providers: [AspectGraphService, CompoundPhaseService],
+    providers: [AspectGraphService, AspectCalculationSupportService],
   };
 
   beforeAll(async () => {

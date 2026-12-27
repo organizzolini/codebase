@@ -6,8 +6,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { aspectBodies } from "../../../../aspects.constants";
+import { AspectEventFormattingService } from "../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import { StelliumService } from "./stellium.service";
 
@@ -22,7 +22,7 @@ describe(StelliumService, () => {
     providers: [
       EphemerisConstantsService,
       AspectGraphService,
-      ProgressiveCompoundEventService,
+      AspectEventFormattingService,
       ProgressiveUtilitiesService,
     ],
   };
