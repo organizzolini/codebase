@@ -122,9 +122,21 @@ describe("the packed coinagerie command", () => {
   it("prints JSON alone on standard output", async () => {
     expect.hasAssertions();
 
-    const result = await measure(writeProject(), ["--format", "json"]);
+    // Has the run log a line, which would spoil the JSON on standard output.
+    const result = await packed
+      .command(path.join(packed.directory, "node_modules/.bin/coinagerie"), [
+        "measure",
+        "--config",
+        "coinagerie.config.mjs",
+        "--format",
+        "json",
+      ])
+      .inDirectory(writeProject())
+      .withEnvironment({ LOG_LEVEL: "debug" })
+      .run();
 
     expect(result.exitCode).toBe(0);
+    expect(result.stderr).toContain("Printed the words");
     expect(JSON.stringify(JSON.parse(result.stdout))).toContain("orbit");
   });
 
