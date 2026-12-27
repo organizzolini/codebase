@@ -6,7 +6,7 @@ export default mergeConfig(
   vitestReactConfig,
   defineConfig({
     test: {
-      // Page tests mostly wait, so twice as many files as a CI runner's cores.
+      // Twice a CI runner's cores, as a file often waits for its page to load.
       maxWorkers: 8,
       setupFiles: ["./testing/setup.ts"],
       /**
