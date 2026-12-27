@@ -67,7 +67,7 @@ export class ConfigurationFileService {
       return this.loadJsonConfiguration(args);
     }
 
-    // The Nx daemon outlives an edit. This rereads TypeScript; native `.js`, imported JSON stay cached.
+    // The Nx daemon outlives an edit. This rereads TypeScript; native `.js` and imported JSON stay cached.
     const jiti = createJiti(fileURLToPath(import.meta.url), {
       moduleCache: false,
     });
