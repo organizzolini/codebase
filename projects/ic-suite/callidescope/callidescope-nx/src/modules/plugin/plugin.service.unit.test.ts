@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import path from "node:path";
 
 import {
   AddressService,
@@ -17,6 +18,7 @@ import {
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { WorkspaceProjectService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OptionsService } from "../options/options.service";
@@ -46,6 +48,7 @@ import type {
 import type * as FileSystemHelpers from "@codebase/testing/file-system";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { ProjectGraph } from "@nx/devkit";
+import type { Stats } from "node:fs";
 
 /** The workspace configuration every run must name. */
 const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
@@ -139,6 +142,7 @@ describe(PluginService, () => {
         // The real one, over the mocked `ProjectReportsService`: the verdicts
         // below are its output, and a stub of it would pin the stub instead.
         VerdictService,
+        WorkspaceProjectService,
       ],
     });
 
@@ -147,15 +151,18 @@ describe(PluginService, () => {
 
   beforeEach(() => {
     configurationService.requireConfigurationPath.mockImplementation(
-      (path: string | undefined): string => path ?? "",
+      (value: string | undefined): string => value ?? "",
     );
     configurationService.requireProjectConfigurationPath.mockImplementation(
-      (path: string | undefined): string => path ?? "",
+      (value: string | undefined): string => value ?? "",
     );
     configurationService.requireProjectTsconfigPath.mockImplementation(
-      (path: string | undefined): string => path ?? "",
+      (value: string | undefined): string => value ?? "",
     );
     vi.mocked(existsSync).mockReturnValue(true);
+    vi.mocked(statSync).mockReturnValue(
+      createMock<Stats>({ isFile: () => true }),
+    );
     vi.spyOn(projectsService, "readProjectGraph").mockResolvedValue(GRAPH);
     configurationService.loadConfigurationFile.mockResolvedValue({
       authored: {},
@@ -228,6 +235,7 @@ describe(PluginService, () => {
         ProjectReportsService,
         ProjectsService,
         ReportOutputsService,
+        WorkspaceProjectService,
         WriteDestinationsService,
       ],
       providers: [
@@ -249,6 +257,57 @@ describe(PluginService, () => {
       "^default",
       `{workspaceRoot}/${CONFIGURATION_PATH}`,
     ];
+
+    it.each([
+      ["names no file", undefined, "which is not a file of the workspace"],
+      [
+        "no project holds",
+        { isFile: () => true },
+        "which no project this plugin gives targets to holds",
+      ],
+    ])(
+      "refuses a workspace configuration that %s",
+      async (_case, status, reason) => {
+        expect.hasAssertions();
+
+        vi.mocked(existsSync).mockReturnValue(false);
+        vi.mocked(statSync).mockReturnValue(
+          status && createMock<Stats>(status),
+        );
+
+        await expect(
+          service.inferTargets({
+            options: {
+              configurationPath: CONFIGURATION_PATH,
+              projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+              projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+            },
+            projectConfigurationFiles: ["packages/alpha/project.json"],
+            workspaceRoot: "/workspace",
+          }),
+        ).rejects.toThrow(`"${CONFIGURATION_PATH}", ${reason}`);
+      },
+    );
+
+    it("reads a configuration path written with a leading ./", async () => {
+      expect.hasAssertions();
+
+      const targets = await service.inferTargets({
+        options: {
+          configurationPath: `./${CONFIGURATION_PATH}`,
+          projectConfigurationPath: PROJECT_CONFIGURATION_PATH,
+          projectTsconfigPath: PROJECT_TSCONFIG_PATH,
+        },
+        projectConfigurationFiles: ["configuration/project.json"],
+        workspaceRoot: "/workspace",
+      });
+      const measure = targets.get("configuration")?.["callidescope-measure"];
+
+      expect(measure?.cache).toBe(false);
+      expect(measure?.inputs).toContain(
+        `{workspaceRoot}/${CONFIGURATION_PATH}`,
+      );
+    });
 
     it("infers all four targets onto a covered project", async () => {
       expect.hasAssertions();
@@ -470,7 +529,9 @@ describe(PluginService, () => {
     it("lets the check of an excluded workspace project pass unread", async () => {
       expect.hasAssertions();
 
-      vi.mocked(existsSync).mockReturnValue(false);
+      vi.mocked(existsSync).mockImplementation(
+        (file) => path.basename(String(file)) === "project.json",
+      );
 
       const targets = await service.inferTargets({
         options: {
@@ -636,7 +697,9 @@ describe(PluginService, () => {
     it("skips a project with no TypeScript program of its own", async () => {
       expect.hasAssertions();
 
-      vi.mocked(existsSync).mockReturnValue(false);
+      vi.mocked(existsSync).mockImplementation(
+        (file) => path.basename(String(file)) === "project.json",
+      );
 
       await expect(
         service

@@ -13,6 +13,9 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
 /** Glob `createNodes` matches. Nx fixes it before reading options, so it names no configuration file. */
 export const PROJECT_CONFIGURATION_GLOB = "**/project.json";
 
+/** The file that makes a folder a project to this plugin. */
+export const PROJECT_FILENAME = "project.json";
+
 /**
  * Raised when the registration and the workspace configuration name different project configuration paths.
  */

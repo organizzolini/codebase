@@ -138,7 +138,9 @@ nx run callidescope-core:callidescope-compare --base=origin/main --output=compar
 ### The workspace's own project
 
 The project holding the workspace configuration — the deepest one whose root
-contains `configurationPath` — stands for the whole workspace in two ways:
+contains `configurationPath`, the workspace root's `project.json` included —
+stands for the whole workspace in two ways. A path that names no file, or that no
+project holds, fails the graph, naming the path.
 
 | Run on that project          | Covers                                                                        |
 | ---------------------------- | ----------------------------------------------------------------------------- |

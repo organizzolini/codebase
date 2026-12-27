@@ -14,6 +14,7 @@ import { MarkdownReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { WorkspaceProjectService } from "@codebase/processes";
 
 import { WORKSPACE_PROJECT_ROOT } from "../options/options.constants";
 import { OptionsService } from "../options/options.service";
@@ -23,6 +24,7 @@ import { ReportOutputsService } from "./modules/report-outputs/report-outputs.se
 import { TargetsService } from "./modules/targets/targets.service";
 import { VerdictService } from "./modules/verdict/verdict.service";
 import {
+  PROJECT_FILENAME,
   ProjectConfigurationPathMismatchError,
   ProjectTsconfigPathMismatchError,
 } from "./plugin.constants";
@@ -67,6 +69,7 @@ export class PluginService {
     private readonly runService: RunService,
     private readonly targetsService: TargetsService,
     private readonly verdictService: VerdictService,
+    private readonly workspaceProjectService: WorkspaceProjectService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(PluginService.name);
@@ -127,20 +130,6 @@ export class PluginService {
     });
   }
 
-  /** The deepest project holding the workspace configuration, which stands for the workspace. */
-  private findWorkspaceProject(args: {
-    configurationPath: string;
-    projectRoots: readonly string[];
-  }): string | undefined {
-    return args.projectRoots
-      .filter(
-        (root) =>
-          root === WORKSPACE_PROJECT_ROOT ||
-          args.configurationPath.startsWith(`${root}/`),
-      )
-      .toSorted((first, second) => second.length - first.length)[0];
-  }
-
   /** Whether a project's directory holds a TypeScript program to trace. */
   private holdsProgram(args: {
     projectRoot: string;
@@ -193,9 +182,11 @@ export class PluginService {
     const roots = args.projectConfigurationFiles.map((file) =>
       path.dirname(file),
     );
-    const workspaceProject = this.findWorkspaceProject({
+    const workspaceProject = this.workspaceProjectService.find({
       configurationPath: args.pluginOptions.configurationPath,
-      projectRoots: roots,
+      isProject: (folder) =>
+        existsSync(path.join(args.workspaceRoot, folder, PROJECT_FILENAME)),
+      workspaceRoot: args.workspaceRoot,
     });
 
     return roots.flatMap((root) => {
