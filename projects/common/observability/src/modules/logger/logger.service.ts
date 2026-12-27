@@ -6,6 +6,7 @@ import {
   IRREGULAR_PAST_VERBS,
   LEADING_EMOJI_PATTERN,
   STANDARD_ERROR_DESCRIPTOR,
+  STANDARD_ERROR_KEY,
   STANDARD_OUTPUT_DESCRIPTOR,
   UNVALIDATED_LOG_CONTEXTS,
 } from "./logger.constants";
@@ -14,6 +15,7 @@ import type {
   LogData,
   LoggerServiceContract,
   ParsedLogMessage,
+  StandardErrorScope,
 } from "./logger.types";
 
 /**
@@ -40,9 +42,6 @@ export class LoggerService
 
   /** Built lazily, so `logToStandardError` can still set the destination. */
   private static rootLogger: pino.Logger | undefined;
-
-  /** Whether lines go to standard error instead of standard output. */
-  private static writesToStandardError = false;
 
   private child: pino.Logger = LoggerService.root;
 
@@ -81,8 +80,8 @@ export class LoggerService
   }
 
   /**
-   * Sends later lines to standard error, for a command whose stdout is its
-   * result. Call it first; later calls warn and change nothing.
+   * Sends later lines of every copy of this class to standard error, for a
+   * command whose stdout is its result. Call it first; later calls only warn.
    */
   static logToStandardError(): void {
     if (LoggerService.rootLogger !== undefined) {
@@ -92,7 +91,8 @@ export class LoggerService
       return;
     }
 
-    LoggerService.writesToStandardError = true;
+    const scope: StandardErrorScope = globalThis;
+    scope[STANDARD_ERROR_KEY] = true;
   }
 
   /**
@@ -188,13 +188,20 @@ export class LoggerService
     return context !== undefined && UNVALIDATED_LOG_CONTEXTS.has(context);
   }
 
-  // 🌎 Public Methods
-
   /** The pino instance every logger's child is taken from. */
   private static get root(): pino.Logger {
     LoggerService.rootLogger ??= LoggerService.createRootLogger();
 
     return LoggerService.rootLogger;
+  }
+
+  // 🌎 Public Methods
+
+  /** Whether any copy of this class, as each package bundles one, chose standard error. */
+  private static get writesToStandardError(): boolean {
+    const scope: StandardErrorScope = globalThis;
+
+    return scope[STANDARD_ERROR_KEY] === true;
   }
 
   /** Logs a debug message at the `debug` level. */
