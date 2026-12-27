@@ -157,7 +157,7 @@ export class BoundaryCheckService {
         return this.boundaryGraphService.buildNestjsGraph(graph);
       },
       levelArguments: args,
-      projects: this.measurementService.measureNestjsProjects(
+      projects: this.measurementService.listNestjsProjects(
         args.context,
         args.context.buildProjects,
       ),
@@ -244,7 +244,7 @@ export class BoundaryCheckService {
       buildGraph: (project) =>
         this.boundaryGraphService.buildPythonImportGraph(project.read()),
       levelArguments: args,
-      projects: this.measurementService.measurePythonProjects(
+      projects: this.measurementService.listPythonProjects(
         args.context,
         args.context.buildProjects,
       ),
@@ -259,7 +259,7 @@ export class BoundaryCheckService {
       buildGraph: (project) =>
         this.boundaryGraphService.buildTypescriptImportGraph(project.read()),
       levelArguments: args,
-      projects: this.measurementService.measureTypescriptProjects(
+      projects: this.measurementService.listTypescriptProjects(
         args.context,
         args.context.buildProjects,
       ),

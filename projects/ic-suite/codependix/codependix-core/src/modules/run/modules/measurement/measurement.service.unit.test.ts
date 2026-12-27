@@ -125,9 +125,9 @@ describe(MeasurementService, () => {
   it("builds no project's graph before it is read", () => {
     const context = buildContext();
 
-    service.measureNestjsProjects(context, [PROJECT]);
-    service.measurePythonProjects(context, [PROJECT]);
-    service.measureTypescriptProjects(context, [PROJECT]);
+    service.listNestjsProjects(context, [PROJECT]);
+    service.listPythonProjects(context, [PROJECT]);
+    service.listTypescriptProjects(context, [PROJECT]);
 
     expect(nestjsProjectService.exploreProject).not.toHaveBeenCalled();
     expect(pythonService.buildGraph).not.toHaveBeenCalled();
@@ -136,8 +136,8 @@ describe(MeasurementService, () => {
 
   it("builds each file import graph once, for each project and for them all", () => {
     const context = buildContext();
-    const [typescript] = service.measureTypescriptProjects(context, [PROJECT]);
-    const [python] = service.measurePythonProjects(context, [PROJECT]);
+    const [typescript] = service.listTypescriptProjects(context, [PROJECT]);
+    const [python] = service.listPythonProjects(context, [PROJECT]);
 
     expect(typescript?.read()).toBe(typescript?.read());
     expect(python?.read()).toBe(python?.read());
@@ -156,7 +156,7 @@ describe(MeasurementService, () => {
     const tree = [{ imports: [], name: "AppModule" }];
     nestjsProjectService.exploreProject.mockResolvedValue(tree);
 
-    const [project] = service.measureNestjsProjects(context, [PROJECT]);
+    const [project] = service.listNestjsProjects(context, [PROJECT]);
     const first = await project?.read();
 
     expect(first?.tree).toBe(tree);
@@ -172,11 +172,24 @@ describe(MeasurementService, () => {
     );
   });
 
+  it("explores a container once for two readers at the same time", async () => {
+    const [project] = service.listNestjsProjects(buildContext(), [PROJECT]);
+    const [first, second] = await Promise.all([
+      project?.read(),
+      project?.read(),
+    ]);
+
+    expect(second).toBe(first);
+    expect(nestjsProjectService.exploreProject).toHaveBeenCalledExactlyOnceWith(
+      NESTJS_PROJECT,
+    );
+  });
+
   it("tries a container that failed again", async () => {
     nestjsProjectService.exploreProject.mockRejectedValueOnce(
       new Error("boom"),
     );
-    const [project] = service.measureNestjsProjects(buildContext(), [PROJECT]);
+    const [project] = service.listNestjsProjects(buildContext(), [PROJECT]);
 
     await expect(project?.read()).rejects.toThrow("boom");
     await expect(project?.read()).resolves.toMatchObject({ tree: [] });
@@ -195,11 +208,18 @@ describe(MeasurementService, () => {
     );
   });
 
+  it("draws a project's neighborhood once for each set of projects", () => {
+    const context = buildContext();
+    const [both] = service.listNxProjects(context, [PROJECT, OTHER]);
+    const [alone] = service.listNxProjects(context, [PROJECT]);
+
+    expect(both?.read()).toBe(both?.read());
+    expect(both?.read().dependencies).toStrictEqual(["lib"]);
+    expect(alone?.read().dependencies).toStrictEqual([]);
+  });
+
   it("tells each project's own Nx dependencies", () => {
-    const measured = service.measureNeighborhoods(buildContext(), [
-      PROJECT,
-      OTHER,
-    ]);
+    const measured = service.listNxProjects(buildContext(), [PROJECT, OTHER]);
 
     expect(
       measured.map((project) => {

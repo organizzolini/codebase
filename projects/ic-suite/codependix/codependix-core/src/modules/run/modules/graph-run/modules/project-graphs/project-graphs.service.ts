@@ -207,11 +207,10 @@ export class ProjectGraphsService {
 
   /** Builds, renders, and delivers every included TypeScript project's own file-level import graph. */
   exportFileImportsProjects(context: GraphRunContext): GraphRunOutcome {
-    const typescriptProjects =
-      this.measurementService.measureTypescriptProjects(
-        context,
-        context.projects,
-      );
+    const typescriptProjects = this.measurementService.listTypescriptProjects(
+      context,
+      context.projects,
+    );
     const results: GraphRunOutcome["results"] = [];
     const failures: ProjectRunFailure[] = [];
 
@@ -246,7 +245,7 @@ export class ProjectGraphsService {
   async exportNestjsModulesProjects(
     context: GraphRunContext,
   ): Promise<GraphRunOutcome> {
-    const nestjsProjects = this.measurementService.measureNestjsProjects(
+    const nestjsProjects = this.measurementService.listNestjsProjects(
       context,
       context.projects,
     );
@@ -282,7 +281,7 @@ export class ProjectGraphsService {
 
   /** Renders and delivers every included project's own Nx Neighborhood. */
   exportNxProjectsGraphs(context: GraphRunContext): GraphRunOutcome {
-    const nxProjects = this.measurementService.measureNeighborhoods(
+    const nxProjects = this.measurementService.listNxProjects(
       context,
       context.projects,
     );

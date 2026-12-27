@@ -125,7 +125,7 @@ export class PythonImportsService {
    * participate; a project that raises is recorded as a failure, not an abort.
    */
   exportGraphs(context: GraphRunContext): GraphRunOutcome {
-    const pythonProjects = this.measurementService.measurePythonProjects(
+    const pythonProjects = this.measurementService.listPythonProjects(
       context,
       context.projects,
     );

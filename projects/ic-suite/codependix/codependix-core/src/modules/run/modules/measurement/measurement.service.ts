@@ -53,23 +53,22 @@ export class MeasurementService {
 
   // 🔏 Private Methods
 
-  /** A project's module graph. A container that fails is tried again by the next reader. */
-  private async readModuleGraph(
+  /** Explores a container, forgetting one that fails so that the next reader tries again. */
+  private async buildModuleGraph(
     { builtGraphs }: MeasurementContext,
     project: NestjsProject,
   ): Promise<BuiltModuleGraph> {
-    const built = builtGraphs.nestjs.get(project.name);
+    try {
+      const tree = await this.nestjsProjectService.exploreProject(project);
 
-    if (built !== undefined) return built;
-
-    const tree = await this.nestjsProjectService.exploreProject(project);
-    const read = {
-      graph: this.moduleGraphService.buildGraph(tree, project.name),
-      tree,
-    };
-    builtGraphs.nestjs.set(project.name, read);
-
-    return read;
+      return {
+        graph: this.moduleGraphService.buildGraph(tree, project.name),
+        tree,
+      };
+    } catch (error) {
+      builtGraphs.nestjs.delete(project.name);
+      throw error;
+    }
   }
 
   /** What was built under a name, building it the first time. */
@@ -86,59 +85,8 @@ export class MeasurementService {
 
   // 🌎 Public Methods
 
-  /** The file imports of every TypeScript and Python project, as one graph. */
-  public measureFileImports(
-    context: MeasurementContext,
-    projects: NxProject[],
-  ): FileImportsWorkspaceGraph {
-    const typescriptGraphs = this.measureTypescriptProjects(
-      context,
-      projects,
-    ).map((project) => project.read());
-    const pythonGraphs = this.measurePythonProjects(context, projects).map(
-      (project) => project.read(),
-    );
-
-    return this.fileImportsWorkspaceGraphService.buildWorkspaceGraph({
-      pythonGraphs,
-      typescriptGraphs,
-    });
-  }
-
-  /** The projects, each with the Nx dependencies touching it. */
-  public measureNeighborhoods(
-    { graph }: MeasurementContext,
-    projects: NxProject[],
-  ): Measured<NxProject, Neighborhood>[] {
-    return projects.map((project) => ({
-      ...project,
-      read: () =>
-        this.neighborhoodService.buildNeighborhood(
-          graph,
-          projects,
-          project.name,
-        ),
-    }));
-  }
-
-  /** The module imports of every NestJS project, as one graph. */
-  public async measureNestjsModules(
-    context: MeasurementContext,
-    projects: NxProject[],
-  ): Promise<NestjsModulesWorkspaceGraph> {
-    const graphs: BuiltModuleGraph["graph"][] = [];
-
-    // One container at a time: modules sharing a file must not race to load it.
-    for (const project of this.measureNestjsProjects(context, projects)) {
-      const { graph } = await project.read();
-      graphs.push(graph);
-    }
-
-    return this.nestjsModulesWorkspaceGraphService.buildWorkspaceGraph(graphs);
-  }
-
-  /** The NestJS projects, each with its own module graph. */
-  public measureNestjsProjects(
+  /** The NestJS projects, each with its own module graph to read. */
+  public listNestjsProjects(
     context: MeasurementContext,
     projects: NxProject[],
   ): Measured<NestjsProject, Promise<BuiltModuleGraph>>[] {
@@ -146,24 +94,38 @@ export class MeasurementService {
       .discoverProjects(projects, context.configuration.nestjsRootModules)
       .map((project) => ({
         ...project,
-        read: async () => this.readModuleGraph(context, project),
+        read: async () =>
+          this.readOnce(context.builtGraphs.nestjs, project.name, async () =>
+            this.buildModuleGraph(context, project),
+          ),
       }));
   }
 
-  /** The Nx dependencies among the projects, as one graph. */
-  public measureNxProjects(
+  /** The projects, each with the Nx dependencies touching it to read. */
+  public listNxProjects(
     { builtGraphs, graph }: MeasurementContext,
     projects: NxProject[],
-  ): WorkspaceGraph {
-    return this.readOnce(
-      builtGraphs.nx,
-      projects.map(({ name }) => name).join("\n"),
-      () => this.workspaceGraphService.buildWorkspaceGraph(graph, projects),
-    );
+  ): Measured<NxProject, Neighborhood>[] {
+    const names = projects.map(({ name }) => name);
+
+    return projects.map((project) => ({
+      ...project,
+      read: () =>
+        this.readOnce(
+          builtGraphs.neighborhoods,
+          [project.name, ...names].join("\n"),
+          () =>
+            this.neighborhoodService.buildNeighborhood(
+              graph,
+              projects,
+              project.name,
+            ),
+        ),
+    }));
   }
 
-  /** The Python projects, each with its own file imports. */
-  public measurePythonProjects(
+  /** The Python projects, each with its own file imports to read. */
+  public listPythonProjects(
     { builtGraphs }: MeasurementContext,
     projects: NxProject[],
   ): Measured<PythonProject, PythonImportGraph>[] {
@@ -176,8 +138,8 @@ export class MeasurementService {
     }));
   }
 
-  /** The TypeScript projects, each with its own file imports. */
-  public measureTypescriptProjects(
+  /** The TypeScript projects, each with its own file imports to read. */
+  public listTypescriptProjects(
     { builtGraphs, configuration }: MeasurementContext,
     projects: NxProject[],
   ): Measured<TypescriptProject, TypescriptImportGraph>[] {
@@ -192,5 +154,51 @@ export class MeasurementService {
             ),
           ),
       }));
+  }
+
+  /** The file imports of every TypeScript and Python project, as one graph. */
+  public measureFileImports(
+    context: MeasurementContext,
+    projects: NxProject[],
+  ): FileImportsWorkspaceGraph {
+    const typescriptGraphs = this.listTypescriptProjects(context, projects).map(
+      (project) => project.read(),
+    );
+    const pythonGraphs = this.listPythonProjects(context, projects).map(
+      (project) => project.read(),
+    );
+
+    return this.fileImportsWorkspaceGraphService.buildWorkspaceGraph({
+      pythonGraphs,
+      typescriptGraphs,
+    });
+  }
+
+  /** The module imports of every NestJS project, as one graph. */
+  public async measureNestjsModules(
+    context: MeasurementContext,
+    projects: NxProject[],
+  ): Promise<NestjsModulesWorkspaceGraph> {
+    const graphs: BuiltModuleGraph["graph"][] = [];
+
+    // One container at a time: modules sharing a file must not race to load it.
+    for (const project of this.listNestjsProjects(context, projects)) {
+      const { graph } = await project.read();
+      graphs.push(graph);
+    }
+
+    return this.nestjsModulesWorkspaceGraphService.buildWorkspaceGraph(graphs);
+  }
+
+  /** The Nx dependencies among the projects, as one graph. */
+  public measureNxProjects(
+    { builtGraphs, graph }: MeasurementContext,
+    projects: NxProject[],
+  ): WorkspaceGraph {
+    return this.readOnce(
+      builtGraphs.nx,
+      projects.map(({ name }) => name).join("\n"),
+      () => this.workspaceGraphService.buildWorkspaceGraph(graph, projects),
+    );
   }
 }

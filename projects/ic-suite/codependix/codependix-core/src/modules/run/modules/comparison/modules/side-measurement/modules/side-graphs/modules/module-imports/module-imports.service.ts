@@ -101,7 +101,7 @@ export class ModuleImportsService {
     );
     const modules = new Map<Type<unknown>, MeasuredNode>();
 
-    for (const owner of this.measurementService.measureNestjsProjects(
+    for (const owner of this.measurementService.listNestjsProjects(
       context,
       declaring,
     )) {
@@ -157,7 +157,7 @@ export class ModuleImportsService {
     const covered = new Set(context.covered.map(({ name }) => name));
 
     // One container at a time: modules sharing a file must not race to load it.
-    for (const project of this.measurementService.measureNestjsProjects(
+    for (const project of this.measurementService.listNestjsProjects(
       context,
       context.covered,
     )) {

@@ -230,6 +230,17 @@ describe(BoundaryCheckService, () => {
   // Every builder is reached through the one measurement, which must not build
   // a graph no rule named: booting containers is what the gate cannot afford.
   it("builds only the graphs a declared rule names", async () => {
+    vi.mocked(nestjsProjectService.discoverProjects).mockReturnValue([
+      {
+        absoluteRoot: "/workspace/packages/a",
+        name: "a",
+        rootModuleExport: undefined,
+        rootModuleFile: undefined,
+      },
+    ]);
+    vi.mocked(pythonService.discoverProjects).mockReturnValue([
+      { absoluteRoot: "/workspace/packages/a", name: "a" },
+    ]);
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([
       {
         absoluteRoot: "/workspace/packages/a",

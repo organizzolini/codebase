@@ -59,6 +59,56 @@ export class SideGraphsService {
 
   // 🔏 Private Methods
 
+  /** The TypeScript and Python file imports of every covered project. */
+  private collectFileImports(context: SideContext): MeasuredEdges {
+    return [
+      ...this.measurementService.listTypescriptProjects(
+        context,
+        context.covered,
+      ),
+      ...this.measurementService.listPythonProjects(context, context.covered),
+    ].flatMap((project) => this.collectProjectImports(context, project));
+  }
+
+  /** The Nx dependencies touching a covered project. */
+  private collectNxDependencies(context: SideContext): MeasuredEdges {
+    const covered = new Set(context.covered.map(({ name }) => name));
+    return this.measurementService
+      .measureNxProjects(context, context.projects)
+      .edges.filter(
+        ({ source, target }) => covered.has(source) || covered.has(target),
+      )
+      .map(({ implicit, source, target }) => ({
+        implicit,
+        source: nodeOfProject(source),
+        target: nodeOfProject(target),
+      }));
+  }
+
+  /** One project's imports between its files, by workspace-relative path. */
+  private collectProjectImports(
+    context: SideContext,
+    project: ProjectImports,
+  ): MeasuredEdges {
+    const root = this.describeRoot(context.workingDirectory, project);
+    const node = (file: string): MeasuredNode => ({
+      name: path.posix.join(root, file),
+      project: project.name,
+    });
+
+    try {
+      return project.read().edges.map(({ source, target }) => ({
+        source: node(source),
+        target: node(target),
+      }));
+    } catch (error) {
+      throw new Error(
+        `❌ the file import graph of ${project.name} could not be built: ${describeError(error)}`,
+        { cause: error },
+      );
+    }
+  }
+
   /** Sorts edges, lists each once, and finds the cycles among them. */
   private describeGraph(edges: MeasuredEdges): MeasuredGraph {
     const nodes = new Map<string, MeasuredNode>();
@@ -93,59 +143,6 @@ export class SideGraphsService {
     { absoluteRoot }: { readonly absoluteRoot: string },
   ): string {
     return path.relative(workingDirectory, absoluteRoot).replaceAll("\\", "/");
-  }
-
-  /** One project's imports between its files, by workspace-relative path. */
-  private measureFileGraph(
-    context: SideContext,
-    project: ProjectImports,
-  ): MeasuredEdges {
-    const root = this.describeRoot(context.workingDirectory, project);
-    const node = (file: string): MeasuredNode => ({
-      name: path.posix.join(root, file),
-      project: project.name,
-    });
-
-    try {
-      return project.read().edges.map(({ source, target }) => ({
-        source: node(source),
-        target: node(target),
-      }));
-    } catch (error) {
-      throw new Error(
-        `❌ the file import graph of ${project.name} could not be built: ${describeError(error)}`,
-        { cause: error },
-      );
-    }
-  }
-
-  /** The TypeScript and Python file imports of every covered project. */
-  private measureFileImports(context: SideContext): MeasuredEdges {
-    return [
-      ...this.measurementService.measureTypescriptProjects(
-        context,
-        context.covered,
-      ),
-      ...this.measurementService.measurePythonProjects(
-        context,
-        context.covered,
-      ),
-    ].flatMap((project) => this.measureFileGraph(context, project));
-  }
-
-  /** The Nx dependencies touching a covered project. */
-  private measureProjects(context: SideContext): MeasuredEdges {
-    const covered = new Set(context.covered.map(({ name }) => name));
-    return this.measurementService
-      .measureNxProjects(context, context.projects)
-      .edges.filter(
-        ({ source, target }) => covered.has(source) || covered.has(target),
-      )
-      .map(({ implicit, source, target }) => ({
-        implicit,
-        source: nodeOfProject(source),
-        target: nodeOfProject(target),
-      }));
   }
 
   /**
@@ -301,9 +298,9 @@ export class SideGraphsService {
 
     return {
       graphs: {
-        fileImports: this.describeGraph(this.measureFileImports(context)),
+        fileImports: this.describeGraph(this.collectFileImports(context)),
         nestjsModules: this.describeGraph(moduleImports),
-        nxProjects: this.describeGraph(this.measureProjects(context)),
+        nxProjects: this.describeGraph(this.collectNxDependencies(context)),
       },
       projects: context.covered.map((project) => ({
         name: project.name,

@@ -4,6 +4,7 @@ import type { NxProjectGraph } from "../../../neighborhood/neighborhood.types";
 import type { NestjsExploredModule } from "../../../nestjs-project/nestjs-project.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
+  Neighborhood,
   NestjsModuleGraph,
   PythonImportGraph,
   TypescriptImportGraph,
@@ -12,7 +13,9 @@ import type {
 
 /** The graphs a run has built, by project name. */
 export interface BuiltGraphs {
-  readonly nestjs: Map<string, BuiltModuleGraph>;
+  /** By the project's name, then those of the projects it was drawn among. */
+  readonly neighborhoods: Map<string, Neighborhood>;
+  readonly nestjs: Map<string, Promise<BuiltModuleGraph>>;
   /** By the names of the projects each was drawn over. */
   readonly nx: Map<string, WorkspaceGraph>;
   readonly python: Map<string, PythonImportGraph>;
