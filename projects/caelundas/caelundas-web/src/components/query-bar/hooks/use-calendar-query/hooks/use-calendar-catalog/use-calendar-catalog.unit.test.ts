@@ -22,16 +22,12 @@ function kinds(...names: string[]): unknown[] {
 /** What each view but All Events holds: its rules, groups and sorts. */
 const LINKS = [
   {
-    fields: ["simple-aspect"],
+    fields: ["event-subtype", "body"],
     id: "aspects",
-    rules: [kinds("simple-aspect"), ...WITHOUT_MOON_OR_MINOR],
-    sort: ["simple-aspect", "body"],
-  },
-  {
-    fields: ["compound-aspect"],
-    id: "compound-aspects",
-    rules: [kinds("compound-aspect"), ...WITHOUT_MOON_OR_MINOR],
-    sort: ["compound-aspect", "body"],
+    rules: [
+      kinds("simple-aspect", "compound-aspect"),
+      ...WITHOUT_MOON_OR_MINOR,
+    ],
   },
   {
     fields: ["sign", "body"],
@@ -117,7 +113,7 @@ describe(useCalendarCatalog, () => {
 
     it.each(LINKS)(
       "holds only its own fields in the $id view, without the boundaries",
-      ({ fields, id, rules, sort = fields }) => {
+      ({ fields, id, rules }) => {
         const search = VIEWS.find((view) => view.id === id)?.search;
 
         expect(
@@ -132,7 +128,7 @@ describe(useCalendarCatalog, () => {
         ]);
         expect(search?.grouping?.levels).toStrictEqual(fields);
         expect(search?.sorting?.levels).toStrictEqual(
-          sort.map((field) => ({ field, order: "ASCENDING" })),
+          fields.map((field) => ({ field, order: "ASCENDING" })),
         );
       },
     );
