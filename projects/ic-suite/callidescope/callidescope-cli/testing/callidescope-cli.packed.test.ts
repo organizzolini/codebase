@@ -180,6 +180,32 @@ describe("the packed callidescope command", () => {
     expect(result.stderr).toContain("compare [options]");
   });
 
+  it("prints JSON alone on standard output while core and output log", async () => {
+    expect.hasAssertions();
+
+    const directory = writeWorkspace();
+
+    writeFileTree(directory, {
+      "packages/readable/callidescope.config.js": PROJECT_CONFIGURATION.replace(
+        "markdown: undefined",
+        'markdown: { path: "report.md" }',
+      ),
+    });
+
+    const result = await callidescope(directory, [
+      "measure",
+      "--format",
+      "json",
+      "--write",
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toHaveProperty("projects");
+    // The first line is logged by `core`, the second by `output`.
+    expect(result.stderr).toContain("Resolved entry points");
+    expect(result.stderr).toContain("Wrote a report");
+  });
+
   it("measures, compares and traces a repository outside the workspace", async () => {
     expect.hasAssertions();
 
