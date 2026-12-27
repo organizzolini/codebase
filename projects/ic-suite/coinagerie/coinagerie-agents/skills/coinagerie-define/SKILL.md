@@ -106,12 +106,12 @@ installed now.
 The report opens with counts, such as `1 moved · 1 redefined · 2 created
 (1 undefined) · 1 deleted`, then a section for each kind that has words:
 
-| Section       | Means                                                            | Shown as                                                                     |
-| ------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Moved**     | a word left one project and joined another                       | the route, `widgets` → `gadgets`; before and after if the definition changed |
-| **Redefined** | a project kept the word under another definition                 | before and after                                                             |
-| **Created**   | a project gained a word it did not have                          | `(undefined)` ones first, the others with their definition                   |
-| **Deleted**   | a project's code no longer uses the word, and no other gained it | the word only, not its definition                                            |
+| Section       | Means                                                            | Shown as                                                                                           |
+| ------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Moved**     | a word left one project and joined another                       | the route, `widgets` → `gadgets`; undefined ones first; before and after if the definition changed |
+| **Redefined** | a project kept the word under another definition                 | before and after                                                                                   |
+| **Created**   | a project gained a word it did not have                          | `(undefined)` ones first, the others with their definition                                         |
+| **Deleted**   | a project's code no longer uses the word, and no other gained it | the word only, not its definition                                                                  |
 
 - **undefined** means the project's glossaries, at the head or in the working
   tree, give the word no definition. Those are the ones to write.
@@ -119,8 +119,9 @@ The report opens with counts, such as `1 moved · 1 redefined · 2 created
   read their definition before writing a new one.
 - Definitions come from each project's glossaries. A glossary entry the code
   does not use is not a word, and a change of line wrapping is not a change.
-- A moved folder or renamed project is followed when git sees its
-  `package.json` or `project.json` as renamed, and reports nothing by itself.
+- A project is followed to another folder when its name stayed, or when over
+  half of its files moved there, and reports nothing by itself. Any other is
+  one project deleted and one created.
 
 ## Step 2: define each word
 
