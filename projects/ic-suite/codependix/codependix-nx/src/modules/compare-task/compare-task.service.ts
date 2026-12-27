@@ -105,7 +105,7 @@ export class CompareTaskService {
   // 🌎 Public Methods
 
   /** Publishes what one run compares, or that there is nothing to. */
-  public async publishComparison(args: CompareTaskArguments): Promise<void> {
+  public async runExecutor(args: CompareTaskArguments): Promise<void> {
     const destination = this.comparisonDeliveryService.readDestination({
       maximumCharacters: args.options.maximumCharacters,
       output: args.options.output,

@@ -60,7 +60,7 @@ export class ConfigurationLoaderService {
       return JSON.parse(await readFile(args.configurationPath, "utf8"));
     }
 
-    // The Nx daemon outlives an edit, so a cached module would be read stale.
+    // The Nx daemon outlives an edit. This rereads TypeScript; native `.js` and imported JSON stay cached.
     const jiti = createJiti(fileURLToPath(import.meta.url), {
       moduleCache: false,
     });

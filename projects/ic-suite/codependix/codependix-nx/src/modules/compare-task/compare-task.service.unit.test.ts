@@ -73,7 +73,7 @@ describe(CompareTaskService, () => {
   });
 
   it("compares the one project it is given", async () => {
-    await service.publishComparison({
+    await service.runExecutor({
       context,
       options: {
         configuration: CONFIGURATION,
@@ -101,7 +101,7 @@ describe(CompareTaskService, () => {
       formerDirectories: [],
     });
 
-    await service.publishComparison({
+    await service.runExecutor({
       context,
       options: { configuration: CONFIGURATION },
     });

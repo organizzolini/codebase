@@ -72,7 +72,7 @@ src/index.ts — createNodes → PluginService.inferTargets
 
 src/executors/measure/executor.ts → RunService.measureWorkspace → GateService.judgeRun
 
-src/executors/compare/executor.ts → CompareTaskService.publishComparison
+src/executors/compare/executor.ts → CompareTaskService.runExecutor
 
 src/executors/measure/batch-executor.ts → BatchService.planRuns
   └─ RunService.measureWorkspace once per planned run → BatchService.settleRun
