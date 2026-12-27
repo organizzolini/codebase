@@ -139,6 +139,16 @@ describe(BoundaryFailureService, () => {
     expect(failure.ownerProject).toBe("lexico-db");
   });
 
+  it("reads the frames of what an error was caused by", () => {
+    const cause = buildError([
+      "/workspace/packages/lexico-db/src/word.entity.ts:3:1",
+    ]);
+
+    expect(
+      collect(new Error("Could not load lexico-cli", { cause })).ownerProject,
+    ).toBe("lexico-db");
+  });
+
   it("names the owner from a frame written as a path in parentheses", () => {
     const failure = collect(
       buildError([

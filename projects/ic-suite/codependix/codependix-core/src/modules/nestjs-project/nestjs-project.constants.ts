@@ -1,4 +1,7 @@
+import { NestFactory } from "@nestjs/core";
+
 import type { NestApplicationOptions, Type } from "@nestjs/common";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -29,3 +32,7 @@ export const NESTJS_PROJECT_SYNTHETIC_IGNORED_MODULES: RegExp[] = [
 export const classOf = (module: {
   readonly metatype: Type<unknown>;
 }): Type<unknown> => module.metatype;
+
+/** A factory of this package's own: the shared one starts nothing for a project being loaded. */
+export const createNestFactory = (): typeof NestFactory =>
+  Reflect.construct(NestFactory.constructor, []) as typeof NestFactory;

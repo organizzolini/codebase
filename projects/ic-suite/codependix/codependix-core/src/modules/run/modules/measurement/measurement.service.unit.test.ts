@@ -1,6 +1,10 @@
-import { PythonService, TypescriptService } from "@codependix/input";
+import {
+  ConfigurationService,
+  PythonService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -16,6 +20,7 @@ import { WorkspaceGraphService } from "./modules/workspace-graph/workspace-graph
 
 import type { NxProject } from "../../../neighborhood/neighborhood.types";
 import type { MeasurementContext } from "./measurement.types";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const PROJECT: NxProject = { absoluteRoot: "/app", name: "app", tags: [] };
@@ -42,6 +47,7 @@ function buildContext(): MeasurementContext {
   return {
     builtGraphs: createBuiltGraphs(),
     configuration: {
+      exclude: [],
       nestjsRootModules: {},
       nestjsSourceFolder: undefined,
       projectDetection: "contents",
@@ -58,6 +64,8 @@ function buildContext(): MeasurementContext {
 }
 
 describe(MeasurementService, () => {
+  let configurationService: DeepMocked<ConfigurationService>;
+  let logger: BuiltTestingModule<unknown>["logger"];
   let moduleGraphService: DeepMocked<ModuleGraphService>;
   let nestjsProjectService: DeepMocked<NestjsProjectService>;
   let pythonService: DeepMocked<PythonService>;
@@ -65,6 +73,8 @@ describe(MeasurementService, () => {
   let typescriptService: DeepMocked<TypescriptService>;
 
   beforeEach(async () => {
+    configurationService = createMock<ConfigurationService>();
+    configurationService.isProjectExcluded.mockReturnValue(false);
     moduleGraphService = createMock<ModuleGraphService>();
     nestjsProjectService = createMock<NestjsProjectService>();
     pythonService = createMock<PythonService>();
@@ -95,23 +105,28 @@ describe(MeasurementService, () => {
       isolatedFileNames: ["index.ts"],
       projectName: "app",
     });
-    ({ instance: service } = await buildTestingModule(MeasurementService, {
-      providers: [
-        FileImportsWorkspaceGraphService,
-        NeighborhoodService,
-        NestjsModulesWorkspaceGraphService,
-        WorkspaceGraphService,
-        { provide: ModuleGraphService, useValue: moduleGraphService },
-        { provide: NestjsProjectService, useValue: nestjsProjectService },
-        { provide: PythonService, useValue: pythonService },
-        { provide: TypescriptService, useValue: typescriptService },
-      ],
-    }));
+    ({ instance: service, logger } = await buildTestingModule(
+      MeasurementService,
+      {
+        providers: [
+          FileImportsWorkspaceGraphService,
+          NeighborhoodService,
+          NestjsModulesWorkspaceGraphService,
+          WorkspaceGraphService,
+          { provide: ConfigurationService, useValue: configurationService },
+          { provide: ModuleGraphService, useValue: moduleGraphService },
+          { provide: NestjsProjectService, useValue: nestjsProjectService },
+          { provide: PythonService, useValue: pythonService },
+          { provide: TypescriptService, useValue: typescriptService },
+        ],
+      },
+    ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MeasurementService, {
       mocks: [
+        ConfigurationService,
         FileImportsWorkspaceGraphService,
         ModuleGraphService,
         NeighborhoodService,
@@ -124,6 +139,68 @@ describe(MeasurementService, () => {
     });
 
     expect(instance).toBeInstanceOf(MeasurementService);
+  });
+
+  it("reads no excluded project at any level", () => {
+    const context = buildContext();
+    configurationService.isProjectExcluded.mockImplementation(
+      ({ projectName, projectRoot }) =>
+        projectName === "lib" && projectRoot === "lib",
+    );
+
+    service.listNestjsProjects(context, [PROJECT, OTHER]);
+    service.listPythonProjects(context, [PROJECT, OTHER]);
+    service.listTypescriptProjects(context, [PROJECT, OTHER]);
+
+    expect(nestjsProjectService.discoverProjects).toHaveBeenCalledWith(
+      [PROJECT],
+      context.configuration,
+      "/",
+    );
+    expect(pythonService.discoverProjects).toHaveBeenCalledWith(
+      [PROJECT],
+      context.configuration,
+    );
+    expect(typescriptService.discoverProjects).toHaveBeenCalledWith(
+      [PROJECT],
+      "tsconfig.json",
+    );
+  });
+
+  it("names each project that holds nothing to judge, once, with the reason", async () => {
+    const context = buildContext();
+    const empty = {
+      edges: [],
+      fileNames: [],
+      isolatedFileNames: [],
+      projectName: "app",
+    };
+    pythonService.buildGraph.mockReturnValue(empty);
+    typescriptService.buildGraph.mockReturnValue(empty);
+    moduleGraphService.buildGraph.mockReturnValue({
+      ambientModuleNames: [],
+      edges: [],
+      isolatedModuleNames: [],
+      nodes: [],
+      projectName: "app",
+    });
+    nestjsProjectService.explainMissingModules.mockReturnValue(
+      "/app/lib does not exist",
+    );
+
+    for (const _reader of ["first", "second"]) {
+      await service.listNestjsProjects(context, [PROJECT])[0]?.read();
+      service.listPythonProjects(context, [PROJECT])[0]?.read();
+      service.listTypescriptProjects(context, [PROJECT])[0]?.read();
+    }
+
+    expect(
+      vi.mocked(logger.info).mock.calls.map((call) => call[2]),
+    ).toStrictEqual([
+      { project: "app", reason: "/app/lib does not exist" },
+      { project: "app", reason: "no .py file found" },
+      { project: "app", reason: "tsconfig.json names no source file" },
+    ]);
   });
 
   it("builds no project's graph before it is read", () => {

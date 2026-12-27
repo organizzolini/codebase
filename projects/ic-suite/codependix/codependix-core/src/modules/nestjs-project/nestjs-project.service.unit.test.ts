@@ -1,6 +1,10 @@
 import path from "node:path";
 
-import { NestjsSourceService, TypescriptService } from "@codependix/input";
+import {
+  ModuleClassesService,
+  NestjsSourceService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,15 +21,21 @@ import type {
   NestjsProject,
 } from "./nestjs-project.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
-import type { ModuleFile } from "@codependix/input";
+import type { ImportFile, ModuleFile } from "@codependix/input";
 import type { INestApplicationContext } from "@nestjs/common";
 
 /** Imports a module file as the test runner compiles it. */
 const LOADER = {
   provide: TypescriptService,
   useValue: {
-    importFile: async ({ fileName }: { fileName: string }): Promise<unknown> =>
-      import(fileName),
+    loadProject: async <Result>(
+      _project: NestjsProject,
+      load: (importFile: ImportFile) => Promise<Result>,
+    ): Promise<Result> =>
+      load(
+        async (fileName) =>
+          (await import(fileName)) as Readonly<Record<string, unknown>>,
+      ),
   },
 };
 
@@ -69,7 +79,14 @@ let containerModules: [name: string, imports: string[]][] = [];
 /** Root modules the mocked container was built from, in call order. */
 const exploredRootModules: unknown[] = [];
 
+/** The class behind `NestFactory`, whose own instance the service makes. */
+const factory = Object.getPrototypeOf(NestFactory) as typeof NestFactory;
+
 describe(NestjsProjectService, () => {
+  const createApplicationContext = vi.spyOn(
+    factory,
+    "createApplicationContext",
+  );
   let logger: BuiltTestingModule<unknown>["logger"];
   let service: NestjsProjectService;
   const nestjsSourceService = createMock<NestjsSourceService>();
@@ -80,6 +97,7 @@ describe(NestjsProjectService, () => {
       {
         providers: [
           LOADER,
+          ModuleClassesService,
           { provide: NestjsSourceService, useValue: nestjsSourceService },
         ],
       },
@@ -102,6 +120,7 @@ describe(NestjsProjectService, () => {
     const { instance } = await buildTestingModule(NestjsProjectService, {
       providers: [
         LOADER,
+        ModuleClassesService,
         { provide: NestjsSourceService, useValue: nestjsSourceService },
       ],
     });
@@ -113,6 +132,7 @@ describe(NestjsProjectService, () => {
     await expectLoggerContext(NestjsProjectService, {
       providers: [
         LOADER,
+        ModuleClassesService,
         { provide: NestjsSourceService, useValue: nestjsSourceService },
       ],
     });
@@ -284,7 +304,7 @@ describe(NestjsProjectService, () => {
 
     /** Records the root module the container was asked to build. */
     function mockApplicationContext(): void {
-      vi.spyOn(NestFactory, "createApplicationContext").mockImplementation(
+      createApplicationContext.mockImplementation(
         async (rootModule: unknown): Promise<INestApplicationContext> => {
           await Promise.resolve();
           exploredRootModules.push(rootModule);
@@ -344,7 +364,7 @@ describe(NestjsProjectService, () => {
         buildProject("testing/codependix-nestjs-modules.module.ts"),
       );
 
-      expect(NestFactory.createApplicationContext).toHaveBeenCalledWith(
+      expect(createApplicationContext).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ preview: true }),
       );

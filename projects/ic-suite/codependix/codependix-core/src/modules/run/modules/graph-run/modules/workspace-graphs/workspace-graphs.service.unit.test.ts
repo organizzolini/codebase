@@ -140,6 +140,7 @@ describe(WorkspaceGraphsService, () => {
     vi.mocked(configurationService.hasCommandLineSelection).mockReturnValue(
       false,
     );
+    vi.mocked(configurationService.isProjectExcluded).mockReturnValue(false);
     vi.mocked(typescriptService.discoverProjects).mockReturnValue([]);
     vi.mocked(typescriptService.buildProgram).mockReturnValue(
       createMock<TypescriptProjectProgram>(),

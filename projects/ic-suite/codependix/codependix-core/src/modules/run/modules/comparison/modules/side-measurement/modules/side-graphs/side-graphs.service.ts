@@ -164,6 +164,11 @@ export class SideGraphsService {
         .filter(
           (project) =>
             !isHeld(project, shared) &&
+            !this.configurationService.isProjectExcluded({
+              configuration,
+              projectName: project.name,
+              projectRoot: describeRoot(args.workingDirectory, project),
+            }) &&
             this.nestjsSourceService.isNestjsProject(project, {
               projectDetection: configuration.projectDetection,
               workingDirectory: args.workingDirectory,

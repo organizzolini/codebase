@@ -17,15 +17,15 @@ export const BOUNDARY_LEVEL_ORDER = [
   "python",
 ] as const satisfies readonly CodependixBoundaryLevel[];
 
-/** What no project is, for a level that has rules and nothing to judge. */
+/** What no project has, for a level that has rules and nothing to judge. */
 export const describeMissingProject = (
   level: Exclude<CodependixBoundaryLevel, "nxProjects">,
   projectTsconfigPath: string,
 ): string => {
   const missing = {
-    nestjsModules: "is a NestJS project",
-    python: "is a Python project",
-    typescript: `has a ${projectTsconfigPath}`,
+    nestjsModules: "is a NestJS project with a module",
+    python: "is a Python project with a .py file",
+    typescript: `has a ${projectTsconfigPath} that names a source file`,
   }[level];
 
   return `${level} declares rules, but no project of the workspace ${missing}, so none was judged.`;

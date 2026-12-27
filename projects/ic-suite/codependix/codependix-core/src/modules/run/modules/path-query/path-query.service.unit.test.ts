@@ -1,4 +1,8 @@
-import { PythonService, TypescriptService } from "@codependix/input";
+import {
+  ConfigurationService,
+  PythonService,
+  TypescriptService,
+} from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +24,7 @@ import type { TypescriptProjectProgram } from "@codependix/input";
 
 describe(PathQueryService, () => {
   let service: PathQueryService;
+  let configurationService: ConfigurationService;
   let workspaceGraphService: WorkspaceGraphService;
   let typescriptService: TypescriptService;
   let pythonService: PythonService;
@@ -74,6 +79,7 @@ describe(PathQueryService, () => {
   }
 
   beforeAll(async () => {
+    configurationService = createMock<ConfigurationService>();
     workspaceGraphService = createMock<WorkspaceGraphService>();
     typescriptService = createMock<TypescriptService>();
     pythonService = createMock<PythonService>();
@@ -87,6 +93,7 @@ describe(PathQueryService, () => {
       providers: [
         MeasurementService,
         NeighborhoodService,
+        { provide: ConfigurationService, useValue: configurationService },
         { provide: WorkspaceGraphService, useValue: workspaceGraphService },
         { provide: TypescriptService, useValue: typescriptService },
         { provide: PythonService, useValue: pythonService },
@@ -105,6 +112,7 @@ describe(PathQueryService, () => {
   });
 
   beforeEach(() => {
+    configurationService.isProjectExcluded = () => false;
     typescriptService.discoverProjects = () => [
       {
         absoluteRoot: "/root/package-a",
@@ -167,6 +175,7 @@ describe(PathQueryService, () => {
       providers: [
         MeasurementService,
         NeighborhoodService,
+        { provide: ConfigurationService, useValue: configurationService },
         { provide: WorkspaceGraphService, useValue: workspaceGraphService },
         { provide: TypescriptService, useValue: typescriptService },
         { provide: PythonService, useValue: pythonService },

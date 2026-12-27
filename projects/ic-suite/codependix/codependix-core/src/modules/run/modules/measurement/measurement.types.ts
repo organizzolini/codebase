@@ -42,6 +42,7 @@ export interface MeasurementContext {
   readonly builtGraphs: BuiltGraphs;
   readonly configuration: Pick<
     ResolvedCodependixConfiguration,
+    | "exclude"
     | "nestjsRootModules"
     | "nestjsSourceFolder"
     | "projectDetection"

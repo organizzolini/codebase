@@ -716,7 +716,7 @@ describe(BranchComparisonService, REPOSITORY, () => {
     repository.write({ "packages/app/src/app.module.ts": "export {};\n" });
 
     await expect(repository.compare()).rejects.toThrow(
-      /the side before the branch could not be measured: .*graph of app could not be built: broken at base/,
+      /the side before the branch could not be measured: .*graph of app could not be built: .*broken at base/,
     );
   });
 
