@@ -4,11 +4,8 @@ import {
   QueryResults,
 } from "@codebase/presentation";
 
-import {
-  describeFailure,
-  readLevel,
-  readRows,
-} from "../../meanders-page.utilities";
+import { useMeandersFailure } from "../../hooks/use-meanders-failure/use-meanders-failure";
+import { useMeandersReads } from "../../hooks/use-meanders-reads/use-meanders-reads";
 import { MeanderEntry } from "../meander-entry/meander-entry";
 
 import type { UseMeandersQueryResult } from "../../hooks/use-meanders-query/use-meanders-query.types";
@@ -35,6 +32,8 @@ export function MeanderResults(
   const { className, query } = properties;
 
   // 🪝 Hooks
+  const { describeFailure } = useMeandersFailure();
+  const { readLevel, readRows } = useMeandersReads();
 
   // 🏗 Setup
   const { unknownError } = query;

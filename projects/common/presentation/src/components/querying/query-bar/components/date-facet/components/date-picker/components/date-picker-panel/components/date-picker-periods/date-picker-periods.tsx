@@ -2,12 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "../../../../../../../../../../ui/button";
-import {
-  formatGridCursor,
-  getGridCursor,
-  listPeriodCells,
-  shiftGridCursor,
-} from "../../date-picker-panel.utilities";
+import { useDatePeriods } from "../../hooks/use-date-periods/use-date-periods";
 
 import type { DateRangeValue, GridMode } from "../../../../date-picker.types";
 import type { ReactNode } from "react";
@@ -35,6 +30,8 @@ export function DatePickerPeriods(
   const { className, mode, onSelect, range } = properties;
 
   // 🪝 Hooks
+  const { formatGridCursor, getGridCursor, listPeriodCells, shiftGridCursor } =
+    useDatePeriods();
   const [cursor, setCursor] = useState(() => getGridCursor(mode, range));
 
   // 🏗 Setup

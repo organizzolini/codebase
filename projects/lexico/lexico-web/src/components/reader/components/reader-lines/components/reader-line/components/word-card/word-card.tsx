@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef as useReference,
-  useState,
-} from "react";
+import { useEffect, useRef as useReference, useState } from "react";
 
 import {
   Popover,
@@ -12,8 +7,8 @@ import {
 } from "@codebase/presentation";
 
 import { WordDetail } from "./components/word-detail/word-detail";
+import { useWordCandidates } from "./hooks/use-word-candidates/use-word-candidates";
 import { useWordCard } from "./hooks/use-word-card/use-word-card";
-import { getWordCandidates } from "./word-card.utilities";
 
 import type {
   WordCandidate,
@@ -50,6 +45,7 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
   const isSuppressed = properties.isHistoryOpen === true;
 
   // 🪝 Hooks
+  const { getWordCandidates } = useWordCandidates();
   const word = useWordCard();
 
   const [candidates, setCandidates] = useState<null | WordCandidate[]>(null);
@@ -64,35 +60,33 @@ export function WordCard(properties: Readonly<WordCardProperties>): ReactNode {
   const selected = word.chooseCandidate(candidates, chosen);
 
   // 💪 Handlers
-  const handleOpenChange = useCallback(
-    (isOpening: boolean): void => {
-      setIsOpen(isOpening && !isSuppressed);
-      if (!isOpening) {
-        return;
-      }
-      if (candidates !== null) {
-        onLookup?.(word.summarizeLookup(candidates, false, chosen));
-        return;
-      }
+  // A plain function: the hook's words are new on each render.
+  const handleOpenChange = (isOpening: boolean): void => {
+    setIsOpen(isOpening && !isSuppressed);
+    if (!isOpening) {
+      return;
+    }
+    if (candidates !== null) {
+      onLookup?.(word.summarizeLookup(candidates, false, chosen));
+      return;
+    }
 
-      setHasFailed(false);
-      const signal = leaving.current?.signal;
+    setHasFailed(false);
+    const signal = leaving.current?.signal;
 
-      getWordCandidates(token.id, signal).then(
-        (found) => {
-          setCandidates(found);
-          onLookup?.(word.summarizeLookup(found, false, null));
-        },
-        () => {
-          if (signal?.aborted === true) return;
+    getWordCandidates(token.id, signal).then(
+      (found) => {
+        setCandidates(found);
+        onLookup?.(word.summarizeLookup(found, false, null));
+      },
+      () => {
+        if (signal?.aborted === true) return;
 
-          setHasFailed(true);
-          onLookup?.(word.summarizeLookup(null, true, null));
-        },
-      );
-    },
-    [candidates, chosen, isSuppressed, leaving, onLookup, token.id, word],
-  );
+        setHasFailed(true);
+        onLookup?.(word.summarizeLookup(null, true, null));
+      },
+    );
+  };
 
   // ♻️ Lifecycle
   useEffect(() => {

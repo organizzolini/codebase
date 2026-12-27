@@ -1,13 +1,22 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { AttributeState } from "./attribute-state";
 
 import type { QueryState } from "../../../../query-bar.types";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 

@@ -1,6 +1,6 @@
 import { useRef as useReference } from "react";
 
-import { noteFailures } from "../../../../query-bar.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 
 import type {
   UseOptionRequestsOptions,
@@ -18,6 +18,7 @@ export function useOptionRequests(
   const { failedAttributes, onLoadOptions, unloaded } = options;
 
   // 🪝 Hooks
+  const { noteFailures } = useQueryCatalog();
   const requested = useReference(new Set<string>());
   const lastFailed = useReference<readonly string[]>([]);
 

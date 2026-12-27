@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { splitLevels } from "@codebase/presentation";
+import { useAttributeIndex } from "@codebase/presentation";
 
 import {
   expandQuery,
@@ -25,7 +25,6 @@ import type {
 } from "../../../../../../graphql/generated/operations";
 import type {
   GroupingWrite,
-  LevelsGrouping,
   SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { LayoutContext } from "../../../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog.types";
@@ -33,7 +32,7 @@ import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
 } from "./use-index-calendar.types";
-import type { Attribute, QueryFilterRule } from "@codebase/presentation";
+import type { QueryFilterRule } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -46,9 +45,10 @@ export function useIndexCalendar(
   const { attributes = [], facets = [], page, query, search = {} } = options;
   const { onChange, value } = query;
   const opening = readOpeningLayout(search.layout);
-  const { day } = readDateView(readDates(search.filtering?.rules), opening);
+  const day = readDay(search.filtering?.rules, opening);
 
   // 🪝 Hooks
+  const { splitLevels } = useAttributeIndex();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -82,7 +82,8 @@ export function useIndexCalendar(
           value.grouping?.levels === undefined
             ? defaultGroup(fields)
             : value.grouping;
-        const grouping = write(splitGrouping(held, field, offered));
+        const levels = splitLevels(offered, held.levels, { field });
+        const grouping = write({ ...held, levels });
 
         onChange({ ...value, grouping });
       }) satisfies GroupingWrite,
@@ -93,12 +94,16 @@ export function useIndexCalendar(
           layout: opening,
         });
         const held = value.sorting?.levels ?? [];
-        const next = write(splitSort(held, field, offered));
+        const next = write(
+          splitSort(held, (level) =>
+            splitLevels(offered, [level], { field, strip: "sort" }),
+          ),
+        );
 
         onChange({ ...value, sorting: next && { levels: next } });
       }) satisfies SortWrite,
     }),
-    [attributes, fields, onChange, opening, value],
+    [attributes, fields, onChange, opening, splitLevels, value],
   );
 
   // ♻️ Lifecycle
@@ -126,27 +131,23 @@ function expandSort(
     ?.levels;
 }
 
-/** The link's grouping with any root holding the pick written out, for a writer to change. */
-function splitGrouping(
-  { levels, ...grouping }: Readonly<LevelsGrouping>,
-  field: string,
-  attributes: readonly Attribute[],
-): LevelsGrouping {
-  return { ...grouping, levels: splitLevels(attributes, levels, { field }) };
+/** The day the link's date rules open a layout on. */
+function readDay(
+  rules: Parameters<typeof readDates>[0],
+  layout: Parameters<typeof readDateView>[1],
+): ReturnType<typeof readDateView>["day"] {
+  return readDateView(readDates(rules), layout).day;
 }
 
-/** The link's sort with any root holding the pick written out, its order kept by each. */
+/** A sort with any root holding the pick written out, its order kept by each. */
 function splitSort(
   sort: readonly SortLevelInput[],
-  field: string,
-  attributes: readonly Attribute[],
+  toSlugs: (level: string) => readonly string[],
 ): SortLevelInput[] {
   const split = new Map<string, SortLevelInput>();
 
-  for (const { field: level, order } of sort) {
-    const slugs = splitLevels(attributes, [level], { field, strip: "sort" });
-
-    for (const slug of slugs) {
+  for (const { field, order } of sort) {
+    for (const slug of toSlugs(field)) {
       if (!split.has(slug)) split.set(slug, { field: slug, order });
     }
   }

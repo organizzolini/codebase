@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { hasBox } from "../../../../query-menu-tree.utilities";
+import { useMenuValues } from "../../../../hooks/use-menu-values/use-menu-values";
 import { QueryOptionBox } from "../query-option-box/query-option-box";
 import { QueryOptionLink } from "../query-option-link/query-option-link";
 
@@ -10,6 +10,7 @@ import { QueryOptionColor } from "./components/query-option-color/query-option-c
 import { QueryOptionSlider } from "./components/query-option-slider/query-option-slider";
 import { useInputTabStop } from "./hooks/use-input-tab-stop/use-input-tab-stop";
 
+import type { UseMenuValuesResult } from "../../../../hooks/use-menu-values/use-menu-values.types";
 import type {
   QueryMenuRow,
   QueryOptionTree,
@@ -44,13 +45,14 @@ export function QueryOptionLine(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox } = useMenuValues();
   const slot = useInputTabStop(tree.active === row.key);
 
   // 🏗 Setup
   const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
   const content = (
     <>
-      {toMark(row, checked, tree)}
+      {toMark(row, checked, { hasBox, tree })}
       {node.icon === undefined ? null : (
         <span
           aria-hidden="true"
@@ -174,7 +176,10 @@ function toLinks(
 function toMark(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
-  tree: QueryOptionTree,
+  {
+    hasBox,
+    tree,
+  }: Readonly<{ hasBox: UseMenuValuesResult["hasBox"]; tree: QueryOptionTree }>,
 ): ReactNode {
   const { multiple } = tree;
   const isOff = tree.isCapped?.(row) === true;

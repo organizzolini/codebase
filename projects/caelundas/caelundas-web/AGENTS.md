@@ -296,7 +296,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   strip; `expandQuery` writes it out as the attributes the layout offers (`toLayoutAttributes`) before
   anything reads levels or sorts, so the API never sees a root there, and sends at most 8 sorts. The event
   menu, column headers and chart sort buttons instead change the link's own levels (`GroupingWrite`,
-  `SortWrite`), writing out only a root that holds the pick (`splitLevels`). Filter sends a root as it is.
+  `SortWrite`), writing out only a root that holds the pick (`useAttributeIndex`'s `splitLevels`). Filter sends a root as it is.
 - Unselecting a table column also drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes the page
   back to the first.
 - **The bar and the sheet.** Below 768 pixels, and on a desktop with Compact query controls (`display`
@@ -649,7 +649,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   link. No click may write a link the schema refuses, so every control writes through the
   strips' one `onChange`, never a writer of its own. The timeline's
   scale is the smallest that covers the range (`fitScale`). The date facet, in the Filter
-  strip, holds the picker and the arrows: presentation's `toDateFacet`. `calendarEvents` and `attributes` receive the visible
+  strip, holds the picker and the arrows: presentation's `useDateFacet`. `calendarEvents` and `attributes` receive the visible
   window, a day wider either side, as a `date` condition first in `filtering`.
   The date rule's `values` may instead be one word (`this-week`, `this-month`,
   `this-year`). `readDates` (`date-rules.utilities.ts`) turns it into days around the

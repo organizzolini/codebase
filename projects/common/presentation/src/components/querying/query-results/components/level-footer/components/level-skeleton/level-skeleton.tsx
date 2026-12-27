@@ -2,7 +2,7 @@ import { cn } from "cn";
 
 import { Skeleton } from "../../../../../../ui/skeleton";
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { toCardGrid, toIndent } from "../../../../query-results.utilities";
+import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
 
 import {
   BAR_CLASS_NAME,
@@ -58,6 +58,7 @@ export function LevelSkeleton(
   } = properties;
 
   // 🪝 Hooks
+  const { toCardGrid, toIndent } = useResultFormat();
 
   // 🏗 Setup
   const places = Array.from(

@@ -112,8 +112,9 @@ rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them i
 it keeps. An `ANY` rule with no values is finished: a rule is unfinished only
 when its operator is not in `VALUE_OPTIONAL_OPERATORS`
 (`querying/query-bar/`) and its values are blank.
-`findUnknownSlug` checks it against the catalog, `toChosen` leaves out defaults,
-and its hooks take `value` and `onChange`, which the page wires to its router.
+`useQuerySlices` gives `findUnknownSlug`, which checks it against the catalog,
+and `toChosen`, which leaves out defaults, and its hooks take `value` and
+`onChange`, which the page wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
@@ -150,9 +151,9 @@ place. Pass `timeZone` for date inputs and `total` for the last page and the
 sheet's closing button.
 
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
-`withRequiredFilters` (`querying/query-link/`) before anything reads by the query,
+`withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
 so that all share one read key. The bar never removes the last rule meeting one:
-route a new way of changing rules through `keepRequired`.
+route a new way of changing rules through `useAttributePicks`' `keepRequired`.
 
 A range rule with `negated` holds everything not in `[start, end)`, records with
 no value included: the API gets the range under a `not`. A `ViewStrip` given
@@ -163,7 +164,8 @@ calling `onChange`.
 results nest: the filter alone narrows them. A filter's field names an attribute
 before a grouping step of the same slug. A root in Group stands for its groupable attributes: count a
 grouping's depth by `expandLevels(attributes, levels)`, and a page that changes
-one attribute itself writes out the root holding it first, with `splitLevels`.
+one attribute itself writes out the root holding it first, with
+`useAttributeIndex`'s `splitLevels`.
 `defaultGroup`'s levels are drawn while the query has no grouping: a level added
 takes their place, and they alone are never written. `limits` caps what a query
 holds.
@@ -178,7 +180,7 @@ name; one not itself selectable is a branch whose box picks its values.
 every leaf beneath. A view's `query` is what picking it sets, and the strip says
 Custom once filter, group, sort or another slice it sets differs.
 
-**Date range.** `toDateFacet` makes a strip's facet of the days shown, from a
+**Date range.** `useDateFacet`'s `toDateFacet` makes a strip's facet of the days shown, from a
 `FilterDateRange`: back, the range button, forward, and Today while
 `navigation.isToday` is not set. With a `picker`, the range button opens the date
 picker, by day, week, month or year, none smaller than `smallest`; every pick
@@ -236,20 +238,22 @@ for a sheet to draw. A typed attribute's inputs are not drawn inside: the caller
 `renderValuePanel` draws a `ValuePanel`, with the time zone, so `QueryBar` and
 whoever else holds the menu stay within a page's component-depth limit.
 
-Callable depth is 3, so a function that calls helpers, such as `toggleFilter`,
-`toggleLevel`, `pickedSlugs`, `toPlaces` or `indexAttributes`, is called by a
-component directly, and its helpers are leaves that loop rather than take
-callbacks, as a row's are. `AttributeRow` tries each tick itself to say why a limit
-refuses it. Whoever draws `FacetActions`, `FacetOperator` or `RowActions` calls
-`indexAttributes` once and passes the index.
+Callable depth is 3, so a function that calls helpers, such as `useLevelToggle`'s
+`toggleLevel`, `useAttributePicks`' `toggleFilter`, `pickedSlugs` or `toPlaces`,
+or `useAttributeIndex`'s `indexAttributes`, is called by a component directly, and
+its helpers are leaves that loop rather than take callbacks, as a row's are.
+`AttributeRow` tries each tick itself to say why a limit refuses it. Whoever draws
+`FacetActions`, `FacetOperator` or `RowActions` calls `indexAttributes` once and
+passes the index.
 
-**Facet actions.** What an action does is a plain function (`moveLevel`,
+**Facet actions.** `useFacetEdits` gives what each action does (`moveLevel`,
 `keepOnly`, `removeFacet`, `reverseLevel`, `joinWithOr`), which gives the query
-itself where it can do nothing; `listChoices` lists the operators or grouping
-steps, drawn by `FacetOperator`, and `toFacetName` words a facet for strips,
-menus and sheets. `onOr(either, field)` asks the caller to open `AttributeMenu`
-with that `either`, on that attribute; as it closes, run `tidyFilters`, which
-makes an `either` of one part plain.
+itself where it can do nothing; `useOperatorChoices`' `listChoices` lists the
+operators or grouping steps, drawn by `FacetOperator`, and `useFacetName`'s
+`toFacetName` words a facet for strips, menus and sheets. `onOr(either, field)`
+asks the caller to open `AttributeMenu` with that `either`, on that attribute; as
+it closes, run `useFacetEdits`' `tidyFilters`, which makes an `either` of one part
+plain.
 
 **Query sheet.** `QuerySheet`'s `variant` is `bottom` for a phone and `side` for
 Compact; the caller measures the screen. The bottom bar floats and leaves room
@@ -263,7 +267,8 @@ writes their ticks.
 its own (its children in the index) has them ticked under its inputs, headed
 Values (`ValuePanel`, so the sheet too). Their ticks are the tree's: one `IS`
 rule on the attribute, never read as `ANY` when all are ticked. A typed filter of
-the same attribute stands beside it (`isPickedRule` tells them apart): the inputs
+the same attribute stands beside it (`useAttributeIndex`'s
+`isPickedRule` tells them apart): the inputs
 never show or edit the one, nor the ticks the other, and any value is the
 inputs', so a ticked filter's facet offers none. A catalog that wants no such list leaves the values out. A
 `groupingSteps` item may carry `buckets`, which are ticked after the values. A

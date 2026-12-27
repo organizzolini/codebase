@@ -6,8 +6,9 @@ import {
 
 import { NumberEntry } from "./components/number-entry/number-entry";
 import { NumbersQueryBar } from "./components/numbers-query-bar/numbers-query-bar";
+import { useNumbersFailure } from "./hooks/use-numbers-failure/use-numbers-failure";
 import { useNumbersQuery } from "./hooks/use-numbers-query/use-numbers-query";
-import { describeFailure, readLevel, readRows } from "./numbers-page.utilities";
+import { useNumbersReads } from "./hooks/use-numbers-reads/use-numbers-reads";
 
 import type { NumbersCatalog } from "./numbers-page.types";
 import type {
@@ -39,6 +40,8 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { describeFailure } = useNumbersFailure();
+  const { readLevel, readRows } = useNumbersReads();
   const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup

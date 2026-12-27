@@ -1,11 +1,13 @@
-import { findRequired } from "../../../query-link/query-link.utilities";
-import { ARRANGEMENT_STRIPS, CUSTOM_VIEW } from "../../query-bar.constants";
-import { toSharedChoices } from "../presentation-strips/components/select-strip/select-strip.utilities";
-import { toShownView } from "../presentation-strips/components/view-strip/view-strip.utilities";
+import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useQuerySlices } from "../../../query-link/hooks/use-query-slices/use-query-slices";
+import { CUSTOM_VIEW } from "../../query-bar.constants";
+import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useSelectMenu } from "../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+import { useShownView } from "../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
 
-import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
+import { useSheetEntries } from "./hooks/use-sheet-entries/use-sheet-entries";
 
 import type { QueryMenuOptions } from "../../../query-strip/query-strip.types";
 import type { QueryCatalog } from "../../query-bar.types";
@@ -65,15 +67,23 @@ export function ArrangementSheet(
   const { displayRows, hidden = [] } = properties;
 
   // 🪝 Hooks
+  const attributeIndex = useAttributeIndex();
+  const { findOption, nameOf } = useQueryCatalog();
+  const { findRequired } = useQuerySlices();
+  const { toCloseLabel, toSheetEntries, toStrips } = useSheetEntries();
+  const { toShownView } = useShownView();
+  const { toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);
-  const view = toShownView(catalog.views, value, required) ?? CUSTOM_VIEW.slug;
+  const view =
+    toShownView(catalog.views, value, { findOption, required }) ??
+    CUSTOM_VIEW.slug;
   const { menus, onChange } = properties;
   const bound = { catalog, menus, onChange, total, value };
-  const choices = toSharedChoices(catalog);
+  const choices = toSharedChoices(catalog, attributeIndex);
   const listed = toSheetEntries(
-    { catalog, choices, hidden, value, view },
+    { catalog, choices, hidden, nameOf, value, view },
     (setting) => (
       <SheetSetting
         {...bound}
@@ -107,7 +117,7 @@ export function ArrangementSheet(
       onExpandAll={properties.onExpandAll}
       onLoadOptions={properties.onLoadOptions}
       renderValuePanel={properties.renderValuePanel}
-      strips={ARRANGEMENT_STRIPS.filter((strip) => !hidden.includes(strip))}
+      strips={toStrips(hidden)}
       value={value}
       variant={variant}
     />

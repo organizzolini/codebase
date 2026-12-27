@@ -1,16 +1,25 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { createElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readQuery } from "../../../../../query-link/query-link.utilities";
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { ValuePanel } from "./value-panel";
 
 import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type { Attribute } from "../../attribute-menu.types";
 import type { ValuePanelProperties } from "./value-panel";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 // 🔐 Private Constants
 

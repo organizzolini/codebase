@@ -1,9 +1,6 @@
 import { useRef as useReference, useState } from "react";
 
-import {
-  listDefaultOpen,
-  listPickedBranches,
-} from "../../query-menu-tree.utilities";
+import { useMenuRows } from "../use-menu-rows/use-menu-rows";
 
 import type { QueryMenuNode, QueryMenuRow } from "../../query-menu-tree.types";
 import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
@@ -19,6 +16,7 @@ export function useQueryMenuOpen(
   revealed: readonly string[] = [],
 ): UseQueryMenuOpenResult {
   // 🪝 Hooks
+  const { listDefaultOpen, listPickedBranches } = useMenuRows();
   // Each branch the reader opened or closed, and which.
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(
     new Map(),

@@ -1,11 +1,8 @@
+import { useMenuKeys } from "../../../../hooks/use-menu-keys/use-menu-keys";
 import {
   INPUT_SELECTOR,
   LINK_SELECTOR,
 } from "../../../../query-menu-tree.constants";
-import {
-  isModified,
-  pressInputOrLink,
-} from "../../../../query-menu-tree.utilities";
 
 import type {
   QueryMenuRow,
@@ -30,6 +27,7 @@ export function useQueryOptionHandlers(
   const { isLink } = options;
 
   // 🪝 Hooks
+  const { isModified, pressInputOrLink } = useMenuKeys();
 
   // 🏗 Setup
 

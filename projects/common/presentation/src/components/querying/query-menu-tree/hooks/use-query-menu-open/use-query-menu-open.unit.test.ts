@@ -1,11 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { listRows } from "../../query-menu-tree.utilities";
+import { useMenuRows } from "../use-menu-rows/use-menu-rows";
 
 import { useQueryMenuOpen } from "./use-query-menu-open";
 
 import type { QueryMenuNode } from "../../query-menu-tree.types";
+
+const { listRows } = renderHook(() => useMenuRows()).result.current;
 
 const LEAF = [{ label: "D", value: "d" }];
 

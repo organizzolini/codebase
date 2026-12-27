@@ -3,8 +3,8 @@ import { cn } from "cn";
 import { Button } from "../../../../../../../../../../ui/button";
 import { LOAD_FAILED_WORDS } from "../../../../../../../../query-bar.constants";
 import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
-import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
-import { listPaths } from "../../../../../../../attribute-menu/components/attribute-tree/attribute-tree.utilities";
+import { useAttributeRows } from "../../../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
+import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 import { SheetChip } from "../sheet-chip/sheet-chip";
 
@@ -33,6 +33,8 @@ export function AttributeValues(
 ): ReactNode {
   const { actions, className = "mb-2", onChange, onOpen } = properties;
   const { renderValuePanel, row, toIcon, view } = properties;
+  const { listPaths } = useAttributePaths();
+  const { toRows } = useAttributeRows();
   const { either, failed, index, limits, loading, query } = view;
   const { attribute, path } = row;
   const { slug } = attribute;

@@ -7,10 +7,9 @@ export type {
   RenderValuePanel,
   ValuePanelBinding,
 } from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
-export {
-  expandLevels,
-  splitLevels,
-} from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export { expandLevels } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+export type * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
 export * from "./components/querying/query-bar/components/attribute-query-strip/attribute-query-strip";
 export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
@@ -28,7 +27,8 @@ export type {
   DateRangeNavigation,
   FilterDateRange,
 } from "./components/querying/query-bar/components/date-facet/date-facet.types";
-export { toDateFacet } from "./components/querying/query-bar/components/date-facet/date-facet.utilities";
+export * from "./components/querying/query-bar/components/date-facet/hooks/use-date-facet/use-date-facet";
+export type * from "./components/querying/query-bar/components/date-facet/hooks/use-date-facet/use-date-facet.types";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/page-strip/page-strip";
@@ -54,11 +54,7 @@ export type {
   QuerySearchWay,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
-export {
-  nameOf,
-  setSlice,
-  toQueryInput,
-} from "./components/querying/query-bar/query-bar.utilities";
+export { toQueryInput } from "./components/querying/query-bar/query-bar.utilities";
 export { ApiError } from "./components/querying/query-client/query-client.constants";
 export type {
   QueryApi,
@@ -71,13 +67,14 @@ export {
 } from "./components/querying/query-client/query-client.utilities";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
+export * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog";
+export type * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog.types";
+export * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices";
+export type * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices.types";
 export type * from "./components/querying/query-link/query-link.types";
 export {
-  findUnknownSlug,
   readQuery,
-  toChosen,
   toPathKey,
-  withRequiredFilters,
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
@@ -98,14 +95,13 @@ export {
   toLevelOptions,
   toRowsOptions,
 } from "./components/querying/query-results/hooks/use-query-read/use-query-read.utilities";
+export * from "./components/querying/query-results/hooks/use-result-format/use-result-format";
+export type * from "./components/querying/query-results/hooks/use-result-format/use-result-format.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";
 export type * from "./components/querying/query-results/query-results.types";
-export {
-  formatValue,
-  toError,
-} from "./components/querying/query-results/query-results.utilities";
+export { toError } from "./components/querying/query-results/query-results.utilities";
 export * from "./components/querying/query-strip/query-strip";
 export type {
   QueryFacetModel,

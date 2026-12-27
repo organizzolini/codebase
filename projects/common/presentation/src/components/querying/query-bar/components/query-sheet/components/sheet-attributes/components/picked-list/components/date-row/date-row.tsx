@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { Fragment, useRef as useReference, useState } from "react";
 
 import { Button } from "../../../../../../../../../../ui/button";
-import { toDateFacet } from "../../../../../../../date-facet/date-facet.utilities";
+import { useDateFacet } from "../../../../../../../date-facet/hooks/use-date-facet/use-date-facet";
 import { TOUCH_SIZED } from "../../../../../../query-sheet.constants";
 
 import type { FilterDateRange } from "../../../../../../../date-facet/date-facet.types";
@@ -23,6 +23,7 @@ export interface DateRowProperties {
  */
 export function DateRow(properties: Readonly<DateRowProperties>): ReactNode {
   const { className = "flex flex-col", date } = properties;
+  const { toDateFacet } = useDateFacet();
   const facet = toDateFacet(date);
   const [range, ...rest] = facet.segments;
 
