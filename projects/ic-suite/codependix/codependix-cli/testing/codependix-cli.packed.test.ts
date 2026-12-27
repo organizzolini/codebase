@@ -147,6 +147,24 @@ describe("the packed codependix command", () => {
     expect(result.stderr).toContain("compare [options]");
   });
 
+  it("prints JSON alone on standard output while output logs", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository();
+    const result = await codependix(directory, [
+      "measure",
+      "--projects",
+      "a",
+      "--no-dependencies",
+      "--format",
+      "json",
+    ]);
+
+    expect(result.exitCode).toBe(0);
+    expect(JSON.parse(result.stdout)).toHaveProperty("boundaries");
+    expect(result.stderr).toContain("Verified every declared");
+  });
+
   it("measures, compares and finds a path in a workspace below its repository's root", async () => {
     expect.hasAssertions();
 
