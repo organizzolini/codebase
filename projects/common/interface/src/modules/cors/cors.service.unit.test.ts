@@ -22,8 +22,15 @@ describe(CorsService, () => {
 
     expect(
       new CorsService().getOptions(["https://app.example.com"]),
-    ).toStrictEqual({
-      origin: ["https://app.example.com"],
+    ).toStrictEqual({ origin: ["https://app.example.com"] });
+  });
+
+  it("keeps the preflight age it is given", () => {
+    expect.hasAssertions();
+
+    expect(new CorsService().getOptions([], { maxAge: 600 })).toStrictEqual({
+      maxAge: 600,
+      origin: [],
     });
   });
 

@@ -2,9 +2,17 @@
 
 Shared GraphQL package for the workspace's APIs and their clients, as
 [persistence](../persistence) is for Postgres. Modules for each side of the
-wire (`graphql-server` and `query-roots` for the API, `graphql-client` for its
+wire (`cors`, `graphql-server` and `query-roots` for the API, `graphql-client` for its
 client), each side behind its own entry so a client never imports the Nest
 decorators a server needs, and a command line that writes each API's schema.
+
+## cors
+
+From `@codebase/interface`: `CorsService.getOptions(origins)`, provided by
+`CorsModule`, gives the CORS options an API's bootstrap passes to `enableCors`.
+`*` allows every origin, an empty list allows none, and otherwise only the
+listed origins are allowed. A second argument sets `maxAge`, how many seconds
+a browser keeps a preflight.
 
 ## graphql-server
 

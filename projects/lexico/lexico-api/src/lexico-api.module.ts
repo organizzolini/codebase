@@ -4,11 +4,11 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { GraphQLModule } from "@nestjs/graphql";
 
+import { CorsModule } from "@codebase/interface";
 import { LexicoDatabaseModule } from "@codebase/lexico-db";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./lexico-api.constants";
-import { CorsModule } from "./modules/cors/cors.module";
 import { DictionaryModule } from "./modules/dictionary/dictionary.module";
 import { HealthModule } from "./modules/health/health.module";
 import { ORPHANED_GRAPHQL_TYPES } from "./modules/lexemes/lexemes.constants";
