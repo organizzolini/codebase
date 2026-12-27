@@ -28,6 +28,7 @@ const LINKS = [
       kinds("simple-aspect", "compound-aspect"),
       ...WITHOUT_MOON_OR_MINOR,
     ],
+    sort: ["event-subtype"],
   },
   {
     fields: ["sign", "body"],
@@ -113,7 +114,7 @@ describe(useCalendarCatalog, () => {
 
     it.each(LINKS)(
       "holds only its own fields in the $id view, without the boundaries",
-      ({ fields, id, rules }) => {
+      ({ fields, id, rules, sort = fields }) => {
         const search = VIEWS.find((view) => view.id === id)?.search;
 
         expect(
@@ -128,7 +129,7 @@ describe(useCalendarCatalog, () => {
         ]);
         expect(search?.grouping?.levels).toStrictEqual(fields);
         expect(search?.sorting?.levels).toStrictEqual(
-          fields.map((field) => ({ field, order: "ASCENDING" })),
+          sort.map((field) => ({ field, order: "ASCENDING" })),
         );
       },
     );

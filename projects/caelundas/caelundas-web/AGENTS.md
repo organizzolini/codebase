@@ -600,8 +600,8 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   `temporality-boundary`, a moment a span starts or ends on. Signs keeps whole
   transits (`sign-portion-whole`) and groups by Sign, then Body. Aspects
   holds simple and compound aspects alike, omits asteroids, points and the Moon and groups by Event Subtype, then
-  Body, the two kinds sharing no aspect field; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
-  by. The date, layout and display are untouched; the strip says Custom once
+  Body, each kind naming its aspects in a field of its own; Synodic by Synodic Stage, then Body. Each sorts by the fields it groups
+  by, but Aspects by Event Subtype alone: an aspect has several bodies, and a sort by Body would place each body's group by the others. The date, layout and display are untouched; the strip says Custom once
   the three differ from every view. A link with none of `filtering`, `grouping` and
   `sorting` redirects in place to Signs inside the route's `beforeLoad`, after
   reading the attributes (`readOpeningView`); an omitted `filtering` when `grouping` or

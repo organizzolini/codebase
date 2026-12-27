@@ -86,14 +86,10 @@ export const VIEWS: readonly ViewLink[] = [
           WITHOUT_BOUNDARIES,
         ],
       },
-      // The kinds share no aspect field, so grouping by one leaves the other kind under Other.
+      // Each kind names its aspects in a field of its own, so grouping by either leaves the other kind under Other.
       grouping: { levels: ["event-subtype", "body"] },
-      sorting: {
-        levels: [
-          { field: "event-subtype", order: "ASCENDING" },
-          { field: "body", order: "ASCENDING" },
-        ],
-      },
+      // Sorting by body would place each body by its aspects' other bodies.
+      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
     },
   },
   {
