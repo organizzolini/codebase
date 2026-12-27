@@ -1,11 +1,18 @@
 import { useCallback } from "react";
 
+import {
+  expandGrouping,
+  useQueryCatalog,
+  useShownView,
+} from "@codebase/presentation";
+
 import { TOTAL_DURATION_NAME } from "../../../../../calendar-frame/events-api.constants";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import {
   isMetricName,
   resolveMetrics,
 } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { DEFAULT_SORT, ROOT_PREFIX } from "../../../../query-string.constants";
 import {
@@ -22,10 +29,7 @@ import {
 import { useDateRules } from "../../../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 import { listKnownViews } from "../../use-calendar-query.utilities";
-import {
-  expandGrouped,
-  toLayoutAttributes,
-} from "../use-calendar-catalog/calendar-attributes.utilities";
+import { toLayoutAttributes } from "../use-calendar-catalog/calendar-attributes.utilities";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
@@ -37,12 +41,14 @@ import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-la
 import type { UseDateRulesResult } from "../../../use-layout-parameters/hooks/use-layout/hooks/use-date-rules/use-date-rules.types";
 import type { LinkDays } from "../../../use-layout-parameters/hooks/use-layout/use-layout.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
-import type {
-  ViewLink,
-  ViewSearch,
-} from "../use-calendar-catalog/use-calendar-catalog.types";
+import type { ViewLink } from "../use-calendar-catalog/use-calendar-catalog.types";
 import type { UseQueryLinkResult } from "./use-query-link.types";
-import type { QueryFilterRule, QueryState } from "@codebase/presentation";
+import type {
+  QueryCatalogOption,
+  QueryFilterRule,
+  QueryState,
+  UseQueryCatalogResult,
+} from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -51,7 +57,9 @@ import type { QueryFilterRule, QueryState } from "@codebase/presentation";
  */
 export function useQueryLink(): UseQueryLinkResult {
   // 🪝 Hooks
-  const { readLinkDays, toDateRule, toFirstPage } = useDateRules();
+  const { toFirstPage, toStatedLevels } = useQueryCatalog();
+  const { findMatchingView } = useShownView();
+  const { readLinkDays, toDateRule } = useDateRules();
   const { snapDates } = useCalendarDays();
   const { toDisplaySearch, toShownDisplay } = useDisplayLink();
 
@@ -68,28 +76,27 @@ export function useQueryLink(): UseQueryLinkResult {
           readSelectedMetrics(search.selecting),
         ),
       );
-      const view = findViewSlug({
-        filtering,
-        grouping,
-        sorting,
-        views: listKnownViews(fields),
-      });
-      const expanded = expandGrouped(
+      const expanded = expandGrouping(
         toLayoutAttributes(attributes, { layout }),
         grouping,
       );
 
-      return toWrittenQuery({
+      const query = toWrittenQuery({
         display: toShownDisplay(search, layout, expanded),
         filtering,
         grouping,
         layout,
         selecting,
         sorting,
-        view,
       });
+      const view = findMatchingView(
+        toMatchedViews(listKnownViews(fields)),
+        query,
+      );
+
+      return view === undefined ? query : { ...query, viewing: { view } };
     },
-    [toShownDisplay],
+    [findMatchingView, toShownDisplay],
   );
   // Metrics stay, a hidden column's sort goes, and the first page returns.
   const toColumnsSearch = useCallback<UseQueryLinkResult["toColumnsSearch"]>(
@@ -102,7 +109,7 @@ export function useQueryLink(): UseQueryLinkResult {
       );
       return {
         ...previous,
-        pagination: toFirstPage(previous.pagination),
+        pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
         selecting: toSelectionSearch(columns, metrics),
         sorting: sort.length === 0 ? undefined : { levels: sort },
       };
@@ -130,7 +137,7 @@ export function useQueryLink(): UseQueryLinkResult {
           }),
         },
         state,
-        { fields, filtering, layout, previous, toFirstPage },
+        { fields, filtering, layout, previous, toFirstPage, toStatedLevels },
       );
       const defaults = resolveMetrics(metricCatalog, layout);
       const measured = resolveMetrics(
@@ -154,6 +161,7 @@ export function useQueryLink(): UseQueryLinkResult {
       toDateRule,
       toDisplaySearch,
       toFirstPage,
+      toStatedLevels,
     ],
   );
 
@@ -194,24 +202,6 @@ function dropHiddenSorts(
   return shown;
 }
 
-/** The first view filtering, grouping and sorting as the link does. */
-function findViewSlug({
-  filtering,
-  grouping,
-  sorting,
-  views,
-}: Readonly<ViewSearch & { views: readonly ViewLink[] }>): string | undefined {
-  const rules = readRules(filtering?.rules);
-  const key = toViewKey({ filtering: { rules }, grouping, sorting });
-
-  // A loop rather than a finding callback keeps the call stacks shallow.
-  for (const { id, search } of views) {
-    if (toViewKey(search) === key) return id;
-  }
-
-  return undefined;
-}
-
 /** Whether a grouping holds a date group. */
 function hasDateGroup(grouping: LevelsGrouping | undefined): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
@@ -233,6 +223,24 @@ function isResultChanged(
     JSON.stringify(next.sorting) !== JSON.stringify(sorted) ||
     JSON.stringify(next.grouping) !== JSON.stringify(previous.grouping)
   );
+}
+
+/** The views as the shared strips match them, one filtering nothing naming no filter. */
+function toMatchedViews(
+  views: readonly ViewLink[],
+): Pick<QueryCatalogOption, "query" | "slug">[] {
+  const matched: Pick<QueryCatalogOption, "query" | "slug">[] = [];
+
+  for (const { id, search } of views) {
+    const { filtering, ...sets } = search;
+
+    matched.push({
+      query: filtering?.rules.length ? search : sets,
+      slug: id,
+    });
+  }
+
+  return matched;
 }
 
 /**
@@ -321,28 +329,6 @@ function toSelectSearch(
   return toColumnsSearch(search, selected?.attributes ?? [], metricCatalog);
 }
 
-/** The link's sort: none for no level, or for the default alone. */
-function toSortSearch(
-  levels: readonly SortLevelInput[] | undefined,
-): CalendarSearch["sorting"] {
-  if (levels === undefined || levels.length === 0) return undefined;
-
-  return JSON.stringify(levels) === JSON.stringify(DEFAULT_SORT)
-    ? undefined
-    : { levels };
-}
-
-/** The link's grouping: none for no level, or for the default. */
-function toStatedGrouping(
-  grouping: QueryState["grouping"],
-  standard: LevelsGrouping,
-): LevelsGrouping | undefined {
-  const { levels = [] } = grouping ?? {};
-  const isDefault = JSON.stringify(levels) === JSON.stringify(standard.levels);
-
-  return levels.length === 0 || isDefault ? undefined : { levels };
-}
-
 /** The link with the strips' grouping and sort, its page kept while they and the rules are. */
 function toStatedSearch(
   search: CalendarSearch,
@@ -353,20 +339,25 @@ function toStatedSearch(
     layout,
     previous,
     toFirstPage,
+    toStatedLevels,
   }: Readonly<{
     fields: readonly EventGroupField[];
     filtering: CalendarSearch["filtering"];
     layout: LayoutName;
     previous: CalendarSearch;
-    toFirstPage: UseDateRulesResult["toFirstPage"];
+    toFirstPage: UseQueryCatalogResult["toFirstPage"];
+    toStatedLevels: UseQueryCatalogResult["toStatedLevels"];
   }>,
 ): CalendarSearch {
-  const grouping = toStatedGrouping(state.grouping, defaultGroup(fields));
-  const sorting = toSortSearch(state.sorting?.levels);
+  const grouping = toStatedLevels(
+    state.grouping?.levels,
+    defaultGroup(fields).levels,
+  );
+  const sorting = toStatedLevels(state.sorting?.levels, DEFAULT_SORT);
   const isChanged = isResultChanged(
     previous,
     { filtering, grouping, sorting },
-    toSortSearch(previous.sorting?.levels),
+    toStatedLevels(previous.sorting?.levels, DEFAULT_SORT),
   );
   return {
     ...search,
@@ -377,7 +368,7 @@ function toStatedSearch(
       ? { layout }
       : {}),
     pagination: isChanged
-      ? toFirstPage(previous.pagination)
+      ? toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE)
       : previous.pagination,
     sorting,
   };
@@ -425,30 +416,6 @@ function toStripFilter(
   return { rules: toWrittenRules(rules, next, toDateRule) };
 }
 
-/** What a view is matched by, however its parts are spelled: absent and `negated: false` read as none. */
-function toViewKey({
-  filtering = { rules: [] },
-  grouping = { levels: [] },
-  sorting = { levels: [] },
-}: Readonly<ViewSearch>): string {
-  const rules: unknown[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const rule of filtering.rules) {
-    const { either, field, negated, operator, values } = rule;
-
-    rules.push([either, field, negated === true, operator, values]);
-  }
-
-  const levels: unknown[] = [];
-
-  for (const { field, order } of sorting.levels) {
-    levels.push([field, order]);
-  }
-
-  return JSON.stringify([rules, grouping.levels, levels]);
-}
-
 /** The parameters a link stands for, a part it names nothing of left out rather than undefined. */
 function toWrittenQuery({
   display,
@@ -457,13 +424,11 @@ function toWrittenQuery({
   layout,
   selecting,
   sorting,
-  view,
 }: Readonly<
   Pick<CalendarSearch, "filtering" | "grouping" | "sorting"> &
     Pick<QueryState, "selecting"> & {
       display: ReturnType<UseDisplayLinkResult["toShownDisplay"]>;
       layout: LayoutName;
-      view: string | undefined;
     }
 >): ReturnType<UseQueryLinkResult["toCalendarQuery"]> {
   const rules = readRules(filtering?.rules);
@@ -475,7 +440,6 @@ function toWrittenQuery({
     ...(selecting === undefined ? {} : { selecting }),
     ...(grouping === undefined ? {} : { grouping }),
     ...(sorting === undefined ? {} : { sorting }),
-    ...(view === undefined ? {} : { viewing: { view } }),
   };
 }
 

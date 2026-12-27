@@ -1,13 +1,12 @@
+import { expandGrouping } from "@codebase/presentation";
+
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
   OFFERED_DISPLAYS,
 } from "../../../../../../query-string.constants";
 import { defaultDisplay } from "../../../../../../query-string.utilities";
-import {
-  expandQuery,
-  toLayoutAttributes,
-} from "../../../../../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
+import { toLayoutAttributes } from "../../../../../use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { isComparable } from "../../../../../use-group-query/event-group-layouts.utilities";
 
 import type { AttributeFieldsFragment } from "../../../../../../../../graphql/generated/operations";
@@ -67,9 +66,9 @@ function toDisplaySearch(
     layout: LayoutName;
   }>,
 ): DisplaySlug[] | undefined {
-  const { grouping } = expandQuery(
-    previous,
+  const grouping = expandGrouping(
     toLayoutAttributes(attributes, { layout }),
+    previous.grouping,
   );
   const shown = toShownDisplay(previous, layout, grouping);
 

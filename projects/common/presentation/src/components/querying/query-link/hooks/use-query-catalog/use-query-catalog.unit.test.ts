@@ -403,4 +403,35 @@ describe("query-bar utilities", () => {
       );
     });
   });
+
+  describe("toFirstPage", () => {
+    it("keeps the size held, and writes none for the default one", () => {
+      const { toFirstPage } = renderHook(() => useQueryCatalog()).result
+        .current;
+
+      expect(toFirstPage({ page: 3, size: 250 }, 100)).toStrictEqual({
+        page: 1,
+        size: 250,
+      });
+      expect(toFirstPage({ page: 3, size: 100 }, 100)).toBeUndefined();
+      expect(toFirstPage(undefined)).toBeUndefined();
+    });
+  });
+
+  describe("toStatedLevels", () => {
+    const { toStatedLevels } = renderHook(() => useQueryCatalog()).result
+      .current;
+
+    it("states none for no level, or for the default's", () => {
+      expect(toStatedLevels()).toBeUndefined();
+      expect(toStatedLevels([])).toBeUndefined();
+      expect(toStatedLevels(["kind"], ["kind"])).toBeUndefined();
+    });
+
+    it("states any others", () => {
+      expect(
+        toStatedLevels(["kind", "color"], ["color", "kind"]),
+      ).toStrictEqual({ levels: ["kind", "color"] });
+    });
+  });
 });

@@ -1,9 +1,12 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { useQueryCatalog } from "@codebase/presentation";
+
 import { fitScale } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { dropMetricSorts } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { useSkyfieldTargetLinks } from "../../../../../skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import { isOfferedGroup } from "../../../use-group-query/event-group-layouts.utilities";
 import {
@@ -37,7 +40,8 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const navigate = useNavigate({ from: "/" });
   const { catalog } = useMetricCatalog();
   const { toLayoutViewSearch } = useSkyfieldTargetLinks();
-  const { readLinkDays, toDatesSearch, toFirstPage } = useDateRules();
+  const { toFirstPage } = useQueryCatalog();
+  const { readLinkDays, toDatesSearch } = useDateRules();
   const { periodDates, snapLinkDays } = useCalendarDays();
   const { toAllDayDisplay } = useDisplayLink();
   const value = useSearch({
@@ -61,7 +65,7 @@ export function useLayoutQuery(): UseLayoutQueryResult {
           { dates, day, layout: change.layout },
           { periodDates, readLinkDays, snapLinkDays, toDatesSearch },
         ),
-        pagination: toFirstPage(previous.pagination),
+        pagination: toFirstPage(previous.pagination, DEFAULT_PAGE_SIZE),
         // A layout opens with its all-day rows as they come.
         ...("layout" in change
           ? { display: toAllDayDisplay(previous.display, "grouped") }

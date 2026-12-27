@@ -2,67 +2,17 @@
  * Utilities because the calendar route's loader calls them (`calendar-loader.utilities`), where no hook can run.
  */
 
-import { expandLevels } from "@codebase/presentation";
-
 import { getSelectedColumnIds } from "../../../../../calendar-frame/events-api.utilities";
-import {
-  MAXIMUM_SORTED_ATTRIBUTES,
-  NAME_COLUMN,
-  ROOT_PREFIX,
-} from "../../../../query-string.constants";
+import { NAME_COLUMN, ROOT_PREFIX } from "../../../../query-string.constants";
 import { isOfferedGroup } from "../../../use-group-query/event-group-layouts.utilities";
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 
-import type {
-  AttributeFieldsFragment,
-  SortLevelInput,
-} from "../../../../../../graphql/generated/operations";
-import type { LevelsGrouping } from "../../../../../calendar-frame/events-api.types";
+import type { AttributeFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type { LayoutContext } from "./use-calendar-catalog.types";
 import type { Attribute } from "@codebase/presentation";
 
 // 🌎 Public Functions
-
-/** The grouping's levels written out; none where nothing is left. */
-export function expandGrouped(
-  attributes: readonly Attribute[],
-  grouping: LevelsGrouping | undefined,
-): LevelsGrouping | undefined {
-  const levels: string[] = [];
-
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const level of expandLevels(attributes, grouping?.levels ?? [])) {
-    if (!isRoot(attributes, level)) levels.push(level);
-  }
-
-  return grouping && levels.length > 0 ? { ...grouping, levels } : undefined;
-}
-
-/**
- * The query's levels as the site reads them: each root written out as the attributes the layout offers, and none left empty.
- */
-export function expandQuery(
-  {
-    grouping,
-    sorting,
-  }: Readonly<{
-    grouping?: LevelsGrouping | undefined;
-    sorting?: undefined | { levels: readonly SortLevelInput[] };
-  }>,
-  attributes: readonly Attribute[],
-): {
-  grouping: LevelsGrouping | undefined;
-  sorting: undefined | { levels: SortLevelInput[] };
-} {
-  const grouped = expandGrouped(attributes, grouping);
-  const sorted = expandSorted(attributes, sorting?.levels);
-
-  return {
-    grouping: grouped,
-    sorting: sorted.length > 0 ? { levels: sorted } : undefined,
-  };
-}
 
 /**
  * The API's attributes as a layout offers them, with the table's name column.
@@ -105,34 +55,6 @@ export function toLayoutAttributes(
 }
 
 // 🔏 Private Functions
-
-/** The sorts written out, each attribute once. */
-function expandSorted(
-  attributes: readonly Attribute[],
-  levels: readonly SortLevelInput[] = [],
-): SortLevelInput[] {
-  const sorted = new Map<string, SortLevelInput>();
-
-  for (const { field, order } of levels) {
-    for (const slug of expandLevels(attributes, [field], "sort")) {
-      if (!isRoot(attributes, slug) && !sorted.has(slug)) {
-        sorted.set(slug, { field: slug, order });
-      }
-    }
-  }
-
-  // A root may stand for more than a sort takes.
-  return [...sorted.values()].slice(0, MAXIMUM_SORTED_ATTRIBUTES);
-}
-
-/** Whether a slug names a root, which a link keeps and a read never does. */
-function isRoot(attributes: readonly Attribute[], slug: string): boolean {
-  for (const attribute of attributes) {
-    if (attribute.slug === slug) return attribute.parents.length === 0;
-  }
-
-  return false;
-}
 
 /** Whether it sorts: never by a value or on a metric layout, and on the table only by a column shown. */
 function isSortableOn(

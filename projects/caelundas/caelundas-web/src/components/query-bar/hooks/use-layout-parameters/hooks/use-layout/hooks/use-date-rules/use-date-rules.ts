@@ -1,6 +1,5 @@
 import { isRelativePeriod } from "@codebase/presentation";
 
-import { DEFAULT_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { DATE_FIELD } from "../../../../../../query-string.constants";
 import { readRules } from "../../date-rules.utilities";
 
@@ -12,7 +11,7 @@ import type { QueryFilterRule } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Writes the link's days as its date rule, and the page new days return to.
+ * Writes the link's days as its date rule.
  */
 export function useDateRules(): UseDateRulesResult {
   // 🪝 Hooks
@@ -27,7 +26,6 @@ export function useDateRules(): UseDateRulesResult {
     readLinkDays,
     toDateRule,
     toDatesSearch,
-    toFirstPage,
   };
 }
 
@@ -55,7 +53,7 @@ function toDateRule(dates: LinkDays): QueryFilterRule {
   return { field: DATE_FIELD, operator: "BETWEEN", values: [...dates] };
 }
 
-/** The link showing these days, from their first page. */
+/** The link showing these days. */
 function toDatesSearch(
   previous: Readonly<CalendarSearch>,
   dates: LinkDays,
@@ -65,15 +63,5 @@ function toDatesSearch(
   return {
     ...previous,
     filtering: { rules: [...rules, toDateRule(dates)] },
-    pagination: toFirstPage(previous.pagination),
   };
-}
-
-/** The first page at the size held; none for the default size. */
-function toFirstPage(
-  pagination: CalendarSearch["pagination"],
-): CalendarSearch["pagination"] {
-  return pagination && pagination.size !== DEFAULT_PAGE_SIZE
-    ? { page: 1, size: pagination.size }
-    : undefined;
 }

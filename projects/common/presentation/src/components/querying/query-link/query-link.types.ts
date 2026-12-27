@@ -2,8 +2,10 @@ import type { QueryState } from "../query-bar/query-bar.types";
 
 // 🏷️ Types
 
-/** What a query selects and sorts by when it names neither. */
+/** What a query groups, selects and sorts by when it names none. */
 export interface QueryChosenDefaults {
+  /** What is grouped by when the reader chooses nothing, if anything. */
+  grouping?: QueryState["grouping"];
   /** What is selected when the reader chooses nothing. */
   selecting: NonNullable<QueryState["selecting"]>;
   /** The view's own sort, if any. */

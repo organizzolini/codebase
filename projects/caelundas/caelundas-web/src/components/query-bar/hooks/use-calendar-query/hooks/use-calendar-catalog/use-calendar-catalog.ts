@@ -1,5 +1,7 @@
 import { createElement, useMemo } from "react";
 
+import { expandGrouping } from "@codebase/presentation";
+
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { AttributeIcon } from "../../../../../calendar-page/components/index-calendar/components/attribute-icon/attribute-icon";
 import { AttributeLead } from "../../../../../calendar-page/components/index-calendar/components/attribute-lead/attribute-lead";
@@ -23,10 +25,7 @@ import { LAYOUT_OPTIONS } from "../../../use-layout-parameters/layout-names.cons
 import { isMetricLayout } from "../../../use-layout-parameters/layout-names.utilities";
 import { listKnownViews } from "../../use-calendar-query.utilities";
 
-import {
-  expandQuery,
-  toLayoutAttributes,
-} from "./calendar-attributes.utilities";
+import { toLayoutAttributes } from "./calendar-attributes.utilities";
 
 import type {
   CalendarCatalogSources,
@@ -71,15 +70,11 @@ export function useCalendarCatalog(
     [attributes, layout, selecting],
   );
   const catalog = useMemo(() => {
-    const levels = grouping?.levels;
-    const expanded = expandQuery(
-      { grouping: levels && { levels: [...levels] } },
-      offered,
-    );
+    const expanded = expandGrouping(offered, grouping);
 
     return toCalendarCatalog({
       attributes: offered,
-      comparable: isComparable(expanded.grouping?.levels ?? []),
+      comparable: isComparable(expanded?.levels ?? []),
       layout,
       metricCatalog,
       selected: selecting?.metrics,

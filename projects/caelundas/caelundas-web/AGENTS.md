@@ -293,7 +293,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
 - **Roots, attributes and values.** An attribute (Body) holds values (Mars, keyed `body-mars`), and a root
   (`root-body`) heads attributes. The menus draw the `attributes` query's rows as they are; the site adds only
   glyphs and, on the table, the `name` column. A root ticked in Group or Sort stays in the link and the
-  strip; `expandQuery` writes it out as the attributes the layout offers (`toLayoutAttributes`) before
+  strip; the shared `expandGrouping` and `expandSorting` write it out as the attributes the layout offers (`toLayoutAttributes`) before
   anything reads levels or sorts, so the API never sees a root there, and sends at most 8 sorts. The event
   menu, column headers and chart sort buttons instead change the link's own levels (`GroupingWrite`,
   `SortWrite`), writing out only a root that holds the pick (`useAttributeIndex`'s `splitLevels`). Filter sends a root as it is.

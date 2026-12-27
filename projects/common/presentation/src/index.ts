@@ -7,7 +7,11 @@ export type {
   RenderValuePanel,
   ValuePanelBinding,
 } from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
-export { expandLevels } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export {
+  expandGrouping,
+  expandLevels,
+  expandSorting,
+} from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
 export * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 export type * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
@@ -33,6 +37,8 @@ export * from "./components/querying/query-bar/components/presentation-strips/co
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/page-strip/page-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/select-strip/select-strip";
+export * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
+export type * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view.types";
 export * from "./components/querying/query-bar/components/presentation-strips/components/view-strip/view-strip";
 export type { QuerySheetEntry } from "./components/querying/query-bar/components/query-sheet/query-sheet.types";
 export * from "./components/querying/query-bar/query-bar";

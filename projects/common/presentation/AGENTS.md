@@ -115,6 +115,10 @@ when its operator is not in `VALUE_OPTIONAL_OPERATORS`
 `useQuerySlices` gives `findUnknownSlug`, which checks it against the catalog,
 and `toChosen`, which leaves out defaults, and its hooks take `value` and
 `onChange`, which the page wires to its router.
+A page with its own link format writes it with `useQueryCatalog`'s
+`toStatedLevels` and `toFirstPage`, names its view with `useShownView`'s
+`findMatchingView`, and reads roots as attributes with `expandGrouping` and
+`expandSorting`, which stay utilities because a route's loader calls them.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and

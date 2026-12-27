@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { expandGrouping, expandSorting } from "@codebase/presentation";
+
 import { SAMPLE_ROWS } from "../../../../../../../testing/calendar/calendar-builders";
+import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../../query-string.constants";
 
-import {
-  expandQuery,
-  toLayoutAttributes,
-} from "./calendar-attributes.utilities";
+import { toLayoutAttributes } from "./calendar-attributes.utilities";
 
+import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutContext } from "./use-calendar-catalog.types";
 
 const offered = (
@@ -21,6 +22,15 @@ const steps = (context: LayoutContext): unknown =>
   toLayoutAttributes(SAMPLE_ROWS, context)
     .find(({ slug }) => slug === "start")
     ?.groupingSteps?.map(({ slug }) => slug);
+
+/** A link's grouping and sort as the loader reads them. */
+const expandQuery = (
+  { grouping, sorting }: Pick<CalendarSearch, "grouping" | "sorting">,
+  attributes: ReturnType<typeof toLayoutAttributes>,
+): Pick<CalendarSearch, "grouping" | "sorting"> => ({
+  grouping: expandGrouping(attributes, grouping),
+  sorting: expandSorting(attributes, sorting, MAXIMUM_SORTED_ATTRIBUTES),
+});
 
 const root = (
   layout: LayoutContext["layout"],
@@ -77,7 +87,7 @@ describe("the calendar's attributes", () => {
     });
   });
 
-  describe(expandQuery, () => {
+  describe("expandQuery", () => {
     it("writes each root out as what the layout offers, each once", () => {
       expect(root("calendar-month")).toStrictEqual({
         grouping: { levels: ["duration", "body", "body-class"] },

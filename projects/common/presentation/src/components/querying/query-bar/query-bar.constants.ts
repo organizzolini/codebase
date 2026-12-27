@@ -138,3 +138,10 @@ export const ALTERNATIVE_SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set(
 export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "ANY",
 ]);
+
+/** The slices a view is matched by. */
+export const VIEW_SLICES: ReadonlySet<string> = new Set([
+  "filtering",
+  "grouping",
+  "sorting",
+]);

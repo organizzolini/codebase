@@ -14,13 +14,9 @@ export interface UseDateRulesResult {
   ) => LinkDays | undefined;
   /** The rule keeping the events that run on these days. */
   toDateRule: (dates: LinkDays) => QueryFilterRule;
-  /** The link showing these days, from their first page. */
+  /** The link showing these days. */
   toDatesSearch: (
     previous: Readonly<CalendarSearch>,
     dates: LinkDays,
   ) => CalendarSearch;
-  /** The first page at the size held. */
-  toFirstPage: (
-    pagination: CalendarSearch["pagination"],
-  ) => CalendarSearch["pagination"];
 }
