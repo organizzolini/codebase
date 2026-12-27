@@ -12,6 +12,8 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit } from "@codebase/testing";
 import { bootModule, buildTestingModule } from "@codebase/testing/nestjs";
 
+import { StepSummaryService } from "../step-summary/step-summary.service";
+
 import { PullRequestContextService } from "./modules/pull-request-context/pull-request-context.service";
 import { PullRequestLabelVocabularyService } from "./modules/pull-request-labels/pull-request-label-vocabulary.service";
 import { PullRequestAncestorIssuesService } from "./modules/pull-request-linked-issues/pull-request-ancestor-issues.service";
@@ -41,6 +43,7 @@ const DEPENDENCIES = {
     PullRequestAncestorIssuesService,
     PullRequestReportService,
     PullRequestValidationService,
+    StepSummaryService,
   ],
 } satisfies TestingModuleOptions;
 
@@ -50,6 +53,7 @@ describe(PullRequestCommand, () => {
   let vocabulary: PullRequestLabelVocabularyService;
   let parents: PullRequestAncestorIssuesService;
   let report: PullRequestReportService;
+  let summary: StepSummaryService;
   let validation: PullRequestValidationService;
 
   beforeAll(async () => {
@@ -60,6 +64,7 @@ describe(PullRequestCommand, () => {
     vocabulary = built.mock(PullRequestLabelVocabularyService);
     parents = built.mock(PullRequestAncestorIssuesService);
     report = built.mock(PullRequestReportService);
+    summary = built.mock(StepSummaryService);
     validation = built.mock(PullRequestValidationService);
   });
 
@@ -124,7 +129,7 @@ describe(PullRequestCommand, () => {
       writeFailures: [],
       writeLines: ["linked", "labels"],
     });
-    expect(report.publish).toHaveBeenCalledWith(["r"]);
+    expect(summary.publish).toHaveBeenCalledWith(["r"]);
     expect(process.exit).not.toHaveBeenCalled();
   });
 
@@ -154,7 +159,7 @@ describe(PullRequestCommand, () => {
     });
 
     await expect(command.run(["x"])).rejects.toThrow("process.exit:1");
-    expect(report.publish).toHaveBeenCalledWith(["bad usage"]);
+    expect(summary.publish).toHaveBeenCalledWith(["bad usage"]);
   });
 
   it("exits 1 when the pull request cannot be fetched", async () => {
@@ -174,7 +179,7 @@ describe(PullRequestCommand, () => {
     });
 
     await expect(command.run([])).rejects.toThrow("process.exit:1");
-    expect(report.publish).toHaveBeenCalledWith([
+    expect(summary.publish).toHaveBeenCalledWith([
       expect.stringContaining("disk full"),
     ]);
   });
@@ -185,7 +190,7 @@ describe(PullRequestCommand, () => {
     });
 
     await expect(command.run([])).rejects.toThrow("process.exit:1");
-    expect(report.publish).toHaveBeenCalledWith([
+    expect(summary.publish).toHaveBeenCalledWith([
       expect.stringContaining("disk"),
     ]);
   });

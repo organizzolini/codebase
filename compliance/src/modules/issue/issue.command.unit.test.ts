@@ -14,6 +14,8 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { StepSummaryService } from "../step-summary/step-summary.service";
+
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
 import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
@@ -52,6 +54,7 @@ const DEPENDENCIES = {
     IssueLabelingService,
     IssuePlanService,
     IssueReportService,
+    StepSummaryService,
   ],
 } satisfies TestingModuleOptions;
 
@@ -63,6 +66,7 @@ describe(IssueCommand, () => {
   let labeling: IssueLabelingService;
   let planning: IssuePlanService;
   let report: IssueReportService;
+  let summary: StepSummaryService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(IssueCommand, DEPENDENCIES);
@@ -74,6 +78,7 @@ describe(IssueCommand, () => {
     labeling = built.mock(IssueLabelingService);
     planning = built.mock(IssuePlanService);
     report = built.mock(IssueReportService);
+    summary = built.mock(StepSummaryService);
   });
 
   beforeEach(() => {
@@ -123,7 +128,7 @@ describe(IssueCommand, () => {
     expect(hierarchy.repairOne).toHaveBeenCalledExactlyOnceWith("7");
     expect(audit.auditOne).toHaveBeenCalledWith("7");
     expect(audit.auditAll).not.toHaveBeenCalled();
-    expect(report.publish).toHaveBeenCalledWith(["r"]);
+    expect(summary.publish).toHaveBeenCalledWith(["r"]);
   });
 
   describe("auditing a new issue", () => {

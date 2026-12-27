@@ -2,17 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import { PullRequestBodyLinksService } from "../../../pull-request/modules/pull-request-body/pull-request-body-links.service";
-import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
 
 import { PullRequestSweepService } from "./pull-request-sweep.service";
 
-import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { SweptPullRequest } from "./pull-request-sweep.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const DEPENDENCIES = {
-  mocks: [PullRequestGithubService],
+  mocks: [GithubCliService],
   providers: [PullRequestBodyLinksService],
 } satisfies TestingModuleOptions;
 
@@ -20,7 +20,7 @@ const CLOSED_AT = "2026-12-23T12:00:00Z";
 
 describe(PullRequestSweepService, () => {
   let service: PullRequestSweepService;
-  let github: PullRequestGithubService;
+  let github: GithubCliService;
 
   let open: SweptPullRequest[];
   let closed: SweptPullRequest[];
@@ -90,7 +90,7 @@ describe(PullRequestSweepService, () => {
     );
 
     service = built.instance;
-    github = built.mock(PullRequestGithubService);
+    github = built.mock(GithubCliService);
 
     open = [];
     closed = [];

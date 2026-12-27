@@ -2,12 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "@codebase/processes";
 
-import {
-  GITHUB_CLI_BINARY,
-  jsonListSchema,
-} from "./pull-request-github.constants";
+import { GITHUB_CLI_BINARY, jsonListSchema } from "./github-cli.constants";
 
-import type { GithubCliResult } from "./pull-request-github.types";
+import type { GithubCliResult } from "./github-cli.types";
 
 /**
  * Runs the `gh` command-line client and reports what it produced.
@@ -18,7 +15,7 @@ import type { GithubCliResult } from "./pull-request-github.types";
  * Nothing here throws. A missing or rate-limited `gh` is reported, not raised.
  */
 @Injectable()
-export class PullRequestGithubService {
+export class GithubCliService {
   // 🏗 Dependency Injection
 
   constructor(private readonly executionService: ExecutionService) {}

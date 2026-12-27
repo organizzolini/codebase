@@ -5,6 +5,8 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { StepSummaryService } from "../step-summary/step-summary.service";
+
 import { IssueReportService } from "./issue-report.service";
 import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
 import { IssueAssigningService } from "./modules/issue-assigning/issue-assigning.service";
@@ -40,6 +42,7 @@ export class IssueCommand extends CommandRunner {
     private readonly issuePlanService: IssuePlanService,
     private readonly issueReportService: IssueReportService,
     private readonly logger: LoggerService,
+    private readonly stepSummaryService: StepSummaryService,
   ) {
     super();
     this.logger.setContext(IssueCommand.name);
@@ -140,7 +143,7 @@ export class IssueCommand extends CommandRunner {
 
     const report = this.issueReportService.compose(outcomes);
 
-    this.issueReportService.publish(report.lines);
+    this.stepSummaryService.publish(report.lines);
 
     if (report.failureCount > 0) {
       process.exit(1);

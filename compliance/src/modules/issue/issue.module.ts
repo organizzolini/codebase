@@ -2,6 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
+import { StepSummaryModule } from "../step-summary/step-summary.module";
+
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
 import { IssueAssigningModule } from "./modules/issue-assigning/issue-assigning.module";
@@ -28,6 +30,7 @@ import { IssueMetadataModule } from "./modules/issue-metadata/issue-metadata.mod
     IssueLabelsModule,
     IssueMetadataModule,
     LoggerModule,
+    StepSummaryModule,
   ],
   providers: [IssueCommand, IssueReportService],
 })

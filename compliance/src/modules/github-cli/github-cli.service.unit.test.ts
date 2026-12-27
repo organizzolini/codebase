@@ -7,8 +7,8 @@ import {
 } from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GITHUB_CLI_BINARY } from "./pull-request-github.constants";
-import { PullRequestGithubService } from "./pull-request-github.service";
+import { GITHUB_CLI_BINARY } from "./github-cli.constants";
+import { GithubCliService } from "./github-cli.service";
 
 import type { Command, ExecutionResult } from "@codebase/processes";
 
@@ -25,9 +25,9 @@ const READ_LABELS: Command = [
 const VIEW: Command = [GITHUB_CLI_BINARY, "pr", "view", "7"];
 const VERSION: Command = [GITHUB_CLI_BINARY, "--version"];
 
-describe(PullRequestGithubService, () => {
+describe(GithubCliService, () => {
   let fake: ProcessesFake;
-  let service: PullRequestGithubService;
+  let service: GithubCliService;
 
   /** Makes the next run of this command complete like this. */
   const completeWith = (
@@ -38,18 +38,18 @@ describe(PullRequestGithubService, () => {
   };
 
   beforeEach(async () => {
-    const built = await buildProcessesTestingModule(PullRequestGithubService);
+    const built = await buildProcessesTestingModule(GithubCliService);
 
     fake = built.fake;
     service = built.instance;
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PullRequestGithubService, {
+    const { instance } = await buildTestingModule(GithubCliService, {
       mocks: [ExecutionService],
     });
 
-    expect(instance).toBeInstanceOf(PullRequestGithubService);
+    expect(instance).toBeInstanceOf(GithubCliService);
   });
 
   describe("readList", () => {

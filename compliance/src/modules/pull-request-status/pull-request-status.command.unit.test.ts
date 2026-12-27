@@ -12,11 +12,12 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { mockProcessExit, overrideEnvironment } from "@codebase/testing";
 import { bootModule, buildTestingModule } from "@codebase/testing/nestjs";
 
+import { GithubCliService } from "../github-cli/github-cli.service";
 import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hierarchy.service";
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
-import { PullRequestGithubService } from "../pull-request/modules/pull-request-github/pull-request-github.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
+import { StepSummaryService } from "../step-summary/step-summary.service";
 
 import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestSweepService } from "./modules/pull-request-sweep/pull-request-sweep.service";
@@ -30,7 +31,7 @@ import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 const DEPENDENCIES = {
   mocks: [
     IssueHierarchyService,
-    PullRequestGithubService,
+    GithubCliService,
     PullRequestMergeabilityService,
     PullRequestSweepService,
   ],
@@ -38,6 +39,7 @@ const DEPENDENCIES = {
     PullRequestBodyLinksService,
     PullRequestContextService,
     PullRequestReportService,
+    StepSummaryService,
   ],
 } satisfies TestingModuleOptions;
 

@@ -8,6 +8,7 @@ import { PullRequestBodyLinksService } from "../pull-request/modules/pull-reques
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
 import { USAGE_LINES } from "../pull-request/pull-request.constants";
+import { StepSummaryService } from "../step-summary/step-summary.service";
 
 import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestSweepService } from "./modules/pull-request-sweep/pull-request-sweep.service";
@@ -42,6 +43,7 @@ export class PullRequestStatusCommand extends CommandRunner {
     private readonly pullRequestReportService: PullRequestReportService,
     private readonly pullRequestSweepService: PullRequestSweepService,
     private readonly logger: LoggerService,
+    private readonly stepSummaryService: StepSummaryService,
   ) {
     super();
     this.logger.setContext(PullRequestStatusCommand.name);
@@ -158,7 +160,7 @@ export class PullRequestStatusCommand extends CommandRunner {
       : this.resolveOne(passedParameters);
 
     if (!targets.ok) {
-      this.pullRequestReportService.publish([targets.failure]);
+      this.stepSummaryService.publish([targets.failure]);
 
       process.exit(1);
     }
@@ -200,7 +202,7 @@ export class PullRequestStatusCommand extends CommandRunner {
           : writeLines,
     });
 
-    this.pullRequestReportService.publish(report.lines);
+    this.stepSummaryService.publish(report.lines);
 
     if (report.failureCount > 0) {
       process.exit(1);

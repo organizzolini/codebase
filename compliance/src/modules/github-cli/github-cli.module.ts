@@ -2,13 +2,13 @@ import { Module } from "@nestjs/common";
 
 import { ProcessesModule } from "@codebase/processes";
 
-import { PullRequestGithubService } from "./pull-request-github.service";
+import { GithubCliService } from "./github-cli.service";
 
 /** Provides the GitHub CLI access that pull-request compliance reads through. */
 @Module({
   controllers: [],
-  exports: [PullRequestGithubService],
+  exports: [GithubCliService],
   imports: [ProcessesModule],
-  providers: [PullRequestGithubService],
+  providers: [GithubCliService],
 })
-export class PullRequestGithubModule {}
+export class GithubCliModule {}
