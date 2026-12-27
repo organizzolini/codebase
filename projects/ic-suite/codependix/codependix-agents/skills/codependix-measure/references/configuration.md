@@ -59,13 +59,20 @@ appears in file imports.
 
 `projectDetection` says what counts:
 
-| Value                  | NestJS project                                                                                                                                                       | Python project                                                                 |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `"contents"` (default) | Its `package.json` lists `@nestjs/core` or `@nestjs/common`, or one above it in the workspace does and its source imports either; or it is tagged `framework:nestjs` | It holds a `pyproject.toml` or a `.py` file; or it is tagged `language:python` |
-| `"tags"`               | It is tagged `framework:nestjs`                                                                                                                                      | It is tagged `language:python`                                                 |
+| Value | NestJS project | Python project |
+| ----- | -------------- | -------------- |
+| `"contents"` (default) | It lists NestJS (below), or it is tagged `framework:nestjs` | It holds a `pyproject.toml`, or `.py` files and no TypeScript source; or it is tagged `language:python` |
+| `"tags"` | It is tagged `framework:nestjs` | It is tagged `language:python` |
 
-The tags are Nx tags, in a project's `project.json`. Set `"tags"` when files
-say too much, such as a TypeScript project holding one Python script.
+A project lists NestJS when its `package.json` names `@nestjs/core` or
+`@nestjs/common` under `dependencies`, `peerDependencies` or
+`optionalDependencies`. Named only under `devDependencies`, or only in a
+`package.json` above it in the workspace, it counts when the project's source
+imports either package.
+
+The tags are Nx tags, in a project's `project.json`. Set `"tags"` when files say
+too much. Python files in `.venv`, `venv`, `build`, `dist` and `node_modules`
+are never read.
 
 ## The line under the heading
 
@@ -112,16 +119,20 @@ Globs matched against a project's Nx name and its workspace-relative root.
 `include: ["**"]` for the whole workspace. An excluded project exports nothing,
 whatever its own file says. `--include` and `--exclude` override a list for one
 run and are refused when the configuration never declared it; `--projects` and
-`--tags` replace `include` for the run, and `exclude` still wins. `include` and
-`exclude` never reach the boundary gate or the whole-workspace exports, which is
-why a configuration without `include` exports no project while
-`--check boundaries` stays green.
+`--tags` replace `include` for the run, and `exclude` still wins.
+
+`include` never reaches the boundary gate or the whole-workspace exports, which
+is why a configuration without it exports no project while `--check boundaries`
+stays green. `exclude` does: an excluded project's NestJS modules and files are
+never read, by any command, on either side of `compare`. That is the way out for
+a project that cannot be loaded. It stays in the Nx project graph, whose rules
+still judge it.
 
 ## The whole-workspace graph
 
 `workspace` takes all three graph types with the same destination shapes, each
-exported **once for the repository**, unaffected by `include`/`exclude`, with
-files and modules qualified `project/name`.
+exported **once for the repository**, unaffected by `include`, with files
+and modules qualified `project/name`.
 
 ## NestJS containers
 
@@ -132,10 +143,22 @@ nothing imports is absent. A project not named is a library, rooted in a
 synthetic module built from every module it defines.
 
 A module is an exported class decorated with NestJS's `@Module`, whatever it and
-its file are named, or an exported `…Module` class of a `*.module.ts` file.
+its file are named, or an exported `…Module` class of a `*.module.ts` or
+`*.module.js` file. A decorator of the project's own that calls `@Module` counts,
+through re-exports and imports of its files. One that an installed package
+provides is not followed: put such a class in a `*.module.ts` file under a name
+ending in `Module`.
+
 `nestjsModules.sourceFolder` is the folder of each project they are read from:
 `src` by default, or the whole project where it has no `src`. Tests,
-declarations, `dist`, and `node_modules` are never read.
+declarations, `dist`, `node_modules`, and JavaScript beside the TypeScript it was
+compiled from are never read.
+
+## TypeScript configurations
+
+The file at `projectTsconfigPath` decides which files are read and how imports
+resolve. One that names no files but has `references`, as Nx writes it, stands
+for the configurations it references inside the project's folder.
 
 ## `projectGraph`
 

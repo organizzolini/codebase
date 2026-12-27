@@ -75,28 +75,50 @@ file, or a root module not exporting what the pass expects. A value-import
 cycle between entity files surfaces as `Cannot access 'X' before
 initialization`: a boot failure, not an `acyclic` finding.
 
+`Could not load <project>, at <file>: <reason>` is any failure to import the
+project's files. Fix the reason in that file. A project that cannot be loaded
+outside its own environment can be named in `exclude`, which leaves it out of
+every graph but the Nx one, on both sides of a comparison: use it for that, not
+to hide a broken rule.
+
 The failure is charged to the project whose container failed, and names the
 owner of the failing class when it differs; repair goes to the owner. An
 application is rooted in its `rootModules` entry; a library is rooted in a
 synthetic module built from every module it defines, so a module file
 that cannot be imported alone fails a library an application would not notice.
 
-"starts an application when imported" is a library's module declared in a file
-that also calls `NestFactory`, such as `main.ts`. Importing it would start the
-application, so nothing is imported: move the module to a file of its own, or
-name the application's root module in `rootModules`.
+Other reasons it may give:
 
-Not fixes: starting or seeding a database, building the project first, or a
-TypeScript loader in `NODE_OPTIONS`. codependix compiles the modules it imports
-itself, decorators and their metadata included, under the project's own tsconfig,
-so its path aliases apply. It needs Node.js 22.15 or newer for that.
+- **"Cannot find module" for a package of this workspace:** its manifest's
+  `main` or `exports` names a `dist` that is not built. Build it, or have them,
+  or a `paths` alias in the importing project's tsconfig, name its source.
+- **"Cannot find module" for an installed package of nothing but types:** a
+  CommonJS project imports it for a decorated class. Each file is compiled
+  alone, which cannot tell a type from a value: write `import type`.
+- **"needs Node.js 22.15 or newer, or 23.5 or newer":** older versions cannot
+  import the modules at all. Every other level still works there.
+
+**Importing a file runs it.** `NestFactory` and `CommandFactory` start nothing
+while codependix imports a project, so a `main.ts` that calls them is harmless,
+and modules declared beside such a call are read. Any other statement at the top
+level of a file, or in a function called there, does run: a plain server started
+there does start, until the command ends. What a file prints with `console.log`
+lands on standard output, before the command's own JSON or Markdown: take the
+result from `--json-output` or `--markdown-output` then.
+
+Not fixes: starting or seeding a database, or a TypeScript loader in
+`NODE_OPTIONS`. codependix compiles the project's own modules itself, decorators
+and their metadata included, under its tsconfig, so its path aliases apply.
 
 ## Rules, but no project to judge
 
 "declares rules, but no project of the workspace …, so none was judged" fails
-every judged project: no project is a NestJS or Python project, or has the file
-`projectTsconfigPath` names. Correct that path, `projectDetection`, or the
-project's setup, or remove the level's rules.
+every judged project: no project has a graph with anything in it at that level.
+Either none is a NestJS or Python project or has the file `projectTsconfigPath`
+names, or those that are hold nothing. `🫙 Read a project that holds nothing to
+judge` names each of the latter with the reason: no such `sourceFolder`, no
+exported module, no `.py` file, or a tsconfig that names no source file. Correct
+the configuration or the project's setup, or remove the level's rules.
 
 ## A green run that judged less than expected
 
@@ -107,7 +129,8 @@ after a green run from a typed list and fix the spelling. A selection matching
 nothing at all is refused, as is a workspace where Nx finds no project.
 
 `🕸️ Verified codependix boundaries at some levels alone` names the `unjudged`
-levels, which have rules but no graph among the selected projects.
+levels, which have rules but no graph among the selected projects. An Nx target
+says `Judged nothing at <levels>`. A dependency's graph does not count.
 `🕸️ Judged no codependix boundary` means no rule applied at all.
 
 ## A comparison that failed

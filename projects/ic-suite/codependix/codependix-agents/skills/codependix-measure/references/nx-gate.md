@@ -30,6 +30,11 @@ required, and the last two must match the workspace configuration.
 `projects`, `tags`, and `dependencies` (`false` judges the project alone). NestJS
 modules are imported with no loader of yours: see [failures.md](failures.md).
 
+A gate says what the command line does: `Judged nothing at <levels>` for a level
+at which its project has no graph, and a failure when no project of the workspace
+has one. The latter looks beyond the gate's cache inputs, so a cached pass can
+outlive the last such project of another folder: `nx reset` judges again.
+
 The gate is cached; one selecting anything other than its own project is
 refused unless the target sets `cache: false`.
 

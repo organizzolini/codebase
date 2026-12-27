@@ -7,7 +7,8 @@
   select projects with `include`/`exclude`, `--projects`, or `--tags`.
 - `-f, --format markdown|json` picks what prints to standard output;
   `--json-output <path>` and `--markdown-output <path>` also write the combined
-  output. Diagnostics go to standard error, so JSON stays parseable.
+  output. Diagnostics go to standard error, so JSON stays parseable, unless a
+  NestJS project's own file prints when imported: `--json-output` avoids that.
 - `--no-nx-projects`, `--no-nestjs-modules`, and `--no-file-imports` skip one
   graph type. **A skipped type also skips its boundary rules**, so a green
   `--check boundaries` run with one is a weaker gate: local iteration only.
