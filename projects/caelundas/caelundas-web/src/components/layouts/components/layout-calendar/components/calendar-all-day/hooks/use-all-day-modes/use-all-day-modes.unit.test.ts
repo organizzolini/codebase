@@ -111,7 +111,7 @@ describe(useAllDayModes, () => {
     expect(setPlaces).toHaveBeenCalledTimes(2);
   });
 
-  it("opens nothing for a week still to be read", () => {
+  it("closes the groups opened in a week still to be read", () => {
     const setPlaces = vi.fn<CalendarGroupsValue["setPlaces"]>();
     const { result } = renderHook(
       () =>
@@ -130,9 +130,9 @@ describe(useAllDayModes, () => {
     );
 
     act(() => {
-      result.current.changeWeekMode("expanded");
+      result.current.setAll("contracted");
     });
 
-    expect(setPlaces).toHaveBeenNthCalledWith(1, [], true);
+    expect(setPlaces).toHaveBeenNthCalledWith(1, ["w2026-12-13"], false);
   });
 });

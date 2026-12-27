@@ -7,7 +7,7 @@ import {
   createLoadedGroup,
 } from "../../../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
-import { useBandGroups } from "../../../calendar-month-grid/components/calendar-period-band/hooks/use-band-groups/use-band-groups";
+import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 
 import { useAllDayColumns } from "./use-all-day-columns";
 
@@ -100,20 +100,20 @@ function drawWeek(
 
 /** The hook drawing with the bars' own groups, as the all-day row hands them to it. */
 function useDrawnColumns(
-  options: Readonly<Omit<UseAllDayColumnsProperties, "toBandGroups">>,
+  options: Readonly<Omit<UseAllDayColumnsProperties, "toSpanGroups">>,
 ): UseAllDayColumnsResult {
-  const { toBandGroups } = useBandGroups({
+  const { toSpanGroups } = useSpanGroups({
     groupColors: undefined,
     timeZone: options.timeZone,
   });
 
-  return useAllDayColumns({ ...options, toBandGroups });
+  return useAllDayColumns({ ...options, toSpanGroups });
 }
 
 describe(useAllDayColumns, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useAllDayColumns({ ...OPTIONS, toBandGroups: () => [] }),
+      useAllDayColumns({ ...OPTIONS, toSpanGroups: () => [] }),
     );
 
     expect(result.current).toStrictEqual({

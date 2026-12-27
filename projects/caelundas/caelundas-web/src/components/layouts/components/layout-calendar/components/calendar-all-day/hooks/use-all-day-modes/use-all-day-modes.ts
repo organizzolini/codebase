@@ -37,8 +37,7 @@ export function useAllDayModes(
   const { changeMode: changeWeekMode } = usePlaceMode({
     mode: weekMode,
     onModeChange: setWeekMode,
-    // A week still to be read has nothing to open.
-    places: week?.groups ? [week.place] : [],
+    places: week ? [week.place] : [],
   });
 
   // A state the days' button did not ask for, as from the Display strip, is for both rows.

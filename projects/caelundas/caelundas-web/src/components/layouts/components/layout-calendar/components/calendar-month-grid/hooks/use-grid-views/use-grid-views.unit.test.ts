@@ -10,11 +10,11 @@ import { useGridViews } from "./use-grid-views";
 import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
-  BandGroupsView,
   DayGroupsView,
+  SpanGroupsView,
 } from "../../../../layout-calendar.types";
 
-const { isCounted, toBandView, toCellView } = renderHook(() => useGridViews())
+const { isCounted, toCellView, toSpanView } = renderHook(() => useGridViews())
   .result.current;
 const { toPlacedGroups } = renderHook(() => usePlacedGroups()).result.current;
 
@@ -47,8 +47,8 @@ describe(useGridViews, () => {
 
     expect(result.current).toStrictEqual({
       isCounted: expect.any(Function),
-      toBandView: expect.any(Function),
       toCellView: expect.any(Function),
+      toSpanView: expect.any(Function),
     });
   });
 
@@ -385,15 +385,15 @@ describe(useGridViews, () => {
     });
   });
 
-  describe("toBandView", () => {
-    const BAND: BandGroupsView = {
+  describe("toSpanView", () => {
+    const BAND: SpanGroupsView = {
       ...VIEW,
       expanded: new Set(["/0:Aspect"]),
       leftOut: undefined,
       place: "m2026-03-01",
       span: MONTH,
     };
-    const WEEK_BAND: BandGroupsView = {
+    const WEEK_BAND: SpanGroupsView = {
       ...BAND,
       leftOut: MONTH,
       place: "w2026-03-08",
@@ -421,7 +421,7 @@ describe(useGridViews, () => {
     });
 
     it("counts and lists the events through the month, in the month's place", () => {
-      const view = toBandView(BAND);
+      const view = toSpanView(BAND);
 
       expect(view.place).toBe("m2026-03-01");
       expect(toPlacedGroups([group], view)).toMatchObject([
@@ -430,7 +430,7 @@ describe(useGridViews, () => {
     });
 
     it("counts and lists the events through a week, leaving out the month's", () => {
-      const view = toBandView(WEEK_BAND);
+      const view = toSpanView(WEEK_BAND);
 
       expect(view.place).toBe("w2026-03-08");
       expect(toPlacedGroups([group], view)).toMatchObject([
@@ -442,7 +442,7 @@ describe(useGridViews, () => {
       expect(
         toPlacedGroups(
           [createLoadedGroup("Aspect", { spanCounts: [1, 1] })],
-          toBandView(WEEK_BAND),
+          toSpanView(WEEK_BAND),
         ),
       ).toStrictEqual([]);
     });
@@ -454,14 +454,14 @@ describe(useGridViews, () => {
         "2026-03-14T00:00:00Z",
       );
 
-      expect(toBandView(WEEK_BAND).holds(midnight, group)).toBe(true);
+      expect(toSpanView(WEEK_BAND).holds(midnight, group)).toBe(true);
     });
 
     it("counts an instant on its own day", () => {
       const instant = createRecord("instant", "2026-03-09T00:00:00Z");
 
       expect(
-        toBandView({
+        toSpanView({
           ...BAND,
           span: { first: "2026-03-09", last: "2026-03-09" },
         }).holds(instant, group),

@@ -1,4 +1,4 @@
-import type { UseBandGroupsResult } from "../../../calendar-month-grid/components/calendar-period-band/hooks/use-band-groups/use-band-groups.types";
+import type { UseSpanGroupsResult } from "../../../../hooks/use-span-groups/use-span-groups.types";
 import type { AllDayColumn, AllWeekRow } from "../../calendar-all-day.types";
 
 // 🏷️ Types
@@ -9,7 +9,7 @@ import type { AllDayColumn, AllWeekRow } from "../../calendar-all-day.types";
 export interface UseAllDayColumnsProperties {
   days: readonly Date[];
   timeZone: string;
-  toBandGroups: UseBandGroupsResult["toBandGroups"];
+  toSpanGroups: UseSpanGroupsResult["toSpanGroups"];
 }
 
 /**

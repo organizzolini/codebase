@@ -2,10 +2,9 @@ import { useMemo } from "react";
 
 import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import { usePlaceMode } from "../../../../hooks/use-place-mode/use-place-mode";
+import { useSpanGroups } from "../../../../hooks/use-span-groups/use-span-groups";
 import { CalendarAllDayCell } from "../../../calendar-all-day/components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarAllDayControl } from "../../../calendar-all-day/components/calendar-all-day-control/calendar-all-day-control";
-
-import { useBandGroups } from "./hooks/use-band-groups/use-band-groups";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { BandKind } from "../../../../layout-calendar.types";
@@ -68,12 +67,12 @@ export function CalendarPeriodBand(
   } = properties;
 
   // 🪝 Hooks
-  const { toBandGroups } = useBandGroups({ groupColors, timeZone });
+  const { toSpanGroups } = useSpanGroups({ groupColors, timeZone });
   const { toPlace } = useOpenPlaces();
   const place = toPlace(kind, span.first);
   const groups = useMemo(
-    () => toBandGroups({ leftOut, place, span }),
-    [leftOut, place, span, toBandGroups],
+    () => toSpanGroups({ leftOut, place, span }),
+    [leftOut, place, span, toSpanGroups],
   );
   // A span nothing runs through draws no bar, so it has nothing to open.
   const { changeMode } = usePlaceMode({

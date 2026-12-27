@@ -93,8 +93,8 @@ export function toCalendarInputQuery(
 
   const ends: [string, string][] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { first, last } of spans) {
+  // The week's own span, listed last, adds no event its days' lack, only filter nodes, which the API caps.
+  for (const { first, last } of spans.length > 1 ? spans.slice(0, -1) : spans) {
     ends.push([first, last]);
   }
 

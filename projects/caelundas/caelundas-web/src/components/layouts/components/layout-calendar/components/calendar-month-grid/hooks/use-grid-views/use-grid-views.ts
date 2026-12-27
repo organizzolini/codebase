@@ -6,8 +6,8 @@ import type {
   LoadedGroup,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
-  BandGroupsView,
   DayGroupsView,
+  SpanGroupsView,
 } from "../../../../layout-calendar.types";
 import type { PlacedGroupsView } from "../../../calendar-open-groups/calendar-open-groups.types";
 import type { UseGridViewsResult } from "./use-grid-views.types";
@@ -27,7 +27,7 @@ export function useGridViews(): UseGridViewsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { isCounted, toBandView, toCellView };
+  return { isCounted, toCellView, toSpanView };
 }
 
 // 🔏 Private Functions
@@ -109,28 +109,6 @@ function isThrough(
 }
 
 /**
- * What a bar, or an all-day column, draws of the loaded groups: the events through its span, less those another bar draws.
- */
-function toBandView(view: Readonly<BandGroupsView>): PlacedGroupsView {
-  const { colorOf, colors, expanded, failed, place, timeZone } = view;
-  const { leftOut, span, spans } = view;
-
-  return {
-    colorOf,
-    colors,
-    countOf: (group) =>
-      countSpan(group, spans, span) -
-      (leftOut === undefined ? 0 : countSpan(group, spans, leftOut)),
-    expanded,
-    failed,
-    holds: (event) =>
-      isThrough(event, span, timeZone) &&
-      (leftOut === undefined || !isThrough(event, leftOut, timeZone)),
-    place,
-  };
-}
-
-/**
  * What a cell, a day or a year's month, draws of the loaded groups: its counted events, less the bars'.
  */
 function toCellView(
@@ -150,5 +128,27 @@ function toCellView(
     holds: (event) =>
       isOnDay(event, period, timeZone) && !isThrough(event, leftOut, timeZone),
     place: period,
+  };
+}
+
+/**
+ * What a bar, or an all-day column, draws of the loaded groups: the events through its span, less those another bar draws.
+ */
+function toSpanView(view: Readonly<SpanGroupsView>): PlacedGroupsView {
+  const { colorOf, colors, expanded, failed, place, timeZone } = view;
+  const { leftOut, span, spans } = view;
+
+  return {
+    colorOf,
+    colors,
+    countOf: (group) =>
+      countSpan(group, spans, span) -
+      (leftOut === undefined ? 0 : countSpan(group, spans, leftOut)),
+    expanded,
+    failed,
+    holds: (event) =>
+      isThrough(event, span, timeZone) &&
+      (leftOut === undefined || !isThrough(event, leftOut, timeZone)),
+    place,
   };
 }

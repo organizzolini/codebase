@@ -1,4 +1,4 @@
-import { useBandGroups } from "../calendar-month-grid/components/calendar-period-band/hooks/use-band-groups/use-band-groups";
+import { useSpanGroups } from "../../hooks/use-span-groups/use-span-groups";
 
 import {
   ALL_DAY_CLASS_NAME,
@@ -47,8 +47,8 @@ export function CalendarAllDay(
 
   // 🪝 Hooks
   const { formatAllDayLabel, formatAllWeekLabel } = useAllDay();
-  const { toBandGroups } = useBandGroups({ groupColors, timeZone });
-  const { columns, week } = useAllDayColumns({ days, timeZone, toBandGroups });
+  const { toSpanGroups } = useSpanGroups({ groupColors, timeZone });
+  const { columns, week } = useAllDayColumns({ days, timeZone, toSpanGroups });
   const { changeDaysMode, changeWeekMode, setAll, weekMode } = useAllDayModes({
     columns,
     mode,

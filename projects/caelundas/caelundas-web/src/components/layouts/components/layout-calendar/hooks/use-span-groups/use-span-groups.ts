@@ -1,33 +1,33 @@
 import { use, useCallback } from "react";
 
-import { CalendarGroupsContext } from "../../../../../../layout-calendar.constants";
-import { usePlacedGroups } from "../../../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
-import { useGridViews } from "../../../../hooks/use-grid-views/use-grid-views";
+import { useGridViews } from "../../components/calendar-month-grid/hooks/use-grid-views/use-grid-views";
+import { usePlacedGroups } from "../../components/calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
+import { CalendarGroupsContext } from "../../layout-calendar.constants";
 
 import type {
-  BandGroupsOptions,
-  UseBandGroupsResult,
-} from "./use-band-groups.types";
+  SpanGroupsOptions,
+  UseSpanGroupsResult,
+} from "./use-span-groups.types";
 
 // 🧩 Hook
 
 /**
  * Gives the groups a bar or an all-day column draws of those running through its span.
  */
-export function useBandGroups(
-  options: Readonly<BandGroupsOptions>,
-): UseBandGroupsResult {
+export function useSpanGroups(
+  options: Readonly<SpanGroupsOptions>,
+): UseSpanGroupsResult {
   const { groupColors, timeZone } = options;
 
   // 🪝 Hooks
   const { colorOf, expanded, failed, grouping, groups, spans } = use(
     CalendarGroupsContext,
   );
-  const { isCounted, toBandView } = useGridViews();
+  const { isCounted, toSpanView } = useGridViews();
   const { toPlacedGroups } = usePlacedGroups();
 
   // 🏗 Setup
-  const toBandGroups = useCallback<UseBandGroupsResult["toBandGroups"]>(
+  const toSpanGroups = useCallback<UseSpanGroupsResult["toSpanGroups"]>(
     ({ leftOut, place, span }) => {
       const wanted = leftOut === undefined ? [span] : [span, leftOut];
 
@@ -41,7 +41,7 @@ export function useBandGroups(
 
       return toPlacedGroups(
         groups ?? [],
-        toBandView({
+        toSpanView({
           colorOf,
           colors: groupColors,
           expanded,
@@ -64,7 +64,7 @@ export function useBandGroups(
       isCounted,
       spans,
       timeZone,
-      toBandView,
+      toSpanView,
       toPlacedGroups,
     ],
   );
@@ -74,5 +74,5 @@ export function useBandGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toBandGroups };
+  return { toSpanGroups };
 }

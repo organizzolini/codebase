@@ -21,7 +21,7 @@ import type {
 export function useAllDayColumns(
   properties: Readonly<UseAllDayColumnsProperties>,
 ): UseAllDayColumnsResult {
-  const { days, timeZone, toBandGroups } = properties;
+  const { days, timeZone, toSpanGroups } = properties;
 
   // 🪝 Hooks
   const { formatCalendarDate } = useCalendarDays();
@@ -43,20 +43,20 @@ export function useAllDayColumns(
 
       built.push({
         day,
-        groups: toBandGroups({ leftOut: whole, place, span }),
+        groups: toSpanGroups({ leftOut: whole, place, span }),
         place,
       });
     }
 
     const place = toPlace("week", first);
     const groups =
-      whole === undefined ? [] : toBandGroups({ place, span: whole });
+      whole === undefined ? [] : toSpanGroups({ place, span: whole });
 
     return {
       columns: built,
       week: groups?.length === 0 ? null : { groups, place },
     };
-  }, [days, formatCalendarDate, timeZone, toBandGroups, toPlace]);
+  }, [days, formatCalendarDate, timeZone, toSpanGroups, toPlace]);
 
   // 💪 Handlers
 
