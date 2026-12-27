@@ -4,7 +4,7 @@ import _ from "lodash";
 
 import { LibraryService } from "../../../../library.service";
 
-import type { PerseusMarkdownFile } from "../../perseus.types";
+import type { TeiText } from "../../../tei-sources/tei-sources.types";
 import type { AnyNode } from "domhandler";
 
 /**
@@ -62,10 +62,10 @@ export class PerseusLibraryTextExtractionService {
     $: cheerio.CheerioAPI;
     children: cheerio.Cheerio<AnyNode>;
     currentPath: string[];
-    filesToWrite: PerseusMarkdownFile[];
     rawTitle: string;
+    texts: TeiText[];
   }): void {
-    const { $, children, currentPath, filesToWrite, rawTitle } = args;
+    const { $, children, currentPath, rawTitle, texts } = args;
 
     children.each((_index: number, child: AnyNode) => {
       const textPartDescriptor = this.getTextPartDescriptor($(child));
@@ -78,8 +78,8 @@ export class PerseusLibraryTextExtractionService {
         $element: textPartDescriptor.element,
         currentPath: [...currentPath, textPartDescriptor.partName],
         currentTitle: textPartDescriptor.partTitle,
-        filesToWrite,
         rawTitle,
+        texts,
       });
     });
   }
@@ -109,18 +109,17 @@ export class PerseusLibraryTextExtractionService {
   }
 
   /**
-   * Handles leaf nodes that write one markdown text file.
+   * Adds the text of a part that holds no other part.
    */
   private processLeafTextPart(args: {
     $: cheerio.CheerioAPI;
     $element: cheerio.Cheerio<AnyNode>;
     currentPath: string[];
     currentTitle: string;
-    filesToWrite: PerseusMarkdownFile[];
     rawTitle: string;
+    texts: TeiText[];
   }): void {
-    const { $, $element, currentPath, currentTitle, filesToWrite, rawTitle } =
-      args;
+    const { $, $element, currentPath, currentTitle, rawTitle, texts } = args;
     const paragraphs = this.collectParagraphsFromElements(
       $element.find("p, l"),
       $,
@@ -147,9 +146,9 @@ export class PerseusLibraryTextExtractionService {
     }
 
     const fileTitle = currentPath.length > 1 ? currentTitle : rawTitle;
-    filesToWrite.push({
+    texts.push({
       content: paragraphs.join("\n\n"),
-      relativePath: `${currentPath.join("/")}.md`,
+      path: currentPath.join("/"),
       title: fileTitle,
     });
   }
@@ -163,8 +162,8 @@ export class PerseusLibraryTextExtractionService {
     children: cheerio.Cheerio<AnyNode>;
     currentPath: string[];
     currentTitle: string;
-    filesToWrite: PerseusMarkdownFile[];
     rawTitle: string;
+    texts: TeiText[];
   }): void {
     const { $, $element } = args;
 
@@ -183,9 +182,9 @@ export class PerseusLibraryTextExtractionService {
 
     const fileTitle =
       args.currentPath.length > 1 ? args.currentTitle : args.rawTitle;
-    args.filesToWrite.push({
+    args.texts.push({
       content: directParagraphs.join("\n\n"),
-      relativePath: [...args.currentPath, "index.md"].join("/"),
+      path: [...args.currentPath, "index"].join("/"),
       title: fileTitle,
     });
   }
@@ -213,18 +212,17 @@ export class PerseusLibraryTextExtractionService {
   // 🌎 Public Methods
 
   /**
-   * Builds markdown file payloads from nested Perseus `textpart` elements.
+   * Adds the texts of nested Perseus `textpart` elements.
    */
   public extractTextNodes(args: {
     $: cheerio.CheerioAPI;
     $element: cheerio.Cheerio<AnyNode>;
     currentPath: string[];
     currentTitle: string;
-    filesToWrite: PerseusMarkdownFile[];
     rawTitle: string;
+    texts: TeiText[];
   }): void {
-    const { $, $element, currentPath, currentTitle, filesToWrite, rawTitle } =
-      args;
+    const { $, $element, currentPath, currentTitle, rawTitle, texts } = args;
     const children = $element.children("div[type='textpart']");
 
     if (children.length > 0) {
@@ -234,8 +232,8 @@ export class PerseusLibraryTextExtractionService {
         children,
         currentPath,
         currentTitle,
-        filesToWrite,
         rawTitle,
+        texts,
       });
       return;
     }
@@ -245,8 +243,8 @@ export class PerseusLibraryTextExtractionService {
       $element,
       currentPath,
       currentTitle,
-      filesToWrite,
       rawTitle,
+      texts,
     });
   }
 }

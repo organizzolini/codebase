@@ -1,6 +1,6 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { InsertResult } from "typeorm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   type Form,
@@ -63,6 +63,27 @@ describe(WordsService, () => {
     logger = built.logger;
   });
 
+  beforeEach(() => {
+    wordRepository.upsert.mockResolvedValue(mockInsertResult);
+  });
+
+  /** A form of this id, linked to no word. */
+  const createForm = (id: string): Form =>
+    ({ id, lexeme: new Lexeme(), wordForms: [] }) as unknown as Form;
+
+  /** A lexeme with one principal part for each list of spellings. */
+  const createLexeme = (id: string, ...texts: string[][]): Lexeme => {
+    const lexeme = new Lexeme();
+    lexeme.id = id;
+    lexeme.principalParts = texts.map((text) =>
+      Object.assign(new PrincipalPart(), { text }),
+    );
+    return lexeme;
+  };
+
+  const createWord = (id: string, data: string): Word =>
+    Object.assign(new Word(), { data, id });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WordsService, {
       providers: createProviders(),
@@ -77,15 +98,7 @@ describe(WordsService, () => {
 
   describe("getLexemeWords", () => {
     it("should return text from all principal parts", () => {
-      const pp1 = new PrincipalPart();
-      pp1.text = ["amo"];
-      const pp2 = new PrincipalPart();
-      pp2.text = ["amare"];
-      const pp3 = new PrincipalPart();
-      pp3.text = ["amavi"];
-
-      const lexeme = new Lexeme();
-      lexeme.principalParts = [pp1, pp2, pp3];
+      const lexeme = createLexeme("", ["amo"], ["amare"], ["amavi"]);
 
       const result = service.getLexemeWords(lexeme);
 
@@ -102,13 +115,7 @@ describe(WordsService, () => {
     });
 
     it("should flatten multiple text entries from principal parts", () => {
-      const pp1 = new PrincipalPart();
-      pp1.text = ["amo", "amō"];
-      const pp2 = new PrincipalPart();
-      pp2.text = ["amare", "amāre"];
-
-      const lexeme = new Lexeme();
-      lexeme.principalParts = [pp1, pp2];
+      const lexeme = createLexeme("", ["amo", "amō"], ["amare", "amāre"]);
 
       const result = service.getLexemeWords(lexeme);
 
@@ -118,24 +125,11 @@ describe(WordsService, () => {
 
   describe("ingestLexemeWords", () => {
     it("should upsert normalized words for lexeme principal parts", async () => {
-      const pp1 = new PrincipalPart();
-      pp1.text = ["amo"];
-      const pp2 = new PrincipalPart();
-      pp2.text = ["amare"];
+      const lexeme = createLexeme("amor:1", ["amo"], ["amare"]);
 
-      const lexeme = new Lexeme();
-      lexeme.id = "amor:1";
-      lexeme.principalParts = [pp1, pp2];
+      const word1 = createWord("1", "amo");
 
-      const word1 = new Word();
-      word1.id = "1";
-      word1.data = "amo";
-
-      const word2 = new Word();
-      word2.id = "2";
-      word2.data = "amare";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word2 = createWord("2", "amare");
       wordRepository.find.mockResolvedValue([word1, word2]);
 
       await service.ingestLexemeWords(lexeme);
@@ -153,30 +147,23 @@ describe(WordsService, () => {
       expect(logger.info).toHaveBeenCalledWith(
         "🔤 Ingesting words for lexeme",
         undefined,
-        { lexemeId: "amor:1" },
+        {
+          lexemeId: "amor:1",
+        },
       );
       expect(logger.info).toHaveBeenCalledWith(
         "🔤 Ingested words for lexeme",
         undefined,
-        { lexemeId: "amor:1" },
+        {
+          lexemeId: "amor:1",
+        },
       );
     });
 
     it("should normalize words before upsert", async () => {
-      const pp1 = new PrincipalPart();
-      pp1.text = ["Amo"];
-      const pp2 = new PrincipalPart();
-      pp2.text = ["amāre"];
+      const lexeme = createLexeme("amor:1", ["Amo"], ["amāre"]);
 
-      const lexeme = new Lexeme();
-      lexeme.id = "amor:1";
-      lexeme.principalParts = [pp1, pp2];
-
-      const word = new Word();
-      word.id = "1";
-      word.data = "amo";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word = createWord("1", "amo");
       wordRepository.find.mockResolvedValue([word]);
 
       await service.ingestLexemeWords(lexeme);
@@ -191,18 +178,9 @@ describe(WordsService, () => {
     });
 
     it("should create WordLexeme junctions for ingested words", async () => {
-      const pp1 = new PrincipalPart();
-      pp1.text = ["rosa"];
+      const lexeme = createLexeme("rosa:1", ["rosa"]);
 
-      const lexeme = new Lexeme();
-      lexeme.id = "rosa:1";
-      lexeme.principalParts = [pp1];
-
-      const word = new Word();
-      word.id = "1";
-      word.data = "rosa";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word = createWord("1", "rosa");
       wordRepository.find.mockResolvedValue([word]);
 
       await service.ingestLexemeWords(lexeme);
@@ -211,18 +189,9 @@ describe(WordsService, () => {
     });
 
     it("should escape capital letters during normalization", async () => {
-      const pp1 = new PrincipalPart();
-      pp1.text = ["Julius"];
+      const lexeme = createLexeme("julius:1", ["Julius"]);
 
-      const lexeme = new Lexeme();
-      lexeme.id = "julius:1";
-      lexeme.principalParts = [pp1];
-
-      const word = new Word();
-      word.id = "1";
-      word.data = "_julius";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word = createWord("1", "_julius");
       wordRepository.find.mockResolvedValue([word]);
 
       await service.ingestLexemeWords(lexeme);
@@ -248,8 +217,6 @@ describe(WordsService, () => {
       const formsByWord = new Map<string, Set<Form>>([["amo", new Set()]]);
       const lexeme = new Lexeme();
       lexeme.id = "amor:1";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
       wordRepository.find.mockResolvedValue([]);
 
       await service.upsertWordsAndJunctions(formsByWord, lexeme);
@@ -279,22 +246,14 @@ describe(WordsService, () => {
     });
 
     it("should create WordLexeme and WordForm junctions", async () => {
-      const form1 = {
-        id: "form1",
-        lexeme: new Lexeme(),
-        wordForms: [],
-      } as unknown as Form;
+      const form1 = createForm("form1");
       const formsByWord = new Map<string, Set<Form>>([
         ["rosa", new Set<Form>([form1])],
       ]);
       const lexeme = new Lexeme();
       lexeme.id = "rosa:1";
 
-      const word = new Word();
-      word.id = "1";
-      word.data = "rosa";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word = createWord("1", "rosa");
       wordRepository.find.mockResolvedValue([word]);
 
       await service.upsertWordsAndJunctions(formsByWord, lexeme);
@@ -303,22 +262,14 @@ describe(WordsService, () => {
     });
 
     it("should link form to word via WordForm junction", async () => {
-      const form1 = {
-        id: "form1",
-        lexeme: new Lexeme(),
-        wordForms: [],
-      } as unknown as Form;
+      const form1 = createForm("form1");
       const formsByWord = new Map<string, Set<Form>>([
         ["rosa", new Set<Form>([form1])],
       ]);
       const lexeme = new Lexeme();
       lexeme.id = "rosa:1";
 
-      const word = new Word();
-      word.id = "1";
-      word.data = "rosa";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word = createWord("1", "rosa");
       wordRepository.find.mockResolvedValue([word]);
 
       await service.upsertWordsAndJunctions(formsByWord, lexeme);
@@ -329,11 +280,7 @@ describe(WordsService, () => {
     it("should batch large sets of word forms", async () => {
       const forms: Form[] = [];
       for (let index = 0; index < 1500; index += 1) {
-        forms.push({
-          id: `form${index}`,
-          lexeme: new Lexeme(),
-          wordForms: [],
-        } as unknown as Form);
+        forms.push(createForm(`form${index}`));
       }
 
       const formsByWord = new Map<string, Set<Form>>([
@@ -342,11 +289,7 @@ describe(WordsService, () => {
       const lexeme = new Lexeme();
       lexeme.id = "rosa:1";
 
-      const word = new Word();
-      word.id = "1";
-      word.data = "rosa";
-
-      wordRepository.upsert.mockResolvedValue(mockInsertResult);
+      const word = createWord("1", "rosa");
       wordRepository.find.mockResolvedValue([word]);
 
       await service.upsertWordsAndJunctions(formsByWord, lexeme);
@@ -358,12 +301,17 @@ describe(WordsService, () => {
       expect(logger.debug).toHaveBeenCalledWith(
         "🧩 Inserting word form chunks",
         undefined,
-        { chunkSize: 1000, totalValues: 1500 },
+        {
+          chunkSize: 1000,
+          totalValues: 1500,
+        },
       );
       expect(logger.debug).toHaveBeenCalledWith(
         "🧩 Inserted word form chunks",
         undefined,
-        { chunksWritten: 2 },
+        {
+          chunksWritten: 2,
+        },
       );
     });
   });
