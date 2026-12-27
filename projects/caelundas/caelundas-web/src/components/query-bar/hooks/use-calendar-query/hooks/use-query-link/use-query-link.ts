@@ -10,7 +10,6 @@ import { DEFAULT_COLUMN_IDS } from "../../../../../layouts/components/layout-sec
 import { DEFAULT_SORT, ROOT_PREFIX } from "../../../../query-string.constants";
 import {
   defaultGroup,
-  isDefaultGroup,
   readSelectedColumns,
   readSelectedMetrics,
 } from "../../../../query-string.utilities";
@@ -333,6 +332,17 @@ function toSortSearch(
     : { levels };
 }
 
+/** The link's grouping: none for no level, or for the default. */
+function toStatedGrouping(
+  grouping: QueryState["grouping"],
+  standard: LevelsGrouping,
+): LevelsGrouping | undefined {
+  const { levels = [] } = grouping ?? {};
+  const isDefault = JSON.stringify(levels) === JSON.stringify(standard.levels);
+
+  return levels.length === 0 || isDefault ? undefined : { levels };
+}
+
 /** The link with the strips' grouping and sort, its page kept while they and the rules are. */
 function toStatedSearch(
   search: CalendarSearch,
@@ -351,11 +361,7 @@ function toStatedSearch(
     toFirstPage: UseDateRulesResult["toFirstPage"];
   }>,
 ): CalendarSearch {
-  const { levels = [] } = state.grouping ?? {};
-  // None for no level, or for the default.
-  const isStandard =
-    levels.length === 0 || isDefaultGroup({ levels }, defaultGroup(fields));
-  const grouping = isStandard ? undefined : { levels };
+  const grouping = toStatedGrouping(state.grouping, defaultGroup(fields));
   const sorting = toSortSearch(state.sorting?.levels);
   const isChanged = isResultChanged(
     previous,
