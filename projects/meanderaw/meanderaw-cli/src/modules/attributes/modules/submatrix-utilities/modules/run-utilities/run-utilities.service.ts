@@ -2,14 +2,18 @@ import { Injectable } from "@nestjs/common";
 
 import { BARE_MATRIX_POINT } from "@codebase/meanderaw-core";
 
+import type {
+  AttributeEvaluator,
+  AttributeEvaluatorGroup,
+} from "../../../../attributes.types";
 import type { Matrix } from "@codebase/meanderaw-core";
 
 /**
- * Shared straight-run scans, injected by every `submatrix/run` evaluator
- * that needs one rather than reading the grid independently.
+ * Scans a matrix for straight runs of ink and provides the evaluators that
+ * measure the longest ones.
  */
 @Injectable()
-export class RunUtilitiesService {
+export class RunUtilitiesService implements AttributeEvaluatorGroup<number> {
   // 🏗 Dependency Injection
 
   constructor() {}
@@ -17,6 +21,36 @@ export class RunUtilitiesService {
   // 🔐 Private Fields
 
   // 🔑 Public Fields
+
+  /** Measures the longest horizontal run and the longest vertical one. */
+  public readonly evaluators: readonly AttributeEvaluator<number>[] = [
+    {
+      compute: ({ matrix }): number => this.longestHorizontalRunLength(matrix),
+      metadata: {
+        category: "submatrix",
+        description:
+          "The length of the longest straight horizontal run of ink, wrapping each row around the tile's own column span and capped at the column count.",
+        formula: String.raw`\min\!\left(\text{columns},\ \max_{r} \max \left\{\, k : \text{east}(r, c), \dots, \text{east}(r, c+k-1) \,\right\}\right)`,
+        key: "longestHorizontalRunLength",
+        name: "Longest Horizontal Run Length",
+        submatrix: { columns: 2, rows: 1, variable: true },
+        valueType: "number",
+      },
+    },
+    {
+      compute: ({ matrix }): number => this.longestVerticalRunLength(matrix),
+      metadata: {
+        category: "submatrix",
+        description:
+          "The length of the longest straight vertical run of ink in any column. Rows do not wrap, so the run never crosses the band's own border rules.",
+        formula: String.raw`\max_{c} \max \left\{\, k : \text{south}(r, c), \dots, \text{south}(r+k-1, c) \,\right\}`,
+        key: "longestVerticalRunLength",
+        name: "Longest Vertical Run Length",
+        submatrix: { columns: 1, rows: 2, variable: true },
+        valueType: "number",
+      },
+    },
+  ];
 
   // 🔏 Private Methods
 
