@@ -1,7 +1,6 @@
 import { use } from "react";
 
-import { toBlockPlace } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { toKeyedGroups } from "../../../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 import {
   CalendarGroupsContext,
   NO_GROUPING,
@@ -10,6 +9,7 @@ import { GROUP_BLOCK_CLASS_NAME } from "../../event-group-calendar.constants";
 import { EventGroupCalendarCard } from "../event-group-calendar-card/event-group-calendar-card";
 
 import { CalendarBlockSpans } from "./components/calendar-block-spans/calendar-block-spans";
+import { useKeyedGroups } from "./hooks/use-keyed-groups/use-keyed-groups";
 
 import type {
   CalendarEventRecord,
@@ -65,6 +65,8 @@ export function EventGroupCalendarBlock(
 
   // 🪝 Hooks
   const { toggle } = use(CalendarGroupsContext);
+  const { toBlockPlace } = useOpenPlaces();
+  const { toKeyedGroups } = useKeyedGroups();
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const tree = expanded
     ? toKeyedGroups(members, {

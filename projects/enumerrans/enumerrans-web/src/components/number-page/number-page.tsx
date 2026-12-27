@@ -1,10 +1,14 @@
 import { Link } from "@tanstack/react-router";
 
-import { Badge, formatValue, nameOf } from "@codebase/presentation";
+import {
+  Badge,
+  useQueryCatalog,
+  useResultFormat,
+} from "@codebase/presentation";
 
-import { NumberLink } from "../number-link/number-link";
 import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
 
+import { NumberList } from "./components/number-list/number-list";
 import { NumberSequence } from "./components/number-sequence/number-sequence";
 
 import type {
@@ -35,6 +39,8 @@ export function NumberPage(
   const { attributes, className, page } = properties;
 
   // 🪝 Hooks
+  const { formatValue } = useResultFormat();
+  const { nameOf } = useQueryCatalog();
 
   // 🏗 Setup
 
@@ -63,7 +69,7 @@ export function NumberPage(
       >
         <dl className="flex flex-col gap-3">
           {attributes.map((field) =>
-            field.isNumeric ? (
+            field.valueType === "NUMBER" ? (
               <div key={field.slug}>
                 <dt className="font-medium">{field.name}</dt>
                 <dd className="tabular-nums">
@@ -101,13 +107,7 @@ export function NumberPage(
         className="flex flex-col gap-2"
       >
         <h2 className="font-medium">Divisors</h2>
-        <ul className="flex flex-wrap gap-1">
-          {page.divisors.map((divisor) => (
-            <li key={divisor}>
-              <NumberLink value={divisor} />
-            </li>
-          ))}
-        </ul>
+        <NumberList values={page.divisors} />
       </section>
       <section
         aria-label="Sequences"
@@ -126,13 +126,7 @@ export function NumberPage(
         className="flex flex-col gap-2"
       >
         <h2 className="font-medium">Partners</h2>
-        <ul className="flex flex-wrap gap-1">
-          {page.partners.map((partner) => (
-            <li key={partner}>
-              <NumberLink value={partner} />
-            </li>
-          ))}
-        </ul>
+        <NumberList values={page.partners} />
       </section>
     </div>
   );

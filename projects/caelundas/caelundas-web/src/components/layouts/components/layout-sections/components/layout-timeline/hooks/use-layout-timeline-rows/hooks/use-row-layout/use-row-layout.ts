@@ -1,6 +1,6 @@
 import { createElement, useCallback } from "react";
 
-import { getPendingContents } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
+import { usePendingContents } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-pending-contents/use-pending-contents";
 import { useEventColors } from "../../../../../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 import { useTableGroupRow } from "../../../../../layout-database-table/hooks/use-table-group-row/use-table-group-row";
 import {
@@ -36,6 +36,7 @@ export function useRowLayout(): UseRowLayoutResult {
   // 🪝 Hooks
   const { createNodeColors } = useTableGroupRow();
   const { getEventLabel } = useEventLabel();
+  const { getPendingContents } = usePendingContents();
   const { colorEvents } = useEventColors();
   const { placeGroupRow, readLeafEvents, toGanttEvent, toPending } =
     useGanttEvents();
@@ -132,6 +133,7 @@ export function useRowLayout(): UseRowLayoutResult {
       colorEvents,
       createNodeColors,
       getEventLabel,
+      getPendingContents,
       placeGroupRow,
       readLeafEvents,
       toGanttEvent,

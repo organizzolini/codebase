@@ -42,7 +42,7 @@ interface Seed {
   readonly words?: readonly string[];
 }
 
-const { CONTAINS, IS, MATCHES, SIMILAR_TO } = ConditionOperator;
+const { ANY, CONTAINS, IS, MATCHES, SIMILAR_TO } = ConditionOperator;
 
 const SEEDS: Seed[] = [
   {
@@ -399,6 +399,47 @@ describe("dictionary lemmas integration suite", () => {
     });
   });
 
+  describe("roots", () => {
+    it.each([
+      ["word", "frequency"],
+      ["texts", "lemma"],
+    ])("orders by %s as by %s, in the root's order", async (root, field) => {
+      for (const order of ["ascending", "descending"] as const) {
+        await expect(
+          lemmas(query(sorted([root, order]))),
+        ).resolves.toStrictEqual(await lemmas(query(sorted([field, order]))));
+      }
+    });
+
+    it("refuses a sort by a root with nothing to sort by", async () => {
+      await expect(
+        service.lemmas(query(sorted(["inflections", "ascending"]))),
+      ).rejects.toThrow("inflections cannot be sorted by.");
+    });
+
+    it("finds the words with any value under a root, or with none", async () => {
+      const inflected = ["amo", "amor", "puella"];
+      const any = where("inflections", ANY);
+
+      await expect(lemmas(filtered(any))).resolves.toStrictEqual(inflected);
+      await expect(lemmas(filtered({ not: any }))).resolves.toStrictEqual(
+        ALPHABETICAL.filter((lemma) => !inflected.includes(lemma)),
+      );
+    });
+
+    it("leaves out what a root's `any` excepts", async () => {
+      await expect(
+        lemmas(filtered(where("inflections", ANY, "first-conjugation"))),
+      ).resolves.toStrictEqual(["amor", "puella"]);
+    });
+  });
+
+  it("finds the words without a conjugation by no value", async () => {
+    await expect(
+      lemmas(filtered({ not: where("conjugation", ANY) })),
+    ).resolves.toStrictEqual(ALPHABETICAL.filter((lemma) => lemma !== "amo"));
+  });
+
   describe("path", () => {
     const grouping = { levels: ["part-of-speech", "gender"] };
 
@@ -459,10 +500,6 @@ describe("dictionary lemmas integration suite", () => {
       [{ grouping, path: ["part-of-speech/nope"] }, "NOT_FOUND"],
       [{ grouping, path: ["shade/red"] }, "NOT_FOUND"],
       [{ grouping: { levels: ["lemma"] } }, "BAD_USER_INPUT"],
-      [
-        { grouping: { filters: ["gender/nope"], levels: ["gender"] } },
-        "NOT_FOUND",
-      ],
       [{ path: ["part-of-speech/noun"] }, "BAD_USER_INPUT"],
       [{ pagination: { page: 1, size: 101 } }, "BAD_USER_INPUT"],
       [{ viewing: { view: "all" } }, "NOT_FOUND"],

@@ -2,6 +2,7 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -15,24 +16,26 @@ import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../testing/render-with-search";
-import {
-  publishSkyfieldDetails,
-  publishSkyfieldProjection,
-} from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../hooks/use-skyfield-store/use-skyfield-store";
 
-import {
-  getSkyfieldPlaybackClockMs,
-  resetSkyfieldPlayback,
-  setSkyfieldPlaybackRange,
-  subscribeSkyfieldPlaybackFrame,
-  toggleSkyfieldPlayback,
-} from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { useSkyfieldPlayback } from "./hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import { LayoutSkyfield } from "./layout-skyfield";
 
 import type {
   DateRangeNavigation,
   DateRangeValue,
 } from "@codebase/presentation";
+
+const {
+  getSkyfieldPlaybackClockMs,
+  resetSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  subscribeSkyfieldPlaybackFrame,
+  toggleSkyfieldPlayback,
+} = renderHook(() => useSkyfieldPlayback()).result.current;
+const { publishSkyfieldDetails, publishSkyfieldProjection } = renderHook(() =>
+  useSkyfieldStore(),
+).result.current;
 
 describe(LayoutSkyfield, () => {
   afterEach(() => {

@@ -1,3 +1,15 @@
+## 0.0.9 (2026-12-27)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.32
+
+## 0.0.8 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.31
+
 ## 0.0.7 (2026-12-26)
 
 ### 💅 Refactors

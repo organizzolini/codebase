@@ -34,15 +34,6 @@ export interface QueryMenuDrawn {
   rows: QueryMenuRow[];
 }
 
-/** What a branch's ellipsis menu reads and edits. */
-export interface QueryMenuEllipsis {
-  limit: QueryMenuLimit | undefined;
-  onValueChange: (value: string[]) => void;
-  picked: readonly string[];
-  /** What the menu does with what it takes, as "Filter". */
-  verb: string;
-}
-
 /** What a row holds: buttons, a color picker or a slider. */
 export type QueryMenuInput =
   | QueryMenuButtonsInput
@@ -76,7 +67,7 @@ export interface QueryMenuNestedRow {
   row: QueryMenuRow;
 }
 
-/** One menu row; children or lazy make it a branch. */
+/** One menu row; children make it a branch. */
 export interface QueryMenuNode {
   /**
    * A branch's own box, picking its value, or with "leaves" every leaf beneath.
@@ -96,10 +87,6 @@ export interface QueryMenuNode {
   /** Searched, never shown. */
   keywords?: readonly string[] | undefined;
   label: string;
-  /**
-   * A branch whose children are not loaded yet; expanding it calls `onExpand`.
-   */
-  lazy?: boolean | undefined;
   links?: readonly QueryCatalogLink[] | undefined;
   /**
    * A branch of rows that stand on their own, so it can stay as their folder.
@@ -110,18 +97,10 @@ export interface QueryMenuNode {
    * A branch with something picked beneath that it may not list.
    */
   partial?: boolean | undefined;
-  /** A branch with no ellipsis menu. */
-  plain?: boolean | undefined;
   /** A round radio in a multiple tree; the caller settles the set. */
   radio?: boolean | undefined;
   /** An element, as a link, that a leaf is drawn inside. */
   render?: ReactElement | undefined;
-  /** Picked only by itself, never by a branch's ellipsis menu. */
-  solo?: boolean | undefined;
-  /**
-   * Said beneath the open branch, above any children it has.
-   */
-  status?: string | undefined;
   /** Muted text at the right, in place of the picked count. */
   trailing?: string | undefined;
   value: string;
@@ -163,10 +142,6 @@ export interface QueryOptionTree {
    * The key of the row holding the tree's one tab stop.
    */
   active: string | undefined;
-  /**
-   * What branches' ellipsis menus share, when they have them.
-   */
-  ellipsis?: QueryMenuEllipsis | undefined;
   /**
    * The key of the row the search box points to.
    */

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef as useReference, useState } from "react";
 
 import type {
   UseKeptHeightParameters,
@@ -16,7 +16,7 @@ export function useKeptHeight(
   const { layout, onTurn, page, pathKey } = parameters;
 
   // 🪝 Hooks
-  const end = useRef<HTMLDivElement & HTMLTableRowElement>(null);
+  const end = useReference<HTMLDivElement & HTMLTableRowElement>(null);
   const [kept, setKept] = useState<{ height: number; page: number }>();
 
   // 🏗 Setup

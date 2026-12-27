@@ -1,6 +1,7 @@
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
+import { expandLevels } from "@codebase/presentation";
 
 import {
   AttributesDocument,
@@ -55,39 +56,53 @@ function field(
 ): FixtureAttribute {
   return toRow(slug, name, {
     groupingSteps: [],
-    isNumeric: true,
+    isFilterable: true,
+    isGroupable: (facts.groupingSteps?.length ?? 0) > 0,
+    isMultivalued: false,
+    isSelectable: true,
     isSortable: true,
+    operators: [
+      "IS",
+      "BETWEEN",
+      "AT_LEAST",
+      "AT_MOST",
+      "GREATER_THAN",
+      "LESS_THAN",
+      "ANY",
+    ],
     parents: [{ order: 1, slug: "number" }],
     valueType: "NUMBER",
     ...facts,
   });
 }
 
-/** A grouping step holding two buckets. */
-function step(
-  slug: string,
-  name: string,
-  buckets: readonly string[],
-): NonNullable<FixtureAttribute["groupingSteps"]>[number] {
-  return {
-    buckets: buckets.map((bucket) => ({ name: bucket, slug: bucket })),
-    name,
-    note: "",
-    slug,
-  };
-}
-
 /** Roots, attributes, values, three numbers, two steps and one metric. */
 export const FIXTURE_ATTRIBUTES: Omit<
   AttributesQuery["attributes"],
   "attributes"
-> & { attributes: FixtureAttribute[] } = {
+> & {
+  attributes: FixtureAttribute[];
+} = {
   attributes: [
     ...TAG_ATTRIBUTES,
     field("digit-sum", "Digit sum", {
       groupingSteps: [
-        step("parity", "Parity", ["even", "odd"]),
-        step("size", "Size", ["large", "small"]),
+        {
+          buckets: [
+            { name: "even", slug: "even" },
+            { name: "odd", slug: "odd" },
+          ],
+          name: "Parity",
+          slug: "parity",
+        },
+        {
+          buckets: [
+            { name: "small", slug: "small" },
+            { name: "large", slug: "large" },
+          ],
+          name: "Size",
+          slug: "size",
+        },
       ],
       note: "The sum of its digits.",
       oeis: ["A007953"],
@@ -104,7 +119,6 @@ export const FIXTURE_ATTRIBUTES: Omit<
   ],
   limits: {
     filterNodes: 64,
-    groupingFilters: 64,
     groupingLevels: 8,
     selectingAttributes: 128,
     sortingLevels: 8,
@@ -197,7 +211,7 @@ const HEADINGS: Readonly<Record<string, readonly string[]>> = {
   "aliquot-fate": ["terminates", "in-a-loop"],
   "aliquot-length-by-10": ["0"],
   parity: ["even", "odd"],
-  "perfection-type": ["near-misses"],
+  "perfection-type": ["near-misses", "other"],
   size: ["large", "small"],
 };
 
@@ -268,11 +282,11 @@ export function serveNumbersApi(): NumbersApi {
         data: {
           attributes: {
             attributes: FIXTURE_ATTRIBUTES.attributes.map(
-              ({ isNumeric, name, note, slug }) => ({
-                isNumeric,
+              ({ name, note, slug, valueType }) => ({
                 name,
                 note,
                 slug,
+                valueType,
               }),
             ),
           },
@@ -283,8 +297,12 @@ export function serveNumbersApi(): NumbersApi {
       api.levelRequests.push(variables);
       await gate;
 
-      const levels = variables.query.grouping?.levels;
-      const group = levels?.[variables.query.path?.length ?? 0] ?? "";
+      // Like the API, a root is the levels of its groupable attributes.
+      const levels = expandLevels(
+        FIXTURE_ATTRIBUTES.attributes,
+        variables.query.grouping?.levels ?? [],
+      );
+      const group = levels[variables.query.path?.length ?? 0] ?? "";
       const count = api.headingCounts[group];
       const { page, size } = variables.query.pagination;
       const filters =

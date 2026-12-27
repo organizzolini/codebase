@@ -236,7 +236,7 @@ describe(FilteringService, { timeout: 60_000 }, () => {
     const filters: QuerySqlNode[] = [
       { or: [on(keys.sign, "is", keys.aries), on(keys.planet, "any")] },
       { not: on(keys.sign, "is", keys.aries) },
-      on(keys.sign, "any", "nobody"),
+      on(keys.sign, "any", keys.aries),
       on(keys.harmonic, "is", "6"),
     ];
 

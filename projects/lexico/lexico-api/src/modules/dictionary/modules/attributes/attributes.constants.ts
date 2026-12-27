@@ -1,4 +1,4 @@
-import { ConditionOperator, QueryStrip } from "@codebase/interface";
+import { ConditionOperator } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 import { QUERY_SQL_OTHER } from "@codebase/persistence";
 
@@ -138,34 +138,33 @@ const ROOTS = [
   { name: "Text", note: "What is written of it", slug: "texts" },
 ];
 
-/** A row, allowing what its strips offer. */
+/** A row, allowing what its uses say. */
 const rowOf = (
   { name, note = "", slug }: { name: string; note?: string; slug: string },
-  strips: QueryStrip[],
+  uses: DictionaryAttributeDefinition["uses"],
   facts: Partial<GraphQLData<DictionaryAttributeEntity>> = {},
 ): GraphQLData<DictionaryAttributeEntity> => ({
+  groupingSteps: [],
+  implies: [],
   isDisabled: false,
-  isFilterable: strips.includes(QueryStrip.FILTER),
+  isFilterable: uses.includes("filter"),
   isFilteringRequired: false,
-  isGroupable: strips.includes(QueryStrip.GROUP),
+  isGroupable: uses.includes("group"),
   isGroupingDefault: false,
-  isMultivalued: null,
-  isNumeric: false,
-  isSelectable: strips.includes(QueryStrip.SELECT),
+  isGroupingRequired: false,
+  isMultivalued: false,
+  isSelectable: uses.includes("select"),
   isSelectingDefault: false,
-  isSortable: strips.includes(QueryStrip.SORT),
+  isSortable: uses.includes("sort"),
   isSortingDefault: false,
   operators: [],
-  parent: null,
   parents: [],
   searchOperator: null,
   valueType: null,
   ...facts,
-  isDiscrete: facts.valueType === AttributeValueType.CATEGORY,
   name,
   note,
   slug,
-  strips,
 });
 
 // 🔑 Public Constants
@@ -185,7 +184,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: FIRST_LETTERS,
     root: "word",
     slug: "first-letter",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Part of speech",
@@ -193,7 +192,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: PARTS_OF_SPEECH,
     root: "word",
     slug: "part-of-speech",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Frequency",
@@ -201,12 +200,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: FREQUENCY_BANDS,
     root: "word",
     slug: "frequency",
-    strips: [
-      QueryStrip.FILTER,
-      QueryStrip.GROUP,
-      QueryStrip.SELECT,
-      QueryStrip.SORT,
-    ],
+    uses: ["filter", "group", "select", "sort"],
   },
   {
     name: "Declension",
@@ -214,7 +208,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: DECLENSIONS,
     root: "inflections",
     slug: "declension",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Conjugation",
@@ -222,7 +216,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: CONJUGATIONS,
     root: "inflections",
     slug: "conjugation",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Gender",
@@ -230,7 +224,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: GENDERS,
     root: "inflections",
     slug: "gender",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Degree",
@@ -238,7 +232,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: DEGREES,
     root: "inflections",
     slug: "degree",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Adverb type",
@@ -246,7 +240,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: ADVERB_TYPES,
     root: "usage",
     slug: "adverb-type",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     name: "Preposition case",
@@ -254,7 +248,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     options: PREPOSITION_CASES,
     root: "usage",
     slug: "preposition-case",
-    strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+    uses: ["filter", "group"],
   },
   {
     isSortingDefault: true,
@@ -263,7 +257,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     root: "texts",
     searchOperator: ConditionOperator.STARTS_WITH,
     slug: "lemma",
-    strips: [QueryStrip.FILTER, QueryStrip.SORT],
+    uses: ["filter", "sort"],
   },
   {
     name: "Translation",
@@ -271,7 +265,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     root: "texts",
     searchOperator: ConditionOperator.CONTAINS,
     slug: "translation",
-    strips: [QueryStrip.FILTER],
+    uses: ["filter"],
   },
   {
     name: "Forms",
@@ -279,7 +273,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     root: "texts",
     searchOperator: ConditionOperator.IS,
     slug: "forms",
-    strips: [QueryStrip.FILTER],
+    uses: ["filter"],
   },
   {
     name: "Any text",
@@ -287,7 +281,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     root: "texts",
     searchOperator: ConditionOperator.SIMILAR_TO,
     slug: "text",
-    strips: [QueryStrip.FILTER],
+    uses: ["filter"],
   },
   {
     isSelectingDefault: true,
@@ -295,7 +289,7 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     note: "The forms to learn it by",
     root: "inflections",
     slug: "principal-parts",
-    strips: [QueryStrip.SELECT],
+    uses: ["select"],
   },
   {
     isSelectingDefault: true,
@@ -303,21 +297,21 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     note: "What it means in English",
     root: "texts",
     slug: "translations",
-    strips: [QueryStrip.SELECT],
+    uses: ["select"],
   },
   {
     name: "Etymology",
     note: "Where the word comes from",
     root: "texts",
     slug: "etymology",
-    strips: [QueryStrip.SELECT],
+    uses: ["select"],
   },
   {
     name: "Pronunciation",
     note: "How to say it",
     root: "texts",
     slug: "pronunciation",
-    strips: [QueryStrip.SELECT],
+    uses: ["select"],
   },
   {
     isSelectingDefault: true,
@@ -325,14 +319,14 @@ export const DICTIONARY_ATTRIBUTES: readonly DictionaryAttributeDefinition[] = [
     note: "Declension, conjugation and the like",
     root: "inflections",
     slug: "inflection",
-    strips: [QueryStrip.SELECT],
+    uses: ["select"],
   },
   {
     name: "Forms",
     note: "Its table of inflected forms",
     root: "inflections",
     slug: "inflected-forms",
-    strips: [QueryStrip.SELECT],
+    uses: ["select"],
   },
 ];
 
@@ -341,16 +335,13 @@ export const ATTRIBUTE_ROWS: readonly GraphQLData<DictionaryAttributeEntity>[] =
   [
     ...ROOTS.map((root) => rowOf(root, [])),
     ...DICTIONARY_ATTRIBUTES.map((attribute) => {
-      const { options, root, strips } = attribute;
+      const { options, root, uses } = attribute;
       const siblings = DICTIONARY_ATTRIBUTES.filter(
         (candidate) => candidate.root === root,
       );
-      const textOperators = strips.includes(QueryStrip.FILTER)
-        ? [...TEXT_OPERATORS]
-        : [];
+      const textOperators = uses.includes("filter") ? [...TEXT_OPERATORS] : [];
 
-      return rowOf(attribute, strips, {
-        isMultivalued: options ? false : null,
+      return rowOf(attribute, uses, {
         isSelectingDefault: attribute.isSelectingDefault === true,
         isSortingDefault: attribute.isSortingDefault === true,
         operators: options
@@ -365,8 +356,7 @@ export const ATTRIBUTE_ROWS: readonly GraphQLData<DictionaryAttributeEntity>[] =
     }),
     ...DICTIONARY_ATTRIBUTES.flatMap(({ options = [], slug }) =>
       options.map((option, index) =>
-        rowOf(option, [QueryStrip.FILTER], {
-          parent: slug,
+        rowOf(option, ["filter"], {
           parents: [{ order: index + 1, slug }],
         }),
       ),

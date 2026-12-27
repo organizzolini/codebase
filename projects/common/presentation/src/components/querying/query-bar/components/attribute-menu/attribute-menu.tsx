@@ -6,17 +6,18 @@ import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.
 import { STRIP_PLACEHOLDERS } from "../../query-bar.constants";
 
 import { AttributeColumns } from "./components/attribute-columns/attribute-columns";
-import { indexAttributes } from "./components/attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "./components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 import { AttributeResults } from "./components/attribute-results/attribute-results";
 import { AttributeState } from "./components/attribute-state/attribute-state";
+import { useColumnFocus } from "./hooks/use-menu-navigation/hooks/use-column-focus/use-column-focus";
 import { useMenuNavigation } from "./hooks/use-menu-navigation/use-menu-navigation";
-import { focusColumn } from "./hooks/use-menu-navigation/use-menu-navigation.utilities";
 
 import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
 import type {
   Attribute,
   AttributeRowActions,
   AttributeStrip,
+  RenderValuePanel,
 } from "./attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -45,9 +46,9 @@ export interface AttributeMenuProperties {
   renderRowEnd?:
     | ((attribute: Attribute, tabIndex: number) => ReactNode)
     | undefined;
+  /** Draws a typed attribute's inputs in Filter. */
+  renderValuePanel: RenderValuePanel;
   strip: AttributeStrip;
-  /** What days are picked in; the reader's own without it. */
-  timeZone?: string | undefined;
   /** The icon an attribute's slug stands for. */
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
 }
@@ -76,6 +77,8 @@ export function AttributeMenu(
   } = properties;
 
   // 🪝 Hooks
+  const { focusColumn } = useColumnFocus();
+  const { indexAttributes } = useAttributeIndex();
   // Indexed on each drawing: a memo's callback would pass the depth limit.
   const index = indexAttributes(attributes);
   const navigation = useMenuNavigation({
@@ -129,10 +132,13 @@ export function AttributeMenu(
           <div
             ref={navigation.rootReference}
             className={className}
+            data-slot="attribute-menu"
             data-testid="attribute-menu"
           >
             <QuerySearch
               activeId={ids[highlighted]}
+              // The box fills the menu, and never widens it past the columns.
+              className="p-1 [&_input]:w-0"
               label="Search"
               listId={idPrefix}
               onChange={navigation.setSearch}
@@ -158,7 +164,7 @@ export function AttributeMenu(
                 onOpen={onOpen}
                 open={open}
                 renderRowEnd={renderRowEnd}
-                timeZone={properties.timeZone}
+                renderValuePanel={properties.renderValuePanel}
                 toIcon={toIcon}
                 view={view}
               />

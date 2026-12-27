@@ -4,7 +4,7 @@ import type {
   AttributeRowModel,
   AttributeStrip,
 } from "../../attribute-menu.types";
-import type { KeyboardEvent, RefObject } from "react";
+import type { KeyboardEvent, RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
@@ -34,8 +34,8 @@ export interface UseMenuNavigationResult {
   /** The open root, then the open attribute. */
   open: readonly string[];
   /** The focus to move once the next drawing is on the page. */
-  pending: RefObject<ColumnFocus | null>;
-  rootReference: RefObject<HTMLDivElement | null>;
+  pending: ReferenceObject<ColumnFocus | null>;
+  rootReference: ReferenceObject<HTMLDivElement | null>;
   search: string;
   /** Arrows and Enter in the search box, over its matches' row ids. */
   searchKeys: (

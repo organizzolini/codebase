@@ -1,3 +1,15 @@
+## 0.0.158 (2026-12-26)
+
+### 💅 Refactors
+
+- **callidescope,codependix,conformetry:** ♻️ move the nx plugins' utilities into services ([#4186](https://github.com/organizzolini/codebase/pull/4186), [#4185](https://github.com/organizzolini/codebase/issues/4185))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.154
+- Updated callidescope-output to 0.0.158
+- Updated callidescope-input to 0.0.158
+
 ## 0.0.157 (2026-12-26)
 
 ### 🧱 Updated Dependencies

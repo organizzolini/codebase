@@ -155,7 +155,7 @@ describe(useEventQueryFilter, () => {
 
       expect(query.onFilterChange).toHaveBeenLastCalledWith([
         dateRule("2026-03-04"),
-        filterRule("weekday", "IS", [3]),
+        filterRule("weekday", "IS", ["weekday-3"]),
       ]);
     });
 

@@ -1,7 +1,6 @@
 import { createElement, useCallback, useMemo } from "react";
 
 import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
-import { listLevelKeys } from "../../../../../../../../../query-bar/hooks/use-group-query/event-group-layouts.utilities";
 import { EventGroupTimeline } from "../../../../components/event-group-timeline/event-group-timeline";
 
 import type { LevelsGrouping } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -32,9 +31,7 @@ export function useRowLabels(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const fieldsKey = listLevelKeys(grouping)
-    .map((level) => (level.length === 1 ? level[0] : ""))
-    .join("|");
+  const fieldsKey = grouping.levels.join("|");
 
   // 💪 Handlers
   /**

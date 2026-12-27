@@ -18,23 +18,13 @@ import {
 import { createBareSky } from "../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 import { useSkyfieldCamera } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera";
-import {
-  getSkyfieldDrawing,
-  publishSkyfieldCameraPose,
-  publishSkyfieldDetails,
-  publishSkyfieldDrawing,
-  publishSkyfieldProjection,
-  subscribeLiveSkyfieldCamera,
-} from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../../../../hooks/use-skyfield-store/use-skyfield-store";
 import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
 import {
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
-import {
-  projectSkyPoint,
-  unprojectScreenPoint,
-} from "../../../skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
+import { useSkyfieldProjection } from "../../../skyfield-canvas/hooks/use-skyfield-view/hooks/use-skyfield-projection/use-skyfield-projection";
 
 import { useSkyfieldHitIndex } from "./hooks/use-skyfield-hit-index/use-skyfield-hit-index";
 import { useSkyfieldExplorer } from "./use-skyfield-explorer";
@@ -43,6 +33,18 @@ import type { SearchWrapper } from "../../../../../../../testing/render-with-sea
 import type { SkyfieldCameraPose } from "../../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldCommitted } from "../../../../hooks/use-skyfield/use-skyfield.types";
 import type { PointerEvent, ReactNode } from "react";
+
+const { projectSkyPoint, unprojectScreenPoint } = renderHook(() =>
+  useSkyfieldProjection(),
+).result.current;
+const {
+  getSkyfieldDrawing,
+  publishSkyfieldCameraPose,
+  publishSkyfieldDetails,
+  publishSkyfieldDrawing,
+  publishSkyfieldProjection,
+  subscribeLiveSkyfieldCamera,
+} = renderHook(() => useSkyfieldStore()).result.current;
 
 function ExplorerHost(): ReactNode {
   const explorer = useExplorer();

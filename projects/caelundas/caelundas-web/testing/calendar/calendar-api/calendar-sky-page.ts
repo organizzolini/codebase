@@ -1,26 +1,18 @@
 import {
   act,
   fireEvent,
+  renderHook,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import { vi } from "vitest";
 
-import { readSkyfieldHitTarget } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-index.utilities";
-import { listSkyfieldHitItems } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-items.utilities";
-import { setSkyfieldPlaybackRange } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { measureLabels } from "../../../src/components/skyfield/components/skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
-import {
-  getSkyfieldCameraPose,
-  getSkyfieldDetails,
-  getSkyfieldDrawing,
-  getSkyfieldProjection,
-  publishSkyfieldAlmanac,
-  publishSkyfieldDetails,
-  publishSkyfieldEvents,
-} from "../../../src/components/skyfield/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { formatSkyfieldTarget } from "../../../src/components/skyfield/hooks/use-skyfield-target/skyfield-target.utilities";
+import { useSkyfieldHitSearch } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search";
+import { useSkyfieldHitIndex } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index";
+import { useSkyfieldPlayback } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldStore } from "../../../src/components/skyfield/hooks/use-skyfield-store/use-skyfield-store";
+import { useSkyfieldTargetLinks } from "../../../src/components/skyfield/hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
@@ -33,6 +25,23 @@ import { drawTargetSky, SKY_ATTRIBUTES, SKY_EVENTS } from "./calendar-sky";
 
 import type { SkyfieldHitItem } from "../../../src/components/skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
 import type { SkyfieldCameraPose } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.types";
+
+const { setSkyfieldPlaybackRange } = renderHook(() => useSkyfieldPlayback())
+  .result.current;
+const { readHitIndex } = renderHook(() => useSkyfieldHitIndex()).result.current;
+const { readSkyfieldHitTarget } = renderHook(() => useSkyfieldHitSearch())
+  .result.current;
+const {
+  getSkyfieldCameraPose,
+  getSkyfieldDetails,
+  getSkyfieldDrawing,
+  getSkyfieldProjection,
+  publishSkyfieldAlmanac,
+  publishSkyfieldDetails,
+  publishSkyfieldEvents,
+} = renderHook(() => useSkyfieldStore()).result.current;
+const { formatSkyfieldTarget } = renderHook(() => useSkyfieldTargetLinks())
+  .result.current;
 
 /** The skyfield link on the events' day. */
 export const SKY_LINK = `/?layout=skyfield&${dateParameter("2026-03-04", "2026-03-10")}&${sortingParameter([{ field: "start", order: "ASCENDING" }])}`;
@@ -212,14 +221,12 @@ function findMark(focus: string): SkyfieldHitItem | undefined {
     return undefined;
   }
 
-  return listSkyfieldHitItems(
-    projection.view,
-    measureLabels(projection.wheelShapes),
-    {
-      constellations: getSkyfieldDetails().constellations,
-      lines: true,
-    },
-  ).find((item) => {
+  return readHitIndex({
+    constellations: getSkyfieldDetails().constellations,
+    lines: true,
+    view: projection.view,
+    wheelShapes: projection.wheelShapes,
+  }).items.find((item) => {
     const target = readSkyfieldHitTarget(item);
 
     return target !== undefined && formatSkyfieldTarget(target) === focus;

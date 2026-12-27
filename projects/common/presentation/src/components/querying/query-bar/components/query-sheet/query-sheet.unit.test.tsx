@@ -10,7 +10,10 @@ import {
 import { createElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../attribute-menu/attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../attribute-menu/attribute-menu.fixtures";
 
 import { QuerySheet } from "./query-sheet";
 
@@ -88,6 +91,7 @@ function show(options: Options = {}): {
       createElement("input", { "aria-label": "Page box" }),
       createElement(QuerySheet, {
         attributes: ATTRIBUTES,
+        renderValuePanel: renderSampleValuePanel,
         variant: "bottom",
         ...rest,
         onChange: (next: QueryState) => {
@@ -356,7 +360,9 @@ describe(QuerySheet, () => {
       fireEvent.click(
         within(screen.getByRole("list", { name: "Picked" })).getByRole(
           "button",
-          { name: "status: open" },
+          {
+            name: "status: open",
+          },
         ),
       );
 
@@ -470,8 +476,8 @@ describe(QuerySheet, () => {
       const onOpen = vi.fn<(slug: string) => void>();
       show({
         attributes: ATTRIBUTES.filter(
-          ({ parents }) => parents?.[0]?.slug !== "color",
-        ).filter(({ parents }) => parents?.[0]?.slug !== "shape"),
+          ({ parents }) => parents[0]?.slug !== "color",
+        ).filter(({ parents }) => parents[0]?.slug !== "shape"),
         failedAttributes: ["shape"],
         loadingAttributes: ["color"],
         onOpen,
@@ -835,13 +841,17 @@ describe(QuerySheet, () => {
       expect(
         within(screen.getByRole("group", { name: "color" })).getByRole(
           "checkbox",
-          { name: "gold" },
+          {
+            name: "gold",
+          },
         ),
       ).toBeDefined();
       expect(
         within(screen.getByRole("group", { name: "finish" })).getByRole(
           "checkbox",
-          { name: "gold" },
+          {
+            name: "gold",
+          },
         ),
       ).toBeDefined();
       expect(button("color: is any of")).toBeDefined();
@@ -915,6 +925,53 @@ describe(QuerySheet, () => {
 
       escape();
       await closed();
+    });
+  });
+
+  describe("what a page hides or adds", () => {
+    it("draws the buttons of the strips offered alone", () => {
+      show({ strips: ["filter"] });
+
+      expect(screen.queryByRole("button", { name: /^Group/u })).toBeNull();
+      expect(screen.queryByRole("button", { name: /^Sort/u })).toBeNull();
+      expect(button(/^Filter/u)).toBeDefined();
+    });
+
+    it("lists the levels a page sets itself, locked, around the picks", async () => {
+      show({
+        locked: {
+          after: [{ key: "b", label: "Later", lockedReason: "Set below" }],
+          before: [{ key: "a", label: "First", lockedReason: "Set above" }],
+        },
+        query: PICKED,
+      });
+      await openTab("Group");
+      const listed = screen.getByRole("list", { name: "Picked" });
+
+      expect(
+        within(listed)
+          .getAllByRole("listitem")
+          .map((item) => item.textContent),
+      ).toStrictEqual([
+        "FirstSet above",
+        expect.stringContaining("color"),
+        expect.stringContaining("shape"),
+        "LaterSet below",
+      ]);
+    });
+
+    it("draws the icon of a picked attribute", async () => {
+      show({
+        query: PICKED,
+        toIcon: ({ slug }) => createElement("i", { "data-testid": slug }),
+      });
+      await openTab("Group");
+
+      expect(
+        within(screen.getByRole("list", { name: "Picked" })).getByTestId(
+          "color",
+        ),
+      ).toBeDefined();
     });
   });
 });

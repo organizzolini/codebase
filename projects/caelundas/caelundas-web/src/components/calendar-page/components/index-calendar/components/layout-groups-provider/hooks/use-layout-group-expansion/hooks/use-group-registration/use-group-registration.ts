@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef as useReference } from "react";
 
-import { listLoadedGroups } from "../../../use-group-levels/use-group-levels.utilities";
-
+import type { RegisteredGroup } from "../../../use-group-levels/use-group-levels.types";
 import type {
   UseGroupRegistrationProperties,
   UseGroupRegistrationResult,
@@ -44,4 +43,25 @@ export function useGroupRegistration(
 
   // 🎁 Result
   return {};
+}
+
+// 🔏 Private Functions
+
+/** The id and level of every group a layout draws, at every level, in tree order. */
+function listLoadedGroups(groups: readonly RegisteredGroup[]): {
+  ids: string[];
+  levels: number[];
+} {
+  const ids: string[] = [];
+  const levels: number[] = [];
+  const pending = [...groups].toReversed();
+
+  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
+  for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
+    ids.push(group.id);
+    levels.push(group.level);
+    pending.push(...(group.children ?? []).toReversed());
+  }
+
+  return { ids, levels };
 }

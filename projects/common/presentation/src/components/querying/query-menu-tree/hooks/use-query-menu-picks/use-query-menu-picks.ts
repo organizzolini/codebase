@@ -1,15 +1,6 @@
-import {
-  hasBox,
-  listLeaves,
-  listValues,
-  toggleAll,
-  toggleValue,
-} from "../../query-menu-tree.utilities";
+import { useMenuValues } from "../use-menu-values/use-menu-values";
 
-import type {
-  QueryMenuEllipsis,
-  QueryMenuRow,
-} from "../../query-menu-tree.types";
+import type { QueryMenuRow } from "../../query-menu-tree.types";
 import type {
   UseQueryMenuPicksOptions,
   UseQueryMenuPicksResult,
@@ -27,6 +18,8 @@ export function useQueryMenuPicks(
   const { limit, multiple, onValueChange, value } = options;
 
   // 🪝 Hooks
+  const { hasBox, listLeaves, listValues, toggleAll, toggleValue } =
+    useMenuValues();
 
   // 🏗 Setup
   // Worked out once for the rows drawn: leaves past a cap, and branches whose
@@ -81,33 +74,9 @@ export function useQueryMenuPicks(
 
   // 🎁 Result
   return {
-    ellipsis: toEllipsis(options),
     isBlocked: (row) => row.isDisabled === true || overLimit.has(row.key),
     isCapped: (row) => capped.has(row.key),
     pick,
     reason,
   };
-}
-
-// 🔏 Private Functions
-
-/** What ellipsis menus share: the tree's own picks, or the ones it is given. */
-function toEllipsis({
-  limit,
-  multiple,
-  onValueChange,
-  relations,
-  value,
-  verb,
-}: Readonly<UseQueryMenuPicksOptions>): QueryMenuEllipsis | undefined {
-  const shared = relations ?? (multiple ? { onValueChange, value } : undefined);
-
-  return verb === undefined || shared === undefined
-    ? undefined
-    : {
-        limit,
-        onValueChange: shared.onValueChange,
-        picked: shared.value,
-        verb,
-      };
 }

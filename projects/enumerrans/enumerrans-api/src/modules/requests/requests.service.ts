@@ -12,7 +12,7 @@ import {
 } from "@codebase/enumerrans-core";
 import { QueryRootsService } from "@codebase/interface";
 
-import { QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
+import { FILTER_ROWS, QUERY_SCHEMA, ROOT_ROWS } from "./requests.constants";
 
 import type {
   FieldDefinition,
@@ -55,13 +55,6 @@ export class RequestsService {
         ? {
             grouping: {
               ...grouping,
-              ...(this.present(grouping.filters)
-                ? {
-                    filters: grouping.filters.map((heading) =>
-                      this.headingAt(heading),
-                    ),
-                  }
-                : {}),
               levels: this.queryRootsService
                 .expandRoots(grouping.levels, ROOT_ROWS)
                 .map((level) => this.levelOf(level)),
@@ -101,11 +94,18 @@ export class RequestsService {
     metrics: readonly string[],
   ): NumbersQueryRequest {
     const { page, size } = pagination;
-    const { filters, levels } = grouping ?? { levels: [] };
+    const { levels } = grouping ?? { levels: [] };
 
     return {
-      chosenHeadings: filters ?? [],
-      ...(this.present(filtering) ? { filter: filtering.root } : {}),
+      // Expanded once parsed: the limits count the tree as sent.
+      ...(this.present(filtering)
+        ? {
+            filter: this.queryRootsService.expandRootFilters(
+              filtering.root,
+              FILTER_ROWS,
+            ),
+          }
+        : {}),
       levels,
       metrics,
       page: { limit: size, offset: (page - 1) * size },

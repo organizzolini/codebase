@@ -2,9 +2,9 @@ import { useEffect, useRef as useReference, useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { useLibraryTexts } from "./components/library-text-tree/hooks/use-library-texts/use-library-texts";
 import { LibraryTextTree } from "./components/library-text-tree/library-text-tree";
 import { LIBRARY_WORKS_PAGE_SIZE } from "./components/library-text-tree/library-text-tree.constants";
-import { getLibraryWorks } from "./components/library-text-tree/library-text-tree.utilities";
 
 import type {
   LibraryAuthorRow,
@@ -37,6 +37,7 @@ export function LibraryAuthorTexts(
   const { className, id, query, row } = properties;
 
   // 🪝 Hooks
+  const { getLibraryWorks } = useLibraryTexts();
   const [more, setMore] = useState<LibraryTextRow[]>([]);
   const [page, setPage] = useState(
     Math.max(1, Math.ceil(row.works.length / LIBRARY_WORKS_PAGE_SIZE)),

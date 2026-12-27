@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useCallback, useState } from "react";
 
-import { LimitedRow } from "../limited-row/limited-row";
+import { AttributeRow } from "../attribute-row/attribute-row";
 
 import type {
   Attribute,
@@ -139,7 +139,7 @@ export function AttributeTree(
         const key = row.path.join("-");
 
         return (
-          <LimitedRow
+          <AttributeRow
             key={key}
             end={renderRowEnd?.(row.attribute, position === stop ? 0 : -1)}
             highlighted={highlighted === position}

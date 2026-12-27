@@ -85,3 +85,17 @@ export function createQueryValue(
     ...overrides,
   };
 }
+
+/** The pick a writer was last called with, and what it makes of the link's levels. */
+export function lastWritten<Held, Made>(
+  writer: (field: string, write: (held: Held) => Made) => void,
+  held: Held,
+): [string, Made] {
+  const call = vi.mocked(writer).mock.lastCall;
+
+  if (call === undefined) throw new Error("Nothing was written.");
+
+  const [field, write] = call;
+
+  return [field, write(held)];
+}

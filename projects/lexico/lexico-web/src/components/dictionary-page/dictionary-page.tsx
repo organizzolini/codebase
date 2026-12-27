@@ -7,12 +7,9 @@ import {
 
 import { LemmaEntry } from "./components/lemma-entry/lemma-entry";
 import { NOUN } from "./dictionary-page.constants";
-import {
-  describeFailure,
-  readLevel,
-  readRows,
-} from "./dictionary-page.utilities";
+import { useDictionaryFailure } from "./hooks/use-dictionary-failure/use-dictionary-failure";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
+import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-reads";
 
 import type { DictionaryCatalog } from "./dictionary-page.types";
 import type {
@@ -44,6 +41,8 @@ export function DictionaryPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { describeFailure } = useDictionaryFailure();
+  const { readLevel, toRowsReader } = useDictionaryReads();
   const query = useDictionaryQuery({ catalog, onChange, value });
 
   // 🏗 Setup
@@ -69,46 +68,47 @@ export function DictionaryPage(
         onExpandAll={query.expandAll}
         total={query.total}
         value={shown}
-      />
-      <OpenNoticeRegion notice={query.notice} />
-      {unknownError ? (
-        <QueryFailure
-          className="mt-4"
-          error={unknownError}
-          {...describeFailure(unknownError)}
-        />
-      ) : (
-        <QueryResults
-          cardMinimumWidth="18rem"
-          catalog={catalog}
-          className="mt-4"
-          columns={query.headers}
-          depth={shown.grouping?.levels?.length ?? 0}
-          describeFailure={describeFailure}
-          noun={NOUN}
-          onChange={handleChange}
-          onTotal={query.onTotal}
-          readLevel={readLevel}
-          readRows={readRows}
-          renderCard={(result) => (
-            <LemmaEntry
-              columns={columns}
-              layout="list"
-              result={result}
-            />
-          )}
-          renderCells={(result) => (
-            <LemmaEntry
-              columns={columns}
-              layout="table"
-              result={result}
-            />
-          )}
-          results={query.results}
-          rowKey={(result) => result.id}
-          value={shown}
-        />
-      )}
+      >
+        <OpenNoticeRegion notice={query.notice} />
+        {unknownError ? (
+          <QueryFailure
+            className="mt-4"
+            error={unknownError}
+            {...describeFailure(unknownError)}
+          />
+        ) : (
+          <QueryResults
+            cardMinimumWidth="18rem"
+            catalog={catalog}
+            className="mt-4"
+            columns={query.headers}
+            depth={query.depth}
+            describeFailure={describeFailure}
+            noun={NOUN}
+            onChange={handleChange}
+            onTotal={query.onTotal}
+            readLevel={readLevel}
+            readRows={toRowsReader(catalog)}
+            renderCard={(result) => (
+              <LemmaEntry
+                columns={columns}
+                layout="list"
+                result={result}
+              />
+            )}
+            renderCells={(result) => (
+              <LemmaEntry
+                columns={columns}
+                layout="table"
+                result={result}
+              />
+            )}
+            results={query.results}
+            rowKey={(result) => result.id}
+            value={shown}
+          />
+        )}
+      </QueryBar>
     </div>
   );
 }

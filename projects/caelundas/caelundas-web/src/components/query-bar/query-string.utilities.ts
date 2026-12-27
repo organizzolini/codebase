@@ -1,10 +1,13 @@
 import { TOTAL_DURATION_NAME } from "../calendar-frame/events-api.constants";
-import { snapDates } from "../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { resolveMetrics } from "../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { DEFAULT_PAGE_SIZE } from "../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
 import { toColumnsSearch } from "./components/select-strip/select-strip.utilities";
+import {
+  expandQuery,
+  toLayoutAttributes,
+} from "./hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import {
   findViewSlug,
   listAttributeKeys,
@@ -13,22 +16,22 @@ import {
 import { isComparable } from "./hooks/use-group-query/event-group-layouts.utilities";
 import { PERIODS_BY_SLUG } from "./hooks/use-group-query/event-groups.constants";
 import {
-  readDates,
-  readLinkDays,
   readRules,
-  toDateRule,
   toFirstPage,
+  toStripFilter,
 } from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
 import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
-  FOLDABLE_STRIPS,
   NAMING_OPERATORS,
   OFFERED_DISPLAYS,
 } from "./query-string.constants";
 
-import type { SortLevelInput } from "../../graphql/generated/operations";
+import type {
+  AttributeFieldsFragment,
+  SortLevelInput,
+} from "../../graphql/generated/operations";
 import type { LevelsGrouping } from "../calendar-frame/events-api.types";
 import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
@@ -37,11 +40,7 @@ import type { EventGroupField } from "./hooks/use-group-query/event-groups.types
 import type { CalendarSearch } from "./hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
-import type {
-  QueryFilterRule,
-  QueryFoldableStrip,
-  QueryState,
-} from "@codebase/presentation";
+import type { QueryFilterRule, QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -86,10 +85,10 @@ export function defaultSort(): SortLevelInput[] {
 
 /** Whether a grouping is the default's levels, with every heading. */
 export function isDefaultGroup(
-  { filters = [], levels }: LevelsGrouping,
+  { levels }: LevelsGrouping,
   standard: LevelsGrouping,
 ): boolean {
-  return filters.length === 0 && isSame(levels, standard.levels);
+  return isSame(levels, standard.levels);
 }
 
 /** The "or" names narrowing nothing: two fields, or a rule naming nothing the events have. */
@@ -136,19 +135,21 @@ export function readDisplay(
   };
 }
 
-/** The values a filter names, and those it rules out; a comparison names none. */
+/** The values a filter names, and those it rules out, any value's exceptions among them; a comparison names none. */
 export function readFilterHints(
   filter: readonly QueryFilterRule[] = [],
-  wide: ReadonlySet<string>,
+  wide: ReadonlySet<string | undefined>,
 ): { excluded: string[]; included: string[] } {
   const excluded: string[] = [];
   const included: string[] = [];
 
   for (const { either, negated, operator, values } of filter) {
-    if (either !== undefined && wide.has(either)) continue;
+    if (wide.has(either)) continue;
 
     if (negated === true) {
       if (operator === "IS") excluded.push(...values);
+    } else if (operator === "ANY") {
+      excluded.push(...values);
     } else if (NAMING_OPERATORS.has(operator)) {
       included.push(...values);
     }
@@ -190,10 +191,13 @@ export function toAllDayDisplay(
 export function toCalendarQuery(
   search: Readonly<CalendarSearch>,
   {
+    attributes,
     fields,
     layout,
     metricCatalog,
   }: Readonly<{
+    /** The attributes query's rows. */
+    attributes: readonly AttributeFieldsFragment[];
     fields: readonly EventGroupField[];
     layout: LayoutName;
     metricCatalog: Readonly<MetricCatalog>;
@@ -201,7 +205,8 @@ export function toCalendarQuery(
 ): QueryState {
   const rules = readRules(search.filtering?.rules);
   const selecting = toSelecting(search.selecting, layout, metricCatalog);
-  const { folded, grouping, sorting } = search;
+  const { grouping, sorting } = search;
+
   const view = findViewSlug({
     filtering: { rules },
     grouping,
@@ -209,14 +214,16 @@ export function toCalendarQuery(
     views: listKnownViews(listAttributeKeys(fields)),
   });
 
+  const expanded = expandQuery(
+    search,
+    toLayoutAttributes(attributes, { layout }),
+  );
+
   return {
-    display: toShownDisplay(search, layout),
+    display: toShownDisplay(search, layout, expanded.grouping),
     layout,
-    ...(folded === undefined ? {} : { folded }),
     ...(rules.length === 0 ? {} : { filtering: { rules } }),
-    ...(selecting === undefined
-      ? {}
-      : { selecting: { attributes: selecting } }),
+    ...(selecting === undefined ? {} : { selecting }),
     ...(grouping === undefined ? {} : { grouping }),
     ...(sorting === undefined ? {} : { sorting }),
     ...(view === undefined ? {} : { viewing: { view } }),
@@ -227,12 +234,14 @@ export function toCalendarQuery(
 export function toQueryString(
   state: Readonly<QueryState>,
   {
+    attributes,
     dates,
     fields,
     layout,
     metricCatalog,
     previous,
   }: Readonly<{
+    attributes: readonly AttributeFieldsFragment[];
     /** New days for the filter, `null` for none; absent keeps the link's. */
     dates?: null | readonly [string, string] | undefined;
     fields: readonly EventGroupField[];
@@ -249,9 +258,8 @@ export function toQueryString(
   });
   const search: CalendarSearch = {
     ...previous,
-    display: toDisplaySearch(previous, state.display, layout),
+    display: toDisplaySearch(previous, state.display, { attributes, layout }),
     filtering,
-    folded: toFold(state.folded),
     grouping,
     // Only a layout the link names draws date groups.
     ...(previous.layout === undefined && hasDateGroup(grouping)
@@ -261,7 +269,7 @@ export function toQueryString(
     sorting,
   };
 
-  return toSelectSearch(search, state.selecting?.attributes, {
+  return toSelectSearch(search, state.selecting, {
     layout,
     metricCatalog,
   });
@@ -291,35 +299,23 @@ function isSame(left: readonly string[], right: readonly string[]): boolean {
 function toDisplaySearch(
   previous: Readonly<CalendarSearch>,
   display: readonly string[],
-  layout: LayoutName,
+  {
+    attributes,
+    layout,
+  }: Readonly<{
+    attributes: readonly AttributeFieldsFragment[];
+    layout: LayoutName;
+  }>,
 ): DisplaySlug[] | undefined {
-  const shown = toShownDisplay(previous, layout);
-
-  if (isSame(display, shown)) return previous.display;
-
-  const shownNames: readonly string[] = shown;
-  // A newly ticked all-day state clears the other.
-  const isAllDayTicked = display.some(
-    (slug) => ALL_DAY_SLUGS.has(slug) && !shownNames.includes(slug),
+  const { grouping } = expandQuery(
+    previous,
+    toLayoutAttributes(attributes, { layout }),
   );
-  const next: DisplaySlug[] = (previous.display ?? defaultDisplay()).filter(
-    (slug) =>
-      !shown.includes(slug) && !(isAllDayTicked && ALL_DAY_SLUGS.has(slug)),
-  );
+  const shown = toShownDisplay(previous, layout, grouping);
 
-  // A loop rather than a callback keeps the call stacks shallow.
-  for (const name of display) {
-    const slug = DISPLAY_SLUGS.find((known) => known === name);
-
-    if (slug === undefined) continue;
-
-    const isReplaced =
-      isAllDayTicked && ALL_DAY_SLUGS.has(slug) && shown.includes(slug);
-
-    if (!isReplaced) next.push(slug);
-  }
-
-  return toDisplayValue(next);
+  return isSame(display, shown)
+    ? previous.display
+    : toTickedDisplay(previous.display, display, shown);
 }
 
 /** A `display` as the link writes it: none for the default. */
@@ -327,28 +323,16 @@ function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
   return isSame(display, defaultDisplay()) ? undefined : display;
 }
 
-/** The folded strips as the link lists them, in the strips' order; none for none. */
-function toFold(
-  folded: readonly QueryFoldableStrip[] | undefined,
-): CalendarSearch["folded"] {
-  const strips = FOLDABLE_STRIPS.filter((strip) => folded?.includes(strip));
-
-  return strips.length === 0 ? undefined : strips;
-}
-
 /** The link's grouping: none for no level, or for the default. */
 function toGroupSearch(
   grouping: QueryState["grouping"],
   fields: readonly EventGroupField[],
 ): LevelsGrouping | undefined {
-  const { filters = [], levels = [] } = grouping ?? {};
+  const { levels = [] } = grouping ?? {};
 
   if (levels.length === 0) return undefined;
 
-  const next = {
-    ...(filters.length === 0 ? {} : { filters }),
-    levels,
-  };
+  const next = { levels };
 
   return isDefaultGroup(next, defaultGroup(fields)) ? undefined : next;
 }
@@ -387,27 +371,32 @@ function toMetricsSelect(
   return attributes.length === 0 ? undefined : { attributes };
 }
 
-/** What the link selects on a layout, in order; none on the calendars. */
+/** What the link selects on a layout, in order: a metric layout's metrics, the table's columns; nothing on the calendars. */
 function toSelecting(
   selecting: CalendarSearch["selecting"],
   layout: LayoutName,
   metricCatalog: Readonly<MetricCatalog>,
-): readonly string[] | undefined {
+): QueryState["selecting"] {
   if (isMetricLayout(layout)) {
     const linked = readSelectedMetrics(selecting);
 
-    return resolveMetrics(metricCatalog, layout, linked);
+    return {
+      attributes: [],
+      metrics: [...resolveMetrics(metricCatalog, layout, linked)],
+    };
   }
 
   if (layout !== "table") return undefined;
 
-  return readSelectedColumns(selecting) ?? DEFAULT_COLUMN_IDS;
+  return {
+    attributes: [...(readSelectedColumns(selecting) ?? DEFAULT_COLUMN_IDS)],
+  };
 }
 
 /** The link with the strips' selection; an untouched one keeps its spelling and order. */
 function toSelectSearch(
   search: CalendarSearch,
-  selected: readonly string[] | undefined,
+  selected: QueryState["selecting"],
   {
     layout,
     metricCatalog,
@@ -423,23 +412,24 @@ function toSelectSearch(
   if (isMetricLayout(layout)) {
     const selecting = toMetricsSelect(
       search.selecting,
-      selected ?? [],
+      selected?.metrics ?? [],
       defaultSelect(layout, metricCatalog),
     );
 
     return { ...search, selecting };
   }
 
-  return toColumnsSearch(search, selected ?? [], metricCatalog);
+  return toColumnsSearch(search, selected?.attributes ?? [], metricCatalog);
 }
 
 /** What the link ticks of what the layout offers; grouped by dates, nothing compares. */
 function toShownDisplay(
   search: Readonly<CalendarSearch>,
   layout: LayoutName,
+  grouping: LevelsGrouping | undefined,
 ): DisplaySlug[] {
   const offered = OFFERED_DISPLAYS[layout];
-  const comparable = isComparable(search.grouping?.levels ?? []);
+  const comparable = isComparable(grouping?.levels ?? []);
 
   return (search.display ?? defaultDisplay()).filter(
     (slug) => offered.includes(slug) && (slug !== "compare" || comparable),
@@ -455,53 +445,33 @@ function toSortSearch(
   return isDefaultSort(levels) ? undefined : { levels };
 }
 
-/** The link's filter after a change, its days kept unless given new ones. */
-function toStripFilter(
-  previous: Readonly<CalendarSearch>,
-  rules: readonly QueryFilterRule[] = [],
-  {
-    dates,
-    layout,
-  }: Readonly<{
-    dates: null | readonly [string, string] | undefined;
-    layout: LayoutName;
-  }>,
-): CalendarSearch["filtering"] {
-  const link = previous.filtering?.rules;
-  const held = readLinkDays(link);
-  const before = readDates(link);
-  const drawn = readRules(link);
-  let next = held;
+/** The link's `display` with the strip's ticks among what is shown. */
+function toTickedDisplay(
+  linked: CalendarSearch["display"] = defaultDisplay(),
+  display: readonly string[],
+  shown: readonly DisplaySlug[],
+): DisplaySlug[] | undefined {
+  const shownNames: readonly string[] = shown;
+  // A newly ticked all-day state clears the other.
+  const isAllDayTicked = display.some(
+    (slug) => ALL_DAY_SLUGS.has(slug) && !shownNames.includes(slug),
+  );
+  const next: DisplaySlug[] = linked.filter(
+    (slug) =>
+      !shown.includes(slug) && !(isAllDayTicked && ALL_DAY_SLUGS.has(slug)),
+  );
 
-  if (dates === null) next = undefined;
-  // Days drawn as the link's are no edit, so a word stays and a hand-made range is not snapped.
-  else if (dates !== undefined) {
-    const snapped = snapDates(layout, dates);
-    // Snapped against snapped, as a month's grid is wider than the days a word names.
-    const drawnDays = before && snapDates(layout, before);
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const name of display) {
+    const slug = DISPLAY_SLUGS.find((known) => known === name);
 
-    if (String(snapped) !== String(drawnDays)) next = snapped;
+    if (slug === undefined) continue;
+
+    const isReplaced =
+      isAllDayTicked && ALL_DAY_SLUGS.has(slug) && shown.includes(slug);
+
+    if (!isReplaced) next.push(slug);
   }
 
-  if (JSON.stringify([next, rules]) === JSON.stringify([held, drawn])) {
-    return previous.filtering;
-  }
-
-  return { rules: toWrittenRules(rules, next) };
-}
-
-/** The rules as the link writes them, `negated: false` omitted, then the days' rule. */
-function toWrittenRules(
-  rules: readonly QueryFilterRule[],
-  days: ReturnType<typeof readLinkDays>,
-): QueryFilterRule[] {
-  const written: QueryFilterRule[] = [];
-
-  for (const { negated, ...rule } of rules) {
-    written.push(negated === true ? { ...rule, negated } : rule);
-  }
-
-  if (days !== undefined) written.push(toDateRule(days));
-
-  return written;
+  return toDisplayValue(next);
 }

@@ -1,4 +1,5 @@
 import type {
+  AttributeFieldsFragment,
   EventAttributeFieldsFragment,
   SortLevelInput,
 } from "../../graphql/generated/operations";
@@ -10,6 +11,12 @@ import type {
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
+
+/** The attributes query's rows, and the facets they fold into. */
+export interface AttributeAnswer {
+  attributes: AttributeFieldsFragment[];
+  facets: FacetFieldsFragment[];
+}
 
 /**
  * A menu flag: Filter, Group, Select or Sort.
@@ -269,6 +276,12 @@ export interface GroupExtras {
   zeroIfEmpty?: readonly string[] | undefined;
 }
 
+/** Changes the link's grouping, a root holding the pick written out. */
+export type GroupingWrite = (
+  field: string,
+  write: (grouping: LevelsGrouping) => LevelsGrouping,
+) => void;
+
 /**
  * One group of a level as the API answered.
  */
@@ -314,12 +327,9 @@ export interface GroupPagesOptions {
 }
 
 /**
- * A grouping of one attribute a level, and its chosen headings.
+ * A grouping of one attribute a level.
  */
-export type LevelsGrouping = Extract<
-  NonNullable<QueryState["grouping"]>,
-  { levels: readonly string[] }
->;
+export type LevelsGrouping = NonNullable<QueryState["grouping"]>;
 
 /**
  * A tree group: `children` is null until loaded.
@@ -471,3 +481,11 @@ export interface ReadOptions<TData> {
   queryFn: QueryFunction<TData>;
   queryKey: QueryKey;
 }
+
+/** Changes the link's sort, a root holding the pick written out. */
+export type SortWrite = (
+  field: string,
+  write: (
+    sort: readonly SortLevelInput[],
+  ) => readonly SortLevelInput[] | undefined,
+) => void;

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { EMPTY_ATTRIBUTE_INDEX } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.constants";
 import { WEEKDAY_LABELS } from "../../../../../../../query-bar/query-string.constants";
-import { readGroupKeys } from "../../../../../../event-group-keys.utilities";
+import { useEventGroupKeys } from "../../../../../../components/layout-calendar/hooks/use-layout-calendar-groups/hooks/use-event-group-keys/use-event-group-keys";
 import {
   COLOR_PALETTE,
   HOURS,
@@ -25,6 +25,7 @@ import type { UsePaintValuesResult } from "./use-paint-values.types";
 export function usePaintValues(): UsePaintValuesResult {
   // 🪝 Hooks
   const { formatDerivedKey } = useEventGroupLabels();
+  const { readGroupKeys } = useEventGroupKeys();
 
   // 🏗 Setup
 
@@ -95,11 +96,9 @@ export function usePaintValues(): UsePaintValuesResult {
   const paintValues = useCallback(
     (field: EventGroupField): LevelPainter => {
       const legend = listValues(field);
-      const level = [field.id];
-
       return {
         colorOf: (event) => {
-          const keys = readGroupKeys(event, level, EMPTY_ATTRIBUTE_INDEX);
+          const keys = readGroupKeys(event, field.id, EMPTY_ATTRIBUTE_INDEX);
 
           for (const entry of legend) {
             if (keys.includes(entry.key)) {
@@ -119,7 +118,7 @@ export function usePaintValues(): UsePaintValuesResult {
         tops: 0,
       };
     },
-    [hashColor, listValues],
+    [hashColor, listValues, readGroupKeys],
   );
 
   // ♻️ Lifecycle

@@ -1,8 +1,7 @@
 import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { useTotals } from "../../../../hooks/use-totals/use-totals";
 import { EventGroupDatabaseTotals } from "../../../event-group-database-totals/event-group-database-totals";
-
-import { toCardState } from "./totals-group-list.utilities";
+import { useCardState } from "../../hooks/use-card-state/use-card-state";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
 import type { MetricGroup } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -58,6 +57,7 @@ export function TotalsGroupList(
 
   // 🪝 Hooks
   const { findGroupColor, findGroupValue } = useTotals();
+  const { toCardState } = useCardState();
 
   // 🏗 Setup
   const cards: ReactNode[] = [];

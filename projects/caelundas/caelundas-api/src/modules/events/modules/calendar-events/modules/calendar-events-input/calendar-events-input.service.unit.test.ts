@@ -1,7 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
-import { SortOrder } from "@codebase/interface";
+import { QueryRootsService, SortOrder } from "@codebase/interface";
 import { QuerySqlFilterService } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -24,6 +24,7 @@ import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
+import { CalendarEventsRootsService } from "./modules/calendar-events-roots/calendar-events-roots.service";
 
 import type { AttributeSpec } from "../../../../../../../testing/attributes/attribute-index";
 import type { Provider } from "@nestjs/common";
@@ -113,6 +114,8 @@ function on(field: string, operator: string, ...values: string[]): never {
 function providers(): Provider[] {
   return [
     ...ATTRIBUTES_PROVIDERS,
+    CalendarEventsRootsService,
+    QueryRootsService,
     EventFilterValuesService,
     EventFilterMapService,
     EventFilterTimeKeysService,
@@ -214,7 +217,6 @@ describe(CalendarEventsInputService, () => {
           query: {
             filtering: { root: { or: [on("hour", "is", "4")] } },
             grouping: {
-              filters: ["body/body-mars"],
               levels: ["body", "month", "duration"],
             },
             pagination: PAGE,
@@ -232,7 +234,7 @@ describe(CalendarEventsInputService, () => {
       expect(parsed.filter).toStrictEqual({
         and: [
           { or: [on("hour", "is", "4")] },
-          { not: on("body", "is", "body-mars") },
+          { not: on("body", "is", "body") },
           on("month", "is", "month-2026-03"),
         ],
       });
@@ -277,12 +279,14 @@ describe(CalendarEventsInputService, () => {
       expect.hasAssertions();
 
       const service = await create();
-      const read = service.readFiltering({
-        root: on("date", "between", "2026-03-01", "2026-03-31"),
-      });
+      const index = await createAttributeIndex(ATTRIBUTES);
+      const read = service.readFiltering(
+        { root: on("date", "between", "2026-03-01", "2026-03-31") },
+        index,
+      );
 
       expect(read.dates).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(service.readFiltering(null).filter).toBeNull();
+      expect(service.readFiltering(null, index).filter).toBeNull();
     });
 
     it("refuses an ungrouped read of both events and metrics, sorting the whole set by any metric", async () => {
@@ -314,58 +318,34 @@ describe(CalendarEventsInputService, () => {
   });
 
   describe("toGrouping", () => {
-    it("rejects unknown levels and headings, values and bare edges as levels, and blocked attributes", async () => {
+    it("rejects unknown levels, values and bare edges as levels, and blocked attributes", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createAttributeIndex(ATTRIBUTES);
-      const group = (...levels: [string, string[]][]): unknown =>
+      const group = (...levels: string[]): unknown =>
         service.toGrouping(levels, index);
 
-      expect(() => group(["unknown", []])).toThrow(/Unknown grouping/u);
-      expect(() => group(["body-mars", []])).toThrow(/Unknown grouping/u);
-      expect(() => group(["start", []])).toThrow(/one of its steps/u);
-      expect(() => group(["body", ["duration-years"]])).toThrow(
-        /not a value of "body"/u,
-      );
-      expect(() => group(["day", ["end-day-2026-03-01"]])).toThrow(
-        /Unknown day/u,
-      );
-      expect(() => group(["body", []], ["blocked", []])).toThrow(
-        /isGroupable/u,
-      );
+      expect(() => group("unknown")).toThrow(/Unknown grouping/u);
+      expect(() => group("body-mars")).toThrow(/Unknown grouping/u);
+      expect(() => group("start")).toThrow(/one of its steps/u);
+      expect(() => group("body", "blocked")).toThrow(/isGroupable/u);
     });
 
-    it("parses a field, its picked values, a time step and its picked keys", async () => {
+    it("parses a field and a time step", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createAttributeIndex(ATTRIBUTES);
 
       // A field gives a group per value.
-      expect(
-        service.toGrouping(
-          [
-            ["body", []],
-            ["month", []],
-          ],
-          index,
-        ),
-      ).toStrictEqual([
+      expect(service.toGrouping(["body", "month"], index)).toStrictEqual([
         { attributes: ["mars", "venus"], field: "attribute:body" },
         { attributes: [], field: "month" },
       ]);
       // One with no values is a group of its own.
-      expect(service.toGrouping([["no-sort", []]], index)).toStrictEqual([
+      expect(service.toGrouping(["no-sort"], index)).toStrictEqual([
         { attributes: ["no-sort"], field: "attribute:no-sort" },
-      ]);
-      expect(
-        service.toGrouping([["body", ["body-mars"]]], index),
-      ).toStrictEqual([{ attributes: ["mars"], field: "attribute:*" }]);
-      expect(
-        service.toGrouping([["month", ["month-2026-03"]]], index),
-      ).toStrictEqual([
-        { attributes: ["month-2026-03"], field: "attribute:*" },
       ]);
     });
   });

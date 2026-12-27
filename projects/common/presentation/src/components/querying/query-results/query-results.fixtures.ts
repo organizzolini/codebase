@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createElement, Fragment } from "react";
 
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import { toQueryInput } from "../query-bar/query-bar.utilities";
 import { createQueryClient } from "../query-client/query-client.utilities";
 
@@ -53,10 +54,12 @@ const GROUPS: Readonly<Record<string, readonly string[]>> = {
 };
 
 export const CATALOG: QueryCatalog = {
-  attributes: [
-    { discrete: {}, name: "Color", slug: "color", strips: ["group"] },
-    { discrete: {}, name: "Shape", slug: "shape", strips: ["group"] },
-  ],
+  attributes: ["Color", "Shape"].map((name) => ({
+    ...BARE_ATTRIBUTE,
+    isGroupable: true,
+    name,
+    slug: name.toLowerCase(),
+  })),
   displays: [],
   layouts: [],
   metrics: [{ name: "Mean weight", slug: "mean-weight" }],
@@ -187,7 +190,7 @@ function toLevel(
   path: readonly string[],
   headingCount: number | undefined,
 ): QueryLevelAnswer {
-  const group = query.grouping?.levels?.[path.length] ?? "";
+  const group = query.grouping?.levels[path.length] ?? "";
   const names = [...(GROUPS[group] ?? [])];
   const { page, size } = query.pagination ?? { page: 1, size: 50 };
   const headings: QueryHeading[] = [];

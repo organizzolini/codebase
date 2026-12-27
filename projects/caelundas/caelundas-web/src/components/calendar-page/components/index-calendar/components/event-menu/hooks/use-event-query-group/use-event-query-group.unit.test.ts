@@ -7,6 +7,7 @@ import {
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
+  lastWritten,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -33,9 +34,7 @@ describe(useEventQueryGroup, () => {
 
     expect(attributes.map((item) => item.label)).toStrictEqual([
       "Body",
-      "Mars",
       "Simple Aspect",
-      "Conjunct",
     ]);
     expect(timings).toHaveLength(16);
     expect(timings[0]).toMatchObject({
@@ -53,13 +52,13 @@ describe(useEventQueryGroup, () => {
     expect(timings[15]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
   });
 
-  it("enables every field and value, as a grouping holds explicit sets", () => {
+  it("enables every field", () => {
     const { attributes } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
     expect(attributes.every((item) => item.disabled === false)).toBe(true);
   });
 
-  it("ticks the field the default groups by, not its values", () => {
+  it("ticks the field the default groups by", () => {
     const fields = createEventGroupFields([
       facet({
         id: "body",
@@ -88,9 +87,14 @@ describe(useEventQueryGroup, () => {
 
     month?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      levels: ["body", "end-month"],
-    });
+    expect(
+      lastWritten(query.onGroupingChange, { levels: ["body"] }),
+    ).toStrictEqual([
+      "end-month",
+      {
+        levels: ["body", "end-month"],
+      },
+    ]);
   });
 
   it("moves a period already grouped to the end", () => {
@@ -106,26 +110,14 @@ describe(useEventQueryGroup, () => {
 
     month?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      levels: ["body", "month"],
-    });
-  });
-
-  it("groups by one value of a field alone", () => {
-    const query = createQueryValue({
-      grouping: { levels: ["end-day"] },
-      isDefaultGrouping: false,
-    });
-    const mars = buildGroupSections(QUERY_EVENT, query).attributes.find(
-      (item) => item.label === "Mars",
-    );
-
-    mars?.onSelect();
-
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      filters: ["body/body-mars"],
-      levels: ["end-day", "body"],
-    });
+    expect(
+      lastWritten(query.onGroupingChange, { levels: ["month", "body"] }),
+    ).toStrictEqual([
+      "month",
+      {
+        levels: ["body", "month"],
+      },
+    ]);
   });
 
   it("groups by a whole field from its row", () => {
@@ -139,35 +131,14 @@ describe(useEventQueryGroup, () => {
 
     body?.onSelect();
 
-    expect(query.onGroupingChange).toHaveBeenCalledWith({
-      levels: ["end-day", "body"],
-    });
-  });
-
-  it("counts a field's values and gives no value a count", () => {
-    const { attributes } = buildGroupSections(QUERY_EVENT, createQueryValue());
-
     expect(
-      attributes.map((item) => [item.label, item.count?.total]),
+      lastWritten(query.onGroupingChange, { levels: ["end-day"] }),
     ).toStrictEqual([
-      ["Body", 2],
-      ["Mars", undefined],
-      ["Simple Aspect", 1],
-      ["Conjunct", undefined],
+      "body",
+      {
+        levels: ["end-day", "body"],
+      },
     ]);
-  });
-
-  it("counts how many of a field's values are grouped by, apart from the field's own pick", () => {
-    const query = createQueryValue({
-      grouping: { filters: ["body/body-sun"], levels: ["body"] },
-      isDefaultGrouping: false,
-    });
-    const body = buildGroupSections(QUERY_EVENT, query).attributes.find(
-      (item) => item.label === "Body",
-    );
-
-    expect(body?.count).toStrictEqual({ picked: 1, total: 2 });
-    expect(body?.checked).toBe(false);
   });
 
   it("grays an attribute the Group menu does not offer", () => {
@@ -183,9 +154,9 @@ describe(useEventQueryGroup, () => {
     expect(attributes.find((item) => item.label === "Body")?.disabled).toBe(
       true,
     );
-    expect(attributes.find((item) => item.label === "Mars")?.disabled).toBe(
-      false,
-    );
+    expect(
+      attributes.find((item) => item.label === "Simple Aspect")?.disabled,
+    ).toBe(false);
   });
 
   it("lists no period in a month, as its days divide the events already", () => {

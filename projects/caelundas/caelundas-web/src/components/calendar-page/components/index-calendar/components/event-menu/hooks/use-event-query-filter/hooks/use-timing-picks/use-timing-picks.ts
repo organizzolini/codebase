@@ -76,7 +76,7 @@ export function useTimingPicks(): UseTimingPicksResult {
           fieldId: "weekday",
           multi: true,
           operator: "IS",
-          values: [String(weekday)],
+          values: [`weekday-${String(weekday)}`],
         },
       },
       {
@@ -87,7 +87,7 @@ export function useTimingPicks(): UseTimingPicksResult {
         pick: {
           fieldId: "hour",
           multi: false,
-          operator: "EQ",
+          operator: "IS",
           values: [String(hour)],
         },
       },
@@ -97,9 +97,9 @@ export function useTimingPicks(): UseTimingPicksResult {
         id: "duration",
         label: "Duration",
         pick: {
-          fieldId: "duration-minutes",
+          fieldId: "duration",
           multi: false,
-          operator: "EQ",
+          operator: "IS",
           values: [String(event.durationMinutes)],
         },
       },

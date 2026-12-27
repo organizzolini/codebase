@@ -290,7 +290,7 @@ describe("metric layouts", () => {
     const group = await screen.findByRole("group", { name: "Group" });
 
     fireEvent.click(
-      within(group).getByRole("button", { name: "Event Subtype options" }),
+      within(group).getByRole("button", { name: "Event Subtype" }),
     );
 
     await expect(

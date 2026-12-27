@@ -1,9 +1,6 @@
 import { useCallback } from "react";
 
-import {
-  clearPlaces,
-  findPlaces,
-} from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
 
 import type {
   LayoutGroupsAction,
@@ -19,6 +16,7 @@ import type { UseExpandedGroupChangesResult } from "./use-expanded-group-changes
  */
 export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
   // 🪝 Hooks
+  const { clearPlaces, findPlaces } = useOpenPlaces();
 
   // 🏗 Setup
   // What can be done to the groups at some levels: close some while one is open, open some while one is closed.
@@ -43,7 +41,7 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
         canExpand: hasClosed || open < total,
       };
     },
-    [],
+    [findPlaces],
   );
   // The groups opened by name that are still open, with one more when it is open.
   const keepPickedGroups = useCallback(
@@ -101,7 +99,7 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
         touched: true,
       };
     },
-    [keepPickedGroups],
+    [clearPlaces, keepPickedGroups],
   );
   // The open groups with one more opened, or closed again if it was open.
   const toggleExpanded = useCallback(

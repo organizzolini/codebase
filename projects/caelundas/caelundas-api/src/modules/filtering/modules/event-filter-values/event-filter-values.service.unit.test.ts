@@ -33,16 +33,6 @@ describe(EventFilterValuesService, () => {
     expect(values.areCalendarDays(["2026-03-01", "soon"])).toBe(false);
   });
 
-  it("reads a range of whole numbers in bounds and in order, or none", () => {
-    expect.hasAssertions();
-
-    expect(values.readIntegerRange(["1", "5"], BOUNDS)).toStrictEqual([1, 5]);
-    expect(values.readIntegerRange(["5", "1"], BOUNDS)).toBeNull();
-    expect(values.readIntegerRange(["1", "x"], BOUNDS)).toBeNull();
-    expect(values.readIntegerRange(["1"], BOUNDS)).toBeNull();
-    expect(values.readIntegerRange(["1", "30"], BOUNDS)).toBeNull();
-  });
-
   it("reads distinct whole numbers in bounds, or none when one is not", () => {
     expect.hasAssertions();
 
