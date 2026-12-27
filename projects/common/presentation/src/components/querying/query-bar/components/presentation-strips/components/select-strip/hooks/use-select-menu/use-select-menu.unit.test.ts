@@ -19,7 +19,7 @@ const { toSelectMenu: toSelectMenuWith, toSharedChoices } = renderHook(() =>
 ).result.current;
 const { toNodes } = renderHook(() => useMenuNodes()).result.current;
 const { findOption } = renderHook(() => useQueryCatalog()).result.current;
-const { toChildren } = renderHook(() => useAttributeIndex()).result.current;
+const attributeIndex = renderHook(() => useAttributeIndex()).result.current;
 
 const toSelectMenu = (
   options: Omit<
@@ -39,7 +39,7 @@ function menuOf(
 ): ReturnType<typeof toSelectMenu> {
   return toSelectMenu(
     { catalog, onChange: () => {}, value: { ...EMPTY_QUERY, selecting } },
-    toSharedChoices(catalog, toChildren),
+    toSharedChoices(catalog, attributeIndex),
   );
 }
 

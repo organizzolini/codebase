@@ -23,7 +23,7 @@ export function SelectStrip(
   const { catalog, className, icon = ListChecks } = properties;
 
   // 🪝 Hooks
-  const { toChildren } = useAttributeIndex();
+  const attributeIndex = useAttributeIndex();
   const { findOption } = useQueryCatalog();
   const { toListOptions } = useListOptions();
   const { toNodes, toReplaceMenu } = useMenuNodes();
@@ -38,7 +38,7 @@ export function SelectStrip(
     values,
   } = toSelectMenu(
     { ...properties, findOption, toNodes },
-    toSharedChoices(catalog, toChildren),
+    toSharedChoices(catalog, attributeIndex),
   );
 
   // 💪 Handlers

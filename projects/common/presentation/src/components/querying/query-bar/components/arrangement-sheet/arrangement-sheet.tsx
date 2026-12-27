@@ -67,7 +67,7 @@ export function ArrangementSheet(
   const { displayRows, hidden = [] } = properties;
 
   // 🪝 Hooks
-  const { toChildren } = useAttributeIndex();
+  const attributeIndex = useAttributeIndex();
   const { findOption, nameOf } = useQueryCatalog();
   const { findRequired } = useQuerySlices();
   const { toCloseLabel, toSheetEntries, toStrips } = useSheetEntries();
@@ -81,7 +81,7 @@ export function ArrangementSheet(
     CUSTOM_VIEW.slug;
   const { menus, onChange } = properties;
   const bound = { catalog, menus, onChange, total, value };
-  const choices = toSharedChoices(catalog, toChildren);
+  const choices = toSharedChoices(catalog, attributeIndex);
   const listed = toSheetEntries(
     { catalog, choices, hidden, nameOf, value, view },
     (setting) => (

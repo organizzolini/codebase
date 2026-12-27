@@ -18,7 +18,7 @@ const {
   toStrips,
 } = renderHook(() => useSheetEntries()).result.current;
 const { nameOf } = renderHook(() => useQueryCatalog()).result.current;
-const { toChildren } = renderHook(() => useAttributeIndex()).result.current;
+const attributeIndex = renderHook(() => useAttributeIndex()).result.current;
 
 const toSheetEntries = (
   listed: Omit<Parameters<typeof toSheetEntriesWith>[0], "nameOf">,
@@ -42,7 +42,7 @@ function listed(
   value: QueryState,
   view = "custom",
 ): [string, unknown][] {
-  const choices = toSharedChoices(catalog, toChildren);
+  const choices = toSharedChoices(catalog, attributeIndex);
 
   return toSheetEntries({ catalog, choices, value, view }, draw).map(
     (entry): [string, unknown] => [entry.label, entry.value],

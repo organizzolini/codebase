@@ -17,4 +17,7 @@ export interface UseAttributeIndexResult {
     pick: { field: string; strip?: "group" | "sort" },
   ) => string[];
   toChildren: (attributes: readonly Attribute[]) => Map<string, Attribute[]>;
+  toReferences: (
+    attribute: Attribute,
+  ) => { href: string; label: string; spoken: string }[];
 }

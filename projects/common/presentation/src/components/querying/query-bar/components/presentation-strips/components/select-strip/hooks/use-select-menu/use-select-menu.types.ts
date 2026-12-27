@@ -4,7 +4,6 @@ import type {
   QueryBarStripProperties,
   QueryCatalog,
 } from "../../../../../../query-bar.types";
-import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
 import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { SelectChoices, SelectMenu } from "../../select-strip.types";
 
@@ -12,9 +11,6 @@ import type { SelectChoices, SelectMenu } from "../../select-strip.types";
 
 /** The Select menu's builders. */
 export interface UseSelectMenuResult {
-  toReferences: (
-    attribute: Attribute,
-  ) => { href: string; label: string; spoken: string }[];
   toSelectMenu: (
     options: Readonly<
       Pick<QueryBarStripProperties, "catalog" | "onChange" | "value"> & {
@@ -26,6 +22,6 @@ export interface UseSelectMenuResult {
   ) => SelectMenu;
   toSharedChoices: (
     catalog: QueryCatalog,
-    toChildren: UseAttributeIndexResult["toChildren"],
+    index: Pick<UseAttributeIndexResult, "toChildren" | "toReferences">,
   ) => SelectChoices;
 }

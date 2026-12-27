@@ -24,7 +24,13 @@ export function useAttributeIndex(): UseAttributeIndexResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { indexAttributes, isPickedRule, splitLevels, toChildren };
+  return {
+    indexAttributes,
+    isPickedRule,
+    splitLevels,
+    toChildren,
+    toReferences,
+  };
 }
 
 // 🔏 Private Functions
@@ -261,4 +267,21 @@ function toRanged(attributes: readonly Attribute[]): Map<string, string> {
   for (const { slug } of attributes) ranged.delete(slug);
 
   return ranged;
+}
+
+/** An attribute's references, `link` first, each with what names it aloud. */
+function toReferences({
+  link,
+  links = [],
+  name,
+}: Attribute): { href: string; label: string; spoken: string }[] {
+  const references = link
+    ? [{ href: link, label: "Learn more", spoken: `Learn more about ${name}` }]
+    : [];
+
+  for (const { href, label } of links) {
+    references.push({ href, label, spoken: `${label}, ${name}` });
+  }
+
+  return references;
 }

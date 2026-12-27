@@ -7,7 +7,6 @@ import type {
   QueryCatalog,
   QueryCatalogNodeOption,
 } from "../../../../../../query-bar.types";
-import type { Attribute } from "../../../../../attribute-menu/attribute-menu.types";
 import type { UseAttributeIndexResult } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type {
   PickLook,
@@ -30,7 +29,7 @@ export function useSelectMenu(): UseSelectMenuResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { toReferences, toSelectMenu, toSharedChoices };
+  return { toSelectMenu, toSharedChoices };
 }
 
 // 🔏 Private Functions
@@ -68,23 +67,6 @@ function addChoice(
     children: nested,
     ...(isSelectable ? { node } : { picksLeaves: true }),
   });
-}
-
-/** An attribute's references, `link` first, each with what names it aloud. */
-function toReferences({
-  link,
-  links = [],
-  name,
-}: Attribute): { href: string; label: string; spoken: string }[] {
-  const references = link
-    ? [{ href: link, label: "Learn more", spoken: `Learn more about ${name}` }]
-    : [];
-
-  for (const { href, label } of links) {
-    references.push({ href, label, spoken: `${label}, ${name}` });
-  }
-
-  return references;
 }
 
 /**
@@ -268,7 +250,10 @@ function toSelectMenu(
 /** The selectable, under their root's name. One not itself selectable is a branch picking its values. */
 function toSharedChoices(
   catalog: QueryCatalog,
-  toChildren: UseAttributeIndexResult["toChildren"],
+  {
+    toChildren,
+    toReferences,
+  }: Pick<UseAttributeIndexResult, "toChildren" | "toReferences">,
 ): SelectChoices {
   const children = toChildren(catalog.attributes);
   const lists: SelectChoices = { offered: [], tree: [] };
