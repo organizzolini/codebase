@@ -10,7 +10,7 @@ import type { CodeStatisticsResult } from "../../src";
 export function buildCodeStatistics(
   overrides: Partial<CodeStatisticsResult> = {},
 ): CodeStatisticsResult {
-  return { ...EMPTY_CODE_STATISTICS_RESULT, ...overrides };
+  return { ...structuredClone(EMPTY_CODE_STATISTICS_RESULT), ...overrides };
 }
 
 // 🔏 Private Functions
