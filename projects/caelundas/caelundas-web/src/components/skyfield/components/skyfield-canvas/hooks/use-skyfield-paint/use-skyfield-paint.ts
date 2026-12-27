@@ -4,11 +4,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import {
-  readSkyfieldIconLoads,
-  subscribeSkyfieldIcons,
-} from "./skyfield-icon.utilities";
-import { paintSkyfieldCanvas } from "./skyfield-paint.utilities";
+import { useSkyfieldIcons } from "./hooks/use-skyfield-icons/use-skyfield-icons";
+import { useSkyfieldPainter } from "./hooks/use-skyfield-painter/use-skyfield-painter";
 
 import type {
   UseSkyfieldPaintProperties,
@@ -26,6 +23,8 @@ export function useSkyfieldPaint(
   const { frame, shapes } = properties;
 
   // 🪝 Hooks
+  const { readSkyfieldIconLoads, subscribeSkyfieldIcons } = useSkyfieldIcons();
+  const { paintSkyfieldCanvas } = useSkyfieldPainter();
   const canvasReference = useReference<HTMLCanvasElement | null>(null);
 
   // A window moved to another screen changes this alone.
@@ -46,7 +45,7 @@ export function useSkyfieldPaint(
     if (canvasReference.current) {
       paintSkyfieldCanvas(canvasReference.current, shapes, frame);
     }
-  }, [frame, iconsLoaded, pixelRatio, shapes]);
+  }, [frame, iconsLoaded, paintSkyfieldCanvas, pixelRatio, shapes]);
 
   // 🎁 Result
   return { canvasReference };

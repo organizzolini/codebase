@@ -1,12 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  getSkyfieldPlayback,
-  setSkyfieldPlaybackRange,
-  setSkyfieldPlaybackSpeed,
-  toggleSkyfieldPlaybackLoop,
-} from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { useSkyfieldPlayback } from "../../../../../../../skyfield/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
 import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
@@ -15,6 +10,13 @@ import {
 import { useSkyfieldNavigation } from "./use-skyfield-navigation";
 
 import type { QueryStripModel } from "@codebase/presentation";
+
+const {
+  getSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  setSkyfieldPlaybackSpeed,
+  toggleSkyfieldPlaybackLoop,
+} = renderHook(() => useSkyfieldPlayback()).result.current;
 
 const BASE_PLAYBACK = {
   currentTimeMs: Date.parse("2026-12-01T00:00:00.000Z"),

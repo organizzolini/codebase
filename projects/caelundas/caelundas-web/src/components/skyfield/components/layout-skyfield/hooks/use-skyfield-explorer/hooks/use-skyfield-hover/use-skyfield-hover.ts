@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  getSkyfieldDetails,
-  publishSkyfieldHighlight,
-} from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { readSkyfieldHitHighlight } from "../use-skyfield-hit-index/skyfield-hit-index.utilities";
-import { findConstellation } from "../use-skyfield-hit-index/skyfield-hit-items.utilities";
+import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
+import { useSkyfieldHitItems } from "../use-skyfield-hit-index/hooks/use-skyfield-hit-items/use-skyfield-hit-items";
+import { useSkyfieldHitSearch } from "../use-skyfield-hit-index/hooks/use-skyfield-hit-search/use-skyfield-hit-search";
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldDetailsSnapshot } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
+import type { UseSkyfieldHitItemsResult } from "../use-skyfield-hit-index/hooks/use-skyfield-hit-items/use-skyfield-hit-items.types";
 import type {
   SkyfieldHitItem,
   SkyfieldPointedHit,
@@ -31,6 +29,9 @@ export function useSkyfieldHover(
   const { constellationCards, readHit, starCards } = parameters;
 
   // 🪝 Hooks
+  const { getSkyfieldDetails, publishSkyfieldHighlight } = useSkyfieldStore();
+  const { findConstellation } = useSkyfieldHitItems();
+  const { readSkyfieldHitHighlight } = useSkyfieldHitSearch();
   const [hovered, setHovered] = useState<SkyfieldHoverTarget>();
 
   // 🏗 Setup
@@ -39,7 +40,7 @@ export function useSkyfieldHover(
   const clearHover = useCallback((): void => {
     publishSkyfieldHighlight();
     setHovered(undefined);
-  }, []);
+  }, [publishSkyfieldHighlight]);
 
   const readTarget = useCallback(
     (x: number, y: number): SkyfieldTarget | undefined => {
@@ -53,12 +54,24 @@ export function useSkyfieldHover(
       const hit = readHit(x, y);
       const card =
         hit &&
-        readCard(hit, getSkyfieldDetails(), { constellationCards, starCards });
+        readCard(hit, getSkyfieldDetails(), {
+          constellationCards,
+          findConstellation,
+          starCards,
+        });
 
       publishSkyfieldHighlight(card && readSkyfieldHitHighlight(hit.item));
       setHovered(card && { ...card, x, y });
     },
-    [constellationCards, readHit, starCards],
+    [
+      constellationCards,
+      findConstellation,
+      getSkyfieldDetails,
+      publishSkyfieldHighlight,
+      readHit,
+      readSkyfieldHitHighlight,
+      starCards,
+    ],
   );
 
   // ♻️ Lifecycle
@@ -66,7 +79,7 @@ export function useSkyfieldHover(
     return () => {
       publishSkyfieldHighlight();
     };
-  }, []);
+  }, [publishSkyfieldHighlight]);
 
   // 🎁 Result
   return { clearHover, hovered, readTarget, updateHover };
@@ -95,9 +108,11 @@ function readCard(
   details: Readonly<SkyfieldDetailsSnapshot>,
   {
     constellationCards,
+    findConstellation,
     starCards,
   }: Readonly<
-    Pick<UseSkyfieldHoverParameters, "constellationCards" | "starCards">
+    Pick<UseSkyfieldHitItemsResult, "findConstellation"> &
+      Pick<UseSkyfieldHoverParameters, "constellationCards" | "starCards">
   >,
 ): SkyfieldCard | undefined {
   if ("box" in item) {
