@@ -1,9 +1,9 @@
-import * as cheerio from "cheerio";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Pronunciation } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { loadCheerioElement } from "../../../../../../../testing/mocks";
 import { PronunciationClassicalService } from "../pronunciation-classical/pronunciation-classical.service";
 import { PronunciationEcclesiasticalService } from "../pronunciation-ecclesiastical/pronunciation-ecclesiastical.service";
 
@@ -13,7 +13,6 @@ import type {
   PronunciationClassicalCharacterContext,
   PronunciationEcclesiasticalCharacterContext,
 } from "../../pronunciation.types";
-import type { AnyNode } from "domhandler";
 
 describe(PronunciationClassifierService, () => {
   let service: PronunciationClassifierService;
@@ -30,12 +29,22 @@ describe(PronunciationClassifierService, () => {
     return pronunciation;
   };
 
-  const getRequiredElement = (element: AnyNode | undefined): AnyNode => {
-    if (!element) {
-      throw new Error("Expected element");
-    }
-
-    return element;
+  /** Reads the pronunciations around `#entry` into three empty ones. */
+  const applyTo = (
+    html: string,
+  ): Record<"classical" | "ecclesiastical" | "vulgar", Pronunciation> => {
+    const { $, element } = loadCheerioElement(html, "#entry");
+    const pronunciations = {
+      classical: createPronunciation(),
+      ecclesiastical: createPronunciation(),
+      vulgar: createPronunciation(),
+    };
+    service.applyWiktionaryPronunciations({
+      $,
+      elt: element,
+      ...pronunciations,
+    });
+    return pronunciations;
   };
 
   beforeAll(async () => {
@@ -108,20 +117,9 @@ describe(PronunciationClassifierService, () => {
 
   describe("applyWiktionaryPronunciations", () => {
     it("should do nothing when pronunciation header is missing", () => {
-      const $ = cheerio.load("<div><ul><li>IPA(key): /a/</li></ul></div>");
-      const element = getRequiredElement($("ul").get(0));
-
-      const classical = createPronunciation();
-      const ecclesiastical = createPronunciation();
-      const vulgar = createPronunciation();
-
-      service.applyWiktionaryPronunciations({
-        $,
-        classical,
-        ecclesiastical,
-        elt: element,
-        vulgar,
-      });
+      const { classical, ecclesiastical, vulgar } = applyTo(
+        '<ul id="entry"><li>IPA(key): /a/</li></ul>',
+      );
 
       expect(classical).toMatchObject({ phonemic: null, phonetic: null });
       expect(ecclesiastical).toMatchObject({ phonemic: null, phonetic: null });
@@ -129,26 +127,13 @@ describe(PronunciationClassifierService, () => {
     });
 
     it("should assign classical phonemic and phonetic values", () => {
-      const $ = cheerio.load(`
+      const { classical, ecclesiastical, vulgar } = applyTo(`
         <div class="mw-heading">Pronunciation</div>
         <ul>
           <li><a>Classical</a> IPA(key): /a.mi.kus/, [äˈmiːkʊs]</li>
         </ul>
         <p id="entry"></p>
       `);
-      const element = getRequiredElement($("#entry").get(0));
-
-      const classical = createPronunciation();
-      const ecclesiastical = createPronunciation();
-      const vulgar = createPronunciation();
-
-      service.applyWiktionaryPronunciations({
-        $,
-        classical,
-        ecclesiastical,
-        elt: element,
-        vulgar,
-      });
 
       expect(classical).toMatchObject({
         phonemic: "/a.mi.kus/",
@@ -159,7 +144,7 @@ describe(PronunciationClassifierService, () => {
     });
 
     it("should assign ecclesiastical and vulgar variants based on anchor text", () => {
-      const $ = cheerio.load(`
+      const { classical, ecclesiastical, vulgar } = applyTo(`
         <div class="mw-heading">Pronunciation</div>
         <ul>
           <li><a>Ecclesiastical</a> IPA(key): /tʃeˈli/</li>
@@ -167,19 +152,6 @@ describe(PronunciationClassifierService, () => {
         </ul>
         <p id="entry"></p>
       `);
-      const element = getRequiredElement($("#entry").get(0));
-
-      const classical = createPronunciation();
-      const ecclesiastical = createPronunciation();
-      const vulgar = createPronunciation();
-
-      service.applyWiktionaryPronunciations({
-        $,
-        classical,
-        ecclesiastical,
-        elt: element,
-        vulgar,
-      });
 
       expect(ecclesiastical).toMatchObject({
         phonemic: "/tʃeˈli/",
@@ -193,7 +165,7 @@ describe(PronunciationClassifierService, () => {
     });
 
     it("should skip audio list items and ignore entries without IPA key", () => {
-      const $ = cheerio.load(`
+      const { classical, ecclesiastical, vulgar } = applyTo(`
         <div class="mw-heading">Pronunciation</div>
         <ul>
           <li>Audio: sample.ogg</li>
@@ -201,19 +173,6 @@ describe(PronunciationClassifierService, () => {
         </ul>
         <p id="entry"></p>
       `);
-      const element = getRequiredElement($("#entry").get(0));
-
-      const classical = createPronunciation();
-      const ecclesiastical = createPronunciation();
-      const vulgar = createPronunciation();
-
-      service.applyWiktionaryPronunciations({
-        $,
-        classical,
-        ecclesiastical,
-        elt: element,
-        vulgar,
-      });
 
       expect(classical).toMatchObject({ phonemic: null, phonetic: null });
       expect(ecclesiastical).toMatchObject({ phonemic: null, phonetic: null });
@@ -221,26 +180,13 @@ describe(PronunciationClassifierService, () => {
     });
 
     it("should ignore IPA entries with unknown anchor labels", () => {
-      const $ = cheerio.load(`
+      const { classical, ecclesiastical, vulgar } = applyTo(`
         <div class="mw-heading">Pronunciation</div>
         <ul>
           <li><a>Reconstructed</a> IPA(key): /a.mi.kus/, [äˈmiːkʊs]</li>
         </ul>
         <p id="entry"></p>
       `);
-      const element = getRequiredElement($("#entry").get(0));
-
-      const classical = createPronunciation();
-      const ecclesiastical = createPronunciation();
-      const vulgar = createPronunciation();
-
-      service.applyWiktionaryPronunciations({
-        $,
-        classical,
-        ecclesiastical,
-        elt: element,
-        vulgar,
-      });
 
       expect(classical).toMatchObject({ phonemic: null, phonetic: null });
       expect(ecclesiastical).toMatchObject({ phonemic: null, phonetic: null });

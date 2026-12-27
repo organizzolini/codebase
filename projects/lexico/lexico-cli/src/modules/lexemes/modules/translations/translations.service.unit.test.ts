@@ -1,12 +1,14 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import * as cheerio from "cheerio";
 import { Like, type Repository } from "typeorm";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { Lexeme, Translation } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../../../testing/mocks";
+import {
+  createRepositoryMock,
+  loadCheerioElement,
+} from "../../../../../testing/mocks";
 
 import { TranslationsService } from "./translations.service";
 
@@ -275,33 +277,32 @@ describe(TranslationsService, () => {
   });
 
   describe("parseTranslations", () => {
-    it("should return empty array when no translation list exists", () => {
-      const $ = cheerio.load("<div><p>Some content</p></div>");
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
+    /** Parses an entry whose translation list holds these items. */
+    const parseItems = (items: string): Translation[] => {
+      const { $, element } = loadCheerioElement(
+        `<div><p>Translations</p><ol>${items}</ol></div>`,
+        "p",
+      );
+      return service.parseTranslations($, element, new Lexeme());
+    };
 
-      const result = service.parseTranslations($, elt, lexeme);
+    it("should return empty array when no translation list exists", () => {
+      const { $, element } = loadCheerioElement(
+        "<div><p>Some content</p></div>",
+        "p",
+      );
+
+      const result = service.parseTranslations($, element, new Lexeme());
 
       expect(result).toStrictEqual([]);
     });
 
     it("should parse translations from list elements", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>to love</li>
-            <li>to cherish</li>
-          </ol>
-        </div>
+      const items = `
+        <li>to love</li>
+        <li>to cherish</li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result).toHaveLength(2);
       expect(result[0]?.data).toBe("To love");
@@ -309,151 +310,81 @@ describe(TranslationsService, () => {
     });
 
     it("should capitalize first letter of translations", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>small word</li>
-          </ol>
-        </div>
+      const items = `
+        <li>small word</li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result[0]?.data).toBe("Small word");
     });
 
     it("should remove trailing periods", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>to love.</li>
-          </ol>
-        </div>
+      const items = `
+        <li>to love.</li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result[0]?.data).toBe("To love");
     });
 
     it("should skip entries marked as needing translation", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>This term needs a translation to English</li>
-            <li>to love</li>
-          </ol>
-        </div>
+      const items = `
+        <li>This term needs a translation to English</li>
+        <li>to love</li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result).toHaveLength(1);
       expect(result[0]?.data).toBe("To love");
     });
 
     it("should filter out empty translations", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li> </li>
-            <li>to love</li>
-          </ol>
-        </div>
+      const items = `
+        <li> </li>
+        <li>to love</li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result).toHaveLength(1);
     });
 
     it("should skip list item containing self link marker", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>
-              skipped
-              <span class="form-of-definition-link">
-                <a class="selflink" href="#">amo</a>
-              </span>
-            </li>
-            <li>to cherish</li>
-          </ol>
-        </div>
+      const items = `
+        <li>
+          skipped
+          <span class="form-of-definition-link">
+            <a class="selflink" href="#">amo</a>
+          </span>
+        </li>
+        <li>to cherish</li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result).toHaveLength(1);
       expect(result[0]?.data).toBe("To cherish");
     });
 
     it("should skip form-of links when translation does not match skip regex", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>
-              not a form reference
-              <span class="form-of-definition-link">amō</span>
-            </li>
-          </ol>
-        </div>
+      const items = `
+        <li>
+          not a form reference
+          <span class="form-of-definition-link">amō</span>
+        </li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result).toStrictEqual([]);
     });
 
     it("should append normalized references for form-of translations", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>
-              alternative spelling of
-              <span class="form-of-definition-link">Amō</span>
-              <span class="form-of-definition-link">Amīcus</span>
-            </li>
-          </ol>
-        </div>
+      const items = `
+        <li>
+          alternative spelling of
+          <span class="form-of-definition-link">Amō</span>
+          <span class="form-of-definition-link">Amīcus</span>
+        </li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result).toHaveLength(1);
       expect(result[0]?.data).toContain("{*amo*}");
@@ -461,23 +392,13 @@ describe(TranslationsService, () => {
     });
 
     it("should remove nested child lists before reading translation text", () => {
-      const html = `
-        <div>
-          <p>Translations</p>
-          <ol>
-            <li>
-              to love
-              <ul><li>nested note</li></ul>
-            </li>
-          </ol>
-        </div>
+      const items = `
+        <li>
+          to love
+          <ul><li>nested note</li></ul>
+        </li>
       `;
-      const $ = cheerio.load(html);
-      const elt = $("p")[0];
-      if (!elt) throw new Error("Element not found");
-      const lexeme = new Lexeme();
-
-      const result = service.parseTranslations($, elt, lexeme);
+      const result = parseItems(items);
 
       expect(result[0]?.data).toBe("To love");
     });
