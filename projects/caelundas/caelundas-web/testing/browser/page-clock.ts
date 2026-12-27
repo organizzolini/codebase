@@ -3,7 +3,7 @@ import { onTestFinished, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
-/** Time between frames, as on a slow machine, since each is costly to draw. */
+/** Time between frames: a slow machine's, since each is costly. */
 const FRAME_MILLISECONDS = 50;
 
 /**
