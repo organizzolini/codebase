@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { postgresDataSourceOptions } from "../../src/modules/postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
+import { CRON_LAUNCHER_SETTLE_MILLISECONDS } from "./postgres-container.constants";
 import {
   pauseCronJob,
   startPostgresContainer,
@@ -92,6 +93,18 @@ describe(pauseCronJob, () => {
     await expect(runs("sleeping")).resolves.toStrictEqual([
       { alive: false, status: "failed" },
     ]);
+  });
+
+  it("does not wait for the launcher again when the job is already paused", async () => {
+    await startRun("paused", "SELECT pg_sleep(60)", "running");
+    await pauseCronJob(container.admin, "paused");
+    const start = performance.now();
+
+    await pauseCronJob(container.admin, "paused");
+
+    expect(performance.now() - start).toBeLessThan(
+      CRON_LAUNCHER_SETTLE_MILLISECONDS,
+    );
   });
 
   it("waits for a run recorded as succeeded that is still committing", async () => {

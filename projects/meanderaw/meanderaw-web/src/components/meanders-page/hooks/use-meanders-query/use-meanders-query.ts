@@ -1,18 +1,14 @@
 import {
-  toChosen,
   useOpenPaths,
+  useQueryCatalog,
+  useQuerySlices,
   useResults,
-  withRequiredFilters,
 } from "@codebase/presentation";
 
 import { REPEATS } from "../../meanders-page.constants";
-import {
-  readRepeats,
-  toDisplay,
-  toResultsShape,
-  toUnknownError,
-  toViews,
-} from "../../meanders-page.utilities";
+import { useMeandersViews } from "../use-meanders-views/use-meanders-views";
+import { useRepeats } from "../use-repeats/use-repeats";
+import { useResultsShape } from "../use-results-shape/use-results-shape";
 
 import type {
   MeandersCatalog,
@@ -35,11 +31,14 @@ export function useMeandersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseMeandersQueryResult {
   // 🪝 Hooks
+  const { findOption, nameOf } = useQueryCatalog();
+  const { readRepeats, toDisplay } = useRepeats();
+  const { findUnknownSlug, toChosen, withRequiredFilters } = useQuerySlices();
+  const { toResultsShape, toUnknownError } = useResultsShape();
+  const { toViews } = useMeandersViews();
+  const linkCatalog = { ...catalog, views: toViews(catalog, value) };
   // A link naming only a view takes its filter from the view.
-  const linked = withRequiredFilters(value, {
-    ...catalog,
-    views: toViews(catalog, value),
-  });
+  const linked = withRequiredFilters(value, linkCatalog, findOption);
   const shown = {
     ...linked,
     grouping: linked.grouping ?? catalog.defaults.grouping,
@@ -55,7 +54,7 @@ export function useMeandersQuery(
 
   // 🏗 Setup
   const repeats = readRepeats(shown.display);
-  const { depth, headers } = toResultsShape(catalog, shown);
+  const { depth, headers } = toResultsShape(catalog, shown, nameOf);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.
@@ -63,7 +62,14 @@ export function useMeandersQuery(
     next: QueryState,
     options?: QueryNavigationOptions,
   ): void => {
-    changeQuery(toChosenQuery(next, value, catalog.defaults), options);
+    changeQuery(
+      toChosenQuery(
+        toChosen(next, value, catalog.defaults),
+        catalog.defaults.grouping,
+        next.viewing?.view === value.viewing?.view,
+      ),
+      options,
+    );
   };
 
   // Dragging the slider writes each step, so it leaves no history behind.
@@ -110,27 +116,22 @@ export function useMeandersQuery(
     selected: shown.selecting.attributes,
     shown,
     total,
-    unknownError: toUnknownError(catalog, value),
+    unknownError: toUnknownError(linkCatalog, value, findUnknownSlug),
   };
 }
 
 // 🔏 Private Functions
 
-/** A changed query less the defaults drawn with it; removing the last level stays removed. */
+/** A changed query, its default grouping left out; removing the last level stays removed. */
 function toChosenQuery(
-  next: QueryState,
-  previous: QueryState,
-  defaults: MeandersDefaults,
+  { grouping, ...chosen }: QueryState,
+  standard: MeandersDefaults["grouping"],
+  isSameView: boolean,
 ): QueryState {
-  const { grouping, ...chosen } = toChosen(next, previous, defaults);
-
-  if (JSON.stringify(grouping) === JSON.stringify(defaults.grouping)) {
-    return chosen;
-  }
+  if (JSON.stringify(grouping) === JSON.stringify(standard)) return chosen;
 
   // Absent would bring the default back, unless another view asks for it.
-  const isRemoved =
-    grouping === undefined && next.viewing?.view === previous.viewing?.view;
+  const isRemoved = grouping === undefined && isSameView;
 
   return {
     ...chosen,

@@ -1,28 +1,27 @@
 import { useState } from "react";
 
 import { Button } from "../../../../../../ui/button";
-import {
-  countFilterNodes,
-  toFilterLimitReason,
-} from "../../../../query-bar.utilities";
-import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/components/bounds-form/bounds-form";
-import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
+import { useAttributePicks } from "../../hooks/use-attribute-picks/use-attribute-picks";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
+import { BoundsForm } from "./components/bounds-form/bounds-form";
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
 import { OptionGroups } from "./components/option-groups/option-groups";
-import {
-  listComparisons,
-  toEnds,
-  toWrittenQuery,
-} from "./value-panel.utilities";
+import { TextPanel } from "./components/text-panel/text-panel";
+import { useValueComparisons } from "./hooks/use-value-comparisons/use-value-comparisons";
 
 import type {
   QueryCatalogLimits,
   QueryFilterRule,
   QueryState,
 } from "../../../../query-bar.types";
-import type { Attribute, ValuePanelBinding } from "../../attribute-menu.types";
+import type {
+  Attribute,
+  AttributeComparison,
+  ValuePanelBinding,
+} from "../../attribute-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -41,7 +40,7 @@ type Write = (
 // 🧩 Component
 
 /**
- * Renders a comparison and the inputs for a number, duration, text or date, over any ready-made ranges.
+ * Renders a comparison and the inputs for a number, duration, text or date, over its own values and any ready-made ranges.
  */
 export function ValuePanel(
   properties: Readonly<ValuePanelProperties>,
@@ -54,12 +53,16 @@ export function ValuePanel(
     onChange,
     query,
   } = properties;
-  const { name, slug } = attribute;
-  const rule = query.filtering?.rules.find(
-    (held) => held.field === slug && held.either === either,
-  );
+  const { toWrittenQuery } = useAttributePicks();
+  const { findTypedRule, listComparisons, toEnds } = useValueComparisons();
 
   // 🪝 Hooks
+  const { isPickedRule } = useAttributeIndex();
+  const rule = findTypedRule(properties.index, query, {
+    either,
+    isPickedRule,
+    slug: attribute.slug,
+  });
   const [chosen, setChosen] = useState<string>();
   const [notice, setNotice] = useState<string>();
   // Any value's are exceptions, which no input holds.
@@ -70,22 +73,16 @@ export function ValuePanel(
   const { comparisons: offered, held } = listComparisons(attribute, rule);
   const picked =
     offered.find(({ value }) => value === (chosen ?? held)) ?? offered[0];
-  const toRule = (next: readonly string[]): QueryFilterRule => ({
-    ...(either === undefined ? {} : { either }),
-    field: slug,
-    ...(picked?.condition ?? { operator: "IS" }),
-    values: next,
-  });
   const isRequired = either === undefined && attribute.isFilteringRequired;
-  const isAny = picked?.condition.operator === "ANY";
 
   // 💪 Handlers
   // Gives back what an input should hold again, when nothing may change.
   const write: Write = (typed) => {
     const next = [typed].flat();
-    const isEmpty = !isAny && next.join("").trim() === "";
-
-    const rest = isEmpty ? undefined : toRule(next);
+    const rest =
+      picked?.condition.operator !== "ANY" && next.join("").trim() === ""
+        ? undefined
+        : toRule({ either, slug: attribute.slug }, picked, next);
     const written = toWrittenQuery(query, { isRequired, next: rest, rule });
     const isRefused =
       isRequired &&
@@ -93,7 +90,7 @@ export function ValuePanel(
       rule !== undefined &&
       written === query;
 
-    setNotice(isRefused ? `${name} is required.` : undefined);
+    setNotice(isRefused ? `${attribute.name} is required.` : undefined);
 
     if (!isRefused) {
       revision.expect(JSON.stringify(rest?.values ?? []));
@@ -117,7 +114,7 @@ export function ValuePanel(
         className="text-muted-foreground p-2 text-sm"
         data-testid="value-panel"
       >
-        No comparison is offered for {name}.
+        No comparison is offered for {attribute.name}.
       </p>
     );
   }
@@ -138,12 +135,16 @@ export function ValuePanel(
         attribute={attribute}
         canClear={rule !== undefined && rule.operator !== "ANY" && !isRequired}
         isAddition={rule === undefined}
-        isAny={isAny}
+        isAny={picked.condition.operator === "ANY"}
         isHeld={picked.value === held}
         isRanged={picked.isRanged}
         limits={limits}
         onWrite={write}
-        probe={toRule(isAny ? [] : picked.isRanged ? ["0", "0"] : ["0"])}
+        probe={toRule(
+          { either, slug: attribute.slug },
+          picked,
+          toProbe(picked),
+        )}
         query={query}
         timeZone={properties.timeZone}
         values={toEnds(values, picked, rule)}
@@ -159,9 +160,11 @@ export function ValuePanel(
       <OptionGroups
         attribute={attribute}
         either={either}
+        index={properties.index}
         limits={limits}
         onChange={onChange}
         query={query}
+        toIcon={properties.toIcon}
       />
     </div>
   );
@@ -285,9 +288,29 @@ function NumberInputs({
           setTyped([back[0] ?? "", back[1] ?? ""]);
         }
       }}
-      testId="number-inputs"
     />
   );
+}
+
+/** Stand-in values, to ask whether a finished rule would pass the filter's cap. */
+function toProbe({ condition, isRanged }: AttributeComparison): string[] {
+  if (condition.operator === "ANY") return [];
+
+  return isRanged ? ["0", "0"] : ["0"];
+}
+
+/** The rule a comparison writes of these values, in the filter named. */
+function toRule(
+  { either, slug }: Readonly<{ either: string | undefined; slug: string }>,
+  picked: AttributeComparison | undefined,
+  values: readonly string[],
+): QueryFilterRule {
+  return {
+    ...(either === undefined ? {} : { either }),
+    field: slug,
+    ...(picked?.condition ?? { operator: "IS" }),
+    values,
+  };
 }
 
 /**
@@ -347,6 +370,7 @@ function ValueInputs({
   timeZone: string | undefined;
   values: readonly string[];
 }>): ReactNode {
+  const { countFilterNodes, toFilterLimitReason } = useQueryCatalog();
   const maximum = limits?.filterNodes;
   const blocked =
     isAddition &&

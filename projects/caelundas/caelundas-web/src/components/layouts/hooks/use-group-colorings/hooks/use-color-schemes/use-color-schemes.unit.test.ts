@@ -118,21 +118,6 @@ describe(useColorSchemes, () => {
     );
   });
 
-  it("gives a field among a level's others one color, all its values sharing it", () => {
-    const scheme = createColorScheme(
-      { filters: ["body/body", "body/sign-aries"], levels: ["body"] },
-      FIELDS,
-    );
-
-    expect(scheme.legend.map((entry) => entry.label)).toStrictEqual([
-      "Body",
-      "Aries",
-    ]);
-    expect(scheme.colorOf(event(["body-mars"]))).toBe(COLOR_PALETTE[0]);
-    expect(scheme.colorOf(event(["body-venus"]))).toBe(COLOR_PALETTE[0]);
-    expect(scheme.colorOf(event(["sign-aries"]))).toBe(COLOR_PALETTE[1]);
-  });
-
   it("colors by Event Subtype under the default grouping", () => {
     const scheme = createColorScheme(defaultGroup(FIELDS), FIELDS);
 
@@ -157,13 +142,6 @@ describe(useColorSchemes, () => {
       scheme.colorOf(event([], "2026-03-01T00:00:00Z", "#123456")),
     ).toBeNull();
     expect(scheme.colorOf(event(["other"]))).toBeNull();
-  });
-
-  it("colors only the values picked, when some are", () => {
-    const scheme = createColorScheme({ levels: ["body-venus"] }, FIELDS);
-
-    expect(scheme.legend.map((entry) => entry.label)).toStrictEqual(["Venus"]);
-    expect(scheme.legend[0]?.color).toBe(COLOR_PALETTE[0]);
   });
 
   it("falls to a later level's field, on the colors after the first level's, for an event the first has no value for", () => {

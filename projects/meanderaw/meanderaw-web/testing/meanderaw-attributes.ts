@@ -48,7 +48,7 @@ export function toApiValue(
 ): ApiAttributes["attributes"][number] {
   return toApiAttribute({
     isGroupable: false,
-    isMultivalued: null,
+    isMultivalued: false,
     isSortable: false,
     operators: [],
     parents: [{ order, slug: parent }],
@@ -82,7 +82,7 @@ function toApiRoot(
     count: null,
     isFilterable: false,
     isGroupable: false,
-    isMultivalued: null,
+    isMultivalued: false,
     isSelectable: false,
     isSortable: false,
     name,

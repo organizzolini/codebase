@@ -1,3 +1,4 @@
+import type { AttributeFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -19,6 +20,10 @@ import type { QueryFilterNode, QueryFilterRule } from "@codebase/presentation";
  */
 export interface CalendarData {
   anchor: Date;
+  /**
+   * The attributes query's rows, which the query bar offers.
+   */
+  attributes: AttributeFieldsFragment[];
   /**
    * Every metric there is, which tells a link's metrics from its attributes.
    */

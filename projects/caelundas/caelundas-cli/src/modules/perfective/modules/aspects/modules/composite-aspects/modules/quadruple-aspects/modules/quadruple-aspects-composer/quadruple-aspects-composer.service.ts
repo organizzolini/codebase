@@ -198,14 +198,10 @@ export class QuadrupleAspectsComposerService {
       return events;
     }
 
-    const grandTrines = this.quadrupleAspectsBaseService.findGrandTrines(
-      trines,
-      unionEdges,
-    );
-    for (const gtBodies of grandTrines) {
+    for (const grandTrine of this.aspectGraphService.findTriangles(trines)) {
       const kiteEvents = this.collectKiteEventsForGrandTrine({
         current: currentAspectBodies,
-        gtBodies,
+        gtBodies: new Set(grandTrine),
         minute,
         oppositions,
         previous: previousAspectBodies,

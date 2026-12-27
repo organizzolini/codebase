@@ -66,9 +66,9 @@ export class CompoundShapesService {
     }
 
     const [from, , aspect] = anchor;
-    return [...adjacency]
-      .filter(([body]) => body === assigned[from])
-      .flatMap(([, neighbors]) => [...neighbors])
+    const placed = assigned[from];
+    const neighbors = placed === undefined ? undefined : adjacency.get(placed);
+    return [...(neighbors ?? [])]
       .filter(([, aspects]) => aspects.has(aspect))
       .map(([body]) => body);
   }

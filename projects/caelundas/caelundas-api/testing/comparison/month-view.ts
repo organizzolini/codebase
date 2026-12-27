@@ -5,6 +5,8 @@
 
 import { DataSource } from "typeorm";
 
+import { postgresDataSourceOptions } from "@codebase/persistence";
+
 import { toExternalKey } from "../../src/modules/attributes/attributes.utilities";
 import { attributeRepository } from "../attributes/attribute-repository";
 import { refreshAttributeViews } from "../events-application";
@@ -204,16 +206,6 @@ function toViewFiltering(...further: unknown[]): unknown {
   return { root: { and: [...asked, ...further] } };
 }
 
-/** A grouping by one of the view's attributes, over the values it picks. */
-function toViewGrouping(field: string, ...levels: string[]): unknown {
-  return {
-    filters: GROUP_ATTRIBUTES.map((key) => toExternalKey(key))
-      .filter((key) => key.startsWith(`${field}-`))
-      .map((key) => `${field}/${key}`),
-    levels: [field, ...levels],
-  };
-}
-
 /** The first and last day of each week the view lists events of. */
 const WEEKS = [
   ["2026-11-29", "2026-12-05"],
@@ -286,7 +278,7 @@ export function monthViewRequests(): RecordedRequest[] {
       metrics: ["events"],
       query: {
         filtering: toViewFiltering(),
-        grouping: toViewGrouping(field, ...levels),
+        grouping: { levels: [field, ...levels] },
         pagination,
         sorting,
       },
@@ -339,8 +331,9 @@ export async function seedMonthView(
        lateral (select timestamptz '2000-01-01Z' + i * (interval '30 years' / $1::int) as s) as moment`,
       [count],
     );
-    await seeder.query(
-      `insert into calendar_event_attributes (calendar_event_id, attribute_id)
+    await insertUnchecked(
+      database,
+      `insert into caelundas.calendar_event_attributes (calendar_event_id, attribute_id)
        select ${event}, attribute
        from generate_series(1, $1::int) as i, lateral unnest(array[
          ($2::uuid[])[1 + i % 20],
@@ -367,6 +360,31 @@ export async function seedMonthView(
     );
   } finally {
     await seeder.destroy();
+  }
+}
+
+/**
+ * Runs an insert without checking its foreign keys, which took most of the
+ * seeding's time. Only the admin login may.
+ */
+async function insertUnchecked(
+  { container }: DatabaseTestingModule,
+  sql: string,
+  parameters: unknown[],
+): Promise<void> {
+  const { password, username } = container.admin;
+  const admin = await new DataSource({
+    ...postgresDataSourceOptions(
+      { ...container.connection, password, username },
+      { entities: [], migrations: [] },
+    ),
+    extra: { options: "-c session_replication_role=replica" },
+  }).initialize();
+
+  try {
+    await admin.query(sql, parameters);
+  } finally {
+    await admin.destroy();
   }
 }
 

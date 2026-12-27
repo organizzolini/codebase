@@ -1,11 +1,23 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { countFilterNodes } from "../../../../../../query-bar.utilities";
+import { useQueryCatalog } from "../../../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { BARE_ATTRIBUTE } from "../../../../../../query-bar.constants";
+import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { OptionGroups } from "./option-groups";
 
 import type { QueryState } from "../../../../../../query-bar.types";
+
+const { countFilterNodes } = renderHook(() => useQueryCatalog()).result.current;
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 describe(OptionGroups, () => {
   it("lists a group's options and writes a tick", () => {
@@ -20,13 +32,12 @@ describe(OptionGroups, () => {
               slug: "shade",
             },
           ],
-          isDisabled: false,
-          isFilteringRequired: false,
+          ...BARE_ATTRIBUTE,
           name: "Color",
-          note: "",
           slug: "color",
         }}
         className="option-groups"
+        index={indexAttributes([])}
         onChange={onChange}
         query={{ display: [], layout: "table" }}
       />,
@@ -65,12 +76,11 @@ describe(OptionGroups, () => {
                 slug: "shade",
               },
             ],
-            isDisabled: false,
-            isFilteringRequired: false,
+            ...BARE_ATTRIBUTE,
             name: "Color",
-            note: "",
             slug: "color",
           }}
+          index={indexAttributes([])}
           limits={{ filterNodes }}
           onChange={vi.fn<(query: QueryState) => void>()}
           query={query}

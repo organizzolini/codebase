@@ -1,3 +1,21 @@
+## 0.0.102 (2026-12-27)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ move the skyfield utilities into hooks ([#4225](https://github.com/organizzolini/codebase/pull/4225), [#4224](https://github.com/organizzolini/codebase/issues/4224))
+
+## 0.0.101 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,caelundas,interface:** ✨ draw every site's query menus from its attributes alone ([#4205](https://github.com/organizzolini/codebase/pull/4205), [#3998](https://github.com/organizzolini/codebase/issues/3998), [#4045](https://github.com/organizzolini/codebase/issues/4045))
+
+## 0.0.100 (2026-12-27)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ move the layout and calendar page utilities into hooks ([#4204](https://github.com/organizzolini/codebase/pull/4204), [#4203](https://github.com/organizzolini/codebase/issues/4203))
+
 ## 0.0.99 (2026-12-26)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

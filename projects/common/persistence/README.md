@@ -117,6 +117,8 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker, DuckLake included
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
+- `allowAnalyticalQueries`: From `@codebase/persistence/testing`: lets a test run
+  several analytical queries at once, where a process runs one
 - `AnalyticalIngestService`, from `AnalyticalIngestModule`: `install` and
   `uninstall` keep a project's [analytical tables](#analytical-ingest) in step
   with its transactional ones

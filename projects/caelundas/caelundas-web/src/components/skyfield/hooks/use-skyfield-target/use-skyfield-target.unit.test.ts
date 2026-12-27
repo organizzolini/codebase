@@ -3,16 +3,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 import { validateCalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import {
-  publishSkyfieldCameraPose,
-  subscribeLiveSkyfieldCamera,
-} from "../use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldStore } from "../use-skyfield-store/use-skyfield-store";
 import { SKYFIELD_DETAILS_STORE } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldTarget } from "./use-skyfield-target";
 
 import type { SearchWrapper } from "../../../../../testing/render-with-search";
 import type { UseSkyfieldTargetResult } from "./use-skyfield-target.types";
+
+const { publishSkyfieldCameraPose, subscribeLiveSkyfieldCamera } = renderHook(
+  () => useSkyfieldStore(),
+).result.current;
 
 /** Renders the hook on a link. */
 async function renderTarget(

@@ -322,22 +322,6 @@ describe("dictionary levels integration suite", () => {
     },
   );
 
-  it("keeps the chosen headings of a root's attributes", async () => {
-    await expect(
-      service
-        .level(
-          query({
-            grouping: {
-              filters: ["part-of-speech/noun"],
-              levels: ["word"],
-            },
-            path: ["first-letter/a"],
-          }),
-        )
-        .then(counts),
-    ).resolves.toStrictEqual(["part-of-speech/noun 1"]);
-  });
-
   it("names the headings in the attributes' order, Other last", async () => {
     await expect(
       service.level(query({ grouping: { levels: ["gender"] } })),
@@ -464,44 +448,6 @@ describe("dictionary levels integration suite", () => {
     ).resolves.toStrictEqual(["frequency/top-100 4", "frequency/other 5"]);
   });
 
-  it("keeps only the chosen headings of a level", async () => {
-    const grouping = {
-      filters: ["gender/other", "gender/neuter"],
-      levels: ["gender", "declension"],
-    };
-
-    await expect(
-      service.level(query({ grouping })).then(counts),
-    ).resolves.toStrictEqual(["gender/neuter 1", "gender/other 5"]);
-    await expect(
-      service.level(query({ grouping, path: ["gender/neuter"] })).then(counts),
-    ).resolves.toStrictEqual(["declension/second-declension 1"]);
-    // A chosen Other alone is one empty value.
-    await expect(
-      service
-        .level(
-          query({
-            grouping: { filters: ["gender/other"], levels: ["gender"] },
-          }),
-        )
-        .then(counts),
-    ).resolves.toStrictEqual(["gender/other 5"]);
-  });
-
-  it("lists chosen headings in the attributes' order, not the reader's", async () => {
-    const filters = ["gender/other", "gender/neuter", "gender/masculine"];
-
-    await expect(
-      service
-        .level(query({ grouping: { filters, levels: ["gender"] } }))
-        .then(counts),
-    ).resolves.toStrictEqual([
-      "gender/masculine 1",
-      "gender/neuter 1",
-      "gender/other 5",
-    ]);
-  });
-
   it.each([
     [
       "ascending",
@@ -588,15 +534,12 @@ describe("dictionary levels integration suite", () => {
         "BAD_USER_INPUT",
       ],
     ),
-    ...[
-      { filters: ["gender/noun"], levels: ["gender"] },
-      { levels: ["gender"], path: ["gender/noun"] },
-    ].map(({ path, ...grouping }): [string, object, string, string] => [
-      `another attribute's value, as ${path ? "a path" : "a chosen heading"}`,
-      { grouping, ...(path && { path }) },
+    [
+      "another attribute's value",
+      { grouping: { levels: ["gender"] }, path: ["gender/noun"] },
       "noun is not a value of gender.",
       "BAD_USER_INPUT",
-    ]),
+    ],
     [
       "a heading of an attribute that does not group",
       { grouping: { levels: ["gender"] }, path: ["lemma/amor"] },
@@ -616,12 +559,6 @@ describe("dictionary levels integration suite", () => {
       "NOT_FOUND",
     ],
     [
-      "an unknown chosen heading",
-      { grouping: { filters: ["gender/red"], levels: ["gender"] } },
-      "No group or filter is named gender/red.",
-      "NOT_FOUND",
-    ],
-    [
       "an unknown heading on the path",
       { grouping: { levels: ["gender"] }, path: ["gender/red"] },
       "No group or filter is named gender/red.",
@@ -635,7 +572,7 @@ describe("dictionary levels integration suite", () => {
     ],
     [
       "an old value slug",
-      { grouping: { filters: ["declension/first"], levels: ["declension"] } },
+      { grouping: { levels: ["declension"] }, path: ["declension/first"] },
       "No group or filter is named declension/first.",
       "NOT_FOUND",
     ],

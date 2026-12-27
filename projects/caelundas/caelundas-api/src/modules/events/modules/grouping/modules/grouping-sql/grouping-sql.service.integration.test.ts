@@ -120,11 +120,6 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const found = await pairs([
       { attributes: ["body-mars", "body-moon"], field: "attribute:body" },
       { attributes: ["body-type"], field: "attribute:body-type" },
-      { field: "attribute:*" },
-      {
-        attributes: ["sign-aries", "body", "weekday-4", "month"],
-        field: "attribute:*",
-      },
     ]);
     // A second grouping: one holds at most 16 levels.
     const derived = await pairs([
@@ -150,8 +145,6 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       [
         "Mars Retrograde|body-mars, Moon Conjunct Mars|body-mars, Moon Conjunct Mars|body-moon",
         "Mars Retrograde|body-type, Moon Conjunct Mars|body-type",
-        "",
-        "Equinox Watch|month-2026-03, Equinox Watch|sign-aries, Long Watch|month-2026-03, Long Watch|sign-aries, Mars Retrograde|body, Mars Retrograde|month-2026-03, Moon Conjunct Mars|body, Moon Conjunct Mars|month-2026-03, Sun Enters Aries|month-2026-03, Sun Enters Aries|sign-aries",
       ]
     `);
     expect(derived).toMatchInlineSnapshot(`

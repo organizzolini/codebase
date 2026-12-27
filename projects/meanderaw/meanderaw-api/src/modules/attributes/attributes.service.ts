@@ -5,9 +5,7 @@ import { DataSource } from "typeorm";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
-  QueryStrip,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "@codebase/interface";
@@ -55,14 +53,13 @@ export class AttributesService {
 
   // 🔏 Private Methods
 
-  /** One attribute as the strips offer it, given its place and values. */
+  /** One attribute as the menus offer it, given its place and values. */
   private attribute(
     row: AttributeRow,
     { order, values }: { order: number; values: readonly AttributeRow[] },
   ): GraphQLData<Attribute> {
     // A root counts nothing: no meander links to it or to a value under it.
     const count = row.level === "root" ? null : Number(row.count ?? 0);
-    const strips = this.strips(row);
 
     return {
       count,
@@ -71,7 +68,6 @@ export class AttributesService {
       icon: row.icon,
       implies: [],
       isDisabled: count === 0,
-      isDiscrete: row.value_type === AttributeValueType.CATEGORY,
       isFilterable: row.is_filterable,
       isFilteringRequired: row.is_filter_required,
       isGroupable: row.is_groupable,
@@ -79,7 +75,6 @@ export class AttributesService {
       isGroupingRequired: false,
       // A meander holds several of a category's values, one of a number's.
       isMultivalued: row.value_type === AttributeValueType.CATEGORY,
-      isNumeric: row.value_type === AttributeValueType.NUMBER,
       isSelectable: row.is_selectable,
       isSelectingDefault: row.is_selected_default,
       isSortable: row.is_sortable,
@@ -88,12 +83,10 @@ export class AttributesService {
       name: row.name,
       note: row.note ?? "",
       operators: this.operators(row),
-      parent: row.level === "value" ? row.parent_slug : null,
       parents:
         row.parent_slug === null ? [] : [{ order, slug: row.parent_slug }],
       section: row.section,
       slug: row.slug,
-      strips,
       value: row.value,
       valueType: row.value_type,
     };
@@ -130,7 +123,6 @@ export class AttributesService {
       ),
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingAttributes: SORTING_MAXIMUM_ATTRIBUTES,
@@ -172,18 +164,6 @@ export class AttributesService {
         ? NUMBER_OPERATORS
         : CATEGORY_OPERATORS),
     ];
-  }
-
-  /** The strips whose flag the attribute sets. */
-  private strips(row: AttributeRow): QueryStrip[] {
-    const offered: [boolean, QueryStrip][] = [
-      [row.is_filterable, QueryStrip.FILTER],
-      [row.is_groupable, QueryStrip.GROUP],
-      [row.is_selectable, QueryStrip.SELECT],
-      [row.is_sortable, QueryStrip.SORT],
-    ];
-
-    return offered.flatMap(([isOffered, strip]) => (isOffered ? [strip] : []));
   }
 
   // 🌎 Public Methods

@@ -1,28 +1,23 @@
 import { useEffect } from "react";
 
-import { ArrangementStrips } from "./components/arrangement-strips/arrangement-strips";
-import { ArrangementSheet } from "./components/arrangement-strips/components/arrangement-sheet/arrangement-sheet";
-import { useSheetCatalog } from "./components/arrangement-strips/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
-import { AttributeQueryStrip } from "./components/arrangement-strips/components/attribute-query-strip/attribute-query-strip";
-import { useCompactFocus } from "./components/arrangement-strips/hooks/use-compact-focus/use-compact-focus";
-import { useOptionRequests } from "./components/arrangement-strips/hooks/use-option-requests/use-option-requests";
+import { useQueryCatalog } from "../query-link/hooks/use-query-catalog/use-query-catalog";
+
+import { ArrangementSheet } from "./components/arrangement-sheet/arrangement-sheet";
+import { useCompactFocus } from "./components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
+import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
 import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
-import { PageStrip } from "./components/page-strip/page-strip";
+import { AttributeQueryStrip } from "./components/attribute-query-strip/attribute-query-strip";
+import { useOptionRequests } from "./components/attribute-query-strip/hooks/use-option-requests/use-option-requests";
+import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
 import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";
-import {
-  isAttributeCatalog,
-  listNamedAttributes,
-  listUnloaded,
-  toRankedQuery,
-} from "./query-bar.utilities";
 
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type {
-  AnyQueryCatalog,
   QueryBarIcons,
   QueryBarStripProperties,
+  QueryCatalog,
   QueryState,
 } from "./query-bar.types";
 import type { ReactNode } from "react";
@@ -32,10 +27,10 @@ import type { ReactNode } from "react";
 /** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends Omit<
   QueryBarStripProperties,
-  "catalog" | "facets" | "icon"
+  "catalog" | "facets" | "icon" | "renderInPlace"
 > {
-  /** Of either shape; only the shared one folds into a sheet. */
-  catalog: AnyQueryCatalog;
+  /** What the strips offer. */
+  catalog: QueryCatalog;
   /** The results, drawn after the bar and before a phone's. */
   children?: ReactNode;
   /**
@@ -88,13 +83,15 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { listNamedAttributes, listUnloaded, toRankedQuery } =
+    useQueryCatalog();
 
   const { offered, sheet } = useSheetCatalog({ catalog, value });
   const { bar, follow } = useCompactFocus(value);
 
   // 🏗 Setup
   const strip = {
-    catalog: offered ?? catalog,
+    catalog: offered,
     menus,
     onChange: (next: QueryState): void => {
       follow(next);
@@ -152,24 +149,15 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         {...strip}
         icons={drawn}
       />
-      {isAttributeCatalog(catalog) ? (
-        ARRANGEMENT_STRIPS.map((name) => (
-          <AttributeQueryStrip
-            key={name}
-            {...arranging}
-            catalog={catalog}
-            icon={drawn?.[name]}
-            renderValuePanel={renderValuePanel}
-            strip={name}
-          />
-        ))
-      ) : (
-        <ArrangementStrips
+      {ARRANGEMENT_STRIPS.map((name) => (
+        <AttributeQueryStrip
+          key={name}
           {...arranging}
-          catalog={catalog}
-          icons={drawn}
+          icon={drawn?.[name]}
+          renderValuePanel={renderValuePanel}
+          strip={name}
         />
-      )}
+      ))}
       <PageStrip
         {...strip}
         icon={drawn?.page}

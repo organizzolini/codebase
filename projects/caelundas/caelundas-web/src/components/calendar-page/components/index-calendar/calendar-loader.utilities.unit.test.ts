@@ -300,7 +300,7 @@ describe(loadCalendar, () => {
         ? []
         : readGroupKeys(
             conjunction,
-            ["body"],
+            "body",
             createAttributeIndex(createEventGroupFields(data.facets)),
           ),
     ).toStrictEqual(["body-venus", "body-mars"]);

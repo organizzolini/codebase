@@ -61,6 +61,29 @@ export class AspectGraphService {
   }
 
   /**
+   * Every three bodies the edges join pairwise, each once, in canonical order.
+   * Follows shared neighbors, as trying every triplet is slow.
+   */
+  findTriangles(edges: readonly AspectBodies[]): [Body, Body, Body][] {
+    const later = new Map<Body, Set<Body>>();
+    for (const edge of edges) {
+      const [first = edge.bodies[0], second = edge.bodies[1]] =
+        this.canonicalBodyOrder(edge.bodies);
+      later.set(first, (later.get(first) ?? new Set()).add(second));
+    }
+
+    return this.canonicalBodyOrder([...later.keys()]).flatMap((first) => {
+      const neighbors = later.get(first) ?? new Set<Body>();
+
+      return this.canonicalBodyOrder([...neighbors]).flatMap((second) =>
+        this.canonicalBodyOrder(
+          [...neighbors].filter((body) => later.get(second)?.has(body)),
+        ).map((third): [Body, Body, Body] => [first, second, third]),
+      );
+    });
+  }
+
+  /**
    * Groups aspect edges by aspect type.
    */
   groupAspectsByType<T extends AspectBodies>(edges: T[]): Map<Aspect, T[]> {

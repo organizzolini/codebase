@@ -4,7 +4,9 @@ import type {
 } from "../../../../../../graphql/generated/operations";
 import type {
   FacetValueFieldsFragment,
+  GroupingWrite,
   LevelsGrouping,
+  SortWrite,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
@@ -93,8 +95,8 @@ export interface EventQueryValue {
    */
   layout: LayoutName;
   onFilterChange: (filter: QueryFilterRule[]) => void;
-  onGroupingChange: (grouping: LevelsGrouping) => void;
-  onSortChange: (sort: SortLevelInput[] | undefined) => void;
+  onGroupingChange: GroupingWrite;
+  onSortChange: SortWrite;
   sort: readonly SortLevelInput[] | undefined;
 }
 

@@ -1,9 +1,11 @@
-import { toChosen, useOpenPaths, useResults } from "@codebase/presentation";
-
 import {
-  toShown,
-  toUnknownError,
-} from "../../components/numbers-query-bar/numbers-catalog.utilities";
+  useOpenPaths,
+  useQueryCatalog,
+  useQuerySlices,
+  useResults,
+} from "@codebase/presentation";
+
+import { useNumbersShape } from "../../components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
 
 import type { NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersQueryResult } from "./use-numbers-query.types";
@@ -23,7 +25,10 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
-  const { columns, defaults, headers, shown } = toShown(catalog, value);
+  const { nameOf } = useQueryCatalog();
+  const { findUnknownSlug, toChosen } = useQuerySlices();
+  const { toShown, toUnknownError } = useNumbersShape();
+  const { columns, defaults, headers, shown } = toShown(catalog, value, nameOf);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
     drawn: results.drawn,
@@ -32,7 +37,7 @@ export function useNumbersQuery(
   });
 
   // 🏗 Setup
-  const unknownError = toUnknownError(catalog, value);
+  const unknownError = toUnknownError(catalog, value, findUnknownSlug);
 
   // 💪 Handlers
   // Changes come back with the defaults in them, which the reader never chose.

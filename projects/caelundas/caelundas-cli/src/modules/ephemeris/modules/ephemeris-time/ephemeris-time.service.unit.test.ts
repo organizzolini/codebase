@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MINUTE_CACHE_LIMIT } from "../../ephemeris.constants";
+
 import { EphemerisTimeService } from "./ephemeris-time.service";
 
 import type * as Sweph from "sweph";
@@ -47,8 +49,33 @@ describe(EphemerisTimeService, () => {
       });
 
       expect(() =>
-        service.dateToJulianDays(moment.utc("2024-03-21T00:00:00.000Z")),
+        service.dateToJulianDays(moment.utc("2024-03-22T00:00:00.000Z")),
       ).toThrow("utc_to_jd failed");
+    });
+
+    it("converts the UTC time of a zoned moment, and leaves its zone alone", () => {
+      const minute = moment.tz("2026-03-20T22:46:00", "America/New_York");
+      service.dateToJulianDays(minute);
+
+      expect(utc_to_jd).toHaveBeenLastCalledWith(2026, 3, 21, 2, 46, 0, 1);
+      expect(minute.hours()).toBe(22);
+    });
+
+    it("converts a minute once, and again after the cache was full", () => {
+      const minute = moment.utc("2025-01-01T00:00:00.000Z");
+      service.dateToJulianDays(minute);
+      vi.mocked(utc_to_jd).mockClear();
+      service.dateToJulianDays(minute.clone());
+
+      expect(utc_to_jd).not.toHaveBeenCalled();
+
+      for (let offset = 1; offset <= MINUTE_CACHE_LIMIT; offset += 1) {
+        service.dateToJulianDays(minute.clone().add(offset, "minutes"));
+      }
+      vi.mocked(utc_to_jd).mockClear();
+      service.dateToJulianDays(minute);
+
+      expect(utc_to_jd).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -1,5 +1,3 @@
-import { useToolbarSticky } from "./hooks/use-toolbar-sticky/use-toolbar-sticky";
-
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -9,10 +7,6 @@ import type { ReactNode } from "react";
  */
 export interface CalendarToolbarProperties {
   className?: string;
-  /**
-   * Narrows the row for a phone.
-   */
-  compact?: boolean | undefined;
   /**
    * Drawn on one line: the query bar, whose Filter strip holds the date range.
    */
@@ -25,10 +19,9 @@ export interface CalendarToolbarProperties {
 export function CalendarToolbar(
   properties: Readonly<CalendarToolbarProperties>,
 ): ReactNode {
-  const { className, compact, filters } = properties;
+  const { className, filters } = properties;
 
   // 🪝 Hooks
-  const { reference, style } = useToolbarSticky(compact === true);
 
   // 🏗 Setup
 
@@ -44,10 +37,8 @@ export function CalendarToolbar(
   // put, the way the menu buttons, which are exempt from it, already do.
   return (
     <div
-      ref={reference}
       className={className}
       data-testid="calendar-toolbar"
-      style={style}
     >
       <div
         className="flex min-w-0 flex-wrap items-start gap-2 px-2 py-2 [&_[data-slot=button]]:active:translate-y-0!"

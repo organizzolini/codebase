@@ -54,7 +54,7 @@ async function fill(client: QueryClient, value: QueryState): Promise<void> {
   const { readLevel, readRows } = serveReads();
   const settings = { noun: "items", readLevel, readRows, value };
 
-  const depth = value.grouping?.levels?.length ?? 0;
+  const depth = value.grouping?.levels.length ?? 0;
   let paths: (readonly string[])[] = [[]];
 
   for (let reached = 0; reached < depth; reached += 1) {
@@ -302,7 +302,7 @@ describe(useResults, () => {
         return createElement(QueryResults<Item>, {
           catalog: CATALOG,
           columns: COLUMNS,
-          depth: value.grouping?.levels?.length ?? 0,
+          depth: value.grouping?.levels.length ?? 0,
           noun: "items",
           onChange: () => {},
           onTotal,

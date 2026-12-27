@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { readCalendarTree } from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
+import { lastWritten } from "../../../../../../../../../testing/calendar/calendar-event-query";
 import { createLoadedMetrics } from "../../../../../../../../../testing/metrics/loaded-metrics";
 import { MetricCatalogFixture } from "../../../../../../../../../testing/metrics/metric-catalog";
 import { useGroupLevels } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels";
@@ -13,6 +14,7 @@ import { useLayoutMetricGroups } from "../../../../hooks/use-layout-metric-group
 
 import { useLayoutDatabaseCharts } from "./use-layout-database-charts";
 
+import type { SortWrite } from "../../../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type {
   UseLayoutDatabaseChartsData,
@@ -165,7 +167,7 @@ describe(useLayoutDatabaseCharts, () => {
 
     serveCalendarApi();
 
-    const onSortChange = vi.fn<() => void>();
+    const onSortChange = vi.fn<SortWrite>();
     const sorted = createOptions({ onSortChange });
     const plain = createOptions();
     const sortedTree = await readTree(sorted);
@@ -181,7 +183,7 @@ describe(useLayoutDatabaseCharts, () => {
 
     result.current.charts[0]?.onSort?.();
 
-    expect(onSortChange).toHaveBeenCalledWith([
+    expect(lastWritten(onSortChange, [])[1]).toStrictEqual([
       expect.objectContaining({ order: "ASCENDING" }),
     ]);
 

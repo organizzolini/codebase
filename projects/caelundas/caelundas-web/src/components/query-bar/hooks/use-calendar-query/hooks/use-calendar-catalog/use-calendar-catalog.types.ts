@@ -1,12 +1,13 @@
-import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
+import type {
+  AttributeFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type { FacetFieldsFragment } from "../../../../../calendar-frame/events-api.types";
-import type { UseEventGroupAttributesResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-group-attributes/use-event-group-attributes.types";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { EventGroupField } from "../../../use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../use-layout-parameters/layout-names.types";
 import type {
-  QueryAttribute,
+  Attribute,
   QueryCatalog,
   QueryCatalogOption,
   QueryState,
@@ -16,45 +17,35 @@ import type {
 
 /** What the catalog is built from. */
 export interface CalendarCatalogSources {
+  /** The attributes as the layout offers them. */
+  attributes: readonly Attribute[];
   /** Whether the grouping leaves a period before to compare with. */
   comparable?: boolean | undefined;
-  /** Every attribute field with all its values, offered or not. */
-  fields: readonly EventGroupField[];
-  /** What Group offers, as attributes. */
-  groups: readonly QueryAttribute[];
-  /** The sort keys offered; every one when absent. */
-  keys?: readonly string[] | undefined;
   layout: LayoutName;
   metricCatalog: Readonly<MetricCatalog>;
-  /** The table's attribute fields that can be selected; none elsewhere. */
-  selectable: readonly QueryCatalogOption[];
-  /** What is selected: a metric layout's metrics, or the table's columns and attributes. */
+  /** A metric layout's metrics. */
   selected?: readonly string[] | undefined;
-  /** The Sort menu's tree: the attribute fields under their headings. */
-  sortFields: readonly QueryCatalogOption[];
-  /** The link's sort, whose fields are listed even where not offered. */
+  /** The link's sort, whose keys are listed even where not offered. */
   sorting?: readonly SortLevelInput[] | undefined;
+  /** The levels grouped by while the link names none. */
+  standing?: readonly string[] | undefined;
+  views: readonly QueryCatalogOption[];
 }
 
-/** What names a level. */
-export interface DescribeLevelSources {
-  fields: readonly EventGroupField[];
-  summarizeAttributes: UseEventGroupAttributesResult["summarizeAttributes"];
-}
-
-/** A level's name, icon and path. */
-export type LevelLook = ReturnType<NonNullable<QueryCatalog["describeLevel"]>>;
-
-/** One field's share of a level's name. */
-export interface LevelPart {
-  icon: EventGroupField["icon"];
-  name: string;
-  path: string;
+/** What a layout offers of the attributes turns on. */
+export interface LayoutContext {
+  /** The table's columns; its defaults when absent. */
+  columns?: readonly string[] | undefined;
+  /** The month when absent. */
+  layout?: LayoutName | undefined;
 }
 
 /** What the catalog hook takes. */
 export interface UseCalendarCatalogProperties {
+  attributes: readonly AttributeFieldsFragment[];
   facets: readonly FacetFieldsFragment[];
+  /** The grouping as drawn, its roots not written out. */
+  grouping?: QueryState["grouping"];
   layout: LayoutName;
   /** What is selected, which narrows the table's sorts. */
   selecting?: QueryState["selecting"];
@@ -66,8 +57,6 @@ export interface UseCalendarCatalogProperties {
 export interface UseCalendarCatalogResult {
   /** What the shared strips offer. */
   catalog: QueryCatalog;
-  /** What the Filter strip offers. */
-  filterCatalog: QueryCatalog;
 }
 
 /** A preset view: its name, note and icon, and what it writes. */

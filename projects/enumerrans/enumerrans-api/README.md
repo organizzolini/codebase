@@ -63,7 +63,6 @@ attribute splits numbers, and a value is one of its splits. `parents` say where 
     }
     limits {
       filterNodes
-      groupingFilters
       groupingLevels
       selectingAttributes
       sortingLevels
@@ -100,7 +99,6 @@ Part of the answer:
   ],
   "limits": {
     "filterNodes": 64,
-    "groupingFilters": 64,
     "groupingLevels": 8,
     "selectingAttributes": 128,
     "sortingLevels": 8

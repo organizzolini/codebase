@@ -290,18 +290,8 @@ export class AspectEdgesService {
   /** Degrees a pair can still close on its orb's edge at one minute. */
   private getOrbMarginAt(group: AspectBodies, minute: Moment): number {
     const [body1, body2] = group.bodies;
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body1, body2],
-      end: minute,
-      start: minute,
-      timezone: "UTC",
-    });
     const longitude = (body: Body): number =>
-      this.ephemerisService.getCoordinateFromEphemeris(
-        EphemerisService.getBodyEphemeris(ephemeris, body),
-        minute.toISOString(),
-        "longitude",
-      );
+      this.ephemerisService.getCoordinatesAt(body, minute).longitude;
 
     return this.aspectsUtilitiesService.getOrbMargin({
       aspect: group.aspect,

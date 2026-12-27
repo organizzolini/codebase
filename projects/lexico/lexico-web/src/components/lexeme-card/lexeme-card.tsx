@@ -6,8 +6,8 @@ import { LexemeHeader } from "./components/lexeme-header/lexeme-header";
 import { LexemeMatchedForms } from "./components/lexeme-matched-forms/lexeme-matched-forms";
 import { LexemePronunciations } from "./components/lexeme-pronunciations/lexeme-pronunciations";
 import { LexemeTranslations } from "./components/lexeme-translations/lexeme-translations";
+import { useLexemeWords } from "./hooks/use-lexeme-words/use-lexeme-words";
 import { DEFAULT_PARTS } from "./lexeme-card.constants";
-import { chooseHeading, describeFrequency } from "./lexeme-card.utilities";
 
 import type { LexemeResult, LoadLexemeForms } from "./lexeme-card.types";
 import type { ReactNode } from "react";
@@ -37,6 +37,7 @@ export function LexemeCard(
   const { className, loadForms, parts = DEFAULT_PARTS, result } = properties;
 
   // 🪝 Hooks
+  const { chooseHeading, describeFrequency } = useLexemeWords();
 
   // 🏗 Setup
   const frequency = parts.has("frequency") ? result.frequency : undefined;

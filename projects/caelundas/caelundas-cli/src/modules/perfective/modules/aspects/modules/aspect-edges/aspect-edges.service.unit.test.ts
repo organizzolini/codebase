@@ -71,13 +71,19 @@ function buildService(
   service: AspectEdgesService;
 } {
   const ephemeris = createMock<EphemerisService>();
+  const coordinatesAt: EphemerisService["getCoordinatesAt"] = (
+    body,
+    minute,
+  ) => ({
+    latitude: 0,
+    longitude:
+      args.fixedLongitudes?.[body] ??
+      (body === "sun" ? sunLongitude : moonLongitude(minute.valueOf())),
+  });
+  ephemeris.getCoordinatesAt.mockImplementation(coordinatesAt);
   ephemeris.getCoordinateEphemerisByBody.mockImplementation(
-    ({ bodies, end, start }) => {
-      const longitudeOf = (body: Body, milliseconds: number): number =>
-        args.fixedLongitudes?.[body] ??
-        (body === "sun" ? sunLongitude : moonLongitude(milliseconds));
-
-      return Object.fromEntries(
+    ({ bodies, end, start }) =>
+      Object.fromEntries(
         bodies.map((body): [Body, CoordinateEphemeris] => {
           const record: CoordinateEphemeris = {};
           for (
@@ -85,18 +91,11 @@ function buildService(
             !minute.isAfter(end);
             minute.add(1, "minute")
           ) {
-            record[minute.toISOString()] = {
-              latitude: 0,
-              longitude: longitudeOf(body, minute.valueOf()),
-            };
+            record[minute.toISOString()] = coordinatesAt(body, minute);
           }
           return [body, record];
         }),
-      );
-    },
-  );
-  ephemeris.getCoordinateFromEphemeris.mockImplementation(
-    (data, timestamp) => data[timestamp]?.longitude ?? Number.NaN,
+      ),
   );
   const detector = createMock<SimpleAspectsService>({
     detect: vi.fn<SimpleAspectsService["detect"]>(({ minute }) => {

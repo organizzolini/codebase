@@ -1,3 +1,4 @@
+import type { QueryStripAdditions } from "../../../query-strip/query-strip.types";
 import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
 import type {
   Attribute,
@@ -14,13 +15,20 @@ import type { ReactNode } from "react";
 /** The attributes, the query, and what the sheet's tabs share. */
 export interface QuerySheetBinding {
   attributes: readonly Attribute[];
+  /** Whether a level has headings to close; offered without it. */
+  canCollapse?: ((level: number) => boolean) | undefined;
+  canExpand?: ((level: number) => boolean) | undefined;
   /** The date range, drawn first in Filter. */
   date?: FilterDateRange | undefined;
   /** The attributes whose values could not be read; a press asks again. */
   failedAttributes?: readonly string[] | undefined;
+  /** What a page says of the grouping, above the Group list. */
+  hint?: string | undefined;
   limits?: QueryCatalogLimits | undefined;
   /** The attributes whose values are on their way. */
   loadingAttributes?: readonly string[] | undefined;
+  /** The levels a page sets itself, drawn locked around those picked. */
+  locked?: QueryStripAdditions | undefined;
   onChange: (query: QueryState) => void;
   /** Closes every heading of a grouping level, counted from 0. */
   onCollapseAll?: ((level: number) => void) | undefined;

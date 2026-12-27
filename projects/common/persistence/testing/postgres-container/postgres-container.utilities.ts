@@ -82,15 +82,18 @@ export async function pauseCronJob(
   await dataSource.initialize();
 
   try {
-    const paused = await dataSource.query<unknown[]>(
-      "SELECT cron.alter_job(jobid, active := false) FROM cron.job WHERE jobname = $1",
+    const paused = await dataSource.query<{ active: boolean }[]>(
+      "SELECT active, cron.alter_job(jobid, active := false) FROM cron.job WHERE jobname = $1",
       [jobName],
     );
     if (paused.length === 0) {
       throw new Error(`No pg_cron job is named ${jobName}.`);
     }
-    // The launcher may still start one run before it reads the pause.
-    await sleep(CRON_LAUNCHER_SETTLE_MILLISECONDS);
+    // The launcher may still start one run before it reads the pause, which it
+    // has when an earlier call paused the job.
+    if (paused.some(({ active }) => active)) {
+      await sleep(CRON_LAUNCHER_SETTLE_MILLISECONDS);
+    }
     // A run reads `succeeded` before it commits, so its backend must be gone too.
     const unfinished = async (): Promise<unknown[]> =>
       dataSource.query<unknown[]>(

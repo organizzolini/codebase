@@ -2,8 +2,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getLibraryChildren } from "../../library-text-tree.utilities";
-
 import { LibraryTextChildren } from "./library-text-children";
 
 import type { LibraryTextRow } from "../../../../../../../../library-page.types";
@@ -13,8 +11,14 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("../../library-text-tree.utilities", () => ({
-  getLibraryChildren: vi.fn<() => Promise<LibraryTextsPage>>(),
+import type { UseLibraryTextsResult } from "../../hooks/use-library-texts/use-library-texts.types";
+
+const getLibraryChildren = vi.hoisted(() =>
+  vi.fn<UseLibraryTextsResult["getLibraryChildren"]>(),
+);
+
+vi.mock("../../hooks/use-library-texts/use-library-texts", () => ({
+  useLibraryTexts: () => ({ getLibraryChildren }),
 }));
 
 /** A page of children out of a total. */

@@ -36,9 +36,8 @@ export class EnumerransGroupingStepEntity extends AttributeGroupingStep {
 export class EnumerransAttributeEntity extends Attribute {
   @Field(() => [EnumerransGroupingStepEntity], {
     description: "The bucket sets a number attribute groups by.",
-    nullable: true,
   })
-  override groupingSteps?: EnumerransGroupingStepEntity[] | null = null;
+  override groupingSteps: EnumerransGroupingStepEntity[] = [];
 
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];

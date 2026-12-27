@@ -50,20 +50,16 @@ describe("query outputs schema", () => {
     [
       "CatalogAttribute",
       [
-        "isDiscrete: Boolean!",
-        "isNumeric: Boolean!",
         "name: String!",
         "note: String!",
         "operators: [ConditionOperator!]!",
         "slug: String!",
-        "strips: [QueryStrip!]!",
       ],
     ],
     [
       "CatalogLimits",
       [
         "filterNodes: Int!",
-        "groupingFilters: Int!",
         "groupingLevels: Int!",
         "selectingAttributes: Int!",
         "sortingAttributes: Int\n",
@@ -81,17 +77,6 @@ describe("query outputs schema", () => {
     for (const field of fields) expect(body).toContain(field);
   });
 
-  it("prints the strips an attribute is offered in", async () => {
-    expect.hasAssertions();
-
-    const sdl = await new GraphqlSchemaService().print(QueryOutputsTestModule);
-    const body = /enum QueryStrip \{([^}]*)\}/.exec(sdl)?.[1];
-
-    expect(
-      body?.match(/^ {2}[A-Z]+$/gm)?.map((line) => line.trim()),
-    ).toStrictEqual(["FILTER", "GROUP", "SELECT", "SORT"]);
-  });
-
   it("leaves CatalogAttribute with its own fields alone", async () => {
     expect.hasAssertions();
 
@@ -99,13 +84,10 @@ describe("query outputs schema", () => {
     const body = /type CatalogAttribute \{([^}]*)\}/.exec(sdl)?.[1];
 
     expect(body?.match(/^ {2}\w+(?=:)/gm)?.map((l) => l.trim())).toStrictEqual([
-      "isDiscrete",
-      "isNumeric",
       "name",
       "note",
       "operators",
       "slug",
-      "strips",
     ]);
   });
 });

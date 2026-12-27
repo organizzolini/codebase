@@ -21,6 +21,8 @@ export interface PipelineWindow {
 export interface PipelineWindowOptions {
   /** The detector families to run. Defaults to all of them. */
   families?: ReadonlySet<DetectorFamily>;
+  /** The families the progressive pass builds spans for, where most of a sweep's time goes. Defaults to `families`. */
+  spanFamilies?: ReadonlySet<DetectorFamily>;
 }
 
 /**

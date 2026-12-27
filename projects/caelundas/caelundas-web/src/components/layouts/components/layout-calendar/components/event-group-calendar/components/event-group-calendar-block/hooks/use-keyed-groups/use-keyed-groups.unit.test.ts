@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
@@ -23,15 +27,29 @@ describe(useKeyedGroups, () => {
   });
 
   describe("toKeyedGroups", () => {
+    const SUBTYPES = createEventGroupFields([
+      facet({
+        id: "event-subtype",
+        name: "Event Subtype",
+        values: [
+          facetValue({
+            count: 1,
+            id: "event-subtype-direction",
+            name: "Direction",
+          }),
+          facetValue({
+            count: 1,
+            id: "event-subtype-eclipse",
+            name: "Eclipse",
+          }),
+        ],
+      }),
+    ]);
     const VIEW_KEYED = {
       colorOf: undefined,
       colors: undefined,
-      fields: [],
+      fields: SUBTYPES,
       grouping: {
-        filters: [
-          "event-subtype/event-subtype-direction",
-          "event-subtype/event-subtype-eclipse",
-        ],
         levels: ["event-subtype"],
       },
     };
@@ -97,10 +115,6 @@ describe(useKeyedGroups, () => {
       const [direction] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         grouping: {
-          filters: [
-            "event-subtype/event-subtype-direction",
-            "event-subtype/event-subtype-eclipse",
-          ],
           levels: ["event-subtype", "fire"],
         },
       });
@@ -143,10 +157,6 @@ describe(useKeyedGroups, () => {
         ...VIEW_KEYED,
         colors: new Map([["event-subtype-direction", "blue"]]),
         grouping: {
-          filters: [
-            "event-subtype/event-subtype-direction",
-            "event-subtype/event-subtype-eclipse",
-          ],
           levels: ["event-subtype", "fire"],
         },
       });

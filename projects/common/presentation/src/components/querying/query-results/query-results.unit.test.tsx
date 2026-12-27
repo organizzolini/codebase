@@ -12,6 +12,7 @@ import { useState } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BARE_ATTRIBUTE } from "../query-bar/query-bar.constants";
 import { createQueryClient } from "../query-client/query-client.utilities";
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
@@ -28,10 +29,7 @@ import {
   withClient,
 } from "./query-results.fixtures";
 
-import type {
-  AttributeCatalog,
-  QueryState,
-} from "../query-bar/query-bar.types";
+import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
 import type { ReactNode } from "react";
@@ -39,13 +37,11 @@ import type { ReactNode } from "react";
 // A loaded CI runner can take over a second, the default, to draw a hundred headings; a wait that succeeds ends at once either way.
 configure({ asyncUtilTimeout: 4000 });
 
-const SHARED_CATALOG: AttributeCatalog = {
+const SHARED_CATALOG: QueryCatalog = {
   attributes: [
     {
-      isDisabled: false,
-      isFilteringRequired: false,
+      ...BARE_ATTRIBUTE,
       name: "Color",
-      note: "",
       slug: "color",
     },
   ],
@@ -125,7 +121,6 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
           changeQuery({
             ...value,
             display: ["large"],
-            folded: ["select"],
             layout: value.layout === "table" ? "list" : "table",
           });
         }}
@@ -137,7 +132,7 @@ function Page(properties: Readonly<PageProperties>): ReactNode {
       <QueryResults
         catalog={CATALOG}
         columns={COLUMNS}
-        depth={value.grouping?.levels?.length ?? 0}
+        depth={value.grouping?.levels.length ?? 0}
         noun="items"
         onChange={changeQuery}
         onTotal={onTotal}
@@ -249,7 +244,7 @@ describe(QueryResults, () => {
     ).toStrictEqual(["10", "20"]);
   });
 
-  it("reads by the page sizes of a catalog of shared attributes", async () => {
+  it("reads by the page sizes of its catalog", async () => {
     const reads = serveReads();
     renderPage({}, reads, {
       catalog: { ...SHARED_CATALOG, pageSizes: [10] },

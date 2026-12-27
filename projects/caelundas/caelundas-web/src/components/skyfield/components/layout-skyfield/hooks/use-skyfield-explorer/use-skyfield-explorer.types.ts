@@ -1,10 +1,21 @@
+import type { UseSkyfieldTargetLinksResult } from "../../../../hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links.types";
 import type {
   SkyfieldBodyDetail,
   SkyfieldConstellationDetail,
 } from "../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldGesturePreview } from "./hooks/use-skyfield-gesture-preview/use-skyfield-gesture-preview.types";
+import type { UseSkyfieldPendingWriteResult } from "./hooks/use-skyfield-pending-write/use-skyfield-pending-write.types";
 import type { PointerEvent, RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
+
+/** What the surface's handlers use from other hooks. */
+export interface GestureMoves {
+  cancelPendingWrite: UseSkyfieldPendingWriteResult["cancelPendingWrite"];
+  formatSkyfieldTarget: UseSkyfieldTargetLinksResult["formatSkyfieldTarget"];
+  preview: SkyfieldGesturePreview;
+  writePending: UseSkyfieldPendingWriteResult["writePending"];
+}
 
 /** A drag or scroll in progress, kept between events. */
 export interface SkyfieldExplorerState {

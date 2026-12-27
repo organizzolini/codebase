@@ -1,19 +1,17 @@
 import { Eye } from "lucide-react";
 
-import { findRequired } from "../../../../../query-link/query-link.utilities";
-import {
-  toNodes,
-  toSingle,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useMenuKeys } from "../../../../../query-menu-tree/hooks/use-menu-keys/use-menu-keys";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
-import { findOption, setSlice } from "../../../../query-bar.utilities";
 
-import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
+import { useShownView } from "./hooks/use-shown-view/use-shown-view";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
-  AnyCatalogStripProperties,
+  QueryBarStripProperties,
   QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
@@ -21,7 +19,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /** The strip's properties, and where a view's row links. */
-export interface ViewStripProperties extends AnyCatalogStripProperties {
+export interface ViewStripProperties extends QueryBarStripProperties {
   /**
    * The link to the query picking a view sets; none leaves its row plain.
    */
@@ -46,16 +44,28 @@ export function ViewStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { isModified } = useMenuKeys();
+  const { findOption, setSlice } = useQueryCatalog();
+  const { findRequired } = useQuerySlices();
+  const { toLinkedViews, toShownView, toViewed } = useShownView();
+  const { toNodes, toSingle } = useMenuNodes();
 
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);
-  const view = toShownView(catalog.views, value, required) ?? CUSTOM_VIEW.slug;
+  const view =
+    toShownView(catalog.views, value, { findOption, required }) ??
+    CUSTOM_VIEW.slug;
   const shown = findOption(views, view);
   const menu: QueryMenuModel = {
     items: toNodes([
       CUSTOM_VIEW,
-      ...toLinkedViews(value, catalog.views, { required, toHref }),
+      ...toLinkedViews(value, catalog.views, {
+        isModified,
+        required,
+        setSlice,
+        toHref,
+      }),
     ]),
     multiple: false,
     onValueChange: toSingle((next) => {

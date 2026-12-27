@@ -16,7 +16,7 @@ export interface UseEventGroupKeysResult {
    */
   readGroupKeys: (
     event: CalendarEventRecord,
-    level: readonly string[],
+    level: string,
     attributes: AttributeIndex,
   ) => string[];
 }

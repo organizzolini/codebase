@@ -7,10 +7,9 @@ import { lexicoApi } from "../../../testing/lexico-api";
 import { TextReaderDocument } from "../../graphql/generated/operations";
 
 import { TEXT_TIME_LIMIT } from "./reader.constants";
-import { getText, mergeLines } from "./reader.utilities";
+import { getText } from "./reader.utilities";
 
 import type { TextReaderQueryVariables } from "../../graphql/generated/operations";
-import type { LineConnection } from "./reader.types";
 
 /** Answers every reader query with no text, keeping what it was asked. */
 function serveNoText(): TextReaderQueryVariables[] {
@@ -74,24 +73,6 @@ describe("reader-lines", () => {
       );
 
       log.mockRestore();
-    });
-  });
-
-  describe(mergeLines, () => {
-    it("appends a later page of lines and takes its page info", () => {
-      const loaded = {
-        edges: [{ node: { index: 0 } }],
-        pageInfo: { endCursor: "a", hasNextPage: true },
-      } as LineConnection;
-      const next = {
-        edges: [{ node: { index: 1 } }],
-        pageInfo: { endCursor: "b", hasNextPage: false },
-      } as LineConnection;
-
-      expect(mergeLines(loaded, next)).toStrictEqual({
-        edges: [{ node: { index: 0 } }, { node: { index: 1 } }],
-        pageInfo: { endCursor: "b", hasNextPage: false },
-      });
     });
   });
 });

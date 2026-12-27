@@ -228,6 +228,35 @@ describe(MeandersQueryService, () => {
     expect(page.pageInfo).toStrictEqual({ ...pagination, total: 2 });
   });
 
+  it("splits the codes of a meander's symmetrical twins", async () => {
+    const service = await build();
+    query.mockImplementation((sql) =>
+      sql.includes('"meander".code, ')
+        ? MEANDERS.map((row) => ({ ...row, symmetrical_codes: "a,b" }))
+        : answerTo(sql),
+    );
+    const page = await service.meanders({ filtering: ROWS, pagination });
+    query.mockImplementation(answerTo);
+
+    expect(
+      page.meanders?.map(({ symmetricalCodes }) => symmetricalCodes),
+    ).toStrictEqual([
+      ["a", "b"],
+      ["a", "b"],
+    ]);
+  });
+
+  it("leaves out a meander deleted since its page was read", async () => {
+    const service = await build();
+    query.mockImplementation((sql) =>
+      sql.includes('"meander".code, ') ? MEANDERS.slice(0, 1) : answerTo(sql),
+    );
+    const page = await service.meanders({ filtering: ROWS, pagination });
+    query.mockImplementation(answerTo);
+
+    expect(page.meanders?.map(({ code }) => code)).toStrictEqual(["code-4"]);
+  });
+
   it("answers a category's slugs, and a selected value's, as they are", async () => {
     const service = await build();
     const page = await service.meanders({
@@ -251,7 +280,7 @@ describe(MeandersQueryService, () => {
     };
 
     await expect(service.compile(grouped)).resolves.toMatchObject({
-      level: { field: { slug: "dot-count" } },
+      level: { slug: "dot-count" },
     });
     await expect(service.meanders(grouped)).resolves.toMatchObject({
       groups: { headings: [] },

@@ -13,11 +13,13 @@ import { AspectEventFormattingService } from "../../../../../perfective/modules/
 import { DeclinationAspectsService } from "../../../../../perfective/modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { RetrogradesService } from "../../../../../perfective/modules/orbital-events/modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "../../../../../perfective/modules/twilights/twilights.service";
+import { detectorFamilies } from "../../../../../perfective/perfective.constants";
 
 import { ProgressiveModule } from "./progressive.module";
 import { ProgressiveService } from "./progressive.service";
 
 import type { Body } from "../../../../../ephemeris/ephemeris.types";
+import type { DetectorFamily } from "../../../../../perfective/perfective.types";
 import type { DetectedCalendarEvent } from "../../../../calendar-events.types";
 
 /** Searching window edges took 132 s on a loaded CI runner. */
@@ -43,8 +45,10 @@ describe("progressiveService span pairing", () => {
   const sweeps = new Map<string, DetectedCalendarEvent[]>();
   const sweepWindow = (
     input: ReturnType<typeof inputSchema.parse>,
+    families: ReadonlySet<DetectorFamily>,
   ): DetectedCalendarEvent[] => {
     const key = [
+      ...families,
       input.start.toISOString(),
       input.end.toISOString(),
       input.latitude,
@@ -56,7 +60,7 @@ describe("progressiveService span pairing", () => {
       return known;
     }
 
-    const events = progressiveService.detect([], input);
+    const events = progressiveService.detect([], input, { families });
 
     sweeps.set(key, events);
 
@@ -374,6 +378,10 @@ describe("progressiveService span pairing", () => {
       const greenwich = { latitude: 51.4779, longitude: 0 };
       const first = at("1900-01-01T00:00:00Z");
       const last = at("2100-12-31T23:59:00Z");
+      // Every family but the parallels, which no case below asks about.
+      const clippedFamilies = new Set(
+        detectorFamilies.filter((family) => family !== "declinationAspects"),
+      );
       const families = [
         ["a simple aspect", ["Simple Aspect"]],
         ["a compound aspect", ["Compound Aspect"]],
@@ -392,11 +400,11 @@ describe("progressiveService span pairing", () => {
         window: { endDate: string; startDate: string },
         edge: "end" | "start",
       ): DetectedCalendarEvent[] =>
-        sweepWindow(inputSchema.parse({ ...greenwich, ...window })).filter(
-          (event) =>
-            edge === "start"
-              ? event.start.isSame(first)
-              : event.end.isSame(last),
+        sweepWindow(
+          inputSchema.parse({ ...greenwich, ...window }),
+          clippedFamilies,
+        ).filter((event) =>
+          edge === "start" ? event.start.isSame(first) : event.end.isSame(last),
         );
 
       it.each(families)("keeps %s at the first minute", (_name, [tag]) => {
@@ -447,6 +455,7 @@ describe("progressiveService span pairing", () => {
         ] as const) {
           const events = sweepWindow(
             inputSchema.parse({ ...greenwich, ...window }),
+            clippedFamilies,
           );
 
           expect(events.every((event) => !event.start.isBefore(first))).toBe(
@@ -482,6 +491,7 @@ describe("progressiveService span pairing", () => {
         startDate: "2026-03-20",
       };
       const input = inputSchema.parse(request);
+      const ingressesOnly = new Set<DetectorFamily>(["ingresses"]);
       const staysOf = (
         events: DetectedCalendarEvent[],
         body: Body,
@@ -515,7 +525,7 @@ describe("progressiveService span pairing", () => {
       };
 
       it("gives each slow body one stay that opens and closes outside the window", () => {
-        const events = sweepWindow(input);
+        const events = sweepWindow(input, ingressesOnly);
 
         for (const body of slowBodies) {
           const [stay, ...rest] = staysOf(events, body);
@@ -527,7 +537,7 @@ describe("progressiveService span pairing", () => {
       });
 
       it("starts and ends each stay on the minute the sign changes", () => {
-        const events = sweepWindow(input);
+        const events = sweepWindow(input, ingressesOnly);
 
         for (const body of slowBodies) {
           const [stay] = staysOf(events, body);
@@ -552,7 +562,7 @@ describe("progressiveService span pairing", () => {
       ] as const)(
         "starts and ends each %s stay on the minute its slice changes",
         (tag, degrees) => {
-          const events = sweepWindow(input);
+          const events = sweepWindow(input, ingressesOnly);
 
           for (const body of slowBodies) {
             const [stay, ...rest] = events.filter(
@@ -601,7 +611,9 @@ describe("progressiveService span pairing", () => {
               `${event.summary}|${event.start.toISOString()}|${event.end.toISOString()}`,
           );
 
-        expect(key(sweepWindow(later))).toStrictEqual(key(sweepWindow(input)));
+        expect(key(sweepWindow(later, ingressesOnly))).toStrictEqual(
+          key(sweepWindow(input, ingressesOnly)),
+        );
       });
     },
   );

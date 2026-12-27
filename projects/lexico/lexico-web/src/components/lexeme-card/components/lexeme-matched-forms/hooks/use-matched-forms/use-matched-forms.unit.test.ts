@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { matchForms } from "../../../../lexeme-card.utilities";
+import { matchForms } from "../../../../../../../testing/matched-forms";
 
 import { useMatchedForms } from "./use-matched-forms";
 

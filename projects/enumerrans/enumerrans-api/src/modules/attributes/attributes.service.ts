@@ -10,7 +10,6 @@ import {
 } from "@codebase/enumerrans-core";
 import {
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -205,7 +204,6 @@ from enumerrans_analytical.numbers as n`;
       attributes: [...ATTRIBUTE_DEFINITIONS],
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingLevels: SORTING_MAXIMUM_LEVELS,

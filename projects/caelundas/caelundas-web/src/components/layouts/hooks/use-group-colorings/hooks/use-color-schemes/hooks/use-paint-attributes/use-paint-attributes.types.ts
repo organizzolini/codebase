@@ -8,11 +8,7 @@ import type { LevelPainter } from "../../../../calendar-color-schemes.types";
  */
 export interface UsePaintAttributesResult {
   /**
-   * Gives each group of a level a palette color.
+   * Gives each value of a field a palette color.
    */
-  paintAttributes: (
-    level: readonly string[],
-    fields: readonly EventGroupField[],
-    offset: number,
-  ) => LevelPainter;
+  paintAttributes: (field: EventGroupField, offset: number) => LevelPainter;
 }

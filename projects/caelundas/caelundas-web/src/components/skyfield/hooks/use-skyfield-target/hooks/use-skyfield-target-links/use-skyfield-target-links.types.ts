@@ -1,0 +1,45 @@
+import type { SkyfieldParameters } from "../../../use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldTarget } from "../../use-skyfield-target.types";
+
+// 🏷️ Types
+
+/**
+ * What useSkyfieldTargetLinks returns.
+ */
+export interface UseSkyfieldTargetLinksResult {
+  /**
+   * A target's `skyfield.focus` value.
+   */
+  formatSkyfieldTarget: (target: SkyfieldTarget) => string;
+  /**
+   * The link after a change.
+   */
+  mergeSkyfieldChange: (
+    change: Readonly<{
+      next: Readonly<Partial<SkyfieldParameters>>;
+      previous: Readonly<Partial<SkyfieldParameters> & { layout?: unknown }>;
+      /** The keys of the view a pan releases to. */
+      released: Readonly<Partial<SkyfieldParameters>> | undefined;
+    }>,
+  ) => Partial<SkyfieldParameters>;
+  /**
+   * A target's name alone.
+   */
+  nameSkyfieldTarget: (
+    target: SkyfieldTarget,
+    starName?: null | string,
+  ) => string;
+  /**
+   * The change into or out of Skyfield.
+   */
+  toLayoutViewSearch: (
+    from: unknown,
+    to: unknown,
+  ) => Partial<SkyfieldParameters>;
+  /**
+   * A target as link keys, or none.
+   */
+  toTargetSearch: (
+    target: SkyfieldTarget | undefined,
+  ) => Partial<SkyfieldParameters>;
+}

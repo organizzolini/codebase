@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { dateRule } from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
-import { BUILDER_WAIT } from "../../calendar-page";
+import { BUILDER_WAIT, findLevelName } from "../../calendar-page";
 import { readServedApi } from "../calendar-api";
 
 import { getRenderedRouter, settle } from "./calendar-route-helpers";
@@ -51,11 +51,7 @@ async function move(change: Record<string, unknown>): Promise<void> {
 
 /** Picks one action from a grouping level's menu. */
 async function pickLevelAction(level: string, action: string): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole("button", {
-      name: new RegExp(`${level} options`, "u"),
-    }),
-  );
+  fireEvent.click(await findLevelName("Start", level === "Year" ? 0 : 1));
   fireEvent.click(await screen.findByRole("menuitem", { name: action }));
 }
 

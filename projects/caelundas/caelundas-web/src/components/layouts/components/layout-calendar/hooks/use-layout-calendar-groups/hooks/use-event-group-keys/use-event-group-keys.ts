@@ -52,14 +52,10 @@ function closeEventAttributes(
 }
 
 /**
- * Matches a canonical time period or specific time key against one event; an open edge is in no period.
+ * The key of an event in a date group; an open edge is in no period.
  */
-function matchTimeEntry(
-  event: CalendarEventRecord,
-  owner: string,
-  normalized: string,
-): string[] {
-  const edge = owner.startsWith("end-") ? event.end : event.start;
+function matchTimeEntry(event: CalendarEventRecord, period: string): string[] {
+  const edge = period.startsWith("end-") ? event.end : event.start;
 
   if (OPEN_EDGE_TIMES.has(edge.getTime())) {
     return [];
@@ -85,13 +81,7 @@ function matchTimeEntry(
     weekday: readStartWeekdayKey,
     year: readStartYearKey,
   };
-  const derived = readers[owner]?.(event) ?? [];
-
-  return owner === normalized
-    ? derived
-    : derived.includes(normalized)
-      ? [normalized]
-      : [];
+  return readers[period]?.(event) ?? [];
 }
 
 /**
@@ -240,63 +230,12 @@ function readEndYearKey(event: CalendarEventRecord): string[] {
 /** Computes an event's group keys at a single normalized grouping level. */
 function readGroupKeys(
   event: CalendarEventRecord,
-  level: readonly string[],
+  level: string,
   attributes: AttributeIndex,
 ): string[] {
-  const [first] = level;
-
-  if (first === undefined) {
-    return [];
-  }
-
-  if (level.length > 1) {
-    return readNamedEntries(event, level, attributes);
-  }
-
-  if (attributes.nodes.has(first)) {
-    return readSingleAttributeKey(event, first, attributes);
-  }
-
-  const owner =
-    PERIODS_BY_SLUG.get(first) === undefined ? ownerOfTimeKey(first) : first;
-
-  return owner === undefined
-    ? readSingleAttributeKey(event, first, attributes)
-    : matchTimeEntry(event, owner, first);
-}
-
-/** Resolves explicit attribute and time picks for one event without expanding a field. */
-function readNamedEntries(
-  event: CalendarEventRecord,
-  entries: readonly string[],
-  attributes: AttributeIndex,
-): string[] {
-  const eventAttributes = closeEventAttributes(event, attributes);
-  const attributeKeys = new Set<string>();
-  const timeKeys = new Set<string>();
-
-  for (const entry of entries) {
-    if (attributes.nodes.has(entry)) {
-      if (eventAttributes.has(entry)) {
-        attributeKeys.add(entry);
-      }
-
-      continue;
-    }
-
-    const owner =
-      PERIODS_BY_SLUG.get(entry) === undefined ? ownerOfTimeKey(entry) : entry;
-
-    if (owner !== undefined) {
-      for (const matched of matchTimeEntry(event, owner, entry)) {
-        timeKeys.add(matched);
-      }
-    } else if (eventAttributes.has(entry)) {
-      attributeKeys.add(entry);
-    }
-  }
-
-  return [...sortAttributeKeys([...attributeKeys], attributes), ...timeKeys];
+  return !attributes.nodes.has(level) && PERIODS_BY_SLUG.has(level)
+    ? matchTimeEntry(event, level)
+    : readSingleAttributeKey(event, level, attributes);
 }
 
 /** Resolves a single attribute entry: a field's values, else the value itself. */
@@ -391,27 +330,4 @@ function readStartYearKey(event: CalendarEventRecord): string[] {
   const day = event.startLocalDay ?? readCachedDay(event.start, event.timezone);
 
   return [`year-${day.slice(0, 4)}`];
-}
-
-/** Orders matched attribute keys by their rank in `attributes`, without callback frames. */
-function sortAttributeKeys(
-  keys: readonly string[],
-  attributes: AttributeIndex,
-): string[] {
-  const sorted: string[] = [];
-  const ranks: string[] = [];
-
-  for (const key of keys) {
-    const rank = attributes.nodes.get(key)?.rank ?? key;
-    let position = sorted.length;
-
-    while (position > 0 && String(ranks[position - 1]) > rank) {
-      position -= 1;
-    }
-
-    sorted.splice(position, 0, key);
-    ranks.splice(position, 0, rank);
-  }
-
-  return sorted;
 }
