@@ -9,8 +9,10 @@ import { NO_AFFECTED_PROJECTS } from "../plugin/plugin.constants";
 
 import { AffectedProjectsService } from "./modules/affected-projects/affected-projects.service";
 
-import type { ComparisonSelection } from "../../executors/compare/executor.types";
-import type { CompareTaskArguments } from "./compare-task.types";
+import type {
+  CompareTaskArguments,
+  ComparisonSelection,
+} from "./compare-task.types";
 
 /** Compares what one run of the compare executor selects, and delivers the report. */
 @Injectable()

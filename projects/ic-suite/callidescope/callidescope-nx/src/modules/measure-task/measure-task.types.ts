@@ -2,6 +2,17 @@
 
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
 
+/** A check already answered, or what there is left to trace. */
+export type CheckSelection =
+  | {
+      readonly answer: MeasureBatchTaskResult;
+    }
+  | {
+      readonly configurationPath: string;
+      readonly directories: string[];
+      readonly judgedProjectNames: string[];
+    };
+
 /** A batch implementation's arguments, untyped by Nx. */
 export type MeasureBatchExecutorArguments = [
   taskGraph: TaskGraph,

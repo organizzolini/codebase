@@ -11,7 +11,7 @@ import { ProjectsService } from "../../modules/projects/projects.service";
 
 import measureExecutor from "./executor";
 
-import type { MeasureExecutorOptions } from "./executor.types";
+import type { MeasureExecutorOptions } from "../../modules/measure-task/measure-task.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, ProjectGraph } from "@nx/devkit";
 

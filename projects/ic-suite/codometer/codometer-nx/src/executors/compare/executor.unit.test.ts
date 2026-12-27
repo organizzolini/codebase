@@ -19,7 +19,7 @@ import { captureOutput } from "@codebase/testing";
 import compareExecutor from "./executor";
 import schema from "./schema.json" with { type: "json" };
 
-import type { CompareExecutorOptions } from "./executor.types";
+import type { CompareExecutorOptions } from "../../modules/compare-task/compare-task.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { CodometerChangeReport } from "@codometer/interface";
 
