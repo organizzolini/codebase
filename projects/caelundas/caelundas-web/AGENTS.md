@@ -398,7 +398,7 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   field that is a level's only entry gives each value a palette color), nothing when
   `display` lacks `colors`.
 - Everything a mouse can do on an event, a finger can too. A tap opens and closes the hover card
-  (`useTapTooltip`, which the locked facets share), since the vendored tooltip answers only a mouse and the
+  (presentation's `useTapTooltip`, which its locked facets use too), since the vendored tooltip answers only a mouse and the
   keyboard; a long press opens the right-click menu and no card; and a swipe that starts on an event
   scrolls, as `SCROLLABLE_EVENTS_CLASS_NAME` and the Gantt's `ganttBars` hooks undo the `touch-action: none` the
   vendored grids set for a drag, which is off here. A timeline bar's tap opens its dialog in place of a card.
