@@ -211,6 +211,7 @@ describe(MeasureCommand, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -229,6 +230,7 @@ describe(MeasureCommand, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -377,6 +379,7 @@ describe(MeasureCommand, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -433,6 +436,7 @@ describe(MeasureCommand, () => {
       const outcome: BoundaryCheckOutcome = {
         failures: [],
         judgedLevels: ["nxProjects"],
+        judgedProjects: [],
         unjudgedLevels: [],
         violations: [VIOLATION],
       };
@@ -464,6 +468,7 @@ describe(MeasureCommand, () => {
             },
           ],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [],
         },
@@ -484,6 +489,7 @@ describe(MeasureCommand, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [VIOLATION],
         },
@@ -520,6 +526,7 @@ describe(MeasureCommand, () => {
         boundaryOutcome: {
           failures: [],
           judgedLevels: ["nxProjects"],
+          judgedProjects: [],
           unjudgedLevels: [],
           violations: [{ ...VIOLATION, verdict: "note" }],
         },
