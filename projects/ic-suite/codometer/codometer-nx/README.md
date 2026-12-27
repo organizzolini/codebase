@@ -89,7 +89,9 @@ infers none for the whole repository. For that one, add a `project.json` beside
 the file, or run `codometer compare` from `@codometer/cli`.
 
 `--base` defaults to `defaultBase` in `nx.json`, else origin's default branch,
-else `main`; without `--head` the working
+else `main`. A local branch of the name wins over
+origin's, even one behind it: `"defaultBase": "origin/main"` or `--base` avoids
+a stale one. Without `--head` the working
 tree is compared. The two sides are measured at once, each in its own process,
 and both use the packages installed in the checkout now, so a branch that changes
 dependencies has its base measured against the new versions. When nothing

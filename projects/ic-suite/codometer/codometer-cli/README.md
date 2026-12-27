@@ -650,11 +650,14 @@ has its base measured against the new versions.
 
 Without `--base`, the comparison starts where the branch left origin's default
 branch (`origin/HEAD`, which `git remote set-head origin --auto` records), else
-`main`. A branch that only origin has can be named without `origin/`.
+`main`. A branch that only origin has can be named without `origin/`. A local
+branch of that name wins, even one behind origin's: name `origin/main` to avoid
+a stale `main`.
 
 Each side has a heap of 30% of the memory there is,
-a container's limit included. To choose another, set
-`NODE_OPTIONS=--max-old-space-size=<megabytes>`, which each gets.
+a container's limit included. What other programs already use is not counted, so
+on a busy machine set a smaller one, which each gets:
+`NODE_OPTIONS=--max-old-space-size=<megabytes>`.
 
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
