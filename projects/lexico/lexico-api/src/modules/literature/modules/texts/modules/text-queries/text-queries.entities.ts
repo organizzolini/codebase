@@ -14,6 +14,7 @@ import { Paginated } from "@codebase/interface";
 import { textCollection } from "@codebase/lexico-db";
 
 import { DeletableType } from "../../../../../../deletable.entities";
+import { PaginationArguments } from "../../../../../pagination/pagination-arguments.entities";
 import { AuthorType } from "../../../authors/modules/author-queries/author-queries.entities";
 
 import type {
@@ -140,33 +141,9 @@ export const TextConnectionType = Paginated(TextType, "Text");
 
 /** Arguments for searching texts. */
 @ArgumentsType()
-export class SearchTextsArguments {
-  @Field(() => String, {
-    description: "Returns edges after the given cursor.",
-    nullable: true,
-  })
-  public after?: null | string;
-
+export class SearchTextsArguments extends PaginationArguments {
   @Field(() => ID, { nullable: true })
   public authorId?: null | string;
-
-  @Field(() => String, {
-    description: "Returns edges before the given cursor.",
-    nullable: true,
-  })
-  public before?: null | string;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the start.",
-    nullable: true,
-  })
-  public first?: null | number;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the end.",
-    nullable: true,
-  })
-  public last?: null | number;
 
   @Field(() => String)
   public query!: string;
@@ -197,33 +174,9 @@ export class TextArguments {
 
 /** Arguments for querying literature texts. */
 @ArgumentsType()
-export class TextsArguments {
-  @Field(() => String, {
-    description: "Returns edges after the given cursor.",
-    nullable: true,
-  })
-  public after?: null | string;
-
+export class TextsArguments extends PaginationArguments {
   @Field(() => ID, { nullable: true })
   public authorId?: null | string;
-
-  @Field(() => String, {
-    description: "Returns edges before the given cursor.",
-    nullable: true,
-  })
-  public before?: null | string;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the start.",
-    nullable: true,
-  })
-  public first?: null | number;
-
-  @Field(() => Int, {
-    description: "Number of edges to return from the end.",
-    nullable: true,
-  })
-  public last?: null | number;
 
   @Field(() => ID, { nullable: true })
   public parentTextId?: null | string;
