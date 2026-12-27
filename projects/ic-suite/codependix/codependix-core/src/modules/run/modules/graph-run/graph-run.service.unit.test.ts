@@ -4,8 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
-import { createBuiltGraphs } from "../graph-reader/graph-reader.constants";
+import { createBuiltGraphs } from "../measurement/measurement.constants";
 
 import { GraphRunService } from "./graph-run.service";
 import { ProjectGraphsService } from "./modules/project-graphs/project-graphs.service";
@@ -13,11 +12,10 @@ import { PythonImportsService } from "./modules/python-imports/python-imports.se
 import { WorkspaceGraphsService } from "./modules/workspace-graphs/workspace-graphs.service";
 
 import type { GraphRunContext } from "../run-context/run-context.types";
-import type { GraphRunOutcome, Neighborhood } from "@codependix/interface";
+import type { GraphRunOutcome } from "@codependix/interface";
 
 describe(GraphRunService, () => {
   let service: GraphRunService;
-  let neighborhoodService: NeighborhoodService;
   let projectGraphsService: ProjectGraphsService;
   let pythonImportsService: PythonImportsService;
   let workspaceGraphsService: WorkspaceGraphsService;
@@ -75,14 +73,12 @@ describe(GraphRunService, () => {
   }
 
   beforeAll(async () => {
-    neighborhoodService = createMock<NeighborhoodService>();
     projectGraphsService = createMock<ProjectGraphsService>();
     pythonImportsService = createMock<PythonImportsService>();
     workspaceGraphsService = createMock<WorkspaceGraphsService>();
 
     ({ instance: service } = await buildTestingModule(GraphRunService, {
       providers: [
-        { provide: NeighborhoodService, useValue: neighborhoodService },
         { provide: ProjectGraphsService, useValue: projectGraphsService },
         { provide: PythonImportsService, useValue: pythonImportsService },
         { provide: WorkspaceGraphsService, useValue: workspaceGraphsService },
@@ -93,9 +89,6 @@ describe(GraphRunService, () => {
   beforeEach(() => {
     projectRoot = createTemporaryDirectory("graph-run-service");
 
-    vi.mocked(neighborhoodService.buildNeighborhoods).mockReturnValue(
-      new Map<string, Neighborhood>(),
-    );
     vi.mocked(projectGraphsService.exportNxProjectsGraphs).mockReturnValue(
       emptyOutcome(),
     );
@@ -129,7 +122,6 @@ describe(GraphRunService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(GraphRunService, {
       providers: [
-        { provide: NeighborhoodService, useValue: neighborhoodService },
         { provide: ProjectGraphsService, useValue: projectGraphsService },
         { provide: PythonImportsService, useValue: pythonImportsService },
         { provide: WorkspaceGraphsService, useValue: workspaceGraphsService },
@@ -140,19 +132,14 @@ describe(GraphRunService, () => {
   });
 
   describe("exportNxGraphs", () => {
-    it("builds neighborhoods and delegates the per-project pass to ProjectGraphsService", () => {
+    it("delegates the per-project pass to ProjectGraphsService", () => {
       const context = buildContext();
 
       service.exportNxGraphs(context);
 
-      expect(neighborhoodService.buildNeighborhoods).toHaveBeenCalledWith(
-        context.graph,
-        context.projects,
-      );
-      expect(projectGraphsService.exportNxProjectsGraphs).toHaveBeenCalledWith({
+      expect(projectGraphsService.exportNxProjectsGraphs).toHaveBeenCalledWith(
         context,
-        neighborhoods: new Map<string, Neighborhood>(),
-      });
+      );
     });
 
     it("combines the per-project outcome with the workspace graph's entry and result", () => {
@@ -539,10 +526,9 @@ describe(GraphRunService, () => {
 
       await service.exportGraphs(context);
 
-      expect(projectGraphsService.exportNxProjectsGraphs).toHaveBeenCalledWith({
+      expect(projectGraphsService.exportNxProjectsGraphs).toHaveBeenCalledWith(
         context,
-        neighborhoods: expect.anything() as Map<string, Neighborhood>,
-      });
+      );
     });
 
     // 🎛️ Graph-type toggles

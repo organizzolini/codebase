@@ -4,7 +4,7 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../../../neighborhood/neighborhood.types";
-import type { BuiltGraphs } from "../graph-reader/graph-reader.types";
+import type { BuiltGraphs } from "../measurement/measurement.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,
@@ -45,4 +45,17 @@ export interface GraphRunContext {
    */
   selectedProjects: NxProject[];
   workingDirectory: string;
+}
+
+/** What matching a selection reads. */
+export type SelectionContext = Pick<
+  GraphRunContext,
+  "configuration" | "projects" | "workingDirectory"
+>;
+
+/** The projects one selection entry names. */
+export interface SelectionProbeMatch {
+  readonly entry: string;
+  readonly kind: "projects" | "tags";
+  readonly projects: readonly NxProject[];
 }

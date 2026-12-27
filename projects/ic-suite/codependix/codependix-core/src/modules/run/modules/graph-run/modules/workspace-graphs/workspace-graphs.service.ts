@@ -8,13 +8,7 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
-import { FileImportsWorkspaceGraphService } from "../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
-import { NestjsModulesWorkspaceGraphService } from "../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
@@ -32,10 +26,7 @@ import type {
 import type { ResolvedCodependixGraphOutput } from "@codependix/input";
 import type {
   MarkdownSectionArguments,
-  NestjsModuleGraph,
   ProjectRunResult,
-  TypescriptImportGraph,
-  WorkspaceGraph,
 } from "@codependix/interface";
 
 /**
@@ -50,14 +41,8 @@ export class WorkspaceGraphsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
-    private readonly fileImportsWorkspaceGraphService: FileImportsWorkspaceGraphService,
-    private readonly graphReaderService: GraphReaderService,
+    private readonly measurementService: MeasurementService,
     private readonly mermaidService: MermaidService,
-    private readonly nestjsModulesWorkspaceGraphService: NestjsModulesWorkspaceGraphService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly pythonService: PythonService,
-    private readonly typescriptService: TypescriptService,
-    private readonly workspaceGraphService: WorkspaceGraphService,
   ) {}
 
   // 🔐 Private Fields
@@ -69,52 +54,6 @@ export class WorkspaceGraphsService {
   /** Builds the section heading a graph type's anchored Markdown destination auto-creates when it is missing. */
   private buildMarkdownSection(subheading?: string): MarkdownSectionArguments {
     return { introLine: MARKDOWN_SECTION_INTRO_LINE, subheading };
-  }
-
-  /**
-   * Explores and builds every discovered NestJS project's module graph. Kept apart to stay under the breadth limit.
-   */
-  private async buildNestjsModuleGraphs(
-    context: GraphRunContext,
-  ): Promise<NestjsModuleGraph[]> {
-    const nestjsProjects = this.nestjsProjectService.discoverProjects(
-      context.selectedProjects,
-      context.configuration.nestjsRootModules,
-    );
-    const moduleGraphs: NestjsModuleGraph[] = [];
-
-    for (const project of nestjsProjects) {
-      const { graph } = await this.graphReaderService.readModuleGraph(
-        context.builtGraphs,
-        project,
-      );
-
-      moduleGraphs.push(graph);
-    }
-
-    return moduleGraphs;
-  }
-
-  /**
-   * Builds every discovered TypeScript project's own file-level import graph.
-   *
-   * Kept apart from `exportFileImportsWorkspaceGraph` for the same breadth
-   * reason `buildNestjsModuleGraphs` is.
-   */
-  private buildTypescriptGraphs(
-    context: GraphRunContext,
-  ): TypescriptImportGraph[] {
-    return this.typescriptService
-      .discoverProjects(
-        context.selectedProjects,
-        context.configuration.projectTsconfigPath,
-      )
-      .map((project) =>
-        this.graphReaderService.readTypescriptGraph(
-          context.builtGraphs,
-          project,
-        ),
-      );
   }
 
   /**
@@ -174,17 +113,10 @@ export class WorkspaceGraphsService {
       return { entry: undefined, result: undefined };
     }
 
-    const typescriptGraphs = this.buildTypescriptGraphs(context);
-    const pythonGraphs = this.pythonService
-      .discoverProjects(context.selectedProjects)
-      .map((project) =>
-        this.graphReaderService.readPythonGraph(context.builtGraphs, project),
-      );
-    const workspaceGraph =
-      this.fileImportsWorkspaceGraphService.buildWorkspaceGraph({
-        pythonGraphs,
-        typescriptGraphs,
-      });
+    const workspaceGraph = this.measurementService.measureFileImports(
+      context,
+      context.selectedProjects,
+    );
     const jsonExport: FileImportsWorkspaceGraphExport = workspaceGraph;
     const markdownContent =
       this.mermaidService.renderFileImportsWorkspaceGraph(workspaceGraph);
@@ -217,9 +149,10 @@ export class WorkspaceGraphsService {
       return { entry: undefined, result: undefined };
     }
 
-    const moduleGraphs = await this.buildNestjsModuleGraphs(context);
-    const workspaceGraph =
-      this.nestjsModulesWorkspaceGraphService.buildWorkspaceGraph(moduleGraphs);
+    const workspaceGraph = await this.measurementService.measureNestjsModules(
+      context,
+      context.selectedProjects,
+    );
     const jsonExport: NestjsModulesWorkspaceGraphExport = workspaceGraph;
     const markdownContent =
       this.mermaidService.renderNestjsModulesWorkspaceGraph(workspaceGraph);
@@ -237,11 +170,10 @@ export class WorkspaceGraphsService {
   }
 
   /**
-   * Renders and delivers the Nx Workspace Graph's configured destinations, from the already-read
-   * Nx project graph. Skipped when the resolved target is `"none"`.
+   * Measures, renders, and delivers the Nx Workspace Graph's configured destinations. Skipped when the resolved target is `"none"`.
    */
   exportNxWorkspaceGraph(context: GraphRunContext): WorkspaceGraphRunOutcome {
-    const { configuration, graph } = context;
+    const { configuration } = context;
     const resolvedOutput = this.configurationService.resolveForWorkspace(
       configuration,
       NX_PROJECTS_GRAPH_TYPE,
@@ -251,11 +183,10 @@ export class WorkspaceGraphsService {
       return { entry: undefined, result: undefined };
     }
 
-    const workspaceGraph: WorkspaceGraph =
-      this.workspaceGraphService.buildWorkspaceGraph(
-        graph,
-        context.selectedProjects,
-      );
+    const workspaceGraph = this.measurementService.measureNxProjects(
+      context,
+      context.selectedProjects,
+    );
     const jsonExport: NxWorkspaceGraphExport = workspaceGraph;
     const markdownContent =
       this.mermaidService.renderWorkspaceGraph(workspaceGraph);

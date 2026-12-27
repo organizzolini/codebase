@@ -255,7 +255,7 @@ jobs:
           env.RELEASE_SUPERSEDED != 'true'
         run: pnpm exec nx run-many --target=build
 
-      - name: 🔬 Trace Calls
+      - name: 🔬 Callidescope Measure
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&
@@ -265,7 +265,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=7168
         run: pnpm exec nx run configuration:callidescope-measure:write
 
-      - name: 🕸️ Graph Dependencies
+      - name: 🕸️ Codependix Measure
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&
@@ -293,7 +293,7 @@ jobs:
             --target=skill-exclusions \
             --configuration=write
 
-      - name: 📊 Measure Code
+      - name: ⏲️ Codometer Measure
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&
@@ -303,7 +303,7 @@ jobs:
             --exclude=configuration
           pnpm exec nx run configuration:codometer-measure:write
 
-      - name: 🪙 Coin Vocabulary
+      - name: 🪙 Coinagerie Measure
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&

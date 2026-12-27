@@ -3,7 +3,7 @@ import path from "node:path";
 import type {
   ProjectSelection,
   SelectionMatch,
-} from "../measurement/measurement.types";
+} from "../side-measurement/side-measurement.types";
 import type { Side } from "@codebase/processes";
 
 // 🔐 Private Constants

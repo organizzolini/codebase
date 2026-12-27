@@ -2,8 +2,6 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
-
 import {
   describeProjectFailure,
   EMPTY_GRAPH_RUN_OUTCOME,
@@ -38,7 +36,6 @@ export class GraphRunService {
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly neighborhoodService: NeighborhoodService,
     private readonly projectGraphsService: ProjectGraphsService,
     private readonly pythonImportsService: PythonImportsService,
     private readonly workspaceGraphsService: WorkspaceGraphsService,
@@ -200,15 +197,8 @@ export class GraphRunService {
    * whole-workspace Workspace Graph, from `WorkspaceGraphsService`.
    */
   exportNxGraphs(context: GraphRunContext): GraphTypePassOutcome {
-    const neighborhoods = this.neighborhoodService.buildNeighborhoods(
-      context.graph,
-      context.projects,
-    );
     const { failures, results } =
-      this.projectGraphsService.exportNxProjectsGraphs({
-        context,
-        neighborhoods,
-      });
+      this.projectGraphsService.exportNxProjectsGraphs(context);
     const workspaceEntry = this.collectWorkspaceOutcome({
       build: () => this.workspaceGraphsService.exportNxWorkspaceGraph(context),
       failures,

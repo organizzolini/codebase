@@ -41,14 +41,14 @@ export type { CompareArguments } from "./modules/run/modules/comparison/comparis
 export { BranchComparisonModule } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.module";
 export { BranchComparisonService } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.service";
 export type { CompareReferencesArguments } from "./modules/run/modules/comparison/modules/branch-comparison/branch-comparison.types";
-export { MeasurementModule } from "./modules/run/modules/comparison/modules/measurement/measurement.module";
-export { MeasurementService } from "./modules/run/modules/comparison/modules/measurement/measurement.service";
-export type { MeasureArguments } from "./modules/run/modules/comparison/modules/measurement/measurement.types";
-export { FileImportsWorkspaceGraphService } from "./modules/run/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
-export { GraphReaderService } from "./modules/run/modules/graph-reader/graph-reader.service";
-export type { BuiltGraphs } from "./modules/run/modules/graph-reader/graph-reader.types";
 export type { MeasureRunResult } from "./modules/run/modules/graph-run/graph-run.types";
-export { NestjsModulesWorkspaceGraphService } from "./modules/run/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+export { MeasurementService } from "./modules/run/modules/measurement/measurement.service";
+export type {
+  BuiltGraphs,
+  MeasurementContext,
+} from "./modules/run/modules/measurement/measurement.types";
+export { FileImportsWorkspaceGraphService } from "./modules/run/modules/measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+export { NestjsModulesWorkspaceGraphService } from "./modules/run/modules/measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 export { PathQueryService } from "./modules/run/modules/path-query/path-query.service";
 export type { PathQueryArguments } from "./modules/run/modules/path-query/path-query.types";
 export { RunContextService } from "./modules/run/modules/run-context/run-context.service";

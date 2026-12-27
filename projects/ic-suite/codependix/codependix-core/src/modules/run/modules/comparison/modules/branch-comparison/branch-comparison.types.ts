@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { ProjectSelection } from "../measurement/measurement.types";
+import type { ProjectSelection } from "../side-measurement/side-measurement.types";
 
 /** Which two refs to compare, and what of them. */
 export interface CompareReferencesArguments extends ProjectSelection {

@@ -3,8 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { MeasurementService } from "../measurement/measurement.service";
-
+import { SideGraphsService } from "./modules/side-graphs/side-graphs.service";
 import {
   sideArgumentsSchema,
   sideRequestSchema,
@@ -19,7 +18,7 @@ import type { SideOutcome, SideRequest } from "./side-measurement.types";
 export class SideMeasurementService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly measurementService: MeasurementService) {}
+  constructor(private readonly sideGraphsService: SideGraphsService) {}
 
   // 🔐 Private Fields
 
@@ -63,13 +62,13 @@ export class SideMeasurementService {
       outcome =
         selection === undefined
           ? {
-              measurement: await this.measurementService.measure({
+              measurement: await this.sideGraphsService.measure({
                 ...request,
                 workingDirectory,
               }),
             }
           : {
-              matches: await this.measurementService.matchSelection({
+              matches: await this.sideGraphsService.matchSelection({
                 configurationPath: request.configurationPath,
                 selection,
                 workingDirectory,

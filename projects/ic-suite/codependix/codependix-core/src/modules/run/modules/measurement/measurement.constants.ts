@@ -1,4 +1,4 @@
-import type { BuiltGraphs } from "./graph-reader.types";
+import type { BuiltGraphs } from "./measurement.types";
 
 // 🔐 Private Constants
 
@@ -6,7 +6,9 @@ import type { BuiltGraphs } from "./graph-reader.types";
 
 /** Nothing built yet, as a run starts. */
 export const createBuiltGraphs = (): BuiltGraphs => ({
+  neighborhoods: new Map(),
   nestjs: new Map(),
+  nx: new Map(),
   python: new Map(),
   typescript: new Map(),
 });

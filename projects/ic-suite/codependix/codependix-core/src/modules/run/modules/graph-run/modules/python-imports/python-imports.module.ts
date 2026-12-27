@@ -2,8 +2,7 @@ import { ConfigurationModule } from "@codependix/input";
 import { DeliveryModule, MermaidModule } from "@codependix/output";
 import { Module } from "@nestjs/common";
 
-import { PythonModule } from "../../../../../python/python.module";
-import { GraphReaderModule } from "../../../graph-reader/graph-reader.module";
+import { MeasurementModule } from "../../../measurement/measurement.module";
 
 import { PythonImportsService } from "./python-imports.service";
 
@@ -12,11 +11,10 @@ import { PythonImportsService } from "./python-imports.service";
   controllers: [],
   exports: [PythonImportsService],
   imports: [
-    GraphReaderModule,
     ConfigurationModule,
     DeliveryModule,
+    MeasurementModule,
     MermaidModule,
-    PythonModule,
   ],
   providers: [PythonImportsService],
 })

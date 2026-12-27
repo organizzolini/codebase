@@ -121,10 +121,12 @@ export const ATLAS_CHAIN: ExampleWorkspace = {
 export function buildNeighborhood(
   workspace: ExampleWorkspace,
   projectName: string,
-): Neighborhood | undefined {
-  return neighborhoodService
-    .buildNeighborhoods(buildProjectGraph(workspace), readProjects(workspace))
-    .get(projectName);
+): Neighborhood {
+  return neighborhoodService.buildNeighborhood(
+    buildProjectGraph(workspace),
+    readProjects(workspace),
+    projectName,
+  );
 }
 
 /** Builds every Nx example document. */
@@ -184,12 +186,9 @@ export function renderNeighborhood(
   workspace: ExampleWorkspace,
   projectName: string,
 ): string {
-  const neighborhood = buildNeighborhood(workspace, projectName);
-
-  /* v8 ignore next -- every example names a project its own graph holds */
-  if (neighborhood === undefined) return "";
-
-  return mermaidService.renderNeighborhood(neighborhood);
+  return mermaidService.renderNeighborhood(
+    buildNeighborhood(workspace, projectName),
+  );
 }
 
 // 📄 Documents

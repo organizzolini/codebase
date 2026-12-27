@@ -14,11 +14,15 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
+import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
+import { createBuiltGraphs } from "../../../measurement/measurement.constants";
+import { MeasurementService } from "../../../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 
 import { PythonImportsService } from "./python-imports.service";
 
@@ -87,7 +91,11 @@ describe(PythonImportsService, () => {
 
     ({ instance: service } = await buildTestingModule(PythonImportsService, {
       providers: [
-        GraphReaderService,
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
+        NeighborhoodService,
+        NestjsModulesWorkspaceGraphService,
+        WorkspaceGraphService,
         {
           provide: ModuleGraphService,
           useValue: createMock<ModuleGraphService>(),
@@ -127,7 +135,11 @@ describe(PythonImportsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PythonImportsService, {
       providers: [
-        GraphReaderService,
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
+        NeighborhoodService,
+        NestjsModulesWorkspaceGraphService,
+        WorkspaceGraphService,
         {
           provide: ModuleGraphService,
           useValue: createMock<ModuleGraphService>(),
