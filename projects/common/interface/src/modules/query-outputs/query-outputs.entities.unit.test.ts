@@ -66,6 +66,7 @@ describe("query outputs schema", () => {
         "groupingFilters: Int!",
         "groupingLevels: Int!",
         "selectingAttributes: Int!",
+        "sortingAttributes: Int\n",
         "sortingLevels: Int!",
       ],
     ],

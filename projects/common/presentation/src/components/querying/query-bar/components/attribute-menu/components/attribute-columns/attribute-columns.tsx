@@ -4,7 +4,6 @@ import { LOAD_FAILED_WORDS } from "../../../../query-bar.constants";
 import { toRows } from "../attribute-row/attribute-row.utilities";
 import { AttributeTree } from "../attribute-tree/attribute-tree";
 import { listPaths } from "../attribute-tree/attribute-tree.utilities";
-import { ValuePanel } from "../value-panel/value-panel";
 
 import type { QueryState } from "../../../../query-bar.types";
 import type {
@@ -12,6 +11,7 @@ import type {
   AttributeRowActions,
   AttributeRowModel,
   AttributeView,
+  RenderValuePanel,
 } from "../../attribute-menu.types";
 import type { ReactNode } from "react";
 
@@ -32,7 +32,8 @@ export interface AttributeColumnsProperties {
   renderRowEnd?:
     | ((attribute: Attribute, tabIndex: number) => ReactNode)
     | undefined;
-  timeZone?: string | undefined;
+  /** Draws the open typed attribute's inputs. */
+  renderValuePanel: RenderValuePanel;
   toIcon?: ((attribute: Attribute) => ReactNode) | undefined;
   view: AttributeView;
 }
@@ -104,14 +105,13 @@ export function AttributeColumns(
             data-typed={isTyped || undefined}
           >
             {isTyped && parent ? (
-              <ValuePanel
-                attribute={parent}
-                either={either}
-                limits={limits}
-                onChange={onChange}
-                query={query}
-                timeZone={properties.timeZone}
-              />
+              properties.renderValuePanel({
+                attribute: parent,
+                either,
+                limits,
+                onChange,
+                query,
+              })
             ) : (
               <AttributeTree
                 actions={actions}

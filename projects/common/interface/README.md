@@ -133,6 +133,13 @@ The catalog behind the query above holds, among others:
 
 `QueryRootsService.expandRoots`, from `QueryRootsModule`, replaces a root (no
 parents, and named in others') in grouping or sorting levels with its attributes.
+Beside it, `expandRootFilters` rewrites a filter tree so that no `ANY` names a
+root: it becomes an `or` of `ANY` on each of the root's filterable attributes
+that list values, and an exception is hidden with a `not` of `IS` under each
+attribute listing it (one none lists stays on the first `ANY`, for the API to
+refuse). Call it on the tree the input's schema has parsed, so the expanded one
+is not refused for its size, and before the API checks its conditions; any other
+operator on a root is left to be refused.
 
 ## Start
 

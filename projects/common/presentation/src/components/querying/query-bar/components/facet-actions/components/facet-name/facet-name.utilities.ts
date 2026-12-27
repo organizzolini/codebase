@@ -21,7 +21,11 @@ export function toFacetName(
       ? query.sorting?.levels[at]?.field
       : query.grouping?.levels?.[at];
   const field = rule?.field ?? level ?? "";
-  const slug = index.steps.get(field) ?? field;
+  // A step may share its slug with an attribute, which is what a filter names.
+  const slug =
+    strip === "filter" && index.attributes.has(field)
+      ? field
+      : (index.steps.get(field) ?? field);
   const attribute = index.attributes.get(slug);
   let operator: string | undefined, values: string | undefined;
 
@@ -29,7 +33,7 @@ export function toFacetName(
     const isPicked =
       attribute === undefined
         ? PICKING_OPERATORS.has(rule.operator)
-        : !index.inputs.has(slug);
+        : !index.inputs.has(field);
 
     if (rule.operator === "ANY" || isPicked) {
       ({ operator, values } = toPicked(index, rule));
@@ -51,19 +55,29 @@ export function toFacetName(
         : undefined;
   }
 
-  return { name: toName(index, slug, strip), operator, values };
+  return { name: toName(index, { field, slug, strip }), operator, values };
 }
 
 // 🔏 Private Functions
 
-/** An attribute's name; a root's says how many attributes it stands for. */
+/** An attribute's name, or in Filter its step's; a root's says how many it stands for. */
 function toName(
-  { attributes, children, covered }: AttributeIndex,
-  slug: string,
-  strip: FacetPlace["strip"],
+  { attributes, children, covered, ranged }: AttributeIndex,
+  {
+    field,
+    slug,
+    strip,
+  }: Pick<FacetPlace, "strip"> & { field: string; slug: string },
 ): string {
   const attribute = attributes.get(slug);
   const name = attribute?.name ?? slug;
+
+  // A step's own filter, of its ready-made ranges.
+  for (const step of strip === "filter" && ranged.has(field)
+    ? (attribute?.groupingSteps ?? [])
+    : []) {
+    if (step.slug === field) return step.name;
+  }
 
   if (!attribute || attribute.parents?.length) return name;
 
@@ -78,13 +92,22 @@ function toName(
 
 /** A filter over picked values in words; any value's are its exceptions. */
 function toPicked(
-  { attributes }: AttributeIndex,
-  { negated, operator, values }: QueryFilterRule,
+  { attributes, ranged }: AttributeIndex,
+  { field, negated, operator, values }: QueryFilterRule,
 ): Pick<FacetName, "operator" | "values"> {
   const names: string[] = [];
+  const ranges = new Map<string, string>();
+
+  // A step's values are its ranges, whose slugs other steps repeat.
+  for (const step of attributes.get(ranged.get(field) ?? "")?.groupingSteps ??
+    []) {
+    for (const { name, slug } of (step.slug === field && step.buckets) || []) {
+      ranges.set(slug, name);
+    }
+  }
 
   for (const value of values) {
-    names.push(attributes.get(value)?.name ?? value);
+    names.push(ranges.get(value) ?? attributes.get(value)?.name ?? value);
   }
 
   const listed =

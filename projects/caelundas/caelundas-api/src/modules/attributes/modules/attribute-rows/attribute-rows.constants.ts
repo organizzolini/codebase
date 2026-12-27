@@ -4,6 +4,8 @@ import { AttributeValueType } from "@codebase/interface/attributes";
 import { toTimeRow } from "./attribute-rows.utilities";
 
 import type { EventTimeRow } from "./attribute-rows.types";
+import type { GraphQLData } from "@codebase/interface";
+import type { Attribute } from "@codebase/interface/attributes";
 
 // 🔐 Private Constants
 
@@ -76,19 +78,19 @@ export const STRIP_FLAGS = [
 /** What every row holds unless its level says otherwise. */
 export const ROW_DEFAULTS = {
   count: null,
-  groupingSteps: null,
-  implies: null,
+  groupingSteps: [],
+  implies: [],
   isDisabled: false,
   isFilteringRequired: false,
   isGroupingRequired: false,
-  isMultivalued: null,
+  isMultivalued: false,
   isNumeric: false,
   isSelectingDefault: false,
   isSortingDefault: false,
   parent: null,
-  parents: null,
+  parents: [],
   section: null,
-} as const;
+} satisfies Partial<GraphQLData<Attribute>>;
 
 /** The value types whose rows offer a set of options. */
 export const DISCRETE_VALUE_TYPE = AttributeValueType.CATEGORY;

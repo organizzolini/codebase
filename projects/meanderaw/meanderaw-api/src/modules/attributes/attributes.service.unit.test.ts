@@ -105,8 +105,8 @@ describe(AttributesService, () => {
         {
           count: 0,
           defaultFilter: null,
-          groupingSteps: null,
-          implies: null,
+          groupingSteps: [],
+          implies: [],
           isDisabled: true,
           isGroupingRequired: false,
           note: "",
@@ -169,8 +169,8 @@ describe(AttributesService, () => {
     ).toStrictEqual([
       [true, true, false],
       [false, false, true],
-      [false, null, false],
-      [false, null, false],
+      [false, false, false],
+      [false, false, false],
     ]);
   });
 

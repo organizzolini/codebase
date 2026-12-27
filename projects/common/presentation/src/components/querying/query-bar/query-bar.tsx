@@ -1,17 +1,26 @@
-import { useEffect, useRef as useReference } from "react";
+import { useEffect } from "react";
 
 import { ArrangementStrips } from "./components/arrangement-strips/arrangement-strips";
+import { ArrangementSheet } from "./components/arrangement-strips/components/arrangement-sheet/arrangement-sheet";
+import { useSheetCatalog } from "./components/arrangement-strips/components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
+import { AttributeQueryStrip } from "./components/arrangement-strips/components/attribute-query-strip/attribute-query-strip";
+import { useCompactFocus } from "./components/arrangement-strips/hooks/use-compact-focus/use-compact-focus";
+import { useOptionRequests } from "./components/arrangement-strips/hooks/use-option-requests/use-option-requests";
+import { ValuePanel } from "./components/attribute-menu/components/value-panel/value-panel";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
-import { NO_ICONS } from "./query-bar.constants";
+import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";
 import {
+  isAttributeCatalog,
   listNamedAttributes,
-  noteFailures,
+  listUnloaded,
   toRankedQuery,
 } from "./query-bar.utilities";
 
+import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type {
+  AnyQueryCatalog,
   QueryBarIcons,
   QueryBarStripProperties,
   QueryState,
@@ -23,8 +32,12 @@ import type { ReactNode } from "react";
 /** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends Omit<
   QueryBarStripProperties,
-  "facets" | "icon"
+  "catalog" | "facets" | "icon"
 > {
+  /** Of either shape; only the shared one folds into a sheet. */
+  catalog: AnyQueryCatalog;
+  /** The results, drawn after the bar and before a phone's. */
+  children?: ReactNode;
   /**
    * Attributes whose options failed to load; drop one as it is asked for again.
    */
@@ -46,6 +59,8 @@ export interface QueryBarProperties extends Omit<
    * the caller fetches them and redraws the catalog.
    */
   onLoadOptions?: ((attribute: string) => void) | undefined;
+  /** What days are picked in; the reader's own without it. */
+  timeZone?: string | undefined;
   /** How many rows the page strip pages; without it the strip cannot tell the last page. */
   total?: number | undefined;
 }
@@ -53,11 +68,12 @@ export interface QueryBarProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders the query bar: a search box, then layout, display, view, select, group, sort, filter and page strips over one query.
+ * Renders the query bar: a search box, then the strips over one query, or a sheet in their place.
  */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const {
     catalog,
+    children,
     className = "flex flex-wrap items-center gap-2",
     failedAttributes = [],
     icons,
@@ -66,95 +82,119 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     onCollapseAll,
     onExpandAll,
     onLoadOptions,
+    timeZone,
     total,
     value,
   } = properties;
 
   // 🪝 Hooks
-  const requested = useReference(new Set<string>());
-  const lastFailed = useReference<readonly string[]>([]);
+
+  const { offered, sheet } = useSheetCatalog({ catalog, value });
+  const { bar, follow } = useCompactFocus(value);
 
   // 🏗 Setup
-  // Every strip's change passes here, so relevance never outlives its scores.
   const strip = {
-    catalog,
+    catalog: offered ?? catalog,
     menus,
     onChange: (next: QueryState): void => {
+      follow(next);
       onChange(toRankedQuery(next));
     },
     value,
   };
   const drawn = icons === false ? NO_ICONS : icons;
 
-  // An attribute whose options arrived is answered; one still without may be asked again.
-  for (const { discrete, slug } of catalog.attributes) {
-    if (discrete?.options !== undefined) {
-      requested.current.delete(slug);
-    }
-  }
-
-  noteFailures(requested.current, lastFailed.current, failedAttributes);
-  lastFailed.current = failedAttributes;
+  const { load } = useOptionRequests({
+    failedAttributes,
+    onLoadOptions,
+    unloaded: listUnloaded(catalog),
+  });
 
   // 💪 Handlers
-  // Once per attribute: asking again while the first answer is awaited helps no one.
-  const handleLoadOptions = (slug: string): void => {
-    // Only an attribute of the catalog's, still without options, is asked for.
-    for (const attribute of catalog.attributes) {
-      if (
-        attribute.slug === slug &&
-        attribute.discrete !== undefined &&
-        attribute.discrete.options === undefined &&
-        !requested.current.has(slug)
-      ) {
-        requested.current.add(slug);
-        onLoadOptions?.(slug);
-      }
-    }
+  // Drawn from here, so the menus stay shallow and never learn the time zone.
+  const renderValuePanel: RenderValuePanel = (binding) => (
+    <ValuePanel
+      {...binding}
+      timeZone={timeZone}
+    />
+  );
+
+  // What the group, sort, filter and sheet drawings all take.
+  const arranging = {
+    ...strip,
+    failedAttributes,
+    onCollapseAll,
+    onExpandAll,
+    onLoadOptions: load,
   };
 
   // ♻️ Lifecycle
-  // A shared link names filters, whose names need their options loaded.
-  // A failed attribute waits for a press, so a failing API cannot cause a loop.
+  // A shared link's filters need their options; a failed one waits for a press.
   useEffect(() => {
-    for (const slug of listNamedAttributes(value)) {
-      if (!failedAttributes.includes(slug)) {
-        handleLoadOptions(slug);
-      }
-    }
+    for (const slug of listNamedAttributes(value, failedAttributes)) load(slug);
   });
 
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return (
-    <div
-      className={className}
-      data-testid="query-bar"
-    >
-      {catalog.search === undefined ? null : (
-        <SearchBox
-          {...strip}
-          ways={catalog.search}
-        />
-      )}
+  const isBottom = sheet?.variant === "bottom";
+  // One place's two drawings, the sheet or the strips; a phone's ends the page.
+  const controls = sheet ? (
+    <ArrangementSheet
+      {...arranging}
+      {...sheet}
+      renderValuePanel={renderValuePanel}
+      total={total}
+    />
+  ) : (
+    <>
       <PresentationStrips
         {...strip}
         icons={drawn}
       />
-      <ArrangementStrips
-        {...strip}
-        failedAttributes={failedAttributes}
-        icons={drawn}
-        onCollapseAll={onCollapseAll}
-        onExpandAll={onExpandAll}
-        onLoadOptions={handleLoadOptions}
-      />
+      {isAttributeCatalog(catalog) ? (
+        ARRANGEMENT_STRIPS.map((name) => (
+          <AttributeQueryStrip
+            key={name}
+            {...arranging}
+            catalog={catalog}
+            icon={drawn?.[name]}
+            renderValuePanel={renderValuePanel}
+            strip={name}
+          />
+        ))
+      ) : (
+        <ArrangementStrips
+          {...arranging}
+          catalog={catalog}
+          icons={drawn}
+        />
+      )}
       <PageStrip
         {...strip}
         icon={drawn?.page}
         total={total}
       />
-    </div>
+    </>
+  );
+
+  return (
+    <>
+      <div
+        ref={bar}
+        className={className}
+        data-testid="query-bar"
+      >
+        {catalog.search === undefined ? null : (
+          <SearchBox
+            {...strip}
+            ways={catalog.search}
+          />
+        )}
+        {isBottom ? null : controls}
+      </div>
+      {children}
+      {isBottom ? controls : null}
+    </>
   );
 }

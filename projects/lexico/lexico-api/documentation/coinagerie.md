@@ -31,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**: Whether headings can group lemmas by an attribute, as `isGroupable`; a root stands for its groupable attributes.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
+- **imply**: Interface's [imply](../../../common/interface/documentation/coinagerie.md), in the list every attribute answers with; no dictionary value implies another.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
 - **ingest**: The copy of the dictionary's Postgres tables into the analytical tables that DuckDB reads.
 - **inscription**: Text recording one EDCS inscription, a child of its province book with its own find-spot and dates.

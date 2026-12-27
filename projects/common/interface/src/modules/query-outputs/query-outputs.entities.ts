@@ -75,6 +75,13 @@ export class CatalogLimits {
   @Field(() => Int, { description: "Attributes a selection returns." })
   selectingAttributes!: number;
 
+  @Field(() => Int, {
+    description:
+      "Attributes a sorting reaches once its roots are expanded; null when uncapped.",
+    nullable: true,
+  })
+  sortingAttributes?: null | number | undefined;
+
   @Field(() => Int, { description: "Levels in a sorting." })
   sortingLevels!: number;
 }

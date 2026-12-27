@@ -221,7 +221,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           })),
         );
       }
-      expect(bySlug.get("prime")?.groupingSteps).toBeNull();
+      expect(bySlug.get("prime")?.groupingSteps).toStrictEqual([]);
     });
   });
 

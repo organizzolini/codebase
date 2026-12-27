@@ -63,7 +63,7 @@ export function NumberPage(
       >
         <dl className="flex flex-col gap-3">
           {attributes.map((field) =>
-            field.isNumeric ? (
+            field.valueType === "NUMBER" ? (
               <div key={field.slug}>
                 <dt className="font-medium">{field.name}</dt>
                 <dd className="tabular-nums">

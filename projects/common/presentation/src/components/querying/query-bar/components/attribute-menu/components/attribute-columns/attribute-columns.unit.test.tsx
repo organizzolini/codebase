@@ -2,7 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../attribute-menu.fixtures";
 import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
 import { AttributeColumns } from "./attribute-columns";
@@ -40,6 +43,7 @@ describe(AttributeColumns, () => {
         label: "Filter by",
         onChange: vi.fn<() => void>(),
         open: ["look"],
+        renderValuePanel: renderSampleValuePanel,
         view: VIEW,
       }),
     );
@@ -55,6 +59,7 @@ describe(AttributeColumns, () => {
         label: "Filter by",
         onChange: vi.fn<() => void>(),
         open: ["look", "color"],
+        renderValuePanel: renderSampleValuePanel,
         view: VIEW,
       }),
     );

@@ -84,6 +84,24 @@ describe(toFacetName, () => {
   });
 
   it.each([
+    [false, ["10"], "is any of", "10–19"],
+    [true, ["0", "other"], "is none of", "0–9, Other"],
+    [false, ["0", "10", "other"], "is any of", "3 values"],
+  ])(
+    "names a step's ranges by the step, negated %s",
+    (negated, values, words, shown) => {
+      expect(
+        nameRule({
+          field: "weight-by-ten",
+          negated,
+          operator: "IS",
+          values,
+        }),
+      ).toStrictEqual({ name: "By ten", operator: words, values: shown });
+    },
+  );
+
+  it.each([
     ["IS", false, ["red"], "is any of", "red"],
     ["IS", true, ["red", "blue"], "is none of", "red, blue"],
     ["ALL_OF", false, ["red", "blue", "gold"], "is all of", "3 values"],
@@ -163,5 +181,40 @@ describe(toFacetName, () => {
     expect(toFacetName(bare, query, { at: 0, strip: "group" }).name).toBe(
       "bare (0)",
     );
+  });
+
+  it("takes a filter for the attribute's own where a step shares its slug", () => {
+    const shared = indexAttributes([
+      ...SAMPLE_ATTRIBUTES,
+      {
+        ...DAY,
+        groupingSteps: [
+          {
+            buckets: [{ name: "Early", slug: "early" }],
+            name: "By kind",
+            slug: "kind",
+          },
+        ],
+      },
+    ]);
+
+    expect(shared.steps.get("kind")).toBe("made");
+    expect(shared.ranged.has("kind")).toBe(false);
+    expect(
+      toFacetName(
+        shared,
+        {
+          ...EMPTY,
+          filtering: {
+            rules: [{ field: "kind", operator: "IS", values: ["early"] }],
+          },
+        },
+        { at: 0, strip: "filter" },
+      ),
+    ).toStrictEqual({
+      name: "kind",
+      operator: "is any of",
+      values: "early",
+    });
   });
 });

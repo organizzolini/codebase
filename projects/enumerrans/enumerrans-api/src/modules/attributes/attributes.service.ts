@@ -179,8 +179,8 @@ from enumerrans_analytical.numbers as n`;
   /** Each step with its bucket set's values that hold numbers. */
   public async bucketed(
     steps: AttributeDefinition["groupingSteps"],
-  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[] | null> {
-    if (steps === null) return null;
+  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[]> {
+    if (steps.length === 0) return [];
 
     const buckets = await this.buckets();
 

@@ -8,6 +8,7 @@ import {
   EqualNot,
 } from "lucide-react";
 
+import type { AttributeStrip } from "./components/attribute-menu/attribute-menu.types";
 import type {
   QueryBarIcons,
   QueryCatalogOption,
@@ -21,6 +22,13 @@ import type { LucideIcon } from "lucide-react";
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The strips over the shared attributes, in drawing order. */
+export const ARRANGEMENT_STRIPS: readonly AttributeStrip[] = [
+  "group",
+  "sort",
+  "filter",
+];
 
 /** Starts a caller's row's value in a menu, apart from the catalog's. */
 export const CALLER_PREFIX = "caller:";
@@ -36,6 +44,13 @@ export const CUSTOM_VIEW: QueryCatalogOption = {
   name: "Custom",
   note: "Only what you choose, with no preset beneath.",
   slug: "custom",
+};
+
+/** The display that folds the strips into buttons over a sheet. */
+export const COMPACT_DISPLAY: QueryCatalogOption = {
+  name: "Compact query controls",
+  note: "A few buttons in place of the strips.",
+  slug: "compact",
 };
 
 /** What a failed read says, on the row that asks again. */
@@ -126,6 +141,11 @@ export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "MEANS",
   "SIMILAR_TO",
 ]);
+
+/** The operators whose matches have a score only beside an alternative. */
+export const ALTERNATIVE_SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set(
+  ["CONTAINS", "STARTS_WITH"],
+);
 
 /** The operators whose rules are finished with no value. */
 export const VALUE_OPTIONAL_OPERATORS: ReadonlySet<QueryOperator> = new Set([
