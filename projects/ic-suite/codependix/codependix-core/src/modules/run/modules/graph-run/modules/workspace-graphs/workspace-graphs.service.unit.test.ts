@@ -14,14 +14,15 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
-import { FileImportsWorkspaceGraphService } from "../../../file-imports-workspace-graph/file-imports-workspace-graph.service";
-import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
-import { NestjsModulesWorkspaceGraphService } from "../../../nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
+import { createBuiltGraphs } from "../../../measurement/measurement.constants";
+import { MeasurementService } from "../../../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
@@ -102,9 +103,10 @@ describe(WorkspaceGraphsService, () => {
 
     ({ instance: service } = await buildTestingModule(WorkspaceGraphsService, {
       providers: [
-        GraphReaderService,
         AnchorsService,
         DeliveryService,
+        MeasurementService,
+        NeighborhoodService,
         {
           provide: ConfigurationService,
           useValue: configurationService,
@@ -170,9 +172,10 @@ describe(WorkspaceGraphsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(WorkspaceGraphsService, {
       providers: [
-        GraphReaderService,
         AnchorsService,
         DeliveryService,
+        MeasurementService,
+        NeighborhoodService,
         {
           provide: ConfigurationService,
           useValue: configurationService,

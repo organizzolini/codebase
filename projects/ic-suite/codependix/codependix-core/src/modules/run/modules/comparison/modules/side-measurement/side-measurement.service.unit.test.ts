@@ -7,8 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MeasurementService } from "../measurement/measurement.service";
-
+import { SideGraphsService } from "./modules/side-graphs/side-graphs.service";
 import { SideMeasurementService } from "./side-measurement.service";
 
 /** The outcome a side writes when measuring rejects with `error`. */
@@ -24,10 +23,10 @@ async function outcomeOf(error: (root: string) => unknown): Promise<unknown> {
       workspaceRoot: root,
     }),
   );
-  const measurementService = createMock<MeasurementService>();
-  measurementService.measure.mockRejectedValue(error(root));
+  const sideGraphsService = createMock<SideGraphsService>();
+  sideGraphsService.measure.mockRejectedValue(error(root));
   const { instance } = await buildTestingModule(SideMeasurementService, {
-    providers: [{ provide: MeasurementService, useValue: measurementService }],
+    providers: [{ provide: SideGraphsService, useValue: sideGraphsService }],
   });
 
   await instance.measure([request, output]);
@@ -38,7 +37,7 @@ async function outcomeOf(error: (root: string) => unknown): Promise<unknown> {
 describe(SideMeasurementService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SideMeasurementService, {
-      mocks: [MeasurementService],
+      mocks: [SideGraphsService],
     });
 
     expect(instance).toBeInstanceOf(SideMeasurementService);
@@ -72,12 +71,10 @@ describe(SideMeasurementService, () => {
       }),
     );
     const matches = [{ entry: "app", roots: ["packages/app"] }];
-    const measurementService = createMock<MeasurementService>();
-    measurementService.matchSelection.mockResolvedValue(matches);
+    const sideGraphsService = createMock<SideGraphsService>();
+    sideGraphsService.matchSelection.mockResolvedValue(matches);
     const { instance } = await buildTestingModule(SideMeasurementService, {
-      providers: [
-        { provide: MeasurementService, useValue: measurementService },
-      ],
+      providers: [{ provide: SideGraphsService, useValue: sideGraphsService }],
     });
 
     await instance.measure([request, output]);
@@ -85,6 +82,6 @@ describe(SideMeasurementService, () => {
     expect(JSON.parse(readFileSync(output, "utf8"))).toStrictEqual({
       matches,
     });
-    expect(measurementService.measure).not.toHaveBeenCalled();
+    expect(sideGraphsService.measure).not.toHaveBeenCalled();
   });
 });

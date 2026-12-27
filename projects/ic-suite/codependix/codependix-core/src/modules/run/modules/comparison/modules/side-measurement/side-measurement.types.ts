@@ -1,10 +1,18 @@
 // 🏷️ Types
 
-import type {
-  ProjectSelection,
-  SelectionMatch,
-} from "../measurement/measurement.types";
 import type { CodependixMeasurement } from "@codependix/interface";
+
+/** A comparison's `--projects` and `--tags`, as typed. */
+export interface ProjectSelection {
+  readonly projects?: string | undefined;
+  readonly tags?: string | undefined;
+}
+
+/** One selection entry and the project folders it names. */
+export interface SelectionMatch {
+  readonly entry: string;
+  readonly roots: readonly string[];
+}
 
 /** A side's measurement or matches, or why it could not be read. */
 export type SideOutcome =

@@ -7,8 +7,8 @@
 One package holds all of codependix's analysis, in four parts that were once packages of their own, each a few modules under `src/modules/`, and the run that drives them:
 
 - Boundaries: `boundaries/`, with `boundaries/modules/boundary-check/`, evaluate rules against a graph and check every level of a workspace.
-- File imports: `run/modules/file-imports-workspace-graph/`, `python/`, and `typescript/` build file-level import graphs.
-- NestJS modules: `module-graph/`, `run/modules/nestjs-modules-workspace-graph/`, and `nestjs-project/` explore containers and build module graphs.
+- File imports: `python/` and `typescript/` build file-level import graphs.
+- NestJS modules: `module-graph/` and `nestjs-project/` explore containers and build module graphs.
 - Nx projects: `neighborhood/` and `workspace-graph/` read the Nx project graph.
 - The run: `run/` resolves the configuration, drives every graph export and the boundary check through the output package, and answers path queries. It takes the working directory as an argument and returns what its host should log rather than logging it; `@codependix/cli` logs that and sets the exit code. A refusal raised while resolving the mode or format or building the context is returned as a `rejection`, never thrown; `failure` is only a fault in the tool. A refusal raised before any run starts, such as the commander `--config` parser's, stays the host's. The analysis services beneath it still log the inputs they skip through `LoggerService`.
 
@@ -138,13 +138,20 @@ Nothing here depends on `@codependix/cli` — the host calls in, never the
 reverse — and a rule in `configuration/ic-suite/codependix.config.ts` says so, so the
 two cannot close a cycle.
 
+## One measurement
+
+`MeasurementService`, in `src/modules/run/modules/measurement/`, is the only caller of the graph builders.
+Graph files, boundary checks, path queries and each side of a comparison ask it for
+the graphs of the projects they selected. It builds a graph when one is first read,
+and keeps it for the rest of the run, so nothing is built that no reader asked for.
+
 ## Comparing two refs
 
 `BranchComparisonService.compareReferences` writes out the merge base and the
 head (the working tree by default), measures each in its own process (`./side`),
 and compares the two: the Nx, NestJS module and file import edges each gained and
-lost, and the cycles of each graph. `MeasurementService.measure` is one side of
-it, and `ComparisonService.compare` the pure part. `codependix-output` renders the
+lost, and the cycles of each graph. `SideGraphsService.measure` tells one
+side's graphs in names both share, and `ComparisonService.compare` is the pure part. `codependix-output` renders the
 result as markdown.
 
 - A cycle is a set of nodes that all reach one another. Sets sharing two or more

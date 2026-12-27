@@ -9,24 +9,23 @@ import {
   FIXTURE_CONFIGURATION,
   moduleSource,
   writeWorkspace,
-} from "../../../../../../../testing/measured-workspace";
-import { projectGraphOf } from "../../../../../../../testing/project-graph";
-import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
-import { BoundaryCyclesService } from "../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
-import { ComparisonService } from "../../comparison.service";
+} from "../../../../../../../../../testing/measured-workspace";
+import { projectGraphOf } from "../../../../../../../../../testing/project-graph";
+import { NeighborhoodService } from "../../../../../../../neighborhood/neighborhood.service";
+import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
+import { TypescriptService } from "../../../../../../../typescript/typescript.service";
+import { BoundaryCyclesService } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
+import { MeasurementService } from "../../../../../measurement/measurement.service";
+import { RunContextService } from "../../../../../run-context/run-context.service";
+import { ComparisonService } from "../../../../comparison.service";
 
-import { describeError } from "./measurement.constants";
-import { MeasurementModule } from "./measurement.module";
-import { MeasurementService } from "./measurement.service";
 import { ModuleImportsService } from "./modules/module-imports/module-imports.service";
+import { describeError } from "./side-graphs.constants";
+import { SideGraphsModule } from "./side-graphs.module";
+import { SideGraphsService } from "./side-graphs.service";
 
-import type { FixtureProject } from "../../../../../../../testing/measured-workspace";
-import type { MeasureArguments } from "./measurement.types";
+import type { FixtureProject } from "../../../../../../../../../testing/measured-workspace";
+import type { MeasureSideArguments } from "./side-graphs.types";
 
 /** An app importing a library's module, with file and project cycles. */
 const PROJECTS: Record<string, FixtureProject> = {
@@ -55,14 +54,14 @@ const PROJECTS: Record<string, FixtureProject> = {
   },
 };
 
-/** The measurement service over a fixture workspace's own graph. */
+/** The side graphs service over a fixture workspace's own graph. */
 async function measured(
-  overrides: Partial<MeasureArguments> = {},
+  overrides: Partial<MeasureSideArguments> = {},
   projects: Record<string, FixtureProject> = PROJECTS,
   files: Record<string, string> = {},
-): ReturnType<MeasurementService["measure"]> {
+): ReturnType<SideGraphsService["measure"]> {
   const root = writeWorkspace(projects, files);
-  const service = await measurementService(projects);
+  const service = await sideGraphsService(projects);
 
   return service.measure({
     configurationPath: `${root}/${FIXTURE_CONFIGURATION}`,
@@ -73,41 +72,40 @@ async function measured(
 }
 
 /** The service, its Nx graph read from the fixture. */
-async function measurementService(
+async function sideGraphsService(
   projects: Record<string, FixtureProject>,
-): Promise<MeasurementService> {
+): Promise<SideGraphsService> {
   const { module } = await buildTestingModule(ComparisonService, {
-    imports: [MeasurementModule],
+    imports: [SideGraphsModule],
   });
   const neighborhoodService: NeighborhoodService = module.get(
     NeighborhoodService,
-    { strict: false },
+    {
+      strict: false,
+    },
   );
   vi.spyOn(neighborhoodService, "readProjectGraph").mockResolvedValue(
     projectGraphOf(projects),
   );
 
-  return module.get(MeasurementService, { strict: false });
+  return module.get(SideGraphsService, { strict: false });
 }
 
-describe(MeasurementService, () => {
+describe(SideGraphsService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(MeasurementService, {
+    const { instance } = await buildTestingModule(SideGraphsService, {
       mocks: [
         BoundaryCyclesService,
         ConfigurationService,
-        GraphReaderService,
         LoggerService,
+        MeasurementService,
         ModuleImportsService,
-        NeighborhoodService,
         NestjsProjectService,
-        PythonService,
-        TypescriptService,
-        WorkspaceGraphService,
+        RunContextService,
       ],
     });
 
-    expect(instance).toBeInstanceOf(MeasurementService);
+    expect(instance).toBeInstanceOf(SideGraphsService);
   });
 
   it("measures the three graphs, naming files from the workspace root", async () => {
@@ -165,7 +163,7 @@ describe(MeasurementService, () => {
 
   it("lists the folders each selection entry names, by name, root or tag", async () => {
     const root = writeWorkspace(PROJECTS, {});
-    const service = await measurementService(PROJECTS);
+    const service = await sideGraphsService(PROJECTS);
 
     await expect(
       service.matchSelection({
@@ -254,7 +252,10 @@ describe(MeasurementService, () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("not listed"),
       undefined,
-      { imports: ["OutsideModule → FurtherModule"], project: "app" },
+      {
+        imports: ["OutsideModule → FurtherModule"],
+        project: "app",
+      },
     );
   });
 
@@ -289,7 +290,10 @@ describe(MeasurementService, () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("not listed"),
       undefined,
-      { imports: ["LibraryModule → OutsideModule"], project: "app" },
+      {
+        imports: ["LibraryModule → OutsideModule"],
+        project: "app",
+      },
     );
   });
 
@@ -309,7 +313,7 @@ describe(MeasurementService, () => {
       "own.json": rootModules("src/app.module.ts"),
       ...(file === undefined ? {} : { "shared.json": rootModules(file) }),
     });
-    const service = await measurementService(PROJECTS);
+    const service = await sideGraphsService(PROJECTS);
 
     const measurement = await service.measure({
       configurationPath: `${root}/${file === undefined ? FIXTURE_CONFIGURATION : "shared.json"}`,
@@ -325,7 +329,7 @@ describe(MeasurementService, () => {
     const root = writeWorkspace(PROJECTS, {
       "own.json": JSON.stringify({ graphs: ["nx"] }),
     });
-    const service = await measurementService(PROJECTS);
+    const service = await sideGraphsService(PROJECTS);
     const warn = vi.spyOn(LoggerService.prototype, "warn");
 
     const measurement = await service.measure({
@@ -351,7 +355,7 @@ describe(MeasurementService, () => {
     "surfaces %s in its own configuration, naming the projects",
     async (_case, own, files: Record<string, string>) => {
       const root = writeWorkspace(PROJECTS, files);
-      const service = await measurementService(PROJECTS);
+      const service = await sideGraphsService(PROJECTS);
 
       await expect(
         service.measure({
@@ -429,15 +433,17 @@ describe(MeasurementService, () => {
   });
 
   it("shows Nx's own error, with the plugin it names", async () => {
-    const service = await measurementService(PROJECTS);
+    const service = await sideGraphsService(PROJECTS);
     const { module } = await buildTestingModule(ComparisonService, {
-      imports: [MeasurementModule],
+      imports: [SideGraphsModule],
     });
     const neighborhoodService: NeighborhoodService = module.get(
       NeighborhoodService,
-      { strict: false },
+      {
+        strict: false,
+      },
     );
-    const failing: MeasurementService = module.get(MeasurementService, {
+    const failing: SideGraphsService = module.get(SideGraphsService, {
       strict: false,
     });
     const plugin = Object.assign(new Error("Failed to load 1 Nx plugin(s)"), {
@@ -479,16 +485,18 @@ describe(MeasurementService, () => {
   it("names the project whose file imports cannot be built", async () => {
     const root = writeWorkspace(PROJECTS);
     const { module } = await buildTestingModule(ComparisonService, {
-      imports: [MeasurementModule],
+      imports: [SideGraphsModule],
     });
     const neighborhoodService: NeighborhoodService = module.get(
       NeighborhoodService,
-      { strict: false },
+      {
+        strict: false,
+      },
     );
     const typescriptService: TypescriptService = module.get(TypescriptService, {
       strict: false,
     });
-    const service: MeasurementService = module.get(MeasurementService, {
+    const service: SideGraphsService = module.get(SideGraphsService, {
       strict: false,
     });
     vi.spyOn(neighborhoodService, "readProjectGraph").mockResolvedValue(

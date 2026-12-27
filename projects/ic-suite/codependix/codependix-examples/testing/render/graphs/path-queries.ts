@@ -117,6 +117,7 @@ function buildNxContext(): GraphRunContext {
     buildProjects: projects,
     builtGraphs: {
       nestjs: new Map(),
+      nx: new Map(),
       python: new Map(),
       typescript: new Map(),
     },

@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { MeasurementModule } from "../measurement/measurement.module";
-
+import { SideGraphsModule } from "./modules/side-graphs/side-graphs.module";
 import { SideMeasurementService } from "./side-measurement.service";
 
 /**
@@ -10,7 +9,7 @@ import { SideMeasurementService } from "./side-measurement.service";
 @Module({
   controllers: [],
   exports: [SideMeasurementService],
-  imports: [MeasurementModule],
+  imports: [SideGraphsModule],
   providers: [SideMeasurementService],
 })
 export class SideMeasurementModule {}

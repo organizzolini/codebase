@@ -2,10 +2,10 @@ import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { ModuleGraphModule } from "../../../../../../../module-graph/module-graph.module";
-import { NeighborhoodModule } from "../../../../../../../neighborhood/neighborhood.module";
-import { NestjsProjectModule } from "../../../../../../../nestjs-project/nestjs-project.module";
-import { GraphReaderModule } from "../../../../../graph-reader/graph-reader.module";
+import { ModuleGraphModule } from "../../../../../../../../../module-graph/module-graph.module";
+import { NeighborhoodModule } from "../../../../../../../../../neighborhood/neighborhood.module";
+import { NestjsProjectModule } from "../../../../../../../../../nestjs-project/nestjs-project.module";
+import { MeasurementModule } from "../../../../../../../measurement/measurement.module";
 
 import { ModuleImportsService } from "./module-imports.service";
 
@@ -14,8 +14,8 @@ import { ModuleImportsService } from "./module-imports.service";
   controllers: [],
   exports: [ModuleImportsService],
   imports: [
-    GraphReaderModule,
     LoggerModule,
+    MeasurementModule,
     ModuleGraphModule,
     NeighborhoodModule,
     NestjsProjectModule,

@@ -7,31 +7,25 @@ import { ZodError } from "zod";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
-import { BoundaryCyclesService } from "../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
-import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
-import { compareNodes, identifyNode } from "../../comparison.constants";
+import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
+import { BoundaryCyclesService } from "../../../../../boundaries/modules/boundary-cycles/boundary-cycles.service";
+import { createBuiltGraphs } from "../../../../../measurement/measurement.constants";
+import { MeasurementService } from "../../../../../measurement/measurement.service";
+import { RunContextService } from "../../../../../run-context/run-context.service";
+import { compareNodes, identifyNode } from "../../../../comparison.constants";
 
-import { describeError, nodeOfProject } from "./measurement.constants";
 import { ModuleImportsService } from "./modules/module-imports/module-imports.service";
+import { describeError, nodeOfProject } from "./side-graphs.constants";
 
-import type {
-  NxProject,
-  NxProjectGraph,
-} from "../../../../../neighborhood/neighborhood.types";
+import type { NxProject } from "../../../../../../../neighborhood/neighborhood.types";
+import type { SelectionMatch } from "../../side-measurement.types";
 import type {
   MatchSelectionArguments,
-  MeasureArguments,
   MeasuredEdges,
-  MeasurementContext,
-  ProjectFileGraph,
-  SelectionMatch,
-} from "./measurement.types";
+  MeasureSideArguments,
+  ProjectImports,
+  SideContext,
+} from "./side-graphs.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixMeasurement,
@@ -40,26 +34,23 @@ import type {
 } from "@codependix/interface";
 
 /**
- * Measures one checkout: the dependencies of its Nx projects, NestJS modules
- * and files, and the cycles of each of those three graphs.
+ * Tells one side's measurement in names both sides share: the dependencies of
+ * its Nx projects, NestJS modules and files, and the cycles of those three graphs.
  */
 @Injectable()
-export class MeasurementService {
+export class SideGraphsService {
   // 🏗 Dependency Injection
 
   constructor(
     private readonly boundaryCyclesService: BoundaryCyclesService,
     private readonly configurationService: ConfigurationService,
-    private readonly graphReaderService: GraphReaderService,
     private readonly logger: LoggerService,
+    private readonly measurementService: MeasurementService,
     private readonly moduleImportsService: ModuleImportsService,
-    private readonly neighborhoodService: NeighborhoodService,
     private readonly nestjsProjectService: NestjsProjectService,
-    private readonly pythonService: PythonService,
-    private readonly typescriptService: TypescriptService,
-    private readonly workspaceGraphService: WorkspaceGraphService,
+    private readonly runContextService: RunContextService,
   ) {
-    this.logger.setContext(MeasurementService.name);
+    this.logger.setContext(SideGraphsService.name);
   }
 
   // 🔐 Private Fields
@@ -96,22 +87,27 @@ export class MeasurementService {
     };
   }
 
+  /** A project's folder, from the workspace root. */
+  private describeRoot(
+    workingDirectory: string,
+    { absoluteRoot }: { readonly absoluteRoot: string },
+  ): string {
+    return path.relative(workingDirectory, absoluteRoot).replaceAll("\\", "/");
+  }
+
   /** One project's imports between its files, by workspace-relative path. */
   private measureFileGraph(
-    context: MeasurementContext,
-    project: { readonly absoluteRoot: string; readonly name: string },
-    build: () => ProjectFileGraph,
+    context: SideContext,
+    project: ProjectImports,
   ): MeasuredEdges {
-    const root = path
-      .relative(context.workingDirectory, project.absoluteRoot)
-      .replaceAll("\\", "/");
+    const root = this.describeRoot(context.workingDirectory, project);
     const node = (file: string): MeasuredNode => ({
       name: path.posix.join(root, file),
       project: project.name,
     });
 
     try {
-      return build().edges.map(({ source, target }) => ({
+      return project.read().edges.map(({ source, target }) => ({
         source: node(source),
         target: node(target),
       }));
@@ -124,34 +120,24 @@ export class MeasurementService {
   }
 
   /** The TypeScript and Python file imports of every covered project. */
-  private measureFileImports(context: MeasurementContext): MeasuredEdges {
-    const covered = [...context.covered];
-    const typescript = this.typescriptService
-      .discoverProjects(covered, context.configuration.projectTsconfigPath)
-      .flatMap((project) =>
-        this.measureFileGraph(context, project, () =>
-          this.graphReaderService.readTypescriptGraph(
-            context.builtGraphs,
-            project,
-          ),
-        ),
-      );
-    const python = this.pythonService
-      .discoverProjects(covered)
-      .flatMap((project) =>
-        this.measureFileGraph(context, project, () =>
-          this.graphReaderService.readPythonGraph(context.builtGraphs, project),
-        ),
-      );
-
-    return [...typescript, ...python];
+  private measureFileImports(context: SideContext): MeasuredEdges {
+    return [
+      ...this.measurementService.measureTypescriptProjects(
+        context,
+        context.covered,
+      ),
+      ...this.measurementService.measurePythonProjects(
+        context,
+        context.covered,
+      ),
+    ].flatMap((project) => this.measureFileGraph(context, project));
   }
 
   /** The Nx dependencies touching a covered project. */
-  private measureProjects(context: MeasurementContext): MeasuredEdges {
+  private measureProjects(context: SideContext): MeasuredEdges {
     const covered = new Set(context.covered.map(({ name }) => name));
-    return this.workspaceGraphService
-      .buildWorkspaceGraph(context.graph, [...context.projects])
+    return this.measurementService
+      .measureNxProjects(context, context.projects)
       .edges.filter(
         ({ source, target }) => covered.has(source) || covered.has(target),
       )
@@ -166,7 +152,7 @@ export class MeasurementService {
    * The root modules of the shared configuration, falling back to this checkout's own where the file it names is absent here.
    */
   private async readConfiguration(
-    args: MeasureArguments,
+    args: MeasureSideArguments,
     projects: { all: readonly NxProject[]; covered: readonly NxProject[] },
   ): Promise<ResolvedCodependixConfiguration> {
     const configuration = await this.configurationService.loadConfiguration({
@@ -207,9 +193,7 @@ export class MeasurementService {
   }
 
   /** The workspace's projects, and those of them the directories name. */
-  private async readContext(
-    args: MeasureArguments,
-  ): Promise<MeasurementContext> {
+  private async readContext(args: MeasureSideArguments): Promise<SideContext> {
     const { directories, workingDirectory } = args;
     const { graph, projects } = await this.readWorkspace(workingDirectory);
     const named = new Set(
@@ -270,22 +254,17 @@ export class MeasurementService {
   /** The Nx project graph of this process's workspace, and its projects. */
   private async readWorkspace(
     workingDirectory: string,
-  ): Promise<{ graph: NxProjectGraph; projects: NxProject[] }> {
-    let graph: NxProjectGraph;
-
+  ): Promise<Pick<SideContext, "graph" | "projects">> {
     try {
-      graph = await this.neighborhoodService.readProjectGraph();
+      return await this.runContextService.readWorkspace(workingDirectory);
     } catch (error) {
       throw new Error(
         `❌ the Nx project graph could not be built: ${describeError(error)}`,
-        { cause: error },
+        {
+          cause: error,
+        },
       );
     }
-
-    return {
-      graph,
-      projects: this.neighborhoodService.readProjects(graph, workingDirectory),
-    };
   }
 
   // 🌎 Public Methods
@@ -303,28 +282,20 @@ export class MeasurementService {
     });
     const { projects } = await this.readWorkspace(workingDirectory);
 
-    return this.configurationService
-      .listSelectionProbes(configuration)
-      .map((probe) => ({
-        entry: probe.entry,
-        roots: projects.flatMap(({ absoluteRoot, name, tags }) => {
-          const root = path
-            .relative(workingDirectory, absoluteRoot)
-            .replaceAll("\\", "/");
-          const isNamed = this.configurationService.isProjectSelected({
-            configuration: probe.configuration,
-            projectName: name,
-            projectRoot: root,
-            projectTags: tags,
-          });
-
-          return isNamed ? [root] : [];
-        }),
+    return this.runContextService
+      .matchSelection({ configuration, projects, workingDirectory })
+      .map((match) => ({
+        entry: match.entry,
+        roots: match.projects.map((project) =>
+          this.describeRoot(workingDirectory, project),
+        ),
       }));
   }
 
   /** Every dependency and cycle of the covered projects. */
-  public async measure(args: MeasureArguments): Promise<CodependixMeasurement> {
+  public async measure(
+    args: MeasureSideArguments,
+  ): Promise<CodependixMeasurement> {
     const context = await this.readContext(args);
     const moduleImports = await this.moduleImportsService.measure(context);
 
@@ -334,11 +305,9 @@ export class MeasurementService {
         nestjsModules: this.describeGraph(moduleImports),
         nxProjects: this.describeGraph(this.measureProjects(context)),
       },
-      projects: context.covered.map(({ absoluteRoot, name }) => ({
-        name,
-        root: path
-          .relative(context.workingDirectory, absoluteRoot)
-          .replaceAll("\\", "/"),
+      projects: context.covered.map((project) => ({
+        name: project.name,
+        root: this.describeRoot(context.workingDirectory, project),
       })),
     };
   }

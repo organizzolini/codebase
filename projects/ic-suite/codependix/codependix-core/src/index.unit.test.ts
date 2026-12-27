@@ -16,8 +16,6 @@ describe("codependix-core index", () => {
       "ComparisonModule",
       "ComparisonService",
       "FileImportsWorkspaceGraphService",
-      "GraphReaderService",
-      "MeasurementModule",
       "MeasurementService",
       "ModuleGraphService",
       "NOTHING_CHANGED",

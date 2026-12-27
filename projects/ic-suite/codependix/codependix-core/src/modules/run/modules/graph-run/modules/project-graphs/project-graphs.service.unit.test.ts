@@ -14,11 +14,15 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ModuleGraphService } from "../../../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../../../neighborhood/neighborhood.service";
 import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
+import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
+import { createBuiltGraphs } from "../../../measurement/measurement.constants";
+import { MeasurementService } from "../../../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 
 import { ProjectGraphsService } from "./project-graphs.service";
 
@@ -60,6 +64,7 @@ describe(ProjectGraphsService, () => {
   let configurationService: ConfigurationService;
   let moduleGraphService: ModuleGraphService;
   let mermaidService: MermaidService;
+  let neighborhoodService: NeighborhoodService;
   let nestjsProjectService: NestjsProjectService;
   let typescriptService: TypescriptService;
   let projectRoot: string;
@@ -111,12 +116,17 @@ describe(ProjectGraphsService, () => {
     configurationService = createMock<ConfigurationService>();
     moduleGraphService = createMock<ModuleGraphService>();
     mermaidService = createMock<MermaidService>();
+    neighborhoodService = createMock<NeighborhoodService>();
     nestjsProjectService = createMock<NestjsProjectService>();
     typescriptService = createMock<TypescriptService>();
 
     ({ instance: service } = await buildTestingModule(ProjectGraphsService, {
       providers: [
-        GraphReaderService,
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
+        NestjsModulesWorkspaceGraphService,
+        WorkspaceGraphService,
+        { provide: NeighborhoodService, useValue: neighborhoodService },
         { provide: PythonService, useValue: createMock<PythonService>() },
         AnchorsService,
         DeliveryService,
@@ -135,6 +145,9 @@ describe(ProjectGraphsService, () => {
   beforeEach(() => {
     projectRoot = createTemporaryDirectory("project-graphs-service");
 
+    vi.mocked(neighborhoodService.buildNeighborhood).mockImplementation(
+      (_graph, _projects, projectName) => ({ ...NEIGHBORHOOD, projectName }),
+    );
     vi.mocked(mermaidService.renderNeighborhood).mockReturnValue(
       "```mermaid\ngraph LR\n```",
     );
@@ -172,7 +185,11 @@ describe(ProjectGraphsService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProjectGraphsService, {
       providers: [
-        GraphReaderService,
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
+        NestjsModulesWorkspaceGraphService,
+        WorkspaceGraphService,
+        { provide: NeighborhoodService, useValue: neighborhoodService },
         { provide: PythonService, useValue: createMock<PythonService>() },
         AnchorsService,
         DeliveryService,
@@ -191,11 +208,6 @@ describe(ProjectGraphsService, () => {
   });
 
   describe("exportNxProjectsGraphs", () => {
-    /** Neighborhoods built for the one fixture project. */
-    function neighborhoods(): Map<string, Neighborhood> {
-      return new Map([["codependix-nx", NEIGHBORHOOD]]);
-    }
-
     it("skips a project whose resolved target is none", () => {
       vi.mocked(configurationService.resolveForProject).mockReturnValue({
         json: undefined,
@@ -203,10 +215,7 @@ describe(ProjectGraphsService, () => {
         target: "none",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext(),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = service.exportNxProjectsGraphs(buildContext());
 
       expect(outcome).toStrictEqual({ failures: [], results: [] });
     });
@@ -218,10 +227,7 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext(),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = service.exportNxProjectsGraphs(buildContext());
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -254,10 +260,9 @@ describe(ProjectGraphsService, () => {
         target: "json",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext({ mode: "check" }),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = service.exportNxProjectsGraphs(
+        buildContext({ mode: "check" }),
+      );
 
       expect(outcome).toStrictEqual({
         failures: [],
@@ -297,10 +302,7 @@ describe(ProjectGraphsService, () => {
         target: "markdown",
       });
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext(),
-        neighborhoods: neighborhoods(),
-      });
+      const outcome = service.exportNxProjectsGraphs(buildContext());
 
       expect(outcome.results[0]?.isCurrent).toBe(true);
 
@@ -316,11 +318,6 @@ describe(ProjectGraphsService, () => {
       await mkdir(otherProjectRoot, { recursive: true });
       // No README.md is written for `codependix-nx`'s root here, on purpose:
       // writing creates an absent file, so only a check still fails on one.
-      const twoNeighborhoods = new Map([
-        ["codependix-nx", NEIGHBORHOOD],
-        ["other-project", { ...NEIGHBORHOOD, projectName: "other-project" }],
-      ]);
-
       vi.mocked(configurationService.resolveForProject).mockImplementation(
         ({ projectName }) =>
           projectName === "codependix-nx"
@@ -336,16 +333,15 @@ describe(ProjectGraphsService, () => {
               },
       );
 
-      const outcome = service.exportNxProjectsGraphs({
-        context: buildContext({
+      const outcome = service.exportNxProjectsGraphs(
+        buildContext({
           mode: "check",
           projects: [
             { absoluteRoot: projectRoot, name: "codependix-nx", tags: [] },
             { absoluteRoot: otherProjectRoot, name: "other-project", tags: [] },
           ],
         }),
-        neighborhoods: twoNeighborhoods,
-      });
+      );
 
       expect(outcome.failures).toStrictEqual([
         {

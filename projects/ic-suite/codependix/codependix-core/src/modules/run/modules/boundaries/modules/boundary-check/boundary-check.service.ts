@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { PythonService } from "../../../../../python/python.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
 import { BoundariesService } from "../../boundaries.service";
 
 import {
@@ -46,11 +42,7 @@ export class BoundaryCheckService {
     private readonly boundariesService: BoundariesService,
     private readonly boundaryFailureService: BoundaryFailureService,
     private readonly boundaryGraphService: BoundaryGraphService,
-    private readonly graphReaderService: GraphReaderService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly pythonService: PythonService,
-    private readonly typescriptService: TypescriptService,
-    private readonly workspaceGraphService: WorkspaceGraphService,
+    private readonly measurementService: MeasurementService,
   ) {}
 
   // 🔐 Private Fields
@@ -160,17 +152,14 @@ export class BoundaryCheckService {
   ): Promise<BoundaryLevelOutcome> {
     return this.runProjectLevel({
       buildGraph: async (project) => {
-        const { graph } = await this.graphReaderService.readModuleGraph(
-          args.context.builtGraphs,
-          project,
-        );
+        const { graph } = await project.read();
 
         return this.boundaryGraphService.buildNestjsGraph(graph);
       },
       levelArguments: args,
-      projects: this.nestjsProjectService.discoverProjects(
+      projects: this.measurementService.measureNestjsProjects(
+        args.context,
         args.context.buildProjects,
-        args.context.configuration.nestjsRootModules,
       ),
     });
   }
@@ -187,8 +176,8 @@ export class BoundaryCheckService {
         projects: context.buildProjects,
         scope: WORKSPACE_SCOPE,
         workingDirectory: context.workingDirectory,
-        workspaceGraph: this.workspaceGraphService.buildWorkspaceGraph(
-          context.graph,
+        workspaceGraph: this.measurementService.measureNxProjects(
+          context,
           context.buildProjects,
         ),
       });
@@ -253,14 +242,12 @@ export class BoundaryCheckService {
   ): Promise<BoundaryLevelOutcome> {
     return this.runProjectLevel({
       buildGraph: (project) =>
-        this.boundaryGraphService.buildPythonImportGraph(
-          this.graphReaderService.readPythonGraph(
-            args.context.builtGraphs,
-            project,
-          ),
-        ),
+        this.boundaryGraphService.buildPythonImportGraph(project.read()),
       levelArguments: args,
-      projects: this.pythonService.discoverProjects(args.context.buildProjects),
+      projects: this.measurementService.measurePythonProjects(
+        args.context,
+        args.context.buildProjects,
+      ),
     });
   }
 
@@ -270,16 +257,11 @@ export class BoundaryCheckService {
   ): Promise<BoundaryLevelOutcome> {
     return this.runProjectLevel({
       buildGraph: (project) =>
-        this.boundaryGraphService.buildTypescriptImportGraph(
-          this.graphReaderService.readTypescriptGraph(
-            args.context.builtGraphs,
-            project,
-          ),
-        ),
+        this.boundaryGraphService.buildTypescriptImportGraph(project.read()),
       levelArguments: args,
-      projects: this.typescriptService.discoverProjects(
+      projects: this.measurementService.measureTypescriptProjects(
+        args.context,
         args.context.buildProjects,
-        args.context.configuration.projectTsconfigPath,
       ),
     });
   }

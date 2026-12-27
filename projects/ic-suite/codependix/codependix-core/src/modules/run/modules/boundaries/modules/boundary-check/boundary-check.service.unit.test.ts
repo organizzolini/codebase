@@ -9,8 +9,10 @@ import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-proje
 import { PythonService } from "../../../../../python/python.service";
 import { TypescriptService } from "../../../../../typescript/typescript.service";
 import { WorkspaceGraphService } from "../../../../../workspace-graph/workspace-graph.service";
-import { createBuiltGraphs } from "../../../graph-reader/graph-reader.constants";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
+import { createBuiltGraphs } from "../../../measurement/measurement.constants";
+import { MeasurementService } from "../../../measurement/measurement.service";
+import { FileImportsWorkspaceGraphService } from "../../../measurement/modules/file-imports-workspace-graph/file-imports-workspace-graph.service";
+import { NestjsModulesWorkspaceGraphService } from "../../../measurement/modules/nestjs-modules-workspace-graph/nestjs-modules-workspace-graph.service";
 import { BoundariesService } from "../../boundaries.service";
 
 import { BoundaryCheckService } from "./boundary-check.service";
@@ -135,10 +137,12 @@ describe(BoundaryCheckService, () => {
 
     ({ instance: service } = await buildTestingModule(BoundaryCheckService, {
       providers: [
-        GraphReaderService,
         BoundaryFailureService,
         BoundaryGraphService,
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
         NeighborhoodService,
+        NestjsModulesWorkspaceGraphService,
         { provide: BoundariesService, useValue: boundariesService },
         { provide: ModuleGraphService, useValue: moduleGraphService },
         { provide: NestjsProjectService, useValue: nestjsProjectService },
@@ -174,10 +178,12 @@ describe(BoundaryCheckService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(BoundaryCheckService, {
       providers: [
-        GraphReaderService,
         BoundaryFailureService,
         BoundaryGraphService,
+        FileImportsWorkspaceGraphService,
+        MeasurementService,
         NeighborhoodService,
+        NestjsModulesWorkspaceGraphService,
         { provide: BoundariesService, useValue: boundariesService },
         { provide: ModuleGraphService, useValue: moduleGraphService },
         { provide: NestjsProjectService, useValue: nestjsProjectService },
@@ -219,6 +225,30 @@ describe(BoundaryCheckService, () => {
     expect(nestjsProjectService.discoverProjects).not.toHaveBeenCalled();
     expect(typescriptService.discoverProjects).not.toHaveBeenCalled();
     expect(pythonService.discoverProjects).not.toHaveBeenCalled();
+  });
+
+  // Every builder is reached through the one measurement, which must not build
+  // a graph no rule named: booting containers is what the gate cannot afford.
+  it("builds only the graphs a declared rule names", async () => {
+    vi.mocked(typescriptService.discoverProjects).mockReturnValue([
+      {
+        absoluteRoot: "/workspace/packages/a",
+        name: "a",
+        tsconfigPath: "/workspace/packages/a/tsconfig.json",
+      },
+    ]);
+
+    const context = buildContext({ fileImports: { typescript: RULE_LIST } });
+
+    await service.judgeBoundaries(context);
+
+    expect([...context.builtGraphs.typescript.keys()]).toStrictEqual(["a"]);
+    expect(context.builtGraphs.nestjs.size).toBe(0);
+    expect(context.builtGraphs.nx.size).toBe(0);
+    expect(context.builtGraphs.python.size).toBe(0);
+    expect(nestjsProjectService.exploreProject).not.toHaveBeenCalled();
+    expect(pythonService.buildGraph).not.toHaveBeenCalled();
+    expect(workspaceGraphService.buildWorkspaceGraph).not.toHaveBeenCalled();
   });
 
   it("judges the Nx level and reports what it found", async () => {

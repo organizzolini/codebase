@@ -11,9 +11,7 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { NestjsProjectService } from "../../../../../nestjs-project/nestjs-project.service";
-import { TypescriptService } from "../../../../../typescript/typescript.service";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
 import {
   FILE_IMPORTS_GRAPH_TYPE,
   NESTJS_MODULES_GRAPH_TYPE,
@@ -23,7 +21,10 @@ import {
 import type { NxProject } from "../../../../../neighborhood/neighborhood.types";
 import type { NestjsProject } from "../../../../../nestjs-project/nestjs-project.types";
 import type { TypescriptProject } from "../../../../../typescript/typescript.types";
-import type { BuiltGraphs } from "../../../graph-reader/graph-reader.types";
+import type {
+  BuiltModuleGraph,
+  Measured,
+} from "../../../measurement/measurement.types";
 import type { GraphRunContext } from "../../../run-context/run-context.types";
 import type {
   NestjsModuleGraphExport,
@@ -39,6 +40,7 @@ import type {
   NxNeighborhoodExport,
   ProjectRunFailure,
   ProjectRunResult,
+  TypescriptImportGraph,
 } from "@codependix/interface";
 
 /**
@@ -52,10 +54,8 @@ export class ProjectGraphsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
-    private readonly graphReaderService: GraphReaderService,
+    private readonly measurementService: MeasurementService,
     private readonly mermaidService: MermaidService,
-    private readonly nestjsProjectService: NestjsProjectService,
-    private readonly typescriptService: TypescriptService,
   ) {}
 
   // 🔐 Private Fields
@@ -97,16 +97,12 @@ export class ProjectGraphsService {
 
   /** Builds, renders, and delivers one project's file-level import Graph. */
   private exportImportProject(args: {
-    builtGraphs: BuiltGraphs;
     mode: CodependixRunMode;
-    project: TypescriptProject;
+    project: Measured<TypescriptProject, TypescriptImportGraph>;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): ProjectRunResult {
     const { mode, project, resolvedOutput } = args;
-    const importGraph = this.graphReaderService.readTypescriptGraph(
-      args.builtGraphs,
-      project,
-    );
+    const importGraph = project.read();
     const jsonExport: TypescriptImportGraphExport = importGraph;
 
     return this.deliveryService.deliverGraphOutput({
@@ -129,14 +125,12 @@ export class ProjectGraphsService {
 
   /** Explores, renders, and delivers one NestJS project's module graph. */
   private async exportNestjsProject(args: {
-    builtGraphs: BuiltGraphs;
     mode: CodependixRunMode;
-    project: NestjsProject;
+    project: Measured<NestjsProject, Promise<BuiltModuleGraph>>;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): Promise<ProjectRunResult> {
     const { mode, project, resolvedOutput } = args;
-    const { graph: moduleGraph } =
-      await this.graphReaderService.readModuleGraph(args.builtGraphs, project);
+    const { graph: moduleGraph } = await project.read();
     const jsonExport: NestjsModuleGraphExport = moduleGraph;
 
     return this.deliveryService.deliverGraphOutput({
@@ -160,11 +154,11 @@ export class ProjectGraphsService {
   /** Renders and delivers one project's Nx Neighborhood. */
   private exportNxProject(args: {
     mode: CodependixRunMode;
-    neighborhood: Neighborhood;
-    project: NxProject;
+    project: Measured<NxProject, Neighborhood>;
     resolvedOutput: ResolvedCodependixGraphOutput;
   }): ProjectRunResult {
-    const { mode, neighborhood, project, resolvedOutput } = args;
+    const { mode, project, resolvedOutput } = args;
+    const neighborhood = project.read();
 
     return this.deliveryService.deliverGraphOutput({
       jsonContent:
@@ -213,10 +207,11 @@ export class ProjectGraphsService {
 
   /** Builds, renders, and delivers every included TypeScript project's own file-level import graph. */
   exportFileImportsProjects(context: GraphRunContext): GraphRunOutcome {
-    const typescriptProjects = this.typescriptService.discoverProjects(
-      context.projects,
-      context.configuration.projectTsconfigPath,
-    );
+    const typescriptProjects =
+      this.measurementService.measureTypescriptProjects(
+        context,
+        context.projects,
+      );
     const results: GraphRunOutcome["results"] = [];
     const failures: ProjectRunFailure[] = [];
 
@@ -234,7 +229,6 @@ export class ProjectGraphsService {
       try {
         results.push(
           this.exportImportProject({
-            builtGraphs: context.builtGraphs,
             mode: context.mode,
             project,
             resolvedOutput,
@@ -252,9 +246,9 @@ export class ProjectGraphsService {
   async exportNestjsModulesProjects(
     context: GraphRunContext,
   ): Promise<GraphRunOutcome> {
-    const nestjsProjects = this.nestjsProjectService.discoverProjects(
+    const nestjsProjects = this.measurementService.measureNestjsProjects(
+      context,
       context.projects,
-      context.configuration.nestjsRootModules,
     );
     const results: GraphRunOutcome["results"] = [];
     const failures: ProjectRunFailure[] = [];
@@ -273,7 +267,6 @@ export class ProjectGraphsService {
       try {
         results.push(
           await this.exportNestjsProject({
-            builtGraphs: context.builtGraphs,
             mode: context.mode,
             project,
             resolvedOutput,
@@ -288,23 +281,22 @@ export class ProjectGraphsService {
   }
 
   /** Renders and delivers every included project's own Nx Neighborhood. */
-  exportNxProjectsGraphs(args: {
-    context: GraphRunContext;
-    neighborhoods: Map<string, Neighborhood>;
-  }): GraphRunOutcome {
-    const { context, neighborhoods } = args;
+  exportNxProjectsGraphs(context: GraphRunContext): GraphRunOutcome {
+    const nxProjects = this.measurementService.measureNeighborhoods(
+      context,
+      context.projects,
+    );
     const results: GraphRunOutcome["results"] = [];
     const failures: ProjectRunFailure[] = [];
 
-    for (const project of context.projects) {
-      const neighborhood = neighborhoods.get(project.name);
+    for (const project of nxProjects) {
       const resolvedOutput = this.resolveProjectOutput({
         context,
         graphType: NX_PROJECTS_GRAPH_TYPE,
         project,
       });
 
-      if (neighborhood === undefined || resolvedOutput.target === "none") {
+      if (resolvedOutput.target === "none") {
         continue;
       }
 
@@ -312,7 +304,6 @@ export class ProjectGraphsService {
         results.push(
           this.exportNxProject({
             mode: context.mode,
-            neighborhood,
             project,
             resolvedOutput,
           }),

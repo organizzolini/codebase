@@ -5,7 +5,7 @@ import { CODEPENDIX_GRAPH_TYPES } from "@codependix/interface";
 import { Injectable } from "@nestjs/common";
 
 import { NeighborhoodService } from "../../../neighborhood/neighborhood.service";
-import { createBuiltGraphs } from "../graph-reader/graph-reader.constants";
+import { createBuiltGraphs } from "../measurement/measurement.constants";
 
 import { emptySelectionError } from "./run-context.constants";
 
@@ -13,7 +13,11 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../../../neighborhood/neighborhood.types";
-import type { GraphRunContext } from "./run-context.types";
+import type {
+  GraphRunContext,
+  SelectionContext,
+  SelectionProbeMatch,
+} from "./run-context.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixGraphType,
@@ -41,26 +45,6 @@ export class RunContextService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Whether a configuration's selection claims one project. Shared with the unmatched-entry probe,
-   * so the two cannot disagree.
-   */
-  private isSelectedBy(args: {
-    configuration: ResolvedCodependixConfiguration;
-    project: NxProject;
-    workingDirectory: string;
-  }): boolean {
-    return this.configurationService.isProjectSelected({
-      configuration: args.configuration,
-      projectName: args.project.name,
-      projectRoot: path.relative(
-        args.workingDirectory,
-        args.project.absoluteRoot,
-      ),
-      projectTags: args.project.tags,
-    });
-  }
 
   /**
    * Loads the configuration at the path the caller named, with the command
@@ -192,10 +176,11 @@ export class RunContextService {
     workingDirectory: string;
   }): NxProject[] {
     return args.projects.filter((project) =>
-      this.isSelectedBy({
+      this.configurationService.isProjectSelected({
         configuration: args.configuration,
-        project,
-        workingDirectory: args.workingDirectory,
+        projectName: project.name,
+        projectRoot: path.relative(args.workingDirectory, project.absoluteRoot),
+        projectTags: project.tags,
       }),
     );
   }
@@ -217,15 +202,12 @@ export class RunContextService {
       configuration: args.configuration,
       options,
     });
-    const graph = await this.neighborhoodService.readProjectGraph(
+    const { graph, projects } = await this.readWorkspace(
+      workingDirectory,
       this.resolveProjectGraphPath(
         configuration.projectGraph,
         workingDirectory,
       ),
-    );
-    const projects = this.neighborhoodService.readProjects(
-      graph,
-      workingDirectory,
     );
     const projectConfigurations = await this.loadProjectConfigurations({
       projectConfigurationPath: configuration.projectConfigurationPath,
@@ -253,29 +235,38 @@ export class RunContextService {
   /**
    * Patterns and tags that matched no project, each probed alone. A fully unmatched selection never gets here: `build` refuses it.
    */
-  findUnmatchedSelection(
-    context: Pick<
-      GraphRunContext,
-      "configuration" | "projects" | "workingDirectory"
-    >,
-  ): UnmatchedSelection {
-    const { configuration, projects, workingDirectory } = context;
+  findUnmatchedSelection(context: SelectionContext): UnmatchedSelection {
     const unmatched = { projects: [] as string[], tags: [] as string[] };
 
-    for (const probe of this.configurationService.listSelectionProbes(
-      configuration,
-    )) {
-      const isMatched = projects.some((project) =>
-        this.isSelectedBy({
-          configuration: probe.configuration,
-          project,
-          workingDirectory,
-        }),
-      );
-
-      if (!isMatched) unmatched[probe.kind].push(probe.entry);
+    for (const { entry, kind, projects } of this.matchSelection(context)) {
+      if (projects.length === 0) unmatched[kind].push(entry);
     }
 
     return unmatched;
+  }
+
+  /** The projects each `--projects` pattern and `--tags` tag names, each probed alone. */
+  matchSelection(context: SelectionContext): SelectionProbeMatch[] {
+    return this.configurationService
+      .listSelectionProbes(context.configuration)
+      .map(({ configuration, entry, kind }) => ({
+        entry,
+        kind,
+        projects: this.selectProjects({ ...context, configuration }),
+      }));
+  }
+
+  /** The Nx project graph, supplied or this process's own, and its projects. */
+  async readWorkspace(
+    workingDirectory: string,
+    projectGraphPath?: string,
+  ): Promise<Pick<GraphRunContext, "graph" | "projects">> {
+    const graph =
+      await this.neighborhoodService.readProjectGraph(projectGraphPath);
+
+    return {
+      graph,
+      projects: this.neighborhoodService.readProjects(graph, workingDirectory),
+    };
   }
 }

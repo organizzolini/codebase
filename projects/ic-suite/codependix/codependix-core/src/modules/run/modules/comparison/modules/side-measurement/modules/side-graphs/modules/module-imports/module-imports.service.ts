@@ -4,18 +4,18 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ModuleGraphService } from "../../../../../../../module-graph/module-graph.service";
-import { NeighborhoodService } from "../../../../../../../neighborhood/neighborhood.service";
-import { NestjsProjectService } from "../../../../../../../nestjs-project/nestjs-project.service";
-import { GraphReaderService } from "../../../../../graph-reader/graph-reader.service";
-import { describeError } from "../../measurement.constants";
+import { ModuleGraphService } from "../../../../../../../../../module-graph/module-graph.service";
+import { NeighborhoodService } from "../../../../../../../../../neighborhood/neighborhood.service";
+import { NestjsProjectService } from "../../../../../../../../../nestjs-project/nestjs-project.service";
+import { MeasurementService } from "../../../../../../../measurement/measurement.service";
+import { describeError } from "../../side-graphs.constants";
 
-import type { NxProject } from "../../../../../../../neighborhood/neighborhood.types";
-import type { NestjsProject } from "../../../../../../../nestjs-project/nestjs-project.types";
+import type { NestjsProject } from "../../../../../../../../../nestjs-project/nestjs-project.types";
 import type {
-  MeasuredEdges,
-  MeasurementContext,
-} from "../../measurement.types";
+  BuiltModuleGraph,
+  Measured,
+} from "../../../../../../../measurement/measurement.types";
+import type { MeasuredEdges, SideContext } from "../../side-graphs.types";
 import type { MeasuredNode } from "@codependix/interface";
 import type { Type } from "@nestjs/common";
 
@@ -28,8 +28,8 @@ export class ModuleImportsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly graphReaderService: GraphReaderService,
     private readonly logger: LoggerService,
+    private readonly measurementService: MeasurementService,
     private readonly moduleGraphService: ModuleGraphService,
     private readonly neighborhoodService: NeighborhoodService,
     private readonly nestjsProjectService: NestjsProjectService,
@@ -45,7 +45,7 @@ export class ModuleImportsService {
 
   /** A module as a node, placed at the file under its project declaring it. */
   private describeModule(
-    context: MeasurementContext,
+    context: SideContext,
     project: NestjsProject,
     module: { readonly file: string; readonly name: string },
   ): MeasuredNode {
@@ -57,17 +57,6 @@ export class ModuleImportsService {
       .replaceAll("\\", "/");
 
     return { file, name: module.name, project: project.name };
-  }
-
-  /** The NestJS projects of a list, each rooted where its side says. */
-  private discoverNestjsProjects(
-    context: MeasurementContext,
-    projects: readonly NxProject[],
-  ): NestjsProject[] {
-    return this.nestjsProjectService.discoverProjects(
-      [...projects],
-      context.configuration.nestjsRootModules,
-    );
   }
 
   /** The edges touching a covered project, saying which an end of no project dropped. */
@@ -99,7 +88,7 @@ export class ModuleImportsService {
 
   /** Every module class a project or its dependencies declare, as a node. */
   private async listModules(
-    context: MeasurementContext,
+    context: SideContext,
     project: NestjsProject,
   ): Promise<Map<Type<unknown>, MeasuredNode>> {
     const closure = new Set(
@@ -112,7 +101,10 @@ export class ModuleImportsService {
     );
     const modules = new Map<Type<unknown>, MeasuredNode>();
 
-    for (const owner of this.discoverNestjsProjects(context, declaring)) {
+    for (const owner of this.measurementService.measureNestjsProjects(
+      context,
+      declaring,
+    )) {
       const classes = await this.nestjsProjectService.listModuleClasses(owner);
 
       for (const [moduleClass, file] of classes) {
@@ -131,13 +123,10 @@ export class ModuleImportsService {
 
   /** One container's edges, each end placed where its class is declared. */
   private async measureProject(
-    context: MeasurementContext,
-    project: NestjsProject,
+    context: SideContext,
+    project: Measured<NestjsProject, Promise<BuiltModuleGraph>>,
   ): Promise<MeasuredEdges> {
-    const { tree } = await this.graphReaderService.readModuleGraph(
-      context.builtGraphs,
-      project,
-    );
+    const { tree } = await project.read();
     const modules = await this.listModules(context, project);
     const ambient = this.moduleGraphService.findAmbientModules(tree);
     const place = (
@@ -163,12 +152,12 @@ export class ModuleImportsService {
   // 🌎 Public Methods
 
   /** Every module import touching a covered project, listed once per container holding it. */
-  public async measure(context: MeasurementContext): Promise<MeasuredEdges> {
+  public async measure(context: SideContext): Promise<MeasuredEdges> {
     const edges: MeasuredEdges[number][] = [];
     const covered = new Set(context.covered.map(({ name }) => name));
 
     // One container at a time: modules sharing a file must not race to load it.
-    for (const project of this.discoverNestjsProjects(
+    for (const project of this.measurementService.measureNestjsProjects(
       context,
       context.covered,
     )) {

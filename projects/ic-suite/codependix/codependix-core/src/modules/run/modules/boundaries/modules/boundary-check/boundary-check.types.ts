@@ -4,7 +4,7 @@ import type {
   NxProject,
   NxProjectGraph,
 } from "../../../../../neighborhood/neighborhood.types";
-import type { BuiltGraphs } from "../../../graph-reader/graph-reader.types";
+import type { BuiltGraphs } from "../../../measurement/measurement.types";
 import type { ResolvedCodependixConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryLevel,

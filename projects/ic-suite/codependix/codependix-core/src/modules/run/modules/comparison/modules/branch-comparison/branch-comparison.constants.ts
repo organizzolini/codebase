@@ -5,7 +5,7 @@ import { followProject } from "../../comparison.constants";
 import type {
   ProjectSelection,
   SelectionMatch,
-} from "../measurement/measurement.types";
+} from "../side-measurement/side-measurement.types";
 import type { Side } from "@codebase/processes";
 
 // 🔐 Private Constants

@@ -9,8 +9,7 @@ import {
 } from "@codependix/output";
 import { Injectable } from "@nestjs/common";
 
-import { PythonService } from "../../../../../python/python.service";
-import { GraphReaderService } from "../../../graph-reader/graph-reader.service";
+import { MeasurementService } from "../../../measurement/measurement.service";
 import { FILE_IMPORTS_GRAPH_TYPE } from "../../graph-run.constants";
 
 import type { PythonProject } from "../../../../../python/python.types";
@@ -39,9 +38,8 @@ export class PythonImportsService {
   constructor(
     private readonly configurationService: ConfigurationService,
     private readonly deliveryService: DeliveryService,
-    private readonly graphReaderService: GraphReaderService,
+    private readonly measurementService: MeasurementService,
     private readonly mermaidService: MermaidService,
-    private readonly pythonService: PythonService,
   ) {}
 
   // 🔐 Private Fields
@@ -127,7 +125,8 @@ export class PythonImportsService {
    * participate; a project that raises is recorded as a failure, not an abort.
    */
   exportGraphs(context: GraphRunContext): GraphRunOutcome {
-    const pythonProjects = this.pythonService.discoverProjects(
+    const pythonProjects = this.measurementService.measurePythonProjects(
+      context,
       context.projects,
     );
     const results: GraphRunOutcome["results"] = [];
@@ -141,14 +140,9 @@ export class PythonImportsService {
       }
 
       try {
-        const graph = this.graphReaderService.readPythonGraph(
-          context.builtGraphs,
-          project,
-        );
-
         results.push(
           this.exportProject({
-            graph,
+            graph: project.read(),
             mode: context.mode,
             project,
             resolvedOutput,
