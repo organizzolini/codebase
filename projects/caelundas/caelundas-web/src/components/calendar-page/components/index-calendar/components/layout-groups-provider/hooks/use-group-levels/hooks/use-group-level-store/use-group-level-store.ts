@@ -1,11 +1,8 @@
 import { useEffect, useEffectEvent, useMemo } from "react";
 
-import {
-  emptyStore,
-  mergeEvents,
-  mergeLevels,
-  pruneOpenIds,
-} from "./calendar-group-store.utilities";
+import { useLevelMerging } from "../use-level-merging/use-level-merging";
+
+import { emptyStore, mergeEvents } from "./calendar-group-store.utilities";
 
 import type { GroupBatchRead } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { GroupLevelsStore, GroupTree } from "./calendar-group-tree.types";
@@ -25,6 +22,7 @@ export function useGroupLevelStore(
   { onOpenChange, open }: Readonly<GroupLevelPruning>,
 ): UseGroupLevelStoreResult {
   // 🪝 Hooks
+  const { mergeLevels, pruneOpenIds } = useLevelMerging();
   const store = useMemo((): GroupLevelsStore => {
     // Every level first, so the events a level brings never replace a later page of them.
     let next = mergeLevels(tree?.store ?? emptyStore(""), reads);
@@ -36,7 +34,7 @@ export function useGroupLevelStore(
     }
 
     return next;
-  }, [reads, tree]);
+  }, [mergeLevels, reads, tree]);
 
   // 🏗 Setup
   const kept = pruneOpenIds(open, store.levels);

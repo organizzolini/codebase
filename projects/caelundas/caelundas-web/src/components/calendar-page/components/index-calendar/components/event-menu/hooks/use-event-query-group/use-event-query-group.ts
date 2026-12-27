@@ -6,9 +6,10 @@ import { defaultGroup } from "../../../../../../../query-bar/query-string.utilit
 import { useEventQueryAttributes } from "../use-event-query-attributes/use-event-query-attributes";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 
-import { moveToEnd } from "./use-event-query-group.utilities";
-
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  LevelsGrouping,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { DerivedPeriodId } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   EventQueryItem,
@@ -110,4 +111,9 @@ function detailDerivedGroup(
   const moment = group.edge === "end" ? event.end : event.start;
 
   return formatPeriodValue(moment, event.timezone, group.period);
+}
+
+/** The grouping with a level made the innermost. */
+function moveToEnd({ levels }: LevelsGrouping, id: string): LevelsGrouping {
+  return { levels: [...levels.filter((held) => held !== id), id] };
 }

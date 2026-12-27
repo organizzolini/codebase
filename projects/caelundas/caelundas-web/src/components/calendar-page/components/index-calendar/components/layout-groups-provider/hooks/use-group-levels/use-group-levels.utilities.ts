@@ -1,29 +1,18 @@
 import { NATURAL_COLLATOR } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { toGroupId } from "../../../calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import {
   readColumnCountsEntry,
   readEventCounts,
 } from "./calendar-events-api.utilities";
-import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
   CalendarEventsRead,
   CalendarGroupRead,
   GroupNodeRead,
   GroupPageRead,
-  LoadedGroup,
   MetricValue,
-  PageData,
-  PendingContents,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type {
-  GroupLevelsQuery,
-  GroupLevelsStore,
-  LoadedEvents,
-  LoadedLevel,
-} from "./hooks/use-group-level-store/calendar-group-tree.types";
-import type { RegisteredGroup } from "./use-group-levels.types";
+import type { GroupLevelsQuery } from "./hooks/use-group-level-store/calendar-group-tree.types";
 
 // 🌎 Public Functions
 
@@ -38,71 +27,6 @@ export function createEmptyMetricMap(
   }
 
   return values;
-}
-
-/** Depth opening every level beneath a parent down to the last level's first events. */
-export function expandDepth(levelCount: number, parentId: string): number {
-  return levelCount - (parentId.match(/\/\d+:/gu)?.length ?? 0) + 1;
-}
-
-/**
- * What an open group still waits for, or null when it is closed, failed, or has what it needs read.
- */
-export function getPendingContents(
-  group: Pick<LoadedGroup, "children" | "events" | "hasChildren" | "id">,
-  view: Readonly<{
-    count: number;
-    failed: ReadonlySet<string>;
-    isOpen: boolean;
-  }>,
-): null | PendingContents {
-  if (!view.isOpen || view.failed.has(group.id)) {
-    return null;
-  }
-
-  if (group.hasChildren) {
-    return group.children === null ? { kind: "groups" } : null;
-  }
-
-  return group.events === null && view.count > 0 ? { kind: "events" } : null;
-}
-
-/** The id and level of every group a layout draws, at every level, in tree order. */
-export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
-  ids: string[];
-  levels: number[];
-} {
-  const ids: string[] = [];
-  const levels: number[] = [];
-  const pending = [...groups].toReversed();
-
-  // A loop rather than recursion keeps the call stack flat however deep the tree goes.
-  for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
-    ids.push(group.id);
-    levels.push(group.level);
-    pending.push(...(group.children ?? []).toReversed());
-  }
-
-  return { ids, levels };
-}
-
-/** The ids of groups a read opened: those that arrived with their next level or events. */
-export function readOpened(pages: readonly GroupPageRead[]): string[] {
-  const opened = new Set<string>();
-
-  for (const read of pages) {
-    opened.add(read.parent);
-
-    for (const node of read.nodes) {
-      if (node.events !== null) {
-        opened.add(node.id);
-      }
-    }
-  }
-
-  opened.delete(TOP_LEVEL);
-
-  return [...opened];
 }
 
 /** Maps all wave level answers (and optional previous-period answers) into `GroupPageRead[]`. */
@@ -177,33 +101,6 @@ export function toGroupPages(
   return levels;
 }
 
-/** Groups of a level with their loaded subgroups; children are null until loaded. */
-export function toLoadedGroups(
-  store: GroupLevelsStore,
-  parent: string,
-  placed: ReadonlyMap<
-    string,
-    ReadonlyMap<string, LoadedEvents>
-  > = indexPlacedEvents(store),
-): LoadedGroup[] | null {
-  const level: LoadedLevel | undefined = store.levels.get(parent);
-
-  return level === undefined
-    ? null
-    : level.nodes.map((node) => toLoadedGroup(store, node, placed));
-}
-
-/** Where each loaded level sits among its pages, by its parent's id. */
-export function toPages(store: GroupLevelsStore): Map<string, PageData> {
-  const pages = new Map<string, PageData>();
-
-  for (const [parent, level] of store.levels) {
-    pages.set(parent, level.page);
-  }
-
-  return pages;
-}
-
 // 🔏 Private Functions
 
 /** Builds a compare-only group node for a previous-period entry absent now. */
@@ -267,28 +164,6 @@ function findInsertIndex(
   }
 
   return insertAt;
-}
-
-/** The events read for one place alone, by group and then by place. */
-function indexPlacedEvents(
-  store: GroupLevelsStore,
-): Map<string, Map<string, LoadedEvents>> {
-  const placed = new Map<string, Map<string, LoadedEvents>>();
-
-  for (const [id, read] of store.events) {
-    const groupId = toGroupId(id);
-
-    if (groupId !== id) {
-      const places = placed.get(groupId) ?? new Map<string, LoadedEvents>();
-
-      placed.set(
-        groupId,
-        places.set(id.slice(0, id.length - groupId.length), read),
-      );
-    }
-  }
-
-  return placed;
 }
 
 /** Whether a node at `level` has a child level to open into. */
@@ -366,35 +241,5 @@ function readPreviousByKey(
     byKey,
     fallback: new Map(context.emptyValues),
     nodes: groupPage.nodes,
-  };
-}
-
-/** One group with what the store holds beneath it. */
-function toLoadedGroup(
-  store: GroupLevelsStore,
-  node: GroupNodeRead,
-  placed: ReadonlyMap<string, ReadonlyMap<string, LoadedEvents>>,
-): LoadedGroup {
-  const events: LoadedEvents | undefined = store.events.get(node.id);
-  const placeEvents = placed.get(node.id);
-
-  return {
-    children: node.hasChildren ? toLoadedGroups(store, node.id, placed) : [],
-    count: node.count,
-    events: events ?? null,
-    hasChildren: node.hasChildren,
-    id: node.id,
-    key: node.key,
-    label: node.label,
-    level: node.level,
-    ...(node.columnCounts === undefined
-      ? {}
-      : { columnCounts: node.columnCounts }),
-    ...(node.periodCounts === undefined
-      ? {}
-      : { periodCounts: node.periodCounts }),
-    ...(placeEvents === undefined ? {} : { placeEvents }),
-    ...(node.spanCounts === undefined ? {} : { spanCounts: node.spanCounts }),
-    ...(node.values === undefined ? {} : { values: node.values }),
   };
 }

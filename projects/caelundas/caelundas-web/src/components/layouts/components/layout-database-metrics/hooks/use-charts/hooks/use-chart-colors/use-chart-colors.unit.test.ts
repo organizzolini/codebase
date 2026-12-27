@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useColorDerive } from "../../../../../../hooks/use-color-derive/use-color-derive";
+
 import { useChartColors } from "./use-chart-colors";
 
 import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
@@ -52,6 +54,47 @@ describe(useChartColors, () => {
       expect(colors?.get("root")).toBe(attributeColors.get("root"));
       expect(colors?.get("a")).toMatch(/^oklch/);
       expect(colors?.get("a")).not.toBe(colors?.get("b"));
+    });
+
+    it("places the subgroups among their siblings", () => {
+      const { colorMetricGroups } = renderHook(() => useChartColors()).result
+        .current;
+      const { deriveChildColor, readOklch } = renderHook(() => useColorDerive())
+        .result.current;
+      const colors = colorMetricGroups(
+        [root({ children: [group("first"), group("second")] })],
+        attributeColors,
+      );
+      const parent = readOklch(attributeColors.get("root") ?? "");
+
+      expect(["first", "second"].map((id) => colors?.get(id))).toStrictEqual(
+        [0, 1].map((index) =>
+          deriveChildColor(parent, { depth: 2, index, siblingCount: 2 }),
+        ),
+      );
+    });
+
+    it("queues none for a group without subgroups", () => {
+      const { result } = renderHook(() => useChartColors());
+      const colors = result.current.colorMetricGroups(
+        [root({})],
+        attributeColors,
+      );
+
+      expect([...(colors?.keys() ?? [])]).toStrictEqual(["root"]);
+    });
+
+    it("stacks the groups so the first pops first", () => {
+      const { result } = renderHook(() => useChartColors());
+      const colors = result.current.colorMetricGroups(
+        [group("first"), group("second")],
+        new Map([
+          ["first", "#112233"],
+          ["second", "#445566"],
+        ]),
+      );
+
+      expect([...(colors?.keys() ?? [])]).toStrictEqual(["first", "second"]);
     });
   });
 });

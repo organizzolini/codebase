@@ -8,7 +8,7 @@ import {
 import { findFixtureFacets } from "../../../../../../../../../../../testing/calendar/calendar-facets";
 import { createRecord } from "../../../../../../../../../../../testing/calendar/calendar-records";
 import { createEventGroupFields } from "../../../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { createAttributeIndex } from "../../../../../../../../event-group-keys.utilities";
+import { useAttributeIndex } from "../../../../../use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 import { useWeekEdges } from "../../../use-week-edges/use-week-edges";
 
 import { useClusterInput } from "./use-cluster-input";
@@ -17,6 +17,8 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Direction",
   "Eclipse",
 ]);
+const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
+  .current;
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
 const GROUPING = { levels: ["event-subtype"] };
 const SUBTYPES = createEventGroupFields([

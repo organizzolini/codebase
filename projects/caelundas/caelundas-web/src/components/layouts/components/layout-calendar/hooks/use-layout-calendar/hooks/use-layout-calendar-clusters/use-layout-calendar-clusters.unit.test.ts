@@ -7,18 +7,20 @@ import {
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
-import {
-  isOpenAt,
-  setOpenAt,
-} from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { isOpenAt } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { createAttributeIndex } from "../../../../../../event-group-keys.utilities";
+import { useAttributeIndex } from "../../../use-layout-calendar-groups/hooks/use-attribute-index/use-attribute-index";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
 import { CROWDING_LIMITS } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/hooks/use-layout-parameters/layout-names.types";
+
+const { createAttributeIndex } = renderHook(() => useAttributeIndex()).result
+  .current;
+const { setOpenAt } = renderHook(() => useOpenPlaces()).result.current;
 
 function event(
   id: string,
