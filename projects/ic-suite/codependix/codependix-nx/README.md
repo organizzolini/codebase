@@ -108,6 +108,9 @@ and its dependencies. A graph that also lists dependents, such as the Nx
 neighborhood, can change without them: publish from the workspace's project,
 which is never cached.
 
+With the Nx daemon running, an edited TypeScript configuration, or TypeScript file it imports, is
+read again, but an edited `.js`, `.cjs` or `.mjs` one, or imported `.json` file, may need `nx reset`.
+
 ### The gate
 
 Each gate opens a NestJS application context over `@codependix/core`'s run

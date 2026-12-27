@@ -5,6 +5,7 @@ import { Module } from "@nestjs/common";
 import { ComparisonDeliveryModule } from "@codebase/processes";
 
 import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
+import { MeasureTaskModule } from "./modules/measure-task/measure-task.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
 /**
@@ -21,6 +22,7 @@ import { PluginModule } from "./modules/plugin/plugin.module";
     BranchComparisonModule,
     ComparisonDeliveryModule,
     ComparisonReportModule,
+    MeasureTaskModule,
     PluginModule,
     RunModule,
   ],
@@ -29,6 +31,7 @@ import { PluginModule } from "./modules/plugin/plugin.module";
     BranchComparisonModule,
     ComparisonDeliveryModule,
     ComparisonReportModule,
+    MeasureTaskModule,
     PluginModule,
     RunModule,
   ],

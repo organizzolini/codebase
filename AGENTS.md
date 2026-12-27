@@ -80,8 +80,8 @@ stopping to ask, and keep going on a stacked branch
   a fresh subagent per commit sub-issue, one after another on one branch, while
   this session orchestrates and reviews. Move each sub-issue to In progress
   before dispatching its subagent.
-- Pass a model explicitly to every subagent, and never the highest-reasoning
-  tier; subagent-driven-development says how to pick one.
+- Pass a model explicitly to every subagent, Opus/Sol level at most;
+  subagent-driven-development says how to pick one.
 - Test with [test-driven-development](.agents/skills/test-driven-development/SKILL.md)
   and debug with [systematic-debugging](.agents/skills/systematic-debugging/SKILL.md).
 
@@ -241,7 +241,7 @@ Tests must accompany code. Run tests via `nx run <project>:vitest:<unit|integrat
 
 ### Language Conventions & Size Limits
 
-For naming conventions, abbreviations, formatting, and language-specific rules, invoke the `write-typescript` or `write-python` skills. Strict size limits apply (e.g., max 512 lines per file, 48 words per plain comment block and 24 per JSDoc: 12 for a type, interface, enum, property or constant, and 48 for a class or file header). Split files and refactor rather than ignoring limits. A folder holds at most 8 entries: nest a module, component, or hook under the unit that uses it, never in a topic folder.
+For naming conventions, abbreviations, formatting, and language-specific rules, invoke the `write-typescript` or `write-python` skills. Strict size limits apply (e.g., max 512 lines per file, 48 words per plain comment block and 24 per JSDoc: 12 for a type, interface, enum, property or constant, and 48 for a class or file header). Split files and refactor rather than ignoring limits. **Write no new `*.utilities.ts` file unless its caller can use neither a NestJS service nor a React hook**: logic goes in a service method on the server and in a hook on the web, even when it is pure, shared, or long. A folder holds at most 8 entries: nest a module, component, or hook under the unit that uses it, never in a topic folder.
 
 ## Git Workflow
 

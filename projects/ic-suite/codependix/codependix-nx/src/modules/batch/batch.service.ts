@@ -3,8 +3,6 @@ import { Injectable } from "@nestjs/common";
 import { UNCACHEABLE_SELECTION_MESSAGE } from "../gate/gate.constants";
 import { GateService } from "../gate/gate.service";
 
-import { describeError } from "./batch.utilities";
-
 import type { GateVerdict } from "../gate/gate.types";
 import type {
   GateRunGroup,
@@ -137,7 +135,7 @@ export class BatchService {
     } catch (error) {
       plan.settled[task.id] = {
         success: false,
-        terminalOutput: describeError(error),
+        terminalOutput: this.describeError(error),
       };
     }
   }
@@ -172,6 +170,11 @@ export class BatchService {
   }
 
   // 🌎 Public Methods
+
+  /** The text a task fails with: the error's message, or whatever else was thrown, as text. */
+  public describeError(thrown: unknown): string {
+    return thrown instanceof Error ? thrown.message : String(thrown);
+  }
 
   /**
    * Plans the fewest runs judging a batch: own-project tasks share one; others run alone.

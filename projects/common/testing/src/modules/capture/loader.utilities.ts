@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { overrideEnvironment } from "./environment.utilities";
+import { overrideEnvironment } from "./capture.utilities";
 
 // 🌎 Public Functions
 

@@ -1,42 +1,22 @@
 // 🛠️ Utilities
 
-import { runDependencyCruiser } from "./dependency-cruiser.utilities";
+import { ExecutionService, NxExecutorService } from "@codebase/processes";
 
-import type {
-  DependencyCruiserExecutorContext,
-  DependencyCruiserExecutorOptions,
-} from "./dependency-cruiser.types";
+import { DependencyCruiserService } from "./dependency-cruiser.service";
 
-/**
- * Fails one project's task when dependency-cruiser reports an error violation under its root.
- * Runs when batching is off or a task stands alone.
- */
+import type { DependencyCruiserExecutorOptions } from "./dependency-cruiser.types";
+import type { NxExecutorContext } from "@codebase/processes";
+
+/** Runs dependency-cruiser over one project, when batching is off or a task stands alone. */
 export default async function dependencyCruiserExecutor(
   options: DependencyCruiserExecutorOptions,
-  context: DependencyCruiserExecutorContext,
+  context: NxExecutorContext,
 ): Promise<{ success: boolean }> {
-  if (context.projectName === undefined) {
-    throw new Error(
-      "The dependency-cruiser executor must be run against a project.",
-    );
-  }
+  const nxExecutor = new NxExecutorService(new ExecutionService());
 
-  const root = context.projectGraph.nodes[context.projectName]?.data.root;
-
-  if (root === undefined) {
-    throw new Error(
-      `The project graph has no project named ${context.projectName}.`,
-    );
-  }
-
-  const result = await runDependencyCruiser({
-    configuration: options.configuration,
-    format: "native",
-    roots: [root],
-    workspaceRoot: context.root,
-  });
-
-  process.stdout.write(`${result.stdout}${result.stderr}`);
-
-  return { success: result.status === 0 };
+  return await nxExecutor.runProject(
+    new DependencyCruiserService(nxExecutor),
+    options,
+    context,
+  );
 }

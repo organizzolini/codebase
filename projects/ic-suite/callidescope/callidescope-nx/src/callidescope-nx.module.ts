@@ -1,13 +1,12 @@
-import { BranchComparisonModule } from "@callidescope/core";
-import { ComparisonReportModule } from "@callidescope/output";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-import { ComparisonDeliveryModule } from "@codebase/processes";
 
 import { AddressModule } from "./modules/address/address.module";
-import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
+import { CompareTaskModule } from "./modules/compare-task/compare-task.module";
+import { MeasureTaskModule } from "./modules/measure-task/measure-task.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
+import { ScopeModule } from "./modules/scope/scope.module";
 
 /**
  * Root module of the plugin's application context.
@@ -20,20 +19,18 @@ import { PluginModule } from "./modules/plugin/plugin.module";
   controllers: [],
   exports: [
     AddressModule,
-    AffectedProjectsModule,
-    BranchComparisonModule,
-    ComparisonDeliveryModule,
-    ComparisonReportModule,
+    CompareTaskModule,
+    MeasureTaskModule,
     PluginModule,
+    ScopeModule,
   ],
   imports: [
     AddressModule,
-    AffectedProjectsModule,
-    BranchComparisonModule,
-    ComparisonDeliveryModule,
-    ComparisonReportModule,
+    CompareTaskModule,
     LoggerModule,
+    MeasureTaskModule,
     PluginModule,
+    ScopeModule,
   ],
   providers: [],
 })

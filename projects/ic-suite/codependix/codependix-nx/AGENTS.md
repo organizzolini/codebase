@@ -45,8 +45,8 @@ boundary pass fails every task it judged. A `write` is judged by its exports.
 `--batch=false` turns batching off. Each task is still hashed, cached and
 replayed on its own.
 
-The compare executor is a thin wrapper over what `codependix compare` calls:
-`BranchComparisonService`, `ComparisonReportService` and
+The compare executor is a thin wrapper over `CompareTaskService`, which calls
+what `codependix compare` does: `BranchComparisonService`, `ComparisonReportService` and
 `ComparisonDeliveryService` of `@codebase/processes`. Without `projectDirectory`, the workspace
 project's case, `AffectedProjectsService` lists what to cover: **affected**
 projects, since a dependent's NestJS graph can move when a dependency's file
@@ -72,7 +72,7 @@ src/index.ts — createNodes → PluginService.inferTargets
 
 src/executors/measure/executor.ts → RunService.measureWorkspace → GateService.judgeRun
 
-src/executors/compare/executor.ts → BranchComparisonService.compareReferences
+src/executors/compare/executor.ts → CompareTaskService.runExecutor
 
 src/executors/measure/batch-executor.ts → BatchService.planRuns
   └─ RunService.measureWorkspace once per planned run → BatchService.settleRun
@@ -83,14 +83,15 @@ src/
   index.ts                          # Plugin entry: createNodes, public exports
   codependix-nx.module.ts  # Root module
   executors/compare/
-    executor.ts                     # Nx executor → BranchComparisonService
+    executor.ts                     # Nx executor → CompareTaskService
     schema.json
   executors/measure/
     batch-executor.ts               # Nx batch executor → BatchService.planRuns, settleRun
     executor.ts                     # Nx executor → RunService.measureWorkspace, GateService.judgeRun
     schema.json                     # Executor options; shipped as-is in the tarball
   modules/
-    affected-projects/              # AffectedProjectsService: the workspace comparison's projects
+    compare-task/                   # CompareTaskService: one compare run
+      modules/affected-projects/    # AffectedProjectsService: the workspace comparison's projects
     batch/                          # BatchService: judges many gate tasks from a few runs
     gate/                           # GateService: run options, selection, verdict; the swc hooks
     plugin/                         # PluginService: options and inference

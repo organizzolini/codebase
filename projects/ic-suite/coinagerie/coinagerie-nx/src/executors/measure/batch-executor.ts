@@ -2,14 +2,13 @@
 
 import { RunService } from "@coinagerie/core";
 
+import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { openRunContext } from "../../modules/plugin/plugin-context.utilities";
-
-import { groupTasks, settle } from "./executor.utilities";
 
 import type {
   MeasureBatchExecutorArguments,
   MeasureBatchTaskResult,
-} from "./executor.types";
+} from "../../modules/measure-task/measure-task.types";
 
 /** Judges every Nx-batched task in one in-process run. Each task still passes or fails alone. */
 export default async function measureBatchExecutor(
@@ -17,32 +16,32 @@ export default async function measureBatchExecutor(
 ): Promise<Record<string, MeasureBatchTaskResult>> {
   // The run is called from here, not through a helper: every frame between
   // this and the analysis deepens the call stack the gate measures.
-  const { failures, groups } = groupTasks(...args);
-  const results = { ...failures };
+  const context = await openRunContext();
+  const results: Record<string, MeasureBatchTaskResult> = {};
 
-  if (groups.length > 0) {
-    const context = await openRunContext();
+  try {
+    const measureTaskService = context.get(MeasureTaskService);
+    const runService = context.get(RunService);
+    const { failures, groups } = measureTaskService.groupTasks(...args);
 
-    try {
-      const runService = context.get(RunService);
+    Object.assign(results, failures);
 
-      for (const group of groups) {
-        const outcome = await runService
-          .batch({
-            directories: group.tasks.map(({ directory }) => directory),
-            mode: group.mode,
-            projectConfigurationPath: group.projectConfigurationPath,
-            workspaceRoot: args[3].root,
-          })
-          .catch((error: unknown) =>
-            error instanceof Error ? error : new Error(String(error)),
-          );
+    for (const { mode, projectConfigurationPath, tasks } of groups) {
+      const outcome = await runService
+        .batch({
+          directories: tasks.map(({ directory }) => directory),
+          mode,
+          projectConfigurationPath,
+          workspaceRoot: args[3].root,
+        })
+        .catch((error: unknown) =>
+          error instanceof Error ? error : new Error(String(error)),
+        );
 
-        Object.assign(results, settle({ outcome, tasks: group.tasks }));
-      }
-    } finally {
-      await context.close();
+      Object.assign(results, measureTaskService.settle({ outcome, tasks }));
     }
+  } finally {
+    await context.close();
   }
 
   printFailures(results);

@@ -7,7 +7,7 @@ import { spyOnRun } from "../../../testing/run-spies";
 import measureExecutor from "./executor";
 
 import type { RunSpies } from "../../../testing/run-spies";
-import type { MeasureExecutorContext } from "./executor.types";
+import type { MeasureExecutorContext } from "../../modules/measure-task/measure-task.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 
@@ -117,7 +117,8 @@ describe(measureExecutor, () => {
     await expect(measureExecutor(legacy, contextFor("a"))).rejects.toThrow(
       'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
     );
-    expect(spies.opened()).toBe(0);
+    expect(spies.batch).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 
   it("refuses to run with no project", async () => {

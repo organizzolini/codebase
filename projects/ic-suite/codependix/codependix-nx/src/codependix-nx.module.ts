@@ -1,11 +1,8 @@
-import { BranchComparisonModule, RunModule } from "@codependix/core";
-import { ComparisonReportModule } from "@codependix/output";
+import { RunModule } from "@codependix/core";
 import { Module } from "@nestjs/common";
 
-import { ComparisonDeliveryModule } from "@codebase/processes";
-
-import { AffectedProjectsModule } from "./modules/affected-projects/affected-projects.module";
 import { BatchModule } from "./modules/batch/batch.module";
+import { CompareTaskModule } from "./modules/compare-task/compare-task.module";
 import { GateModule } from "./modules/gate/gate.module";
 import { PluginModule } from "./modules/plugin/plugin.module";
 
@@ -19,21 +16,15 @@ import { PluginModule } from "./modules/plugin/plugin.module";
 @Module({
   controllers: [],
   exports: [
-    AffectedProjectsModule,
     BatchModule,
-    BranchComparisonModule,
-    ComparisonDeliveryModule,
-    ComparisonReportModule,
+    CompareTaskModule,
     GateModule,
     PluginModule,
     RunModule,
   ],
   imports: [
-    AffectedProjectsModule,
     BatchModule,
-    BranchComparisonModule,
-    ComparisonDeliveryModule,
-    ComparisonReportModule,
+    CompareTaskModule,
     GateModule,
     PluginModule,
     RunModule,

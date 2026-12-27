@@ -3,18 +3,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
+import { MeasureTaskService } from "../../modules/measure-task/measure-task.service";
 import { OptionsService } from "../../modules/options/options.service";
 import {
   EMPTY_SCOPE_REPORT,
   NOT_COVERED_REPORT,
 } from "../../modules/plugin/plugin.constants";
+import { ScopeService } from "../../modules/scope/scope.service";
 
 import measureBatchExecutor from "./batch-executor";
 
+import type { MeasureExecutorOptions } from "../../modules/measure-task/measure-task.types";
 import type { PublishService } from "../../modules/plugin/modules/publish/publish.service";
 import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { ResolvedTraceScope } from "../../modules/plugin/plugin.types";
-import type { MeasureExecutorOptions } from "./executor.types";
 import type { ConfigurationService } from "@callidescope/input";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
@@ -25,20 +27,24 @@ const CONFIGURATION_PATH = "configuration/callidescope.config.ts";
 const pluginService = createMock<PluginService>();
 const publishService = createMock<PublishService>();
 
+const optionsService = new OptionsService(
+  createMock<ConfigurationService>({
+    requireConfigurationPath: (path: string | undefined): string => path ?? "",
+  }),
+);
+
 vi.mock("../../plugin-context.utilities", () => ({
-  resolveOptionsService: async (): Promise<OptionsService> =>
+  resolveMeasureTaskService: async (): Promise<MeasureTaskService> =>
     await Promise.resolve(
-      new OptionsService(
-        createMock<ConfigurationService>({
-          requireConfigurationPath: (path: string | undefined): string =>
-            path ?? "",
-        }),
+      new MeasureTaskService(
+        optionsService,
+        pluginService,
+        publishService,
+        new ScopeService(optionsService, pluginService),
       ),
     ),
   resolvePluginService: async (): Promise<PluginService> =>
     await Promise.resolve(pluginService),
-  resolvePublishService: async (): Promise<PublishService> =>
-    await Promise.resolve(publishService),
 }));
 
 /** Batch context: no project, since a batch holds many. */

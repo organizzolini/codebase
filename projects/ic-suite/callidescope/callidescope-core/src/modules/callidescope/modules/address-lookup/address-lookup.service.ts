@@ -2,7 +2,7 @@ import { ConfigurationService } from "@callidescope/input";
 import { AddressReportService } from "@callidescope/output";
 import { Injectable } from "@nestjs/common";
 
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 import { readRejection } from "../../callidescope.constants";
 import { CallidescopeService } from "../../callidescope.service";
 import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
@@ -13,7 +13,7 @@ import {
   AddressProblemsError,
 } from "./address-lookup.constants";
 
-import type { CallableAddressResolution } from "../../../callables/modules/address/address.types";
+import type { CallableAddressResolution } from "../../../callables/modules/callable-address/callable-address.types";
 import type { RenderResult } from "../../callidescope.types";
 import type {
   LocatedWorkspace,
@@ -39,7 +39,7 @@ export class AddressLookupService {
 
   constructor(
     private readonly addressReportService: AddressReportService,
-    private readonly addressService: AddressService,
+    private readonly callableAddressService: CallableAddressService,
     private readonly callableBreadthService: CallableBreadthService,
     private readonly callableDepthService: CallableDepthService,
     private readonly callidescopeService: CallidescopeService,
@@ -193,7 +193,7 @@ export class AddressLookupService {
       return `No callable matches "${args.address}". ${ADDRESS_NOT_FOUND_ADVICE}`;
     }
 
-    return `"${args.address}" matches more than one declaration. ${this.addressService.describeCandidates(
+    return `"${args.address}" matches more than one declaration. ${this.callableAddressService.describeCandidates(
       { address: args.address, candidates: resolution.candidates },
     )}`;
   }
@@ -203,7 +203,9 @@ export class AddressLookupService {
    * Lets a caller pick from what exists, not recall a name.
    */
   public listAddresses(workspace: LocatedWorkspace): string[] {
-    return this.addressService.listAddresses(workspace.located.callablesById);
+    return this.callableAddressService.listAddresses(
+      workspace.located.callablesById,
+    );
   }
 
   /**
@@ -281,7 +283,7 @@ export class AddressLookupService {
   public resolve(
     args: ResolveLocatedAddressArguments,
   ): CallableAddressResolution {
-    return this.addressService.resolve({
+    return this.callableAddressService.resolve({
       address: args.address,
       callablesById: args.workspace.located.callablesById,
       workspaceRoot: args.workspace.workspaceRoot,

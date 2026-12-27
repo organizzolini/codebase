@@ -16,6 +16,7 @@ import {
   DEPENDENCY_FIELDS,
   NotInstalledError,
   PACKAGE_NAME,
+  PLACEHOLDER,
   SHARED_ENTRIES,
   SKIPPED_FOLDERS,
 } from "./links.constants";
@@ -96,7 +97,8 @@ export class LinksService {
 
     return entries.flatMap((entry) => {
       if (entry.isDirectory()) {
-        return SKIPPED_FOLDERS.has(entry.name)
+        return SKIPPED_FOLDERS.has(entry.name) ||
+          entry.name.includes(PLACEHOLDER)
           ? []
           : this.findFolders(snapshot, path.join(folder, entry.name));
       }

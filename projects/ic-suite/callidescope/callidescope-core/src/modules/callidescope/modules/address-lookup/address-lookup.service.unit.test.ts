@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AddressService } from "../../../callables/modules/address/address.service";
+import { CallableAddressService } from "../../../callables/modules/callable-address/callable-address.service";
 import { CallidescopeService } from "../../callidescope.service";
 import { CallableBreadthService } from "../graph/modules/callable-breadth/callable-breadth.service";
 import { CallableDepthService } from "../graph/modules/callable-depth/callable-depth.service";
@@ -84,7 +84,9 @@ async function locateWorkspace(
 
 describe(AddressLookupService, () => {
   let addressReportService: ReturnType<typeof createMock<AddressReportService>>;
-  let addressService: ReturnType<typeof createMock<AddressService>>;
+  let callableAddressService: ReturnType<
+    typeof createMock<CallableAddressService>
+  >;
   let callableBreadthService: ReturnType<
     typeof createMock<CallableBreadthService>
   >;
@@ -95,7 +97,7 @@ describe(AddressLookupService, () => {
 
   beforeAll(async () => {
     addressReportService = createMock<AddressReportService>();
-    addressService = createMock<AddressService>();
+    callableAddressService = createMock<CallableAddressService>();
     callableBreadthService = createMock<CallableBreadthService>();
     callableDepthService = createMock<CallableDepthService>();
     callidescopeService = createMock<CallidescopeService>();
@@ -104,7 +106,7 @@ describe(AddressLookupService, () => {
     ({ instance: service } = await buildTestingModule(AddressLookupService, {
       providers: [
         { provide: AddressReportService, useValue: addressReportService },
-        { provide: AddressService, useValue: addressService },
+        { provide: CallableAddressService, useValue: callableAddressService },
         { provide: CallableBreadthService, useValue: callableBreadthService },
         { provide: CallableDepthService, useValue: callableDepthService },
         { provide: CallidescopeService, useValue: callidescopeService },
@@ -117,7 +119,7 @@ describe(AddressLookupService, () => {
     const { instance } = await buildTestingModule(AddressLookupService, {
       mocks: [
         AddressReportService,
-        AddressService,
+        CallableAddressService,
         CallableBreadthService,
         CallableDepthService,
         CallidescopeService,
@@ -142,7 +144,10 @@ describe(AddressLookupService, () => {
       workspaceRoot: "/workspace",
     });
     callidescopeService.locate.mockResolvedValue(located);
-    addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
+    callableAddressService.resolve.mockReturnValue({
+      id: "a#0",
+      kind: "resolved",
+    });
 
     const workspace = await locateWorkspace(service);
 
@@ -155,7 +160,7 @@ describe(AddressLookupService, () => {
     expect(
       service.resolve({ address: "a.ts#Foo.bar", workspace }),
     ).toStrictEqual({ id: "a#0", kind: "resolved" });
-    expect(addressService.resolve).toHaveBeenCalledWith({
+    expect(callableAddressService.resolve).toHaveBeenCalledWith({
       address: "a.ts#Foo.bar",
       callablesById: located.callablesById,
       workspaceRoot: "/workspace",
@@ -204,14 +209,14 @@ describe(AddressLookupService, () => {
       workspaceRoot: "/workspace",
     });
     callidescopeService.locate.mockResolvedValue(located);
-    addressService.listAddresses.mockReturnValue(["a.ts#Foo.bar"]);
+    callableAddressService.listAddresses.mockReturnValue(["a.ts#Foo.bar"]);
 
     const workspace = await locateWorkspace(service);
 
     expect(service.listAddresses(workspace)).toStrictEqual(["a.ts#Foo.bar"]);
-    expect(addressService.listAddresses).toHaveBeenCalledExactlyOnceWith(
-      located.callablesById,
-    );
+    expect(
+      callableAddressService.listAddresses,
+    ).toHaveBeenCalledExactlyOnceWith(located.callablesById);
     expect(callidescopeService.locate).toHaveBeenCalledTimes(1);
   });
 
@@ -228,7 +233,7 @@ describe(AddressLookupService, () => {
       workspaceRoot: "/workspace",
     });
     callidescopeService.locate.mockResolvedValue(buildLocated());
-    addressService.resolve.mockReturnValue({ kind: "not-found" });
+    callableAddressService.resolve.mockReturnValue({ kind: "not-found" });
 
     await service.locate(
       {
@@ -272,7 +277,7 @@ describe(AddressLookupService, () => {
     ).toContain("a.ts#Foo.bar");
   });
 
-  // The candidates are rendered by `AddressService`, so a reader is handed
+  // The candidates are rendered by `CallableAddressService`, so a reader is handed
   // the same addresses to paste back here as in the workspace run's own refusal.
   // What is asserted here is that this hands them on; what they say is
   // asserted where they are written.
@@ -282,7 +287,7 @@ describe(AddressLookupService, () => {
       { id: "a#1", location: { column: 1, filePath: "a.ts", line: 8 } },
     ];
 
-    addressService.describeCandidates.mockReturnValue(
+    callableAddressService.describeCandidates.mockReturnValue(
       `Candidates: a.ts#Foo.bar:3, a.ts#Foo.bar:8. Add ":<line>" to the address to pick one.`,
     );
 
@@ -294,7 +299,9 @@ describe(AddressLookupService, () => {
     expect(problem).toBe(
       `"a.ts#Foo.bar" matches more than one declaration. Candidates: a.ts#Foo.bar:3, a.ts#Foo.bar:8. Add ":<line>" to the address to pick one.`,
     );
-    expect(addressService.describeCandidates).toHaveBeenCalledExactlyOnceWith({
+    expect(
+      callableAddressService.describeCandidates,
+    ).toHaveBeenCalledExactlyOnceWith({
       address: "a.ts#Foo.bar",
       candidates,
     });
@@ -325,7 +332,10 @@ describe(AddressLookupService, () => {
   it("renders every stack above and below each address in the resolved format", () => {
     const workspace = buildWorkspace();
 
-    addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
+    callableAddressService.resolve.mockReturnValue({
+      id: "a#0",
+      kind: "resolved",
+    });
     const noStacks = { stacks: [], truncated: false };
 
     callableDepthService.buildDownwardStacks.mockReturnValue(noStacks);
@@ -345,7 +355,7 @@ describe(AddressLookupService, () => {
 
   // All or nothing: a partial report would read as though the rest matched.
   it("names every address that matched nothing rather than rendering the rest", () => {
-    addressService.resolve.mockReturnValue({ kind: "not-found" });
+    callableAddressService.resolve.mockReturnValue({ kind: "not-found" });
 
     const depth = service.renderDepth({
       addresses: ["a.ts#One", "a.ts#Two"],
@@ -373,7 +383,7 @@ describe(AddressLookupService, () => {
   // An unresolved address with nothing to say about it still has to reach the
   // reader as something rather than as `undefined`.
   it("explains an address that resolved to nothing without a stated problem", () => {
-    addressService.resolve.mockReturnValue({ kind: "not-found" });
+    callableAddressService.resolve.mockReturnValue({ kind: "not-found" });
     vi.spyOn(service, "describeProblem").mockReturnValue(undefined);
 
     expect(
@@ -391,7 +401,10 @@ describe(AddressLookupService, () => {
   });
 
   it("renders each address's direct callers and callees", () => {
-    addressService.resolve.mockReturnValue({ id: "a#0", kind: "resolved" });
+    callableAddressService.resolve.mockReturnValue({
+      id: "a#0",
+      kind: "resolved",
+    });
     callableBreadthService.describeDirectCalls.mockReturnValue({
       callees: [],
       callers: [],
@@ -419,7 +432,10 @@ describe(AddressLookupService, () => {
   });
 
   it("refuses an address that resolved to a callable the trace does not hold", () => {
-    addressService.resolve.mockReturnValue({ id: "gone#0", kind: "resolved" });
+    callableAddressService.resolve.mockReturnValue({
+      id: "gone#0",
+      kind: "resolved",
+    });
 
     expect(
       service.renderBreadth({

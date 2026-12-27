@@ -1,36 +1,22 @@
 // 🛠️ Utilities
 
-import { DEFAULT_IGNORE_PATH } from "./oxfmt.constants";
-import { runOxfmt } from "./oxfmt.runner";
+import { ExecutionService, NxExecutorService } from "@codebase/processes";
 
-import type { OxfmtExecutorContext, OxfmtExecutorOptions } from "./oxfmt.types";
+import { OxfmtService } from "./oxfmt.service";
 
-/** Fails one project's task when oxfmt finds an unformatted file under its root. */
+import type { OxfmtExecutorOptions } from "./oxfmt.types";
+import type { NxExecutorContext } from "@codebase/processes";
+
+/** Runs oxfmt over one project, when batching is off or a task stands alone. */
 export default async function oxfmtExecutor(
   options: OxfmtExecutorOptions,
-  context: OxfmtExecutorContext,
+  context: NxExecutorContext,
 ): Promise<{ success: boolean }> {
-  if (context.projectName === undefined) {
-    throw new Error("The oxfmt executor must be run against a project.");
-  }
+  const nxExecutor = new NxExecutorService(new ExecutionService());
 
-  const root = context.projectGraph.nodes[context.projectName]?.data.root;
-
-  if (root === undefined) {
-    throw new Error(
-      `The project graph has no project named ${context.projectName}.`,
-    );
-  }
-
-  const result = await runOxfmt({
-    configuration: options.configuration,
-    ignorePath: options.ignorePath ?? DEFAULT_IGNORE_PATH,
-    mode: options.write === true ? "write" : "check",
-    roots: [root],
-    workspaceRoot: context.root,
-  });
-
-  process.stdout.write(`${result.stdout}${result.stderr}`);
-
-  return { success: result.status === 0 };
+  return await nxExecutor.runProject(
+    new OxfmtService(nxExecutor),
+    options,
+    context,
+  );
 }

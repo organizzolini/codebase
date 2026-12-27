@@ -751,4 +751,50 @@ describe(ConfigurationFileService, () => {
       ),
     ).toBe(false);
   });
+
+  // 🔁 Rereading, as the long-lived Nx daemon does
+
+  it("reads an edited configuration again", async () => {
+    const configurationPath = await writeConfigurationFile(
+      "callidescope.config.ts",
+      'export default { directories: ["before"] };',
+    );
+    await service.loadConfiguration({ configurationPath });
+    await writeFile(
+      configurationPath,
+      'export default { directories: ["after"] };',
+      "utf8",
+    );
+
+    const configuration = await service.loadConfiguration({
+      configurationPath,
+    });
+
+    expect(configuration.directories).toStrictEqual(["after"]);
+  });
+
+  it("reads an edited file a configuration imports again", async () => {
+    const configurationPath = await writeConfigurationFile(
+      "callidescope.config.ts",
+      'import { directories } from "./shared";\nexport default { directories };',
+    );
+    const sharedPath = path.join(path.dirname(configurationPath), "shared.ts");
+    await writeFile(
+      sharedPath,
+      'export const directories = ["before"];',
+      "utf8",
+    );
+    await service.loadConfiguration({ configurationPath });
+    await writeFile(
+      sharedPath,
+      'export const directories = ["after"];',
+      "utf8",
+    );
+
+    const configuration = await service.loadConfiguration({
+      configurationPath,
+    });
+
+    expect(configuration.directories).toStrictEqual(["after"]);
+  });
 });

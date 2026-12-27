@@ -10,7 +10,7 @@ import type { RunSpies } from "../../../testing/run-spies";
 import type {
   MeasureBatchExecutorArguments,
   MeasureExecutorOptions,
-} from "./executor.types";
+} from "../../modules/measure-task/measure-task.types";
 import type * as Testing from "@codebase/testing";
 import type { CapturedOutput } from "@codebase/testing";
 
@@ -184,7 +184,7 @@ describe(measureBatchExecutor, () => {
     expect(results["b:coinagerie-measure"]?.success).toBe(true);
   });
 
-  it("refuses the removed command option before opening anything", async () => {
+  it("refuses the removed command option, and closes its context", async () => {
     expect.hasAssertions();
 
     const legacy = { ...OPTIONS, command: "coinagerie" };
@@ -196,15 +196,17 @@ describe(measureBatchExecutor, () => {
     ).rejects.toThrow(
       'The "command" option was removed in 0.1.0: @coinagerie/nx now runs coinagerie in-process.',
     );
-    expect(spies.opened()).toBe(0);
+    expect(spies.batch).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 
-  it("opens nothing for a batch of no tasks", async () => {
+  it("runs nothing for a batch of no tasks", async () => {
     expect.hasAssertions();
 
     await expect(
       measureBatchExecutor(...buildArguments([])),
     ).resolves.toStrictEqual({});
-    expect(spies.opened()).toBe(0);
+    expect(spies.batch).not.toHaveBeenCalled();
+    expect(spies.closed()).toBe(1);
   });
 });
