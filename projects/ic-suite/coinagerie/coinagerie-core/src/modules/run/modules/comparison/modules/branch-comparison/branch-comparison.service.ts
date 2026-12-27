@@ -30,7 +30,7 @@ import type {
   ComparedDirectories,
   CompareReferencesArguments,
 } from "./branch-comparison.types";
-import type { Branch, ExchangeResults, Side } from "@codebase/processes";
+import type { Branch, ExchangeResults, Moves, Side } from "@codebase/processes";
 import type {
   CoinagerieComparison,
   CoinagerieMeasurement,
@@ -87,7 +87,7 @@ export class BranchComparisonService {
    */
   private directoriesBySide(
     branch: Branch,
-    moves: ReadonlyMap<string, string>,
+    moves: Moves,
     {
       directories = [],
       formerDirectories = [],
@@ -124,7 +124,7 @@ export class BranchComparisonService {
   private async measureSides(
     branch: Branch,
     args: CompareReferencesArguments,
-    moves: ReadonlyMap<string, string>,
+    moves: Moves,
   ): Promise<Record<Side, CoinagerieMeasurement>> {
     const directories = this.directoriesBySide(branch, moves, args);
     const { after, before, former } = directories;

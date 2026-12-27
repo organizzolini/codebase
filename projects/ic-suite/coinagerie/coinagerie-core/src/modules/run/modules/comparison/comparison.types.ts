@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { Moves } from "@codebase/processes";
 import type { CoinagerieMeasurement } from "@coinagerie/interface";
 
 /** What comparing two measurements reads. */
@@ -7,7 +8,7 @@ export interface CompareArguments {
   readonly after: CoinagerieMeasurement;
   readonly before: CoinagerieMeasurement;
   /** Each project's folder before to its folder after; a deleted one has none. */
-  readonly moves: ReadonlyMap<string, string>;
+  readonly moves: Moves;
 }
 
 /** One project's words on each side; empty where it is absent. */

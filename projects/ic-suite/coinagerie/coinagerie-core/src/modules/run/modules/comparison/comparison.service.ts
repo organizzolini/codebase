@@ -151,7 +151,7 @@ export class ComparisonService {
         name,
       })),
       ...before.projects
-        .filter(({ root }) => !moves.has(root))
+        .filter(({ root }) => moves.get(root) === undefined)
         .map(({ name, words }) => ({ after: none, before: words, name })),
     ];
   }

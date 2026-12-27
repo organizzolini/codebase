@@ -276,6 +276,33 @@ describe(BranchComparisonService, REPOSITORY, () => {
     }
   });
 
+  it.each([
+    {
+      deleted: ["gather", "leaf", "pebble", "zebra"],
+      directories: [],
+      what: "among all",
+    },
+    { deleted: [], directories: ["app"], what: "alone" },
+  ])(
+    "takes no deleted project for the new one in its folder, $what",
+    async ({ deleted, directories }) => {
+      const repository = await comparedRepository(
+        boilerplateProject("app", { gather: 1, leaf: 2, pebble: 3, zebra: 4 }),
+      );
+      repository.remove("app");
+      repository.write(boilerplateProject("app", { nest: 1 }, "fresh"));
+
+      const comparison = await repository.compare({ directories });
+
+      expect(
+        [...names(comparison.deleted), ...names(comparison.moved)].filter(
+          (word) => word !== "source",
+        ),
+      ).toStrictEqual(deleted);
+      expect(names(comparison.created)).toContain("nest");
+    },
+  );
+
   it("leaves the project that left a folder unread when the new one there is compared alone", async () => {
     const repository = await comparedRepository({
       ...APP,
