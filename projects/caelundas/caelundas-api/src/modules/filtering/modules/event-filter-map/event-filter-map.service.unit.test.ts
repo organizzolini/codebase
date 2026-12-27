@@ -173,6 +173,8 @@ describe(EventFilterMapService, () => {
     ["hour", "is", ["hour-05"], "e.start_local_hour = $1::text::bigint", ["5"]],
     ["weekday", "is", ["4"], "from e.start_local_day) = $1", ["4"]],
     ["weekday", "is", ["weekday-4"], "from e.start_local_day) = $1", ["4"]],
+    ["weekday", "any", [], "coalesce(true, false)", []],
+    ["weekday", "any", ["4"], "coalesce(not (extract(", ["4"]],
     [
       "end-hour",
       "is",

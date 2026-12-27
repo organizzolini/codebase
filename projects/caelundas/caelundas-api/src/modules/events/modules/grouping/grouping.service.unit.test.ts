@@ -237,6 +237,18 @@ describe(GroupingService, () => {
       });
     });
 
+    it("keeps a level that picks no values, its unknown field emptied", async () => {
+      expect.hasAssertions();
+
+      const { index, service: grouped } = await buildWithAttributes([]);
+
+      expect(
+        grouped.sanitize(index, [
+          { attributes: null, field: "attribute:nowhere" },
+        ]),
+      ).toStrictEqual({ levels: [{ attributes: null, field: "attribute:" }] });
+    });
+
     it("rejects a level naming an attribute the isGroupable flag keeps out, naming its key", async () => {
       expect.hasAssertions();
 
