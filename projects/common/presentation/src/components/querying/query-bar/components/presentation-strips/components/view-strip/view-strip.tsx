@@ -1,15 +1,12 @@
 import { Eye } from "lucide-react";
 
-import { findRequired } from "../../../../../query-link/query-link.utilities";
-import {
-  toNodes,
-  toSingle,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
-import { findOption, setSlice } from "../../../../query-bar.utilities";
 
-import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
+import { useShownView } from "./hooks/use-shown-view/use-shown-view";
 
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
@@ -46,6 +43,10 @@ export function ViewStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { findOption, setSlice } = useQueryCatalog();
+  const { findRequired } = useQuerySlices();
+  const { toLinkedViews, toShownView, toViewed } = useShownView();
+  const { toNodes, toSingle } = useMenuNodes();
 
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];

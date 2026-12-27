@@ -1,13 +1,16 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { AttributeResults } from "./attribute-results";
 
 import type { AttributeView } from "../../attribute-menu.types";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const VIEW: AttributeView = {
   either: undefined,

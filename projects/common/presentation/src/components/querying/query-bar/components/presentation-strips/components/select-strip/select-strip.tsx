@@ -1,10 +1,10 @@
 import { ListChecks } from "lucide-react";
 
-import { toReplaceMenu } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
 
-import { toSelectMenu, toSharedChoices } from "./select-strip.utilities";
+import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../../../query-bar.types";
@@ -21,6 +21,9 @@ export function SelectStrip(
   const { catalog, className, icon = ListChecks } = properties;
 
   // 🪝 Hooks
+  const { toListOptions } = useListOptions();
+  const { toReplaceMenu } = useMenuNodes();
+  const { toSelectMenu, toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
   const {

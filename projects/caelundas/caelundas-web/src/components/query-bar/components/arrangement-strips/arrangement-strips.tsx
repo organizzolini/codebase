@@ -2,7 +2,7 @@ import { ListTree } from "lucide-react";
 
 import {
   AttributeQueryStrip,
-  toDateFacet,
+  useDateFacet,
   ValuePanel,
 } from "@codebase/presentation";
 
@@ -39,6 +39,7 @@ export function ArrangementStrips(
   const { layout, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { toDateFacet } = useDateFacet();
 
   // 🏗 Setup
   const dates = date === undefined ? [] : [toDateFacet(date)];

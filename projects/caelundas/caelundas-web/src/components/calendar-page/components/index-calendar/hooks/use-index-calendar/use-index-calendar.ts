@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { splitLevels } from "@codebase/presentation";
+import { useAttributeIndex } from "@codebase/presentation";
 
 import {
   expandQuery,
@@ -33,7 +33,11 @@ import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
 } from "./use-index-calendar.types";
-import type { Attribute, QueryFilterRule } from "@codebase/presentation";
+import type {
+  Attribute,
+  QueryFilterRule,
+  UseAttributeIndexResult,
+} from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -49,6 +53,7 @@ export function useIndexCalendar(
   const { day } = readDateView(readDates(search.filtering?.rules), opening);
 
   // 🪝 Hooks
+  const { splitLevels } = useAttributeIndex();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -82,7 +87,9 @@ export function useIndexCalendar(
           value.grouping?.levels === undefined
             ? defaultGroup(fields)
             : value.grouping;
-        const grouping = write(splitGrouping(held, field, offered));
+        const grouping = write(
+          makeSplitGrouping(splitLevels)(held, field, offered),
+        );
 
         onChange({ ...value, grouping });
       }) satisfies GroupingWrite,
@@ -93,7 +100,7 @@ export function useIndexCalendar(
           layout: opening,
         });
         const held = value.sorting?.levels ?? [];
-        const next = write(splitSort(held, field, offered));
+        const next = write(makeSplitSort(splitLevels)(held, field, offered));
 
         onChange({ ...value, sorting: next && { levels: next } });
       }) satisfies SortWrite,
@@ -127,29 +134,45 @@ function expandSort(
 }
 
 /** The link's grouping with any root holding the pick written out, for a writer to change. */
-function splitGrouping(
+function makeSplitGrouping(
+  splitLevels: UseAttributeIndexResult["splitLevels"],
+): (
   { levels, ...grouping }: Readonly<LevelsGrouping>,
   field: string,
   attributes: readonly Attribute[],
-): LevelsGrouping {
-  return { ...grouping, levels: splitLevels(attributes, levels, { field }) };
+) => LevelsGrouping {
+  return (
+    { levels, ...grouping }: Readonly<LevelsGrouping>,
+    field: string,
+    attributes: readonly Attribute[],
+  ): LevelsGrouping => {
+    return { ...grouping, levels: splitLevels(attributes, levels, { field }) };
+  };
 }
 
 /** The link's sort with any root holding the pick written out, its order kept by each. */
-function splitSort(
+function makeSplitSort(
+  splitLevels: UseAttributeIndexResult["splitLevels"],
+): (
   sort: readonly SortLevelInput[],
   field: string,
   attributes: readonly Attribute[],
-): SortLevelInput[] {
-  const split = new Map<string, SortLevelInput>();
+) => SortLevelInput[] {
+  return (
+    sort: readonly SortLevelInput[],
+    field: string,
+    attributes: readonly Attribute[],
+  ): SortLevelInput[] => {
+    const split = new Map<string, SortLevelInput>();
 
-  for (const { field: level, order } of sort) {
-    const slugs = splitLevels(attributes, [level], { field, strip: "sort" });
+    for (const { field: level, order } of sort) {
+      const slugs = splitLevels(attributes, [level], { field, strip: "sort" });
 
-    for (const slug of slugs) {
-      if (!split.has(slug)) split.set(slug, { field: slug, order });
+      for (const slug of slugs) {
+        if (!split.has(slug)) split.set(slug, { field: slug, order });
+      }
     }
-  }
 
-  return [...split.values()];
+    return [...split.values()];
+  };
 }

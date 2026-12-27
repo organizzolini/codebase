@@ -10,18 +10,12 @@ import {
 
 import { SEARCH_EITHER } from "../../../../query-bar.constants";
 import { MOVES } from "../../facet-actions.constants";
-import {
-  dropStanding,
-  joinWithOr,
-  keepOnly,
-  moveLevel,
-  removeFacet,
-  reverseLevel,
-} from "../../facet-actions.utilities";
+import { useFacetEdits } from "../../hooks/use-facet-edits/use-facet-edits";
 import { FacetMenu } from "../facet-menu/facet-menu";
 
 import type { QueryState } from "../../../../query-bar.types";
 import type { QueryFacetSource } from "../../facet-actions.types";
+import type { UseFacetEditsResult } from "../../hooks/use-facet-edits/use-facet-edits.types";
 import type {
   FacetMenuItem,
   FacetMenuProperties,
@@ -55,12 +49,20 @@ export function QueryActions(
   const { at, className, index, isSheet, query, strip, trigger } = properties;
 
   // 🪝 Hooks
+  const {
+    dropStanding,
+    joinWithOr,
+    keepOnly,
+    moveLevel,
+    removeFacet,
+    reverseLevel,
+  } = useFacetEdits();
 
   // 🏗 Setup
   const place = { at, strip };
   // A standing default is no level to move past, keep alone or remove.
   const own = strip === "sort" ? dropStanding(index, query) : query;
-  const items = toItems(properties, {
+  const items = makeToItems(joinWithOr, reverseLevel)(properties, {
     earlier: moveLevel(own, { ...place, step: -1 }),
     later: moveLevel(own, { ...place, step: 1 }),
     only: keepOnly(index, own, place),
@@ -88,108 +90,116 @@ export function QueryActions(
 // 🔏 Private Functions
 
 /** The menu's rows, in order. */
-function toItems(
+function makeToItems(
+  joinWithOr: UseFacetEditsResult["joinWithOr"],
+  reverseLevel: UseFacetEditsResult["reverseLevel"],
+): (
   properties: Readonly<QueryActionsProperties>,
   { earlier, later, only, own, removed }: Changes,
-): (FacetMenuItem | undefined)[] {
-  const { at, index, isSheet, onChange } = properties;
-  const onCollapseAll =
-    properties.canCollapse?.(at) === false
-      ? undefined
-      : properties.onCollapseAll;
-  const { onOnly, onOr, onRemove, query, strip } = properties;
-  const onExpandAll =
-    properties.canExpand?.(at) === false ? undefined : properties.onExpandAll;
-  // An action that would change nothing has no handler.
-  const to = (next: QueryState): (() => void) | undefined =>
-    next === own
-      ? undefined
-      : () => {
-          onChange(next);
-        };
-  const isRequired = removed === own;
-  const standing = index.attributes.get(
-    (strip === "sort" && query.sorting?.levels[at]?.field) || "",
-  )?.standing;
-  const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
-  const rule = query.filtering?.rules[at];
-  const moves =
-    strip === "filter"
-      ? []
-      : [
-          { ...(isSheet ? MOVES.up : MOVES.left), onSelect: to(earlier) },
-          { ...(isSheet ? MOVES.down : MOVES.right), onSelect: to(later) },
-        ];
+) => (FacetMenuItem | undefined)[] {
+  return (
+    properties: Readonly<QueryActionsProperties>,
+    { earlier, later, only, own, removed }: Changes,
+  ): (FacetMenuItem | undefined)[] => {
+    const { at, index, isSheet, onChange } = properties;
+    const onCollapseAll =
+      properties.canCollapse?.(at) === false
+        ? undefined
+        : properties.onCollapseAll;
+    const { onOnly, onOr, onRemove, query, strip } = properties;
+    const onExpandAll =
+      properties.canExpand?.(at) === false ? undefined : properties.onExpandAll;
+    // An action that would change nothing has no handler.
+    const to = (next: QueryState): (() => void) | undefined =>
+      next === own
+        ? undefined
+        : () => {
+            onChange(next);
+          };
+    const isRequired = removed === own;
+    const standing = index.attributes.get(
+      (strip === "sort" && query.sorting?.levels[at]?.field) || "",
+    )?.standing;
+    const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";
+    const rule = query.filtering?.rules[at];
+    const moves =
+      strip === "filter"
+        ? []
+        : [
+            { ...(isSheet ? MOVES.up : MOVES.left), onSelect: to(earlier) },
+            { ...(isSheet ? MOVES.down : MOVES.right), onSelect: to(later) },
+          ];
 
-  const direction: FacetMenuItem | undefined =
-    strip === "sort"
-      ? {
-          icon: isAscending ? ArrowDown : ArrowUp,
-          label: isAscending ? "Descending" : "Ascending",
-          onSelect:
-            standing?.canReverse === false
-              ? undefined
-              : () => {
-                  onChange(reverseLevel(query, at));
-                },
-        }
-      : undefined;
+    const direction: FacetMenuItem | undefined =
+      strip === "sort"
+        ? {
+            icon: isAscending ? ArrowDown : ArrowUp,
+            label: isAscending ? "Descending" : "Ascending",
+            onSelect:
+              standing?.canReverse === false
+                ? undefined
+                : () => {
+                    onChange(reverseLevel(query, at));
+                  },
+          }
+        : undefined;
 
-  if (standing) return [direction];
+    if (standing) return [direction];
 
-  return [
-    onCollapseAll && {
-      icon: ChevronsDownUp,
-      label: "Collapse all",
-      onSelect: () => {
-        onCollapseAll(at);
-      },
-    },
-    onExpandAll && {
-      icon: ChevronsUpDown,
-      label: "Expand all",
-      onSelect: () => {
-        onExpandAll(at);
-      },
-    },
-    direction,
-    ...moves,
-    strip === "filter" &&
-    onOr &&
-    rule &&
-    !isRequired &&
-    rule.either !== SEARCH_EITHER
-      ? {
-          icon: Split,
-          label: "Or…",
-          onSelect: () => {
-            const joined = joinWithOr(query, at);
-
-            onChange(joined.query);
-            onOr(joined.either, rule.field);
-          },
-        }
-      : undefined,
-    {
-      icon: Crosshair,
-      label: "Only",
-      onSelect:
-        only === own
-          ? undefined
-          : () => {
-              onOnly?.();
-              onChange(only);
-            },
-    },
-    isRequired
-      ? undefined
-      : {
-          icon: Trash2,
-          label: "Remove",
-          onSelect: () => {
-            onRemove?.();
-            onChange(removed);
-          },
+    return [
+      onCollapseAll && {
+        icon: ChevronsDownUp,
+        label: "Collapse all",
+        onSelect: () => {
+          onCollapseAll(at);
         },
-  ];
+      },
+      onExpandAll && {
+        icon: ChevronsUpDown,
+        label: "Expand all",
+        onSelect: () => {
+          onExpandAll(at);
+        },
+      },
+      direction,
+      ...moves,
+      strip === "filter" &&
+      onOr &&
+      rule &&
+      !isRequired &&
+      rule.either !== SEARCH_EITHER
+        ? {
+            icon: Split,
+            label: "Or…",
+            onSelect: () => {
+              const joined = joinWithOr(query, at);
+
+              onChange(joined.query);
+              onOr(joined.either, rule.field);
+            },
+          }
+        : undefined,
+      {
+        icon: Crosshair,
+        label: "Only",
+        onSelect:
+          only === own
+            ? undefined
+            : () => {
+                onOnly?.();
+                onChange(only);
+              },
+      },
+      isRequired
+        ? undefined
+        : {
+            icon: Trash2,
+            label: "Remove",
+            onSelect: () => {
+              onRemove?.();
+              onChange(removed);
+            },
+          },
+    ];
+  };
 }

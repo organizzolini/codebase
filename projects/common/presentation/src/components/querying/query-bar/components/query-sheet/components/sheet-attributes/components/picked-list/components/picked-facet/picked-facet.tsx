@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "../../../../../../../../../../ui/button";
-import { toFacetName } from "../../../../../../../facet-actions/components/facet-name/facet-name.utilities";
+import { useFacetName } from "../../../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 import { FacetOperator } from "../../../../../../../facet-actions/components/facet-operator/facet-operator";
 import { FacetActions } from "../../../../../../../facet-actions/facet-actions";
 
@@ -58,6 +58,7 @@ export function PickedFacet(
   const { className, index, onChange, pick, query } = properties;
   const { limits, onCollapseAll, onExpandAll, onOr, onValues } = properties;
   const { onRemove, strip } = properties;
+  const { toFacetName } = useFacetName();
   const { at, either, field } = pick;
   const { name, operator, values } = toFacetName(index, query, { at, strip });
   const isAscending = query.sorting?.levels[at]?.order === "ASCENDING";

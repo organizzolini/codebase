@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { hasBox } from "../../../../query-menu-tree.utilities";
+import { useMenuValues } from "../../../../hooks/use-menu-values/use-menu-values";
 import { QueryOptionBox } from "../query-option-box/query-option-box";
 import { QueryOptionLink } from "../query-option-link/query-option-link";
 
@@ -10,6 +10,7 @@ import { QueryOptionColor } from "./components/query-option-color/query-option-c
 import { QueryOptionSlider } from "./components/query-option-slider/query-option-slider";
 import { useInputTabStop } from "./hooks/use-input-tab-stop/use-input-tab-stop";
 
+import type { UseMenuValuesResult } from "../../../../hooks/use-menu-values/use-menu-values.types";
 import type {
   QueryMenuRow,
   QueryOptionTree,
@@ -44,13 +45,14 @@ export function QueryOptionLine(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox } = useMenuValues();
   const slot = useInputTabStop(tree.active === row.key);
 
   // 🏗 Setup
   const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
   const content = (
     <>
-      {toMark(row, checked, tree)}
+      {makeToMark(hasBox)(row, checked, tree)}
       {node.icon === undefined ? null : (
         <span
           aria-hidden="true"
@@ -145,6 +147,65 @@ export function QueryOptionLine(
 
 // 🔏 Private Functions
 
+/** A branch's caret, or a leaf's room for one, then any radio or box. */
+function makeToMark(
+  hasBox: UseMenuValuesResult["hasBox"],
+): (
+  row: QueryMenuRow,
+  checked: "mixed" | boolean,
+  tree: QueryOptionTree,
+) => ReactNode {
+  return (
+    row: QueryMenuRow,
+    checked: "mixed" | boolean,
+    tree: QueryOptionTree,
+  ): ReactNode => {
+    const { multiple } = tree;
+    const isOff = tree.isCapped?.(row) === true;
+    const box = (
+      <QueryOptionBox
+        checked={checked}
+        disabled={isOff}
+        radio={!multiple || row.node.radio === true}
+      />
+    );
+
+    // A leaf keeps a caret's width, so that it sits deeper than its parent.
+    if (!row.isBranch) {
+      return (
+        <>
+          <span
+            aria-hidden="true"
+            className="size-4 shrink-0"
+          />
+          {row.node.input === undefined ? box : null}
+        </>
+      );
+    }
+
+    const Caret = row.isExpanded ? ChevronDown : ChevronRight;
+
+    return (
+      <>
+        <Caret
+          aria-hidden="true"
+          className="text-muted-foreground size-4 shrink-0"
+        />
+        {hasBox(row.node, multiple) ? (
+          // The padding widens what a finger can hit.
+          <span
+            className={cn("-m-2 flex shrink-0 p-2", !isOff && "cursor-pointer")}
+            data-slot="query-option-box"
+            data-testid="query-option-box"
+          >
+            {box}
+          </span>
+        ) : null}
+      </>
+    );
+  };
+}
+
 /** A row's links, which open apart from picking the row. */
 function toLinks(
   links: QueryMenuRow["node"]["links"],
@@ -167,57 +228,6 @@ function toLinks(
         </a>
       ))}
     </span>
-  );
-}
-
-/** A branch's caret, or a leaf's room for one, then any radio or box. */
-function toMark(
-  row: QueryMenuRow,
-  checked: "mixed" | boolean,
-  tree: QueryOptionTree,
-): ReactNode {
-  const { multiple } = tree;
-  const isOff = tree.isCapped?.(row) === true;
-  const box = (
-    <QueryOptionBox
-      checked={checked}
-      disabled={isOff}
-      radio={!multiple || row.node.radio === true}
-    />
-  );
-
-  // A leaf keeps a caret's width, so that it sits deeper than its parent.
-  if (!row.isBranch) {
-    return (
-      <>
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0"
-        />
-        {row.node.input === undefined ? box : null}
-      </>
-    );
-  }
-
-  const Caret = row.isExpanded ? ChevronDown : ChevronRight;
-
-  return (
-    <>
-      <Caret
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0"
-      />
-      {hasBox(row.node, multiple) ? (
-        // The padding widens what a finger can hit.
-        <span
-          className={cn("-m-2 flex shrink-0 p-2", !isOff && "cursor-pointer")}
-          data-slot="query-option-box"
-          data-testid="query-option-box"
-        >
-          {box}
-        </span>
-      ) : null}
-    </>
   );
 }
 

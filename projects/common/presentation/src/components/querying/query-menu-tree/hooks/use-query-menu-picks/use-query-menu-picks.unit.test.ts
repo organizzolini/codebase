@@ -1,9 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { listRows } from "../../query-menu-tree.utilities";
+import { useMenuRows } from "../use-menu-rows/use-menu-rows";
 
 import { useQueryMenuPicks } from "./use-query-menu-picks";
+
+const { listRows } = renderHook(() => useMenuRows()).result.current;
 
 const ROWS = listRows([{ label: "One", value: "one" }], {
   open: [],

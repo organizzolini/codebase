@@ -7,10 +7,9 @@ export type {
   RenderValuePanel,
   ValuePanelBinding,
 } from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
-export {
-  expandLevels,
-  splitLevels,
-} from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export { expandLevels } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+export * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+export type * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
 export * from "./components/querying/query-bar/components/attribute-query-strip/attribute-query-strip";
 export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
@@ -20,6 +19,7 @@ export type {
   DateRangeValue,
   RelativePeriod,
 } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.types";
+
 export {
   isRelativePeriod,
   toRelativeRange,
@@ -28,7 +28,8 @@ export type {
   DateRangeNavigation,
   FilterDateRange,
 } from "./components/querying/query-bar/components/date-facet/date-facet.types";
-export { toDateFacet } from "./components/querying/query-bar/components/date-facet/date-facet.utilities";
+export * from "./components/querying/query-bar/components/date-facet/hooks/use-date-facet/use-date-facet";
+export type * from "./components/querying/query-bar/components/date-facet/hooks/use-date-facet/use-date-facet.types";
 export * from "./components/querying/query-bar/components/presentation-strips/components/display-strip/display-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/layout-strip/layout-strip";
 export * from "./components/querying/query-bar/components/presentation-strips/components/page-strip/page-strip";
@@ -54,11 +55,7 @@ export type {
   QuerySearchWay,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
-export {
-  nameOf,
-  setSlice,
-  toQueryInput,
-} from "./components/querying/query-bar/query-bar.utilities";
+export { toQueryInput } from "./components/querying/query-bar/query-bar.utilities";
 export { ApiError } from "./components/querying/query-client/query-client.constants";
 export type {
   QueryApi,
@@ -71,13 +68,14 @@ export {
 } from "./components/querying/query-client/query-client.utilities";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
+export * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog";
+export type * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog.types";
+export * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices";
+export type * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices.types";
 export type * from "./components/querying/query-link/query-link.types";
 export {
-  findUnknownSlug,
   readQuery,
-  toChosen,
   toPathKey,
-  withRequiredFilters,
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
@@ -98,14 +96,13 @@ export {
   toLevelOptions,
   toRowsOptions,
 } from "./components/querying/query-results/hooks/use-query-read/use-query-read.utilities";
+export * from "./components/querying/query-results/hooks/use-result-format/use-result-format";
+export type * from "./components/querying/query-results/hooks/use-result-format/use-result-format.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";
 export type * from "./components/querying/query-results/query-results.types";
-export {
-  formatValue,
-  toError,
-} from "./components/querying/query-results/query-results.utilities";
+export { toError } from "./components/querying/query-results/query-results.utilities";
 export * from "./components/querying/query-strip/query-strip";
 export type {
   QueryFacetModel,
@@ -136,6 +133,7 @@ export {
   CascaderInput,
   CascaderNav,
 } from "./components/reui/cascader/cascader-nav";
+
 export type {
   CascaderActionItem,
   CascaderLabels,
@@ -152,6 +150,7 @@ export {
 } from "./components/reui/color-picker";
 export * from "./components/reui/event-calendar/event-calendar";
 export * from "./components/reui/event-calendar/event-calendar-content";
+
 export type * from "./components/reui/event-calendar/event-calendar-types";
 export * from "./components/reui/filters/filters";
 export * from "./components/reui/frame";
@@ -164,20 +163,18 @@ export {
   type GanttRenderEventProps,
   useGanttNavigation,
 } from "./components/reui/gantt/gantt";
-export type * from "./components/reui/gantt/gantt-types";
 
+export type * from "./components/reui/gantt/gantt-types";
 export * from "./components/reui/gantt/gantt-view";
 export * from "./components/reui/marker";
 export * from "./components/reui/sortable";
 // UI Components
 export * from "./components/ui/accordion";
 export * from "./components/ui/alert";
-
 export * from "./components/ui/alert-dialog";
 export * from "./components/ui/aspect-ratio";
 export * from "./components/ui/avatar";
 export * from "./components/ui/badge";
-
 export * from "./components/ui/breadcrumb";
 export * from "./components/ui/button";
 export * from "./components/ui/button-group";

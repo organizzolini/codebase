@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { useId } from "react";
 
 import { COUNT_FORMAT } from "../../../../../../../../../query-pager/query-pager.constants";
-import { toReferences } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
+import { useAttributeRows } from "../../../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
 import type { ReactNode } from "react";
@@ -32,6 +32,7 @@ export function SheetChip(
   const isOn = box === "on";
 
   // 🪝 Hooks
+  const { toReferences } = useAttributeRows();
   const id = useId();
 
   // 🏗 Setup

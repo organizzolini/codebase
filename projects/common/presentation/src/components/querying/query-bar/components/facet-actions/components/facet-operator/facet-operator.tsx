@@ -7,10 +7,10 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "../../../../../../ui/dropdown-menu";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { useStripMenu } from "../../../../../query-strip/hooks/use-strip-menu/use-strip-menu";
-import { countFilterNodes } from "../../../../query-bar.utilities";
 
-import { listChoices } from "./facet-operator.utilities";
+import { useOperatorChoices } from "./hooks/use-operator-choices/use-operator-choices";
 
 import type {
   QueryCatalogLimits,
@@ -49,6 +49,8 @@ export function FacetOperator(
   const { limits, trigger } = properties;
 
   // 🪝 Hooks
+  const { countFilterNodes } = useQueryCatalog();
+  const { listChoices } = useOperatorChoices();
   const menu = useStripMenu();
 
   // 🏗 Setup

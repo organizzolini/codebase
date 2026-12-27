@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { useQueryCatalog } from "../query-link/hooks/use-query-catalog/use-query-catalog";
+
 import { ArrangementSheet } from "./components/arrangement-sheet/arrangement-sheet";
 import { useCompactFocus } from "./components/arrangement-sheet/hooks/use-compact-focus/use-compact-focus";
 import { useSheetCatalog } from "./components/arrangement-sheet/hooks/use-sheet-catalog/use-sheet-catalog";
@@ -10,11 +12,6 @@ import { PageStrip } from "./components/presentation-strips/components/page-stri
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
 import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";
-import {
-  listNamedAttributes,
-  listUnloaded,
-  toRankedQuery,
-} from "./query-bar.utilities";
 
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type {
@@ -86,6 +83,8 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { listNamedAttributes, listUnloaded, toRankedQuery } =
+    useQueryCatalog();
 
   const { offered, sheet } = useSheetCatalog({ catalog, value });
   const { bar, follow } = useCompactFocus(value);

@@ -2,6 +2,7 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
 } from "@testing-library/react";
@@ -14,13 +15,17 @@ import {
   renderSampleValuePanel,
   SAMPLE_ATTRIBUTES,
 } from "../../../attribute-menu/attribute-menu.fixtures";
-import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
-import { tidyFilters } from "../../facet-actions.utilities";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useFacetEdits } from "../../hooks/use-facet-edits/use-facet-edits";
 
 import { RowActions } from "./row-actions";
 
 import type { QueryState } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
+const { tidyFilters } = renderHook(() => useFacetEdits()).result.current;
 
 const INDEX = indexAttributes(SAMPLE_ATTRIBUTES);
 const EMPTY: QueryState = { display: [], layout: "table" };

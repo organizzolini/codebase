@@ -1,11 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { matchForms } from "../../../../lexeme-card.utilities";
+import { useLexemeResults } from "../../../../hooks/use-lexeme-results/use-lexeme-results";
 
 import { useMatchedForms } from "./use-matched-forms";
 
 import type { LexemeFormRow } from "../../../../lexeme-card.types";
+
+const { matchForms } = renderHook(() => useLexemeResults()).result.current;
 
 const { collapseMatches } = renderHook(() => useMatchedForms()).result.current;
 

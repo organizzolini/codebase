@@ -1,22 +1,14 @@
 import { useState } from "react";
 
 import { Button } from "../../../../../../ui/button";
-import {
-  countFilterNodes,
-  toFilterLimitReason,
-} from "../../../../query-bar.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
-import { isPickedRule } from "../attribute-index/attribute-index.utilities";
 
 import { BoundsForm } from "./components/bounds-form/bounds-form";
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
 import { OptionGroups } from "./components/option-groups/option-groups";
 import { TextPanel } from "./components/text-panel/text-panel";
-import {
-  listComparisons,
-  toEnds,
-  toWrittenQuery,
-} from "./value-panel.utilities";
+import { useValueComparisons } from "./hooks/use-value-comparisons/use-value-comparisons";
 
 import type {
   QueryCatalogLimits,
@@ -55,13 +47,12 @@ export function ValuePanel(
     onChange,
     query,
   } = properties;
-  const { name, slug } = attribute;
-  const rule = query.filtering?.rules.find(
-    (held) =>
-      held.field === slug &&
-      held.either === either &&
-      !isPickedRule(properties.index, held),
-  );
+  const { findTypedRule, listComparisons, toEnds, toWrittenQuery } =
+    useValueComparisons();
+  const rule = findTypedRule(properties.index, query, {
+    either,
+    slug: attribute.slug,
+  });
 
   // 🪝 Hooks
   const [chosen, setChosen] = useState<string>();
@@ -76,7 +67,7 @@ export function ValuePanel(
     offered.find(({ value }) => value === (chosen ?? held)) ?? offered[0];
   const toRule = (next: readonly string[]): QueryFilterRule => ({
     ...(either === undefined ? {} : { either }),
-    field: slug,
+    field: attribute.slug,
     ...(picked?.condition ?? { operator: "IS" }),
     values: next,
   });
@@ -97,7 +88,7 @@ export function ValuePanel(
       rule !== undefined &&
       written === query;
 
-    setNotice(isRefused ? `${name} is required.` : undefined);
+    setNotice(isRefused ? `${attribute.name} is required.` : undefined);
 
     if (!isRefused) {
       revision.expect(JSON.stringify(rest?.values ?? []));
@@ -121,7 +112,7 @@ export function ValuePanel(
         className="text-muted-foreground p-2 text-sm"
         data-testid="value-panel"
       >
-        No comparison is offered for {name}.
+        No comparison is offered for {attribute.name}.
       </p>
     );
   }
@@ -352,6 +343,7 @@ function ValueInputs({
   timeZone: string | undefined;
   values: readonly string[];
 }>): ReactNode {
+  const { countFilterNodes, toFilterLimitReason } = useQueryCatalog();
   const maximum = limits?.filterNodes;
   const blocked =
     isAddition &&

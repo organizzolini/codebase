@@ -4,13 +4,13 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  formatValue,
-  nameOf,
   TableCell,
+  useQueryCatalog,
+  useResultFormat,
 } from "@codebase/presentation";
 
 import { NumberLink } from "../../../number-link/number-link";
-import { orderFields } from "../../numbers-page.utilities";
+import { useFieldOrder } from "../../hooks/use-field-order/use-field-order";
 
 import type { Columns, NumberRow } from "../../numbers-page.types";
 import type { QueryCatalogOption } from "@codebase/presentation";
@@ -42,6 +42,9 @@ export function NumberEntry(
   const { attributes, className, columns, layout, row } = properties;
 
   // 🪝 Hooks
+  const { formatValue } = useResultFormat();
+  const { nameOf } = useQueryCatalog();
+  const { orderFields } = useFieldOrder();
 
   // 🏗 Setup
   const badges = row.tags.map((tag) => (

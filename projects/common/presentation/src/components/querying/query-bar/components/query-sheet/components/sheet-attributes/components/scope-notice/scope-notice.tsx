@@ -1,5 +1,5 @@
 import { Button } from "../../../../../../../../ui/button";
-import { toFacetName } from "../../../../../facet-actions/components/facet-name/facet-name.utilities";
+import { useFacetName } from "../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 
 import type { QueryState } from "../../../../../../query-bar.types";
 import type { AttributeIndex } from "../../../../../attribute-menu/attribute-menu.types";
@@ -31,6 +31,7 @@ export function ScopeNotice(
     onEnd,
     query,
   } = properties;
+  const { toFacetName } = useFacetName();
   const names: string[] = [];
 
   for (const [at, rule] of (query.filtering?.rules ?? []).entries()) {

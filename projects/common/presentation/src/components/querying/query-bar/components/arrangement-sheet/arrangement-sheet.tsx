@@ -1,11 +1,11 @@
-import { findRequired } from "../../../query-link/query-link.utilities";
+import { useQuerySlices } from "../../../query-link/hooks/use-query-slices/use-query-slices";
 import { ARRANGEMENT_STRIPS, CUSTOM_VIEW } from "../../query-bar.constants";
-import { toSharedChoices } from "../presentation-strips/components/select-strip/select-strip.utilities";
-import { toShownView } from "../presentation-strips/components/view-strip/view-strip.utilities";
+import { useSelectMenu } from "../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+import { useShownView } from "../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
 
-import { toCloseLabel, toSheetEntries } from "./arrangement-sheet.utilities";
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
+import { useSheetEntries } from "./hooks/use-sheet-entries/use-sheet-entries";
 
 import type { QueryMenuOptions } from "../../../query-strip/query-strip.types";
 import type { QueryCatalog } from "../../query-bar.types";
@@ -65,6 +65,10 @@ export function ArrangementSheet(
   const { displayRows, hidden = [] } = properties;
 
   // 🪝 Hooks
+  const { findRequired } = useQuerySlices();
+  const { toCloseLabel, toSheetEntries } = useSheetEntries();
+  const { toSharedChoices } = useSelectMenu();
+  const { toShownView } = useShownView();
 
   // 🏗 Setup
   const { required } = findRequired(value.filtering?.rules ?? [], catalog);

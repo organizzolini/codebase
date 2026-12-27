@@ -27,13 +27,6 @@ export function failNotFound(): never {
 }
 
 /**
- * Whether a term of a sequence has a page of its own.
- */
-export function isStoredNumber(term: number): boolean {
-  return Number.isInteger(term) && term >= 1 && term <= MAX_NUMBER;
-}
-
-/**
  * The number's page and the attributes, read together. Unknown numbers are not found; unknown attributes are an error.
  */
 export async function readNumberPage(

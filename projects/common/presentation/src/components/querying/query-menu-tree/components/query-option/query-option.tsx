@@ -1,12 +1,15 @@
 import { cn } from "cn";
 import { useId } from "react";
 
-import { hasBox, toRowId } from "../../query-menu-tree.utilities";
+import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
+import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
+import { useOptionChecks } from "./hooks/use-option-checks/use-option-checks";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
-import { toChecked, toCounts } from "./query-option.utilities";
 
+import type { UseMenuRowsResult } from "../../hooks/use-menu-rows/use-menu-rows.types";
+import type { UseMenuValuesResult } from "../../hooks/use-menu-values/use-menu-values.types";
 import type {
   QueryMenuNestedRow,
   QueryMenuRow,
@@ -36,6 +39,9 @@ export function QueryOption(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox } = useMenuValues();
+  const { toChecked, toCounts } = useOptionChecks();
+  const { toRowId } = useMenuRows();
   const labelId = useId();
 
   // 🏗 Setup
@@ -62,7 +68,7 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
-      {...toAttributes(row, checked, {
+      {...makeToAttributes(hasBox, toRowId)(row, checked, {
         multiple: tree.multiple,
         prefix: tree.idPrefix ?? labelId,
       })}
@@ -110,16 +116,25 @@ export function QueryOption(
 // 🔏 Private Functions
 
 /** A row's id, and whether it opens as a branch or is checked. */
-function toAttributes(
+function makeToAttributes(
+  hasBox: UseMenuValuesResult["hasBox"],
+  toRowId: UseMenuRowsResult["toRowId"],
+): (
   row: QueryMenuRow,
   checked: "mixed" | boolean,
   { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
-): Record<string, boolean | string> {
-  const isCheckable = row.isBranch
-    ? hasBox(row.node, multiple)
-    : row.node.input === undefined;
-  const box = multiple && isCheckable ? { "aria-checked": checked } : {};
-  const own = { id: toRowId(prefix, row.key), ...box };
+) => Record<string, boolean | string> {
+  return (
+    row: QueryMenuRow,
+    checked: "mixed" | boolean,
+    { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
+  ): Record<string, boolean | string> => {
+    const isCheckable = row.isBranch
+      ? hasBox(row.node, multiple)
+      : row.node.input === undefined;
+    const box = multiple && isCheckable ? { "aria-checked": checked } : {};
+    const own = { id: toRowId(prefix, row.key), ...box };
 
-  return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
+    return row.isBranch ? { "aria-expanded": row.isExpanded, ...own } : own;
+  };
 }

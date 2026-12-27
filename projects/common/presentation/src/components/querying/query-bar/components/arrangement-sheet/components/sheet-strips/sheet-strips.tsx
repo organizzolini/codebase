@@ -1,9 +1,5 @@
-import {
-  toCollapseHandlers,
-  toDrawing,
-  toMenuAttributes,
-  toWritten,
-} from "../../../attribute-query-strip/attribute-query-strip.utilities";
+import { useAttributeStrip } from "../../../attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
+import { useMenuAttributes } from "../../../attribute-query-strip/hooks/use-menu-attributes/use-menu-attributes";
 import { QuerySheet } from "../../../query-sheet/query-sheet";
 
 import type { QueryCatalog } from "../../../../query-bar.types";
@@ -54,6 +50,8 @@ export function SheetStrips(
     properties;
 
   // 🪝 Hooks
+  const { toCollapseHandlers, toDrawing, toWritten } = useAttributeStrip();
+  const { toMenuAttributes } = useMenuAttributes();
 
   // 🏗 Setup
   const drawing = toDrawing(catalog, value);

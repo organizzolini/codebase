@@ -1,10 +1,6 @@
 import { Input } from "../../../../ui/input";
+import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { SEARCH_EITHER, VALUE_MAXIMUM_LENGTH } from "../../query-bar.constants";
-import {
-  countFilterNodes,
-  setSlice,
-  toFilterLimitReason,
-} from "../../query-bar.utilities";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 
@@ -39,6 +35,7 @@ export function SearchBox(
   } = properties;
 
   // 🪝 Hooks
+  const { countFilterNodes, setSlice, toFilterLimitReason } = useQueryCatalog();
   const rules = value.filtering?.rules ?? [];
   const maximum = catalog.limits?.filterNodes ?? Number.POSITIVE_INFINITY;
   const search = { rules, ways, written: listWritten(rules, ways) };

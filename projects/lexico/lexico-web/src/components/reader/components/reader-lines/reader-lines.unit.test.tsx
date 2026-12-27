@@ -1,13 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { mockPartially } from "@codebase/testing";
 
-import { getText, mergeLines } from "../../reader.utilities";
+import { useMergedLines } from "../../hooks/use-merged-lines/use-merged-lines";
+import { getText } from "../../reader.utilities";
 
 import { ReaderLines } from "./reader-lines";
 
 import type { LineConnection } from "../../reader.types";
+
+const { mergeLines } = renderHook(() => useMergedLines()).result.current;
 
 vi.hoisted(() => {
   vi.resetModules();

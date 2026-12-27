@@ -1,19 +1,12 @@
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { AttributeMenu } from "../attribute-menu/attribute-menu";
-import { indexAttributes } from "../attribute-menu/components/attribute-index/attribute-index.utilities";
-import { toFacetName } from "../facet-actions/components/facet-name/facet-name.utilities";
 import { RowActions } from "../facet-actions/components/row-actions/row-actions";
-import { tidyFilters } from "../facet-actions/facet-actions.utilities";
+import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 import { ATTRIBUTE_STRIPS } from "./attribute-query-strip.constants";
-import {
-  toCollapseHandlers,
-  toDrawing,
-  toFacets,
-  toMenuAttributes,
-  toWritten,
-} from "./attribute-query-strip.utilities";
+import { useAttributeStrip } from "./hooks/use-attribute-strip/use-attribute-strip";
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
+import { useStripDrawing } from "./hooks/use-strip-drawing/use-strip-drawing";
 
 import type {
   QueryBarStripProperties,
@@ -62,13 +55,16 @@ export function AttributeQueryStrip(
 ): ReactNode {
   const { catalog, onChange, strip, value } = properties;
   const { className = "contents" } = properties;
+  const { tidyFilters } = useFacetEdits();
+  const { toCollapseHandlers, toFacets, toWritten } = useAttributeStrip();
+  const { drawStrip } = useStripDrawing();
 
   // 🏗 Setup
-  const drawing = toDrawing(catalog, value);
-  const { query } = drawing;
-  const attributes = toMenuAttributes(catalog, drawing);
-  // Indexed on each drawing: a memo's callback would pass the depth limit.
-  const index = indexAttributes(attributes);
+  const { attributes, drawing, index, names, query } = drawStrip(
+    catalog,
+    value,
+    strip,
+  );
 
   // 🪝 Hooks
   const filter = useEditedFilter({ rules: query.filtering?.rules ?? [] });
@@ -122,18 +118,6 @@ export function AttributeQueryStrip(
       toIcon={catalog.toIcon}
     />
   );
-  const names: ReturnType<typeof toFacetName>[] = [];
-  const items = {
-    filter: query.filtering?.rules,
-    group: query.grouping?.levels,
-    sort: query.sorting?.levels,
-  };
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const at of (items[strip] ?? []).keys()) {
-    names.push(toFacetName(index, query, { at, strip }));
-  }
-
   const facets = toFacets({
     catalog,
     editedAt: filter.editedAt,

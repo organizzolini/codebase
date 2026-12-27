@@ -1,9 +1,10 @@
-import { toChosen, useOpenPaths, useResults } from "@codebase/presentation";
-
 import {
-  toShown,
-  toUnknownError,
-} from "../../components/numbers-query-bar/numbers-catalog.utilities";
+  useOpenPaths,
+  useQuerySlices,
+  useResults,
+} from "@codebase/presentation";
+
+import { useNumbersShape } from "../../components/numbers-query-bar/hooks/use-numbers-shape/use-numbers-shape";
 
 import type { NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersQueryResult } from "./use-numbers-query.types";
@@ -23,6 +24,8 @@ export function useNumbersQuery(
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void,
 ): UseNumbersQueryResult {
   // 🪝 Hooks
+  const { toChosen } = useQuerySlices();
+  const { toShown, toUnknownError } = useNumbersShape();
   const { columns, defaults, headers, shown } = toShown(catalog, value);
   const { onTotal, results, total } = useResults("numbers", shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({

@@ -7,12 +7,9 @@ import {
 
 import { LemmaEntry } from "./components/lemma-entry/lemma-entry";
 import { NOUN } from "./dictionary-page.constants";
-import {
-  describeFailure,
-  readLevel,
-  toRowsReader,
-} from "./dictionary-page.utilities";
+import { useDictionaryFailure } from "./hooks/use-dictionary-failure/use-dictionary-failure";
 import { useDictionaryQuery } from "./hooks/use-dictionary-query/use-dictionary-query";
+import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-reads";
 
 import type { DictionaryCatalog } from "./dictionary-page.types";
 import type {
@@ -44,6 +41,8 @@ export function DictionaryPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { describeFailure } = useDictionaryFailure();
+  const { readLevel, toRowsReader } = useDictionaryReads();
   const query = useDictionaryQuery({ catalog, onChange, value });
 
   // 🏗 Setup
