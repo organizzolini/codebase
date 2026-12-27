@@ -1,3 +1,9 @@
+## 0.0.29 (2026-12-27)
+
+### 🚀 Features
+
+- **presentation,caelundas,interface:** ✨ draw every site's query menus from its attributes alone ([#4205](https://github.com/organizzolini/codebase/pull/4205), [#3998](https://github.com/organizzolini/codebase/issues/3998), [#4045](https://github.com/organizzolini/codebase/issues/4045))
+
 ## 0.0.28 (2026-12-27)
 
 ### 🚀 Features
