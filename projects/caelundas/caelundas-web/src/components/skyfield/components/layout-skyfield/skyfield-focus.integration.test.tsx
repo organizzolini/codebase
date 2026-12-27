@@ -238,9 +238,14 @@ describe("skyfield focus", () => {
 
     // A day a second, over the seven days of the range.
     for (const day of ["2026-03-06", "2026-03-08", "2026-03-10"]) {
-      while (getSkyfieldPlayback().currentTimeMs <= Date.parse(day)) {
+      const isBefore = (): boolean =>
+        getSkyfieldPlayback().currentTimeMs <= Date.parse(day);
+
+      for (let look = 0; look < 50 && isBefore(); look += 1) {
         await runPageClock(100);
       }
+
+      expect(isBefore()).toBe(false);
 
       expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(2);
     }
