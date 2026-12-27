@@ -8,11 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../../../../../../ui/dropdown-menu";
-import {
-  listRelations,
-  toggleAll,
-  toPickState,
-} from "../../../../query-menu-tree.utilities";
+
 import { QueryOptionBox } from "../query-option-box/query-option-box";
 
 import type {
@@ -20,6 +16,7 @@ import type {
   QueryMenuNode,
 } from "../../../../query-menu-tree.types";
 import type { ReactNode } from "react";
+import { useMenuValues } from "../../../../hooks/use-menu-values/use-menu-values";
 
 // 🔐 Private Constants
 
@@ -57,6 +54,7 @@ export function QueryOptionEllipsis(
   } = properties;
 
   // 🪝 Hooks
+  const { listRelations, toggleAll, toPickState } = useMenuValues();
   const wrapper = useReference<HTMLDivElement>(null);
   // Set by a press that has had no mouse-down, as some touches send none.
   const missedMouseDown = useReference(false);

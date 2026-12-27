@@ -11,12 +11,6 @@ import { PageStrip } from "./components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
 import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";
-import {
-  isAttributeCatalog,
-  listNamedAttributes,
-  listUnloaded,
-  toRankedQuery,
-} from "./query-bar.utilities";
 
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type {
@@ -26,6 +20,7 @@ import type {
   QueryState,
 } from "./query-bar.types";
 import type { ReactNode } from "react";
+import { useQueryCatalog } from "./hooks/use-query-catalog/use-query-catalog";
 
 // 🔖 Type
 
@@ -88,6 +83,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const {
+    isAttributeCatalog,
+    listNamedAttributes,
+    listUnloaded,
+    toRankedQuery,
+  } = useQueryCatalog();
 
   const { offered, sheet } = useSheetCatalog({ catalog, value });
   const { bar, follow } = useCompactFocus(value);

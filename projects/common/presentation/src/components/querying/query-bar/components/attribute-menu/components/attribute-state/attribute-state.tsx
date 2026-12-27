@@ -1,10 +1,3 @@
-import {
-  pickedSlugs,
-  toggleFilter,
-  toggleLevel,
-  toPlaces,
-} from "../../attribute-menu.utilities";
-
 import { useAttributeMatches } from "./hooks/use-attribute-matches/use-attribute-matches";
 
 import type {
@@ -19,6 +12,9 @@ import type {
 } from "../../attribute-menu.types";
 import type { UseAttributeMatchesResult } from "./hooks/use-attribute-matches/use-attribute-matches.types";
 import type { ReactNode } from "react";
+import { useAttributePicks } from "../../hooks/use-attribute-picks/use-attribute-picks";
+import { useFilterToggle } from "../../hooks/use-filter-toggle/use-filter-toggle";
+import { useLevelToggle } from "../../hooks/use-level-toggle/use-level-toggle";
 
 // 🔖 Type
 
@@ -58,6 +54,9 @@ export function AttributeState(
   const { either, idPrefix, index, onChange, query, strip } = properties;
 
   // 🪝 Hooks
+  const { pickedSlugs, toPlaces } = useAttributePicks();
+  const { toggleFilter } = useFilterToggle();
+  const { toggleLevel } = useLevelToggle();
   const { listMatches } = useAttributeMatches();
 
   // 🏗 Setup

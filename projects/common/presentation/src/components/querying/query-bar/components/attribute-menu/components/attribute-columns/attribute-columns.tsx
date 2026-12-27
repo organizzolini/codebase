@@ -1,7 +1,7 @@
 import { useEffect, useRef as useReference } from "react";
 
 import { LOAD_FAILED_WORDS } from "../../../../query-bar.constants";
-import { toRows } from "../attribute-row/attribute-row.utilities";
+
 import { AttributeTree } from "../attribute-tree/attribute-tree";
 import { useAttributePaths } from "../attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
@@ -14,6 +14,7 @@ import type {
   RenderValuePanel,
 } from "../../attribute-menu.types";
 import type { ReactNode } from "react";
+import { useAttributeRows } from "../attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 
 // 🔖 Type
 
@@ -52,6 +53,7 @@ export function AttributeColumns(
   const { either, failed, index, limits, loading, query } = view;
 
   // 🪝 Hooks
+  const { toRows } = useAttributeRows();
   const { listPaths } = useAttributePaths();
   const scroller = useReference<HTMLDivElement>(null);
 

@@ -1,22 +1,16 @@
 import { createElement } from "react";
 import { z } from "zod";
-
 import {
   ApiError,
   COUNT_FORMAT,
-  expandLevels,
-  findUnknownSlug,
-  nameOf,
   readQuery,
   toQueryInput,
 } from "@codebase/presentation";
-
 import {
   AttributesDocument,
   LevelDocument,
   MeanderRowsDocument,
 } from "../../graphql/generated/operations";
-
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   DEFAULT_LAYOUT,
@@ -25,7 +19,6 @@ import {
   REPEATS,
   REPEATS_PREFIX,
 } from "./meanders-page.constants";
-
 import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   ApiAttributes,
@@ -167,50 +160,6 @@ export function toQueryCatalog(api: ApiAttributes): MeandersCatalog {
     limits: api.limits,
     views: [],
   };
-}
-
-/** The table's columns after the carets', and the levels of headings. */
-export function toResultsShape(
-  { attributes }: MeandersCatalog,
-  {
-    grouping,
-    selecting,
-  }: {
-    grouping: NonNullable<QueryState["grouping"]>;
-    selecting: NonNullable<QueryState["selecting"]>;
-  },
-): { depth: number; headers: QueryCatalogOption[] } {
-  const grouped = expandLevels(attributes, grouping.levels ?? []);
-
-  return {
-    depth: grouped.length,
-    headers: [
-      { name: "Code", slug: "code" },
-      { name: "Drawing", slug: "drawing" },
-      ...selecting.attributes.map((slug) => ({
-        name: nameOf(attributes, slug),
-        slug,
-      })),
-    ],
-  };
-}
-
-/** A slug the query names that the catalog lacks, as the API's error. */
-export function toUnknownError(
-  catalog: MeandersCatalog,
-  value: QueryState,
-): ApiError | undefined {
-  const view = value.viewing?.view;
-  const unknown =
-    view === undefined ||
-    toViews(catalog, value).some(({ slug }) => slug === view)
-      ? findUnknownSlug(catalog, value)
-      : { kind: "view", slug: view };
-
-  return (
-    unknown &&
-    new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
-  );
 }
 
 /** The attribute whose values are the views: the one grouped by unpicked. */

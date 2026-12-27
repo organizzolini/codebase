@@ -1,33 +1,16 @@
 import { Filter } from "lucide-react";
 
-import {
-  findRequired,
-  keepRequired,
-} from "../../../../../query-link/query-link.utilities";
-import { toGroupRows } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
-import {
-  isNumberOperator,
-  setSlice,
-  toChanges,
-  toFold,
-} from "../../../../query-bar.utilities";
 
-import { toNumberFacet } from "./components/number-panel/number-panel.utilities";
+import { isNumberOperator } from "../../../../query-bar.utilities";
+
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
   TextPanel,
   type TextPanelProperties,
 } from "./components/text-panel/text-panel";
-import { toTextFacet } from "./components/text-panel/text-panel.utilities";
+
 import { KEPT_FACET } from "./filter-strip.constants";
-import {
-  toChangedRules,
-  toDiscreteFacet,
-  toOpener,
-  toRangeFacet,
-} from "./filter-strip.utilities";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type {
@@ -37,6 +20,15 @@ import type {
 } from "../../../../query-bar.types";
 import type { FilterFacetContext } from "./filter-strip.types";
 import type { ReactElement, ReactNode } from "react";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
+import { useFilterRules } from "./hooks/use-filter-rules/use-filter-rules";
+import { useFilterFacets } from "./hooks/use-filter-facets/use-filter-facets";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
+import { useNumberFacet } from "./components/number-panel/hooks/use-number-facet/use-number-facet";
+import { useFilterOpener } from "./hooks/use-filter-opener/use-filter-opener";
+import { useTextFacet } from "./components/text-panel/hooks/use-text-facet/use-text-facet";
 
 // 🔖 Type
 
@@ -74,6 +66,15 @@ export function FilterStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { findRequired, keepRequired } = useQuerySlices();
+  const { setSlice, toChanges, toFold } = useQueryCatalog();
+  const { toChangedRules } = useFilterRules();
+  const { toDiscreteFacet, toRangeFacet } = useFilterFacets();
+  const { toGroupRows } = useMenuNodes();
+  const { toListOptions } = useListOptions();
+  const { toNumberFacet } = useNumberFacet();
+  const { toOpener } = useFilterOpener();
+  const { toTextFacet } = useTextFacet();
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];

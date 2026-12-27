@@ -1,12 +1,5 @@
 import { useEffect, useId, useState } from "react";
 
-import {
-  isUnloaded,
-  pressInputOrLink,
-  readKey,
-  toRowId,
-} from "../../query-menu-tree.utilities";
-
 import type {
   QueryMenuKeyAction,
   QueryMenuRow,
@@ -17,6 +10,9 @@ import type {
   UseQueryMenuHighlightOptions,
   UseQueryMenuHighlightResult,
 } from "./use-query-menu-highlight.types";
+import { useMenuValues } from "../use-menu-values/use-menu-values";
+import { useMenuKeys } from "../use-menu-keys/use-menu-keys";
+import { useMenuRows } from "../use-menu-rows/use-menu-rows";
 
 // 🧩 Hook
 
@@ -30,6 +26,9 @@ export function useQueryMenuHighlight(
   const { isCapped, leads, onMove, onPress } = options;
 
   // 🪝 Hooks
+  const { isUnloaded } = useMenuValues();
+  const { pressInputOrLink, readKey } = useMenuKeys();
+  const { toRowId } = useMenuRows();
   const idPrefix = useId();
   const [moved, setMoved] = useState<string>();
 

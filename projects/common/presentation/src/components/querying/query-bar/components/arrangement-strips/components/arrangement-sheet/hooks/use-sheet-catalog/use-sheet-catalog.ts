@@ -1,11 +1,11 @@
 import { useIsMobile } from "../../../../../../../../../hooks/use-mobile";
 import { COMPACT_DISPLAY } from "../../../../../../query-bar.constants";
-import { isAttributeCatalog } from "../../../../../../query-bar.utilities";
 
 import type {
   UseSheetCatalogOptions,
   UseSheetCatalogResult,
 } from "./use-sheet-catalog.types";
+import { useQueryCatalog } from "../../../../../../hooks/use-query-catalog/use-query-catalog";
 
 // 🧩 Hook
 
@@ -18,6 +18,7 @@ export function useSheetCatalog(
   const { catalog, value } = options;
 
   // 🪝 Hooks
+  const { isAttributeCatalog } = useQueryCatalog();
   // False on the server and first drawing, which are thus the desktop's.
   const isPhone = useIsMobile();
 

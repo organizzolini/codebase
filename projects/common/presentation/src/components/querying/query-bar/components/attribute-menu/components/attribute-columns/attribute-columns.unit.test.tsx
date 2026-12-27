@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { renderHook, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -6,11 +6,14 @@ import {
   renderSampleValuePanel,
   SAMPLE_ATTRIBUTES,
 } from "../../attribute-menu.fixtures";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
 
 import { AttributeColumns } from "./attribute-columns";
 
 import type { AttributeView } from "../../attribute-menu.types";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 // 🔐 Private Constants
 

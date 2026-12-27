@@ -1,18 +1,10 @@
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 import { AttributeMenu } from "../../../attribute-menu/attribute-menu";
-import { indexAttributes } from "../../../attribute-menu/components/attribute-index/attribute-index.utilities";
-import { toFacetName } from "../../../facet-actions/components/facet-name/facet-name.utilities";
+
 import { RowActions } from "../../../facet-actions/components/row-actions/row-actions";
-import { tidyFilters } from "../../../facet-actions/facet-actions.utilities";
 
 import { ATTRIBUTE_STRIPS } from "./attribute-query-strip.constants";
-import {
-  toCollapseHandlers,
-  toDrawing,
-  toFacets,
-  toMenuAttributes,
-  toWritten,
-} from "./attribute-query-strip.utilities";
+
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
 
 import type {
@@ -26,6 +18,11 @@ import type {
 } from "../../../attribute-menu/attribute-menu.types";
 import type { EditedFilter } from "./attribute-query-strip.types";
 import type { ReactElement, ReactNode } from "react";
+import { useAttributeIndex } from "../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useFacetEdits } from "../../../facet-actions/hooks/use-facet-edits/use-facet-edits";
+import { useAttributeStrip } from "./hooks/use-attribute-strip/use-attribute-strip";
+import { useFacetName } from "../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
+import type { UseFacetNameResult } from "../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name.types";
 
 // 🔖 Type
 
@@ -64,6 +61,16 @@ export function AttributeQueryStrip(
     strip,
     value,
   } = properties;
+  const { indexAttributes } = useAttributeIndex();
+  const { tidyFilters } = useFacetEdits();
+  const {
+    toCollapseHandlers,
+    toDrawing,
+    toFacets,
+    toMenuAttributes,
+    toWritten,
+  } = useAttributeStrip();
+  const { toFacetName } = useFacetName();
 
   // 🏗 Setup
   const drawing = toDrawing(catalog, value);
@@ -123,7 +130,7 @@ export function AttributeQueryStrip(
       strip={strip}
     />
   );
-  const names: ReturnType<typeof toFacetName>[] = [];
+  const names: ReturnType<UseFacetNameResult["toFacetName"]>[] = [];
   const items = {
     filter: query.filtering?.rules,
     group: query.grouping?.levels,

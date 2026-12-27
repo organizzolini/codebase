@@ -1,16 +1,11 @@
 import { createElement } from "react";
 import * as z from "zod/mini";
-
 import {
   ApiError,
-  expandLevels,
-  findUnknownSlug,
-  nameOf,
   readQuery,
   SEARCH_EITHER,
   toQueryInput,
 } from "@codebase/presentation";
-
 import {
   AttributesDocument,
   DictionaryLemmasDocument,
@@ -23,7 +18,6 @@ import {
   toLexemeForms,
   toLexemeResult,
 } from "../lexeme-card/lexeme-card.utilities";
-
 import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   CATALOG_TIME_LIMIT,
@@ -33,7 +27,6 @@ import {
   SORTS,
   VALUE_TYPES,
 } from "./dictionary-page.constants";
-
 import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   LexemeFormRow,
@@ -192,27 +185,6 @@ export function toQueryCatalog(api: ApiAttributes): DictionaryCatalog {
   };
 }
 
-/** The table's columns after the carets', and the levels of headings. */
-export function toResultsShape(
-  { attributes }: DictionaryCatalog,
-  { grouping, selecting }: ReturnType<typeof toShownQuery>,
-): {
-  depth: number;
-  headers: { name: string; slug: string }[];
-} {
-  return {
-    // A root in Group stands for its attributes, each a level of its own.
-    depth: expandLevels(attributes, grouping?.levels ?? []).length,
-    headers: [
-      { name: "Lemma", slug: "lemma" },
-      ...selecting.attributes.map((slug) => ({
-        name: nameOf(attributes, slug),
-        slug,
-      })),
-    ],
-  };
-}
-
 /** Reads one page of the lemmas at a path, marking what the query searches. */
 export function toRowsReader(
   catalog: Pick<DictionaryCatalog, "search">,
@@ -266,19 +238,6 @@ export function toShownQuery(
   value: QueryState,
 ): QueryState & { selecting: NonNullable<QueryState["selecting"]> } {
   return { ...value, selecting: value.selecting ?? defaultSelecting };
-}
-
-/** A slug the query names that the catalog lacks, as the API's error. */
-export function toUnknownError(
-  catalog: DictionaryCatalog,
-  value: QueryState,
-): ApiError | undefined {
-  const unknown = findUnknownSlug(catalog, value);
-
-  return (
-    unknown &&
-    new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
-  );
 }
 
 /** The query a link's search holds. */

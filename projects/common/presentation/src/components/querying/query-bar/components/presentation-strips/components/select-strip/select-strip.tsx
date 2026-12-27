@@ -1,19 +1,8 @@
 import { ListChecks } from "lucide-react";
 
-import {
-  toAttributeTree,
-  toReplaceMenu,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
-import { toFold } from "../../../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX } from "./select-strip.constants";
-import {
-  toOptionChoices,
-  toSelectMenu,
-  toSharedChoices,
-} from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../../../query-strip/query-strip.types";
 import type {
@@ -21,6 +10,10 @@ import type {
   QueryAttribute,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
+import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
+import { useSelectMenu } from "./hooks/use-select-menu/use-select-menu";
 
 // 🧩 Component
 
@@ -33,6 +26,10 @@ export function SelectStrip(
   const { catalog, className, icon = ListChecks } = properties;
 
   // 🪝 Hooks
+  const { toAttributeTree, toReplaceMenu } = useMenuNodes();
+  const { toFold } = useQueryCatalog();
+  const { toListOptions } = useListOptions();
+  const { toOptionChoices, toSelectMenu, toSharedChoices } = useSelectMenu();
 
   // 🏗 Setup
   const withStrips: QueryAttribute[] = [];

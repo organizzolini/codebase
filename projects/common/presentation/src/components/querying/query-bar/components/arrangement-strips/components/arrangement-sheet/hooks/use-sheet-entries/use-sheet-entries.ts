@@ -1,6 +1,6 @@
+import { useCallback } from "react";
 import { COUNT_FORMAT } from "../../../../../../../query-pager/query-pager.constants";
 import { CUSTOM_VIEW } from "../../../../../../query-bar.constants";
-import { nameOf } from "../../../../../../query-bar.utilities";
 
 import type {
   AttributeCatalog,
@@ -11,6 +11,8 @@ import type { QuerySheetEntry } from "../../../../../query-sheet/query-sheet.typ
 import type { SheetSettingName } from "../../arrangement-sheet.types";
 import type { UseSheetEntriesResult } from "./use-sheet-entries.types";
 import type { ReactNode } from "react";
+import { useQueryCatalog } from "../../../../../../hooks/use-query-catalog/use-query-catalog";
+import type { UseQueryCatalogResult } from "../../../../../../hooks/use-query-catalog/use-query-catalog.types";
 
 // 🧩 Hook
 
@@ -19,10 +21,18 @@ import type { ReactNode } from "react";
  */
 export function useSheetEntries(): UseSheetEntriesResult {
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const toSheetEntries = useCallback(
+    (
+      sheet: Parameters<typeof toSheetEntriesUsing>[1],
+      render: Parameters<typeof toSheetEntriesUsing>[2],
+    ): QuerySheetEntry[] => toSheetEntriesUsing(nameOf, sheet, render),
+    [nameOf],
+  );
 
   // ♻️ Lifecycle
 
@@ -53,7 +63,8 @@ function toCloseLabel(
  * The strips behind the sheet's fourth button that the catalog offers, each
  * with its setting.
  */
-function toSheetEntries(
+function toSheetEntriesUsing(
+  nameOf: UseQueryCatalogResult["nameOf"],
   {
     catalog,
     choices,

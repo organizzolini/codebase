@@ -1,9 +1,8 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import { readKey } from "../../query-menu-tree.utilities";
-
 import type { QueryMenuRow } from "../../query-menu-tree.types";
 import type { UseQueryMenuFocusResult } from "./use-query-menu-focus.types";
+import { useMenuKeys } from "../use-menu-keys/use-menu-keys";
 
 // 🧩 Hook
 
@@ -14,6 +13,7 @@ export function useQueryMenuFocus(
   rows: readonly QueryMenuRow[],
 ): UseQueryMenuFocusResult {
   // 🪝 Hooks
+  const { readKey } = useMenuKeys();
   const [active, setActive] = useState<string>();
   const [focusRequest, setFocusRequest] = useState<{ key: string }>();
   const treeReference = useReference<HTMLDivElement>(null);

@@ -1,8 +1,11 @@
-import { setSlice, toDefaultPageSize } from "../../../../query-bar.utilities";
+import { useCallback } from "react";
+import { toDefaultPageSize } from "../../../../query-bar.utilities";
 
 import type { QueryPagerProperties } from "../../../../../query-pager/query-pager";
 import type { AnyCatalogStripProperties } from "../../../../query-bar.types";
 import type { UsePagerResult } from "./use-pager.types";
+import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
+import type { UseQueryCatalogResult } from "../../../../hooks/use-query-catalog/use-query-catalog.types";
 
 // 🧩 Hook
 
@@ -11,10 +14,17 @@ import type { UsePagerResult } from "./use-pager.types";
  */
 export function usePager(): UsePagerResult {
   // 🪝 Hooks
+  const { setSlice } = useQueryCatalog();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const toPager = useCallback(
+    (
+      strip: Parameters<typeof toPagerUsing>[1],
+    ): Omit<QueryPagerProperties, "className"> => toPagerUsing(setSlice, strip),
+    [setSlice],
+  );
 
   // ♻️ Lifecycle
 
@@ -25,15 +35,15 @@ export function usePager(): UsePagerResult {
 // 🔏 Private Functions
 
 /** What pages the results: the page and size shown, and how to move. */
-function toPager({
-  catalog,
-  onChange,
-  total,
-  value,
-}: Readonly<AnyCatalogStripProperties & { total?: number | undefined }>): Omit<
-  QueryPagerProperties,
-  "className"
-> {
+function toPagerUsing(
+  setSlice: UseQueryCatalogResult["setSlice"],
+  {
+    catalog,
+    onChange,
+    total,
+    value,
+  }: Readonly<AnyCatalogStripProperties & { total?: number | undefined }>,
+): Omit<QueryPagerProperties, "className"> {
   const pagination = value.pagination ?? {
     page: 1,
     size: toDefaultPageSize(catalog.pageSizes),

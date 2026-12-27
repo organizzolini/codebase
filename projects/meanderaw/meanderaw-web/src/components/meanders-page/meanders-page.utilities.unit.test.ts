@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -23,14 +24,15 @@ import {
   toApiQuery,
   toDisplay,
   toQueryCatalog,
-  toResultsShape,
-  toUnknownError,
   toViewAttribute,
   toViews,
   validateMeandersSearch,
 } from "./meanders-page.utilities";
 
 import type { QueryState } from "@codebase/presentation";
+import { useResultsShape } from "./hooks/use-results-shape/use-results-shape";
+
+const { toUnknownError } = renderHook(() => useResultsShape()).result.current;
 
 const CATALOG = toQueryCatalog(API_ATTRIBUTES);
 
@@ -186,27 +188,6 @@ describe("the meanders page's utilities", () => {
     });
   });
 
-  describe(toUnknownError, () => {
-    it("accepts what the catalog holds", () => {
-      expect(
-        toUnknownError(CATALOG, {
-          display: [],
-          layout: "list",
-          viewing: { view: "arcade" },
-        }),
-      ).toBeUndefined();
-    });
-
-    it.each([
-      [{ viewing: { view: "nope" } }, "No view is named nope."],
-      [{ selecting: { attributes: ["nope"] } }, "No field is named nope."],
-    ])("refuses a slug the catalog lacks", (query, message) => {
-      expect(
-        toUnknownError(CATALOG, { display: [], layout: "list", ...query }),
-      ).toStrictEqual(new ApiError(message, "NOT_FOUND"));
-    });
-  });
-
   describe(toViews, () => {
     const viewed = (
       filtering: QueryState["filtering"],
@@ -271,33 +252,6 @@ describe("the meanders page's utilities", () => {
       expect(
         toViews(catalog, { display: [], layout: "list" })[0],
       ).toMatchObject({ disabled: true, note: "0 meanders" });
-    });
-  });
-
-  describe(toResultsShape, () => {
-    it("counts a level for an attribute no meander has, as the API does", () => {
-      const catalog = toQueryCatalog({
-        ...API_ATTRIBUTES,
-        attributes: [
-          toApiAttribute({ slug: "size", valueType: null }),
-          toApiAttribute({
-            isDisabled: true,
-            parents: [{ order: 1, slug: "size" }],
-            slug: "rows",
-          }),
-          toApiAttribute({
-            parents: [{ order: 2, slug: "size" }],
-            slug: "columns",
-          }),
-        ],
-      });
-
-      expect(
-        toResultsShape(catalog, {
-          grouping: { levels: ["size"] },
-          selecting: { attributes: [] },
-        }).depth,
-      ).toBe(2);
     });
   });
 

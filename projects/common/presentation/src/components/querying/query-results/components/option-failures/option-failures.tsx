@@ -1,9 +1,9 @@
-import { nameOf } from "../../../query-bar/query-bar.utilities";
 import { QueryFailure } from "../query-failure/query-failure";
 
 import type { QueryCatalog } from "../../../query-bar/query-bar.types";
 import type { QueryFailureDescription } from "../../query-results.types";
 import type { ReactNode } from "react";
+import { useQueryCatalog } from "../../../query-bar/hooks/use-query-catalog/use-query-catalog";
 
 // 🔖 Type
 
@@ -36,6 +36,7 @@ export function OptionFailures(
   const { catalog, className, describeFailure, failures, onRetry } = properties;
 
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
 
   // 🏗 Setup
 

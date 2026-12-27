@@ -2,10 +2,6 @@ import {
   INPUT_SELECTOR,
   LINK_SELECTOR,
 } from "../../../../query-menu-tree.constants";
-import {
-  isModified,
-  pressInputOrLink,
-} from "../../../../query-menu-tree.utilities";
 
 import type {
   QueryMenuRow,
@@ -16,6 +12,7 @@ import type {
   UseQueryOptionHandlersResult,
 } from "./use-query-option-handlers.types";
 import type { KeyboardEvent } from "react";
+import { useMenuKeys } from "../../../../hooks/use-menu-keys/use-menu-keys";
 
 // 🧩 Hook
 
@@ -30,6 +27,7 @@ export function useQueryOptionHandlers(
   const { isLink, openMenuFromKey } = options;
 
   // 🪝 Hooks
+  const { isModified, pressInputOrLink } = useMenuKeys();
 
   // 🏗 Setup
 

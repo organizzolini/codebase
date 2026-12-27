@@ -1,7 +1,5 @@
-import {
-  toPathKey,
-  withOpen,
-} from "../../../../../../../query-link/query-link.utilities";
+import { useCallback } from "react";
+import { toPathKey } from "../../../../../../../query-link/query-link.utilities";
 
 import type {
   QueryHeading,
@@ -9,6 +7,8 @@ import type {
 } from "../../../../../../query-results.types";
 import type { HeadingEntry } from "../../heading-list.types";
 import type { UseHeadingEntriesResult } from "./use-heading-entries.types";
+import { useQuerySlices } from "../../../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import type { UseQuerySlicesResult } from "../../../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
 
 // 🧩 Hook
 
@@ -17,10 +17,18 @@ import type { UseHeadingEntriesResult } from "./use-heading-entries.types";
  */
 export function useHeadingEntries(): UseHeadingEntriesResult {
   // 🪝 Hooks
+  const { withOpen } = useQuerySlices();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const toHeadingEntries = useCallback(
+    (
+      headings: Parameters<typeof toHeadingEntriesUsing>[1],
+      level: Parameters<typeof toHeadingEntriesUsing>[2],
+    ): HeadingEntry[] => toHeadingEntriesUsing(withOpen, headings, level),
+    [withOpen],
+  );
 
   // ♻️ Lifecycle
 
@@ -31,7 +39,8 @@ export function useHeadingEntries(): UseHeadingEntriesResult {
 // 🔏 Private Functions
 
 /** Each heading with its path, whether it is open, and what toggles it. */
-function toHeadingEntries(
+function toHeadingEntriesUsing(
+  withOpen: UseQuerySlicesResult["withOpen"],
   headings: readonly QueryHeading[] | undefined,
   level: Pick<QueryResultsShared<never>, "onChange" | "value"> & {
     path: readonly string[];

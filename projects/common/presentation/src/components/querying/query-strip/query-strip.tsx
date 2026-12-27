@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import { Button } from "../../ui/button";
 import { ButtonGroup } from "../../ui/button-group";
-import { toCallerMenu } from "../query-menu-nodes/query-menu-nodes.utilities";
 
 import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
 import { QueryFacet } from "./components/query-facet/query-facet";
@@ -14,7 +13,6 @@ import {
   QUERY_FACET_PARTS_CLASS_NAME,
   QUERY_STRIP_CLASS_NAME,
 } from "./query-strip.constants";
-import { observeStripLines } from "./query-strip.utilities";
 
 import type {
   QueryFacetModel,
@@ -25,6 +23,9 @@ import type {
   RenderStripInPlace,
 } from "./query-strip.types";
 import type { ReactNode } from "react";
+import { useStripLines } from "./hooks/use-strip-lines/use-strip-lines";
+import { useMenuNodes } from "../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import type { UseMenuNodesResult } from "../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes.types";
 
 // 🔖 Type
 
@@ -37,7 +38,7 @@ export interface QueryStripProperties {
   /**
    * The caller's own rows of the opener's menu, ticked and picked apart.
    */
-  caller?: Parameters<typeof toCallerMenu>[1] | undefined;
+  caller?: Parameters<UseMenuNodesResult["toCallerMenu"]>[1] | undefined;
   className?: string | undefined;
   /**
    * How the strip folds; it does not when absent.
@@ -78,6 +79,8 @@ export function QueryStrip(
   const Icon = model.icon;
 
   // 🪝 Hooks
+  const { observeStripLines } = useStripLines();
+  const { toCallerMenu } = useMenuNodes();
   const [openId, setOpenId] = useState<string>();
   const { keys } = useFacetKeys(given.map((facet) => facet.key));
   const { facets, ref: facetsRef } = useRemovalFocus(given);

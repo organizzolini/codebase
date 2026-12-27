@@ -1,12 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { listRows } from "../../../../query-menu-tree.utilities";
-
 import { useQueryOptionEllipsis } from "./use-query-option-ellipsis";
 
 import type { QueryMenuRow } from "../../../../query-menu-tree.types";
 import type { MenuKeyEvent } from "./use-query-option-ellipsis.types";
+import { useMenuRows } from "../../../../hooks/use-menu-rows/use-menu-rows";
+
+const { listRows } = renderHook(() => useMenuRows()).result.current;
 
 const SHARED = {
   limit: undefined,

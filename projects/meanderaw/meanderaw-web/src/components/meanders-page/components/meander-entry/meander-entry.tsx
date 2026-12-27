@@ -1,4 +1,4 @@
-import { nameOf, TableCell } from "@codebase/presentation";
+import { TableCell, useQueryCatalog } from "@codebase/presentation";
 
 import { useMeanderDrawing } from "./hooks/use-meander-drawing/use-meander-drawing";
 
@@ -34,6 +34,7 @@ export function MeanderEntry(
     properties;
 
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
   const { height, source, width } = useMeanderDrawing(meander, repeats);
 
   // 🏗 Setup

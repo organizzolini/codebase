@@ -3,11 +3,14 @@ import { describe, expect, it } from "vitest";
 
 import { QUERY_MENU_MATCH_LIMIT } from "../../../../../../../query-menu-tree/query-menu-tree.constants";
 import { SAMPLE_ATTRIBUTES } from "../../../../attribute-menu.fixtures";
-import { indexAttributes } from "../../../attribute-index/attribute-index.utilities";
 
 import { useAttributeMatches } from "./use-attribute-matches";
 
 import type { AttributeView } from "../../../../attribute-menu.types";
+import { useAttributeIndex } from "../../../attribute-index/hooks/use-attribute-index/use-attribute-index";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const { listMatches } = renderHook(() => useAttributeMatches()).result.current;
 

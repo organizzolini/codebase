@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 
-import { Badge, nameOf, useResultFormat } from "@codebase/presentation";
+import {
+  Badge,
+  useResultFormat,
+  useQueryCatalog,
+} from "@codebase/presentation";
 
 import { NumberLink } from "../number-link/number-link";
 import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
@@ -35,6 +39,7 @@ export function NumberPage(
   const { attributes, className, page } = properties;
 
   // 🪝 Hooks
+  const { nameOf } = useQueryCatalog();
   const { formatValue } = useResultFormat();
 
   // 🏗 Setup

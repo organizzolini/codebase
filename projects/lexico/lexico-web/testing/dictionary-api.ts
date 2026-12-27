@@ -1,7 +1,7 @@
+import { renderHook } from "@testing-library/react";
 import { HttpResponse } from "msw";
 
 import { serveGraphqlApi } from "@codebase/interface/testing";
-import { expandLevels } from "@codebase/presentation";
 
 import {
   AttributesDocument,
@@ -21,6 +21,9 @@ import type {
   DictionaryLemmasQueryVariables,
   DictionaryLevelQueryVariables,
 } from "../src/graphql/generated/operations";
+import { useAttributeIndex } from "@codebase/presentation";
+
+const { expandLevels } = renderHook(() => useAttributeIndex()).result.current;
 
 /** A root, attribute or value as the API lists it. */
 type Attribute = AttributesQuery["attributes"]["attributes"][number];

@@ -1,20 +1,6 @@
 import { Layers } from "lucide-react";
 
-import {
-  toAttributeTree,
-  toGroupRows,
-} from "../../../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../../../query-strip/query-strip";
-import { toListOptions } from "../../../../../../../query-strip/query-strip.utilities";
-import { setSlice, toFold } from "../../../../../../query-bar.utilities";
-import { toLevelHandlers } from "../../group-strip.utilities";
-
-import {
-  toAddedLevels,
-  toLevelLook,
-  toRemovedLevels,
-  toTreeMenu,
-} from "./list-group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../../../../../query-strip/query-strip.types";
 import type {
@@ -24,6 +10,11 @@ import type {
 } from "../../../../../../query-bar.types";
 import type { LevelCapabilities } from "../../group-strip.types";
 import type { ReactNode } from "react";
+import { useQueryCatalog } from "../../../../../../hooks/use-query-catalog/use-query-catalog";
+import { useLevelLists } from "./hooks/use-level-lists/use-level-lists";
+import { useMenuNodes } from "../../../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useGrouping } from "../../hooks/use-grouping/use-grouping";
+import { useListOptions } from "../../../../../../../query-strip/hooks/use-list-options/use-list-options";
 
 // 🔖 Type
 
@@ -62,6 +53,12 @@ export function ListGroupStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { setSlice, toFold } = useQueryCatalog();
+  const { toAddedLevels, toLevelLook, toRemovedLevels, toTreeMenu } =
+    useLevelLists();
+  const { toAttributeTree, toGroupRows } = useMenuNodes();
+  const { toLevelHandlers } = useGrouping();
+  const { toListOptions } = useListOptions();
 
   // 🏗 Setup
   const chosen = value.grouping?.lists ?? [];

@@ -1,4 +1,5 @@
 import {
+  renderHook,
   cleanup,
   fireEvent,
   render,
@@ -10,13 +11,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { SAMPLE_ATTRIBUTES } from "../attribute-menu/attribute-menu.fixtures";
-import { indexAttributes } from "../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { FacetActions } from "./facet-actions";
 
 import type { QueryFilterRule, QueryState } from "../../query-bar.types";
 import type { QueryFacetSource } from "./facet-actions.types";
 import type { ReactNode } from "react";
+import { useAttributeIndex } from "../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 const RED = { field: "color", operator: "IS", values: ["red"] } as const;

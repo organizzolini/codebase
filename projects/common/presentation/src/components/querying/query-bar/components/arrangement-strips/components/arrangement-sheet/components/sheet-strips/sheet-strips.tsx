@@ -1,15 +1,10 @@
 import { QuerySheet } from "../../../../../query-sheet/query-sheet";
-import {
-  toCollapseHandlers,
-  toDrawing,
-  toMenuAttributes,
-  toWritten,
-} from "../../../attribute-query-strip/attribute-query-strip.utilities";
 
 import type { AttributeCatalog } from "../../../../../../query-bar.types";
 import type { QuerySheetProperties } from "../../../../../query-sheet/query-sheet";
 import type { AttributeQueryStripProperties } from "../../../attribute-query-strip/attribute-query-strip";
 import type { ReactNode } from "react";
+import { useAttributeStrip } from "../../../attribute-query-strip/hooks/use-attribute-strip/use-attribute-strip";
 
 // 🔖 Type
 
@@ -45,6 +40,8 @@ export function SheetStrips(
     properties;
 
   // 🪝 Hooks
+  const { toCollapseHandlers, toDrawing, toMenuAttributes, toWritten } =
+    useAttributeStrip();
 
   // 🏗 Setup
   const drawing = toDrawing(catalog, value);

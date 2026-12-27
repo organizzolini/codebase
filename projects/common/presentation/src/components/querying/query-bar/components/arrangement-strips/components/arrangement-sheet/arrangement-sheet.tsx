@@ -1,7 +1,4 @@
-import { findRequired } from "../../../../../query-link/query-link.utilities";
 import { CUSTOM_VIEW } from "../../../../query-bar.constants";
-import { toSharedChoices } from "../../../presentation-strips/components/select-strip/select-strip.utilities";
-import { toShownView } from "../../../presentation-strips/components/view-strip/view-strip.utilities";
 
 import { SheetSetting } from "./components/sheet-setting/sheet-setting";
 import { SheetStrips } from "./components/sheet-strips/sheet-strips";
@@ -11,6 +8,9 @@ import type { QueryMenuOptions } from "../../../../../query-strip/query-strip.ty
 import type { AttributeCatalog } from "../../../../query-bar.types";
 import type { AttributeQueryStripProperties } from "../attribute-query-strip/attribute-query-strip";
 import type { ReactNode } from "react";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { useSelectMenu } from "../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+import { useShownView } from "../../../presentation-strips/components/view-strip/hooks/use-shown-view/use-shown-view";
 
 // 🔖 Type
 
@@ -46,6 +46,9 @@ export function ArrangementSheet(
   const { catalog, className, total, value, variant } = properties;
 
   // 🪝 Hooks
+  const { findRequired } = useQuerySlices();
+  const { toSharedChoices } = useSelectMenu();
+  const { toShownView } = useShownView();
   const { toCloseLabel, toSheetEntries } = useSheetEntries();
 
   // 🏗 Setup

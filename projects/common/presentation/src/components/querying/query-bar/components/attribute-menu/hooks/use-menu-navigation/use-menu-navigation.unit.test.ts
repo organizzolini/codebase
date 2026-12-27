@@ -2,9 +2,12 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../attribute-menu.fixtures";
-import { indexAttributes } from "../../components/attribute-index/attribute-index.utilities";
 
 import { useMenuNavigation } from "./use-menu-navigation";
+import { useAttributeIndex } from "../../components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 describe(useMenuNavigation, () => {
   it("opens as far as its strip does, and a shown row leaves the search", () => {

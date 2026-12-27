@@ -1,5 +1,5 @@
 import { AttributeRow } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row";
-import { toRows } from "../../../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
+
 import { useAttributePaths } from "../../../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 import { AttributeEntry } from "../attribute-entry/attribute-entry";
 import { SheetRow } from "../sheet-row/sheet-row";
@@ -7,6 +7,7 @@ import { SheetRow } from "../sheet-row/sheet-row";
 import type { AttributeRowModel } from "../../../../../../../attribute-menu/attribute-menu.types";
 import type { SheetListing } from "../../../../../../query-sheet.types";
 import type { ReactNode } from "react";
+import { useAttributeRows } from "../../../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 
 // 🔖 Type
 
@@ -28,6 +29,7 @@ export function AttributeSection(
   const { actions, toIcon, view } = listing;
 
   // 🪝 Hooks
+  const { toRows } = useAttributeRows();
   const { listPaths } = useAttributePaths();
 
   // 🏗 Setup

@@ -1,21 +1,13 @@
 import { useState } from "react";
 
 import { Button } from "../../../../../../ui/button";
-import {
-  countFilterNodes,
-  toFilterLimitReason,
-} from "../../../../query-bar.utilities";
+
 import { BoundsForm } from "../../../arrangement-strips/components/filter-strip/components/bounds-form/bounds-form";
 import { TextPanel } from "../../../arrangement-strips/components/filter-strip/components/text-panel/text-panel";
 import { DatePicker } from "../../../date-facet/components/date-picker/date-picker";
 
 import { ComparisonSelect } from "./components/comparison-select/comparison-select";
 import { OptionGroups } from "./components/option-groups/option-groups";
-import {
-  listComparisons,
-  toEnds,
-  toWrittenQuery,
-} from "./value-panel.utilities";
 
 import type {
   QueryCatalogLimits,
@@ -24,6 +16,8 @@ import type {
 } from "../../../../query-bar.types";
 import type { Attribute, ValuePanelBinding } from "../../attribute-menu.types";
 import type { ReactNode } from "react";
+import { useValueComparisons } from "./hooks/use-value-comparisons/use-value-comparisons";
+import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
 
 // 🔖 Type
 
@@ -60,6 +54,7 @@ export function ValuePanel(
   );
 
   // 🪝 Hooks
+  const { listComparisons, toEnds, toWrittenQuery } = useValueComparisons();
   const [chosen, setChosen] = useState<string>();
   const [notice, setNotice] = useState<string>();
   // Any value's are exceptions, which no input holds.
@@ -347,6 +342,7 @@ function ValueInputs({
   timeZone: string | undefined;
   values: readonly string[];
 }>): ReactNode {
+  const { countFilterNodes, toFilterLimitReason } = useQueryCatalog();
   const maximum = limits?.filterNodes;
   const blocked =
     isAddition &&

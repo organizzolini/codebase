@@ -2,7 +2,6 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
-import { toSharedChoices } from "../../../../../presentation-strips/components/select-strip/select-strip.utilities";
 
 import { useSheetEntries } from "./use-sheet-entries";
 
@@ -11,6 +10,9 @@ import type {
   QueryState,
 } from "../../../../../../query-bar.types";
 import type { ReactNode } from "react";
+import { useSelectMenu } from "../../../../../presentation-strips/components/select-strip/hooks/use-select-menu/use-select-menu";
+
+const { toSharedChoices } = renderHook(() => useSelectMenu()).result.current;
 
 const { toCloseLabel, toSheetEntries } = renderHook(() => useSheetEntries())
   .result.current;

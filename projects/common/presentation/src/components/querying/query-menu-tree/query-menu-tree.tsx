@@ -8,7 +8,6 @@ import { useQueryMenuHighlight } from "./hooks/use-query-menu-highlight/use-quer
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 import { QUERY_MENU_CUT_REASON } from "./query-menu-tree.constants";
-import { hasBox, listRows, nestRows } from "./query-menu-tree.utilities";
 
 import type {
   QueryMenuLimit,
@@ -16,6 +15,8 @@ import type {
   QueryMenuRow,
 } from "./query-menu-tree.types";
 import type { KeyboardEvent, ReactNode } from "react";
+import { useMenuValues } from "./hooks/use-menu-values/use-menu-values";
+import { useMenuRows } from "./hooks/use-menu-rows/use-menu-rows";
 
 // 🔖 Type
 
@@ -98,6 +99,8 @@ export function QueryMenuTree(
   } = properties;
 
   // 🪝 Hooks
+  const { hasBox } = useMenuValues();
+  const { listRows, nestRows } = useMenuRows();
   const [query, setQuery] = useState("");
   const { open: openKeys, toggle } = useQueryMenuOpen(
     items,

@@ -7,14 +7,12 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from "../../../../ui/drawer";
-import { tidyFilters } from "../facet-actions/facet-actions.utilities";
 
 import { SheetAttributes } from "./components/sheet-attributes/sheet-attributes";
 import { SheetBar } from "./components/sheet-bar/sheet-bar";
 import { SheetButtons } from "./components/sheet-buttons/sheet-buttons";
 import { SheetRest } from "./components/sheet-rest/sheet-rest";
 import { useSheetView } from "./hooks/use-sheet-view/use-sheet-view";
-import { countPicked } from "./query-sheet.utilities";
 
 import type {
   QuerySheetBinding,
@@ -23,6 +21,8 @@ import type {
 } from "./query-sheet.types";
 import type { DrawerRootChangeEventDetails } from "@base-ui/react/drawer";
 import type { ReactNode } from "react";
+import { usePickedCount } from "./hooks/use-picked-count/use-picked-count";
+import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 // 🔐 Private Constants
 
@@ -63,6 +63,8 @@ export function QuerySheet(
   const { onChange, query } = binding;
 
   // 🪝 Hooks
+  const { countPicked } = usePickedCount();
+  const { tidyFilters } = useFacetEdits();
   const { either, setView, view } = useSheetView(query);
   /** The button the sheet hands the focus back to. */
   const opener = useReference<HTMLElement | null>(null);

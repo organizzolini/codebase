@@ -1,6 +1,5 @@
 import { SlidersHorizontal } from "lucide-react";
 
-import { toNodes } from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 
 import type {
@@ -8,6 +7,7 @@ import type {
   QueryBarPickStripProperties,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
 
 // 🧩 Component
 
@@ -32,6 +32,7 @@ export function DisplayStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { toNodes } = useMenuNodes();
 
   // 🏗 Setup
   const items = toNodes(catalog.displays);

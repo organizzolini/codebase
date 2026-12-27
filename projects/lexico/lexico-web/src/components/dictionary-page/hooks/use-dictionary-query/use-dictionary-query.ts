@@ -1,15 +1,14 @@
 import { useEffect } from "react";
 
-import { toChosen, useOpenPaths, useResults } from "@codebase/presentation";
+import {
+  useOpenPaths,
+  useResults,
+  useQuerySlices,
+} from "@codebase/presentation";
 
 import { useLookupHistory } from "../../../reader/hooks/use-lookup-history/use-lookup-history";
 import { NOUN } from "../../dictionary-page.constants";
-import {
-  findSearch,
-  toResultsShape,
-  toShownQuery,
-  toUnknownError,
-} from "../../dictionary-page.utilities";
+import { findSearch, toShownQuery } from "../../dictionary-page.utilities";
 
 import type {
   UseDictionaryQueryOptions,
@@ -19,6 +18,7 @@ import type {
   QueryNavigationOptions,
   QueryState,
 } from "@codebase/presentation";
+import { useResultsShape } from "../use-results-shape/use-results-shape";
 
 // 🧩 Hook
 
@@ -31,6 +31,8 @@ export function useDictionaryQuery(
   const { catalog, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { toChosen } = useQuerySlices();
+  const { toResultsShape, toUnknownError } = useResultsShape();
   const shown = toShownQuery(catalog, value);
   const { onTotal, results, total } = useResults(NOUN, shown);
   const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({

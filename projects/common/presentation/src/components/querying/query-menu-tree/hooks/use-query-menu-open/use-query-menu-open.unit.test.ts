@@ -1,11 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { listRows } from "../../query-menu-tree.utilities";
-
 import { useQueryMenuOpen } from "./use-query-menu-open";
 
 import type { QueryMenuNode } from "../../query-menu-tree.types";
+import { useMenuRows } from "../use-menu-rows/use-menu-rows";
+
+const { listRows } = renderHook(() => useMenuRows()).result.current;
 
 const ITEMS: readonly QueryMenuNode[] = [
   { defaultOpen: true, label: "A", lazy: true, value: "a" },

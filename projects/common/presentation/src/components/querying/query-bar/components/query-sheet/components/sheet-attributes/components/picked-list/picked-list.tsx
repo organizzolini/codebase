@@ -1,8 +1,6 @@
 import { cn } from "cn";
 import { Fragment, useEffect, useRef as useReference } from "react";
 
-import { toLevels } from "../../../../../attribute-menu/attribute-menu.utilities";
-
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
 
@@ -16,6 +14,7 @@ import type {
   SheetPick,
 } from "../../../../query-sheet.types";
 import type { ReactNode } from "react";
+import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
 
 // 🔖 Type
 
@@ -46,6 +45,7 @@ export function PickedList(
   const { either, index, limits, onChange, query, strip } = properties;
 
   // 🪝 Hooks
+  const { toLevels } = useAttributePicks();
   const list = useReference<HTMLElement>(null);
   /** The facet the focus goes to once the query chosen on changes. */
   const pending = useReference<null | {

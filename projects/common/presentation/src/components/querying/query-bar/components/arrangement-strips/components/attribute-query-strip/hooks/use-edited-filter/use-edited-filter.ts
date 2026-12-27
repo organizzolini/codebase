@@ -1,12 +1,11 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import { toEditedAt } from "../../attribute-query-strip.utilities";
-
 import type { EditedFilter } from "../../attribute-query-strip.types";
 import type {
   UseEditedFilterOptions,
   UseEditedFilterResult,
 } from "./use-edited-filter.types";
+import { useAttributeStrip } from "../use-attribute-strip/use-attribute-strip";
 
 // 🧩 Hook
 
@@ -19,6 +18,7 @@ export function useEditedFilter(
   const { rules } = options;
 
   // 🪝 Hooks
+  const { toEditedAt } = useAttributeStrip();
   const [edited, setEdited] = useState<EditedFilter>();
   const strip = useReference<HTMLDivElement>(null);
   /** The open filter once its rule has been drawn. */

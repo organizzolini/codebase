@@ -1,11 +1,3 @@
-import {
-  hasBox,
-  listLeaves,
-  listValues,
-  toggleAll,
-  toggleValue,
-} from "../../query-menu-tree.utilities";
-
 import type {
   QueryMenuEllipsis,
   QueryMenuRow,
@@ -14,6 +6,7 @@ import type {
   UseQueryMenuPicksOptions,
   UseQueryMenuPicksResult,
 } from "./use-query-menu-picks.types";
+import { useMenuValues } from "../use-menu-values/use-menu-values";
 
 // 🧩 Hook
 
@@ -27,6 +20,8 @@ export function useQueryMenuPicks(
   const { limit, multiple, onValueChange, value } = options;
 
   // 🪝 Hooks
+  const { hasBox, listLeaves, listValues, toggleAll, toggleValue } =
+    useMenuValues();
 
   // 🏗 Setup
   // Worked out once for the rows drawn: leaves past a cap, and branches whose

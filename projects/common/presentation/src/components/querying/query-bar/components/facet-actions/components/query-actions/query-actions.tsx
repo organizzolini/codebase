@@ -10,14 +10,7 @@ import {
 
 import { SEARCH_EITHER } from "../../../../query-bar.constants";
 import { MOVES } from "../../facet-actions.constants";
-import {
-  dropStanding,
-  joinWithOr,
-  keepOnly,
-  moveLevel,
-  removeFacet,
-  reverseLevel,
-} from "../../facet-actions.utilities";
+
 import { FacetMenu } from "../facet-menu/facet-menu";
 
 import type { QueryState } from "../../../../query-bar.types";
@@ -27,6 +20,8 @@ import type {
   FacetMenuProperties,
 } from "../facet-menu/facet-menu";
 import type { ReactNode } from "react";
+import { useFacetEdits } from "../../hooks/use-facet-edits/use-facet-edits";
+import type { UseFacetEditsResult } from "../../hooks/use-facet-edits/use-facet-edits.types";
 
 // 🔖 Type
 
@@ -55,12 +50,20 @@ export function QueryActions(
   const { at, className, index, isSheet, query, strip, trigger } = properties;
 
   // 🪝 Hooks
+  const {
+    dropStanding,
+    joinWithOr,
+    keepOnly,
+    moveLevel,
+    removeFacet,
+    reverseLevel,
+  } = useFacetEdits();
 
   // 🏗 Setup
   const place = { at, strip };
   // A standing default is no level to move past, keep alone or remove.
   const own = strip === "sort" ? dropStanding(index, query) : query;
-  const items = toItems(properties, {
+  const items = toItems(joinWithOr, reverseLevel, properties, {
     earlier: moveLevel(own, { ...place, step: -1 }),
     later: moveLevel(own, { ...place, step: 1 }),
     only: keepOnly(index, own, place),
@@ -89,6 +92,8 @@ export function QueryActions(
 
 /** The menu's rows, in order. */
 function toItems(
+  joinWithOr: UseFacetEditsResult["joinWithOr"],
+  reverseLevel: UseFacetEditsResult["reverseLevel"],
   properties: Readonly<QueryActionsProperties>,
   { earlier, later, only, own, removed }: Changes,
 ): (FacetMenuItem | undefined)[] {

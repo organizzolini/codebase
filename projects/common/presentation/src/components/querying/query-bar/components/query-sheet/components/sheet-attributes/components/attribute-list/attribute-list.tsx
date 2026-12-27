@@ -1,11 +1,12 @@
 import { Button } from "../../../../../../../../ui/button";
-import { toRows } from "../../../../../attribute-menu/components/attribute-row/attribute-row.utilities";
+
 import { useAttributePaths } from "../../../../../attribute-menu/components/attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
 import { AttributeSection } from "./components/attribute-section/attribute-section";
 
 import type { SheetListing } from "../../../../query-sheet.types";
 import type { ReactNode } from "react";
+import { useAttributeRows } from "../../../../../attribute-menu/components/attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 
 // 🔖 Type
 
@@ -26,6 +27,7 @@ export function AttributeList(
   const { className = "flex flex-col", onGo, view, ...rest } = properties;
 
   // 🪝 Hooks
+  const { toRows } = useAttributeRows();
   const { listPaths } = useAttributePaths();
 
   // 🏗 Setup

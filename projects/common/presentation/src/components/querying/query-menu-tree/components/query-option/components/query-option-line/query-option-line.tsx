@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { hasBox, isUnloaded } from "../../../../query-menu-tree.utilities";
 import { QueryOptionBox } from "../query-option-box/query-option-box";
 import { QueryOptionEllipsis } from "../query-option-ellipsis/query-option-ellipsis";
 import { QueryOptionLink } from "../query-option-link/query-option-link";
@@ -17,6 +16,8 @@ import type {
 } from "../../../../query-menu-tree.types";
 import type { UseQueryOptionEllipsisResult } from "../../hooks/use-query-option-ellipsis/use-query-option-ellipsis.types";
 import type { ReactNode } from "react";
+import { useMenuValues } from "../../../../hooks/use-menu-values/use-menu-values";
+import type { UseMenuValuesResult } from "../../../../hooks/use-menu-values/use-menu-values.types";
 
 // 🔖 Type
 
@@ -47,13 +48,14 @@ export function QueryOptionLine(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox, isUnloaded } = useMenuValues();
   const slot = useInputTabStop(tree.active === row.key);
 
   // 🏗 Setup
   const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
   const content = (
     <>
-      {toMark(row, checked, tree)}
+      {toMark(hasBox, isUnloaded, row, checked, tree)}
       {node.icon === undefined ? null : (
         <span
           aria-hidden="true"
@@ -183,6 +185,8 @@ function toLinks(
 
 /** A branch's caret, or a leaf's room for one, then any radio or box. */
 function toMark(
+  hasBox: UseMenuValuesResult["hasBox"],
+  isUnloaded: UseMenuValuesResult["isUnloaded"],
   row: QueryMenuRow,
   checked: "mixed" | boolean,
   tree: QueryOptionTree,

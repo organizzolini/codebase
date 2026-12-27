@@ -1,12 +1,9 @@
 import { cn } from "cn";
 import { useId } from "react";
 
-import { hasBox, isUnloaded, toRowId } from "../../query-menu-tree.utilities";
-
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
-import { toChecked, toCounts } from "./query-option.utilities";
 
 import type {
   QueryMenuNestedRow,
@@ -14,6 +11,11 @@ import type {
   QueryOptionTree,
 } from "../../query-menu-tree.types";
 import type { ReactNode } from "react";
+import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
+import { useOptionChecks } from "./hooks/use-option-checks/use-option-checks";
+import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
+import type { UseMenuValuesResult } from "../../hooks/use-menu-values/use-menu-values.types";
+import type { UseMenuRowsResult } from "../../hooks/use-menu-rows/use-menu-rows.types";
 
 // 🔖 Type
 
@@ -37,6 +39,9 @@ export function QueryOption(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox, isUnloaded } = useMenuValues();
+  const { toChecked, toCounts } = useOptionChecks();
+  const { toRowId } = useMenuRows();
   const labelId = useId();
   const menu = useQueryOptionEllipsis(row, tree.ellipsis);
 
@@ -65,7 +70,7 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
-      {...toAttributes(row, checked, {
+      {...toAttributes(hasBox, isUnloaded, toRowId, row, checked, {
         multiple: tree.multiple,
         prefix: tree.idPrefix ?? labelId,
       })}
@@ -116,6 +121,9 @@ export function QueryOption(
 
 /** A row's id, and whether it opens as a branch or is checked. */
 function toAttributes(
+  hasBox: UseMenuValuesResult["hasBox"],
+  isUnloaded: UseMenuValuesResult["isUnloaded"],
+  toRowId: UseMenuRowsResult["toRowId"],
   row: QueryMenuRow,
   checked: "mixed" | boolean,
   { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,

@@ -8,7 +8,7 @@ export type {
   RenderValuePanel,
   ValuePanelBinding,
 } from "./components/querying/query-bar/components/attribute-menu/attribute-menu.types";
-export { expandLevels } from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/attribute-index.utilities";
+
 export * from "./components/querying/query-bar/components/attribute-menu/components/value-panel/value-panel";
 export { RELATIVE_PERIODS } from "./components/querying/query-bar/components/date-facet/components/date-picker/date-picker.constants";
 export type {
@@ -56,12 +56,7 @@ export type {
   QuerySearchWay,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
-export {
-  isAttributeCatalog,
-  nameOf,
-  setSlice,
-  toQueryInput,
-} from "./components/querying/query-bar/query-bar.utilities";
+export { toQueryInput } from "./components/querying/query-bar/query-bar.utilities";
 export { ApiError } from "./components/querying/query-client/query-client.constants";
 export type {
   QueryApi,
@@ -76,11 +71,8 @@ export * from "./components/querying/query-link/hooks/use-open-paths/use-open-pa
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
 export type * from "./components/querying/query-link/query-link.types";
 export {
-  findUnknownSlug,
   readQuery,
-  toChosen,
   toPathKey,
-  withRequiredFilters,
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
@@ -235,3 +227,9 @@ export * from "./hooks/use-media-query";
 export * from "./hooks/use-mobile";
 // Utilities
 export * from "./lib/utils";
+export * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+export type * from "./components/querying/query-bar/components/attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index.types";
+export * from "./components/querying/query-bar/hooks/use-query-catalog/use-query-catalog";
+export type * from "./components/querying/query-bar/hooks/use-query-catalog/use-query-catalog.types";
+export * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices";
+export type * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices.types";

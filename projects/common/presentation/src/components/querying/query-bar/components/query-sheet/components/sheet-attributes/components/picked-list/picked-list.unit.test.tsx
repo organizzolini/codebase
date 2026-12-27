@@ -1,12 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { renderHook, cleanup, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_ATTRIBUTES } from "../../../../../attribute-menu/attribute-menu.fixtures";
-import { indexAttributes } from "../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
 
 import { PickedList } from "./picked-list";
 
 import type { QueryState } from "../../../../../../query-bar.types";
+import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const rule = { operator: "IS", values: ["red"] } as const;
 const QUERY: QueryState = {

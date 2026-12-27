@@ -1,11 +1,6 @@
 import { cn } from "cn";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import {
-  countFilterNodes,
-  toFilterLimitReason,
-} from "../../../../../../../../query-bar.utilities";
-import { indexAttributes } from "../../../../../attribute-index/attribute-index.utilities";
 import { AttributeTree } from "../../../../../attribute-tree/attribute-tree";
 
 import type {
@@ -15,6 +10,8 @@ import type {
 import type { AttributeView } from "../../../../../../attribute-menu.types";
 import type { OptionGroupBinding } from "../../hooks/use-option-groups/use-option-groups.types";
 import type { ReactNode } from "react";
+import { useQueryCatalog } from "../../../../../../../../hooks/use-query-catalog/use-query-catalog";
+import { useAttributeIndex } from "../../../../../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 // 🔐 Private Constants
 
@@ -51,6 +48,8 @@ export function OptionGroup(
   const { isOpen, name, onTick, onToggle, picked, rows } = group;
 
   // 🪝 Hooks
+  const { countFilterNodes, toFilterLimitReason } = useQueryCatalog();
+  const { indexAttributes } = useAttributeIndex();
 
   // 🏗 Setup
   // Counted here, in a component: any deeper would pass the depth limit.

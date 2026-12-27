@@ -6,11 +6,10 @@ import { QUERY_MENU_CUT_REASON } from "../../../query-menu-tree/query-menu-tree.
 import { STRIP_PLACEHOLDERS } from "../../query-bar.constants";
 
 import { AttributeColumns } from "./components/attribute-columns/attribute-columns";
-import { indexAttributes } from "./components/attribute-index/attribute-index.utilities";
+
 import { AttributeResults } from "./components/attribute-results/attribute-results";
 import { AttributeState } from "./components/attribute-state/attribute-state";
 import { useMenuNavigation } from "./hooks/use-menu-navigation/use-menu-navigation";
-import { focusColumn } from "./hooks/use-menu-navigation/use-menu-navigation.utilities";
 
 import type { QueryCatalogLimits, QueryState } from "../../query-bar.types";
 import type {
@@ -20,6 +19,8 @@ import type {
   RenderValuePanel,
 } from "./attribute-menu.types";
 import type { ReactNode } from "react";
+import { useColumnFocus } from "./hooks/use-menu-navigation/hooks/use-column-focus/use-column-focus";
+import { useAttributeIndex } from "./components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 // 🔖 Type
 
@@ -77,6 +78,8 @@ export function AttributeMenu(
   } = properties;
 
   // 🪝 Hooks
+  const { focusColumn } = useColumnFocus();
+  const { indexAttributes } = useAttributeIndex();
   // Indexed on each drawing: a memo's callback would pass the depth limit.
   const index = indexAttributes(attributes);
   const navigation = useMenuNavigation({

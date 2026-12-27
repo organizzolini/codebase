@@ -1,32 +1,13 @@
 import { ArrowUpDown } from "lucide-react";
 
-import { canScore } from "../../../../../query-link/query-link.utilities";
-import {
-  toAttributeTree,
-  toReplaceMenu,
-} from "../../../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
-import { toListOptions } from "../../../../../query-strip/query-strip.utilities";
+
 import {
   RELEVANCE_DEFAULT,
   RELEVANCE_OPTION,
   RELEVANCE_SORT,
 } from "../../../../query-bar.constants";
-import {
-  findOption,
-  hasScoredRule,
-  listSortLevels,
-  setSlice,
-  toFold,
-} from "../../../../query-bar.utilities";
-
-import {
-  toChosenBeside,
-  toPickedLevels,
-  toReplaced,
-  toSortLimit,
-  toStandingKept,
-} from "./sort-strip.utilities";
+import { hasScoredRule, listSortLevels } from "../../../../query-bar.utilities";
 
 import type { QueryMenuLimit } from "../../../../../query-menu-tree/query-menu-tree.types";
 import type {
@@ -43,6 +24,13 @@ import type {
   QueryState,
 } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
+import { useQuerySlices } from "../../../../../query-link/hooks/use-query-slices/use-query-slices";
+import { useQueryCatalog } from "../../../../hooks/use-query-catalog/use-query-catalog";
+import { useMenuNodes } from "../../../../../query-menu-nodes/hooks/use-menu-nodes/use-menu-nodes";
+import { useSorting } from "./hooks/use-sorting/use-sorting";
+import { useListOptions } from "../../../../../query-strip/hooks/use-list-options/use-list-options";
+import type { UseQuerySlicesResult } from "../../../../../query-link/hooks/use-query-slices/use-query-slices.types";
+import type { UseSortingResult } from "./hooks/use-sorting/use-sorting.types";
 
 // 🔖 Types
 
@@ -82,9 +70,26 @@ export function SortStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { canScore } = useQuerySlices();
+  const { findOption, setSlice, toFold } = useQueryCatalog();
+  const { toAttributeTree, toReplaceMenu } = useMenuNodes();
+  const {
+    toChosenBeside,
+    toPickedLevels,
+    toReplaced,
+    toSortLimit,
+    toStandingKept,
+  } = useSorting();
+  const { toListOptions } = useListOptions();
 
   // 🏗 Setup
-  const sorting = toSorting(value, catalog);
+  const sorting = toSorting(
+    canScore,
+    toChosenBeside,
+    toSortLimit,
+    value,
+    catalog,
+  );
   const { chosen, isFull, limit, named, options, slugs, standing } = sorting;
   // The standing default is drawn while it orders the results, though never named.
   const levels = standing === undefined ? chosen : [...chosen, standing];
@@ -200,7 +205,13 @@ export function SortStrip(
 // 🔏 Private Functions
 
 /** Splits the levels into those chosen and the default sort that still stands. */
-function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
+function toSorting(
+  canScore: UseQuerySlicesResult["canScore"],
+  toChosenBeside: UseSortingResult["toChosenBeside"],
+  toSortLimit: UseSortingResult["toSortLimit"],
+  value: QueryState,
+  catalog: QueryCatalog,
+): SortingDrawn {
   const { attributes, exclusiveSorts = [], sorts = [] } = catalog;
   const isScored = canScore(attributes) && hasScoredRule(value);
   // Relevance orders by default while scored, and is not offered otherwise.

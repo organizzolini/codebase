@@ -1,11 +1,18 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  renderHook,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-
-import { countFilterNodes } from "../../../../../../query-bar.utilities";
 
 import { OptionGroups } from "./option-groups";
 
 import type { QueryState } from "../../../../../../query-bar.types";
+import { useQueryCatalog } from "../../../../../../hooks/use-query-catalog/use-query-catalog";
+
+const { countFilterNodes } = renderHook(() => useQueryCatalog()).result.current;
 
 describe(OptionGroups, () => {
   it("lists a group's options and writes a tick", () => {
