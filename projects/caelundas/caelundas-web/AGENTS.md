@@ -382,10 +382,12 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   The row
   has three states, kept in the link's `display` (`all-day-contracted` Icon, one slim row of
   icon and count pills; neither Name, pills with icon, name and count; `all-day-expanded` Card,
-  every group open as a card), which the Display strip also ticks, a reload ignores and a change of layout drops, so every layout opens in Name. The All week row takes the same state. One "All day" button
-  draws the icon of the state the row is in; a click steps to the next (Icon to
+  every group open as a card), which the Display strip also ticks, a reload ignores and a change of layout drops, so every layout opens in Name. The days' button names them (`Dec 13-19`,
+  `Dec 15` in the day view) and sets that state; the All week row's names the week (`W51`) and sets a state of its own, which starts as the
+  link's, follows the Display strip, and is not in the link (`useAllDayModes`). A button
+  draws the icon of the state its row is in; a click steps to the next (Icon to
   Name to Card and back), a right click lists the three with the current one
-  checked, and its label says both; on a month or year bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the layout at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
+  checked, and its label says both; on a month or year bar, and in a week with both rows, the menu also has "Set all to" Icon, Name or Card, which sets every bar or row of the layout at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; pills that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useLayoutCalendarFittingCount`, `getFittingCount`). Nested

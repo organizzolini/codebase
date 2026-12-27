@@ -48,6 +48,11 @@ function group(
 }
 
 const GROUPS = [group("Aspect"), group("Sign")];
+// One event runs through both days and another through the first alone.
+const SHARED = [
+  createLoadedGroup("Aspect", { spanCounts: [2, 1, 1] }),
+  createLoadedGroup("Sign", { spanCounts: [1, 1, 1] }),
+];
 const NESTED = [
   group("Aspect", {
     children: [group("Fire", { level: 1 }), group("Earth", { level: 1 })],
@@ -101,10 +106,15 @@ function renderNested(mode: AllDayMode): void {
 }
 
 /** The row keeping the state its button sets, as the link does. */
-function Stepped(): ReactNode {
+function Stepped({ days = [DAY] }: Readonly<{ days?: Date[] }>): ReactNode {
   const [mode, setMode] = useState<AllDayMode>("grouped");
 
-  return ui({ mode, onModeChange: setMode });
+  return ui({
+    days,
+    groups: days.length > 1 ? SHARED : GROUPS,
+    mode,
+    onModeChange: setMode,
+  });
 }
 
 /** The all-day row under the layout's shared groups, which it opens through. */
@@ -428,11 +438,6 @@ describe(CalendarAllDay, () => {
   });
 
   describe("the All week row", () => {
-    // One event runs through both days and another through the first alone.
-    const SHARED = [
-      createLoadedGroup("Aspect", { spanCounts: [2, 1, 1] }),
-      createLoadedGroup("Sign", { spanCounts: [1, 1, 1] }),
-    ];
     const DAYS = [DAY, NEXT];
 
     it("draws what runs through every day once, above columns that leave it out", () => {
@@ -445,7 +450,6 @@ describe(CalendarAllDay, () => {
           .getAllByTestId("calendar-group-pill")
           .map((pill) => pill.ariaLabel),
       ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
-      expect(week.textContent).toContain("All week");
       // Three in all: the two above, and the first day's own.
       expect(screen.getAllByTestId("calendar-group-pill")).toHaveLength(3);
     });
@@ -481,6 +485,46 @@ describe(CalendarAllDay, () => {
 
       expect(week?.getAttribute("aria-expanded")).toBe("true");
       expect(day?.getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("has a button named for the week, and the days' row one named for its days", () => {
+      render(ui({ days: DAYS, groups: SHARED, mode: "grouped" }));
+
+      expect(
+        screen
+          .getAllByTestId("calendar-all-day-control")
+          .map((control) => control.textContent),
+      ).toStrictEqual(["W10", "Mar 3-4"]);
+    });
+
+    it("changes the state of its own row alone from its button", () => {
+      render(<Stepped days={DAYS} />);
+      fireEvent.click(screen.getByRole("button", { name: /^W10: Name/u }));
+
+      expect(screen.getByRole("button", { name: /^W10: Card/u })).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: /^Mar 3-4: Name/u }),
+      ).toBeDefined();
+      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "false"]);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4: Name/u }));
+
+      expect(opened("Aspect, 1 events")).toStrictEqual(["true", "true"]);
+
+      fireEvent.click(screen.getByRole("button", { name: /^Mar 3-4: Card/u }));
+
+      expect(screen.getByRole("button", { name: /^W10: Card/u })).toBeDefined();
+    });
+
+    it("sets both rows from either button's menu", () => {
+      render(<Stepped days={DAYS} />);
+      fireEvent.contextMenu(screen.getByRole("button", { name: /^W10: /u }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Icon" }));
+
+      expect(screen.getByRole("button", { name: /^W10: Icon/u })).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: /^Mar 3-4: Icon/u }),
+      ).toBeDefined();
     });
 
     it("opens as cards with the columns when the row arrives expanded", () => {

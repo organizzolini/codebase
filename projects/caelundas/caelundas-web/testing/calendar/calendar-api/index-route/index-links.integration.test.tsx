@@ -738,9 +738,9 @@ describe("index", () => {
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^W\d+: Name/u }),
+      await screen.findByRole("button", { name: /^Mar 1-7: Name/u }),
     );
-    await screen.findByRole("button", { name: /^W\d+: Card/u });
+    await screen.findByRole("button", { name: /^Mar 1-7: Card/u });
 
     expect(router.state.location.search).toMatchObject({
       display: ["colors", "all-day-expanded"],

@@ -1,4 +1,3 @@
-import { usePlaceMode } from "../../hooks/use-place-mode/use-place-mode";
 import { useBandGroups } from "../calendar-month-grid/components/calendar-period-band/hooks/use-band-groups/use-band-groups";
 
 import {
@@ -9,6 +8,7 @@ import {
 import { CalendarAllDayCell } from "./components/calendar-all-day-cell/calendar-all-day-cell";
 import { CalendarAllDayControl } from "./components/calendar-all-day-control/calendar-all-day-control";
 import { useAllDayColumns } from "./hooks/use-all-day-columns/use-all-day-columns";
+import { useAllDayModes } from "./hooks/use-all-day-modes/use-all-day-modes";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
 import type { AllDayMode } from "./calendar-all-day.types";
@@ -31,7 +31,7 @@ export interface CalendarAllDayProperties {
 // 🧩 Component
 
 /**
- * Renders the all-day row beside its one button, under a row of what runs through the whole week.
+ * Renders the all-day row under a row of what runs through the whole week, each beside its own button.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
@@ -46,19 +46,18 @@ export function CalendarAllDay(
   } = properties;
 
   // 🪝 Hooks
-  const { formatAllDayLabel } = useAllDay();
+  const { formatAllDayLabel, formatAllWeekLabel } = useAllDay();
   const { toBandGroups } = useBandGroups({ groupColors, timeZone });
   const { columns, week } = useAllDayColumns({ days, timeZone, toBandGroups });
-  const { changeMode } = usePlaceMode({
+  const { changeDaysMode, changeWeekMode, setAll, weekMode } = useAllDayModes({
+    columns,
     mode,
     onModeChange,
-    // A week still to be read has nothing to open.
-    places: [...(week?.groups ? [week] : []), ...columns].map(
-      ({ place }) => place,
-    ),
+    week,
   });
 
   // 🏗 Setup
+  const dates = columns.map((column) => column.day);
 
   // 💪 Handlers
 
@@ -77,17 +76,22 @@ export function CalendarAllDay(
         <div
           aria-label={ALL_WEEK_NAME}
           className="flex min-h-9 min-w-0 border-b"
+          data-mode={weekMode}
           role="group"
         >
-          <div className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1`}>
-            <span className="flex h-6 items-center justify-center text-xs whitespace-nowrap">
-              {ALL_WEEK_NAME}
-            </span>
+          <div className={`${ALL_DAY_GUTTER_CLASS_NAME} py-1.5`}>
+            <CalendarAllDayControl
+              className="w-full"
+              label={formatAllWeekLabel(dates)}
+              mode={weekMode}
+              onModeChange={changeWeekMode}
+              onSetAll={setAll}
+            />
           </div>
           <CalendarAllDayCell
             className="min-w-0 flex-1 overflow-y-auto p-1"
             groups={week.groups}
-            mode={mode}
+            mode={weekMode}
             place={week.place}
             timeZone={timeZone}
           />
@@ -100,9 +104,10 @@ export function CalendarAllDay(
         >
           <CalendarAllDayControl
             className="w-full"
-            label={formatAllDayLabel(columns.map((column) => column.day))}
+            label={formatAllDayLabel(dates)}
             mode={mode}
-            onModeChange={changeMode}
+            onModeChange={changeDaysMode}
+            onSetAll={week === null ? undefined : setAll}
           />
         </div>
         <div
