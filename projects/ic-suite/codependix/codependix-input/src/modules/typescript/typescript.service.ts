@@ -1,9 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { TypescriptImportGraphService } from "./modules/typescript-import-graph/typescript-import-graph.service";
+import { TypescriptLoaderService } from "./modules/typescript-loader/typescript-loader.service";
 import { TypescriptProjectService } from "./modules/typescript-project/typescript-project.service";
 
 import type { ProjectFolder } from "../project-files/project-files.types";
+import type { ImportFileArguments } from "./modules/typescript-loader/typescript-loader.types";
 import type {
   TypescriptProject,
   TypescriptProjectProgram,
@@ -14,7 +16,7 @@ import type { TypescriptImportGraph } from "@codependix/interface";
 /**
  * The `typescript` module's public surface: discovers TypeScript projects, builds their
  * `ts.Program`s, and builds and renders their file-level import graphs. A facade over
- * `TypescriptProjectService` and `TypescriptImportGraphService`.
+ * `TypescriptProjectService`, `TypescriptImportGraphService` and `TypescriptLoaderService`.
  */
 @Injectable()
 /* v8 ignore stop */
@@ -23,6 +25,7 @@ export class TypescriptService {
 
   constructor(
     private readonly typescriptImportGraphService: TypescriptImportGraphService,
+    private readonly typescriptLoaderService: TypescriptLoaderService,
     private readonly typescriptProjectService: TypescriptProjectService,
   ) {}
 
@@ -56,5 +59,12 @@ export class TypescriptService {
       projects,
       projectTsconfigPath,
     );
+  }
+
+  /** Imports one TypeScript file and all it leads to, decorators included. */
+  async importFile(
+    args: ImportFileArguments,
+  ): Promise<Record<string, unknown>> {
+    return this.typescriptLoaderService.importFile(args);
   }
 }

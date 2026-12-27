@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ProjectFilesService } from "@codependix/input";
+import { ProjectFilesService, TypescriptService } from "@codependix/input";
 import { createMock } from "@golevelup/ts-vitest";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,15 @@ import { NestjsProjectService } from "./nestjs-project.service";
 import type { NestjsProject } from "./nestjs-project.types";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { INestApplicationContext } from "@nestjs/common";
+
+/** Imports a module file as the test runner compiles it. */
+const LOADER = {
+  provide: TypescriptService,
+  useValue: {
+    importFile: async ({ fileName }: { fileName: string }): Promise<unknown> =>
+      import(fileName),
+  },
+};
 
 /** Paths the mocked workspace reports as existing. */
 const existingPaths = new Set<string>();
@@ -76,7 +85,7 @@ describe(NestjsProjectService, () => {
   beforeAll(async () => {
     ({ instance: service, logger } = await buildTestingModule(
       NestjsProjectService,
-      { providers: [ProjectFilesService] },
+      { providers: [LOADER, ProjectFilesService] },
     ));
   });
 
@@ -91,7 +100,7 @@ describe(NestjsProjectService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NestjsProjectService, {
-      providers: [ProjectFilesService],
+      providers: [LOADER, ProjectFilesService],
     });
 
     expect(instance).toBeInstanceOf(NestjsProjectService);
@@ -99,7 +108,7 @@ describe(NestjsProjectService, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(NestjsProjectService, {
-      providers: [ProjectFilesService],
+      providers: [LOADER, ProjectFilesService],
     });
   });
 
@@ -138,6 +147,7 @@ describe(NestjsProjectService, () => {
             name: "caelundas",
             nestedRoots: ["/workspace/nested"],
           },
+          "tsconfig.json",
           {
             export: "CaelundasModule",
             file: "src/caelundas.module.ts",
@@ -149,14 +159,15 @@ describe(NestjsProjectService, () => {
         nestedRoots: ["/workspace/nested"],
         rootModuleExport: "CaelundasModule",
         rootModuleFile: path.join(absoluteRoot, "src/caelundas.module.ts"),
+        tsconfigPath: path.join(absoluteRoot, "tsconfig.json"),
       });
     });
 
     it("leaves the root module undefined for a project the configuration does not name", () => {
-      const project = service.describeProject({
-        absoluteRoot: "/workspace/packages/logging",
-        name: "logger",
-      });
+      const project = service.describeProject(
+        { absoluteRoot: "/workspace/packages/logging", name: "logger" },
+        "tsconfig.json",
+      );
 
       expect(project.rootModuleFile).toBeUndefined();
       expect(project.rootModuleExport).toBeUndefined();
@@ -178,7 +189,7 @@ describe(NestjsProjectService, () => {
             tags: ["framework:react"],
           },
         ],
-        {},
+        { nestjsRootModules: {}, projectTsconfigPath: "tsconfig.json" },
       );
 
       expect(discovered.map((project) => project.name)).toStrictEqual([
@@ -203,7 +214,13 @@ describe(NestjsProjectService, () => {
           },
         ],
         {
-          caelundas: { export: "MainModule", file: "src/caelundas.module.ts" },
+          nestjsRootModules: {
+            caelundas: {
+              export: "MainModule",
+              file: "src/caelundas.module.ts",
+            },
+          },
+          projectTsconfigPath: "tsconfig.json",
         },
       );
 
@@ -214,6 +231,7 @@ describe(NestjsProjectService, () => {
           nestedRoots: [],
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          tsconfigPath: "/workspace/packages/logging/tsconfig.json",
         },
         {
           absoluteRoot: "/workspace/applications/caelundas",
@@ -224,6 +242,7 @@ describe(NestjsProjectService, () => {
             "/workspace/applications/caelundas",
             "src/caelundas.module.ts",
           ),
+          tsconfigPath: "/workspace/applications/caelundas/tsconfig.json",
         },
       ]);
     });
@@ -244,6 +263,7 @@ describe(NestjsProjectService, () => {
           rootModuleFile === undefined
             ? undefined
             : path.join(process.cwd(), rootModuleFile),
+        tsconfigPath: path.join(process.cwd(), "tsconfig.json"),
       };
     }
 

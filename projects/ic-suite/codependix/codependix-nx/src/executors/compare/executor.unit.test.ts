@@ -16,10 +16,6 @@ import type { CodependixComparison } from "@codependix/interface";
 import type { ExecutorContext } from "@nx/devkit";
 import type { MockInstance } from "vitest";
 
-vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
-  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
-}));
-
 /** A comparison that found nothing. */
 const COMPARISON: CodependixComparison = {
   graphs: {

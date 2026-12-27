@@ -60,15 +60,9 @@ export default {
 
 The executors run `@codependix/core`'s run in the Nx process, so the workspace
 installs nothing but this plugin. The run imports each NestJS project's
-TypeScript sources and constructor injection there reads decorator metadata,
-so this plugin registers swc's ESM loader (`@swc-node/register/esm`) once per
-process to load the analyzed NestJS modules with decorator metadata. That loader
-stays for the rest of the Nx process and also applies to other `.ts` imports in
-it, and Node prints one DEP0205 deprecation warning per process. The CommonJS
-hook is registered for each run and unregistered when the last overlapping run
-ends. The batch executor runs its configuration groups sequentially. The workspace
-root does need a `tsconfig.json` that emits decorator metadata: the hooks read
-it from the working directory.
+TypeScript sources itself, decorators and their metadata included, under the
+tsconfig at `projectTsconfigPath`, and compiles nothing else in the process.
+The batch executor runs its configuration groups sequentially.
 
 ## Usage
 
@@ -176,12 +170,9 @@ verdict, a change to that code would otherwise replay every cached pass:
   everything it depends on, so the `@codependix/*` packages beneath those are
   covered too.
 - In either case, `{workspaceRoot}/tsconfig.json` and every tsconfig it
-  `extends`. The hooks (`@swc-node/register`) take its compiler options —
-  `emitDecoratorMetadata` among them, which decides how NestJS sources
-  compile — from `SWC_NODE_PROJECT` or `TS_NODE_PROJECT`, else from the
-  `tsconfig.json` in the gate's working directory, the workspace root, and
-  never from a package's own. That file reaches its bases through `extends`,
-  so inference follows the chain much as TypeScript resolves it — a string
+  `extends`. A project's own tsconfig, which decides how its imports resolve
+  and how its NestJS modules compile, usually shares those bases and is
+  hashed with the project. Inference follows the chain much as TypeScript resolves it — a string
   or an array, through every level, comments and trailing commas allowed,
   `.json` appended to a path naming no file, and a bare package name taken
   to its `tsconfig.json` or its `exports` (not to a `tsconfig` field in its
@@ -203,9 +194,8 @@ verdict, a change to that code would otherwise replay every cached pass:
   - A base outside the workspace, or a package base that resolves to no file,
     cannot be named by any input, and is skipped with a warning.
 
-  A `SWC_NODE_PROJECT` or `TS_NODE_PROJECT` pointing elsewhere is not
-  followed: add that file to the target's inputs yourself. Nor does a
-  gitignored base, such as a generated framework tsconfig, invalidate
+  A base that only projects' own tsconfigs extend is not followed: add that
+  file to the target's inputs yourself. Nor does a gitignored base, such as a generated framework tsconfig, invalidate
   anything: it is named, but Nx's file map leaves ignored files out.
 
 Each workspace package is resolved on its own, through its entry rather than

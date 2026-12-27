@@ -33,6 +33,8 @@ export interface NestjsProject extends ProjectFolder {
    * Undefined for a library, whose container is synthetic.
    */
   readonly rootModuleFile: string | undefined;
+  /** Absolute path of the TypeScript configuration its modules compile under. */
+  readonly tsconfigPath: string;
 }
 
 /**

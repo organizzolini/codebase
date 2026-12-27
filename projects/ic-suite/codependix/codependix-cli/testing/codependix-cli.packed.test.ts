@@ -120,6 +120,46 @@ describe("the packed codependix command", () => {
     );
   }
 
+  /**
+   * A NestJS project as an npm workspace has it: no Nx tag, no root tsconfig, extensionless imports and constructor injection.
+   */
+  function nestjsFiles(imports: string): Record<string, string> {
+    return {
+      ...projectFiles("web", []),
+      "packages/web/package.json": JSON.stringify({ name: "web" }),
+      "packages/web/project.json": JSON.stringify({
+        name: "web",
+        tags: ["framework:nestjs"],
+      }),
+      "packages/web/src/app.module.ts": `import { Module } from "@nestjs/common";
+import { UsersModule } from "./users.module";
+
+@Module({ imports: [${imports}] })
+export class AppModule {}
+`,
+      "packages/web/src/users.module.ts": `import { Injectable, Module } from "@nestjs/common";
+import { ModuleRef } from "@nestjs/core";
+
+@Injectable()
+class UsersService {
+  constructor(private readonly moduleRef: ModuleRef) {}
+}
+
+@Module({ providers: [UsersService] })
+export class UsersModule {}
+`,
+    };
+  }
+
+  /** Links the installed NestJS into a workspace, as an install there would. */
+  function installNestjs(directory: string): void {
+    fs.rmSync(path.join(directory, "node_modules"), { recursive: true });
+    fs.symlinkSync(
+      path.join(packed.directory, "node_modules"),
+      path.join(directory, "node_modules"),
+    );
+  }
+
   /** Runs the installed binary from `directory`, which is outside the sandbox. */
   async function codependix(
     directory: string,
@@ -237,6 +277,44 @@ describe("the packed codependix command", () => {
     expect(
       fs.readFileSync(path.join(directory, "packages/a/README.md"), "utf8"),
     ).toContain("`codependix measure --write`");
+  });
+
+  it("reads decorated modules on both sides of a comparison, with no loader", async () => {
+    expect.hasAssertions();
+
+    const directory = writeRepository(
+      nestjsFiles(""),
+      nestjsFiles("UsersModule"),
+      {
+        boundaries: {
+          nestjsModules: [
+            {
+              from: { path: ["src/app.module.ts"] },
+              kind: "forbid",
+              name: "app-alone",
+              to: { path: ["src/users.module.ts"] },
+            },
+          ],
+        },
+      },
+    );
+    installNestjs(directory);
+
+    const measured = await codependix(directory, [
+      "measure",
+      "--format",
+      "json",
+    ]);
+
+    expect(measured.stderr).toContain("app-alone");
+    expect(measured.exitCode).toBe(1);
+    expect(JSON.parse(measured.stdout)).toHaveProperty("boundaries");
+
+    const compared = await codependix(directory, ["compare"]);
+
+    expect(compared.stderr).not.toContain("could not be built");
+    expect(compared.exitCode).toBe(0);
+    expect(compared.stdout).toContain("UsersModule");
   });
 
   it("never passes rules it had no project to judge on", async () => {

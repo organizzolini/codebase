@@ -141,6 +141,7 @@ export function describeProjectAt(absoluteRoot: string): NestjsProject {
 
   return nestjsProjectService.describeProject(
     { absoluteRoot, name },
+    "tsconfig.json",
     EXAMPLE_ROOT_MODULES[name],
   );
 }

@@ -17,6 +17,10 @@ declares — see [`@codependix/core`](../codependix-core/README.md).
 pnpm add --filter <project> --save-dev @codependix/cli
 ```
 
+It needs Node.js 22.15 or newer. NestJS modules written in TypeScript are
+imported as they are, decorators included, under the project's own tsconfig: no
+build, loader, or `NODE_OPTIONS` is needed.
+
 ```bash
 codependix measure --config configuration/ic-suite/codependix.config.ts
 ```

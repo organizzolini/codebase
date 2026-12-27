@@ -2,7 +2,6 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 
 import { MainModule } from "../../codependix-nx.module";
-import { registerTranspiler } from "../gate/gate-transpiler.utilities";
 
 import {
   PLUGIN_CONTEXT_GLOBAL_KEY,
@@ -15,33 +14,12 @@ import type { INestApplicationContext } from "@nestjs/common";
 
 // 🌎 Public Functions
 
-/**
- * Boots a run's context, apart from the cached one, under the transpiler hooks. Closing it
- * unregisters them.
- */
+/** Boots a run's context, apart from the cached one. */
 export async function openRunContext(): Promise<INestApplicationContext> {
-  const unregister = registerTranspiler();
-
-  try {
-    const context = await NestFactory.createApplicationContext(
-      MainModule,
-      PLUGIN_CONTEXT_OPTIONS,
-    );
-    const close = context.close.bind(context);
-
-    return Object.assign(context, {
-      close: async (): Promise<void> => {
-        try {
-          await close();
-        } finally {
-          unregister();
-        }
-      },
-    });
-  } catch (error) {
-    unregister();
-    throw error;
-  }
+  return NestFactory.createApplicationContext(
+    MainModule,
+    PLUGIN_CONTEXT_OPTIONS,
+  );
 }
 
 /** Resolves the service behind target inference. */

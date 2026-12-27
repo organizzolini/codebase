@@ -35,6 +35,7 @@ export { PythonModule } from "./modules/python/python.module";
 export { PythonService } from "./modules/python/python.service";
 export type { PythonProject } from "./modules/python/python.types";
 export { TypescriptImportGraphService } from "./modules/typescript/modules/typescript-import-graph/typescript-import-graph.service";
+export { TypescriptLoaderService } from "./modules/typescript/modules/typescript-loader/typescript-loader.service";
 export { TypescriptProjectService } from "./modules/typescript/modules/typescript-project/typescript-project.service";
 export { TypescriptModule } from "./modules/typescript/typescript.module";
 export { TypescriptService } from "./modules/typescript/typescript.service";

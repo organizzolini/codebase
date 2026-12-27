@@ -1,4 +1,4 @@
-import { ProjectFilesModule } from "@codependix/input";
+import { ProjectFilesModule, TypescriptModule } from "@codependix/input";
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
@@ -9,7 +9,7 @@ import { NestjsProjectService } from "./nestjs-project.service";
 @Module({
   controllers: [],
   exports: [NestjsProjectService],
-  imports: [LoggerModule, ProjectFilesModule],
+  imports: [LoggerModule, ProjectFilesModule, TypescriptModule],
   providers: [NestjsProjectService],
 })
 export class NestjsProjectModule {}

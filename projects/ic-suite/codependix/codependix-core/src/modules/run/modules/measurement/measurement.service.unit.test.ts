@@ -27,6 +27,7 @@ const NESTJS_PROJECT = {
   name: "app",
   rootModuleExport: undefined,
   rootModuleFile: undefined,
+  tsconfigPath: "/workspace/tsconfig.json",
 };
 
 const TYPESCRIPT_PROJECT = {

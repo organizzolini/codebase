@@ -426,6 +426,7 @@ describe(WorkspaceGraphsService, () => {
           name: "codependix-cli",
           rootModuleExport: undefined,
           rootModuleFile: undefined,
+          tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockResolvedValue([]);
@@ -437,6 +438,7 @@ describe(WorkspaceGraphsService, () => {
         name: "codependix-cli",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       });
       expect(moduleGraphService.buildGraph).toHaveBeenCalledWith(
         [],

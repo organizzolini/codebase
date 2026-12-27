@@ -141,6 +141,7 @@ describe(PathQueryService, () => {
         name: "package-a",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ];
     nestjsProjectService.exploreProject = vi

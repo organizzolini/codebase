@@ -89,7 +89,7 @@ export class MeasurementService {
     projects: NxProject[],
   ): Measured<NestjsProject, Promise<BuiltModuleGraph>>[] {
     return this.nestjsProjectService
-      .discoverProjects(projects, context.configuration.nestjsRootModules)
+      .discoverProjects(projects, context.configuration)
       .map((project) => ({
         ...project,
         read: async () =>

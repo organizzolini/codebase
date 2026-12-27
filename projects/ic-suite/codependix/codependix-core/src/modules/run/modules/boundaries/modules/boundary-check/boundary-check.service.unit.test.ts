@@ -241,6 +241,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: undefined,
         rootModuleFile: undefined,
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(pythonService.discoverProjects).mockReturnValue([
@@ -305,6 +306,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(moduleGraphService.buildGraph).mockReturnValue({
@@ -328,12 +330,14 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        tsconfigPath: "/workspace/tsconfig.json",
       },
       {
         absoluteRoot: "/workspace/packages/b",
         name: "b",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(
@@ -372,6 +376,7 @@ describe(BoundaryCheckService, () => {
         name: "a",
         rootModuleExport: "MainModule",
         rootModuleFile: "src/main.ts",
+        tsconfigPath: "/workspace/tsconfig.json",
       },
     ]);
     vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(
@@ -748,6 +753,7 @@ describe(BoundaryCheckService, () => {
           ...DEPENDENCY,
           rootModuleExport: "MainModule",
           rootModuleFile: "src/main.ts",
+          tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(
@@ -786,6 +792,7 @@ describe(BoundaryCheckService, () => {
           name: "a",
           rootModuleExport: "MainModule",
           rootModuleFile: "src/main.ts",
+          tsconfigPath: "/workspace/tsconfig.json",
         },
       ]);
       vi.mocked(nestjsProjectService.exploreProject).mockRejectedValueOnce(

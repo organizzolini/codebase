@@ -24,6 +24,7 @@ import {
   PythonProjectService,
   PythonService,
   TypescriptImportGraphService,
+  TypescriptLoaderService,
   TypescriptProjectService,
   TypescriptService,
 } from "@codependix/input";
@@ -69,12 +70,6 @@ export const workspaceGraphService = new WorkspaceGraphService(
 /** Lists a project's files and joins their imports into a graph. */
 const projectFilesService = new ProjectFilesService();
 
-/** Explores a NestJS project's container in preview mode. */
-export const nestjsProjectService = new NestjsProjectService(
-  logger,
-  projectFilesService,
-);
-
 /** Reduces an explored container to a module graph and renders it. */
 export const moduleGraphService = new ModuleGraphService();
 
@@ -87,7 +82,15 @@ export const typescriptService = new TypescriptService(
     projectFilesService,
     typescriptProjectService,
   ),
+  new TypescriptLoaderService(),
   typescriptProjectService,
+);
+
+/** Explores a NestJS project's container in preview mode. */
+export const nestjsProjectService = new NestjsProjectService(
+  logger,
+  projectFilesService,
+  typescriptService,
 );
 
 /** Discovers Python projects and lists each one's source files. */

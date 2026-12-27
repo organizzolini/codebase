@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TypescriptImportGraphService } from "./modules/typescript-import-graph/typescript-import-graph.service";
+import { TypescriptLoaderService } from "./modules/typescript-loader/typescript-loader.service";
 import { TypescriptProjectService } from "./modules/typescript-project/typescript-project.service";
 import { TypescriptService } from "./typescript.service";
 
@@ -16,10 +17,12 @@ import type { TypescriptImportGraph } from "@codependix/interface";
 describe(TypescriptService, () => {
   let service: TypescriptService;
   let typescriptImportGraphService: TypescriptImportGraphService;
+  let typescriptLoaderService: TypescriptLoaderService;
   let typescriptProjectService: TypescriptProjectService;
 
   beforeAll(async () => {
     typescriptImportGraphService = createMock<TypescriptImportGraphService>();
+    typescriptLoaderService = createMock<TypescriptLoaderService>();
     typescriptProjectService = createMock<TypescriptProjectService>();
 
     ({ instance: service } = await buildTestingModule(TypescriptService, {
@@ -27,6 +30,10 @@ describe(TypescriptService, () => {
         {
           provide: TypescriptImportGraphService,
           useValue: typescriptImportGraphService,
+        },
+        {
+          provide: TypescriptLoaderService,
+          useValue: typescriptLoaderService,
         },
         {
           provide: TypescriptProjectService,
@@ -42,6 +49,10 @@ describe(TypescriptService, () => {
         {
           provide: TypescriptImportGraphService,
           useValue: typescriptImportGraphService,
+        },
+        {
+          provide: TypescriptLoaderService,
+          useValue: typescriptLoaderService,
         },
         {
           provide: TypescriptProjectService,
@@ -92,5 +103,17 @@ describe(TypescriptService, () => {
       projects,
       "configuration/tsconfig.json",
     );
+  });
+
+  it("delegates importFile to TypescriptLoaderService", async () => {
+    expect.hasAssertions();
+
+    const args = { fileName: "/a/src/a.module.ts", tsconfigPath: "/a.json" };
+    const loaded = { AModule: TypescriptService };
+
+    vi.mocked(typescriptLoaderService.importFile).mockResolvedValue(loaded);
+
+    await expect(service.importFile(args)).resolves.toBe(loaded);
+    expect(typescriptLoaderService.importFile).toHaveBeenCalledWith(args);
   });
 });

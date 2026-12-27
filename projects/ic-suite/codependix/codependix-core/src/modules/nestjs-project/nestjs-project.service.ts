@@ -1,7 +1,6 @@
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
-import { ProjectFilesService } from "@codependix/input";
+import { ProjectFilesService, TypescriptService } from "@codependix/input";
 import { Injectable } from "@nestjs/common";
 import { ModulesContainer, NestFactory } from "@nestjs/core";
 
@@ -22,7 +21,10 @@ import type {
   NestjsProject,
   NestjsRootModule,
 } from "./nestjs-project.types";
-import type { ProjectFolder } from "@codependix/input";
+import type {
+  ProjectFolder,
+  ResolvedCodependixConfiguration,
+} from "@codependix/input";
 import type {
   DynamicModule,
   INestApplicationContext,
@@ -42,6 +44,7 @@ export class NestjsProjectService {
   constructor(
     private readonly logger: LoggerService,
     private readonly projectFilesService: ProjectFilesService,
+    private readonly typescriptService: TypescriptService,
   ) {
     this.logger.setContext(NestjsProjectService.name);
   }
@@ -64,7 +67,7 @@ export class NestjsProjectService {
     // evaluated twice yields two classes of one name, and the container then
     // counts one more module than the project defines.
     for (const file of moduleFiles) {
-      loadedClasses.push(...(await this.loadModuleClasses(file)));
+      loadedClasses.push(...(await this.loadModuleClasses(file, project)));
     }
 
     return SyntheticRootModule.forModules(loadedClasses);
@@ -120,21 +123,23 @@ export class NestjsProjectService {
     });
   }
 
-  /**
-   * Imports a module file by path. A CommonJS host turns `import()` into `require()`, which takes
-   * no file URL; only Windows needs one for a native import.
-   */
+  /** Imports a module file as its project compiles it. */
   private async importModuleFile(
-    file: string,
+    fileName: string,
+    { tsconfigPath }: NestjsProject,
   ): Promise<Record<string, Type<unknown> | undefined>> {
-    return (await import(
-      process.platform === "win32" ? pathToFileURL(file).href : file
-    )) as Record<string, Type<unknown> | undefined>;
+    return (await this.typescriptService.importFile({
+      fileName,
+      tsconfigPath,
+    })) as Record<string, Type<unknown> | undefined>;
   }
 
   /** Imports a module file and returns every module class it exports. */
-  private async loadModuleClasses(file: string): Promise<Type<unknown>[]> {
-    const loaded = await this.importModuleFile(file);
+  private async loadModuleClasses(
+    file: string,
+    project: NestjsProject,
+  ): Promise<Type<unknown>[]> {
+    const loaded = await this.importModuleFile(file, project);
 
     return Object.entries(loaded)
       .filter(
@@ -146,10 +151,11 @@ export class NestjsProjectService {
 
   /** Imports a root module file and returns the module class it exports. */
   private async loadRootModule(
+    project: NestjsProject,
     rootModuleFile: string,
     rootModuleExport: string,
   ): Promise<Type<unknown>> {
-    const loaded = await this.importModuleFile(rootModuleFile);
+    const loaded = await this.importModuleFile(rootModuleFile, project);
     const rootModule = loaded[rootModuleExport];
 
     if (typeof rootModule !== "function") {
@@ -166,6 +172,7 @@ export class NestjsProjectService {
   /** Describes a project, noting whether it bootstraps a root module. */
   describeProject(
     { absoluteRoot, name, nestedRoots }: ProjectFolder,
+    projectTsconfigPath: string,
     rootModule?: NestjsRootModule,
   ): NestjsProject {
     return {
@@ -177,6 +184,7 @@ export class NestjsProjectService {
         rootModule === undefined
           ? undefined
           : path.join(absoluteRoot, rootModule.file),
+      tsconfigPath: path.join(absoluteRoot, projectTsconfigPath),
     };
   }
 
@@ -185,12 +193,22 @@ export class NestjsProjectService {
    */
   discoverProjects(
     projects: (ProjectFolder & { tags: string[] })[],
-    rootModules: Readonly<Record<string, NestjsRootModule>>,
+    {
+      nestjsRootModules,
+      projectTsconfigPath,
+    }: Pick<
+      ResolvedCodependixConfiguration,
+      "nestjsRootModules" | "projectTsconfigPath"
+    >,
   ): NestjsProject[] {
     return projects
       .filter((project) => this.isNestjsProject(project))
       .map((project) =>
-        this.describeProject(project, rootModules[project.name]),
+        this.describeProject(
+          project,
+          projectTsconfigPath,
+          nestjsRootModules[project.name],
+        ),
       );
   }
 
@@ -202,7 +220,7 @@ export class NestjsProjectService {
     const rootModule =
       rootModuleFile === undefined || rootModuleExport === undefined
         ? await this.buildSyntheticRootModule(project)
-        : await this.loadRootModule(rootModuleFile, rootModuleExport);
+        : await this.loadRootModule(project, rootModuleFile, rootModuleExport);
     const declaringFiles = new Map(
       [...(await this.listModuleClasses(project))].map(
         ([moduleClass, file]) => [moduleClass.name, file],
@@ -260,7 +278,7 @@ export class NestjsProjectService {
       const relativePath = path
         .relative(project.absoluteRoot, file)
         .replaceAll("\\", "/");
-      const loadedClasses = await this.loadModuleClasses(file);
+      const loadedClasses = await this.loadModuleClasses(file, project);
 
       for (const moduleClass of loadedClasses) {
         declaringFiles.set(moduleClass, relativePath);

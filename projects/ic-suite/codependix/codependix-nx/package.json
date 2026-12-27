@@ -11,8 +11,6 @@
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/core": "catalog:ic-suite",
     "@nx/devkit": "catalog:",
-    "@swc-node/register": "catalog:",
-    "@swc/core": "catalog:",
     "reflect-metadata": "catalog:",
     "semver": "catalog:",
     "zod": "catalog:"

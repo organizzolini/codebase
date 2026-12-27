@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   captureOutput,
@@ -13,10 +13,6 @@ import measureExecutor from "./executor";
 import type { GateOptions } from "../../modules/gate/gate.types";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext, TaskGraph } from "@nx/devkit";
-
-vi.mock("../../modules/gate/gate-transpiler.utilities", () => ({
-  registerTranspiler: (): (() => void) => vi.fn<() => void>(),
-}));
 
 /** Long enough for one cold run on a slow CI runner. */
 const RUN_TIMEOUT = 180_000;

@@ -27,9 +27,8 @@ required, and the last two must match the workspace configuration.
 `measureTargetName` defaults to `codependix-measure`, `compareTargetName` to
 `codependix-compare`; the retired `gateTargetName` is refused. Measure executor options are
 `configuration` (a different configuration path, not Nx's own flag),
-`projects`, `tags`, and `dependencies` (`false` judges the project alone). The
-gate registers its own `@swc-node/register` hooks, but the workspace root needs
-a `tsconfig.json` emitting decorator metadata.
+`projects`, `tags`, and `dependencies` (`false` judges the project alone). NestJS
+modules are imported with no loader of yours: see [failures.md](failures.md).
 
 The gate is cached; one selecting anything other than its own project is
 refused unless the target sets `cache: false`.

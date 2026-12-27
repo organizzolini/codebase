@@ -81,13 +81,10 @@ application is rooted in its `rootModules` entry; a library is rooted in a
 synthetic module built from every `*.module.ts` it defines, so a module file
 that cannot be imported alone fails a library an application would not notice.
 
-Not fixes: starting or seeding a database, or building the project first. If
-the CLI runs from TypeScript through another loader, check that decorator
-metadata survives: constructor injection reads metadata plain type-stripping
-erases, and the failure looks like a container unable to resolve its own
-providers. The published binary and the Nx gate register a decorator-preserving
-loader themselves; a hand-rolled invocation must too, and the workspace root's
-`tsconfig.json` must emit decorator metadata.
+Not fixes: starting or seeding a database, building the project first, or a
+TypeScript loader in `NODE_OPTIONS`. codependix compiles the modules it imports
+itself, decorators and their metadata included, under the project's own tsconfig,
+so its path aliases apply. It needs Node.js 22.15 or newer for that.
 
 ## Rules, but no project to judge
 

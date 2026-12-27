@@ -14,16 +14,8 @@ The measure executor runs `@codependix/core`'s `RunService.measureWorkspace` **i
 process**, over a NestJS application context it opens for the run and closes
 in `finally`, a failed run included. Nothing spawns: findings come back as a
 `MeasureRun` value, judged by `GateService`. The run imports each NestJS project's
-TypeScript, and constructor injection there needs decorator metadata, which
-Nx's own transpiler hook no longer provides once the plugin is loaded. So
-`openRunContext` (`plugin-context.utilities.ts`) registers the
-`@swc-node/register` hooks (`gate-transpiler.utilities.ts`). The ESM loader
-(`module.register`) is registered once per process, flagged on `globalThis`, and
-cannot be undone: it stays for the rest of that Nx process, also applies to
-other `.ts` imports in it, and Node prints one DEP0205 warning per process. The
-CommonJS hook is reference-counted, so overlapping contexts share one
-registration and the last to close unregisters it. `tsx` and esbuild
-silently break the metadata.
+TypeScript, decorator metadata included, through `TypescriptLoaderService` of
+`@codependix/input`, so this plugin registers no loader.
 
 The run builds over the project's Nx dependency closure and fails
 only on a finding charged to the project; this plugin adds selection and
@@ -61,7 +53,6 @@ is bundled into the published build.
   cached on `globalThis` for plugin inference, and opened afresh for each executor run
 - **Nx**: `@nx/devkit` — `createNodes`, two executors, and
   Nx's `logger` for warnings
-- **Transpiler**: `@swc-node/register`, ESM loader once per process, CommonJS hook per run
 - **Language**: Strict TypeScript
 
 This plugin departs from the other NestJS packages in one way: it has no environment schema, no bootstrap file, and no logger module. Nx calls plugins from bare module-level functions, which bootstrap the context and hand back a service.
@@ -95,7 +86,7 @@ src/
     compare-task/                   # CompareTaskService: one compare run
       modules/affected-projects/    # AffectedProjectsService: the workspace comparison's projects
     batch/                          # BatchService: judges many gate tasks from a few runs
-    gate/                           # GateService: run options, selection, verdict; the swc hooks
+    gate/                           # GateService: run options, selection, verdict
     plugin/                         # PluginService: options and inference
       plugin-context.utilities.ts   # Caches the plugin context; opens a run context
       modules/
@@ -118,10 +109,9 @@ The schema is named by path and listed in `files`, so the tarball ships it.
   through its entry and the manifest that names it; one that cannot be
   located is named in an Nx `logger.warn` and skipped. An installed
   core yields one `externalDependencies` input instead. Never throws.
-- **Tsconfig inputs** (`resolveTsconfigInputs`): `@swc-node/register` reads
-  its options from `tsconfig.json` in the gate's working directory (the
-  workspace root) and every base it `extends`, never from a package's own
-  tsconfig. Each workspace file in that chain is a `{workspaceRoot}` input,
+- **Tsconfig inputs** (`resolveTsconfigInputs`): the workspace root's
+  `tsconfig.json` and every base it `extends`, which projects' own tsconfigs
+  usually share. Each workspace file in that chain is a `{workspaceRoot}` input,
   missing or unparsable ones included; a base under `node_modules`, named by
   package or by path, is an `externalDependencies` entry only when the root
   `package.json` declares its package from a registry, since Nx fails a task naming an
@@ -136,9 +126,7 @@ The schema is named by path and listed in `files`, so the tarball ships it.
   target's effective `projects` or `tags` select any project but its own; such
   a target must set `cache: false`.
 
-Fixtures live under this package's gitignored `tmp/`, never `os.tmpdir()`:
-the swc hooks resolve their helpers from the importing file's directory, so a
-fixture outside the workspace passes on macOS and fails on Linux. The tool
+Fixtures live under this package's gitignored `tmp/`, never `os.tmpdir()`. The tool
 input tests write a fixture closure with real `node_modules` links rather than
 reading this repository's, whose size changes with every new dependency.
 
@@ -151,6 +139,5 @@ resolves bare specifiers by climbing parent directories, so a consumer under
 - [src/modules/batch/batch.service.ts](src/modules/batch/batch.service.ts): The batched gate run
 - [src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts](src/modules/plugin/modules/tool-inputs/tool-inputs.service.ts): Tool inputs
 - [src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts](src/modules/plugin/modules/tsconfig-inputs/tsconfig-inputs.service.ts): Tsconfig inputs
-- [src/modules/gate/gate-transpiler.utilities.ts](src/modules/gate/gate-transpiler.utilities.ts): The swc hooks for a run
 - [executors.json](executors.json): Executor and schema
 - [project.json](project.json): Nx targets
