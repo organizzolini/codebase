@@ -3,9 +3,8 @@ import { NestFactory } from "@nestjs/core";
 import { ExpressAdapter } from "@nestjs/platform-express";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CorsService } from "@codebase/interface";
 import { overrideEnvironment } from "@codebase/testing";
-
-import { CorsService } from "../src/modules/cors/cors.service";
 
 import type { INestApplication } from "@nestjs/common";
 
