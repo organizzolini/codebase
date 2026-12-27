@@ -17,6 +17,7 @@ import {
   EMPTY_SKYFIELD_ALMANAC,
   EMPTY_SKYFIELD_DETAILS,
 } from "../../../src/components/skyfield/hooks/use-skyfield/skyfield.constants";
+import { installPageClock, runPageClock } from "../../browser/page-clock";
 import { installRecordingContext } from "../../browser/recording-context";
 import { dateParameter, sortingParameter } from "../../event-filters";
 import { readLinkSearch, renderCalendarRoute } from "../../render-route";
@@ -45,6 +46,9 @@ const { formatSkyfieldTarget } = renderHook(() => useSkyfieldTargetLinks())
 
 /** The skyfield link on the events' day. */
 export const SKY_LINK = `/?layout=skyfield&${dateParameter("2026-03-04", "2026-03-10")}&${sortingParameter([{ field: "start", order: "ASCENDING" }])}`;
+
+/** Most looks at the camera before it counts as never stopping. */
+const SETTLE_LIMIT_LOOKS = 100;
 
 /** Presses and lifts the primary button on the sky at a point. */
 export async function clickSky(point: { x: number; y: number }): Promise<void> {
@@ -153,6 +157,7 @@ export function readFocus(): { button: string; focus: unknown; title: string } {
  * Renders the route over the mocked sky, measuring text as jsdom does not.
  */
 export async function renderSky(link: string): Promise<void> {
+  installPageClock();
   // jsdom has no such method, so `restoreSky` takes it away again.
   Object.defineProperty(Element.prototype, "setPointerCapture", {
     configurable: true,
@@ -185,27 +190,23 @@ export function restoreSky(): void {
   publishSkyfieldEvents([]);
 }
 
-/** Waits for the camera to stop, and gives the pose it stopped at. */
+/** Runs the sky's animation frames until the camera stops, and gives its pose. */
 export async function settleCamera(): Promise<SkyfieldCameraPose> {
   let last = "";
 
-  // Not testing-library's, which also looks again at every change the loop draws.
-  return vi.waitFor(
-    () => {
-      const pose = getSkyfieldCameraPose();
-      const next = JSON.stringify(pose);
-      const settled = next === last;
+  for (let look = 0; look < SETTLE_LIMIT_LOOKS; look += 1) {
+    await runPageClock(100);
 
-      last = next;
+    const pose = getSkyfieldCameraPose();
+    const next = JSON.stringify(pose);
 
-      if (pose === undefined || !settled) {
-        throw new Error("The camera is still moving");
-      }
-
+    if (pose !== undefined && next === last) {
       return pose;
-    },
-    { interval: 100, timeout: 10_000 },
-  );
+    }
+    last = next;
+  }
+
+  throw new Error("The camera is still moving");
 }
 
 /** The Focus strip. */

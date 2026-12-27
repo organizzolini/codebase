@@ -6,6 +6,8 @@ export default mergeConfig(
   vitestReactConfig,
   defineConfig({
     test: {
+      // Page tests mostly wait, so twice as many files as a CI runner's cores.
+      maxWorkers: 8,
       setupFiles: ["./testing/setup.ts"],
       /**
        * Fifteen seconds per test, where Vitest's default is five: the slowest

@@ -1,12 +1,10 @@
-import {
-  act,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  installPageClock,
+  runPageClock,
+} from "../../../../../testing/browser/page-clock";
 import {
   isCalendarEventsGroupCall,
   isCalendarEventsTotalsCall,
@@ -46,6 +44,10 @@ const LOADED_TEST_ID = {
 // The metric layouts are tested through the `/` route, the way the page uses
 // them, with the mocked API's one small tree of metrics.
 describe("metric layouts", () => {
+  beforeEach(() => {
+    installPageClock();
+  });
+
   it.each([
     ["charts", "Charts"],
     ["totals", "Totals"],
@@ -337,11 +339,7 @@ describe("metric layouts", () => {
           0,
         );
       }, BUILDER_WAIT);
-      await act(async () => {
-        await new Promise((resolve) => {
-          setTimeout(resolve, 500);
-        });
-      });
+      await runPageClock(500);
 
       expect(
         readServedApi().requests.calendarEvents.filter(

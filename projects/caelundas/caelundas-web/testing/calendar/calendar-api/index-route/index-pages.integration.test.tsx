@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
+import { installPageClock } from "../../../browser/page-clock";
 import {
   dateParameter,
   dateRule,
@@ -108,6 +109,10 @@ function readGroupOpenKeys(): string[][] {
 const MANY_DAYS = createDailyEvents("2026-01-01T17:00:00.000Z", 150);
 
 describe("index", () => {
+  beforeEach(() => {
+    installPageClock();
+  });
+
   describe("sky link parameters", () => {
     it("keeps them through the calendar's own navigation", async () => {
       await renderCalendarRoute(
