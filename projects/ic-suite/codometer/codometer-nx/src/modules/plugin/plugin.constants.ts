@@ -13,12 +13,6 @@ export const PLUGIN_CONTEXT_OPTIONS: Readonly<NestApplicationOptions> = {
 /** Every manifest that can make a folder a project. */
 export const PROJECT_MANIFEST_GLOB = "**/{project.json,package.json}";
 
-/** The file that makes a folder an Nx project on its own. */
-export const PROJECT_JSON_FILENAME = "project.json";
-
-/** Manifest that marks a project; fixtures must not invent one. */
-export const PACKAGE_JSON_FILENAME = "package.json";
-
 /** The inputs a source-only measure run judges: every file of the project. */
 export const MEASURE_INPUT = "default";
 

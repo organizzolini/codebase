@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
@@ -12,8 +12,6 @@ import {
   MEASURE_BUILD_MARKDOWN_PATH,
   MEASURE_BUILD_REPORT_PATH,
   MEASURE_INPUT,
-  PACKAGE_JSON_FILENAME,
-  PROJECT_JSON_FILENAME,
 } from "./plugin.constants";
 
 import type { CodometerPluginOptions } from "../options/options.types";
@@ -54,10 +52,12 @@ export class PluginService {
   ): void {
     const workspaceProject = this.workspaceProjectService.find({
       configurationPath,
-      isProject: (projectRoot) =>
-        this.isProject({ projectRoot, workspaceRoot }),
       workspaceRoot,
     });
+
+    if (workspaceProject === undefined) {
+      return;
+    }
 
     targetsByProjectRoot.set(workspaceProject, {
       ...targetsByProjectRoot.get(workspaceProject),
@@ -162,7 +162,9 @@ export class PluginService {
   }: InferTargetsArguments): string[] {
     return [
       ...new Set(projectFiles.map((file) => path.posix.dirname(file))),
-    ].filter((projectRoot) => this.isProject({ projectRoot, workspaceRoot }));
+    ].filter((projectRoot) =>
+      this.workspaceProjectService.isProject({ projectRoot, workspaceRoot }),
+    );
   }
 
   /** The measure targets, and compare's own, of each project holding a configuration. */
@@ -184,38 +186,6 @@ export class PluginService {
           projectRoot,
           this.buildProjectTargets(projectRoot, pluginOptions),
         ]),
-    );
-  }
-
-  /** Whether a `package.json` names a package, which is what makes it a project. */
-  private isNamedPackage(manifestPath: string): boolean {
-    try {
-      const manifest: unknown = JSON.parse(readFileSync(manifestPath, "utf8"));
-
-      return (
-        typeof manifest === "object" &&
-        manifest !== null &&
-        "name" in manifest &&
-        typeof manifest.name === "string" &&
-        manifest.name !== ""
-      );
-    } catch {
-      return false;
-    }
-  }
-
-  /**
-   * Whether a folder is an Nx project. A `package.json` counts only if it names a package; an unnamed one would break the graph.
-   */
-  private isProject(args: {
-    projectRoot: string;
-    workspaceRoot: string;
-  }): boolean {
-    const folder = path.join(args.workspaceRoot, args.projectRoot);
-
-    return (
-      existsSync(path.join(folder, PROJECT_JSON_FILENAME)) ||
-      this.isNamedPackage(path.join(folder, PACKAGE_JSON_FILENAME))
     );
   }
 

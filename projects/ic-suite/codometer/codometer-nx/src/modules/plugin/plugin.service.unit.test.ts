@@ -413,7 +413,9 @@ describe(PluginService, () => {
 
       expect(
         targets.get("tools")?.["codometer-compare"]?.options,
-      ).toStrictEqual({ config: "tools/shared/codometer.workspace.ts" });
+      ).toStrictEqual({
+        config: "tools/shared/codometer.workspace.ts",
+      });
     });
 
     it("fails the graph when the configuration path names a folder", () => {
@@ -448,20 +450,49 @@ describe(PluginService, () => {
       expect(targets.get(".")).toHaveProperty("codometer-measure");
     });
 
-    it("fails the graph when no project holds the configuration", () => {
+    it.each([
+      ["at the root, without a root project", "codometer.workspace.ts"],
+      ["in a plain folder", "tools/shared/codometer.workspace.ts"],
+    ])(
+      "infers the projects' own targets alone for a configuration %s",
+      (_place, configurationPath) => {
+        expect.hasAssertions();
+
+        const { root } = build({
+          "alpha/codometer.config.ts": "",
+          "alpha/project.json": "{}",
+          [configurationPath]: "",
+        });
+        const targets = service.inferTargets({
+          options: { ...OPTIONS, configurationPath },
+          projectFiles: ["alpha/project.json"],
+          workspaceRoot: root,
+        });
+
+        expect([...targets.keys()]).toStrictEqual(["alpha"]);
+        expect(
+          targets.get("alpha")?.["codometer-compare"]?.options,
+        ).toStrictEqual({
+          config: configurationPath,
+          projectDirectory: "alpha",
+        });
+      },
+    );
+
+    it("may be a project declared by a package.json alone", () => {
       expect.hasAssertions();
 
-      expect(() =>
-        infer(
-          {
-            "alpha/project.json": "{}",
-            "tools/shared/codometer.workspace.ts": "",
-          },
-          ["alpha/project.json"],
-        ),
-      ).toThrow(
-        '"tools/shared/codometer.workspace.ts", which no project this plugin gives targets to holds',
+      const targets = infer(
+        {
+          "tools/package.json": '{"name":"tools"}',
+          "tools/shared/codometer.workspace.ts": "",
+        },
+        ["tools/package.json"],
       );
+
+      expect(Object.keys(targets.get("tools") ?? {})).toStrictEqual([
+        "codometer-compare",
+      ]);
     });
 
     it("finds its project though Nx names the plugin only others", () => {
