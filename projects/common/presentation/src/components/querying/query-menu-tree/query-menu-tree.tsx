@@ -3,12 +3,13 @@ import { useState } from "react";
 import { QueryMenuReason } from "./components/query-menu-reason/query-menu-reason";
 import { QueryOption } from "./components/query-option/query-option";
 import { QuerySearch } from "./components/query-search/query-search";
+import { useMenuRows } from "./hooks/use-menu-rows/use-menu-rows";
+import { useMenuValues } from "./hooks/use-menu-values/use-menu-values";
 import { useQueryMenuFocus } from "./hooks/use-query-menu-focus/use-query-menu-focus";
 import { useQueryMenuHighlight } from "./hooks/use-query-menu-highlight/use-query-menu-highlight";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 import { QUERY_MENU_CUT_REASON } from "./query-menu-tree.constants";
-import { hasBox, listRows, nestRows } from "./query-menu-tree.utilities";
 
 import type {
   QueryMenuLimit,
@@ -71,6 +72,8 @@ export function QueryMenuTree(
   } = properties;
 
   // 🪝 Hooks
+  const { hasBox } = useMenuValues();
+  const { listRows, nestRows } = useMenuRows();
   const [query, setQuery] = useState("");
   const { open: openKeys, toggle } = useQueryMenuOpen(
     items,

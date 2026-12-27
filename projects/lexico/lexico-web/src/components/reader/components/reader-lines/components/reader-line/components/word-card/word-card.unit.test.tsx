@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WordCard } from "./word-card";
-import { getWordCandidates } from "./word-card.utilities";
 
 import type { WordCandidate, WordCardToken } from "./word-card.types";
 
@@ -15,8 +14,14 @@ vi.mock("@tanstack/react-router", () => ({
     <a href="/">{children}</a>
   ),
 }));
-vi.mock("./word-card.utilities", () => ({
-  getWordCandidates: vi.fn<() => Promise<WordCandidate[]>>(),
+import type { UseWordCandidatesResult } from "./hooks/use-word-candidates/use-word-candidates.types";
+
+const getWordCandidates = vi.hoisted(() =>
+  vi.fn<UseWordCandidatesResult["getWordCandidates"]>(),
+);
+
+vi.mock("./hooks/use-word-candidates/use-word-candidates", () => ({
+  useWordCandidates: () => ({ getWordCandidates }),
 }));
 
 const TOKEN: WordCardToken = {

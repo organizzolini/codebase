@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { Fragment, useEffect, useRef as useReference } from "react";
 
-import { toLevels } from "../../../../../attribute-menu/attribute-menu.utilities";
+import { useAttributePicks } from "../../../../../attribute-menu/hooks/use-attribute-picks/use-attribute-picks";
 
 import { DateRow } from "./components/date-row/date-row";
 import { PickedFacet } from "./components/picked-facet/picked-facet";
@@ -58,6 +58,7 @@ export function PickedList(
   const { query, strip } = shared;
 
   // 🪝 Hooks
+  const { toLevels } = useAttributePicks();
   const list = useReference<HTMLElement>(null);
   /** The facet the focus goes to once the query chosen on changes. */
   const pending = useReference<null | {
@@ -133,16 +134,10 @@ export function PickedList(
       className={cn(className, isEmpty && !isDated && "hidden")}
       data-testid="picked-list"
     >
-      {isDated ? (
-        <li className="border-b last:border-b-0">
-          <DateRow date={date} />
-        </li>
-      ) : null}
-      {said === undefined ? null : (
-        <li className="text-muted-foreground border-b px-2 py-2 text-xs last:border-b-0">
-          {said}
-        </li>
-      )}
+      <PickedNotes
+        date={isDated ? date : undefined}
+        said={said}
+      />
       {before.map((level) => toLocked(level))}
       {groups.map(({ key, picks }) => (
         <li
@@ -180,6 +175,30 @@ export function PickedList(
 }
 
 // 🔏 Private Functions
+
+/** What leads the picks: the days shown, and the strip's hint. */
+function PickedNotes({
+  date,
+  said,
+}: Readonly<{
+  date: PickedListProperties["date"];
+  said: string | undefined;
+}>): ReactNode {
+  return (
+    <>
+      {date === undefined ? null : (
+        <li className="border-b last:border-b-0">
+          <DateRow date={date} />
+        </li>
+      )}
+      {said === undefined ? null : (
+        <li className="text-muted-foreground border-b px-2 py-2 text-xs last:border-b-0">
+          {said}
+        </li>
+      )}
+    </>
+  );
+}
 
 /** The picks, with the parts of each "or" where its first one is. */
 function toGroups(

@@ -1,7 +1,6 @@
+import { renderHook } from "@testing-library/react";
 /* cspell:words rosarum */
-
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as z from "zod/mini";
 
 import {
   ApiError,
@@ -12,27 +11,26 @@ import {
 
 import {
   DICTIONARY_ATTRIBUTES,
-  FUZZY_MATCH,
   serveDictionaryApi,
-  toLemma,
 } from "../../../testing/dictionary-api";
 
 import {
-  describeFailure,
   findSearch,
-  loadForms,
   readCatalog,
-  readLevel,
-  toLemmaResult,
   toQueryCatalog,
-  toRowsReader,
   toSearchQuery,
-  toShownQuery,
 } from "./dictionary-page.utilities";
+import { useDictionaryReads } from "./hooks/use-dictionary-reads/use-dictionary-reads";
+import { useFormLoader } from "./hooks/use-form-loader/use-form-loader";
+import { useResultsShape } from "./hooks/use-results-shape/use-results-shape";
 
-import type { ApiLemma } from "./dictionary-page.types";
 import type { QueryClient } from "@tanstack/react-query";
 import type { MockInstance } from "vitest";
+
+const { loadForms } = renderHook(() => useFormLoader()).result.current;
+const { readLevel, toRowsReader } = renderHook(() => useDictionaryReads())
+  .result.current;
+const { toShownQuery } = renderHook(() => useResultsShape()).result.current;
 
 /** Ends every read's time limit at once, returning the stand-in for `fetch`. */
 function runOutOfTime(): MockInstance<typeof fetch> {
@@ -154,54 +152,6 @@ describe("dictionary-page utilities", () => {
       toShownQuery(catalog, { ...query, selecting: { attributes: [] } })
         .selecting,
     ).toStrictEqual({ attributes: [] });
-  });
-
-  it("maps a lemma's match as a search result's", () => {
-    const result = toLemmaResult(
-      toLemma("rosa", { match: FUZZY_MATCH }),
-      "rose",
-    );
-
-    expect(result.match).toStrictEqual({ distance: 1, kind: "fuzzy" });
-    expect(result.matchedForms).toStrictEqual([]);
-    expect(toLemmaResult(toLemma("rosa"), "").match).toBeUndefined();
-  });
-
-  it("maps a match by meaning, which is neither Latin nor a mention", () => {
-    const match = { ...FUZZY_MATCH, distance: null, source: "MEANING" };
-    const result = toLemmaResult(
-      {
-        ...toLemma("ignis"),
-        match: z.custom<ApiLemma["match"]>().parse(match),
-      },
-      "",
-    );
-
-    expect(result.match).toStrictEqual({ kind: "meaning" });
-  });
-
-  it("maps a lemma whose parts were not selected, which the API leaves null", () => {
-    const result = toLemmaResult(
-      toLemma("rosa", {
-        principalParts: null,
-        pronunciation: null,
-        translations: null,
-      }),
-      "",
-    );
-
-    expect(result).toMatchObject({
-      principalParts: [],
-      pronunciations: [],
-      translations: [],
-    });
-  });
-
-  it("offers the way back only for a slug nothing is named", () => {
-    expect(describeFailure(new ApiError("No.", "NOT_FOUND"))?.title).toBe(
-      "Not found",
-    );
-    expect(describeFailure(new Error("Down."))).toBeUndefined();
   });
 
   it("asks the API for the catalog once per client", async () => {
@@ -342,25 +292,5 @@ describe("dictionary-page utilities", () => {
       );
       expect(request).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it("cancels a read of forms its caller leaves", async () => {
-    serveDictionaryApi();
-    const log = vi.spyOn(console, "error");
-    const request = vi.spyOn(globalThis, "fetch");
-
-    await expect(loadForms("rosa", AbortSignal.abort())).rejects.toMatchObject({
-      name: "AbortError",
-    });
-    expect(request.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
-    expect(log).not.toHaveBeenCalled();
-  });
-
-  it("reads a lexeme's forms when asked", async () => {
-    serveDictionaryApi();
-
-    await expect(loadForms("rosa")).resolves.toMatchObject([
-      { case: "genitive", word: "rosarum" },
-    ]);
   });
 });

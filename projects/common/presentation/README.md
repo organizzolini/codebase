@@ -127,11 +127,13 @@ returns them (`Attribute`), each saying what it can do: `isFilterable`,
 A category's values may arrive later, asked for by `onLoadOptions`.
 
 An attribute with `isFilteringRequired` requires its filter, which starts as its
-`defaultFilter`. `withRequiredFilters(state, catalog)` adds each missing default
+`defaultFilter`. `useQuerySlices` gives
+`withRequiredFilters(state, catalog, findOption)`, with `findOption` from
+`useQueryCatalog`, which adds each missing default
 ahead of the other rules, else returns `state` itself. A link that names a view
 and no filter starts from the view's rules, since a query's own filter replaces
 its view's. Call it on the query read from the link, before anything reads by it:
-a loader, `useResults`, `QueryResults` and the bar.
+`useResults`, `QueryResults` and the bar.
 
 A rule meets the requirement when it is on the attribute, is finished and names no
 `either`, so it holds for every result; `negated` or not. While only one rule does, its
@@ -332,7 +334,10 @@ Or use next-themes for automatic theme switching:
 ```tsx
 import { ThemeProvider } from "next-themes";
 
-<ThemeProvider attribute="data-theme" defaultTheme="system">
+<ThemeProvider
+  attribute="data-theme"
+  defaultTheme="system"
+>
   {children}
 </ThemeProvider>;
 ```
@@ -393,11 +398,18 @@ function LoginForm() {
     <form>
       <div>
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" placeholder="you@example.com" />
+        <Input
+          id="email"
+          type="email"
+          placeholder="you@example.com"
+        />
       </div>
       <div>
         <Label htmlFor="password">Password</Label>
-        <Input id="password" type="password" />
+        <Input
+          id="password"
+          type="password"
+        />
       </div>
       <Button type="submit">Sign In</Button>
     </form>

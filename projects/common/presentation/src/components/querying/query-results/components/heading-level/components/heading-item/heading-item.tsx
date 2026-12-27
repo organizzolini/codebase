@@ -4,9 +4,9 @@ import { Fragment, useId } from "react";
 import { Badge } from "../../../../../../ui/badge";
 import { Card, CardContent, CardHeader } from "../../../../../../ui/card";
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { nameOf } from "../../../../../query-bar/query-bar.utilities";
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
-import { formatValue, toIndent } from "../../../../query-results.utilities";
+import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
 
 import { BOX_CLASS_NAME } from "./heading-item.constants";
 
@@ -59,6 +59,8 @@ export function HeadingItem(
   } = properties;
 
   // 🪝 Hooks
+  const { formatValue, toIndent } = useResultFormat();
+  const { nameOf } = useQueryCatalog();
   const labelId = useId();
 
   // 🏗 Setup

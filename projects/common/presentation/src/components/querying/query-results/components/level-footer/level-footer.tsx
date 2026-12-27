@@ -5,15 +5,15 @@ import {
   toPathKey,
 } from "../../../query-link/query-link.utilities";
 import { QueryPager } from "../../../query-pager/query-pager";
-import { toIndent } from "../../query-results.utilities";
+import { useResultFormat } from "../../hooks/use-result-format/use-result-format";
 
 import { LevelSkeleton } from "./components/level-skeleton/level-skeleton";
 import { LevelStatus } from "./components/level-status/level-status";
 import { useKeptHeight } from "./hooks/use-kept-height/use-kept-height";
-import { toLevelEnd } from "./level-footer.utilities";
+import { useLevelEnd } from "./hooks/use-level-end/use-level-end";
 
 import type { QueryResultsSettings } from "../../query-results.types";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
 
@@ -65,6 +65,7 @@ export function LevelFooter<TRow>(
     settings;
 
   // 🪝 Hooks
+  const { toLevelEnd } = useLevelEnd();
   const { paginate } = useHeadingPaging({
     defaultPageSize,
     drawn: results.drawn,
@@ -146,16 +147,14 @@ export function LevelFooter<TRow>(
       <>
         {skeleton}
         {content === undefined ? null : (
-          <TableRow ref={end}>
-            {isGrouped ? <TableCell /> : null}
-            <TableCell
-              className="whitespace-normal"
-              colSpan={columns.length}
-              style={{ paddingInlineStart: toIndent(path.length) }}
-            >
-              {content}
-            </TableCell>
-          </TableRow>
+          <FooterRow
+            depth={path.length}
+            end={end}
+            isGrouped={isGrouped}
+            span={columns.length}
+          >
+            {content}
+          </FooterRow>
         )}
       </>
     );
@@ -171,5 +170,37 @@ export function LevelFooter<TRow>(
       {skeleton}
       {content}
     </div>
+  );
+}
+
+// 🔏 Private Functions
+
+/** The table's row of a level's status and pager, indented as its level. */
+function FooterRow({
+  children,
+  depth,
+  end,
+  isGrouped,
+  span,
+}: Readonly<{
+  children: ReactNode;
+  depth: number;
+  end: Reference<HTMLTableRowElement>;
+  isGrouped: boolean;
+  span: number;
+}>): ReactNode {
+  const { toIndent } = useResultFormat();
+
+  return (
+    <TableRow ref={end}>
+      {isGrouped ? <TableCell /> : null}
+      <TableCell
+        className="whitespace-normal"
+        colSpan={span}
+        style={{ paddingInlineStart: toIndent(depth) }}
+      >
+        {children}
+      </TableCell>
+    </TableRow>
   );
 }

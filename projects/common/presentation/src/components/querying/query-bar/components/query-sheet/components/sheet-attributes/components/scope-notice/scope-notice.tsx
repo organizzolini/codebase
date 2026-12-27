@@ -1,5 +1,7 @@
 import { Button } from "../../../../../../../../ui/button";
-import { toFacetName } from "../../../../../facet-actions/components/facet-name/facet-name.utilities";
+import { useAttributeIndex } from "../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
+import { useValueComparisons } from "../../../../../attribute-menu/components/value-panel/hooks/use-value-comparisons/use-value-comparisons";
+import { useFacetName } from "../../../../../facet-actions/components/facet-name/hooks/use-facet-name/use-facet-name";
 
 import type { QueryState } from "../../../../../../query-bar.types";
 import type { AttributeIndex } from "../../../../../attribute-menu/attribute-menu.types";
@@ -31,11 +33,21 @@ export function ScopeNotice(
     onEnd,
     query,
   } = properties;
+  const { isPickedRule } = useAttributeIndex();
+  const { toFacetName } = useFacetName();
+  const { listComparisons } = useValueComparisons();
   const names: string[] = [];
 
   for (const [at, rule] of (query.filtering?.rules ?? []).entries()) {
     if (rule.either === either) {
-      names.push(toFacetName(index, query, { at, strip: "filter" }).name);
+      names.push(
+        toFacetName(index, query, {
+          at,
+          isPickedRule,
+          listComparisons,
+          strip: "filter",
+        }).name,
+      );
     }
   }
 

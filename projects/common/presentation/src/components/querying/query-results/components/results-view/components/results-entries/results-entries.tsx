@@ -1,5 +1,5 @@
 import { TableCell, TableRow } from "../../../../../../ui/table";
-import { toCardGrid, toIndent } from "../../../../query-results.utilities";
+import { useResultFormat } from "../../../../hooks/use-result-format/use-result-format";
 
 import type { QueryResultsSettings } from "../../../../query-results.types";
 import type { CSSProperties, ReactNode } from "react";
@@ -29,6 +29,7 @@ export function ResultsEntries<TRow>(
   const { cardMinimumWidth, layout, rowKey } = settings;
 
   // 🪝 Hooks
+  const { toCardGrid, toIndent } = useResultFormat();
 
   // 🏗 Setup
   // The application draws the cells, so the row indents its row header.

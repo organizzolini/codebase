@@ -1,9 +1,9 @@
 import { useEffect, useRef as useReference } from "react";
 
 import { LOAD_FAILED_WORDS } from "../../../../query-bar.constants";
-import { toRows } from "../attribute-row/attribute-row.utilities";
+import { useAttributeRows } from "../attribute-row/hooks/use-attribute-rows/use-attribute-rows";
 import { AttributeTree } from "../attribute-tree/attribute-tree";
-import { listPaths } from "../attribute-tree/attribute-tree.utilities";
+import { useAttributePaths } from "../attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
 import type { QueryState } from "../../../../query-bar.types";
 import type {
@@ -52,6 +52,8 @@ export function AttributeColumns(
   const { either, failed, index, limits, loading, query } = view;
 
   // 🪝 Hooks
+  const { listPaths } = useAttributePaths();
+  const { toRows } = useAttributeRows();
   const scroller = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup

@@ -1,12 +1,14 @@
 import { cn } from "cn";
 import { useId } from "react";
 
-import { hasBox, toRowId } from "../../query-menu-tree.utilities";
+import { useMenuRows } from "../../hooks/use-menu-rows/use-menu-rows";
+import { useMenuValues } from "../../hooks/use-menu-values/use-menu-values";
 
 import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
-import { toChecked, toCounts } from "./query-option.utilities";
 
+import type { UseMenuRowsResult } from "../../hooks/use-menu-rows/use-menu-rows.types";
+import type { UseMenuValuesResult } from "../../hooks/use-menu-values/use-menu-values.types";
 import type {
   QueryMenuNestedRow,
   QueryMenuRow,
@@ -36,6 +38,8 @@ export function QueryOption(
   const { node } = row;
 
   // 🪝 Hooks
+  const { hasBox, toChecked, toCounts } = useMenuValues();
+  const { toRowId } = useMenuRows();
   const labelId = useId();
 
   // 🏗 Setup
@@ -63,8 +67,10 @@ export function QueryOption(
   return (
     <div
       {...toAttributes(row, checked, {
+        hasBox,
         multiple: tree.multiple,
         prefix: tree.idPrefix ?? labelId,
+        toRowId,
       })}
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
@@ -113,7 +119,17 @@ export function QueryOption(
 function toAttributes(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
-  { multiple, prefix }: Readonly<{ multiple: boolean; prefix: string }>,
+  {
+    hasBox,
+    multiple,
+    prefix,
+    toRowId,
+  }: Readonly<{
+    hasBox: UseMenuValuesResult["hasBox"];
+    multiple: boolean;
+    prefix: string;
+    toRowId: UseMenuRowsResult["toRowId"];
+  }>,
 ): Record<string, boolean | string> {
   const isCheckable = row.isBranch
     ? hasBox(row.node, multiple)

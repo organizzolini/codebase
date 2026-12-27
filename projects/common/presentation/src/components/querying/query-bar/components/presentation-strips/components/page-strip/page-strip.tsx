@@ -1,10 +1,11 @@
 import { Rows3 } from "lucide-react";
 
+import { useQueryCatalog } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { QueryPagerMenu } from "../../../../../query-pager/components/query-pager-menu/query-pager-menu";
 import { QueryPager } from "../../../../../query-pager/query-pager";
 import { QueryStrip } from "../../../../../query-strip/query-strip";
 
-import { toPager } from "./page-strip.utilities";
+import { usePager } from "./hooks/use-pager/use-pager";
 
 import type { QueryBarStripProperties } from "../../../../query-bar.types";
 import type { ReactNode } from "react";
@@ -27,9 +28,11 @@ export function PageStrip(
   const { className, icon = Rows3 } = properties;
 
   // 🪝 Hooks
+  const { setSlice } = useQueryCatalog();
+  const { toPager } = usePager();
 
   // 🏗 Setup
-  const shared = toPager(properties);
+  const shared = toPager(properties, setSlice);
 
   // 💪 Handlers
 

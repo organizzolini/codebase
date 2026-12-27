@@ -1,9 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
-import { indexAttributes } from "../attribute-index/attribute-index.utilities";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { AttributeTree } from "./attribute-tree";
 
@@ -12,6 +12,9 @@ import type {
   AttributeRowModel,
   AttributeView,
 } from "../../attribute-menu.types";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 // 🔐 Private Constants
 

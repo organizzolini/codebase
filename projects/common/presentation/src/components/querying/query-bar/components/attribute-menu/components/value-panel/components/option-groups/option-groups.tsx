@@ -1,9 +1,6 @@
-import {
-  pickedSlugs,
-  toggleFilter,
-} from "../../../../attribute-menu.utilities";
-import { toRows } from "../../../attribute-row/attribute-row.utilities";
-import { listPaths } from "../../../attribute-tree/attribute-tree.utilities";
+import { useAttributePicks } from "../../../../hooks/use-attribute-picks/use-attribute-picks";
+import { useAttributeRows } from "../../../attribute-row/hooks/use-attribute-rows/use-attribute-rows";
+import { useAttributePaths } from "../../../attribute-tree/hooks/use-attribute-paths/use-attribute-paths";
 
 import { OptionGroup } from "./components/option-group/option-group";
 import { useOptionGroups } from "./hooks/use-option-groups/use-option-groups";
@@ -45,6 +42,9 @@ export function OptionGroups(
 ): ReactNode {
   const { attribute, className = "flex flex-col", either } = properties;
   const { index, limits, onChange, query, toIcon } = properties;
+  const { listPaths } = useAttributePaths();
+  const { pickedSlugs, toggleFilter } = useAttributePicks();
+  const { toRows } = useAttributeRows();
   // The values are rows of the menu's own, ticked as its tree ticks them.
   const view: AttributeView = {
     either,

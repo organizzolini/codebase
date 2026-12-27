@@ -3,21 +3,17 @@ import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
-import { countFilterNodes } from "../../../../query-bar.utilities";
-import { toggleFilter, toggleLevel } from "../../attribute-menu.utilities";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
-import {
-  toCaps,
-  toOverReason,
-  toReferences,
-  toRowHandlers,
-} from "./attribute-row.utilities";
 import { RowFacts } from "./components/row-facts/row-facts";
+import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
+import { useBlockedRow } from "./hooks/use-blocked-row/use-blocked-row";
 
 import type {
   AttributeRowModel,
   AttributeView,
 } from "../../attribute-menu.types";
+import type { UseAttributeIndexResult } from "../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
@@ -60,35 +56,16 @@ interface TreeItemProperties {
 export function AttributeRow(
   properties: Readonly<AttributeRowProperties>,
 ): ReactNode {
-  const { box, isDisabled, path } = properties.row;
-  const { either, index, limits, query, strip } = properties.view;
+  const { box, isDisabled } = properties.row;
 
   // 🪝 Hooks
+  const { toReferences } = useAttributeIndex();
+  const { toRowHandlers } = useAttributeRows();
+  const { toBlockedRow } = useBlockedRow();
   const baseId = useId();
 
   // 🏗 Setup
-  // Tried here, in a component: any deeper would pass the depth limit.
-  let { blocked } = properties.row;
-  const { maximum, reach } = toCaps(limits, strip);
-
-  if (
-    blocked === undefined &&
-    box !== undefined &&
-    !isDisabled &&
-    (maximum ?? reach) !== undefined
-  ) {
-    const next =
-      strip === "filter"
-        ? toggleFilter(index, query, { either, path })
-        : toggleLevel(index, query, { path, strip });
-
-    blocked = toOverReason({ index, maximum, query, reach, strip }, next, [
-      countFilterNodes(next.filtering?.rules ?? []),
-      countFilterNodes(query.filtering?.rules ?? []),
-    ]);
-  }
-
-  const row = { ...properties.row, blocked };
+  const row = toBlockedRow(properties.row, properties.view);
 
   // 🏁 Early Returns
   if ("children" in properties) return properties.children(row);
@@ -108,7 +85,7 @@ export function AttributeRow(
   } = properties;
   const { attribute, isExpanded } = row;
   const opens = isExpanded !== undefined;
-  const isOff = isDisabled || blocked !== undefined;
+  const isOff = isDisabled || row.blocked !== undefined;
 
   // 💪 Handlers
   const { handleClick, handleKeyDown } = toRowHandlers({
@@ -168,7 +145,7 @@ export function AttributeRow(
           {icon}
         </span>
       )}
-      {toText(row, baseId, tabIndex)}
+      {toText(row, { baseId, tabIndex }, toReferences)}
       {end ? <span data-slot="attribute-end">{end}</span> : null}
       {opens ? (
         <ChevronRight
@@ -185,8 +162,8 @@ export function AttributeRow(
 /** A row's name and facts, path and note, why it is blocked and its link. */
 function toText(
   row: AttributeRowModel,
-  baseId: string,
-  tabIndex: number,
+  { baseId, tabIndex }: Readonly<{ baseId: string; tabIndex: number }>,
+  toReferences: UseAttributeIndexResult["toReferences"],
 ): ReactNode {
   const { attribute, blocked, trail } = row;
   const { name, note } = attribute;

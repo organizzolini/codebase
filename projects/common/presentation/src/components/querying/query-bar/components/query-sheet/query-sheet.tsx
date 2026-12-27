@@ -7,14 +7,14 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from "../../../../ui/drawer";
-import { tidyFilters } from "../facet-actions/facet-actions.utilities";
+import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 import { SheetAttributes } from "./components/sheet-attributes/sheet-attributes";
 import { SheetBar } from "./components/sheet-bar/sheet-bar";
 import { SheetButtons } from "./components/sheet-buttons/sheet-buttons";
 import { SheetRest } from "./components/sheet-rest/sheet-rest";
+import { usePickedCount } from "./hooks/use-picked-count/use-picked-count";
 import { useSheetView } from "./hooks/use-sheet-view/use-sheet-view";
-import { countPicked } from "./query-sheet.utilities";
 
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type {
@@ -67,6 +67,8 @@ export function QuerySheet(
   const { onChange, query } = binding;
 
   // 🪝 Hooks
+  const { countPicked } = usePickedCount();
+  const { tidyFilters } = useFacetEdits();
   const { either, setView, view } = useSheetView(query);
   /** The button the sheet hands the focus back to. */
   const opener = useReference<HTMLElement | null>(null);
@@ -166,16 +168,12 @@ export function QuerySheet(
               />
             </div>
           )}
-          <DrawerFooter className="p-3 pt-2">
-            <Button
-              className="h-auto min-h-12 whitespace-normal"
-              onClick={() => {
-                turnTo();
-              }}
-            >
-              {closeLabel}
-            </Button>
-          </DrawerFooter>
+          <SheetFooter
+            label={closeLabel}
+            onClose={() => {
+              turnTo();
+            }}
+          />
         </DrawerContent>
       </Drawer>
     </div>
@@ -195,5 +193,22 @@ function isPageEscape({
     reason === "escape-key" &&
     target instanceof Element &&
     target.closest('[role="dialog"]') === null
+  );
+}
+
+/** The sheet's closing button. */
+function SheetFooter({
+  label,
+  onClose,
+}: Readonly<{ label: ReactNode; onClose: () => void }>): ReactNode {
+  return (
+    <DrawerFooter className="p-3 pt-2">
+      <Button
+        className="h-auto min-h-12 whitespace-normal"
+        onClick={onClose}
+      >
+        {label}
+      </Button>
+    </DrawerFooter>
   );
 }

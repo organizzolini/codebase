@@ -1,6 +1,6 @@
 import { CardDescription, CardHeader, CardTitle } from "@codebase/presentation";
 
-import { describePartOfSpeech } from "../../lexeme-card.utilities";
+import { useLexemeWords } from "../../hooks/use-lexeme-words/use-lexeme-words";
 
 import { LexemeMatch } from "./components/lexeme-match/lexeme-match";
 import { useLexemeHeader } from "./hooks/use-lexeme-header/use-lexeme-header";
@@ -37,6 +37,7 @@ export function LexemeHeader(
     properties;
 
   // 🪝 Hooks
+  const { describePartOfSpeech } = useLexemeWords();
   const { describeInflection } = useLexemeHeader();
 
   // 🏗 Setup
