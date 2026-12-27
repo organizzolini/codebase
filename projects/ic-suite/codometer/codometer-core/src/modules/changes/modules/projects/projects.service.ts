@@ -2,6 +2,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { ProjectMovesService } from "@codebase/processes";
+
 import { ROOT_PROJECT_NAME } from "./projects.constants";
 
 import type {
@@ -20,7 +22,7 @@ import type { Snapshot } from "@codebase/processes";
 export class ProjectsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly projectMoves: ProjectMovesService) {}
 
   // 🔐 Private Fields
 
@@ -34,10 +36,11 @@ export class ProjectsService {
    * Says which changed files the project at `root` holds, by their paths now or before its move.
    */
   buildHoldsFile({
-    branch: { after, before, files },
+    branch,
     marker,
     root,
   }: HoldsFileArguments): (file: FilePaths) => boolean {
+    const { after, before } = branch;
     const own = { name: root, root };
     const listed = {
       after: this.list(after, marker),
@@ -55,7 +58,7 @@ export class ProjectsService {
           ? listed.before
           : [...listed.before, own],
     };
-    const rootBefore = this.pair({ files, marker, sides }).find(
+    const rootBefore = this.pair({ branch, marker, sides }).find(
       (each) => each.after.root === root,
     )?.before;
 
@@ -90,31 +93,29 @@ export class ProjectsService {
     return above.toSorted((left, right) => depth(right) - depth(left))[0];
   }
 
-  /** Pairs each project of the after side with its folder before: where its marker was renamed from, else the same one. */
-  pair({ files, marker, sides }: PairArguments): ProjectPair[] {
-    const renamedFrom = new Map<string, string>();
-
-    for (const { after, before } of files) {
-      if (
-        after !== undefined &&
-        before !== undefined &&
-        path.matchesGlob(after, marker) &&
-        path.matchesGlob(before, marker) &&
-        path.posix.dirname(after) !== path.posix.dirname(before)
-      ) {
-        renamedFrom.set(path.posix.dirname(after), path.posix.dirname(before));
-      }
-    }
-
-    const sources = new Set(renamedFrom.values());
+  /** Pairs each project of the after side with its folder before, if it had one. */
+  pair({ branch, marker, sides }: PairArguments): ProjectPair[] {
+    const moves = this.projectMoves.pairProjects({
+      branch,
+      projectOf: (file) =>
+        path.matchesGlob(file, marker) ? path.posix.dirname(file) : undefined,
+      workingDirectory: branch.root,
+    });
+    const movedFrom = new Map([...moves].map(([from, to]) => [to, from]));
+    const marked = new Set(
+      this.list(branch.after, marker).map(({ root }) => root),
+    );
+    // A folder asked for that no marker makes a project now is where it was.
     const stayed = new Set(
-      sides.before.map(({ root }) => root).filter((root) => !sources.has(root)),
+      sides.before
+        .map(({ root }) => root)
+        .filter((root) => !moves.has(root) && !marked.has(root)),
     );
 
     return sides.after.map((project) => ({
       after: project,
       before:
-        renamedFrom.get(project.root) ??
+        movedFrom.get(project.root) ??
         (stayed.has(project.root) ? project.root : undefined),
     }));
   }

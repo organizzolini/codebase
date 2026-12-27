@@ -9,7 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ChangesModule } from "../src/modules/changes/changes.module";
 import { ChangesService } from "../src/modules/changes/changes.service";
-import { ProjectsService } from "../src/modules/changes/modules/projects/projects.service";
+import { LinesService } from "../src/modules/changes/modules/classification/modules/lines/lines.service";
 import { SideMeasurementModule } from "../src/modules/changes/modules/side-measurement/side-measurement.module";
 import { SideMeasurementService } from "../src/modules/changes/modules/side-measurement/side-measurement.service";
 import { MeasureService } from "../src/modules/measure/measure.service";
@@ -130,7 +130,7 @@ export async function reportedRepository(
   );
   const repository = createRepository(files);
   // The class under test needs a module to sit in; this one needs nothing.
-  const { module } = await buildTestingModule(ProjectsService, {
+  const { module } = await buildTestingModule(LinesService, {
     imports: [ChangesModule, SideMeasurementModule],
   });
   const changes = module.get(ChangesService, { strict: false });

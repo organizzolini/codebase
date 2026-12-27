@@ -18,7 +18,7 @@ export interface HoldsFileArguments {
 
 /** What `pair` reads. */
 export interface PairArguments {
-  files: Branch["files"];
+  branch: Branch;
   marker: string;
   sides: { after: Project[]; before: Project[] };
 }
