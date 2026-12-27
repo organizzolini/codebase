@@ -5,6 +5,7 @@ import {
   formatProjects,
   formatWord,
   groupWords,
+  lacksDefinition,
   listGroupRows,
   projectsOf,
   toRow,
@@ -34,13 +35,6 @@ export class MovedRowsService {
     return `${formatProjects(projectsOf(before))} → ${formatProjects(projectsOf(after))}`;
   }
 
-  /** The route of a word that kept its meaning. */
-  private describeSameRoute(entry: MovedWord): string {
-    return entry.after.every(({ definition }) => definition === "")
-      ? `${this.describeRoute(entry)} (undefined)`
-      : this.describeRoute(entry);
-  }
-
   /** One side's definitions, naming projects where they differ. */
   private describeSide(
     label: string,
@@ -56,17 +50,26 @@ export class MovedRowsService {
       .join("");
   }
 
-  /** Whether a word means the same where it went. */
+  /** Whether a word means the same where it went, or as little everywhere. */
   private isUnchanged({ after, before }: MovedWord): boolean {
-    return this.listDefinitions(after) === this.listDefinitions(before);
+    const isMixed =
+      lacksDefinition(after) &&
+      after.some(({ definition }) => definition !== "");
+
+    return (
+      !isMixed && this.listDefinitions(after) === this.listDefinitions(before)
+    );
   }
 
   /** The words whose definition moved with them. */
-  private listChanged(moved: readonly MovedWord[]): ComparisonRow[] {
+  private listChanged(
+    moved: readonly MovedWord[],
+    isOpen: boolean,
+  ): ComparisonRow[] {
     const rows: ComparisonRow[] = [];
 
     for (const entry of moved) {
-      if (!this.isUnchanged(entry)) rows.push(this.toMovedRow(entry));
+      if (!this.isUnchanged(entry)) rows.push(this.toMovedRow(entry, isOpen));
     }
 
     return rows;
@@ -80,15 +83,22 @@ export class MovedRowsService {
   }
 
   /** The words that mean what they did, by route. */
-  private listSame(moved: readonly MovedWord[]): ComparisonRow[] {
+  private listSame(
+    moved: readonly MovedWord[],
+    isOpen: boolean,
+  ): ComparisonRow[] {
     const same = moved.filter((entry) => this.isUnchanged(entry));
-    const groups = groupWords(same, (entry) => this.describeSameRoute(entry));
+    const note = isOpen ? " (undefined)" : "";
+    const groups = groupWords(
+      same,
+      (entry) => `${this.describeRoute(entry)}${note}`,
+    );
 
-    return listGroupRows(groups, "Moved");
+    return listGroupRows(groups, "Moved", isOpen);
   }
 
   /** A word whose definition changed with it. */
-  private toMovedRow(entry: MovedWord): ComparisonRow {
+  private toMovedRow(entry: MovedWord, isOpen: boolean): ComparisonRow {
     const sides = [
       this.describeSide("before", entry.before),
       this.describeSide("after", entry.after),
@@ -97,13 +107,22 @@ export class MovedRowsService {
     return toRow(
       "Moved",
       `- ${formatWord(entry.word)}: ${this.describeRoute(entry)}${sides}`,
+      isOpen,
     );
   }
 
   // 🌎 Public Methods
 
-  /** The rows of the moved words. */
+  /** The rows of the moved words, first those nothing defines where they went. */
   list(moved: readonly MovedWord[]): ComparisonRow[] {
-    return [...this.listSame(moved), ...this.listChanged(moved)];
+    const bare = moved.filter(({ after }) => lacksDefinition(after));
+    const defined = moved.filter(({ after }) => !lacksDefinition(after));
+
+    return [
+      ...this.listSame(bare, true),
+      ...this.listChanged(bare, true),
+      ...this.listSame(defined, false),
+      ...this.listChanged(defined, false),
+    ];
   }
 }

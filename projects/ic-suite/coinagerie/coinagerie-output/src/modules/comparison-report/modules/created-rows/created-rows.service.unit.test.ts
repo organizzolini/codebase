@@ -29,8 +29,8 @@ describe(CreatedRowsService, () => {
     ]);
 
     expect(rows.map(({ line }) => line)).toStrictEqual([
-      "- `app` (undefined): **beta**",
-      "- **alpha** in `app`: Defined.",
+      "- <code>app</code> (undefined): **beta**",
+      "- **alpha** in <code>app</code>: Defined.",
     ]);
   });
 });

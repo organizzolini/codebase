@@ -109,27 +109,27 @@ describe(ComparisonReportService, () => {
     expect(report).toBe(
       [
         "## 🪙 Coinagerie",
-        "**Words:** 3 moved · 1 redefined · 3 created (2 undefined) · 2 deleted",
+        "**Words:** 3 moved (1 undefined) · 1 redefined · 3 created (2 undefined) · 2 deleted",
         "### Moved",
         [
-          "- `app`, `lib` → `home`: **kappa**",
-          "- `app`, `lib` → `home` (undefined): **lambda**",
-          "- **mu**: `app`, `lib` → `home`",
-          "  - before (`app`): Collect.",
-          "  - before (`lib`): _undefined_",
+          "- <code>app</code>, <code>lib</code> → <code>home</code> (undefined): **lambda**\n",
+          "- <code>app</code>, <code>lib</code> → <code>home</code>: **kappa**",
+          "- **mu**: <code>app</code>, <code>lib</code> → <code>home</code>",
+          "  - before (<code>app</code>): Collect.",
+          "  - before (<code>lib</code>): _undefined_",
           "  - after: Together.",
         ].join("\n"),
         "### Redefined",
         [
-          "- **nu** in `app`, `lib`:",
+          "- **nu** in <code>app</code>, <code>lib</code>:",
           "  - before: Was.",
           "  - after: _undefined_",
         ].join("\n"),
         "### Created",
-        "- `app` (undefined): **beta**, **gamma**",
-        "- **alpha** in `app` (also in `lib`): First.",
+        "- <code>app</code> (undefined): **beta**, **gamma**",
+        "- **alpha** in <code>app</code> (also in <code>lib</code>): First.",
         "### Deleted",
-        "- `app`, `lib`: **delta**, **epsilon**",
+        "- <code>app</code>, <code>lib</code>: **delta**, **epsilon**",
       ].join("\n\n"),
     );
   });
@@ -156,21 +156,21 @@ describe(ComparisonReportService, () => {
     expect(report).toContain(
       [
         "- **nu**:",
-        "  - in `app`, before: A.",
-        "  - in `app`, after: B.",
-        "  - in `lib`, before: C.",
-        "  - in `lib`, after: D.",
+        "  - in <code>app</code>, before: A.",
+        "  - in <code>app</code>, after: B.",
+        "  - in <code>lib</code>, before: C.",
+        "  - in <code>lib</code>, after: D.",
       ].join("\n"),
     );
     expect(report).toContain(
       [
         "### Created",
         "",
-        "- **beta** (also in `old`):",
-        "  - in `app`: _undefined_",
-        "  - in `lib`: Other.",
+        "- **beta** (also in <code>old</code>):",
+        "  - in <code>app</code>: _undefined_",
+        "  - in <code>lib</code>: Other.",
         "",
-        "- **alpha** in `app`: First.",
+        "- **alpha** in <code>app</code>: First.",
       ].join("\n"),
     );
   });
@@ -179,6 +179,36 @@ describe(ComparisonReportService, () => {
     expect(render({ created: [created("__proto__", "")] })).toContain(
       "**&#95;&#95;proto&#95;&#95;**",
     );
+  });
+
+  it("writes crafted names, words and definitions as text alone", () => {
+    const crafted = "x`</code> @team\n\n### Fake [a](b) <img>";
+    const report = render({
+      created: [
+        {
+          alsoIn: [`also ${crafted}`],
+          listings: [listing(`A \`span\n\n# of\` ${crafted}`, crafted)],
+          word: `made ${crafted}`,
+        },
+      ],
+      deleted: [{ listings: [listing("", crafted)], word: `lost ${crafted}` }],
+      moved: [
+        {
+          after: [listing(crafted, crafted)],
+          before: [listing("", `was ${crafted}`)],
+          word: `went ${crafted}`,
+        },
+      ],
+      redefined: [
+        { after: crafted, before: "", projects: [crafted], word: crafted },
+      ],
+    });
+
+    expect(report).toContain(
+      "<code>x&#96;&#60;/code&#62; &#64;team&#10;&#10;&#35;&#35;&#35; Fake &#91;a&#93;(b) &#60;img&#62;</code>",
+    );
+    expect(report).not.toMatch(/@team|<img>|\[a\]|^### Fake|^# of/mu);
+    expect(report?.match(/^### /gmu)).toHaveLength(4);
   });
 
   it("keeps a definition's code and escapes the rest of it", () => {
@@ -210,7 +240,7 @@ describe(ComparisonReportService, () => {
     });
 
     expect(report).toContain(
-      "- `app` (undefined, also in `a`, `b`, `c`, `d`, `e` and 2 more): **alpha**",
+      "- <code>app</code> (undefined, also in <code>a</code>, <code>b</code>, <code>c</code>, <code>d</code>, <code>e</code> and 2 more): **alpha**",
     );
   });
 
@@ -230,6 +260,21 @@ describe(ComparisonReportService, () => {
     expect(report).not.toContain("<details>");
   });
 
+  it("counts and keeps open a moved word nothing defines where it went", () => {
+    const report = render({
+      moved: Array.from({ length: 12 }, (_, index) => ({
+        after: [listing(index === 0 ? "" : "Now.", "home")],
+        before: [listing("Was.", "app")],
+        word: numbered(index),
+      })),
+    });
+
+    expect(report).toContain("**Words:** 12 moved (1 undefined)");
+    expect(report).toContain(
+      "### Moved\n\n- **word000**: <code>app</code> → <code>home</code>\n  - before: Was.\n  - after: _undefined_\n\n<details><summary>Moved (11 words)</summary>",
+    );
+  });
+
   it("folds a long list", () => {
     const report = render({
       created: Array.from({ length: 11 }, (_, index) =>
@@ -240,7 +285,9 @@ describe(ComparisonReportService, () => {
     expect(report).toContain(
       "### Created\n\n<details><summary>Created (11 words)</summary>\n\n- **word000**",
     );
-    expect(report).toContain("- **word010** in `app`: Defined.\n\n</details>");
+    expect(report).toContain(
+      "- **word010** in <code>app</code>: Defined.\n\n</details>",
+    );
   });
 
   it("leaves out whole rows to fit, saying how many words", () => {

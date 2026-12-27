@@ -5,6 +5,7 @@ import {
   formatProjects,
   formatWord,
   groupWords,
+  lacksDefinition,
   listGroupRows,
   projectsOf,
   toRow,
@@ -92,19 +93,13 @@ export class CreatedRowsService {
     const rows: ComparisonRow[] = [];
 
     for (const entry of created) {
-      if (!this.isBare(entry)) rows.push(this.toCreatedRow(entry));
+      if (!this.isBare(entry)) {
+        const isOpen = lacksDefinition(entry.listings);
+        rows.push(toRow("Created", this.describeCreated(entry), isOpen));
+      }
     }
 
     return rows;
-  }
-
-  /** One word's own row. */
-  private toCreatedRow(entry: CreatedWord): ComparisonRow {
-    return toRow(
-      "Created",
-      this.describeCreated(entry),
-      entry.listings.some(({ definition }) => definition === ""),
-    );
   }
 
   // 🌎 Public Methods

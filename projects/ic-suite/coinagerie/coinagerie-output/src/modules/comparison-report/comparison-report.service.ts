@@ -5,6 +5,7 @@ import {
   formatProjects,
   formatWord,
   groupWords,
+  lacksDefinition,
   listGroupRows,
   projectsOf,
   toRow,
@@ -67,24 +68,27 @@ export class ComparisonReportService {
     moved,
     redefined,
   }: CoinagerieComparison): string {
-    const undefinedWords = created.filter(({ listings }) =>
-      listings.some(({ definition }) => definition === ""),
-    ).length;
+    const bare = {
+      created: created.filter(({ listings }) => lacksDefinition(listings)),
+      moved: moved.filter(({ after }) => lacksDefinition(after)),
+    };
     const counts = [
-      [moved.length, "moved", ""],
-      [new Set(redefined.map(({ word }) => word)).size, "redefined", ""],
-      [
-        created.length,
-        "created",
-        undefinedWords === 0 ? "" : ` (${String(undefinedWords)} undefined)`,
-      ],
-      [deleted.length, "deleted", ""],
+      [moved.length, "moved", bare.moved.length],
+      [new Set(redefined.map(({ word }) => word)).size, "redefined", 0],
+      [created.length, "created", bare.created.length],
+      [deleted.length, "deleted", 0],
     ] as const;
 
-    return `**Words:** ${counts
-      .filter(([count]) => count > 0)
-      .map(([count, label, note]) => `${String(count)} ${label}${note}`)
-      .join(" · ")}`;
+    const parts: string[] = [];
+
+    for (const [count, label, undefinedWords] of counts) {
+      const note =
+        undefinedWords === 0 ? "" : ` (${String(undefinedWords)} undefined)`;
+
+      if (count > 0) parts.push(`${String(count)} ${label}${note}`);
+    }
+
+    return `**Words:** ${parts.join(" · ")}`;
   }
 
   /** The changes of each word together. */

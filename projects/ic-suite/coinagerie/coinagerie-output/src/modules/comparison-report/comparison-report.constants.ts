@@ -5,10 +5,10 @@ import type { WordListing } from "@coinagerie/interface";
 // 🔐 Private Constants
 
 /** What markdown or HTML would read as anything but text. */
-const MARKUP = /[#&*<>@[\\\]_`|~]/gu;
+const MARKUP = /[#&*<>@[\\\]_`|~\r\n]/gu;
 
 /** A code span, kept whole, or one character of markup. */
-const CODE_OR_MARKUP = /`[^`]+`|[#&*<>@[\\\]_`|~]/gu;
+const CODE_OR_MARKUP = /`[^`\r\n]+`|[#&*<>@[\\\]_`|~\r\n]/gu;
 
 /** How many projects a list names before counting the rest. */
 const NAMED_PROJECTS = 5;
@@ -40,9 +40,20 @@ export const formatDefinition = (definition: string): string => {
 /** A word, in bold as a glossary writes it. */
 export const formatWord = (word: string): string => `**${escapeText(word)}**`;
 
+/** Whether a project of the listings gives the word no definition. */
+export const lacksDefinition = (listings: readonly WordListing[]): boolean =>
+  listings.some(({ definition }) => definition === "");
+
 /** The projects by name, a long list cut short. */
 export const formatProjects = (projects: readonly string[]): string => {
-  const named = `\`${projects.slice(0, NAMED_PROJECTS).join("`, `")}\``;
+  // HTML, since a code span cannot hold a backtick as text.
+  const names: string[] = [];
+
+  for (const project of projects.slice(0, NAMED_PROJECTS)) {
+    names.push(`<code>${escapeText(project)}</code>`);
+  }
+
+  const named = names.join(", ");
   const rest = projects.length - NAMED_PROJECTS;
 
   return rest > 0 ? `${named} and ${String(rest)} more` : named;

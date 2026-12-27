@@ -4,6 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MovedRowsService } from "./moved-rows.service";
 
+import type { MovedWord } from "@coinagerie/interface";
+
 describe(MovedRowsService, () => {
   let service: MovedRowsService;
 
@@ -33,8 +35,46 @@ describe(MovedRowsService, () => {
     ]);
 
     expect(rows.map(({ line }) => line)).toStrictEqual([
-      "- `app` → `lib`: **beta**",
-      "- **alpha**: `app` → `lib`\n  - before: Was.\n  - after: Now.",
+      "- <code>app</code> → <code>lib</code>: **beta**",
+      "- **alpha**: <code>app</code> → <code>lib</code>\n  - before: Was.\n  - after: Now.",
+    ]);
+  });
+
+  it("keeps open the words nothing defines where they went, first", () => {
+    const move = (word: string, before: string, after: string): MovedWord => ({
+      after: [{ definition: after, projects: ["lib"] }],
+      before: [{ definition: before, projects: ["app"] }],
+      word,
+    });
+    const rows = service.list([
+      move("alpha", "Same.", "Same."),
+      move("beta", "", ""),
+      move("gamma", "Was.", "Now."),
+      move("delta", "Was.", ""),
+      {
+        after: [
+          { definition: "Same.", projects: ["lib"] },
+          { definition: "", projects: ["old"] },
+        ],
+        before: [
+          { definition: "", projects: ["app"] },
+          { definition: "Same.", projects: ["home"] },
+        ],
+        word: "epsilon",
+      },
+    ]);
+
+    expect(
+      rows.map(({ isOpen, line }) => [isOpen, line.split("\n")[0]]),
+    ).toStrictEqual([
+      [true, "- <code>app</code> → <code>lib</code> (undefined): **beta**"],
+      [true, "- **delta**: <code>app</code> → <code>lib</code>"],
+      [
+        true,
+        "- **epsilon**: <code>app</code>, <code>home</code> → <code>lib</code>, <code>old</code>",
+      ],
+      [false, "- <code>app</code> → <code>lib</code>: **alpha**"],
+      [false, "- **gamma**: <code>app</code> → <code>lib</code>"],
     ]);
   });
 });
