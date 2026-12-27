@@ -106,17 +106,12 @@ export class MeasurementService {
 
   /** The projects a level may read: all that `exclude` does not name. */
   private listIncluded(
-    { configuration, workingDirectory }: MeasurementContext,
+    context: MeasurementContext,
     projects: NxProject[],
   ): NxProject[] {
-    return projects.filter(
-      (project) =>
-        !this.configurationService.isProjectExcluded({
-          configuration,
-          projectName: project.name,
-          projectRoot: describeRoot(workingDirectory, project),
-        }),
-    );
+    const excluded = new Set(this.listExcluded(context, projects));
+
+    return projects.filter((project) => !excluded.has(project));
   }
 
   /** What was built under a name, building it the first time. */
@@ -144,6 +139,20 @@ export class MeasurementService {
   }
 
   // 🌎 Public Methods
+
+  /** The projects that `exclude` names, which no level but the Nx one reads. */
+  public listExcluded(
+    { configuration, workingDirectory }: MeasurementContext,
+    projects: NxProject[],
+  ): NxProject[] {
+    return projects.filter((project) =>
+      this.configurationService.isProjectExcluded({
+        configuration,
+        projectName: project.name,
+        projectRoot: describeRoot(workingDirectory, project),
+      }),
+    );
+  }
 
   /** The projects holding TypeScript or Python, each with the file imports of both to read. */
   public listFileImportsProjects(

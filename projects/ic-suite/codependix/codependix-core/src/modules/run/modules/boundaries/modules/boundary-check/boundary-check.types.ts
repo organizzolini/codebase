@@ -47,6 +47,8 @@ export interface BoundaryCheckContext {
 
 /** What every level found, charged but not yet judged. */
 export interface BoundaryLevelOutcome {
+  /** The selected projects that the level would read, had `exclude` not named them. */
+  readonly excludedProjects: readonly string[];
   readonly failures: BoundaryCheckFailure[];
   /** The selected projects whose own graph holds anything. */
   readonly judgedProjects: readonly string[];
@@ -82,6 +84,14 @@ export interface LevelCheckArguments {
   readonly rules: readonly CodependixBoundaryRule[];
 }
 
+/** Arguments accepted when saying why a level had nothing to judge. */
+export interface MissingProjectArguments {
+  /** The projects of the workspace that `exclude` keeps from the level. */
+  readonly excludedProjects: readonly string[];
+  readonly level: Exclude<CodependixBoundaryLevel, "nxProjects">;
+  readonly projectTsconfigPath: string;
+}
+
 /** Arguments accepted when judging the graph of each project that has one. */
 export interface ProjectLevelArguments<Project extends { name: string }> {
   readonly buildGraph: (
@@ -89,5 +99,8 @@ export interface ProjectLevelArguments<Project extends { name: string }> {
   ) => BoundaryGraph | Promise<BoundaryGraph>;
   readonly level: Exclude<CodependixBoundaryLevel, "nxProjects">;
   readonly levelArguments: LevelCheckArguments;
-  readonly listProjects: (projects: NxProject[]) => readonly Project[];
+  readonly listProjects: (
+    context: BoundaryCheckContext,
+    projects: NxProject[],
+  ) => readonly Project[];
 }

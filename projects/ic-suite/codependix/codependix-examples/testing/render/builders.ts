@@ -213,6 +213,7 @@ export const boundaryCheckService = new BoundaryCheckService(
   boundariesService,
   new BoundaryFailureService(neighborhoodService),
   new BoundaryGraphService(),
+  logger,
   measurementService,
 );
 

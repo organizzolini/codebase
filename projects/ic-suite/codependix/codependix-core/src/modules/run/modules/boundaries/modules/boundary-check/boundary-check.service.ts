@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { LoggerService } from "@codebase/observability";
+
 import { MeasurementService } from "../../../measurement/measurement.service";
 import { BoundariesService } from "../../boundaries.service";
 
@@ -44,8 +46,11 @@ export class BoundaryCheckService {
     private readonly boundariesService: BoundariesService,
     private readonly boundaryFailureService: BoundaryFailureService,
     private readonly boundaryGraphService: BoundaryGraphService,
+    private readonly logger: LoggerService,
     private readonly measurementService: MeasurementService,
-  ) {}
+  ) {
+    this.logger.setContext(BoundaryCheckService.name);
+  }
 
   // 🔐 Private Fields
 
@@ -68,7 +73,7 @@ export class BoundaryCheckService {
   }: ProjectLevelArguments<Project>): Promise<boolean> {
     const read = new Set(context.buildProjects.map(({ name }) => name));
 
-    for (const project of listProjects(context.projects)) {
+    for (const project of listProjects(context, context.projects)) {
       if (read.has(project.name)) continue;
 
       try {
@@ -97,6 +102,23 @@ export class BoundaryCheckService {
     }));
   }
 
+  /** The names of the projects a level would read, had `exclude` not named them. */
+  private listExcluded<Project extends { name: string }>(
+    {
+      levelArguments: { context },
+      listProjects,
+    }: ProjectLevelArguments<Project>,
+    projects: NxProject[],
+  ): string[] {
+    const { configuration } = context;
+    const excluded = this.measurementService.listExcluded(context, projects);
+
+    return listProjects(
+      { ...context, configuration: { ...configuration, exclude: [] } },
+      excluded,
+    ).map(({ name }) => name);
+  }
+
   /** The levels at which some project was judged, or at which none was. */
   private listLevels(
     outcomes: readonly BoundaryLevelOutcome[],
@@ -107,18 +129,30 @@ export class BoundaryCheckService {
       .map(({ level }) => level);
   }
 
+  /** Names the projects that `exclude` kept from the rules, which nothing else would tell. */
+  private reportExcluded(outcomes: readonly BoundaryLevelOutcome[]): void {
+    const projects = new Set(
+      outcomes.flatMap(({ excludedProjects }) => excludedProjects),
+    );
+
+    if (projects.size > 0) {
+      this.logger.info("🙈 Judged no project that `exclude` names", undefined, {
+        projects: [...projects].toSorted(),
+      });
+    }
+  }
+
   /** Judges every project's file-level import graph in one language. */
   private async runFileImportsLevel(
     args: LevelCheckArguments,
     level: FileImportsLevel,
   ): Promise<BoundaryLevelOutcome> {
-    const { context } = args;
     return this.runProjectLevel<Measured<{ name: string }, FileImportGraph>>({
       buildGraph: (project) =>
         this.boundaryGraphService.buildFileImportsGraph(project.read(), level),
       level,
       levelArguments: args,
-      listProjects: (projects) =>
+      listProjects: (context, projects) =>
         level === "python"
           ? this.measurementService.listPythonProjects(context, projects)
           : this.measurementService.listTypescriptProjects(context, projects),
@@ -150,8 +184,8 @@ export class BoundaryCheckService {
       },
       level: "nestjsModules",
       levelArguments: args,
-      listProjects: (projects: NxProject[]) =>
-        this.measurementService.listNestjsProjects(args.context, projects),
+      listProjects: (context: BoundaryCheckContext, projects: NxProject[]) =>
+        this.measurementService.listNestjsProjects(context, projects),
     });
   }
 
@@ -174,6 +208,7 @@ export class BoundaryCheckService {
       });
 
       return {
+        excludedProjects: [],
         failures: [],
         judgedProjects: context.selectedProjects.map(({ name }) => name),
         level,
@@ -181,6 +216,7 @@ export class BoundaryCheckService {
       };
     } catch (error) {
       return {
+        excludedProjects: [],
         failures: [
           this.boundaryFailureService.collect({
             error,
@@ -210,7 +246,7 @@ export class BoundaryCheckService {
     const violations: BoundaryViolation[] = [];
     const judged = new Set<string>();
 
-    for (const project of args.listProjects(context.buildProjects)) {
+    for (const project of args.listProjects(context, context.buildProjects)) {
       try {
         const graph = await args.buildGraph(project);
 
@@ -232,16 +268,18 @@ export class BoundaryCheckService {
 
     if (judged.size === 0 && !(await this.isHeldElsewhere(args))) {
       failures.push({
-        error: describeMissingProject(
+        error: describeMissingProject({
+          excludedProjects: this.listExcluded(args, context.projects),
           level,
-          context.configuration.projectTsconfigPath,
-        ),
+          projectTsconfigPath: context.configuration.projectTsconfigPath,
+        }),
         level,
         projects: context.selectedProjects.map((project) => project.name),
       });
     }
 
     return {
+      excludedProjects: this.listExcluded(args, context.selectedProjects),
       failures,
       judgedProjects: context.selectedProjects
         .map(({ name }) => name)
@@ -273,6 +311,8 @@ export class BoundaryCheckService {
         outcomes.push(await this.runLevel({ context, level, rules }));
       }
     }
+
+    this.reportExcluded(outcomes);
 
     return {
       failures: this.judge(

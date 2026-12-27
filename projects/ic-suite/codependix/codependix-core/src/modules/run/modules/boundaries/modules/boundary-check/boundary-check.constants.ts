@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import type { MissingProjectArguments } from "./boundary-check.types";
 import type { CodependixBoundaryLevel } from "@codependix/interface";
 
 // 🔐 Private Constants
@@ -17,18 +18,24 @@ export const BOUNDARY_LEVEL_ORDER = [
   "python",
 ] as const satisfies readonly CodependixBoundaryLevel[];
 
-/** What no project has, for a level that has rules and nothing to judge. */
-export const describeMissingProject = (
-  level: Exclude<CodependixBoundaryLevel, "nxProjects">,
-  projectTsconfigPath: string,
-): string => {
+/** What no project has, for a level that has rules and nothing to judge, and what `exclude` hides. */
+export const describeMissingProject = ({
+  excludedProjects,
+  level,
+  projectTsconfigPath,
+}: MissingProjectArguments): string => {
   const missing = {
     nestjsModules: "is a NestJS project with a module",
     python: "is a Python project with a .py file",
     typescript: `has a ${projectTsconfigPath} that names a source file`,
   }[level];
 
-  return `${level} declares rules, but no project of the workspace ${missing}, so none was judged.`;
+  const left =
+    excludedProjects.length === 0
+      ? ""
+      : ` once \`exclude\` leaves out ${excludedProjects.join(", ")}`;
+
+  return `${level} declares rules, but no project of the workspace ${missing}${left}, so none was judged.`;
 };
 
 /** Prefix of every V8 stack frame line, once trimmed. */

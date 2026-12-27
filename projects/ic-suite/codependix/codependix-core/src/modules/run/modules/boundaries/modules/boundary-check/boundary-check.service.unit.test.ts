@@ -24,6 +24,7 @@ import { BoundaryGraphService } from "./modules/boundary-graph/boundary-graph.se
 
 import type { BoundaryGraph } from "../../boundaries.types";
 import type { BoundaryCheckContext } from "./boundary-check.types";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { ResolvedCodependixBoundariesConfiguration } from "@codependix/input";
 import type {
   CodependixBoundaryRule,
@@ -90,6 +91,7 @@ function buildBoundaries(
 describe(BoundaryCheckService, () => {
   let boundariesService: BoundariesService;
   let configurationService: ConfigurationService;
+  let logger: BuiltTestingModule<unknown>["logger"];
   let moduleGraphService: ModuleGraphService;
   let nestjsProjectService: NestjsProjectService;
   let pythonService: PythonService;
@@ -143,26 +145,30 @@ describe(BoundaryCheckService, () => {
     typescriptService = createMock<TypescriptService>();
     workspaceGraphService = createMock<WorkspaceGraphService>();
 
-    ({ instance: service } = await buildTestingModule(BoundaryCheckService, {
-      providers: [
-        BoundaryFailureService,
-        BoundaryGraphService,
-        FileImportsWorkspaceGraphService,
-        MeasurementService,
-        NeighborhoodService,
-        NestjsModulesWorkspaceGraphService,
-        { provide: BoundariesService, useValue: boundariesService },
-        { provide: ConfigurationService, useValue: configurationService },
-        { provide: ModuleGraphService, useValue: moduleGraphService },
-        { provide: NestjsProjectService, useValue: nestjsProjectService },
-        { provide: PythonService, useValue: pythonService },
-        { provide: TypescriptService, useValue: typescriptService },
-        { provide: WorkspaceGraphService, useValue: workspaceGraphService },
-      ],
-    }));
+    ({ instance: service, logger } = await buildTestingModule(
+      BoundaryCheckService,
+      {
+        providers: [
+          BoundaryFailureService,
+          BoundaryGraphService,
+          FileImportsWorkspaceGraphService,
+          MeasurementService,
+          NeighborhoodService,
+          NestjsModulesWorkspaceGraphService,
+          { provide: BoundariesService, useValue: boundariesService },
+          { provide: ConfigurationService, useValue: configurationService },
+          { provide: ModuleGraphService, useValue: moduleGraphService },
+          { provide: NestjsProjectService, useValue: nestjsProjectService },
+          { provide: PythonService, useValue: pythonService },
+          { provide: TypescriptService, useValue: typescriptService },
+          { provide: WorkspaceGraphService, useValue: workspaceGraphService },
+        ],
+      },
+    ));
   });
 
   beforeEach(() => {
+    vi.mocked(logger.info).mockClear();
     evaluatedGraphs = [];
     evaluatedRules = [];
     reportedViolations = [];
@@ -502,6 +508,71 @@ describe(BoundaryCheckService, () => {
         verdict: "fail",
       },
     ]);
+  });
+
+  /** Has every tsconfig found, and the names that `exclude` lists left out. */
+  function discoverAll(): void {
+    vi.mocked(configurationService.isProjectExcluded).mockImplementation(
+      ({ configuration, projectName }) =>
+        configuration.exclude.includes(projectName),
+    );
+    vi.mocked(typescriptService.discoverProjects).mockImplementation(
+      (projects) =>
+        projects.map(({ absoluteRoot, name }) => ({
+          absoluteRoot,
+          name,
+          tsconfigPath: `${absoluteRoot}/tsconfig.json`,
+        })),
+    );
+  }
+
+  it("says so when `exclude` is why a level has nothing to judge", async () => {
+    discoverAll();
+    const context = buildContext({ fileImports: { typescript: RULE_LIST } });
+
+    const outcome = await service.judgeBoundaries({
+      ...context,
+      configuration: { ...context.configuration, exclude: ["a"] },
+    });
+
+    expect(outcome.failures).toStrictEqual([
+      {
+        error:
+          "typescript declares rules, but no project of the workspace has a configuration/tsconfig.json that names a source file once `exclude` leaves out a, so none was judged.",
+        level: "typescript",
+        projects: ["a"],
+        verdict: "fail",
+      },
+    ]);
+  });
+
+  it("names, in one line, the projects that `exclude` keeps from the rules", async () => {
+    discoverAll();
+    vi.mocked(typescriptService.buildGraph).mockReturnValue({
+      edges: [],
+      fileNames: ["src/index.ts"],
+      isolatedFileNames: ["src/index.ts"],
+      projectName: "a",
+    });
+    const context = buildContext({
+      fileImports: { python: RULE_LIST, typescript: RULE_LIST },
+      nxProjects: RULE_LIST,
+    });
+    const projects = [...PROJECTS, DEPENDENCY];
+
+    await service.judgeBoundaries({
+      ...context,
+      buildProjects: projects,
+      configuration: { ...context.configuration, exclude: ["b"] },
+      projects,
+      selectedProjects: projects,
+    });
+
+    expect(logger.info).toHaveBeenCalledExactlyOnceWith(
+      "🙈 Judged no project that `exclude` names",
+      undefined,
+      { projects: ["b"] },
+    );
   });
 
   // As a selection matching nothing is refused: a rule for a kind of project
