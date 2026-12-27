@@ -1,5 +1,8 @@
 // 🔐 Private Constants
 
+const VENUSIAN_TAG = "Venusian";
+const MERCURIAN_TAG = "Mercurian";
+
 // 🔑 Public Constants
 
 export const PHASE_EVENT_BASE_TAGS = [
@@ -10,8 +13,6 @@ export const PHASE_EVENT_BASE_TAGS = [
 
 export const PLANETARY_PHASE_TAG = "Planetary Phase";
 
-export const VENUSIAN_TAG = "Venusian";
-export const MERCURIAN_TAG = "Mercurian";
 export const MARTIAN_TAG = "Martian";
 
 /** Largest phase angle where magnitude minimum means greatest brilliancy. */

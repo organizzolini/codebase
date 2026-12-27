@@ -33,7 +33,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **azimuth**: Compass bearing of a body along the horizon, one of the horizon ephemeris fields the calendar can carry.
 - **band**: Latitude band index used by the skyfield projection code to bin star vertices and find their neighbors.
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
-- **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
+- **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the simple-aspects module.
 - **boomerang**: Quadruple pattern in QUADRUPLE_SHAPES: a yod with a fourth body opposite its apex, which is focal.
 - **border**: A polyline on the line between two constellations, as d3-celestial's borders file draws it, stored as one `ConstellationBoundary` row per polyline and numbered by `sequence` within its pair; `ConstellationBoundary` is in `skyfield.entities.ts` in `caelundas-db`. `SkyfieldService.parseConstellationBoundaries` in `skyfield.service.ts` reads them.
 - **brightness**: Apparent magnitude of a planet, used in phase calculations, and the weight of a symbol that grows with the planets involved.
@@ -229,10 +229,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **season**: Attribute field naming the solar-cycle season an event falls in, such as spring, summer, autumn, or winter, in the attribute tree.
 - **sedna**: The distant trans-Neptunian object Sedna, which never comes near the Sun.
 - **semidiameter**: Angular radius of the Sun or Moon disc, added to the horizon altitude when daily cycles compute rise, set, and upper-limb times.
-- **semisextile**: Minor aspect at exactly 30 degrees of separation between two bodies, detected by the minor-aspects module.
-- **semisquare**: Minor aspect at exactly 45 degrees of separation between two bodies, one of the minor aspect types the minor-aspects module detects.
+- **semisextile**: Minor aspect at exactly 30 degrees of separation between two bodies, detected by the simple-aspects module.
+- **semisquare**: Minor aspect at exactly 45 degrees of separation between two bodies, one of the minor aspect types the simple-aspects module detects.
 - **separation**: Angular distance between two bodies, the value aspect detection compares against each aspect's exact angle and its orb.
-- **septile**: Specialty aspect at about 51.43 degrees, one seventh of a circle, detected by the specialty-aspects module.
+- **septile**: Specialty aspect at about 51.43 degrees, one seventh of a circle, detected by the simple-aspects module.
 - **septuple**: Compound pattern of seven bodies in conjunction, labelled a septuple stellium in the stellium constants.
 - **sesquiquadrate**: Minor aspect at exactly 135 degrees between two bodies, grouped with quincunx and the semi-aspects as a minor aspect type.
 - **sexagesimal**: Describes degrees, minutes and seconds, which the deep-sky constants convert to decimal degrees.
@@ -270,13 +270,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **totality**: Phase of a total eclipse when the Sun or Moon is fully covered, classified by the eclipse calculation and classification services.
 - **tran**: The first part of Trans-Neptunian, the hyphenated group name that the vocabulary splits in two.
 - **transit**: A body's stay in one sign, decan, or side of a sign's peak, from its ingress to the next change, stored as a span tagged Stay: Sign, Decan, or Half.
-- **tredecile**: Specialty aspect at exactly 108 degrees, detected by the specialty-aspects module from the harmonic division of the circle.
+- **tredecile**: Specialty aspect at exactly 108 degrees, detected by the simple-aspects module from the harmonic division of the circle.
 - **trine**: Major aspect at exactly 120 degrees of separation, one of the five major aspects and the base of grand trine patterns.
 - **tropical**: Describes the zodiac measured from the March equinox, in twelve 30 degree signs starting at Aries.
 - **twilight**: The time when the Sun is below the horizon but still lights the sky, at dawn and at dusk, with civil, nautical, and astronomical boundaries computed by the twilights module.
 - **typhon**: The centaur Typhon, named for the monster of Greek myth.
 - **umbral**: Adjective for the darkest eclipse shadow, the umbra, used in magnitude and contact timing for eclipse classification.
-- **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the specialty-aspects module.
+- **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the simple-aspects module.
 - **undecuple**: Compound pattern of eleven bodies in conjunction, labelled an undecuple stellium in the stellium constants.
 - **under**: Preposition in code comments placing a helper beneath a section or directory, such as module folders under src/modules.
 - **underway**: Describes the stay, span, or eclipse already in progress at a window edge, which the edge search completes to its true start or end.
@@ -285,7 +285,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **usno**: US Naval Observatory, the almanac whose phase and twilight times this project matches, and whose published tables are reference fixtures.
 - **ut**: Universal Time, the timescale for event timestamps, with the Horizons and ephemeris notes stating times in UT.
 - **velocity**: Daily velocity of a body requested alongside its position, whose sign reveals retrograde motion in ephemeris requests.
-- **venusian**: Adjective for Venus-specific phase events, such as morning and evening star visibility spans in the Venusian phase service.
+- **venusian**: Adjective for Venus-specific phase events, such as morning and evening star visibility spans in the inner-planet phase service.
 - **vernal**: Describes the vernal equinox, the spring point of the annual solar cycle that the event service emits as an event.
 - **vertex**: Corner point of a constellation figure, matched to a catalog star within 0.05 degrees by the skyfield utilities.
 - **vesta**: A Main Belt asteroid tracked as a body in aspects and positions, and usable as a vertex in sextuple hexagram composition.

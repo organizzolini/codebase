@@ -13,7 +13,7 @@ import type { DetectedCalendarEvent } from "../../../../../../../calendar-events
 import type { InnerPlanet } from "../../phases.types";
 import type { createMock } from "@golevelup/ts-vitest";
 
-/** The checks of the calculation service, in the order their phases come in. */
+/** The calculation service's checks, in the order their phases come. */
 const MORNING_CHECKS = [
   ["isWestwardConjunction", "Inferior Conjunction"],
   ["isMorningRise", "Morning Rise"],

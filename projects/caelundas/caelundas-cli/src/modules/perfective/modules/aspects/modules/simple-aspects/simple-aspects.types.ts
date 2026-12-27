@@ -1,10 +1,7 @@
 // 🏷️ Types
 import type { Aspect } from "../../aspects.types";
 
-/**
- * Aspects that share a tag. Their orbs never overlap, so a pair is in at most
- * one aspect of each family.
- */
+/** Aspects sharing a tag, at most one per pair of bodies. */
 export interface SimpleAspectFamily {
   /** The aspects of the family. */
   aspects: readonly Aspect[];
