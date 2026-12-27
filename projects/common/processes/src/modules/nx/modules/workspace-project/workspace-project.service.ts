@@ -6,8 +6,10 @@ import { Injectable } from "@nestjs/common";
 
 import {
   ConfigurationFileMissingError,
+  NX_MANIFEST,
   PACKAGE_JSON_FILENAME,
   PACKAGE_JSON_PLUGIN,
+  PackageJsonPluginMissingError,
   PROJECT_JSON_FILENAME,
 } from "./workspace-project.constants";
 
@@ -58,15 +60,30 @@ export class WorkspaceProjectService {
     };
   }
 
-  /** Nx's own reader of package globs, from the workspace's Nx, else the one beside this code. */
+  /** Nx's own reader of package globs, which no version of Nx promises to keep. */
   private loadPackageJsonPlugin(workspaceRoot: string): PackageJsonPlugin {
     const require = createRequire(import.meta.url);
+    // From the workspace's Nx, else the one beside this code.
+    const locate = (file: string): string =>
+      require.resolve(file, { paths: [workspaceRoot, import.meta.dirname] });
+    let cause: unknown;
 
-    return require(
-      require.resolve(PACKAGE_JSON_PLUGIN, {
-        paths: [workspaceRoot, import.meta.dirname],
-      }),
-    ) as PackageJsonPlugin;
+    try {
+      const { buildPackageJsonPatterns, buildPackageJsonWorkspacesMatcher } =
+        require(locate(PACKAGE_JSON_PLUGIN)) as Partial<PackageJsonPlugin>;
+
+      if (buildPackageJsonPatterns && buildPackageJsonWorkspacesMatcher) {
+        return { buildPackageJsonPatterns, buildPackageJsonWorkspacesMatcher };
+      }
+    } catch (error: unknown) {
+      cause = error;
+    }
+
+    const { version } = require(locate(NX_MANIFEST)) as {
+      version: string;
+    };
+
+    throw new PackageJsonPluginMissingError({ cause, version });
   }
 
   // 🌎 Public Methods

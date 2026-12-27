@@ -139,4 +139,24 @@ describe(WorkspaceProjectService, () => {
       }),
     ).toStrictEqual(expected);
   });
+
+  it.each([
+    [
+      "lacks one of its functions",
+      "exports.buildPackageJsonPatterns = () => ({});",
+    ],
+    ["cannot be loaded", "throw new Error('moved');"],
+  ])("names the installed Nx when its plugin %s", (_case, plugin) => {
+    const workspaceRoot = createWorkspace({
+      "node_modules/nx/package.json": '{"name":"nx","version":"99.1.2"}',
+      "node_modules/nx/src/plugins/package-json.js": plugin,
+      "package.json": "{}",
+    });
+
+    expect(() =>
+      service.findProjects({ files: ["package.json"], workspaceRoot }),
+    ).toThrow(
+      "needs buildPackageJsonPatterns and buildPackageJsonWorkspacesMatcher from nx/src/plugins/package-json to tell which folders are projects, and the installed Nx 99.1.2 does not provide them",
+    );
+  });
 });
