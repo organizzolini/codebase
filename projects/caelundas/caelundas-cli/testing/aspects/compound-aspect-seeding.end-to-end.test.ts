@@ -2,10 +2,11 @@ import { NestFactory } from "@nestjs/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { EphemerisService } from "../../src/modules/ephemeris/ephemeris.service";
+import { inputSchema } from "../../src/modules/input/input.constants";
 import { aspectBodies } from "../../src/modules/perfective/modules/aspects/aspects.constants";
 import { AspectsUtilitiesService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service";
+import { PerfectiveService } from "../../src/modules/perfective/perfective.service";
 import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.constants";
-import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 import { PipelineWindowModule } from "../pipeline/pipeline-window.module";
 
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
@@ -27,7 +28,7 @@ const philadelphia = { latitude: 39.949_309, longitude: -75.171_69 };
 /** Only the aspect detectors: the test reads simple-aspect events alone. */
 const aspectsOnly = { families: new Set<DetectorFamily>(["aspects"]) };
 
-/** Windows of the two compound-aspect fixtures, shared across sweeps. */
+/** Windows of two compound-aspect fixtures, whose first day alone is swept. */
 const windows = [
   [
     "October 2026",
@@ -79,13 +80,13 @@ describe(
 
     it.each(windows)(
       "forms at the first minute of %s only pairs that were out of orb a minute earlier",
-      async (_name, window) => {
+      (_name, window) => {
         expect.hasAssertions();
 
-        const { input, perfective } = await runPipelineWindow(
-          window,
-          aspectsOnly,
-        );
+        const input = inputSchema.parse(window);
+        const [firstDay = []] = context
+          .get(PerfectiveService)
+          .detectByDay(input, aspectsOnly);
         const firstMinute = input.start.clone().startOf("day");
         const previousMinute = firstMinute.clone().subtract(1, "minute");
         const coordinateEphemerisByBody = context
@@ -110,7 +111,7 @@ describe(
           return coordinate.longitude;
         };
 
-        const inOrbBefore = perfective
+        const inOrbBefore = firstDay
           .filter(
             (event) =>
               event.start.isSame(firstMinute) &&

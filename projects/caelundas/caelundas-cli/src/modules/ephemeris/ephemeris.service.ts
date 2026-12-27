@@ -5,7 +5,6 @@ import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-downlo
 import {
   allEphemerisNeeds,
   initializeSwissEphemeris,
-  TIMESTAMP_CACHE_LIMIT,
 } from "./ephemeris.constants";
 import { EphemerisAggregationService } from "./modules/ephemeris-aggregation/ephemeris-aggregation.service";
 import { EphemerisCoordinateService } from "./modules/ephemeris-coordinate/ephemeris-coordinate.service";
@@ -52,9 +51,6 @@ export class EphemerisService {
 
   // 🔐 Private Fields
 
-  /** Timestamps made so far, by the minute's epoch milliseconds. */
-  private readonly timestampByMinute = new Map<number, string>();
-
   // 🔑 Public Fields
   // 🔏 Private Methods
 
@@ -95,21 +91,6 @@ export class EphemerisService {
   }
 
   // 🌎 Public Methods
-
-  /** The ephemeris key of a minute, remembered while a few hundred are in use. */
-  private getTimestamp(minute: Moment): string {
-    const epoch = minute.valueOf();
-    const remembered = this.timestampByMinute.get(epoch);
-    if (remembered !== undefined) {
-      return remembered;
-    }
-    if (this.timestampByMinute.size >= TIMESTAMP_CACHE_LIMIT) {
-      this.timestampByMinute.clear();
-    }
-    const timestamp = this.ephemerisTimeService.toEphemerisTimestamp(minute);
-    this.timestampByMinute.set(epoch, timestamp);
-    return timestamp;
-  }
 
   /**
    * Computes all four ephemeris types for all bodies in one pass, avoiding the
@@ -247,6 +228,18 @@ export class EphemerisService {
   }
 
   /**
+   * A body's ecliptic coordinates at one minute. For a search that probes
+   * scattered minutes; a sweep reads a whole range with
+   * `getCoordinateEphemerisByBody`.
+   */
+  public getCoordinatesAt(
+    body: Body,
+    minute: Moment,
+  ): { latitude: number; longitude: number } {
+    return this.getCoordinateService().getCoordinatesAt(body, minute);
+  }
+
+  /**
    * Computes minute-by-minute geocentric distance for the requested bodies.
    */
   public getDistanceEphemerisByBody(args: {
@@ -380,17 +373,17 @@ export class EphemerisService {
     return {
       current: this.getCoordinateFromEphemeris(
         ephemeris,
-        this.getTimestamp(minute),
+        this.ephemerisTimeService.toEphemerisTimestamp(minute),
         "longitude",
       ),
       next: this.getCoordinateFromEphemeris(
         ephemeris,
-        this.getTimestamp(next),
+        this.ephemerisTimeService.toEphemerisTimestamp(next),
         "longitude",
       ),
       previous: this.getCoordinateFromEphemeris(
         ephemeris,
-        this.getTimestamp(previous),
+        this.ephemerisTimeService.toEphemerisTimestamp(previous),
         "longitude",
       ),
     };
