@@ -286,7 +286,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ut**: Universal Time, the timescale for event timestamps, with the Horizons and ephemeris notes stating times in UT.
 - **velocity**: Daily velocity of a body requested alongside its position, whose sign reveals retrograde motion in ephemeris requests.
 - **venusian**: Adjective for Venus-specific phase events, such as morning and evening star visibility spans in the Venusian phase service.
-- **verb**: Label in event metadata that maps each aspect phase to its lowercase form, such as forming, dissolving, or perfective.
 - **vernal**: Describes the vernal equinox, the spring point of the annual solar cycle that the event service emits as an event.
 - **vertex**: Corner point of a constellation figure, matched to a catalog star within 0.05 degrees by the skyfield utilities.
 - **vesta**: A Main Belt asteroid tracked as a body in aspects and positions, and usable as a vertex in sextuple hexagram composition.

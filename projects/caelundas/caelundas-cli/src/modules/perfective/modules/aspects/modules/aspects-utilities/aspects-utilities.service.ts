@@ -5,10 +5,7 @@ import {
   ACTIVE_LONGITUDES_INSTANTS,
   angleByAspect,
   aspects,
-  majorAspects,
-  minorAspects,
   orbByAspect,
-  specialtyAspects,
   TRACKED_PARTNERS_BY_BODY,
 } from "../../aspects.constants";
 
@@ -18,10 +15,8 @@ import type {
   AspectBodies,
   AspectPhase,
   BodyLongitudesWindow,
+  BodyPairMinute,
   LongitudesWindow,
-  MajorAspect,
-  MinorAspect,
-  SpecialtyAspect,
 } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
@@ -30,8 +25,8 @@ import type { Moment } from "moment-timezone";
  *
  * Two entry points are provided:
  * - {@link AspectsUtilitiesService#isAspect}: point-in-time orb check
- * - {@link AspectsUtilitiesService#getIsAspect}: factory that returns a phase-classification
- *   function (forming / perfective / dissolving) for a given set of aspects.
+ * - {@link AspectsUtilitiesService#findAspectPhase}: the aspect a pair is forming,
+ *   perfecting or dissolving across three minutes
  */
 @Injectable()
 export class AspectsUtilitiesService {
@@ -49,33 +44,6 @@ export class AspectsUtilitiesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Adapts two longitude windows to the shape expected by aspect-phase detectors.
-   */
-  static detectPhaseFromWindows(args: {
-    body1LongitudesWindow: { current: number; next: number; previous: number };
-    body2LongitudesWindow: { current: number; next: number; previous: number };
-    detectAspectPhase: (args: {
-      currentLongitudeBody1: number;
-      currentLongitudeBody2: number;
-      nextLongitudeBody1: number;
-      nextLongitudeBody2: number;
-      previousLongitudeBody1: number;
-      previousLongitudeBody2: number;
-    }) => AspectPhase | null;
-  }): AspectPhase | null {
-    const { body1LongitudesWindow, body2LongitudesWindow, detectAspectPhase } =
-      args;
-    return detectAspectPhase({
-      currentLongitudeBody1: body1LongitudesWindow.current,
-      currentLongitudeBody2: body2LongitudesWindow.current,
-      nextLongitudeBody1: body1LongitudesWindow.next,
-      nextLongitudeBody2: body2LongitudesWindow.next,
-      previousLongitudeBody1: body1LongitudesWindow.previous,
-      previousLongitudeBody2: body2LongitudesWindow.previous,
-    });
-  }
 
   /** Whether the tiers let two bodies aspect each other; symmetric. */
   static isTrackedAspectPair(body1: Body, body2: Body): boolean {
@@ -126,17 +94,10 @@ export class AspectsUtilitiesService {
   /**
    * Iterates each unique body pair for a minute and provides previous/next minute windows.
    */
-  static scanUniqueBodyPairsAtMinute<EphemerisByBody, Result>(args: {
+  static scanUniqueBodyPairsAtMinute<Result>(args: {
     bodies: readonly Body[];
-    coordinateEphemerisByBody: EphemerisByBody;
-    detect: (args: {
-      body1: Body;
-      body2: Body;
-      coordinateEphemerisByBody: EphemerisByBody;
-      minute: Moment;
-      nextMinute: Moment;
-      previousMinute: Moment;
-    }) => null | Result;
+    coordinateEphemerisByBody: BodyPairMinute["coordinateEphemerisByBody"];
+    detect: (pair: BodyPairMinute) => null | Result;
     minute: Moment;
   }): Result[] {
     const { bodies, coordinateEphemerisByBody, detect, minute } = args;
@@ -283,6 +244,34 @@ export class AspectsUtilitiesService {
   // 🌎 Public Methods
 
   /**
+   * The first of the aspects a pair is forming, perfecting or dissolving, read
+   * across three minutes; conjunctions and oppositions perfect on a signed crossing.
+   */
+  findAspectPhase(args: {
+    aspects: readonly Aspect[];
+    body1LongitudesWindow: BodyLongitudesWindow;
+    body2LongitudesWindow: BodyLongitudesWindow;
+  }): null | { aspect: Aspect; phase: AspectPhase } {
+    const { body1LongitudesWindow, body2LongitudesWindow } = args;
+    const longitudes: LongitudesWindow = {
+      currentLongitudeBody1: body1LongitudesWindow.current,
+      currentLongitudeBody2: body2LongitudesWindow.current,
+      nextLongitudeBody1: body1LongitudesWindow.next,
+      nextLongitudeBody2: body2LongitudesWindow.next,
+      previousLongitudeBody1: body1LongitudesWindow.previous,
+      previousLongitudeBody2: body2LongitudesWindow.previous,
+    };
+    const angles = this.computeAngles(longitudes);
+    for (const aspect of args.aspects) {
+      const phase = this.getAspectPhase({ angles, aspect, longitudes });
+      if (phase !== null) {
+        return { aspect, phase };
+      }
+    }
+    return null;
+  }
+
+  /**
    * Body pairs in an aspect since before this minute, leaving out one that
    * forms now and keeping one that dissolves now, as a sweep's registry would.
    */
@@ -332,25 +321,6 @@ export class AspectsUtilitiesService {
   }
 
   /**
-   * Returns a phase detector for the aspects, reading three minutes;
-   * conjunctions and oppositions are perfective on a signed crossing.
-   */
-  getIsAspect(
-    aspectsToDetect: Aspect[],
-  ): (args: LongitudesWindow) => AspectPhase | null {
-    return (longitudes) => {
-      const angles = this.computeAngles(longitudes);
-      for (const aspect of aspectsToDetect) {
-        const phase = this.getAspectPhase({ angles, aspect, longitudes });
-        if (phase !== null) {
-          return phase;
-        }
-      }
-      return null;
-    };
-  }
-
-  /**
    * Degrees of separation a pair can still change by before leaving the aspect's
    * orb; negative once outside it.
    */
@@ -384,28 +354,5 @@ export class AspectsUtilitiesService {
    */
   isAspectName(aspect: string): aspect is Aspect {
     return (aspects as readonly string[]).includes(aspect);
-  }
-
-  /**
-   * Narrows an arbitrary string to the `MajorAspect` union at runtime.
-   */
-  isMajorAspectName(majorAspect: string): majorAspect is MajorAspect {
-    return (majorAspects as readonly string[]).includes(majorAspect);
-  }
-
-  /**
-   * Narrows an arbitrary string to the `MinorAspect` union at runtime.
-   */
-  isMinorAspectName(minorAspect: string): minorAspect is MinorAspect {
-    return (minorAspects as readonly string[]).includes(minorAspect);
-  }
-
-  /**
-   * Narrows an arbitrary string to the `SpecialtyAspect` union at runtime.
-   */
-  isSpecialtyAspectName(
-    specialtyAspect: string,
-  ): specialtyAspect is SpecialtyAspect {
-    return (specialtyAspects as readonly string[]).includes(specialtyAspect);
   }
 }

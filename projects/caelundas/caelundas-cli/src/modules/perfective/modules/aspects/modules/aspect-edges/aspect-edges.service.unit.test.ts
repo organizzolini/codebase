@@ -9,11 +9,9 @@ import { BoundarySearchService } from "../../../../../boundary-search/boundary-s
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import {
-  COMPOUND_ASPECT_BODIES,
-  SIMPLE_ASPECT_DETECTORS_TOKEN,
-} from "../../aspects.constants";
+import { COMPOUND_ASPECT_BODIES } from "../../aspects.constants";
 import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
+import { SimpleAspectsService } from "../simple-aspects/simple-aspects.service";
 
 import { AspectEdgesService } from "./aspect-edges.service";
 
@@ -22,7 +20,7 @@ import type {
   Body,
   CoordinateEphemeris,
 } from "../../../../../ephemeris/ephemeris.types";
-import type { AspectBodies, SimpleAspectDetector } from "../../aspects.types";
+import type { AspectBodies } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
 const DAY = 86_400_000;
@@ -68,7 +66,7 @@ function buildService(
     fixedLongitudes?: Partial<Record<Body, number>>;
   } = {},
 ): {
-  detector: SimpleAspectDetector;
+  detector: SimpleAspectsService;
   search: BoundarySearchService;
   service: AspectEdgesService;
 } {
@@ -100,8 +98,8 @@ function buildService(
   ephemeris.getCoordinateFromEphemeris.mockImplementation(
     (data, timestamp) => data[timestamp]?.longitude ?? Number.NaN,
   );
-  const detector: SimpleAspectDetector = {
-    detect: vi.fn<SimpleAspectDetector["detect"]>(({ minute }) => {
+  const detector = createMock<SimpleAspectsService>({
+    detect: vi.fn<SimpleAspectsService["detect"]>(({ minute }) => {
       const at = minute.valueOf();
       if (inOrb(at) && !inOrb(at - MINUTE)) {
         return [boundary("Forming", minute)];
@@ -111,17 +109,15 @@ function buildService(
       }
       return [];
     }),
-    detectActive: vi.fn<SimpleAspectDetector["detectActive"]>(
-      () => args.active ?? [],
-    ),
-  };
+    detectActive: () => args.active ?? [],
+  });
   const search = new BoundarySearchService();
 
   return {
     detector,
     search,
     service: new AspectEdgesService(
-      [detector],
+      detector,
       new AspectsUtilitiesService(new MathService()),
       search,
       ephemeris,
@@ -147,11 +143,13 @@ describe(AspectEdgesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(AspectEdgesService, {
-      mocks: [AspectsUtilitiesService, BoundarySearchService, EphemerisService],
-      providers: [
-        EphemerisConstantsService,
-        { provide: SIMPLE_ASPECT_DETECTORS_TOKEN, useValue: [] },
+      mocks: [
+        AspectsUtilitiesService,
+        BoundarySearchService,
+        EphemerisService,
+        SimpleAspectsService,
       ],
+      providers: [EphemerisConstantsService],
     });
 
     expect(instance).toBeInstanceOf(AspectEdgesService);
@@ -205,7 +203,10 @@ describe(AspectEdgesService, () => {
     expect(
       service.complete(
         [boundary("Forming", atDay(9.7)), boundary("Dissolving", atDay(10.5))],
-        { end: atDay(11), start: atDay(9.6) },
+        {
+          end: atDay(11),
+          start: atDay(9.6),
+        },
       ),
     ).toStrictEqual([]);
   });
@@ -352,7 +353,10 @@ describe(AspectEdgesService, () => {
 
     const edges = service.complete(
       [boundary("Dissolving", atDay(10.6), pair)],
-      { end: atDay(11), start: window.start },
+      {
+        end: atDay(11),
+        start: window.start,
+      },
     );
 
     expect(edges[0]?.start.toISOString()).toBe("1900-01-01T00:00:00.000Z");

@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
@@ -12,11 +12,11 @@ import {
   aspects,
   CLIPPED_NEIGHBOR_OFFSETS_DEGREES,
   COMPOUND_ASPECT_BODIES,
-  SIMPLE_ASPECT_DETECTORS_TOKEN,
   SLOW_ASPECT_BODIES,
   TRACKED_PARTNERS_BY_BODY,
 } from "../../aspects.constants";
 import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
+import { SimpleAspectsService } from "../simple-aspects/simple-aspects.service";
 
 import type { SweepWindow } from "../../../../../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
@@ -30,7 +30,6 @@ import type {
   AspectEdge,
   AspectGroup,
   Boundary,
-  SimpleAspectDetector,
 } from "../../aspects.types";
 import type { Moment } from "moment-timezone";
 
@@ -44,8 +43,7 @@ export class AspectEdgesService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(SIMPLE_ASPECT_DETECTORS_TOKEN)
-    private readonly simpleAspectDetectors: SimpleAspectDetector[],
+    private readonly simpleAspectsService: SimpleAspectsService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
     private readonly boundarySearchService: BoundarySearchService,
     private readonly ephemerisService: EphemerisService,
@@ -77,10 +75,8 @@ export class AspectEdgesService {
       ? this.clipEphemeris({ boundary, ephemeris: around, group, minute })
       : around;
     const label = boundary === "forming" ? "Forming" : "Dissolving";
-    const event = this.simpleAspectDetectors
-      .flatMap((detector) =>
-        detector.detect({ bodies: pair, coordinateEphemerisByBody, minute }),
-      )
+    const event = this.simpleAspectsService
+      .detect({ bodies: pair, coordinateEphemerisByBody, minute })
       .find((candidate) => {
         const parsed = this.parseBoundary(candidate);
         return (
@@ -406,9 +402,10 @@ export class AspectEdgesService {
       minute,
       aspectBodies,
     );
-    const active = this.simpleAspectDetectors.flatMap((detector) =>
-      detector.detectActive({ coordinateEphemerisByBody, minute }),
-    );
+    const active = this.simpleAspectsService.detectActive({
+      coordinateEphemerisByBody,
+      minute,
+    });
     const edgeEvents = this.groupBoundaries(events, active).flatMap((group) =>
       this.completeGroup(group, window),
     );
