@@ -87,7 +87,8 @@ function createBranch(
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.com");
   git("config", "commit.gpgsign", "false");
-  writeFileTree(root, base);
+  // A comparison is refused where neither side holds a project.
+  writeFileTree(root, { "projects/other/project.json": "{}", ...base });
   git("add", "--all", "--force");
   git("commit", "--allow-empty", "--message", "main");
   git("switch", "--create", "branch");
