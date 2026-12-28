@@ -155,7 +155,7 @@ const toLayoutOption = (
 });
 
 /**
- * A timeline scale as a row of the Layout menu, its icon telling it from the calendar's of that name.
+ * A timeline scale as a Layout menu row, told apart by icon.
  */
 const toScaleOption = (
   scale: (typeof TIMELINE_SCALES)[number],

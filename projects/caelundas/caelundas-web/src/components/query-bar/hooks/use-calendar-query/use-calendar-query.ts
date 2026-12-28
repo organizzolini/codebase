@@ -11,6 +11,8 @@ import {
   toQueryString,
 } from "../../query-string.utilities";
 import { createEventGroupFields } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { readTimelineScale } from "../use-layout-parameters/hooks/use-layout/date-rules.utilities";
+import { toLayoutOptionSlug } from "../use-layout-parameters/layout-names.utilities";
 
 import type {
   UseCalendarQueryProperties,
@@ -47,12 +49,13 @@ export function useCalendarQuery(
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const value = toCalendarQuery(search, {
-    attributes,
-    fields,
-    layout,
-    metricCatalog,
-  });
+  const value = {
+    ...toCalendarQuery(search, { attributes, fields, layout, metricCatalog }),
+    layout: toLayoutOptionSlug(
+      layout,
+      readTimelineScale(search.filtering?.rules),
+    ),
+  };
 
   // 💪 Handlers
   // A new view, selection, grouping or sort is a history entry; a look or a filter is not.

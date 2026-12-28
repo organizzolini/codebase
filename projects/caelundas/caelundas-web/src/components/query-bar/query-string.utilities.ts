@@ -17,14 +17,10 @@ import { isComparable } from "./hooks/use-group-query/event-group-layouts.utilit
 import { PERIODS_BY_SLUG } from "./hooks/use-group-query/event-groups.constants";
 import {
   readRules,
-  readTimelineScale,
   toFirstPage,
   toStripFilter,
 } from "./hooks/use-layout-parameters/hooks/use-layout/date-rules.utilities";
-import {
-  isMetricLayout,
-  toLayoutOptionSlug,
-} from "./hooks/use-layout-parameters/layout-names.utilities";
+import { isMetricLayout } from "./hooks/use-layout-parameters/layout-names.utilities";
 import {
   ALL_DAY_SLUGS,
   DISPLAY_SLUGS,
@@ -225,10 +221,7 @@ export function toCalendarQuery(
 
   return {
     display: toShownDisplay(search, layout, expanded.grouping),
-    layout: toLayoutOptionSlug(
-      layout,
-      readTimelineScale(search.filtering?.rules),
-    ),
+    layout,
     ...(rules.length === 0 ? {} : { filtering: { rules } }),
     ...(selecting === undefined ? {} : { selecting }),
     ...(grouping === undefined ? {} : { grouping }),

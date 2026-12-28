@@ -20,7 +20,7 @@ export type GridLayoutName = Exclude<
 export type LayoutName = (typeof LAYOUT_NAMES)[number];
 
 /**
- * What a pick from the Layout menu asks for; only the timeline has a scale.
+ * What a Layout menu pick shows; only the timeline has a scale.
  */
 export interface LayoutPick {
   layout: LayoutName | undefined;
