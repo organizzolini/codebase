@@ -5,7 +5,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { mockDataSource } from "../../../../../testing/mocks";
 import { PostgresViewsError } from "../../postgresql-utilities.constants";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
-import { PostgresqlTablesService } from "../postgresql-tables/postgresql-tables.service";
 
 import { PostgresqlViewsService } from "./postgresql-views.service";
 
@@ -18,30 +17,30 @@ const CONNECTION = {
 };
 
 const VIEWS = [
-  { isMaterialized: true, name: "reports.totals" },
-  { isMaterialized: false, name: 'reports."Names"' },
+  { drop: "DROP MATERIALIZED VIEW reports.totals;", name: "reports.totals" },
+  { drop: 'DROP VIEW reports."Names";', name: 'reports."Names"' },
 ];
+
+const PROVIDERS = [PostgresqlCredentialsService];
 
 describe(PostgresqlViewsService, () => {
   let service: PostgresqlViewsService;
 
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(PostgresqlViewsService, {
-      providers: [PostgresqlCredentialsService, PostgresqlTablesService],
+      providers: PROVIDERS,
     }));
   });
 
-  it("resolves with its dependencies", () => {
-    expect(service).toBeInstanceOf(PostgresqlViewsService);
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(PostgresqlViewsService, {
+      providers: PROVIDERS,
+    });
+
+    expect(instance).toBeInstanceOf(PostgresqlViewsService);
   });
 
-  it("drops the views in order, without cascading", () => {
-    expect(service.dropViewsSql(VIEWS)).toBe(
-      'DROP MATERIALIZED VIEW reports.totals;\nDROP VIEW reports."Names";\n',
-    );
-  });
-
-  it("looks the tables up by their quoted names", async () => {
+  it("lists the views that read the tables", async () => {
     const query = mockDataSource().mockResolvedValue(VIEWS);
 
     await expect(
@@ -51,7 +50,7 @@ describe(PostgresqlViewsService, () => {
       }),
     ).resolves.toStrictEqual(VIEWS);
 
-    expect(query.mock.calls[0]?.[1]).toStrictEqual([['"fixture"."widgets"']]);
+    expect(query.mock.calls[0]?.[1]).toStrictEqual([["fixture.widgets"]]);
   });
 
   it.each([new Error(`refused ${CONNECTION.password}`), "refused"])(

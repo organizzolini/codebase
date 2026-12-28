@@ -6,7 +6,6 @@ import {
   PostgresViewsError,
 } from "../../postgresql-utilities.constants";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
-import { PostgresqlTablesService } from "../postgresql-tables/postgresql-tables.service";
 
 import type {
   PostgresReadingView,
@@ -21,10 +20,7 @@ import type {
 export class PostgresqlViewsService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly credentials: PostgresqlCredentialsService,
-    private readonly tableNames: PostgresqlTablesService,
-  ) {}
+  constructor(private readonly credentials: PostgresqlCredentialsService) {}
 
   // 🔐 Private Fields
 
@@ -35,22 +31,8 @@ export class PostgresqlViewsService {
   // 🌎 Public Methods
 
   /**
-   * SQL that drops `views` in the order given. It never cascades, so an object
-   * the list misses stops the drop instead of being lost.
-   */
-  dropViewsSql(views: readonly PostgresReadingView[]): string {
-    return views
-      .map(
-        ({ isMaterialized, name }) =>
-          `DROP ${isMaterialized ? "MATERIALIZED VIEW" : "VIEW"} ${name};\n`,
-      )
-      .join("");
-  }
-
-  /**
-   * The views in any schema that read `tables`, directly or through another
-   * view, each before what it reads; none of `tables` itself.
-   * @throws PostgresViewsError when it cannot connect or run.
+   * The views in any schema that read `tables`, each before what it reads.
+   * @throws PostgresViewsError.
    */
   async readingViews({
     connection,
@@ -63,9 +45,7 @@ export class PostgresqlViewsService {
     try {
       await dataSource.initialize();
       return POSTGRES_READING_VIEWS_SCHEMA.parse(
-        await dataSource.query<unknown[]>(POSTGRES_READING_VIEWS_SQL, [
-          tables.map((table) => this.tableNames.quotePostgresTable(table)),
-        ]),
+        await dataSource.query<unknown[]>(POSTGRES_READING_VIEWS_SQL, [tables]),
       );
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);

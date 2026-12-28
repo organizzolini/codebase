@@ -428,7 +428,7 @@ describe(PostgresqlTransferService, () => {
     );
   }
 
-  /** What a view would lose if a replace did not put it back whole. */
+  /** Everything a replace must put back of a view. */
   const reports = async (): Promise<unknown[]> =>
     cluster.query(
       `SELECT relation.relname, relation.relkind, relation.reloptions,

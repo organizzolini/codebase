@@ -899,8 +899,9 @@ keep `--ddl` and leave out `--clean`.
 
 ### Requirements
 
-Both commands need the PostgreSQL 18 client tools, `pg_dump` for export and
-`pg_restore` for import, and check their version before any database work. A
+Both commands need the PostgreSQL 18 client tools, `pg_dump` for export,
+`pg_restore` for import, and all three with `psql` for an import with `--ddl`,
+and check their version before any database work. A
 missing tool or another major version fails with the setup script to run:
 `scripts/local/software/persistence.sh` installs them with Homebrew, and the
 devcontainer installs them too.
@@ -1105,7 +1106,7 @@ harmless: a counter ahead of its rows only skips numbers. `--dry-run` runs the m
 reporting rows inserted and updated per table.
 
 `replace` drops the tables and creates them again from the source's
-definitions and rows, through `pg_dump` and `pg_restore`, so the target ends
+definitions and rows, through `pg_dump`, `pg_restore` and `psql`, so the target ends
 as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
 tools, and the tables the selection leaves out must not reference the ones it
 drops. Views and materialized views in the target that read the tables are
@@ -1113,7 +1114,7 @@ dropped with them and put back as they were, in the same transaction, with
 materialized views refreshed. When one no longer fits the source's columns, the
 whole replace rolls back and the error names the column. A replace fails for a table the target lacks, since every database has
 DuckLake; migrate the target first. The restore creates each table's triggers
-after its rows, so `replace` then deletes no row from each table, which fires
+after its rows, so `replace` then deletes no row from each table, in the same transaction, which fires
 them: that marks the change the [analytical copies](#ingesting-analytical-data)
 refresh on. `postgresql-import --ddl` does the same. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the source only to list tables when `--table`
@@ -1122,8 +1123,8 @@ views. It does not say which views the replace would put back.
 
 Some limits to know before a first real run:
 
-- **Materialized views are derived data and are not refreshed**, by either
-  mode, without `--refresh-views`.
+- **Materialized views are derived data and are not refreshed** without
+  `--refresh-views`, but for those a replace puts back.
 - **A loop of self-references that cannot be deferred** (inside the natural
   key, NOT NULL, or read by a check constraint) has no row to write first, and
   neither does a row that is its own parent. Both are refused with an error naming the child, the key, and the

@@ -7,9 +7,9 @@ import { LoggerService } from "@codebase/observability";
 
 import {
   PostgresClientError,
-  PostgresViewsError,
   PostgresReferencedTablesError,
   PostgresTruncateError,
+  PostgresViewsError,
 } from "../../postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "../../postgresql-utilities.service";
 import { PostgresqlCredentialsService } from "../postgresql-credentials/postgresql-credentials.service";
@@ -82,6 +82,10 @@ export class PostgresqlImportCommand extends CommandRunner {
   }> {
     const plan = this.plan(options);
     await this.postgresClient.ensureTool("pg_restore");
+    if (plan.content.ddl) {
+      await this.postgresClient.ensureTool("pg_dump");
+      await this.postgresClient.ensureTool("psql");
+    }
     const contents = await this.postgresClient.list(plan.file);
     this.ensureContents(plan, contents);
     return { contents, plan };
