@@ -145,12 +145,12 @@ describe(GraphqlServerService, () => {
   });
 
   describe("offset cursor helpers", () => {
-    it("encodes and decodes offset cursors", () => {
+    it("encodes an offset", () => {
       expect.hasAssertions();
 
       const cursor = service.encodeOffsetCursor(25);
 
-      expect(service.decodeOffsetCursor(cursor)).toBe(25);
+      expect(service.fromCursor(cursor)).toStrictEqual({ offset: 25 });
     });
 
     it("clamps negative offsets to zero on encode", () => {
@@ -158,29 +158,7 @@ describe(GraphqlServerService, () => {
 
       const cursor = service.encodeOffsetCursor(-10);
 
-      expect(service.decodeOffsetCursor(cursor)).toBe(0);
-    });
-
-    it("returns default offset when cursor is missing or empty", () => {
-      expect.hasAssertions();
-      expect(service.decodeOffsetCursor(undefined, 10)).toBe(10);
-      expect(service.decodeOffsetCursor(null, 15)).toBe(15);
-      expect(service.decodeOffsetCursor("", 20)).toBe(20);
-      expect(service.decodeOffsetCursor()).toBe(0);
-    });
-
-    it("returns default offset when cursor does not contain valid offset number", () => {
-      expect.hasAssertions();
-
-      const invalidPayloadCursor = service.toCursor({ wrong: "field" });
-      const negativeOffsetCursor = service.toCursor({ offset: -5 });
-      const invalidJsonCursor = Buffer.from("plain text", "utf8").toString(
-        "base64url",
-      );
-
-      expect(service.decodeOffsetCursor(invalidPayloadCursor, 5)).toBe(5);
-      expect(service.decodeOffsetCursor(negativeOffsetCursor, 5)).toBe(5);
-      expect(service.decodeOffsetCursor(invalidJsonCursor, 5)).toBe(5);
+      expect(service.fromCursor(cursor)).toStrictEqual({ offset: 0 });
     });
   });
 
@@ -223,22 +201,6 @@ describe(GraphqlServerService, () => {
       expect(service.mapNullableRelation({ value: 4 }, toLabel)).toBe("item 4");
       expect(service.mapNullableRelation(null, toLabel)).toBeNull();
       expect(service.mapNullableRelation(unloaded, toLabel)).toBeUndefined();
-    });
-
-    it("maps a loaded to-many relation and keeps a null or unloaded one", () => {
-      expect.hasAssertions();
-
-      const unloaded: undefined | { readonly value: number }[] = undefined;
-
-      expect(
-        service.mapRelations([{ value: 1 }, { value: 2 }], toLabel),
-      ).toStrictEqual(["item 1", "item 2"]);
-      expect(service.mapRelations(unloaded, toLabel)).toBeUndefined();
-      expect(
-        service.mapNullableRelations([{ value: 5 }], toLabel),
-      ).toStrictEqual(["item 5"]);
-      expect(service.mapNullableRelations(null, toLabel)).toBeNull();
-      expect(service.mapNullableRelations(unloaded, toLabel)).toBeUndefined();
     });
 
     it("maps a to-many relation to a connection and keeps a null or unloaded one", () => {

@@ -54,19 +54,6 @@ export class GraphqlServerService {
     return { cursor, node };
   }
 
-  /** Reads the offset an opaque cursor encodes, or the default for none. */
-  public decodeOffsetCursor(cursor?: null | string, defaultOffset = 0): number {
-    const decoded = this.fromCursorSafe<{ offset?: number }>(cursor);
-    if (
-      decoded !== null &&
-      typeof decoded.offset === "number" &&
-      decoded.offset >= 0
-    ) {
-      return decoded.offset;
-    }
-    return defaultOffset;
-  }
-
   /** Encodes an offset as an opaque cursor, clamping it at zero. */
   public encodeOffsetCursor(offset: number): string {
     return this.toCursor({ offset: Math.max(0, offset) });
@@ -134,17 +121,6 @@ export class GraphqlServerService {
       : this.mapRelationConnection(relations, map);
   }
 
-  /**
-   * Maps a nullable to-many relation, keeping `null` and leaving one its
-   * query did not join unset.
-   */
-  public mapNullableRelations<Entity extends object, Mapped>(
-    relations: null | readonly Entity[] | undefined,
-    map: (relation: Entity) => Mapped,
-  ): Mapped[] | null | undefined {
-    return relations === null ? null : this.mapRelations(relations, map);
-  }
-
   /** Maps a to-one relation, leaving one its query did not join `undefined`. */
   public mapRelation<Entity extends object, Mapped>(
     relation: Entity | undefined,
@@ -170,14 +146,6 @@ export class GraphqlServerService {
       hasPreviousPage: false,
       totalCount: relations.length,
     });
-  }
-
-  /** Maps each row of a to-many relation, leaving unjoined ones unset. */
-  public mapRelations<Entity extends object, Mapped>(
-    relations: readonly Entity[] | undefined,
-    map: (relation: Entity) => Mapped,
-  ): Mapped[] | undefined {
-    return relations?.map((relation) => map(relation));
   }
 
   /** Encodes structured data into an opaque Base64 cursor string. */
