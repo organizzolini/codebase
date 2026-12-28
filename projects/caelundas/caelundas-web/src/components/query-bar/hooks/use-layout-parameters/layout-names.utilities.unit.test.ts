@@ -6,11 +6,14 @@ import {
   LAYOUT_LABELS,
   LAYOUT_NAMES,
   LAYOUT_PERIODS,
+  TIMELINE_SCALES,
 } from "./layout-names.constants";
 import {
   isMetricLayout,
   parseLayoutName,
+  readLayoutOption,
   readOpeningLayout,
+  toLayoutOptionSlug,
 } from "./layout-names.utilities";
 
 describe("layout-names utilities", () => {
@@ -51,6 +54,25 @@ describe("layout-names utilities", () => {
 
     it("is false for no view", () => {
       expect(isMetricLayout(undefined)).toBe(false);
+    });
+  });
+
+  describe(readLayoutOption, () => {
+    it.each(TIMELINE_SCALES)("reads the timeline's %s back", (scale) => {
+      const slug = toLayoutOptionSlug("timeline", scale);
+
+      expect(slug).toBe(`timeline-${scale}`);
+      expect(readLayoutOption(slug)).toStrictEqual({
+        layout: "timeline",
+        scale,
+      });
+    });
+
+    it("reads any other row as its layout, with no scale", () => {
+      expect(toLayoutOptionSlug("calendar-week", "week")).toBe("calendar-week");
+      expect(readLayoutOption("calendar-week")).toStrictEqual({
+        layout: "calendar-week",
+      });
     });
   });
 

@@ -201,6 +201,92 @@ describe(useLayoutQuery, () => {
     },
   );
 
+  it.each([
+    ["day", ["2026-03-12", "2026-03-12"]],
+    ["week", ["2026-03-08", "2026-03-14"]],
+    ["month", ["2026-03-01", "2026-03-31"]],
+    ["year", ["2026-01-01", "2026-12-31"]],
+  ] as const)(
+    "opens the timeline on the %s around the link's first day",
+    async (scale, [first, last]) => {
+      const { getSearch, result } = await setup({
+        filtering: { rules: [dateRule("2026-03-12", "2026-04-20")] },
+        layout: "table",
+      });
+
+      await act(async () => {
+        result.current.onChange({ layout: "timeline", scale });
+        await Promise.resolve();
+      });
+
+      expect(getSearch()).not.toHaveProperty("scale");
+      expect(getSearch().layout).toBe("timeline");
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        dateRule(first, last),
+      ]);
+    },
+  );
+
+  it("opens the timeline on the month a calendar's grid is about", async () => {
+    const { getSearch, result } = await setup({
+      filtering: { rules: [dateRule("2026-03-29", "2026-05-02")] },
+      layout: "calendar-month",
+    });
+
+    await act(async () => {
+      result.current.onChange({ layout: "timeline", scale: "month" });
+      await Promise.resolve();
+    });
+
+    expect(getSearch().filtering?.rules).toStrictEqual([
+      dateRule("2026-04-01", "2026-04-30"),
+    ]);
+  });
+
+  it("keeps the word that names the timeline's period", async () => {
+    const { getSearch, result } = await setup({
+      filtering: { rules: [periodRule("this-week")] },
+      layout: "calendar-week",
+    });
+
+    await act(async () => {
+      result.current.onChange({ layout: "timeline", scale: "week" });
+      await Promise.resolve();
+    });
+
+    expect(getSearch().filtering?.rules).toStrictEqual([
+      periodRule("this-week"),
+    ]);
+  });
+
+  it.each(["week", "month", "year"] as const)(
+    "opens the timeline on this %s for a link naming no days",
+    async (scale) => {
+      const { getSearch, result } = await setup({ layout: "table" });
+
+      await act(async () => {
+        result.current.onChange({ layout: "timeline", scale });
+        await Promise.resolve();
+      });
+
+      expect(getSearch().filtering?.rules).toStrictEqual([
+        periodRule(`this-${scale}`),
+      ]);
+    },
+  );
+
+  it("opens the timeline on today for a link naming no days", async () => {
+    const { getSearch, result } = await setup({ layout: "table" });
+    const today = new Intl.DateTimeFormat("en-CA").format(new Date());
+
+    await act(async () => {
+      result.current.onChange({ layout: "timeline", scale: "day" });
+      await Promise.resolve();
+    });
+
+    expect(getSearch().filtering?.rules).toStrictEqual([dateRule(today)]);
+  });
+
   it("writes fixed dates on changing to a layout that draws less of the word", async () => {
     const { getSearch, result } = await setup({
       filtering: { rules: [periodRule("this-year")] },

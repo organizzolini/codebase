@@ -110,7 +110,7 @@ describe("query string", () => {
         ),
       ).toStrictEqual({
         display: ["colors"],
-        layout: "timeline",
+        layout: "timeline-month",
         sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
     });
@@ -118,9 +118,16 @@ describe("query string", () => {
     it("names no sort for a link that names none", () => {
       expect(read({}, "timeline")).toStrictEqual({
         display: ["colors"],
-        layout: "timeline",
+        layout: "timeline-month",
         viewing: { view: "all-events" },
       });
+    });
+
+    it("names the timeline's row by the period its days fit", () => {
+      const filtering = { rules: [periodRule("this-week")] };
+
+      expect(read({ filtering }, "timeline").layout).toBe("timeline-week");
+      expect(read({ filtering }, "table").layout).toBe("table");
     });
   });
 

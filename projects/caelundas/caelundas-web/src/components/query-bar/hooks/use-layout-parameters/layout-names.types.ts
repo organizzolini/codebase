@@ -20,6 +20,14 @@ export type GridLayoutName = Exclude<
 export type LayoutName = (typeof LAYOUT_NAMES)[number];
 
 /**
+ * What a pick from the Layout menu asks for; only the timeline has a scale.
+ */
+export interface LayoutPick {
+  layout: LayoutName | undefined;
+  scale?: TimelineScale;
+}
+
+/**
  * A layout of metrics about the events, not the events.
  */
 export type MetricLayoutName = (typeof METRIC_LAYOUTS)[number];

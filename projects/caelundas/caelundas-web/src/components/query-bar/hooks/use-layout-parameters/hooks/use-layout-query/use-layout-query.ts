@@ -2,6 +2,8 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import {
   fitScale,
+  framedDay,
+  parseCalendarDate,
   periodDates,
 } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
@@ -22,7 +24,7 @@ import {
 } from "../use-layout/date-rules.utilities";
 
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
-import type { LayoutName } from "../../layout-names.types";
+import type { LayoutName, TimelineScale } from "../../layout-names.types";
 import type { LinkDays } from "../use-layout/use-layout.types";
 import type { CalendarSearch, QueryParameters } from "./calendar-search.types";
 import type {
@@ -52,12 +54,14 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 
   // 💪 Handlers
   const onChange = (edit: LayoutQueryChange, replace = false): void => {
-    const { dates, day, ...change } = edit;
+    const { dates, day, scale, ...change } = edit;
 
     void navigate({
       replace,
       search: (previous) => ({
-        ...toDaysSearch(previous, { dates, day, layout: change.layout }),
+        ...(scale === undefined
+          ? toDaysSearch(previous, { dates, day, layout: change.layout })
+          : toScaleSearch(previous, scale)),
         pagination: toFirstPage(previous.pagination),
         // A layout opens with its all-day rows as they come.
         ...("layout" in change
@@ -158,4 +162,27 @@ function toPeriodSearch(
     previous,
     periodDates(shown ?? "calendar-month", day, scale),
   );
+}
+
+/** The link showing the timeline's period around its days, or around today when it names none. */
+function toScaleSearch(
+  previous: CalendarSearch,
+  scale: TimelineScale,
+): CalendarSearch {
+  const linked = readDates(previous.filtering?.rules);
+
+  if (linked === undefined && scale !== "day") {
+    return toDatesSearch(previous, [`this-${scale}`]);
+  }
+
+  const day =
+    linked === undefined
+      ? parseCalendarDate(undefined, new Date()).toISOString().slice(0, 10)
+      : framedDay(linked);
+  const dates = periodDates("timeline", day, scale);
+
+  // Days already drawn are no edit, so a word stays.
+  return dates.join(",") === linked?.join(",")
+    ? previous
+    : toDatesSearch(previous, dates);
 }

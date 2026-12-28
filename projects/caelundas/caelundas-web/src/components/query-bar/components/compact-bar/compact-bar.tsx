@@ -1,7 +1,7 @@
 import { ArrangementSheet, ValuePanel } from "@codebase/presentation";
 
 import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
-import { parseLayoutName } from "../../hooks/use-layout-parameters/layout-names.utilities";
+import { readLayoutOption } from "../../hooks/use-layout-parameters/layout-names.utilities";
 import { DISPLAY_MENUS } from "../../query-string.constants";
 import { SkyfieldStrips } from "../skyfield-strips/skyfield-strips";
 
@@ -67,7 +67,7 @@ export function CompactBar(
     const { pagination = query.pagination, ...rest } = next;
 
     if (next.layout !== value.layout) {
-      onLayoutChange({ layout: parseLayoutName(next.layout) });
+      onLayoutChange(readLayoutOption(next.layout));
     } else if (
       JSON.stringify(rest) === JSON.stringify(query.value) &&
       JSON.stringify(pagination) !== JSON.stringify(query.pagination)

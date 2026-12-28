@@ -1,8 +1,17 @@
 import { readWideViewport } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/use-wide-viewport.utilities";
 
-import { layoutNameSchema, METRIC_LAYOUTS } from "./layout-names.constants";
+import {
+  layoutNameSchema,
+  METRIC_LAYOUTS,
+  TIMELINE_SCALES,
+} from "./layout-names.constants";
 
-import type { LayoutName, MetricLayoutName } from "./layout-names.types";
+import type {
+  LayoutName,
+  LayoutPick,
+  MetricLayoutName,
+  TimelineScale,
+} from "./layout-names.types";
 
 // 🌎 Public Functions
 
@@ -48,6 +57,19 @@ export function parseLayoutName(value: unknown): LayoutName | undefined {
 }
 
 /**
+ * What a row of the Layout menu shows: a layout, the timeline at a scale.
+ */
+export function readLayoutOption(slug: string): LayoutPick {
+  for (const scale of TIMELINE_SCALES) {
+    if (slug === toLayoutOptionSlug("timeline", scale)) {
+      return { layout: "timeline", scale };
+    }
+  }
+
+  return { layout: parseLayoutName(slug) };
+}
+
+/**
  * The layout the link names, else the one the page opens on; none without a page to measure.
  */
 export function readOpeningLayout(
@@ -56,6 +78,16 @@ export function readOpeningLayout(
   const isWide = readWideViewport();
 
   return named ?? (isWide === undefined ? undefined : getDefaultLayout(isWide));
+}
+
+/**
+ * The row of the Layout menu ticked for a layout, the timeline's by its scale.
+ */
+export function toLayoutOptionSlug(
+  layout: LayoutName,
+  scale: TimelineScale,
+): string {
+  return layout === "timeline" ? `timeline-${scale}` : layout;
 }
 
 // 🔏 Private Functions

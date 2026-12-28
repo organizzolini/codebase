@@ -229,6 +229,9 @@ instead (see **The bar and the sheet** below). Times render in the zone the data
   layout is added or cut there. A map keyed by layout then fails to compile until it has the new one, but a
   list or a comparison (`layout === "calendar-month"`) misses it in silence, so search for a similar layout's
   name and decide each place. The `layout` search parameter holds the one picked.
+  The Layout menu's Timeline branch holds Year, Month, Week and Day (`timeline-week`), which are rows and not
+  layouts: a pick writes `timeline` and that period's days (`readLayoutOption`), and the row ticked is read back
+  from the days (`toLayoutOptionSlug`), so the link has no key for it.
   Without it, the layout follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right.
 - Charts and Totals measure the events of the table's days (the date rule's,

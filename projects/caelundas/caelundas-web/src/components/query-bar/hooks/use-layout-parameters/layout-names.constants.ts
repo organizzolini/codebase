@@ -90,6 +90,23 @@ export const LAYOUT_ICONS: Readonly<
 };
 
 /**
+ * Timeline spans, finest to coarsest.
+ */
+export const TIMELINE_SCALES = ["day", "week", "month", "year"] as const;
+
+/**
+ * What the timeline shows at each scale.
+ */
+export const TIMELINE_NOTES: Readonly<
+  Record<(typeof TIMELINE_SCALES)[number], string>
+> = {
+  day: "Fifteen-minute columns across a day.",
+  month: "Days across a month.",
+  week: "Days across a week.",
+  year: "Months across a year.",
+};
+
+/**
  * The layout menu's rows: layouts and branches.
  */
 export const LAYOUT_MENU = [
@@ -105,7 +122,13 @@ export const LAYOUT_MENU = [
     note: "Days in a grid or by the hour.",
     slug: "calendar",
   },
-  "timeline",
+  {
+    icon: LAYOUT_ICONS.timeline,
+    name: LAYOUT_LABELS.timeline,
+    note: LAYOUT_NOTES.timeline,
+    scales: ["year", "month", "week", "day"],
+    slug: "timeline",
+  },
   {
     icon: Database,
     layouts: ["table", "charts", "totals"],
@@ -132,6 +155,18 @@ const toLayoutOption = (
 });
 
 /**
+ * A timeline scale as a row of the Layout menu, its icon telling it from the calendar's of that name.
+ */
+const toScaleOption = (
+  scale: (typeof TIMELINE_SCALES)[number],
+): QueryCatalogOption => ({
+  icon: createElement(LAYOUT_ICONS.timeline, { "aria-hidden": "true" }),
+  name: LAYOUT_LABELS[`calendar-${scale}`],
+  note: TIMELINE_NOTES[scale],
+  slug: `timeline-${scale}`,
+});
+
+/**
  * The Layout menu's rows, the same for every link.
  */
 export const LAYOUT_OPTIONS: readonly QueryCatalogOption[] = LAYOUT_MENU.map(
@@ -139,7 +174,10 @@ export const LAYOUT_OPTIONS: readonly QueryCatalogOption[] = LAYOUT_MENU.map(
     typeof row === "string"
       ? toLayoutOption(row)
       : {
-          children: row.layouts.map((name) => toLayoutOption(name)),
+          children:
+            "scales" in row
+              ? row.scales.map((scale) => toScaleOption(scale))
+              : row.layouts.map((name) => toLayoutOption(name)),
           defaultOpen: true,
           folder: true,
           icon: createElement(row.icon, { "aria-hidden": "true" }),
@@ -170,11 +208,6 @@ export const LAYOUT_PERIODS: Readonly<
  * The layouts that measure the table's days instead of listing them.
  */
 export const METRIC_LAYOUTS = ["charts", "totals"] as const;
-
-/**
- * Timeline spans, finest to coarsest.
- */
-export const TIMELINE_SCALES = ["day", "week", "month", "year"] as const;
 
 /**
  * The span a timeline link naming none shows.

@@ -2,7 +2,7 @@ import { LayoutStrip as SharedLayoutStrip } from "@codebase/presentation";
 
 import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import { LAYOUT_PLACEHOLDER } from "../../hooks/use-layout-parameters/layout-names.constants";
-import { parseLayoutName } from "../../hooks/use-layout-parameters/layout-names.utilities";
+import { readLayoutOption } from "../../hooks/use-layout-parameters/layout-names.utilities";
 
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -31,7 +31,7 @@ export function LayoutStrip(
 
   // 💪 Handlers
   const handleChange = (next: QueryState): void => {
-    onChange({ layout: parseLayoutName(next.layout) });
+    onChange(readLayoutOption(next.layout));
   };
 
   // ♻️ Lifecycle
