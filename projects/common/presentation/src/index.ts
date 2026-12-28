@@ -72,17 +72,23 @@ export {
   createQueryClient,
   isPassingFailure,
 } from "./components/querying/query-client/query-client.utilities";
+export * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules";
+export type * from "./components/querying/query-link/hooks/use-date-rules/use-date-rules.types";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
 export * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog";
 export type * from "./components/querying/query-link/hooks/use-query-catalog/use-query-catalog.types";
 export * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices";
 export type * from "./components/querying/query-link/hooks/use-query-slices/use-query-slices.types";
+export * from "./components/querying/query-link/hooks/use-stated-query/use-stated-query";
+export type * from "./components/querying/query-link/hooks/use-stated-query/use-stated-query.types";
+export { DATE_FIELD } from "./components/querying/query-link/query-link.constants";
 export type * from "./components/querying/query-link/query-link.types";
 export {
   readQuery,
   toPathKey,
 } from "./components/querying/query-link/query-link.utilities";
+export * from "./components/querying/query-link/query-rules.utilities";
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
   QueryMenuInput,

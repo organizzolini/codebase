@@ -154,6 +154,20 @@ results. Turning Compact on or off moves the focus to what took the control's
 place. Pass `timeZone` for date inputs and `total` for the last page and the
 sheet's closing button.
 
+**A page's own bar.** Configure `QueryBar` rather than drawing strips beside it:
+`strips` says which are drawn and in what order, `facets` adds facets to one,
+`stripMenus` changes how one's menu searches, `displayRows` adds rows to Display,
+`date` puts the days shown first in Filter, `locked` holds the layout's own levels
+in Group, `toHref` links each view, and `ownStrips` with the sheet's `entries` add
+controls the shared bar knows nothing of. The sheet lists the same strips.
+
+**A page's own link.** `useStatedQuery` leaves defaults and empty parts out of a
+link, returns to the first page after a change, drops the sorts of hidden columns,
+and keeps the display options a layout hides. The days shown are one rule of the
+field `date`: `readDates` and `readRules` tell it from the others, `useDateRules`
+replaces it. `toKnownQuery` cuts a preset view down to the attributes there are,
+and `findCountFailure` and `findOrderFailure` say what is wrong with a comparison.
+
 **Required filters.** `isFilteringRequired` with `defaultFilter`; the page applies
 `withRequiredFilters`, from `useQuerySlices`, before anything reads by the query,
 so that all share one read key. The bar never removes the last rule meeting one:
