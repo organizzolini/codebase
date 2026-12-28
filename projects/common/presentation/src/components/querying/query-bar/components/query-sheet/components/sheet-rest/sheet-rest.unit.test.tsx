@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Eye } from "lucide-react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -6,7 +7,10 @@ import { SheetRest } from "./sheet-rest";
 
 import type { ReactNode } from "react";
 
-const ENTRIES = [{ label: "View", render: () => <p>Every view</p> }];
+const ENTRIES = [
+  { icon: Eye, label: "View", render: () => <p>Every view</p> },
+  { icon: null, label: "Page", render: () => <p>Every page</p> },
+];
 
 function Harness(): ReactNode {
   const [entry, setEntry] = useState<string>();
@@ -30,6 +34,16 @@ describe(SheetRest, () => {
     render(<Harness />);
 
     expect(screen.getByTestId("sheet-rest").className).toBe("sheet-rest");
+  });
+
+  it("draws an entry's icon, where it has one", () => {
+    render(<Harness />);
+
+    expect(
+      screen
+        .getAllByRole("button")
+        .map((row) => row.querySelector("svg") !== null),
+    ).toStrictEqual([true, false]);
   });
 
   it("draws the entry picked and moves the focus there and back", () => {

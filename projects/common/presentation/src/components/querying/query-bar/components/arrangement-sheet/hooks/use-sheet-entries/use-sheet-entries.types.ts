@@ -1,5 +1,9 @@
 import type { UseQueryCatalogResult } from "../../../../../query-link/hooks/use-query-catalog/use-query-catalog.types";
-import type { QueryCatalog, QueryState } from "../../../../query-bar.types";
+import type {
+  QueryBarIcons,
+  QueryCatalog,
+  QueryState,
+} from "../../../../query-bar.types";
 import type { AttributeStrip } from "../../../attribute-menu/attribute-menu.types";
 import type { SelectChoices } from "../../../presentation-strips/components/select-strip/select-strip.types";
 import type { QuerySheetEntry } from "../../../query-sheet/query-sheet.types";
@@ -21,6 +25,8 @@ export interface UseSheetEntriesResult {
       choices: SelectChoices | undefined;
       /** The strips the page does not draw. */
       hidden?: readonly string[] | undefined;
+      /** Each strip's icon; none draws none. */
+      icons?: QueryBarIcons | undefined;
       nameOf: UseQueryCatalogResult["nameOf"];
       value: QueryState;
       view: string;

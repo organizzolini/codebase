@@ -214,6 +214,30 @@ describe(QueryBar, () => {
       expect(drawnWith()).toStrictEqual(STRIP_TITLES);
     });
 
+    it("draws the same one for each strip in every site", () => {
+      drawnWith();
+      const icons = STRIP_TITLES.map((name) =>
+        screen
+          .getByRole("button", { name })
+          .querySelector("svg")
+          ?.getAttribute("class")
+          ?.replace(/^lucide lucide-/u, "")
+          .split(" ")
+          .at(0),
+      );
+
+      expect(icons).toStrictEqual([
+        "layout-dashboard",
+        "sliders-horizontal",
+        "eye",
+        "mouse-pointer-2",
+        "list-tree",
+        "arrow-up-down",
+        "funnel",
+        "layers",
+      ]);
+    });
+
     it("draws none when told so", () => {
       expect(drawnWith(false)).toStrictEqual([]);
     });
@@ -398,7 +422,6 @@ describe(QueryBar, () => {
     const onChange = renderBar(FULL_QUERY);
     const tree = await openMenu("Select");
 
-    press(tree, /^Tags/);
     press(tree, "Square");
 
     expect(changed(onChange)).toStrictEqual({
@@ -411,7 +434,6 @@ describe(QueryBar, () => {
     const onChange = renderBar(FULL_QUERY);
     const tree = await openFacet("Select", "Digits");
 
-    press(tree, /^Fields/);
     press(tree, /^Parity/);
 
     expect(changed(onChange)).toStrictEqual({
@@ -426,8 +448,11 @@ describe(QueryBar, () => {
     });
     const other = await openFacet("Select", "Digits");
 
-    press(other, /^Fields/);
-
+    expect(
+      within(other)
+        .getByRole("treeitem", { name: /^Fields/ })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
     expect(
       within(other).queryByRole("treeitem", { name: /^Parity/ }),
     ).toBeNull();
@@ -710,7 +735,6 @@ describe(QueryBar, () => {
     button.focus();
     fireEvent.click(button);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Replace…" }));
-    fireEvent.click(await screen.findByRole("treeitem", { name: /^Fields/u }));
     const item = await screen.findByRole("treeitem", { name: /^Parity/u });
     item.focus();
     fireEvent.click(item);
@@ -852,6 +876,29 @@ describe(QueryBar, () => {
   });
 
   describe("how its menus search", () => {
+    it.each([
+      ["Layout", "Search layouts…"],
+      ["Display", "Search displays…"],
+      ["View", "Search views…"],
+      ["Select", "Select…"],
+    ])(
+      "words %s's search box, and marks its first match",
+      async (title, words) => {
+        renderBar(EMPTY_QUERY);
+        await openMenu(title);
+        const search = screen.getByRole("combobox");
+        const [first] = screen.getAllByRole("treeitem");
+
+        expect(search.getAttribute("placeholder")).toBe(words);
+
+        fireEvent.change(search, {
+          target: { value: first?.dataset["name"] ?? "a" },
+        });
+
+        expect(search.getAttribute("aria-activedescendant")).toBeTruthy();
+      },
+    );
+
     // Two sizes share each name, so a match says nothing without its branch.
     it("hands every strip's menu the options it is given", async () => {
       const layouts = [0, 1].map((index) => ({
@@ -864,7 +911,7 @@ describe(QueryBar, () => {
       render(
         <QueryBar
           catalog={{ ...CATALOG, layouts }}
-          menus={{ noteBranches: true }}
+          menus={{ noteBranches: false, placeholder: "Find a width" }}
           onChange={vi.fn<(next: QueryState) => void>()}
           value={EMPTY_QUERY}
         />,
@@ -876,10 +923,10 @@ describe(QueryBar, () => {
 
       const rows = await screen.findAllByRole("treeitem");
 
-      expect(rows.map((row) => row.textContent)).toStrictEqual([
-        "1Width 0",
-        "1Width 1",
-      ]);
+      expect(rows.map((row) => row.textContent)).toStrictEqual(["1", "1"]);
+      expect(screen.getByRole("combobox").getAttribute("placeholder")).toBe(
+        "Find a width",
+      );
     });
   });
 

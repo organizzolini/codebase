@@ -7,6 +7,7 @@ import {
   DrawerFooter,
   DrawerTitle,
 } from "../../../../ui/drawer";
+import { STRIP_ICONS } from "../../query-bar.constants";
 import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
 import { SheetAttributes } from "./components/sheet-attributes/sheet-attributes";
@@ -16,6 +17,7 @@ import { SheetRest } from "./components/sheet-rest/sheet-rest";
 import { usePickedCount } from "./hooks/use-picked-count/use-picked-count";
 import { useSheetView } from "./hooks/use-sheet-view/use-sheet-view";
 
+import type { QueryBarIcons } from "../../query-bar.types";
 import type { AttributeStrip } from "../attribute-menu/attribute-menu.types";
 import type {
   QuerySheetBinding,
@@ -42,6 +44,8 @@ export interface QuerySheetProperties extends QuerySheetBinding {
   closeLabel?: ReactNode;
   /** The rest, listed behind the fourth button; none draws no button. */
   entries?: readonly QuerySheetEntry[] | undefined;
+  /** The buttons' icons; the strips' own without it. */
+  icons?: QueryBarIcons | undefined;
   /** The buttons drawn; all three without it. */
   strips?: readonly AttributeStrip[] | undefined;
   /** A phone's bar below a sheet, or buttons beside a drawer the page is used past. */
@@ -60,6 +64,7 @@ export function QuerySheet(
     className = "",
     closeLabel = "Close",
     entries = [],
+    icons = STRIP_ICONS,
     strips,
     variant,
     ...binding
@@ -74,7 +79,7 @@ export function QuerySheet(
   const opener = useReference<HTMLElement | null>(null);
 
   // 🏗 Setup
-  const shared = { counts: countPicked(query), strips };
+  const shared = { counts: countPicked(query), icons, strips };
   const isBottom = variant === "bottom";
 
   // 💪 Handlers

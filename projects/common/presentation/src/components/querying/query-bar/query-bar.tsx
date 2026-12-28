@@ -11,7 +11,11 @@ import { useOptionRequests } from "./components/attribute-query-strip/hooks/use-
 import { PageStrip } from "./components/presentation-strips/components/page-strip/page-strip";
 import { PresentationStrips } from "./components/presentation-strips/presentation-strips";
 import { SearchBox } from "./components/search-box/search-box";
-import { ARRANGEMENT_STRIPS, NO_ICONS } from "./query-bar.constants";
+import {
+  ARRANGEMENT_STRIPS,
+  NO_ICONS,
+  STRIP_ICONS,
+} from "./query-bar.constants";
 
 import type { RenderValuePanel } from "./components/attribute-menu/attribute-menu.types";
 import type {
@@ -99,7 +103,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     },
     value,
   };
-  const drawn = icons === false ? NO_ICONS : icons;
+  const drawn = { ...STRIP_ICONS, ...(icons === false ? NO_ICONS : icons) };
 
   const { load } = useOptionRequests({
     failedAttributes,
@@ -140,6 +144,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     <ArrangementSheet
       {...arranging}
       {...sheet}
+      icons={drawn}
       renderValuePanel={renderValuePanel}
       total={total}
     />
@@ -153,14 +158,14 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         <AttributeQueryStrip
           key={name}
           {...arranging}
-          icon={drawn?.[name]}
+          icon={drawn[name]}
           renderValuePanel={renderValuePanel}
           strip={name}
         />
       ))}
       <PageStrip
         {...strip}
-        icon={drawn?.page}
+        icon={drawn.page}
         total={total}
       />
     </>

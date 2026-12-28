@@ -1,10 +1,11 @@
 import { useQueryCatalog } from "../../../query-link/hooks/use-query-catalog/use-query-catalog";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { AttributeMenu } from "../attribute-menu/attribute-menu";
+import { STRIP_ICONS } from "../../query-bar.constants";
 import { RowActions } from "../facet-actions/components/row-actions/row-actions";
 import { useFacetEdits } from "../facet-actions/hooks/use-facet-edits/use-facet-edits";
 
-import { ATTRIBUTE_STRIPS } from "./attribute-query-strip.constants";
+import { ATTRIBUTE_STRIP_TITLES } from "./attribute-query-strip.constants";
 import { useAttributeStrip } from "./hooks/use-attribute-strip/use-attribute-strip";
 import { useEditedFilter } from "./hooks/use-edited-filter/use-edited-filter";
 import { useStripDrawing } from "./hooks/use-strip-drawing/use-strip-drawing";
@@ -158,10 +159,10 @@ export function AttributeQueryStrip(
           hint: properties.hint,
           icon:
             properties.icon === undefined
-              ? ATTRIBUTE_STRIPS[strip].icon
+              ? STRIP_ICONS[strip]
               : properties.icon,
           panel: renderMenu,
-          title: ATTRIBUTE_STRIPS[strip].title,
+          title: ATTRIBUTE_STRIP_TITLES[strip],
         }}
       />
     </div>

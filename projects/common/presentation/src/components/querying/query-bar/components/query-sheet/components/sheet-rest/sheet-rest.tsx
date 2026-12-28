@@ -71,7 +71,7 @@ export function SheetRest(
       role="presentation"
     >
       {picked === undefined ? (
-        entries.map(({ label, value }) => (
+        entries.map(({ icon: Icon, label, value }) => (
           <Button
             key={label}
             className="h-auto min-h-11 justify-between gap-3 py-2 whitespace-normal"
@@ -81,7 +81,10 @@ export function SheetRest(
             }}
             variant="ghost"
           >
-            <span className="min-w-0 break-words">{label}</span>
+            <span className="flex min-w-0 items-center gap-2 break-words">
+              {Icon ? <Icon aria-hidden="true" /> : null}
+              {label}
+            </span>
             <span className="text-muted-foreground min-w-0 text-right text-sm break-words">
               {value}
             </span>
