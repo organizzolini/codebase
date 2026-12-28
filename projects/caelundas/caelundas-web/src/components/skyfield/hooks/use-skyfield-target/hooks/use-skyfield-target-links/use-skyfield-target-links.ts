@@ -1,4 +1,3 @@
-import { parseLayoutName } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { SKYFIELD_ASPECT_STYLES } from "../../../../components/layout-skyfield/layout-skyfield.constants";
 import { DEFAULT_OPTIONS } from "../../../use-skyfield/skyfield.constants";
 import { parseSkyfieldTarget } from "../../skyfield-target.utilities";
@@ -50,7 +49,7 @@ function isFocused(
   search: Readonly<Partial<SkyfieldParameters> & { layout?: unknown }>,
 ): boolean {
   return (
-    parseLayoutName(search.layout) === "skyfield" &&
+    search.layout === "skyfield" &&
     parseSkyfieldTarget(search["skyfield.focus"]) !== undefined
   );
 }
@@ -125,9 +124,9 @@ function toLayoutViewSearch(
   from: unknown,
   to: unknown,
 ): Partial<SkyfieldParameters> {
-  const enters = parseLayoutName(to) === "skyfield";
+  const enters = to === "skyfield";
 
-  return enters === (parseLayoutName(from) === "skyfield")
+  return enters === (from === "skyfield")
     ? {}
     : toTargetSearch(enters ? { kind: "sky", slug: "whole" } : undefined);
 }

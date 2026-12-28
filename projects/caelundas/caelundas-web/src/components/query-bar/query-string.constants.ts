@@ -1,11 +1,17 @@
 import { z } from "zod";
 
+import type { SortLevelInput } from "../../graphql/generated/operations";
 import type { EventFieldLook } from "./components/select-strip/select-strip.types";
 import type { LayoutName } from "./hooks/use-layout-parameters/layout-names.types";
 import type { DisplaySlug } from "./hooks/use-layout-parameters/use-layout-parameters.types";
 // 🔐 Private Constants
 
 // 🔑 Public Constants
+
+/** The sort a link naming none stands for. */
+export const DEFAULT_SORT: readonly SortLevelInput[] = [
+  { field: "group", order: "ASCENDING" },
+];
 
 /** The rows a page of the table can hold. */
 export const PAGE_SIZES = [100, 250, 500, 1000] as const;

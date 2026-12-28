@@ -1,3 +1,5 @@
+import { expandGrouping, expandSorting } from "@codebase/presentation";
+
 import {
   describeDataset,
   findAttributes,
@@ -20,10 +22,7 @@ import {
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import {
-  expandQuery,
-  toLayoutAttributes,
-} from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
+import { toLayoutAttributes } from "../../../query-bar/hooks/use-calendar-query/hooks/use-calendar-catalog/calendar-attributes.utilities";
 import { listAttributeKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
 import {
   readDates,
@@ -33,6 +32,7 @@ import {
   isMetricLayout,
   readOpeningLayout,
 } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { MAXIMUM_SORTED_ATTRIBUTES } from "../../../query-bar/query-string.constants";
 
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
@@ -158,6 +158,24 @@ export function readWindowDays(
 
 // 🔏 Private Functions
 
+/** The link's search as the reads take it, each root written out as what the layout offers. */
+function expandSearch(
+  linked: CalendarSearch,
+  rows: readonly AttributeFieldsFragment[],
+): CalendarSearch {
+  const { grouping, layout, selecting, sorting } = linked;
+  const offered = toLayoutAttributes(rows, {
+    columns: selecting?.attributes,
+    layout,
+  });
+
+  return {
+    ...linked,
+    grouping: expandGrouping(offered, grouping),
+    sorting: expandSorting(offered, sorting, MAXIMUM_SORTED_ATTRIBUTES),
+  };
+}
+
 /** The first selected column or attribute there is none of. */
 function findUnknownColumn(
   selecting: CalendarSearch["selecting"],
@@ -220,16 +238,7 @@ async function readBasics(
   ]);
 
   // Past here nothing sees a root: its attributes stand in its place.
-  const search = {
-    ...linked,
-    ...expandQuery(
-      linked,
-      toLayoutAttributes(attributes, {
-        columns: linked.selecting?.attributes,
-        layout: linked.layout,
-      }),
-    ),
-  };
+  const search = expandSearch(linked, attributes);
 
   refuseBrokenLink(search, facets, catalog);
 

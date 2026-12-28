@@ -171,7 +171,10 @@ export class PublishPackagesService {
       fs.writeFileSync(
         published,
         (publishedPackages ?? [])
-          .map(({ name, version }) => `${name}@${version}\n`)
+          .map(
+            ({ integrity, name, version }) =>
+              `${name}@${version} ${integrity}\n`,
+          )
           .join(""),
       );
       fs.rmSync(summary);

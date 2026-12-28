@@ -1,48 +1,29 @@
 import { describe, expect, it } from "vitest";
 
 import { filterRule } from "../../../../../testing/event-filters";
-import { calendarSearchSchema } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 
 import { VIEWS } from "./hooks/use-calendar-catalog/calendar-views.constants";
-import { findViewSlug, listKnownViews } from "./use-calendar-query.utilities";
+import { listKnownViews } from "./use-calendar-query.utilities";
 
 import type { ViewSearch } from "./hooks/use-calendar-catalog/use-calendar-catalog.types";
 
+/** Attributes holding nothing but these keys. */
+function toFacets(
+  keys: Iterable<string>,
+): Parameters<typeof listKnownViews>[0] {
+  return Array.from(keys, (id) => ({ id, isDerived: false, values: [] }));
+}
+
 describe("calendar query rules", () => {
-  describe(findViewSlug, () => {
-    it.each(VIEWS)("reads the $id view back from its own link", (view) => {
-      const read = calendarSearchSchema.parse(
-        structuredClone({ ...view.search }),
-      );
-
-      expect(findViewSlug({ ...read, views: VIEWS })).toBe(view.id);
-    });
-
-    it("takes an alternative for no view's rules", () => {
-      const [signs] = VIEWS;
-      const rules = signs?.search.filtering?.rules ?? [];
-
-      expect(
-        findViewSlug({
-          ...signs?.search,
-          filtering: {
-            rules: rules.map((rule) => ({ ...rule, either: "or-1" })),
-          },
-          views: VIEWS,
-        }),
-      ).toBeUndefined();
-    });
-  });
-
   describe(listKnownViews, () => {
     const view = (
       known: readonly string[],
       id: string,
     ): undefined | ViewSearch =>
-      listKnownViews(new Set(known)).find((entry) => entry.id === id)?.search;
+      listKnownViews(toFacets(known)).find((entry) => entry.id === id)?.search;
 
     it("keeps only the view of every event on an empty database", () => {
-      expect(listKnownViews(new Set()).map(({ id }) => id)).toStrictEqual([
+      expect(listKnownViews([]).map(({ id }) => id)).toStrictEqual([
         "all-events",
       ]);
     });
@@ -96,7 +77,7 @@ describe("calendar query rules", () => {
       );
 
       expect(
-        listKnownViews(known).map(({ id, search }) => [id, search]),
+        listKnownViews(toFacets(known)).map(({ id, search }) => [id, search]),
       ).toStrictEqual(VIEWS.map(({ id, search }) => [id, search]));
     });
   });

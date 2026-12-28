@@ -2,7 +2,7 @@ import type { AttributeFieldsFragment } from "../../../../graphql/generated/oper
 import type { FacetFieldsFragment } from "../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../use-layout-parameters/layout-names.types";
-import type { QueryState } from "@codebase/presentation";
+import type { QueryFacetModel, QueryState } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -32,6 +32,8 @@ export interface UseCalendarQueryResult {
   onPageChange: (pagination: NonNullable<QueryState["pagination"]>) => void;
   /** The table's page and page size the link holds. */
   pagination: NonNullable<QueryState["pagination"]>;
+  /** The Display strip's symbols facet. */
+  symbolsFacet: QueryFacetModel;
   /** The link a state would write over the previous one. */
   toSearch: (next: QueryState, previous: CalendarSearch) => CalendarSearch;
   /** What the link holds now. */

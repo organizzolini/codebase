@@ -67,7 +67,7 @@ export const OPENING_VIEW_ID = "signs";
 export const VIEWS: readonly ViewLink[] = [
   {
     description:
-      "Every major, minor, specialty and declination aspect, by aspect, without the Moon, asteroids or points.",
+      "Every simple and compound aspect of the Sun and planets, by kind, then body.",
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
@@ -77,46 +77,19 @@ export const VIEWS: readonly ViewLink[] = [
           {
             field: "event-subtype",
             operator: "IS",
-            values: ["event-subtype-simple-aspect"],
+            values: [
+              "event-subtype-simple-aspect",
+              "event-subtype-compound-aspect",
+            ],
           },
           ...ONLY_SUN_AND_PLANETS,
           WITHOUT_BOUNDARIES,
         ],
       },
-      grouping: { levels: ["simple-aspect"] },
-      sorting: {
-        levels: [
-          { field: "simple-aspect", order: "ASCENDING" },
-          { field: "body", order: "ASCENDING" },
-        ],
-      },
-    },
-  },
-  {
-    description:
-      "Every aspect pattern, by pattern, without the Moon, asteroids or points.",
-    icon: "shapes",
-    id: "compound-aspects",
-    name: "Compound Aspects",
-    search: {
-      filtering: {
-        rules: [
-          {
-            field: "event-subtype",
-            operator: "IS",
-            values: ["event-subtype-compound-aspect"],
-          },
-          ...ONLY_SUN_AND_PLANETS,
-          WITHOUT_BOUNDARIES,
-        ],
-      },
-      grouping: { levels: ["compound-aspect"] },
-      sorting: {
-        levels: [
-          { field: "compound-aspect", order: "ASCENDING" },
-          { field: "body", order: "ASCENDING" },
-        ],
-      },
+      // Each kind names its aspects in a field of its own, so grouping by either leaves the other kind under Other.
+      grouping: { levels: ["event-subtype", "body"] },
+      // Sorting by body would place each body by its aspects' other bodies.
+      sorting: { levels: [{ field: "event-subtype", order: "ASCENDING" }] },
     },
   },
   {

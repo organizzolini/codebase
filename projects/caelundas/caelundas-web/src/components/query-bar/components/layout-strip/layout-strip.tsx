@@ -1,8 +1,8 @@
 import { LayoutStrip as SharedLayoutStrip } from "@codebase/presentation";
 
+import { useLayoutNames } from "../../../layouts-skeleton/hooks/use-index-parts/hooks/use-layout-names/use-layout-names";
 import { useLayoutQuery } from "../../hooks/use-layout-parameters/hooks/use-layout-query/use-layout-query";
 import { LAYOUT_PLACEHOLDER } from "../../hooks/use-layout-parameters/layout-names.constants";
-import { parseLayoutName } from "../../hooks/use-layout-parameters/layout-names.utilities";
 
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -25,13 +25,14 @@ export function LayoutStrip(
   const { catalog, className = "contents", value } = properties;
 
   // 🪝 Hooks
+  const { readLayoutOption } = useLayoutNames();
   const { onChange } = useLayoutQuery();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const handleChange = (next: QueryState): void => {
-    onChange({ layout: parseLayoutName(next.layout) });
+    onChange(readLayoutOption(next.layout));
   };
 
   // ♻️ Lifecycle

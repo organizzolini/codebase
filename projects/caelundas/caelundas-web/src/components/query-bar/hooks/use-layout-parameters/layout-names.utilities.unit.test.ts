@@ -2,16 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { setViewportWidth } from "../../../../../testing/browser/viewport";
 
-import {
-  LAYOUT_LABELS,
-  LAYOUT_NAMES,
-  LAYOUT_PERIODS,
-} from "./layout-names.constants";
-import {
-  isMetricLayout,
-  parseLayoutName,
-  readOpeningLayout,
-} from "./layout-names.utilities";
+import { LAYOUT_NAMES } from "./layout-names.constants";
+import { isMetricLayout, readOpeningLayout } from "./layout-names.utilities";
 
 describe("layout-names utilities", () => {
   describe(readOpeningLayout, () => {
@@ -51,28 +43,6 @@ describe("layout-names utilities", () => {
 
     it("is false for no view", () => {
       expect(isMetricLayout(undefined)).toBe(false);
-    });
-  });
-
-  describe(parseLayoutName, () => {
-    it("reads the Charts and the Totals, after the table", () => {
-      expect(parseLayoutName("charts")).toBe("charts");
-      expect(parseLayoutName("totals")).toBe("totals");
-      expect(LAYOUT_NAMES.indexOf("charts")).toBe(
-        LAYOUT_NAMES.indexOf("table") + 1,
-      );
-    });
-
-    it("reads nothing from a name in capitals or from what is no text", () => {
-      expect(parseLayoutName("CHARTS")).toBeUndefined();
-      expect(parseLayoutName(3)).toBeUndefined();
-    });
-
-    it("names them for the toolbar and for an empty notice", () => {
-      expect(LAYOUT_LABELS.charts).toBe("Charts");
-      expect(LAYOUT_LABELS.totals).toBe("Totals");
-      expect(LAYOUT_PERIODS.charts).toBe("in these days");
-      expect(LAYOUT_PERIODS.totals).toBe("in these days");
     });
   });
 });

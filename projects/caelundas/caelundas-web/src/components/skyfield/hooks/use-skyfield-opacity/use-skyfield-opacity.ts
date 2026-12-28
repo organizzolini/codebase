@@ -1,6 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 
 import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";
@@ -18,7 +17,7 @@ export function useSkyfieldOpacity(): UseSkyfieldOpacityResult {
       const { search } = state.location;
 
       // In the dedicated Skyfield layout with no calendar overlays, always show full opacity while preserving the link's backdrop opacity.
-      if (parseLayoutName(search["layout"]) === "skyfield") {
+      if (search["layout"] === "skyfield") {
         return 1;
       }
 
