@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
@@ -16,7 +16,7 @@ export interface UseKeptHeightParameters {
 /** A level's end, and the height held for its next page. */
 export interface UseKeptHeightResult {
   /** For what ends the level: its footer's `div`, or row. */
-  end: RefObject<(HTMLDivElement & HTMLTableRowElement) | null>;
+  end: ReferenceObject<(HTMLDivElement & HTMLTableRowElement) | null>;
   /** The height the page shown should keep while read; 0 for none. */
   height: number;
   /** Turns the page, having measured the one shown. */

@@ -41,19 +41,23 @@ export const FIT_GAP = 4;
 export const FIT_MORE_WIDTH = 36;
 
 /**
- * The all-day row's classes, unless it is handed its own.
+ * The all-day section's classes, unless it is handed its own.
  */
-export const ALL_DAY_ROW_CLASS_NAME = "flex min-h-9 min-w-0 flex-1";
+export const ALL_DAY_CLASS_NAME = "flex max-h-[40vh] min-w-0 flex-1 flex-col";
+
+/**
+ * The cell before each row, as wide as the hour labels.
+ */
+export const ALL_DAY_GUTTER_CLASS_NAME =
+  "text-muted-foreground flex w-(--ec-gutter-width,4.5rem) shrink-0 flex-col overflow-hidden border-e px-0.5";
 
 /**
  * The icon row's classes, unless it is handed its own.
  */
 export const ALL_DAY_ICONS_CLASS_NAME = "flex min-w-0 flex-col gap-1";
 
-/**
- * The tallest the row grows before it scrolls.
- */
-export const ALL_DAY_MAX_HEIGHT = "max-h-[40vh]";
-
 /** The row button's label, and a month bar's in its place. */
 export const ALL_DAY_NAME = "All day";
+
+/** The name of the row of what runs through the whole week. */
+export const ALL_WEEK_NAME = "All week";

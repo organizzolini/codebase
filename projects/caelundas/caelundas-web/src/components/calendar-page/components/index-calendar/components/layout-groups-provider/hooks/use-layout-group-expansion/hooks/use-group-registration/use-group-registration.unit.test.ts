@@ -56,4 +56,54 @@ describe(useGroupRegistration, () => {
       expect.objectContaining({ groupIds: ["/0:a"] }),
     );
   });
+
+  describe("listLoadedGroups", () => {
+    const group = (
+      id: string,
+      level: number,
+      children: LoadedGroup[],
+    ): LoadedGroup => ({
+      children,
+      count: 1,
+      events: null,
+      hasChildren: children.length > 0,
+      id,
+      key: id,
+      label: id,
+      level,
+    });
+
+    /** What the hook registers of the groups it is given. */
+    const register = (
+      groups: readonly LoadedGroup[],
+    ): LayoutGroupsAction | undefined => {
+      const dispatch = vi.fn<(action: LayoutGroupsAction) => void>();
+      renderHook(() =>
+        useGroupRegistration({ dispatch, groups, query: undefined }),
+      );
+
+      return dispatch.mock.calls[0]?.[0];
+    };
+
+    it("lists every group loaded at every level, with its level, in the tree's order", () => {
+      expect(
+        register([
+          group("a", 0, [group("a-x", 1, []), group("a-y", 1, [])]),
+          group("b", 0, []),
+        ]),
+      ).toStrictEqual({
+        groupIds: ["a", "a-x", "a-y", "b"],
+        groupLevels: [0, 1, 1, 0],
+        type: "register",
+      });
+    });
+
+    it("lists nothing when no group is loaded", () => {
+      expect(register([])).toStrictEqual({
+        groupIds: [],
+        groupLevels: [],
+        type: "register",
+      });
+    });
+  });
 });

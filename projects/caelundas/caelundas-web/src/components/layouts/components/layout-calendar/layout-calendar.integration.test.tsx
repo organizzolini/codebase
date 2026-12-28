@@ -15,6 +15,7 @@ import {
 import {
   BUILDER_WAIT,
   findDayCell,
+  findLevelName,
 } from "../../../../../testing/calendar/calendar-page";
 import { dateParameter } from "../../../../../testing/event-filters";
 import {
@@ -47,9 +48,7 @@ function openGroups(...ids: string[]): string {
  * Picks an action of the Body facet's menu in the Group strip.
  */
 async function pickBodyAction(name: string): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Body options" }, BUILDER_WAIT),
-  );
+  fireEvent.click(await findLevelName("Body"));
   fireEvent.click(await screen.findByRole("menuitem", { name }, BUILDER_WAIT));
 }
 
@@ -408,12 +407,19 @@ describe("calendar layouts read their groups one level at a time", () => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("false");
       }, BUILDER_WAIT);
 
+      // The week's button and the days', each for its own row.
+      const listControls = (): HTMLElement[] =>
+        within(row)
+          .getAllByTestId("calendar-all-day-control")
+          .map((control) => within(control).getByRole("button"));
+      const press = (): void => {
+        for (const control of listControls()) {
+          fireEvent.click(control);
+        }
+      };
+
       // Grouped steps to Expanded.
-      fireEvent.click(
-        within(within(row).getByTestId("calendar-all-day-control")).getByRole(
-          "button",
-        ),
-      );
+      press();
 
       await waitFor(() => {
         expect(pillOf("Mercury")?.getAttribute("aria-expanded")).toBe("true");
@@ -426,22 +432,14 @@ describe("calendar layouts read their groups one level at a time", () => {
       });
 
       // Expanded steps on to Icons, which leaves Expanded, and Icons to Grouped, whose pills are named.
-      const press = (): void => {
-        fireEvent.click(
-          within(within(row).getByTestId("calendar-all-day-control")).getByRole(
-            "button",
-          ),
-        );
-      };
-
       press();
 
       await waitFor(() => {
         expect(
-          within(within(row).getByTestId("calendar-all-day-control"))
-            .getByRole("button")
-            .getAttribute("aria-label"),
-        ).toContain(": Icon.");
+          listControls().every((control) =>
+            control.ariaLabel?.includes(": Icon."),
+          ),
+        ).toBe(true);
       }, BUILDER_WAIT);
 
       press();

@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef as useReference } from "react";
 
-import { subscribeLiveSkyfieldCamera } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldGeometry } from "../../../../../../hooks/use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 import { useSkyfieldParameters } from "../../../../../../hooks/use-skyfield-parameters/use-skyfield-parameters";
+import { useSkyfieldStore } from "../../../../../../hooks/use-skyfield-store/use-skyfield-store";
+import { useSkyfieldTargetLinks } from "../../../../../../hooks/use-skyfield-target/hooks/use-skyfield-target-links/use-skyfield-target-links";
 import {
-  formatSkyfieldTarget,
-  toPoseSearch,
-} from "../../../../../../hooks/use-skyfield-target/skyfield-target.utilities";
-
-import {
-  cancelPendingWrite,
-  toCameraPose,
-} from "./use-skyfield-pending-write.utilities";
+  CENTER_ALTITUDE_OFFSET_DEGREES,
+  DEFAULT_OPTIONS,
+} from "../../../../../../hooks/use-skyfield/skyfield.constants";
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldCameraPose } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
+  WriteSkyfieldViewPosition,
 } from "../../use-skyfield-explorer.types";
 import type { UseSkyfieldPendingWriteResult } from "./use-skyfield-pending-write.types";
 
@@ -30,6 +29,9 @@ export function useSkyfieldPendingWrite(
 ): UseSkyfieldPendingWriteResult {
   // 🪝 Hooks
   const { change } = useSkyfieldParameters();
+  const { formatSkyfieldTarget } = useSkyfieldTargetLinks();
+  const { toPoseSearch } = useSkyfieldGeometry();
+  const { subscribeLiveSkyfieldCamera } = useSkyfieldStore();
   const focusKey = target && formatSkyfieldTarget(target);
   const stateReference = useReference<SkyfieldExplorerState>({
     commitTimer: undefined,
@@ -59,7 +61,7 @@ export function useSkyfieldPendingWrite(
       // A zoom alone keeps the focus; anything naming the view releases it.
       change(panned ? search : { "skyfield.vFov": search["skyfield.vFov"] });
     },
-    [change],
+    [change, toPoseSearch],
   );
 
   // ♻️ Lifecycle
@@ -84,8 +86,47 @@ export function useSkyfieldPendingWrite(
         cancelPendingWrite(state);
       }
     });
-  }, [focusKey]);
+  }, [focusKey, subscribeLiveSkyfieldCamera]);
 
   // 🎁 Result
-  return { stateReference, writeViewPosition };
+  return {
+    cancelPendingWrite,
+    stateReference,
+    toCameraPose,
+    writePending,
+    writeViewPosition,
+  };
+}
+
+// 🔏 Private Functions
+
+/** Drops the write a gesture is waiting to make. */
+function cancelPendingWrite(state: SkyfieldExplorerState): void {
+  clearTimeout(state.commitTimer);
+  state.commitTimer = undefined;
+}
+
+/** The camera pose showing a view position. */
+function toCameraPose(
+  position: Readonly<SkyfieldViewPosition>,
+): SkyfieldCameraPose {
+  return {
+    altitudeDegrees:
+      position.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
+    longitudeDegrees: position.longitudeDegrees,
+    zoom:
+      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
+      position.verticalFieldOfViewDegrees,
+  };
+}
+
+/** Writes what a gesture previewed now, rather than when its wait ends. */
+function writePending(
+  state: SkyfieldExplorerState,
+  writeViewPosition: WriteSkyfieldViewPosition,
+): void {
+  if (state.commitTimer !== undefined) {
+    cancelPendingWrite(state);
+    writeViewPosition(state.pending, state.panned);
+  }
 }

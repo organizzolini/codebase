@@ -2,7 +2,6 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HistoryLexeme } from "./history-lexeme";
-import { getHistoryLexeme } from "./history-lexeme.utilities";
 
 import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
@@ -11,8 +10,14 @@ vi.hoisted(() => {
   vi.resetModules();
 });
 
-vi.mock("./history-lexeme.utilities", () => ({
-  getHistoryLexeme: vi.fn<() => Promise<LexemeResult | null>>(),
+import type { UseHistoryLexemeResult } from "./hooks/use-history-lexeme/use-history-lexeme.types";
+
+const getHistoryLexeme = vi.hoisted(() =>
+  vi.fn<UseHistoryLexemeResult["getHistoryLexeme"]>(),
+);
+
+vi.mock("./hooks/use-history-lexeme/use-history-lexeme", () => ({
+  useHistoryLexeme: () => ({ getHistoryLexeme }),
 }));
 
 const ENTRY: LookupEntry = {

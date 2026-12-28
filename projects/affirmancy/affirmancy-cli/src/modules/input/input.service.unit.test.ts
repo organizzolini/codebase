@@ -239,31 +239,22 @@ describe(InputService, () => {
     it("reads every flag from the command line", () => {
       expect(
         service.threadsInput({
-          kind: "reference",
           limit: "5",
           subject: "fehu",
         }),
-      ).toStrictEqual({ kind: "reference", limit: 5, subjectSlug: "fehu" });
+      ).toStrictEqual({ limit: 5, subjectSlug: "fehu" });
     });
 
     it("reads every flag from the variables when the command line is silent", () => {
       setVariables({
-        AFFIRMANCY_KIND: "affirmations",
         AFFIRMANCY_LIMIT: "7",
         AFFIRMANCY_SUBJECT: "mercury",
       });
 
       expect(service.threadsInput({})).toStrictEqual({
-        kind: "affirmations",
         limit: 7,
         subjectSlug: "mercury",
       });
-    });
-
-    it("refuses a kind that is not one, naming the flag and the variable", () => {
-      expect(() => service.threadsInput({ kind: "nonsense" })).toThrow(
-        /^--kind \(or AFFIRMANCY_KIND\) must be one of .*, not "nonsense"$/u,
-      );
     });
   });
 });

@@ -1,10 +1,23 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SAMPLE_ATTRIBUTES } from "../../../../../../../attribute-menu/attribute-menu.fixtures";
-import { indexAttributes } from "../../../../../../../attribute-menu/components/attribute-index/attribute-index.utilities";
+import { BARE_ATTRIBUTE } from "../../../../../../../../query-bar.constants";
+import {
+  renderSampleValuePanel,
+  SAMPLE_ATTRIBUTES,
+} from "../../../../../../../attribute-menu/attribute-menu.fixtures";
+import { useAttributeIndex } from "../../../../../../../attribute-menu/components/attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { AttributeValues } from "./attribute-values";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 const onOpen = vi.fn<(slug: string) => void>();
 const onTick = vi.fn<() => void>();
@@ -34,12 +47,11 @@ const show = (
       className="attribute-values"
       onChange={vi.fn<() => void>()}
       onOpen={onOpen}
+      renderValuePanel={renderSampleValuePanel}
       row={{
         attribute: {
-          isDisabled: false,
-          isFilteringRequired: false,
+          ...BARE_ATTRIBUTE,
           name: slug,
-          note: "",
           slug,
           valueType: slug === "weight" ? "NUMBER" : "CATEGORY",
         },

@@ -2,13 +2,8 @@ import { useState } from "react";
 
 import { fitOpen } from "../../query-link.utilities";
 
+import { useOpenLevels } from "./hooks/use-open-levels/use-open-levels";
 import { IN_PLACE, OPEN_REFUSED_NOTICE } from "./use-open-paths.constants";
-import {
-  collapseLevel,
-  expandLevel,
-  listDrawn,
-  toRefusal,
-} from "./use-open-paths.utilities";
 
 import type {
   Refusal,
@@ -27,6 +22,7 @@ export function useOpenPaths(
   const { drawn, onChange, value } = properties;
 
   // 🪝 Hooks
+  const { collapseLevel, expandLevel, listDrawn, toRefusal } = useOpenLevels();
   const open = JSON.stringify(value.open ?? {});
   const [seen, setSeen] = useState(open);
   const [refusal, setRefusal] = useState<Refusal>();

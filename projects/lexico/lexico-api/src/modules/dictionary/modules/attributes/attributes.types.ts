@@ -1,4 +1,4 @@
-import type { ConditionOperator, QueryStrip } from "@codebase/interface";
+import type { ConditionOperator } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -15,7 +15,8 @@ export interface DictionaryAttributeDefinition {
   /** How the search box looks in it. */
   searchOperator?: ConditionOperator;
   slug: string;
-  strips: QueryStrip[];
+  /** What a query may do with it. */
+  uses: readonly ("filter" | "group" | "select" | "sort")[];
 }
 
 /** One option of a discrete attribute. */

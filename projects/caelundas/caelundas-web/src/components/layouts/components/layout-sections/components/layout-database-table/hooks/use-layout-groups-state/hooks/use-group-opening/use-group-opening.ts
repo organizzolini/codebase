@@ -1,10 +1,7 @@
 import { useCallback } from "react";
 
-import {
-  isOpenAt,
-  setOpenAt,
-  setPlaces,
-} from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { useOpenPlaces } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-places/use-open-places";
+import { isOpenAt } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import type {
   LayoutGroupsAction,
@@ -26,6 +23,7 @@ export function useGroupOpening(
   const { keepPickedGroups, toggleExpanded } = options;
 
   // 🪝 Hooks
+  const { setOpenAt, setPlaces } = useOpenPlaces();
 
   // 🏗 Setup
   // The state after some groups open, which the user has touched.
@@ -88,7 +86,7 @@ export function useGroupOpening(
         ? state
         : { ...state, expanded, touched: true };
     },
-    [],
+    [setPlaces],
   );
   // The state after a group opens, or closes again if it was open, which the user has touched.
   const toggleGroup = useCallback(
@@ -113,7 +111,7 @@ export function useGroupOpening(
         touched: true,
       };
     },
-    [keepPickedGroups, toggleExpanded],
+    [keepPickedGroups, setOpenAt, toggleExpanded],
   );
 
   // 💪 Handlers

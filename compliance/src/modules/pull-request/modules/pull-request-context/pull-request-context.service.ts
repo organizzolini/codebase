@@ -2,12 +2,12 @@ import { appendFileSync } from "node:fs";
 
 import { Injectable } from "@nestjs/common";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import {
   MERGE_GROUP_EVENT,
   PULL_REQUEST_EVENT,
   USAGE_LINES,
 } from "../../pull-request.constants";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
 import {
   GITHUB_OUTPUT_VARIABLE,
@@ -34,9 +34,7 @@ import type { PullRequestContext } from "./pull-request-context.types";
 export class PullRequestContextService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly pullRequestGithubService: PullRequestGithubService,
-  ) {}
+  constructor(private readonly githubCliService: GithubCliService) {}
 
   // 🔐 Private Fields
 
@@ -86,7 +84,7 @@ export class PullRequestContextService {
 
   /** Reads one pull request's title, body, author, labels, and assignees. */
   public fetch(number: string): PullRequestResult<PullRequestContext> {
-    const result = this.pullRequestGithubService.run([
+    const result = this.githubCliService.run([
       "api",
       `repos/{owner}/{repo}/pulls/${number}`,
       "--jq",
@@ -95,7 +93,7 @@ export class PullRequestContextService {
 
     if (!result.succeeded) {
       return {
-        failure: `❌ Unable to read pull request ${number}: ${this.pullRequestGithubService.describeFailure(result)}`,
+        failure: `❌ Unable to read pull request ${number}: ${this.githubCliService.describeFailure(result)}`,
         ok: false,
       };
     }

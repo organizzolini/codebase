@@ -120,24 +120,24 @@ Menu searches read each option's label, note and hidden `keywords`; every word t
 be in one of them. The search box keeps the focus while Up and Down highlight a row,
 which Enter presses; Tab moves into the tree.
 
-The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
-order they list it. A `discrete` one has options to pick, whose `options` may arrive
-later; a `continuous` one of kind `number` takes a range, and one with both offers both
-in one filter branch. A `text` one takes values compared by the `operators` it lists.
-Each slug is listed once.
+The catalog's `attributes` are the roots, attributes and values as every API
+returns them (`Attribute`), each saying what it can do: `isFilterable`,
+`isGroupable`, `isSortable`, `isSelectable` and the `operators` it takes.
+`parents` places an attribute under its root and a value under its attribute.
+A category's values may arrive later, asked for by `onLoadOptions`.
 
-An attribute with `required: { rule }` requires its filter. The default `rule` is on that
-attribute, is finished and names no `either`. `withRequiredFilters(state, catalog)` adds
-each missing default ahead of the other rules, else returns `state` itself. A link that
-names a view and no filter starts from the view's rules, since a query's own filter
-replaces its view's. Call it on
-the query read from the link, before anything reads by it: a loader, `useResults`,
-`QueryResults` and the bar. An application that reads worded comparisons itself calls it
-after adding them.
+An attribute with `isFilteringRequired` requires its filter, which starts as its
+`defaultFilter`. `useQuerySlices` gives
+`withRequiredFilters(state, catalog, findOption)`, with `findOption` from
+`useQueryCatalog`, which adds each missing default
+ahead of the other rules, else returns `state` itself. A link that names a view
+and no filter starts from the view's rules, since a query's own filter replaces
+its view's. Call it on the query read from the link, before anything reads by it:
+`useResults`, `QueryResults` and the bar.
 
 A rule meets the requirement when it is on the attribute, is finished and names no
 `either`, so it holds for every result; `negated` or not. While only one rule does, its
-facet has no Remove and no menu to change the attribute, and no edit, tick, clearing or
+facet has no Remove and no Or…, and no edit, tick, clearing or
 other facet's "Only" takes it away. Picking a view keeps these rules and replaces the
 rest, and a view stays shown while the query differs from it only by them.
 
@@ -153,7 +153,7 @@ attributes; with none it is still sent, and `negated` it is "no value". `ALL_OF`
 comparison that holds anything else.
 
 Results match every rule, except that rules sharing an `either` name are
-alternatives: the strip joins them with "or", moves keep them together, and
+alternatives: a facet's Or… joins them, they are drawn together, and
 `toQueryInput` sends them as one `or`.
 
 A catalog whose `search` lists ways to look, each an attribute and an operator, gets
@@ -167,63 +167,58 @@ replaces it. That default is not sent: the API must order rows by
 relevance when a query with such a condition names no sort level at all. With any
 level, `count` included, relevance applies only if named.
 
-The sort strip offers the attributes that sort, and first any extra `sorts` the catalog
-lists, for orders the API takes that are not attributes. Of each set in the catalog's
-`exclusiveSorts`, picking one replaces another. The strip shows the
-catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
-set holds it.
+The sort strip offers the attributes that sort, and any extra `sorts` the catalog
+lists, under one root named Results, for orders the API takes that are not
+attributes. Of each set in the catalog's `exclusiveSorts`, picking one replaces
+another. The strip shows the catalog's `defaultSort` until a sort replaces it:
+one exclusive with it, or any when no set holds it. The default can only be
+reversed, and is never written while it stands.
 
-The select strip offers the attributes that can be selected, in a branch per
-`select.heading` and those without one at the top, each with its `select.note` when it
-has one, and the `metrics` when there are any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
-to send. The display strip is for how results are presented, and is not drawn when the
-catalog has no `displays`.
+The select strip offers the selectable attributes, in a branch per root and those
+without one at the top, and the `metrics` when there are any: they are worked out
+for each group, so `toQueryInput` leaves them out for the caller to send. The
+display strip is for how results are presented, and is not drawn when nothing is
+offered.
 
-A catalog may set `requiresSelect`, keeping the last pick, and give a branch
-`picksLeaves`, so that its box picks what is beneath it.
+A catalog may set `requiresSelect`, keeping the last pick. A catalog's option with
+`picksLeaves` has a box that picks what is beneath it.
 
-A numeric attribute that lists `continuous.operators` is compared in words
-(equals, is at least, is between and so on) instead of by From and To. Only its
-`BETWEEN` is sent by `toQueryInput`; the application sends the others.
-
-A grouping may instead be `lists` of the attributes and options each level holds,
-edited by `GroupStrip listedLevels`; the application sends those too.
+A grouping is `levels`, one attribute or grouping step each, and narrows nothing:
+the filter alone does. `defaultGroup` is drawn while the query has no grouping.
 
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
 
 Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), and
 `icons={false}` draws none at all.
 
-The catalog's `limits` cap what the API takes: the nodes of a filter tree and the
-filters narrowing a grouping. A pick that would pass one is disabled, saying why.
+The catalog's `limits` cap what the API takes. A pick that would pass one is
+disabled, saying why.
 
-Each strip is one joined shape: its opener, then a button per facet. A display,
-group or sort facet also has an options menu (move, only, fold, remove, and for a
-sort, reverse). A select facet's name opens its actions (replace, move, only,
-fold, remove). A folded strip, kept in `QueryState.folded` and never
-sent to the API, shows only a count of its facets.
+Each strip is one joined shape: its opener, then a button per facet. A group,
+sort or filter facet's name opens its actions, and a select facet's opens
+Replace, the moves, Only and Remove.
 
 ### Attribute menu
 
-`AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, is not yet
-used by the bar. It draws the attributes every API returns as columns (roots,
-attributes and, for Filter, values or number, text and date inputs), with search,
-and writes the same `QueryState`. A name opens, a box picks, and a dash is partly
-picked. Arrows move within and between columns, Enter opens or picks, Space ticks
-and Escape calls `onClose`.
+`AttributeMenu`, in `querying/query-bar/components/attribute-menu/`, draws the
+attributes as columns (roots, attributes and, for Filter, values or number, text
+and date inputs), with search, and writes the `QueryState`. A name opens, a box
+picks, and a dash is partly picked. Arrows move within and between columns, Enter
+opens or picks, Space ticks and Escape calls `onClose`.
 
 `FacetActions`, beside it in `facet-actions/`, is the menu of one facet of Group,
 Sort, Filter or Select, and `RowActions` puts it at the end of a menu's picked
-rows. It is not yet used by the bar's Group, Sort or Filter strips.
+rows.
 
 ### Query sheet
 
-`QuerySheet`, in `querying/query-bar/components/query-sheet/`, is not yet used by
-the bar. It draws Group, Filter, Sort and the rest as buttons that open a sheet:
-what is picked, then every attribute under its root's heading, with values as
-chips. `variant="bottom"` is a phone's floating bar and sheet; `"side"` is
-buttons and a drawer the page stays usable beside. The `date` range is the first
-row of Filter, and `entries` draw the rest.
+`QuerySheet`, in `querying/query-bar/components/query-sheet/`, is what the bar
+draws on a phone, and with the Compact query controls display. It draws Group,
+Filter, Sort and the rest as buttons that open a sheet: what is picked, then
+every attribute under its root's heading, with values as chips.
+`variant="bottom"` is a phone's floating bar and sheet; `"side"` is buttons and a
+drawer the page stays usable beside. The `date` range is the first row of Filter,
+and `entries` draw the rest.
 
 ### Reading
 
@@ -232,8 +227,7 @@ The results read through the TanStack Query client around them, so a page needs 
 `toRowsOptions`, each over `({ noun, pageSizes, readLevel | readRows, value }, path)`,
 give the query options one level or page of rows is read by; keys start with
 `noun`, then `"levels"` or `"rows"`. Each read is given a `signal`, aborted once
-nothing waits for its answer. `useAttributeOptions(noun, catalog, readOptions)`
-reads an attribute's options the same way.
+nothing waits for its answer.
 
 An answer already in the client is drawn while the page renders, on a server too,
 so a page reads ahead by asking the client for these options before drawing.

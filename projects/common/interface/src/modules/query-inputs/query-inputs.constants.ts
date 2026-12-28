@@ -51,9 +51,6 @@ export const FILTER_MAXIMUM_DEPTH = 8;
 /** The most nodes a filter tree holds, condition values counted. */
 export const FILTER_MAXIMUM_NODES = 64;
 
-/** The most filters a grouping keeps as headings. */
-export const GROUPING_MAXIMUM_FILTERS = 64;
-
 /** The most levels a grouping holds. */
 export const GROUPING_MAXIMUM_LEVELS = 8;
 
@@ -151,25 +148,15 @@ const viewingSchema = z.object({ view: kebabSlugSchema });
 
 /** The standard query an API answers, within its limits; build it once. */
 export const queryInputSchema = ({
-  groupingFilters = GROUPING_MAXIMUM_FILTERS,
   groupingLevels = GROUPING_MAXIMUM_LEVELS,
   pageSize = PAGE_MAXIMUM_SIZE,
   pathLength = Math.max(PATH_MAXIMUM_LENGTH, groupingLevels),
   selectingAttributes = SELECTING_MAXIMUM_ATTRIBUTES,
   sortingLevels = SORTING_MAXIMUM_LEVELS,
 }: Partial<QueryLimits> = {}): z.ZodType<QueryInputValue> => {
-  const grouping = z
-    .object({
-      filters: z.array(filterSlugSchema).max(groupingFilters).nullish(),
-      levels: z.array(kebabSlugSchema).max(groupingLevels),
-    })
-    .refine(
-      ({ filters, levels }) =>
-        (filters ?? []).every((filter) =>
-          levels.includes(filter.slice(0, filter.indexOf("/"))),
-        ),
-      { error: "A grouping's filters must belong to its levels." },
-    );
+  const grouping = z.object({
+    levels: z.array(kebabSlugSchema).max(groupingLevels),
+  });
   const sorting = z.object({
     levels: z
       .array(

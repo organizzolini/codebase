@@ -1,6 +1,6 @@
 import { createMock } from "@golevelup/ts-vitest";
 import moment, { type Moment } from "moment-timezone";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -9,11 +9,6 @@ import { BoundarySearchService } from "../../../../../../../boundary-search/boun
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
 
 import { SignTransitsService } from "./sign-transits.service";
-
-import type {
-  Body,
-  CoordinateEphemeris,
-} from "../../../../../../../ephemeris/ephemeris.types";
 
 const DAY = 86_400_000;
 const MINUTE = 60_000;
@@ -27,24 +22,13 @@ function buildService(longitude: (milliseconds: number) => number): {
   service: SignTransitsService;
 } {
   const ephemeris = createMock<EphemerisService>();
-  const sample = vi.fn<(minute: Moment) => CoordinateEphemeris>((minute) => ({
-    [minute.toISOString()]: {
-      latitude: 0,
-      longitude: longitude(minute.valueOf()),
-    },
+  ephemeris.getCoordinatesAt.mockImplementation((_body, minute) => ({
+    latitude: 0,
+    longitude: longitude(minute.valueOf()),
   }));
-  ephemeris.getCoordinateEphemerisByBody.mockImplementation(
-    ({ bodies, start }) =>
-      createMock<Record<Body, CoordinateEphemeris>>(
-        Object.fromEntries(bodies.map((body) => [body, sample(start)])),
-      ),
-  );
-  ephemeris.getCoordinateFromEphemeris.mockImplementation(
-    (data, timestamp) => data[timestamp]?.longitude ?? Number.NaN,
-  );
 
   return {
-    samples: () => sample.mock.calls.length,
+    samples: () => ephemeris.getCoordinatesAt.mock.calls.length,
     service: new SignTransitsService(
       new BoundarySearchService(),
       ephemeris,

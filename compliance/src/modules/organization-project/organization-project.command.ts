@@ -3,7 +3,7 @@ import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { PullRequestGithubService } from "../pull-request/modules/pull-request-github/pull-request-github.service";
+import { GithubCliService } from "../github-cli/github-cli.service";
 
 import {
   COMPLIANCE_REPOSITORY,
@@ -27,7 +27,7 @@ export class OrganizationProjectCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly githubService: PullRequestGithubService,
+    private readonly githubService: GithubCliService,
     private readonly logger: LoggerService,
   ) {
     super();

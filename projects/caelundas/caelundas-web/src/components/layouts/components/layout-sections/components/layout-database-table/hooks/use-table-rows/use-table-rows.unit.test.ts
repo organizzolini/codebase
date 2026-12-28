@@ -12,6 +12,7 @@ import type {
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseGroupLevelsResult } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsAction } from "../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
+import type { TableRowModel } from "../../layout-database-table.types";
 import type {
   UseTableRowsData,
   UseTableRowsOptions,
@@ -98,6 +99,89 @@ function dataOf(
       },
     },
   };
+}
+
+const ONE_PAGE_OF_TWO: PageData = { count: 2, page: 1, size: 1, total: 2 };
+
+/** A loaded group of the row cases. */
+function drawnGroup(
+  id: string,
+  options: Readonly<Partial<LoadedGroup>> = {},
+): LoadedGroup {
+  return {
+    children: null,
+    columnCounts: [0, 2],
+    count: 2,
+    events: null,
+    hasChildren: false,
+    id,
+    key: id,
+    label: id,
+    level: 0,
+    ...options,
+  };
+}
+
+/** An event of the row cases. */
+function drawnRecord(id: string): CalendarEventRecord {
+  const at = new Date("2026-03-04T10:00:00.000Z");
+
+  return {
+    attributes: [],
+    color: null,
+    durationMinutes: 0,
+    end: at,
+    id,
+    name: id,
+    note: "",
+    start: at,
+    timezone: "UTC",
+  };
+}
+
+const DRAWN_TREE = [
+  drawnGroup("a", {
+    children: [
+      drawnGroup("a-x", { level: 1 }),
+      drawnGroup("a-y", { level: 1 }),
+    ],
+    hasChildren: true,
+  }),
+  drawnGroup("b"),
+];
+
+/** The rows of a table that is not grouped. */
+function toFlatRows(
+  events: readonly CalendarEventRecord[],
+  firstPosition?: number,
+): TableRowModel[] {
+  const options = { events, firstPosition, grouping: { levels: [] } };
+  const { result } = renderHook(() => useTableRows(options, dataOf(levels())));
+
+  return result.current.rows;
+}
+
+/** The rows of a grouped table, with these groups open and failed. */
+function toLevelRows(
+  groups: LoadedGroup[],
+  view: Readonly<{
+    expanded: ReadonlySet<string>;
+    failed: ReadonlySet<string>;
+    pages: ReadonlyMap<string, PageData>;
+  }>,
+): TableRowModel[] {
+  const grouped = { events: [], grouping: { levels: ["year"] as const } };
+  const data = dataOf({ ...levels(groups, [...view.pages]) }, [
+    ...view.expanded,
+  ]);
+  const { result } = renderHook(() =>
+    useTableRows(grouped, {
+      ...data,
+      levels: { ...data.levels, failed: view.failed },
+    }),
+  );
+
+  return result.current.rows;
 }
 
 describe(useTableRows, () => {
@@ -262,6 +346,181 @@ describe(useTableRows, () => {
       );
 
       expect(result.current.rows).toHaveLength(1);
+    });
+  });
+
+  describe("toFlatRows", () => {
+    it("lists the events at the top, in order, numbered from 1", () => {
+      const rows = toFlatRows([drawnRecord("e1"), drawnRecord("e2")]);
+
+      expect(rows.map((row) => [row.kind, row.depth, row.id])).toStrictEqual([
+        ["event", 0, "e1"],
+        ["event", 0, "e2"],
+      ]);
+      expect(
+        rows.map((row) => row.kind === "event" && row.position),
+      ).toStrictEqual([1, 2]);
+    });
+
+    it("numbers the events from where the page starts", () => {
+      const rows = toFlatRows([drawnRecord("e1"), drawnRecord("e2")], 101);
+
+      expect(
+        rows.map((row) => row.kind === "event" && row.position),
+      ).toStrictEqual([101, 102]);
+    });
+  });
+
+  describe("toLevelRows", () => {
+    const view = {
+      failed: new Set<string>(),
+      pages: new Map<string, PageData>(),
+    };
+
+    it("lists closed groups alone, with the counts the API gave", () => {
+      const rows = toLevelRows(DRAWN_TREE, {
+        ...view,
+        expanded: new Set(),
+      });
+
+      expect(rows.map((row) => `${row.kind}:${row.id}`)).toStrictEqual([
+        "group:a",
+        "group:b",
+      ]);
+      expect(rows[0]).toMatchObject({ columnCounts: [0, 2], expanded: false });
+    });
+
+    it("holds the loaded children beneath each group's node, for the colors", () => {
+      const rows = toLevelRows(DRAWN_TREE, { ...view, expanded: new Set() });
+      const node = rows[0]?.kind === "group" ? rows[0].node : undefined;
+
+      expect(node?.children.map((child) => child.id)).toStrictEqual([
+        "a-x",
+        "a-y",
+      ]);
+    });
+
+    it("lists the children of an open group one level deeper, and nothing of one not loaded", () => {
+      const groups = [...DRAWN_TREE, drawnGroup("c", { hasChildren: true })];
+      const rows = toLevelRows(groups, {
+        ...view,
+        expanded: new Set(["a", "c"]),
+      });
+
+      expect(rows.map((row) => [row.id, row.depth])).toStrictEqual([
+        ["a", 0],
+        ["a-x", 1],
+        ["a-y", 1],
+        ["b", 0],
+        ["c", 0],
+        ["c|placeholder", 1],
+      ]);
+    });
+
+    it("lists an open leaf's events, and a row to show more when it has pages left", () => {
+      const leaf = drawnGroup("leaf", {
+        events: {
+          events: [drawnRecord("e1")],
+          page: ONE_PAGE_OF_TWO,
+        },
+      });
+      const rows = toLevelRows([leaf], {
+        ...view,
+        expanded: new Set(["leaf"]),
+      });
+
+      expect(rows.map((row) => row.id)).toStrictEqual([
+        "leaf",
+        "leaf|e1",
+        "leaf|more",
+      ]);
+      expect(rows[2]).toMatchObject({
+        kind: "more",
+        next: 1,
+        remaining: 1,
+        shown: 1,
+        total: 2,
+      });
+    });
+
+    it("draws one group placeholder row beneath an expanded group whose subgroups are not read", () => {
+      const rows = toLevelRows([drawnGroup("a", { hasChildren: true })], {
+        ...view,
+        expanded: new Set(["a"]),
+      });
+
+      expect(rows.map((row) => row.kind)).toStrictEqual([
+        "group",
+        "placeholder",
+      ]);
+      expect(rows[1]).toStrictEqual({
+        contents: "groups",
+        depth: 1,
+        id: "a|placeholder",
+        kind: "placeholder",
+      });
+    });
+
+    it("draws the subgroups and no placeholder once they are read", () => {
+      const rows = toLevelRows(
+        [
+          drawnGroup("a", {
+            children: [drawnGroup("a-x", { level: 1 })],
+            hasChildren: true,
+          }),
+        ],
+        { ...view, expanded: new Set(["a"]) },
+      );
+
+      expect(rows.map((row) => row.kind)).toStrictEqual(["group", "group"]);
+    });
+
+    it("draws one event placeholder row for an event group's pending events, however many", () => {
+      const rows = toLevelRows([drawnGroup("leaf", { count: 40 })], {
+        ...view,
+        expanded: new Set(["leaf"]),
+      });
+
+      expect(rows.slice(1)).toStrictEqual([
+        {
+          contents: "events",
+          depth: 1,
+          id: "leaf|placeholder",
+          kind: "placeholder",
+        },
+      ]);
+    });
+
+    it("draws no placeholder for a group that is closed", () => {
+      const rows = toLevelRows(
+        [drawnGroup("a", { count: 40, hasChildren: true })],
+        {
+          ...view,
+          expanded: new Set(),
+        },
+      );
+
+      expect(rows.map((row) => row.kind)).toStrictEqual(["group"]);
+    });
+
+    it("draws no placeholder for a group whose id failed", () => {
+      const rows = toLevelRows([drawnGroup("a", { hasChildren: true })], {
+        ...view,
+        expanded: new Set(["a"]),
+        failed: new Set(["a"]),
+      });
+
+      expect(rows.map((row) => row.kind)).toStrictEqual(["group"]);
+    });
+
+    it("adds a row to show more groups under an open group with pages left", () => {
+      const rows = toLevelRows(DRAWN_TREE, {
+        ...view,
+        expanded: new Set(["a"]),
+        pages: new Map([["a", ONE_PAGE_OF_TWO]]),
+      });
+
+      expect(rows.map((row) => row.id)).toContain("a|more");
     });
   });
 });

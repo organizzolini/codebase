@@ -8,8 +8,8 @@ import {
   aspectBodies as quadrupleAspectBodies,
 } from "../../../../../../aspects.constants";
 import { symbolByQuadrupleAspect } from "../../../../../../symbol-aspects.constants";
+import { AspectEventFormattingService } from "../../../../../aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 import { QUADRUPLE_ASPECT_NAMES } from "../../quadruple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
@@ -30,7 +30,7 @@ export class QuadrupleAspectsBaseService {
 
   constructor(
     private readonly aspectGraphService: AspectGraphService,
-    private readonly aspectPhaseEmojiService: AspectPhaseEmojiService,
+    private readonly aspectEventFormattingService: AspectEventFormattingService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
@@ -74,7 +74,9 @@ export class QuadrupleAspectsBaseService {
       ),
       end: dissolvingEvent.start,
       start: formingEvent.start,
-      summary: this.aspectPhaseEmojiService.spanTitle(formingEvent.summary),
+      summary: this.aspectEventFormattingService.spanTitle(
+        formingEvent.summary,
+      ),
       tags,
     };
   }
@@ -204,87 +206,6 @@ export class QuadrupleAspectsBaseService {
         edges,
       })
     );
-  }
-
-  /**
-   * Checks trine triple.
-   */
-  checkTrineTriple(args: {
-    trineI: AspectBodies;
-    trineJ: AspectBodies;
-    trineK: AspectBodies;
-    unionEdges: AspectBodies[];
-  }): null | Set<Body> {
-    const { trineI, trineJ, trineK, unionEdges } = args;
-    const bodies = new Set<Body>([
-      trineI.bodies[0],
-      trineI.bodies[1],
-      trineJ.bodies[0],
-      trineJ.bodies[1],
-      trineK.bodies[0],
-      trineK.bodies[1],
-    ]);
-    if (bodies.size !== 3) return null;
-
-    const [body0, body1, body2] = [...bodies];
-    if (
-      body0 &&
-      body1 &&
-      body2 &&
-      this.haveAspect({
-        aspectType: "trine",
-        body1: body0,
-        body2: body1,
-        edges: unionEdges,
-      }) &&
-      this.haveAspect({
-        aspectType: "trine",
-        body1: body0,
-        body2,
-        edges: unionEdges,
-      }) &&
-      this.haveAspect({ aspectType: "trine", body1, body2, edges: unionEdges })
-    ) {
-      return bodies;
-    }
-    return null;
-  }
-
-  /**
-   * Finds each grand trine once, its bodies in canonical order, however many
-   * trine triples close the same triangle.
-   */
-  findGrandTrines(
-    trines: AspectBodies[],
-    unionEdges: AspectBodies[],
-  ): Set<Body>[] {
-    const grandTrinesByKey = new Map<string, Set<Body>>();
-
-    for (let index = 0; index < trines.length; index++) {
-      const trineI = trines[index];
-      if (!trineI) continue;
-      for (let index_ = index + 1; index_ < trines.length; index_++) {
-        const trineJ = trines[index_];
-        if (!trineJ) continue;
-        for (let index__ = index_ + 1; index__ < trines.length; index__++) {
-          const trineK = trines[index__];
-          if (!trineK) continue;
-          const grandTrine = this.checkTrineTriple({
-            trineI,
-            trineJ,
-            trineK,
-            unionEdges,
-          });
-          if (!grandTrine) continue;
-          const ordered = this.aspectGraphService.canonicalBodyOrder([
-            ...grandTrine,
-          ]);
-          grandTrinesByKey.set(ordered.join("\u001F"), new Set(ordered));
-        }
-      }
-    }
-
-    return [...grandTrinesByKey.values()];
   }
 
   /**

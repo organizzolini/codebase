@@ -1,21 +1,40 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import { createEventGroupFields } from "../../../../../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { EventGroupCalendarBlock } from "./event-group-calendar-block";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 
-const GROUPING = {
-  filters: [
-    "event-subtype/event-subtype-direction",
-    "event-subtype/event-subtype-eclipse",
-    "element/Fire",
-    "element/Earth",
-  ],
-  levels: ["event-subtype", "element"],
-};
+const GROUPING = { levels: ["event-subtype", "element"] };
+const FIELDS = createEventGroupFields([
+  facet({
+    id: "event-subtype",
+    name: "Event Subtype",
+    values: [
+      facetValue({
+        count: 1,
+        id: "event-subtype-direction",
+        name: "Direction",
+      }),
+      facetValue({ count: 1, id: "event-subtype-eclipse", name: "Eclipse" }),
+    ],
+  }),
+  facet({
+    id: "element",
+    name: "Element",
+    values: [
+      facetValue({ count: 1, id: "Fire", name: "Fire" }),
+      facetValue({ count: 1, id: "Earth", name: "Earth" }),
+    ],
+  }),
+]);
 
 function nested(id: string, sub: string): CalendarEventRecord {
   const base = createRecord(
@@ -113,7 +132,7 @@ describe(EventGroupCalendarBlock, () => {
   it("draws the subgroups of its own group as blocks when open, whatever other groups its events fall in", () => {
     render(
       <EventGroupCalendarBlock
-        fields={[]}
+        fields={FIELDS}
         group={{ id: "any", key: "event-subtype-eclipse", label: "Eclipse" }}
         grouping={GROUPING}
         members={[nested("a", "Fire"), nested("b", "Earth")]}

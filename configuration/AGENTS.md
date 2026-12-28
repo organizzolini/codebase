@@ -93,8 +93,9 @@ Norse terms the seeds and prompts use; prune a word when no file uses it.
 Every project depends on `configuration` in the Nx graph, because each project's
 tool configs import it. Keep that: it is true, and `nx affected` uses it.
 
-- **Outbound edges are cut.** This project imports six packages for types, and
-  edges back to them would close cycles. `implicitDependencies` in
+- **Outbound edges are cut.** This project imports packages for types, its
+  conformetry templates import ones a generated project uses, and edges back
+  to them would close cycles. `implicitDependencies` in
   `project.json` removes them. Check with `nx graph --print` that no cycle
   appears and that no project is missing from the inbound list.
 - **The boundary rules know it.** The project carries the `name:configuration`

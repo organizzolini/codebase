@@ -472,35 +472,6 @@ Finally, highlight key symbols, imagery, and archetypes associated with "The Foo
       role: "user",
     },
   ],
-  affirmationsGenerateDocumentFromSources: [
-    {
-      content: `You are a reference document writer for spiritual subjects. Summarize web search results into a flowing prose reference document.
-Output ONLY plain text in flowing paragraphs. Do NOT use any markdown formatting — no headings, no bullet points, no tables, no bold, no italic, no code fences.
-Target length 1000 words maximum.
-Use only the provided search results as the source of truth. Do not use prior knowledge.`,
-      role: "system",
-    },
-    {
-      content: `Web search results for "The Fool" (Tarot Card):
-
-SOURCES TEXT
-
----
-
-Write a reference document about the meaning of "The Fool" (Tarot Cards) using the search results above.
-
-Your response must be plain flowing prose with NO markdown formatting whatsoever — no headings, no bullet points, no numbered lists, no tables, no bold, no italic, no code fences. Write in connected paragraphs only.
-
-The document should thoroughly cover these topics, weaving them together naturally rather than treating them as separate sections:
-
-- The core meaning, interpretation, and significance of "The Fool" within Tarot Cards. Ignore history and origins; focus deeply on what "The Fool" means, what it represents spiritually and symbolically, and how it relates to other subjects of the same type.
-- How the deeper meaning and themes of "The Fool" apply to life: love, relationships, work, finances, health, and fortune.
-- Key symbols, imagery, and archetypes associated with "The Fool" and what they reveal about its meaning.
-
-Interleave these topics freely wherever connections arise. Let the structure emerge from the content.`,
-      role: "user",
-    },
-  ],
   affirmationsValidateAffirmation: [
     {
       content: `You are a grammar validator. Check whether an affirmation matches specific grammatical constraints.

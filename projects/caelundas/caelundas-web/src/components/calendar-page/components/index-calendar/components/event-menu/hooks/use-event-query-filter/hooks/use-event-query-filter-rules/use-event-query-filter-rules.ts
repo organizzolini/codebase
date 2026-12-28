@@ -30,9 +30,11 @@ function findTarget(
   pick: Readonly<EventQueryPick>,
 ): QueryFilterRule | undefined {
   for (const rule of filter) {
+    // A duration's minutes and its units are rules apart.
     if (
       rule.field === pick.fieldId &&
       rule.either === undefined &&
+      isNumbers(rule.values) === isNumbers(pick.values) &&
       (!pick.multi || (rule.operator === pick.operator && !rule.negated))
     ) {
       return rule;
@@ -40,6 +42,11 @@ function findTarget(
   }
 
   return undefined;
+}
+
+/** Whether values are all numbers, such as minutes. */
+function isNumbers(values: readonly string[]): boolean {
+  return values.every((value) => !Number.isNaN(Number(value)));
 }
 
 /**

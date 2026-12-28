@@ -9,15 +9,20 @@ import {
   readCalendarEventsOpenKeys,
   readServedApi,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { ROOT_SLUG } from "../../../../../../../testing/calendar/calendar-builders";
 import {
   createBusyEvents,
   FIXTURE_EVENTS,
 } from "../../../../../../../testing/calendar/calendar-fixture";
 import {
   BUILDER_WAIT,
+  findLevelName,
   findToolbar,
+  openAttributeRow,
+  openStripMenu,
   pickCalendarLayout,
   readCalendarLayout,
+  tickAttributeRow,
 } from "../../../../../../../testing/calendar/calendar-page";
 import {
   dateParameter,
@@ -227,9 +232,7 @@ describe("calendar timeline", () => {
       `/?layout=timeline&${monthParameter("2026-03-04")}&grouping=${NESTED_GROUPING}`,
     );
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Simple Aspect options" }),
-    );
+    fireEvent.click(await findLevelName("Simple Aspect"));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Expand all" }),
     );
@@ -240,9 +243,7 @@ describe("calendar timeline", () => {
       await expect(findTimelineRows()).resolves.toContain("Mars1");
     }, BUILDER_WAIT);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Simple Aspect options" }),
-    );
+    fireEvent.click(await findLevelName("Simple Aspect"));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Collapse all" }),
     );
@@ -369,9 +370,7 @@ describe("calendar timeline", () => {
       );
 
       await findTimelineRows();
-      fireEvent.click(
-        await screen.findByRole("button", { name: "Simple Aspect options" }),
-      );
+      fireEvent.click(await findLevelName("Simple Aspect"));
       fireEvent.click(
         await screen.findByRole("menuitem", { name: "Expand all" }),
       );
@@ -663,41 +662,48 @@ describe("calendar timeline", () => {
       expect(labels).toHaveLength(4);
     });
 
-    it("lists only Start and End, each with its Weekday and Hour, in the Group menu", async () => {
+    it("lists Start and End, each by Weekday or Hour alone", async () => {
       await renderGroupedOnce(
         `/?layout=timeline&${monthParameter("2026-03-04")}`,
       );
 
-      const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
+      await openStripMenu("Group");
+      await openAttributeRow(ROOT_SLUG);
 
-      fireEvent.click(
-        await within(strip).findByRole("button", { name: /^Group/u }),
-      );
-      fireEvent.click(await screen.findByRole("treeitem", { name: /^Date/u }));
+      await tickAttributeRow("start");
+      await tickAttributeRow("end");
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: "Escape",
+      });
+      await waitFor(() => {
+        expect(screen.queryByTestId("attribute-menu")).toBeNull();
+      });
 
-      const edgeRows = await screen.findAllByRole("treeitem");
-      const edges = edgeRows.map((row) => row.textContent);
+      // Each date's level steps by the two periods that recur.
+      for (const at of [0, 1]) {
+        const operator = await waitFor(() => {
+          const found = screen.getAllByRole("button", { name: "Weekday" })[at];
 
-      expect(edges.some((name) => name.startsWith("During"))).toBe(false);
-      expect(edges.some((name) => name.startsWith("Start"))).toBe(true);
+          if (found === undefined) throw new Error("No step to pick.");
 
-      fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
+          return found;
+        }, BUILDER_WAIT);
 
-      const periodRows = await screen.findAllByRole("treeitem");
-      const periods = periodRows.map((row) => row.textContent);
+        fireEvent.click(operator);
+        const steps = await screen.findAllByRole("menuitemradio");
 
-      expect(periods.some((name) => name.startsWith("Weekday"))).toBe(true);
-      expect(periods.some((name) => name.startsWith("Hour"))).toBe(true);
-      expect(periods.some((name) => name.startsWith("Year"))).toBe(false);
+        expect(steps.map((step) => step.textContent)).toStrictEqual([
+          "Weekday",
+          "Hour",
+        ]);
 
-      fireEvent.click(await screen.findByRole("treeitem", { name: /^End/u }));
-
-      const endRows = await screen.findAllByRole("treeitem");
-      const endPeriods = endRows.map((row) => row.textContent);
-
-      expect(endPeriods.some((name) => name.startsWith("Weekday"))).toBe(true);
-      expect(endPeriods.some((name) => name.startsWith("Hour"))).toBe(true);
-      expect(endPeriods.some((name) => name.startsWith("Year"))).toBe(false);
+        fireEvent.keyDown(document.activeElement ?? document.body, {
+          key: "Escape",
+        });
+        await waitFor(() => {
+          expect(screen.queryByRole("menuitemradio")).toBeNull();
+        });
+      }
     });
 
     it("adds a fourth level when a timing is picked past three", async () => {

@@ -3,102 +3,48 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-
 import { ElongationSpansService } from "./modules/elongation-spans/elongation-spans.service";
+import { InnerPlanetPhaseService } from "./modules/inner-planet-phase/inner-planet-phase.service";
 import { MartianPhaseService } from "./modules/martian-phase/martian-phase.service";
-import { MercurianPhaseService } from "./modules/mercurian-phase/mercurian-phase.service";
-import { VenusianPhaseService } from "./modules/venusian-phase/venusian-phase.service";
+import { ELONGATION_PLANETS } from "./phases.constants";
 import { PhasesService } from "./phases.service";
 
 import type { DetectedCalendarEvent } from "../../../../../calendar-events/calendar-events.types";
-import type { CoordinateEphemeris } from "../../../../../ephemeris/ephemeris.types";
-import type { DetectPlanetaryEventsArguments } from "./phases.types";
+
+const minute = moment.utc("2024-01-01T00:00:00.000Z");
 
 const createEvent = (
   description: string,
   tags: string[],
-): DetectedCalendarEvent => {
-  const timestamp = moment.utc("2024-01-01T00:00:00.000Z");
-  return {
-    description,
-    end: timestamp,
-    start: timestamp,
-    summary: description,
-    tags,
-  };
-};
-
-const createMockPhaseInputs = (): DetectPlanetaryEventsArguments => {
-  const ephemeris: CoordinateEphemeris = {
-    "2024-01-01T00:00:00.000Z": {
-      latitude: 0,
-      longitude: 100,
-    },
-  };
-  const illuminationEphemeris = {
-    "2024-01-01T00:00:00.000Z": {
-      illumination: 50,
-      magnitude: -1,
-      phaseAngle: 90,
-    },
-  };
-
-  return {
-    coordinateEphemerisByBody: Object.fromEntries(
-      bodies.map((body) => [body, ephemeris]),
-    ),
-    illuminationEphemerisByBody: {
-      mars: illuminationEphemeris,
-      mercury: illuminationEphemeris,
-      moon: illuminationEphemeris,
-      sun: illuminationEphemeris,
-      venus: illuminationEphemeris,
-    },
-    minute: moment.utc("2024-01-01T00:00:00.000Z"),
-  };
-};
+): DetectedCalendarEvent => ({
+  description,
+  end: minute,
+  start: minute,
+  summary: description,
+  tags,
+});
 
 describe(PhasesService, () => {
   let service: PhasesService;
 
-  const venusianPhaseService = {
-    getVenusianPhaseEvents:
-      vi.fn<VenusianPhaseService["getVenusianPhaseEvents"]>(),
-    getVenusianPhaseProgressiveEvents:
-      vi.fn<VenusianPhaseService["getVenusianPhaseProgressiveEvents"]>(),
+  const innerPlanetPhaseService = {
+    detectProgressive: vi.fn<InnerPlanetPhaseService["detectProgressive"]>(),
+    getInnerPlanetPhaseEvents:
+      vi.fn<InnerPlanetPhaseService["getInnerPlanetPhaseEvents"]>(),
   };
-
-  const mercurianPhaseService = {
-    getMercurianPhaseEvents:
-      vi.fn<MercurianPhaseService["getMercurianPhaseEvents"]>(),
-    getMercurianPhaseProgressiveEvents:
-      vi.fn<MercurianPhaseService["getMercurianPhaseProgressiveEvents"]>(),
-  };
-
   const martianPhaseService = {
     getMartianPhaseEvents:
       vi.fn<MartianPhaseService["getMartianPhaseEvents"]>(),
   };
+  const elongationSpansService = {
+    detectProgressive: vi.fn<ElongationSpansService["detectProgressive"]>(),
+  };
 
   const testingModuleOptions = {
     providers: [
-      {
-        provide: VenusianPhaseService,
-        useValue: venusianPhaseService,
-      },
-      {
-        provide: MercurianPhaseService,
-        useValue: mercurianPhaseService,
-      },
-      {
-        provide: MartianPhaseService,
-        useValue: martianPhaseService,
-      },
-      {
-        provide: ElongationSpansService,
-        useValue: { detectProgressive: () => [] },
-      },
+      { provide: InnerPlanetPhaseService, useValue: innerPlanetPhaseService },
+      { provide: MartianPhaseService, useValue: martianPhaseService },
+      { provide: ElongationSpansService, useValue: elongationSpansService },
     ],
   };
 
@@ -124,84 +70,57 @@ describe(PhasesService, () => {
     expect(instance).toBeInstanceOf(PhasesService);
   });
 
-  describe("detect", () => {
-    it("delegates event detection to all planet-specific services", () => {
-      venusianPhaseService.getVenusianPhaseEvents.mockReturnValue([
-        createEvent("Venus Morning Rise", ["Planetary Phase", "Venusian"]),
-      ]);
-      mercurianPhaseService.getMercurianPhaseEvents.mockReturnValue([
-        createEvent("Mercury Morning Rise", ["Planetary Phase", "Mercurian"]),
-      ]);
-      martianPhaseService.getMartianPhaseEvents.mockReturnValue([
-        createEvent("Mars Morning Rise", ["Planetary Phase", "Martian"]),
-      ]);
+  it("delegates an inner planet's phases", () => {
+    const event = createEvent("Venus Morning Rise", ["Planetary Phase"]);
+    const args = {
+      illuminationEphemeris: {},
+      minute,
+      planet: ELONGATION_PLANETS[0],
+      planetCoordinateEphemeris: {},
+      sunCoordinateEphemeris: {},
+    };
+    innerPlanetPhaseService.getInnerPlanetPhaseEvents.mockReturnValue([event]);
 
-      // oxlint-disable-next-line @typescript-eslint/no-deprecated
-      const result = service.detect(createMockPhaseInputs());
-
-      expect(venusianPhaseService.getVenusianPhaseEvents).toHaveBeenCalledTimes(
-        1,
-      );
-      expect(
-        mercurianPhaseService.getMercurianPhaseEvents,
-      ).toHaveBeenCalledTimes(1);
-      expect(martianPhaseService.getMartianPhaseEvents).toHaveBeenCalledTimes(
-        1,
-      );
-      expect(result).toHaveLength(3);
-    });
+    expect(service.getInnerPlanetPhaseEvents(args)).toStrictEqual([event]);
+    expect(
+      innerPlanetPhaseService.getInnerPlanetPhaseEvents,
+    ).toHaveBeenCalledExactlyOnceWith(args);
   });
 
-  describe("detectProgressive", () => {
-    it("routes progressive events by planet tag", () => {
-      const venusianProgressiveEvent = createEvent("Venus Morning Star", [
-        "Planetary Phase",
-        "Venusian",
-      ]);
-      const mercurianProgressiveEvent = createEvent("Mercury Morning Star", [
-        "Planetary Phase",
-        "Mercurian",
-      ]);
+  it("delegates Mars's phases", () => {
+    const event = createEvent("Mars Morning Rise", ["Planetary Phase"]);
+    const args = {
+      marsCoordinateEphemeris: {},
+      marsIlluminationEphemeris: {},
+      minute,
+      sunCoordinateEphemeris: {},
+    };
+    martianPhaseService.getMartianPhaseEvents.mockReturnValue([event]);
 
-      venusianPhaseService.getVenusianPhaseProgressiveEvents.mockReturnValue([
-        venusianProgressiveEvent,
-      ]);
-      mercurianPhaseService.getMercurianPhaseProgressiveEvents.mockReturnValue([
-        mercurianProgressiveEvent,
-      ]);
+    expect(service.getMartianPhaseEvents(args)).toStrictEqual([event]);
+    expect(
+      martianPhaseService.getMartianPhaseEvents,
+    ).toHaveBeenCalledExactlyOnceWith(args);
+  });
 
-      const result = service.detectProgressive([
-        createEvent("Venus Morning Rise", ["Planetary Phase", "Venusian"]),
-        createEvent("Mercury Morning Rise", ["Planetary Phase", "Mercurian"]),
-        createEvent("Mars Morning Rise", ["Planetary Phase", "Martian"]),
-        createEvent("Unrelated Event", ["Astronomy"]),
-      ]);
+  it("builds spans from the planetary phase events alone", () => {
+    const phase = createEvent("Venus Morning Rise", [
+      "Planetary Phase",
+      "Venusian",
+    ]);
+    const visibility = createEvent("Venus Morning Star", ["Venusian"]);
+    const widening = createEvent("Venus Morning Star Widening", ["Venusian"]);
+    innerPlanetPhaseService.detectProgressive.mockReturnValue([visibility]);
+    elongationSpansService.detectProgressive.mockReturnValue([widening]);
 
-      expect(
-        venusianPhaseService.getVenusianPhaseProgressiveEvents,
-      ).toHaveBeenCalledTimes(1);
-      expect(
-        mercurianPhaseService.getMercurianPhaseProgressiveEvents,
-      ).toHaveBeenCalledTimes(1);
-      expect(result).toStrictEqual([
-        venusianProgressiveEvent,
-        mercurianProgressiveEvent,
-      ]);
-    });
-
-    it("returns empty list when no planetary phase events are present", () => {
-      venusianPhaseService.getVenusianPhaseProgressiveEvents.mockReturnValue(
-        [],
-      );
-      mercurianPhaseService.getMercurianPhaseProgressiveEvents.mockReturnValue(
-        [],
-      );
-
-      const result = service.detectProgressive([
-        createEvent("Unrelated Event", ["Astronomy"]),
-      ]);
-
-      expect(result).toStrictEqual([]);
-    });
+    expect(
+      service.detectProgressive([phase, createEvent("Other", ["Astronomy"])]),
+    ).toStrictEqual([visibility, widening]);
+    expect(
+      innerPlanetPhaseService.detectProgressive,
+    ).toHaveBeenCalledExactlyOnceWith([phase]);
+    expect(
+      elongationSpansService.detectProgressive,
+    ).toHaveBeenCalledExactlyOnceWith([phase]);
   });
 });

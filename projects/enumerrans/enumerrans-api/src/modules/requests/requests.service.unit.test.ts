@@ -60,7 +60,6 @@ describe(RequestsService, () => {
       expect(requestOf({})).toStrictEqual({
         pagination: PAGE,
         request: {
-          chosenHeadings: [],
           levels: [],
           metrics: [],
           page: { limit: 10, offset: 20 },
@@ -82,7 +81,6 @@ describe(RequestsService, () => {
         {
           filtering: { root },
           grouping: {
-            filters: ["abundance/perfect"],
             levels: ["primality", "abundance"],
           },
           pagination: PAGE,
@@ -93,7 +91,6 @@ describe(RequestsService, () => {
       );
 
       expect(request).toStrictEqual({
-        chosenHeadings: ["abundance/perfect"],
         filter: root,
         levels: ["primality", "abundance"],
         metrics: ["mean-divisor-sum"],

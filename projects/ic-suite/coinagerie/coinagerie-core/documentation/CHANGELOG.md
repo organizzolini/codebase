@@ -1,3 +1,23 @@
+## 0.0.98 (2026-12-27)
+
+### 💅 Refactors
+
+- **coinagerie:** ♻️ read every lexical language through one service ([#4214](https://github.com/organizzolini/codebase/pull/4214), [#4208](https://github.com/organizzolini/codebase/issues/4208))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.94
+- Updated coinagerie-output to 0.0.98
+- Updated coinagerie-input to 0.0.97
+
+## 0.0.97 (2026-12-26)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.93
+- Updated coinagerie-output to 0.0.97
+- Updated coinagerie-input to 0.0.96
+
 ## 0.0.96 (2026-12-26)
 
 ### 🧱 Updated Dependencies

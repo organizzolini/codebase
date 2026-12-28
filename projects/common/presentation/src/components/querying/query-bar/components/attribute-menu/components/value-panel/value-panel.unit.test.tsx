@@ -1,24 +1,33 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
 import { createElement, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readQuery } from "../../../../../query-link/query-link.utilities";
+import { BARE_ATTRIBUTE } from "../../../../query-bar.constants";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
 import { ValuePanel } from "./value-panel";
 
-import type { QueryState } from "../../../../query-bar.types";
+import type { QueryFilterRule, QueryState } from "../../../../query-bar.types";
 import type { Attribute } from "../../attribute-menu.types";
 import type { ValuePanelProperties } from "./value-panel";
+
+const { indexAttributes } = renderHook(() => useAttributeIndex()).result
+  .current;
 
 // 🔐 Private Constants
 
 const EMPTY: QueryState = { display: [], layout: "table" };
 
 const toAttribute = (facts: Partial<Attribute>): Attribute => ({
-  isDisabled: false,
-  isFilteringRequired: false,
+  ...BARE_ATTRIBUTE,
   name: "Size",
-  note: "",
   slug: "size",
   valueType: "NUMBER",
   ...facts,
@@ -30,7 +39,11 @@ const toAttribute = (facts: Partial<Attribute>): Attribute => ({
 function open(
   facts: Partial<Attribute>,
   options: Partial<ValuePanelProperties> = {},
+  values: readonly Attribute[] = [],
 ): () => unknown {
+  const attribute = toAttribute(facts);
+  // The root it may be under, and the values it lists.
+  const index = indexAttributes([attribute, ...values]);
   const onChange = vi.fn<(query: QueryState) => void>();
 
   function Harness(): React.ReactNode {
@@ -38,7 +51,8 @@ function open(
 
     return createElement(ValuePanel, {
       ...options,
-      attribute: toAttribute(facts),
+      attribute,
+      index,
       onChange: (next: QueryState) => {
         onChange(next);
         setQuery(next);
@@ -52,6 +66,11 @@ function open(
   return () => onChange.mock.lastCall?.[0].filtering?.rules;
 }
 
+const heading = (name: RegExp): HTMLElement =>
+  screen.getByRole("button", { name });
+const tick = (name: string): void => {
+  fireEvent.click(screen.getByRole("treeitem", { name }));
+};
 const choose = (value: string): void => {
   fireEvent.change(screen.getByRole("combobox", { name: "Comparison" }), {
     target: { value },
@@ -74,6 +93,11 @@ const linked = (rules: unknown): unknown =>
   ).filtering?.rules;
 
 const LISTED = { operators: ["BETWEEN", "ANY"] };
+
+const isChecked = (name: RegExp): null | string =>
+  screen.getByRole("treeitem", { name }).getAttribute("aria-checked");
+const held = (): string =>
+  screen.getByLabelText<HTMLInputElement>("Value").value;
 
 const offered = (): string[] =>
   screen.getAllByRole("option").map((option) => option.textContent);
@@ -118,6 +142,38 @@ describe(ValuePanel, () => {
     apply();
 
     expect(rules()).toStrictEqual([]);
+  });
+
+  it("writes a typed number as the API reads it, a blank as blank", () => {
+    const rules = open({ operators: ["BETWEEN"] });
+
+    type("From", ".5");
+    type("To", "1E3");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      { field: "size", operator: "BETWEEN", values: ["0.5", "1000"] },
+    ]);
+
+    type("From", "-0.1");
+    type("To", "9007199254740993");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      {
+        field: "size",
+        operator: "BETWEEN",
+        values: ["-0.1", "9007199254740993"],
+      },
+    ]);
+
+    type("From", "");
+    type("To", "1E3");
+    apply();
+
+    expect(rules()).toStrictEqual([
+      { field: "size", operator: "BETWEEN", values: ["", "1000"] },
+    ]);
   });
 
   it("compares a duration as a number, in its either", () => {
@@ -293,6 +349,7 @@ describe(ValuePanel, () => {
       createElement(ValuePanel, {
         attribute: toAttribute({ valueType: "DATE" }),
         either,
+        index: indexAttributes([toAttribute({ valueType: "DATE" })]),
         onChange,
         query: {
           ...EMPTY,
@@ -340,6 +397,7 @@ describe(ValuePanel, () => {
     render(
       createElement(ValuePanel, {
         attribute: toAttribute({ operators: [operator], valueType }),
+        index: indexAttributes([toAttribute({ valueType })]),
         onChange,
         query: EMPTY,
       }),
@@ -398,6 +456,7 @@ describe(ValuePanel, () => {
     const attribute = toAttribute({ operators: ["IS"] });
     const properties = (value: string): ValuePanelProperties => ({
       attribute,
+      index: indexAttributes([attribute]),
       onChange: vi.fn<(query: QueryState) => void>(),
       query: {
         ...EMPTY,
@@ -545,5 +604,347 @@ describe(ValuePanel, () => {
     expect(screen.getByText("Filter limit reached: 1 parts.")).toBeDefined();
     expect(screen.queryByTestId("date-picker")).toBeNull();
     expect(rules()).toBeUndefined();
+  });
+
+  describe("a number's ready-made ranges", () => {
+    const STEPPED: Partial<Attribute> = {
+      groupingSteps: [
+        {
+          buckets: [
+            { name: "0–9", slug: "0" },
+            { name: "10–19", slug: "10" },
+          ],
+          name: "By ten",
+          slug: "size-by-ten",
+        },
+        { name: "Plain", slug: "size-plain" },
+        {
+          buckets: [{ name: "0–99", slug: "0" }],
+          name: "By hundred",
+          slug: "size-by-hundred",
+        },
+      ],
+    };
+    it("lists each step that has buckets under the inputs, the first open", () => {
+      open(STEPPED);
+
+      expect(heading(/^By ten/u).getAttribute("aria-expanded")).toBe("true");
+      expect(heading(/^By hundred/u).getAttribute("aria-expanded")).toBe(
+        "false",
+      );
+      expect(screen.queryByRole("button", { name: /Plain/u })).toBeNull();
+      expect(screen.getAllByRole("treeitem")).toHaveLength(2);
+
+      fireEvent.click(heading(/^By hundred/u));
+
+      expect(screen.getAllByRole("treeitem")).toHaveLength(3);
+
+      fireEvent.click(heading(/^By ten/u));
+
+      expect(screen.getAllByRole("treeitem")).toHaveLength(1);
+    });
+
+    it("writes one rule in the set's order, gone with its last tick", () => {
+      const rules = open(STEPPED);
+
+      tick("10–19");
+      tick("0–9");
+
+      expect(rules()).toStrictEqual([
+        { field: "size-by-ten", operator: "IS", values: ["0", "10"] },
+      ]);
+      expect(heading(/^By ten/u).textContent).toContain("2 picked");
+
+      tick("0–9");
+      tick("10–19");
+
+      expect(rules()).toStrictEqual([]);
+    });
+
+    it("keeps a typed filter beside the ranges, and writes to its own or", () => {
+      const rules = open(STEPPED, {
+        either: "or-1",
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [
+              {
+                either: "or-1",
+                field: "size",
+                operator: "AT_LEAST",
+                values: ["3"],
+              },
+            ],
+          },
+        },
+      });
+
+      tick("10–19");
+
+      expect(rules()).toStrictEqual([
+        { either: "or-1", field: "size", operator: "AT_LEAST", values: ["3"] },
+        {
+          either: "or-1",
+          field: "size-by-ten",
+          operator: "IS",
+          values: ["10"],
+        },
+      ]);
+    });
+
+    it("opens a set with picks, and keeps its filter's negation", () => {
+      const rules = open(STEPPED, {
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [
+              {
+                field: "size-by-hundred",
+                negated: true,
+                operator: "IS",
+                values: ["0"],
+              },
+              { field: "size-by-ten", operator: "IS", values: [] },
+            ],
+          },
+        },
+      });
+
+      expect(heading(/^By hundred/u).getAttribute("aria-expanded")).toBe(
+        "true",
+      );
+      expect(heading(/^By ten/u).getAttribute("aria-expanded")).toBe("false");
+      expect(
+        screen
+          .getByRole("treeitem", { name: "0–99" })
+          .getAttribute("aria-checked"),
+      ).toBe("true");
+
+      fireEvent.click(heading(/^By ten/u));
+      tick("0–9");
+
+      expect(rules()).toStrictEqual([
+        {
+          field: "size-by-hundred",
+          negated: true,
+          operator: "IS",
+          values: ["0"],
+        },
+        { field: "size-by-ten", operator: "IS", values: ["0"] },
+      ]);
+    });
+
+    it("blocks a tick the filter has no room for, saying why", () => {
+      const rules = open(STEPPED, {
+        limits: { filterNodes: 1 },
+        query: {
+          ...EMPTY,
+          filtering: {
+            rules: [{ field: "size", operator: "AT_LEAST", values: ["3"] }],
+          },
+        },
+      });
+      const row = screen.getByRole("treeitem", { name: "0–9" });
+
+      fireEvent.click(row);
+
+      expect(row.getAttribute("aria-disabled")).toBe("true");
+      expect(row.textContent).toContain("Filter limit reached");
+      expect(rules()).toBeUndefined();
+    });
+
+    it("needs no button to open the only set", () => {
+      open({
+        groupingSteps: [
+          {
+            buckets: [{ name: "0–9", slug: "0" }],
+            name: "By ten",
+            slug: "size-by-ten",
+          },
+        ],
+      });
+
+      expect(screen.queryByRole("button", { name: /By ten/u })).toBeNull();
+      expect(screen.getByRole("tree", { name: "By ten" })).toBeDefined();
+    });
+  });
+
+  describe("an attribute that lists values of its own", () => {
+    const toValue = (
+      slug: string,
+      name: string,
+      order: number,
+      count?: number,
+    ): Attribute =>
+      toAttribute({
+        count,
+        isFilterable: true,
+        name,
+        parents: [{ order, slug: "size" }],
+        slug,
+        valueType: null,
+      });
+    // A value is ticked as the menu's: two below a root.
+    const ROOT = toAttribute({ name: "Look", slug: "look", valueType: null });
+    const VALUES = [
+      ROOT,
+      toValue("size-huge", "Huge", 2),
+      toValue("size-tiny", "Tiny", 1, 1200),
+    ];
+    const SIZE: Partial<Attribute> = {
+      groupingSteps: [
+        {
+          buckets: [{ name: "0–9", slug: "0" }],
+          name: "By ten",
+          slug: "size-by-ten",
+        },
+      ],
+      isFilterable: true,
+      operators: ["IS", "ANY", "AT_LEAST"],
+      parents: [{ order: 1, slug: "look" }],
+    };
+    const filtered = (
+      ...rules: readonly QueryFilterRule[]
+    ): Partial<ValuePanelProperties> => ({
+      query: { ...EMPTY, filtering: { rules } },
+    });
+    const picked: QueryFilterRule = {
+      field: "size",
+      operator: "IS",
+      values: ["size-tiny"],
+    };
+    const typed: QueryFilterRule = {
+      field: "size",
+      operator: "IS",
+      values: ["90"],
+    };
+    it("lists them in order with their counts, under the inputs and over the ranges", () => {
+      open(SIZE, {}, VALUES);
+
+      expect(
+        screen
+          .getAllByRole("button", { name: /^(?:Values|By ten)/u })
+          .map((button) => button.textContent),
+      ).toStrictEqual(["Values", "By ten"]);
+      expect(
+        screen.getAllByRole("treeitem").map((row) => row.textContent),
+      ).toStrictEqual(["Tiny1,200", "Huge"]);
+    });
+
+    it("lists nothing for one that has no values", () => {
+      open({});
+
+      expect(screen.queryByTestId("option-groups")).toBeNull();
+    });
+
+    it("ticks them into one is rule, beside a typed is, neither showing the other's", () => {
+      const rules = open(SIZE, filtered(typed), VALUES);
+
+      expect(held()).toBe("90");
+      expect(isChecked(/^Tiny/u)).toBe("false");
+
+      tick("Huge");
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Tiny/u }));
+
+      expect(rules()).toStrictEqual([
+        typed,
+        { field: "size", operator: "IS", values: ["size-huge", "size-tiny"] },
+      ]);
+      expect(held()).toBe("90");
+      expect(heading(/^Values/u).textContent).toContain("2 picked");
+      expect(linked(rules())).toStrictEqual(rules());
+    });
+
+    it("types a filter beside the ticked ones, and clears it alone", () => {
+      const rules = open(SIZE, filtered(picked), VALUES);
+
+      expect(held()).toBe("");
+
+      choose("AT_LEAST");
+      type("Value", "60");
+      apply();
+
+      expect(rules()).toStrictEqual([
+        picked,
+        { field: "size", operator: "AT_LEAST", values: ["60"] },
+      ]);
+
+      type("Value", "");
+      apply();
+
+      expect(rules()).toStrictEqual([picked]);
+      expect(isChecked(/^Tiny/u)).toBe("true");
+    });
+
+    it("keeps any value the typed panel's, which ticking leaves alone", () => {
+      const any: QueryFilterRule = {
+        field: "size",
+        operator: "ANY",
+        values: [],
+      };
+      const rules = open(SIZE, filtered(any), VALUES);
+
+      expect(isChecked(/^Tiny/u)).toBe("false");
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Tiny/u }));
+      tick("Huge");
+
+      expect(rules()).toStrictEqual([
+        any,
+        { field: "size", operator: "IS", values: ["size-tiny", "size-huge"] },
+      ]);
+    });
+
+    it("writes to its own or, leaving the filters that must all match", () => {
+      const rules = open(
+        SIZE,
+        { either: "or-1", ...filtered(picked, { ...typed, either: "or-1" }) },
+        VALUES,
+      );
+
+      expect(isChecked(/^Tiny/u)).toBe("false");
+
+      tick("Huge");
+
+      expect(rules()).toStrictEqual([
+        picked,
+        { ...typed, either: "or-1" },
+        {
+          either: "or-1",
+          field: "size",
+          operator: "IS",
+          values: ["size-huge"],
+        },
+      ]);
+    });
+
+    it("blocks a tick the filter has no room for, saying why", () => {
+      const rules = open(
+        SIZE,
+        { limits: { filterNodes: 1 }, ...filtered(typed) },
+        VALUES,
+      );
+      const row = screen.getByRole("treeitem", { name: /^Tiny/u });
+
+      fireEvent.click(row);
+
+      expect(row.textContent).toContain("Filter limit reached");
+      expect(rules()).toBeUndefined();
+    });
+
+    it("keeps a required one's last tick, unless a typed filter meets it", () => {
+      const required = { ...SIZE, isFilteringRequired: true };
+      const rules = open(required, filtered(picked), VALUES);
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Tiny/u }));
+
+      expect(rules()).toBeUndefined();
+
+      cleanup();
+      const both = open(required, filtered(typed, picked), VALUES);
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Tiny/u }));
+
+      expect(both()).toStrictEqual([typed]);
+    });
   });
 });

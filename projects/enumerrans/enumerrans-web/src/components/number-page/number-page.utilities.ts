@@ -27,13 +27,6 @@ export function failNotFound(): never {
 }
 
 /**
- * Whether a term of a sequence has a page of its own.
- */
-export function isStoredNumber(term: number): boolean {
-  return Number.isInteger(term) && term >= 1 && term <= MAX_NUMBER;
-}
-
-/**
  * The number's page and the attributes, read together. Unknown numbers are not found; unknown attributes are an error.
  */
 export async function readNumberPage(
@@ -53,7 +46,7 @@ export async function readNumberPage(
       .then(({ number }) => number, failMissingNumber),
     queryClient
       .query({
-        // Its own document: no count or bucket, so nothing analytical to wait on.
+        // Its own document: no count, so nothing analytical to wait on.
         queryFn: async ({ signal }) =>
           queryApi(NumberAttributesDocument, {}, { signal }),
         queryKey: ["number-attributes"],

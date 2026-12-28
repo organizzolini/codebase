@@ -9,14 +9,14 @@ import {
 import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
-import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
+import { usePlacedGroups } from "../../../calendar-open-groups/hooks/use-placed-groups/use-placed-groups";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
-import { toCellView } from "../../calendar-month-grid.utilities";
+import { useGridViews } from "../../hooks/use-grid-views/use-grid-views";
 
 import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
@@ -69,6 +69,8 @@ export function CalendarMonthCell(
     groups: loaded,
     spans,
   } = use(CalendarGroupsContext);
+  const { toCellView } = useGridViews();
+  const { toPlacedGroups } = usePlacedGroups();
   const groups = useMemo(
     () =>
       toPlacedGroups(
@@ -93,6 +95,8 @@ export function CalendarMonthCell(
       spans,
       timeZone,
       week,
+      toCellView,
+      toPlacedGroups,
     ],
   );
 

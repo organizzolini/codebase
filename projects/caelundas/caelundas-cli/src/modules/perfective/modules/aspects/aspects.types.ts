@@ -11,12 +11,9 @@ import type {
   declinationAspects,
 } from "./aspects.constants";
 import type {
-  symbolByMajorAspect,
-  symbolByMinorAspect,
   symbolByQuadrupleAspect,
   symbolByQuintupleAspect,
   symbolBySextupleAspect,
-  symbolBySpecialtyAspect,
   symbolByTripleAspect,
 } from "./symbol-aspects.constants";
 import type { Moment } from "moment-timezone";
@@ -61,6 +58,16 @@ export interface BodyLongitudesWindow {
   previous: number;
 }
 
+/** Two bodies and the ephemerides around the minute they are read at. */
+export interface BodyPairMinute {
+  body1: Body;
+  body2: Body;
+  coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+  minute: Moment;
+  nextMinute: Moment;
+  previousMinute: Moment;
+}
+
 /** Whether a boundary begins or ends a simple aspect. */
 export type Boundary = "dissolving" | "forming";
 
@@ -103,12 +110,6 @@ export interface LongitudesWindow {
   previousLongitudeBody2: number;
 }
 
-/** Major aspects: conjunction (0°), sextile, square, trine, opposition (180°). */
-export type MajorAspect = keyof typeof symbolByMajorAspect;
-
-/** Minor aspects: semi-sextile (30°), semi-square (45°), sesquiquadrate (135°), quincunx (150°). */
-export type MinorAspect = keyof typeof symbolByMinorAspect;
-
 /**
  * Converts instantaneous aspect events into duration spans by pairing boundaries.
  */
@@ -128,15 +129,6 @@ export type QuintupleAspect = keyof typeof symbolByQuintupleAspect;
 export type SextupleAspect = keyof typeof symbolBySextupleAspect;
 
 /**
- * Detects pairwise (2-body) aspect events directly from ephemeris snapshots.
- */
-export interface SimpleAspectDetector {
-  detect(arguments_: SimpleAspectDetectorArguments): DetectedCalendarEvent[];
-  /** Lists this family's aspects already in orb at the minute, to seed a sweep. */
-  detectActive(arguments_: SimpleAspectDetectorArguments): AspectBodies[];
-}
-
-/**
  * Minute-indexed longitudes for all bodies plus the minute being evaluated.
  */
 export interface SimpleAspectDetectorArguments {
@@ -147,32 +139,6 @@ export interface SimpleAspectDetectorArguments {
 }
 
 /**
- * Harmonic aspects: quintile (72°), biquintile (144°), septile (51.43°), novile (40°).
- */
-export type SpecialtyAspect = keyof typeof symbolBySpecialtyAspect;
-
-/**
- * Unicode symbol representing a specialty aspect.
- */
-export type SpecialtyAspectSymbol =
-  (typeof symbolBySpecialtyAspect)[SpecialtyAspect];
-
-/**
  * Three-body patterns: grand trine, hammer, t-square, and yod.
  */
 export type TripleAspect = keyof typeof symbolByTripleAspect;
-
-/**
- * Typed aspect and body labels extracted from an event.
- */
-export interface TypedAspectParts<
-  TAspect extends string,
-  TBody extends string,
-> {
-  aspect: TAspect;
-  aspectCapitalized: string;
-  body1: TBody;
-  body1Capitalized: string;
-  body2: TBody;
-  body2Capitalized: string;
-}

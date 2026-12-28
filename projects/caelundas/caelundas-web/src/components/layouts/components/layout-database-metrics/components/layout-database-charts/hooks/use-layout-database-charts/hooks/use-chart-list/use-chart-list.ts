@@ -57,7 +57,7 @@ export function useChartList(
           onSortChange === undefined
             ? undefined
             : () => {
-                onSortChange(cycleMetricSort(sort, slug));
+                onSortChange(slug, (held) => cycleMetricSort(held, slug));
               },
         sortDirection: findMetricSortDirection(sort, slug),
       });

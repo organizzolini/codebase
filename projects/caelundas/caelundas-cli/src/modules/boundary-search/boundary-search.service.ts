@@ -10,6 +10,7 @@ import { maximumDate, minimumDate } from "../input/input.constants";
 import {
   BOUNDARY_PROBE_OFFSETS_MINUTES,
   LIMIT_EXTENSION_DAYS,
+  PROBE_GRID_MINUTES,
   SPEED_SAFETY_FACTOR,
 } from "./boundary-search.constants";
 
@@ -68,6 +69,30 @@ export class BoundarySearchService {
   }
 
   /**
+   * The next minute to probe, on a grid shared by every walk, so the ephemeris
+   * remembers it. Never past the leap or one step.
+   */
+  private getNextProbe(args: {
+    direction: -1 | 1;
+    inside: number;
+    leapMinutes: number;
+    stepMinutes: number;
+  }): number {
+    const { direction, inside, leapMinutes, stepMinutes } = args;
+    const gridMinutes =
+      PROBE_GRID_MINUTES.find(
+        (grid) => grid >= stepMinutes && grid * 2 <= leapMinutes,
+      ) ?? stepMinutes;
+    const reach = Math.max(leapMinutes, gridMinutes) * MILLISECONDS_PER_MINUTE;
+    const grid = gridMinutes * MILLISECONDS_PER_MINUTE;
+    // Old zone offsets carry seconds, which every minute of a sweep then has.
+    const seconds = moment.utc(inside).seconds() * 1000;
+    const ahead = direction * (inside - seconds) + reach;
+
+    return direction * Math.floor(ahead / grid) * grid + seconds;
+  }
+
+  /**
    * Halves the gap between a minute inside the state and one outside it until
    * it is no wider than the resolution.
    */
@@ -80,7 +105,10 @@ export class BoundarySearchService {
     let { inside, outside } = bracket;
 
     while (Math.abs(outside - inside) > resolution) {
-      const half = Math.trunc((outside - inside) / 2 / MILLISECONDS_PER_MINUTE);
+      // A limit off the walk's seconds can leave a gap of one to two minutes.
+      const half =
+        Math.trunc((outside - inside) / 2 / MILLISECONDS_PER_MINUTE) ||
+        Math.sign(outside - inside);
       const middle = inside + half * MILLISECONDS_PER_MINUTE;
       const minute = moment.utc(middle);
       if (isInside(minute, measure?.(minute) ?? Number.NaN)) {
@@ -137,15 +165,13 @@ export class BoundarySearchService {
     let measured = read(from);
 
     while (direction * (end - inside) > 0) {
-      const leap = leapMinutes?.(moment.utc(inside), measured) ?? 0;
-      const step =
-        direction *
-        Math.max(stepMinutes, Math.floor(leap)) *
-        MILLISECONDS_PER_MINUTE;
-      const probe =
-        direction === 1
-          ? Math.min(inside + step, end)
-          : Math.max(inside + step, end);
+      const next = this.getNextProbe({
+        direction,
+        inside,
+        leapMinutes: leapMinutes?.(moment.utc(inside), measured) ?? 0,
+        stepMinutes,
+      });
+      const probe = direction === 1 ? Math.min(next, end) : Math.max(next, end);
       const probed = moment.utc(probe);
       measured = read(probed);
       if (!isInside(probed, measured)) {

@@ -2,9 +2,8 @@ import { createMock } from "@golevelup/ts-vitest";
 import { NestFactory } from "@nestjs/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CorsService } from "@codebase/interface";
 import { overrideEnvironment } from "@codebase/testing";
-
-import { CorsService } from "./modules/cors/cors.service";
 
 import type * as ApiModule from "./enumerrans-api.module";
 import type * as ObservabilityModule from "@codebase/observability";

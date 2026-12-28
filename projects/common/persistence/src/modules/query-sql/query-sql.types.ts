@@ -32,9 +32,6 @@ export interface QuerySqlLevelQuery {
   /** What the records must match. */
   readonly filter?: null | QuerySqlNode | undefined;
 
-  /** The headings listed, in this order; every one when empty. */
-  readonly headings?: readonly string[] | undefined;
-
   /** What is measured per heading. */
   readonly metrics?: readonly QuerySqlMetric[] | undefined;
 

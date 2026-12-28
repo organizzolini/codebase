@@ -7,6 +7,8 @@ import {
 
 import { GalleryError } from "../components/gallery-error/gallery-error";
 import { MeanderawLogo } from "../components/meanderaw-logo/meanderaw-logo";
+import { MeanderResults } from "../components/meanders-page/components/meander-results/meander-results";
+import { useMeandersQuery } from "../components/meanders-page/hooks/use-meanders-query/use-meanders-query";
 import { MeandersPage } from "../components/meanders-page/meanders-page";
 import { DEFAULT_LAYOUT } from "../components/meanders-page/meanders-page.constants";
 import {
@@ -75,15 +77,17 @@ function IndexPage(): ReactNode {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
+  const query = useMeandersQuery(
+    catalog,
+    search,
+    (next: QueryState, options?: QueryNavigationOptions): void => {
+      void navigate({ ...options, search: next });
+    },
+  );
+
   // 🏗 Setup
 
   // 💪 Handlers
-  const handleChange = (
-    next: QueryState,
-    options?: QueryNavigationOptions,
-  ): void => {
-    void navigate({ ...options, search: next });
-  };
 
   // ♻️ Lifecycle
 
@@ -95,11 +99,10 @@ function IndexPage(): ReactNode {
       <h1>
         <MeanderawLogo className="h-9 text-(--ink)" />
       </h1>
-      <MeandersPage
-        catalog={catalog}
-        onChange={handleChange}
-        value={search}
-      />
+      {/* The results are passed in here, which keeps the bar within the limits. */}
+      <MeandersPage query={query}>
+        <MeanderResults query={query} />
+      </MeandersPage>
     </section>
   );
 }

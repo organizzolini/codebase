@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { GithubCliService } from "../../../github-cli/github-cli.service";
 import { IssueMetadataService } from "../../../issue/modules/issue-metadata/issue-metadata.service";
 import { UNLINKED_AUTHOR_LOGINS } from "../../pull-request.constants";
 import {
@@ -7,7 +8,6 @@ import {
   issueAncestorSchema,
 } from "../pull-request-body/pull-request-body-links.constants";
 import { PullRequestBodyLinksService } from "../pull-request-body/pull-request-body-links.service";
-import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
 import { PullRequestDescendantIssuesService } from "./modules/pull-request-descendant-issues/pull-request-descendant-issues.service";
 import { ISSUE_DOCUMENT_QUERY } from "./pull-request-linked-issues.constants";
@@ -32,7 +32,7 @@ export class PullRequestAncestorIssuesService {
   constructor(
     private readonly issueMetadataService: IssueMetadataService,
     private readonly pullRequestDescendantIssuesService: PullRequestDescendantIssuesService,
-    private readonly pullRequestGithubService: PullRequestGithubService,
+    private readonly githubCliService: GithubCliService,
     private readonly pullRequestBodyLinksService: PullRequestBodyLinksService,
   ) {}
 
@@ -131,11 +131,11 @@ export class PullRequestAncestorIssuesService {
     parse: (document: unknown) => Value,
     description: string,
   ): PullRequestResult<Value> {
-    const result = this.pullRequestGithubService.run(commandArguments);
+    const result = this.githubCliService.run(commandArguments);
 
     if (!result.succeeded) {
       return {
-        failure: `❌ Unable to read ${description}: ${this.pullRequestGithubService.describeFailure(result)}`,
+        failure: `❌ Unable to read ${description}: ${this.githubCliService.describeFailure(result)}`,
         ok: false,
       };
     }
@@ -199,7 +199,7 @@ export class PullRequestAncestorIssuesService {
       ]);
     }
 
-    const update = this.pullRequestGithubService.run([
+    const update = this.githubCliService.run([
       "api",
       "-X",
       "PATCH",
@@ -213,7 +213,7 @@ export class PullRequestAncestorIssuesService {
         context,
         [],
         [
-          `❌ Unable to update pull request ${String(context.number)}: ${this.pullRequestGithubService.describeFailure(update)}`,
+          `❌ Unable to update pull request ${String(context.number)}: ${this.githubCliService.describeFailure(update)}`,
         ],
       );
     }

@@ -6,7 +6,6 @@ import {
   ROOTS,
   TAGS,
 } from "@codebase/enumerrans-core";
-import { QueryStrip } from "@codebase/interface";
 import { AttributeValueType } from "@codebase/interface/attributes";
 
 import {
@@ -31,43 +30,28 @@ const oeisOf = (slug: string): string[] => [
 const rowOf = (
   { name, note, slug }: Pick<AttributeDefinition, "name" | "note" | "slug">,
   facts: Partial<AttributeDefinition>,
-): AttributeDefinition => {
-  const row = {
-    groupingSteps: null,
-    implies: null,
-    isFilterable: false,
-    isFilteringRequired: false,
-    isGroupable: false,
-    isGroupingDefault: false,
-    isMultivalued: null,
-    isSelectable: false,
-    isSelectingDefault: false,
-    isSortable: false,
-    isSortingDefault: false,
-    operators: [],
-    parent: null,
-    parents: [],
-    valueType: null,
-    ...facts,
-    name,
-    note,
-    oeis: oeisOf(slug),
-    slug,
-  };
-  const strips = [
-    [QueryStrip.FILTER, row.isFilterable],
-    [QueryStrip.GROUP, row.isGroupable],
-    [QueryStrip.SELECT, row.isSelectable],
-    [QueryStrip.SORT, row.isSortable],
-  ] as const;
-
-  return {
-    ...row,
-    isDiscrete: row.valueType === AttributeValueType.CATEGORY,
-    isNumeric: row.valueType === AttributeValueType.NUMBER,
-    strips: strips.flatMap(([strip, isOffered]) => (isOffered ? [strip] : [])),
-  };
-};
+): AttributeDefinition => ({
+  groupingSteps: [],
+  implies: [],
+  isFilterable: false,
+  isFilteringRequired: false,
+  isGroupable: false,
+  isGroupingDefault: false,
+  isGroupingRequired: false,
+  isMultivalued: false,
+  isSelectable: false,
+  isSelectingDefault: false,
+  isSortable: false,
+  isSortingDefault: false,
+  operators: [],
+  parents: [],
+  valueType: null,
+  ...facts,
+  name,
+  note,
+  oeis: oeisOf(slug),
+  slug,
+});
 
 /** One row per attribute: a number, or an attribute with listed values. */
 const ATTRIBUTE_ROWS = ATTRIBUTES.map((attribute) => {
@@ -137,7 +121,6 @@ export const ATTRIBUTE_DEFINITIONS: readonly AttributeDefinition[] = [
       implies: [...(impliedOf[tag.slug] ?? [])],
       isFilterable: true,
       isSelectable: true,
-      parent: parents[0]?.slug ?? null,
       parents,
     });
   }),

@@ -16,15 +16,14 @@ Every folder under `src/modules` is a module, and a module nests the modules
 that belong to it under its own `modules` folder. `research` nests the web
 research toolchain (`searxng`, `source-download` and `source-extraction`).
 `research` sits at the top because two modules use it: `research-graph` and
-`affirmancy-cli`'s preflight. `research-graph`, `affirmation-graph`, `prompt`,
-`reference-document` and `threads` are siblings at the top: `research-graph` holds
-the pieces both `reference-document` and `affirmation-graph` build on, so those two
-depend on it, and nothing it holds depends on either. The names below are module
-names, not folder paths.
+`affirmancy-cli`'s preflight. `research-graph`, `affirmation-graph`, `prompt`
+and `threads` are siblings at the top: `research-graph` holds the research step and
+the thread start `affirmation-graph` builds on, and nothing it holds depends on
+`affirmation-graph`. The names below are module names, not folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), except the TypeScript-owned prompts
-  under "Prompts", and the Zod schemas the answers are parsed with. Every method is pure, and each prompt method takes one typed input object.
+  under "Prompts" and the unused prompt that wrote a document straight from search results, and the Zod schemas the answers are parsed with. Every method is pure, and each prompt method takes one typed input object.
   `PromptService.describeGrammar` builds a grammar's prompt name from its emoji and the
   stored grammar `name`, and derives its specifiers and rules from the
   grammar's value rows.
@@ -60,8 +59,6 @@ names, not folder paths.
 - `research-graph`: `ResearchGraphService` holds what every graph that begins
   with research shares: the `RESEARCH_STATE` annotation, the `search_sources`
   node (`searchSources`) and `beginThread`, which starts a thread.
-- `reference-document`: `ReferenceDocumentService.run(subjectReference)` runs the graph
-  `search_sources` then `generate_document` as one thread.
 - `affirmation-graph`: `AffirmationGraphService.run(subjectReference, options?)` runs the
   whole affirmation pipeline as one thread (see "Affirmation graph"). It reads the grammars
   through injected `Repository<Grammar>` and `Repository<GrammarExample>`, which its module
@@ -83,10 +80,10 @@ that calls `InferenceService` and `PromptService`; a graph registers it with
 - Each graph execution is a checkpoint thread. Nothing about it is stored in tables: each graph
   is compiled with the application's `PostgresSaver` (from
   `CheckpointerService` in `@codebase/inference`) and invoked with
-  `configurable.thread_id` and metadata. `ResearchGraphService.beginThread(subjectReference,
-kind)` does both: it checks SearxNG, loads the subject and returns the saver,
+  `configurable.thread_id` and metadata. `ResearchGraphService.beginThread(subjectReference)`
+  does both: it checks SearxNG, loads the subject and returns the saver,
   the invoke configuration and the subject. The metadata every checkpoint keeps
-  is `{ application: "affirmancy", kind, subjectId, subjectSlug, subjectType }`
+  is `{ application: "affirmancy", kind: "affirmations", subjectId, subjectSlug, subjectType }`
   (`ThreadMetadata`), which is how `listThreads` finds the application's threads.
 - A missing SearxNG or an unknown subject fails in `beginThread`, before the first
   checkpoint, so it leaves no thread. A later error leaves `run` as a
@@ -113,7 +110,7 @@ kind)` does both: it checks SearxNG, loads the subject and returns the saver,
 
 `RESEARCH_STATE` (`modelCalls`, `query`, `sources`, `subject`, `subjectId`, `subjectType`,
 `threadId`, `tokenUsage`) and `ResearchGraphService.searchSources` are the
-reusable unit. The affirmation graph and the reference document graph start the same way:
+reusable unit. The affirmation graph starts this way:
 
 ```ts
 const STATE = Annotation.Root({
@@ -132,9 +129,7 @@ new StateGraph(STATE)
 
 A graph spreads `RESEARCH_STATE.spec` into its own state and adds the fields it
 produces. Its module imports `ResearchGraphModule`. `search_sources` returns the
-query and the rendered sources; it does not know which document follows. The
-reference document graph ends after its document; the affirmation graph extends
-the same pipeline in the one thread.
+query and the rendered sources; it does not know which document follows.
 
 ## Affirmancy threads
 
@@ -142,16 +137,16 @@ the same pipeline in the one thread.
 layer over `ThreadService` (`ThreadModule`) in `@codebase/inference`, which knows threads
 and checkpoints but nothing about what a graph put in them.
 
-- `listThreads({ kind?, subjectSlug?, limit })` resolves `ThreadRow[]`, newest first:
+- `listThreads({ subjectSlug?, limit })` resolves `ThreadRow[]`, newest first:
   `{ threadId, kind, subjectSlug, subjectType, status, startedAt, stepCount,
 totalTokens }`. It only lists threads whose metadata names this application.
 - `viewThread(threadId, { includeMessages? })` resolves a `ThreadView`: the row, the
-  `subjectId`, `tokenUsage`, `documents` (titled by kind), `sources`, the
+  `subjectId`, `tokenUsage`, `documents` (each titled), `sources`, the
   `grammars` with every affirmation the validators judged and how each
   grammar ended, `validationFailures`, the failed step's `errorMessage`, and
   with `includeMessages` the nodes and model calls of each step that made a call (`steps`). An id that is
   not a thread of this application throws `ThreadNotFoundError` (from `@codebase/inference`), naming it.
-- `renderThreads({ kind?, subjectSlug?, limit })` resolves the matching threads as an aligned
+- `renderThreads({ subjectSlug?, limit })` resolves the matching threads as an aligned
   text table (numbers to the right), or `No threads match.`; it is what the `threads` command prints.
 - `renderThread(threadId, { format, includeMessages? })` resolves the same view as text: `json` is
   the view serialized, `markdown` (`formatThreadView`) has a header and one section per part that
@@ -165,12 +160,9 @@ totalTokens }`. It only lists threads whose metadata names this application.
 ## Affirmation graph
 
 `AffirmationGraphService.run(subjectReference, { grammarIds? })` ports the Python pipeline's
-last graph and is what `affirmancy-cli generate-affirmations` calls. It does not call
-`ReferenceDocumentService`: that service writes a document straight from the
-sources, while this pipeline goes through the source analysis. It reuses
-`searchSources` and `beginThread` and owns one thread, with the same failure rules
-as the reference document graph. It resolves `{ distinctness, outcomes, threadId, tokenUsage,
-validationFailures }`, where `distinctness` is `{ rounds, rewrittenCount, knownRepeats }`: the
+last graph and is what `affirmancy-cli generate-affirmations` calls. It reuses
+`searchSources` and `beginThread` and owns one thread, with the failure
+rules under "Graphs". It resolves `{ distinctness, outcomes, threadId, tokenUsage, validationFailures }`, where `distinctness` is `{ rounds, rewrittenCount, knownRepeats }`: the
 distinctness checks run, the affirmations rewritten over all of them, and the known repeat groups (`{ texts }[]`).
 
 ```text

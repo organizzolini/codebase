@@ -12,6 +12,7 @@ import { SearchMatchingService } from "../search-matching/search-matching.servic
 import { DictionaryRankingService } from "./modules/dictionary-ranking/dictionary-ranking.service";
 import { DictionarySelectionService } from "./modules/dictionary-selection/dictionary-selection.service";
 
+import type { DictionaryFiltering } from "../dictionary-filtering/dictionary-filtering.types";
 import type {
   DictionaryLemmaEntity,
   DictionaryLemmaPageEntity,
@@ -82,14 +83,14 @@ export class DictionaryLemmasService {
 
   /** The ranked rows as lemmas with their parts and matches. */
   private async rankedLemmasOf(
-    input: GraphQLData<QueryInput>,
+    filtering: DictionaryFiltering | undefined,
     rows: readonly DictionaryPageRow[],
     selection: ReadonlySet<string>,
   ): Promise<GraphQLData<DictionaryLemmaEntity>[]> {
     const ids = rows.flatMap(({ id }) => (id === null ? [] : [id]));
     const lemmas = await this.selectionService.lemmasOf(ids, selection);
     const hosts = rows.some(({ score }) => score !== null)
-      ? await this.textService.hostsOf(input.filtering ?? undefined, ids)
+      ? await this.textService.hostsOf(filtering, ids)
       : new Map<string, string>();
 
     // A lemma deleted since the copies were made is left out.
@@ -118,13 +119,10 @@ export class DictionaryLemmasService {
   ): Promise<GraphQLData<DictionaryLemmaPageEntity>> {
     const request = this.requestsService.read(input);
     const selection = this.selectionService.selectionOf(input);
-    const rows = await this.rankingService.rank(
-      input.filtering ?? undefined,
-      request,
-    );
+    const rows = await this.rankingService.rank(request);
 
     return {
-      lemmas: await this.rankedLemmasOf(input, rows, selection),
+      lemmas: await this.rankedLemmasOf(request.filtering, rows, selection),
       pageInfo: {
         ...request.pagination,
         total: rows[0]?.total ?? 0,

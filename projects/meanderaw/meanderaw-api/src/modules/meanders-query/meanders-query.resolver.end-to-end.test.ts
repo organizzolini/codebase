@@ -1084,48 +1084,19 @@ describe("meanders query end-to-end suite", () => {
     },
   );
 
-  it.each<[string, string[], string[]]>([
-    [
-      "no chosen heading",
-      [],
-      ["letter/alef-a", "letter/alef-b", "letter/other"],
-    ],
-    [
-      "chosen headings",
-      ["letter/alef-b", "letter/other"],
-      ["letter/alef-b", "letter/other"],
-    ],
-    ["only Other left out", ["letter/alef-a"], ["letter/alef-a"]],
-    [
-      "headings chosen out of menu order",
-      ["letter/other", "letter/alef-b", "letter/alef-a"],
-      ["letter/alef-a", "letter/alef-b", "letter/other"],
-    ],
-    [
-      "a ranked value chosen last",
-      ["pattern/other", "pattern/arcade", "pattern/chain"],
-      ["pattern/chain", "pattern/arcade", "pattern/other"],
-    ],
-    [
-      "numbers chosen descending",
-      ["dot-count/2", "dot-count/0"],
-      ["dot-count/0", "dot-count/2"],
-    ],
-    [
-      "a chosen heading with nothing under it",
-      ["columns/4", "columns/1"],
-      ["columns/1"],
-    ],
-  ])("lists a level with %s", async (_case, filters, expected) => {
+  it("lists a category's values, then Other", async () => {
     expect.hasAssertions();
 
-    const [level = "letter"] = filters[0]?.split("/") ?? [];
     const headings = await listed({
       ...where(EVERY_ROW),
-      grouping: { filters, levels: [level] },
+      grouping: { levels: ["letter"] },
     });
 
-    expect(headings.map(({ filter }) => filter)).toStrictEqual(expected);
+    expect(headings.map(({ filter }) => filter)).toStrictEqual([
+      "letter/alef-a",
+      "letter/alef-b",
+      "letter/other",
+    ]);
   });
 
   it("names a number's heading by its number, absent counts under 0", async () => {
@@ -1162,12 +1133,6 @@ describe("meanders query end-to-end suite", () => {
     await expect(totalOf({ ...grouped, path: ["share/0"] })).resolves.toBe(
       MEANDERS.length - 1,
     );
-    await expect(
-      listed({
-        ...grouped,
-        grouping: { filters: ["share/0-5"], levels: ["share"] },
-      }),
-    ).resolves.toStrictEqual([{ count: 1, filter: "share/0-5" }]);
   });
 
   it("groups by a root as by its fields, in order", async () => {
@@ -1197,16 +1162,6 @@ describe("meanders query end-to-end suite", () => {
     expect(leaf.meanders?.map(({ code }) => code)).toStrictEqual(
       inOrder(members).map(({ code }) => code),
     );
-    await expect(
-      listed({
-        ...query,
-        grouping: { filters: ["turn-count/2"], levels: ["counts-root"] },
-      }),
-    ).resolves.toStrictEqual(
-      headingsOf(MEANDERS, "turn-count").filter(
-        ({ filter }) => filter === "turn-count/2",
-      ),
-    );
   });
 
   it("sorts by a root as by its sortable fields, in order", async () => {
@@ -1223,6 +1178,88 @@ describe("meanders query end-to-end suite", () => {
 
     expect(byRoot).toStrictEqual(await sorted("turn-count", "dot-count"));
     expect(byRoot).not.toStrictEqual(await sorted("dot-count", "turn-count"));
+  });
+
+  it.each(PATTERNS)("finds exactly the %s meanders by it", async (pattern) => {
+    expect.hasAssertions();
+
+    const root: Node = { and: [EVERY_ROW, is("pattern", pattern)] };
+
+    await expect(codesOf(where(root))).resolves.toStrictEqual(kept(root));
+  });
+
+  it.each<[string, Node, Node]>([
+    // Every meander with a glyph has a pattern, so `pattern` stands for both.
+    [
+      "any value of a root's categories",
+      when("seed-root", "ANY"),
+      when("pattern", "ANY"),
+    ],
+    [
+      "any value of another root's category",
+      when("seed-shapes", "ANY"),
+      when("letter", "ANY"),
+    ],
+    [
+      "a root with exceptions, hidden under the category listing them",
+      when("seed-root", "ANY", "fret"),
+      { and: [when("pattern", "ANY"), { not: is("pattern", "fret") }] },
+    ],
+    [
+      "no value of a root",
+      { not: when("counts-root", "ANY") },
+      { not: when("trait", "ANY") },
+    ],
+  ])("filters by %s, rows kept", async (_case, root, plain) => {
+    expect.hasAssertions();
+
+    await expect(
+      codesOf(where({ and: [EVERY_ROW, root] })),
+    ).resolves.toStrictEqual(kept({ and: [EVERY_ROW, plain] }));
+  });
+
+  it.each<[string, Node, string]>([
+    [
+      "with no condition on rows",
+      when("seed-root", "ANY"),
+      "A query must filter by rows",
+    ],
+    [
+      "excepting a value it does not list",
+      { and: [EVERY_ROW, when("seed-root", "ANY", "closed-loop")] },
+      "closed-loop is not a value of",
+    ],
+    [
+      "compared other than by any",
+      { and: [EVERY_ROW, is("seed-root", "fret")] },
+      "seed-root cannot be filtered by.",
+    ],
+  ])("refuses a root's filter %s", async (_case, root, message) => {
+    expect.hasAssertions();
+
+    const body = await application.query(QUERY, { query: where(root) });
+
+    expect(body.errors?.[0]?.message).toContain(message);
+    expect(body.errors?.[0]?.extensions?.code).toBe("BAD_USER_INPUT");
+  });
+
+  it("counts a root's filter as sent against the filter limit", async () => {
+    expect.hasAssertions();
+
+    // The limit of 64 nodes exactly: the tree's root, three conditions of no
+    // value and 30 of one. The root written out would pass it.
+    const full: Node = {
+      and: [
+        EVERY_ROW,
+        when("seed-root", "ANY"),
+        ...Array.from({ length: 30 }, () => when("rows", "AT_LEAST", "1")),
+        when("columns", "ANY"),
+      ],
+    };
+
+    await expect(codesOf(where(full))).resolves.toStrictEqual(
+      kept(when("pattern", "ANY")),
+    );
   });
 
   it("counts the levels a reader sends against the limit, not a root's", async () => {
@@ -1305,11 +1342,6 @@ describe("meanders query end-to-end suite", () => {
       "no-level",
     ],
     [
-      "chosen heading",
-      { grouping: { filters: ["pattern/nope"], levels: ["pattern"] } },
-      "nope",
-    ],
-    [
       "path step",
       { grouping: { levels: ["pattern"] }, path: ["pattern/nope"] },
       "nope",
@@ -1369,11 +1401,6 @@ describe("meanders query end-to-end suite", () => {
       { sorting: { levels: [{ field: "seed-shapes", order: "ASCENDING" }] } },
       "seed-shapes cannot be sorted by.",
     ],
-    [
-      "a chosen heading outside its level's field",
-      { grouping: { filters: ["rows/alef-a"], levels: ["rows"] } },
-      "alef-a is not a heading of rows.",
-    ],
   ])("refuses %s as bad input", async (_case, part, message) => {
     expect.hasAssertions();
 
@@ -1393,19 +1420,6 @@ describe("meanders query end-to-end suite", () => {
         grouping: { levels: ["pattern", "dot-count"] },
         path: ["pattern/other"],
       },
-    ],
-    [
-      "chosen headings",
-      {
-        grouping: {
-          filters: ["letter/alef-b", "letter/other"],
-          levels: ["letter"],
-        },
-      },
-    ],
-    [
-      "a number's chosen headings",
-      { grouping: { filters: ["dot-count/2"], levels: ["dot-count"] } },
     ],
     [
       "the meanders of an opened 0",

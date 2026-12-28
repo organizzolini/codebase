@@ -4,10 +4,8 @@ import { LoggerService } from "@codebase/observability";
 
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { physicalBodies } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
-import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "../../../../../ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import {
   DECLINATION_ORB_DEGREES,
   declinationAspects,
@@ -34,12 +32,10 @@ export class DeclinationAspectsService {
 
   constructor(
     private readonly aspectEventFormattingService: AspectEventFormattingService,
-    private readonly ephemerisConstantsService: EphemerisConstantsService,
     private readonly ephemerisCoordinateService: EphemerisCoordinateService,
     private readonly ephemerisService: EphemerisService,
     private readonly mathService: MathService,
     private readonly progressiveAspectService: ProgressiveAspectService,
-    private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DeclinationAspectsService.name);
@@ -120,16 +116,15 @@ export class DeclinationAspectsService {
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, minute } = args;
-    const [previous, current, next] = [-1, 0, 1].map((offset) =>
+    const declinationsAt = (offset: number): Map<Body, number> =>
       this.getDeclinations({
         bodies: physicalBodies,
         coordinateEphemerisByBody,
         minute: minute.clone().add(offset, "minutes"),
-      }),
-    );
-    if (!previous || !current || !next) {
-      return [];
-    }
+      });
+    const previous = declinationsAt(-1);
+    const current = declinationsAt(0);
+    const next = declinationsAt(1);
 
     return this.pairs.flatMap((pair) =>
       declinationAspects.flatMap((aspect) => {
@@ -154,37 +149,12 @@ export class DeclinationAspectsService {
 
   /** Spans from each pair's forming to its dissolving. */
   detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] {
-    return this.progressiveAspectService.buildSimpleAspectFamilyProgressiveEvents(
-      {
-        aspectTag: "Declination Aspect",
-        events,
-        getAspectGroupKey: (event) =>
-          this.progressiveAspectService.buildAspectGroupKeyFromTags({
-            aspects: declinationAspects,
-            bodies: physicalBodies,
-            tags: event.tags,
-          }),
-        getProgressiveEvent: (beginning, ending) =>
-          this.progressiveAspectService.createSimpleAspectProgressiveEvent({
-            aspects: declinationAspects,
-            aspectTag: "Declination Aspect",
-            beginning,
-            bodies: physicalBodies,
-            ending,
-            isAspect: (value): value is DeclinationAspect =>
-              (declinationAspects as readonly string[]).includes(value),
-            isBody: (value): value is Body =>
-              this.ephemerisConstantsService.isBody(value),
-          }),
-        pairProgressiveEvents: (beginnings, endings, label) =>
-          this.progressiveUtilitiesService.pairProgressiveEvents(
-            beginnings,
-            endings,
-            label,
-          ),
-        tagLabel: "declination aspect",
-      },
-    );
+    return this.progressiveAspectService.buildSpans({
+      aspects: declinationAspects,
+      aspectTag: "Declination Aspect",
+      bodies: physicalBodies,
+      events,
+    });
   }
 
   /** Each body's declination at a minute of its ephemeris, in degrees. */

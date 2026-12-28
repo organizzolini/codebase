@@ -64,17 +64,13 @@ pnpm exec nx run codometer-agents:test-code
 Coverage is empty by nature here — there is no source to instrument — so the
 corpus test is what protects the shipped output.
 
-## Why the corpus test is copied, not shared
+## The corpus test is shared
 
-This section is the canonical statement of that decision; every other agent
-package points here rather than restating it.
+`testing/skills.unit.test.ts` only names this package's `skills/` directory. Its
+checks are `describeShippedSkills` in
+[`@codebase/testing`](../../../common/testing/README.md), which every agent
+package calls, so a rule about shipped skills changes in one place. The import
+never reaches a consumer: `skills add` copies a skill's directory, not its tests.
 
-`testing/skills.unit.test.ts` is identical, byte for byte, to the ones in
-[`conformetry-agents`](../../conformetry/conformetry-agents/testing/skills.unit.test.ts) and
-[`codependix-agents`](../../codependix/codependix-agents/testing/skills.unit.test.ts). That
-duplication is a deliberate choice rather than an oversight: each agent package
-is a standalone, installable unit whose only dependency should be what its own
-`package.json` declares, and every copy stays small enough — one file, under
-150 lines — that drift between them is easy to spot in review. `jscpd` runs
-advisory only (`nx run configuration:jscpd`, `|| true`, nothing in CI calls it), so
-this is not a gate any copy needs to clear.
+Agent packages never depend on each other, even in tests. A test several of them
+need goes in `@codebase/testing`, and each package runs it on its own skills.

@@ -3,17 +3,33 @@ import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { QueryOptionBox } from "../../../../../query-menu-tree/components/query-option/components/query-option-box/query-option-box";
+import { useAttributeIndex } from "../attribute-index/hooks/use-attribute-index/use-attribute-index";
 
-import { toRowHandlers } from "./attribute-row.utilities";
 import { RowFacts } from "./components/row-facts/row-facts";
+import { useAttributeRows } from "./hooks/use-attribute-rows/use-attribute-rows";
+import { useBlockedRow } from "./hooks/use-blocked-row/use-blocked-row";
 
-import type { AttributeRowModel } from "../../attribute-menu.types";
+import type {
+  AttributeRowModel,
+  AttributeView,
+} from "../../attribute-menu.types";
+import type { UseAttributeIndexResult } from "../attribute-index/hooks/use-attribute-index/use-attribute-index.types";
 import type { KeyboardEvent, ReactNode, Ref as Reference } from "react";
 
 // 🔖 Type
 
-/** One row, where it sits, and what presses and ticks it. */
-export interface AttributeRowProperties {
+/** A row, its trial tick, and its tree item or another drawing. */
+export type AttributeRowProperties = (
+  | TreeItemProperties
+  | {
+      /** Draws the row, with why it is blocked, in place of a tree item. */
+      children: (row: AttributeRowModel) => ReactNode;
+      row: AttributeRowModel;
+    }
+) & { view: AttributeView };
+
+/** Where a tree item sits, and what presses and ticks it. */
+interface TreeItemProperties {
   className?: string | undefined;
   /** Drawn at the row's end, such as a menu. */
   end?: ReactNode;
@@ -35,23 +51,41 @@ export interface AttributeRowProperties {
 // 🧩 Component
 
 /**
- * Renders a tree item: its box, name, note, link, count, what is picked, its place, why it is blocked and whether it opens.
+ * Renders a row, blocked when ticking it would pass a limit, as a tree item unless drawn another way.
  */
 export function AttributeRow(
   properties: Readonly<AttributeRowProperties>,
 ): ReactNode {
-  const { className, end, highlighted, icon, id, onOpen, onTick, row } =
-    properties;
-  const { itemReference, onFocus, onKeyDown, tabIndex = -1 } = properties;
-  const { attribute, blocked, box, isDisabled, isExpanded } = row;
-  const { slug } = attribute;
-  const opens = isExpanded !== undefined;
+  const { box, isDisabled } = properties.row;
 
   // 🪝 Hooks
+  const { toReferences } = useAttributeIndex();
+  const { toRowHandlers } = useAttributeRows();
+  const { toBlockedRow } = useBlockedRow();
   const baseId = useId();
 
   // 🏗 Setup
-  const isOff = isDisabled || blocked !== undefined;
+  const row = toBlockedRow(properties.row, properties.view);
+
+  // 🏁 Early Returns
+  if ("children" in properties) return properties.children(row);
+
+  const {
+    className,
+    end,
+    highlighted,
+    icon,
+    id,
+    itemReference,
+    onFocus,
+    onKeyDown,
+    onOpen,
+    onTick,
+    tabIndex = -1,
+  } = properties;
+  const { attribute, isExpanded } = row;
+  const opens = isExpanded !== undefined;
+  const isOff = isDisabled || row.blocked !== undefined;
 
   // 💪 Handlers
   const { handleClick, handleKeyDown } = toRowHandlers({
@@ -62,8 +96,6 @@ export function AttributeRow(
   });
 
   // ♻️ Lifecycle
-
-  // 🏁 Early Returns
 
   // 🎨 Markup
   return (
@@ -83,7 +115,7 @@ export function AttributeRow(
         className,
       )}
       data-highlighted={highlighted || undefined}
-      data-slug={slug}
+      data-slug={attribute.slug}
       data-testid="attribute-row"
       id={id}
       onClick={handleClick}
@@ -113,11 +145,7 @@ export function AttributeRow(
           {icon}
         </span>
       )}
-      {toText(row, baseId, tabIndex)}
-      <RowFacts
-        id={`${baseId}-facts`}
-        row={row}
-      />
+      {toText(row, { baseId, tabIndex }, toReferences)}
       {end ? <span data-slot="attribute-end">{end}</span> : null}
       {opens ? (
         <ChevronRight
@@ -131,21 +159,30 @@ export function AttributeRow(
 
 // 🔏 Private Functions
 
-/** A row's name, its path and note, why it is blocked and its link. */
+/** A row's name and facts, path and note, why it is blocked and its link. */
 function toText(
-  { attribute, blocked, trail }: AttributeRowModel,
-  baseId: string,
-  tabIndex: number,
+  row: AttributeRowModel,
+  { baseId, tabIndex }: Readonly<{ baseId: string; tabIndex: number }>,
+  toReferences: UseAttributeIndexResult["toReferences"],
 ): ReactNode {
-  const { link, name, note } = attribute;
+  const { attribute, blocked, trail } = row;
+  const { name, note } = attribute;
 
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span
-        className="break-words"
-        id={`${baseId}-name`}
-      >
-        {name}
+      {/* The facts share the name's line, which leaves the note its width. */}
+      <span className="flex flex-wrap items-center gap-x-1">
+        <span
+          className="min-w-0 break-words"
+          id={`${baseId}-name`}
+        >
+          {name}
+        </span>
+        <RowFacts
+          className="ms-auto"
+          id={`${baseId}-facts`}
+          row={row}
+        />
       </span>
       <span
         className="text-muted-foreground text-xs break-words"
@@ -161,18 +198,19 @@ function toText(
           {blocked}
         </span>
       )}
-      {link ? (
+      {toReferences(attribute).map(({ href, label, spoken }) => (
         <a
-          aria-label={`Learn more about ${name}`}
+          key={href}
+          aria-label={spoken}
           className="text-primary w-fit text-xs underline-offset-4 hover:underline"
-          href={link}
+          href={href}
           rel="noreferrer"
           tabIndex={tabIndex}
           target="_blank"
         >
-          Learn more
+          {label}
         </a>
-      ) : null}
+      ))}
     </span>
   );
 }

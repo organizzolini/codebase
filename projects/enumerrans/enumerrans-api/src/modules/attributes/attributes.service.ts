@@ -10,7 +10,6 @@ import {
 } from "@codebase/enumerrans-core";
 import {
   FILTER_MAXIMUM_NODES,
-  GROUPING_MAXIMUM_FILTERS,
   GROUPING_MAXIMUM_LEVELS,
   SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
@@ -179,8 +178,8 @@ from enumerrans_analytical.numbers as n`;
   /** Each step with its bucket set's values that hold numbers. */
   public async bucketed(
     steps: AttributeDefinition["groupingSteps"],
-  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[] | null> {
-    if (steps === null) return null;
+  ): Promise<GraphQLData<EnumerransGroupingStepEntity>[]> {
+    if (steps.length === 0) return [];
 
     const buckets = await this.buckets();
 
@@ -205,7 +204,6 @@ from enumerrans_analytical.numbers as n`;
       attributes: [...ATTRIBUTE_DEFINITIONS],
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
-        groupingFilters: GROUPING_MAXIMUM_FILTERS,
         groupingLevels: GROUPING_MAXIMUM_LEVELS,
         selectingAttributes: SELECTING_MAXIMUM_ATTRIBUTES,
         sortingLevels: SORTING_MAXIMUM_LEVELS,

@@ -152,24 +152,6 @@ export class AspectEventFormattingService {
   }
 
   /**
-   * Return the first aspect whose angular condition matches the two longitudes.
-   */
-  findFirstMatchingAspect<TAspect extends string>(args: {
-    aspects: readonly TAspect[];
-    isMatchingAspect: (aspect: TAspect) => boolean;
-  }): null | TAspect {
-    const { aspects, isMatchingAspect } = args;
-
-    for (const aspect of aspects) {
-      if (isMatchingAspect(aspect)) {
-        return aspect;
-      }
-    }
-
-    return null;
-  }
-
-  /**
    * Turns a boundary title into its span's title, stripping any phase word the
    * boundary still carries.
    */

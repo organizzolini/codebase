@@ -6,7 +6,7 @@ import { IssueGithubService } from "../issue-github/issue-github.service";
 
 import { IssueAssigningService } from "./issue-assigning.service";
 
-import type { GithubCliResult } from "../issue-metadata/issue-metadata.types";
+import type { GithubCliResult } from "../../../github-cli/github-cli.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const succeeded: GithubCliResult = {

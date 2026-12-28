@@ -95,15 +95,16 @@ describe(useCalendarCatalog, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
-      () => useCalendarCatalog({ facets: [], layout: "timeline" }),
+      () =>
+        useCalendarCatalog({ attributes: [], facets: [], layout: "timeline" }),
       { wrapper },
     );
 
     expect(result.current).toStrictEqual({
       catalog: expect.objectContaining({
         defaultSort: { field: "group", order: "ASCENDING" },
+        isRanked: false,
       }),
-      filterCatalog: expect.objectContaining({ attributes: expect.anything() }),
     });
   });
 

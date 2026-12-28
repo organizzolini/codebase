@@ -9,7 +9,6 @@ import {
   emptyStore,
   findMissing,
   mergePages,
-  pruneOpenIds,
   toGroupLevelsQuery,
 } from "./calendar-group-store.utilities";
 
@@ -302,12 +301,6 @@ describe("calendar group store utilities", () => {
       expect(dropEmptyPlaces(emptyStore("k"), ["2026-03/0:b"])).toStrictEqual([
         "2026-03/0:b",
       ]);
-    });
-
-    it("drops it in every place once its level lacks it", () => {
-      expect(
-        pruneOpenIds(new Set(["2026-03/0:b", "2026-03/0:gone"]), store.levels),
-      ).toStrictEqual(["2026-03/0:b"]);
     });
   });
 });

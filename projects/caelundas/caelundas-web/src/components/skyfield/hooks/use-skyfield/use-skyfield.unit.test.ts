@@ -9,17 +9,21 @@ import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/c
 import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { SkyfieldDocument } from "../../../../graphql/generated/operations";
-import {
-  advanceSkyfieldPlayback,
-  resetSkyfieldPlayback,
-  setSkyfieldPlaybackRange,
-  toggleSkyfieldPlayback,
-} from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { computeSiderealDegrees } from "../use-skyfield-overrides/skyfield-geometry.utilities";
+import { useSkyfieldPlayback } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-playback/use-skyfield-playback";
+import { useSkyfieldGeometry } from "../use-skyfield-overrides/hooks/use-skyfield-geometry/use-skyfield-geometry";
 
 import { useSkyfield } from "./use-skyfield";
 
 import type { SkyfieldCommitted } from "./use-skyfield.types";
+
+const { computeSiderealDegrees } = renderHook(() => useSkyfieldGeometry())
+  .result.current;
+const {
+  advanceSkyfieldPlayback,
+  resetSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  toggleSkyfieldPlayback,
+} = renderHook(() => useSkyfieldPlayback()).result.current;
 
 vi.hoisted(() => {
   vi.resetModules();

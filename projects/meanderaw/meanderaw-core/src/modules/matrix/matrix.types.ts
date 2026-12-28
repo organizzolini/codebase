@@ -13,14 +13,3 @@ export interface MatrixPoint {
 
 /** One of the four directions a point's ink can leave it by. */
 export type MatrixPointArm = keyof MatrixPoint;
-
-/**
- * A submatrix kernel extracted from a larger Matrix during submatrix scanning operations.
- */
-export interface Submatrix {
-  readonly column: number;
-  readonly height: number;
-  readonly matrix: Matrix;
-  readonly row: number;
-  readonly width: number;
-}

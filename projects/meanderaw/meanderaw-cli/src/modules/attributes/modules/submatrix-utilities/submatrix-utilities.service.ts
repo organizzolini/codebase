@@ -2,10 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import type { SubmatrixWindow } from "../../attributes.types";
 import type { GlyphCell } from "./submatrix.types";
-import type { Matrix, MatrixPointArm } from "@codebase/meanderaw-core";
+import type { Matrix } from "@codebase/meanderaw-core";
 
 /**
- * Shared submatrix readings every submatrix group injects: point digits, arm counts,
+ * Shared submatrix readings every submatrix group injects: point digits,
  * isolated glyph matches, and the formula and window that describe them.
  */
 @Injectable()
@@ -99,54 +99,6 @@ export class SubmatrixUtilitiesService {
     for (let row = 0; row + template.length <= grid.length; row += 1) {
       for (let column = 0; column < columns; column += 1) {
         if (this.matchesAt(grid, cells, { column, row })) {
-          count += 1;
-        }
-      }
-    }
-
-    return count;
-  }
-
-  /**
-   * Counts the points whose ink leaves by `arm`, whatever other arms they
-   * carry. This is every directional edge count.
-   */
-  public countPointsWithArm(matrix: Matrix, arm: MatrixPointArm): number {
-    let count = 0;
-
-    for (const row of matrix) {
-      for (const point of row) {
-        if (point[arm]) {
-          count += 1;
-        }
-      }
-    }
-
-    return count;
-  }
-
-  /**
-   * Counts the points whose ink leaves by exactly `arms`, every other arm
-   * clear. A bare point is `[]`; a corner, two perpendicular arms.
-   */
-  public countPointsWithExactArms(
-    matrix: Matrix,
-    arms: readonly MatrixPointArm[],
-  ): number {
-    const east = arms.includes("east");
-    const north = arms.includes("north");
-    const south = arms.includes("south");
-    const west = arms.includes("west");
-    let count = 0;
-
-    for (const row of matrix) {
-      for (const point of row) {
-        if (
-          point.east === east &&
-          point.north === north &&
-          point.south === south &&
-          point.west === west
-        ) {
           count += 1;
         }
       }

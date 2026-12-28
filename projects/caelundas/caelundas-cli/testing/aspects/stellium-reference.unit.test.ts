@@ -11,8 +11,8 @@ import {
   aspectBodies,
   orbByAspect,
 } from "../../src/modules/perfective/modules/aspects/aspects.constants";
+import { AspectEventFormattingService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-event-formatting/aspect-event-formatting.service";
 import { AspectGraphService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
-import { ProgressiveCompoundEventService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { StelliumService } from "../../src/modules/perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.service";
 import { ProgressiveUtilitiesService } from "../../src/modules/progressive-utilities/progressive-utilities.service";
 import {
@@ -134,7 +134,7 @@ describe("stelliums against JPL Horizons positions", () => {
       providers: [
         EphemerisConstantsService,
         AspectGraphService,
-        ProgressiveCompoundEventService,
+        AspectEventFormattingService,
         ProgressiveUtilitiesService,
       ],
     });

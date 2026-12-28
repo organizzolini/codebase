@@ -3,11 +3,10 @@ import { useContext } from "react";
 import { CalendarSymbolsContext } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
 import { EventCard } from "../../../../../layouts/components/event-card/event-card";
-import { formatSkyfieldHoverCard } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { splitEventLabelSymbols } from "../../../skyfield-canvas/skyfield-canvas.utilities";
 
 import { SkyfieldHoverAttributes } from "./components/skyfield-hover-attributes/skyfield-hover-attributes";
 import { useSkyfieldAspectEvent } from "./hooks/use-skyfield-aspect-event/use-skyfield-aspect-event";
+import { useSkyfieldHoverCardView } from "./hooks/use-skyfield-hover-card-view/use-skyfield-hover-card-view";
 
 import type {
   SkyfieldBodyDetail,
@@ -46,9 +45,7 @@ export function SkyfieldHoverCard(
 ): ReactNode {
   const {
     aspect,
-    body,
     className = "pointer-events-none fixed z-50",
-    constellation,
     star,
     timeMs,
     timeZone,
@@ -57,12 +54,13 @@ export function SkyfieldHoverCard(
   } = properties;
 
   // 🪝 Hooks
+  const cardView = useSkyfieldHoverCardView();
   const symbols = useContext(CalendarSymbolsContext);
   const { event: aspectEvent, position: aspectPosition } =
     useSkyfieldAspectEvent({ aspect, timeMs, timeZone, x, y });
 
   // 🏗 Setup
-  const card = formatSkyfieldHoverCard({ body, constellation, star, x, y });
+  const card = cardView.formatSkyfieldHoverCard(properties);
 
   // 💪 Handlers
 
@@ -126,7 +124,7 @@ export function SkyfieldHoverCard(
           <span className="text-sm font-medium">{card.title}</span>
           {card.chips.map((chip) => {
             const { label, symbols: chipSymbols } =
-              splitEventLabelSymbols(chip);
+              cardView.splitEventLabelSymbols(chip);
 
             return (
               <span

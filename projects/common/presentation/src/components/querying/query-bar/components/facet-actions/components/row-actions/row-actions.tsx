@@ -33,7 +33,7 @@ export function RowActions(
   properties: Readonly<RowActionsProperties>,
 ): ReactNode {
   const { attribute, className, either, tabIndex, ...source } = properties;
-  const { query, strip } = source;
+  const { index, query, strip } = source;
   const { slug } = attribute;
 
   // 🪝 Hooks
@@ -47,13 +47,19 @@ export function RowActions(
   for (const step of attribute.groupingSteps ?? []) steps.add(step.slug);
 
   const places = {
+    // A step's slug filters by its ready-made ranges.
     filter: query.filtering?.rules.map(
-      (rule) => rule.field === slug && rule.either === either,
+      ({ either: held, field }) =>
+        held === either && (index.ranged.get(field) ?? field) === slug,
     ),
-    group: query.grouping?.levels?.map((level) => steps.has(level)),
+    group: query.grouping?.levels.map((level) => steps.has(level)),
     sort: query.sorting?.levels.map(({ field }) => field === slug),
   };
-  const at = places[strip]?.indexOf(true) ?? -1;
+  const found = places[strip] ?? [];
+  const first = found.indexOf(true);
+  // Actions on one of several filters would not say which, so none are drawn.
+  const isShared = strip === "filter" && first !== found.lastIndexOf(true);
+  const at = isShared ? -1 : first;
 
   // 💪 Handlers
 

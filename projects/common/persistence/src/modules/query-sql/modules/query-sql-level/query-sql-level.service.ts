@@ -57,8 +57,8 @@ export class QuerySqlLevelService {
     storage: Extract<QuerySqlStorage, { kind: "flags" }>,
     context: LevelContext,
   ): HeadedSql {
-    const { binder, headings, map, measures } = context;
-    const listed = this.listedOf(headings, storage.values);
+    const { binder, map, measures } = context;
+    const listed = [...storage.values, QUERY_SQL_OTHER];
     const keys = new Map<string, string>();
     /** A term over a record, reading the grouped columns instead. */
     const overKeys = (term: string): string =>
@@ -154,34 +154,26 @@ export class QuerySqlLevelService {
     throw new RangeError(`${field} cannot be grouped by.`);
   }
 
-  /** Records grouped by their key once; the chosen keys join those few groups. */
+  /** Records grouped by their key once, few groups. */
   private keyedHeaded(
     key: string,
     { collation, slug: slugOf }: KeyWriting,
     context: LevelContext,
   ): HeadedSql {
-    const { binder, headings, measures } = context;
     const slug = `coalesce(${slugOf(`g."key"`)}, '${QUERY_SQL_OTHER}')`;
-    const ranked = headings.map((heading, index) =>
-      this.rankedRow(binder.bind(heading, "text"), heading, index),
-    );
-    const isChosen = ranked.length > 0;
     const columns = [
-      isChosen ? `h."slug"` : `${slug} as "slug"`,
-      isChosen ? `h."rank"` : `g."key"${collation} as "rank"`,
+      `${slug} as "slug"`,
+      `g."key"${collation} as "rank"`,
       `g."count"::integer as "count"`,
-      ...measures.map(
+      ...context.measures.map(
         ({ name }) => `g."${name}"::double precision as "${name}"`,
       ),
     ];
-    const join = isChosen
-      ? ` join (values ${ranked.join(", ")}) as h("slug", "rank") on ${slug} = h."slug"`
-      : "";
 
     return {
       clauses: [
         this.groupingSql(new Map([[key, `"key"`]]), context),
-        `"headed" as (select ${columns.join(", ")} from "grouping" as g${join})`,
+        `"headed" as (select ${columns.join(", ")} from "grouping" as g)`,
       ],
       items: QUERY_SQL_GROUPED_ITEMS,
     };
@@ -190,37 +182,25 @@ export class QuerySqlLevelService {
   /** Each record once under every heading it links to, however many ids do. */
   private linkHeaded(
     storage: Extract<QuerySqlStorage, { kind: "link" }>,
-    { binder, condition, headings, map, measures }: LevelContext,
+    { binder, condition, map, measures }: LevelContext,
   ): HeadedSql {
     const { item, table, value } = storage;
-    const listed = this.listedOf(headings, storage.values);
-    const links = this.linkRows(storage, listed, binder);
+    const links = this.linkRows(storage, binder);
     const matched: string[] = [];
     if (links.length > 0) {
       matched.push(
         `select distinct f.*, h."slug", h."rank" from "filtering" as f join ${table} as "linked" on "linked".${item} = f."id" join (values ${links.join(", ")}) as h("value", "slug", "rank") on "linked".${value} = h."value"`,
       );
     }
-    if (listed.includes(QUERY_SQL_OTHER)) {
-      const own = { ...map, items: { ...map.items, id: `f."id"` } };
-      const held = this.querySqlFilterService.compileValueHeading(
-        QUERY_SQL_OTHER,
-        {
-          binder,
-          map: own,
-          storage,
-        },
-      );
-      const slug = this.textSql(binder.bind(QUERY_SQL_OTHER, "text"));
-      matched.push(
-        `select f.*, ${slug} as "slug", null::integer as "rank" from "filtering" as f where ${held}`,
-      );
-    }
-    if (matched.length === 0) {
-      matched.push(
-        `select f.*, null::text as "slug", null::integer as "rank" from "filtering" as f where false`,
-      );
-    }
+    const own = { ...map, items: { ...map.items, id: `f."id"` } };
+    const held = this.querySqlFilterService.compileValueHeading(
+      QUERY_SQL_OTHER,
+      { binder, map: own, storage },
+    );
+    const slug = this.textSql(binder.bind(QUERY_SQL_OTHER, "text"));
+    matched.push(
+      `select f.*, ${slug} as "slug", null::integer as "rank" from "filtering" as f where ${held}`,
+    );
 
     const selects = [
       `${map.items.id} as "id"`,
@@ -241,15 +221,13 @@ export class QuerySqlLevelService {
     };
   }
 
-  /** Each listed value's ids, with its slug and rank. */
+  /** Each value's ids, with its slug and rank. */
   private linkRows(
-    { idsOf, type }: Extract<QuerySqlStorage, { kind: "link" }>,
-    listed: readonly string[],
+    { idsOf, type, values }: Extract<QuerySqlStorage, { kind: "link" }>,
     binder: QuerySqlBinder,
   ): string[] {
     const rows: string[] = [];
-    for (const [index, slug] of listed.entries()) {
-      if (slug === QUERY_SQL_OTHER) continue;
+    for (const [index, slug] of values.entries()) {
       for (const id of idsOf(slug)) {
         const bound = this.textSql(binder.bind(slug, "text"));
         rows.push(`(${binder.bind(id, type)}, ${bound}, ${String(index)})`);
@@ -257,14 +235,6 @@ export class QuerySqlLevelService {
     }
 
     return rows;
-  }
-
-  /** The chosen headings, or every value and `other`. */
-  private listedOf(
-    headings: readonly string[],
-    values: readonly string[],
-  ): readonly string[] {
-    return headings.length === 0 ? [...values, QUERY_SQL_OTHER] : headings;
   }
 
   /** The metrics' measures, each once by name. */
@@ -358,14 +328,9 @@ left join "pagination" as p on true`,
         this.querySqlFilterService.compileHeading(heading, map, binder),
       ),
     ]);
-    const headings = [...new Set(query.headings)];
-    // Bound as text like a filter's values, so refused alike.
-    for (const heading of headings)
-      this.querySqlFilterService.boundTypeOf(heading, "text");
     const headed = this.headedSql(query.field, {
       binder,
       condition: conditions.join(" and "),
-      headings,
       map,
       measures: this.measuresOf(query.metrics),
     });
